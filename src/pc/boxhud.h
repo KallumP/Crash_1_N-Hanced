@@ -42,6 +42,7 @@ extern int32_t BoxHudTextDrop();
 /* in the game (boxhud_game.c) */
 extern void BoxHudCreate();
 extern void BoxHudUpdate();
+extern void BoxHudForgetCounter();
 extern int BoxHudCounterText(gool_object *obj, char *text, size_t size);
 extern void BoxHudSizeCounterText(gool_object *obj);
 extern int32_t BoxHudCounterTextDrop(gool_object *obj);

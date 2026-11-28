@@ -247,6 +247,7 @@ int GoolInitAllocTable() {
     handle->children = 0;
   }
   CoopSpinnersClear(&spun_by); /* no object in a new pool has been spun */
+  BoxHudForgetCounter();
   return SUCCESS;
 }
 
