@@ -406,19 +406,23 @@ typedef struct {
   int move;
 } crash_move;
 
-/* his animations by name: WiS (standing) and WiI (looking round at the start) are idle, as is anything not here */
+/*
+ * his animations by name, as replays show them: WiS (standing), WiI (looking round at the start),
+ * WiFrV (a fidget), WiC0V (landing) and Ww10V (warping in) are idle, as is anything not here
+ */
 static const crash_move crash_moves[] = {
   { "WiWaV", STANDIN_MOVE_RUN },
   { "WiJuV", STANDIN_MOVE_JUMP },
   { "WiJSV", STANDIN_MOVE_JUMP },
-  { "WiF",   STANDIN_MOVE_FALL },
+  { "WiF1V", STANDIN_MOVE_FALL },
+  { "WiF2V", STANDIN_MOVE_FALL },
   { "WiBlV", STANDIN_MOVE_SPIN },
   { "WiGSV", STANDIN_MOVE_SPIN }, /* a spin's end */
+  { "WiK",   STANDIN_MOVE_DEATH }, /* killed */
   { "WiD",   STANDIN_MOVE_DEATH },
   { "WF",    STANDIN_MOVE_DEATH }, /* his deaths drawn with other models: burnt, drowned and so on */
   { "WT",    STANDIN_MOVE_DEATH },
   { "WW",    STANDIN_MOVE_DEATH },
-  { "Ww",    STANDIN_MOVE_DEATH },
   { "WS",    STANDIN_MOVE_DEATH },
 };
 
