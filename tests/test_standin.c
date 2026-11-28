@@ -715,3 +715,12 @@ UTEST(standin, any_other_model_isnt_turned) {
   ASSERT_EQ(0u, StandInModelTurn("Pin1G"));
   ASSERT_EQ(0u, StandInModelTurn("KS1xG"));
 }
+
+UTEST(standin, cortex_in_his_bonus_rounds_plays_one_animation_for_every_move) {
+  int move;
+
+  for (move=0;move<STANDIN_MOVE_COUNT;move++) {
+    ASSERT_STREQ("CS1BV", StandInCharacterAnim("CS1BG", move, 0));
+    ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("CS1BG", move, 1));
+  }
+}
