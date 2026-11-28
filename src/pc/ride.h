@@ -19,8 +19,10 @@
 #define RIDE_SEAT_Y       19  /* how far the rider sits above the hog's back: on the mount's shoulders */
 #define RIDE_SEAT_Z       -30 /* and how far back: holding on to the mount's shoulders */
 
+#define RIDE_SEATED       0x1000 /* a seat share of all of the lift onto the shoulders */
+
 extern int RideRiderFrame(const svtx_frame *ridden, const svtx_frame *first,
-  const tgeo_polygon *polys, uint32_t poly_count, svtx_frame *rider);
+  const tgeo_polygon *polys, uint32_t poly_count, uint32_t seat_share, svtx_frame *rider);
 
 extern entry *RideFindEntry(uint8_t *pages, size_t size, eid_t eid);
 extern int RideRunFrame(int hog_frame_idx, int hog_frame_count, int run_frame_count);

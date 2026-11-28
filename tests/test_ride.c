@@ -49,14 +49,14 @@ static void HogUnderRider() {
 
 UTEST(ride, the_hog_folds_away_to_a_point) {
   HogUnderRider();
-  ASSERT_TRUE(RideRiderFrame(in, in, polys, 2, out));
+  ASSERT_TRUE(RideRiderFrame(in, in, polys, 2, RIDE_SEATED, out));
   ASSERT_TRUE(SameSpot(&out->vertices[0], &out->vertices[1]));
   ASSERT_TRUE(SameSpot(&out->vertices[0], &out->vertices[2]));
 }
 
 UTEST(ride, the_rider_keeps_his_shape) {
   HogUnderRider();
-  RideRiderFrame(in, in, polys, 2, out);
+  RideRiderFrame(in, in, polys, 2, RIDE_SEATED, out);
   ASSERT_TRUE(SameSpot(&in->vertices[3], &out->vertices[3]));
   ASSERT_TRUE(SameSpot(&in->vertices[4], &out->vertices[4]));
   ASSERT_TRUE(SameSpot(&in->vertices[5], &out->vertices[5]));
@@ -64,10 +64,24 @@ UTEST(ride, the_rider_keeps_his_shape) {
 
 UTEST(ride, the_rider_sits_up_on_the_mounts_shoulders) {
   HogUnderRider();
-  RideRiderFrame(in, in, polys, 2, out);
+  RideRiderFrame(in, in, polys, 2, RIDE_SEATED, out);
   ASSERT_EQ(in->x, out->x);
   ASSERT_EQ(in->y + RIDE_SEAT_Y, out->y);
   ASSERT_EQ(in->z + RIDE_SEAT_Z, out->z);
+}
+
+UTEST(ride, with_no_seat_share_he_stands_on_the_ground) {
+  HogUnderRider();
+  RideRiderFrame(in, in, polys, 2, 0, out);
+  ASSERT_EQ(in->y, out->y);
+  ASSERT_EQ(in->z, out->z);
+}
+
+UTEST(ride, with_half_the_seat_share_he_is_halfway_up) {
+  HogUnderRider();
+  RideRiderFrame(in, in, polys, 2, RIDE_SEATED / 2, out);
+  ASSERT_EQ(in->y + RIDE_SEAT_Y / 2, out->y);
+  ASSERT_EQ(in->z + RIDE_SEAT_Z / 2, out->z);
 }
 
 UTEST(ride, a_vertex_no_polygon_uses_is_no_part_of_the_hog) {
@@ -75,7 +89,7 @@ UTEST(ride, a_vertex_no_polygon_uses_is_no_part_of_the_hog) {
   in->length = 7;
   Vertex(6, 100, 0, 80);
   in->vertices[0].y = 1;
-  RideRiderFrame(in, in, polys, 2, out);
+  RideRiderFrame(in, in, polys, 2, RIDE_SEATED, out);
   ASSERT_TRUE(SameSpot(&out->vertices[0], &out->vertices[1]));
   ASSERT_TRUE(SameSpot(&out->vertices[0], &out->vertices[2]));
 }
@@ -88,7 +102,7 @@ UTEST(ride, the_hog_folds_away_while_he_dips_below_it) {
   memcpy(first_words, in_words, sizeof(first_words));
   in->vertices[3].y = 0;
   in->vertices[0].y = 10;
-  RideRiderFrame(in, first, polys, 2, out);
+  RideRiderFrame(in, first, polys, 2, RIDE_SEATED, out);
   ASSERT_TRUE(SameSpot(&out->vertices[0], &out->vertices[1]));
   ASSERT_TRUE(SameSpot(&out->vertices[0], &out->vertices[2]));
   ASSERT_TRUE(SameSpot(&in->vertices[3], &out->vertices[3]));
@@ -97,7 +111,7 @@ UTEST(ride, the_hog_folds_away_while_he_dips_below_it) {
 UTEST(ride, a_model_too_big_to_copy_has_no_rider) {
   HogUnderRider();
   in->length = RIDE_MAX_VERTICES + 1;
-  ASSERT_FALSE(RideRiderFrame(in, in, polys, 2, out));
+  ASSERT_FALSE(RideRiderFrame(in, in, polys, 2, RIDE_SEATED, out));
 }
 
 #define PAGES 2

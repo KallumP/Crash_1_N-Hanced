@@ -61,7 +61,7 @@ static void CopyFrame(const svtx_frame *from, svtx_frame *to) {
 /* the hog's feet are the model's lowest point in its animation's first frame (crash dips below
    them in a few later ones); its polygons, folded to one point, draw nothing */
 int RideRiderFrame(const svtx_frame *ridden, const svtx_frame *first,
-  const tgeo_polygon *polys, uint32_t poly_count, svtx_frame *rider) {
+  const tgeo_polygon *polys, uint32_t poly_count, uint32_t seat_share, svtx_frame *rider) {
   static pieces p;
   int idx, hog, fold_to;
 

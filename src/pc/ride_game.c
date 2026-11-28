@@ -125,7 +125,7 @@ int RideDraw(entry *svtx, int frame_idx, void *ot, gool_object *obj) {
   mount = (svtx_frame*)mount_words;
   header = (tgeo_header*)tgeo->items[0];
   polys = (tgeo_polygon*)tgeo->items[1];
-  if (!RideRiderFrame(frame, (svtx_frame*)svtx->items[0], polys, header->poly_count, rider)) { return 0; }
+  if (!RideRiderFrame(frame, (svtx_frame*)svtx->items[0], polys, header->poly_count, RIDE_SEATED, rider)) { return 0; }
   run_idx = RideRunFrame(frame_idx, svtx->item_count, anim->item_count);
   if (!CopyRunFrame(RunFrame(anim, run_idx), mount)) { return 0; }
   GfxTransformSvtxInOutfit(rider, ot, obj, CoopOutfitOf(COOP_PLAYER_ONE));
