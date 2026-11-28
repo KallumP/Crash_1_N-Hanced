@@ -447,6 +447,8 @@ static const character_moves characters[] = {
   { "KS1xG", { /* koala kong */
     { "KS1xV", "KS2xV", "KS3xV", "KS4xV", "KS5xV", "KS6xV", "KS7xV", "KS8xV" }, /* his fight's opening */
     { "KH1xV" }, { "KS3xV" }, { "KS3xV" }, { "KS6xV" }, { "KS3xV" } } },
+  { "CS1BG", { /* cortex, in his bonus rounds: his other animations didn't look right */
+    { "CS1BV" }, { "CS1BV" }, { "CS1BV" }, { "CS1BV" }, { "CS1BV" }, { "CS1BV" } } },
 };
 
 /* the character's step'th animation for a move of crash's; 0 past the last, or for a model with no table */
