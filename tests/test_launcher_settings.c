@@ -125,6 +125,7 @@ UTEST(launcher_settings, saved_settings_read_back_the_same) {
   s.mute = 1;
   s.spin_ledge_jump = 0;
   s.two_players = 1;
+  StandInParseModel("PinSV@08", &s.models[1]);
   strcpy(s.boot_level, "tide_ruins");
   ASSERT_EQ(1, SaveSettingsFile(LAUNCHER_SETTINGS_PATH, "no_such_example.cfg", &s));
   ASSERT_EQ(1, ReadSettingsFile(LAUNCHER_SETTINGS_PATH, &read));
@@ -138,6 +139,33 @@ UTEST(launcher_settings, saved_settings_read_back_the_same) {
   ASSERT_EQ(1, read.mute);
   ASSERT_EQ(0, read.spin_ledge_jump);
   ASSERT_EQ(1, read.two_players);
+  ASSERT_TRUE(StandInIsCrash(&read.models[0]));
+  ASSERT_STREQ("PinSV", read.models[1].anim);
+  ASSERT_EQ(0x8u, read.models[1].lid);
+}
+
+UTEST(launcher_settings, a_players_model_is_saved_as_its_setting) {
+  pc_settings s;
+  char *text;
+
+  WriteWholeFile(LAUNCHER_SETTINGS_PATH, "p1_model = crash\n");
+  ReadSettingsFile(LAUNCHER_SETTINGS_PATH, &s);
+  StandInParseModel("BD10V@09", &s.models[0]);
+  ASSERT_EQ(1, SaveSettingsFile(LAUNCHER_SETTINGS_PATH, "no_such_example.cfg", &s));
+  text = ReadWholeFile(LAUNCHER_SETTINGS_PATH);
+  ASSERT_TRUE(text != 0);
+  ASSERT_TRUE(strstr(text, "p1_model = BD10V@09\n") != 0);
+  ASSERT_TRUE(strstr(text, "p2_model = crash\n") != 0);
+  SDL_free(text);
+}
+
+UTEST(launcher_settings, settings_with_a_different_model_differ) {
+  pc_settings a, b;
+
+  SettingsReset(&a);
+  SettingsReset(&b);
+  StandInParseModel("BD10V@09", &b.models[1]);
+  ASSERT_FALSE(AreSettingsEqual(&a, &b));
 }
 
 /* CommentOutSettingLine's result for text, compared with expected, then freed */
