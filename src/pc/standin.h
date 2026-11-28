@@ -22,6 +22,10 @@ typedef struct {
 extern int StandInParseModel(const char *value, player_model *model);
 extern int StandInIsCrash(const player_model *model);
 
+#define STANDIN_VALUE_MAX 16 /* a setting's value: crash, BD10V@09 */
+
+extern void StandInFormatModel(const player_model *model, char value[STANDIN_VALUE_MAX]);
+
 /* a texture page's entry in the loaded level, or 0 if it hasn't the page */
 typedef nsd_pte *(*standin_probe)(eid_t tpage);
 

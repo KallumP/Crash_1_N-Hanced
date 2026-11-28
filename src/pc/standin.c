@@ -49,6 +49,8 @@ int StandInParseModel(const char *value, player_model *model) {
   return 1;
 }
 
+void StandInFormatModel(const player_model *model, char value[STANDIN_VALUE_MAX]) { value[0] = 0; }
+
 int StandInIsCrash(const player_model *model) {
   return model->anim[0] == 0;
 }

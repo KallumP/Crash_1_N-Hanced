@@ -43,6 +43,38 @@ UTEST(standin, crash_sets_a_player_back_to_crash) {
   ASSERT_TRUE(StandInIsCrash(&s.models[0]));
 }
 
+UTEST(standin, crash_is_written_as_crash) {
+  player_model model;
+  char value[STANDIN_VALUE_MAX];
+
+  StandInParseModel("crash", &model);
+  StandInFormatModel(&model, value);
+  ASSERT_STREQ("crash", value);
+}
+
+UTEST(standin, a_model_is_written_as_its_animation_at_two_hex_digits_of_level) {
+  player_model model;
+  char value[STANDIN_VALUE_MAX];
+
+  StandInParseModel("PinSV@8", &model);
+  StandInFormatModel(&model, value);
+  ASSERT_STREQ("PinSV@08", value);
+  StandInParseModel("CS1vV@1F", &model);
+  StandInFormatModel(&model, value);
+  ASSERT_STREQ("CS1vV@1f", value);
+}
+
+UTEST(standin, a_written_model_reads_back_as_the_same_model) {
+  player_model model, read;
+  char value[STANDIN_VALUE_MAX];
+
+  StandInParseModel("BD10V@09", &model);
+  StandInFormatModel(&model, value);
+  ASSERT_EQ(1, StandInParseModel(value, &read));
+  ASSERT_STREQ(model.anim, read.anim);
+  ASSERT_EQ(model.lid, read.lid);
+}
+
 static int Rejected(const char *line) {
   pc_settings s;
 
