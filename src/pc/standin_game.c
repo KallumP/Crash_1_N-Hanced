@@ -147,6 +147,33 @@ static void ReadAnims(stand_in *s, uint8_t *pages, size_t size) {
   }
 }
 
+static void ShiftFrames(entry *anim, int32_t up) {
+  int i;
+
+  for (i=0;i<anim->item_count;i++)
+    ((svtx_frame*)anim->items[i])->y += up;
+}
+
+/*
+ * on the floor where crash, standing, would be, by its standing pose (the chosen animation's
+ * first frame): every frame of its animations moved up or down the same, so each keeps its own
+ * rise and fall. not each frame's lowest point, which can be a swinging arm (koala kong's run)
+ */
+static void SetOnFloor(stand_in *s) {
+  tgeo_header *header;
+  svtx_frame *pose;
+  int32_t scale, up;
+  int i;
+
+  header = (tgeo_header*)((uint8_t*)s->model + s->model->item_offsets[0]);
+  scale = header->scale_y * StandInModelSize(NSEIDToString(s->model->eid)) / 100;
+  pose = FirstFrame(s->anim);
+  up = StandInFloorY(pose, scale) - pose->y;
+  ShiftFrames(s->anim, up);
+  for (i=0;i<s->anim_count;i++)
+    ShiftFrames(s->anims[i], up);
+}
+
 static void Read(stand_in *s, const player_model *model) {
   uint8_t *pages;
   size_t size;
@@ -168,8 +195,10 @@ static void Read(stand_in *s, const player_model *model) {
     ReadAnims(s, pages, size);
   }
   free(pages);
-  if (s->model)
+  if (s->model) {
     Close(s);
+    SetOnFloor(s);
+  }
 }
 
 /* the player's model, borrowed once for each setting it's given */
@@ -285,10 +314,6 @@ static stand_in *Ready(int player_idx) {
   return s->linked ? s : 0;
 }
 
-static int32_t ModelScaleY(entry *tgeo) {
-  return ((tgeo_header*)tgeo->items[0])->scale_y;
-}
-
 static entry *Anim(stand_in *s, eid_t name) {
   int i;
 
@@ -298,7 +323,6 @@ static entry *Anim(stand_in *s, eid_t name) {
   return 0;
 }
 
-/* the character's animation for what crash is doing; 0 for a model with no table */
 /* the character's run of animations for what crash is doing, with their frame counts; 0 long for a model with no table */
 static int MoveRun(stand_in *s, int move, entry *run[STANDIN_RUN_MAX], int counts[STANDIN_RUN_MAX]) {
   char model[STANDIN_NAME_LENGTH+1];
@@ -332,11 +356,6 @@ static entry *ShownAnim(stand_in *s, entry *crash_anim, int crash_frame, svtx_fr
   return s->anim;
 }
 
-/* on the floor where crash, standing, would be */
-static void StandOnFloor(stand_in *s, svtx_frame *frame) {
-  frame->y = StandInFloorY(frame, ModelScaleY(s->linked));
-}
-
 /* the player drawn as his model, standing where crash would, doing what crash is if it can; 0 if he's crash, or it can't be drawn here */
 int StandInDraw(entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
   stand_in *s;
@@ -353,7 +372,6 @@ int StandInDraw(entry *crash_anim, int crash_frame, void *ot, gool_object *obj) 
     return 1;
   }
   anim = ShownAnim(s, crash_anim, crash_frame, &frame);
-  StandOnFloor(s, frame);
   if (anim->type == STANDIN_COLOURED_ANIM_TYPE)
     GfxTransformCvtx((cvtx_frame*)frame, ot, obj);
   else
