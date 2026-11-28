@@ -5,6 +5,7 @@
 #include "ns.h"
 #include "formats/tgeo.h"
 #include "formats/svtx.h"
+#include "formats/gool.h"
 
 /*
  * a stand-in (pc): another model from the game drawn in a player's place,
@@ -13,14 +14,21 @@
  */
 #define STANDIN_NAME_LENGTH 5 /* an entry's name: WillG, BD10V */
 #define STANDIN_ANIM_SUFFIX 'V'
+#define STANDIN_CODE_SUFFIX 'C' /* an object's code entry: FruiC */
+#define STANDIN_NO_SPRITE   -1
+#define STANDIN_SPRITE_MAX  99
 
+/* or a sprite: one of an object's animations, named by its code entry (FruiC#0@09, a wumpa) */
 typedef struct {
-  char anim[STANDIN_NAME_LENGTH+1]; /* "" for crash himself */
+  char anim[STANDIN_NAME_LENGTH+1]; /* "" for crash himself; the code entry, for a sprite */
   uint32_t lid;
+  int sprite;                       /* the object's animation, for a sprite; else STANDIN_NO_SPRITE */
 } player_model;
 
 extern int StandInParseModel(const char *value, player_model *model);
 extern int StandInIsCrash(const player_model *model);
+extern int StandInIsSprite(const player_model *model);
+extern int StandInModelsEqual(const player_model *a, const player_model *b);
 
 #define STANDIN_VALUE_MAX 16 /* a setting's value: crash, BD10V@09 */
 
@@ -36,6 +44,7 @@ extern int StandInLinkTextures(tgeo_header *header, standin_probe probe);
 extern int StandInMissingPages(tgeo_header *header, standin_probe probe, eid_t missing[STANDIN_PAGES_MAX]);
 extern void StandInDrawBothSides(tgeo_header *header);
 extern entry *StandInClosedModel(entry *model, const svtx_frame *frame);
+extern gool_sprite_anim *StandInSpriteAnim(uint8_t *anims, size_t size, int idx);
 
 struct _gool_object;
 extern int StandInDraw(void *ot, struct _gool_object *obj);

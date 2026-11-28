@@ -4,16 +4,17 @@
 #include "standin.h"
 
 #define LEVEL_SEPARATOR '@'
+#define SPRITE_SEPARATOR '#'
 #define LEVEL_DIGITS_MAX 2
 
 static int IsNameLetter(char c) {
   return SDL_isalnum(c) || c == '_' || c == '!';
 }
 
-static int IsAnimName(const char *name, size_t length) {
+static int IsEntryName(const char *name, size_t length, char suffix) {
   size_t i;
 
-  if (length != STANDIN_NAME_LENGTH || name[length-1] != STANDIN_ANIM_SUFFIX) { return 0; }
+  if (length != STANDIN_NAME_LENGTH || name[length-1] != suffix) { return 0; }
   for (i=0;i<length;i++) {
     if (!IsNameLetter(name[i])) { return 0; }
   }
@@ -31,21 +32,50 @@ static int ParseLevel(const char *digits, uint32_t *lid) {
   return 1;
 }
 
-/* "crash", or an animation and the level it's from: "BD10V@09"; returns 0 for anything else */
+/* the digits from start to end: 0 to STANDIN_SPRITE_MAX */
+static int ParseSprite(const char *start, const char *end, int *sprite) {
+  const char *c;
+  int value;
+
+  if (start == end || end - start > 2) { return 0; }
+  for (c=start, value=0;c<end;c++) {
+    if (!SDL_isdigit(*c)) { return 0; }
+    value = value*10 + (*c - '0');
+  }
+  *sprite = value;
+  return 1;
+}
+
+/* an animation (BD10V), or an object's code and which of its animations (FruiC#0), up to end */
+static int ParseName(const char *value, const char *end, int *sprite) {
+  const char *hash;
+
+  hash = memchr(value, SPRITE_SEPARATOR, end - value);
+  if (!hash) {
+    *sprite = STANDIN_NO_SPRITE;
+    return IsEntryName(value, end - value, STANDIN_ANIM_SUFFIX);
+  }
+  return IsEntryName(value, hash - value, STANDIN_CODE_SUFFIX) && ParseSprite(hash + 1, end, sprite);
+}
+
+/* "crash", or a model or sprite and the level it's from: "BD10V@09", "FruiC#0@09"; returns 0 for anything else */
 int StandInParseModel(const char *value, player_model *model) {
   const char *separator;
   uint32_t lid;
+  int sprite;
 
   if (SDL_strcasecmp(value, "crash") == 0) {
     model->anim[0] = 0;
     model->lid = 0;
+    model->sprite = STANDIN_NO_SPRITE;
     return 1;
   }
   separator = strchr(value, LEVEL_SEPARATOR);
-  if (!separator || !IsAnimName(value, separator - value) || !ParseLevel(separator + 1, &lid)) { return 0; }
+  if (!separator || !ParseName(value, separator, &sprite) || !ParseLevel(separator + 1, &lid)) { return 0; }
   memcpy(model->anim, value, STANDIN_NAME_LENGTH);
   model->anim[STANDIN_NAME_LENGTH] = 0;
   model->lid = lid;
+  model->sprite = sprite;
   return 1;
 }
 
@@ -53,8 +83,19 @@ int StandInParseModel(const char *value, player_model *model) {
 void StandInFormatModel(const player_model *model, char value[STANDIN_VALUE_MAX]) {
   if (StandInIsCrash(model))
     SDL_snprintf(value, STANDIN_VALUE_MAX, "crash");
+  else if (StandInIsSprite(model))
+    SDL_snprintf(value, STANDIN_VALUE_MAX, "%s%c%d%c%02x", model->anim, SPRITE_SEPARATOR, model->sprite,
+      LEVEL_SEPARATOR, model->lid);
   else
     SDL_snprintf(value, STANDIN_VALUE_MAX, "%s%c%02x", model->anim, LEVEL_SEPARATOR, model->lid);
+}
+
+int StandInIsSprite(const player_model *model) {
+  return !StandInIsCrash(model) && model->sprite != STANDIN_NO_SPRITE;
+}
+
+int StandInModelsEqual(const player_model *a, const player_model *b) {
+  return SDL_strcmp(a->anim, b->anim) == 0 && a->lid == b->lid && a->sprite == b->sprite;
 }
 
 int StandInIsCrash(const player_model *model) {
@@ -266,4 +307,30 @@ int StandInMissingPages(tgeo_header *header, standin_probe probe, eid_t missing[
     missing[count++] = info->tpage;
   }
   return count;
+}
+
+#define NO_SIZE 0
+
+/* how long an animation is; NO_SIZE for one of a kind whose length isn't known (fonts, text) */
+static size_t AnimSize(const gool_anim *anim, size_t room) {
+  if (anim->type == GOOL_ANIM_TYPE_VTX) { return sizeof(gool_vertex_anim); }
+  if (anim->type == GOOL_ANIM_TYPE_SPRITE) { return sizeof(gool_sprite_anim) + anim->length*sizeof(texinfo2); }
+  if (anim->type == GOOL_ANIM_TYPE_FRAG && room >= sizeof(gool_frag_anim))
+    return sizeof(gool_frag_anim) + anim->length*anim->r.frag_count*sizeof(gool_frag);
+  return NO_SIZE;
+}
+
+/* the object's idx'th animation, walking those before it; 0 if it isn't a sprite or can't be reached */
+gool_sprite_anim *StandInSpriteAnim(uint8_t *anims, size_t size, int idx) {
+  gool_anim *anim;
+  size_t at, length;
+  int i;
+
+  for (i=0, at=0;at+sizeof(gool_anim_header)<=size;i++, at+=length) {
+    anim = (gool_anim*)&anims[at];
+    length = AnimSize(anim, size - at);
+    if (length == NO_SIZE || at + length > size) { return 0; }
+    if (i == idx) { return anim->type == GOOL_ANIM_TYPE_SPRITE ? &anim->s : 0; }
+  }
+  return 0;
 }

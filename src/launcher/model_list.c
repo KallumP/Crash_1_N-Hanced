@@ -5,6 +5,7 @@
 #define CHARACTERS "Characters"
 #define CREATURES  "Creatures"
 #define CRATES     "Crates"
+#define PICKUPS    "Pickups"
 
 const model_choice model_list[] = {
   { CRASH,      "Crash",                "crash"    },
@@ -39,15 +40,28 @@ const model_choice model_list[] = {
   { CRATES,     "Iron crate",           "BI10V@03" },
   { CRATES,     "Iron ! crate",         "BA10V@03" },
   { CRATES,     "Outline crate",        "BG10V@03" },
+  { PICKUPS,    "Wumpa fruit",          "FruiC#0@09" },
+  { PICKUPS,    "Extra life",           "FruiC#2@09" },
+  { PICKUPS,    "Tawna token",          "FruiC#5@09" },
+  { PICKUPS,    "N. Brio token",        "FruiC#4@15" },
+  { PICKUPS,    "Cortex token",         "FruiC#3@1d" },
+  { PICKUPS,    "Clear gem",            "Gc10V@03" },
+  { PICKUPS,    "Blue gem",             "Ge10V@03" },
+  { PICKUPS,    "Red gem",              "Ge20V@14" },
+  { PICKUPS,    "Orange gem",           "Ge30V@0f" },
+  { PICKUPS,    "Purple gem",           "Ge40V@13" },
+  { PICKUPS,    "Green gem",            "Ge50V@0c" },
+  { PICKUPS,    "Yellow gem",           "Ge60V@12" },
+  { PICKUPS,    "Key",                  "Gk10V@24" },
 };
 const int model_list_count = sizeof(model_list) / sizeof(model_list[0]);
 
-/* the same animation is the same model, whichever level it's taken from */
+/* the same animation, or the same object's same sprite, is the same model, whichever level it's taken from */
 static int SameAnimation(const player_model *model, const char *value) {
   player_model listed;
 
   StandInParseModel(value, &listed);
-  return SDL_strcmp(model->anim, listed.anim) == 0;
+  return SDL_strcmp(model->anim, listed.anim) == 0 && model->sprite == listed.sprite;
 }
 
 int ModelListFind(const player_model *model) {

@@ -129,10 +129,6 @@ static char *ReplaceModelLine(char *text, const char *name, const player_model *
   return ReplaceSettingLine(text, name, value);
 }
 
-static int ModelsEqual(const player_model *a, const player_model *b) {
-  return SDL_strcmp(a->anim, b->anim) == 0 && a->lid == b->lid;
-}
-
 /* text (a settings file's, to SDL_free) with every setting in s set */
 static char *SettingsTextWith(char *text, const pc_settings *s) {
   int i;
@@ -204,7 +200,7 @@ int AreSettingsEqual(const pc_settings *a, const pc_settings *b) {
     && a->mute == b->mute
     && OutfitsEqual(&a->outfits[0], &b->outfits[0])
     && OutfitsEqual(&a->outfits[1], &b->outfits[1])
-    && ModelsEqual(&a->models[0], &b->models[0])
-    && ModelsEqual(&a->models[1], &b->models[1])
+    && StandInModelsEqual(&a->models[0], &b->models[0])
+    && StandInModelsEqual(&a->models[1], &b->models[1])
     && SDL_strcmp(a->boot_level, b->boot_level) == 0;
 }

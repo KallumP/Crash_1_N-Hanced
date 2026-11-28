@@ -75,6 +75,52 @@ UTEST(standin, a_written_model_reads_back_as_the_same_model) {
   ASSERT_EQ(model.lid, read.lid);
 }
 
+UTEST(standin, a_sprite_is_an_objects_animation_at_a_level) {
+  player_model model;
+
+  ASSERT_EQ(1, StandInParseModel("FruiC#0@09", &model));
+  ASSERT_TRUE(StandInIsSprite(&model));
+  ASSERT_FALSE(StandInIsCrash(&model));
+  ASSERT_STREQ("FruiC", model.anim);
+  ASSERT_EQ(0, model.sprite);
+  ASSERT_EQ(0x9u, model.lid);
+  ASSERT_EQ(1, StandInParseModel("DoctC#12@03", &model));
+  ASSERT_EQ(12, model.sprite);
+}
+
+UTEST(standin, a_model_isnt_a_sprite) {
+  player_model model;
+
+  StandInParseModel("BD10V@09", &model);
+  ASSERT_FALSE(StandInIsSprite(&model));
+  StandInParseModel("crash", &model);
+  ASSERT_FALSE(StandInIsSprite(&model));
+}
+
+UTEST(standin, a_sprite_is_written_as_its_object_animation_and_level) {
+  player_model model;
+  char value[STANDIN_VALUE_MAX];
+
+  StandInParseModel("FruiC#5@9", &model);
+  StandInFormatModel(&model, value);
+  ASSERT_STREQ("FruiC#5@09", value);
+}
+
+UTEST(standin, the_same_model_or_sprite_is_equal_and_another_isnt) {
+  player_model a, b;
+
+  StandInParseModel("FruiC#0@09", &a);
+  StandInParseModel("FruiC#0@09", &b);
+  ASSERT_TRUE(StandInModelsEqual(&a, &b));
+  StandInParseModel("FruiC#1@09", &b);
+  ASSERT_FALSE(StandInModelsEqual(&a, &b));
+  StandInParseModel("BD10V@09", &a);
+  StandInParseModel("BD10V@09", &b);
+  ASSERT_TRUE(StandInModelsEqual(&a, &b));
+  StandInParseModel("BD10V@03", &b);
+  ASSERT_FALSE(StandInModelsEqual(&a, &b));
+}
+
 static int Rejected(const char *line) {
   pc_settings s;
 
@@ -93,6 +139,16 @@ UTEST(standin, a_model_that_isnt_an_animation_at_a_level_is_rejected) {
   ASSERT_TRUE(Rejected("p1_model = BD10V@3a"));      /* past the last level */
   ASSERT_TRUE(Rejected("p1_model = BD10V@9z"));
   ASSERT_TRUE(Rejected("p1_model = BD10V@009"));
+}
+
+UTEST(standin, a_sprite_that_isnt_an_objects_animation_at_a_level_is_rejected) {
+  ASSERT_TRUE(Rejected("p1_model = FruiV#0@09"));     /* an animation, not an object's code */
+  ASSERT_TRUE(Rejected("p1_model = FruiC#@09"));      /* no animation number */
+  ASSERT_TRUE(Rejected("p1_model = FruiC#x@09"));
+  ASSERT_TRUE(Rejected("p1_model = FruiC#100@09"));   /* more than an object has */
+  ASSERT_TRUE(Rejected("p1_model = FruiC#-1@09"));
+  ASSERT_TRUE(Rejected("p1_model = FruiC#0"));        /* no level */
+  ASSERT_TRUE(Rejected("p1_model = FruiC@09"));       /* an object's code, but no animation */
 }
 
 /* a model with two textured polygon kinds, on pages WillT and BA10T, and a flat-coloured one between;
@@ -346,4 +402,71 @@ UTEST(standin, a_model_missing_more_pages_than_it_can_borrow_misses_too_many) {
   }
   model->texinfo_count = (STANDIN_PAGES_MAX+1) * sizeof(tgeo_texinfo) / sizeof(uint32_t);
   ASSERT_EQ(-1, StandInMissingPages(model, Probe, missing));
+}
+
+/* an object's animations: a model's, a 3-frame sprite, a 2-frame fragment animation of 2 fragments each, a 1-frame sprite */
+static uint32_t anim_words[64];
+static uint8_t *anims = (uint8_t*)anim_words;
+static size_t anims_size;
+
+static gool_anim *AnimAt(size_t at, int type, int frames) {
+  gool_anim *anim;
+
+  anim = (gool_anim*)&anims[at];
+  anim->type = type;
+  anim->length = frames;
+  return anim;
+}
+
+static void Anims() {
+  size_t at;
+
+  memset(anim_words, 0, sizeof(anim_words));
+  at = 0;
+  AnimAt(at, GOOL_ANIM_TYPE_VTX, 1)->eid = NSStringToEID("WD10V");
+  at += sizeof(gool_vertex_anim);
+  AnimAt(at, GOOL_ANIM_TYPE_SPRITE, 3)->s.tpage = NSStringToEID("WillT");
+  at += sizeof(gool_sprite_anim) + 3*sizeof(texinfo2);
+  AnimAt(at, GOOL_ANIM_TYPE_FRAG, 2)->r.frag_count = 2;
+  at += sizeof(gool_frag_anim) + 2*2*sizeof(gool_frag);
+  AnimAt(at, GOOL_ANIM_TYPE_SPRITE, 1)->s.tpage = NSStringToEID("BA10T");
+  at += sizeof(gool_sprite_anim) + sizeof(texinfo2);
+  anims_size = at;
+}
+
+UTEST(standin, an_objects_sprite_is_found_by_its_number) {
+  gool_sprite_anim *sprite;
+
+  Anims();
+  sprite = StandInSpriteAnim(anims, anims_size, 1);
+  ASSERT_TRUE(sprite != 0);
+  ASSERT_EQ(NSStringToEID("WillT"), sprite->tpage);
+  ASSERT_EQ(3, sprite->length);
+}
+
+UTEST(standin, an_objects_sprite_is_found_past_models_and_fragments) {
+  gool_sprite_anim *sprite;
+
+  Anims();
+  sprite = StandInSpriteAnim(anims, anims_size, 3);
+  ASSERT_TRUE(sprite != 0);
+  ASSERT_EQ(NSStringToEID("BA10T"), sprite->tpage);
+}
+
+UTEST(standin, an_animation_that_isnt_a_sprite_isnt_one) {
+  Anims();
+  ASSERT_EQ((void*)0, (void*)StandInSpriteAnim(anims, anims_size, 0));
+  ASSERT_EQ((void*)0, (void*)StandInSpriteAnim(anims, anims_size, 2));
+}
+
+UTEST(standin, an_animation_past_the_last_isnt_found) {
+  Anims();
+  ASSERT_EQ((void*)0, (void*)StandInSpriteAnim(anims, anims_size, 4));
+  ASSERT_EQ((void*)0, (void*)StandInSpriteAnim(anims, anims_size - 4, 3)); /* cut short */
+}
+
+UTEST(standin, no_animation_is_found_past_one_that_cant_be_walked) {
+  Anims();
+  AnimAt(sizeof(gool_vertex_anim), GOOL_ANIM_TYPE_TEXT, 3);
+  ASSERT_EQ((void*)0, (void*)StandInSpriteAnim(anims, anims_size, 3));
 }
