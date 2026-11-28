@@ -361,8 +361,8 @@ static void DrawModelGrid(const char *heading) {
 }
 
 /* colours are crash's only */
-static void DrawCrashTab(const char *heading) {
-  DrawModelGrid(heading);
+/* a model set by hand that the list hasn't can leave the popup on this tab though he isn't crash */
+static void DrawCrashTab(void) {
   igBeginDisabled(!StandInIsCrash(&popup_edit.model));
   DrawPresetChoice();
   DrawColourList();
@@ -371,7 +371,7 @@ static void DrawCrashTab(const char *heading) {
   igEndDisabled();
 }
 
-/* the crash tab's size, the biggest: its button row, the preset, and the colour picker with its hex box */
+/* the crash tab's size, the biggest: the preset, and the colour picker with its hex box */
 static ImVec2 TabSize(void) {
   ImGuiStyle *style;
   float grid_width, crash_width;
@@ -380,18 +380,22 @@ static ImVec2 TabSize(void) {
   grid_width = MODEL_COLUMNS * (MODEL_BUTTON_WIDTH + style->ItemSpacing.x);
   crash_width = igGetFrameHeight() + style->ItemSpacing.x + COLOUR_LIST_WIDTH + style->ItemSpacing.x + PICKER_WIDTH;
   return (ImVec2){ grid_width > crash_width ? grid_width : crash_width,
-    igGetTextLineHeightWithSpacing() + igGetFrameHeightWithSpacing() * 2 + PICKER_WIDTH + style->WindowPadding.y };
+    igGetFrameHeightWithSpacing() * 2 + PICKER_WIDTH + style->WindowPadding.y };
 }
 
 /* every tab the same size, so the popup doesn't change size between them; a long one scrolls */
 static void DrawModelTab(const char *headings[], int idx, int opened_on) {
   ImGuiTabItemFlags flags;
+  int open;
 
   flags = idx == opened_on ? ImGuiTabItemFlags_SetSelected : 0;
-  if (!igBeginTabItem(headings[idx], 0, flags)) { return; }
+  open = igBeginTabItem(headings[idx], 0, flags);
+  if (idx == 0 && igIsItemClicked(ImGuiMouseButton_Left))
+    StandInParseModel("crash", &popup_edit.model); /* the crash tab picks him */
+  if (!open) { return; }
   igBeginChild_Str("##tab", TabSize(), false, 0);
   if (idx == 0)
-    DrawCrashTab(headings[idx]);
+    DrawCrashTab();
   else
     DrawModelGrid(headings[idx]);
   igEndChild();
