@@ -447,8 +447,11 @@ static const character_moves characters[] = {
   { "KS1xG", { /* koala kong */
     { "KS1xV", "KS2xV", "KS3xV", "KS4xV", "KS5xV", "KS6xV", "KS7xV", "KS8xV" }, /* his fight's opening */
     { "KH1xV" }, { "KS3xV" }, { "KS3xV" }, { "KS6xV" }, { "KS3xV" } } },
-  { "CS1BG", { /* cortex, in his bonus rounds: his other animations didn't look right; not frames 21-23, as frame 0 is his lowest */
-    { "CS1BV:0-20" }, { "CS1BV:0-20" }, { "CS1BV:0-20" }, { "CS1BV:0-20" }, { "CS1BV:0-20" }, { "CS1BV:0-20" } } },
+  /* cortex, in his bonus rounds: his other animations didn't look right. his rise forward then back, as
+     no cut of CS1BV loops without a drop: its fall stops above frame 0 */
+  { "CS1BG", {
+    { "CS1BV:0-10", "CS1BV:10-0" }, { "CS1BV:0-10", "CS1BV:10-0" }, { "CS1BV:0-10", "CS1BV:10-0" },
+    { "CS1BV:0-10", "CS1BV:10-0" }, { "CS1BV:0-10", "CS1BV:10-0" }, { "CS1BV:0-10", "CS1BV:10-0" } } },
 };
 
 /* the character's step'th animation for a move of crash's; 0 past the last, or for a model with no table */
@@ -535,7 +538,7 @@ void StandInAnimName(const char *anim, char name[STANDIN_NAME_LENGTH+1]) {
   SDL_strlcpy(name, anim, STANDIN_NAME_LENGTH+1);
 }
 
-/* how many of its count of frames it plays, from first; all of them if it doesn't say */
+/* how many of its count of frames it plays, from first, each step on (1) or back (-1); all of them if it doesn't say */
 int StandInAnimFrames(const char *anim, int count, int *first, int *step) {
   const char *frames;
   int last;
@@ -543,10 +546,14 @@ int StandInAnimFrames(const char *anim, int count, int *first, int *step) {
   *step = 1;
   *first = 0;
   frames = strchr(anim, FRAMES_SEPARATOR);
-  if (!frames || SDL_sscanf(frames + 1, "%d-%d", first, &last) != 2 || *first < 0 || *first >= count) {
+  if (!frames || SDL_sscanf(frames + 1, "%d-%d", first, &last) != 2 || *first < 0 || *first >= count || last < 0) {
     *first = 0;
     return count;
   }
   if (last >= count) { last = count - 1; }
-  return last < *first ? 1 : last - *first + 1;
+  if (last < *first) {
+    *step = -1;
+    return *first - last + 1;
+  }
+  return last - *first + 1;
 }
