@@ -447,8 +447,8 @@ static const character_moves characters[] = {
   { "KS1xG", { /* koala kong */
     { "KS1xV", "KS2xV", "KS3xV", "KS4xV", "KS5xV", "KS6xV", "KS7xV", "KS8xV" }, /* his fight's opening */
     { "KH1xV" }, { "KS3xV" }, { "KS3xV" }, { "KS6xV" }, { "KS3xV" } } },
-  { "CS1BG", { /* cortex, in his bonus rounds: his other animations didn't look right */
-    { "CS1BV" }, { "CS1BV" }, { "CS1BV" }, { "CS1BV" }, { "CS1BV" }, { "CS1BV" } } },
+  { "CS1BG", { /* cortex, in his bonus rounds: his other animations didn't look right; not frames 21-23, as frame 0 is his lowest */
+    { "CS1BV:0-20" }, { "CS1BV:0-20" }, { "CS1BV:0-20" }, { "CS1BV:0-20" }, { "CS1BV:0-20" }, { "CS1BV:0-20" } } },
 };
 
 /* the character's step'th animation for a move of crash's; 0 past the last, or for a model with no table */
@@ -528,5 +528,24 @@ uint32_t StandInModelTurn(const char *model) {
   return 0;
 }
 
-void StandInAnimName(const char *anim, char name[STANDIN_NAME_LENGTH+1]) { name[0] = 0; }
-int StandInAnimFrames(const char *anim, int count, int *first) { *first = 0; return 0; }
+#define FRAMES_SEPARATOR ':'
+
+/* a move's animation: its name, then the frames it plays if not all, "CS1BV:0-20" */
+void StandInAnimName(const char *anim, char name[STANDIN_NAME_LENGTH+1]) {
+  SDL_strlcpy(name, anim, STANDIN_NAME_LENGTH+1);
+}
+
+/* how many of its count of frames it plays, from first; all of them if it doesn't say */
+int StandInAnimFrames(const char *anim, int count, int *first) {
+  const char *frames;
+  int last;
+
+  *first = 0;
+  frames = strchr(anim, FRAMES_SEPARATOR);
+  if (!frames || SDL_sscanf(frames + 1, "%d-%d", first, &last) != 2 || *first < 0 || *first >= count) {
+    *first = 0;
+    return count;
+  }
+  if (last >= count) { last = count - 1; }
+  return last < *first ? 1 : last - *first + 1;
+}
