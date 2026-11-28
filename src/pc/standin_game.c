@@ -251,7 +251,19 @@ static stand_in *Ready(int player_idx) {
   return s->linked ? s : 0;
 }
 
-/* the player drawn as his model; 0 if he's crash, or it can't be drawn here */
+static int32_t ModelScaleY(entry *tgeo) {
+  return ((tgeo_header*)tgeo->items[0])->scale_y;
+}
+
+/* on the floor where crash, standing, would be */
+static void StandOnFloor(stand_in *s) {
+  svtx_frame *frame;
+
+  frame = FirstFrame(s->anim);
+  frame->y = StandInFloorY(frame, ModelScaleY(s->linked));
+}
+
+/* the player drawn as his model, standing where crash would; 0 if he's crash, or it can't be drawn here */
 int StandInDraw(void *ot, gool_object *obj) {
   stand_in *s;
   int player_idx;
@@ -260,9 +272,12 @@ int StandInDraw(void *ot, gool_object *obj) {
   if (player_idx == COOP_NOT_A_PLAYER || !CoopLevelShowsOutfits(ns.ldat->lid)) { return 0; }
   s = Ready(player_idx);
   if (!s) { return 0; }
-  if (s->sprite)
+  if (s->sprite) {
     GoolSpriteTransform(obj, s->sprite, frames_elapsed % s->sprite->length, ot);
-  else if (s->anim->type == COLOURED_VERTEX_TYPE)
+    return 1;
+  }
+  StandOnFloor(s);
+  if (s->anim->type == COLOURED_VERTEX_TYPE)
     GfxTransformCvtx((cvtx_frame*)FirstFrame(s->anim), ot, obj);
   else
     GfxTransformSvtxInOutfit(FirstFrame(s->anim), ot, obj, 0);

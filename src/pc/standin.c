@@ -334,3 +334,30 @@ gool_sprite_anim *StandInSpriteAnim(uint8_t *anims, size_t size, int idx) {
   }
   return 0;
 }
+
+static uint8_t LowestY(const svtx_frame *frame) {
+  uint32_t i;
+  uint8_t lowest;
+
+  lowest = 255;
+  for (i=0;i<frame->length;i++) {
+    if (frame->vertices[i].y < lowest) { lowest = frame->vertices[i].y; }
+  }
+  return lowest;
+}
+
+/* to the nearest, below zero too */
+static int64_t RoundedDiv(int64_t a, int64_t b) {
+  if ((a < 0) != (b < 0)) { return -((-a + b/2) / b); }
+  return (a + b/2) / b;
+}
+
+/*
+ * the frame height that puts the model's lowest point where crash's feet are as he stands: a
+ * vertex is (frame y - 128 + its y) units up, each unit its model's scale. not his lowest point
+ * frame by frame, which moves a lot as he runs
+ */
+int32_t StandInFloorY(const svtx_frame *model, int32_t model_scale) {
+  if (!model_scale || !model->length) { return model->y; }
+  return (int32_t)RoundedDiv((int64_t)STANDIN_CRASH_FEET_Y * STANDIN_CRASH_SCALE, model_scale) + 128 - LowestY(model);
+}
