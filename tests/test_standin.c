@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "utest.h"
@@ -67,7 +68,7 @@ UTEST(standin, a_model_that_isnt_an_animation_at_a_level_is_rejected) {
 static uint32_t model_words[64];
 static tgeo_header *model = (tgeo_header*)model_words;
 static nsd_pte will_page, box_page;
-static int has_box_page;
+static int has_box_page, has_will_page;
 
 static tgeo_texinfo *Textured(uint8_t *at, char *page) {
   tgeo_texinfo *info;
@@ -97,10 +98,11 @@ static void Model() {
   at += sizeof(tgeo_texinfo);
   past = Textured(at, "WillT");
   has_box_page = 1;
+  has_will_page = 1;
 }
 
 static nsd_pte *Probe(eid_t tpage) {
-  if (tpage == NSStringToEID("WillT")) { return &will_page; }
+  if (tpage == NSStringToEID("WillT") && has_will_page) { return &will_page; }
   if (tpage == NSStringToEID("BA10T") && has_box_page) { return &box_page; }
   return 0;
 }
@@ -268,4 +270,48 @@ UTEST(standin, a_model_with_no_polygons_on_its_sides_isnt_closed) {
   Box(1);
   box_frame->vertices[0].z = 128; /* the front's first polygon, slanted off it */
   ASSERT_EQ((void*)0, (void*)StandInClosedModel(box, box_frame));
+}
+
+UTEST(standin, a_model_misses_no_pages_the_level_has) {
+  eid_t missing[STANDIN_PAGES_MAX];
+
+  Model();
+  ASSERT_EQ(0, StandInMissingPages(model, Probe, missing));
+}
+
+UTEST(standin, a_model_misses_the_pages_the_level_hasnt) {
+  eid_t missing[STANDIN_PAGES_MAX];
+
+  Model();
+  has_box_page = 0;
+  ASSERT_EQ(1, StandInMissingPages(model, Probe, missing));
+  ASSERT_EQ(NSStringToEID("BA10T"), missing[0]);
+}
+
+UTEST(standin, a_missing_page_is_named_once_however_many_polygons_use_it) {
+  eid_t missing[STANDIN_PAGES_MAX];
+
+  Model();
+  model->texinfo_count += sizeof(tgeo_texinfo) / sizeof(uint32_t); /* past, on WillT too, is one of them */
+  has_will_page = 0;
+  has_box_page = 0;
+  ASSERT_EQ(2, StandInMissingPages(model, Probe, missing));
+  ASSERT_EQ(NSStringToEID("WillT"), missing[0]);
+  ASSERT_EQ(NSStringToEID("BA10T"), missing[1]);
+}
+
+UTEST(standin, a_model_missing_more_pages_than_it_can_borrow_misses_too_many) {
+  eid_t missing[STANDIN_PAGES_MAX];
+  tgeo_texinfo *infos;
+  char name[6];
+  int i;
+
+  memset(model_words, 0, sizeof(model_words));
+  infos = (tgeo_texinfo*)model->texinfos;
+  for (i=0;i<=STANDIN_PAGES_MAX;i++) {
+    sprintf(name, "Pag%dT", i);
+    Textured((uint8_t*)&infos[i], name);
+  }
+  model->texinfo_count = (STANDIN_PAGES_MAX+1) * sizeof(tgeo_texinfo) / sizeof(uint32_t);
+  ASSERT_EQ(-1, StandInMissingPages(model, Probe, missing));
 }

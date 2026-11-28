@@ -26,6 +26,10 @@ extern int StandInIsCrash(const player_model *model);
 typedef nsd_pte *(*standin_probe)(eid_t tpage);
 
 extern int StandInLinkTextures(tgeo_header *header, standin_probe probe);
+
+#define STANDIN_PAGES_MAX 8 /* texture pages a model can borrow */
+
+extern int StandInMissingPages(tgeo_header *header, standin_probe probe, eid_t missing[STANDIN_PAGES_MAX]);
 extern void StandInDrawBothSides(tgeo_header *header);
 extern entry *StandInClosedModel(entry *model, const svtx_frame *frame);
 

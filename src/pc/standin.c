@@ -234,3 +234,5 @@ entry *StandInClosedModel(entry *model, const svtx_frame *frame) {
   closed->item_offsets[2] += extra*sizeof(tgeo_polygon);
   return closed;
 }
+
+int StandInMissingPages(tgeo_header *header, standin_probe probe, eid_t missing[STANDIN_PAGES_MAX]) { return -1; }
