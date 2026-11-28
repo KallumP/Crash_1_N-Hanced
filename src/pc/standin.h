@@ -55,10 +55,7 @@ extern int32_t StandInFloorY(const svtx_frame *model, int32_t model_scale);
 extern gool_sprite_anim *StandInSpriteAnim(uint8_t *anims, size_t size, int idx);
 extern int StandInModelAnims(uint8_t *pages, size_t size, eid_t model, eid_t *anims, int most);
 
-#define STANDIN_NOT_BROWSING -1
-#define STANDIN_BROWSE_MAX   64 /* animations a model's browsed through */
-
-extern int StandInBrowseStep(int current, int step, int count);
+#define STANDIN_ANIMS_MAX 64 /* animations kept of a model's, for its moves */
 
 /* what crash is doing, from his animation, for a character to do too */
 #define STANDIN_MOVE_IDLE  0
@@ -76,7 +73,5 @@ extern int StandInMoveFrame(int move, int crash_frame, int crash_count, int coun
 struct _gool_object;
 extern int StandInDraw(entry *crash_anim, int crash_frame, void *ot, struct _gool_object *obj);
 extern void StandInForgetLevel(void);
-extern void StandInBrowse(int step);
-extern int StandInBrowseText(char *text, size_t size);
 
 #endif /* _PC_STANDIN_H_ */

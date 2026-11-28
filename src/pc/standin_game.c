@@ -30,9 +30,8 @@ typedef struct {
   tpage *pages[STANDIN_PAGES_MAX]; /* the model's texture pages, from its level */
   nsd_pte page_ptes[STANDIN_PAGES_MAX]; /* each found by its own, in a slot of a level without it */
   int page_count;
-  entry *browse[STANDIN_BROWSE_MAX]; /* every animation drawn with its model in its level */
-  int browse_count;
-  int browsing;          /* the one shown, or STANDIN_NOT_BROWSING for its first frame */
+  entry *anims[STANDIN_ANIMS_MAX]; /* every animation drawn with its model in its level, for its moves */
+  int anim_count;
 } stand_in;
 
 static stand_in stand_ins[SETTINGS_PLAYER_COUNT];
@@ -67,14 +66,13 @@ static void Forget(stand_in *s) {
   GiveBackSlots(s);
   for (i=0;i<s->page_count;i++)
     free(s->pages[i]);
-  for (i=0;i<s->browse_count;i++)
-    free(s->browse[i]);
+  for (i=0;i<s->anim_count;i++)
+    free(s->anims[i]);
   free(s->code);
   free(s->anim);
   free(s->model);
   free(s->linked);
   memset(s, 0, sizeof(*s));
-  s->browsing = STANDIN_NOT_BROWSING;
 }
 
 static svtx_frame *FirstFrame(entry *anim) {
@@ -134,18 +132,18 @@ static void ReadSprite(stand_in *s, const player_model *model, uint8_t *pages, s
 }
 
 /* each animation drawn with its model, its frames finding the linked model as the chosen one's do */
-static void ReadBrowse(stand_in *s, uint8_t *pages, size_t size) {
-  eid_t names[STANDIN_BROWSE_MAX];
+static void ReadAnims(stand_in *s, uint8_t *pages, size_t size) {
+  eid_t names[STANDIN_ANIMS_MAX];
   entry *anim;
   int i, j, count;
 
-  count = StandInModelAnims(pages, size, s->model->eid, names, STANDIN_BROWSE_MAX);
+  count = StandInModelAnims(pages, size, s->model->eid, names, STANDIN_ANIMS_MAX);
   for (i=0;i<count;i++) {
     if (!(anim = BorrowEntry(pages, size, names[i]))) { continue; }
     BorrowItemsToPointers(anim);
     for (j=0;j<anim->item_count;j++)
       ((svtx_frame*)anim->items[j])->tgeo = (eid_t)&s->pte;
-    s->browse[s->browse_count++] = anim;
+    s->anims[s->anim_count++] = anim;
   }
 }
 
@@ -167,7 +165,7 @@ static void Read(stand_in *s, const player_model *model) {
   }
   if (s->model) {
     ReadPages(s, pages, size);
-    ReadBrowse(s, pages, size);
+    ReadAnims(s, pages, size);
   }
   free(pages);
   if (s->model)
@@ -280,11 +278,11 @@ static int32_t ModelScaleY(entry *tgeo) {
   return ((tgeo_header*)tgeo->items[0])->scale_y;
 }
 
-static entry *Browsed(stand_in *s, eid_t name) {
+static entry *Anim(stand_in *s, eid_t name) {
   int i;
 
-  for (i=0;i<s->browse_count;i++) {
-    if (s->browse[i]->eid == name) { return s->browse[i]; }
+  for (i=0;i<s->anim_count;i++) {
+    if (s->anims[i]->eid == name) { return s->anims[i]; }
   }
   return 0;
 }
@@ -297,22 +295,17 @@ static entry *MoveAnim(stand_in *s, int move) {
   SDL_strlcpy(model, NSEIDToString(s->model->eid), sizeof(model));
   name = StandInCharacterAnim(model, move);
   if (!name) { return 0; }
-  return Browsed(s, NSStringToEID((char*)name));
+  return Anim(s, NSStringToEID((char*)name));
 }
 
 /*
- * the animation shown and its frame: the one browsed to, playing; else the character's for
- * crash's move (StandInMoveFrame); else the chosen one's first frame
+ * the animation shown and its frame: the character's for crash's move (StandInMoveFrame), or
+ * else the chosen one's first frame
  */
 static entry *ShownAnim(stand_in *s, entry *crash_anim, int crash_frame, svtx_frame **frame) {
   entry *anim;
   int move;
 
-  if (s->browsing != STANDIN_NOT_BROWSING) {
-    anim = s->browse[s->browsing];
-    *frame = (svtx_frame*)anim->items[frames_elapsed % anim->item_count];
-    return anim;
-  }
   move = StandInCrashMove(NSEIDToString(crash_anim->eid));
   if ((anim = MoveAnim(s, move))) {
     *frame = (svtx_frame*)anim->items[StandInMoveFrame(move, crash_frame, crash_anim->item_count, anim->item_count,
@@ -326,25 +319,6 @@ static entry *ShownAnim(stand_in *s, entry *crash_anim, int crash_frame, svtx_fr
 /* on the floor where crash, standing, would be */
 static void StandOnFloor(stand_in *s, svtx_frame *frame) {
   frame->y = StandInFloorY(frame, ModelScaleY(s->linked));
-}
-
-/* player 1's model steps to its next (step 1) or previous (step -1) animation */
-void StandInBrowse(int step) {
-  stand_in *s;
-
-  s = &stand_ins[COOP_PLAYER_ONE];
-  if (!s->linked) { return; }
-  s->browsing = StandInBrowseStep(s->browsing, step, s->browse_count);
-}
-
-/* the animation player 1's model is browsed to, and which of how many; 0 if he isn't browsing */
-int StandInBrowseText(char *text, size_t size) {
-  stand_in *s;
-
-  s = &stand_ins[COOP_PLAYER_ONE];
-  if (!s->linked || s->browsing == STANDIN_NOT_BROWSING) { return 0; }
-  return snprintf(text, size, "anim  %s %2d/%d", NSEIDToString(s->browse[s->browsing]->eid),
-    s->browsing + 1, s->browse_count);
 }
 
 /* the player drawn as his model, standing where crash would, doing what crash is if it can; 0 if he's crash, or it can't be drawn here */

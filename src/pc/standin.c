@@ -401,13 +401,6 @@ int StandInModelAnims(uint8_t *pages, size_t size, eid_t model, eid_t *anims, in
   return count;
 }
 
-/* the animation after (step 1) or before (step -1) current, of count, wrapping round */
-int StandInBrowseStep(int current, int step, int count) {
-  if (count <= 0) { return STANDIN_NOT_BROWSING; }
-  if (current == STANDIN_NOT_BROWSING) { return step > 0 ? 0 : count - 1; }
-  return (current + step + count) % count;
-}
-
 typedef struct {
   const char *prefix; /* of the animation's name */
   int move;
@@ -443,7 +436,7 @@ typedef struct {
   const char *anims[STANDIN_MOVE_COUNT]; /* idle, run, jump, fall, spin, death */
 } character_moves;
 
-/* each picked by eye with the animation browser (f9, f10) */
+/* each picked by eye, playing a model's animations in turn */
 static const character_moves characters[] = {
   { "Pin1G", { "PiG3V", "PiG2V", "PiF2V", "PiF2V", "PiG3V", "PiF2V" } }, /* pinstripe */
 };

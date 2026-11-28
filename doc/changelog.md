@@ -8,7 +8,6 @@
 - each player can look like another model from the game instead of Crash, a character, creature or crate, picked under Model in the launcher's customization popup; it doesn't animate yet
 - a player can look like a pickup too: a wumpa fruit, which spins, an extra life, a Tawna, N. Brio or Cortex token, a gem of any colour, or the key
 - a player's model stands on the floor where Crash would, rather than floating or sinking
-- with player 1 drawn as another model, F10 and F9 play each of its animations in turn, named in the top right corner
 - a player drawn as Pinstripe animates: he plays his own animations as Crash stands, runs, jumps, falls, spins and dies
 
 ### Fixed
