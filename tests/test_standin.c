@@ -495,6 +495,6 @@ UTEST(standin, a_model_of_another_scale_stands_where_his_feet_are_by_its_own_sca
 
 UTEST(standin, a_models_height_is_rounded_to_the_nearest) {
   TwoVertexFrame(stand_in_frame, 128, 10, 90);
-  /* -122 * 4800 / 7200 is -81.33: -81 */
-  ASSERT_EQ(-81 + 128 - 10, StandInFloorY(stand_in_frame, 7200));
+  /* -50 * 4800 / 7200 is -33.33: -33 */
+  ASSERT_EQ(-33 + 128 - 10, StandInFloorY(stand_in_frame, 7200));
 }
