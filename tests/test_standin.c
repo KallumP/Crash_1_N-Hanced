@@ -471,9 +471,8 @@ UTEST(standin, no_animation_is_found_past_one_that_cant_be_walked) {
   ASSERT_EQ((void*)0, (void*)StandInSpriteAnim(anims, anims_size, 3));
 }
 
-/* frames of two vertices each: lows and highs */
-static uint32_t crash_words[16], stand_in_words[16];
-static svtx_frame *crash_frame = (svtx_frame*)crash_words;
+/* a frame of two vertices: its low and its high */
+static uint32_t stand_in_words[16];
 static svtx_frame *stand_in_frame = (svtx_frame*)stand_in_words;
 
 static void TwoVertexFrame(svtx_frame *frame, int32_t y, uint8_t low, uint8_t high) {
@@ -484,20 +483,18 @@ static void TwoVertexFrame(svtx_frame *frame, int32_t y, uint8_t low, uint8_t hi
   frame->vertices[1].y = low;
 }
 
-UTEST(standin, a_model_of_crashs_scale_stands_where_his_lowest_point_is) {
-  TwoVertexFrame(crash_frame, 100, 30, 200);
+UTEST(standin, a_model_of_crashs_scale_stands_where_his_feet_are_as_he_stands) {
   TwoVertexFrame(stand_in_frame, 128, 10, 90);
-  ASSERT_EQ(120, StandInFloorY(stand_in_frame, 3200, crash_frame, 3200));
+  ASSERT_EQ(STANDIN_CRASH_FEET_Y + 128 - 10, StandInFloorY(stand_in_frame, STANDIN_CRASH_SCALE));
 }
 
-UTEST(standin, a_model_of_another_scale_stands_where_his_lowest_point_is_by_its_own_scale) {
-  TwoVertexFrame(crash_frame, 100, 30, 200); /* low: 2 of crash's units, 6400 */
+UTEST(standin, a_model_of_another_scale_stands_where_his_feet_are_by_its_own_scale) {
   TwoVertexFrame(stand_in_frame, 128, 10, 90);
-  ASSERT_EQ(119, StandInFloorY(stand_in_frame, 6400, crash_frame, 3200)); /* low: 1 of its units */
+  ASSERT_EQ(STANDIN_CRASH_FEET_Y*2 + 128 - 10, StandInFloorY(stand_in_frame, STANDIN_CRASH_SCALE/2));
 }
 
 UTEST(standin, a_models_height_is_rounded_to_the_nearest) {
-  TwoVertexFrame(crash_frame, 100, 30, 200); /* low: 2 of crash's units, 6400 */
   TwoVertexFrame(stand_in_frame, 128, 10, 90);
-  ASSERT_EQ(119, StandInFloorY(stand_in_frame, 9600, crash_frame, 3200)); /* 2/3 of its units, rounded: 1 */
+  /* -122 * 4800 / 7200 is -81.33: -81 */
+  ASSERT_EQ(-81 + 128 - 10, StandInFloorY(stand_in_frame, 7200));
 }

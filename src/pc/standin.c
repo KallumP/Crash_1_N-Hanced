@@ -352,14 +352,4 @@ static int64_t RoundedDiv(int64_t a, int64_t b) {
   return (a + b/2) / b;
 }
 
-/*
- * the frame height that puts the model's lowest point where crash's is: a vertex is
- * (frame y - 128 + its y) units up, each unit its model's scale
- */
-int32_t StandInFloorY(const svtx_frame *model, int32_t model_scale, const svtx_frame *crash, int32_t crash_scale) {
-  int64_t crash_low;
-
-  if (!model_scale || !model->length || !crash->length) { return model->y; }
-  crash_low = (int64_t)(crash->y - 128 + LowestY(crash)) * crash_scale;
-  return (int32_t)RoundedDiv(crash_low, model_scale) + 128 - LowestY(model);
-}
+int32_t StandInFloorY(const svtx_frame *model, int32_t model_scale) { return model->y; }

@@ -44,7 +44,11 @@ extern int StandInLinkTextures(tgeo_header *header, standin_probe probe);
 extern int StandInMissingPages(tgeo_header *header, standin_probe probe, eid_t missing[STANDIN_PAGES_MAX]);
 extern void StandInDrawBothSides(tgeo_header *header);
 extern entry *StandInClosedModel(entry *model, const svtx_frame *frame);
-extern int32_t StandInFloorY(const svtx_frame *model, int32_t model_scale, const svtx_frame *crash, int32_t crash_scale);
+/* where crash's feet are as he stands (his idle's lowest point), and the scale of his model's units */
+#define STANDIN_CRASH_FEET_Y -122
+#define STANDIN_CRASH_SCALE  4800
+
+extern int32_t StandInFloorY(const svtx_frame *model, int32_t model_scale);
 extern gool_sprite_anim *StandInSpriteAnim(uint8_t *anims, size_t size, int idx);
 
 struct _gool_object;
