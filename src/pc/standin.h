@@ -60,6 +60,17 @@ extern int StandInModelAnims(uint8_t *pages, size_t size, eid_t model, eid_t *an
 
 extern int StandInBrowseStep(int current, int step, int count);
 
+/* what crash is doing, from his animation, for a character to do too */
+#define STANDIN_MOVE_IDLE  0
+#define STANDIN_MOVE_RUN   1
+#define STANDIN_MOVE_JUMP  2
+#define STANDIN_MOVE_FALL  3
+#define STANDIN_MOVE_SPIN  4
+#define STANDIN_MOVE_DEATH 5
+#define STANDIN_MOVE_COUNT 6
+
+extern int StandInCrashMove(eid_t crash_anim);
+
 struct _gool_object;
 extern int StandInDraw(void *ot, struct _gool_object *obj);
 extern void StandInForgetLevel(void);

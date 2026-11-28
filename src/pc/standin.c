@@ -407,3 +407,5 @@ int StandInBrowseStep(int current, int step, int count) {
   if (current == STANDIN_NOT_BROWSING) { return step > 0 ? 0 : count - 1; }
   return (current + step + count) % count;
 }
+
+int StandInCrashMove(eid_t crash_anim) { return -1; }

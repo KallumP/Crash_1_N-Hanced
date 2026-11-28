@@ -588,3 +588,33 @@ UTEST(standin, browsing_starts_at_the_first_going_forward_and_the_last_going_bac
 UTEST(standin, a_model_with_no_animations_isnt_browsed) {
   ASSERT_EQ(STANDIN_NOT_BROWSING, StandInBrowseStep(STANDIN_NOT_BROWSING, 1, 0));
 }
+
+static int CrashMove(char *anim) {
+  return StandInCrashMove(NSStringToEID(anim));
+}
+
+UTEST(standin, crash_runs_jumps_falls_and_spins_by_his_animation) {
+  ASSERT_EQ(STANDIN_MOVE_RUN, CrashMove("WiWaV"));
+  ASSERT_EQ(STANDIN_MOVE_JUMP, CrashMove("WiJuV"));
+  ASSERT_EQ(STANDIN_MOVE_JUMP, CrashMove("WiJSV"));
+  ASSERT_EQ(STANDIN_MOVE_FALL, CrashMove("WiF1V"));
+  ASSERT_EQ(STANDIN_MOVE_FALL, CrashMove("WiF2V"));
+  ASSERT_EQ(STANDIN_MOVE_SPIN, CrashMove("WiBlV"));
+  ASSERT_EQ(STANDIN_MOVE_SPIN, CrashMove("WiGSV"));
+}
+
+UTEST(standin, crash_dies_in_his_death_animations_and_models) {
+  ASSERT_EQ(STANDIN_MOVE_DEATH, CrashMove("WiD1V"));
+  ASSERT_EQ(STANDIN_MOVE_DEATH, CrashMove("WiDPV"));
+  ASSERT_EQ(STANDIN_MOVE_DEATH, CrashMove("WF10V")); /* burnt */
+  ASSERT_EQ(STANDIN_MOVE_DEATH, CrashMove("WT20V"));
+  ASSERT_EQ(STANDIN_MOVE_DEATH, CrashMove("WW30V")); /* drowned */
+  ASSERT_EQ(STANDIN_MOVE_DEATH, CrashMove("Ww10V"));
+  ASSERT_EQ(STANDIN_MOVE_DEATH, CrashMove("WS10V"));
+}
+
+UTEST(standin, crash_is_idle_in_any_other_animation) {
+  ASSERT_EQ(STANDIN_MOVE_IDLE, CrashMove("WiS1V"));
+  ASSERT_EQ(STANDIN_MOVE_IDLE, CrashMove("WiI3V"));
+  ASSERT_EQ(STANDIN_MOVE_IDLE, CrashMove("WiK2V"));
+}
