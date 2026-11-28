@@ -29,7 +29,6 @@ speed run mode
 
 
 local multiplayer
-- hog levels: at the start, p2 should just spin until p1 climbs on (he runs in on his own, where the hog used to)
 - Split screen, so neither player walks out of view
 - way to assign a controller to a player (if you want p1 on keyboard, and p2 on controller 1)
 - side level custom rules, or is it fine as it is

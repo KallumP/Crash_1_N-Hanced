@@ -4,7 +4,7 @@
 
 ### Added
 
-- in two player mode, Hog Wild and Whole Hog have no hog: player one rides on player two's shoulders, and player two runs beneath him in his own colours
+- in two player mode, Hog Wild and Whole Hog have no hog: player one rides on player two's shoulders, and player two runs beneath him in his own colours. At the start player two spins until player one climbs on
 
 ### Fixed
 
