@@ -48,7 +48,7 @@ extern int32_t StandInFloorY(const svtx_frame *model, int32_t model_scale, const
 extern gool_sprite_anim *StandInSpriteAnim(uint8_t *anims, size_t size, int idx);
 
 struct _gool_object;
-extern int StandInDraw(void *ot, struct _gool_object *obj);
+extern int StandInDraw(svtx_frame *crash, void *ot, struct _gool_object *obj);
 extern void StandInForgetLevel(void);
 
 #endif /* _PC_STANDIN_H_ */
