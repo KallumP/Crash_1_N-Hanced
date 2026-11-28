@@ -45,6 +45,14 @@ const model_choice model_list[] = {
   { PICKUPS,    "Tawna token",          "FruiC#5@09" },
   { PICKUPS,    "N. Brio token",        "FruiC#4@15" },
   { PICKUPS,    "Cortex token",         "FruiC#3@1d" },
+  { PICKUPS,    "Clear gem",            "Gc10V@03" },
+  { PICKUPS,    "Blue gem",             "Ge10V@03" },
+  { PICKUPS,    "Red gem",              "Ge20V@14" },
+  { PICKUPS,    "Orange gem",           "Ge30V@0f" },
+  { PICKUPS,    "Purple gem",           "Ge40V@13" },
+  { PICKUPS,    "Green gem",            "Ge50V@0c" },
+  { PICKUPS,    "Yellow gem",           "Ge60V@12" },
+  { PICKUPS,    "Key",                  "Gk10V@24" },
 };
 const int model_list_count = sizeof(model_list) / sizeof(model_list[0]);
 
