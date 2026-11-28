@@ -112,5 +112,7 @@ int RideRunFrame(int hog_frame_idx, int hog_frame_count, int run_frame_count) {
 }
 
 uint32_t RideSeatShare(int stage, int frame_idx, int frame_count) {
-  return 0;
+  if (stage == RIDE_STANDING_BY) { return 0; }
+  if (stage == RIDE_RIDING || frame_count < 2) { return RIDE_SEATED; }
+  return (frame_idx * RIDE_SEATED) / (frame_count - 1);
 }
