@@ -536,10 +536,11 @@ void StandInAnimName(const char *anim, char name[STANDIN_NAME_LENGTH+1]) {
 }
 
 /* how many of its count of frames it plays, from first; all of them if it doesn't say */
-int StandInAnimFrames(const char *anim, int count, int *first) {
+int StandInAnimFrames(const char *anim, int count, int *first, int *step) {
   const char *frames;
   int last;
 
+  *step = 1;
   *first = 0;
   frames = strchr(anim, FRAMES_SEPARATOR);
   if (!frames || SDL_sscanf(frames + 1, "%d-%d", first, &last) != 2 || *first < 0 || *first >= count) {
