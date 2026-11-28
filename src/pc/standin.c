@@ -462,4 +462,22 @@ int StandInMoveFrame(int move, int crash_frame, int crash_count, int count, uint
   return (crash_frame * count) / crash_count;
 }
 
-int StandInModelSize(const char *model) { return 0; }
+typedef struct {
+  const char *model;
+  int percent;
+} model_size;
+
+/* models too big for a player as they are */
+static const model_size model_sizes[] = {
+  { "KS1xG", 40 }, /* koala kong, a boss: 3.8 times crash's height */
+};
+
+/* the size a model is drawn at, as a percentage of its own */
+int StandInModelSize(const char *model) {
+  size_t i;
+
+  for (i=0;i<sizeof(model_sizes)/sizeof(model_sizes[0]);i++) {
+    if (SDL_strcmp(model_sizes[i].model, model) == 0) { return model_sizes[i].percent; }
+  }
+  return 100;
+}
