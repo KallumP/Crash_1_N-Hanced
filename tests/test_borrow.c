@@ -107,3 +107,91 @@ UTEST(borrow, an_entry_with_no_items_isnt_borrowed) {
   Entry(Page(1, ENTRY_PAGE), 0x800, "WiK1V");
   ASSERT_EQ((void*)0, (void*)BorrowEntry(pages, sizeof(pages), NSStringToEID("WiK1V")));
 }
+
+static tpage *TexturePage(int idx, char *name) {
+  tpage *tp;
+
+  tp = (tpage*)Page(idx, TEXTURE_PAGE);
+  tp->eid = NSStringToEID(name);
+  return tp;
+}
+
+UTEST(borrow, a_texture_page_is_found_by_name_in_a_levels_pages) {
+  Pages();
+  TexturePage(1, "WillT");
+  ASSERT_EQ((void*)&pages[PAGE_SIZE], (void*)BorrowFindTexturePage(pages, sizeof(pages), NSStringToEID("WillT")));
+}
+
+UTEST(borrow, a_texture_page_not_in_the_pages_isnt_found) {
+  Pages();
+  TexturePage(1, "WillT");
+  ASSERT_EQ((void*)0, (void*)BorrowFindTexturePage(pages, sizeof(pages), NSStringToEID("BA10T")));
+}
+
+UTEST(borrow, only_texture_pages_are_found_as_texture_pages) {
+  Pages();
+  ((tpage*)&pages[PAGE_SIZE])->eid = NSStringToEID("WillT"); /* an entry page whose pgid reads as the name */
+  ASSERT_EQ((void*)0, (void*)BorrowFindTexturePage(pages, sizeof(pages), NSStringToEID("WillT")));
+}
+
+UTEST(borrow, a_texture_page_cut_short_isnt_found) {
+  Pages();
+  TexturePage(1, "WillT");
+  ASSERT_EQ((void*)0, (void*)BorrowFindTexturePage(pages, PAGE_SIZE + 0x200, NSStringToEID("WillT")));
+}
+
+#define SLOTS 4
+#define SLOT_LOADED 20
+
+static page_struct slots[SLOTS];
+static nsd_pte borrowed_pte;
+static tpage *will_page;
+
+static void Slots(int free_slot) {
+  int i;
+
+  memset(slots, 0, sizeof(slots));
+  memset(&borrowed_pte, 0, sizeof(borrowed_pte));
+  for (i=0;i<SLOTS;i++) {
+    slots[i].state = i == free_slot ? BORROW_TEXTURE_SLOT_FREE : SLOT_LOADED;
+    slots[i].eid = NSStringToEID("BA10T");
+  }
+  Pages();
+  will_page = TexturePage(1, "WillT");
+}
+
+UTEST(borrow, a_borrowed_texture_page_takes_a_free_slot) {
+  Slots(2);
+  ASSERT_EQ(2, BorrowTextureSlot(slots, SLOTS, will_page, &borrowed_pte));
+  ASSERT_EQ(NSStringToEID("WillT"), slots[2].eid);
+  ASSERT_EQ((void*)will_page, (void*)slots[2].page);
+}
+
+UTEST(borrow, a_borrowed_texture_page_takes_the_lowest_free_slot) {
+  Slots(1);
+  slots[3].state = BORROW_TEXTURE_SLOT_FREE;
+  ASSERT_EQ(1, BorrowTextureSlot(slots, SLOTS, will_page, &borrowed_pte));
+}
+
+UTEST(borrow, a_borrowed_texture_page_takes_no_slot_in_use) {
+  Slots(-1);
+  ASSERT_EQ(-1, BorrowTextureSlot(slots, SLOTS, will_page, &borrowed_pte));
+  ASSERT_EQ(NSStringToEID("BA10T"), slots[0].eid);
+}
+
+UTEST(borrow, a_borrowed_texture_slot_is_one_the_games_allocator_never_takes) {
+  Slots(0);
+  BorrowTextureSlot(slots, SLOTS, will_page, &borrowed_pte);
+  ASSERT_EQ(BORROW_TEXTURE_SLOT_STATE, slots[0].state);
+  ASSERT_NE(BORROW_TEXTURE_SLOT_FREE, slots[0].state);
+  ASSERT_NE(20, slots[0].state);
+  ASSERT_NE(21, slots[0].state);
+}
+
+UTEST(borrow, a_borrowed_texture_page_is_found_by_its_page_table_entry) {
+  Slots(0);
+  BorrowTextureSlot(slots, SLOTS, will_page, &borrowed_pte);
+  ASSERT_EQ(NSStringToEID("WillT"), borrowed_pte.eid);
+  ASSERT_EQ((void*)will_page, (void*)borrowed_pte.entry);
+  ASSERT_EQ((void*)&borrowed_pte, (void*)slots[0].pte);
+}

@@ -234,3 +234,28 @@ entry *StandInClosedModel(entry *model, const svtx_frame *frame) {
   closed->item_offsets[2] += extra*sizeof(tgeo_polygon);
   return closed;
 }
+
+static int Named(const eid_t *names, int count, eid_t name) {
+  int i;
+
+  for (i=0;i<count;i++) {
+    if (names[i] == name) { return 1; }
+  }
+  return 0;
+}
+
+/* how many there are, each once; -1 for more than a model can borrow */
+int StandInMissingPages(tgeo_header *header, standin_probe probe, eid_t missing[STANDIN_PAGES_MAX]) {
+  tgeo_texinfo *info;
+  uint32_t *at, word;
+  int count;
+
+  count = 0;
+  EACH_INFO(header, at, word) {
+    info = (tgeo_texinfo*)at;
+    if (!NamesItsPage(info) || probe(info->tpage) || Named(missing, count, info->tpage)) { continue; }
+    if (count == STANDIN_PAGES_MAX) { return -1; }
+    missing[count++] = info->tpage;
+  }
+  return count;
+}

@@ -61,3 +61,38 @@ void BorrowItemsToPointers(entry *en) {
   for (i=0;i<en->item_count;i++)
     en->items[i] = (uint8_t*)en + en->item_offsets[i];
 }
+
+tpage *BorrowFindTexturePage(uint8_t *pages, size_t size, eid_t eid) {
+  tpage *tp;
+  size_t at;
+
+  for (at=0;at+PAGE_SIZE<=size;at+=PAGE_SIZE) {
+    tp = (tpage*)&pages[at];
+    if (tp->magic == MAGIC_PAGE && tp->type == TEXTURE_PAGE_TYPE && tp->eid == eid) { return tp; }
+  }
+  return 0;
+}
+
+static int LowestFreeSlot(page_struct *slots, int count) {
+  int i;
+
+  for (i=0;i<count;i++) {
+    if (slots[i].state == BORROW_TEXTURE_SLOT_FREE) { return i; }
+  }
+  return -1;
+}
+
+/* the slot it's put in, found through pte as the level's own pages are through theirs; -1 if none is free */
+int BorrowTextureSlot(page_struct *slots, int count, tpage *tp, nsd_pte *pte) {
+  int idx;
+
+  idx = LowestFreeSlot(slots, count);
+  if (idx < 0) { return -1; }
+  pte->entry = (entry*)tp;
+  pte->eid = tp->eid;
+  slots[idx].state = BORROW_TEXTURE_SLOT_STATE;
+  slots[idx].eid = tp->eid;
+  slots[idx].page = (page*)tp;
+  slots[idx].pte = pte;
+  return idx;
+}
