@@ -362,4 +362,41 @@ int32_t StandInFloorY(const svtx_frame *model, int32_t model_scale) {
   return (int32_t)RoundedDiv((int64_t)STANDIN_CRASH_FEET_Y * STANDIN_CRASH_SCALE, model_scale) + 128 - LowestY(model);
 }
 
-int StandInModelAnims(uint8_t *pages, size_t size, eid_t model, eid_t *anims, int most) { return 0; }
+#define TEXTURE_PAGE_TYPE 1
+
+static int IsAnim(const entry *en) {
+  return en->magic == MAGIC_ENTRY && en->item_count > 0
+    && (en->type == STANDIN_ANIM_TYPE || en->type == STANDIN_COLOURED_ANIM_TYPE);
+}
+
+/* whether the animation at offset in the page draws its first frame with model */
+static int DrawsWith(const page *pg, uint32_t offset, eid_t model) {
+  const entry *en;
+  uint32_t frame_at;
+
+  if (offset + sizeof(entry) + sizeof(uint32_t) > PAGE_SIZE) { return 0; }
+  en = (const entry*)((const uint8_t*)pg + offset);
+  if (!IsAnim(en)) { return 0; }
+  frame_at = offset + en->item_offsets[0];
+  if (frame_at + sizeof(svtx_frame) > PAGE_SIZE) { return 0; }
+  return ((const svtx_frame*)((const uint8_t*)pg + frame_at))->tgeo == model;
+}
+
+/* the animations in a level's pages drawn with model, in the order found, up to most */
+int StandInModelAnims(uint8_t *pages, size_t size, eid_t model, eid_t *anims, int most) {
+  const page *pg;
+  size_t at;
+  uint32_t i;
+  int count;
+
+  count = 0;
+  for (at=0;at+PAGE_SIZE<=size;at+=PAGE_SIZE) {
+    pg = (const page*)&pages[at];
+    if (pg->magic != MAGIC_PAGE || pg->type == TEXTURE_PAGE_TYPE) { continue; }
+    for (i=0;i<pg->entry_count && i<PAGE_ENTRIES_MAX && count<most;i++) {
+      if (DrawsWith(pg, pg->entry_offsets[i], model))
+        anims[count++] = ((const entry*)((const uint8_t*)pg + pg->entry_offsets[i]))->eid;
+    }
+  }
+  return count;
+}

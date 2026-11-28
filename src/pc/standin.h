@@ -17,6 +17,8 @@
 #define STANDIN_CODE_SUFFIX 'C' /* an object's code entry: FruiC */
 #define STANDIN_NO_SPRITE   -1
 #define STANDIN_SPRITE_MAX  99
+#define STANDIN_ANIM_TYPE   1  /* an animation's entry type */
+#define STANDIN_COLOURED_ANIM_TYPE 20 /* one whose vertices have colours, not normals (gems); its frames lay out the same */
 
 /* or a sprite: one of an object's animations, named by its code entry (FruiC#0@09, a wumpa) */
 typedef struct {
