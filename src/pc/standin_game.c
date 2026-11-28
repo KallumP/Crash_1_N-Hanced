@@ -374,35 +374,19 @@ static int MoveRun(stand_in *s, int move, entry *run[STANDIN_RUN_MAX], int first
 static entry *ShownAnim(stand_in *s, entry *crash_anim, int crash_frame, svtx_frame **frame) {
   entry *anim, *run[STANDIN_RUN_MAX];
   int firsts[STANDIN_RUN_MAX], steps[STANDIN_RUN_MAX], counts[STANDIN_RUN_MAX];
+  char model[STANDIN_NAME_LENGTH+1];
   int move, length, at, step;
 
   move = StandInCrashMove(NSEIDToString(crash_anim->eid));
   if ((length = MoveRun(s, move, run, firsts, steps, counts))) {
-    at = StandInMoveFrame(move, crash_frame, crash_anim->item_count, counts, length, frames_elapsed, &step);
+    SDL_strlcpy(model, NSEIDToString(s->model->eid), sizeof(model));
+    at = StandInMoveFrame(StandInTimedMove(model, move), crash_frame, crash_anim->item_count, counts, length,
+      frames_elapsed, &step);
     *frame = (svtx_frame*)run[step]->items[firsts[step] + steps[step]*at];
     return run[step];
   }
   *frame = FirstFrame(s->anim);
   return s->anim;
-}
-
-/* player 1's model steps to its next (step 1) or previous (step -1) animation */
-void StandInBrowse(int step) {
-  stand_in *s;
-
-  s = &stand_ins[COOP_PLAYER_ONE];
-  if (!s->linked) { return; }
-  s->browsing = StandInBrowseStep(s->browsing, step, s->anim_count);
-}
-
-/* the animation player 1's model is browsed to, and which of how many; 0 if he isn't browsing */
-int StandInBrowseText(char *text, size_t size) {
-  stand_in *s;
-
-  s = &stand_ins[COOP_PLAYER_ONE];
-  if (!s->linked || s->browsing == STANDIN_NOT_BROWSING) { return 0; }
-  return snprintf(text, size, "anim  %s %2d/%d", NSEIDToString(s->anims[s->browsing]->eid),
-    s->browsing + 1, s->anim_count);
 }
 
 static void DrawShown(stand_in *s, entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
