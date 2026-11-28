@@ -67,3 +67,6 @@ const char *ModelListName(const player_model *model, char code[STANDIN_VALUE_MAX
   StandInFormatModel(model, code);
   return code;
 }
+
+int ModelListHeadings(const char *headings[MODEL_LIST_HEADINGS_MAX]) { return 0; }
+int ModelListHeadingOf(const player_model *model, const char *headings[], int count) { return -1; }
