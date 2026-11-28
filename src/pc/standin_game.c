@@ -11,6 +11,7 @@
 #include "formats/svtx.h"
 
 extern ns_struct ns;
+extern page_struct texture_pages[NS_TEXTURE_PAGE_COUNT];
 
 typedef struct {
   player_model read_for; /* the setting it was borrowed for */
@@ -20,11 +21,43 @@ typedef struct {
   entry *linked;         /* the model, its textures linked to this level's pages; 0 if it hasn't them all */
   int link_tried;        /* in this level */
   nsd_pte pte;           /* the anim's frames find the linked model by it */
+  tpage *pages[STANDIN_PAGES_MAX]; /* the model's texture pages, from its level */
+  nsd_pte page_ptes[STANDIN_PAGES_MAX]; /* each found by its own, in a slot of a level without it */
+  int page_count;
 } stand_in;
 
 static stand_in stand_ins[SETTINGS_PLAYER_COUNT];
 
+static int IsBorrowedSlot(page_struct *slot) {
+  return slot->state == BORROW_TEXTURE_SLOT_STATE;
+}
+
+static int HoldsPageOf(page_struct *slot, stand_in *s) {
+  int i;
+
+  for (i=0;i<s->page_count;i++) {
+    if (slot->page == (page*)s->pages[i]) { return 1; }
+  }
+  return 0;
+}
+
+/* its pages are about to be freed, so no slot may show them */
+static void GiveBackSlots(stand_in *s) {
+  int i;
+
+  for (i=0;i<NS_TEXTURE_PAGE_COUNT;i++) {
+    if (!IsBorrowedSlot(&texture_pages[i]) || !HoldsPageOf(&texture_pages[i], s)) { continue; }
+    texture_pages[i].state = BORROW_TEXTURE_SLOT_FREE;
+    texture_pages[i].eid = EID_NONE;
+  }
+}
+
 static void Forget(stand_in *s) {
+  int i;
+
+  GiveBackSlots(s);
+  for (i=0;i<s->page_count;i++)
+    free(s->pages[i]);
   free(s->anim);
   free(s->model);
   free(s->linked);
@@ -45,6 +78,24 @@ static void Close(stand_in *s) {
   s->model = closed;
 }
 
+static nsd_pte *NoPage(eid_t tpage) {
+  return 0;
+}
+
+/* copies of every texture page it names, for a level that hasn't them */
+static void ReadPages(stand_in *s, uint8_t *pages, size_t size) {
+  eid_t names[STANDIN_PAGES_MAX];
+  tpage *found;
+  int i, count;
+
+  count = StandInMissingPages((tgeo_header*)((uint8_t*)s->model + s->model->item_offsets[0]), NoPage, names);
+  for (i=0;i<count;i++) {
+    found = BorrowFindTexturePage(pages, size, names[i]);
+    if (!found || !(s->pages[s->page_count] = (tpage*)malloc(PAGE_SIZE))) { continue; }
+    memcpy(s->pages[s->page_count++], found, PAGE_SIZE);
+  }
+}
+
 static void Read(stand_in *s, const player_model *model) {
   uint8_t *pages;
   size_t size;
@@ -56,6 +107,8 @@ static void Read(stand_in *s, const player_model *model) {
     BorrowItemsToPointers(s->anim);
     s->model = BorrowEntry(pages, size, FirstFrame(s->anim)->tgeo);
   }
+  if (s->model)
+    ReadPages(s, pages, size);
   free(pages);
   if (s->model)
     Close(s);
@@ -77,11 +130,40 @@ static stand_in *Borrowed(int player_idx) {
   return s;
 }
 
+/* the level's own page, or one a player's model has already borrowed into it */
 static nsd_pte *Probe(eid_t tpage) {
   nsd_pte *pte;
+  int i;
 
   pte = NSProbeSafe(tpage);
-  return ISERRORCODE(pte) ? 0 : pte;
+  if (!ISERRORCODE(pte)) { return pte; }
+  for (i=0;i<NS_TEXTURE_PAGE_COUNT;i++) {
+    if (IsBorrowedSlot(&texture_pages[i]) && texture_pages[i].eid == tpage) { return texture_pages[i].pte; }
+  }
+  return 0;
+}
+
+static int BorrowPage(stand_in *s, eid_t name) {
+  int i;
+
+  for (i=0;i<s->page_count;i++) {
+    if (s->pages[i]->eid != name) { continue; }
+    return BorrowTextureSlot(texture_pages, NS_TEXTURE_PAGE_COUNT, s->pages[i], &s->page_ptes[i]) >= 0;
+  }
+  return 0;
+}
+
+/* into free slots; 0 if any can't be: no copy of it, or no slot free */
+static int BorrowMissingPages(stand_in *s, tgeo_header *header) {
+  eid_t missing[STANDIN_PAGES_MAX];
+  int i, count;
+
+  count = StandInMissingPages(header, Probe, missing);
+  if (count < 0) { return 0; }
+  for (i=0;i<count;i++) {
+    if (!BorrowPage(s, missing[i])) { return 0; }
+  }
+  return 1;
 }
 
 static void Link(stand_in *s) {
@@ -90,7 +172,8 @@ static void Link(stand_in *s) {
   linked = BorrowCopyEntry(s->model);
   if (!linked) { return; }
   BorrowItemsToPointers(linked);
-  if (!StandInLinkTextures((tgeo_header*)linked->items[0], Probe)) {
+  if (!BorrowMissingPages(s, (tgeo_header*)linked->items[0])
+    || !StandInLinkTextures((tgeo_header*)linked->items[0], Probe)) {
     free(linked);
     return;
   }
