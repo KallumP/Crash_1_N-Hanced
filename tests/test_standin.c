@@ -569,3 +569,22 @@ UTEST(standin, a_model_not_in_the_level_has_no_animations) {
   LevelPages();
   ASSERT_EQ(0, StandInModelAnims(level_pages, sizeof(level_pages), NSStringToEID("KS1xG"), anims, 8));
 }
+
+UTEST(standin, browsing_steps_to_the_next_and_previous_animation) {
+  ASSERT_EQ(3, StandInBrowseStep(2, 1, 5));
+  ASSERT_EQ(1, StandInBrowseStep(2, -1, 5));
+}
+
+UTEST(standin, browsing_wraps_around) {
+  ASSERT_EQ(0, StandInBrowseStep(4, 1, 5));
+  ASSERT_EQ(4, StandInBrowseStep(0, -1, 5));
+}
+
+UTEST(standin, browsing_starts_at_the_first_going_forward_and_the_last_going_back) {
+  ASSERT_EQ(0, StandInBrowseStep(STANDIN_NOT_BROWSING, 1, 5));
+  ASSERT_EQ(4, StandInBrowseStep(STANDIN_NOT_BROWSING, -1, 5));
+}
+
+UTEST(standin, a_model_with_no_animations_isnt_browsed) {
+  ASSERT_EQ(STANDIN_NOT_BROWSING, StandInBrowseStep(STANDIN_NOT_BROWSING, 1, 0));
+}

@@ -400,3 +400,5 @@ int StandInModelAnims(uint8_t *pages, size_t size, eid_t model, eid_t *anims, in
   }
   return count;
 }
+
+int StandInBrowseStep(int current, int step, int count) { return STANDIN_NOT_BROWSING; }
