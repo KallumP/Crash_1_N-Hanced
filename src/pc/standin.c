@@ -441,7 +441,7 @@ static const character_moves characters[] = {
   { "Pin1G", { /* pinstripe */
     { "PiG3V" }, { "PiG2V" }, { "PiF2V" }, { "PiF2V" }, { "PiG3V" }, { "PiF2V" } } },
   { "KS1xG", { /* koala kong */
-    { "KS1xV", "KS2xV", "KS3xV", "KS4xV", "KS6xV", "KS5xV", "KS7xV" },
+    { "KS1xV", "KS2xV", "KS3xV", "KS4xV", "KS5xV", "KS6xV", "KS7xV", "KS8xV" }, /* his fight's opening */
     { "KH1xV" }, { "KS3xV" }, { "KS3xV" }, { "KS6xV" }, { "KS3xV" } } },
 };
 
