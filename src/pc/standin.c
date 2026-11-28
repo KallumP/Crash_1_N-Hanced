@@ -309,4 +309,28 @@ int StandInMissingPages(tgeo_header *header, standin_probe probe, eid_t missing[
   return count;
 }
 
-gool_sprite_anim *StandInSpriteAnim(uint8_t *anims, size_t size, int idx) { return 0; }
+#define NO_SIZE 0
+
+/* how long an animation is; NO_SIZE for one of a kind whose length isn't known (fonts, text) */
+static size_t AnimSize(const gool_anim *anim, size_t room) {
+  if (anim->type == GOOL_ANIM_TYPE_VTX) { return sizeof(gool_vertex_anim); }
+  if (anim->type == GOOL_ANIM_TYPE_SPRITE) { return sizeof(gool_sprite_anim) + anim->length*sizeof(texinfo2); }
+  if (anim->type == GOOL_ANIM_TYPE_FRAG && room >= sizeof(gool_frag_anim))
+    return sizeof(gool_frag_anim) + anim->length*anim->r.frag_count*sizeof(gool_frag);
+  return NO_SIZE;
+}
+
+/* the object's idx'th animation, walking those before it; 0 if it isn't a sprite or can't be reached */
+gool_sprite_anim *StandInSpriteAnim(uint8_t *anims, size_t size, int idx) {
+  gool_anim *anim;
+  size_t at, length;
+  int i;
+
+  for (i=0, at=0;at+sizeof(gool_anim_header)<=size;i++, at+=length) {
+    anim = (gool_anim*)&anims[at];
+    length = AnimSize(anim, size - at);
+    if (length == NO_SIZE || at + length > size) { return 0; }
+    if (i == idx) { return anim->type == GOOL_ANIM_TYPE_SPRITE ? &anim->s : 0; }
+  }
+  return 0;
+}
