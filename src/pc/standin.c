@@ -442,7 +442,11 @@ static const character_moves characters[] = {
 };
 
 /* the character's animation for a move of crash's; 0 for a model with no table */
-const char *StandInCharacterAnim(const char *model, int move) {
+const char *StandInCharacterAnim(const char *model, int move, int step) {
+  return 0;
+}
+
+static const char *OldCharacterAnim(const char *model, int move) {
   size_t i;
 
   if (move < 0 || move >= STANDIN_MOVE_COUNT) { return 0; }

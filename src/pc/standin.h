@@ -67,7 +67,9 @@ extern int StandInModelAnims(uint8_t *pages, size_t size, eid_t model, eid_t *an
 #define STANDIN_MOVE_COUNT 6
 
 extern int StandInCrashMove(const char *crash_anim);
-extern const char *StandInCharacterAnim(const char *model, int move);
+#define STANDIN_RUN_MAX 8 /* animations a move plays in turn */
+
+extern const char *StandInCharacterAnim(const char *model, int move, int step);
 extern int StandInModelSize(const char *model);
 extern int StandInMoveFrame(int move, int crash_frame, int crash_count, int count, uint32_t frames);
 

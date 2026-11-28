@@ -601,16 +601,34 @@ UTEST(standin, crash_is_idle_in_any_other_animation) {
 }
 
 UTEST(standin, pinstripe_has_an_animation_for_each_move) {
-  ASSERT_STREQ("PiG3V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_IDLE));
-  ASSERT_STREQ("PiG2V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_RUN));
-  ASSERT_STREQ("PiF2V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_JUMP));
-  ASSERT_STREQ("PiF2V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_FALL));
-  ASSERT_STREQ("PiG3V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_SPIN));
-  ASSERT_STREQ("PiF2V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_DEATH));
+  ASSERT_STREQ("PiG3V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("PiG2V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("PiF2V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_JUMP, 0));
+  ASSERT_STREQ("PiF2V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_FALL, 0));
+  ASSERT_STREQ("PiG3V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_SPIN, 0));
+  ASSERT_STREQ("PiF2V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_DEATH, 0));
+  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("Pin1G", STANDIN_MOVE_IDLE, 1));
+}
+
+UTEST(standin, koala_kongs_idle_is_a_run_of_animations) {
+  static const char *idle[] = { "KS1xV", "KS2xV", "KS3xV", "KS4xV", "KS6xV", "KS5xV", "KS7xV" };
+  int i;
+
+  for (i=0;i<7;i++)
+    ASSERT_STREQ(idle[i], StandInCharacterAnim("KS1xG", STANDIN_MOVE_IDLE, i));
+  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("KS1xG", STANDIN_MOVE_IDLE, 7));
+}
+
+UTEST(standin, koala_kong_has_an_animation_for_each_other_move) {
+  ASSERT_STREQ("KH1xV", StandInCharacterAnim("KS1xG", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("KS6xV", StandInCharacterAnim("KS1xG", STANDIN_MOVE_SPIN, 0));
+  ASSERT_STREQ("KS3xV", StandInCharacterAnim("KS1xG", STANDIN_MOVE_JUMP, 0));
+  ASSERT_STREQ("KS3xV", StandInCharacterAnim("KS1xG", STANDIN_MOVE_FALL, 0));
+  ASSERT_STREQ("KS3xV", StandInCharacterAnim("KS1xG", STANDIN_MOVE_DEATH, 0));
 }
 
 UTEST(standin, a_model_with_no_table_has_no_animations_for_moves) {
-  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("KS1xG", STANDIN_MOVE_RUN));
+  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("WD10G", STANDIN_MOVE_RUN, 0));
 }
 
 UTEST(standin, a_moves_frame_follows_crashs_through_his_animation) {
