@@ -42,6 +42,7 @@ time trails
 - Show the relic list somewhere?
 
 Generic
+- show yellow outline on shadow when jumping (like crash 4)
 - play as coco, and other characters from the game (might need to import coco?)
 - increase render distance of custom levels. Maybe this comes with camera clamping. Define a rail for the camera, and then the geometry can be optimized for that rail
 - europe support
