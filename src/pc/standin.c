@@ -352,4 +352,12 @@ static int64_t RoundedDiv(int64_t a, int64_t b) {
   return (a + b/2) / b;
 }
 
-int32_t StandInFloorY(const svtx_frame *model, int32_t model_scale) { return model->y; }
+/*
+ * the frame height that puts the model's lowest point where crash's feet are as he stands: a
+ * vertex is (frame y - 128 + its y) units up, each unit its model's scale. not his lowest point
+ * frame by frame, which moves a lot as he runs
+ */
+int32_t StandInFloorY(const svtx_frame *model, int32_t model_scale) {
+  if (!model_scale || !model->length) { return model->y; }
+  return (int32_t)RoundedDiv((int64_t)STANDIN_CRASH_FEET_Y * STANDIN_CRASH_SCALE, model_scale) + 128 - LowestY(model);
+}
