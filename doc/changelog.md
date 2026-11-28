@@ -5,6 +5,7 @@
 ### Added
 
 - in two player mode, player one rides on player two's shoulders in Hog Wild and Whole Hog
+- each player can look like another model from the game instead of Crash, such as a box, set by p1_model and p2_model in settings.cfg (see the settings docs); it doesn't animate yet
 
 ### Fixed
 
