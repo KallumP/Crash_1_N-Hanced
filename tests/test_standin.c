@@ -635,3 +635,18 @@ UTEST(standin, pinstripe_has_an_animation_for_each_move) {
 UTEST(standin, a_model_with_no_table_has_no_animations_for_moves) {
   ASSERT_EQ((eid_t)STANDIN_NO_ANIM, StandInCharacterAnim(NSStringToEID("KS1xG"), STANDIN_MOVE_RUN));
 }
+
+UTEST(standin, a_moves_frame_follows_crashs_through_his_animation) {
+  ASSERT_EQ(0, StandInMoveFrame(0, 10, 24));
+  ASSERT_EQ(12, StandInMoveFrame(5, 10, 24));
+  ASSERT_EQ(21, StandInMoveFrame(9, 10, 24));
+}
+
+UTEST(standin, a_shorter_moves_frame_follows_crashs_too) {
+  ASSERT_EQ(3, StandInMoveFrame(5, 10, 7));
+  ASSERT_EQ(6, StandInMoveFrame(9, 10, 7));
+}
+
+UTEST(standin, a_moves_frame_is_its_first_for_an_animation_of_none) {
+  ASSERT_EQ(0, StandInMoveFrame(3, 0, 7));
+}

@@ -460,3 +460,5 @@ eid_t StandInCharacterAnim(eid_t model, int move) {
   }
   return STANDIN_NO_ANIM;
 }
+
+int StandInMoveFrame(int crash_frame, int crash_count, int count) { return 0; }
