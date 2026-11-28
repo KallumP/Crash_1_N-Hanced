@@ -27,4 +27,8 @@ typedef nsd_pte *(*standin_probe)(eid_t tpage);
 extern int StandInLinkTextures(tgeo_header *header, standin_probe probe);
 extern void StandInDrawBothSides(tgeo_header *header);
 
+struct _gool_object;
+extern int StandInDraw(void *ot, struct _gool_object *obj);
+extern void StandInForgetLevel(void);
+
 #endif /* _PC_STANDIN_H_ */
