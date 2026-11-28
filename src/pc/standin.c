@@ -49,6 +49,14 @@ int StandInParseModel(const char *value, player_model *model) {
   return 1;
 }
 
+/* the setting's value, as StandInParseModel reads it */
+void StandInFormatModel(const player_model *model, char value[STANDIN_VALUE_MAX]) {
+  if (StandInIsCrash(model))
+    SDL_snprintf(value, STANDIN_VALUE_MAX, "crash");
+  else
+    SDL_snprintf(value, STANDIN_VALUE_MAX, "%s%c%02x", model->anim, LEVEL_SEPARATOR, model->lid);
+}
+
 int StandInIsCrash(const player_model *model) {
   return model->anim[0] == 0;
 }

@@ -3,12 +3,13 @@
 
 #include "pc/settings.h"
 
-/* a player's colours being chosen in the launcher's popup: a copy, given to
+/* a player's model and colours being chosen in the launcher's popup: a copy, given to
    the player only on Done, so a save or reload meanwhile can't take them */
 typedef struct {
   int player_idx;
   int colour_idx; /* which colour the picker is for */
   crash_outfit outfit;
+  player_model model;
 } outfit_edit;
 
 extern void OutfitEditOpen(outfit_edit *edit, const pc_settings *s, int player_idx, int colour_idx);

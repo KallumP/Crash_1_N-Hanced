@@ -69,3 +69,36 @@ UTEST(outfit_edit, floats_beyond_the_pickers_range_are_clamped) {
 
   ASSERT_EQ((uint32_t)0xFF00FF, ColourFromFloats(rgb));
 }
+
+UTEST(outfit_edit, it_starts_from_the_players_model) {
+  pc_settings s;
+  outfit_edit edit;
+
+  SettingsReset(&s);
+  StandInParseModel("PinSV@08", &s.models[1]);
+  OutfitEditOpen(&edit, &s, 1, OUTFIT_COLOUR_FUR);
+  ASSERT_STREQ("PinSV", edit.model.anim);
+  ASSERT_EQ(0x8u, edit.model.lid);
+}
+
+UTEST(outfit_edit, the_players_model_stays_as_it_was_while_editing) {
+  pc_settings s;
+  outfit_edit edit;
+
+  SettingsReset(&s);
+  OutfitEditOpen(&edit, &s, 0, OUTFIT_COLOUR_FUR);
+  StandInParseModel("PinSV@08", &edit.model);
+  ASSERT_TRUE(StandInIsCrash(&s.models[0]));
+}
+
+UTEST(outfit_edit, done_gives_the_player_the_chosen_model) {
+  pc_settings s;
+  outfit_edit edit;
+
+  SettingsReset(&s);
+  OutfitEditOpen(&edit, &s, 1, OUTFIT_COLOUR_FUR);
+  StandInParseModel("PinSV@08", &edit.model);
+  OutfitEditDone(&edit, &s);
+  ASSERT_STREQ("PinSV", s.models[1].anim);
+  ASSERT_TRUE(StandInIsCrash(&s.models[0]));
+}

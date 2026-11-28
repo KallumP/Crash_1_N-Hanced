@@ -13,6 +13,7 @@
 #include "levels_section.h"
 #include "paths.h"
 #include "outfit_edit.h"
+#include "model_list.h"
 
 #define NUMBER_WIDTH 160.0f
 #define SLIDER_WIDTH 320.0f
@@ -267,6 +268,31 @@ static int ClickedOutfitSwatch(crash_outfit *outfit) {
   return clicked;
 }
 
+static int IsNewGroup(int idx) {
+  return idx == 0 || SDL_strcmp(model_list[idx].group, model_list[idx-1].group) != 0;
+}
+
+static void DrawModelListRow(int idx, int current) {
+  if (IsNewGroup(idx) && model_list[idx].group[0])
+    igTextDisabled("%s", model_list[idx].group);
+  if (igSelectable_Bool(model_list[idx].name, current == idx, 0, (ImVec2){ 0, 0 }))
+    StandInParseModel(model_list[idx].value, &popup_edit.model);
+}
+
+static void DrawModelChoice(void) {
+  char code[STANDIN_VALUE_MAX];
+  int i, current;
+
+  current = ModelListFind(&popup_edit.model);
+  igSetNextItemWidth(PRESET_WIDTH);
+  if (igBeginCombo("Model", ModelListName(&popup_edit.model, code), 0)) {
+    for (i=0;i<model_list_count;i++)
+      DrawModelListRow(i, current);
+    igEndCombo();
+  }
+  DrawTooltip("What this player looks like. He still plays as Crash, and other models don't animate.");
+}
+
 static void DrawPresetChoice(void) {
   crash_outfit *outfit;
   int i, current;
@@ -334,12 +360,16 @@ static void DrawOutfitButtons(void) {
   }
 }
 
+/* colours are crash's only */
 static void DrawOutfitPopup(const char *title) {
   if (!igBeginPopupModal(title, 0, ImGuiWindowFlags_AlwaysAutoResize)) { return; }
+  DrawModelChoice();
+  igBeginDisabled(!StandInIsCrash(&popup_edit.model));
   DrawPresetChoice();
   DrawColourList();
   igSameLine(0, -1);
   DrawColourPicker();
+  igEndDisabled();
   igSeparator();
   DrawOutfitButtons();
   igEndPopup();
@@ -350,16 +380,26 @@ static void OpenOutfitPopup(const char *title, int player_idx, int colour_idx) {
   igOpenPopup_Str(title, 0);
 }
 
-static void DrawOutfit(const char *label, int player_idx) {
+/* crash's colours, or the name of the model he's drawn as instead */
+static void DrawOutfitSummary(const char *label, int player_idx) {
+  char code[STANDIN_VALUE_MAX];
   int clicked;
 
-  BeginFieldRow(label, "The colours this player's Crash is drawn in.");
-  igPushID_Str(label);
+  if (!StandInIsCrash(&settings.models[player_idx])) {
+    igTextUnformatted(ModelListName(&settings.models[player_idx], code), 0);
+    return;
+  }
   clicked = ClickedOutfitSwatch(&settings.outfits[player_idx]);
   if (clicked != NO_COLOUR) { OpenOutfitPopup(label, player_idx, clicked); }
+}
+
+static void DrawOutfit(const char *label, int player_idx) {
+  BeginFieldRow(label, "What this player looks like: Crash in colours of your own, or another model from the game.");
+  igPushID_Str(label);
+  DrawOutfitSummary(label, player_idx);
   igSameLine(0, -1);
   if (igSmallButton("Edit")) { OpenOutfitPopup(label, player_idx, OUTFIT_COLOUR_FUR); }
-  DrawTooltip("Choose this player's colours.");
+  DrawTooltip("Choose this player's model and colours.");
   DrawOutfitPopup(label);
   igPopID();
 }

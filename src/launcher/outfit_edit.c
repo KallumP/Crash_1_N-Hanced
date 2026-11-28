@@ -4,10 +4,12 @@ void OutfitEditOpen(outfit_edit *edit, const pc_settings *s, int player_idx, int
   edit->player_idx = player_idx;
   edit->colour_idx = colour_idx;
   edit->outfit = s->outfits[player_idx];
+  edit->model = s->models[player_idx];
 }
 
 void OutfitEditDone(const outfit_edit *edit, pc_settings *s) {
   s->outfits[edit->player_idx] = edit->outfit;
+  s->models[edit->player_idx] = edit->model;
 }
 
 static float ChannelToFloat(uint32_t colour, int shift) {
