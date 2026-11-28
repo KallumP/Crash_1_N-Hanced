@@ -1031,6 +1031,10 @@ int GfxCalcObjectMatrices(svtx_frame *frame, tgeo_header *t_header,
 
 //----- (80018964) --------------------------------------------------------
 void GfxTransformSvtx(svtx_frame *frame, void *ot, gool_object *obj) {
+  GfxTransformSvtxInOutfit(frame, ot, obj, CoopPlayerOutfit(obj));
+}
+
+void GfxTransformSvtxInOutfit(svtx_frame *frame, void *ot, gool_object *obj, const crash_outfit *outfit) {
   entry *tgeo; // $s2
   tgeo_header *header; // $s3
   tgeo_polygon *polys;
@@ -1043,7 +1047,7 @@ void GfxTransformSvtx(svtx_frame *frame, void *ot, gool_object *obj) {
   res = GfxCalcObjectMatrices(frame, header, obj, 1, 0);
   if (res) {
     prims_tail = GLGetPrimsTail();
-    params.outfit = CoopPlayerOutfit(obj);
+    params.outfit = outfit;
     SwTransformSvtx(
       frame,
       ot,

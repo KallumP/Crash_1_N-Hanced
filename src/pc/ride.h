@@ -4,6 +4,7 @@
 #include "common.h"
 #include "formats/svtx.h"
 #include "formats/tgeo.h"
+#include "gool.h"
 
 /*
  * in co-op on the hog levels player two takes the hog's place: player one's
@@ -30,5 +31,7 @@
 extern int RideRiderFrame(const svtx_frame *ridden, const tgeo_polygon *polys, uint32_t poly_count,
   svtx_frame *rider);
 extern int RideMountFrame(const svtx_frame *standing, uint32_t phase, svtx_frame *mount);
+
+extern int RideDraw(entry *svtx, int frame_idx, void *ot, gool_object *obj);
 
 #endif /* _PC_RIDE_H_ */

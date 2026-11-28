@@ -36,13 +36,15 @@ int CoopFloorBelow(vec *trans) {
   return found.floor_nodes_y != NO_FLOOR || found.solid_nodes_y != NO_FLOOR;
 }
 
-const crash_outfit *CoopPlayerOutfit(gool_object *obj) {
+const crash_outfit *CoopOutfitOf(int player_idx) {
   const crash_outfit *outfit;
-  int player_idx;
 
-  player_idx = CoopPlayerIndex(obj);
   if (player_idx == COOP_NOT_A_PLAYER || !CoopLevelShowsOutfits(ns.ldat->lid)) { return 0; }
   outfit = &game_settings.outfits[player_idx];
   if (OutfitIsCrashsOwn(outfit)) { return 0; }
   return outfit;
+}
+
+const crash_outfit *CoopPlayerOutfit(gool_object *obj) {
+  return CoopOutfitOf(CoopPlayerIndex(obj));
 }
