@@ -408,4 +408,34 @@ int StandInBrowseStep(int current, int step, int count) {
   return (current + step + count) % count;
 }
 
-int StandInCrashMove(eid_t crash_anim) { return -1; }
+typedef struct {
+  const char *prefix; /* of the animation's name */
+  int move;
+} crash_move;
+
+/* his animations by name: WiS (standing) and WiI (looking round at the start) are idle, as is anything not here */
+static const crash_move crash_moves[] = {
+  { "WiWaV", STANDIN_MOVE_RUN },
+  { "WiJuV", STANDIN_MOVE_JUMP },
+  { "WiJSV", STANDIN_MOVE_JUMP },
+  { "WiF",   STANDIN_MOVE_FALL },
+  { "WiBlV", STANDIN_MOVE_SPIN },
+  { "WiGSV", STANDIN_MOVE_SPIN }, /* a spin's end */
+  { "WiD",   STANDIN_MOVE_DEATH },
+  { "WF",    STANDIN_MOVE_DEATH }, /* his deaths drawn with other models: burnt, drowned and so on */
+  { "WT",    STANDIN_MOVE_DEATH },
+  { "WW",    STANDIN_MOVE_DEATH },
+  { "Ww",    STANDIN_MOVE_DEATH },
+  { "WS",    STANDIN_MOVE_DEATH },
+};
+
+int StandInCrashMove(eid_t crash_anim) {
+  const char *name;
+  size_t i;
+
+  name = NSEIDToString(crash_anim);
+  for (i=0;i<sizeof(crash_moves)/sizeof(crash_moves[0]);i++) {
+    if (SDL_strncmp(name, crash_moves[i].prefix, strlen(crash_moves[i].prefix)) == 0) { return crash_moves[i].move; }
+  }
+  return STANDIN_MOVE_IDLE;
+}
