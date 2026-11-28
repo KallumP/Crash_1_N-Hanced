@@ -107,3 +107,35 @@ UTEST(borrow, an_entry_with_no_items_isnt_borrowed) {
   Entry(Page(1, ENTRY_PAGE), 0x800, "WiK1V");
   ASSERT_EQ((void*)0, (void*)BorrowEntry(pages, sizeof(pages), NSStringToEID("WiK1V")));
 }
+
+static tpage *TexturePage(int idx, char *name) {
+  tpage *tp;
+
+  tp = (tpage*)Page(idx, TEXTURE_PAGE);
+  tp->eid = NSStringToEID(name);
+  return tp;
+}
+
+UTEST(borrow, a_texture_page_is_found_by_name_in_a_levels_pages) {
+  Pages();
+  TexturePage(1, "WillT");
+  ASSERT_EQ((void*)&pages[PAGE_SIZE], (void*)BorrowFindTexturePage(pages, sizeof(pages), NSStringToEID("WillT")));
+}
+
+UTEST(borrow, a_texture_page_not_in_the_pages_isnt_found) {
+  Pages();
+  TexturePage(1, "WillT");
+  ASSERT_EQ((void*)0, (void*)BorrowFindTexturePage(pages, sizeof(pages), NSStringToEID("BA10T")));
+}
+
+UTEST(borrow, only_texture_pages_are_found_as_texture_pages) {
+  Pages();
+  ((tpage*)&pages[PAGE_SIZE])->eid = NSStringToEID("WillT"); /* an entry page whose pgid reads as the name */
+  ASSERT_EQ((void*)0, (void*)BorrowFindTexturePage(pages, sizeof(pages), NSStringToEID("WillT")));
+}
+
+UTEST(borrow, a_texture_page_cut_short_isnt_found) {
+  Pages();
+  TexturePage(1, "WillT");
+  ASSERT_EQ((void*)0, (void*)BorrowFindTexturePage(pages, PAGE_SIZE + 0x200, NSStringToEID("WillT")));
+}

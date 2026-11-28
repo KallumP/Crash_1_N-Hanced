@@ -14,6 +14,7 @@ extern entry *BorrowFindEntry(uint8_t *pages, size_t size, eid_t eid);
 extern entry *BorrowEntry(uint8_t *pages, size_t size, eid_t eid);
 extern entry *BorrowCopyEntry(entry *en);
 extern void BorrowItemsToPointers(entry *en);
+extern tpage *BorrowFindTexturePage(uint8_t *pages, size_t size, eid_t eid);
 
 extern uint8_t *BorrowLevelPages(uint32_t lid, size_t *size);
 

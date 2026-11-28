@@ -61,3 +61,5 @@ void BorrowItemsToPointers(entry *en) {
   for (i=0;i<en->item_count;i++)
     en->items[i] = (uint8_t*)en + en->item_offsets[i];
 }
+
+tpage *BorrowFindTexturePage(uint8_t *pages, size_t size, eid_t eid) { return 0; }
