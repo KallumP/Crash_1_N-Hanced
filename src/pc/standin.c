@@ -361,3 +361,5 @@ int32_t StandInFloorY(const svtx_frame *model, int32_t model_scale) {
   if (!model_scale || !model->length) { return model->y; }
   return (int32_t)RoundedDiv((int64_t)STANDIN_CRASH_FEET_Y * STANDIN_CRASH_SCALE, model_scale) + 128 - LowestY(model);
 }
+
+int StandInModelAnims(uint8_t *pages, size_t size, eid_t model, eid_t *anims, int most) { return 0; }
