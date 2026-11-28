@@ -461,4 +461,8 @@ eid_t StandInCharacterAnim(eid_t model, int move) {
   return STANDIN_NO_ANIM;
 }
 
-int StandInMoveFrame(int crash_frame, int crash_count, int count) { return 0; }
+/* as far through its count of frames as crash is through his */
+int StandInMoveFrame(int crash_frame, int crash_count, int count) {
+  if (crash_count <= 0 || count <= 0) { return 0; }
+  return (crash_frame * count) / crash_count;
+}
