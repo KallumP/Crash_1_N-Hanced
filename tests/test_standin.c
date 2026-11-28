@@ -498,3 +498,139 @@ UTEST(standin, a_models_height_is_rounded_to_the_nearest) {
   /* -50 * 4800 / 7200 is -33.33: -33 */
   ASSERT_EQ(-33 + 128 - 10, StandInFloorY(stand_in_frame, 7200));
 }
+
+/* a level's pages: animations drawn with Pinstripe's model and others, and a code entry */
+#define LEVEL_PAGES 2
+#define ANIM_TYPE 1
+#define COLOURED_ANIM_TYPE 20
+#define CODE_TYPE 11
+
+static uint8_t level_pages[LEVEL_PAGES * PAGE_SIZE];
+
+static page *LevelPage(int idx) {
+  page *pg;
+
+  pg = (page*)&level_pages[idx * PAGE_SIZE];
+  pg->magic = MAGIC_PAGE;
+  pg->type = 0;
+  return pg;
+}
+
+/* an entry of one item, a frame drawn with model */
+static void LevelEntry(page *pg, uint32_t offset, char *name, int type, char *model) {
+  entry *en;
+  svtx_frame *frame;
+
+  pg->entry_offsets[pg->entry_count++] = offset;
+  en = (entry*)((uint8_t*)pg + offset);
+  en->magic = MAGIC_ENTRY;
+  en->eid = NSStringToEID(name);
+  en->type = type;
+  en->item_count = 1;
+  en->item_offsets[0] = sizeof(entry) + 2*sizeof(uint32_t);
+  en->item_offsets[1] = en->item_offsets[0] + sizeof(svtx_frame);
+  frame = (svtx_frame*)((uint8_t*)en + en->item_offsets[0]);
+  frame->tgeo = NSStringToEID(model);
+}
+
+static void LevelPages() {
+  page *pg;
+
+  memset(level_pages, 0, sizeof(level_pages));
+  pg = LevelPage(0);
+  LevelEntry(pg, 0x100, "PinSV", ANIM_TYPE, "Pin1G");
+  LevelEntry(pg, 0x400, "Cr19V", ANIM_TYPE, "Cr19G");
+  LevelEntry(pg, 0x700, "PinsC", CODE_TYPE, "Pin1G"); /* not an animation, whatever it holds */
+  pg = LevelPage(1);
+  LevelEntry(pg, 0x100, "PiL1V", ANIM_TYPE, "Pin1G");
+  LevelEntry(pg, 0x400, "PiGlV", COLOURED_ANIM_TYPE, "Pin1G");
+}
+
+UTEST(standin, a_models_animations_are_those_drawn_with_it_in_its_level) {
+  eid_t anims[8];
+
+  LevelPages();
+  ASSERT_EQ(3, StandInModelAnims(level_pages, sizeof(level_pages), NSStringToEID("Pin1G"), anims, 8));
+  ASSERT_EQ(NSStringToEID("PinSV"), anims[0]);
+  ASSERT_EQ(NSStringToEID("PiL1V"), anims[1]);
+  ASSERT_EQ(NSStringToEID("PiGlV"), anims[2]);
+}
+
+UTEST(standin, a_model_has_no_more_animations_than_asked_for) {
+  eid_t anims[8];
+
+  LevelPages();
+  ASSERT_EQ(2, StandInModelAnims(level_pages, sizeof(level_pages), NSStringToEID("Pin1G"), anims, 2));
+}
+
+UTEST(standin, a_model_not_in_the_level_has_no_animations) {
+  eid_t anims[8];
+
+  LevelPages();
+  ASSERT_EQ(0, StandInModelAnims(level_pages, sizeof(level_pages), NSStringToEID("KS1xG"), anims, 8));
+}
+
+static int CrashMove(char *anim) {
+  return StandInCrashMove(anim);
+}
+
+UTEST(standin, crash_runs_jumps_falls_and_spins_by_his_animation) {
+  ASSERT_EQ(STANDIN_MOVE_RUN, CrashMove("WiWaV"));
+  ASSERT_EQ(STANDIN_MOVE_JUMP, CrashMove("WiJuV"));
+  ASSERT_EQ(STANDIN_MOVE_JUMP, CrashMove("WiJSV"));
+  ASSERT_EQ(STANDIN_MOVE_FALL, CrashMove("WiF1V"));
+  ASSERT_EQ(STANDIN_MOVE_FALL, CrashMove("WiF2V"));
+  ASSERT_EQ(STANDIN_MOVE_SPIN, CrashMove("WiBlV"));
+  ASSERT_EQ(STANDIN_MOVE_SPIN, CrashMove("WiGSV"));
+}
+
+UTEST(standin, crash_dies_in_his_death_animations_and_models) {
+  ASSERT_EQ(STANDIN_MOVE_DEATH, CrashMove("WiD1V"));
+  ASSERT_EQ(STANDIN_MOVE_DEATH, CrashMove("WiDPV"));
+  ASSERT_EQ(STANDIN_MOVE_DEATH, CrashMove("WF10V")); /* burnt */
+  ASSERT_EQ(STANDIN_MOVE_DEATH, CrashMove("WT20V"));
+  ASSERT_EQ(STANDIN_MOVE_DEATH, CrashMove("WW30V")); /* drowned */
+  ASSERT_EQ(STANDIN_MOVE_DEATH, CrashMove("Ww10V"));
+  ASSERT_EQ(STANDIN_MOVE_DEATH, CrashMove("WS10V"));
+}
+
+UTEST(standin, crash_is_idle_in_any_other_animation) {
+  ASSERT_EQ(STANDIN_MOVE_IDLE, CrashMove("WiS1V"));
+  ASSERT_EQ(STANDIN_MOVE_IDLE, CrashMove("WiI3V"));
+  ASSERT_EQ(STANDIN_MOVE_IDLE, CrashMove("WiK2V"));
+}
+
+UTEST(standin, pinstripe_has_an_animation_for_each_move) {
+  ASSERT_STREQ("PiG3V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_IDLE));
+  ASSERT_STREQ("PiG2V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_RUN));
+  ASSERT_STREQ("PiF2V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_JUMP));
+  ASSERT_STREQ("PiF2V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_FALL));
+  ASSERT_STREQ("PiG3V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_SPIN));
+  ASSERT_STREQ("PiF2V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_DEATH));
+}
+
+UTEST(standin, a_model_with_no_table_has_no_animations_for_moves) {
+  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("KS1xG", STANDIN_MOVE_RUN));
+}
+
+UTEST(standin, a_moves_frame_follows_crashs_through_his_animation) {
+  ASSERT_EQ(0, StandInMoveFrame(STANDIN_MOVE_RUN, 0, 10, 24, 99));
+  ASSERT_EQ(12, StandInMoveFrame(STANDIN_MOVE_RUN, 5, 10, 24, 99));
+  ASSERT_EQ(21, StandInMoveFrame(STANDIN_MOVE_RUN, 9, 10, 24, 99));
+}
+
+UTEST(standin, a_shorter_moves_frame_follows_crashs_too) {
+  ASSERT_EQ(3, StandInMoveFrame(STANDIN_MOVE_SPIN, 5, 10, 7, 99));
+  ASSERT_EQ(6, StandInMoveFrame(STANDIN_MOVE_SPIN, 9, 10, 7, 99));
+}
+
+UTEST(standin, an_idle_plays_on_its_own_clock_whatever_frame_crash_holds) {
+  ASSERT_EQ(5, StandInMoveFrame(STANDIN_MOVE_IDLE, 0, 13, 24, 5));
+  ASSERT_EQ(6, StandInMoveFrame(STANDIN_MOVE_IDLE, 0, 13, 24, 6));
+  ASSERT_EQ(2, StandInMoveFrame(STANDIN_MOVE_IDLE, 0, 13, 24, 26));
+}
+
+UTEST(standin, a_moves_frame_is_its_first_for_an_animation_of_none) {
+  ASSERT_EQ(0, StandInMoveFrame(STANDIN_MOVE_RUN, 3, 0, 7, 99));
+  ASSERT_EQ(0, StandInMoveFrame(STANDIN_MOVE_IDLE, 3, 13, 0, 99));
+}

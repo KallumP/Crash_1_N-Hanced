@@ -17,6 +17,8 @@
 #define STANDIN_CODE_SUFFIX 'C' /* an object's code entry: FruiC */
 #define STANDIN_NO_SPRITE   -1
 #define STANDIN_SPRITE_MAX  99
+#define STANDIN_ANIM_TYPE   1  /* an animation's entry type */
+#define STANDIN_COLOURED_ANIM_TYPE 20 /* one whose vertices have colours, not normals (gems); its frames lay out the same */
 
 /* or a sprite: one of an object's animations, named by its code entry (FruiC#0@09, a wumpa) */
 typedef struct {
@@ -51,9 +53,25 @@ extern entry *StandInClosedModel(entry *model, const svtx_frame *frame);
 
 extern int32_t StandInFloorY(const svtx_frame *model, int32_t model_scale);
 extern gool_sprite_anim *StandInSpriteAnim(uint8_t *anims, size_t size, int idx);
+extern int StandInModelAnims(uint8_t *pages, size_t size, eid_t model, eid_t *anims, int most);
+
+#define STANDIN_ANIMS_MAX 64 /* animations kept of a model's, for its moves */
+
+/* what crash is doing, from his animation, for a character to do too */
+#define STANDIN_MOVE_IDLE  0
+#define STANDIN_MOVE_RUN   1
+#define STANDIN_MOVE_JUMP  2
+#define STANDIN_MOVE_FALL  3
+#define STANDIN_MOVE_SPIN  4
+#define STANDIN_MOVE_DEATH 5
+#define STANDIN_MOVE_COUNT 6
+
+extern int StandInCrashMove(const char *crash_anim);
+extern const char *StandInCharacterAnim(const char *model, int move);
+extern int StandInMoveFrame(int move, int crash_frame, int crash_count, int count, uint32_t frames);
 
 struct _gool_object;
-extern int StandInDraw(void *ot, struct _gool_object *obj);
+extern int StandInDraw(entry *crash_anim, int crash_frame, void *ot, struct _gool_object *obj);
 extern void StandInForgetLevel(void);
 
 #endif /* _PC_STANDIN_H_ */

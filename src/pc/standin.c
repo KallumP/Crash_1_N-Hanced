@@ -361,3 +361,103 @@ int32_t StandInFloorY(const svtx_frame *model, int32_t model_scale) {
   if (!model_scale || !model->length) { return model->y; }
   return (int32_t)RoundedDiv((int64_t)STANDIN_CRASH_FEET_Y * STANDIN_CRASH_SCALE, model_scale) + 128 - LowestY(model);
 }
+
+#define TEXTURE_PAGE_TYPE 1
+
+static int IsAnim(const entry *en) {
+  return en->magic == MAGIC_ENTRY && en->item_count > 0
+    && (en->type == STANDIN_ANIM_TYPE || en->type == STANDIN_COLOURED_ANIM_TYPE);
+}
+
+/* whether the animation at offset in the page draws its first frame with model */
+static int DrawsWith(const page *pg, uint32_t offset, eid_t model) {
+  const entry *en;
+  uint32_t frame_at;
+
+  if (offset + sizeof(entry) + sizeof(uint32_t) > PAGE_SIZE) { return 0; }
+  en = (const entry*)((const uint8_t*)pg + offset);
+  if (!IsAnim(en)) { return 0; }
+  frame_at = offset + en->item_offsets[0];
+  if (frame_at + sizeof(svtx_frame) > PAGE_SIZE) { return 0; }
+  return ((const svtx_frame*)((const uint8_t*)pg + frame_at))->tgeo == model;
+}
+
+/* the animations in a level's pages drawn with model, in the order found, up to most */
+int StandInModelAnims(uint8_t *pages, size_t size, eid_t model, eid_t *anims, int most) {
+  const page *pg;
+  size_t at;
+  uint32_t i;
+  int count;
+
+  count = 0;
+  for (at=0;at+PAGE_SIZE<=size;at+=PAGE_SIZE) {
+    pg = (const page*)&pages[at];
+    if (pg->magic != MAGIC_PAGE || pg->type == TEXTURE_PAGE_TYPE) { continue; }
+    for (i=0;i<pg->entry_count && i<PAGE_ENTRIES_MAX && count<most;i++) {
+      if (DrawsWith(pg, pg->entry_offsets[i], model))
+        anims[count++] = ((const entry*)((const uint8_t*)pg + pg->entry_offsets[i]))->eid;
+    }
+  }
+  return count;
+}
+
+typedef struct {
+  const char *prefix; /* of the animation's name */
+  int move;
+} crash_move;
+
+/* his animations by name: WiS (standing) and WiI (looking round at the start) are idle, as is anything not here */
+static const crash_move crash_moves[] = {
+  { "WiWaV", STANDIN_MOVE_RUN },
+  { "WiJuV", STANDIN_MOVE_JUMP },
+  { "WiJSV", STANDIN_MOVE_JUMP },
+  { "WiF",   STANDIN_MOVE_FALL },
+  { "WiBlV", STANDIN_MOVE_SPIN },
+  { "WiGSV", STANDIN_MOVE_SPIN }, /* a spin's end */
+  { "WiD",   STANDIN_MOVE_DEATH },
+  { "WF",    STANDIN_MOVE_DEATH }, /* his deaths drawn with other models: burnt, drowned and so on */
+  { "WT",    STANDIN_MOVE_DEATH },
+  { "WW",    STANDIN_MOVE_DEATH },
+  { "Ww",    STANDIN_MOVE_DEATH },
+  { "WS",    STANDIN_MOVE_DEATH },
+};
+
+int StandInCrashMove(const char *crash_anim) {
+  size_t i;
+
+  for (i=0;i<sizeof(crash_moves)/sizeof(crash_moves[0]);i++) {
+    if (SDL_strncmp(crash_anim, crash_moves[i].prefix, strlen(crash_moves[i].prefix)) == 0) { return crash_moves[i].move; }
+  }
+  return STANDIN_MOVE_IDLE;
+}
+
+typedef struct {
+  const char *model;
+  const char *anims[STANDIN_MOVE_COUNT]; /* idle, run, jump, fall, spin, death */
+} character_moves;
+
+/* each picked by eye, playing a model's animations in turn */
+static const character_moves characters[] = {
+  { "Pin1G", { "PiG3V", "PiG2V", "PiF2V", "PiF2V", "PiG3V", "PiF2V" } }, /* pinstripe */
+};
+
+/* the character's animation for a move of crash's; 0 for a model with no table */
+const char *StandInCharacterAnim(const char *model, int move) {
+  size_t i;
+
+  if (move < 0 || move >= STANDIN_MOVE_COUNT) { return 0; }
+  for (i=0;i<sizeof(characters)/sizeof(characters[0]);i++) {
+    if (SDL_strcmp(characters[i].model, model) == 0) { return characters[i].anims[move]; }
+  }
+  return 0;
+}
+
+/*
+ * as far through its count of frames as crash is through his; an idle plays on its own clock, a
+ * frame each game frame, as crash stands on one held frame
+ */
+int StandInMoveFrame(int move, int crash_frame, int crash_count, int count, uint32_t frames) {
+  if (crash_count <= 0 || count <= 0) { return 0; }
+  if (move == STANDIN_MOVE_IDLE) { return frames % count; }
+  return (crash_frame * count) / crash_count;
+}

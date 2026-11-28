@@ -1,8 +1,10 @@
 /*
  * stand-ins in the game: borrowing a player's model and drawing it. see standin.h
  */
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <SDL2/SDL.h>
 #include "standin.h"
 #include "borrow.h"
 #include "coop.h"
@@ -28,6 +30,8 @@ typedef struct {
   tpage *pages[STANDIN_PAGES_MAX]; /* the model's texture pages, from its level */
   nsd_pte page_ptes[STANDIN_PAGES_MAX]; /* each found by its own, in a slot of a level without it */
   int page_count;
+  entry *anims[STANDIN_ANIMS_MAX]; /* every animation drawn with its model in its level, for its moves */
+  int anim_count;
 } stand_in;
 
 static stand_in stand_ins[SETTINGS_PLAYER_COUNT];
@@ -62,6 +66,8 @@ static void Forget(stand_in *s) {
   GiveBackSlots(s);
   for (i=0;i<s->page_count;i++)
     free(s->pages[i]);
+  for (i=0;i<s->anim_count;i++)
+    free(s->anims[i]);
   free(s->code);
   free(s->anim);
   free(s->model);
@@ -110,7 +116,6 @@ static void KeepPage(stand_in *s, uint8_t *pages, size_t size, eid_t name) {
 }
 
 #define CODE_ANIMS_ITEM 5 /* an object's code entry's animations */
-#define COLOURED_VERTEX_TYPE 20 /* an animation whose vertices have colours, not normals (gems): its frames lay out as any other's */
 
 static void ReadSprite(stand_in *s, const player_model *model, uint8_t *pages, size_t size) {
   entry *code;
@@ -124,6 +129,22 @@ static void ReadSprite(stand_in *s, const player_model *model, uint8_t *pages, s
     code->item_offsets[CODE_ANIMS_ITEM+1] - code->item_offsets[CODE_ANIMS_ITEM], model->sprite);
   if (s->sprite)
     KeepPage(s, pages, size, s->sprite->tpage);
+}
+
+/* each animation drawn with its model, its frames finding the linked model as the chosen one's do */
+static void ReadAnims(stand_in *s, uint8_t *pages, size_t size) {
+  eid_t names[STANDIN_ANIMS_MAX];
+  entry *anim;
+  int i, j, count;
+
+  count = StandInModelAnims(pages, size, s->model->eid, names, STANDIN_ANIMS_MAX);
+  for (i=0;i<count;i++) {
+    if (!(anim = BorrowEntry(pages, size, names[i]))) { continue; }
+    BorrowItemsToPointers(anim);
+    for (j=0;j<anim->item_count;j++)
+      ((svtx_frame*)anim->items[j])->tgeo = (eid_t)&s->pte;
+    s->anims[s->anim_count++] = anim;
+  }
 }
 
 static void Read(stand_in *s, const player_model *model) {
@@ -142,8 +163,10 @@ static void Read(stand_in *s, const player_model *model) {
     BorrowItemsToPointers(s->anim);
     s->model = BorrowEntry(pages, size, FirstFrame(s->anim)->tgeo);
   }
-  if (s->model)
+  if (s->model) {
     ReadPages(s, pages, size);
+    ReadAnims(s, pages, size);
+  }
   free(pages);
   if (s->model)
     Close(s);
@@ -255,17 +278,54 @@ static int32_t ModelScaleY(entry *tgeo) {
   return ((tgeo_header*)tgeo->items[0])->scale_y;
 }
 
-/* on the floor where crash, standing, would be */
-static void StandOnFloor(stand_in *s) {
-  svtx_frame *frame;
+static entry *Anim(stand_in *s, eid_t name) {
+  int i;
 
-  frame = FirstFrame(s->anim);
+  for (i=0;i<s->anim_count;i++) {
+    if (s->anims[i]->eid == name) { return s->anims[i]; }
+  }
+  return 0;
+}
+
+/* the character's animation for what crash is doing; 0 for a model with no table */
+static entry *MoveAnim(stand_in *s, int move) {
+  char model[STANDIN_NAME_LENGTH+1];
+  const char *name;
+
+  SDL_strlcpy(model, NSEIDToString(s->model->eid), sizeof(model));
+  name = StandInCharacterAnim(model, move);
+  if (!name) { return 0; }
+  return Anim(s, NSStringToEID((char*)name));
+}
+
+/*
+ * the animation shown and its frame: the character's for crash's move (StandInMoveFrame), or
+ * else the chosen one's first frame
+ */
+static entry *ShownAnim(stand_in *s, entry *crash_anim, int crash_frame, svtx_frame **frame) {
+  entry *anim;
+  int move;
+
+  move = StandInCrashMove(NSEIDToString(crash_anim->eid));
+  if ((anim = MoveAnim(s, move))) {
+    *frame = (svtx_frame*)anim->items[StandInMoveFrame(move, crash_frame, crash_anim->item_count, anim->item_count,
+      frames_elapsed)];
+    return anim;
+  }
+  *frame = FirstFrame(s->anim);
+  return s->anim;
+}
+
+/* on the floor where crash, standing, would be */
+static void StandOnFloor(stand_in *s, svtx_frame *frame) {
   frame->y = StandInFloorY(frame, ModelScaleY(s->linked));
 }
 
-/* the player drawn as his model, standing where crash would; 0 if he's crash, or it can't be drawn here */
-int StandInDraw(void *ot, gool_object *obj) {
+/* the player drawn as his model, standing where crash would, doing what crash is if it can; 0 if he's crash, or it can't be drawn here */
+int StandInDraw(entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
   stand_in *s;
+  svtx_frame *frame;
+  entry *anim;
   int player_idx;
 
   player_idx = CoopPlayerIndex(obj);
@@ -276,10 +336,11 @@ int StandInDraw(void *ot, gool_object *obj) {
     GoolSpriteTransform(obj, s->sprite, frames_elapsed % s->sprite->length, ot);
     return 1;
   }
-  StandOnFloor(s);
-  if (s->anim->type == COLOURED_VERTEX_TYPE)
-    GfxTransformCvtx((cvtx_frame*)FirstFrame(s->anim), ot, obj);
+  anim = ShownAnim(s, crash_anim, crash_frame, &frame);
+  StandOnFloor(s, frame);
+  if (anim->type == STANDIN_COLOURED_ANIM_TYPE)
+    GfxTransformCvtx((cvtx_frame*)frame, ot, obj);
   else
-    GfxTransformSvtxInOutfit(FirstFrame(s->anim), ot, obj, 0);
+    GfxTransformSvtxInOutfit(frame, ot, obj, 0);
   return 1;
 }
