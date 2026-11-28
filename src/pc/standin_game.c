@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <SDL2/SDL.h>
 #include "standin.h"
 #include "borrow.h"
 #include "coop.h"
@@ -279,19 +280,44 @@ static int32_t ModelScaleY(entry *tgeo) {
   return ((tgeo_header*)tgeo->items[0])->scale_y;
 }
 
-/* the animation shown: the one browsed to, or else the chosen one */
-static entry *ShownAnim(stand_in *s) {
-  if (s->browsing == STANDIN_NOT_BROWSING) { return s->anim; }
-  return s->browse[s->browsing];
+static entry *Browsed(stand_in *s, eid_t name) {
+  int i;
+
+  for (i=0;i<s->browse_count;i++) {
+    if (s->browse[i]->eid == name) { return s->browse[i]; }
+  }
+  return 0;
 }
 
-/* the chosen animation's first frame, or the browsed one's frames in turn */
-static svtx_frame *ShownFrame(stand_in *s) {
+/* the character's animation for what crash is doing; 0 for a model with no table */
+static entry *MoveAnim(stand_in *s, entry *crash_anim) {
+  char model[STANDIN_NAME_LENGTH+1];
+  const char *name;
+
+  SDL_strlcpy(model, NSEIDToString(s->model->eid), sizeof(model));
+  name = StandInCharacterAnim(model, StandInCrashMove(NSEIDToString(crash_anim->eid)));
+  if (!name) { return 0; }
+  return Browsed(s, NSStringToEID((char*)name));
+}
+
+/*
+ * the animation shown and its frame: the one browsed to, playing; else the character's for
+ * crash's move, as far through as he is; else the chosen one's first frame
+ */
+static entry *ShownAnim(stand_in *s, entry *crash_anim, int crash_frame, svtx_frame **frame) {
   entry *anim;
 
-  if (s->browsing == STANDIN_NOT_BROWSING) { return FirstFrame(s->anim); }
-  anim = s->browse[s->browsing];
-  return (svtx_frame*)anim->items[frames_elapsed % anim->item_count];
+  if (s->browsing != STANDIN_NOT_BROWSING) {
+    anim = s->browse[s->browsing];
+    *frame = (svtx_frame*)anim->items[frames_elapsed % anim->item_count];
+    return anim;
+  }
+  if ((anim = MoveAnim(s, crash_anim))) {
+    *frame = (svtx_frame*)anim->items[StandInMoveFrame(crash_frame, crash_anim->item_count, anim->item_count)];
+    return anim;
+  }
+  *frame = FirstFrame(s->anim);
+  return s->anim;
 }
 
 /* on the floor where crash, standing, would be */
@@ -318,10 +344,11 @@ int StandInBrowseText(char *text, size_t size) {
     s->browsing + 1, s->browse_count);
 }
 
-/* the player drawn as his model, standing where crash would; 0 if he's crash, or it can't be drawn here */
-int StandInDraw(void *ot, gool_object *obj) {
+/* the player drawn as his model, standing where crash would, doing what crash is if it can; 0 if he's crash, or it can't be drawn here */
+int StandInDraw(entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
   stand_in *s;
   svtx_frame *frame;
+  entry *anim;
   int player_idx;
 
   player_idx = CoopPlayerIndex(obj);
@@ -332,9 +359,9 @@ int StandInDraw(void *ot, gool_object *obj) {
     GoolSpriteTransform(obj, s->sprite, frames_elapsed % s->sprite->length, ot);
     return 1;
   }
-  frame = ShownFrame(s);
+  anim = ShownAnim(s, crash_anim, crash_frame, &frame);
   StandOnFloor(s, frame);
-  if (ShownAnim(s)->type == STANDIN_COLOURED_ANIM_TYPE)
+  if (anim->type == STANDIN_COLOURED_ANIM_TYPE)
     GfxTransformCvtx((cvtx_frame*)frame, ot, obj);
   else
     GfxTransformSvtxInOutfit(frame, ot, obj, 0);
