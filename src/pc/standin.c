@@ -401,4 +401,9 @@ int StandInModelAnims(uint8_t *pages, size_t size, eid_t model, eid_t *anims, in
   return count;
 }
 
-int StandInBrowseStep(int current, int step, int count) { return STANDIN_NOT_BROWSING; }
+/* the animation after (step 1) or before (step -1) current, of count, wrapping round */
+int StandInBrowseStep(int current, int step, int count) {
+  if (count <= 0) { return STANDIN_NOT_BROWSING; }
+  if (current == STANDIN_NOT_BROWSING) { return step > 0 ? 0 : count - 1; }
+  return (current + step + count) % count;
+}
