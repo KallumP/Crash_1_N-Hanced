@@ -1,0 +1,236 @@
+#include <stdlib.h>
+#include <string.h>
+#include <SDL2/SDL.h>
+#include "standin.h"
+
+#define LEVEL_SEPARATOR '@'
+#define LEVEL_DIGITS_MAX 2
+
+static int IsNameLetter(char c) {
+  return SDL_isalnum(c) || c == '_' || c == '!';
+}
+
+static int IsAnimName(const char *name, size_t length) {
+  size_t i;
+
+  if (length != STANDIN_NAME_LENGTH || name[length-1] != STANDIN_ANIM_SUFFIX) { return 0; }
+  for (i=0;i<length;i++) {
+    if (!IsNameLetter(name[i])) { return 0; }
+  }
+  return 1;
+}
+
+static int ParseLevel(const char *digits, uint32_t *lid) {
+  char *end;
+  unsigned long value;
+
+  if (*digits == 0 || strlen(digits) > LEVEL_DIGITS_MAX || !SDL_isxdigit(digits[0])) { return 0; }
+  value = strtoul(digits, &end, 16);
+  if (*end != 0 || value == 0 || value > LID_GAMEWIN) { return 0; }
+  *lid = value;
+  return 1;
+}
+
+/* "crash", or an animation and the level it's from: "BD10V@09"; returns 0 for anything else */
+int StandInParseModel(const char *value, player_model *model) {
+  const char *separator;
+  uint32_t lid;
+
+  if (SDL_strcasecmp(value, "crash") == 0) {
+    model->anim[0] = 0;
+    model->lid = 0;
+    return 1;
+  }
+  separator = strchr(value, LEVEL_SEPARATOR);
+  if (!separator || !IsAnimName(value, separator - value) || !ParseLevel(separator + 1, &lid)) { return 0; }
+  memcpy(model->anim, value, STANDIN_NAME_LENGTH);
+  model->anim[STANDIN_NAME_LENGTH] = 0;
+  model->lid = lid;
+  return 1;
+}
+
+int StandInIsCrash(const player_model *model) {
+  return model->anim[0] == 0;
+}
+
+static int IsTextured(tgeo_texinfo *info) {
+  return info->type == 1;
+}
+
+static uint32_t InfoWords(uint32_t *at) {
+  return (IsTextured((tgeo_texinfo*)at) ? sizeof(tgeo_texinfo) : sizeof(tgeo_colinfo)) / sizeof(uint32_t);
+}
+
+/* texinfo_count is how many words they take, not how many there are */
+#define EACH_INFO(header, at, word) \
+  for (word=0, at=(uint32_t*)(header)->texinfos; word<(header)->texinfo_count; word+=InfoWords(at), at+=InfoWords(at))
+
+/* textures still name their page (odd, as names are) until they're linked */
+static int NamesItsPage(tgeo_texinfo *info) {
+  return IsTextured(info) && (info->tpage & 1);
+}
+
+static int HasEveryPage(tgeo_header *header, standin_probe probe) {
+  uint32_t *at, word;
+
+  EACH_INFO(header, at, word) {
+    if (NamesItsPage((tgeo_texinfo*)at) && !probe(((tgeo_texinfo*)at)->tpage)) { return 0; }
+  }
+  return 1;
+}
+
+/* as TgeoOnLoad does for the level's own models; 0, linking none, if the level hasn't every page */
+int StandInLinkTextures(tgeo_header *header, standin_probe probe) {
+  tgeo_texinfo *info;
+  uint32_t *at, word;
+
+  if (!HasEveryPage(header, probe)) { return 0; }
+  EACH_INFO(header, at, word) {
+    info = (tgeo_texinfo*)at;
+    if (NamesItsPage(info))
+      info->tpage = (uint32_t)probe(info->tpage);
+  }
+  return 1;
+}
+
+/* the game culls polygons facing away unless told not to, and a model it only shows from one side may have none on the other */
+void StandInDrawBothSides(tgeo_header *header) {
+  uint32_t *at, word;
+
+  EACH_INFO(header, at, word)
+    ((tgeo_colinfo*)at)->no_cull = 1;
+}
+
+#define AXES 3
+#define MODEL_ITEMS 2 /* its header, then its polygons */
+
+typedef struct {
+  int axis;
+  uint8_t open;     /* the side with no polygons */
+  uint8_t covered;  /* and the side opposite, with some */
+} box_side;
+
+static const svtx_vertex *VertexAt(const svtx_frame *frame, uint16_t offset) {
+  if (offset / sizeof(svtx_vertex) >= frame->length) { return 0; }
+  return &frame->vertices[offset / sizeof(svtx_vertex)];
+}
+
+static uint8_t Coord(const svtx_vertex *v, int axis) {
+  if (axis == 0) { return v->x; }
+  if (axis == 1) { return v->y; }
+  return v->z;
+}
+
+static int VertexOnSide(const svtx_frame *frame, uint16_t offset, int axis, uint8_t side) {
+  const svtx_vertex *v;
+
+  v = VertexAt(frame, offset);
+  return v && Coord(v, axis) == side;
+}
+
+static int PolyOnSide(const tgeo_polygon *poly, const svtx_frame *frame, int axis, uint8_t side) {
+  return VertexOnSide(frame, poly->a_idx, axis, side) && VertexOnSide(frame, poly->b_idx, axis, side)
+    && VertexOnSide(frame, poly->c_idx, axis, side);
+}
+
+static uint32_t PolysOnSide(const tgeo_polygon *polys, uint32_t count, const svtx_frame *frame, int axis, uint8_t side) {
+  uint32_t i, on;
+
+  for (i=0, on=0;i<count;i++)
+    on += PolyOnSide(&polys[i], frame, axis, side);
+  return on;
+}
+
+static void Extent(const svtx_frame *frame, int axis, uint8_t *lo, uint8_t *hi) {
+  uint32_t i;
+
+  *lo = 255;
+  *hi = 0;
+  for (i=0;i<frame->length;i++) {
+    if (Coord(&frame->vertices[i], axis) < *lo) { *lo = Coord(&frame->vertices[i], axis); }
+    if (Coord(&frame->vertices[i], axis) > *hi) { *hi = Coord(&frame->vertices[i], axis); }
+  }
+}
+
+/* a side of the model's box with no polygons, its opposite with some; 0 if there's none */
+static int OpenSide(const tgeo_polygon *polys, uint32_t count, const svtx_frame *frame, box_side *side) {
+  uint8_t lo, hi;
+  int axis;
+
+  for (axis=0;axis<AXES;axis++) {
+    Extent(frame, axis, &lo, &hi);
+    if (lo == hi) { continue; }
+    side->axis = axis;
+    side->open = lo;
+    side->covered = hi;
+    if (!PolysOnSide(polys, count, frame, axis, lo) && PolysOnSide(polys, count, frame, axis, hi)) { return 1; }
+    side->open = hi;
+    side->covered = lo;
+    if (!PolysOnSide(polys, count, frame, axis, hi) && PolysOnSide(polys, count, frame, axis, lo)) { return 1; }
+  }
+  return 0;
+}
+
+static int SameButOnAxis(const svtx_vertex *a, const svtx_vertex *b, int axis, uint8_t on) {
+  int i;
+
+  for (i=0;i<AXES;i++) {
+    if (Coord(b, i) != (i == axis ? on : Coord(a, i))) { return 0; }
+  }
+  return 1;
+}
+
+/* the vertex across the box from the one at offset, on the open side */
+static int Mirrored(const svtx_frame *frame, uint16_t offset, const box_side *side, uint16_t *mirrored) {
+  const svtx_vertex *v;
+  uint32_t i;
+
+  v = VertexAt(frame, offset);
+  for (i=0;i<frame->length;i++) {
+    if (SameButOnAxis(v, &frame->vertices[i], side->axis, side->open)) {
+      *mirrored = i * sizeof(svtx_vertex);
+      return 1;
+    }
+  }
+  return 0;
+}
+
+static int MirrorPoly(const tgeo_polygon *poly, const svtx_frame *frame, const box_side *side, tgeo_polygon *mirror) {
+  *mirror = *poly;
+  return Mirrored(frame, poly->a_idx, side, &mirror->a_idx) && Mirrored(frame, poly->b_idx, side, &mirror->b_idx)
+    && Mirrored(frame, poly->c_idx, side, &mirror->c_idx);
+}
+
+static size_t EntrySize(const entry *en) {
+  return en->item_offsets[en->item_count];
+}
+
+/*
+ * a model the camera only ever sees from some sides can have none on the others (a box has no
+ * back), so the side opposite one it has is given that one's polygons, mirrored onto it.
+ * returns a new model, its items still offsets, or 0 if it has no open side
+ */
+entry *StandInClosedModel(entry *model, const svtx_frame *frame) {
+  tgeo_header *header;
+  tgeo_polygon *polys, *added;
+  box_side side;
+  entry *closed;
+  uint32_t i, count, extra;
+
+  if (model->item_count != MODEL_ITEMS) { return 0; }
+  header = (tgeo_header*)((uint8_t*)model + model->item_offsets[0]);
+  polys = (tgeo_polygon*)((uint8_t*)model + model->item_offsets[1]);
+  count = header->poly_count;
+  if (!OpenSide(polys, count, frame, &side)) { return 0; }
+  closed = (entry*)malloc(EntrySize(model) + PolysOnSide(polys, count, frame, side.axis, side.covered)*sizeof(tgeo_polygon));
+  if (!closed) { return 0; }
+  memcpy(closed, model, EntrySize(model));
+  added = (tgeo_polygon*)((uint8_t*)closed + model->item_offsets[2]);
+  for (i=0, extra=0;i<count;i++) {
+    if (PolyOnSide(&polys[i], frame, side.axis, side.covered) && MirrorPoly(&polys[i], frame, &side, &added[extra]))
+      extra++;
+  }
+  ((tgeo_header*)((uint8_t*)closed + closed->item_offsets[0]))->poly_count += extra;
+  closed->item_offsets[2] += extra*sizeof(tgeo_polygon);
+  return closed;
+}

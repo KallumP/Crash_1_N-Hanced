@@ -1,0 +1,271 @@
+#include <stdlib.h>
+#include <string.h>
+#include "utest.h"
+#include "pc/settings.h"
+#include "pc/standin.h"
+
+UTEST(standin, each_player_is_crash_by_default) {
+  pc_settings s;
+
+  SettingsReset(&s);
+  ASSERT_TRUE(StandInIsCrash(&s.models[0]));
+  ASSERT_TRUE(StandInIsCrash(&s.models[1]));
+}
+
+UTEST(standin, a_players_model_is_an_animation_at_a_level) {
+  pc_settings s;
+
+  SettingsReset(&s);
+  ASSERT_EQ(1, SettingsParseLine("p2_model = BD10V@09", &s));
+  ASSERT_FALSE(StandInIsCrash(&s.models[1]));
+  ASSERT_STREQ("BD10V", s.models[1].anim);
+  ASSERT_EQ(0x9u, s.models[1].lid);
+  ASSERT_TRUE(StandInIsCrash(&s.models[0]));
+}
+
+UTEST(standin, a_level_is_given_in_hex) {
+  pc_settings s;
+
+  SettingsReset(&s);
+  ASSERT_EQ(1, SettingsParseLine("p1_model = PinSV@8", &s));
+  ASSERT_EQ(0x8u, s.models[0].lid);
+  ASSERT_EQ(1, SettingsParseLine("p1_model = CS1vV@1f", &s));
+  ASSERT_EQ(0x1Fu, s.models[0].lid);
+}
+
+UTEST(standin, crash_sets_a_player_back_to_crash) {
+  pc_settings s;
+
+  SettingsReset(&s);
+  ASSERT_EQ(1, SettingsParseLine("p1_model = BD10V@09", &s));
+  ASSERT_EQ(1, SettingsParseLine("p1_model = Crash", &s));
+  ASSERT_TRUE(StandInIsCrash(&s.models[0]));
+}
+
+static int Rejected(const char *line) {
+  pc_settings s;
+
+  SettingsReset(&s);
+  return SettingsParseLine(line, &s) == -1 && StandInIsCrash(&s.models[0]);
+}
+
+UTEST(standin, a_model_that_isnt_an_animation_at_a_level_is_rejected) {
+  ASSERT_TRUE(Rejected("p1_model = BD10V"));         /* no level */
+  ASSERT_TRUE(Rejected("p1_model = BD10G@09"));      /* a model, not an animation */
+  ASSERT_TRUE(Rejected("p1_model = BD1V@09"));       /* too short a name */
+  ASSERT_TRUE(Rejected("p1_model = BD10xV@09"));     /* too long */
+  ASSERT_TRUE(Rejected("p1_model = BD.0V@09"));      /* not a name's letter */
+  ASSERT_TRUE(Rejected("p1_model = BD10V@"));
+  ASSERT_TRUE(Rejected("p1_model = BD10V@0"));       /* no level 0 */
+  ASSERT_TRUE(Rejected("p1_model = BD10V@3a"));      /* past the last level */
+  ASSERT_TRUE(Rejected("p1_model = BD10V@9z"));
+  ASSERT_TRUE(Rejected("p1_model = BD10V@009"));
+}
+
+/* a model with two textured polygon kinds, on pages WillT and BA10T, and a flat-coloured one between;
+   texinfo_count counts their words. what follows them only looks like another */
+static uint32_t model_words[64];
+static tgeo_header *model = (tgeo_header*)model_words;
+static nsd_pte will_page, box_page;
+static int has_box_page;
+
+static tgeo_texinfo *Textured(uint8_t *at, char *page) {
+  tgeo_texinfo *info;
+
+  info = (tgeo_texinfo*)at;
+  info->type = 1;
+  info->tpage = NSStringToEID(page);
+  return info;
+}
+
+static tgeo_texinfo *first, *second, *past;
+static tgeo_colinfo *flat;
+
+static void Model() {
+  uint8_t *at;
+
+  memset(model_words, 0, sizeof(model_words));
+  model->texinfo_count = (2*sizeof(tgeo_texinfo) + sizeof(tgeo_colinfo)) / sizeof(uint32_t);
+  at = (uint8_t*)model->texinfos;
+  first = Textured(at, "WillT");
+  at += sizeof(tgeo_texinfo);
+  flat = (tgeo_colinfo*)at;
+  flat->type = 0;
+  flat->r = 0x12;
+  at += sizeof(tgeo_colinfo);
+  second = Textured(at, "BA10T");
+  at += sizeof(tgeo_texinfo);
+  past = Textured(at, "WillT");
+  has_box_page = 1;
+}
+
+static nsd_pte *Probe(eid_t tpage) {
+  if (tpage == NSStringToEID("WillT")) { return &will_page; }
+  if (tpage == NSStringToEID("BA10T") && has_box_page) { return &box_page; }
+  return 0;
+}
+
+UTEST(standin, each_textured_polygon_links_to_its_page_in_the_level) {
+  Model();
+  ASSERT_EQ(1, StandInLinkTextures(model, Probe));
+  ASSERT_TRUE(first->tpage == (uint32_t)&will_page);
+  ASSERT_TRUE(second->tpage == (uint32_t)&box_page);
+}
+
+UTEST(standin, a_flat_coloured_polygon_needs_no_page) {
+  Model();
+  ASSERT_EQ(1, StandInLinkTextures(model, Probe));
+  ASSERT_TRUE(flat->type == 0);
+  ASSERT_TRUE(flat->r == 0x12);
+}
+
+UTEST(standin, a_page_the_level_hasnt_links_none) {
+  Model();
+  has_box_page = 0;
+  ASSERT_EQ(0, StandInLinkTextures(model, Probe));
+  ASSERT_TRUE(first->tpage == NSStringToEID("WillT"));
+  ASSERT_TRUE(second->tpage == NSStringToEID("BA10T"));
+}
+
+UTEST(standin, a_stand_in_is_drawn_from_both_sides) {
+  Model();
+  StandInDrawBothSides(model);
+  ASSERT_TRUE(first->no_cull == 1);
+  ASSERT_TRUE(flat->no_cull == 1);
+  ASSERT_TRUE(second->no_cull == 1);
+}
+
+UTEST(standin, drawing_from_both_sides_keeps_a_polygons_texture) {
+  Model();
+  StandInDrawBothSides(model);
+  ASSERT_TRUE(first->type == 1);
+  ASSERT_TRUE(first->tpage == NSStringToEID("WillT"));
+  ASSERT_TRUE(flat->type == 0);
+  ASSERT_TRUE(flat->r == 0x12);
+  ASSERT_TRUE(second->tpage == NSStringToEID("BA10T"));
+}
+
+UTEST(standin, linking_touches_nothing_past_the_texture_infos) {
+  Model();
+  ASSERT_EQ(1, StandInLinkTextures(model, Probe));
+  ASSERT_TRUE(past->tpage == NSStringToEID("WillT"));
+}
+
+UTEST(standin, drawing_from_both_sides_touches_nothing_past_the_texture_infos) {
+  Model();
+  StandInDrawBothSides(model);
+  ASSERT_TRUE(past->no_cull == 0);
+}
+
+/* the aku aku box (BD10V/BD10G): a cube with no polygons on its back, z=64, as the camera never sees it */
+#define BOX_VERTICES 8
+#define BOX_POLYS    10
+#define BOX_INFO_WORDS 30
+
+static const uint8_t box_verts[BOX_VERTICES][3] = {
+  {64,64,192}, {64,192,192}, {192,192,192}, {192,64,192}, {64,192,64}, {192,192,64}, {64,64,64}, {192,64,64}
+};
+static const uint16_t box_polys[BOX_POLYS+2][4] = { /* vertex byte offsets, texinfo word */
+  {6,12,0,0}, {12,18,0,3},   /* z=192, the front */
+  {24,30,6,6}, {30,12,6,9},  /* y=192 */
+  {30,42,12,12}, {42,18,12,15}, /* x=192 */
+  {36,0,42,18}, {0,18,42,21},   /* y=64 */
+  {24,6,36,24}, {6,0,36,27},    /* x=64 */
+  {24,30,36,0}, {30,42,36,3},   /* z=64, the back, as closing it gives */
+};
+
+static uint32_t frame_words[32], box_words[128];
+static svtx_frame *box_frame = (svtx_frame*)frame_words;
+static entry *box = (entry*)box_words;
+
+static void BoxFrame() {
+  int i;
+
+  memset(frame_words, 0, sizeof(frame_words));
+  box_frame->length = BOX_VERTICES;
+  for (i=0;i<BOX_VERTICES;i++) {
+    box_frame->vertices[i].x = box_verts[i][0];
+    box_frame->vertices[i].y = box_verts[i][1];
+    box_frame->vertices[i].z = box_verts[i][2];
+  }
+}
+
+static tgeo_polygon *Polys(entry *en) {
+  return (tgeo_polygon*)((uint8_t*)en + en->item_offsets[1]);
+}
+
+static tgeo_header *Header(entry *en) {
+  return (tgeo_header*)((uint8_t*)en + en->item_offsets[0]);
+}
+
+/* the box as read: its items offsets from its start */
+static void Box(int poly_count) {
+  tgeo_polygon *polys;
+  uint32_t *infos;
+  int i;
+
+  memset(box_words, 0, sizeof(box_words));
+  box->magic = MAGIC_ENTRY;
+  box->eid = NSStringToEID("BD10G");
+  box->type = 2;
+  box->item_count = 2;
+  box->item_offsets[0] = sizeof(entry) + 3*sizeof(uint32_t);
+  box->item_offsets[1] = box->item_offsets[0] + sizeof(tgeo_header) + BOX_INFO_WORDS*sizeof(uint32_t);
+  box->item_offsets[2] = box->item_offsets[1] + poly_count*sizeof(tgeo_polygon);
+  Header(box)->poly_count = poly_count;
+  Header(box)->texinfo_count = BOX_INFO_WORDS;
+  infos = (uint32_t*)Header(box)->texinfos;
+  for (i=0;i<BOX_INFO_WORDS;i++)
+    infos[i] = 0x1000 + i;
+  polys = Polys(box);
+  for (i=0;i<poly_count;i++) {
+    polys[i].a_idx = box_polys[i][0];
+    polys[i].b_idx = box_polys[i][1];
+    polys[i].c_idx = box_polys[i][2];
+    polys[i].texinfo_idx = box_polys[i][3];
+  }
+  BoxFrame();
+}
+
+static int SamePoly(tgeo_polygon *poly, int idx) {
+  return poly->a_idx == box_polys[idx][0] && poly->b_idx == box_polys[idx][1]
+    && poly->c_idx == box_polys[idx][2] && poly->texinfo_idx == box_polys[idx][3];
+}
+
+UTEST(standin, an_open_box_gets_its_missing_side_mirrored_from_the_opposite_one) {
+  entry *closed;
+
+  Box(BOX_POLYS);
+  closed = StandInClosedModel(box, box_frame);
+  ASSERT_TRUE(closed != 0);
+  ASSERT_EQ((uint32_t)BOX_POLYS+2, Header(closed)->poly_count);
+  ASSERT_EQ((uint32_t)(BOX_POLYS+2)*sizeof(tgeo_polygon), closed->item_offsets[2] - closed->item_offsets[1]);
+  ASSERT_TRUE(SamePoly(&Polys(closed)[BOX_POLYS], BOX_POLYS));
+  ASSERT_TRUE(SamePoly(&Polys(closed)[BOX_POLYS+1], BOX_POLYS+1));
+  free(closed);
+}
+
+UTEST(standin, a_closed_box_keeps_its_own_polygons_and_textures) {
+  entry *closed;
+  int i;
+
+  Box(BOX_POLYS);
+  closed = StandInClosedModel(box, box_frame);
+  ASSERT_TRUE(closed != 0);
+  ASSERT_EQ(box->eid, closed->eid);
+  ASSERT_EQ(0, memcmp(Header(box)->texinfos, Header(closed)->texinfos, BOX_INFO_WORDS*sizeof(uint32_t)));
+  for (i=0;i<BOX_POLYS;i++)
+    ASSERT_TRUE(SamePoly(&Polys(closed)[i], i));
+  free(closed);
+}
+
+UTEST(standin, a_box_with_every_side_isnt_closed) {
+  Box(BOX_POLYS+2);
+  ASSERT_EQ((void*)0, (void*)StandInClosedModel(box, box_frame));
+}
+
+UTEST(standin, a_model_with_no_polygons_on_its_sides_isnt_closed) {
+  Box(1);
+  box_frame->vertices[0].z = 128; /* the front's first polygon, slanted off it */
+  ASSERT_EQ((void*)0, (void*)StandInClosedModel(box, box_frame));
+}

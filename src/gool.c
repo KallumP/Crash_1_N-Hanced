@@ -17,6 +17,7 @@
 #include "pc/switchchain.h"
 #include "pc/enhancedtitle.h"
 #include "pc/ride.h"
+#include "pc/standin.h"
 #include "pc/custommenu.h"
 #include "pc/jumpgrace.h"
 #include "pc/settings.h"
@@ -1420,7 +1421,7 @@ void GoolObjectTransform(gool_object *obj) {
     if (ISERRORCODE(en)) { return; }
     if (en->type != 20) {
       svtx = NSLookup(&anim->v.eid);
-      if (!RideDraw(svtx, frame_idx, ot, obj))
+      if (!RideDraw(svtx, frame_idx, ot, obj) && !StandInDraw(ot, obj))
         GfxTransformSvtx((svtx_frame*)svtx->items[frame_idx], ot, obj);
     }
     else {

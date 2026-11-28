@@ -36,9 +36,11 @@ SRC =	src/ns.c \
 	src/pc/ride.c \
 	src/pc/borrow.c \
 	src/pc/outfit.c \
+	src/pc/standin.c \
 	src/pc/coop_game.c \
 	src/pc/ride_game.c \
 	src/pc/borrow_game.c \
+	src/pc/standin_game.c \
 	src/pc/levelend.c \
 	src/pc/audiosong.c \
 	src/pc/boxhud.c \
@@ -92,6 +94,7 @@ TEST_SRC = $(wildcard tests/*.c) \
 	src/pc/ride.c \
 	src/pc/borrow.c \
 	src/pc/outfit.c \
+	src/pc/standin.c \
 	src/pc/levelend.c \
 	src/pc/audiosong.c \
 	src/pc/boxhud.c \
@@ -170,6 +173,7 @@ LAUNCHER_SRC = src/launcher/main.c \
 	src/launcher/version_corner.c \
 	src/pc/settings.c \
 	src/pc/outfit.c \
+	src/pc/standin.c \
 	src/pc/controls.c \
 	src/pc/gamepad.c \
 	src/pc/config.c

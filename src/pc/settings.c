@@ -26,11 +26,13 @@ crash_outfit SettingsDefaultOutfit(int player_idx) {
   return outfit_presets[start_presets[player_idx]].outfit;
 }
 
-static void SettingsResetOutfits(pc_settings *s) {
+static void SettingsResetPlayers(pc_settings *s) {
   int i;
 
-  for (i=0;i<SETTINGS_PLAYER_COUNT;i++)
+  for (i=0;i<SETTINGS_PLAYER_COUNT;i++) {
     s->outfits[i] = SettingsDefaultOutfit(i);
+    StandInParseModel("crash", &s->models[i]);
+  }
 }
 
 /* restore the default settings */
@@ -51,7 +53,7 @@ void SettingsReset(pc_settings *s) {
   s->memory_card = 0;
   s->mute = 0;
   s->two_players = 0;
-  SettingsResetOutfits(s);
+  SettingsResetPlayers(s);
   s->boot_level[0] = 0;
 }
 
@@ -191,6 +193,10 @@ static int SettingsApply(const char *name, const char *value, pc_settings *s) {
     return AppliedOrInvalid(SettingsParseOnOff(value, &s->two_players));
   if (SDL_strcasecmp(name, "boot_level") == 0)
     return AppliedOrInvalid(SettingsParseLevelName(value, s->boot_level));
+  if (SDL_strcasecmp(name, "p1_model") == 0)
+    return AppliedOrInvalid(StandInParseModel(value, &s->models[0]));
+  if (SDL_strcasecmp(name, "p2_model") == 0)
+    return AppliedOrInvalid(StandInParseModel(value, &s->models[1]));
   outfit_color = SettingsColorNamed(name, s);
   if (outfit_color)
     return AppliedOrInvalid(SettingsParseColor(value, outfit_color));

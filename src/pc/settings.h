@@ -4,6 +4,7 @@
 #include <stddef.h>
 #include "common.h"
 #include "outfit.h"
+#include "standin.h"
 
 #define SETTINGS_LOADING_SCREEN_MAX_MS 60000
 #define SETTINGS_REPLAY_SPEED_MAX      16
@@ -34,6 +35,7 @@ typedef struct {
   int mute;                       /* the game plays no sound */
   int two_players;                /* a second crash plays beside the first, on pad 2 */
   crash_outfit outfits[SETTINGS_PLAYER_COUNT]; /* the colours each player's crash is drawn in */
+  player_model models[SETTINGS_PLAYER_COUNT];  /* what each player is drawn as: crash, or another model */
   char boot_level[SETTINGS_BOOT_LEVEL_MAX+1]; /* custom level to boot into, or "" */
 } pc_settings;
 
