@@ -57,9 +57,13 @@ static int IsTextured(tgeo_texinfo *info) {
   return info->type == 1;
 }
 
-static uint8_t *NextInfo(uint8_t *at) {
-  return at + (IsTextured((tgeo_texinfo*)at) ? sizeof(tgeo_texinfo) : sizeof(tgeo_colinfo));
+static uint32_t InfoWords(uint32_t *at) {
+  return (IsTextured((tgeo_texinfo*)at) ? sizeof(tgeo_texinfo) : sizeof(tgeo_colinfo)) / sizeof(uint32_t);
 }
+
+/* texinfo_count is how many words they take, not how many there are */
+#define EACH_INFO(header, at, word) \
+  for (word=0, at=(uint32_t*)(header)->texinfos; word<(header)->texinfo_count; word+=InfoWords(at), at+=InfoWords(at))
 
 /* textures still name their page (odd, as names are) until they're linked */
 static int NamesItsPage(tgeo_texinfo *info) {
@@ -67,11 +71,9 @@ static int NamesItsPage(tgeo_texinfo *info) {
 }
 
 static int HasEveryPage(tgeo_header *header, standin_probe probe) {
-  uint8_t *at;
-  uint32_t i;
+  uint32_t *at, word;
 
-  at = (uint8_t*)header->texinfos;
-  for (i=0;i<header->texinfo_count;i++, at=NextInfo(at)) {
+  EACH_INFO(header, at, word) {
     if (NamesItsPage((tgeo_texinfo*)at) && !probe(((tgeo_texinfo*)at)->tpage)) { return 0; }
   }
   return 1;
@@ -80,12 +82,10 @@ static int HasEveryPage(tgeo_header *header, standin_probe probe) {
 /* as TgeoOnLoad does for the level's own models; 0, linking none, if the level hasn't every page */
 int StandInLinkTextures(tgeo_header *header, standin_probe probe) {
   tgeo_texinfo *info;
-  uint8_t *at;
-  uint32_t i;
+  uint32_t *at, word;
 
   if (!HasEveryPage(header, probe)) { return 0; }
-  at = (uint8_t*)header->texinfos;
-  for (i=0;i<header->texinfo_count;i++, at=NextInfo(at)) {
+  EACH_INFO(header, at, word) {
     info = (tgeo_texinfo*)at;
     if (NamesItsPage(info))
       info->tpage = (uint32_t)probe(info->tpage);
@@ -95,10 +95,8 @@ int StandInLinkTextures(tgeo_header *header, standin_probe probe) {
 
 /* the game culls polygons facing away unless told not to, and a model it only shows from one side may have none on the other */
 void StandInDrawBothSides(tgeo_header *header) {
-  uint8_t *at;
-  uint32_t i;
+  uint32_t *at, word;
 
-  at = (uint8_t*)header->texinfos;
-  for (i=0;i<header->texinfo_count;i++, at=NextInfo(at))
+  EACH_INFO(header, at, word)
     ((tgeo_colinfo*)at)->no_cull = 1;
 }
