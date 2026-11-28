@@ -11,6 +11,7 @@
 #include "formats/svtx.h"
 
 extern ns_struct ns;
+extern int frames_elapsed;
 extern page_struct texture_pages[NS_TEXTURE_PAGE_COUNT];
 
 typedef struct {
@@ -21,6 +22,9 @@ typedef struct {
   entry *linked;         /* the model, its textures linked to this level's pages; 0 if it hasn't them all */
   int link_tried;        /* in this level */
   nsd_pte pte;           /* the anim's frames find the linked model by it */
+  entry *code;           /* a sprite's object code, from its level */
+  gool_sprite_anim *sprite; /* the sprite, in code; 0 for a model, or if it couldn't be found */
+  int sprite_ready;      /* its texture page is in this level */
   tpage *pages[STANDIN_PAGES_MAX]; /* the model's texture pages, from its level */
   nsd_pte page_ptes[STANDIN_PAGES_MAX]; /* each found by its own, in a slot of a level without it */
   int page_count;
@@ -58,6 +62,7 @@ static void Forget(stand_in *s) {
   GiveBackSlots(s);
   for (i=0;i<s->page_count;i++)
     free(s->pages[i]);
+  free(s->code);
   free(s->anim);
   free(s->model);
   free(s->linked);
@@ -96,12 +101,41 @@ static void ReadPages(stand_in *s, uint8_t *pages, size_t size) {
   }
 }
 
+static void KeepPage(stand_in *s, uint8_t *pages, size_t size, eid_t name) {
+  tpage *found;
+
+  found = BorrowFindTexturePage(pages, size, name);
+  if (!found || s->page_count == STANDIN_PAGES_MAX || !(s->pages[s->page_count] = (tpage*)malloc(PAGE_SIZE))) { return; }
+  memcpy(s->pages[s->page_count++], found, PAGE_SIZE);
+}
+
+#define CODE_ANIMS_ITEM 5 /* an object's code entry's animations */
+
+static void ReadSprite(stand_in *s, const player_model *model, uint8_t *pages, size_t size) {
+  entry *code;
+
+  code = BorrowEntry(pages, size, NSStringToEID((char*)model->anim));
+  if (!code) { return; }
+  s->code = code;
+  BorrowItemsToPointers(code);
+  if (code->item_count <= CODE_ANIMS_ITEM) { return; }
+  s->sprite = StandInSpriteAnim(code->items[CODE_ANIMS_ITEM],
+    code->item_offsets[CODE_ANIMS_ITEM+1] - code->item_offsets[CODE_ANIMS_ITEM], model->sprite);
+  if (s->sprite)
+    KeepPage(s, pages, size, s->sprite->tpage);
+}
+
 static void Read(stand_in *s, const player_model *model) {
   uint8_t *pages;
   size_t size;
 
   pages = BorrowLevelPages(model->lid, &size);
   if (!pages) { return; }
+  if (StandInIsSprite(model)) {
+    ReadSprite(s, model, pages, size);
+    free(pages);
+    return;
+  }
   s->anim = BorrowEntry(pages, size, NSStringToEID((char*)model->anim));
   if (s->anim) {
     BorrowItemsToPointers(s->anim);
@@ -192,13 +226,22 @@ void StandInForgetLevel(void) {
     free(stand_ins[i].linked);
     stand_ins[i].linked = 0;
     stand_ins[i].link_tried = 0;
+    stand_ins[i].sprite_ready = 0;
   }
+}
+
+/* its texture page, the level's own or borrowed into it */
+static int SpriteReady(stand_in *s) {
+  if (!s->sprite_ready)
+    s->sprite_ready = Probe(s->sprite->tpage) || BorrowPage(s, s->sprite->tpage);
+  return s->sprite_ready;
 }
 
 static stand_in *Ready(int player_idx) {
   stand_in *s;
 
   s = Borrowed(player_idx);
+  if (s->sprite) { return SpriteReady(s) ? s : 0; }
   if (!s->anim || !s->model) { return 0; }
   if (!s->link_tried) {
     s->link_tried = 1;
@@ -216,6 +259,9 @@ int StandInDraw(void *ot, gool_object *obj) {
   if (player_idx == COOP_NOT_A_PLAYER || !CoopLevelShowsOutfits(ns.ldat->lid)) { return 0; }
   s = Ready(player_idx);
   if (!s) { return 0; }
-  GfxTransformSvtxInOutfit(FirstFrame(s->anim), ot, obj, 0);
+  if (s->sprite)
+    GoolSpriteTransform(obj, s->sprite, frames_elapsed % s->sprite->length, ot);
+  else
+    GfxTransformSvtxInOutfit(FirstFrame(s->anim), ot, obj, 0);
   return 1;
 }
