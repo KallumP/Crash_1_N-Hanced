@@ -93,4 +93,12 @@ int StandInLinkTextures(tgeo_header *header, standin_probe probe) {
   return 1;
 }
 
-void StandInDrawBothSides(tgeo_header *header) {}
+/* the game culls polygons facing away unless told not to, and a model it only shows from one side may have none on the other */
+void StandInDrawBothSides(tgeo_header *header) {
+  uint8_t *at;
+  uint32_t i;
+
+  at = (uint8_t*)header->texinfos;
+  for (i=0;i<header->texinfo_count;i++, at=NextInfo(at))
+    ((tgeo_colinfo*)at)->no_cull = 1;
+}
