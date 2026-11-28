@@ -38,6 +38,7 @@ SRC =	src/ns.c \
 	src/pc/outfit.c \
 	src/pc/coop_game.c \
 	src/pc/ride_game.c \
+	src/pc/borrow_game.c \
 	src/pc/levelend.c \
 	src/pc/audiosong.c \
 	src/pc/boxhud.c \
