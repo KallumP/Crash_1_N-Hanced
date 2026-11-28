@@ -590,14 +590,17 @@ UTEST(standin, crash_dies_in_his_death_animations_and_models) {
   ASSERT_EQ(STANDIN_MOVE_DEATH, CrashMove("WF10V")); /* burnt */
   ASSERT_EQ(STANDIN_MOVE_DEATH, CrashMove("WT20V"));
   ASSERT_EQ(STANDIN_MOVE_DEATH, CrashMove("WW30V")); /* drowned */
-  ASSERT_EQ(STANDIN_MOVE_DEATH, CrashMove("Ww10V"));
   ASSERT_EQ(STANDIN_MOVE_DEATH, CrashMove("WS10V"));
+  ASSERT_EQ(STANDIN_MOVE_DEATH, CrashMove("WiK1V")); /* killed */
+  ASSERT_EQ(STANDIN_MOVE_DEATH, CrashMove("WiK4V"));
 }
 
 UTEST(standin, crash_is_idle_in_any_other_animation) {
   ASSERT_EQ(STANDIN_MOVE_IDLE, CrashMove("WiS1V"));
   ASSERT_EQ(STANDIN_MOVE_IDLE, CrashMove("WiI3V"));
-  ASSERT_EQ(STANDIN_MOVE_IDLE, CrashMove("WiK2V"));
+  ASSERT_EQ(STANDIN_MOVE_IDLE, CrashMove("WiFrV")); /* a fidget */
+  ASSERT_EQ(STANDIN_MOVE_IDLE, CrashMove("Ww10V")); /* warping in */
+  ASSERT_EQ(STANDIN_MOVE_IDLE, CrashMove("WiC0V"));
 }
 
 UTEST(standin, pinstripe_has_an_animation_for_each_move) {
