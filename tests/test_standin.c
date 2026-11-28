@@ -624,7 +624,7 @@ UTEST(standin, pinstripe_has_an_animation_for_each_move) {
   ASSERT_STREQ("PiG2V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_RUN));
   ASSERT_STREQ("PiF2V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_JUMP));
   ASSERT_STREQ("PiF2V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_FALL));
-  ASSERT_STREQ("PiR2V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_SPIN));
+  ASSERT_STREQ("PiG3V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_SPIN));
   ASSERT_STREQ("PiF2V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_DEATH));
 }
 
