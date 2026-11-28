@@ -308,3 +308,5 @@ int StandInMissingPages(tgeo_header *header, standin_probe probe, eid_t missing[
   }
   return count;
 }
+
+gool_sprite_anim *StandInSpriteAnim(uint8_t *anims, size_t size, int idx) { return 0; }

@@ -5,6 +5,7 @@
 #include "ns.h"
 #include "formats/tgeo.h"
 #include "formats/svtx.h"
+#include "formats/gool.h"
 
 /*
  * a stand-in (pc): another model from the game drawn in a player's place,
@@ -43,6 +44,7 @@ extern int StandInLinkTextures(tgeo_header *header, standin_probe probe);
 extern int StandInMissingPages(tgeo_header *header, standin_probe probe, eid_t missing[STANDIN_PAGES_MAX]);
 extern void StandInDrawBothSides(tgeo_header *header);
 extern entry *StandInClosedModel(entry *model, const svtx_frame *frame);
+extern gool_sprite_anim *StandInSpriteAnim(uint8_t *anims, size_t size, int idx);
 
 struct _gool_object;
 extern int StandInDraw(void *ot, struct _gool_object *obj);
