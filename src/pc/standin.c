@@ -100,3 +100,5 @@ void StandInDrawBothSides(tgeo_header *header) {
   EACH_INFO(header, at, word)
     ((tgeo_colinfo*)at)->no_cull = 1;
 }
+
+entry *StandInClosedModel(entry *model, const svtx_frame *frame) { return 0; }

@@ -1,3 +1,4 @@
+#include <stdlib.h>
 #include <string.h>
 #include "utest.h"
 #include "pc/settings.h"
@@ -154,4 +155,117 @@ UTEST(standin, drawing_from_both_sides_touches_nothing_past_the_texture_infos) {
   Model();
   StandInDrawBothSides(model);
   ASSERT_TRUE(past->no_cull == 0);
+}
+
+/* the aku aku box (BD10V/BD10G): a cube with no polygons on its back, z=64, as the camera never sees it */
+#define BOX_VERTICES 8
+#define BOX_POLYS    10
+#define BOX_INFO_WORDS 30
+
+static const uint8_t box_verts[BOX_VERTICES][3] = {
+  {64,64,192}, {64,192,192}, {192,192,192}, {192,64,192}, {64,192,64}, {192,192,64}, {64,64,64}, {192,64,64}
+};
+static const uint16_t box_polys[BOX_POLYS+2][4] = { /* vertex byte offsets, texinfo word */
+  {6,12,0,0}, {12,18,0,3},   /* z=192, the front */
+  {24,30,6,6}, {30,12,6,9},  /* y=192 */
+  {30,42,12,12}, {42,18,12,15}, /* x=192 */
+  {36,0,42,18}, {0,18,42,21},   /* y=64 */
+  {24,6,36,24}, {6,0,36,27},    /* x=64 */
+  {24,30,36,0}, {30,42,36,3},   /* z=64, the back, as closing it gives */
+};
+
+static uint32_t frame_words[32], box_words[128];
+static svtx_frame *box_frame = (svtx_frame*)frame_words;
+static entry *box = (entry*)box_words;
+
+static void BoxFrame() {
+  int i;
+
+  memset(frame_words, 0, sizeof(frame_words));
+  box_frame->length = BOX_VERTICES;
+  for (i=0;i<BOX_VERTICES;i++) {
+    box_frame->vertices[i].x = box_verts[i][0];
+    box_frame->vertices[i].y = box_verts[i][1];
+    box_frame->vertices[i].z = box_verts[i][2];
+  }
+}
+
+static tgeo_polygon *Polys(entry *en) {
+  return (tgeo_polygon*)((uint8_t*)en + en->item_offsets[1]);
+}
+
+static tgeo_header *Header(entry *en) {
+  return (tgeo_header*)((uint8_t*)en + en->item_offsets[0]);
+}
+
+/* the box as read: its items offsets from its start */
+static void Box(int poly_count) {
+  tgeo_polygon *polys;
+  uint32_t *infos;
+  int i;
+
+  memset(box_words, 0, sizeof(box_words));
+  box->magic = MAGIC_ENTRY;
+  box->eid = NSStringToEID("BD10G");
+  box->type = 2;
+  box->item_count = 2;
+  box->item_offsets[0] = sizeof(entry) + 3*sizeof(uint32_t);
+  box->item_offsets[1] = box->item_offsets[0] + sizeof(tgeo_header) + BOX_INFO_WORDS*sizeof(uint32_t);
+  box->item_offsets[2] = box->item_offsets[1] + poly_count*sizeof(tgeo_polygon);
+  Header(box)->poly_count = poly_count;
+  Header(box)->texinfo_count = BOX_INFO_WORDS;
+  infos = (uint32_t*)Header(box)->texinfos;
+  for (i=0;i<BOX_INFO_WORDS;i++)
+    infos[i] = 0x1000 + i;
+  polys = Polys(box);
+  for (i=0;i<poly_count;i++) {
+    polys[i].a_idx = box_polys[i][0];
+    polys[i].b_idx = box_polys[i][1];
+    polys[i].c_idx = box_polys[i][2];
+    polys[i].texinfo_idx = box_polys[i][3];
+  }
+  BoxFrame();
+}
+
+static int SamePoly(tgeo_polygon *poly, int idx) {
+  return poly->a_idx == box_polys[idx][0] && poly->b_idx == box_polys[idx][1]
+    && poly->c_idx == box_polys[idx][2] && poly->texinfo_idx == box_polys[idx][3];
+}
+
+UTEST(standin, an_open_box_gets_its_missing_side_mirrored_from_the_opposite_one) {
+  entry *closed;
+
+  Box(BOX_POLYS);
+  closed = StandInClosedModel(box, box_frame);
+  ASSERT_TRUE(closed != 0);
+  ASSERT_EQ((uint32_t)BOX_POLYS+2, Header(closed)->poly_count);
+  ASSERT_EQ((uint32_t)(BOX_POLYS+2)*sizeof(tgeo_polygon), closed->item_offsets[2] - closed->item_offsets[1]);
+  ASSERT_TRUE(SamePoly(&Polys(closed)[BOX_POLYS], BOX_POLYS));
+  ASSERT_TRUE(SamePoly(&Polys(closed)[BOX_POLYS+1], BOX_POLYS+1));
+  free(closed);
+}
+
+UTEST(standin, a_closed_box_keeps_its_own_polygons_and_textures) {
+  entry *closed;
+  int i;
+
+  Box(BOX_POLYS);
+  closed = StandInClosedModel(box, box_frame);
+  ASSERT_TRUE(closed != 0);
+  ASSERT_EQ(box->eid, closed->eid);
+  ASSERT_EQ(0, memcmp(Header(box)->texinfos, Header(closed)->texinfos, BOX_INFO_WORDS*sizeof(uint32_t)));
+  for (i=0;i<BOX_POLYS;i++)
+    ASSERT_TRUE(SamePoly(&Polys(closed)[i], i));
+  free(closed);
+}
+
+UTEST(standin, a_box_with_every_side_isnt_closed) {
+  Box(BOX_POLYS+2);
+  ASSERT_EQ((void*)0, (void*)StandInClosedModel(box, box_frame));
+}
+
+UTEST(standin, a_model_with_no_polygons_on_its_sides_isnt_closed) {
+  Box(1);
+  box_frame->vertices[0].z = 128; /* the front's first polygon, slanted off it */
+  ASSERT_EQ((void*)0, (void*)StandInClosedModel(box, box_frame));
 }

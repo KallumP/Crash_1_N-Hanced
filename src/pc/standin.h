@@ -4,6 +4,7 @@
 #include "common.h"
 #include "ns.h"
 #include "formats/tgeo.h"
+#include "formats/svtx.h"
 
 /*
  * a stand-in (pc): another model from the game drawn in a player's place,
@@ -26,6 +27,7 @@ typedef nsd_pte *(*standin_probe)(eid_t tpage);
 
 extern int StandInLinkTextures(tgeo_header *header, standin_probe probe);
 extern void StandInDrawBothSides(tgeo_header *header);
+extern entry *StandInClosedModel(entry *model, const svtx_frame *frame);
 
 struct _gool_object;
 extern int StandInDraw(void *ot, struct _gool_object *obj);
