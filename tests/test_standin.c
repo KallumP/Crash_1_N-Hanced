@@ -61,7 +61,8 @@ UTEST(standin, a_model_that_isnt_an_animation_at_a_level_is_rejected) {
   ASSERT_TRUE(Rejected("p1_model = BD10V@009"));
 }
 
-/* a model with two textured polygon kinds, on pages WillT and BA10T, and a flat-coloured one between */
+/* a model with two textured polygon kinds, on pages WillT and BA10T, and a flat-coloured one between;
+   texinfo_count counts their words. what follows them only looks like another */
 static uint32_t model_words[64];
 static tgeo_header *model = (tgeo_header*)model_words;
 static nsd_pte will_page, box_page;
@@ -76,14 +77,14 @@ static tgeo_texinfo *Textured(uint8_t *at, char *page) {
   return info;
 }
 
-static tgeo_texinfo *first, *second;
+static tgeo_texinfo *first, *second, *past;
 static tgeo_colinfo *flat;
 
 static void Model() {
   uint8_t *at;
 
   memset(model_words, 0, sizeof(model_words));
-  model->texinfo_count = 3;
+  model->texinfo_count = (2*sizeof(tgeo_texinfo) + sizeof(tgeo_colinfo)) / sizeof(uint32_t);
   at = (uint8_t*)model->texinfos;
   first = Textured(at, "WillT");
   at += sizeof(tgeo_texinfo);
@@ -92,6 +93,8 @@ static void Model() {
   flat->r = 0x12;
   at += sizeof(tgeo_colinfo);
   second = Textured(at, "BA10T");
+  at += sizeof(tgeo_texinfo);
+  past = Textured(at, "WillT");
   has_box_page = 1;
 }
 
@@ -139,4 +142,16 @@ UTEST(standin, drawing_from_both_sides_keeps_a_polygons_texture) {
   ASSERT_TRUE(flat->type == 0);
   ASSERT_TRUE(flat->r == 0x12);
   ASSERT_TRUE(second->tpage == NSStringToEID("BA10T"));
+}
+
+UTEST(standin, linking_touches_nothing_past_the_texture_infos) {
+  Model();
+  ASSERT_EQ(1, StandInLinkTextures(model, Probe));
+  ASSERT_TRUE(past->tpage == NSStringToEID("WillT"));
+}
+
+UTEST(standin, drawing_from_both_sides_touches_nothing_past_the_texture_infos) {
+  Model();
+  StandInDrawBothSides(model);
+  ASSERT_TRUE(past->no_cull == 0);
 }
