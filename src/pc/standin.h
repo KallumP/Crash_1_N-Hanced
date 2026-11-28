@@ -56,11 +56,14 @@ extern gool_sprite_anim *StandInSpriteAnim(uint8_t *anims, size_t size, int idx)
 extern int StandInModelAnims(uint8_t *pages, size_t size, eid_t model, eid_t *anims, int most);
 
 #define STANDIN_NOT_BROWSING -1
+#define STANDIN_BROWSE_MAX   64 /* animations a model's browsed through */
 
 extern int StandInBrowseStep(int current, int step, int count);
 
 struct _gool_object;
 extern int StandInDraw(void *ot, struct _gool_object *obj);
 extern void StandInForgetLevel(void);
+extern void StandInBrowse(int step);
+extern int StandInBrowseText(char *text, size_t size);
 
 #endif /* _PC_STANDIN_H_ */
