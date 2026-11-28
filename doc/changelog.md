@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-28
+
+### Added
+
+- in two player mode, Hog Wild and Whole Hog have no hog: player one rides on player two's shoulders, and player two runs beneath him in his own colours
+
 ## 2026-11-27
 
 ### Added
