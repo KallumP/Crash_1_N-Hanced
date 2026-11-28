@@ -34,13 +34,24 @@ static void FindPieces(pieces *p, const tgeo_polygon *polys, uint32_t poly_count
   }
 }
 
-static int LowestVertex(const svtx_frame *frame) {
-  int idx, lowest;
+static int Lower(const svtx_frame *frame, int lowest, uint16_t offset) {
+  int idx;
 
-  lowest = 0;
-  for (idx=1;idx<(int)frame->length;idx++) {
-    if (frame->vertices[idx].y < frame->vertices[lowest].y)
-      lowest = idx;
+  idx = VertexIdx(offset);
+  if (frame->vertices[idx].y < frame->vertices[lowest].y) { return idx; }
+  return lowest;
+}
+
+/* of the vertices a polygon uses: a model can have some no polygon does */
+static int LowestVertex(const svtx_frame *frame, const tgeo_polygon *polys, uint32_t poly_count) {
+  uint32_t i;
+  int lowest;
+
+  lowest = VertexIdx(polys[0].a_idx);
+  for (i=0;i<poly_count;i++) {
+    lowest = Lower(frame, lowest, polys[i].a_idx);
+    lowest = Lower(frame, lowest, polys[i].b_idx);
+    lowest = Lower(frame, lowest, polys[i].c_idx);
   }
   return lowest;
 }
@@ -55,10 +66,10 @@ int RideRiderFrame(const svtx_frame *ridden, const tgeo_polygon *polys, uint32_t
   static pieces p;
   int idx, lowest, hog;
 
-  if (ridden->length > RIDE_MAX_VERTICES) { return 0; }
+  if (ridden->length > RIDE_MAX_VERTICES || !poly_count) { return 0; }
   CopyFrame(ridden, rider);
   FindPieces(&p, polys, poly_count, ridden->length);
-  lowest = LowestVertex(ridden);
+  lowest = LowestVertex(ridden, polys, poly_count);
   hog = Root(&p, lowest);
   for (idx=0;idx<(int)ridden->length;idx++) {
     if (Root(&p, idx) == hog)
