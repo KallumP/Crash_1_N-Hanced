@@ -60,20 +60,21 @@ static void CopyFrame(const svtx_frame *from, svtx_frame *to) {
   memcpy(to, from, sizeof(svtx_frame) + from->length*sizeof(svtx_vertex));
 }
 
-/* the hog's feet are the model's lowest point; its polygons, folded to that point, draw nothing */
+/* the hog's feet are the model's lowest point in its animation's first frame (crash dips below
+   them in a few later ones); its polygons, folded to one point, draw nothing */
 int RideRiderFrame(const svtx_frame *ridden, const svtx_frame *first,
   const tgeo_polygon *polys, uint32_t poly_count, svtx_frame *rider) {
   static pieces p;
-  int idx, lowest, hog;
+  int idx, hog, fold_to;
 
-  if (ridden->length > RIDE_MAX_VERTICES || !poly_count) { return 0; }
+  if (ridden->length > RIDE_MAX_VERTICES || first->length != ridden->length || !poly_count) { return 0; }
   CopyFrame(ridden, rider);
   FindPieces(&p, polys, poly_count, ridden->length);
-  lowest = LowestVertex(ridden, polys, poly_count);
-  hog = Root(&p, lowest);
+  hog = Root(&p, LowestVertex(first, polys, poly_count));
+  fold_to = LowestVertex(ridden, polys, poly_count);
   for (idx=0;idx<(int)ridden->length;idx++) {
     if (Root(&p, idx) == hog)
-      rider->vertices[idx] = ridden->vertices[lowest];
+      rider->vertices[idx] = ridden->vertices[fold_to];
   }
   rider->y += RIDE_SEAT_Y;
   rider->z += RIDE_SEAT_Z;
