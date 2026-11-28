@@ -636,7 +636,7 @@ UTEST(standin, a_moves_frame_is_its_first_for_an_animation_of_none) {
 }
 
 UTEST(standin, koala_kong_is_drawn_smaller_than_his_own_boss_size) {
-  ASSERT_EQ(40, StandInModelSize("KS1xG"));
+  ASSERT_EQ(55, StandInModelSize("KS1xG"));
 }
 
 UTEST(standin, any_other_model_is_drawn_at_its_own_size) {
