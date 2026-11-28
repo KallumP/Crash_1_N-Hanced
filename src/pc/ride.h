@@ -17,7 +17,7 @@
 #define RIDE_FRAME_WORDS  ((sizeof(svtx_frame) + RIDE_MAX_VERTICES*sizeof(svtx_vertex) + 3) / 4)
 
 #define RIDE_SEAT_Y       19  /* how far the rider sits above the hog's back: on the mount's shoulders */
-#define RIDE_SEAT_Z       -24 /* and how far back: holding on to the mount's shoulders */
+#define RIDE_SEAT_Z       -30 /* and how far back: holding on to the mount's shoulders */
 
 extern int RideRiderFrame(const svtx_frame *ridden, const svtx_frame *first,
   const tgeo_polygon *polys, uint32_t poly_count, svtx_frame *rider);
