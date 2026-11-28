@@ -158,7 +158,31 @@ int RideMountFrame(const svtx_frame *standing, uint32_t phase, svtx_frame *mount
   return 1;
 }
 
+#define TEXTURE_PAGE_TYPE 1
+
+static entry *PageEntry(page *pg, eid_t eid) {
+  entry *en;
+  uint32_t i, offset;
+
+  for (i=0;i<pg->entry_count && i<PAGE_ENTRIES_MAX;i++) {
+    offset = pg->entry_offsets[i];
+    if (offset + sizeof(entry) > PAGE_SIZE) { continue; }
+    en = (entry*)((uint8_t*)pg + offset);
+    if (en->eid == eid) { return en; }
+  }
+  return 0;
+}
+
 entry *RideFindEntry(uint8_t *pages, size_t size, eid_t eid) {
+  page *pg;
+  entry *en;
+  size_t at;
+
+  for (at=0;at+PAGE_SIZE<=size;at+=PAGE_SIZE) {
+    pg = (page*)&pages[at];
+    if (pg->magic != MAGIC_PAGE || pg->type == TEXTURE_PAGE_TYPE) { continue; }
+    if ((en = PageEntry(pg, eid))) { return en; }
+  }
   return 0;
 }
 
