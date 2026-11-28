@@ -590,7 +590,7 @@ UTEST(standin, a_model_with_no_animations_isnt_browsed) {
 }
 
 static int CrashMove(char *anim) {
-  return StandInCrashMove(NSStringToEID(anim));
+  return StandInCrashMove(anim);
 }
 
 UTEST(standin, crash_runs_jumps_falls_and_spins_by_his_animation) {
@@ -619,21 +619,17 @@ UTEST(standin, crash_is_idle_in_any_other_animation) {
   ASSERT_EQ(STANDIN_MOVE_IDLE, CrashMove("WiK2V"));
 }
 
-static eid_t PinstripeAnim(int move) {
-  return StandInCharacterAnim(NSStringToEID("Pin1G"), move);
-}
-
 UTEST(standin, pinstripe_has_an_animation_for_each_move) {
-  ASSERT_EQ(NSStringToEID("PiG3V"), PinstripeAnim(STANDIN_MOVE_IDLE));
-  ASSERT_EQ(NSStringToEID("PiG2V"), PinstripeAnim(STANDIN_MOVE_RUN));
-  ASSERT_EQ(NSStringToEID("PiF2V"), PinstripeAnim(STANDIN_MOVE_JUMP));
-  ASSERT_EQ(NSStringToEID("PiF2V"), PinstripeAnim(STANDIN_MOVE_FALL));
-  ASSERT_EQ(NSStringToEID("PiR2V"), PinstripeAnim(STANDIN_MOVE_SPIN));
-  ASSERT_EQ(NSStringToEID("PiF2V"), PinstripeAnim(STANDIN_MOVE_DEATH));
+  ASSERT_STREQ("PiG3V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_IDLE));
+  ASSERT_STREQ("PiG2V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_RUN));
+  ASSERT_STREQ("PiF2V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_JUMP));
+  ASSERT_STREQ("PiF2V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_FALL));
+  ASSERT_STREQ("PiR2V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_SPIN));
+  ASSERT_STREQ("PiF2V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_DEATH));
 }
 
 UTEST(standin, a_model_with_no_table_has_no_animations_for_moves) {
-  ASSERT_EQ((eid_t)STANDIN_NO_ANIM, StandInCharacterAnim(NSStringToEID("KS1xG"), STANDIN_MOVE_RUN));
+  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("KS1xG", STANDIN_MOVE_RUN));
 }
 
 UTEST(standin, a_moves_frame_follows_crashs_through_his_animation) {

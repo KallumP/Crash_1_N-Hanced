@@ -69,13 +69,12 @@ extern int StandInBrowseStep(int current, int step, int count);
 #define STANDIN_MOVE_DEATH 5
 #define STANDIN_MOVE_COUNT 6
 
-extern int StandInCrashMove(eid_t crash_anim);
-#define STANDIN_NO_ANIM 0
-extern eid_t StandInCharacterAnim(eid_t model, int move);
+extern int StandInCrashMove(const char *crash_anim);
+extern const char *StandInCharacterAnim(const char *model, int move);
 extern int StandInMoveFrame(int crash_frame, int crash_count, int count);
 
 struct _gool_object;
-extern int StandInDraw(void *ot, struct _gool_object *obj);
+extern int StandInDraw(entry *crash_anim, int crash_frame, void *ot, struct _gool_object *obj);
 extern void StandInForgetLevel(void);
 extern void StandInBrowse(int step);
 extern int StandInBrowseText(char *text, size_t size);

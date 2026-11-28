@@ -429,13 +429,11 @@ static const crash_move crash_moves[] = {
   { "WS",    STANDIN_MOVE_DEATH },
 };
 
-int StandInCrashMove(eid_t crash_anim) {
-  const char *name;
+int StandInCrashMove(const char *crash_anim) {
   size_t i;
 
-  name = NSEIDToString(crash_anim);
   for (i=0;i<sizeof(crash_moves)/sizeof(crash_moves[0]);i++) {
-    if (SDL_strncmp(name, crash_moves[i].prefix, strlen(crash_moves[i].prefix)) == 0) { return crash_moves[i].move; }
+    if (SDL_strncmp(crash_anim, crash_moves[i].prefix, strlen(crash_moves[i].prefix)) == 0) { return crash_moves[i].move; }
   }
   return STANDIN_MOVE_IDLE;
 }
@@ -450,15 +448,15 @@ static const character_moves characters[] = {
   { "Pin1G", { "PiG3V", "PiG2V", "PiF2V", "PiF2V", "PiR2V", "PiF2V" } }, /* pinstripe */
 };
 
-/* the character's animation for a move of crash's; STANDIN_NO_ANIM for a model with no table */
-eid_t StandInCharacterAnim(eid_t model, int move) {
+/* the character's animation for a move of crash's; 0 for a model with no table */
+const char *StandInCharacterAnim(const char *model, int move) {
   size_t i;
 
-  if (move < 0 || move >= STANDIN_MOVE_COUNT) { return STANDIN_NO_ANIM; }
+  if (move < 0 || move >= STANDIN_MOVE_COUNT) { return 0; }
   for (i=0;i<sizeof(characters)/sizeof(characters[0]);i++) {
-    if (NSStringToEID((char*)characters[i].model) == model) { return NSStringToEID((char*)characters[i].anims[move]); }
+    if (SDL_strcmp(characters[i].model, model) == 0) { return characters[i].anims[move]; }
   }
-  return STANDIN_NO_ANIM;
+  return 0;
 }
 
 /* as far through its count of frames as crash is through his */
