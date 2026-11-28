@@ -122,3 +122,21 @@ UTEST(standin, a_page_the_level_hasnt_links_none) {
   ASSERT_TRUE(first->tpage == NSStringToEID("WillT"));
   ASSERT_TRUE(second->tpage == NSStringToEID("BA10T"));
 }
+
+UTEST(standin, a_stand_in_is_drawn_from_both_sides) {
+  Model();
+  StandInDrawBothSides(model);
+  ASSERT_TRUE(first->no_cull == 1);
+  ASSERT_TRUE(flat->no_cull == 1);
+  ASSERT_TRUE(second->no_cull == 1);
+}
+
+UTEST(standin, drawing_from_both_sides_keeps_a_polygons_texture) {
+  Model();
+  StandInDrawBothSides(model);
+  ASSERT_TRUE(first->type == 1);
+  ASSERT_TRUE(first->tpage == NSStringToEID("WillT"));
+  ASSERT_TRUE(flat->type == 0);
+  ASSERT_TRUE(flat->r == 0x12);
+  ASSERT_TRUE(second->tpage == NSStringToEID("BA10T"));
+}

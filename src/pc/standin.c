@@ -92,3 +92,5 @@ int StandInLinkTextures(tgeo_header *header, standin_probe probe) {
   }
   return 1;
 }
+
+void StandInDrawBothSides(tgeo_header *header) {}

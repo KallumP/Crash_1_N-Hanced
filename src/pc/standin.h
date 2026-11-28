@@ -25,5 +25,6 @@ extern int StandInIsCrash(const player_model *model);
 typedef nsd_pte *(*standin_probe)(eid_t tpage);
 
 extern int StandInLinkTextures(tgeo_header *header, standin_probe probe);
+extern void StandInDrawBothSides(tgeo_header *header);
 
 #endif /* _PC_STANDIN_H_ */
