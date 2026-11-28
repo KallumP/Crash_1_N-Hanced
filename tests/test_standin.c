@@ -787,3 +787,10 @@ UTEST(standin, n_brios_idle_is_his_fights_opening) {
     ASSERT_STREQ(idle[i], StandInCharacterAnim("BS1rG", STANDIN_MOVE_IDLE, i));
   ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("BS1rG", STANDIN_MOVE_IDLE, 5));
 }
+
+UTEST(standin, n_brios_other_moves_are_still) {
+  int move;
+
+  for (move=STANDIN_MOVE_IDLE+1;move<STANDIN_MOVE_COUNT;move++)
+    ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("BS1rG", move, 0));
+}
