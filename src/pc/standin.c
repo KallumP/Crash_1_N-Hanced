@@ -557,3 +557,5 @@ int StandInAnimFrames(const char *anim, int count, int *first, int *step) {
   }
   return last - *first + 1;
 }
+
+int StandInTimedMove(const char *model, int move) { return -1; }

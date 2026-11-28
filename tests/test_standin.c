@@ -767,3 +767,14 @@ UTEST(standin, a_moves_frames_can_run_backwards) {
   ASSERT_EQ(10, first);
   ASSERT_EQ(-1, step);
 }
+
+UTEST(standin, a_move_playing_the_idles_animations_is_timed_as_the_idle) {
+  ASSERT_EQ(STANDIN_MOVE_IDLE, StandInTimedMove("CS1BG", STANDIN_MOVE_RUN));
+  ASSERT_EQ(STANDIN_MOVE_IDLE, StandInTimedMove("Pin1G", STANDIN_MOVE_SPIN));
+}
+
+UTEST(standin, a_move_with_animations_of_its_own_is_timed_as_itself) {
+  ASSERT_EQ(STANDIN_MOVE_RUN, StandInTimedMove("Pin1G", STANDIN_MOVE_RUN));
+  ASSERT_EQ(STANDIN_MOVE_SPIN, StandInTimedMove("KS1xG", STANDIN_MOVE_SPIN));
+  ASSERT_EQ(STANDIN_MOVE_IDLE, StandInTimedMove("KS1xG", STANDIN_MOVE_IDLE));
+}
