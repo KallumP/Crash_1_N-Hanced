@@ -470,3 +470,34 @@ UTEST(standin, no_animation_is_found_past_one_that_cant_be_walked) {
   AnimAt(sizeof(gool_vertex_anim), GOOL_ANIM_TYPE_TEXT, 3);
   ASSERT_EQ((void*)0, (void*)StandInSpriteAnim(anims, anims_size, 3));
 }
+
+/* frames of two vertices each: lows and highs */
+static uint32_t crash_words[16], stand_in_words[16];
+static svtx_frame *crash_frame = (svtx_frame*)crash_words;
+static svtx_frame *stand_in_frame = (svtx_frame*)stand_in_words;
+
+static void TwoVertexFrame(svtx_frame *frame, int32_t y, uint8_t low, uint8_t high) {
+  memset(frame, 0, sizeof(svtx_frame) + 2*sizeof(svtx_vertex));
+  frame->length = 2;
+  frame->y = y;
+  frame->vertices[0].y = high;
+  frame->vertices[1].y = low;
+}
+
+UTEST(standin, a_model_of_crashs_scale_stands_where_his_lowest_point_is) {
+  TwoVertexFrame(crash_frame, 100, 30, 200);
+  TwoVertexFrame(stand_in_frame, 128, 10, 90);
+  ASSERT_EQ(120, StandInFloorY(stand_in_frame, 3200, crash_frame, 3200));
+}
+
+UTEST(standin, a_model_of_another_scale_stands_where_his_lowest_point_is_by_its_own_scale) {
+  TwoVertexFrame(crash_frame, 100, 30, 200); /* low: 2 of crash's units, 6400 */
+  TwoVertexFrame(stand_in_frame, 128, 10, 90);
+  ASSERT_EQ(119, StandInFloorY(stand_in_frame, 6400, crash_frame, 3200)); /* low: 1 of its units */
+}
+
+UTEST(standin, a_models_height_is_rounded_to_the_nearest) {
+  TwoVertexFrame(crash_frame, 100, 30, 200); /* low: 2 of crash's units, 6400 */
+  TwoVertexFrame(stand_in_frame, 128, 10, 90);
+  ASSERT_EQ(119, StandInFloorY(stand_in_frame, 9600, crash_frame, 3200)); /* 2/3 of its units, rounded: 1 */
+}

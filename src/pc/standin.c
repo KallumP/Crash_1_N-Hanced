@@ -334,3 +334,5 @@ gool_sprite_anim *StandInSpriteAnim(uint8_t *anims, size_t size, int idx) {
   }
   return 0;
 }
+
+int32_t StandInFloorY(const svtx_frame *model, int32_t model_scale, const svtx_frame *crash, int32_t crash_scale) { return model->y; }
