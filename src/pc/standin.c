@@ -558,4 +558,25 @@ int StandInAnimFrames(const char *anim, int count, int *first, int *step) {
   return last - *first + 1;
 }
 
-int StandInTimedMove(const char *model, int move) { return -1; }
+static int SameRun(const char *model, int a, int b) {
+  const char *anim_a, *anim_b;
+  int step;
+
+  for (step=0;step<STANDIN_RUN_MAX;step++) {
+    anim_a = StandInCharacterAnim(model, a, step);
+    anim_b = StandInCharacterAnim(model, b, step);
+    if (!anim_a || !anim_b) { return anim_a == anim_b; }
+    if (SDL_strcmp(anim_a, anim_b) != 0) { return 0; }
+  }
+  return 1;
+}
+
+/*
+ * the move a move is timed as (StandInMoveFrame): the idle, for one playing just the idle's
+ * animations, so it carries on at the idle's pace (cortex's one animation sped up as he walked,
+ * following crash's run); else itself, following crash
+ */
+int StandInTimedMove(const char *model, int move) {
+  if (SameRun(model, move, STANDIN_MOVE_IDLE)) { return STANDIN_MOVE_IDLE; }
+  return move;
+}
