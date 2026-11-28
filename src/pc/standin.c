@@ -440,4 +440,23 @@ int StandInCrashMove(eid_t crash_anim) {
   return STANDIN_MOVE_IDLE;
 }
 
-eid_t StandInCharacterAnim(eid_t model, int move) { return STANDIN_NO_ANIM; }
+typedef struct {
+  const char *model;
+  const char *anims[STANDIN_MOVE_COUNT]; /* idle, run, jump, fall, spin, death */
+} character_moves;
+
+/* each picked by eye with the animation browser (f9, f10) */
+static const character_moves characters[] = {
+  { "Pin1G", { "PiG3V", "PiG2V", "PiF2V", "PiF2V", "PiR2V", "PiF2V" } }, /* pinstripe */
+};
+
+/* the character's animation for a move of crash's; STANDIN_NO_ANIM for a model with no table */
+eid_t StandInCharacterAnim(eid_t model, int move) {
+  size_t i;
+
+  if (move < 0 || move >= STANDIN_MOVE_COUNT) { return STANDIN_NO_ANIM; }
+  for (i=0;i<sizeof(characters)/sizeof(characters[0]);i++) {
+    if (NSStringToEID((char*)characters[i].model) == model) { return NSStringToEID((char*)characters[i].anims[move]); }
+  }
+  return STANDIN_NO_ANIM;
+}
