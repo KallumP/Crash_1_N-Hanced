@@ -6,6 +6,10 @@
 
 - in two player mode, Hog Wild and Whole Hog have no hog: player one rides on player two's shoulders, and player two runs beneath him in his own colours
 
+### Fixed
+
+- the game no longer sometimes crashes on the level end screen with the box counter on
+
 ## 2026-11-27
 
 ### Added
