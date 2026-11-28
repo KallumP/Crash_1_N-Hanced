@@ -1,12 +1,13 @@
 #include <SDL2/SDL.h>
 #include "model_list.h"
 
+#define CRASH      "Crash"
 #define CHARACTERS "Characters"
 #define CREATURES  "Creatures"
 #define CRATES     "Crates"
 
 const model_choice model_list[] = {
-  { "",         "Crash",                "crash"    },
+  { CRASH,      "Crash",                "crash"    },
   { CHARACTERS, "Aku Aku",              "WD10V@03" },
   { CHARACTERS, "Cortex",               "CS1vV@1f" },
   { CHARACTERS, "N. Brio",              "BS1rV@1b" },
@@ -68,5 +69,32 @@ const char *ModelListName(const player_model *model, char code[STANDIN_VALUE_MAX
   return code;
 }
 
-int ModelListHeadings(const char *headings[MODEL_LIST_HEADINGS_MAX]) { return 0; }
-int ModelListHeadingOf(const player_model *model, const char *headings[], int count) { return -1; }
+static int HeadingIdx(const char *heading, const char *headings[], int count) {
+  int i;
+
+  for (i=0;i<count;i++) {
+    if (SDL_strcmp(headings[i], heading) == 0) { return i; }
+  }
+  return -1;
+}
+
+/* each once, in the order they're first listed */
+int ModelListHeadings(const char *headings[MODEL_LIST_HEADINGS_MAX]) {
+  int i, count;
+
+  count = 0;
+  for (i=0;i<model_list_count && count<MODEL_LIST_HEADINGS_MAX;i++) {
+    if (HeadingIdx(model_list[i].group, headings, count) < 0)
+      headings[count++] = model_list[i].group;
+  }
+  return count;
+}
+
+/* the heading it's under, of the count in headings; -1 if the list hasn't it */
+int ModelListHeadingOf(const player_model *model, const char *headings[], int count) {
+  int idx;
+
+  idx = ModelListFind(model);
+  if (idx < 0) { return -1; }
+  return HeadingIdx(model_list[idx].group, headings, count);
+}
