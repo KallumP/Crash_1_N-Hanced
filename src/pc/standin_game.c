@@ -255,19 +255,16 @@ static int32_t ModelScaleY(entry *tgeo) {
   return ((tgeo_header*)tgeo->items[0])->scale_y;
 }
 
-/* on the floor where crash, in the frame he's in, would be */
-static void StandOnFloor(stand_in *s, svtx_frame *crash) {
-  entry *crash_model;
+/* on the floor where crash, standing, would be */
+static void StandOnFloor(stand_in *s) {
   svtx_frame *frame;
 
-  crash_model = NSLookup(&crash->tgeo);
-  if (ISERRORCODE(crash_model)) { return; }
   frame = FirstFrame(s->anim);
-  frame->y = StandInFloorY(frame, ModelScaleY(s->linked), crash, ModelScaleY(crash_model));
+  frame->y = StandInFloorY(frame, ModelScaleY(s->linked));
 }
 
-/* the player drawn as his model, standing where crash in his frame would; 0 if he's crash, or it can't be drawn here */
-int StandInDraw(svtx_frame *crash, void *ot, gool_object *obj) {
+/* the player drawn as his model, standing where crash would; 0 if he's crash, or it can't be drawn here */
+int StandInDraw(void *ot, gool_object *obj) {
   stand_in *s;
   int player_idx;
 
@@ -279,7 +276,7 @@ int StandInDraw(svtx_frame *crash, void *ot, gool_object *obj) {
     GoolSpriteTransform(obj, s->sprite, frames_elapsed % s->sprite->length, ot);
     return 1;
   }
-  StandOnFloor(s, crash);
+  StandOnFloor(s);
   if (s->anim->type == COLOURED_VERTEX_TYPE)
     GfxTransformCvtx((cvtx_frame*)FirstFrame(s->anim), ot, obj);
   else
