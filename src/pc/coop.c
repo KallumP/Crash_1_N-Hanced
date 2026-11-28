@@ -193,7 +193,7 @@ int CoopLevelShowsOutfits(int lid) {
 
 /* on the hog levels player two takes the hog's place, with player one on his shoulders (see ride.h) */
 int CoopPlayerTwoCarries(int two_players, int lid, int in_demo) {
-  return 0;
+  return two_players && !in_demo && (lid == LID_HOGWILD || lid == LID_WHOLEHOG);
 }
 
 vec CoopSpawnBeside(vec one, int (*has_floor)(vec *trans)) {
