@@ -157,3 +157,11 @@ int RideMountFrame(const svtx_frame *standing, uint32_t phase, svtx_frame *mount
   }
   return 1;
 }
+
+entry *RideFindEntry(uint8_t *pages, size_t size, eid_t eid) {
+  return 0;
+}
+
+int RideRunFrame(int hog_frame_idx, int hog_frame_count, int run_frame_count) {
+  return 0;
+}

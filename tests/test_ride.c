@@ -153,3 +153,56 @@ UTEST(ride, a_model_too_big_to_copy_has_no_mount) {
   in->length = RIDE_MAX_VERTICES + 1;
   ASSERT_FALSE(RideMountFrame(in, 0, out));
 }
+
+#define PAGES 2
+#define TEXTURE_PAGE 1
+#define ENTRY_PAGE   0
+
+static uint8_t pages[PAGES * PAGE_SIZE];
+
+static page *Page(int idx, int type) {
+  page *pg;
+
+  pg = (page*)&pages[idx * PAGE_SIZE];
+  pg->magic = MAGIC_PAGE;
+  pg->type = type;
+  pg->entry_count = 0;
+  return pg;
+}
+
+static entry *Entry(page *pg, uint32_t offset, char *name) {
+  entry *en;
+
+  pg->entry_offsets[pg->entry_count++] = offset;
+  en = (entry*)((uint8_t*)pg + offset);
+  en->magic = MAGIC_ENTRY;
+  en->eid = NSStringToEID(name);
+  return en;
+}
+
+static void Pages() {
+  memset(pages, 0, sizeof(pages));
+  Entry(Page(0, ENTRY_PAGE), 0x100, "WiJuV");
+  Entry(Page(1, ENTRY_PAGE), 0x400, "WiWaV");
+}
+
+UTEST(ride, an_entry_is_found_by_name_in_a_levels_pages) {
+  Pages();
+  ASSERT_EQ((void*)&pages[PAGE_SIZE + 0x400], (void*)RideFindEntry(pages, sizeof(pages), NSStringToEID("WiWaV")));
+}
+
+UTEST(ride, an_entry_not_in_the_pages_isnt_found) {
+  Pages();
+  ASSERT_EQ((void*)0, (void*)RideFindEntry(pages, sizeof(pages), NSStringToEID("WiK1V")));
+}
+
+UTEST(ride, a_texture_page_holds_no_entries) {
+  Pages();
+  Page(1, TEXTURE_PAGE);
+  ASSERT_EQ((void*)0, (void*)RideFindEntry(pages, sizeof(pages), NSStringToEID("WiWaV")));
+}
+
+UTEST(ride, pages_cut_short_are_not_read_past) {
+  Pages();
+  ASSERT_EQ((void*)0, (void*)RideFindEntry(pages, PAGE_SIZE + 0x200, NSStringToEID("WiWaV")));
+}
