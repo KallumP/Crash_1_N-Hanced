@@ -3,6 +3,7 @@
  * settings.cfg (see doc/settings.md), and Save. it reloads settings.cfg when
  * something else changes it, such as the level editor's Boot button
  */
+#include <float.h>
 #include <SDL2/SDL.h>
 #define CIMGUI_DEFINE_ENUMS_AND_STRUCTS
 #include "cimgui.h"
@@ -18,11 +19,9 @@
 #define NUMBER_WIDTH 160.0f
 #define SLIDER_WIDTH 320.0f
 #define BOOT_LEVEL_WIDTH 240.0f
-#define PRESET_WIDTH 200.0f
 #define COLOUR_LIST_WIDTH 140.0f
 #define MODEL_COLUMNS 3
 #define MODEL_BUTTON_WIDTH 160.0f
-#define PICKER_WIDTH 240.0f
 #define SWATCH_GAP 2.0f
 #define NO_COLOUR -1
 #define NO_BOOT_LEVEL "none"
@@ -278,8 +277,11 @@ static void DrawPresetChoice(void) {
 
   outfit = &popup_edit.outfit;
   current = OutfitFindPreset(outfit);
-  igSetNextItemWidth(PRESET_WIDTH);
-  if (igBeginCombo("Preset", OutfitPresetName(outfit), 0)) {
+  igAlignTextToFramePadding();
+  igTextUnformatted("Preset", 0);
+  igSameLine(0, -1);
+  igSetNextItemWidth(-FLT_MIN);
+  if (igBeginCombo("##preset", OutfitPresetName(outfit), 0)) {
     for (i=0;i<outfit_preset_count;i++) {
       if (igSelectable_Bool(outfit_presets[i].name, current == i, 0, (ImVec2){ 0, 0 })) {
         *outfit = outfit_presets[i].outfit;
@@ -290,18 +292,28 @@ static void DrawPresetChoice(void) {
   DrawTooltip("A ready-made set of colours. Changing a colour below makes it Custom.");
 }
 
-static void DrawColourListRow(int colour_idx) {
-  ImGuiSelectableFlags flags;
-  int selected;
+/* one of a set to pick from: a rounded button, in the active colour while it's the one picked */
+static int DrawChoiceButton(const char *label, int picked, float width) {
+  ImGuiStyle *style;
+  int clicked;
 
-  flags = ImGuiSelectableFlags_DontClosePopups;
-  selected = popup_edit.colour_idx == colour_idx;
+  style = igGetStyle();
+  igPushStyleColor_Vec4(ImGuiCol_Button, style->Colors[picked ? ImGuiCol_ButtonActive : ImGuiCol_FrameBg]);
+  clicked = igButton(label, (ImVec2){ width, 0 });
+  igPopStyleColor(1);
+  return clicked;
+}
+
+static void DrawColourListRow(int colour_idx) {
+  int picked;
+
+  picked = popup_edit.colour_idx == colour_idx;
   igPushID_Int(colour_idx);
   if (DrawPlainSwatch("##swatch", *OutfitColour(&popup_edit.outfit, colour_idx))) {
     popup_edit.colour_idx = colour_idx;
   }
   igSameLine(0, -1);
-  if (igSelectable_Bool(outfit_colours[colour_idx].label, selected, flags, (ImVec2){ COLOUR_LIST_WIDTH, 0 })) {
+  if (DrawChoiceButton(outfit_colours[colour_idx].label, picked, COLOUR_LIST_WIDTH)) {
     popup_edit.colour_idx = colour_idx;
   }
   DrawTooltip(outfit_colours[colour_idx].covers);
@@ -317,6 +329,20 @@ static void DrawColourList(void) {
   igEndGroup();
 }
 
+/* the model grid's width, which every tab has */
+static float TabWidth(void) {
+  return MODEL_COLUMNS * (MODEL_BUTTON_WIDTH + igGetStyle()->ItemSpacing.x);
+}
+
+static float ColourListWidth(void) {
+  return igGetFrameHeight() + igGetStyle()->ItemSpacing.x + COLOUR_LIST_WIDTH;
+}
+
+/* the rest of the tab, beside the colour list */
+static float PickerWidth(void) {
+  return TabWidth() - ColourListWidth() - 2 * igGetStyle()->ItemSpacing.x;
+}
+
 static void DrawColourPicker(void) {
   ImGuiColorEditFlags flags;
   uint32_t *color;
@@ -325,7 +351,7 @@ static void DrawColourPicker(void) {
   flags = ImGuiColorEditFlags_DisplayHex | ImGuiColorEditFlags_NoSidePreview;
   color = OutfitColour(&popup_edit.outfit, popup_edit.colour_idx);
   ColourToFloats(*color, rgb);
-  igSetNextItemWidth(PICKER_WIDTH);
+  igSetNextItemWidth(PickerWidth());
   if (igColorPicker3("##picker", rgb, flags)) { *color = ColourFromFloats(rgb); }
 }
 
@@ -342,8 +368,7 @@ static void DrawOutfitButtons(void) {
 
 static void DrawModelButton(int idx, int current, int column) {
   if (column > 0) { igSameLine(0, -1); }
-  if (igSelectable_Bool(model_list[idx].name, current == idx, ImGuiSelectableFlags_DontClosePopups,
-    (ImVec2){ MODEL_BUTTON_WIDTH, 0 }))
+  if (DrawChoiceButton(model_list[idx].name, current == idx, MODEL_BUTTON_WIDTH))
     StandInParseModel(model_list[idx].value, &popup_edit.model);
 }
 
@@ -373,14 +398,8 @@ static void DrawCrashTab(void) {
 
 /* the crash tab's size, the biggest: the preset, and the colour picker with its hex box */
 static ImVec2 TabSize(void) {
-  ImGuiStyle *style;
-  float grid_width, crash_width;
-
-  style = igGetStyle();
-  grid_width = MODEL_COLUMNS * (MODEL_BUTTON_WIDTH + style->ItemSpacing.x);
-  crash_width = igGetFrameHeight() + style->ItemSpacing.x + COLOUR_LIST_WIDTH + style->ItemSpacing.x + PICKER_WIDTH;
-  return (ImVec2){ grid_width > crash_width ? grid_width : crash_width,
-    igGetFrameHeightWithSpacing() * 2 + PICKER_WIDTH + style->WindowPadding.y };
+  return (ImVec2){ TabWidth(),
+    igGetFrameHeightWithSpacing() * 2 + PickerWidth() + igGetStyle()->WindowPadding.y };
 }
 
 /* every tab the same size, so the popup doesn't change size between them; a long one scrolls */
@@ -418,7 +437,7 @@ static void DrawModelTabs(void) {
 static void DrawChosenModel(void) {
   char code[STANDIN_VALUE_MAX];
 
-  igText("Model: %s", ModelListName(&popup_edit.model, code));
+  igText("Chosen model: %s", ModelListName(&popup_edit.model, code));
   DrawTooltip("What this player looks like. He still plays as Crash, and other models don't animate.");
 }
 
