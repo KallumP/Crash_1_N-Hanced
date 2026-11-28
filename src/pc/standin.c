@@ -53,4 +53,42 @@ int StandInIsCrash(const player_model *model) {
   return model->anim[0] == 0;
 }
 
-int StandInLinkTextures(tgeo_header *header, standin_probe probe) { return 0; }
+static int IsTextured(tgeo_texinfo *info) {
+  return info->type == 1;
+}
+
+static uint8_t *NextInfo(uint8_t *at) {
+  return at + (IsTextured((tgeo_texinfo*)at) ? sizeof(tgeo_texinfo) : sizeof(tgeo_colinfo));
+}
+
+/* textures still name their page (odd, as names are) until they're linked */
+static int NamesItsPage(tgeo_texinfo *info) {
+  return IsTextured(info) && (info->tpage & 1);
+}
+
+static int HasEveryPage(tgeo_header *header, standin_probe probe) {
+  uint8_t *at;
+  uint32_t i;
+
+  at = (uint8_t*)header->texinfos;
+  for (i=0;i<header->texinfo_count;i++, at=NextInfo(at)) {
+    if (NamesItsPage((tgeo_texinfo*)at) && !probe(((tgeo_texinfo*)at)->tpage)) { return 0; }
+  }
+  return 1;
+}
+
+/* as TgeoOnLoad does for the level's own models; 0, linking none, if the level hasn't every page */
+int StandInLinkTextures(tgeo_header *header, standin_probe probe) {
+  tgeo_texinfo *info;
+  uint8_t *at;
+  uint32_t i;
+
+  if (!HasEveryPage(header, probe)) { return 0; }
+  at = (uint8_t*)header->texinfos;
+  for (i=0;i<header->texinfo_count;i++, at=NextInfo(at)) {
+    info = (tgeo_texinfo*)at;
+    if (NamesItsPage(info))
+      info->tpage = (uint32_t)probe(info->tpage);
+  }
+  return 1;
+}
