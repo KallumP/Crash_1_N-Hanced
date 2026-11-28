@@ -6,6 +6,7 @@
 #include <string.h>
 #include <SDL2/SDL.h>
 #include "standin.h"
+#include "ride.h"
 #include "borrow.h"
 #include "coop.h"
 #include "gfx.h"
@@ -147,6 +148,32 @@ static void ReadAnims(stand_in *s, uint8_t *pages, size_t size) {
   }
 }
 
+static uint32_t turned_words[RIDE_FRAME_WORDS];
+
+static void TurnFrames(entry *anim, uint32_t turn) {
+  svtx_frame *frame, *turned;
+  int i;
+
+  turned = (svtx_frame*)turned_words;
+  for (i=0;i<anim->item_count;i++) {
+    frame = (svtx_frame*)anim->items[i];
+    if (RideTurn(frame, turn, turned))
+      memcpy(frame, turned, sizeof(svtx_frame) + frame->length*sizeof(svtx_vertex));
+  }
+}
+
+/* facing the way crash does: every frame of its animations turned about its middle, once */
+static void Turn(stand_in *s) {
+  uint32_t turn;
+  int i;
+
+  turn = StandInModelTurn(NSEIDToString(s->model->eid));
+  if (!turn) { return; }
+  TurnFrames(s->anim, turn);
+  for (i=0;i<s->anim_count;i++)
+    TurnFrames(s->anims[i], turn);
+}
+
 static void ShiftFrames(entry *anim, int32_t up) {
   int i;
 
@@ -197,6 +224,7 @@ static void Read(stand_in *s, const player_model *model) {
   free(pages);
   if (s->model) {
     Close(s);
+    Turn(s);
     SetOnFloor(s);
   }
 }
@@ -356,25 +384,53 @@ static entry *ShownAnim(stand_in *s, entry *crash_anim, int crash_frame, svtx_fr
   return s->anim;
 }
 
-/* the player drawn as his model, standing where crash would, doing what crash is if it can; 0 if he's crash, or it can't be drawn here */
-int StandInDraw(entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
+/* player 1's model steps to its next (step 1) or previous (step -1) animation */
+void StandInBrowse(int step) {
   stand_in *s;
+
+  s = &stand_ins[COOP_PLAYER_ONE];
+  if (!s->linked) { return; }
+  s->browsing = StandInBrowseStep(s->browsing, step, s->anim_count);
+}
+
+/* the animation player 1's model is browsed to, and which of how many; 0 if he isn't browsing */
+int StandInBrowseText(char *text, size_t size) {
+  stand_in *s;
+
+  s = &stand_ins[COOP_PLAYER_ONE];
+  if (!s->linked || s->browsing == STANDIN_NOT_BROWSING) { return 0; }
+  return snprintf(text, size, "anim  %s %2d/%d", NSEIDToString(s->anims[s->browsing]->eid),
+    s->browsing + 1, s->anim_count);
+}
+
+static void DrawShown(stand_in *s, entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
   svtx_frame *frame;
   entry *anim;
-  int player_idx;
 
-  player_idx = CoopPlayerIndex(obj);
-  if (player_idx == COOP_NOT_A_PLAYER || !CoopLevelShowsOutfits(ns.ldat->lid)) { return 0; }
-  s = Ready(player_idx);
-  if (!s) { return 0; }
   if (s->sprite) {
     GoolSpriteTransform(obj, s->sprite, frames_elapsed % s->sprite->length, ot);
-    return 1;
+    return;
   }
   anim = ShownAnim(s, crash_anim, crash_frame, &frame);
   if (anim->type == STANDIN_COLOURED_ANIM_TYPE)
     GfxTransformCvtx((cvtx_frame*)frame, ot, obj);
   else
     GfxTransformSvtxInOutfit(frame, ot, obj, 0);
+}
+
+/* the player drawn as his model, standing where crash would, doing what crash is if it can; 0 if he's crash, or it can't be drawn here */
+int StandInDraw(entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
+  stand_in *s;
+  int32_t scale_x;
+  int player_idx;
+
+  player_idx = CoopPlayerIndex(obj);
+  if (player_idx == COOP_NOT_A_PLAYER || !CoopLevelShowsOutfits(ns.ldat->lid)) { return 0; }
+  s = Ready(player_idx);
+  if (!s) { return 0; }
+  scale_x = obj->scale.x;
+  obj->scale.x = abs(scale_x); /* the game flips crash for some moves (a negative scale), for his animations, not another model's */
+  DrawShown(s, crash_anim, crash_frame, ot, obj);
+  obj->scale.x = scale_x;
   return 1;
 }
