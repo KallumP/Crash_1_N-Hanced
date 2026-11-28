@@ -634,3 +634,12 @@ UTEST(standin, a_moves_frame_is_its_first_for_an_animation_of_none) {
   ASSERT_EQ(0, StandInMoveFrame(STANDIN_MOVE_RUN, 3, 0, 7, 99));
   ASSERT_EQ(0, StandInMoveFrame(STANDIN_MOVE_IDLE, 3, 13, 0, 99));
 }
+
+UTEST(standin, koala_kong_is_drawn_smaller_than_his_own_boss_size) {
+  ASSERT_EQ(40, StandInModelSize("KS1xG"));
+}
+
+UTEST(standin, any_other_model_is_drawn_at_its_own_size) {
+  ASSERT_EQ(100, StandInModelSize("Pin1G"));
+  ASSERT_EQ(100, StandInModelSize("BD10G"));
+}

@@ -461,3 +461,5 @@ int StandInMoveFrame(int move, int crash_frame, int crash_count, int count, uint
   if (move == STANDIN_MOVE_IDLE) { return frames % count; }
   return (crash_frame * count) / crash_count;
 }
+
+int StandInModelSize(const char *model) { return 0; }

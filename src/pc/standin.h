@@ -68,6 +68,7 @@ extern int StandInModelAnims(uint8_t *pages, size_t size, eid_t model, eid_t *an
 
 extern int StandInCrashMove(const char *crash_anim);
 extern const char *StandInCharacterAnim(const char *model, int move);
+extern int StandInModelSize(const char *model);
 extern int StandInMoveFrame(int move, int crash_frame, int crash_count, int count, uint32_t frames);
 
 struct _gool_object;
