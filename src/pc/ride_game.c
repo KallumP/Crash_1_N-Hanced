@@ -1,10 +1,10 @@
 /*
  * the ride in the game: what it has to ask the loaded level. see ride.h
  */
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "ride.h"
+#include "borrow.h"
 #include "coop.h"
 #include "globals.h"
 #include "gfx.h"
@@ -46,82 +46,26 @@ typedef struct {
 static ride_borrowed borrowed;
 static ride_spin_model spin_model;
 
-static uint8_t *ReadFile(char *filename, long offset, size_t *size) {
-  FILE *file;
-  uint8_t *data;
-  long end;
-
-  file = fopen(filename, "rb");
-  if (!file) { return 0; }
-  fseek(file, 0, SEEK_END);
-  end = ftell(file);
-  if (end <= offset) { fclose(file); return 0; }
-  *size = end - offset;
-  data = (uint8_t*)malloc(*size);
-  if (data) {
-    fseek(file, offset, SEEK_SET);
-    if (fread(data, 1, *size, file) != *size) { free(data); data = 0; }
-  }
-  fclose(file);
-  return data;
-}
-
-static long PagesOffset() {
-  uint8_t *data;
-  size_t size;
-  long offset;
-
-  data = ReadFile(NSGetFilename(0, RIDE_SOURCE_LEVEL), 0, &size);
-  if (!data) { return -1; }
-  offset = size < sizeof(nsd) ? -1 : (long)((nsd*)data)->pages_offset * SECTOR_SIZE;
-  free(data);
-  return offset;
-}
-
-static size_t EntrySize(entry *en) {
-  return en->item_offsets[en->item_count];
-}
-
-static entry *CopyEntry(entry *en) {
-  entry *copy;
-
-  copy = (entry*)malloc(EntrySize(en));
-  if (copy)
-    memcpy(copy, en, EntrySize(en));
-  return copy;
-}
-
-/* a copy of the named entry in pages, its items still offsets from its start */
 static entry *Borrow(uint8_t *pages, size_t size, char *name) {
-  entry *found;
-
-  found = RideFindEntry(pages, size, NSStringToEID(name));
-  if (!found || found->item_count <= 0 || found->item_count >= ENTRY_ITEMS_MAX) { return 0; }
-  if ((uint8_t*)found + EntrySize(found) > pages + size) { return 0; }
-  return CopyEntry(found);
+  return BorrowEntry(pages, size, NSStringToEID(name));
 }
 
-/* as the game's own entries are once their page loads */
-static void ItemsToPointers(entry *en) {
-  int i;
+static entry *BorrowAnimation(uint8_t *pages, size_t size, char *name) {
+  entry *en;
 
-  for (i=0;i<en->item_count;i++)
-    en->items[i] = (uint8_t*)en + en->item_offsets[i];
+  if ((en = Borrow(pages, size, name)))
+    BorrowItemsToPointers(en);
+  return en;
 }
 
 static void ReadBorrowed() {
   uint8_t *pages;
   size_t size;
-  long offset;
 
-  offset = PagesOffset();
-  if (offset < 0) { return; }
-  pages = ReadFile(NSGetFilename(1, RIDE_SOURCE_LEVEL), offset, &size);
+  pages = BorrowLevelPages(RIDE_SOURCE_LEVEL, &size);
   if (!pages) { return; }
-  if ((borrowed.run = Borrow(pages, size, RIDE_RUN_ANIM)))
-    ItemsToPointers(borrowed.run);
-  if ((borrowed.spin = Borrow(pages, size, RIDE_SPIN_ANIM)))
-    ItemsToPointers(borrowed.spin);
+  borrowed.run = BorrowAnimation(pages, size, RIDE_RUN_ANIM);
+  borrowed.spin = BorrowAnimation(pages, size, RIDE_SPIN_ANIM);
   borrowed.spin_model = Borrow(pages, size, RIDE_SPIN_MODEL);
   free(pages);
 }
@@ -142,9 +86,9 @@ static entry *SpinModel() {
   if (spin_model.model && spin_model.level == ns.nsd) { return spin_model.model; }
   free(spin_model.model);
   spin_model.model = 0;
-  model = CopyEntry(borrowed.spin_model);
+  model = BorrowCopyEntry(borrowed.spin_model);
   if (!model) { return 0; }
-  ItemsToPointers(model);
+  BorrowItemsToPointers(model);
   TgeoOnLoad(model);
   spin_model.model = model;
   spin_model.level = ns.nsd;

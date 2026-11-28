@@ -1,0 +1,109 @@
+#include <stdlib.h>
+#include <string.h>
+#include "utest.h"
+#include "pc/borrow.h"
+
+#define PAGES        2
+#define TEXTURE_PAGE 1
+#define ENTRY_PAGE   0
+
+static uint8_t pages[PAGES * PAGE_SIZE];
+
+static page *Page(int idx, int type) {
+  page *pg;
+
+  pg = (page*)&pages[idx * PAGE_SIZE];
+  pg->magic = MAGIC_PAGE;
+  pg->type = type;
+  pg->entry_count = 0;
+  return pg;
+}
+
+static entry *Entry(page *pg, uint32_t offset, char *name) {
+  entry *en;
+
+  pg->entry_offsets[pg->entry_count++] = offset;
+  en = (entry*)((uint8_t*)pg + offset);
+  en->magic = MAGIC_ENTRY;
+  en->eid = NSStringToEID(name);
+  return en;
+}
+
+/* two items: four bytes then eight */
+static entry *ItemOffsets(entry *en) {
+  en->item_count = 2;
+  en->item_offsets[0] = sizeof(entry) + 3*sizeof(uint32_t);
+  en->item_offsets[1] = en->item_offsets[0] + 4;
+  en->item_offsets[2] = en->item_offsets[1] + 8;
+  return en;
+}
+
+static entry *Items(entry *en) {
+  ItemOffsets(en);
+  memcpy((uint8_t*)en + en->item_offsets[0], "abcd", 4);
+  memcpy((uint8_t*)en + en->item_offsets[1], "efghijkl", 8);
+  return en;
+}
+
+static void Pages() {
+  memset(pages, 0, sizeof(pages));
+  Items(Entry(Page(0, ENTRY_PAGE), 0x100, "WiJuV"));
+  Items(Entry(Page(1, ENTRY_PAGE), 0x400, "WiWaV"));
+}
+
+UTEST(borrow, an_entry_is_found_by_name_in_a_levels_pages) {
+  Pages();
+  ASSERT_EQ((void*)&pages[PAGE_SIZE + 0x400], (void*)BorrowFindEntry(pages, sizeof(pages), NSStringToEID("WiWaV")));
+}
+
+UTEST(borrow, an_entry_not_in_the_pages_isnt_found) {
+  Pages();
+  ASSERT_EQ((void*)0, (void*)BorrowFindEntry(pages, sizeof(pages), NSStringToEID("WiK1V")));
+}
+
+UTEST(borrow, a_texture_page_holds_no_entries) {
+  Pages();
+  Page(1, TEXTURE_PAGE);
+  ASSERT_EQ((void*)0, (void*)BorrowFindEntry(pages, sizeof(pages), NSStringToEID("WiWaV")));
+}
+
+UTEST(borrow, pages_cut_short_are_not_read_past) {
+  Pages();
+  ASSERT_EQ((void*)0, (void*)BorrowFindEntry(pages, PAGE_SIZE + 0x200, NSStringToEID("WiWaV")));
+}
+
+UTEST(borrow, a_borrowed_entry_is_a_copy_of_its_own) {
+  entry *en;
+
+  Pages();
+  en = BorrowEntry(pages, sizeof(pages), NSStringToEID("WiWaV"));
+  ASSERT_TRUE(en != 0);
+  ASSERT_TRUE((uint8_t*)en < pages || (uint8_t*)en >= pages + sizeof(pages));
+  ASSERT_EQ(NSStringToEID("WiWaV"), en->eid);
+  ASSERT_EQ(0, memcmp(&pages[PAGE_SIZE + 0x400], en, en->item_offsets[2]));
+  free(en);
+}
+
+UTEST(borrow, a_borrowed_entrys_items_are_pointers_into_it_once_turned) {
+  entry *en;
+
+  Pages();
+  en = BorrowEntry(pages, sizeof(pages), NSStringToEID("WiWaV"));
+  ASSERT_TRUE(en != 0);
+  BorrowItemsToPointers(en);
+  ASSERT_EQ(0, memcmp(en->items[0], "abcd", 4));
+  ASSERT_EQ(0, memcmp(en->items[1], "efghijkl", 8));
+  free(en);
+}
+
+UTEST(borrow, an_entry_running_past_the_pages_isnt_borrowed) {
+  Pages();
+  ItemOffsets(Entry(Page(1, ENTRY_PAGE), PAGE_SIZE - sizeof(entry) - 4*sizeof(uint32_t), "WiK1V"));
+  ASSERT_EQ((void*)0, (void*)BorrowEntry(pages, sizeof(pages), NSStringToEID("WiK1V")));
+}
+
+UTEST(borrow, an_entry_with_no_items_isnt_borrowed) {
+  Pages();
+  Entry(Page(1, ENTRY_PAGE), 0x800, "WiK1V");
+  ASSERT_EQ((void*)0, (void*)BorrowEntry(pages, sizeof(pages), NSStringToEID("WiK1V")));
+}

@@ -31,7 +31,6 @@ extern int RideRiderFrame(const svtx_frame *ridden, const svtx_frame *first,
 
 extern uint32_t RideSeatShare(int stage, int frame_idx, int frame_count);
 extern int RideTurn(const svtx_frame *from, uint32_t angle, svtx_frame *to);
-extern entry *RideFindEntry(uint8_t *pages, size_t size, eid_t eid);
 extern int RideRunFrame(int hog_frame_idx, int hog_frame_count, int run_frame_count);
 
 extern int RideDraw(entry *svtx, int frame_idx, void *ot, gool_object *obj);
