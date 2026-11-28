@@ -74,8 +74,8 @@ int RideRiderFrame(const svtx_frame *ridden, const svtx_frame *first,
     if (Root(&p, idx) == hog)
       rider->vertices[idx] = ridden->vertices[fold_to];
   }
-  rider->y += RIDE_SEAT_Y;
-  rider->z += RIDE_SEAT_Z;
+  rider->y += (RIDE_SEAT_Y * (int32_t)seat_share) / RIDE_SEATED;
+  rider->z += (RIDE_SEAT_Z * (int32_t)seat_share) / RIDE_SEATED;
   return 1;
 }
 
