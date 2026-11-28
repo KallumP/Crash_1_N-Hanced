@@ -706,3 +706,12 @@ UTEST(standin, any_other_model_is_drawn_at_its_own_size) {
   ASSERT_EQ(100, StandInModelSize("Pin1G"));
   ASSERT_EQ(100, StandInModelSize("BD10G"));
 }
+
+UTEST(standin, the_bonus_round_cortex_is_turned_a_quarter_to_face_forward) {
+  ASSERT_EQ((uint32_t)STANDIN_QUARTER_TURN, StandInModelTurn("CS1BG"));
+}
+
+UTEST(standin, any_other_model_isnt_turned) {
+  ASSERT_EQ(0u, StandInModelTurn("Pin1G"));
+  ASSERT_EQ(0u, StandInModelTurn("KS1xG"));
+}

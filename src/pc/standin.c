@@ -505,3 +505,5 @@ int StandInModelSize(const char *model) {
   }
   return 100;
 }
+
+uint32_t StandInModelTurn(const char *model) { return 1; }
