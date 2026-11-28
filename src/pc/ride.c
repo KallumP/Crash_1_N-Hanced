@@ -1,7 +1,5 @@
 #include <string.h>
-#include <stdlib.h>
 #include "ride.h"
-#include "math.h"
 
 typedef struct {
   int root[RIDE_MAX_VERTICES];
@@ -78,84 +76,6 @@ int RideRiderFrame(const svtx_frame *ridden, const svtx_frame *first,
   }
   rider->y += RIDE_SEAT_Y;
   rider->z += RIDE_SEAT_Z;
-  return 1;
-}
-
-typedef struct {
-  int32_t x, y, z;
-  int32_t normal_y, normal_z;
-} posed_vertex;
-
-static int32_t Clamp(int32_t v, int32_t lo, int32_t hi) {
-  if (v < lo) { return lo; }
-  if (v > hi) { return hi; }
-  return v;
-}
-
-/* pitches him forward by angle about a line across him at pivot_y, pivot_z */
-static void Pitch(posed_vertex *v, int32_t pivot_y, int32_t pivot_z, int32_t angle) {
-  int32_t dy, dz, sin, cos, ny, nz;
-
-  sin = msin(angle);
-  cos = mcos(angle);
-  dy = v->y - pivot_y;
-  dz = v->z - pivot_z;
-  v->y = pivot_y + ((dy*cos - dz*sin) >> 12);
-  v->z = pivot_z + ((dz*cos + dy*sin) >> 12);
-  ny = v->normal_y;
-  nz = v->normal_z;
-  v->normal_y = (ny*cos - nz*sin) >> 12;
-  v->normal_z = (nz*cos + ny*sin) >> 12;
-}
-
-static int IsLeg(posed_vertex *v) {
-  return v->y < RIDE_HIP_Y;
-}
-
-static int IsArm(posed_vertex *v) {
-  return abs(v->x - RIDE_MIDDLE_X) > RIDE_ARM_X && v->y < RIDE_ARM_TOP_Y;
-}
-
-/* each leg swings forward as the arm on its side swings back */
-static void Run(posed_vertex *v, uint32_t phase) {
-  int32_t swing;
-
-  swing = (msin(phase) * RIDE_STRIDE) >> 12;
-  if (v->x < RIDE_MIDDLE_X)
-    swing = -swing;
-  if (IsLeg(v))
-    Pitch(v, RIDE_HIP_Y, 0, swing);
-  else if (IsArm(v))
-    Pitch(v, RIDE_SHOULDER_Y, 0, -swing);
-  Pitch(v, 0, 0, RIDE_LEAN);
-}
-
-static uint8_t VertexByte(int32_t pos, int32_t frame_pos) {
-  return Clamp(pos - (frame_pos - 128), 0, 255);
-}
-
-int RideMountFrame(const svtx_frame *standing, uint32_t phase, svtx_frame *mount) {
-  const svtx_vertex *from;
-  svtx_vertex *to;
-  posed_vertex v;
-  int idx;
-
-  if (standing->length > RIDE_MAX_VERTICES) { return 0; }
-  CopyFrame(standing, mount);
-  for (idx=0;idx<(int)standing->length;idx++) {
-    from = &standing->vertices[idx];
-    to = &mount->vertices[idx];
-    v.x = standing->x - 128 + from->x;
-    v.y = standing->y - 128 + from->y;
-    v.z = standing->z - 128 + from->z;
-    v.normal_y = from->normal_y;
-    v.normal_z = from->normal_z;
-    Run(&v, phase);
-    to->y = VertexByte(v.y, mount->y);
-    to->z = VertexByte(v.z, mount->z);
-    to->normal_y = Clamp(v.normal_y, -128, 127);
-    to->normal_z = Clamp(v.normal_z, -128, 127);
-  }
   return 1;
 }
 
