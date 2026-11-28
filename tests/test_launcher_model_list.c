@@ -67,10 +67,11 @@ UTEST(model_list, crash_has_a_heading_of_its_own_first) {
 UTEST(model_list, the_headings_are_in_the_order_theyre_listed) {
   const char *headings[MODEL_LIST_HEADINGS_MAX];
 
-  ASSERT_EQ(4, ModelListHeadings(headings));
+  ASSERT_EQ(5, ModelListHeadings(headings));
   ASSERT_STREQ("Characters", headings[1]);
   ASSERT_STREQ("Creatures", headings[2]);
   ASSERT_STREQ("Crates", headings[3]);
+  ASSERT_STREQ("Pickups", headings[4]);
 }
 
 UTEST(model_list, a_model_is_under_its_heading) {
@@ -95,4 +96,16 @@ UTEST(model_list, a_model_the_list_hasnt_is_under_no_heading) {
   count = ModelListHeadings(headings);
   StandInParseModel("BE10V@03", &model);
   ASSERT_EQ(-1, ModelListHeadingOf(&model, headings, count));
+}
+
+UTEST(model_list, pickups_are_sprites_named_by_the_list) {
+  ASSERT_STREQ("Wumpa fruit", Name("FruiC#0@09"));
+  ASSERT_STREQ("Extra life", Name("FruiC#2@09"));
+  ASSERT_STREQ("Tawna token", Name("FruiC#5@09"));
+}
+
+UTEST(model_list, a_sprite_is_told_from_its_objects_others) {
+  ASSERT_NE(Find("FruiC#0@09"), Find("FruiC#2@09"));
+  ASSERT_EQ(-1, Find("FruiC#1@09"));
+  ASSERT_STREQ("FruiC#1@09", Name("FruiC#1@09"));
 }
