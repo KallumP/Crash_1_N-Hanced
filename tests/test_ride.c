@@ -220,3 +220,18 @@ UTEST(ride, pages_cut_short_are_not_read_past) {
   Pages();
   ASSERT_EQ((void*)0, (void*)RideFindEntry(pages, PAGE_SIZE + 0x200, NSStringToEID("WiWaV")));
 }
+
+#define HOG_FRAMES 11
+#define RUN_FRAMES 10
+
+UTEST(ride, the_run_starts_with_the_hogs_animation) {
+  ASSERT_EQ(0, RideRunFrame(0, HOG_FRAMES, RUN_FRAMES));
+}
+
+UTEST(ride, the_run_is_as_far_through_as_the_hogs_animation) {
+  ASSERT_EQ(5, RideRunFrame(6, HOG_FRAMES, RUN_FRAMES));
+}
+
+UTEST(ride, the_run_ends_with_the_hogs_animation) {
+  ASSERT_EQ(RUN_FRAMES - 1, RideRunFrame(HOG_FRAMES - 1, HOG_FRAMES, RUN_FRAMES));
+}
