@@ -590,47 +590,119 @@ UTEST(standin, crash_dies_in_his_death_animations_and_models) {
   ASSERT_EQ(STANDIN_MOVE_DEATH, CrashMove("WF10V")); /* burnt */
   ASSERT_EQ(STANDIN_MOVE_DEATH, CrashMove("WT20V"));
   ASSERT_EQ(STANDIN_MOVE_DEATH, CrashMove("WW30V")); /* drowned */
-  ASSERT_EQ(STANDIN_MOVE_DEATH, CrashMove("Ww10V"));
   ASSERT_EQ(STANDIN_MOVE_DEATH, CrashMove("WS10V"));
+  ASSERT_EQ(STANDIN_MOVE_DEATH, CrashMove("WiK1V")); /* killed */
+  ASSERT_EQ(STANDIN_MOVE_DEATH, CrashMove("WiK4V"));
 }
 
 UTEST(standin, crash_is_idle_in_any_other_animation) {
   ASSERT_EQ(STANDIN_MOVE_IDLE, CrashMove("WiS1V"));
   ASSERT_EQ(STANDIN_MOVE_IDLE, CrashMove("WiI3V"));
-  ASSERT_EQ(STANDIN_MOVE_IDLE, CrashMove("WiK2V"));
+  ASSERT_EQ(STANDIN_MOVE_IDLE, CrashMove("WiFrV")); /* a fidget */
+  ASSERT_EQ(STANDIN_MOVE_IDLE, CrashMove("Ww10V")); /* warping in */
+  ASSERT_EQ(STANDIN_MOVE_IDLE, CrashMove("WiC0V"));
 }
 
 UTEST(standin, pinstripe_has_an_animation_for_each_move) {
-  ASSERT_STREQ("PiG3V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_IDLE));
-  ASSERT_STREQ("PiG2V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_RUN));
-  ASSERT_STREQ("PiF2V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_JUMP));
-  ASSERT_STREQ("PiF2V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_FALL));
-  ASSERT_STREQ("PiG3V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_SPIN));
-  ASSERT_STREQ("PiF2V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_DEATH));
+  ASSERT_STREQ("PiG3V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("PiG2V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("PiF2V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_JUMP, 0));
+  ASSERT_STREQ("PiF2V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_FALL, 0));
+  ASSERT_STREQ("PiG3V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_SPIN, 0));
+  ASSERT_STREQ("PiF2V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_DEATH, 0));
+  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("Pin1G", STANDIN_MOVE_IDLE, 1));
+}
+
+UTEST(standin, koala_kongs_idle_is_his_fights_opening) {
+  static const char *idle[] = { "KS1xV", "KS2xV", "KS3xV", "KS4xV", "KS5xV", "KS6xV", "KS7xV", "KS8xV" };
+  int i;
+
+  for (i=0;i<8;i++)
+    ASSERT_STREQ(idle[i], StandInCharacterAnim("KS1xG", STANDIN_MOVE_IDLE, i));
+}
+
+UTEST(standin, koala_kong_has_an_animation_for_each_other_move) {
+  ASSERT_STREQ("KH1xV", StandInCharacterAnim("KS1xG", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("KS6xV", StandInCharacterAnim("KS1xG", STANDIN_MOVE_SPIN, 0));
+  ASSERT_STREQ("KS3xV", StandInCharacterAnim("KS1xG", STANDIN_MOVE_JUMP, 0));
+  ASSERT_STREQ("KS3xV", StandInCharacterAnim("KS1xG", STANDIN_MOVE_FALL, 0));
+  ASSERT_STREQ("KS3xV", StandInCharacterAnim("KS1xG", STANDIN_MOVE_DEATH, 0));
 }
 
 UTEST(standin, a_model_with_no_table_has_no_animations_for_moves) {
-  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("KS1xG", STANDIN_MOVE_RUN));
+  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("WD10G", STANDIN_MOVE_RUN, 0));
+}
+
+static int step;
+
+static int MoveFrame(int move, int crash_frame, int crash_count, const int *counts, int run_length, uint32_t frames) {
+  return StandInMoveFrame(move, crash_frame, crash_count, counts, run_length, frames, &step);
 }
 
 UTEST(standin, a_moves_frame_follows_crashs_through_his_animation) {
-  ASSERT_EQ(0, StandInMoveFrame(STANDIN_MOVE_RUN, 0, 10, 24, 99));
-  ASSERT_EQ(12, StandInMoveFrame(STANDIN_MOVE_RUN, 5, 10, 24, 99));
-  ASSERT_EQ(21, StandInMoveFrame(STANDIN_MOVE_RUN, 9, 10, 24, 99));
+  static const int counts[] = { 24 };
+
+  ASSERT_EQ(0, MoveFrame(STANDIN_MOVE_RUN, 0, 10, counts, 1, 99));
+  ASSERT_EQ(12, MoveFrame(STANDIN_MOVE_RUN, 5, 10, counts, 1, 99));
+  ASSERT_EQ(21, MoveFrame(STANDIN_MOVE_RUN, 9, 10, counts, 1, 99));
+  ASSERT_EQ(0, step);
 }
 
 UTEST(standin, a_shorter_moves_frame_follows_crashs_too) {
-  ASSERT_EQ(3, StandInMoveFrame(STANDIN_MOVE_SPIN, 5, 10, 7, 99));
-  ASSERT_EQ(6, StandInMoveFrame(STANDIN_MOVE_SPIN, 9, 10, 7, 99));
+  static const int counts[] = { 7 };
+
+  ASSERT_EQ(3, MoveFrame(STANDIN_MOVE_SPIN, 5, 10, counts, 1, 99));
+  ASSERT_EQ(6, MoveFrame(STANDIN_MOVE_SPIN, 9, 10, counts, 1, 99));
 }
 
 UTEST(standin, an_idle_plays_on_its_own_clock_whatever_frame_crash_holds) {
-  ASSERT_EQ(5, StandInMoveFrame(STANDIN_MOVE_IDLE, 0, 13, 24, 5));
-  ASSERT_EQ(6, StandInMoveFrame(STANDIN_MOVE_IDLE, 0, 13, 24, 6));
-  ASSERT_EQ(2, StandInMoveFrame(STANDIN_MOVE_IDLE, 0, 13, 24, 26));
+  static const int counts[] = { 24 };
+
+  ASSERT_EQ(5, MoveFrame(STANDIN_MOVE_IDLE, 0, 13, counts, 1, 5));
+  ASSERT_EQ(6, MoveFrame(STANDIN_MOVE_IDLE, 0, 13, counts, 1, 6));
+  ASSERT_EQ(2, MoveFrame(STANDIN_MOVE_IDLE, 0, 13, counts, 1, 26));
+}
+
+UTEST(standin, an_idle_plays_each_animation_of_its_run_in_turn) {
+  static const int counts[] = { 4, 3, 5 }; /* 12 frames in all */
+
+  ASSERT_EQ(2, MoveFrame(STANDIN_MOVE_IDLE, 0, 13, counts, 3, 2));
+  ASSERT_EQ(0, step);
+  ASSERT_EQ(1, MoveFrame(STANDIN_MOVE_IDLE, 0, 13, counts, 3, 5));
+  ASSERT_EQ(1, step);
+  ASSERT_EQ(4, MoveFrame(STANDIN_MOVE_IDLE, 0, 13, counts, 3, 11));
+  ASSERT_EQ(2, step);
+}
+
+UTEST(standin, an_idle_starts_its_run_again_after_the_last) {
+  static const int counts[] = { 4, 3, 5 };
+
+  ASSERT_EQ(1, MoveFrame(STANDIN_MOVE_IDLE, 0, 13, counts, 3, 13));
+  ASSERT_EQ(0, step);
+}
+
+UTEST(standin, any_other_move_follows_crash_through_its_whole_run) {
+  static const int counts[] = { 4, 6 }; /* 10 frames in all */
+
+  ASSERT_EQ(3, MoveFrame(STANDIN_MOVE_RUN, 3, 10, counts, 2, 99));
+  ASSERT_EQ(0, step);
+  ASSERT_EQ(2, MoveFrame(STANDIN_MOVE_RUN, 6, 10, counts, 2, 99));
+  ASSERT_EQ(1, step);
 }
 
 UTEST(standin, a_moves_frame_is_its_first_for_an_animation_of_none) {
-  ASSERT_EQ(0, StandInMoveFrame(STANDIN_MOVE_RUN, 3, 0, 7, 99));
-  ASSERT_EQ(0, StandInMoveFrame(STANDIN_MOVE_IDLE, 3, 13, 0, 99));
+  static const int counts[] = { 7 };
+  static const int none[] = { 0 };
+
+  ASSERT_EQ(0, MoveFrame(STANDIN_MOVE_RUN, 3, 0, counts, 1, 99));
+  ASSERT_EQ(0, MoveFrame(STANDIN_MOVE_IDLE, 3, 13, none, 1, 99));
+}
+
+UTEST(standin, koala_kong_is_drawn_smaller_than_his_own_boss_size) {
+  ASSERT_EQ(55, StandInModelSize("KS1xG"));
+}
+
+UTEST(standin, any_other_model_is_drawn_at_its_own_size) {
+  ASSERT_EQ(100, StandInModelSize("Pin1G"));
+  ASSERT_EQ(100, StandInModelSize("BD10G"));
 }

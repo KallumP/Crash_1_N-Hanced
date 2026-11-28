@@ -147,6 +147,33 @@ static void ReadAnims(stand_in *s, uint8_t *pages, size_t size) {
   }
 }
 
+static void ShiftFrames(entry *anim, int32_t up) {
+  int i;
+
+  for (i=0;i<anim->item_count;i++)
+    ((svtx_frame*)anim->items[i])->y += up;
+}
+
+/*
+ * on the floor where crash, standing, would be, by its standing pose (the chosen animation's
+ * first frame): every frame of its animations moved up or down the same, so each keeps its own
+ * rise and fall. not each frame's lowest point, which can be a swinging arm (koala kong's run)
+ */
+static void SetOnFloor(stand_in *s) {
+  tgeo_header *header;
+  svtx_frame *pose;
+  int32_t scale, up;
+  int i;
+
+  header = (tgeo_header*)((uint8_t*)s->model + s->model->item_offsets[0]);
+  scale = header->scale_y * StandInModelSize(NSEIDToString(s->model->eid)) / 100;
+  pose = FirstFrame(s->anim);
+  up = StandInFloorY(pose, scale) - pose->y;
+  ShiftFrames(s->anim, up);
+  for (i=0;i<s->anim_count;i++)
+    ShiftFrames(s->anims[i], up);
+}
+
 static void Read(stand_in *s, const player_model *model) {
   uint8_t *pages;
   size_t size;
@@ -168,8 +195,10 @@ static void Read(stand_in *s, const player_model *model) {
     ReadAnims(s, pages, size);
   }
   free(pages);
-  if (s->model)
+  if (s->model) {
     Close(s);
+    SetOnFloor(s);
+  }
 }
 
 /* the player's model, borrowed once for each setting it's given */
@@ -224,6 +253,16 @@ static int BorrowMissingPages(stand_in *s, tgeo_header *header) {
   return 1;
 }
 
+/* at a player's size: its copy's scale, which the floor it stands on is worked out by too */
+static void Resize(tgeo_header *header, eid_t model) {
+  int percent;
+
+  percent = StandInModelSize(NSEIDToString(model));
+  header->scale_x = header->scale_x * percent / 100;
+  header->scale_y = header->scale_y * percent / 100;
+  header->scale_z = header->scale_z * percent / 100;
+}
+
 static void Link(stand_in *s) {
   entry *linked;
 
@@ -236,6 +275,7 @@ static void Link(stand_in *s) {
     return;
   }
   StandInDrawBothSides((tgeo_header*)linked->items[0]);
+  Resize((tgeo_header*)linked->items[0], linked->eid);
   s->linked = linked;
   s->pte.entry = linked;
   s->pte.eid = linked->eid;
@@ -274,10 +314,6 @@ static stand_in *Ready(int player_idx) {
   return s->linked ? s : 0;
 }
 
-static int32_t ModelScaleY(entry *tgeo) {
-  return ((tgeo_header*)tgeo->items[0])->scale_y;
-}
-
 static entry *Anim(stand_in *s, eid_t name) {
   int i;
 
@@ -287,15 +323,18 @@ static entry *Anim(stand_in *s, eid_t name) {
   return 0;
 }
 
-/* the character's animation for what crash is doing; 0 for a model with no table */
-static entry *MoveAnim(stand_in *s, int move) {
+/* the character's run of animations for what crash is doing, with their frame counts; 0 long for a model with no table */
+static int MoveRun(stand_in *s, int move, entry *run[STANDIN_RUN_MAX], int counts[STANDIN_RUN_MAX]) {
   char model[STANDIN_NAME_LENGTH+1];
   const char *name;
+  int length;
 
   SDL_strlcpy(model, NSEIDToString(s->model->eid), sizeof(model));
-  name = StandInCharacterAnim(model, move);
-  if (!name) { return 0; }
-  return Anim(s, NSStringToEID((char*)name));
+  for (length=0;length<STANDIN_RUN_MAX && (name = StandInCharacterAnim(model, move, length));length++) {
+    if (!(run[length] = Anim(s, NSStringToEID((char*)name)))) { return 0; }
+    counts[length] = run[length]->item_count;
+  }
+  return length;
 }
 
 /*
@@ -303,22 +342,18 @@ static entry *MoveAnim(stand_in *s, int move) {
  * else the chosen one's first frame
  */
 static entry *ShownAnim(stand_in *s, entry *crash_anim, int crash_frame, svtx_frame **frame) {
-  entry *anim;
-  int move;
+  entry *anim, *run[STANDIN_RUN_MAX];
+  int counts[STANDIN_RUN_MAX];
+  int move, length, at, step;
 
   move = StandInCrashMove(NSEIDToString(crash_anim->eid));
-  if ((anim = MoveAnim(s, move))) {
-    *frame = (svtx_frame*)anim->items[StandInMoveFrame(move, crash_frame, crash_anim->item_count, anim->item_count,
-      frames_elapsed)];
-    return anim;
+  if ((length = MoveRun(s, move, run, counts))) {
+    at = StandInMoveFrame(move, crash_frame, crash_anim->item_count, counts, length, frames_elapsed, &step);
+    *frame = (svtx_frame*)run[step]->items[at];
+    return run[step];
   }
   *frame = FirstFrame(s->anim);
   return s->anim;
-}
-
-/* on the floor where crash, standing, would be */
-static void StandOnFloor(stand_in *s, svtx_frame *frame) {
-  frame->y = StandInFloorY(frame, ModelScaleY(s->linked));
 }
 
 /* the player drawn as his model, standing where crash would, doing what crash is if it can; 0 if he's crash, or it can't be drawn here */
@@ -337,7 +372,6 @@ int StandInDraw(entry *crash_anim, int crash_frame, void *ot, gool_object *obj) 
     return 1;
   }
   anim = ShownAnim(s, crash_anim, crash_frame, &frame);
-  StandOnFloor(s, frame);
   if (anim->type == STANDIN_COLOURED_ANIM_TYPE)
     GfxTransformCvtx((cvtx_frame*)frame, ot, obj);
   else

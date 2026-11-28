@@ -406,19 +406,23 @@ typedef struct {
   int move;
 } crash_move;
 
-/* his animations by name: WiS (standing) and WiI (looking round at the start) are idle, as is anything not here */
+/*
+ * his animations by name, as replays show them: WiS (standing), WiI (looking round at the start),
+ * WiFrV (a fidget), WiC0V (landing) and Ww10V (warping in) are idle, as is anything not here
+ */
 static const crash_move crash_moves[] = {
   { "WiWaV", STANDIN_MOVE_RUN },
   { "WiJuV", STANDIN_MOVE_JUMP },
   { "WiJSV", STANDIN_MOVE_JUMP },
-  { "WiF",   STANDIN_MOVE_FALL },
+  { "WiF1V", STANDIN_MOVE_FALL },
+  { "WiF2V", STANDIN_MOVE_FALL },
   { "WiBlV", STANDIN_MOVE_SPIN },
   { "WiGSV", STANDIN_MOVE_SPIN }, /* a spin's end */
+  { "WiK",   STANDIN_MOVE_DEATH }, /* killed */
   { "WiD",   STANDIN_MOVE_DEATH },
   { "WF",    STANDIN_MOVE_DEATH }, /* his deaths drawn with other models: burnt, drowned and so on */
   { "WT",    STANDIN_MOVE_DEATH },
   { "WW",    STANDIN_MOVE_DEATH },
-  { "Ww",    STANDIN_MOVE_DEATH },
   { "WS",    STANDIN_MOVE_DEATH },
 };
 
@@ -433,31 +437,71 @@ int StandInCrashMove(const char *crash_anim) {
 
 typedef struct {
   const char *model;
-  const char *anims[STANDIN_MOVE_COUNT]; /* idle, run, jump, fall, spin, death */
+  const char *anims[STANDIN_MOVE_COUNT][STANDIN_RUN_MAX]; /* idle, run, jump, fall, spin, death: each played in turn */
 } character_moves;
 
 /* each picked by eye, playing a model's animations in turn */
 static const character_moves characters[] = {
-  { "Pin1G", { "PiG3V", "PiG2V", "PiF2V", "PiF2V", "PiG3V", "PiF2V" } }, /* pinstripe */
+  { "Pin1G", { /* pinstripe */
+    { "PiG3V" }, { "PiG2V" }, { "PiF2V" }, { "PiF2V" }, { "PiG3V" }, { "PiF2V" } } },
+  { "KS1xG", { /* koala kong */
+    { "KS1xV", "KS2xV", "KS3xV", "KS4xV", "KS5xV", "KS6xV", "KS7xV", "KS8xV" }, /* his fight's opening */
+    { "KH1xV" }, { "KS3xV" }, { "KS3xV" }, { "KS6xV" }, { "KS3xV" } } },
 };
 
-/* the character's animation for a move of crash's; 0 for a model with no table */
-const char *StandInCharacterAnim(const char *model, int move) {
+/* the character's step'th animation for a move of crash's; 0 past the last, or for a model with no table */
+const char *StandInCharacterAnim(const char *model, int move, int step) {
   size_t i;
 
-  if (move < 0 || move >= STANDIN_MOVE_COUNT) { return 0; }
+  if (move < 0 || move >= STANDIN_MOVE_COUNT || step < 0 || step >= STANDIN_RUN_MAX) { return 0; }
   for (i=0;i<sizeof(characters)/sizeof(characters[0]);i++) {
-    if (SDL_strcmp(characters[i].model, model) == 0) { return characters[i].anims[move]; }
+    if (SDL_strcmp(characters[i].model, model) == 0) { return characters[i].anims[move][step]; }
   }
   return 0;
 }
 
+static int RunFrames(const int *counts, int run_length) {
+  int i, total;
+
+  for (i=0, total=0;i<run_length;i++)
+    total += counts[i];
+  return total;
+}
+
 /*
- * as far through its count of frames as crash is through his; an idle plays on its own clock, a
- * frame each game frame, as crash stands on one held frame
+ * the frame of its run of animations a move is at, and which animation of the run (step): as far
+ * through the run as crash is through his animation; an idle plays on its own clock, a frame each
+ * game frame, each animation in turn and round again, as crash stands on one held frame
  */
-int StandInMoveFrame(int move, int crash_frame, int crash_count, int count, uint32_t frames) {
-  if (crash_count <= 0 || count <= 0) { return 0; }
-  if (move == STANDIN_MOVE_IDLE) { return frames % count; }
-  return (crash_frame * count) / crash_count;
+int StandInMoveFrame(int move, int crash_frame, int crash_count, const int *counts, int run_length,
+  uint32_t frames, int *step) {
+  int total, at;
+
+  *step = 0;
+  total = RunFrames(counts, run_length);
+  if (crash_count <= 0 || total <= 0) { return 0; }
+  at = move == STANDIN_MOVE_IDLE ? (int)(frames % total) : (crash_frame * total) / crash_count;
+  while (*step < run_length - 1 && at >= counts[*step])
+    at -= counts[(*step)++];
+  return at;
+}
+
+typedef struct {
+  const char *model;
+  int percent;
+} model_size;
+
+/* models too big for a player as they are */
+static const model_size model_sizes[] = {
+  { "KS1xG", 55 }, /* koala kong, a boss: 3.8 times crash's height */
+};
+
+/* the size a model is drawn at, as a percentage of its own */
+int StandInModelSize(const char *model) {
+  size_t i;
+
+  for (i=0;i<sizeof(model_sizes)/sizeof(model_sizes[0]);i++) {
+    if (SDL_strcmp(model_sizes[i].model, model) == 0) { return model_sizes[i].percent; }
+  }
+  return 100;
 }
