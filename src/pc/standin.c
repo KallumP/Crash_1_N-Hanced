@@ -456,16 +456,30 @@ const char *StandInCharacterAnim(const char *model, int move, int step) {
   return 0;
 }
 
+static int RunFrames(const int *counts, int run_length) {
+  int i, total;
+
+  for (i=0, total=0;i<run_length;i++)
+    total += counts[i];
+  return total;
+}
+
 /*
- * as far through its count of frames as crash is through his; an idle plays on its own clock, a
- * frame each game frame, as crash stands on one held frame
+ * the frame of its run of animations a move is at, and which animation of the run (step): as far
+ * through the run as crash is through his animation; an idle plays on its own clock, a frame each
+ * game frame, each animation in turn and round again, as crash stands on one held frame
  */
 int StandInMoveFrame(int move, int crash_frame, int crash_count, const int *counts, int run_length,
   uint32_t frames, int *step) {
+  int total, at;
+
   *step = 0;
-  if (crash_count <= 0 || run_length <= 0 || counts[0] <= 0) { return 0; }
-  if (move == STANDIN_MOVE_IDLE) { return frames % counts[0]; }
-  return (crash_frame * counts[0]) / crash_count;
+  total = RunFrames(counts, run_length);
+  if (crash_count <= 0 || total <= 0) { return 0; }
+  at = move == STANDIN_MOVE_IDLE ? (int)(frames % total) : (crash_frame * total) / crash_count;
+  while (*step < run_length - 1 && at >= counts[*step])
+    at -= counts[(*step)++];
+  return at;
 }
 
 typedef struct {
