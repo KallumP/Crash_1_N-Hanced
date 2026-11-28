@@ -720,7 +720,39 @@ UTEST(standin, cortex_in_his_bonus_rounds_plays_one_animation_for_every_move) {
   int move;
 
   for (move=0;move<STANDIN_MOVE_COUNT;move++) {
-    ASSERT_STREQ("CS1BV", StandInCharacterAnim("CS1BG", move, 0));
+    ASSERT_STREQ("CS1BV:0-20", StandInCharacterAnim("CS1BG", move, 0));
     ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("CS1BG", move, 1));
   }
+}
+
+UTEST(standin, a_moves_animation_is_named_without_its_frames) {
+  char name[STANDIN_NAME_LENGTH+1];
+
+  StandInAnimName("CS1BV:0-20", name);
+  ASSERT_STREQ("CS1BV", name);
+  StandInAnimName("PiG3V", name);
+  ASSERT_STREQ("PiG3V", name);
+}
+
+UTEST(standin, a_moves_animation_plays_only_the_frames_given) {
+  int first;
+
+  ASSERT_EQ(21, StandInAnimFrames("CS1BV:0-20", 24, &first));
+  ASSERT_EQ(0, first);
+  ASSERT_EQ(5, StandInAnimFrames("CS1BV:3-7", 24, &first));
+  ASSERT_EQ(3, first);
+}
+
+UTEST(standin, a_moves_animation_with_no_frames_given_plays_them_all) {
+  int first;
+
+  ASSERT_EQ(24, StandInAnimFrames("CS1BV", 24, &first));
+  ASSERT_EQ(0, first);
+}
+
+UTEST(standin, a_moves_frames_go_no_further_than_its_animation) {
+  int first;
+
+  ASSERT_EQ(4, StandInAnimFrames("CS1BV:20-30", 24, &first));
+  ASSERT_EQ(20, first);
 }

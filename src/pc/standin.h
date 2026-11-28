@@ -70,6 +70,8 @@ extern int StandInCrashMove(const char *crash_anim);
 #define STANDIN_RUN_MAX 8 /* animations a move plays in turn */
 
 extern const char *StandInCharacterAnim(const char *model, int move, int step);
+extern void StandInAnimName(const char *anim, char name[STANDIN_NAME_LENGTH+1]);
+extern int StandInAnimFrames(const char *anim, int count, int *first);
 extern int StandInModelSize(const char *model);
 
 #define STANDIN_QUARTER_TURN 0x400 /* of a full turn's 0x1000 */

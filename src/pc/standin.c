@@ -527,3 +527,6 @@ uint32_t StandInModelTurn(const char *model) {
   }
   return 0;
 }
+
+void StandInAnimName(const char *anim, char name[STANDIN_NAME_LENGTH+1]) { name[0] = 0; }
+int StandInAnimFrames(const char *anim, int count, int *first) { *first = 0; return 0; }
