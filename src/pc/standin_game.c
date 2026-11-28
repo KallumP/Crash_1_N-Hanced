@@ -290,30 +290,33 @@ static entry *Browsed(stand_in *s, eid_t name) {
 }
 
 /* the character's animation for what crash is doing; 0 for a model with no table */
-static entry *MoveAnim(stand_in *s, entry *crash_anim) {
+static entry *MoveAnim(stand_in *s, int move) {
   char model[STANDIN_NAME_LENGTH+1];
   const char *name;
 
   SDL_strlcpy(model, NSEIDToString(s->model->eid), sizeof(model));
-  name = StandInCharacterAnim(model, StandInCrashMove(NSEIDToString(crash_anim->eid)));
+  name = StandInCharacterAnim(model, move);
   if (!name) { return 0; }
   return Browsed(s, NSStringToEID((char*)name));
 }
 
 /*
  * the animation shown and its frame: the one browsed to, playing; else the character's for
- * crash's move, as far through as he is; else the chosen one's first frame
+ * crash's move (StandInMoveFrame); else the chosen one's first frame
  */
 static entry *ShownAnim(stand_in *s, entry *crash_anim, int crash_frame, svtx_frame **frame) {
   entry *anim;
+  int move;
 
   if (s->browsing != STANDIN_NOT_BROWSING) {
     anim = s->browse[s->browsing];
     *frame = (svtx_frame*)anim->items[frames_elapsed % anim->item_count];
     return anim;
   }
-  if ((anim = MoveAnim(s, crash_anim))) {
-    *frame = (svtx_frame*)anim->items[StandInMoveFrame(crash_frame, crash_anim->item_count, anim->item_count)];
+  move = StandInCrashMove(NSEIDToString(crash_anim->eid));
+  if ((anim = MoveAnim(s, move))) {
+    *frame = (svtx_frame*)anim->items[StandInMoveFrame(move, crash_frame, crash_anim->item_count, anim->item_count,
+      frames_elapsed)];
     return anim;
   }
   *frame = FirstFrame(s->anim);
