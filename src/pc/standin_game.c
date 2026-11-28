@@ -224,6 +224,16 @@ static int BorrowMissingPages(stand_in *s, tgeo_header *header) {
   return 1;
 }
 
+/* at a player's size: its copy's scale, which the floor it stands on is worked out by too */
+static void Resize(tgeo_header *header, eid_t model) {
+  int percent;
+
+  percent = StandInModelSize(NSEIDToString(model));
+  header->scale_x = header->scale_x * percent / 100;
+  header->scale_y = header->scale_y * percent / 100;
+  header->scale_z = header->scale_z * percent / 100;
+}
+
 static void Link(stand_in *s) {
   entry *linked;
 
@@ -236,6 +246,7 @@ static void Link(stand_in *s) {
     return;
   }
   StandInDrawBothSides((tgeo_header*)linked->items[0]);
+  Resize((tgeo_header*)linked->items[0], linked->eid);
   s->linked = linked;
   s->pte.entry = linked;
   s->pte.eid = linked->eid;
