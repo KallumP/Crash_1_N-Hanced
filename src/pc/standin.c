@@ -447,6 +447,11 @@ static const character_moves characters[] = {
   { "KS1xG", { /* koala kong */
     { "KS1xV", "KS2xV", "KS3xV", "KS4xV", "KS5xV", "KS6xV", "KS7xV", "KS8xV" }, /* his fight's opening */
     { "KH1xV" }, { "KS3xV" }, { "KS3xV" }, { "KS6xV" }, { "KS3xV" } } },
+  /* cortex, in his bonus rounds: his other animations didn't look right. his rise forward then back, as
+     no cut of CS1BV loops without a drop: its fall stops above frame 0 */
+  { "CS1BG", {
+    { "CS1BV:0-10", "CS1BV:10-0" }, { "CS1BV:0-10", "CS1BV:10-0" }, { "CS1BV:0-10", "CS1BV:10-0" },
+    { "CS1BV:0-10", "CS1BV:10-0" }, { "CS1BV:0-10", "CS1BV:10-0" }, { "CS1BV:0-10", "CS1BV:10-0" } } },
 };
 
 /* the character's step'th animation for a move of crash's; 0 past the last, or for a model with no table */
@@ -504,4 +509,74 @@ int StandInModelSize(const char *model) {
     if (SDL_strcmp(model_sizes[i].model, model) == 0) { return model_sizes[i].percent; }
   }
   return 100;
+}
+
+typedef struct {
+  const char *model;
+  uint32_t turn;
+} model_turn;
+
+/* models that face the side as they are */
+static const model_turn model_turns[] = {
+  { "CS1BG", STANDIN_QUARTER_TURN }, /* cortex, in his bonus rounds */
+};
+
+/* how far round a model is turned to face the way crash does */
+uint32_t StandInModelTurn(const char *model) {
+  size_t i;
+
+  for (i=0;i<sizeof(model_turns)/sizeof(model_turns[0]);i++) {
+    if (SDL_strcmp(model_turns[i].model, model) == 0) { return model_turns[i].turn; }
+  }
+  return 0;
+}
+
+#define FRAMES_SEPARATOR ':'
+
+/* a move's animation: its name, then the frames it plays if not all, "CS1BV:0-20" */
+void StandInAnimName(const char *anim, char name[STANDIN_NAME_LENGTH+1]) {
+  SDL_strlcpy(name, anim, STANDIN_NAME_LENGTH+1);
+}
+
+/* how many of its count of frames it plays, from first, each step on (1) or back (-1); all of them if it doesn't say */
+int StandInAnimFrames(const char *anim, int count, int *first, int *step) {
+  const char *frames;
+  int last;
+
+  *step = 1;
+  *first = 0;
+  frames = strchr(anim, FRAMES_SEPARATOR);
+  if (!frames || SDL_sscanf(frames + 1, "%d-%d", first, &last) != 2 || *first < 0 || *first >= count || last < 0) {
+    *first = 0;
+    return count;
+  }
+  if (last >= count) { last = count - 1; }
+  if (last < *first) {
+    *step = -1;
+    return *first - last + 1;
+  }
+  return last - *first + 1;
+}
+
+static int SameRun(const char *model, int a, int b) {
+  const char *anim_a, *anim_b;
+  int step;
+
+  for (step=0;step<STANDIN_RUN_MAX;step++) {
+    anim_a = StandInCharacterAnim(model, a, step);
+    anim_b = StandInCharacterAnim(model, b, step);
+    if (!anim_a || !anim_b) { return anim_a == anim_b; }
+    if (SDL_strcmp(anim_a, anim_b) != 0) { return 0; }
+  }
+  return 1;
+}
+
+/*
+ * the move a move is timed as (StandInMoveFrame): the idle, for one playing just the idle's
+ * animations, so it carries on at the idle's pace (cortex's one animation sped up as he walked,
+ * following crash's run); else itself, following crash
+ */
+int StandInTimedMove(const char *model, int move) {
+  if (SameRun(model, move, STANDIN_MOVE_IDLE)) { return STANDIN_MOVE_IDLE; }
+  return move;
 }

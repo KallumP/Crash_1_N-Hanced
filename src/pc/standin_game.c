@@ -6,6 +6,7 @@
 #include <string.h>
 #include <SDL2/SDL.h>
 #include "standin.h"
+#include "ride.h"
 #include "borrow.h"
 #include "coop.h"
 #include "gfx.h"
@@ -147,6 +148,32 @@ static void ReadAnims(stand_in *s, uint8_t *pages, size_t size) {
   }
 }
 
+static uint32_t turned_words[RIDE_FRAME_WORDS];
+
+static void TurnFrames(entry *anim, uint32_t turn) {
+  svtx_frame *frame, *turned;
+  int i;
+
+  turned = (svtx_frame*)turned_words;
+  for (i=0;i<anim->item_count;i++) {
+    frame = (svtx_frame*)anim->items[i];
+    if (RideTurn(frame, turn, turned))
+      memcpy(frame, turned, sizeof(svtx_frame) + frame->length*sizeof(svtx_vertex));
+  }
+}
+
+/* facing the way crash does: every frame of its animations turned about its middle, once */
+static void Turn(stand_in *s) {
+  uint32_t turn;
+  int i;
+
+  turn = StandInModelTurn(NSEIDToString(s->model->eid));
+  if (!turn) { return; }
+  TurnFrames(s->anim, turn);
+  for (i=0;i<s->anim_count;i++)
+    TurnFrames(s->anims[i], turn);
+}
+
 static void ShiftFrames(entry *anim, int32_t up) {
   int i;
 
@@ -197,6 +224,7 @@ static void Read(stand_in *s, const player_model *model) {
   free(pages);
   if (s->model) {
     Close(s);
+    Turn(s);
     SetOnFloor(s);
   }
 }
@@ -323,16 +351,18 @@ static entry *Anim(stand_in *s, eid_t name) {
   return 0;
 }
 
-/* the character's run of animations for what crash is doing, with their frame counts; 0 long for a model with no table */
-static int MoveRun(stand_in *s, int move, entry *run[STANDIN_RUN_MAX], int counts[STANDIN_RUN_MAX]) {
-  char model[STANDIN_NAME_LENGTH+1];
-  const char *name;
+/* the character's run of animations for what crash is doing, with the frames each plays; 0 long for a model with no table */
+static int MoveRun(stand_in *s, int move, entry *run[STANDIN_RUN_MAX], int firsts[STANDIN_RUN_MAX],
+  int steps[STANDIN_RUN_MAX], int counts[STANDIN_RUN_MAX]) {
+  char model[STANDIN_NAME_LENGTH+1], name[STANDIN_NAME_LENGTH+1];
+  const char *anim;
   int length;
 
   SDL_strlcpy(model, NSEIDToString(s->model->eid), sizeof(model));
-  for (length=0;length<STANDIN_RUN_MAX && (name = StandInCharacterAnim(model, move, length));length++) {
-    if (!(run[length] = Anim(s, NSStringToEID((char*)name)))) { return 0; }
-    counts[length] = run[length]->item_count;
+  for (length=0;length<STANDIN_RUN_MAX && (anim = StandInCharacterAnim(model, move, length));length++) {
+    StandInAnimName(anim, name);
+    if (!(run[length] = Anim(s, NSStringToEID(name)))) { return 0; }
+    counts[length] = StandInAnimFrames(anim, run[length]->item_count, &firsts[length], &steps[length]);
   }
   return length;
 }
@@ -343,38 +373,50 @@ static int MoveRun(stand_in *s, int move, entry *run[STANDIN_RUN_MAX], int count
  */
 static entry *ShownAnim(stand_in *s, entry *crash_anim, int crash_frame, svtx_frame **frame) {
   entry *anim, *run[STANDIN_RUN_MAX];
-  int counts[STANDIN_RUN_MAX];
+  int firsts[STANDIN_RUN_MAX], steps[STANDIN_RUN_MAX], counts[STANDIN_RUN_MAX];
+  char model[STANDIN_NAME_LENGTH+1];
   int move, length, at, step;
 
   move = StandInCrashMove(NSEIDToString(crash_anim->eid));
-  if ((length = MoveRun(s, move, run, counts))) {
-    at = StandInMoveFrame(move, crash_frame, crash_anim->item_count, counts, length, frames_elapsed, &step);
-    *frame = (svtx_frame*)run[step]->items[at];
+  if ((length = MoveRun(s, move, run, firsts, steps, counts))) {
+    SDL_strlcpy(model, NSEIDToString(s->model->eid), sizeof(model));
+    at = StandInMoveFrame(StandInTimedMove(model, move), crash_frame, crash_anim->item_count, counts, length,
+      frames_elapsed, &step);
+    *frame = (svtx_frame*)run[step]->items[firsts[step] + steps[step]*at];
     return run[step];
   }
   *frame = FirstFrame(s->anim);
   return s->anim;
 }
 
-/* the player drawn as his model, standing where crash would, doing what crash is if it can; 0 if he's crash, or it can't be drawn here */
-int StandInDraw(entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
-  stand_in *s;
+static void DrawShown(stand_in *s, entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
   svtx_frame *frame;
   entry *anim;
-  int player_idx;
 
-  player_idx = CoopPlayerIndex(obj);
-  if (player_idx == COOP_NOT_A_PLAYER || !CoopLevelShowsOutfits(ns.ldat->lid)) { return 0; }
-  s = Ready(player_idx);
-  if (!s) { return 0; }
   if (s->sprite) {
     GoolSpriteTransform(obj, s->sprite, frames_elapsed % s->sprite->length, ot);
-    return 1;
+    return;
   }
   anim = ShownAnim(s, crash_anim, crash_frame, &frame);
   if (anim->type == STANDIN_COLOURED_ANIM_TYPE)
     GfxTransformCvtx((cvtx_frame*)frame, ot, obj);
   else
     GfxTransformSvtxInOutfit(frame, ot, obj, 0);
+}
+
+/* the player drawn as his model, standing where crash would, doing what crash is if it can; 0 if he's crash, or it can't be drawn here */
+int StandInDraw(entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
+  stand_in *s;
+  int32_t scale_x;
+  int player_idx;
+
+  player_idx = CoopPlayerIndex(obj);
+  if (player_idx == COOP_NOT_A_PLAYER || !CoopLevelShowsOutfits(ns.ldat->lid)) { return 0; }
+  s = Ready(player_idx);
+  if (!s) { return 0; }
+  scale_x = obj->scale.x;
+  obj->scale.x = abs(scale_x); /* the game flips crash for some moves (a negative scale), for his animations, not another model's */
+  DrawShown(s, crash_anim, crash_frame, ot, obj);
+  obj->scale.x = scale_x;
   return 1;
 }

@@ -706,3 +706,75 @@ UTEST(standin, any_other_model_is_drawn_at_its_own_size) {
   ASSERT_EQ(100, StandInModelSize("Pin1G"));
   ASSERT_EQ(100, StandInModelSize("BD10G"));
 }
+
+UTEST(standin, the_bonus_round_cortex_is_turned_a_quarter_to_face_forward) {
+  ASSERT_EQ((uint32_t)STANDIN_QUARTER_TURN, StandInModelTurn("CS1BG"));
+}
+
+UTEST(standin, any_other_model_isnt_turned) {
+  ASSERT_EQ(0u, StandInModelTurn("Pin1G"));
+  ASSERT_EQ(0u, StandInModelTurn("KS1xG"));
+}
+
+UTEST(standin, cortex_in_his_bonus_rounds_plays_his_rise_forward_then_back_for_every_move) {
+  int move;
+
+  for (move=0;move<STANDIN_MOVE_COUNT;move++) {
+    ASSERT_STREQ("CS1BV:0-10", StandInCharacterAnim("CS1BG", move, 0));
+    ASSERT_STREQ("CS1BV:10-0", StandInCharacterAnim("CS1BG", move, 1));
+    ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("CS1BG", move, 2));
+  }
+}
+
+UTEST(standin, a_moves_animation_is_named_without_its_frames) {
+  char name[STANDIN_NAME_LENGTH+1];
+
+  StandInAnimName("CS1BV:0-20", name);
+  ASSERT_STREQ("CS1BV", name);
+  StandInAnimName("PiG3V", name);
+  ASSERT_STREQ("PiG3V", name);
+}
+
+UTEST(standin, a_moves_animation_plays_only_the_frames_given) {
+  int first;
+
+  ASSERT_EQ(21, StandInAnimFrames("CS1BV:0-20", 24, &first, &step));
+  ASSERT_EQ(0, first);
+  ASSERT_EQ(1, step);
+  ASSERT_EQ(5, StandInAnimFrames("CS1BV:3-7", 24, &first, &step));
+  ASSERT_EQ(3, first);
+}
+
+UTEST(standin, a_moves_animation_with_no_frames_given_plays_them_all) {
+  int first;
+
+  ASSERT_EQ(24, StandInAnimFrames("CS1BV", 24, &first, &step));
+  ASSERT_EQ(0, first);
+  ASSERT_EQ(1, step);
+}
+
+UTEST(standin, a_moves_frames_go_no_further_than_its_animation) {
+  int first;
+
+  ASSERT_EQ(4, StandInAnimFrames("CS1BV:20-30", 24, &first, &step));
+  ASSERT_EQ(20, first);
+}
+
+UTEST(standin, a_moves_frames_can_run_backwards) {
+  int first;
+
+  ASSERT_EQ(11, StandInAnimFrames("CS1BV:10-0", 24, &first, &step));
+  ASSERT_EQ(10, first);
+  ASSERT_EQ(-1, step);
+}
+
+UTEST(standin, a_move_playing_the_idles_animations_is_timed_as_the_idle) {
+  ASSERT_EQ(STANDIN_MOVE_IDLE, StandInTimedMove("CS1BG", STANDIN_MOVE_RUN));
+  ASSERT_EQ(STANDIN_MOVE_IDLE, StandInTimedMove("Pin1G", STANDIN_MOVE_SPIN));
+}
+
+UTEST(standin, a_move_with_animations_of_its_own_is_timed_as_itself) {
+  ASSERT_EQ(STANDIN_MOVE_RUN, StandInTimedMove("Pin1G", STANDIN_MOVE_RUN));
+  ASSERT_EQ(STANDIN_MOVE_SPIN, StandInTimedMove("KS1xG", STANDIN_MOVE_SPIN));
+  ASSERT_EQ(STANDIN_MOVE_IDLE, StandInTimedMove("KS1xG", STANDIN_MOVE_IDLE));
+}

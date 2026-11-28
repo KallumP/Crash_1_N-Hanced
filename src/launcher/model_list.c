@@ -10,7 +10,7 @@
 const model_choice model_list[] = {
   { CRASH,      "Crash",                "crash"    },
   { CHARACTERS, "Aku Aku",              "WD10V@03" },
-  { CHARACTERS, "Cortex",               "CS1vV@1f" },
+  { CHARACTERS, "Cortex",               "CS1BV@34" }, /* in his bonus rounds */
   { CHARACTERS, "N. Brio",              "BS1rV@1b" },
   { CHARACTERS, "Papu Papu",            "ChA1V@0a" },
   { CHARACTERS, "Ripper Roo",           "RS1nV@17" },
