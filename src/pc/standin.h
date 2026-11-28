@@ -71,7 +71,7 @@ extern int StandInBrowseStep(int current, int step, int count);
 
 extern int StandInCrashMove(const char *crash_anim);
 extern const char *StandInCharacterAnim(const char *model, int move);
-extern int StandInMoveFrame(int crash_frame, int crash_count, int count);
+extern int StandInMoveFrame(int move, int crash_frame, int crash_count, int count, uint32_t frames);
 
 struct _gool_object;
 extern int StandInDraw(entry *crash_anim, int crash_frame, void *ot, struct _gool_object *obj);

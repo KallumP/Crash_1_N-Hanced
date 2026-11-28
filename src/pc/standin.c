@@ -460,7 +460,7 @@ const char *StandInCharacterAnim(const char *model, int move) {
 }
 
 /* as far through its count of frames as crash is through his */
-int StandInMoveFrame(int crash_frame, int crash_count, int count) {
+int StandInMoveFrame(int move, int crash_frame, int crash_count, int count, uint32_t frames) {
   if (crash_count <= 0 || count <= 0) { return 0; }
   return (crash_frame * count) / crash_count;
 }
