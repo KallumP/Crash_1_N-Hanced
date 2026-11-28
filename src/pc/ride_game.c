@@ -37,6 +37,7 @@ int RideDraw(entry *svtx, int frame_idx, void *ot, gool_object *obj) {
   svtx_frame *frame, *rider, *mount;
   entry *tgeo, *standing;
   tgeo_header *header;
+  tgeo_polygon *polys;
   uint32_t phase;
 
   if (!Carried(obj)) { return 0; }
@@ -49,7 +50,8 @@ int RideDraw(entry *svtx, int frame_idx, void *ot, gool_object *obj) {
   mount = (svtx_frame*)mount_words;
   header = (tgeo_header*)tgeo->items[0];
   phase = (frame_idx * 0x1000) / svtx->item_count;
-  if (!RideRiderFrame(frame, (tgeo_polygon*)tgeo->items[1], header->poly_count, rider)) { return 0; }
+  polys = (tgeo_polygon*)tgeo->items[1];
+  if (!RideRiderFrame(frame, (svtx_frame*)svtx->items[0], polys, header->poly_count, rider)) { return 0; }
   if (!RideMountFrame((svtx_frame*)standing->items[0], phase, mount)) { return 0; }
   GfxTransformSvtxInOutfit(rider, ot, obj, CoopOutfitOf(COOP_PLAYER_ONE));
   GfxTransformSvtxInOutfit(mount, ot, obj, CoopOutfitOf(COOP_PLAYER_TWO));

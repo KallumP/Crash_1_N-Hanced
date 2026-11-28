@@ -29,8 +29,8 @@
 #define RIDE_STRIDE       0x18E /* how far a leg or arm swings each way: 35 degrees */
 #define RIDE_LEAN         0x089 /* how far forward he leans into his run: 12 degrees */
 
-extern int RideRiderFrame(const svtx_frame *ridden, const tgeo_polygon *polys, uint32_t poly_count,
-  svtx_frame *rider);
+extern int RideRiderFrame(const svtx_frame *ridden, const svtx_frame *first,
+  const tgeo_polygon *polys, uint32_t poly_count, svtx_frame *rider);
 extern int RideMountFrame(const svtx_frame *standing, uint32_t phase, svtx_frame *mount);
 
 extern entry *RideFindEntry(uint8_t *pages, size_t size, eid_t eid);
