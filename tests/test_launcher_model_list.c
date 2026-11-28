@@ -102,6 +102,8 @@ UTEST(model_list, pickups_are_sprites_named_by_the_list) {
   ASSERT_STREQ("Wumpa fruit", Name("FruiC#0@09"));
   ASSERT_STREQ("Extra life", Name("FruiC#2@09"));
   ASSERT_STREQ("Tawna token", Name("FruiC#5@09"));
+  ASSERT_STREQ("N. Brio token", Name("FruiC#4@15"));
+  ASSERT_STREQ("Cortex token", Name("FruiC#3@1d"));
 }
 
 UTEST(model_list, a_sprite_is_told_from_its_objects_others) {
