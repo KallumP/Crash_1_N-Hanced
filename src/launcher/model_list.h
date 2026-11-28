@@ -1,0 +1,19 @@
+#ifndef _LAUNCHER_MODEL_LIST_H_
+#define _LAUNCHER_MODEL_LIST_H_
+
+#include "pc/standin.h"
+
+/* the models a player can be drawn as, by name, for the launcher's customization popup */
+typedef struct {
+  const char *group; /* the heading it's listed under */
+  const char *name;
+  const char *value; /* its setting's value (StandInParseModel) */
+} model_choice;
+
+extern const model_choice model_list[];
+extern const int model_list_count;
+
+extern int ModelListFind(const player_model *model);
+extern const char *ModelListName(const player_model *model, char code[STANDIN_VALUE_MAX]);
+
+#endif /* _LAUNCHER_MODEL_LIST_H_ */
