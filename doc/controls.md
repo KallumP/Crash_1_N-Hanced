@@ -16,6 +16,7 @@ Change the controls in the [launcher](launcher.md#controls)'s Controls tab. The 
 - start - <kbd>J</kbd>
 - select - <kbd>F</kbd>
 - toggle fullscreen - <kbd>Alt</kbd>+<kbd>Enter</kbd> (it doesn't press start) or <kbd>F11</kbd>
+- next / previous animation of player 1's model - <kbd>F10</kbd> / <kbd>F9</kbd>, with player 1 drawn as another model (see [Settings](settings.md)): it plays each animation his model has, named in the top right corner
 
 ## Game controllers
 
