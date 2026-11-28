@@ -116,3 +116,7 @@ uint32_t RideSeatShare(int stage, int frame_idx, int frame_count) {
   if (stage == RIDE_RIDING || frame_count < 2) { return RIDE_SEATED; }
   return (frame_idx * RIDE_SEATED) / (frame_count - 1);
 }
+
+int RideTurn(const svtx_frame *from, uint32_t angle, svtx_frame *to) {
+  return 0;
+}

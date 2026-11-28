@@ -204,3 +204,43 @@ UTEST(ride, he_is_seated_by_the_end_of_climbing_on) {
 UTEST(ride, he_is_seated_while_riding) {
   ASSERT_EQ(RIDE_SEATED, RideSeatShare(RIDE_RIDING, 0, CLIMB_FRAMES));
 }
+
+#define QUARTER_TURN 0x400
+#define IN_FRONT 0
+
+/* offsets of 0 put a vertex's own position 128 below its byte */
+static void InFront() {
+  Frame(1);
+  in->x = in->y = in->z = 0;
+  Vertex(IN_FRONT, 128, 128 + 30, 128 + 40);
+}
+
+static int TurnedX(int idx) { return out->x - 128 + out->vertices[idx].x; }
+static int TurnedY(int idx) { return out->y - 128 + out->vertices[idx].y; }
+static int TurnedZ(int idx) { return out->z - 128 + out->vertices[idx].z; }
+
+UTEST(ride, a_quarter_turn_takes_what_is_in_front_to_the_side) {
+  InFront();
+  ASSERT_TRUE(RideTurn(in, QUARTER_TURN, out));
+  ASSERT_EQ(40, TurnedX(IN_FRONT));
+  ASSERT_EQ(0, TurnedZ(IN_FRONT));
+}
+
+UTEST(ride, a_half_turn_takes_what_is_in_front_behind) {
+  InFront();
+  RideTurn(in, 2 * QUARTER_TURN, out);
+  ASSERT_EQ(0, TurnedX(IN_FRONT));
+  ASSERT_EQ(-40, TurnedZ(IN_FRONT));
+}
+
+UTEST(ride, turning_keeps_heights) {
+  InFront();
+  RideTurn(in, QUARTER_TURN, out);
+  ASSERT_EQ(30, TurnedY(IN_FRONT));
+}
+
+UTEST(ride, a_model_too_big_to_copy_isnt_turned) {
+  InFront();
+  in->length = RIDE_MAX_VERTICES + 1;
+  ASSERT_FALSE(RideTurn(in, QUARTER_TURN, out));
+}
