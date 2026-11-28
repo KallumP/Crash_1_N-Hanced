@@ -610,13 +610,12 @@ UTEST(standin, pinstripe_has_an_animation_for_each_move) {
   ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("Pin1G", STANDIN_MOVE_IDLE, 1));
 }
 
-UTEST(standin, koala_kongs_idle_is_a_run_of_animations) {
-  static const char *idle[] = { "KS1xV", "KS2xV", "KS3xV", "KS4xV", "KS6xV", "KS5xV", "KS7xV" };
+UTEST(standin, koala_kongs_idle_is_his_fights_opening) {
+  static const char *idle[] = { "KS1xV", "KS2xV", "KS3xV", "KS4xV", "KS5xV", "KS6xV", "KS7xV", "KS8xV" };
   int i;
 
-  for (i=0;i<7;i++)
+  for (i=0;i<8;i++)
     ASSERT_STREQ(idle[i], StandInCharacterAnim("KS1xG", STANDIN_MOVE_IDLE, i));
-  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("KS1xG", STANDIN_MOVE_IDLE, 7));
 }
 
 UTEST(standin, koala_kong_has_an_animation_for_each_other_move) {
