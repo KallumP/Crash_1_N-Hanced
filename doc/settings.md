@@ -41,7 +41,7 @@ Each colour is six hex digits: red, green, blue. Player 1's colours apply with o
 | `p2_hair_color` | `f0f0f0` | Player 2's hair. |
 | `p2_shorts_color` | `7a3e9d` | Player 2's shorts. |
 | `p2_shoes_color` | `2d2d2d` | Player 2's shoes and gloves. |
-| `p1_model` | `crash` | What player 1 looks like, picked under **Model** in the launcher's customization popup: `crash`, or another model from the game, given as its animation's name and the number of the level it's from, in hex, like `BD10V@09` (an Aku Aku box from N. Sanity Beach), or a sprite, given as its object's name, which of its animations and the level, like `FruiC#0@09` (a wumpa fruit, which spins). He still plays as Crash. Most models don't animate; Pinstripe, Koala Kong and Cortex play their own animations for what Crash is doing (standing, running, jumping, falling, spinning, dying). If a level has no room left for the model's textures, he's drawn as Crash. The colour settings above apply to Crash only. |
+| `p1_model` | `crash` | What player 1 looks like, picked under **Model** in the launcher's customization popup: `crash`, or another model from the game, given as its animation's name and the number of the level it's from, in hex, like `BD10V@09` (an Aku Aku box from N. Sanity Beach), or a sprite, given as its object's name, which of its animations and the level, like `FruiC#0@09` (a wumpa fruit, which spins). He still plays as Crash. Some characters play their own animations for what Crash is doing; other models don't animate. If a level has no room left for the model's textures, he's drawn as Crash. The colour settings above apply to Crash only. |
 | `p2_model` | `crash` | What player 2 looks like, as `p1_model`. |
 
 ### Start
