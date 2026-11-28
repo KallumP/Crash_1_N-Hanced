@@ -110,6 +110,7 @@ static void KeepPage(stand_in *s, uint8_t *pages, size_t size, eid_t name) {
 }
 
 #define CODE_ANIMS_ITEM 5 /* an object's code entry's animations */
+#define COLOURED_VERTEX_TYPE 20 /* an animation whose vertices have colours, not normals (gems): its frames lay out as any other's */
 
 static void ReadSprite(stand_in *s, const player_model *model, uint8_t *pages, size_t size) {
   entry *code;
@@ -261,6 +262,8 @@ int StandInDraw(void *ot, gool_object *obj) {
   if (!s) { return 0; }
   if (s->sprite)
     GoolSpriteTransform(obj, s->sprite, frames_elapsed % s->sprite->length, ot);
+  else if (s->anim->type == COLOURED_VERTEX_TYPE)
+    GfxTransformCvtx((cvtx_frame*)FirstFrame(s->anim), ot, obj);
   else
     GfxTransformSvtxInOutfit(FirstFrame(s->anim), ot, obj, 0);
   return 1;
