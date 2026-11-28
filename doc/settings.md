@@ -41,7 +41,7 @@ Each colour is six hex digits: red, green, blue. Player 1's colours apply with o
 | `p2_hair_color` | `f0f0f0` | Player 2's hair. |
 | `p2_shorts_color` | `7a3e9d` | Player 2's shorts. |
 | `p2_shoes_color` | `2d2d2d` | Player 2's shoes and gloves. |
-| `p1_model` | `crash` | What player 1 looks like: `crash`, or another model from the game, given as its animation's name and the number of the level it's from, in hex, like `BD10V@09` (an Aku Aku box from N. Sanity Beach). He still plays as Crash, and doesn't animate. In a level that hasn't the model's textures he's drawn as Crash. The colours above apply to Crash only. |
+| `p1_model` | `crash` | What player 1 looks like: `crash`, or another model from the game, given as its animation's name and the number of the level it's from, in hex, like `BD10V@09` (an Aku Aku box from N. Sanity Beach). He still plays as Crash, and doesn't animate. The model shows in any level; in the rare one with no room left for its textures, he's drawn as Crash. The colours above apply to Crash only. |
 | `p2_model` | `crash` | What player 2 looks like, as `p1_model`. |
 
 ### Start
