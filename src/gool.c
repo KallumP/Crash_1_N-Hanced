@@ -1392,13 +1392,42 @@ void GoolDrawObjectsTweened(int32_t alpha) {
   }
 }
 
+/* a frame of a sprite animation, drawn at the object facing the camera; 200 * 2^(scale/27279) across */
+void GoolSpriteTransform(gool_object *obj, gool_sprite_anim *anim, int frame_idx, void *ot) {
+  zone_header *header;
+  gool_vectors *obj_vectors, *cam_vectors;
+  mat16 *m_rot;
+  void **prims_tail;
+  uint32_t status_b;
+  int flag, far, shrink, res;
+
+  status_b = obj->status_b;
+  shrink = abs(obj->scale.x) / 27279;
+  obj_vectors = &obj->vectors;
+  if (status_b & GOOL_FLAG_CAMERA_PLANE) {
+    cam_vectors = (gool_vectors*)&cam_trans;
+    m_rot = &ms_cam_rot;
+  }
+  else {
+    cam_vectors = (gool_vectors*)&cam_trans_prev;
+    m_rot = &ms_rot;
+  }
+  flag = status_b & GOOL_FLAG_2D;
+  header = (zone_header*)cur_zone->items[0];
+  far = header->visibility_depth >> 8;
+  res = SwCalcSpriteRotMatrix(obj_vectors, cam_vectors, flag, shrink, m_rot, screen_proj, far, &params);
+  if (!res) { return; }
+  prims_tail = GLGetPrimsTail();
+  SwTransformSprite(ot, &anim->texinfos[frame_idx], anim->tpage, 200 << shrink,
+    obj->size + 0x800-(screen_proj/2), prims_tail, (rect28*)uv_map, &params);
+}
+
 //----- (8001DE78) --------------------------------------------------------
 void GoolObjectTransform(gool_object *obj) {
   gool_anim *anim; // $s0
   entry *en, *svtx, *cvtx;
   zone_header *header;
   texinfo *info;
-  texinfo2 *info2;
   tpageinfo pginfo;
   eid_t tpag;
   gool_frag *frags;
@@ -1435,44 +1464,7 @@ void GoolObjectTransform(gool_object *obj) {
     }
     break;
   case GOOL_ANIM_TYPE_SPRITE:
-    /* 200 * 2^(x/27279) */
-    x = obj->scale.x;
-    shrink = abs(x) / 27279;
-    obj_vectors = &obj->vectors;
-    if (status_b & GOOL_FLAG_CAMERA_PLANE) {
-      cam_vectors = (gool_vectors*)&cam_trans;
-      m_rot = &ms_cam_rot;
-    }
-    else {
-      cam_vectors = (gool_vectors*)&cam_trans_prev;
-      m_rot = &ms_rot;
-    }
-    flag = status_b & GOOL_FLAG_2D;
-    header = (zone_header*)cur_zone->items[0];
-    far = header->visibility_depth >> 8;
-    flag2 = (status_b & 0x40000)?0:1;
-    res = SwCalcSpriteRotMatrix(
-      obj_vectors,
-      cam_vectors,
-      flag,
-      shrink,
-      m_rot,
-      screen_proj,
-      far,
-      &params);
-    if (!res) { return; }
-    info2 = &anim->s.texinfos[frame_idx];
-    tpag = anim->s.tpage;
-    prims_tail = GLGetPrimsTail();
-    SwTransformSprite(
-      ot,
-      info2,
-      tpag,
-      200 << shrink,
-      obj->size + 0x800-(screen_proj/2),
-      prims_tail,
-      (rect28*)uv_map,
-      &params);
+    GoolSpriteTransform(obj, &anim->s, frame_idx, ot);
     break;
   case GOOL_ANIM_TYPE_FONT:
     break;
