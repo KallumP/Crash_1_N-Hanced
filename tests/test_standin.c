@@ -60,3 +60,65 @@ UTEST(standin, a_model_that_isnt_an_animation_at_a_level_is_rejected) {
   ASSERT_TRUE(Rejected("p1_model = BD10V@9z"));
   ASSERT_TRUE(Rejected("p1_model = BD10V@009"));
 }
+
+/* a model with two textured polygon kinds, on pages WillT and BA10T, and a flat-coloured one between */
+static uint32_t model_words[64];
+static tgeo_header *model = (tgeo_header*)model_words;
+static nsd_pte will_page, box_page;
+static int has_box_page;
+
+static tgeo_texinfo *Textured(uint8_t *at, char *page) {
+  tgeo_texinfo *info;
+
+  info = (tgeo_texinfo*)at;
+  info->type = 1;
+  info->tpage = NSStringToEID(page);
+  return info;
+}
+
+static tgeo_texinfo *first, *second;
+static tgeo_colinfo *flat;
+
+static void Model() {
+  uint8_t *at;
+
+  memset(model_words, 0, sizeof(model_words));
+  model->texinfo_count = 3;
+  at = (uint8_t*)model->texinfos;
+  first = Textured(at, "WillT");
+  at += sizeof(tgeo_texinfo);
+  flat = (tgeo_colinfo*)at;
+  flat->type = 0;
+  flat->r = 0x12;
+  at += sizeof(tgeo_colinfo);
+  second = Textured(at, "BA10T");
+  has_box_page = 1;
+}
+
+static nsd_pte *Probe(eid_t tpage) {
+  if (tpage == NSStringToEID("WillT")) { return &will_page; }
+  if (tpage == NSStringToEID("BA10T") && has_box_page) { return &box_page; }
+  return 0;
+}
+
+UTEST(standin, each_textured_polygon_links_to_its_page_in_the_level) {
+  Model();
+  ASSERT_EQ(1, StandInLinkTextures(model, Probe));
+  ASSERT_TRUE(first->tpage == (uint32_t)&will_page);
+  ASSERT_TRUE(second->tpage == (uint32_t)&box_page);
+}
+
+UTEST(standin, a_flat_coloured_polygon_needs_no_page) {
+  Model();
+  ASSERT_EQ(1, StandInLinkTextures(model, Probe));
+  ASSERT_TRUE(flat->type == 0);
+  ASSERT_TRUE(flat->r == 0x12);
+}
+
+UTEST(standin, a_page_the_level_hasnt_links_none) {
+  Model();
+  has_box_page = 0;
+  ASSERT_EQ(0, StandInLinkTextures(model, Probe));
+  ASSERT_TRUE(first->tpage == NSStringToEID("WillT"));
+  ASSERT_TRUE(second->tpage == NSStringToEID("BA10T"));
+}
