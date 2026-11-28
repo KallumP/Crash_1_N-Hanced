@@ -1,5 +1,6 @@
 #include <string.h>
 #include "ride.h"
+#include "math.h"
 
 typedef struct {
   int root[RIDE_MAX_VERTICES];
@@ -117,6 +118,37 @@ uint32_t RideSeatShare(int stage, int frame_idx, int frame_count) {
   return (frame_idx * RIDE_SEATED) / (frame_count - 1);
 }
 
+static uint8_t Clamped(int32_t v, int32_t lo, int32_t hi) {
+  if (v < lo) { return lo; }
+  if (v > hi) { return hi; }
+  return v;
+}
+
+static int32_t Turned(int32_t along, int32_t across, int32_t sin, int32_t cos) {
+  return (along*cos + across*sin + 0x800) >> 12;
+}
+
+static uint8_t VertexByte(int32_t pos, int32_t frame_pos) {
+  return Clamped(pos - (frame_pos - 128), 0, 255);
+}
+
 int RideTurn(const svtx_frame *from, uint32_t angle, svtx_frame *to) {
-  return 0;
+  const svtx_vertex *v;
+  int32_t sin, cos, x, z;
+  int idx;
+
+  if (from->length > RIDE_MAX_VERTICES) { return 0; }
+  CopyFrame(from, to);
+  sin = msin(angle);
+  cos = mcos(angle);
+  for (idx=0;idx<(int)from->length;idx++) {
+    v = &from->vertices[idx];
+    x = from->x - 128 + v->x;
+    z = from->z - 128 + v->z;
+    to->vertices[idx].x = VertexByte(Turned(x, z, sin, cos), to->x);
+    to->vertices[idx].z = VertexByte(Turned(z, -x, sin, cos), to->z);
+    to->vertices[idx].normal_x = Turned(v->normal_x, v->normal_z, sin, cos);
+    to->vertices[idx].normal_z = Turned(v->normal_z, -v->normal_x, sin, cos);
+  }
+  return 1;
 }
