@@ -34,6 +34,26 @@ UTEST(coop, player_two_stays_out_of_a_demo) {
   ASSERT_FALSE(CoopPlayerTwoJoins(1, 0, 1));
 }
 
+UTEST(coop, player_two_carries_player_one_through_hog_wild) {
+  ASSERT_TRUE(CoopPlayerTwoCarries(1, LID_HOGWILD, 0));
+}
+
+UTEST(coop, player_two_carries_player_one_through_whole_hog) {
+  ASSERT_TRUE(CoopPlayerTwoCarries(1, LID_WHOLEHOG, 0));
+}
+
+UTEST(coop, player_two_carries_no_one_through_a_level_on_foot) {
+  ASSERT_FALSE(CoopPlayerTwoCarries(1, LID_BOULDERS, 0));
+}
+
+UTEST(coop, no_one_carries_player_one_with_two_players_off) {
+  ASSERT_FALSE(CoopPlayerTwoCarries(0, LID_HOGWILD, 0));
+}
+
+UTEST(coop, no_one_carries_player_one_in_a_demo) {
+  ASSERT_FALSE(CoopPlayerTwoCarries(1, LID_HOGWILD, 1));
+}
+
 UTEST(coop, a_level_shows_the_players_colours) {
   ASSERT_TRUE(CoopLevelShowsOutfits(LID_BOULDERS));
 }

@@ -16,6 +16,7 @@
 #include "pc/boxhud.h"
 #include "pc/switchchain.h"
 #include "pc/enhancedtitle.h"
+#include "pc/ride.h"
 #include "pc/custommenu.h"
 #include "pc/jumpgrace.h"
 #include "pc/settings.h"
@@ -246,6 +247,7 @@ int GoolInitAllocTable() {
     handle->children = 0;
   }
   CoopSpinnersClear(&spun_by); /* no object in a new pool has been spun */
+  BoxHudForgetCounter();
   return SUCCESS;
 }
 
@@ -837,8 +839,14 @@ static void GoolPlayerTwoStandBesideCrash() {
   TweenForget(GoolObjectTweenSlot(two)); /* placed there, not moved there */
 }
 
+/* he takes the hog's place in the hog levels, so isn't a crash of his own there */
 void GoolPlacePlayerTwo() {
   if (!crash) { return; }
+  if (CoopPlayerTwoCarries(game_settings.two_players, ns.ldat->lid, pbak_state != 0)) {
+    if (CoopPlayerInPlay(COOP_PLAYER_TWO))
+      GoolObjectKill(players[COOP_PLAYER_TWO], 0);
+    return;
+  }
   if (!CoopPlayerTwoJoins(game_settings.two_players, ns.ldat->lid == LID_TITLE, pbak_state != 0)) { return; }
   if (!CoopPlayerInPlay(COOP_PLAYER_TWO))
     GoolPlayerCreate(COOP_PLAYER_TWO);
@@ -1412,7 +1420,8 @@ void GoolObjectTransform(gool_object *obj) {
     if (ISERRORCODE(en)) { return; }
     if (en->type != 20) {
       svtx = NSLookup(&anim->v.eid);
-      GfxTransformSvtx((svtx_frame*)svtx->items[frame_idx], ot, obj);
+      if (!RideDraw(svtx, frame_idx, ot, obj))
+        GfxTransformSvtx((svtx_frame*)svtx->items[frame_idx], ot, obj);
     }
     else {
       cvtx = NSLookup(&anim->v.eid);

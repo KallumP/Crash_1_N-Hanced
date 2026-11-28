@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-28
+
+### Added
+
+- in two player mode, player one rides on player two's shoulders in Hog Wild and Whole Hog
+
+### Fixed
+
+- the game no longer sometimes crashes on the level end screen with the box counter on
+
 ## 2026-11-27
 
 ### Added

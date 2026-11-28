@@ -20,11 +20,16 @@ static gool_object *box_counter;        /* set up, once its start code has run *
  * it starts as a lives counter; it becomes the box counter once its start code
  * has run (BoxHudUpdate)
  */
+/* its object goes with the object pool, which each level makes anew */
+void BoxHudForgetCounter() {
+  unset_box_counter = 0;
+  box_counter = 0;
+}
+
 void BoxHudCreate() {
   gool_object *counter;
 
-  unset_box_counter = 0;
-  box_counter = 0;
+  BoxHudForgetCounter();
   if (!game_settings.box_display) { return; }
   BoxHudShowBoxes(&box_source, box_count);
   counter = GoolObjectCreate(&handles[HUD_HANDLE], HUD_EXEC, HUD_LIVES_SUBTYPE, 0, 0, 0);

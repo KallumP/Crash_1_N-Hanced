@@ -191,6 +191,11 @@ int CoopLevelShowsOutfits(int lid) {
   return lid != LID_TITLE && lid != LID_LEVELEND && lid != LID_INTRO && lid != LID_GAMEWIN;
 }
 
+/* on the hog levels player two takes the hog's place, with player one on his shoulders (see ride.h) */
+int CoopPlayerTwoCarries(int two_players, int lid, int in_demo) {
+  return two_players && !in_demo && (lid == LID_HOGWILD || lid == LID_WHOLEHOG);
+}
+
 vec CoopSpawnBeside(vec one, int (*has_floor)(vec *trans)) {
   vec spot;
   int32_t distance;
