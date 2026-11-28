@@ -57,6 +57,9 @@ void StandInFormatModel(const player_model *model, char value[STANDIN_VALUE_MAX]
     SDL_snprintf(value, STANDIN_VALUE_MAX, "%s%c%02x", model->anim, LEVEL_SEPARATOR, model->lid);
 }
 
+int StandInIsSprite(const player_model *model) { return 0; }
+int StandInModelsEqual(const player_model *a, const player_model *b) { return 0; }
+
 int StandInIsCrash(const player_model *model) {
   return model->anim[0] == 0;
 }
