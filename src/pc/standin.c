@@ -506,4 +506,22 @@ int StandInModelSize(const char *model) {
   return 100;
 }
 
-uint32_t StandInModelTurn(const char *model) { return 1; }
+typedef struct {
+  const char *model;
+  uint32_t turn;
+} model_turn;
+
+/* models that face the side as they are */
+static const model_turn model_turns[] = {
+  { "CS1BG", STANDIN_QUARTER_TURN }, /* cortex, in his bonus rounds */
+};
+
+/* how far round a model is turned to face the way crash does */
+uint32_t StandInModelTurn(const char *model) {
+  size_t i;
+
+  for (i=0;i<sizeof(model_turns)/sizeof(model_turns[0]);i++) {
+    if (SDL_strcmp(model_turns[i].model, model) == 0) { return model_turns[i].turn; }
+  }
+  return 0;
+}
