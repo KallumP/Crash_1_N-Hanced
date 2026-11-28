@@ -35,6 +35,16 @@ static svtx_frame *FirstFrame(entry *anim) {
   return (svtx_frame*)anim->items[0];
 }
 
+/* it's seen from every side, as the player turns */
+static void Close(stand_in *s) {
+  entry *closed;
+
+  closed = StandInClosedModel(s->model, FirstFrame(s->anim));
+  if (!closed) { return; }
+  free(s->model);
+  s->model = closed;
+}
+
 static void Read(stand_in *s, const player_model *model) {
   uint8_t *pages;
   size_t size;
@@ -47,6 +57,8 @@ static void Read(stand_in *s, const player_model *model) {
     s->model = BorrowEntry(pages, size, FirstFrame(s->anim)->tgeo);
   }
   free(pages);
+  if (s->model)
+    Close(s);
 }
 
 /* the player's model, borrowed once for each setting it's given */
