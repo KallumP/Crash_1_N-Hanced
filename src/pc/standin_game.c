@@ -121,7 +121,7 @@ static stand_in *Borrowed(int player_idx) {
 
   s = &stand_ins[player_idx];
   model = &game_settings.models[player_idx];
-  if (s->tried && memcmp(&s->read_for, model, sizeof(*model)) == 0) { return s; }
+  if (s->tried && StandInModelsEqual(&s->read_for, model)) { return s; }
   Forget(s);
   s->tried = 1;
   s->read_for = *model;
