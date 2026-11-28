@@ -433,25 +433,25 @@ int StandInCrashMove(const char *crash_anim) {
 
 typedef struct {
   const char *model;
-  const char *anims[STANDIN_MOVE_COUNT]; /* idle, run, jump, fall, spin, death */
+  const char *anims[STANDIN_MOVE_COUNT][STANDIN_RUN_MAX]; /* idle, run, jump, fall, spin, death: each played in turn */
 } character_moves;
 
 /* each picked by eye, playing a model's animations in turn */
 static const character_moves characters[] = {
-  { "Pin1G", { "PiG3V", "PiG2V", "PiF2V", "PiF2V", "PiG3V", "PiF2V" } }, /* pinstripe */
+  { "Pin1G", { /* pinstripe */
+    { "PiG3V" }, { "PiG2V" }, { "PiF2V" }, { "PiF2V" }, { "PiG3V" }, { "PiF2V" } } },
+  { "KS1xG", { /* koala kong */
+    { "KS1xV", "KS2xV", "KS3xV", "KS4xV", "KS6xV", "KS5xV", "KS7xV" },
+    { "KH1xV" }, { "KS3xV" }, { "KS3xV" }, { "KS6xV" }, { "KS3xV" } } },
 };
 
-/* the character's animation for a move of crash's; 0 for a model with no table */
+/* the character's step'th animation for a move of crash's; 0 past the last, or for a model with no table */
 const char *StandInCharacterAnim(const char *model, int move, int step) {
-  return 0;
-}
-
-static const char *OldCharacterAnim(const char *model, int move) {
   size_t i;
 
-  if (move < 0 || move >= STANDIN_MOVE_COUNT) { return 0; }
+  if (move < 0 || move >= STANDIN_MOVE_COUNT || step < 0 || step >= STANDIN_RUN_MAX) { return 0; }
   for (i=0;i<sizeof(characters)/sizeof(characters[0]);i++) {
-    if (SDL_strcmp(characters[i].model, model) == 0) { return characters[i].anims[move]; }
+    if (SDL_strcmp(characters[i].model, model) == 0) { return characters[i].anims[move][step]; }
   }
   return 0;
 }
