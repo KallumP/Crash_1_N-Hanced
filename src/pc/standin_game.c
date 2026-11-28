@@ -353,7 +353,7 @@ static entry *Anim(stand_in *s, eid_t name) {
 
 /* the character's run of animations for what crash is doing, with the frames each plays; 0 long for a model with no table */
 static int MoveRun(stand_in *s, int move, entry *run[STANDIN_RUN_MAX], int firsts[STANDIN_RUN_MAX],
-  int counts[STANDIN_RUN_MAX]) {
+  int steps[STANDIN_RUN_MAX], int counts[STANDIN_RUN_MAX]) {
   char model[STANDIN_NAME_LENGTH+1], name[STANDIN_NAME_LENGTH+1];
   const char *anim;
   int length;
@@ -362,7 +362,7 @@ static int MoveRun(stand_in *s, int move, entry *run[STANDIN_RUN_MAX], int first
   for (length=0;length<STANDIN_RUN_MAX && (anim = StandInCharacterAnim(model, move, length));length++) {
     StandInAnimName(anim, name);
     if (!(run[length] = Anim(s, NSStringToEID(name)))) { return 0; }
-    counts[length] = StandInAnimFrames(anim, run[length]->item_count, &firsts[length]);
+    counts[length] = StandInAnimFrames(anim, run[length]->item_count, &firsts[length], &steps[length]);
   }
   return length;
 }
@@ -373,13 +373,13 @@ static int MoveRun(stand_in *s, int move, entry *run[STANDIN_RUN_MAX], int first
  */
 static entry *ShownAnim(stand_in *s, entry *crash_anim, int crash_frame, svtx_frame **frame) {
   entry *anim, *run[STANDIN_RUN_MAX];
-  int firsts[STANDIN_RUN_MAX], counts[STANDIN_RUN_MAX];
+  int firsts[STANDIN_RUN_MAX], steps[STANDIN_RUN_MAX], counts[STANDIN_RUN_MAX];
   int move, length, at, step;
 
   move = StandInCrashMove(NSEIDToString(crash_anim->eid));
-  if ((length = MoveRun(s, move, run, firsts, counts))) {
+  if ((length = MoveRun(s, move, run, firsts, steps, counts))) {
     at = StandInMoveFrame(move, crash_frame, crash_anim->item_count, counts, length, frames_elapsed, &step);
-    *frame = (svtx_frame*)run[step]->items[firsts[step] + at];
+    *frame = (svtx_frame*)run[step]->items[firsts[step] + steps[step]*at];
     return run[step];
   }
   *frame = FirstFrame(s->anim);
