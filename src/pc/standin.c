@@ -445,7 +445,7 @@ typedef struct {
 
 /* each picked by eye with the animation browser (f9, f10) */
 static const character_moves characters[] = {
-  { "Pin1G", { "PiG3V", "PiG2V", "PiF2V", "PiF2V", "PiR2V", "PiF2V" } }, /* pinstripe */
+  { "Pin1G", { "PiG3V", "PiG2V", "PiF2V", "PiF2V", "PiG3V", "PiF2V" } }, /* pinstripe */
 };
 
 /* the character's animation for a move of crash's; 0 for a model with no table */
