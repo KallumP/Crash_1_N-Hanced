@@ -43,6 +43,8 @@ const model_choice model_list[] = {
   { PICKUPS,    "Wumpa fruit",          "FruiC#0@09" },
   { PICKUPS,    "Extra life",           "FruiC#2@09" },
   { PICKUPS,    "Tawna token",          "FruiC#5@09" },
+  { PICKUPS,    "N. Brio token",        "FruiC#4@15" },
+  { PICKUPS,    "Cortex token",         "FruiC#3@1d" },
 };
 const int model_list_count = sizeof(model_list) / sizeof(model_list[0]);
 
