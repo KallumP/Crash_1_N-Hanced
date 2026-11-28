@@ -459,8 +459,12 @@ const char *StandInCharacterAnim(const char *model, int move) {
   return 0;
 }
 
-/* as far through its count of frames as crash is through his */
+/*
+ * as far through its count of frames as crash is through his; an idle plays on its own clock, a
+ * frame each game frame, as crash stands on one held frame
+ */
 int StandInMoveFrame(int move, int crash_frame, int crash_count, int count, uint32_t frames) {
   if (crash_count <= 0 || count <= 0) { return 0; }
+  if (move == STANDIN_MOVE_IDLE) { return frames % count; }
   return (crash_frame * count) / crash_count;
 }
