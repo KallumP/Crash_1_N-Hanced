@@ -181,3 +181,26 @@ UTEST(ride, the_run_is_as_far_through_as_the_hogs_animation) {
 UTEST(ride, the_run_ends_with_the_hogs_animation) {
   ASSERT_EQ(RUN_FRAMES - 1, RideRunFrame(HOG_FRAMES - 1, HOG_FRAMES, RUN_FRAMES));
 }
+
+#define CLIMB_FRAMES 12
+
+UTEST(ride, he_has_no_seat_while_standing_by) {
+  ASSERT_EQ(0, RideSeatShare(RIDE_STANDING_BY, 5, CLIMB_FRAMES));
+}
+
+UTEST(ride, he_starts_climbing_on_from_the_ground) {
+  ASSERT_EQ(0, RideSeatShare(RIDE_CLIMBING_ON, 0, CLIMB_FRAMES));
+}
+
+UTEST(ride, he_rises_as_he_climbs_on) {
+  ASSERT_GT(RideSeatShare(RIDE_CLIMBING_ON, 6, CLIMB_FRAMES), RideSeatShare(RIDE_CLIMBING_ON, 3, CLIMB_FRAMES));
+  ASSERT_LT(RideSeatShare(RIDE_CLIMBING_ON, 6, CLIMB_FRAMES), RIDE_SEATED);
+}
+
+UTEST(ride, he_is_seated_by_the_end_of_climbing_on) {
+  ASSERT_EQ(RIDE_SEATED, RideSeatShare(RIDE_CLIMBING_ON, CLIMB_FRAMES - 1, CLIMB_FRAMES));
+}
+
+UTEST(ride, he_is_seated_while_riding) {
+  ASSERT_EQ(RIDE_SEATED, RideSeatShare(RIDE_RIDING, 0, CLIMB_FRAMES));
+}
