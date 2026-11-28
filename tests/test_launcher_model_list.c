@@ -56,3 +56,43 @@ UTEST(model_list, a_model_is_found_by_its_animation_whichever_level_its_from) {
   ASSERT_EQ(Find("BD10V@03"), Find("BD10V@09"));
   ASSERT_STREQ("Aku Aku crate", Name("BD10V@09"));
 }
+
+UTEST(model_list, crash_has_a_heading_of_its_own_first) {
+  const char *headings[MODEL_LIST_HEADINGS_MAX];
+
+  ASSERT_TRUE(ModelListHeadings(headings) > 1);
+  ASSERT_STREQ("Crash", headings[0]);
+}
+
+UTEST(model_list, the_headings_are_in_the_order_theyre_listed) {
+  const char *headings[MODEL_LIST_HEADINGS_MAX];
+
+  ASSERT_EQ(4, ModelListHeadings(headings));
+  ASSERT_STREQ("Characters", headings[1]);
+  ASSERT_STREQ("Creatures", headings[2]);
+  ASSERT_STREQ("Crates", headings[3]);
+}
+
+UTEST(model_list, a_model_is_under_its_heading) {
+  const char *headings[MODEL_LIST_HEADINGS_MAX];
+  player_model model;
+  int count;
+
+  count = ModelListHeadings(headings);
+  StandInParseModel("crash", &model);
+  ASSERT_EQ(0, ModelListHeadingOf(&model, headings, count));
+  StandInParseModel("PinSV@08", &model);
+  ASSERT_EQ(1, ModelListHeadingOf(&model, headings, count));
+  StandInParseModel("BD10V@09", &model);
+  ASSERT_EQ(3, ModelListHeadingOf(&model, headings, count));
+}
+
+UTEST(model_list, a_model_the_list_hasnt_is_under_no_heading) {
+  const char *headings[MODEL_LIST_HEADINGS_MAX];
+  player_model model;
+  int count;
+
+  count = ModelListHeadings(headings);
+  StandInParseModel("BE10V@03", &model);
+  ASSERT_EQ(-1, ModelListHeadingOf(&model, headings, count));
+}

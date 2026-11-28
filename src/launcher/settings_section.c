@@ -20,6 +20,9 @@
 #define BOOT_LEVEL_WIDTH 240.0f
 #define PRESET_WIDTH 200.0f
 #define COLOUR_LIST_WIDTH 140.0f
+#define MODEL_COLUMNS 3
+#define MODEL_BUTTON_WIDTH 160.0f
+#define PICKER_WIDTH 240.0f
 #define SWATCH_GAP 2.0f
 #define NO_COLOUR -1
 #define NO_BOOT_LEVEL "none"
@@ -32,6 +35,7 @@ static custom_levels levels;
 static char save_status[PATH_MAX_LEN + 64]; /* what Save last did, or "" */
 static int save_failed;
 static outfit_edit popup_edit;
+static int popup_just_opened; /* so it opens on the tab of the player's model */
 
 static void SettingsPath(const char *repo, char *path, size_t size) {
   JoinPath(path, size, repo, "settings.cfg");
@@ -268,31 +272,6 @@ static int ClickedOutfitSwatch(crash_outfit *outfit) {
   return clicked;
 }
 
-static int IsNewGroup(int idx) {
-  return idx == 0 || SDL_strcmp(model_list[idx].group, model_list[idx-1].group) != 0;
-}
-
-static void DrawModelListRow(int idx, int current) {
-  if (IsNewGroup(idx) && model_list[idx].group[0])
-    igTextDisabled("%s", model_list[idx].group);
-  if (igSelectable_Bool(model_list[idx].name, current == idx, 0, (ImVec2){ 0, 0 }))
-    StandInParseModel(model_list[idx].value, &popup_edit.model);
-}
-
-static void DrawModelChoice(void) {
-  char code[STANDIN_VALUE_MAX];
-  int i, current;
-
-  current = ModelListFind(&popup_edit.model);
-  igSetNextItemWidth(PRESET_WIDTH);
-  if (igBeginCombo("Model", ModelListName(&popup_edit.model, code), 0)) {
-    for (i=0;i<model_list_count;i++)
-      DrawModelListRow(i, current);
-    igEndCombo();
-  }
-  DrawTooltip("What this player looks like. He still plays as Crash, and other models don't animate.");
-}
-
 static void DrawPresetChoice(void) {
   crash_outfit *outfit;
   int i, current;
@@ -346,6 +325,7 @@ static void DrawColourPicker(void) {
   flags = ImGuiColorEditFlags_DisplayHex | ImGuiColorEditFlags_NoSidePreview;
   color = OutfitColour(&popup_edit.outfit, popup_edit.colour_idx);
   ColourToFloats(*color, rgb);
+  igSetNextItemWidth(PICKER_WIDTH);
   if (igColorPicker3("##picker", rgb, flags)) { *color = ColourFromFloats(rgb); }
 }
 
@@ -360,16 +340,88 @@ static void DrawOutfitButtons(void) {
   }
 }
 
+static void DrawModelButton(int idx, int current, int column) {
+  if (column > 0) { igSameLine(0, -1); }
+  if (igSelectable_Bool(model_list[idx].name, current == idx, ImGuiSelectableFlags_DontClosePopups,
+    (ImVec2){ MODEL_BUTTON_WIDTH, 0 }))
+    StandInParseModel(model_list[idx].value, &popup_edit.model);
+}
+
+/* the heading's models, a row of MODEL_COLUMNS at a time */
+static void DrawModelGrid(const char *heading) {
+  int i, current, column;
+
+  current = ModelListFind(&popup_edit.model);
+  column = 0;
+  for (i=0;i<model_list_count;i++) {
+    if (SDL_strcmp(model_list[i].group, heading) != 0) { continue; }
+    DrawModelButton(i, current, column);
+    column = (column + 1) % MODEL_COLUMNS;
+  }
+}
+
 /* colours are crash's only */
-static void DrawOutfitPopup(const char *title) {
-  if (!igBeginPopupModal(title, 0, ImGuiWindowFlags_AlwaysAutoResize)) { return; }
-  DrawModelChoice();
+static void DrawCrashTab(const char *heading) {
+  DrawModelGrid(heading);
   igBeginDisabled(!StandInIsCrash(&popup_edit.model));
   DrawPresetChoice();
   DrawColourList();
   igSameLine(0, -1);
   DrawColourPicker();
   igEndDisabled();
+}
+
+/* the crash tab's size, the biggest: its button row, the preset, and the colour picker with its hex box */
+static ImVec2 TabSize(void) {
+  ImGuiStyle *style;
+  float grid_width, crash_width;
+
+  style = igGetStyle();
+  grid_width = MODEL_COLUMNS * (MODEL_BUTTON_WIDTH + style->ItemSpacing.x);
+  crash_width = igGetFrameHeight() + style->ItemSpacing.x + COLOUR_LIST_WIDTH + style->ItemSpacing.x + PICKER_WIDTH;
+  return (ImVec2){ grid_width > crash_width ? grid_width : crash_width,
+    igGetTextLineHeightWithSpacing() + igGetFrameHeightWithSpacing() * 2 + PICKER_WIDTH + style->WindowPadding.y };
+}
+
+/* every tab the same size, so the popup doesn't change size between them; a long one scrolls */
+static void DrawModelTab(const char *headings[], int idx, int opened_on) {
+  ImGuiTabItemFlags flags;
+
+  flags = idx == opened_on ? ImGuiTabItemFlags_SetSelected : 0;
+  if (!igBeginTabItem(headings[idx], 0, flags)) { return; }
+  igBeginChild_Str("##tab", TabSize(), false, 0);
+  if (idx == 0)
+    DrawCrashTab(headings[idx]);
+  else
+    DrawModelGrid(headings[idx]);
+  igEndChild();
+  igEndTabItem();
+}
+
+static void DrawModelTabs(void) {
+  const char *headings[MODEL_LIST_HEADINGS_MAX];
+  int i, count, opened_on;
+
+  count = ModelListHeadings(headings);
+  opened_on = popup_just_opened ? ModelListHeadingOf(&popup_edit.model, headings, count) : -1;
+  popup_just_opened = 0;
+  if (!igBeginTabBar("##models", 0)) { return; }
+  for (i=0;i<count;i++)
+    DrawModelTab(headings, i, opened_on);
+  igEndTabBar();
+}
+
+static void DrawChosenModel(void) {
+  char code[STANDIN_VALUE_MAX];
+
+  igText("Model: %s", ModelListName(&popup_edit.model, code));
+  DrawTooltip("What this player looks like. He still plays as Crash, and other models don't animate.");
+}
+
+static void DrawOutfitPopup(const char *title) {
+  if (!igBeginPopupModal(title, 0, ImGuiWindowFlags_AlwaysAutoResize)) { return; }
+  DrawChosenModel();
+  DrawModelTabs();
   igSeparator();
   DrawOutfitButtons();
   igEndPopup();
@@ -377,6 +429,7 @@ static void DrawOutfitPopup(const char *title) {
 
 static void OpenOutfitPopup(const char *title, int player_idx, int colour_idx) {
   OutfitEditOpen(&popup_edit, &settings, player_idx, colour_idx);
+  popup_just_opened = 1;
   igOpenPopup_Str(title, 0);
 }
 

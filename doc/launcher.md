@@ -37,10 +37,10 @@ The launcher has a field for each setting in `settings.cfg` (see [Settings](sett
 
 Under **Co-op**, **Player 1 customization** and **Player 2 customization** show each player's colours, or the name of the model they look like instead. Click one of the colour squares, or **Edit**, to choose in a popup:
 
-- **Model** picks what the player looks like: **Crash**, or another character, creature or crate from the game. Another model doesn't animate, and the player still plays as Crash.
-- **Preset** picks a ready-made set of colours: **Default** (Crash's own) or **Skunk**, which player 2 starts as.
-- The list on the left picks a part (fur, belly, hair, shorts or shoes), and the picker beside it sets that part's colour.
-- The colours are for Crash, so they're greyed out while another model is picked.
+- **Model** at the top names what the player looks like. The tabs below pick it: **Crash**, **Characters**, **Creatures** and **Crates**, each a grid of buttons, with the one picked highlighted. The popup opens on the tab of the player's model. Another model doesn't animate, and the player still plays as Crash.
+- The **Crash** tab also holds his colours, greyed out while another model is picked:
+  - **Preset** picks a ready-made set of colours: **Default** (Crash's own) or **Skunk**, which player 2 starts as.
+  - The list on the left picks a part (fur, belly, hair, shorts or shoes), and the picker beside it sets that part's colour.
 - **Done** keeps your choices. **Cancel**, or Escape, leaves them as they were.
 
 **Custom level**, the first setting, is the custom level that **CUSTOM LEVEL** on the game's title screen starts (under **LOAD GAME**): it lists the custom levels (see [Levels](#levels)), and **none**, which leaves **CUSTOM LEVEL** off the title screen. A level that isn't built says `(not built)`; choosing it builds it, then picks it once it's built.
