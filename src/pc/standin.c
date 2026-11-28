@@ -447,6 +447,10 @@ static const character_moves characters[] = {
   { "KS1xG", { /* koala kong */
     { "KS1xV", "KS2xV", "KS3xV", "KS4xV", "KS5xV", "KS6xV", "KS7xV", "KS8xV" }, /* his fight's opening */
     { "KH1xV" }, { "KS3xV" }, { "KS3xV" }, { "KS6xV" }, { "KS3xV" } } },
+  { "BS1rG", { /* n. brio: his fight's opening, for every move until others are picked */
+    { "BP1rV", "BP2rV", "BL1rV", "BL2rV", "BL3rV" }, { "BP1rV", "BP2rV", "BL1rV", "BL2rV", "BL3rV" },
+    { "BP1rV", "BP2rV", "BL1rV", "BL2rV", "BL3rV" }, { "BP1rV", "BP2rV", "BL1rV", "BL2rV", "BL3rV" },
+    { "BP1rV", "BP2rV", "BL1rV", "BL2rV", "BL3rV" }, { "BP1rV", "BP2rV", "BL1rV", "BL2rV", "BL3rV" } } },
   /* cortex, in his bonus rounds: his other animations didn't look right. his rise forward then back, as
      no cut of CS1BV loops without a drop: its fall stops above frame 0 */
   { "CS1BG", {
