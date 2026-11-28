@@ -618,3 +618,20 @@ UTEST(standin, crash_is_idle_in_any_other_animation) {
   ASSERT_EQ(STANDIN_MOVE_IDLE, CrashMove("WiI3V"));
   ASSERT_EQ(STANDIN_MOVE_IDLE, CrashMove("WiK2V"));
 }
+
+static eid_t PinstripeAnim(int move) {
+  return StandInCharacterAnim(NSStringToEID("Pin1G"), move);
+}
+
+UTEST(standin, pinstripe_has_an_animation_for_each_move) {
+  ASSERT_EQ(NSStringToEID("PiG3V"), PinstripeAnim(STANDIN_MOVE_IDLE));
+  ASSERT_EQ(NSStringToEID("PiG2V"), PinstripeAnim(STANDIN_MOVE_RUN));
+  ASSERT_EQ(NSStringToEID("PiF2V"), PinstripeAnim(STANDIN_MOVE_JUMP));
+  ASSERT_EQ(NSStringToEID("PiF2V"), PinstripeAnim(STANDIN_MOVE_FALL));
+  ASSERT_EQ(NSStringToEID("PiR2V"), PinstripeAnim(STANDIN_MOVE_SPIN));
+  ASSERT_EQ(NSStringToEID("PiF2V"), PinstripeAnim(STANDIN_MOVE_DEATH));
+}
+
+UTEST(standin, a_model_with_no_table_has_no_animations_for_moves) {
+  ASSERT_EQ((eid_t)STANDIN_NO_ANIM, StandInCharacterAnim(NSStringToEID("KS1xG"), STANDIN_MOVE_RUN));
+}

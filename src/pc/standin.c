@@ -439,3 +439,5 @@ int StandInCrashMove(eid_t crash_anim) {
   }
   return STANDIN_MOVE_IDLE;
 }
+
+eid_t StandInCharacterAnim(eid_t model, int move) { return STANDIN_NO_ANIM; }

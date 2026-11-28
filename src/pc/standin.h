@@ -70,6 +70,8 @@ extern int StandInBrowseStep(int current, int step, int count);
 #define STANDIN_MOVE_COUNT 6
 
 extern int StandInCrashMove(eid_t crash_anim);
+#define STANDIN_NO_ANIM 0
+extern eid_t StandInCharacterAnim(eid_t model, int move);
 
 struct _gool_object;
 extern int StandInDraw(void *ot, struct _gool_object *obj);
