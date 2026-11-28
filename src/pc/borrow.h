@@ -16,6 +16,16 @@ extern entry *BorrowCopyEntry(entry *en);
 extern void BorrowItemsToPointers(entry *en);
 extern tpage *BorrowFindTexturePage(uint8_t *pages, size_t size, eid_t eid);
 
+/*
+ * a borrowed texture page goes in a free slot of the loaded level's (state 1), in a state of its
+ * own: the game's slot allocator takes only free (1) or loaded (20, 21) slots, and each level load
+ * frees any other. the lowest free slot is taken, as the allocator takes the highest
+ */
+#define BORROW_TEXTURE_SLOT_FREE  1
+#define BORROW_TEXTURE_SLOT_STATE 22
+
+extern int BorrowTextureSlot(page_struct *slots, int count, tpage *tp, nsd_pte *pte);
+
 extern uint8_t *BorrowLevelPages(uint32_t lid, size_t *size);
 
 #endif /* _PC_BORROW_H_ */

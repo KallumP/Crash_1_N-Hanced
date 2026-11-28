@@ -72,3 +72,5 @@ tpage *BorrowFindTexturePage(uint8_t *pages, size_t size, eid_t eid) {
   }
   return 0;
 }
+
+int BorrowTextureSlot(page_struct *slots, int count, tpage *tp, nsd_pte *pte) { return -1; }
