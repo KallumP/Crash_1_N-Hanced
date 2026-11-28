@@ -7,7 +7,7 @@
 - in two player mode, player one rides on player two's shoulders in Hog Wild and Whole Hog
 - each player can look like another model from the game instead of Crash, a character, creature or crate, picked under Model in the launcher's customization popup; it doesn't animate yet
 - a player can look like a pickup too: a wumpa fruit, which spins, an extra life, a Tawna, N. Brio or Cortex token, a gem of any colour, or the key
-- a player's model stands on the floor where Crash would, and follows his feet as he jumps, rather than floating or sinking
+- a player's model stands on the floor where Crash would, rather than floating or sinking
 
 ### Fixed
 
