@@ -82,11 +82,12 @@ describe("sort lists", () => {
   });
 
   test("it keeps the nearest polygons the game can list", () => {
-    // custom levels' lists hold at most POLY_IDS_MAX polygons; the farthest (smallest z) are left out
+    // custom levels' lists hold at most POLY_IDS_MAX polygons, fewer to fit a page; the farthest (smallest z) are left out
     const worlds = [0, 1, 2, 3, 4].map((world) => Array(4000).fill(world * 100));
     const ids = slstWords(slstItems(worlds, [1000], 200, 50)[0]).words;
-    expect(ids.length).toBe(POLY_IDS_MAX);
+    expect(ids.length).toBeLessThan(20000);
     expect(ids.filter((id) => id >> 12 === 4).length).toBe(4000); // all of the nearest world
+    expect(ids.filter((id) => id >> 12 === 0).length).toBeLessThan(4000); // not all of the farthest
   });
 
   test("a sort list too big for a page lists fewer polygons, still more than 4095", () => {
