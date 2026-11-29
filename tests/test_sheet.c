@@ -27,6 +27,35 @@ UTEST(sheet, one_too_wide_for_the_shelf_starts_the_next_below_the_tallest) {
   ASSERT_EQ(19, sheet.regions[2].y); /* below the 16 tall one and its border */
 }
 
+UTEST(sheet, a_shelf_is_as_tall_as_its_tallest_atlas_not_its_last) {
+  SheetStart(&sheet, 64, 64);
+  SheetAdd(&sheet, 10, 16);
+  SheetAdd(&sheet, 10, 4);
+  SheetAdd(&sheet, 50, 10);
+  ASSERT_EQ(19, sheet.regions[2].y); /* below the 16 tall one and its border */
+}
+
+UTEST(sheet, an_atlas_as_wide_as_the_room_left_fits_on_the_shelf) {
+  SheetStart(&sheet, 64, 64);
+  SheetAdd(&sheet, 20, 10);
+  ASSERT_EQ(1, SheetAdd(&sheet, 40, 10)); /* 22 + 42 is all 64 */
+  ASSERT_EQ(1, sheet.regions[1].y);
+}
+
+UTEST(sheet, an_atlas_as_tall_as_the_room_left_fits) {
+  SheetStart(&sheet, 64, 24);
+  ASSERT_EQ(0, SheetAdd(&sheet, 10, 22));
+}
+
+UTEST(sheet, an_atlas_past_the_most_regions_isnt_added) {
+  int i;
+
+  SheetStart(&sheet, 4096, 4096);
+  for (i=0;i<SHEET_REGIONS_MAX;i++)
+    SheetAdd(&sheet, 1, 1);
+  ASSERT_EQ(-1, SheetAdd(&sheet, 1, 1));
+}
+
 UTEST(sheet, an_atlas_that_doesnt_fit_isnt_added) {
   SheetStart(&sheet, 64, 64);
   ASSERT_EQ(-1, SheetAdd(&sheet, 64, 10)); /* no room for its border */

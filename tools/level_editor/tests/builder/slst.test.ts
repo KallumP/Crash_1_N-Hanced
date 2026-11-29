@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
 import { PAGE_SIZE } from "../../builder/levelFiles";
-import { POLY_IDS_MAX, polyId, SLST_ENTRY_MOST, slstChange, slstItems, zoneSlstItems } from "../../builder/slst";
+import { POLY_IDS_MAX, polyId, slstChange, slstFitsPage, slstItems, zoneSlstItems } from "../../builder/slst";
 import type { BuiltPolygon } from "../../builder/worldGeometry";
 import type { WorldVertex } from "../../builder/worldMeshes";
 import type { Vec3 } from "../../builder/vectors";
@@ -81,11 +81,11 @@ describe("sort lists", () => {
     expect(slstWords(items[0]).words).toEqual([polyId(0, 1), polyId(0, 0), polyId(1, 0)]);
   });
 
-  test("it keeps the nearest polygons the game can list", () => {
-    // custom levels' lists hold at most POLY_IDS_MAX polygons, fewer to fit a page; the farthest (smallest z) are left out
+  test("a list of more polygons than the game holds keeps the nearest", () => {
+    // one camera's first and last lists are the same, stored once, so the entry fits a page; smallest z is farthest
     const worlds = [0, 1, 2, 3, 4].map((world) => Array(4000).fill(world * 100));
     const ids = slstWords(slstItems(worlds, [1000], 200, 50)[0]).words;
-    expect(ids.length).toBeLessThan(20000);
+    expect(ids.length).toBe(POLY_IDS_MAX);
     expect(ids.filter((id) => id >> 12 === 4).length).toBe(4000); // all of the nearest world
     expect(ids.filter((id) => id >> 12 === 0).length).toBeLessThan(4000); // not all of the farthest
   });
@@ -96,20 +96,29 @@ describe("sort lists", () => {
     // polygon, reaching further as the camera moves), so the level is drawn as far ahead everywhere
     const worlds = [range(30000, 34000), ...range(0, 4).map((world) => range(world * 4000, (world + 1) * 4000))];
     const zOf = (id: number) => worlds[id >> 12][id & 0xfff];
-    const cameras = range(40000, 34900, -500);
+    const cameras = range(40000, 31900, -500);
     const lists = slstWalk(slstItems(worlds, cameras, 500, 50));
     const farthest = lists.map((list, index) => cameras[index] - Math.min(...list.map(zOf)));
     expect(Math.max(...farthest) - Math.min(...farthest)).toBeLessThanOrEqual(4);
   });
 
-  test("a sort list too big for a page lists fewer polygons, still more than 4095", () => {
-    // two full lists of POLY_IDS_MAX ids (the first and last) take 64KB, more than a page
+  test("a sort list too big for a page lists fewer polygons, more than 4095", () => {
+    // a first list of POLY_IDS_MAX ids and a last of 16000 are more than a page holds
     const worlds = [0, 1, 2, 3, 4].map((world) => Array(4000).fill(world * 100));
-    const items = slstItems(worlds, [1000, 900], 50, 50);
-    const bytes = items.reduce((sum, item) => sum + item.length, 0);
-    expect(bytes).toBeLessThanOrEqual(SLST_ENTRY_MOST);
+    const items = slstItems(worlds, [1000, 300], 50, 50);
+    expect(slstFitsPage(items)).toBe(true);
     expect(slstWords(items[0]).words.length).toBeGreaterThan(4095);
     expect(slstWords(items[0]).words.length).toBeLessThan(POLY_IDS_MAX);
+  });
+
+  test("a sort list whose item table takes it past a page doesn't fit", () => {
+    const items = range(0, 1500).map((index) => { const item = Buffer.alloc(40); item.writeUInt16LE(index); return item; });
+    expect(slstFitsPage(items)).toBe(false);
+  });
+
+  test("identical sort list items take their room once", () => {
+    const item = Buffer.alloc(40000, 1);
+    expect(slstFitsPage([item, item])).toBe(true);
   });
 
   test("it lists as many polygons as the game holds", () => {
@@ -118,12 +127,27 @@ describe("sort lists", () => {
     expect(Number(line.split(/\s+/)[2])).toBe(POLY_IDS_MAX);
   });
 
-  test("a change is a wide change, its places in 16 bits", () => {
+  test("a change is written as a wide change, item type 3", () => {
     expect(slstWords(slstChange([1, 2], [2, 3])).type).toBe(3);
   });
 
+  describe("the wide changes the game's tests apply (tests/slst_wide_cases.h)", () => {
+    const cases = readFileSync(fileURLToPath(new URL("../../../../tests/slst_wide_cases.h", import.meta.url)), "utf8");
+    const array = (name: string) => cases.match(new RegExp(`${name}\\[\\] = \\{([^}]*)\\}`))![1].split(",").map(Number);
+    const prefix = range(0, Number(cases.match(/#define SLST_WIDE_LONG_PREFIX (\d+)/)![1]));
+
+    test("the short case is written as the game reads it", () => {
+      expect(slstWords(slstChange(array("short_before"), array("short_after"))).words).toEqual(array("short_change"));
+    });
+
+    test("the case past 4095 is written as the game reads it", () => {
+      const before = [...prefix, ...array("long_before")];
+      const after = [...prefix, ...array("long_after")];
+      expect(slstWords(slstChange(before, after)).words).toEqual(array("long_change"));
+    });
+  });
+
   test("a block of polygons coming into view together is one run", () => {
-    // its place and count, then its ids: a word an id, near enough, as the game's own changes take
     const before = range(0, 100);
     const after = [...before.slice(0, 50), ...range(500, 520), ...before.slice(50)];
     expect(slstWords(slstChange(before, after)).words).toEqual([0, 1, 50, 20, ...range(500, 520)]);

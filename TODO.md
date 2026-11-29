@@ -52,8 +52,10 @@ Generic
 - jaws of darkness demo gamplay isnt right
 - the lab demo gamplay isnt isnt right
 - arrow iron crate rendering split in great gate
+- a custom level's full sort list longer than its buffer (16383 ids) overflows it when loaded (SlstUpdate in src/slst.c copies it unchecked, as do the old type 1 changes): refuse or cut it to SlstPolyIdCount, as wide changes do. the builder never writes one, so only a broken or crafted level file
+- the texture cache matches a texture by page, place, colour depth and uv region, not palette or blend mode (TextureLookup in src/pc/gfx/tex.c), so two polygons on one region with different palettes or blending share whichever was drawn first
+    - first scan the levels for regions used with more than one palette or blend mode, to see if it ever shows
 
 
 audit:
 the custom model feature
-the extension on custom level render

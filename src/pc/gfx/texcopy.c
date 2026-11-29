@@ -99,3 +99,25 @@ void TextureCopy(uint8_t *src, uint8_t *dst, dim2 *sdim, dim2 *ddim,
     break;
   }
 }
+
+/* the part of an atlas to upload, grown to take in rect; a texinfo can give a rect past its atlas, so it's cut to it */
+rect2 TextureChangedArea(rect2 changed, int has_changed, rect2 rect, dim2 within) {
+  int32_t x1, y1, x2, y2;
+  rect2 area;
+
+  x1 = rect.x;
+  y1 = rect.y;
+  x2 = rect.x + (int32_t)rect.w;
+  y2 = rect.y + (int32_t)rect.h;
+  if (has_changed) {
+    x1 = min(x1, changed.x);
+    y1 = min(y1, changed.y);
+    x2 = max(x2, changed.x + (int32_t)changed.w);
+    y2 = max(y2, changed.y + (int32_t)changed.h);
+  }
+  area.x = limit(x1, 0, (int32_t)within.w);
+  area.y = limit(y1, 0, (int32_t)within.h);
+  area.w = limit(x2, area.x, (int32_t)within.w) - area.x;
+  area.h = limit(y2, area.y, (int32_t)within.h) - area.y;
+  return area;
+}

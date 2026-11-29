@@ -1,17 +1,17 @@
 // sort lists (slst, see src/formats/slst.h and src/slst.c): for each camera
 // path point, the polygons the game draws, in the order it draws them
 import { ByteWriter, padTo4 } from "./bytes";
-import { PAGE_SIZE } from "./levelFiles";
+import { ENTRY_SLST, PAGE_SIZE } from "./levelFiles";
+import { entryBytes } from "./levelWriting";
 import type { Vec3 } from "./vectors";
 import type { BuiltPolygon } from "./worldGeometry";
 import type { WorldVertex } from "./worldMeshes";
 
 export const POLY_IDS_MAX = 16383; // polygons the game lists for custom levels (SLST_CUSTOM_POLY_IDS in src/slst.h)
-export const SLST_ENTRY_MOST = PAGE_SIZE - 0x1000; // the most a sort list's items take: its entry fits a page, with its headers
-const REACH_SEARCHES = 16;          // halvings in the search for how far lists too big for a page can reach
+const REACH_SEARCHES = 16;         // binary search steps for the reach of lists too big for a page
 const SLST_FULL = 0;               // item types: SlstUpdate copies an even one, applies an odd one
-const SLST_WIDE_CHANGE = 3;        // a custom level's change (src/pc/slst_wide.h)
-const SLST_WIDE_SINGLE = 0x8000;   // a run's place flagged: a run of one id, without a count
+const SLST_WIDE_CHANGE = 3;        // the format: src/pc/slst_wide.h
+const SLST_WIDE_SINGLE = 0x8000;
 export const SLST_NEAR = 64;       // how far in front of the camera a polygon has to be to be listed
 
 // a polygon's id: flag:1, world mesh index:3, polygon index:12
@@ -25,32 +25,37 @@ function slstItem(type: number, words: number[]): Buffer {
 
 const slstFull = (ids: number[]) => slstItem(SLST_FULL, ids);
 
-// the ids of list not in other, as runs of places next to each other: how many
-// runs, then each one's first place, its count and its ids; a run of one, its
-// place flagged and its id
-function changedRuns(list: number[], other: Set<number>): number[] {
-  const runs: number[][] = [];
+const PAGE_HEADER_ONE_ENTRY = 16 + 4 * 2; // a page's header and offsets, holding just one entry (entryPageBytes)
+
+export const slstFitsPage = (items: Buffer[]) =>
+  entryBytes({ eid: 0, type: ENTRY_SLST, items }).length <= PAGE_SIZE - PAGE_HEADER_ONE_ENTRY;
+
+interface Run {
+  place: number;
+  ids: number[];
+}
+
+const runWords = ({ place, ids }: Run) =>
+  ids.length === 1 ? [SLST_WIDE_SINGLE | place, ids[0]] : [place, ids.length, ...ids];
+
+// the ids of list not in other, as one side of a wide change
+function changeSide(list: number[], other: Set<number>): number[] {
+  const runs: Run[] = [];
   list.forEach((id, place) => {
     if (other.has(id)) { return; }
     const last = runs[runs.length - 1];
-    if (last && last[0] + last[1] === place) {
-      last[1]++;
-      last.push(id);
+    if (last && last.place + last.ids.length === place) {
+      last.ids.push(id);
     } else {
-      runs.push([place, 1, id]);
+      runs.push({ place, ids: [id] });
     }
   });
-  return [runs.length, ...runs.flatMap((run) => (run[1] === 1 ? [SLST_WIDE_SINGLE | run[0], run[2]] : run))];
+  return [runs.length, ...runs.flatMap(runWords)];
 }
 
-// a change from before to after, as a wide change (src/pc/slst_wide.h): runs of
-// ids leaving, by their places in before, then runs of ids coming in, by their
-// places in after. the game's own changes give places in 12 bits, short of a
-// custom level's longer lists. it keeps what it removes, so the game can undo it
-// going back along the path. both lists have to be in the same order, so it only
-// removes and adds ids
+// the wide change from before to after. both lists are in the same order, so it only takes out and puts in ids
 export function slstChange(before: number[], after: number[]): Buffer {
-  return slstItem(SLST_WIDE_CHANGE, [...changedRuns(before, new Set(after)), ...changedRuns(after, new Set(before))]);
+  return slstItem(SLST_WIDE_CHANGE, [...changeSide(before, new Set(after)), ...changeSide(after, new Set(before))]);
 }
 
 // how far a side view sees either side of its camera: this much for each unit
@@ -101,8 +106,16 @@ function isOnScreen(polygon: ListedPolygon, cameraZ: number, step: number, near:
 // the polygons on screen from a camera at cameraZ for the whole step to the next
 // point, within reach of it, at most POLY_IDS_MAX (the nearest), farthest first by
 // their middles
-function listAt(polygons: ListedPolygon[], cameraZ: number, step: number, near: number, reach: number, side?: SideCamera): number[] {
-  let front = polygons.filter((polygon) => cameraZ - polygon.zmax <= reach && isOnScreen(polygon, cameraZ, step, near, side));
+function listAt(
+  polygons: ListedPolygon[],
+  cameraZ: number,
+  step: number,
+  near: number,
+  reach: number,
+  side?: SideCamera,
+): number[] {
+  const withinReach = (polygon: ListedPolygon) => cameraZ - polygon.zmax <= reach; // zmax: its end nearest the camera
+  let front = polygons.filter((polygon) => withinReach(polygon) && isOnScreen(polygon, cameraZ, step, near, side));
   if (front.length > POLY_IDS_MAX) { // too many to list: leave out the farthest
     front = [...front].sort((first, second) => second.zmax - first.zmax).slice(0, POLY_IDS_MAX);
   }
@@ -143,25 +156,31 @@ export function slstItems(
     side: sideView?.extents[world][index],
   })));
   const itemsWithin = (reach: number) => {
-    const lists = cameraZs.map((cameraZ, index) => listAt(polygons, cameraZ, step, near, reach, sideCameraAt(sideView, index)));
+    const lists = cameraZs.map((cameraZ, index) =>
+      listAt(polygons, cameraZ, step, near, reach, sideCameraAt(sideView, index)));
     const changes = lists.slice(1).map((list, index) => slstChange(lists[index], list));
     return [slstFull(lists[0]), ...changes, slstFull(lists[lists.length - 1])];
   };
-  const fits = (items: Buffer[]) => items.reduce((sum, item) => sum + item.length, 0) <= SLST_ENTRY_MOST;
   const everything = itemsWithin(Infinity);
-  if (fits(everything)) {
+  if (slstFitsPage(everything)) {
     return everything;
   }
-  // the farthest reach whose lists fit: a polygon then comes into view once and
-  // leaves once, where keeping the nearest so many has it come and go as the cut
-  // moves, and the level is drawn as far ahead all along the path
-  let [low, high] = [0, Math.max(...cameraZs) - Math.min(...polygons.map(({ zmax }) => zmax))];
+  const farthest = Math.max(...cameraZs) - polygons.reduce((least, { zmax }) => Math.min(least, zmax), Infinity);
+  return farthestFittingItems(itemsWithin, farthest);
+}
+
+// cut by distance, not by count: a polygon then comes into view once and leaves once, and the level is drawn as far
+// ahead all along the path. the items within the farthest reach that fits a page, searched up to farthest
+function farthestFittingItems(itemsWithin: (reach: number) => Buffer[], farthest: number): Buffer[] {
+  let low = 0;
+  let high = farthest;
   let best = itemsWithin(low);
   for (let search = 0; search < REACH_SEARCHES; search++) {
     const middle = (low + high) / 2;
     const items = itemsWithin(middle);
-    if (fits(items)) {
-      [low, best] = [middle, items];
+    if (slstFitsPage(items)) {
+      low = middle;
+      best = items;
     } else {
       high = middle;
     }
