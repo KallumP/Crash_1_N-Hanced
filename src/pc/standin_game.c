@@ -380,6 +380,26 @@ static void ShiftFrames(entry *anim, int32_t up) {
     ((svtx_frame*)anim->items[i])->y += up;
 }
 
+static void ShiftFramesAcross(entry *anim, int32_t dx, int32_t dz) {
+  int i;
+
+  for (i=0;i<anim->item_count;i++) {
+    ((svtx_frame*)anim->items[i])->x += dx;
+    ((svtx_frame*)anim->items[i])->z += dz;
+  }
+}
+
+/* a listed model moved across to put its standing pose's middle over crash */
+static void Centre(stand_in *s) {
+  int32_t dx, dz;
+  int i;
+
+  if (!StandInCentreShift(NSEIDToString(s->model->eid), StandingPose(s), &dx, &dz)) { return; }
+  ShiftFramesAcross(s->anim, dx, dz);
+  for (i=0;i<s->anim_count;i++)
+    ShiftFramesAcross(s->anims[i], dx, dz);
+}
+
 /*
  * on the floor where crash, standing, would be, by its standing pose (StandingPose): every frame
  * of its animations moved up or down the same, so each keeps its own rise and fall. not each
@@ -430,6 +450,7 @@ static void Read(stand_in *s, const player_model *model) {
     Close(s);
     Turn(s);
     BuildWalks(s);
+    Centre(s);
     SetOnFloor(s);
   }
 }

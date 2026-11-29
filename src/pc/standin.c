@@ -447,8 +447,31 @@ int32_t StandInFloatY(const char *model, int32_t model_scale) {
   return 0;
 }
 
+static void Absolute(const svtx_frame *frame, int idx, int32_t at[3]);
+
+/* models drawn to one side of their middle: the spit roast hog turns on a spit off to its side */
+static const char *centred[] = { "NS1hG" };
+
+/* how far to move a listed model across (dx) and along (dz) to put its standing pose's middle over crash; 0 for one
+   that isn't listed */
 int StandInCentreShift(const char *model, const svtx_frame *pose, int32_t *dx, int32_t *dz) {
-  return 0;
+  int32_t at[3], low[2], high[2];
+  size_t i;
+  int v, listed;
+
+  for (listed=0, i=0;i<sizeof(centred)/sizeof(centred[0]);i++)
+    listed = listed || SDL_strcmp(centred[i], model) == 0;
+  if (!listed || !pose->length) { return 0; }
+  low[0] = low[1] = INT32_MAX;
+  high[0] = high[1] = INT32_MIN;
+  for (v=0;v<(int)pose->length;v++) {
+    Absolute(pose, v, at);
+    low[0] = SDL_min(low[0], at[0]); high[0] = SDL_max(high[0], at[0]);
+    low[1] = SDL_min(low[1], at[2]); high[1] = SDL_max(high[1], at[2]);
+  }
+  *dx = -(low[0] + high[0]) / 2;
+  *dz = -(low[1] + high[1]) / 2;
+  return 1;
 }
 
 int StandInKeptAboveFloor(const char *model) {
