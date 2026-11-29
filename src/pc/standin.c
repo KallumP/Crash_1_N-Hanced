@@ -844,7 +844,8 @@ typedef struct {
   double knee[3];
   double toe[3];
   double hip[3];
-  double stance;       /* the angle that brings its toe under its hip */
+  double stance;       /* the angle (about x) that brings its toe under its hip */
+  double splay;        /* the angle (about z) that brings its toe under its own side, a hip's width from the other */
 } walk_leg;
 
 typedef struct {
@@ -1046,6 +1047,28 @@ static void Hips(const svtx_frame *pose, const int *piece, const int *side, walk
 }
 
 /*
+ * each leg tipped across (about z, at its hip) to put its toe under its own side: the hips' middle, a hip's width
+ * apart (at least half a thigh's length: tawna's hips are at one place across, one ahead of the other), the leg whose
+ * toe is further along x on that side
+ */
+static void Splay(walk_body *body) {
+  double middle, half, target, dx, dy, r;
+  int k, plus;
+
+  middle = (body->legs[0].hip[0] + body->legs[1].hip[0]) / 2;
+  half = SDL_max(SDL_fabs(body->legs[0].hip[0] - body->legs[1].hip[0]),
+    (body->legs[0].hip[1] - (body->legs[0].knee[1] + body->legs[1].knee[1]) / 2) / 2) / 2;
+  plus = body->legs[1].toe[0] > body->legs[0].toe[0];
+  for (k=0;k<2;k++) {
+    target = (k == plus ? half : -half) + middle - body->legs[k].hip[0];
+    dx = body->legs[k].toe[0] - body->legs[k].hip[0];
+    dy = body->legs[k].hip[1] - body->legs[k].toe[1];
+    r = SDL_sqrt(dx*dx + dy*dy);
+    body->legs[k].splay = SDL_asin(SDL_clamp(target / r, -1, 1)) - SDL_atan2(dx, dy);
+  }
+}
+
+/*
  * how its legs swing, facing the way crash does (along z): each from a hip a shin's length above its knees (the same
  * height for both, as tawna stands with one knee bent), first brought under it. 0 for a model without two legs of
  * their own
@@ -1067,6 +1090,7 @@ static int Body(standin_mesh mesh, const svtx_frame *pose, int *piece, int *side
   body->thighs = Thighs(pose, piece, body->legs);
   ThighSides(mesh, pose, piece, body, side);
   Hips(pose, piece, side, body, hip_y);
+  Splay(body);
   for (k=0;k<2;k++)
     body->legs[k].stance = -SDL_atan2(body->legs[k].toe[2] - body->legs[k].hip[2], hip_y - body->legs[k].toe[1]);
   return 1;
@@ -1093,12 +1117,12 @@ static int8_t NormalPart(double part) {
   return (int8_t)SDL_clamp((int)SDL_floor(part + 0.5), -127, 127);
 }
 
-/* v of pose, bent by bend about the knee (0 for a thigh), then swung by swing about the hip */
-static void Swing(const svtx_frame *pose, int v, const walk_leg *leg, const double across[3], double bend, double swing,
-  svtx_frame *walked) {
-  static const double origin[3] = { 0, 0, 0 };
+/* v of pose, bent by bend about the knee (0 for a thigh), splayed by splay and swung by swing about the hip */
+static void Swing(const svtx_frame *pose, int v, const walk_leg *leg, const double across[3], double bend,
+  double splay, double swing, svtx_frame *walked) {
+  static const double origin[3] = { 0, 0, 0 }, forward[3] = { 0, 0, 1 };
   const svtx_vertex *from;
-  double p[3], bent[3], out[3];
+  double p[3], bent[3], splayed[3], out[3];
   int32_t at[3];
   int i;
 
@@ -1106,14 +1130,16 @@ static void Swing(const svtx_frame *pose, int v, const walk_leg *leg, const doub
   for (i=0;i<3;i++)
     p[i] = at[i];
   Turned(p, leg->knee, across, bend, bent);
-  Turned(bent, leg->hip, across, swing, out);
+  Turned(bent, leg->hip, forward, splay, splayed);
+  Turned(splayed, leg->hip, across, swing, out);
   for (i=0;i<3;i++)
     at[i] = (int32_t)SDL_floor(out[i] + 0.5);
   from = &pose->vertices[v];
   PlaceAt(walked, v, at, from);
   p[0] = from->normal_x; p[1] = from->normal_y; p[2] = from->normal_z;
   Turned(p, origin, across, bend, bent);
-  Turned(bent, origin, across, swing, out);
+  Turned(bent, origin, forward, splay, splayed);
+  Turned(splayed, origin, across, swing, out);
   walked->vertices[v].normal_x = NormalPart(out[0]);
   walked->vertices[v].normal_y = NormalPart(out[1]);
   walked->vertices[v].normal_z = NormalPart(out[2]);
@@ -1133,7 +1159,7 @@ static void SwingThighs(const svtx_frame *pose, const int *side, const walk_body
     Absolute(pose, v, at);
     if (at[1] >= hip_y + body->blend) { continue; }
     weight = SDL_min((hip_y + body->blend - at[1]) / body->blend, 1);
-    Swing(pose, v, &body->legs[side[v]], across, 0, weight * swing[side[v]], walked);
+    Swing(pose, v, &body->legs[side[v]], across, 0, weight * body->legs[side[v]].splay, weight * swing[side[v]], walked);
   }
 }
 
@@ -1159,7 +1185,9 @@ int StandInWalkFrame(standin_mesh mesh, const svtx_frame *pose, int step, svtx_f
   }
   for (v=0;v<(int)pose->length;v++) {
     for (k=0;k<2;k++) {
-      if (piece[v] == body.legs[k].piece) { Swing(pose, v, &body.legs[k], across, bend[k], swing[k], walked); }
+      if (piece[v] == body.legs[k].piece) {
+        Swing(pose, v, &body.legs[k], across, bend[k], body.legs[k].splay, swing[k], walked);
+      }
     }
   }
   SwingThighs(pose, side, &body, swing, walked);
