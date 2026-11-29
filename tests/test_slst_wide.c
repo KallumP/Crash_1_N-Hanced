@@ -55,3 +55,15 @@ UTEST(slst_wide, a_run_takes_out_and_puts_in_ids_next_to_each_other) {
   ASSERT_EQ(5, SlstWideApply(runs, 12, to, 5, out, 8, SLST_WIDE_BACK));
   ASSERT_EQ(0, memcmp(from, out, sizeof(from)));
 }
+
+UTEST(slst_wide, a_run_of_one_id_is_its_place_flagged_and_the_id) {
+  static const uint16_t from[] = { 1, 2, 3 };
+  static const uint16_t to[] = { 1, 9, 3 };
+  uint16_t runs[] = { 1, SLST_WIDE_SINGLE | 1, 2, 1, SLST_WIDE_SINGLE | 1, 9 }; /* 2 out from place 1, 9 in at 1 */
+  uint16_t out[4];
+
+  ASSERT_EQ(3, SlstWideApply(runs, 6, from, 3, out, 4, SLST_WIDE_FORWARD));
+  ASSERT_EQ(0, memcmp(to, out, sizeof(to)));
+  ASSERT_EQ(3, SlstWideApply(runs, 6, to, 3, out, 4, SLST_WIDE_BACK));
+  ASSERT_EQ(0, memcmp(from, out, sizeof(from)));
+}

@@ -10,6 +10,7 @@
  * run upwards. the removed ids are kept, so it can be undone, as the camera goes back
  */
 #define SLST_WIDE_CHANGE  3 /* its item type: odd, as a change is */
+#define SLST_WIDE_SINGLE  0x8000 /* a run's place flagged with this is a run of one id, without a count */
 #define SLST_WIDE_FORWARD 1
 #define SLST_WIDE_BACK    0
 
