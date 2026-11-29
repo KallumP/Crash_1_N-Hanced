@@ -131,6 +131,22 @@ describe("sort lists", () => {
     expect(slstWords(slstChange([1, 2], [2, 3])).type).toBe(3);
   });
 
+  describe("the wide changes the game's tests apply (tests/slst_wide_cases.h)", () => {
+    const cases = readFileSync(fileURLToPath(new URL("../../../../tests/slst_wide_cases.h", import.meta.url)), "utf8");
+    const array = (name: string) => cases.match(new RegExp(`${name}\\[\\] = \\{([^}]*)\\}`))![1].split(",").map(Number);
+    const prefix = range(0, Number(cases.match(/#define SLST_WIDE_LONG_PREFIX (\d+)/)![1]));
+
+    test("the short case is written as the game reads it", () => {
+      expect(slstWords(slstChange(array("short_before"), array("short_after"))).words).toEqual(array("short_change"));
+    });
+
+    test("the case past 4095 is written as the game reads it", () => {
+      const before = [...prefix, ...array("long_before")];
+      const after = [...prefix, ...array("long_after")];
+      expect(slstWords(slstChange(before, after)).words).toEqual(array("long_change"));
+    });
+  });
+
   test("a block of polygons coming into view together is one run", () => {
     // its place and count, then its ids: a word an id, near enough, as the game's own changes take
     const before = range(0, 100);
