@@ -1057,3 +1057,14 @@ UTEST(standin, a_character_whose_arms_swing_below_its_feet_isnt_kept_above_the_f
 UTEST(standin, ripper_roo_is_drawn_at_70_percent) {
   ASSERT_EQ(70, StandInModelSize("RS1nG"));
 }
+
+UTEST(standin, the_turtle_walks_pushes_out_its_spikes_to_spin_and_flips_over_to_die) {
+  ASSERT_STREQ("Tu19V", StandInCharacterAnim("Tu19G", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("Tu19V", StandInCharacterAnim("Tu19G", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("Tu29V", StandInCharacterAnim("Tu19G", STANDIN_MOVE_SPIN, 0));
+  ASSERT_STREQ("Tu59V", StandInCharacterAnim("Tu19G", STANDIN_MOVE_DEATH, 0));
+}
+
+UTEST(standin, the_turtle_is_kept_above_the_floor_as_its_flip_dips_lower) {
+  ASSERT_TRUE(StandInKeptAboveFloor("Tu19G"));
+}
