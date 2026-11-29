@@ -535,6 +535,8 @@ static const character_moves characters[] = {
   /* the robots: the spiked one turns its spikes, the other plays its loop, standing and moving */
   { "PRE1G", { { "PREAV" }, { "PREAV" } } },
   { "PRS1G", { { "PRSSV" }, { "PRSSV" } } },
+  /* the river plant: it sways open, standing and moving, and snaps shut and opens to spin */
+  { "RV1fG", { { "RV1fV" }, { "RV1fV" }, { 0 }, { 0 }, { "RV2fV", "RV4fV" } } },
   { "Che1G", {
     { "ChA2V", "ChA4V", "ChA3V" }, { "ChI5V" }, { 0 }, { 0 }, { "ChH3V" } } },
   { "BM1rG", { /* mutant n. brio: he runs; otherwise he stands upright (BM8rV's start: the others bend him over) */

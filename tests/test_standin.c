@@ -1341,4 +1341,9 @@ UTEST(standin, the_robots_play_their_loops_standing_and_moving) {
   ASSERT_STREQ("PREAV", StandInCharacterAnim("PRE1G", STANDIN_MOVE_RUN, 0));
   ASSERT_STREQ("PRSSV", StandInCharacterAnim("PRS1G", STANDIN_MOVE_IDLE, 0));
   ASSERT_STREQ("PRSSV", StandInCharacterAnim("PRS1G", STANDIN_MOVE_RUN, 0));
+UTEST(standin, the_river_plant_sways_open_and_snaps_shut_to_spin) {
+  ASSERT_STREQ("RV1fV", StandInCharacterAnim("RV1fG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("RV1fV", StandInCharacterAnim("RV1fG", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("RV2fV", StandInCharacterAnim("RV1fG", STANDIN_MOVE_SPIN, 0));
+  ASSERT_STREQ("RV4fV", StandInCharacterAnim("RV1fG", STANDIN_MOVE_SPIN, 1));
 }
