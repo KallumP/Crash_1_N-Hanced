@@ -702,6 +702,10 @@ UTEST(standin, koala_kong_is_drawn_smaller_than_his_own_boss_size) {
   ASSERT_EQ(55, StandInModelSize("KS1xG"));
 }
 
+UTEST(standin, mutant_n_brio_is_drawn_smaller_than_his_own_boss_size) {
+  ASSERT_EQ(80, StandInModelSize("BM1rG"));
+}
+
 UTEST(standin, any_other_model_is_drawn_at_its_own_size) {
   ASSERT_EQ(100, StandInModelSize("Pin1G"));
   ASSERT_EQ(100, StandInModelSize("BD10G"));
