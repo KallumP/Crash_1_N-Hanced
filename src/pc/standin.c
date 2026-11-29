@@ -500,10 +500,12 @@ typedef struct {
   int percent;
 } model_size;
 
-/* models too big for a player as they are */
+/* models too big beside crash as they are */
 static const model_size model_sizes[] = {
   { "KS1xG", 55 }, /* koala kong, a boss: 3.8 times crash's height */
   { "BM1rG", 60 }, /* mutant n. brio: 2.5 times crash's height */
+  { "Pin1G", 70 }, /* pinstripe: 1.8 times crash's height */
+  { "CS1BG", 85 }, /* cortex, in his bonus rounds: his head and hover pod */
 };
 
 /* the size a model is drawn at, as a percentage of its own */
