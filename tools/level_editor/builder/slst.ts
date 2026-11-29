@@ -7,9 +7,7 @@ import type { WorldVertex } from "./worldMeshes";
 
 export const POLY_IDS_MAX = 4095; // polygons the game lists for custom levels (SLST_CUSTOM_POLY_IDS in src/slst.h)
 const SLST_FULL = 0;               // item types: SlstUpdate copies an even one, applies an odd one
-const SLST_CHANGE = 1;
-const SLST_RUN_MAX = 16;           // ids a change node can hold
-const SLST_NEXT = 0x8000;          // a node's id flag: this one goes one place on from the last
+const SLST_WIDE_CHANGE = 3;        // a custom level's change (src/pc/slst_wide.h)
 export const SLST_NEAR = 64;       // how far in front of the camera a polygon has to be to be listed
 
 // a polygon's id: flag:1, world mesh index:3, polygon index:12
@@ -23,63 +21,18 @@ function slstItem(type: number, words: number[]): Buffer {
 
 const slstFull = (ids: number[]) => slstItem(SLST_FULL, ids);
 
-// runs of places next to each other, at most SLST_RUN_MAX long
-function consecutiveRuns(places: number[]): number[][] {
-  const runs: number[][] = [];
-  let rest = places;
-  while (rest.length) {
-    let length = 1;
-    while (length < Math.min(rest.length, SLST_RUN_MAX) && rest[length] === rest[0] + length) {
-      length++;
-    }
-    runs.push(rest.slice(0, length));
-    rest = rest.slice(length);
-  }
-  return runs;
-}
-
-// remove nodes: (count - 1) << 12 | the first id's place in before, plus 1,
-// then the ids, each after the first flagged as the next place on
-function removeNodes(before: number[], after: Set<number>): number[] {
-  const gone = before.flatMap((id, place) => (after.has(id) ? [] : [place]));
-  return consecutiveRuns(gone).flatMap((run) => [
-    ((run.length - 1) << 12) | (run[0] + 1),
-    before[run[0]],
-    ...run.slice(1).map((place) => before[place] | SLST_NEXT),
-  ]);
-}
-
-// add nodes: (count - 1) << 12 | how many of before's kept ids come first,
-// then the ids, which go in together there
-function addNodes(after: number[], before: Set<number>): number[] {
-  const nodes: number[] = [];
-  let kept = 0;
-  let waiting: number[] = [];
-  for (const id of [...after, null]) {
-    if (id !== null && !before.has(id)) {
-      waiting.push(id);
-      continue;
-    }
-    while (waiting.length) {
-      const run = waiting.slice(0, SLST_RUN_MAX);
-      nodes.push(((run.length - 1) << 12) | kept, ...run);
-      waiting = waiting.slice(SLST_RUN_MAX);
-    }
-    kept++;
-  }
-  return nodes;
-}
-
-// a sort list item that turns list before into list after, going forward along
-// the path, and after into before going back (SlstDecodeForward and
-// SlstDecodeBackward in src/slst.c). both lists have to be in the same order, so
-// it only removes and adds ids, without swaps
+// a change from before to after, as a wide change (src/pc/slst_wide.h): the ids
+// leaving, each by its place in before, then the ids coming in, each by its place
+// in after, places going up. the game's own changes give places in 12 bits, short
+// of a custom level's longer lists. it keeps what it removes, so the game can
+// undo it going back along the path. both lists have to be in the same order, so
+// it only removes and adds ids
 export function slstChange(before: number[], after: number[]): Buffer {
-  const removes = removeNodes(before, new Set(after));
-  const adds = addNodes(after, new Set(before));
-  const split = 2 + removes.length;
-  const swaps = split + adds.length;
-  return slstItem(SLST_CHANGE, [split, swaps, ...removes, ...adds]);
+  const kept = new Set(after);
+  const had = new Set(before);
+  const removes = before.flatMap((id, place) => (kept.has(id) ? [] : [place, id]));
+  const adds = after.flatMap((id, place) => (had.has(id) ? [] : [place, id]));
+  return slstItem(SLST_WIDE_CHANGE, [removes.length / 2, ...removes, adds.length / 2, ...adds]);
 }
 
 // how far a side view sees either side of its camera: this much for each unit
