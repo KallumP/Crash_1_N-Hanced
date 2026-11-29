@@ -503,7 +503,7 @@ typedef struct {
 /* models too big for a player as they are */
 static const model_size model_sizes[] = {
   { "KS1xG", 55 }, /* koala kong, a boss: 3.8 times crash's height */
-  { "BM1rG", 60 }, /* mutant n. brio: 2.5 times crash's height */
+  { "BM1rG", 80 }, /* mutant n. brio: 2.5 times crash's height; twice it, as koala kong is */
 };
 
 /* the size a model is drawn at, as a percentage of its own */
