@@ -1185,3 +1185,10 @@ UTEST(standin, a_leg_standing_across_the_other_is_brought_under_its_own_side_bef
   ASSERT_TRUE(StandInWalkFrame(WalkerMesh(), walker, STANDIN_WALK_STEPS/2, walked));
   ASSERT_EQ(91, AbsoluteX(walked, 5)); /* under its hip, the hips 20 apart */
 }
+
+UTEST(standin, legs_whose_hips_are_one_ahead_of_the_other_are_both_brought_under_the_hips_middle) {
+  Walker(1, 0);
+  Place(walker, 10, 91, 76, 108); /* the first leg's thigh, so its hip, 8 ahead */
+  ASSERT_TRUE(StandInWalkFrame(WalkerMesh(), walker, STANDIN_WALK_STEPS/2, walked));
+  ASSERT_EQ(104, AbsoluteZ(walked, 5));
+}
