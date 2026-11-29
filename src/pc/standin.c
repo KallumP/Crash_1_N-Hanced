@@ -585,3 +585,6 @@ int StandInTimedMove(const char *model, int move) {
   if (SameRun(model, move, STANDIN_MOVE_IDLE)) { return STANDIN_MOVE_IDLE; }
   return move;
 }
+
+int32_t StandInAnimFloor(svtx_frame *const *frames, int count) { return 0; }
+int32_t StandInFloorShift(int32_t crash_floor, int32_t model_scale) { return 0; }
