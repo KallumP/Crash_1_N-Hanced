@@ -1057,3 +1057,8 @@ UTEST(standin, a_character_whose_arms_swing_below_its_feet_isnt_kept_above_the_f
 UTEST(standin, ripper_roo_is_drawn_at_70_percent) {
   ASSERT_EQ(70, StandInModelSize("RS1nG"));
 }
+
+UTEST(standin, the_spider_wiggles_its_legs_standing_and_walking) {
+  ASSERT_STREQ("Sp1sV", StandInCharacterAnim("Sp1sG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("Sp1sV", StandInCharacterAnim("Sp1sG", STANDIN_MOVE_RUN, 0));
+}
