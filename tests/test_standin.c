@@ -1057,3 +1057,14 @@ UTEST(standin, a_character_whose_arms_swing_below_its_feet_isnt_kept_above_the_f
 UTEST(standin, ripper_roo_is_drawn_at_70_percent) {
   ASSERT_EQ(70, StandInModelSize("RS1nG"));
 }
+
+UTEST(standin, the_village_natives_spear_rises_and_drops_back_standing_and_running) {
+  ASSERT_STREQ("NS1hV", StandInCharacterAnim("NS1hG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("NS2hV", StandInCharacterAnim("NS1hG", STANDIN_MOVE_IDLE, 1));
+  ASSERT_STREQ("NS1hV", StandInCharacterAnim("NS1hG", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("NS2hV", StandInCharacterAnim("NS1hG", STANDIN_MOVE_RUN, 1));
+}
+
+UTEST(standin, the_village_natives_spear_is_drawn_at_50_percent) {
+  ASSERT_EQ(50, StandInModelSize("NS1hG"));
+}
