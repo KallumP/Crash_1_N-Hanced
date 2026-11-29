@@ -9,11 +9,8 @@ int ShadowOutlined(int setting_on, const char *code, int of_player, int on_floor
   return setting_on && of_player && !on_floor && strcmp(code, SHADOW_OUTLINE_CODE) == 0;
 }
 
-/* the outline's size: the shadow's, a quarter bigger across the floor (the shadow lies flat) */
-void ShadowOutlineScale(vec *scale) {
-  scale->x += scale->x / 4;
-  scale->z += scale->z / 4;
+void ShadowOutlineRing(const svtx_frame *shadow, svtx_frame *ring, tgeo_polygon *polys) {
 }
 
-void ShadowOutlineTint(tgeo_texinfo *info) {
+void ShadowOutlineHeader(tgeo_header *header, int32_t scale) {
 }
