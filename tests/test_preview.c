@@ -118,7 +118,7 @@ static void Fitted(preview_tri *tri) {
   tri->pos[2][1] = 20;
 }
 
-UTEST(preview, a_view_centres_the_models_middle_and_fits_its_biggest_side) {
+UTEST(preview, a_view_centres_the_models_middle_and_fits_its_bounds_diagonal_to_stay_in_view_as_it_turns) {
   preview_tri tri;
   preview_view view;
   float out[3];
@@ -126,8 +126,8 @@ UTEST(preview, a_view_centres_the_models_middle_and_fits_its_biggest_side) {
   Fitted(&tri);
   view = PreviewFit(&tri, 1);
   PreviewViewPoint(&view, tri.pos[2], 0, 0, out);
-  ASSERT_NEAR(-0.45f, out[0], 0.001f); /* 5 left of the middle, of 20 fitted to 1.8 */
-  ASSERT_NEAR(0.9f, out[1], 0.001f);
+  ASSERT_NEAR(-0.4025f, out[0], 0.001f); /* 5 left of the middle, of a diagonal of 22.36 (10 across, 20 up) fitted to 1.8 */
+  ASSERT_NEAR(0.805f, out[1], 0.001f);
   ASSERT_NEAR(0.0f, out[2], 0.001f);
 }
 
@@ -140,8 +140,8 @@ UTEST(preview, a_view_turns_the_model_about_its_middle_upright) {
   view = PreviewFit(&tri, 1);
   PreviewViewPoint(&view, tri.pos[1], 0x400, 0, out); /* a quarter turn */
   ASSERT_NEAR(0.0f, out[0], 0.001f);
-  ASSERT_NEAR(-0.9f, out[1], 0.001f);
-  ASSERT_NEAR(-0.45f, out[2], 0.001f);
+  ASSERT_NEAR(-0.805f, out[1], 0.001f);
+  ASSERT_NEAR(-0.4025f, out[2], 0.001f);
 }
 
 UTEST(preview, a_view_leans_the_model_down_to_show_its_top) {
@@ -152,9 +152,9 @@ UTEST(preview, a_view_leans_the_model_down_to_show_its_top) {
   Fitted(&tri);
   view = PreviewFit(&tri, 1);
   PreviewViewPoint(&view, tri.pos[2], 0, 0x400, out); /* leant a quarter turn: its top towards the viewer */
-  ASSERT_NEAR(-0.45f, out[0], 0.001f);
+  ASSERT_NEAR(-0.4025f, out[0], 0.001f);
   ASSERT_NEAR(0.0f, out[1], 0.001f);
-  ASSERT_NEAR(0.9f, out[2], 0.001f);
+  ASSERT_NEAR(0.805f, out[2], 0.001f);
 }
 
 UTEST(preview, a_coloured_frames_corners_are_their_vertices_colours_tinted_by_their_polygons) {
