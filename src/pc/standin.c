@@ -444,6 +444,14 @@ standin_spin StandInSpin(const char *model, uint32_t frame) {
   return spin;
 }
 
+int32_t StandInMiddleY(const svtx_frame *pose) {
+  return 0;
+}
+
+int32_t StandInSpinLiftY(int32_t half_height, int32_t model_scale) {
+  return 0;
+}
+
 /* how far a model is bobbed up (or down) frame frames in, in world units */
 int32_t StandInBobY(const char *model, uint32_t frame) {
   double height;

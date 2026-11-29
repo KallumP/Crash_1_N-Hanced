@@ -73,6 +73,8 @@ typedef struct {
 } standin_spin;
 
 extern standin_spin StandInSpin(const char *model, uint32_t frame);
+extern int32_t StandInMiddleY(const svtx_frame *pose);
+extern int32_t StandInSpinLiftY(int32_t half_height, int32_t model_scale);
 extern gool_sprite_anim *StandInSpriteAnim(uint8_t *anims, size_t size, int idx);
 extern int StandInModelAnims(uint8_t *pages, size_t size, eid_t model, eid_t *anims, int most);
 
