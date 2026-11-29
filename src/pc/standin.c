@@ -715,6 +715,10 @@ int StandInModelPace(const char *model) {
   return 1;
 }
 
+int StandInDrawnWithOwnModel(const char *model) {
+  return 0;
+}
+
 /* the size a model is drawn at, as a percentage of its own */
 int StandInModelSize(const char *model) {
   size_t i;

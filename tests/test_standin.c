@@ -1505,3 +1505,13 @@ UTEST(standin, the_tnt_crate_counts_a_number_a_second_as_in_the_game) {
 UTEST(standin, a_model_plays_a_frame_each_game_frame) {
   ASSERT_EQ(1, StandInModelPace("Che1G"));
 }
+
+UTEST(standin, the_tnt_crates_numbers_are_drawn_with_their_own_models_for_their_textures) {
+  ASSERT_TRUE(StandInDrawnWithOwnModel("BT20G"));
+  ASSERT_TRUE(StandInDrawnWithOwnModel("BT30G"));
+  ASSERT_TRUE(StandInDrawnWithOwnModel("BT40G"));
+}
+
+UTEST(standin, a_model_of_the_chosen_ones_mesh_is_retargeted_onto_it) {
+  ASSERT_FALSE(StandInDrawnWithOwnModel("ChI5G"));
+}
