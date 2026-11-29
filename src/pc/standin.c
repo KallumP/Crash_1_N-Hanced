@@ -844,7 +844,7 @@ typedef struct {
   double knee[3];
   double toe[3];
   double hip[3];
-  double stance;       /* the angle (about x) that brings its toe under its hip */
+  double stance;       /* the angle (about x) that brings its toe under the hips' middle */
   double splay;        /* the angle (about z) that brings its toe under its own side, a hip's width from the other */
 } walk_leg;
 
@@ -1070,11 +1070,12 @@ static void Splay(walk_body *body) {
 
 /*
  * how its legs swing, facing the way crash does (along z): each from a hip a shin's length above its knees (the same
- * height for both, as tawna stands with one knee bent), first brought under it. 0 for a model without two legs of
- * their own
+ * height for both, as tawna stands with one knee bent), first brought under its own side, and under the hips' middle
+ * front to back (tawna's thighs are one ahead of the other: under its own hip, one foot stayed ahead, and half her
+ * stride crossed). 0 for a model without two legs of their own
  */
 static int Body(standin_mesh mesh, const svtx_frame *pose, int *piece, int *side, walk_body *body) {
-  double hip_y;
+  double hip_y, middle, dz, dy, r;
   int k;
 
   if (!Pieces(mesh, pose->length, piece) || !Legs(pose, piece, body->legs)) { return 0; }
@@ -1091,8 +1092,13 @@ static int Body(standin_mesh mesh, const svtx_frame *pose, int *piece, int *side
   ThighSides(mesh, pose, piece, body, side);
   Hips(pose, piece, side, body, hip_y);
   Splay(body);
-  for (k=0;k<2;k++)
-    body->legs[k].stance = -SDL_atan2(body->legs[k].toe[2] - body->legs[k].hip[2], hip_y - body->legs[k].toe[1]);
+  middle = (body->legs[0].hip[2] + body->legs[1].hip[2]) / 2;
+  for (k=0;k<2;k++) {
+    dz = body->legs[k].toe[2] - body->legs[k].hip[2];
+    dy = hip_y - body->legs[k].toe[1];
+    r = SDL_sqrt(dz*dz + dy*dy);
+    body->legs[k].stance = SDL_asin(SDL_clamp((middle - body->legs[k].hip[2]) / r, -1, 1)) - SDL_atan2(dz, dy);
+  }
   return 1;
 }
 
