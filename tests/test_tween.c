@@ -369,3 +369,19 @@ UTEST(screen_plane, an_object_moved_by_the_camera_is_on_the_screen_plane) {
 UTEST(screen_plane, a_world_object_is_not_on_the_screen_plane) {
   ASSERT_FALSE(GoolIsOnScreenPlane(GOOL_FLAG_COLLIDABLE | GOOL_FLAG_GRAVITY));
 }
+
+UTEST(tween_pacer, with_none_between_drawn_the_estimate_is_capped_by_the_game_frames_own_time) {
+  ASSERT_EQ(3, TweenDrawTicksAfterGameFrame(30, 0, 1, 3));
+}
+
+UTEST(tween_pacer, with_frames_between_drawn_the_estimate_is_kept) {
+  ASSERT_EQ(30, TweenDrawTicksAfterGameFrame(30, 2, 1, 3));
+}
+
+UTEST(tween_pacer, with_none_between_drawn_an_estimate_under_the_game_frames_own_time_is_kept) {
+  ASSERT_EQ(5, TweenDrawTicksAfterGameFrame(5, 0, 1, 9));
+}
+
+UTEST(tween_pacer, a_game_frame_that_wasnt_drawn_leaves_the_estimate_as_it_was) {
+  ASSERT_EQ(30, TweenDrawTicksAfterGameFrame(30, 0, 0, 1));
+}
