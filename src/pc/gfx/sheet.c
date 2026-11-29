@@ -43,3 +43,7 @@ void SheetUv(const texture_sheet *sheet, int idx, float u, float v, float *sheet
   *sheet_u = (region->x + u*region->w) / sheet->width;
   *sheet_v = (region->y + v*region->h) / sheet->height;
 }
+
+int SheetUsedHeight(const texture_sheet *sheet) {
+  return 0;
+}

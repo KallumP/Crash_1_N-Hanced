@@ -23,5 +23,6 @@ typedef struct {
 extern void SheetStart(texture_sheet *sheet, int width, int height);
 extern int SheetAdd(texture_sheet *sheet, int w, int h);
 extern void SheetUv(const texture_sheet *sheet, int idx, float u, float v, float *sheet_u, float *sheet_v);
+extern int SheetUsedHeight(const texture_sheet *sheet);
 
 #endif /* _PC_GFX_SHEET_H_ */

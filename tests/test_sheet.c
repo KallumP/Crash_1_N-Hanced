@@ -44,3 +44,12 @@ UTEST(sheet, an_atlas_uv_is_mapped_into_the_sheet) {
   ASSERT_NEAR(33.0f / 64, u, 0.0001f); /* 23 + half of 20 */
   ASSERT_NEAR(11.0f / 32, v, 0.0001f); /* 1 + all of 10 */
 }
+
+UTEST(sheet, the_height_used_reaches_the_bottom_of_the_lowest_shelf_with_its_borders) {
+  SheetStart(&sheet, 64, 64);
+  ASSERT_EQ(0, SheetUsedHeight(&sheet));
+  SheetAdd(&sheet, 40, 10);
+  SheetAdd(&sheet, 10, 16);
+  SheetAdd(&sheet, 30, 10); /* on the next shelf, at 18 */
+  ASSERT_EQ(30, SheetUsedHeight(&sheet));
+}
