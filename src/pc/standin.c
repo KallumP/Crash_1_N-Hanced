@@ -473,6 +473,8 @@ static const character_moves characters[] = {
      replayed it), then his walk and spin from his other models; still otherwise */
   /* ripper roo: he stretches up tall, hops along and spins */
   { "RS1nG", { { "RS1nV" }, { "RS2nV" }, { 0 }, { 0 }, { "RS3nV" } } },
+  /* tawna, in the bonus rounds: she stands in her most upright pose, and walks with a walk built from it */
+  { "Ta1BG", { { "Ta1BV:12-12" }, { "TaWkV" } } },
   { "Che1G", {
     { "ChA2V", "ChA4V", "ChA3V" }, { "ChI5V" }, { 0 }, { 0 }, { "ChH3V" } } },
   { "BM1rG", { /* mutant n. brio: he runs; otherwise he stands upright (BM8rV's start: the others bend him over) */
@@ -556,6 +558,7 @@ typedef struct {
 /* models that face the side as they are */
 static const model_turn model_turns[] = {
   { "CS1BG", STANDIN_QUARTER_TURN }, /* cortex, in his bonus rounds */
+  { "Ta1BG", STANDIN_QUARTER_TURN }, /* tawna, in the bonus rounds */
 };
 
 /* how far round a model is turned to face the way crash does */
@@ -996,7 +999,18 @@ int StandInWalkFrame(standin_mesh mesh, const svtx_frame *pose, int step, svtx_f
   return 1;
 }
 
+/* walks built at load, by the made-up names the move table gives them, and the poses they're built from */
+static const char *built_walks[][2] = {
+  { "TaWkV", "Ta1BV:12-12" }, /* tawna: her two animations pose, neither walks */
+};
+
+/* the pose a built walk is built from; 0 for an animation from the game's files */
 const char *StandInBuiltWalkPose(const char *anim) {
+  size_t i;
+
+  for (i=0;i<sizeof(built_walks)/sizeof(built_walks[0]);i++) {
+    if (!strcmp(built_walks[i][0], anim)) { return built_walks[i][1]; }
+  }
   return 0;
 }
 
