@@ -58,12 +58,18 @@ function copyRun(remove: NodeReader, add: NodeReader, at: number, sourceLength: 
 }
 
 const SLST_WIDE_CHANGE = 3; // a custom level's wide change (src/pc/slst_wide.h)
+const SLST_WIDE_SINGLE = 0x8000;
 
 // a wide change's side starting at words[at]: its runs (a place and its ids), and where the next side starts
 function wideRuns(words: number[], at: number): { runs: { place: number; ids: number[] }[]; next: number } {
   const runs = [];
   let cursor = at + 1;
   for (let k = 0; k < words[at]; k++) {
+    if (words[cursor] & SLST_WIDE_SINGLE) { // a run of one id: its place flagged, without a count
+      runs.push({ place: words[cursor] & ~SLST_WIDE_SINGLE, ids: [words[cursor + 1]] });
+      cursor += 2;
+      continue;
+    }
     const count = words[cursor + 1];
     runs.push({ place: words[cursor], ids: words.slice(cursor + 2, cursor + 2 + count) });
     cursor += 2 + count;

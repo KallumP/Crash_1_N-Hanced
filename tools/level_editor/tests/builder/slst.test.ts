@@ -129,6 +129,12 @@ describe("sort lists", () => {
     expect(slstWords(slstChange(before, after)).words).toEqual([0, 1, 50, 20, ...range(500, 520)]);
   });
 
+  test("a polygon coming into view alone is its place flagged and its id", () => {
+    const before = range(0, 10);
+    const after = [...before.slice(0, 5), 99, ...before.slice(5)];
+    expect(slstWords(slstChange(before, after)).words).toEqual([0, 1, 0x8000 | 5, 99]);
+  });
+
   test("a change reaches places past 4095", () => {
     // the game's own changes give a place in 12 bits; a custom level's lists go past it
     const full = range(0, 6000);
