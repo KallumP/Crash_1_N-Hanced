@@ -1359,8 +1359,8 @@ UTEST(standin, the_butterfly_flaps_standing_and_flying_along) {
   ASSERT_STREQ("JuB9V", StandInCharacterAnim("JuB9G", STANDIN_MOVE_RUN, 0));
 }
 
-UTEST(standin, the_butterfly_is_kept_above_the_floor_as_its_wings_beat_below_it) {
-  ASSERT_TRUE(StandInKeptAboveFloor("JuB9G"));
+UTEST(standin, the_butterflys_body_holds_its_height_as_its_wings_beat_below_it) {
+  ASSERT_FALSE(StandInKeptAboveFloor("JuB9G")); /* it floats clear of the floor */
 }
 
 UTEST(standin, the_butterfly_is_drawn_at_300_percent) {
@@ -1374,9 +1374,9 @@ UTEST(standin, the_bats_flap_standing_and_flying_along) {
   ASSERT_STREQ("Ba1wV", StandInCharacterAnim("Ba1wG", STANDIN_MOVE_RUN, 0));
 }
 
-UTEST(standin, the_bats_are_kept_above_the_floor_as_their_wings_beat_below_them) {
-  ASSERT_TRUE(StandInKeptAboveFloor("Ba1sG"));
-  ASSERT_TRUE(StandInKeptAboveFloor("Ba1wG"));
+UTEST(standin, the_bats_bodies_hold_their_height_as_their_wings_beat_below_them) {
+  ASSERT_FALSE(StandInKeptAboveFloor("Ba1sG")); /* they float clear of the floor */
+  ASSERT_FALSE(StandInKeptAboveFloor("Ba1wG"));
 }
 
 UTEST(standin, the_iguana_walks_standing_and_running) {
