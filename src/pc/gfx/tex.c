@@ -135,29 +135,13 @@ static void TexturesForgetOutfits() {
     outfit_atlases[i].region_count = 0;
 }
 
-/* rect, taken into changed (the part of an atlas to upload) */
-static void TextureChanged(rect2 *changed, int invalid, rect2 rect) {
-  int x2, y2;
-
-  if (!invalid) {
-    *changed = rect;
-    return;
-  }
-  x2 = max(changed->x + changed->w, rect.x + rect.w);
-  y2 = max(changed->y + changed->h, rect.y + rect.h);
-  changed->x = min(changed->x, rect.x);
-  changed->y = min(changed->y, rect.y);
-  changed->w = x2 - changed->x;
-  changed->h = y2 - changed->y;
-}
-
-/* the changed part of an atlas (width w), uploaded: copied out of the atlas's rows into one block */
-static void TextureUploadChanged(int texid, uint32_t *data, int w, rect2 changed) {
-  static uint32_t block[TEX_OUTFIT_ATLAS_WIDTH*TEX_OUTFIT_ATLAS_HEIGHT];
+static void TextureUploadChanged(int texid, uint32_t *data, int atlas_w, rect2 changed) {
+  static uint32_t block[TEX_OUTFIT_ATLAS_WIDTH*TEX_OUTFIT_ATLAS_HEIGHT]; /* as big as the biggest atlas, either kind */
   int y;
 
+  if (!changed.w || !changed.h) { return; }
   for (y=0;y<changed.h;y++)
-    memcpy(&block[y*changed.w], &data[(changed.y+y)*w + changed.x], changed.w*sizeof(uint32_t));
+    memcpy(&block[y*changed.w], &data[(changed.y+y)*atlas_w + changed.x], changed.w*sizeof(uint32_t));
   (*cache.subimage)(texid, changed, (uint8_t*)block);
 }
 
@@ -253,7 +237,7 @@ static int TextureData(tpage *tpage, rect2 rect, pnt2 clut,
   data = atlas->data;
   TextureCopy((uint8_t*)tpage, data, 0, 0, &rect, &rect.loc,
     &clut, 1, color_mode, semi_trans);
-  TextureChanged(&atlas->changed, atlas->invalid, rect);
+  atlas->changed = TextureChangedArea(atlas->changed, atlas->invalid, rect, atlas->rect.dim);
   atlas->invalid = 1;
   return atlas->texid;
 }
@@ -369,7 +353,7 @@ static void TextureCopyToOutfitAtlas(tex_outfit_atlas *atlas, tpage *page, texin
   dim.h = TEX_OUTFIT_ATLAS_HEIGHT;
   TextureCopy((uint8_t*)page, (uint8_t*)atlas->data, &dim, &dim, &rect, &rect.loc,
     recolored_palette, 2 /* a palette given */, 0 /* 16-colour */, texinfo->semi_trans);
-  TextureChanged(&atlas->changed, atlas->invalid, rect);
+  atlas->changed = TextureChangedArea(atlas->changed, atlas->invalid, rect, dim);
   atlas->invalid = 1;
 }
 
