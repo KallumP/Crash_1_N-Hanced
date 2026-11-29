@@ -24,18 +24,31 @@ function slstItem(type: number, words: number[]): Buffer {
 
 const slstFull = (ids: number[]) => slstItem(SLST_FULL, ids);
 
-// a change from before to after, as a wide change (src/pc/slst_wide.h): the ids
-// leaving, each by its place in before, then the ids coming in, each by its place
-// in after, places going up. the game's own changes give places in 12 bits, short
-// of a custom level's longer lists. it keeps what it removes, so the game can
-// undo it going back along the path. both lists have to be in the same order, so
-// it only removes and adds ids
+// the ids of list not in other, as runs of places next to each other: how many
+// runs, then each one's first place, its count and its ids
+function changedRuns(list: number[], other: Set<number>): number[] {
+  const runs: number[][] = [];
+  list.forEach((id, place) => {
+    if (other.has(id)) { return; }
+    const last = runs[runs.length - 1];
+    if (last && last[0] + last[1] === place) {
+      last[1]++;
+      last.push(id);
+    } else {
+      runs.push([place, 1, id]);
+    }
+  });
+  return [runs.length, ...runs.flat()];
+}
+
+// a change from before to after, as a wide change (src/pc/slst_wide.h): runs of
+// ids leaving, by their places in before, then runs of ids coming in, by their
+// places in after. the game's own changes give places in 12 bits, short of a
+// custom level's longer lists. it keeps what it removes, so the game can undo it
+// going back along the path. both lists have to be in the same order, so it only
+// removes and adds ids
 export function slstChange(before: number[], after: number[]): Buffer {
-  const kept = new Set(after);
-  const had = new Set(before);
-  const removes = before.flatMap((id, place) => (kept.has(id) ? [] : [place, id]));
-  const adds = after.flatMap((id, place) => (had.has(id) ? [] : [place, id]));
-  return slstItem(SLST_WIDE_CHANGE, [removes.length / 2, ...removes, adds.length / 2, ...adds]);
+  return slstItem(SLST_WIDE_CHANGE, [...changedRuns(before, new Set(after)), ...changedRuns(after, new Set(before))]);
 }
 
 // how far a side view sees either side of its camera: this much for each unit
