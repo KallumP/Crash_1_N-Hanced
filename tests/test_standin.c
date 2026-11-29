@@ -1057,3 +1057,13 @@ UTEST(standin, a_character_whose_arms_swing_below_its_feet_isnt_kept_above_the_f
 UTEST(standin, ripper_roo_is_drawn_at_70_percent) {
   ASSERT_EQ(70, StandInModelSize("RS1nG"));
 }
+
+UTEST(standin, the_lab_assistant_stands_walks_and_looks_around_to_spin) {
+  ASSERT_STREQ("LW3FV", StandInCharacterAnim("Ls1FG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("LW1FV", StandInCharacterAnim("Ls1FG", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("LW2FV", StandInCharacterAnim("Ls1FG", STANDIN_MOVE_SPIN, 0));
+}
+
+UTEST(standin, the_lab_assistant_is_drawn_at_80_percent) {
+  ASSERT_EQ(80, StandInModelSize("Ls1FG"));
+}
