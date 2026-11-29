@@ -12,6 +12,8 @@
 
 - levels draw more frames a second, custom ones most of all
 - the game no longer sometimes runs slowly or stays at 30 frames a second for a whole run
+- models hide each other properly with Fix model draw order on, and always in custom levels
+- textures show on graphics cards that can't make very large textures
 
 ## 2026-11-28
 
