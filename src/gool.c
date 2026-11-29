@@ -1,3 +1,4 @@
+#include "pc/shadow_outline.h"
 #include "pc/gfx/uvmap.h"
 #include "gool.h"
 #include "globals.h"
@@ -1450,8 +1451,10 @@ void GoolObjectTransform(gool_object *obj) {
     if (ISERRORCODE(en)) { return; }
     if (en->type != 20) {
       svtx = NSLookup(&anim->v.eid);
-      if (!RideDraw(svtx, frame_idx, ot, obj) && !StandInDraw(svtx, frame_idx, ot, obj))
+      if (!RideDraw(svtx, frame_idx, ot, obj) && !StandInDraw(svtx, frame_idx, ot, obj)) {
         GfxTransformSvtx((svtx_frame*)svtx->items[frame_idx], ot, obj);
+        ShadowOutlineDraw(svtx, frame_idx, ot, obj);
+      }
     }
     else {
       cvtx = NSLookup(&anim->v.eid);

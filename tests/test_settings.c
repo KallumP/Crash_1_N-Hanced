@@ -19,6 +19,7 @@ static const struct {
   { "skip_splash_screens",  offsetof(pc_settings, skip_splash_screens) },
   { "fix_model_draw_order", offsetof(pc_settings, fix_model_draw_order) },
   { "spin_ledge_jump",      offsetof(pc_settings, spin_ledge_jump) },
+  { "shadow_outline",       offsetof(pc_settings, shadow_outline) },
   { "replay_inputs",        offsetof(pc_settings, replay_inputs) },
   { "fullscreen",           offsetof(pc_settings, fullscreen) },
   { "memory_card",          offsetof(pc_settings, memory_card) },
@@ -173,6 +174,13 @@ UTEST(settings, spin_ledge_jump_is_on_by_default) {
 
   SettingsReset(&s);
   ASSERT_EQ(1, s.spin_ledge_jump);
+}
+
+UTEST(settings, shadow_outline_is_on_by_default) {
+  pc_settings s;
+
+  SettingsReset(&s);
+  ASSERT_EQ(1, s.shadow_outline);
 }
 
 UTEST(settings, one_player_by_default) {

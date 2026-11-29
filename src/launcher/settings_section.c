@@ -231,6 +231,8 @@ static void DrawGameAdjustmentFields(void) {
   DrawFieldGroupTitle("Game adjustments");
   DrawOnOff("Box counter", &settings.box_display,
     "Show the level's boxes count (eg 12/49) in the in-game hud");
+  DrawOnOff("Shadow outline", &settings.shadow_outline,
+    "Outline a player's shadow in yellow, to show where he'll land.");
   DrawOnOff("Skip splash screens", &settings.skip_splash_screens,
     "Go straight to the main menu when the game starts.");
   DrawOnOff("Skip loading screen", &settings.skip_loading_screen,
