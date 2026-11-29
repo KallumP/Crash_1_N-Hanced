@@ -1,6 +1,7 @@
 /*
  * software gfx transformations
  */
+#include "texmemo.h"
 #include "soft.h"
 #include "pcgfx.h"
 #include "tex.h"
@@ -671,6 +672,35 @@ static inline wgeo_vertex *SwWorldVertex(vert_id vert_id) {
   return vert;
 }
 
+/* each level polygon's texture, looked up once while its zone's worlds stay (pc) */
+static texture_memo level_textures;
+static wgeo_polygon *level_texture_worlds[TEXTURE_MEMO_WORLDS];
+
+/* the memo forgotten when the zone's worlds change: another world could be at the same index */
+static void LevelTexturesFor(zone_world *worlds) {
+  int i, changed;
+
+  for (changed=0, i=0;i<TEXTURE_MEMO_WORLDS;i++) {
+    changed = changed || level_texture_worlds[i] != worlds[i].polygons;
+    level_texture_worlds[i] = worlds[i].polygons;
+  }
+  if (changed) { TextureMemoForget(&level_textures); }
+}
+
+/* a level polygon's texture: from the memo, or looked up and kept there (not an animated one's, which changes) */
+static int LevelTexture(texinfo *info, int world_idx, int poly_idx, int animated, fvec (*uvs)[4]) {
+  uint32_t key;
+  int texid;
+
+  key = *(uint32_t*)&info->rgninfo ^ (uint32_t)info->tpage;
+  if (!animated && TextureMemoFind(&level_textures, world_idx, poly_idx, key, texture_generation, &texid, *uvs))
+    return texid;
+  texid = TextureLoad(info, uvs);
+  if (!animated && texid != -1)
+    TextureMemoKeep(&level_textures, world_idx, poly_idx, key, texture_generation, texid, *uvs);
+  return texid;
+}
+
 static void SwTransformAndShadeWorlds(
   poly_id_list *poly_id_list,
   void *ot,
@@ -701,6 +731,7 @@ static void SwTransformAndShadeWorlds(
   worlds = params->worlds;
   poly_ids = poly_id_list->ids;
   min_z_idx = 0x7FF;
+  LevelTexturesFor(worlds);
   for (i=poly_id_list->len-1;i>=0;i--) {
     poly_id = poly_ids[i];
     world_idx = poly_id.world_idx;
@@ -762,7 +793,7 @@ static void SwTransformAndShadeWorlds(
        else
          info.rgninfo = wgeo_info->rgninfo;
        info.tpage = tpag;
-       texid = TextureLoad(&info, &uvs);
+       texid = LevelTexture(&info, world_idx, poly_idx, poly->anim_mask != 0, &uvs);
     }
     else { texid = -1; }
     prim = (poly3i*)*prims_tail;
