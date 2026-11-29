@@ -40,6 +40,6 @@ typedef struct {
 #define PREVIEW_FILL 1.8f /* the biggest side fitted to this, of a preview 2 across (-1 to 1) */
 
 extern preview_view PreviewFit(const preview_tri *tris, int count);
-extern void PreviewViewPoint(const preview_view *view, const float pos[3], uint32_t turn, float out[3]);
+extern void PreviewViewPoint(const preview_view *view, const float pos[3], uint32_t turn, uint32_t lean, float out[3]);
 
 #endif /* _PC_PREVIEW_H_ */

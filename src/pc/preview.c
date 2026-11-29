@@ -102,7 +102,7 @@ preview_view PreviewFit(const preview_tri *tris, int count) {
 
 /* a corner in the preview: about the model's middle, fitted (PREVIEW_FILL), turned upright as the game turns models
    (0x1000 a full turn) */
-void PreviewViewPoint(const preview_view *view, const float pos[3], uint32_t turn, float out[3]) {
+void PreviewViewPoint(const preview_view *view, const float pos[3], uint32_t turn, uint32_t lean, float out[3]) {
   float scale, x, y, z, angle, c, s;
 
   scale = view->side > 0 ? PREVIEW_FILL / view->side : 0;

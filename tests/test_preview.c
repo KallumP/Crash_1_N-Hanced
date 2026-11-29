@@ -125,7 +125,7 @@ UTEST(preview, a_view_centres_the_models_middle_and_fits_its_biggest_side) {
 
   Fitted(&tri);
   view = PreviewFit(&tri, 1);
-  PreviewViewPoint(&view, tri.pos[2], 0, out);
+  PreviewViewPoint(&view, tri.pos[2], 0, 0, out);
   ASSERT_NEAR(-0.45f, out[0], 0.001f); /* 5 left of the middle, of 20 fitted to 1.8 */
   ASSERT_NEAR(0.9f, out[1], 0.001f);
   ASSERT_NEAR(0.0f, out[2], 0.001f);
@@ -138,8 +138,21 @@ UTEST(preview, a_view_turns_the_model_about_its_middle_upright) {
 
   Fitted(&tri);
   view = PreviewFit(&tri, 1);
-  PreviewViewPoint(&view, tri.pos[1], 0x400, out); /* a quarter turn */
+  PreviewViewPoint(&view, tri.pos[1], 0x400, 0, out); /* a quarter turn */
   ASSERT_NEAR(0.0f, out[0], 0.001f);
   ASSERT_NEAR(-0.9f, out[1], 0.001f);
   ASSERT_NEAR(-0.45f, out[2], 0.001f);
+}
+
+UTEST(preview, a_view_leans_the_model_down_to_show_its_top) {
+  preview_tri tri;
+  preview_view view;
+  float out[3];
+
+  Fitted(&tri);
+  view = PreviewFit(&tri, 1);
+  PreviewViewPoint(&view, tri.pos[2], 0, 0x400, out); /* leant a quarter turn: its top towards the viewer */
+  ASSERT_NEAR(-0.45f, out[0], 0.001f);
+  ASSERT_NEAR(0.0f, out[1], 0.001f);
+  ASSERT_NEAR(0.9f, out[2], 0.001f);
 }
