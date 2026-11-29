@@ -11,6 +11,7 @@
 #include "coop.h"
 #include "gfx.h"
 #include "settings.h"
+#include "launcher/model_list.h"
 #include "formats/svtx.h"
 
 extern ns_struct ns;
@@ -628,6 +629,28 @@ static entry *ShownAnim(stand_in *s, entry *crash_anim, int crash_frame, svtx_fr
   }
   *frame = FirstFrame(s->anim);
   return s->anim;
+}
+
+static int model_browsed;
+
+/* player 1 steps to the launcher's next (step 1) or previous (step -1) model */
+void StandInBrowseModel(int step) {
+  int at;
+
+  at = ModelListFind(&game_settings.models[COOP_PLAYER_ONE]);
+  at = at < 0 ? 0 : (at + step + model_list_count) % model_list_count;
+  StandInParseModel(model_list[at].value, &game_settings.models[COOP_PLAYER_ONE]);
+  model_browsed = 1;
+}
+
+/* the launcher's name for the model player 1 is browsed to, and which of how many; 0 if he hasn't browsed */
+int StandInBrowseModelText(char *text, size_t size) {
+  int at;
+
+  if (!model_browsed) { return 0; }
+  at = ModelListFind(&game_settings.models[COOP_PLAYER_ONE]);
+  if (at < 0) { return 0; }
+  return snprintf(text, size, "model %s %2d/%d", model_list[at].name, at + 1, model_list_count);
 }
 
 /* player 1's model steps to its next (step 1) or previous (step -1) animation */

@@ -123,5 +123,7 @@ extern int StandInDraw(entry *crash_anim, int crash_frame, void *ot, struct _goo
 extern void StandInForgetLevel(void);
 extern void StandInBrowse(int step);
 extern int StandInBrowseText(char *text, size_t size);
+extern void StandInBrowseModel(int step);
+extern int StandInBrowseModelText(char *text, size_t size);
 
 #endif /* _PC_STANDIN_H_ */

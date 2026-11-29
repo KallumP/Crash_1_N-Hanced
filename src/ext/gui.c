@@ -82,7 +82,7 @@ static void GuiCornerOverlay() {
   static speed_tracker crash_speed;
   gool_object *obj;
   uint32_t speed;
-  char text[160], browse[40];
+  char text[200], browse[64];
   int len;
 
   len = 0;
@@ -103,6 +103,8 @@ static void GuiCornerOverlay() {
   }
   if (game_settings.spin_display)
     len += GuiSpinText(&text[len], sizeof(text) - len, GuiLineBreak(len));
+  if (StandInBrowseModelText(browse, sizeof(browse)))
+    len += snprintf(&text[len], sizeof(text) - len, "%s%s", GuiLineBreak(len), browse);
   if (StandInBrowseText(browse, sizeof(browse)))
     len += snprintf(&text[len], sizeof(text) - len, "%s%s", GuiLineBreak(len), browse);
   if (text[0])
