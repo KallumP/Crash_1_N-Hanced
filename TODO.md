@@ -51,3 +51,9 @@ Generic
 - sunset vista demo gameplay doesnt playback properly
 - jaws of darkness demo gamplay isnt right
 - the lab demo gamplay isnt isnt right
+- arrow iron crate rendering split in great gate
+
+
+audit:
+the custom model feature
+the extension on custom level render
