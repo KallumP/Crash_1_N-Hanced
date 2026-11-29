@@ -317,6 +317,16 @@ static svtx_frame *StandingPose(stand_in *s) {
   return FirstFrame(s->anim);
 }
 
+static void LiftFrames(entry *anim, const svtx_frame *standing) {
+  svtx_frame *frame;
+  int i;
+
+  for (i=0;i<anim->item_count;i++) {
+    frame = (svtx_frame*)anim->items[i];
+    if (frame != standing) { frame->y = StandInAboveFloorY(frame, standing); }
+  }
+}
+
 static void ShiftFrames(entry *anim, int32_t up) {
   int i;
 
@@ -342,6 +352,10 @@ static void SetOnFloor(stand_in *s) {
   ShiftFrames(s->anim, up);
   for (i=0;i<s->anim_count;i++)
     ShiftFrames(s->anims[i], up);
+  if (!StandInKeptAboveFloor(NSEIDToString(s->model->eid))) { return; }
+  LiftFrames(s->anim, pose);
+  for (i=0;i<s->anim_count;i++)
+    LiftFrames(s->anims[i], pose);
 }
 
 static void Read(stand_in *s, const player_model *model) {

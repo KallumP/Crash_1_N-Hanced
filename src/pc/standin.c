@@ -362,11 +362,25 @@ int32_t StandInFloorY(const svtx_frame *model, int32_t model_scale) {
   return (int32_t)RoundedDiv((int64_t)STANDIN_CRASH_FEET_Y * STANDIN_CRASH_SCALE, model_scale) + 128 - LowestY(model);
 }
 
+/* frame's height, lifted if it would go lower than the standing pose's feet */
 int32_t StandInAboveFloorY(const svtx_frame *frame, const svtx_frame *standing) {
-  return frame->y;
+  int32_t feet, lowest;
+
+  feet = standing->y + LowestY(standing);
+  lowest = frame->y + LowestY(frame);
+  return lowest < feet ? frame->y + feet - lowest : frame->y;
 }
 
+/* characters whose frames are each kept above the floor: ripper roo's idle stretches his feet 70 below where it
+   starts. not every character: koala kong's run swings an arm below his feet, so lifting it bobbed him */
+static const char *kept_above_floor[] = { "RS1nG" };
+
 int StandInKeptAboveFloor(const char *model) {
+  size_t i;
+
+  for (i=0;i<sizeof(kept_above_floor)/sizeof(kept_above_floor[0]);i++) {
+    if (!strcmp(kept_above_floor[i], model)) { return 1; }
+  }
   return 0;
 }
 
