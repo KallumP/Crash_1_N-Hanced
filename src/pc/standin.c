@@ -475,6 +475,8 @@ static const character_moves characters[] = {
   { "RS1nG", { { "RS1nV" }, { "RS2nV" }, { 0 }, { 0 }, { "RS3nV" } } },
   /* the lab assistant: he stands, walks, and looks around, arms out, to spin (from his other model, of his mesh) */
   { "Ls1FG", { { "LW3FV" }, { "LW1FV" }, { 0 }, { 0 }, { "LW2FV" } } },
+  /* stormy ascent's lab assistant: he juggles his test tubes, standing and running, and throws one to spin */
+  { "LW1EG", { { "LW2EV" }, { "LW2EV" }, { 0 }, { 0 }, { "LW1EV" } } },
   { "Che1G", {
     { "ChA2V", "ChA4V", "ChA3V" }, { "ChI5V" }, { 0 }, { 0 }, { "ChH3V" } } },
   { "BM1rG", { /* mutant n. brio: he runs; otherwise he stands upright (BM8rV's start: the others bend him over) */
@@ -537,6 +539,7 @@ static const model_size model_sizes[] = {
   { "Pin1G", 70 }, /* pinstripe: 1.8 times crash's height */
   { "CS1BG", 85 }, /* cortex, in his bonus rounds: his head and hover pod */
   { "Che1G", 70 }, /* papu papu: 1.8 times crash's height, and broad */
+  { "LW1EG", 80 }, /* stormy ascent's lab assistant: 1.6 times crash's height */
   { "Ls1FG", 80 }, /* the lab assistant: 1.6 times crash's height */
   { "RS1nG", 70 }, /* ripper roo: 1.7 times crash's height, stretched up */
 };
