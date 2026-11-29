@@ -1089,6 +1089,65 @@ static void ThighSides(standin_mesh mesh, const svtx_frame *pose, const int *pie
   }
 }
 
+static int NearestOfPiece(const svtx_frame *pose, const int *piece, int of, const double to[3]) {
+  int32_t at[3];
+  double d, nearest;
+  int v, axis, found;
+
+  found = -1;
+  nearest = 0;
+  for (v=0;v<(int)pose->length;v++) {
+    if (piece[v] != of) { continue; }
+    Absolute(pose, v, at);
+    d = 0;
+    for (axis=0;axis<3;axis++)
+      d += (at[axis] - to[axis]) * (at[axis] - to[axis]);
+    if (found < 0 || d < nearest) { nearest = d; found = v; }
+  }
+  return found;
+}
+
+/* whether a and b are joined by polygons of their piece lying no higher than height */
+static int JoinedBelow(standin_mesh mesh, const svtx_frame *pose, const int *piece, int a, int b, int32_t height) {
+  static int parent[STANDIN_RETARGET_VERTICES_MAX];
+  int32_t at[3];
+  int i, k, v, below;
+
+  for (v=0;v<(int)pose->length;v++)
+    parent[v] = v;
+  for (i=0;i<mesh.count;i++) {
+    for (below=1, k=0;k<3;k++) {
+      Absolute(pose, Corner(&mesh.polys[i], k), at);
+      below = below && piece[Corner(&mesh.polys[i], k)] == piece[a] && at[1] <= height;
+    }
+    if (!below) { continue; }
+    parent[PieceRoot(parent, Corner(&mesh.polys[i], 0))] = PieceRoot(parent, Corner(&mesh.polys[i], 1));
+    parent[PieceRoot(parent, Corner(&mesh.polys[i], 1))] = PieceRoot(parent, Corner(&mesh.polys[i], 2));
+  }
+  return PieceRoot(parent, a) == PieceRoot(parent, b);
+}
+
+/*
+ * the height where the thighs join, from below: crash, carrying tawna in the ending, has feet of their own and both
+ * legs in one piece, so a shin's length above his feet is at his shins. 0 if they don't join
+ */
+static int32_t ThighsJoin(standin_mesh mesh, const svtx_frame *pose, const int *piece, const walk_body *body) {
+  int32_t low, high, mid;
+  int a, b;
+
+  if (body->thighs < 0) { return 0; }
+  a = NearestOfPiece(pose, piece, body->thighs, body->legs[0].knee);
+  b = NearestOfPiece(pose, piece, body->thighs, body->legs[1].knee);
+  low = LowestOf(pose, piece, body->thighs);
+  high = HighestOf(pose, piece, body->thighs);
+  if (a == b || !JoinedBelow(mesh, pose, piece, a, b, high)) { return 0; }
+  while (low < high) {
+    mid = low + (high - low) / 2;
+    if (JoinedBelow(mesh, pose, piece, a, b, mid)) { high = mid; } else { low = mid + 1; }
+  }
+  return high;
+}
+
 /* each hip: the middle of the top of its thigh, at the hips' height; over its knee, for a leg without a thigh */
 static void Hips(const svtx_frame *pose, const int *piece, const int *side, walk_body *body, double hip_y) {
   double sum[2][2];
@@ -1148,13 +1207,14 @@ static int Body(standin_mesh mesh, const svtx_frame *pose, int *piece, int *side
   hip_y = 0;
   for (k=0;k<2;k++)
     hip_y += (2*body->legs[k].knee[1] - body->legs[k].toe[1]) / 2;
+  body->thighs = Thighs(pose, piece, body->legs);
+  hip_y = SDL_max(hip_y, ThighsJoin(mesh, pose, piece, body));
   body->blend = SDL_max((hip_y - (body->legs[0].knee[1] + body->legs[1].knee[1]) / 2) / 3, 1);
   for (k=0;k<2;k++) {
     body->legs[k].hip[0] = body->legs[k].knee[0];
     body->legs[k].hip[1] = hip_y;
     body->legs[k].hip[2] = body->legs[k].knee[2];
   }
-  body->thighs = Thighs(pose, piece, body->legs);
   ThighSides(mesh, pose, piece, body, side);
   Hips(pose, piece, side, body, hip_y);
   Splay(body);
