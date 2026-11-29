@@ -1077,67 +1077,80 @@ UTEST(standin, a_model_with_no_animations_isnt_browsed) {
   ASSERT_EQ(STANDIN_NOT_BROWSING, StandInBrowseStep(STANDIN_NOT_BROWSING, 1, 0));
 }
 
-/* a model to walk, facing the way crash does: a body up high (vertices 0-2), and two legs (3-5, 6-8) of their own,
-   one in front of the other as tawna's are, each with its knee at 60 and its foot 20 below on the floor at 40 */
-#define WALKER_VERTICES 9
+/* a model to walk: a body up high (vertices 0-2); two legs from the knee down (3-5, 6-8), pieces of their own, each
+   with its knee at 60 and its toe 20 below on the floor at 40, and 4 ahead of its knee (toes forward, along z, or
+   back); and its hips (9-11) above them, a waist at 90, above its hips (at 80, a shin's length above the knees), and
+   the bottom of a thigh at 62, above the first leg's knee */
+#define WALKER_VERTICES 12
 #define WALKER_WORDS ((sizeof(svtx_frame) + WALKER_VERTICES*sizeof(svtx_vertex) + 3) / 4)
 
-static tgeo_polygon walker_polys[3];
+static tgeo_polygon walker_polys[4];
 static uint32_t walker_words[WALKER_WORDS], walked_words[WALKER_WORDS];
 static svtx_frame *walker = (svtx_frame*)walker_words, *walked = (svtx_frame*)walked_words;
 
-static standin_mesh Walker(int legs) {
+static standin_mesh Walker(int legs, int toes) {
   standin_mesh mesh;
 
   memset(walker_words, 0, sizeof(walker_words));
   walker->length = WALKER_VERTICES;
   walker->x = walker->y = walker->z = 128;
   Place(walker, 0, 100, 100, 100); Place(walker, 1, 110, 100, 100); Place(walker, 2, 105, 110, 100);
-  Place(walker, 3, 90, 60, 100); Place(walker, 4, 92, 60, 100); Place(walker, 5, 91, 40, 100);
-  Place(walker, 6, 91, 60, 110); Place(walker, 7, 93, 60, 110); Place(walker, 8, 92, 40, 110);
+  Place(walker, 3, 90, 60, 100); Place(walker, 4, 92, 60, 100); Place(walker, 5, 91, 40, 100 + toes);
+  Place(walker, 6, 110, 60, 100); Place(walker, 7, 112, 60, 100); Place(walker, 8, 111, 40, 100 + toes);
+  Place(walker, 9, 100, 90, 100); Place(walker, 10, 91, 62, 100); Place(walker, 11, 111, 90, 100);
   Tri(&walker_polys[0], 0, 1, 2);
   Tri(&walker_polys[1], 3, 4, 5);
   Tri(&walker_polys[2], 6, 7, 8);
+  Tri(&walker_polys[3], 9, 10, 11);
   if (!legs)
     Tri(&walker_polys[2], 2, 5, 8); /* one piece, joined to the body */
   mesh.polys = walker_polys;
-  mesh.count = 3;
+  mesh.count = 4;
   return mesh;
 }
 
 static int32_t AbsoluteX(svtx_frame *frame, int idx) { return frame->x - 128 + frame->vertices[idx].x; }
-static int32_t AbsoluteZ(svtx_frame *frame, int idx) { return frame->z - 128 + frame->vertices[idx].z; }
 static int32_t AbsoluteY(svtx_frame *frame, int idx) { return frame->y - 128 + frame->vertices[idx].y; }
+static int32_t AbsoluteZ(svtx_frame *frame, int idx) { return frame->z - 128 + frame->vertices[idx].z; }
 
-UTEST(standin, a_built_walks_first_step_is_its_standing_pose) {
-  int i;
-
-  ASSERT_TRUE(StandInWalkFrame(Walker(1), walker, 0, walked));
-  ASSERT_EQ((uint32_t)WALKER_VERTICES, walked->length);
-  for (i=0;i<WALKER_VERTICES;i++) {
-    ASSERT_EQ(AbsoluteX(walker, i), AbsoluteX(walked, i));
-    ASSERT_EQ(AbsoluteY(walker, i), AbsoluteY(walked, i));
-    ASSERT_EQ(AbsoluteZ(walker, i), AbsoluteZ(walked, i));
-  }
+UTEST(standin, a_quarter_through_a_built_walk_one_whole_leg_swings_forward_from_its_hip_and_the_other_back) {
+  ASSERT_TRUE(StandInWalkFrame(Walker(1, 4), walker, STANDIN_WALK_STEPS/4, walked));
+  ASSERT_EQ(123, AbsoluteZ(walked, 5)); /* 40 below its hip and 4 ahead, swung 30 degrees: 4 cos 30 + 40 sin 30 */
+  ASSERT_EQ(83, AbsoluteZ(walked, 8));
+  ASSERT_EQ(91, AbsoluteX(walked, 5)); /* not out to the side */
 }
 
-UTEST(standin, a_quarter_through_a_built_walk_one_leg_swings_forward_and_the_other_back_about_their_knees) {
-  ASSERT_TRUE(StandInWalkFrame(Walker(1), walker, STANDIN_WALK_STEPS/4, walked));
-  ASSERT_EQ(10, abs(AbsoluteZ(walked, 5) - 100)); /* 20 long, swung 30 degrees */
-  ASSERT_EQ(-(AbsoluteZ(walked, 5) - 100), AbsoluteZ(walked, 8) - 110);
-  ASSERT_EQ(91, AbsoluteX(walked, 5)); /* not out to the side */
-  ASSERT_EQ(100, AbsoluteZ(walked, 3)); /* the knees stay */
+UTEST(standin, a_thigh_swings_with_its_leg) {
+  ASSERT_TRUE(StandInWalkFrame(Walker(1, 4), walker, STANDIN_WALK_STEPS/4, walked));
+  ASSERT_EQ(109, AbsoluteZ(walked, 10)); /* 18 below its hip: 9 ahead */
+}
+
+UTEST(standin, the_hips_above_the_legs_stay_as_they_swing) {
+  ASSERT_TRUE(StandInWalkFrame(Walker(1, 4), walker, STANDIN_WALK_STEPS/4, walked));
+  ASSERT_EQ(100, AbsoluteZ(walked, 9));
+  ASSERT_EQ(100, AbsoluteZ(walked, 11));
+}
+
+UTEST(standin, a_leg_coming_forward_bends_at_the_knee) {
+  ASSERT_TRUE(StandInWalkFrame(Walker(1, 4), walker, 0, walked));
+  ASSERT_EQ(100, AbsoluteZ(walked, 3)); /* its knee, under its hip */
+  ASSERT_TRUE(AbsoluteZ(walked, 5) < 100); /* its foot back, toes and all */
+  ASSERT_EQ(104, AbsoluteZ(walked, 8)); /* the other leg straight */
 }
 
 UTEST(standin, a_built_walk_keeps_a_foot_on_the_floor_so_its_body_bobs_as_its_legs_swing) {
-  ASSERT_TRUE(StandInWalkFrame(Walker(1), walker, STANDIN_WALK_STEPS/4, walked));
-  ASSERT_EQ(40, AbsoluteY(walked, 5));
-  ASSERT_EQ(40, AbsoluteY(walked, 8));
-  ASSERT_EQ(97, AbsoluteY(walked, 0)); /* the feet swung up 20 - 20 cos 30, 3 */
+  ASSERT_TRUE(StandInWalkFrame(Walker(1, 4), walker, STANDIN_WALK_STEPS/4, walked));
+  ASSERT_EQ(40, AbsoluteY(walked, 8)); /* the leg swung back, its toe lowest */
+  ASSERT_EQ(97, AbsoluteY(walked, 0)); /* that toe swung up 40 - 40 cos 30 - 4 sin 30, 3 */
+}
+
+UTEST(standin, a_built_walk_goes_the_way_its_toes_point) {
+  ASSERT_TRUE(StandInWalkFrame(Walker(1, -4), walker, STANDIN_WALK_STEPS/4, walked));
+  ASSERT_EQ(77, AbsoluteZ(walked, 5));
 }
 
 UTEST(standin, a_model_without_two_pieces_on_the_floor_builds_no_walk) {
-  ASSERT_FALSE(StandInWalkFrame(Walker(0), walker, 0, walked));
+  ASSERT_FALSE(StandInWalkFrame(Walker(0, 4), walker, 0, walked));
 }
 
 UTEST(standin, tawna_stands_in_her_most_upright_pose_and_walks_with_a_walk_built_from_it) {
