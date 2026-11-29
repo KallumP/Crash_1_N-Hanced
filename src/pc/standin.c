@@ -421,7 +421,18 @@ int32_t StandInSpriteFloatY(const char *code) {
   return 0;
 }
 
+/* models turning round as they're drawn: the camera robot, as its object turns it in its levels */
+static const char *spinning[] = { "Psr5G" };
+
+/* how far round a model is turned frame frames in (0x1000 a full turn) */
 uint32_t StandInSpinTurn(const char *model, uint32_t frame) {
+  size_t i;
+
+  for (i=0;i<sizeof(spinning)/sizeof(spinning[0]);i++) {
+    if (SDL_strcmp(spinning[i], model) == 0) {
+      return (frame % STANDIN_SPIN_FRAMES) * 4 * STANDIN_QUARTER_TURN / STANDIN_SPIN_FRAMES;
+    }
+  }
   return 0;
 }
 
