@@ -71,7 +71,7 @@ static void GLUpdateTexture(int texid, rect2 rect, uint8_t *buf) {
  * atlases thousands of times a frame, each ending a batch
  */
 #define GL_SHEET_WIDTH  4096
-#define GL_SHEET_HEIGHT 4096
+#define GL_SHEET_HEIGHT 16384 /* the most a gl texture can be; the sheet is made as tall as its atlases need */
 #define GL_SHEET_TEXID  0x40000000
 
 static texture_sheet sheet;
@@ -132,24 +132,23 @@ static void GLUpdateSheetRegion(int texid, rect2 rect, uint8_t *buf) {
   glBindTexture(GL_TEXTURE_2D, 0);
 }
 
-/* a region of the sheet for an atlas, or a texture of its own if the sheet is full */
+/* a region of the sheet for an atlas, kept for it before the sheet's texture is made (GLMakeSheet); or a texture
+   of its own if the sheet is full, or made already */
 static int GLCreateSheetRegion(dim2 dim, uint8_t *buf) {
-  dim2 sheet_dim;
-  rect2 rect;
   int idx;
 
-  if (!sheet_texid) {
-    sheet_dim.w = GL_SHEET_WIDTH;
-    sheet_dim.h = GL_SHEET_HEIGHT;
-    sheet_texid = GLCreateTexture(sheet_dim, 0);
-  }
-  idx = SheetAdd(&sheet, dim.w, dim.h);
-  if (idx < 0) { return GLCreateTexture(dim, buf); }
-  if (buf) {
-    rect.x = 0; rect.y = 0; rect.dim = dim;
-    GLUpdateSheetRegion(GL_SHEET_TEXID + idx, rect, buf);
-  }
-  return GL_SHEET_TEXID + idx;
+  idx = sheet_texid ? -1 : SheetAdd(&sheet, dim.w, dim.h);
+  return idx < 0 ? GLCreateTexture(dim, buf) : GL_SHEET_TEXID + idx;
+}
+
+/* the sheet's texture, as tall as its regions reach: the texture cache's atlases all fit, crash's own among them */
+static void GLMakeSheet() {
+  dim2 sheet_dim;
+
+  sheet.height = SheetUsedHeight(&sheet);
+  sheet_dim.w = sheet.width;
+  sheet_dim.h = sheet.height;
+  sheet_texid = GLCreateTexture(sheet_dim, 0);
 }
 
 /* a region goes with the sheet (GLForgetSheet) */
@@ -165,13 +164,18 @@ static void GLUpdateSheetTexture(int texid, rect2 rect, uint8_t *buf) {
 static void GLStartTextures() {
   static uint32_t grey = 0xFF808080;
   dim2 texel;
+  rect2 rect;
   int texid;
 
   GLForgetSheet();
   TexturesInit(GLCreateSheetRegion, GLDeleteSheetRegion, GLUpdateSheetTexture);
   texel.w = texel.h = 1;
-  texid = GLCreateSheetRegion(texel, (uint8_t*)&grey);
+  texid = GLCreateSheetRegion(texel, 0);
+  GLMakeSheet();
   flat_texid = GLIsSheetRegion(texid) ? texid : -1;
+  if (flat_texid == -1) { return; }
+  rect.x = 0; rect.y = 0; rect.dim = texel;
+  GLUpdateSheetRegion(flat_texid, rect, (uint8_t*)&grey);
 }
 
 /* a frame's worth of ticks before the first frame is timed, so objects that
@@ -481,7 +485,7 @@ static void GLDrawTri(poly3i *poly, int depth, int z_offs) {
     if (depth)
       vert->z = -GLDepthFromZ(poly->verts[ii].z + z_offs);
     else
-      vert->z = -1;
+      vert->z = 0; /* the nearest: it passes the depth test, which stays on, without being tested */
   }
 }
 
@@ -639,8 +643,9 @@ static void GLEndPrims() {
 void GLDrawPrims(void *data, int count) {
   gl_tri_state state;
   poly3i *poly;
-  int i, depth, custom_level;
+  int i, depth, was_depth, custom_level;
 
+  was_depth = 0;
   state.lines = -1;
   state.blend = 3;
   state.texid = -1;
@@ -651,12 +656,13 @@ void GLDrawPrims(void *data, int count) {
   for (i=0;i<count;i++,poly++) {
     depth = poly->type == 1 && GLPrimModelDepthTested(poly->flags,
       game_settings.fix_model_draw_order, custom_level);
-    if (depth)
-      GLWriteTriDepths(&state); /* it reads the depths drawn before it */
+    if (depth && !was_depth)
+      GLWriteTriDepths(&state); /* a run of depth tested tris reads the depths drawn before it */
+    was_depth = depth;
     GLSetPolygonMode(&state, poly->type == 3);
     GLSetBlendMode(&state, GLPrimBlendMode(poly->flags));
     GLSetTexture(&state, poly->texid);
-    GLSetDepthTest(&state, depth);
+    GLSetDepthTest(&state, 1); /* on for every tri: switching it ended a batch each time */
     GLDrawTri(poly, depth, 0);
     if (GLTriWritesDepth(poly, depth, custom_level))
       GLQueueTriDepth(poly);
