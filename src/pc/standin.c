@@ -384,8 +384,8 @@ static const char *kept_above_floor[] = {
   "Ba1sG", "Ba1wG", /* the bats: their wings beat below them */
 };
 
-/* models floating above the floor, by a percentage of crash's height: aku aku by crash's head, the fliers, and
-   the pickups, as they float in the levels */
+/* models floating above the floor (or sunk, below 0), by a percentage of crash's height: aku aku by crash's head,
+   the fliers, and the pickups, as they float in the levels */
 typedef struct {
   const char *model;
   int percent;
@@ -398,6 +398,7 @@ static const model_float model_floats[] = {
   { "Gc10G", 40 }, { "Ge10G", 40 }, { "Ge20G", 40 }, { "Ge30G", 40 }, { "Ge40G", 40 }, { "Ge50G", 40 },
   { "Ge60G", 40 }, { "Gk10G", 40 }, /* the gems and the key */
   { "PRE1G", 50 }, /* the spiked robot, which bobs too */
+  { "KS1xG", -10 }, /* koala kong, sunk: by his standing pose alone, his feet stopped above crash's shadow */
 };
 
 /* models bobbing up and down as they float, by a percentage of crash's height */
