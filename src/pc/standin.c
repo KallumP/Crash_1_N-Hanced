@@ -532,6 +532,9 @@ static const character_moves characters[] = {
   { "Ba1wG", { { "Ba1wV" }, { "Ba1wV" } } },
   /* the iguana: it walks, standing and running */
   { "Ig1wG", { { "Ig1wV" }, { "Ig1wV" } } },
+  /* the robots: the spiked one turns its spikes, the other plays its loop, standing and moving */
+  { "PRE1G", { { "PREAV" }, { "PREAV" } } },
+  { "PRS1G", { { "PRSSV" }, { "PRSSV" } } },
   { "Che1G", {
     { "ChA2V", "ChA4V", "ChA3V" }, { "ChI5V" }, { 0 }, { 0 }, { "ChH3V" } } },
   { "BM1rG", { /* mutant n. brio: he runs; otherwise he stands upright (BM8rV's start: the others bend him over) */

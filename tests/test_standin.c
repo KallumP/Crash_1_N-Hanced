@@ -1336,4 +1336,9 @@ UTEST(standin, the_bats_are_kept_above_the_floor_as_their_wings_beat_below_them)
 UTEST(standin, the_iguana_walks_standing_and_running) {
   ASSERT_STREQ("Ig1wV", StandInCharacterAnim("Ig1wG", STANDIN_MOVE_IDLE, 0));
   ASSERT_STREQ("Ig1wV", StandInCharacterAnim("Ig1wG", STANDIN_MOVE_RUN, 0));
+UTEST(standin, the_robots_play_their_loops_standing_and_moving) {
+  ASSERT_STREQ("PREAV", StandInCharacterAnim("PRE1G", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("PREAV", StandInCharacterAnim("PRE1G", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("PRSSV", StandInCharacterAnim("PRS1G", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("PRSSV", StandInCharacterAnim("PRS1G", STANDIN_MOVE_RUN, 0));
 }
