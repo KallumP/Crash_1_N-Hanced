@@ -102,8 +102,8 @@ describe("sort lists", () => {
     expect(Math.max(...farthest) - Math.min(...farthest)).toBeLessThanOrEqual(4);
   });
 
-  test("a sort list too big for a page lists fewer polygons, still more than 4095", () => {
-    // two full lists of POLY_IDS_MAX ids (the first and last) take 64KB, more than a page
+  test("a sort list too big for a page lists fewer polygons, more than 4095", () => {
+    // a first list of POLY_IDS_MAX ids and a last of 16000 are more than a page holds
     const worlds = [0, 1, 2, 3, 4].map((world) => Array(4000).fill(world * 100));
     const items = slstItems(worlds, [1000, 300], 50, 50);
     expect(slstFitsPage(items)).toBe(true);
@@ -127,7 +127,7 @@ describe("sort lists", () => {
     expect(Number(line.split(/\s+/)[2])).toBe(POLY_IDS_MAX);
   });
 
-  test("a change is a wide change, its places in 16 bits", () => {
+  test("a change is written as a wide change, item type 3", () => {
     expect(slstWords(slstChange([1, 2], [2, 3])).type).toBe(3);
   });
 
@@ -148,7 +148,6 @@ describe("sort lists", () => {
   });
 
   test("a block of polygons coming into view together is one run", () => {
-    // its place and count, then its ids: a word an id, near enough, as the game's own changes take
     const before = range(0, 100);
     const after = [...before.slice(0, 50), ...range(500, 520), ...before.slice(50)];
     expect(slstWords(slstChange(before, after)).words).toEqual([0, 1, 50, 20, ...range(500, 520)]);

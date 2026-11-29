@@ -25,7 +25,7 @@ UTEST(slst_wide, a_wide_change_takes_the_next_list_back) {
 
 UTEST(slst_wide, a_list_reaches_past_4095_places) {
   static uint16_t big[5000], out[5001];
-  uint16_t add[] = { 0, 1, 4800, 1, 99 }; /* nothing removed; a run of 99 put at place 4800 */
+  uint16_t add[] = { 0, 1, 4800, 1, 99 }; /* nothing taken out; id 99 put in at place 4800, with a count */
   int i;
 
   for (i=0;i<5000;i++)
