@@ -229,6 +229,7 @@ static int Retargeted(stand_in *s, entry *anim, uint8_t *pages, size_t size) {
   entry *model;
   int shift, retargeted;
 
+  if (StandInDrawnWithOwnModel(NSEIDToString(FirstFrame(anim)->tgeo))) { return 0; }
   if (!(model = BorrowEntry(pages, size, FirstFrame(anim)->tgeo))) { return 0; }
   retargeted = StandInMeshShift(MeshOf(s->model), MeshOf(model), &shift) && Retarget(s, anim, model, shift);
   free(model);

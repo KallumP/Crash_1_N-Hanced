@@ -715,7 +715,16 @@ int StandInModelPace(const char *model) {
   return 1;
 }
 
+/* models of a chosen one's mesh drawn with their own anyway, for their textures: the tnt crate's numbers */
+static const char *own_models[] = { "BT20G", "BT30G", "BT40G" };
+
+/* whether a model's animations are drawn with it, not retargeted onto the chosen model's mesh */
 int StandInDrawnWithOwnModel(const char *model) {
+  size_t i;
+
+  for (i=0;i<sizeof(own_models)/sizeof(own_models[0]);i++) {
+    if (SDL_strcmp(own_models[i], model) == 0) { return 1; }
+  }
   return 0;
 }
 
