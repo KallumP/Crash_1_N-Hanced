@@ -1478,3 +1478,7 @@ UTEST(standin, a_model_not_listed_keeps_its_own_middle) {
 UTEST(standin, koala_kong_is_sunk_10_percent_of_crashs_height_to_stand_on_the_floor) {
   ASSERT_EQ(-33, StandInFloatY("KS1xG", 2400)); /* his feet stopped above crash's shadow */
 }
+
+UTEST(standin, the_dog_is_drawn_at_40_percent) {
+  ASSERT_EQ(40, StandInModelSize("GD15G"));
+}
