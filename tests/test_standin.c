@@ -1021,3 +1021,12 @@ UTEST(standin, a_nearer_partnered_vertex_counts_more_in_where_a_vertex_with_no_p
   StandInRetargetFrame(Mesh(strip), Mesh(other_strip), 6, pose, from, retargeted);
   ASSERT_PLACED(retargeted, 30, 200, 211, 200); /* 20 by 1/25, against still by 3/100 */
 }
+
+UTEST(standin, ripper_roo_stretches_up_tall_walks_and_spins) {
+  ASSERT_STREQ("RS1nV", StandInCharacterAnim("RS1nG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("RS2nV", StandInCharacterAnim("RS1nG", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("RS3nV", StandInCharacterAnim("RS1nG", STANDIN_MOVE_SPIN, 0));
+  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("RS1nG", STANDIN_MOVE_JUMP, 0));
+  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("RS1nG", STANDIN_MOVE_FALL, 0));
+  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("RS1nG", STANDIN_MOVE_DEATH, 0));
+}
