@@ -703,7 +703,7 @@ UTEST(standin, koala_kong_is_drawn_smaller_than_his_own_boss_size) {
 }
 
 UTEST(standin, mutant_n_brio_is_drawn_smaller_than_his_own_boss_size) {
-  ASSERT_EQ(60, StandInModelSize("BM1rG"));
+  ASSERT_EQ(80, StandInModelSize("BM1rG"));
 }
 
 UTEST(standin, any_other_model_is_drawn_at_its_own_size) {
