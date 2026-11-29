@@ -1057,3 +1057,9 @@ UTEST(standin, a_character_whose_arms_swing_below_its_feet_isnt_kept_above_the_f
 UTEST(standin, ripper_roo_is_drawn_at_70_percent) {
   ASSERT_EQ(70, StandInModelSize("RS1nG"));
 }
+
+UTEST(standin, the_venus_flytrap_sways_and_lunges_to_bite_to_spin) {
+  ASSERT_STREQ("JuPcV", StandInCharacterAnim("JuPcG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("JuPcV", StandInCharacterAnim("JuPcG", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("JupcV", StandInCharacterAnim("JuPcG", STANDIN_MOVE_SPIN, 0));
+}
