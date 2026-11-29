@@ -1333,4 +1333,7 @@ UTEST(standin, the_bats_flap_standing_and_flying_along) {
 UTEST(standin, the_bats_are_kept_above_the_floor_as_their_wings_beat_below_them) {
   ASSERT_TRUE(StandInKeptAboveFloor("Ba1sG"));
   ASSERT_TRUE(StandInKeptAboveFloor("Ba1wG"));
+UTEST(standin, the_iguana_walks_standing_and_running) {
+  ASSERT_STREQ("Ig1wV", StandInCharacterAnim("Ig1wG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("Ig1wV", StandInCharacterAnim("Ig1wG", STANDIN_MOVE_RUN, 0));
 }

@@ -31,6 +31,7 @@ const model_choice model_list[] = {
   { CREATURES,  "Monkey",               "Mo1fV@12" },
   { CREATURES,  "Warthog",              "WarHV@14" },
   { CREATURES,  "Lizard",               "LizgV@20" },
+  { CREATURES,  "Iguana",               "Ig1wV@20" },
   { CREATURES,  "Spider",               "Sp1sV@1c" },
   { CREATURES,  "Dog",                  "GD15V@06" },
   { CREATURES,  "Venus flytrap",        "JuPcV@0c" },

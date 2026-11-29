@@ -530,6 +530,8 @@ static const character_moves characters[] = {
   /* the bats: they flap, standing and flying along */
   { "Ba1sG", { { "Ba1sV" }, { "Ba1sV" } } },
   { "Ba1wG", { { "Ba1wV" }, { "Ba1wV" } } },
+  /* the iguana: it walks, standing and running */
+  { "Ig1wG", { { "Ig1wV" }, { "Ig1wV" } } },
   { "Che1G", {
     { "ChA2V", "ChA4V", "ChA3V" }, { "ChI5V" }, { 0 }, { 0 }, { "ChH3V" } } },
   { "BM1rG", { /* mutant n. brio: he runs; otherwise he stands upright (BM8rV's start: the others bend him over) */
