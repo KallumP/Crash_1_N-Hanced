@@ -1,7 +1,6 @@
 /*
  * opengl pc gfx backend
  */
-#include "pc/gfx/sheet.h"
 #include <GL/gl.h>
 #ifdef _WIN32
 /* opengl32.dll only exports gl 1.1; load newer functions at runtime */
@@ -18,6 +17,7 @@ static PFNGLBLENDEQUATIONPROC pglBlendEquation;
 #include "pbak.h"
 #include "audio.h"
 #include "pc/gfx/tex.h"
+#include "pc/gfx/sheet.h"
 #include "pc/gfx/gldepth.h"
 #include "pc/settings.h"
 #include "pc/card_game.h"

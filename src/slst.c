@@ -1,5 +1,5 @@
-#include "pc/slst_wide.h"
 #include "slst.h"
+#include "pc/slst_wide.h"
 
 /* .sbss */
 poly_id_list *poly_id_buf1;
