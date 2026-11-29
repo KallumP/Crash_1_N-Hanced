@@ -1057,3 +1057,10 @@ UTEST(standin, a_character_whose_arms_swing_below_its_feet_isnt_kept_above_the_f
 UTEST(standin, ripper_roo_is_drawn_at_70_percent) {
   ASSERT_EQ(70, StandInModelSize("RS1nG"));
 }
+
+UTEST(standin, the_robots_play_their_loops_standing_and_moving) {
+  ASSERT_STREQ("PREAV", StandInCharacterAnim("PRE1G", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("PREAV", StandInCharacterAnim("PRE1G", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("PRSSV", StandInCharacterAnim("PRS1G", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("PRSSV", StandInCharacterAnim("PRS1G", STANDIN_MOVE_RUN, 0));
+}
