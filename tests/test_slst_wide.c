@@ -47,6 +47,41 @@ UTEST(slst_wide, a_change_shorter_than_its_counts_isnt_applied) {
   ASSERT_EQ(-1, SlstWideApply(change, 9, before, 4, out, 8, SLST_WIDE_FORWARD));
 }
 
+UTEST(slst_wide, a_list_too_long_for_dst_isnt_applied_with_nothing_put_in) {
+  static const uint16_t nothing[] = { 0, 0 };
+  uint16_t out[3];
+
+  ASSERT_EQ(-1, SlstWideApply(nothing, LENGTH(nothing), before, LENGTH(before), out, 3, SLST_WIDE_FORWARD));
+}
+
+UTEST(slst_wide, an_id_put_in_past_the_end_of_the_list_isnt_applied) {
+  static const uint16_t past[] = { 0, 1, SLST_WIDE_SINGLE | 9, 5 };
+  uint16_t out[8];
+
+  ASSERT_EQ(-1, SlstWideApply(past, LENGTH(past), before, LENGTH(before), out, 8, SLST_WIDE_FORWARD));
+}
+
+UTEST(slst_wide, an_id_taken_out_past_the_end_of_the_list_isnt_applied) {
+  static const uint16_t past[] = { 1, SLST_WIDE_SINGLE | 9, 5, 0 };
+  uint16_t out[8];
+
+  ASSERT_EQ(-1, SlstWideApply(past, LENGTH(past), before, LENGTH(before), out, 8, SLST_WIDE_FORWARD));
+}
+
+UTEST(slst_wide, a_change_cut_before_a_lone_ids_id_isnt_applied) {
+  static const uint16_t cut[] = { 0, 1, SLST_WIDE_SINGLE | 1 };
+  uint16_t out[8];
+
+  ASSERT_EQ(-1, SlstWideApply(cut, LENGTH(cut), before, LENGTH(before), out, 8, SLST_WIDE_FORWARD));
+}
+
+UTEST(slst_wide, a_change_cut_before_a_runs_count_isnt_applied) {
+  static const uint16_t cut[] = { 0, 1, 1, 0 }; /* cut after the place: the 0 past it isn't the change's */
+  uint16_t out[8];
+
+  ASSERT_EQ(-1, SlstWideApply(cut, LENGTH(cut) - 1, before, LENGTH(before), out, 8, SLST_WIDE_FORWARD));
+}
+
 UTEST(slst_wide, a_run_takes_out_and_puts_in_ids_next_to_each_other) {
   static const uint16_t from[] = { 1, 2, 3, 4, 5 };
   static const uint16_t to[] = { 1, 7, 8, 9, 5 };
