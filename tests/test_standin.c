@@ -1109,6 +1109,14 @@ static standin_mesh Walker(int legs, int step_ahead) {
   return mesh;
 }
 
+static standin_mesh WalkerMesh(void) {
+  standin_mesh mesh;
+
+  mesh.polys = walker_polys;
+  mesh.count = 4;
+  return mesh;
+}
+
 static int32_t AbsoluteX(svtx_frame *frame, int idx) { return frame->x - 128 + frame->vertices[idx].x; }
 static int32_t AbsoluteY(svtx_frame *frame, int idx) { return frame->y - 128 + frame->vertices[idx].y; }
 static int32_t AbsoluteZ(svtx_frame *frame, int idx) { return frame->z - 128 + frame->vertices[idx].z; }
@@ -1169,4 +1177,11 @@ UTEST(standin, tawna_is_turned_three_quarters_to_face_the_way_crash_does) {
 
 UTEST(standin, tawna_is_drawn_at_80_percent) {
   ASSERT_EQ(80, StandInModelSize("Ta1BG"));
+}
+
+UTEST(standin, a_leg_standing_across_the_other_is_brought_under_its_own_side_before_it_walks) {
+  Walker(1, 0);
+  Place(walker, 5, 105, 40, 100); /* the first leg's toe across, nearly under the other's */
+  ASSERT_TRUE(StandInWalkFrame(WalkerMesh(), walker, STANDIN_WALK_STEPS/2, walked));
+  ASSERT_EQ(91, AbsoluteX(walked, 5)); /* under its hip, the hips 20 apart */
 }
