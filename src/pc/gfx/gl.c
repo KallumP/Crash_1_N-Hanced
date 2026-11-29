@@ -1,6 +1,7 @@
 /*
  * opengl pc gfx backend
  */
+#include "pc/gfx/sheet.h"
 #include <GL/gl.h>
 #ifdef _WIN32
 /* opengl32.dll only exports gl 1.1; load newer functions at runtime */
@@ -64,6 +65,115 @@ static void GLUpdateTexture(int texid, rect2 rect, uint8_t *buf) {
   glBindTexture(GL_TEXTURE_2D, 0);
 }
 
+/*
+ * the texture cache's atlases, in one sheet (pc, see pc/gfx/sheet.h): a texture id
+ * at or past GL_SHEET_TEXID is a region of it. drawing switched textures between
+ * atlases thousands of times a frame, each ending a batch
+ */
+#define GL_SHEET_WIDTH  4096
+#define GL_SHEET_HEIGHT 4096
+#define GL_SHEET_TEXID  0x40000000
+
+static texture_sheet sheet;
+static int sheet_texid = 0;
+static int flat_texid = -1; /* a texel of 128 grey in the sheet, which an untextured tri draws from: its colour as it
+                               is (GL_RGB_SCALE 2), without turning texturing off and on between tris */
+
+static int GLIsSheetRegion(int texid) {
+  return texid >= GL_SHEET_TEXID;
+}
+
+/* the texture id a tri draws from: an untextured one, the sheet's flat texel */
+static int GLTriTexture(int texid) {
+  return texid == -1 ? flat_texid : texid;
+}
+
+/* the gl texture a texture id draws from */
+static int GLTextureOf(int texid) {
+  texid = GLTriTexture(texid);
+  return GLIsSheetRegion(texid) ? sheet_texid : texid;
+}
+
+static void GLForgetSheet() {
+  if (sheet_texid) { GLDeleteTexture(sheet_texid); }
+  sheet_texid = 0;
+  flat_texid = -1;
+  SheetStart(&sheet, GL_SHEET_WIDTH, GL_SHEET_HEIGHT);
+}
+
+/* the sheet's part of pixels (row_length wide): w by h of them from skip_x, skip_y, put at x, y */
+static void GLPutInSheet(uint8_t *pixels, int row_length, int skip_x, int skip_y, int x, int y, int w, int h) {
+  glPixelStorei(GL_UNPACK_ROW_LENGTH, row_length);
+  glPixelStorei(GL_UNPACK_SKIP_PIXELS, skip_x);
+  glPixelStorei(GL_UNPACK_SKIP_ROWS, skip_y);
+  glTexSubImage2D(GL_TEXTURE_2D, 0, x, y, w, h, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
+}
+
+/* an atlas's pixels (rect of it) into its region; the whole atlas also copies its edges into its border, so a uv
+   at its edge draws its edge, as a texture of its own clamped */
+static void GLUpdateSheetRegion(int texid, rect2 rect, uint8_t *buf) {
+  sheet_region *region;
+  int x, y;
+
+  region = &sheet.regions[texid - GL_SHEET_TEXID];
+  x = region->x + rect.x;
+  y = region->y + rect.y;
+  glBindTexture(GL_TEXTURE_2D, sheet_texid);
+  GLPutInSheet(buf, rect.w, 0, 0, x, y, rect.w, rect.h);
+  if (rect.x == 0 && rect.y == 0 && rect.w == region->w && rect.h == region->h) {
+    GLPutInSheet(buf, rect.w, 0, 0, x - 1, y, 1, rect.h);
+    GLPutInSheet(buf, rect.w, rect.w - 1, 0, x + rect.w, y, 1, rect.h);
+    GLPutInSheet(buf, rect.w, 0, 0, x, y - 1, rect.w, 1);
+    GLPutInSheet(buf, rect.w, 0, rect.h - 1, x, y + rect.h, rect.w, 1);
+  }
+  glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+  glPixelStorei(GL_UNPACK_SKIP_PIXELS, 0);
+  glPixelStorei(GL_UNPACK_SKIP_ROWS, 0);
+  glBindTexture(GL_TEXTURE_2D, 0);
+}
+
+/* a region of the sheet for an atlas, or a texture of its own if the sheet is full */
+static int GLCreateSheetRegion(dim2 dim, uint8_t *buf) {
+  dim2 sheet_dim;
+  rect2 rect;
+  int idx;
+
+  if (!sheet_texid) {
+    sheet_dim.w = GL_SHEET_WIDTH;
+    sheet_dim.h = GL_SHEET_HEIGHT;
+    sheet_texid = GLCreateTexture(sheet_dim, 0);
+  }
+  idx = SheetAdd(&sheet, dim.w, dim.h);
+  if (idx < 0) { return GLCreateTexture(dim, buf); }
+  if (buf) {
+    rect.x = 0; rect.y = 0; rect.dim = dim;
+    GLUpdateSheetRegion(GL_SHEET_TEXID + idx, rect, buf);
+  }
+  return GL_SHEET_TEXID + idx;
+}
+
+/* a region goes with the sheet (GLForgetSheet) */
+static void GLDeleteSheetRegion(int texid) {
+  if (!GLIsSheetRegion(texid)) { GLDeleteTexture(texid); }
+}
+
+static void GLUpdateSheetTexture(int texid, rect2 rect, uint8_t *buf) {
+  if (GLIsSheetRegion(texid)) { GLUpdateSheetRegion(texid, rect, buf); }
+  else { GLUpdateTexture(texid, rect, buf); }
+}
+
+static void GLStartTextures() {
+  static uint32_t grey = 0xFF808080;
+  dim2 texel;
+  int texid;
+
+  GLForgetSheet();
+  TexturesInit(GLCreateSheetRegion, GLDeleteSheetRegion, GLUpdateSheetTexture);
+  texel.w = texel.h = 1;
+  texid = GLCreateSheetRegion(texel, (uint8_t*)&grey);
+  flat_texid = GLIsSheetRegion(texid) ? texid : -1;
+}
+
 /* a frame's worth of ticks before the first frame is timed, so objects that
  * scale a speed by it when they spawn (a native near the spawn) don't get 0 */
 gl_context context = { .ticks_per_frame = 34 };
@@ -105,7 +215,7 @@ int GLInit(gl_callbacks *_callbacks) {
 #ifdef CFLAGS_GUI
   GLInitGui();
 #endif
-  TexturesInit(GLCreateTexture, GLDeleteTexture, GLUpdateTexture);
+  GLStartTextures();
   textures_inited=1;
   screen.x = -256;
   screen.y = -120;
@@ -121,6 +231,7 @@ int GLKill() {
     context.prims_head = 0;
   }
   TexturesKill();
+  GLForgetSheet();
   textures_inited=0;
   if (image_texid) {
     GLDeleteTexture(image_texid);
@@ -134,7 +245,7 @@ int GLKill() {
 
 int GLSetupPrims() {
   if (!textures_inited) {
-    TexturesInit(GLCreateTexture, GLDeleteTexture, GLUpdateTexture);
+    GLStartTextures();
     textures_inited=1;
   }
   if (!context.prims_head) // not in orig
@@ -361,6 +472,10 @@ static void GLDrawTri(poly3i *poly, int depth, int z_offs) {
     vert->color = poly->colors[ii];
     vert->u = poly->uvs[ii].x;
     vert->v = poly->uvs[ii].y;
+    if (poly->texid == -1 && flat_texid != -1)
+      SheetUv(&sheet, flat_texid - GL_SHEET_TEXID, 0.5f, 0.5f, &vert->u, &vert->v);
+    else if (GLIsSheetRegion(poly->texid))
+      SheetUv(&sheet, poly->texid - GL_SHEET_TEXID, poly->uvs[ii].x, poly->uvs[ii].y, &vert->u, &vert->v);
     vert->x = poly->verts[ii].x;
     vert->y = poly->verts[ii].y;
     if (depth)
@@ -409,6 +524,7 @@ static void GLSetBlendMode(gl_tri_state *state, int mode) {
 }
 
 static void GLSetTexture(gl_tri_state *state, int texid) {
+  texid = GLTextureOf(texid);
   if (texid == state->texid) { return; }
   GLEndTris();
   if (texid == -1) { glDisable(GL_TEXTURE_2D); }
