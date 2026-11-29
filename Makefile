@@ -41,7 +41,6 @@ SRC =	src/ns.c \
 	src/pc/ride_game.c \
 	src/pc/borrow_game.c \
 	src/pc/standin_game.c \
-	src/launcher/model_list.c \
 	src/pc/levelend.c \
 	src/pc/audiosong.c \
 	src/pc/boxhud.c \

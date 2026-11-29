@@ -108,10 +108,8 @@ static void DisconnectController(SDL_JoystickID instance_id) {
 
 #define BROWSE_PREVIOUS_KEY SDL_SCANCODE_F9  /* player 1's model's animations (standin.h) */
 #define BROWSE_NEXT_KEY     SDL_SCANCODE_F10
-#define BROWSE_MODEL_PREVIOUS_KEY SDL_SCANCODE_F7 /* player 1's model, through the launcher's list */
-#define BROWSE_MODEL_NEXT_KEY     SDL_SCANCODE_F8
 
-/* f9 and f10 step player 1's model through its animations, f7 and f8 through the launcher's models; 0 for any other key */
+/* f9 and f10 step player 1's model through its animations; 0 for any other key */
 static int BrowseKey(SDL_KeyboardEvent *key) {
   if (key->keysym.scancode == BROWSE_NEXT_KEY) {
     if (!key->repeat) { StandInBrowse(1); }
@@ -119,14 +117,6 @@ static int BrowseKey(SDL_KeyboardEvent *key) {
   }
   if (key->keysym.scancode == BROWSE_PREVIOUS_KEY) {
     if (!key->repeat) { StandInBrowse(-1); }
-    return 1;
-  }
-  if (key->keysym.scancode == BROWSE_MODEL_NEXT_KEY) {
-    StandInBrowseModel(1);
-    return 1;
-  }
-  if (key->keysym.scancode == BROWSE_MODEL_PREVIOUS_KEY) {
-    StandInBrowseModel(-1);
     return 1;
   }
   return 0;
