@@ -816,3 +816,24 @@ UTEST(standin, mutant_n_brio_runs_and_stands_at_full_size_otherwise) {
   }
 }
 
+UTEST(standin, a_characters_animations_are_every_one_its_moves_name_each_once) {
+  char names[STANDIN_CHARACTER_ANIMS_MAX][STANDIN_NAME_LENGTH+1];
+
+  ASSERT_EQ(3, StandInCharacterAnims("Pin1G", names)); /* PiG3V idle and spin, PiG2V run, PiF2V the rest */
+  ASSERT_STREQ("PiG3V", names[0]);
+  ASSERT_STREQ("PiG2V", names[1]);
+  ASSERT_STREQ("PiF2V", names[2]);
+}
+
+UTEST(standin, a_characters_animations_are_named_without_their_frames) {
+  char names[STANDIN_CHARACTER_ANIMS_MAX][STANDIN_NAME_LENGTH+1];
+
+  ASSERT_EQ(1, StandInCharacterAnims("CS1BG", names)); /* CS1BV:0-10 and CS1BV:10-0 */
+  ASSERT_STREQ("CS1BV", names[0]);
+}
+
+UTEST(standin, a_model_with_no_table_has_no_animations_named) {
+  char names[STANDIN_CHARACTER_ANIMS_MAX][STANDIN_NAME_LENGTH+1];
+
+  ASSERT_EQ(0, StandInCharacterAnims("WD10G", names));
+}

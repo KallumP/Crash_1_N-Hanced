@@ -588,3 +588,4 @@ int StandInTimedMove(const char *model, int move) {
   return move;
 }
 
+int StandInCharacterAnims(const char *model, char names[][STANDIN_NAME_LENGTH+1]) { return 0; }
