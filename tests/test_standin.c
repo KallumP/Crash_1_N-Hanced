@@ -1298,11 +1298,11 @@ UTEST(standin, stormy_ascents_lab_assistant_is_drawn_at_80_percent) {
   ASSERT_EQ(80, StandInModelSize("LW1EG"));
 }
 
-UTEST(standin, the_toxic_waste_worker_looks_around_crouches_to_jump_and_throws_a_barrel_to_spin) {
-  ASSERT_STREQ("FaS1V", StandInCharacterAnim("Fat1G", STANDIN_MOVE_IDLE, 0));
-  ASSERT_STREQ("FaS1V", StandInCharacterAnim("Fat1G", STANDIN_MOVE_RUN, 0));
-  ASSERT_STREQ("FaS3V", StandInCharacterAnim("Fat1G", STANDIN_MOVE_JUMP, 0));
-  ASSERT_STREQ("FaS2V", StandInCharacterAnim("Fat1G", STANDIN_MOVE_SPIN, 0));
+UTEST(standin, the_toxic_waste_worker_holds_a_barrel_low_still_whatever_crash_does) {
+  int move;
+
+  for (move=STANDIN_MOVE_IDLE;move<=STANDIN_MOVE_DEATH;move++)
+    ASSERT_STREQ("FaS2V:0-0", StandInCharacterAnim("Fat1G", move, 0));
 }
 
 UTEST(standin, the_toxic_waste_worker_is_drawn_at_70_percent) {
