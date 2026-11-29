@@ -1021,3 +1021,39 @@ UTEST(standin, a_nearer_partnered_vertex_counts_more_in_where_a_vertex_with_no_p
   StandInRetargetFrame(Mesh(strip), Mesh(other_strip), 6, pose, from, retargeted);
   ASSERT_PLACED(retargeted, 30, 200, 211, 200); /* 20 by 1/25, against still by 3/100 */
 }
+
+UTEST(standin, ripper_roo_stretches_up_tall_walks_and_spins) {
+  ASSERT_STREQ("RS1nV", StandInCharacterAnim("RS1nG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("RS2nV", StandInCharacterAnim("RS1nG", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("RS3nV", StandInCharacterAnim("RS1nG", STANDIN_MOVE_SPIN, 0));
+  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("RS1nG", STANDIN_MOVE_JUMP, 0));
+  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("RS1nG", STANDIN_MOVE_FALL, 0));
+  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("RS1nG", STANDIN_MOVE_DEATH, 0));
+}
+
+static uint32_t standing_words[(sizeof(svtx_frame) + 2*sizeof(svtx_vertex) + 3) / 4];
+static svtx_frame *standing = (svtx_frame*)standing_words;
+
+UTEST(standin, a_frame_that_would_go_below_the_standing_poses_feet_is_lifted_onto_them) {
+  TwoVertexFrame(standing, 138, 20, 90); /* feet at 30 */
+  TwoVertexFrame(stand_in_frame, 128, 10, 90); /* lowest at 10 */
+  ASSERT_EQ(128 + 20, StandInAboveFloorY(stand_in_frame, standing));
+}
+
+UTEST(standin, a_frame_above_the_standing_poses_feet_stays_where_it_is) {
+  TwoVertexFrame(standing, 138, 20, 90);
+  TwoVertexFrame(stand_in_frame, 128, 40, 90);
+  ASSERT_EQ(128, StandInAboveFloorY(stand_in_frame, standing));
+}
+
+UTEST(standin, ripper_roo_is_kept_above_the_floor_as_his_idle_stretches_his_feet_down) {
+  ASSERT_TRUE(StandInKeptAboveFloor("RS1nG"));
+}
+
+UTEST(standin, a_character_whose_arms_swing_below_its_feet_isnt_kept_above_the_floor) {
+  ASSERT_FALSE(StandInKeptAboveFloor("KS1xG"));
+}
+
+UTEST(standin, ripper_roo_is_drawn_at_70_percent) {
+  ASSERT_EQ(70, StandInModelSize("RS1nG"));
+}

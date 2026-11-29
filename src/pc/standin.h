@@ -53,6 +53,8 @@ extern entry *StandInClosedModel(entry *model, const svtx_frame *frame);
 #define STANDIN_CRASH_SCALE  4800
 
 extern int32_t StandInFloorY(const svtx_frame *model, int32_t model_scale);
+extern int32_t StandInAboveFloorY(const svtx_frame *frame, const svtx_frame *standing);
+extern int StandInKeptAboveFloor(const char *model);
 extern gool_sprite_anim *StandInSpriteAnim(uint8_t *anims, size_t size, int idx);
 extern int StandInModelAnims(uint8_t *pages, size_t size, eid_t model, eid_t *anims, int most);
 
