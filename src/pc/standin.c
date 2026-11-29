@@ -618,10 +618,10 @@ static const character_moves characters[] = {
   /* the river plant: it sways open, standing and moving, and snaps shut and opens to spin */
   { "RV1fG", { { "RV1fV" }, { "RV1fV" }, { 0 }, { 0 }, { "RV2fV", "RV4fV" } } },
   /* crates: each loops its own animation whatever crash does (the bounce, arrow and iron ! ones; the tnt crate's
-     countdown, a model a number) */
-  { "BT10G", { { "BT10V", "BT20V", "BT30V", "BT40V" }, { "BT10V", "BT20V", "BT30V", "BT40V" },
-    { "BT10V", "BT20V", "BT30V", "BT40V" }, { "BT10V", "BT20V", "BT30V", "BT40V" },
-    { "BT10V", "BT20V", "BT30V", "BT40V" }, { "BT10V", "BT20V", "BT30V", "BT40V" } } },
+     countdown, a model a number: 3, 2, 1) */
+  { "BT10G", { { "BT10V", "BT40V", "BT30V", "BT20V" }, { "BT10V", "BT40V", "BT30V", "BT20V" },
+    { "BT10V", "BT40V", "BT30V", "BT20V" }, { "BT10V", "BT40V", "BT30V", "BT20V" },
+    { "BT10V", "BT40V", "BT30V", "BT20V" }, { "BT10V", "BT40V", "BT30V", "BT20V" } } },
   { "BF10G", { { "BF10V" }, { "BF10V" }, { "BF10V" }, { "BF10V" }, { "BF10V" }, { "BF10V" } } },
   { "BS10G", { { "BS10V" }, { "BS10V" }, { "BS10V" }, { "BS10V" }, { "BS10V" }, { "BS10V" } } },
   { "BA10G", { { "BA10V" }, { "BA10V" }, { "BA10V" }, { "BA10V" }, { "BA10V" }, { "BA10V" } } },
