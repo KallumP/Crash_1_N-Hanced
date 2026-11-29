@@ -1057,3 +1057,10 @@ UTEST(standin, a_character_whose_arms_swing_below_its_feet_isnt_kept_above_the_f
 UTEST(standin, ripper_roo_is_drawn_at_70_percent) {
   ASSERT_EQ(70, StandInModelSize("RS1nG"));
 }
+
+UTEST(standin, the_river_plant_sways_open_and_snaps_shut_to_spin) {
+  ASSERT_STREQ("RV1fV", StandInCharacterAnim("RV1fG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("RV1fV", StandInCharacterAnim("RV1fG", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("RV2fV", StandInCharacterAnim("RV1fG", STANDIN_MOVE_SPIN, 0));
+  ASSERT_STREQ("RV4fV", StandInCharacterAnim("RV1fG", STANDIN_MOVE_SPIN, 1));
+}
