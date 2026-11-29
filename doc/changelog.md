@@ -10,6 +10,7 @@
 
 ### Fixed
 
+- the game no longer sometimes stays at 30 frames a second for a whole run after a slow start
 - the game no longer sometimes runs slowly or stays at 30 frames a second: it waits on the graphics card far less each frame
 
 ## 2026-11-28
