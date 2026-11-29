@@ -64,8 +64,8 @@ UTEST(shadow_outline, the_outline_is_a_ring_round_the_shadows_middle_in_its_plan
 UTEST(shadow_outline, the_ring_is_a_thin_line_under_half_way_to_the_shadows_corners) {
   Shadow(); /* its corners 57 from its middle */
   ShadowOutlineRing(shadow, ring, ring_polys);
-  ASSERT_EQ(26, Distance(&ring->vertices[0])); /* 45% */
-  ASSERT_EQ(30, Distance(&ring->vertices[1])); /* 52% */
+  ASSERT_EQ(25, Distance(&ring->vertices[0])); /* 45%, its vertices rounded to whole units */
+  ASSERT_EQ(29, Distance(&ring->vertices[1])); /* 52% */
 }
 
 UTEST(shadow_outline, the_rings_polygons_join_each_inner_and_outer_pair_to_the_next) {

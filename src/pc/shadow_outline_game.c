@@ -37,7 +37,7 @@ static svtx_frame *Ring(const svtx_frame *shadow, int32_t scale) {
   return ring;
 }
 
-/* the outline of a shadow (obj, drawn as svtx's frame_idx), if it's outlined: a yellow ring round it */
+/* the outline of a shadow (obj, drawn as svtx's frame_idx), if it's outlined: a faint yellow ring round it */
 void ShadowOutlineDraw(entry *svtx, int frame_idx, void *ot, gool_object *obj) {
   svtx_frame *shadow;
   entry *model;

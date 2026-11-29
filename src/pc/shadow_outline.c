@@ -5,10 +5,9 @@
 #include <SDL2/SDL.h>
 #include "shadow_outline.h"
 
-/* whether a shadow (an object of code's) is outlined: a player's, with the setting on, as he's off the floor */
+/* whether a shadow (an object of code's) is outlined: a player's, with the setting on */
 int ShadowOutlined(int setting_on, const char *code, int of_player) {
-  int on_floor = 0;
-  return setting_on && of_player && !on_floor && strcmp(code, SHADOW_OUTLINE_CODE) == 0;
+  return setting_on && of_player && strcmp(code, SHADOW_OUTLINE_CODE) == 0;
 }
 
 static void Corners(tgeo_polygon *poly, int a, int b, int c) {
@@ -64,7 +63,8 @@ void ShadowOutlineRing(const svtx_frame *shadow, svtx_frame *ring, tgeo_polygon 
   }
 }
 
-/* the ring's model: its polygons, at the shadow's scale, all one flat yellow, seen from both sides */
+/* the ring's model: its polygons, at the shadow's scale, all one faint yellow added to the floor, seen from both
+   sides */
 void ShadowOutlineHeader(tgeo_header *header, int32_t scale) {
   memset(header, 0, sizeof(tgeo_header) + sizeof(tgeo_texinfo));
   header->poly_count = SHADOW_OUTLINE_RING_POLYS;
@@ -74,4 +74,5 @@ void ShadowOutlineHeader(tgeo_header *header, int32_t scale) {
   header->texinfos[0].g = SHADOW_OUTLINE_G;
   header->texinfos[0].b = SHADOW_OUTLINE_B;
   header->texinfos[0].no_cull = 1;
+  header->texinfos[0].semi_trans = SHADOW_OUTLINE_BLEND;
 }
