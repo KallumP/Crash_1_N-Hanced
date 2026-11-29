@@ -449,6 +449,8 @@ static const character_moves characters[] = {
     { "KH1xV" }, { "KS3xV" }, { "KS3xV" }, { "KS6xV" }, { "KS3xV" } } },
   /* papu papu: his fight's staff slams (not ChA1V, their lead-in from rest: ChA3V ends where it does, so the loop
      replayed it), then his walk and spin from his other models; still otherwise */
+  /* ripper roo: he stretches up tall, hops along and spins */
+  { "RS1nG", { { "RS1nV" }, { "RS2nV" }, { 0 }, { 0 }, { "RS3nV" } } },
   { "Che1G", {
     { "ChA2V", "ChA4V", "ChA3V" }, { "ChI5V" }, { 0 }, { 0 }, { "ChH3V" } } },
   { "BM1rG", { /* mutant n. brio: he runs; otherwise he stands upright (BM8rV's start: the others bend him over) */
