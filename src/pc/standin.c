@@ -496,10 +496,10 @@ static const character_moves characters[] = {
   { "Ls1FG", { { "LW3FV" }, { "LW1FV" }, { 0 }, { 0 }, { "LW2FV" } } },
   /* stormy ascent's lab assistant: he juggles his test tubes, standing and running, and throws one to spin */
   { "LW1EG", { { "LW2EV" }, { "LW2EV" }, { 0 }, { 0 }, { "LW1EV" } } },
-  /* the toxic waste worker, a torso (he throws barrels from behind a wall): he holds a barrel low, still, whatever
-     crash does (the start of his throw, before he bends over) */
-  { "Fat1G", { { "FaS2V:0-0" }, { "FaS2V:0-0" }, { "FaS2V:0-0" }, { "FaS2V:0-0" }, { "FaS2V:0-0" },
-    { "FaS2V:0-0" } } },
+  /* the toxic waste worker, a torso (he throws barrels from behind a wall): he holds a barrel in front of him, still,
+     whatever crash does (his throw, as he lifts it, most upright) */
+  { "Fat1G", { { "FaS2V:15-15" }, { "FaS2V:15-15" }, { "FaS2V:15-15" }, { "FaS2V:15-15" },
+    { "FaS2V:15-15" }, { "FaS2V:15-15" } } },
   /* the gunman, a robe without legs: he twirls his guns, standing and gliding, and raises them to spin */
   { "SlimG", { { "SliSV" }, { "SliSV" }, { 0 }, { 0 }, { "SliLV" } } },
   /* the crab: it scuttles, and raises its claws to spin */
