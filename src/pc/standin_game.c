@@ -177,11 +177,17 @@ static void PointFrames(entry *anim, nsd_pte *pte) {
     ((svtx_frame*)anim->items[i])->tgeo = (eid_t)pte;
 }
 
-/* the entry an animation drawn with model finds it by: the chosen model's, or another of the character's, read now if need be */
-static nsd_pte *ModelPte(stand_in *s, eid_t model, uint8_t *pages, size_t size) {
+/*
+ * the entry an animation drawn with frame's model finds it by: the chosen model's, or another of the character's,
+ * read now if need be, and closed like the chosen one (the tnt crate's numbers have no back)
+ */
+static nsd_pte *ModelPte(stand_in *s, const svtx_frame *frame, uint8_t *pages, size_t size) {
   other_model *other;
+  entry *closed;
+  eid_t model;
   int i;
 
+  model = frame->tgeo;
   if (model == s->model->eid) { return &s->pte; }
   for (i=0;i<s->other_count;i++) {
     if (s->others[i].model->eid == model) { return &s->others[i].pte; }
@@ -189,6 +195,10 @@ static nsd_pte *ModelPte(stand_in *s, eid_t model, uint8_t *pages, size_t size) 
   if (s->other_count == OTHER_MODELS_MAX) { return 0; }
   other = &s->others[s->other_count];
   if (!(other->model = BorrowEntry(pages, size, model))) { return 0; }
+  if ((closed = StandInClosedModel(other->model, frame))) {
+    free(other->model);
+    other->model = closed;
+  }
   ReadPagesOf(s, other->model, pages, size);
   s->other_count++;
   return &other->pte;
@@ -249,7 +259,7 @@ static void ReadCharacterAnims(stand_in *s, uint8_t *pages, size_t size) {
     BorrowItemsToPointers(anim);
     if (FirstFrame(anim)->tgeo != s->model->eid && Retargeted(s, anim, pages, size)) {
       pte = &s->pte;
-    } else if (!(pte = ModelPte(s, FirstFrame(anim)->tgeo, pages, size))) {
+    } else if (!(pte = ModelPte(s, FirstFrame(anim), pages, size))) {
       free(anim);
       continue;
     }
