@@ -82,3 +82,48 @@ UTEST(tex, a_regions_cache_slot_is_in_the_table) {
   t.offs_y = 31;
   ASSERT_LT(TextureRegionHash(&t), 0x8000u);
 }
+
+static rect2 Rect(int x, int y, int w, int h) {
+  rect2 r;
+
+  r.x = x; r.y = y; r.w = w; r.h = h;
+  return r;
+}
+
+static dim2 Atlas(void) {
+  dim2 d;
+
+  d.w = 256; d.h = 128;
+  return d;
+}
+
+UTEST(tex, an_atlas_first_changed_is_changed_where_the_change_is) {
+  rect2 area = TextureChangedArea(Rect(0, 0, 0, 0), 0, Rect(10, 20, 30, 40), Atlas());
+
+  ASSERT_EQ(10, area.x);
+  ASSERT_EQ(20, area.y);
+  ASSERT_EQ(30u, area.w);
+  ASSERT_EQ(40u, area.h);
+}
+
+UTEST(tex, an_atlas_changed_twice_is_changed_over_both) {
+  rect2 area = TextureChangedArea(Rect(10, 20, 30, 40), 1, Rect(100, 5, 10, 10), Atlas());
+
+  ASSERT_EQ(10, area.x);
+  ASSERT_EQ(5, area.y);
+  ASSERT_EQ(100u, area.w);
+  ASSERT_EQ(55u, area.h);
+}
+
+UTEST(tex, a_change_past_the_atlas_is_cut_to_it) {
+  rect2 area = TextureChangedArea(Rect(0, 0, 0, 0), 0, Rect(240, 100, 64, 64), Atlas());
+
+  ASSERT_EQ(16u, area.w);
+  ASSERT_EQ(28u, area.h);
+}
+
+UTEST(tex, a_change_wholly_past_the_atlas_changes_nothing) {
+  rect2 area = TextureChangedArea(Rect(0, 0, 0, 0), 0, Rect(300, 0, 16, 16), Atlas());
+
+  ASSERT_EQ(0u, area.w);
+}
