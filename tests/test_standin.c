@@ -1525,7 +1525,7 @@ UTEST(standin, the_camera_robot_plays_its_animation_standing_and_moving) {
   ASSERT_STREQ("Psr5V", StandInCharacterAnim("Psr5G", STANDIN_MOVE_RUN, 0));
 }
 
-UTEST(standin, the_camera_robot_turns_round_once_every_4_seconds) {
+UTEST(standin, the_camera_robot_turns_round_about_once_a_second) {
   ASSERT_EQ(0, StandInSpinTurn("Psr5G", 0));
   ASSERT_EQ(0x400, StandInSpinTurn("Psr5G", STANDIN_SPIN_FRAMES/4)); /* a quarter turn */
   ASSERT_EQ(0, StandInSpinTurn("Psr5G", STANDIN_SPIN_FRAMES));

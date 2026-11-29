@@ -421,7 +421,7 @@ int32_t StandInSpriteFloatY(const char *code) {
   return 0;
 }
 
-/* models turning round as they're drawn: the camera robot, as its object turns it in its levels */
+/* models turning round as they're drawn, round and round: the camera robot, as its object turns it in its levels */
 static const char *spinning[] = { "Psr5G" };
 
 /* how far round a model is turned frame frames in (0x1000 a full turn) */
