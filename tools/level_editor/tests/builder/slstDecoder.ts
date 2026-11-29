@@ -57,6 +57,23 @@ function copyRun(remove: NodeReader, add: NodeReader, at: number, sourceLength: 
   return run <= 0 ? 1 : run;
 }
 
+const SLST_WIDE_CHANGE = 3; // a custom level's wide change (src/pc/slst_wide.h)
+
+// SlstWideApply in src/pc/slst_wide.c: the ids at one side's places taken out, the other side's put in at theirs
+function wideDecode(words: number[], source: number[], forward: boolean): number[] {
+  const removeCount = words[0];
+  const pairs = (start: number, count: number) => Array.from({ length: count }, (_, k) => [words[start + 2 * k], words[start + 2 * k + 1]]);
+  const removes = pairs(1, removeCount);
+  const adds = pairs(2 + 2 * removeCount, words[1 + 2 * removeCount]);
+  const [taken, put] = forward ? [removes, adds] : [adds, removes];
+  const takenPlaces = new Set(taken.map(([place]) => place));
+  const result = source.filter((_, place) => !takenPlaces.has(place));
+  for (const [place, id] of put) {
+    result.splice(place, 0, id);
+  }
+  return result;
+}
+
 // SlstUpdate on source (a list of poly ids): a full list is copied, a change
 // applied forward (SlstDecodeForward) or backward (SlstDecodeBackward). the
 // changes here have no swaps
@@ -64,6 +81,9 @@ export function slstDecode(item: Buffer, source: number[], forward: boolean): nu
   const { length, type, words } = slstWords(item);
   if (!(type & 1)) {
     return words;
+  }
+  if (type === SLST_WIDE_CHANGE) {
+    return wideDecode(words, source, forward);
   }
   const [split, swaps] = words;
   if (swaps !== length) {

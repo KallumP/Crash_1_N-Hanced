@@ -94,12 +94,17 @@ describe("sort lists", () => {
     expect(Number(line.split(/\s+/)[2])).toBe(POLY_IDS_MAX);
   });
 
-  test("a change at the end of a full list fits its node", () => {
-    // a remove node holds the first place + 1 in 12 bits, and the run's length above them
-    const full = range(0, POLY_IDS_MAX);
-    const node = slstWords(slstChange(full, full.slice(0, -1))).words[2]; // the first remove node, after split and swaps
-    expect(node & 0xfff).toBe(full.length);
-    expect(node >> 12).toBe(0);
+  test("a change is a wide change, its places in 16 bits", () => {
+    expect(slstWords(slstChange([1, 2], [2, 3])).type).toBe(3);
+  });
+
+  test("a change reaches places past 4095", () => {
+    // the game's own changes give a place in 12 bits; a custom level's lists go past it
+    const full = range(0, 6000);
+    const after = [...full.slice(0, 5000), 99999 & 0x7fff, ...full.slice(5000, -1)];
+    const item = slstChange(full, after);
+    expect(slstDecode(item, full, true)).toEqual(after);
+    expect(slstDecode(item, after, false)).toEqual(full);
   });
 
   test("a zone's list takes in the next zone's meshes", () => {
