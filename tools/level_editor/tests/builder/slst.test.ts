@@ -90,6 +90,18 @@ describe("sort lists", () => {
     expect(ids.filter((id) => id >> 12 === 0).length).toBeLessThan(4000); // not all of the farthest
   });
 
+  test("a sort list cut to fit a page reaches as far all along the path", () => {
+    // 4000 polygons just ahead of the camera and 16000 far beyond them, more than a page holds: each list keeps
+    // those within the same distance of its camera, not the nearest so many (which would cut at the same far
+    // polygon, reaching further as the camera moves), so the level is drawn as far ahead everywhere
+    const worlds = [range(30000, 34000), ...range(0, 4).map((world) => range(world * 4000, (world + 1) * 4000))];
+    const zOf = (id: number) => worlds[id >> 12][id & 0xfff];
+    const cameras = range(40000, 34900, -500);
+    const lists = slstWalk(slstItems(worlds, cameras, 500, 50));
+    const farthest = lists.map((list, index) => cameras[index] - Math.min(...list.map(zOf)));
+    expect(Math.max(...farthest) - Math.min(...farthest)).toBeLessThanOrEqual(4);
+  });
+
   test("a sort list too big for a page lists fewer polygons, still more than 4095", () => {
     // two full lists of POLY_IDS_MAX ids (the first and last) take 64KB, more than a page
     const worlds = [0, 1, 2, 3, 4].map((world) => Array(4000).fill(world * 100));
