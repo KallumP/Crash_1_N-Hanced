@@ -60,6 +60,8 @@ SRC =	src/ns.c \
 	src/pc/savepoint_game.c \
 	src/pc/cardicon_game.c \
 	src/pc/gfx/tex.c \
+	src/pc/gfx/texcopy.c \
+	src/pc/gfx/uvmap.c \
 	src/pc/gfx/soft.c \
 	src/pc/gfx/gl.c \
 	src/pc/sound/util.c \
