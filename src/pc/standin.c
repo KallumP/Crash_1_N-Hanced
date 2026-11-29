@@ -384,6 +384,10 @@ static const char *kept_above_floor[] = {
   "Ba1sG", "Ba1wG", /* the bats: their wings beat below them */
 };
 
+int32_t StandInFloatY(const char *model, int32_t model_scale) {
+  return 0;
+}
+
 int StandInKeptAboveFloor(const char *model) {
   size_t i;
 

@@ -1433,3 +1433,11 @@ UTEST(standin, the_checkpoint_bounce_arrow_and_iron_switch_crates_loop_their_ani
       ASSERT_STREQ(crates[i][1], StandInCharacterAnim(crates[i][0], move, 0));
   }
 }
+
+UTEST(standin, aku_aku_floats_55_percent_of_crashs_height_above_the_floor) {
+  ASSERT_EQ(179, StandInFloatY("WD10G", 2400)); /* 163 * 4800 * 55% in his units, at a scale of 2400 */
+}
+
+UTEST(standin, a_character_on_its_feet_doesnt_float) {
+  ASSERT_EQ(0, StandInFloatY("Che1G", 2400));
+}
