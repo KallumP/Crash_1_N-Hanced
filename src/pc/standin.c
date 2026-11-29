@@ -618,3 +618,7 @@ int StandInCharacterAnims(const char *model, char names[][STANDIN_NAME_LENGTH+1]
   }
   return count;
 }
+
+int StandInMeshShift(standin_mesh to, standin_mesh from, int *shift) {
+  return 0;
+}

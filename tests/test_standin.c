@@ -858,3 +858,84 @@ UTEST(standin, papu_papu_walks_and_spins_with_his_other_models_animations) {
   ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("Che1G", STANDIN_MOVE_FALL, 0));
   ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("Che1G", STANDIN_MOVE_DEATH, 0));
 }
+
+/* a mesh of triangles numbered irregularly, so that only one shift of its vertex numbers matches it */
+#define STRIP_TRIS 10
+
+static const int strip_corners[STRIP_TRIS][3] = {
+  { 0, 4, 9 }, { 9, 4, 1 }, { 1, 7, 12 }, { 12, 7, 3 }, { 3, 10, 0 },
+  { 0, 10, 5 }, { 5, 13, 2 }, { 2, 13, 8 }, { 8, 11, 6 }, { 6, 11, 14 }
+};
+
+static tgeo_polygon strip[STRIP_TRIS], other_strip[STRIP_TRIS];
+
+static void Tri(tgeo_polygon *poly, int a, int b, int c) {
+  memset(poly, 0, sizeof(*poly));
+  poly->a_idx = a*sizeof(svtx_vertex);
+  poly->b_idx = b*sizeof(svtx_vertex);
+  poly->c_idx = c*sizeof(svtx_vertex);
+}
+
+static void Strip(tgeo_polygon *polys, int first) {
+  int i;
+
+  for (i=0;i<STRIP_TRIS;i++)
+    Tri(&polys[i], first+strip_corners[i][0], first+strip_corners[i][1], first+strip_corners[i][2]);
+}
+
+static standin_mesh Mesh(tgeo_polygon *polys) {
+  standin_mesh mesh;
+
+  mesh.polys = polys;
+  mesh.count = STRIP_TRIS;
+  return mesh;
+}
+
+UTEST(standin, a_mesh_renumbered_is_found_by_the_shift_between_its_vertex_numbers) {
+  int shift;
+
+  Strip(strip, 6);
+  Strip(other_strip, 0);
+  ASSERT_TRUE(StandInMeshShift(Mesh(strip), Mesh(other_strip), &shift));
+  ASSERT_EQ(6, shift);
+  ASSERT_TRUE(StandInMeshShift(Mesh(other_strip), Mesh(strip), &shift));
+  ASSERT_EQ(-6, shift);
+}
+
+UTEST(standin, a_meshs_triangles_match_whichever_corner_they_start_from) {
+  int shift;
+
+  Strip(strip, 6);
+  Strip(other_strip, 0);
+  Tri(&other_strip[4], 10, 0, 3);
+  ASSERT_TRUE(StandInMeshShift(Mesh(strip), Mesh(other_strip), &shift));
+  ASSERT_EQ(6, shift);
+}
+
+UTEST(standin, a_mesh_is_found_with_a_patch_of_its_own_in_one_triangle_of_ten) {
+  int shift;
+
+  Strip(strip, 6);
+  Strip(other_strip, 0);
+  Tri(&strip[9], 12, 17, 30);
+  ASSERT_TRUE(StandInMeshShift(Mesh(strip), Mesh(other_strip), &shift));
+  ASSERT_EQ(6, shift);
+}
+
+UTEST(standin, a_mesh_sharing_fewer_than_nine_triangles_in_ten_isnt_found) {
+  int shift;
+
+  Strip(strip, 6);
+  Strip(other_strip, 0);
+  Tri(&strip[8], 14, 17, 30);
+  Tri(&strip[9], 12, 17, 31);
+  ASSERT_FALSE(StandInMeshShift(Mesh(strip), Mesh(other_strip), &shift));
+}
+
+UTEST(standin, a_mesh_shifted_further_than_the_most_isnt_found) {
+  int shift;
+
+  Strip(strip, STANDIN_SHIFT_MAX+1);
+  Strip(other_strip, 0);
+  ASSERT_FALSE(StandInMeshShift(Mesh(strip), Mesh(other_strip), &shift));
+}

@@ -75,6 +75,18 @@ extern const char *StandInCharacterAnim(const char *model, int move, int step);
 #define STANDIN_CHARACTER_ANIMS_MAX (STANDIN_MOVE_COUNT * STANDIN_RUN_MAX)
 
 extern int StandInCharacterAnims(const char *model, char names[][STANDIN_NAME_LENGTH+1]);
+
+/* two models of one mesh, numbered apart (papu papu's walk's model is his other ones' with its first 6
+   vertices taken out, and its back patched its own way): an animation of one can be drawn on the other */
+typedef struct {
+  const tgeo_polygon *polys;
+  int count;
+} standin_mesh;
+
+#define STANDIN_SHIFT_MAX 16
+
+extern int StandInMeshShift(standin_mesh to, standin_mesh from, int *shift);
+
 extern void StandInAnimName(const char *anim, char name[STANDIN_NAME_LENGTH+1]);
 extern int StandInAnimFrames(const char *anim, int count, int *first, int *step);
 extern int StandInTimedMove(const char *model, int move);
