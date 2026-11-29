@@ -830,3 +830,10 @@ int StandInRetargetFrame(standin_mesh to, standin_mesh from, int shift, const sv
   }
   return 1;
 }
+
+/* the animation after (step 1) or before (step -1) current, of count, wrapping round */
+int StandInBrowseStep(int current, int step, int count) {
+  if (count <= 0) { return STANDIN_NOT_BROWSING; }
+  if (current == STANDIN_NOT_BROWSING) { return step > 0 ? 0 : count - 1; }
+  return (current + step + count) % count;
+}

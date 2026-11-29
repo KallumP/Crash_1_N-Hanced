@@ -21,6 +21,7 @@
 #include "pc/card_game.h"
 #include "pc/fps.h"
 #include "pc/fullscreen.h"
+#include "pc/standin.h"
 
 #define WINDOW_WIDTH  1024
 #define WINDOW_HEIGHT 768
@@ -105,12 +106,29 @@ static void DisconnectController(SDL_JoystickID instance_id) {
   GamepadDisconnect(instance_id);
 }
 
+#define BROWSE_PREVIOUS_KEY SDL_SCANCODE_F9  /* player 1's model's animations (standin.h) */
+#define BROWSE_NEXT_KEY     SDL_SCANCODE_F10
+
+/* f9 and f10 step player 1's model through its animations; 0 for any other key */
+static int BrowseKey(SDL_KeyboardEvent *key) {
+  if (key->keysym.scancode == BROWSE_NEXT_KEY) {
+    if (!key->repeat) { StandInBrowse(1); }
+    return 1;
+  }
+  if (key->keysym.scancode == BROWSE_PREVIOUS_KEY) {
+    if (!key->repeat) { StandInBrowse(-1); }
+    return 1;
+  }
+  return 0;
+}
+
 /* a key going down; a fullscreen toggle (alt+enter, f11) isn't the game's, so enter doesn't press start */
 static void PressKey(SDL_KeyboardEvent *key) {
   if (IsFullscreenToggle(key->keysym.scancode, key->keysym.mod)) {
     if (!key->repeat) { ToggleFullscreen(); }
     return;
   }
+  if (BrowseKey(key)) { return; }
   keys[key->keysym.scancode] = 1;
 }
 
