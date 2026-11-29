@@ -29,7 +29,7 @@ typedef struct {
 } preview_tri;
 
 extern int PreviewTriangles(const tgeo_header *header, const tgeo_polygon *polys, const svtx_frame *frame,
-  preview_tri *tris, int most);
+  int coloured, preview_tri *tris, int most);
 
 /* the model's middle and its biggest side, to fit it in a preview */
 typedef struct {

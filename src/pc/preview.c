@@ -66,7 +66,7 @@ static void Triangle(const tgeo_header *header, const tgeo_polygon *poly, const 
 
 /* a frame of a model as up to most triangles, one a polygon; how many */
 int PreviewTriangles(const tgeo_header *header, const tgeo_polygon *polys, const svtx_frame *frame,
-  preview_tri *tris, int most) {
+  int coloured, preview_tri *tris, int most) {
   int i, count;
 
   count = (int)header->poly_count < most ? (int)header->poly_count : most;

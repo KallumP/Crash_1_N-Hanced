@@ -167,7 +167,8 @@ static int Triangulate(svtx_frame *frame) {
     preview.tris = (preview_tri*)malloc(header->poly_count * sizeof(preview_tri));
     preview.tri_room = preview.tris ? (int)header->poly_count : 0;
   }
-  preview.tri_count = PreviewTriangles(header, (tgeo_polygon*)model->items[1], frame, preview.tris, preview.tri_room);
+  preview.tri_count = PreviewTriangles(header, (tgeo_polygon*)model->items[1], frame, 0, preview.tris,
+    preview.tri_room);
   return preview.tri_count > 0;
 }
 

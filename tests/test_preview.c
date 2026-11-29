@@ -56,7 +56,7 @@ UTEST(preview, a_models_frame_is_a_triangle_for_each_polygon_where_its_vertices_
   preview_tri tris[2];
 
   Model();
-  ASSERT_EQ(2, PreviewTriangles(header, polys, frame, tris, 2));
+  ASSERT_EQ(2, PreviewTriangles(header, polys, frame, 0, tris, 2));
   ASSERT_EQ(10.0f, tris[0].pos[0][0]); /* the frame 10 across, its vertex at 0 */
   ASSERT_EQ(0.0f, tris[0].pos[0][1]);
   ASSERT_EQ(-10.0f, tris[0].pos[0][2]);
@@ -70,7 +70,7 @@ UTEST(preview, a_flat_shaded_untextured_polygon_is_its_colour_all_over) {
   int k;
 
   Model();
-  PreviewTriangles(header, polys, frame, tris, 2);
+  PreviewTriangles(header, polys, frame, 0, tris, 2);
   ASSERT_FALSE(tris[0].textured);
   for (k=0;k<3;k++) {
     ASSERT_EQ(10, tris[0].rgb[k][0]);
@@ -83,7 +83,7 @@ UTEST(preview, a_lit_polygon_facing_the_light_is_its_full_colour) {
   preview_tri tris[2];
 
   Model();
-  PreviewTriangles(header, polys, frame, tris, 2);
+  PreviewTriangles(header, polys, frame, 0, tris, 2);
   ASSERT_EQ(128, tris[1].rgb[0][0]);
 }
 
@@ -91,7 +91,7 @@ UTEST(preview, a_textured_polygon_has_its_regions_corners_in_its_page_and_its_pa
   preview_tri tris[2];
 
   Model();
-  PreviewTriangles(header, polys, frame, tris, 2);
+  PreviewTriangles(header, polys, frame, 0, tris, 2);
   ASSERT_TRUE(tris[1].textured);
   ASSERT_EQ(136.0f, tris[1].uv[0][0]); /* (32 * 1 + 2) * 4 pixels a 16-bit word, at 8 bits */
   ASSERT_EQ(12.0f, tris[1].uv[0][1]); /* 3 * 4 */
@@ -108,7 +108,7 @@ UTEST(preview, no_more_triangles_than_room_is_made_for) {
   preview_tri tris[1];
 
   Model();
-  ASSERT_EQ(1, PreviewTriangles(header, polys, frame, tris, 1));
+  ASSERT_EQ(1, PreviewTriangles(header, polys, frame, 0, tris, 1));
 }
 
 /* a triangle 10 across and 20 up from 0, 0, 0 */
@@ -155,4 +155,18 @@ UTEST(preview, a_view_leans_the_model_down_to_show_its_top) {
   ASSERT_NEAR(-0.45f, out[0], 0.001f);
   ASSERT_NEAR(0.0f, out[1], 0.001f);
   ASSERT_NEAR(0.9f, out[2], 0.001f);
+}
+
+UTEST(preview, a_coloured_frames_corners_are_their_vertices_colours_tinted_by_their_polygons) {
+  preview_tri tris[2];
+
+  Model();
+  header->texinfos[0].r = 64; header->texinfos[0].g = 64; header->texinfos[0].b = 64; /* half */
+  frame->vertices[0].normal_x = (int8_t)200; /* a coloured frame's vertices have colours where normals would be */
+  frame->vertices[0].normal_y = 100;
+  frame->vertices[0].normal_z = 50;
+  PreviewTriangles(header, polys, frame, 1, tris, 2);
+  ASSERT_EQ(100, tris[0].rgb[0][0]);
+  ASSERT_EQ(50, tris[0].rgb[0][1]);
+  ASSERT_EQ(25, tris[0].rgb[0][2]);
 }
