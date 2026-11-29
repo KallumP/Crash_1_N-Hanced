@@ -396,7 +396,7 @@ static void SetOnFloor(stand_in *s) {
   header = (tgeo_header*)((uint8_t*)s->model + s->model->item_offsets[0]);
   scale = header->scale_y * StandInModelSize(NSEIDToString(s->model->eid)) / 100;
   pose = StandingPose(s);
-  up = StandInFloorY(pose, scale) - pose->y;
+  up = StandInFloorY(pose, scale) - pose->y + StandInFloatY(NSEIDToString(s->model->eid), scale);
   ShiftFrames(s->anim, up);
   for (i=0;i<s->anim_count;i++)
     ShiftFrames(s->anims[i], up);

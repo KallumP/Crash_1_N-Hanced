@@ -384,7 +384,25 @@ static const char *kept_above_floor[] = {
   "Ba1sG", "Ba1wG", /* the bats: their wings beat below them */
 };
 
+/* characters floating above the floor, by a percentage of crash's height: aku aku, by crash's head */
+typedef struct {
+  const char *model;
+  int percent;
+} model_float;
+
+static const model_float model_floats[] = {
+  { "WD10G", 55 },
+};
+
+/* how far a model floats above the floor, in its units at model_scale */
 int32_t StandInFloatY(const char *model, int32_t model_scale) {
+  size_t i;
+
+  for (i=0;i<sizeof(model_floats)/sizeof(model_floats[0]);i++) {
+    if (SDL_strcmp(model_floats[i].model, model) == 0) {
+      return (int32_t)RoundedDiv((int64_t)STANDIN_CRASH_HEIGHT * STANDIN_CRASH_SCALE * model_floats[i].percent, 100LL * model_scale);
+    }
+  }
   return 0;
 }
 

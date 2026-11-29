@@ -51,6 +51,7 @@ extern entry *StandInClosedModel(entry *model, const svtx_frame *frame);
    but a stand-in stands at this whatever he does: following those sank it as he ran */
 #define STANDIN_CRASH_FEET_Y -1
 #define STANDIN_CRASH_SCALE  4800
+#define STANDIN_CRASH_HEIGHT 163 /* his standing height, in his model's units */
 
 extern int32_t StandInFloorY(const svtx_frame *model, int32_t model_scale);
 extern int32_t StandInAboveFloorY(const svtx_frame *frame, const svtx_frame *standing);
