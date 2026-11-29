@@ -1057,3 +1057,9 @@ UTEST(standin, a_character_whose_arms_swing_below_its_feet_isnt_kept_above_the_f
 UTEST(standin, ripper_roo_is_drawn_at_70_percent) {
   ASSERT_EQ(70, StandInModelSize("RS1nG"));
 }
+
+UTEST(standin, the_lizard_crouches_and_leaps_along) {
+  ASSERT_STREQ("LizgV:0-0", StandInCharacterAnim("LizgG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("LizgV", StandInCharacterAnim("LizgG", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("LizgV:10-30", StandInCharacterAnim("LizgG", STANDIN_MOVE_JUMP, 0));
+}
