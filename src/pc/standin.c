@@ -373,7 +373,10 @@ int32_t StandInAboveFloorY(const svtx_frame *frame, const svtx_frame *standing) 
 
 /* characters whose frames are each kept above the floor: ripper roo's idle stretches his feet 70 below where it
    starts. not every character: koala kong's run swings an arm below his feet, so lifting it bobbed him */
-static const char *kept_above_floor[] = { "RS1nG" };
+static const char *kept_above_floor[] = {
+  "RS1nG",
+  "Ba1sG", "Ba1wG", /* the bats: their wings beat below them */
+};
 
 int StandInKeptAboveFloor(const char *model) {
   size_t i;
@@ -473,6 +476,9 @@ static const character_moves characters[] = {
      replayed it), then his walk and spin from his other models; still otherwise */
   /* ripper roo: he stretches up tall, hops along and spins */
   { "RS1nG", { { "RS1nV" }, { "RS2nV" }, { 0 }, { 0 }, { "RS3nV" } } },
+  /* the bats: they flap, standing and flying along */
+  { "Ba1sG", { { "Ba1sV" }, { "Ba1sV" } } },
+  { "Ba1wG", { { "Ba1wV" }, { "Ba1wV" } } },
   { "Che1G", {
     { "ChA2V", "ChA4V", "ChA3V" }, { "ChI5V" }, { 0 }, { 0 }, { "ChH3V" } } },
   { "BM1rG", { /* mutant n. brio: he runs; otherwise he stands upright (BM8rV's start: the others bend him over) */
