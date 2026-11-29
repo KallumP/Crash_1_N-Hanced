@@ -1524,3 +1524,38 @@ UTEST(standin, the_camera_robot_plays_its_animation_standing_and_moving) {
   ASSERT_STREQ("Psr5V", StandInCharacterAnim("Psr5G", STANDIN_MOVE_IDLE, 0));
   ASSERT_STREQ("Psr5V", StandInCharacterAnim("Psr5G", STANDIN_MOVE_RUN, 0));
 }
+
+UTEST(standin, the_camera_robot_turns_round_about_once_a_second) {
+  standin_spin spin;
+
+  spin = StandInSpin("Psr5G", STANDIN_SPIN_FRAMES/4);
+  ASSERT_EQ(0x400, spin.round); /* a quarter turn */
+  ASSERT_EQ(0, StandInSpin("Psr5G", STANDIN_SPIN_FRAMES).round);
+}
+
+UTEST(standin, the_camera_robot_tumbles_end_over_end_as_it_turns_round) {
+  ASSERT_EQ(0x400, StandInSpin("Psr5G", STANDIN_TUMBLE_FRAMES/4).over);
+  ASSERT_EQ(0, StandInSpin("Psr5G", STANDIN_TUMBLE_FRAMES).over);
+}
+
+UTEST(standin, the_camera_robot_rolls_too_as_it_turns_and_tumbles) {
+  ASSERT_EQ(0x400, StandInSpin("Psr5G", STANDIN_ROLL_FRAMES/4).roll);
+  ASSERT_EQ(0, StandInSpin("Psr5G", STANDIN_ROLL_FRAMES).roll);
+}
+
+UTEST(standin, a_model_that_doesnt_spin_faces_the_way_crash_does) {
+  standin_spin spin;
+
+  spin = StandInSpin("PRE1G", STANDIN_SPIN_FRAMES/4);
+  ASSERT_EQ(0, spin.round);
+  ASSERT_EQ(0, spin.over);
+}
+
+UTEST(standin, a_spinning_model_turns_about_its_standing_poses_middle) {
+  Walker(1, 0); /* y 40 to 110 */
+  ASSERT_EQ(75, StandInMiddleY(walker));
+}
+
+UTEST(standin, a_spinning_model_is_lifted_half_its_height_and_30_percent_of_crashs_above_the_floor) {
+  ASSERT_EQ(35*2400/STANDIN_WORLD_UNIT + 58680, StandInSpinLiftY(35, 2400)); /* 163 * 4800 * 30% / 4 world units */
+}

@@ -421,6 +421,60 @@ int32_t StandInSpriteFloatY(const char *code) {
   return 0;
 }
 
+/* models turning round, tumbling end over end and rolling as they're drawn: the camera robot, as its object turns it in its
+   levels */
+static const char *spinning[] = { "Psr5G" };
+
+static uint32_t TurnedBy(uint32_t frame, uint32_t frames) {
+  return (frame % frames) * 4 * STANDIN_QUARTER_TURN / frames;
+}
+
+int StandInSpins(const char *model) {
+  size_t i;
+
+  for (i=0;i<sizeof(spinning)/sizeof(spinning[0]);i++) {
+    if (SDL_strcmp(spinning[i], model) == 0) { return 1; }
+  }
+  return 0;
+}
+
+/* how far round, over and side over side a model is turned frame frames in */
+standin_spin StandInSpin(const char *model, uint32_t frame) {
+  standin_spin spin;
+
+  spin.round = spin.over = spin.roll = 0;
+  if (!StandInSpins(model)) { return spin; }
+  spin.round = TurnedBy(frame, STANDIN_SPIN_FRAMES);
+  spin.over = TurnedBy(frame, STANDIN_TUMBLE_FRAMES);
+  spin.roll = TurnedBy(frame, STANDIN_ROLL_FRAMES);
+  return spin;
+}
+
+static void Absolute(const svtx_frame *frame, int idx, int32_t at[3]);
+
+/* the height of the middle of a pose, from its lowest point to its highest */
+int32_t StandInMiddleY(const svtx_frame *pose) {
+  int32_t at[3], low, high;
+  int v;
+
+  if (!pose->length) { return pose->y; }
+  low = INT32_MAX;
+  high = INT32_MIN;
+  for (v=0;v<(int)pose->length;v++) {
+    Absolute(pose, v, at);
+    low = SDL_min(low, at[1]);
+    high = SDL_max(high, at[1]);
+  }
+  return (low + high) / 2;
+}
+
+/* how far a spinning model, turning about its middle, is lifted when drawn, in world units: clear of the floor by
+   half its height (half_height of its units at model_scale), and floating 30% of crash's height above it */
+int32_t StandInSpinLiftY(int32_t half_height, int32_t model_scale) {
+  return half_height * model_scale / STANDIN_WORLD_UNIT
+    + STANDIN_CRASH_HEIGHT * STANDIN_CRASH_SCALE * 30 / (100 * STANDIN_WORLD_UNIT);
+}
+
 /* how far a model is bobbed up (or down) frame frames in, in world units */
 int32_t StandInBobY(const char *model, uint32_t frame) {
   double height;
@@ -445,8 +499,6 @@ int32_t StandInFloatY(const char *model, int32_t model_scale) {
   }
   return 0;
 }
-
-static void Absolute(const svtx_frame *frame, int idx, int32_t at[3]);
 
 /* models drawn to one side of their middle: the spit roast hog turns on a spit off to its side */
 static const char *centred[] = { "NS1hG" };
