@@ -1234,8 +1234,8 @@ UTEST(standin, tawna_and_crash_stand_still_and_his_legs_walk_with_a_walk_built_f
   ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("Ta1VG", STANDIN_MOVE_SPIN, 0));
 }
 
-UTEST(standin, tawna_and_crash_are_turned_a_quarter_to_face_the_way_crash_does) {
-  ASSERT_EQ((uint32_t)STANDIN_QUARTER_TURN, StandInModelTurn("Ta1VG"));
+UTEST(standin, tawna_and_crash_are_turned_three_quarters_to_face_the_way_crash_does) {
+  ASSERT_EQ((uint32_t)3*STANDIN_QUARTER_TURN, StandInModelTurn("Ta1VG"));
 }
 
 UTEST(standin, tawna_and_crash_are_drawn_at_65_percent_so_crash_is_his_own_size) {
