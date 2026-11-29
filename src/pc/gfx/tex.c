@@ -319,8 +319,7 @@ static int TextureNew(texinfo *texinfo, fvec (*uvs)[4]) {
   }
   texid = TextureData(tpage, rect, clut,
     texinfo->color_mode, texinfo->semi_trans);
-  hash = texinfo->color_mode<<12|texinfo->segment<<10
-        |texinfo->offs_x<<5|texinfo->offs_y;
+  hash = TextureRegionHash(texinfo);
   table = cache.table[atlas->tpage_id];
   for (i=hash;i<hash+TEX_CACHE_BUCKETSIZE;i++) {
     entry = &table[i%0x8000];
@@ -420,8 +419,7 @@ static int TextureLookup(texinfo *texinfo, fvec(*uvs)[4]) {
 
   idx = TexturePageIdx((entry_ref*)&texinfo->tpage);
   if (idx == -1) { return -1; }
-  hash = texinfo->color_mode<<12|texinfo->segment<<10
-        |texinfo->offs_x<<5|texinfo->offs_y;
+  hash = TextureRegionHash(texinfo);
   table = cache.table[idx];
   for (i=hash;i<hash+TEX_CACHE_BUCKETSIZE;i++) {
     entry = &table[i%0x8000];
