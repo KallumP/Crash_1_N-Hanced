@@ -794,3 +794,14 @@ UTEST(standin, n_brios_other_moves_are_still) {
   for (move=STANDIN_MOVE_IDLE+1;move<STANDIN_MOVE_COUNT;move++)
     ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("BS1rG", move, 0));
 }
+
+UTEST(standin, mutant_n_brio_runs_and_is_still_otherwise) {
+  int move;
+
+  ASSERT_STREQ("BM7rV", StandInCharacterAnim("BM1rG", STANDIN_MOVE_RUN, 0));
+  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("BM1rG", STANDIN_MOVE_RUN, 1));
+  for (move=0;move<STANDIN_MOVE_COUNT;move++) {
+    if (move != STANDIN_MOVE_RUN)
+      ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("BM1rG", move, 0));
+  }
+}
