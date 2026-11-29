@@ -1153,3 +1153,7 @@ UTEST(standin, an_animation_from_the_games_files_isnt_built) {
 UTEST(standin, tawna_is_turned_a_quarter_as_she_faces_the_side) {
   ASSERT_EQ((uint32_t)STANDIN_QUARTER_TURN, StandInModelTurn("Ta1BG"));
 }
+
+UTEST(standin, tawna_is_drawn_at_80_percent) {
+  ASSERT_EQ(80, StandInModelSize("Ta1BG"));
+}
