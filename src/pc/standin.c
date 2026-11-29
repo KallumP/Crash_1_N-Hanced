@@ -374,6 +374,10 @@ int32_t StandInAboveFloorY(const svtx_frame *frame, const svtx_frame *standing) 
 /* characters whose frames are each kept above the floor: ripper roo's idle stretches his feet 70 below where it
    starts. not every character: koala kong's run swings an arm below his feet, so lifting it bobbed him */
 static const char *kept_above_floor[] = { "RS1nG", "Na1iG" }; /* and the shield native's walk dips 9 */
+static const char *kept_above_floor[] = {
+  "RS1nG",
+  "SlimG", /* the gunman: raising his guns sits him 23 lower */
+};
 
 int StandInKeptAboveFloor(const char *model) {
   size_t i;
@@ -490,6 +494,8 @@ static const character_moves characters[] = {
   /* the toxic waste worker, a torso (he throws barrels from behind a wall): he looks around, crouches to jump, and
      throws a barrel to spin */
   { "Fat1G", { { "FaS1V" }, { "FaS1V" }, { "FaS3V" }, { 0 }, { "FaS2V" } } },
+  /* the gunman, a robe without legs: he twirls his guns, standing and gliding, and raises them to spin */
+  { "SlimG", { { "SliSV" }, { "SliSV" }, { 0 }, { 0 }, { "SliLV" } } },
   { "Che1G", {
     { "ChA2V", "ChA4V", "ChA3V" }, { "ChI5V" }, { 0 }, { 0 }, { "ChH3V" } } },
   { "BM1rG", { /* mutant n. brio: he runs; otherwise he stands upright (BM8rV's start: the others bend him over) */
@@ -559,6 +565,7 @@ static const model_size model_sizes[] = {
   { "LW1EG", 80 }, /* stormy ascent's lab assistant: 1.6 times crash's height */
   { "Ls1FG", 80 }, /* the lab assistant: 1.6 times crash's height */
   { "Fat1G", 70 }, /* the toxic waste worker: 1.4 times crash's height, and broad */
+  { "SlimG", 80 }, /* the gunman: 1.56 times crash's height */
   { "RS1nG", 70 }, /* ripper roo: 1.7 times crash's height, stretched up */
   { "Ta1BG", 80 }, /* tawna, in the bonus rounds: 1.6 times crash's height */
 };

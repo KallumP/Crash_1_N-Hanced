@@ -1259,4 +1259,16 @@ UTEST(standin, the_toxic_waste_worker_looks_around_crouches_to_jump_and_throws_a
 
 UTEST(standin, the_toxic_waste_worker_is_drawn_at_70_percent) {
   ASSERT_EQ(70, StandInModelSize("Fat1G"));
+UTEST(standin, the_gunman_twirls_his_guns_and_raises_them_to_spin) {
+  ASSERT_STREQ("SliSV", StandInCharacterAnim("SlimG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("SliSV", StandInCharacterAnim("SlimG", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("SliLV", StandInCharacterAnim("SlimG", STANDIN_MOVE_SPIN, 0));
+}
+
+UTEST(standin, the_gunman_is_kept_above_the_floor_as_raising_his_guns_sits_him_lower) {
+  ASSERT_TRUE(StandInKeptAboveFloor("SlimG"));
+}
+
+UTEST(standin, the_gunman_is_drawn_at_80_percent) {
+  ASSERT_EQ(80, StandInModelSize("SlimG"));
 }
