@@ -778,3 +778,19 @@ UTEST(standin, a_move_with_animations_of_its_own_is_timed_as_itself) {
   ASSERT_EQ(STANDIN_MOVE_SPIN, StandInTimedMove("KS1xG", STANDIN_MOVE_SPIN));
   ASSERT_EQ(STANDIN_MOVE_IDLE, StandInTimedMove("KS1xG", STANDIN_MOVE_IDLE));
 }
+
+UTEST(standin, n_brios_idle_is_his_fights_opening) {
+  static const char *idle[] = { "BP1rV", "BP2rV", "BL1rV", "BL2rV", "BL3rV" };
+  int i;
+
+  for (i=0;i<5;i++)
+    ASSERT_STREQ(idle[i], StandInCharacterAnim("BS1rG", STANDIN_MOVE_IDLE, i));
+  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("BS1rG", STANDIN_MOVE_IDLE, 5));
+}
+
+UTEST(standin, n_brios_other_moves_are_still) {
+  int move;
+
+  for (move=STANDIN_MOVE_IDLE+1;move<STANDIN_MOVE_COUNT;move++)
+    ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("BS1rG", move, 0));
+}
