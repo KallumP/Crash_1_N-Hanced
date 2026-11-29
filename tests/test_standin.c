@@ -1227,13 +1227,15 @@ UTEST(standin, a_built_walks_legs_swing_from_no_lower_than_where_its_thighs_join
   ASSERT_EQ(120, AbsoluteZ(footed_walked, 5)); /* 40 below the crotch, swung 30 degrees: 20 ahead */
 }
 
-UTEST(standin, tawna_and_crash_run_together_and_he_punches_the_air) {
-  ASSERT_STREQ("Ta1VV", StandInCharacterAnim("Ta1VG", STANDIN_MOVE_IDLE, 0));
-  ASSERT_STREQ("Ta1VV", StandInCharacterAnim("Ta1VG", STANDIN_MOVE_RUN, 0));
-  ASSERT_STREQ("Ta2VV", StandInCharacterAnim("Ta1VG", STANDIN_MOVE_JUMP, 0));
-  ASSERT_STREQ("Ta3VV", StandInCharacterAnim("Ta1VG", STANDIN_MOVE_FALL, 0));
-  ASSERT_STREQ("Ta2VV", StandInCharacterAnim("Ta1VG", STANDIN_MOVE_SPIN, 0));
-  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("Ta1VG", STANDIN_MOVE_DEATH, 0));
+UTEST(standin, tawna_and_crash_stand_still_and_his_legs_walk_with_a_walk_built_from_the_pose) {
+  ASSERT_STREQ("Ta1VV:0-0", StandInCharacterAnim("Ta1VG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("TcWkV", StandInCharacterAnim("Ta1VG", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("Ta1VV:0-0", StandInBuiltWalkPose("TcWkV"));
+  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("Ta1VG", STANDIN_MOVE_SPIN, 0));
+}
+
+UTEST(standin, tawna_and_crash_are_turned_a_quarter_to_face_the_way_crash_does) {
+  ASSERT_EQ((uint32_t)STANDIN_QUARTER_TURN, StandInModelTurn("Ta1VG"));
 }
 
 UTEST(standin, tawna_and_crash_are_drawn_at_65_percent_so_crash_is_his_own_size) {
