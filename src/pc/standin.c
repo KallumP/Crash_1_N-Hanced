@@ -586,5 +586,24 @@ int StandInTimedMove(const char *model, int move) {
   return move;
 }
 
-int32_t StandInAnimFloor(svtx_frame *const *frames, int count) { return 0; }
-int32_t StandInFloorShift(int32_t crash_floor, int32_t model_scale) { return 0; }
+/*
+ * where crash's feet are in an animation: its lowest point across all its frames, as the game
+ * draws each of his animations at its own height (standing about -1, running -51)
+ */
+int32_t StandInAnimFloor(svtx_frame *const *frames, int count) {
+  int32_t floor, low;
+  int i;
+
+  floor = 0;
+  for (i=0;i<count;i++) {
+    low = frames[i]->y - 128 + LowestY(frames[i]);
+    if (i == 0 || low < floor) { floor = low; }
+  }
+  return floor;
+}
+
+/* how far a stand-in set on crash's feet (STANDIN_CRASH_FEET_Y) moves up, in its own units, for a floor of crash's */
+int32_t StandInFloorShift(int32_t crash_floor, int32_t model_scale) {
+  if (!model_scale) { return 0; }
+  return (int32_t)RoundedDiv((int64_t)(crash_floor - STANDIN_CRASH_FEET_Y) * STANDIN_CRASH_SCALE, model_scale);
+}
