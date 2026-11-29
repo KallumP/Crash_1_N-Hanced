@@ -264,7 +264,7 @@ static void DrawTriangle(const preview_tri *tri, uint32_t turn) {
     if (texture)
       glTexCoord2f(tri->uv[k][0] / texture->width, tri->uv[k][1] / PREVIEW_PAGE_HEIGHT);
     glColor4ub(tri->rgb[k][0], tri->rgb[k][1], tri->rgb[k][2], 255);
-    PreviewViewPoint(&preview.view, tri->pos[k], turn, 0, at);
+    PreviewViewPoint(&preview.view, tri->pos[k], turn, PREVIEW_LEAN, at);
     glVertex3f(at[0], at[1], at[2]);
   }
   glEnd();

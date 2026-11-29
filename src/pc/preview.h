@@ -38,6 +38,7 @@ typedef struct {
 } preview_view;
 
 #define PREVIEW_FILL 1.8f /* the biggest side fitted to this, of a preview 2 across (-1 to 1) */
+#define PREVIEW_LEAN 0xC0 /* a preview leans its model down this far (of 0x1000), to show a crate's top */
 
 extern preview_view PreviewFit(const preview_tri *tris, int count);
 extern void PreviewViewPoint(const preview_view *view, const float pos[3], uint32_t turn, uint32_t lean, float out[3]);

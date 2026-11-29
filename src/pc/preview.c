@@ -100,8 +100,12 @@ preview_view PreviewFit(const preview_tri *tris, int count) {
   return view;
 }
 
+static float Radians(uint32_t angle) {
+  return (float)(angle & 0xFFF) * 2 * 3.14159265f / 0x1000;
+}
+
 /* a corner in the preview: about the model's middle, fitted (PREVIEW_FILL), turned upright as the game turns models
-   (0x1000 a full turn) */
+   (0x1000 a full turn), then leant (its top towards the viewer, along z) */
 void PreviewViewPoint(const preview_view *view, const float pos[3], uint32_t turn, uint32_t lean, float out[3]) {
   float scale, x, y, z, angle, c, s;
 
@@ -109,10 +113,14 @@ void PreviewViewPoint(const preview_view *view, const float pos[3], uint32_t tur
   x = (pos[0] - view->middle[0]) * scale;
   y = (pos[1] - view->middle[1]) * scale;
   z = (pos[2] - view->middle[2]) * scale;
-  angle = (float)(turn & 0xFFF) * 2 * 3.14159265f / 0x1000;
+  angle = Radians(turn);
   c = SDL_cosf(angle);
   s = SDL_sinf(angle);
   out[0] = x*c + z*s;
-  out[1] = y;
-  out[2] = z*c - x*s;
+  z = z*c - x*s;
+  angle = Radians(lean);
+  c = SDL_cosf(angle);
+  s = SDL_sinf(angle);
+  out[1] = y*c - z*s;
+  out[2] = y*s + z*c;
 }
