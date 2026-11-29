@@ -16,12 +16,12 @@ Change the settings in the [launcher](launcher.md#settings). They're kept in `se
 | Setting | Default | What it does |
 |---|---|---|
 | `box_display` | `on` | Show how many of the level's boxes Crash has broken at the top of the screen, such as `12/49`. It slides in with the lives and wumpa counters when triangle shows them, not each time a box breaks. Levels without a box gem (bosses, bonus rounds) show only the number broken. |
+| `shadow_outline` | `off` | Outline a player's shadow in yellow, to show where he'll land. |
 | `skip_splash_screens` | `on` | Go straight to the main menu, skipping the Sony, Universal and Naughty Dog screens. |
 | `skip_loading_screen` | `off` | Don't show each level's loading screen while it loads. |
 | `loading_screen_min_ms` | `1000` | Keep the loading screen up for at least this many milliseconds (up to `60000`), as levels load much faster than from the PS1's CD. `0` shows it only while loading. |
 | `fix_model_draw_order` | `on` | Draw 3D models in front of or behind each other by their actual depth, so a crate can't be drawn over Crash in front of it. `off` keeps the original game's order. |
 | `spin_ledge_jump` | `on` | Let Crash jump for a moment after a spin carries him off a ledge (such as one he landed on mid-spin), as he can after walking off one. `off` keeps the original game, where he can't jump until the spin ends. |
-| `shadow_outline` | `off` | Outline a player's shadow in yellow while he's in the air, to show where he'll land. |
 | `speed_display` | `off` | Show how fast Crash is moving in the top right corner. |
 | `spin_display` | `off` | Show how many spins Crash has left in the top right corner, and the seconds until the next comes back. He holds up to 5, and each comes back 2 seconds after it's used. |
 

@@ -231,6 +231,8 @@ static void DrawGameAdjustmentFields(void) {
   DrawFieldGroupTitle("Game adjustments");
   DrawOnOff("Box counter", &settings.box_display,
     "Show the level's boxes count (eg 12/49) in the in-game hud");
+  DrawOnOff("Shadow outline", &settings.shadow_outline,
+    "Outline a player's shadow in yellow, to show where he'll land.");
   DrawOnOff("Skip splash screens", &settings.skip_splash_screens,
     "Go straight to the main menu when the game starts.");
   DrawOnOff("Skip loading screen", &settings.skip_loading_screen,
@@ -242,8 +244,6 @@ static void DrawGameAdjustmentFields(void) {
     "Draw 3D models in front of or behind each other by their actual depth.");
   DrawOnOff("Fix spinning + jumping off a ledge", &settings.spin_ledge_jump,
     "In the original, once a spin carries Crash off a ledge (such as one he landed on mid-spin), he can't jump until the spin ends. This lets him jump for a moment after leaving the ledge, as he can when walking off one.");
-  DrawOnOff("Shadow outline", &settings.shadow_outline,
-    "Outline a player's shadow in yellow while he's in the air, to show where he'll land.");
   DrawOnOff("Speed display", &settings.speed_display,
     "Show how fast Crash is moving in the top right corner.");
   DrawOnOff("Spin display", &settings.spin_display,
