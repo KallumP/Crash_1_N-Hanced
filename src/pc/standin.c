@@ -617,7 +617,11 @@ static const character_moves characters[] = {
   { "PRS1G", { { "PRSSV" }, { "PRSSV" } } },
   /* the river plant: it sways open, standing and moving, and snaps shut and opens to spin */
   { "RV1fG", { { "RV1fV" }, { "RV1fV" }, { 0 }, { 0 }, { "RV2fV", "RV4fV" } } },
-  /* crates: each loops its own animation whatever crash does (the bounce, arrow and iron ! ones) */
+  /* crates: each loops its own animation whatever crash does (the bounce, arrow and iron ! ones; the tnt crate's
+     countdown, a model a number) */
+  { "BT10G", { { "BT10V", "BT20V", "BT30V", "BT40V" }, { "BT10V", "BT20V", "BT30V", "BT40V" },
+    { "BT10V", "BT20V", "BT30V", "BT40V" }, { "BT10V", "BT20V", "BT30V", "BT40V" },
+    { "BT10V", "BT20V", "BT30V", "BT40V" }, { "BT10V", "BT20V", "BT30V", "BT40V" } } },
   { "BF10G", { { "BF10V" }, { "BF10V" }, { "BF10V" }, { "BF10V" }, { "BF10V" }, { "BF10V" } } },
   { "BS10G", { { "BS10V" }, { "BS10V" }, { "BS10V" }, { "BS10V" }, { "BS10V" }, { "BS10V" } } },
   { "BA10G", { { "BA10V" }, { "BA10V" }, { "BA10V" }, { "BA10V" }, { "BA10V" }, { "BA10V" } } },
@@ -696,8 +700,19 @@ static const model_size model_sizes[] = {
   { "Ta1BG", 80 }, /* tawna, in the bonus rounds: 1.6 times crash's height */
 };
 
+/* models whose animations play slower than a frame each game frame: game frames to each of their frames */
+static const model_size model_paces[] = {
+  { "BT10G", 30 }, /* the tnt crate: its countdown, a number a second as in the game */
+};
+
+/* game frames to each frame of a model's animations */
 int StandInModelPace(const char *model) {
-  return 0;
+  size_t i;
+
+  for (i=0;i<sizeof(model_paces)/sizeof(model_paces[0]);i++) {
+    if (SDL_strcmp(model_paces[i].model, model) == 0) { return model_paces[i].percent; }
+  }
+  return 1;
 }
 
 /* the size a model is drawn at, as a percentage of its own */

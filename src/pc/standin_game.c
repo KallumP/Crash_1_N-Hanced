@@ -636,7 +636,7 @@ static entry *ShownAnim(stand_in *s, entry *crash_anim, int crash_frame, svtx_fr
   if ((length = MoveRun(s, move, run, firsts, steps, counts))) {
     SDL_strlcpy(model, NSEIDToString(s->model->eid), sizeof(model));
     at = StandInMoveFrame(StandInTimedMove(model, move), crash_frame, crash_anim->item_count, counts, length,
-      frames_elapsed, &step);
+      frames_elapsed / StandInModelPace(model), &step);
     *frame = (svtx_frame*)run[step]->items[firsts[step] + steps[step]*at];
     return run[step];
   }
