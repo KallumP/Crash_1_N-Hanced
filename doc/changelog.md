@@ -4,6 +4,7 @@
 
 ### Added
 
+- custom levels draw much further ahead: rebuild a level to see it
 - a Shadow outline setting, on by default: a faint yellow ring round a player's shadow, to show where he'll land
 - the launcher's customization popup shows the picked model under its tabs, turning and playing its standing animation
 
