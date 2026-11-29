@@ -1080,7 +1080,7 @@ UTEST(standin, a_model_with_no_animations_isnt_browsed) {
 /* a model to walk: a body up high (vertices 0-2); two legs from the knee down (3-5, 6-8), pieces of their own, each
    with its knee at 60 and its toe 20 below on the floor at 40, and 4 ahead of its knee (toes forward, along z, or
    back); and its hips (9-11) above them, a waist at 90, above its hips (at 80, a shin's length above the knees), and
-   the bottom of a thigh at 62, above the first leg's knee */
+   the top of a thigh at 76, just below its hip, over the first leg's knee */
 #define WALKER_VERTICES 12
 #define WALKER_WORDS ((sizeof(svtx_frame) + WALKER_VERTICES*sizeof(svtx_vertex) + 3) / 4)
 
@@ -1097,7 +1097,7 @@ static standin_mesh Walker(int legs, int toes) {
   Place(walker, 0, 100, 100, 100); Place(walker, 1, 110, 100, 100); Place(walker, 2, 105, 110, 100);
   Place(walker, 3, 90, 60, 100); Place(walker, 4, 92, 60, 100); Place(walker, 5, 91, 40, 100 + toes);
   Place(walker, 6, 110, 60, 100); Place(walker, 7, 112, 60, 100); Place(walker, 8, 111, 40, 100 + toes);
-  Place(walker, 9, 100, 90, 100); Place(walker, 10, 91, 62, 100); Place(walker, 11, 111, 90, 100);
+  Place(walker, 9, 100, 90, 100); Place(walker, 10, 91, 76, 100); Place(walker, 11, 111, 90, 100);
   Tri(&walker_polys[0], 0, 1, 2);
   Tri(&walker_polys[1], 3, 4, 5);
   Tri(&walker_polys[2], 6, 7, 8);
@@ -1120,9 +1120,9 @@ UTEST(standin, a_quarter_through_a_built_walk_one_whole_leg_swings_forward_from_
   ASSERT_EQ(91, AbsoluteX(walked, 5)); /* not out to the side */
 }
 
-UTEST(standin, a_thigh_swings_with_its_leg) {
+UTEST(standin, a_thigh_swings_whole_with_its_leg_right_up_to_its_hip) {
   ASSERT_TRUE(StandInWalkFrame(Walker(1, 4), walker, STANDIN_WALK_STEPS/4, walked));
-  ASSERT_EQ(109, AbsoluteZ(walked, 10)); /* 18 below its hip: 9 ahead */
+  ASSERT_EQ(102, AbsoluteZ(walked, 10)); /* 4 below its hip, swung the leg's 30 degrees: 2 ahead */
 }
 
 UTEST(standin, the_hips_above_the_legs_stay_as_they_swing) {
