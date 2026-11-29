@@ -16,8 +16,4 @@ void ShadowOutlineScale(vec *scale) {
 }
 
 void ShadowOutlineTint(tgeo_texinfo *info) {
-  info->r = SHADOW_OUTLINE_R;
-  info->g = SHADOW_OUTLINE_G;
-  info->b = SHADOW_OUTLINE_B;
-  info->semi_trans = SHADOW_OUTLINE_BLEND;
 }

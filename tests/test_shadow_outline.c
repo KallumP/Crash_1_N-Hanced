@@ -31,15 +31,15 @@ UTEST(shadow_outline, the_outline_is_the_shadow_a_quarter_bigger_across_the_floo
   ASSERT_EQ(0x1400, scale.z);
 }
 
-UTEST(shadow_outline, the_outline_is_yellow_light_added_to_the_floor) {
+UTEST(shadow_outline, the_outline_takes_the_blue_out_of_the_floor_as_the_shadow_takes_its_colour_leaving_it_yellow) {
   tgeo_texinfo info;
 
   memset(&info, 0, sizeof(info));
   info.r = 0x3F; info.g = 0x3F; info.b = 0x3F;
   info.semi_trans = 2;
   ShadowOutlineTint(&info);
-  ASSERT_EQ(SHADOW_OUTLINE_R, (int)info.r);
-  ASSERT_EQ(SHADOW_OUTLINE_G, (int)info.g);
-  ASSERT_EQ(SHADOW_OUTLINE_B, (int)info.b);
-  ASSERT_EQ(SHADOW_OUTLINE_BLEND, (int)info.semi_trans);
+  ASSERT_EQ(0, (int)info.r);
+  ASSERT_EQ(0, (int)info.g);
+  ASSERT_EQ(SHADOW_OUTLINE_BLUE, (int)info.b);
+  ASSERT_EQ(2, (int)info.semi_trans); /* the shadow's own blend, taken from the floor */
 }
