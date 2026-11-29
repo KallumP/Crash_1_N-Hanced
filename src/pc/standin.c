@@ -380,11 +380,10 @@ static const char *kept_above_floor[] = {
   "Cr19G", /* the crab: raising its claws sits it 39 lower */
   "Tu19G", /* the turtle: its flip dips 15 lower */
   "Mo1fG", /* the monkey: its hop dips 46 lower */
-  "JuB9G", /* the butterfly: its wings beat 83 below its body */
-  "Ba1sG", "Ba1wG", /* the bats: their wings beat below them */
 };
 
-/* characters floating above the floor, by a percentage of crash's height: aku aku, by crash's head */
+/* models floating above the floor (or sunk, below 0), by a percentage of crash's height: aku aku by crash's head,
+   the fliers, and the pickups, as they float in the levels */
 typedef struct {
   const char *model;
   int percent;
@@ -392,7 +391,48 @@ typedef struct {
 
 static const model_float model_floats[] = {
   { "WD10G", 55 },
+  { "JuB9G", 60 }, /* the butterfly */
+  { "Ba1sG", 40 }, { "Ba1wG", 40 }, /* the bats */
+  { "Gc10G", 40 }, { "Ge10G", 40 }, { "Ge20G", 40 }, { "Ge30G", 40 }, { "Ge40G", 40 }, { "Ge50G", 40 },
+  { "Ge60G", 40 }, { "Gk10G", 40 }, /* the gems and the key */
+  { "PRE1G", 50 }, /* the spiked robot, which bobs too */
+  { "KS1xG", -10 }, /* koala kong, sunk: by his standing pose alone, his feet stopped above crash's shadow */
 };
+
+/* models bobbing up and down as they float, by a percentage of crash's height */
+static const model_float model_bobs[] = {
+  { "PRE1G", 8 },
+};
+
+/* sprites floating above the floor, by object, the same way */
+static const model_float sprite_floats[] = {
+  { "FruiC", 60 }, /* the fruit, the extra life and the tokens: drawn about their middle, half in the floor */
+};
+
+/* how far a sprite floats above the floor, in world units (STANDIN_WORLD_UNIT of them to a unit of a model at scale 1) */
+int32_t StandInSpriteFloatY(const char *code) {
+  size_t i;
+
+  for (i=0;i<sizeof(sprite_floats)/sizeof(sprite_floats[0]);i++) {
+    if (SDL_strcmp(sprite_floats[i].model, code) == 0) {
+      return (int32_t)RoundedDiv((int64_t)STANDIN_CRASH_HEIGHT * STANDIN_CRASH_SCALE * sprite_floats[i].percent, 100LL * STANDIN_WORLD_UNIT);
+    }
+  }
+  return 0;
+}
+
+/* how far a model is bobbed up (or down) frame frames in, in world units */
+int32_t StandInBobY(const char *model, uint32_t frame) {
+  double height;
+  size_t i;
+
+  for (i=0;i<sizeof(model_bobs)/sizeof(model_bobs[0]);i++) {
+    if (SDL_strcmp(model_bobs[i].model, model) != 0) { continue; }
+    height = (double)STANDIN_CRASH_HEIGHT * STANDIN_CRASH_SCALE * model_bobs[i].percent / (100.0 * STANDIN_WORLD_UNIT);
+    return (int32_t)SDL_floor(height * SDL_sin(2 * 3.14159265358979323846 * (frame % STANDIN_BOB_FRAMES) / STANDIN_BOB_FRAMES) + 0.5);
+  }
+  return 0;
+}
 
 /* how far a model floats above the floor, in its units at model_scale */
 int32_t StandInFloatY(const char *model, int32_t model_scale) {
@@ -404,6 +444,33 @@ int32_t StandInFloatY(const char *model, int32_t model_scale) {
     }
   }
   return 0;
+}
+
+static void Absolute(const svtx_frame *frame, int idx, int32_t at[3]);
+
+/* models drawn to one side of their middle: the spit roast hog turns on a spit off to its side */
+static const char *centred[] = { "NS1hG" };
+
+/* how far to move a listed model across (dx) and along (dz) to put its standing pose's middle over crash; 0 for one
+   that isn't listed */
+int StandInCentreShift(const char *model, const svtx_frame *pose, int32_t *dx, int32_t *dz) {
+  int32_t at[3], low[2], high[2];
+  size_t i;
+  int v, listed;
+
+  for (listed=0, i=0;i<sizeof(centred)/sizeof(centred[0]);i++)
+    listed = listed || SDL_strcmp(centred[i], model) == 0;
+  if (!listed || !pose->length) { return 0; }
+  low[0] = low[1] = INT32_MAX;
+  high[0] = high[1] = INT32_MIN;
+  for (v=0;v<(int)pose->length;v++) {
+    Absolute(pose, v, at);
+    low[0] = SDL_min(low[0], at[0]); high[0] = SDL_max(high[0], at[0]);
+    low[1] = SDL_min(low[1], at[2]); high[1] = SDL_max(high[1], at[2]);
+  }
+  *dx = -(low[0] + high[0]) / 2;
+  *dz = -(low[1] + high[1]) / 2;
+  return 1;
 }
 
 int StandInKeptAboveFloor(const char *model) {
@@ -510,9 +577,7 @@ static const character_moves characters[] = {
   { "Ta1VG", { { "Ta1VV:0-0" }, { "TcWkV" } } },
   /* the native with a shield: he walks behind it, and swings it aside to spin */
   { "Na1iG", { { "Na1iV:0-0" }, { "Na1iV" }, { 0 }, { 0 }, { "Na2iV" } } },
-  /* the hog wild native: he marches behind his shield, standing and running */
-  { "Na1hG", { { "Na1hV" }, { "Na1hV" } } },
-  /* the village native's spear, poked up from behind a hut: it rises and drops back, standing and running */
+  /* the spit roast hog, turned over a fire behind a hut: it turns, standing and running */
   { "NS1hG", { { "NS1hV", "NS2hV" }, { "NS1hV", "NS2hV" } } },
   /* the lab assistant: he stands, walks, and looks around, arms out, to spin (from his other model, of his mesh) */
   { "Ls1FG", { { "LW3FV" }, { "LW1FV" }, { 0 }, { 0 }, { "LW2FV" } } },
@@ -526,14 +591,16 @@ static const character_moves characters[] = {
   { "SlimG", { { "SliSV" }, { "SliSV" }, { 0 }, { 0 }, { "SliLV" } } },
   /* the crab: it scuttles, and raises its claws to spin */
   { "Cr19G", { { "Cr19V" }, { "Cr19V" }, { 0 }, { 0 }, { "Cr29V:0-0" } } },
-  /* the turtle: it walks, pushes out its spikes to spin, and flips over (on its shell model) to die */
-  { "Tu19G", { { "Tu19V" }, { "Tu19V" }, { 0 }, { 0 }, { "Tu29V" }, { "Tu59V" } } },
+  /* the turtle: it walks, pulls into its shell to jump, pushes out its spikes to spin, and flips over (on its shell
+     model) to die */
+  { "Tu19G", { { "Tu19V" }, { "Tu19V" }, { "Tu29V:3-3" }, { "Tu29V:3-3" }, { "Tu29V" }, { "Tu59V" } } },
   /* the monkey: it knuckles about, hops to jump, and flings its arms out to spin */
   { "Mo1fG", { { "Mo2fV" }, { "Mo2fV" }, { "Mo1fV" }, { 0 }, { "Mo3fV" } } },
   /* the warthog: it gallops, and rears up to spin */
   { "WartG", { { "WarRV:0-0" }, { "WarRV" }, { 0 }, { 0 }, { "WarHV" } } },
-  /* the lizard: it crouches, and leaps along; its jump the leap's time in the air */
-  { "LizgG", { { "LizgV:0-0" }, { "LizgV" }, { "LizgV:10-30" } } },
+  /* the lizard: it crouches, scuttles with its leap's frames on the ground (forward and back, without a seam), and
+     leaps to jump, its jump the leap's time in the air */
+  { "LizgG", { { "LizgV:0-0" }, { "LizgV:40-52", "LizgV:0-8", "LizgV:8-0", "LizgV:52-40" }, { "LizgV:10-30" } } },
   /* the spider: it wiggles its legs, standing and walking */
   { "Sp1sG", { { "Sp1sV" }, { "Sp1sV" } } },
   /* the venus flytrap: it sways, standing and gliding, and lunges to bite to spin */
@@ -548,10 +615,14 @@ static const character_moves characters[] = {
   /* the robots: the spiked one turns its spikes, the other plays its loop, standing and moving */
   { "PRE1G", { { "PREAV" }, { "PREAV" } } },
   { "PRS1G", { { "PRSSV" }, { "PRSSV" } } },
+  { "Psr5G", { { "Psr5V" }, { "Psr5V" } } }, /* the camera robot */
   /* the river plant: it sways open, standing and moving, and snaps shut and opens to spin */
   { "RV1fG", { { "RV1fV" }, { "RV1fV" }, { 0 }, { 0 }, { "RV2fV", "RV4fV" } } },
-  /* crates: each loops its own animation whatever crash does (the checkpoint, bounce, arrow and iron ! ones) */
-  { "BC10G", { { "BC10V" }, { "BC10V" }, { "BC10V" }, { "BC10V" }, { "BC10V" }, { "BC10V" } } },
+  /* crates: each loops its own animation whatever crash does (the bounce, arrow and iron ! ones; the tnt crate's
+     countdown, a model a number: 3, 2, 1) */
+  { "BT10G", { { "BT10V", "BT40V", "BT30V", "BT20V" }, { "BT10V", "BT40V", "BT30V", "BT20V" },
+    { "BT10V", "BT40V", "BT30V", "BT20V" }, { "BT10V", "BT40V", "BT30V", "BT20V" },
+    { "BT10V", "BT40V", "BT30V", "BT20V" }, { "BT10V", "BT40V", "BT30V", "BT20V" } } },
   { "BF10G", { { "BF10V" }, { "BF10V" }, { "BF10V" }, { "BF10V" }, { "BF10V" }, { "BF10V" } } },
   { "BS10G", { { "BS10V" }, { "BS10V" }, { "BS10V" }, { "BS10V" }, { "BS10V" }, { "BS10V" } } },
   { "BA10G", { { "BA10V" }, { "BA10V" }, { "BA10V" }, { "BA10V" }, { "BA10V" }, { "BA10V" } } },
@@ -619,16 +690,45 @@ static const model_size model_sizes[] = {
   { "Che1G", 70 }, /* papu papu: 1.8 times crash's height, and broad */
   { "Ta1VG", 65 }, /* tawna and crash, the ending: 1.55 times crash's height, so crash at his own */
   { "Na1iG", 90 }, /* the native with a shield: 1.33 times crash's height */
-  { "Na1hG", 85 }, /* the hog wild native: 1.5 times crash's height */
-  { "NS1hG", 50 }, /* the village native's spear: 2.2 times crash's height */
+  { "NS1hG", 50 }, /* the spit roast hog: 2.2 times crash's height */
   { "LW1EG", 80 }, /* stormy ascent's lab assistant: 1.6 times crash's height */
   { "Ls1FG", 80 }, /* the lab assistant: 1.6 times crash's height */
   { "Fat1G", 70 }, /* the toxic waste worker: 1.4 times crash's height, and broad */
   { "SlimG", 80 }, /* the gunman: 1.56 times crash's height */
   { "JuB9G", 300 }, /* the butterfly: 0.17 times crash's height */
+  { "GD15G", 40 }, /* the dog (cut from the game): at its own size, bigger than crash */
   { "RS1nG", 70 }, /* ripper roo: 1.7 times crash's height, stretched up */
   { "Ta1BG", 80 }, /* tawna, in the bonus rounds: 1.6 times crash's height */
 };
+
+/* models whose animations play slower than a frame each game frame: game frames to each of their frames */
+static const model_size model_paces[] = {
+  { "BT10G", 30 }, /* the tnt crate: its countdown, a number a second as in the game */
+  { "JuB9G", 2 }, /* the butterfly: a flap every 16 frames, not a blur */
+};
+
+/* game frames to each frame of a model's animations */
+int StandInModelPace(const char *model) {
+  size_t i;
+
+  for (i=0;i<sizeof(model_paces)/sizeof(model_paces[0]);i++) {
+    if (SDL_strcmp(model_paces[i].model, model) == 0) { return model_paces[i].percent; }
+  }
+  return 1;
+}
+
+/* models of a chosen one's mesh drawn with their own anyway, for their textures: the tnt crate's numbers */
+static const char *own_models[] = { "BT20G", "BT30G", "BT40G" };
+
+/* whether a model's animations are drawn with it, not retargeted onto the chosen model's mesh */
+int StandInDrawnWithOwnModel(const char *model) {
+  size_t i;
+
+  for (i=0;i<sizeof(own_models)/sizeof(own_models[0]);i++) {
+    if (SDL_strcmp(own_models[i], model) == 0) { return 1; }
+  }
+  return 0;
+}
 
 /* the size a model is drawn at, as a percentage of its own */
 int StandInModelSize(const char *model) {

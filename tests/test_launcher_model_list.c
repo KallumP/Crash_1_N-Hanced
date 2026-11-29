@@ -47,14 +47,15 @@ UTEST(model_list, a_listed_model_is_named_by_the_list) {
   ASSERT_STREQ("Cortex", Name("CS1BV@34"));
   ASSERT_STREQ("Mutant N. Brio", Name("BM1rV@1b"));
   ASSERT_STREQ("Tawna and Crash", Name("Ta1VV@39"));
-  ASSERT_STREQ("Hog Wild native", Name("Na1hV@11"));
-  ASSERT_STREQ("Village native's spear", Name("NS1hV@11"));
+  ASSERT_STREQ("Spit roast hog", Name("NS1hV@11"));
   ASSERT_STREQ("Lab assistant (Stormy Ascent)", Name("LW1EV@22"));
   ASSERT_STREQ("Butterfly", Name("JuB9V@09"));
   ASSERT_STREQ("Bat", Name("Ba1sV@1c"));
-  ASSERT_STREQ("Iguana", Name("Ig1wV@20"));
+  ASSERT_STREQ("Walking lizard", Name("Ig1wV@20"));
+  ASSERT_STREQ("Dog (cut)", Name("GD15V@06"));
   ASSERT_STREQ("Spiked robot", Name("PREAV@03"));
   ASSERT_STREQ("Robot", Name("PRSSV@03"));
+  ASSERT_STREQ("Camera robot", Name("Psr5V@05"));
   ASSERT_STREQ("River plant", Name("RV1fV@0f"));
   ASSERT_STREQ("Aku Aku crate", Name("BD10V@03"));
 }
@@ -81,7 +82,7 @@ UTEST(model_list, the_headings_are_in_the_order_theyre_listed) {
 
   ASSERT_EQ(5, ModelListHeadings(headings));
   ASSERT_STREQ("Characters", headings[1]);
-  ASSERT_STREQ("Creatures", headings[2]);
+  ASSERT_STREQ("Enemies", headings[2]);
   ASSERT_STREQ("Crates", headings[3]);
   ASSERT_STREQ("Pickups", headings[4]);
 }
@@ -98,6 +99,30 @@ UTEST(model_list, a_model_is_under_its_heading) {
   ASSERT_EQ(1, ModelListHeadingOf(&model, headings, count));
   StandInParseModel("BD10V@09", &model);
   ASSERT_EQ(3, ModelListHeadingOf(&model, headings, count));
+}
+
+UTEST(model_list, bosses_and_characters_share_a_heading_and_enemies_have_their_own) {
+  const char *headings[MODEL_LIST_HEADINGS_MAX];
+  player_model model;
+  int count;
+
+  count = ModelListHeadings(headings);
+  StandInParseModel("Ta1BV@24", &model);
+  ASSERT_EQ(1, ModelListHeadingOf(&model, headings, count));
+  StandInParseModel("Na1iV@12", &model);
+  ASSERT_EQ(2, ModelListHeadingOf(&model, headings, count));
+  StandInParseModel("Cr19V@09", &model);
+  ASSERT_EQ(2, ModelListHeadingOf(&model, headings, count));
+}
+
+UTEST(model_list, aku_aku_is_a_pickup) {
+  const char *headings[MODEL_LIST_HEADINGS_MAX];
+  player_model model;
+  int count;
+
+  count = ModelListHeadings(headings);
+  StandInParseModel("WD10V@03", &model);
+  ASSERT_EQ(4, ModelListHeadingOf(&model, headings, count));
 }
 
 UTEST(model_list, a_model_the_list_hasnt_is_under_no_heading) {

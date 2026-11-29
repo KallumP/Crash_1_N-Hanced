@@ -52,11 +52,16 @@ extern entry *StandInClosedModel(entry *model, const svtx_frame *frame);
 #define STANDIN_CRASH_FEET_Y -1
 #define STANDIN_CRASH_SCALE  4800
 #define STANDIN_CRASH_HEIGHT 163 /* his standing height, in his model's units */
+#define STANDIN_WORLD_UNIT   4   /* a model unit at scale 1 in world units, measured on screen with a floated sprite */
 
 extern int32_t StandInFloorY(const svtx_frame *model, int32_t model_scale);
 extern int32_t StandInAboveFloorY(const svtx_frame *frame, const svtx_frame *standing);
 extern int StandInKeptAboveFloor(const char *model);
+extern int StandInCentreShift(const char *model, const svtx_frame *pose, int32_t *dx, int32_t *dz);
 extern int32_t StandInFloatY(const char *model, int32_t model_scale);
+extern int32_t StandInSpriteFloatY(const char *code);
+#define STANDIN_BOB_FRAMES 64 /* a bob up and down, in frames */
+extern int32_t StandInBobY(const char *model, uint32_t frame);
 extern gool_sprite_anim *StandInSpriteAnim(uint8_t *anims, size_t size, int idx);
 extern int StandInModelAnims(uint8_t *pages, size_t size, eid_t model, eid_t *anims, int most);
 
@@ -108,6 +113,8 @@ extern void StandInAnimName(const char *anim, char name[STANDIN_NAME_LENGTH+1]);
 extern int StandInAnimFrames(const char *anim, int count, int *first, int *step);
 extern int StandInTimedMove(const char *model, int move);
 extern int StandInModelSize(const char *model);
+extern int StandInModelPace(const char *model);
+extern int StandInDrawnWithOwnModel(const char *model);
 
 #define STANDIN_QUARTER_TURN 0x400 /* of a full turn's 0x1000 */
 

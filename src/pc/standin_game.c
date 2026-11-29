@@ -177,11 +177,17 @@ static void PointFrames(entry *anim, nsd_pte *pte) {
     ((svtx_frame*)anim->items[i])->tgeo = (eid_t)pte;
 }
 
-/* the entry an animation drawn with model finds it by: the chosen model's, or another of the character's, read now if need be */
-static nsd_pte *ModelPte(stand_in *s, eid_t model, uint8_t *pages, size_t size) {
+/*
+ * the entry an animation drawn with frame's model finds it by: the chosen model's, or another of the character's,
+ * read now if need be, and closed like the chosen one (the tnt crate's numbers have no back)
+ */
+static nsd_pte *ModelPte(stand_in *s, const svtx_frame *frame, uint8_t *pages, size_t size) {
   other_model *other;
+  entry *closed;
+  eid_t model;
   int i;
 
+  model = frame->tgeo;
   if (model == s->model->eid) { return &s->pte; }
   for (i=0;i<s->other_count;i++) {
     if (s->others[i].model->eid == model) { return &s->others[i].pte; }
@@ -189,6 +195,10 @@ static nsd_pte *ModelPte(stand_in *s, eid_t model, uint8_t *pages, size_t size) 
   if (s->other_count == OTHER_MODELS_MAX) { return 0; }
   other = &s->others[s->other_count];
   if (!(other->model = BorrowEntry(pages, size, model))) { return 0; }
+  if ((closed = StandInClosedModel(other->model, frame))) {
+    free(other->model);
+    other->model = closed;
+  }
   ReadPagesOf(s, other->model, pages, size);
   s->other_count++;
   return &other->pte;
@@ -229,6 +239,7 @@ static int Retargeted(stand_in *s, entry *anim, uint8_t *pages, size_t size) {
   entry *model;
   int shift, retargeted;
 
+  if (StandInDrawnWithOwnModel(NSEIDToString(FirstFrame(anim)->tgeo))) { return 0; }
   if (!(model = BorrowEntry(pages, size, FirstFrame(anim)->tgeo))) { return 0; }
   retargeted = StandInMeshShift(MeshOf(s->model), MeshOf(model), &shift) && Retarget(s, anim, model, shift);
   free(model);
@@ -248,7 +259,7 @@ static void ReadCharacterAnims(stand_in *s, uint8_t *pages, size_t size) {
     BorrowItemsToPointers(anim);
     if (FirstFrame(anim)->tgeo != s->model->eid && Retargeted(s, anim, pages, size)) {
       pte = &s->pte;
-    } else if (!(pte = ModelPte(s, FirstFrame(anim)->tgeo, pages, size))) {
+    } else if (!(pte = ModelPte(s, FirstFrame(anim), pages, size))) {
       free(anim);
       continue;
     }
@@ -380,6 +391,26 @@ static void ShiftFrames(entry *anim, int32_t up) {
     ((svtx_frame*)anim->items[i])->y += up;
 }
 
+static void ShiftFramesAcross(entry *anim, int32_t dx, int32_t dz) {
+  int i;
+
+  for (i=0;i<anim->item_count;i++) {
+    ((svtx_frame*)anim->items[i])->x += dx;
+    ((svtx_frame*)anim->items[i])->z += dz;
+  }
+}
+
+/* a listed model moved across to put its standing pose's middle over crash */
+static void Centre(stand_in *s) {
+  int32_t dx, dz;
+  int i;
+
+  if (!StandInCentreShift(NSEIDToString(s->model->eid), StandingPose(s), &dx, &dz)) { return; }
+  ShiftFramesAcross(s->anim, dx, dz);
+  for (i=0;i<s->anim_count;i++)
+    ShiftFramesAcross(s->anims[i], dx, dz);
+}
+
 /*
  * on the floor where crash, standing, would be, by its standing pose (StandingPose): every frame
  * of its animations moved up or down the same, so each keeps its own rise and fall. not each
@@ -430,6 +461,7 @@ static void Read(stand_in *s, const player_model *model) {
     Close(s);
     Turn(s);
     BuildWalks(s);
+    Centre(s);
     SetOnFloor(s);
   }
 }
@@ -615,7 +647,7 @@ static entry *ShownAnim(stand_in *s, entry *crash_anim, int crash_frame, svtx_fr
   if ((length = MoveRun(s, move, run, firsts, steps, counts))) {
     SDL_strlcpy(model, NSEIDToString(s->model->eid), sizeof(model));
     at = StandInMoveFrame(StandInTimedMove(model, move), crash_frame, crash_anim->item_count, counts, length,
-      frames_elapsed, &step);
+      frames_elapsed / StandInModelPace(model), &step);
     *frame = (svtx_frame*)run[step]->items[firsts[step] + steps[step]*at];
     return run[step];
   }
@@ -627,15 +659,23 @@ static void DrawShown(stand_in *s, entry *crash_anim, int crash_frame, void *ot,
   svtx_frame *frame;
   entry *anim;
 
+  int32_t up;
+
   if (s->sprite) {
+    up = StandInSpriteFloatY(NSEIDToString(s->code->eid));
+    obj->trans.y += up;
     GoolSpriteTransform(obj, s->sprite, frames_elapsed % s->sprite->length, ot);
+    obj->trans.y -= up;
     return;
   }
   anim = ShownAnim(s, crash_anim, crash_frame, &frame);
+  up = StandInBobY(NSEIDToString(s->model->eid), frames_elapsed);
+  obj->trans.y += up;
   if (anim->type == STANDIN_COLOURED_ANIM_TYPE)
     GfxTransformCvtx((cvtx_frame*)frame, ot, obj);
   else
     GfxTransformSvtxInOutfit(frame, ot, obj, 0);
+  obj->trans.y -= up;
 }
 
 /* the player drawn as his model, standing where crash would, doing what crash is if it can; 0 if he's crash, or it can't be drawn here */

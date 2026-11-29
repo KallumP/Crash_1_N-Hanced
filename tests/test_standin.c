@@ -1238,16 +1238,6 @@ UTEST(standin, the_shield_native_is_drawn_at_90_percent) {
   ASSERT_EQ(90, StandInModelSize("Na1iG"));
 }
 
-UTEST(standin, the_hog_wild_native_marches_behind_his_shield_standing_and_running) {
-  ASSERT_STREQ("Na1hV", StandInCharacterAnim("Na1hG", STANDIN_MOVE_IDLE, 0));
-  ASSERT_STREQ("Na1hV", StandInCharacterAnim("Na1hG", STANDIN_MOVE_RUN, 0));
-  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("Na1hG", STANDIN_MOVE_SPIN, 0));
-}
-
-UTEST(standin, the_hog_wild_native_is_drawn_at_85_percent) {
-  ASSERT_EQ(85, StandInModelSize("Na1hG"));
-}
-
 UTEST(standin, the_village_natives_spear_rises_and_drops_back_standing_and_running) {
   ASSERT_STREQ("NS1hV", StandInCharacterAnim("NS1hG", STANDIN_MOVE_IDLE, 0));
   ASSERT_STREQ("NS2hV", StandInCharacterAnim("NS1hG", STANDIN_MOVE_IDLE, 1));
@@ -1314,9 +1304,11 @@ UTEST(standin, the_crab_is_kept_above_the_floor_as_raising_its_claws_sits_it_low
   ASSERT_TRUE(StandInKeptAboveFloor("Cr19G"));
 }
 
-UTEST(standin, the_turtle_walks_pushes_out_its_spikes_to_spin_and_flips_over_to_die) {
+UTEST(standin, the_turtle_walks_pulls_into_its_shell_to_jump_pushes_out_its_spikes_to_spin_and_flips_over_to_die) {
   ASSERT_STREQ("Tu19V", StandInCharacterAnim("Tu19G", STANDIN_MOVE_IDLE, 0));
   ASSERT_STREQ("Tu19V", StandInCharacterAnim("Tu19G", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("Tu29V:3-3", StandInCharacterAnim("Tu19G", STANDIN_MOVE_JUMP, 0)); /* pulled into its shell */
+  ASSERT_STREQ("Tu29V:3-3", StandInCharacterAnim("Tu19G", STANDIN_MOVE_FALL, 0));
   ASSERT_STREQ("Tu29V", StandInCharacterAnim("Tu19G", STANDIN_MOVE_SPIN, 0));
   ASSERT_STREQ("Tu59V", StandInCharacterAnim("Tu19G", STANDIN_MOVE_DEATH, 0));
 }
@@ -1342,9 +1334,12 @@ UTEST(standin, the_warthog_gallops_and_rears_up_to_spin) {
   ASSERT_STREQ("WarHV", StandInCharacterAnim("WartG", STANDIN_MOVE_SPIN, 0));
 }
 
-UTEST(standin, the_lizard_crouches_and_leaps_along) {
+UTEST(standin, the_lizard_crouches_scuttles_on_the_ground_and_leaps_to_jump) {
   ASSERT_STREQ("LizgV:0-0", StandInCharacterAnim("LizgG", STANDIN_MOVE_IDLE, 0));
-  ASSERT_STREQ("LizgV", StandInCharacterAnim("LizgG", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("LizgV:40-52", StandInCharacterAnim("LizgG", STANDIN_MOVE_RUN, 0)); /* its leap's frames on the ground */
+  ASSERT_STREQ("LizgV:0-8", StandInCharacterAnim("LizgG", STANDIN_MOVE_RUN, 1));
+  ASSERT_STREQ("LizgV:8-0", StandInCharacterAnim("LizgG", STANDIN_MOVE_RUN, 2));
+  ASSERT_STREQ("LizgV:52-40", StandInCharacterAnim("LizgG", STANDIN_MOVE_RUN, 3));
   ASSERT_STREQ("LizgV:10-30", StandInCharacterAnim("LizgG", STANDIN_MOVE_JUMP, 0));
 }
 
@@ -1364,8 +1359,8 @@ UTEST(standin, the_butterfly_flaps_standing_and_flying_along) {
   ASSERT_STREQ("JuB9V", StandInCharacterAnim("JuB9G", STANDIN_MOVE_RUN, 0));
 }
 
-UTEST(standin, the_butterfly_is_kept_above_the_floor_as_its_wings_beat_below_it) {
-  ASSERT_TRUE(StandInKeptAboveFloor("JuB9G"));
+UTEST(standin, the_butterflys_body_holds_its_height_as_its_wings_beat_below_it) {
+  ASSERT_FALSE(StandInKeptAboveFloor("JuB9G")); /* it floats clear of the floor */
 }
 
 UTEST(standin, the_butterfly_is_drawn_at_300_percent) {
@@ -1379,9 +1374,9 @@ UTEST(standin, the_bats_flap_standing_and_flying_along) {
   ASSERT_STREQ("Ba1wV", StandInCharacterAnim("Ba1wG", STANDIN_MOVE_RUN, 0));
 }
 
-UTEST(standin, the_bats_are_kept_above_the_floor_as_their_wings_beat_below_them) {
-  ASSERT_TRUE(StandInKeptAboveFloor("Ba1sG"));
-  ASSERT_TRUE(StandInKeptAboveFloor("Ba1wG"));
+UTEST(standin, the_bats_bodies_hold_their_height_as_their_wings_beat_below_them) {
+  ASSERT_FALSE(StandInKeptAboveFloor("Ba1sG")); /* they float clear of the floor */
+  ASSERT_FALSE(StandInKeptAboveFloor("Ba1wG"));
 }
 
 UTEST(standin, the_iguana_walks_standing_and_running) {
@@ -1403,16 +1398,23 @@ UTEST(standin, the_river_plant_sways_open_and_snaps_shut_to_spin) {
   ASSERT_STREQ("RV4fV", StandInCharacterAnim("RV1fG", STANDIN_MOVE_SPIN, 1));
 }
 
-UTEST(standin, the_checkpoint_bounce_arrow_and_iron_switch_crates_loop_their_animation_whatever_crash_does) {
+UTEST(standin, the_bounce_arrow_and_iron_switch_crates_loop_their_animation_whatever_crash_does) {
   static const char *crates[][2] = {
-    { "BC10G", "BC10V" }, { "BF10G", "BF10V" }, { "BS10G", "BS10V" }, { "BA10G", "BA10V" }
+    { "BF10G", "BF10V" }, { "BS10G", "BS10V" }, { "BA10G", "BA10V" }
   };
   int i, move;
 
-  for (i=0;i<4;i++) {
+  for (i=0;i<3;i++) {
     for (move=0;move<STANDIN_MOVE_COUNT;move++)
       ASSERT_STREQ(crates[i][1], StandInCharacterAnim(crates[i][0], move, 0));
   }
+}
+
+UTEST(standin, the_checkpoint_crate_holds_still_whatever_crash_does) {
+  int move;
+
+  for (move=0;move<STANDIN_MOVE_COUNT;move++)
+    ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("BC10G", move, 0));
 }
 
 UTEST(standin, aku_aku_floats_55_percent_of_crashs_height_above_the_floor) {
@@ -1421,4 +1423,104 @@ UTEST(standin, aku_aku_floats_55_percent_of_crashs_height_above_the_floor) {
 
 UTEST(standin, a_character_on_its_feet_doesnt_float) {
   ASSERT_EQ(0, StandInFloatY("Che1G", 2400));
+}
+
+UTEST(standin, the_butterfly_floats_60_percent_of_crashs_height_above_the_floor) {
+  ASSERT_EQ(196, StandInFloatY("JuB9G", 2400));
+}
+
+UTEST(standin, the_bats_float_40_percent_of_crashs_height_above_the_floor) {
+  ASSERT_EQ(130, StandInFloatY("Ba1sG", 2400));
+  ASSERT_EQ(130, StandInFloatY("Ba1wG", 2400));
+}
+
+UTEST(standin, the_gems_and_key_float_40_percent_of_crashs_height_above_the_floor) {
+  const char *pickups[] = { "Gc10G", "Ge10G", "Ge20G", "Ge30G", "Ge40G", "Ge50G", "Ge60G", "Gk10G" };
+  size_t i;
+
+  for (i=0;i<sizeof(pickups)/sizeof(pickups[0]);i++)
+    ASSERT_EQ(130, StandInFloatY(pickups[i], 2400));
+}
+
+UTEST(standin, the_fruit_and_tokens_float_60_percent_of_crashs_height_above_the_floor) {
+  ASSERT_EQ(117360, StandInSpriteFloatY("FruiC")); /* 163 * 4800 / 4 world units, crash's height */
+}
+
+UTEST(standin, a_sprite_on_the_floor_doesnt_float) {
+  ASSERT_EQ(0, StandInSpriteFloatY("BoxsC"));
+}
+
+UTEST(standin, the_spiked_robot_floats_50_percent_of_crashs_height_above_the_floor) {
+  ASSERT_EQ(122, StandInFloatY("PRE1G", 3200));
+}
+
+UTEST(standin, the_spiked_robot_bobs_8_percent_of_crashs_height_up_and_down) {
+  ASSERT_EQ(0, StandInBobY("PRE1G", 0));
+  ASSERT_EQ(15648, StandInBobY("PRE1G", STANDIN_BOB_FRAMES/4)); /* 163 * 4800 / 4 world units, crash's height */
+  ASSERT_EQ(-15648, StandInBobY("PRE1G", 3*STANDIN_BOB_FRAMES/4));
+}
+
+UTEST(standin, a_model_that_doesnt_bob_keeps_still) {
+  ASSERT_EQ(0, StandInBobY("WD10G", STANDIN_BOB_FRAMES/4));
+}
+
+UTEST(standin, the_spit_roast_hog_is_centred_over_crash_by_its_standing_pose) {
+  int32_t dx, dz;
+
+  Walker(1, 0); /* x 90 to 112, z 100 */
+  ASSERT_TRUE(StandInCentreShift("NS1hG", walker, &dx, &dz));
+  ASSERT_EQ(-101, dx);
+  ASSERT_EQ(-100, dz);
+}
+
+UTEST(standin, a_model_not_listed_keeps_its_own_middle) {
+  int32_t dx, dz;
+
+  Walker(1, 0);
+  ASSERT_FALSE(StandInCentreShift("Che1G", walker, &dx, &dz));
+}
+
+UTEST(standin, koala_kong_is_sunk_10_percent_of_crashs_height_to_stand_on_the_floor) {
+  ASSERT_EQ(-33, StandInFloatY("KS1xG", 2400)); /* his feet stopped above crash's shadow */
+}
+
+UTEST(standin, the_dog_is_drawn_at_40_percent) {
+  ASSERT_EQ(40, StandInModelSize("GD15G"));
+}
+
+UTEST(standin, the_tnt_crate_counts_down_whatever_crash_does) {
+  static const char *countdown[] = { "BT10V", "BT40V", "BT30V", "BT20V" }; /* 3, 2, 1 */
+  int move, step;
+
+  for (move=0;move<STANDIN_MOVE_COUNT;move++) {
+    for (step=0;step<4;step++)
+      ASSERT_STREQ(countdown[step], StandInCharacterAnim("BT10G", move, step));
+  }
+}
+
+UTEST(standin, the_tnt_crate_counts_a_number_a_second_as_in_the_game) {
+  ASSERT_EQ(30, StandInModelPace("BT10G"));
+}
+
+UTEST(standin, a_model_plays_a_frame_each_game_frame) {
+  ASSERT_EQ(1, StandInModelPace("Che1G"));
+}
+
+UTEST(standin, the_tnt_crates_numbers_are_drawn_with_their_own_models_for_their_textures) {
+  ASSERT_TRUE(StandInDrawnWithOwnModel("BT20G"));
+  ASSERT_TRUE(StandInDrawnWithOwnModel("BT30G"));
+  ASSERT_TRUE(StandInDrawnWithOwnModel("BT40G"));
+}
+
+UTEST(standin, a_model_of_the_chosen_ones_mesh_is_retargeted_onto_it) {
+  ASSERT_FALSE(StandInDrawnWithOwnModel("ChI5G"));
+}
+
+UTEST(standin, the_butterfly_flaps_at_half_speed) {
+  ASSERT_EQ(2, StandInModelPace("JuB9G"));
+}
+
+UTEST(standin, the_camera_robot_plays_its_animation_standing_and_moving) {
+  ASSERT_STREQ("Psr5V", StandInCharacterAnim("Psr5G", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("Psr5V", StandInCharacterAnim("Psr5G", STANDIN_MOVE_RUN, 0));
 }
