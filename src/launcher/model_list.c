@@ -20,6 +20,7 @@ const model_choice model_list[] = {
   { CHARACTERS, "Tawna",                "Ta1BV@24" },
   { CHARACTERS, "Native",               "Na1iV@12" },
   { CHARACTERS, "Lab assistant",        "LW1FV@29" },
+  { CHARACTERS, "Lab assistant (Stormy Ascent)", "LW1EV@22" }, /* with his test tubes */
   { CHARACTERS, "Toxic Waste worker",   "FaS1V@07" },
   { CHARACTERS, "Gunman",               "SliLV@03" },
   { CREATURES,  "Crab",                 "Cr19V@09" },
