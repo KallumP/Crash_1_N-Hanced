@@ -538,6 +538,7 @@ static const model_size model_sizes[] = {
   { "CS1BG", 85 }, /* cortex, in his bonus rounds: his head and hover pod */
   { "Che1G", 70 }, /* papu papu: 1.8 times crash's height, and broad */
   { "RS1nG", 70 }, /* ripper roo: 1.7 times crash's height, stretched up */
+  { "Ta1BG", 80 }, /* tawna, in the bonus rounds: 1.6 times crash's height */
 };
 
 /* the size a model is drawn at, as a percentage of its own */
