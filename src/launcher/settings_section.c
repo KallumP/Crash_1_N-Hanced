@@ -242,6 +242,8 @@ static void DrawGameAdjustmentFields(void) {
     "Draw 3D models in front of or behind each other by their actual depth.");
   DrawOnOff("Fix spinning + jumping off a ledge", &settings.spin_ledge_jump,
     "In the original, once a spin carries Crash off a ledge (such as one he landed on mid-spin), he can't jump until the spin ends. This lets him jump for a moment after leaving the ledge, as he can when walking off one.");
+  DrawOnOff("Shadow outline", &settings.shadow_outline,
+    "Outline a player's shadow in yellow while he's in the air, to show where he'll land.");
   DrawOnOff("Speed display", &settings.speed_display,
     "Show how fast Crash is moving in the top right corner.");
   DrawOnOff("Spin display", &settings.spin_display,
