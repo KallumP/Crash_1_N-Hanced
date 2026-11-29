@@ -1163,8 +1163,8 @@ UTEST(standin, an_animation_from_the_games_files_isnt_built) {
   ASSERT_EQ((void*)0, (void*)StandInBuiltWalkPose("ChI5V"));
 }
 
-UTEST(standin, tawna_is_turned_a_quarter_as_she_faces_the_side) {
-  ASSERT_EQ((uint32_t)STANDIN_QUARTER_TURN, StandInModelTurn("Ta1BG"));
+UTEST(standin, tawna_is_turned_three_quarters_to_face_the_way_crash_does) {
+  ASSERT_EQ((uint32_t)3*STANDIN_QUARTER_TURN, StandInModelTurn("Ta1BG"));
 }
 
 UTEST(standin, tawna_is_drawn_at_80_percent) {
