@@ -384,7 +384,8 @@ static const char *kept_above_floor[] = {
   "Ba1sG", "Ba1wG", /* the bats: their wings beat below them */
 };
 
-/* characters floating above the floor, by a percentage of crash's height: aku aku, by crash's head */
+/* models floating above the floor, by a percentage of crash's height: aku aku by crash's head, the fliers, and
+   the pickups, as they float in the levels */
 typedef struct {
   const char *model;
   int percent;
@@ -392,9 +393,26 @@ typedef struct {
 
 static const model_float model_floats[] = {
   { "WD10G", 55 },
+  { "JuB9G", 60 }, /* the butterfly */
+  { "Ba1sG", 40 }, { "Ba1wG", 40 }, /* the bats */
+  { "Gc10G", 40 }, { "Ge10G", 40 }, { "Ge20G", 40 }, { "Ge30G", 40 }, { "Ge40G", 40 }, { "Ge50G", 40 },
+  { "Ge60G", 40 }, { "Gk10G", 40 }, /* the gems and the key */
 };
 
+/* sprites floating above the floor, by object, the same way */
+static const model_float sprite_floats[] = {
+  { "FruiC", 60 }, /* the fruit, the extra life and the tokens: drawn about their middle, half in the floor */
+};
+
+/* how far a sprite floats above the floor, in world units (STANDIN_SPRITE_UNIT of them to a unit of crash's) */
 int32_t StandInSpriteFloatY(const char *code) {
+  size_t i;
+
+  for (i=0;i<sizeof(sprite_floats)/sizeof(sprite_floats[0]);i++) {
+    if (SDL_strcmp(sprite_floats[i].model, code) == 0) {
+      return (int32_t)RoundedDiv((int64_t)STANDIN_CRASH_HEIGHT * STANDIN_CRASH_SCALE * sprite_floats[i].percent, 100LL * STANDIN_SPRITE_UNIT);
+    }
+  }
   return 0;
 }
 

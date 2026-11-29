@@ -627,8 +627,13 @@ static void DrawShown(stand_in *s, entry *crash_anim, int crash_frame, void *ot,
   svtx_frame *frame;
   entry *anim;
 
+  int32_t up;
+
   if (s->sprite) {
+    up = StandInSpriteFloatY(NSEIDToString(s->code->eid));
+    obj->trans.y += up;
     GoolSpriteTransform(obj, s->sprite, frames_elapsed % s->sprite->length, ot);
+    obj->trans.y -= up;
     return;
   }
   anim = ShownAnim(s, crash_anim, crash_frame, &frame);
