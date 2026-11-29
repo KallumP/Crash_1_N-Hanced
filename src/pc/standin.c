@@ -380,8 +380,6 @@ static const char *kept_above_floor[] = {
   "Cr19G", /* the crab: raising its claws sits it 39 lower */
   "Tu19G", /* the turtle: its flip dips 15 lower */
   "Mo1fG", /* the monkey: its hop dips 46 lower */
-  "JuB9G", /* the butterfly: its wings beat 83 below its body */
-  "Ba1sG", "Ba1wG", /* the bats: their wings beat below them */
 };
 
 /* models floating above the floor (or sunk, below 0), by a percentage of crash's height: aku aku by crash's head,
