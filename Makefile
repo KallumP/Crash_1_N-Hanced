@@ -262,17 +262,15 @@ all: $(SRC) $(OUT) $(LAUNCHER_OUT) tools
 
 clean:
 	rm -r $(OBJ) $(OUT)
-	rm -f $(TEST_OUT) $(LAUNCHER_OUT) $(LAUNCHER_SRC:.c=.o)
+	rm -f $(TEST_OUT) $(LAUNCHER_OUT) $(LAUNCHER_SRC:.c=.o) $(SRC:.c=.d) $(LAUNCHER_SRC:.c=.d)
 ifeq ($(OS),Windows_NT)
 	rm -rf $(dir $(OUT))
 endif
 
-# every object file of c1x's own, for rebuild.bat and rebuild.sh to build fresh:
-# make doesn't know which files include a header, so after a header changes an
-# old object can be kept that still has the struct as it was. src/ext's are
-# left, as they don't include c1x's headers
+# every object file of c1x's own, and the header lists beside them, to build them
+# all fresh. src/ext's are left, as they don't include c1x's headers
 remove-objects:
-	find src tests res -name '*.o' -not -path 'src/ext/*' -delete
+	find src tests res \( -name '*.o' -o -name '*.d' \) -not -path 'src/ext/*' -delete
 
 .PHONY: remove-objects
 
@@ -282,8 +280,13 @@ remove-objects:
 $(CIMGUI_OBJ):
 	cd $(CIMGUI_PATH) && $(MAKE)
 
+# each object with a .d file beside it naming the headers it includes (-MMD), so
+# changing a header rebuilds every object that uses it; -MP keeps a deleted header
+# from stopping the build
 .c.o:
-	$(CC) $(INCLUDE) -c $< -o $@ $(CFLAGS)
+	$(CC) $(INCLUDE) -MMD -MP -c $< -o $@ $(CFLAGS)
+
+-include $(wildcard $(SRC:.c=.d) $(LAUNCHER_SRC:.c=.d))
 
 # the launcher's version, for a release (see doc/releasing.md). C1X_VERSION comes
 # from the environment, which make reads as its own variables: release.bat sets
@@ -348,6 +351,9 @@ test: $(TEST_OUT)
 	./$(TEST_OUT)
 	sh tests/version_stamp.sh
 
-$(TEST_OUT): $(TEST_SRC) tests/utest.h
+# the tests build from the sources in one go, so they're rebuilt when any header changes too
+TEST_HEADERS = $(wildcard src/*.h src/*/*.h src/*/*/*.h tests/*.h)
+
+$(TEST_OUT): $(TEST_SRC) $(TEST_HEADERS)
 	@mkdir -p $(dir $(TEST_OUT))
 	$(CC) $(INCLUDE) $(TEST_SRC) -o $(TEST_OUT) $(TEST_CFLAGS) $(TEST_LDLIBS)

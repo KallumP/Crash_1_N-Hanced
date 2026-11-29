@@ -1,5 +1,6 @@
 # compile output
 *.o
+*.d
 /c1x_launcher
 /c1x_launcher.exe
 build/

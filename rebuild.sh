@@ -6,9 +6,8 @@
 #   ./rebuild.sh clean    remove all build output first, then build everything
 #   ./rebuild.sh test     build and run the unit tests
 #
-# Each one compiles every c1x source again (make remove-objects): make doesn't
-# know which files include a changed header, and a stale object it keeps can
-# read a setting from the wrong place.
+# make rebuilds whatever a changed source or header touches (each object lists
+# its headers in a .d file beside it), so a plain build is never left stale.
 #
 # The tools are a copy of node with c1x's scripts put in it (the level build, the
 # level editor and the check for a newer release), which
@@ -87,7 +86,6 @@ if [ "$target" = "clean" ]; then
   make clean || true
   make -j"$(nproc)" || result=$?
 else
-  make remove-objects
   make -j"$(nproc)" $target || result=$?
 fi
 

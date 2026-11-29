@@ -64,7 +64,7 @@ Windows (MSYS2):
 
 1. Install [MSYS2](https://www.msys2.org/) (e.g. `winget install MSYS2.MSYS2`).
 2. From an MSYS2 shell: `pacman -S --needed make mingw-w64-i686-gcc mingw-w64-i686-SDL2 mingw-w64-i686-fluidsynth`
-3. Run `rebuild.bat` from the project directory, which runs `make` in the MINGW32 environment for you (`rebuild.bat clean` also removes `build/`, `rebuild.bat test` runs the tests). Each one compiles every source again, as `make` alone can keep an old object file after a header it includes changes. If the launcher, the game or `c1x_tools.exe` is running from this folder, it closes them first (not for `rebuild.bat test`), as Windows won't let `make` replace a running program.
+3. Run `rebuild.bat` from the project directory, which runs `make` in the MINGW32 environment for you (`rebuild.bat clean` also removes `build/`, `rebuild.bat test` runs the tests). `make` rebuilds every file a changed header is included in, so there's no need to start from scratch after one changes. If the launcher, the game or `c1x_tools.exe` is running from this folder, it closes them first (not for `rebuild.bat test`), as Windows won't let `make` replace a running program.
 
    This builds the game into `build/`, copying the DLLs it needs next to it (see below), and the launcher to `c1x_launcher.exe` in the project directory, which needs no DLLs.
 
