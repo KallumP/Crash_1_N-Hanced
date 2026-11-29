@@ -988,41 +988,36 @@ UTEST(standin, a_retargeted_frame_has_the_models_vertices_where_its_frame_has_th
   ASSERT_EQ(-2, retargeted->vertices[9].normal_y);
 }
 
-UTEST(standin, a_vertex_with_no_partner_keeps_its_place_from_its_neighbours_middle_in_the_models_own_pose) {
+UTEST(standin, a_vertex_with_no_partner_moves_as_its_nearest_partnered_vertices_do_in_the_models_own_pose) {
   RetargetFrames();
   Tri(&strip[9], 12, 17, 30);
-  pose->y = 228;
-  Place(pose, 12, 100, 100, 100);
-  Place(pose, 17, 110, 100, 100);
-  Place(pose, 30, 105, 120, 100);
+  Place(pose, 30, 200, 200, 200);
   pose->vertices[30].normal_z = 7;
-  Place(from, 6, 50, 60, 70);
-  Place(from, 11, 60, 60, 70);
+  Place(pose, 12, 210, 200, 200);
+  Place(pose, 13, 190, 200, 200);
+  Place(pose, 14, 200, 210, 200);
+  Place(pose, 15, 200, 190, 200);
+  Place(from, 6, 210, 205, 200);
+  Place(from, 7, 190, 205, 200);
+  Place(from, 8, 200, 215, 200);
+  Place(from, 9, 200, 195, 200);
   StandInRetargetFrame(Mesh(strip), Mesh(other_strip), 6, pose, from, retargeted);
-  ASSERT_PLACED(retargeted, 30, 55, 80, 70);
+  ASSERT_PLACED(retargeted, 30, 200, 205, 200);
   ASSERT_EQ(7, retargeted->vertices[30].normal_z);
 }
 
-UTEST(standin, a_vertex_next_only_to_others_with_no_partner_is_placed_from_them_once_they_are) {
+UTEST(standin, a_nearer_partnered_vertex_counts_more_in_where_a_vertex_with_no_partner_moves) {
   RetargetFrames();
-  Tri(&strip[8], 6, 10, 30);
-  Tri(&strip[9], 30, 31, 32);
-  Place(pose, 6, 100, 100, 100);
-  Place(pose, 10, 110, 100, 100);
-  Place(pose, 30, 105, 120, 100);
-  Place(pose, 31, 105, 130, 100);
-  Place(pose, 32, 105, 120, 110);
-  Place(from, 0, 50, 60, 70);
-  Place(from, 4, 60, 60, 70);
+  Tri(&strip[9], 12, 17, 30);
+  Place(pose, 30, 200, 200, 200);
+  Place(pose, 12, 205, 200, 200);
+  Place(pose, 13, 190, 200, 200);
+  Place(pose, 14, 200, 210, 200);
+  Place(pose, 15, 200, 190, 200);
+  Place(from, 6, 205, 220, 200); /* 5 away, 20 up */
+  Place(from, 7, 190, 200, 200); /* 10 away, still */
+  Place(from, 8, 200, 210, 200);
+  Place(from, 9, 200, 190, 200);
   StandInRetargetFrame(Mesh(strip), Mesh(other_strip), 6, pose, from, retargeted);
-  ASSERT_PLACED(retargeted, 30, 55, 80, 70);
-  ASSERT_PLACED(retargeted, 31, 55, 90, 70); /* 10 above 30, as in the pose */
-}
-
-UTEST(standin, a_vertex_in_no_triangle_keeps_its_place_in_the_models_own_pose) {
-  RetargetFrames();
-  from->x = 138;
-  Place(pose, 0, 21, 22, 23);
-  StandInRetargetFrame(Mesh(strip), Mesh(other_strip), 6, pose, from, retargeted);
-  ASSERT_PLACED(retargeted, 0, 11, 22, 23);
+  ASSERT_PLACED(retargeted, 30, 200, 211, 200); /* 20 by 1/25, against still by 3/100 */
 }
