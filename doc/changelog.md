@@ -10,6 +10,7 @@
 
 ### Fixed
 
+- the game is built with optimisation, so it draws about twice as many frames a second
 - the game no longer sometimes runs slowly or stays at 30 frames a second: it waits on the graphics card far less each frame
 
 ## 2026-11-28
