@@ -2,7 +2,6 @@
 #include "model_list.h"
 
 #define CRASH      "Crash"
-#define BOSSES     "Bosses"
 #define CHARACTERS "Characters"
 #define ENEMIES    "Enemies"
 #define CRATES     "Crates"
@@ -10,13 +9,13 @@
 
 const model_choice model_list[] = {
   { CRASH,      "Crash",                "crash"    },
-  { BOSSES,     "Papu Papu",            "ChA1V@0a" },
-  { BOSSES,     "Ripper Roo",           "RS1nV@17" },
-  { BOSSES,     "Koala Kong",           "KS1xV@21" },
-  { BOSSES,     "Pinstripe",            "PinSV@08" },
-  { BOSSES,     "N. Brio",              "BS1rV@1b" },
-  { BOSSES,     "Mutant N. Brio",       "BM1rV@1b" },
-  { BOSSES,     "Cortex",               "CS1BV@34" }, /* in his bonus rounds */
+  { CHARACTERS, "Papu Papu",            "ChA1V@0a" },
+  { CHARACTERS, "Ripper Roo",           "RS1nV@17" },
+  { CHARACTERS, "Koala Kong",           "KS1xV@21" },
+  { CHARACTERS, "Pinstripe",            "PinSV@08" },
+  { CHARACTERS, "N. Brio",              "BS1rV@1b" },
+  { CHARACTERS, "Mutant N. Brio",       "BM1rV@1b" },
+  { CHARACTERS, "Cortex",               "CS1BV@34" }, /* in his bonus rounds */
   { CHARACTERS, "Tawna",                "Ta1BV@24" },
   { CHARACTERS, "Tawna and Crash",      "Ta1VV@39" }, /* the ending: he carries her */
   { ENEMIES,    "Native",               "Na1iV@12" },
