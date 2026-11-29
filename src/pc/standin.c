@@ -362,6 +362,14 @@ int32_t StandInFloorY(const svtx_frame *model, int32_t model_scale) {
   return (int32_t)RoundedDiv((int64_t)STANDIN_CRASH_FEET_Y * STANDIN_CRASH_SCALE, model_scale) + 128 - LowestY(model);
 }
 
+int32_t StandInAboveFloorY(const svtx_frame *frame, const svtx_frame *standing) {
+  return frame->y;
+}
+
+int StandInKeptAboveFloor(const char *model) {
+  return 0;
+}
+
 #define TEXTURE_PAGE_TYPE 1
 
 static int IsAnim(const entry *en) {
