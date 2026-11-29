@@ -630,18 +630,52 @@ static int HasCorner(const tgeo_polygon *poly, int vertex) {
   return Corner(poly, 0) == vertex || Corner(poly, 1) == vertex || Corner(poly, 2) == vertex;
 }
 
-/* the mesh has poly's triangle, its vertices numbered shift lower */
-static int HasTriangle(standin_mesh mesh, const tgeo_polygon *poly, int shift) {
-  int i, k;
+/* a triangle by its vertices, whichever corner it starts from */
+static uint64_t TriangleKey(int a, int b, int c) {
+  int t;
 
-  for (i=0;i<mesh.count;i++) {
-    for (k=0;k<3 && HasCorner(&mesh.polys[i], Corner(poly, k) - shift);k++);
-    if (k == 3) { return 1; }
-  }
-  return 0;
+  if (a > b) { t = a; a = b; b = t; }
+  if (b > c) { t = b; b = c; c = t; }
+  if (a > b) { t = a; a = b; b = t; }
+  return ((uint64_t)a << 42) | ((uint64_t)b << 21) | (uint64_t)c;
 }
 
-static int SharedTriangles(standin_mesh to, standin_mesh from, int shift) {
+static int CompareKeys(const void *a, const void *b) {
+  uint64_t x = *(const uint64_t*)a, y = *(const uint64_t*)b;
+
+  return (x > y) - (x < y);
+}
+
+/* a mesh's triangles, sorted to be looked up quickly: a model has hundreds */
+typedef struct {
+  uint64_t *keys;
+  int count;
+} sorted_triangles;
+
+static int SortTriangles(standin_mesh mesh, sorted_triangles *sorted) {
+  int i;
+
+  sorted->count = mesh.count;
+  if (!(sorted->keys = malloc(SDL_max(mesh.count, 1) * sizeof(uint64_t)))) { return 0; }
+  for (i=0;i<mesh.count;i++)
+    sorted->keys[i] = TriangleKey(Corner(&mesh.polys[i], 0), Corner(&mesh.polys[i], 1), Corner(&mesh.polys[i], 2));
+  qsort(sorted->keys, mesh.count, sizeof(uint64_t), CompareKeys);
+  return 1;
+}
+
+/* the mesh has poly's triangle, its vertices numbered shift lower */
+static int HasTriangle(const sorted_triangles *mesh, const tgeo_polygon *poly, int shift) {
+  uint64_t key;
+  int k;
+
+  for (k=0;k<3;k++) {
+    if (Corner(poly, k) - shift < 0) { return 0; }
+  }
+  key = TriangleKey(Corner(poly, 0) - shift, Corner(poly, 1) - shift, Corner(poly, 2) - shift);
+  return bsearch(&key, mesh->keys, mesh->count, sizeof(uint64_t), CompareKeys) != 0;
+}
+
+static int SharedTriangles(standin_mesh to, const sorted_triangles *from, int shift) {
   int i, shared;
 
   shared = 0;
@@ -651,15 +685,18 @@ static int SharedTriangles(standin_mesh to, standin_mesh from, int shift) {
 }
 
 int StandInMeshShift(standin_mesh to, standin_mesh from, int *shift) {
+  sorted_triangles sorted;
   int k, shared, most;
 
+  if (!SortTriangles(from, &sorted)) { return 0; }
   most = 0;
   for (k=-STANDIN_SHIFT_MAX;k<=STANDIN_SHIFT_MAX;k++) {
-    shared = SharedTriangles(to, from, k);
+    shared = SharedTriangles(to, &sorted, k);
     if (shared <= most) { continue; }
     most = shared;
     *shift = k;
   }
+  free(sorted.keys);
   return most * 10 >= to.count * 9;
 }
 
@@ -680,8 +717,8 @@ static void PlaceAt(svtx_frame *frame, int idx, const int32_t at[3], const svtx_
   frame->vertices[idx].z = Relative(at[2], frame->z);
 }
 
-static int Partner(standin_mesh to, standin_mesh from, int shift, const svtx_frame *frame, svtx_frame *retargeted,
-  uint8_t *placed) {
+static int Partner(standin_mesh to, const sorted_triangles *from, int shift, const svtx_frame *frame,
+  svtx_frame *retargeted, uint8_t *placed) {
   int i, k, v;
 
   for (i=0;i<to.count;i++) {
@@ -752,12 +789,16 @@ static void PlaceUnpartnered(standin_mesh to, const svtx_frame *pose, svtx_frame
 int StandInRetargetFrame(standin_mesh to, standin_mesh from, int shift, const svtx_frame *pose,
   const svtx_frame *frame, svtx_frame *retargeted) {
   static uint8_t placed[STANDIN_RETARGET_VERTICES_MAX];
+  sorted_triangles sorted;
+  int partnered;
 
-  if (pose->length > STANDIN_RETARGET_VERTICES_MAX) { return 0; }
+  if (pose->length > STANDIN_RETARGET_VERTICES_MAX || !SortTriangles(from, &sorted)) { return 0; }
   memcpy(retargeted, frame, sizeof(svtx_frame));
   retargeted->length = pose->length;
   memset(placed, 0, pose->length);
-  if (!Partner(to, from, shift, frame, retargeted, placed)) { return 0; }
+  partnered = Partner(to, &sorted, shift, frame, retargeted, placed);
+  free(sorted.keys);
+  if (!partnered) { return 0; }
   PlaceUnpartnered(to, pose, retargeted, placed);
   return 1;
 }
