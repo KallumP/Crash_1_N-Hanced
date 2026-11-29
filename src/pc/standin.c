@@ -473,6 +473,8 @@ static const character_moves characters[] = {
      replayed it), then his walk and spin from his other models; still otherwise */
   /* ripper roo: he stretches up tall, hops along and spins */
   { "RS1nG", { { "RS1nV" }, { "RS2nV" }, { 0 }, { 0 }, { "RS3nV" } } },
+  /* the lizard: it crouches, and leaps along; its jump the leap's time in the air */
+  { "LizgG", { { "LizgV:0-0" }, { "LizgV" }, { "LizgV:10-30" } } },
   { "Che1G", {
     { "ChA2V", "ChA4V", "ChA3V" }, { "ChI5V" }, { 0 }, { 0 }, { "ChH3V" } } },
   { "BM1rG", { /* mutant n. brio: he runs; otherwise he stands upright (BM8rV's start: the others bend him over) */
