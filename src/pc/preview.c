@@ -75,13 +75,44 @@ int PreviewTriangles(const tgeo_header *header, const tgeo_polygon *polys, const
   return count;
 }
 
+/* the middle of the triangles' corners (the middle of their bounds) and the biggest of their sides */
 preview_view PreviewFit(const preview_tri *tris, int count) {
   preview_view view;
+  float low[3], high[3];
+  int i, k, axis;
 
   memset(&view, 0, sizeof(view));
+  if (count <= 0) { return view; }
+  for (axis=0;axis<3;axis++)
+    low[axis] = high[axis] = tris[0].pos[0][axis];
+  for (i=0;i<count;i++) {
+    for (k=0;k<3;k++) {
+      for (axis=0;axis<3;axis++) {
+        low[axis] = SDL_min(low[axis], tris[i].pos[k][axis]);
+        high[axis] = SDL_max(high[axis], tris[i].pos[k][axis]);
+      }
+    }
+  }
+  for (axis=0;axis<3;axis++) {
+    view.middle[axis] = (low[axis] + high[axis]) / 2;
+    view.side = SDL_max(view.side, high[axis] - low[axis]);
+  }
   return view;
 }
 
+/* a corner in the preview: about the model's middle, fitted (PREVIEW_FILL), turned upright as the game turns models
+   (0x1000 a full turn) */
 void PreviewViewPoint(const preview_view *view, const float pos[3], uint32_t turn, float out[3]) {
-  out[0] = out[1] = out[2] = 0;
+  float scale, x, y, z, angle, c, s;
+
+  scale = view->side > 0 ? PREVIEW_FILL / view->side : 0;
+  x = (pos[0] - view->middle[0]) * scale;
+  y = (pos[1] - view->middle[1]) * scale;
+  z = (pos[2] - view->middle[2]) * scale;
+  angle = (float)(turn & 0xFFF) * 2 * 3.14159265f / 0x1000;
+  c = SDL_cosf(angle);
+  s = SDL_sinf(angle);
+  out[0] = x*c + z*s;
+  out[1] = y;
+  out[2] = z*c - x*s;
 }
