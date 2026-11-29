@@ -707,8 +707,13 @@ UTEST(standin, mutant_n_brio_is_drawn_smaller_than_his_own_boss_size) {
   ASSERT_EQ(60, StandInModelSize("BM1rG"));
 }
 
+UTEST(standin, pinstripe_and_cortex_are_drawn_smaller_than_their_own_size) {
+  ASSERT_EQ(70, StandInModelSize("Pin1G"));
+  ASSERT_EQ(85, StandInModelSize("CS1BG"));
+}
+
 UTEST(standin, any_other_model_is_drawn_at_its_own_size) {
-  ASSERT_EQ(100, StandInModelSize("Pin1G"));
+  ASSERT_EQ(100, StandInModelSize("BS1rG"));
   ASSERT_EQ(100, StandInModelSize("BD10G"));
 }
 
