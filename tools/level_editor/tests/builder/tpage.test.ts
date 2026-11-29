@@ -78,9 +78,9 @@ describe("texture pages", () => {
   });
 });
 
-// the 600 quads of uv_map in src/gfx.c, as 8 numbers each
+// the 600 quads of uv_map in src/pc/gfx/uvmap.c, as 8 numbers each
 function readUvMap(): number[][] {
-  const source = readFileSync(fileURLToPath(new URL("../../../../src/gfx.c", import.meta.url)), "utf8");
+  const source = readFileSync(fileURLToPath(new URL("../../../../src/pc/gfx/uvmap.c", import.meta.url)), "utf8");
   const body = source.slice(source.indexOf("uv_map[600] = {"));
   const pair = String.raw`\{\s*(\d+),\s*(\d+)\s*\}`;
   const quad = new RegExp(String.raw`\{\s*` + Array(4).fill(pair).join(String.raw`,\s*`) + String.raw`\s*\}`, "g");
