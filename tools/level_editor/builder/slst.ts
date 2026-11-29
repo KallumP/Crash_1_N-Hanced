@@ -11,6 +11,7 @@ export const SLST_ENTRY_MOST = PAGE_SIZE - 0x1000; // the most a sort list's ite
 const REACH_SEARCHES = 16;          // halvings in the search for how far lists too big for a page can reach
 const SLST_FULL = 0;               // item types: SlstUpdate copies an even one, applies an odd one
 const SLST_WIDE_CHANGE = 3;        // a custom level's change (src/pc/slst_wide.h)
+const SLST_WIDE_SINGLE = 0x8000;   // a run's place flagged: a run of one id, without a count
 export const SLST_NEAR = 64;       // how far in front of the camera a polygon has to be to be listed
 
 // a polygon's id: flag:1, world mesh index:3, polygon index:12
@@ -25,7 +26,8 @@ function slstItem(type: number, words: number[]): Buffer {
 const slstFull = (ids: number[]) => slstItem(SLST_FULL, ids);
 
 // the ids of list not in other, as runs of places next to each other: how many
-// runs, then each one's first place, its count and its ids
+// runs, then each one's first place, its count and its ids; a run of one, its
+// place flagged and its id
 function changedRuns(list: number[], other: Set<number>): number[] {
   const runs: number[][] = [];
   list.forEach((id, place) => {
@@ -38,7 +40,7 @@ function changedRuns(list: number[], other: Set<number>): number[] {
       runs.push([place, 1, id]);
     }
   });
-  return [runs.length, ...runs.flat()];
+  return [runs.length, ...runs.flatMap((run) => (run[1] === 1 ? [SLST_WIDE_SINGLE | run[0], run[2]] : run))];
 }
 
 // a change from before to after, as a wide change (src/pc/slst_wide.h): runs of
