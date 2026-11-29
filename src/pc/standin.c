@@ -663,7 +663,101 @@ int StandInMeshShift(standin_mesh to, standin_mesh from, int *shift) {
   return most * 10 >= to.count * 9;
 }
 
-void StandInRetargetFrame(standin_mesh to, standin_mesh from, int shift, const svtx_frame *pose,
+static void Absolute(const svtx_frame *frame, int idx, int32_t at[3]) {
+  at[0] = frame->x - 128 + frame->vertices[idx].x;
+  at[1] = frame->y - 128 + frame->vertices[idx].y;
+  at[2] = frame->z - 128 + frame->vertices[idx].z;
+}
+
+static uint8_t Relative(int32_t at, int32_t origin) {
+  return SDL_clamp(at - (origin - 128), 0, 255);
+}
+
+static void PlaceAt(svtx_frame *frame, int idx, const int32_t at[3], const svtx_vertex *normal) {
+  frame->vertices[idx] = *normal;
+  frame->vertices[idx].x = Relative(at[0], frame->x);
+  frame->vertices[idx].y = Relative(at[1], frame->y);
+  frame->vertices[idx].z = Relative(at[2], frame->z);
+}
+
+static int Partner(standin_mesh to, standin_mesh from, int shift, const svtx_frame *frame, svtx_frame *retargeted,
+  uint8_t *placed) {
+  int i, k, v;
+
+  for (i=0;i<to.count;i++) {
+    if (!HasTriangle(from, &to.polys[i], shift)) { continue; }
+    for (k=0;k<3;k++) {
+      v = Corner(&to.polys[i], k);
+      if (v >= (int)retargeted->length || v - shift >= (int)frame->length) { return 0; }
+      retargeted->vertices[v] = frame->vertices[v - shift];
+      placed[v] = 1;
+    }
+  }
+  return 1;
+}
+
+/* v where it is from its placed neighbours' middle in the pose, if it has any */
+static int PlaceFromNeighbours(standin_mesh to, const svtx_frame *pose, svtx_frame *retargeted, int v,
+  const uint8_t *placed) {
+  int32_t at[3], posed[3], moved[3] = { 0 };
+  int i, k, u, axis, count;
+
+  count = 0;
+  for (i=0;i<to.count;i++) {
+    if (!HasCorner(&to.polys[i], v)) { continue; }
+    for (k=0;k<3;k++) {
+      u = Corner(&to.polys[i], k);
+      if (u == v || u >= (int)retargeted->length || !placed[u]) { continue; }
+      Absolute(retargeted, u, at);
+      Absolute(pose, u, posed);
+      for (axis=0;axis<3;axis++)
+        moved[axis] += at[axis] - posed[axis];
+      count++;
+    }
+  }
+  if (!count) { return 0; }
+  Absolute(pose, v, at);
+  for (axis=0;axis<3;axis++)
+    at[axis] += (int32_t)RoundedDiv(moved[axis], count);
+  PlaceAt(retargeted, v, at, &pose->vertices[v]);
+  return 1;
+}
+
+static void PlaceUnpartnered(standin_mesh to, const svtx_frame *pose, svtx_frame *retargeted, uint8_t *placed) {
+  static uint8_t placed_now[STANDIN_RETARGET_VERTICES_MAX];
+  int32_t at[3];
+  int v, placing;
+
+  do {
+    placing = 0;
+    memset(placed_now, 0, retargeted->length);
+    for (v=0;v<(int)retargeted->length;v++) {
+      if (!placed[v] && PlaceFromNeighbours(to, pose, retargeted, v, placed)) { placed_now[v] = placing = 1; }
+    }
+    for (v=0;v<(int)retargeted->length;v++)
+      placed[v] |= placed_now[v];
+  } while (placing);
+  for (v=0;v<(int)retargeted->length;v++) {
+    if (placed[v]) { continue; }
+    Absolute(pose, v, at);
+    PlaceAt(retargeted, v, at, &pose->vertices[v]);
+  }
+}
+
+/*
+ * frame, of the from model, as a frame of the to model, whose vertices are numbered shift higher: each vertex where
+ * its partner is; one without (a patch of the to model's own) where it is from its neighbours in pose, a frame of
+ * the to model's. 0 if the meshes don't fit their frames
+ */
+int StandInRetargetFrame(standin_mesh to, standin_mesh from, int shift, const svtx_frame *pose,
   const svtx_frame *frame, svtx_frame *retargeted) {
-  memset(retargeted, 0, sizeof(svtx_frame) + pose->length*sizeof(svtx_vertex));
+  static uint8_t placed[STANDIN_RETARGET_VERTICES_MAX];
+
+  if (pose->length > STANDIN_RETARGET_VERTICES_MAX) { return 0; }
+  memcpy(retargeted, frame, sizeof(svtx_frame));
+  retargeted->length = pose->length;
+  memset(placed, 0, pose->length);
+  if (!Partner(to, from, shift, frame, retargeted, placed)) { return 0; }
+  PlaceUnpartnered(to, pose, retargeted, placed);
+  return 1;
 }
