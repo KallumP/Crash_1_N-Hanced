@@ -59,8 +59,9 @@ static inline int GLLevelTriHasDepth(int32_t z0, int32_t z1, int32_t z2, int32_t
   return z0*2 > proj && z1*2 > proj && z2*2 > proj;
 }
 
+/* a depth tested tri reads every depth queued before it, a model's own tris among them, so they hide each other */
 static inline int GLWritesQueuedDepthsBefore(int depth_tested, int queued) {
-  return 0;
+  return depth_tested && queued > 0;
 }
 
 #endif /* _PC_GFX_GLDEPTH_H_ */

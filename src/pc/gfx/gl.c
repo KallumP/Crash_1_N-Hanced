@@ -645,9 +645,8 @@ static void GLEndPrims() {
 void GLDrawPrims(void *data, int count) {
   gl_tri_state state;
   poly3i *poly;
-  int i, depth, was_depth, custom_level;
+  int i, depth, custom_level;
 
-  was_depth = 0;
   state.lines = -1;
   state.blend = 3;
   state.texid = -1;
@@ -658,9 +657,8 @@ void GLDrawPrims(void *data, int count) {
   for (i=0;i<count;i++,poly++) {
     depth = poly->type == 1 && GLPrimModelDepthTested(poly->flags,
       game_settings.fix_model_draw_order, custom_level);
-    if (depth && !was_depth)
-      GLWriteTriDepths(&state); /* a run of depth tested tris reads the depths drawn before it */
-    was_depth = depth;
+    if (GLWritesQueuedDepthsBefore(depth, depth_len))
+      GLWriteTriDepths(&state);
     GLSetPolygonMode(&state, poly->type == 3);
     GLSetBlendMode(&state, GLPrimBlendMode(poly->flags));
     GLSetTexture(&state, poly->texid);
