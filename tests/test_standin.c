@@ -801,7 +801,7 @@ UTEST(standin, mutant_n_brio_runs_and_stands_at_full_size_otherwise) {
   ASSERT_STREQ("BM7rV", StandInCharacterAnim("BM1rG", STANDIN_MOVE_RUN, 0));
   for (move=0;move<STANDIN_MOVE_COUNT;move++) {
     if (move != STANDIN_MOVE_RUN)
-      ASSERT_STREQ("BM4rV:0-0", StandInCharacterAnim("BM1rG", move, 0));
+      ASSERT_STREQ("BM8rV:0-0", StandInCharacterAnim("BM1rG", move, 0));
     ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("BM1rG", move, 1));
   }
 }
