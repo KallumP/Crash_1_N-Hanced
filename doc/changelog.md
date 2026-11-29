@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-29
+
+### Added
+
+- the launcher's customization popup shows the picked model under its tabs, turning and playing its standing animation
+
 ## 2026-11-28
 
 ### Added
