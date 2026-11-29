@@ -703,6 +703,7 @@ static const model_size model_sizes[] = {
 /* models whose animations play slower than a frame each game frame: game frames to each of their frames */
 static const model_size model_paces[] = {
   { "BT10G", 30 }, /* the tnt crate: its countdown, a number a second as in the game */
+  { "JuB9G", 2 }, /* the butterfly: a flap every 16 frames, not a blur */
 };
 
 /* game frames to each frame of a model's animations */
