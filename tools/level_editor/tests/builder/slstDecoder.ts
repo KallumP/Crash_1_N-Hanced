@@ -59,17 +59,27 @@ function copyRun(remove: NodeReader, add: NodeReader, at: number, sourceLength: 
 
 const SLST_WIDE_CHANGE = 3; // a custom level's wide change (src/pc/slst_wide.h)
 
-// SlstWideApply in src/pc/slst_wide.c: the ids at one side's places taken out, the other side's put in at theirs
+// a wide change's side starting at words[at]: its runs (a place and its ids), and where the next side starts
+function wideRuns(words: number[], at: number): { runs: { place: number; ids: number[] }[]; next: number } {
+  const runs = [];
+  let cursor = at + 1;
+  for (let k = 0; k < words[at]; k++) {
+    const count = words[cursor + 1];
+    runs.push({ place: words[cursor], ids: words.slice(cursor + 2, cursor + 2 + count) });
+    cursor += 2 + count;
+  }
+  return { runs, next: cursor };
+}
+
+// SlstWideApply in src/pc/slst_wide.c: one side's runs taken out, the other side's put in at their places
 function wideDecode(words: number[], source: number[], forward: boolean): number[] {
-  const removeCount = words[0];
-  const pairs = (start: number, count: number) => Array.from({ length: count }, (_, k) => [words[start + 2 * k], words[start + 2 * k + 1]]);
-  const removes = pairs(1, removeCount);
-  const adds = pairs(2 + 2 * removeCount, words[1 + 2 * removeCount]);
-  const [taken, put] = forward ? [removes, adds] : [adds, removes];
-  const takenPlaces = new Set(taken.map(([place]) => place));
+  const removes = wideRuns(words, 0);
+  const adds = wideRuns(words, removes.next);
+  const [taken, put] = forward ? [removes.runs, adds.runs] : [adds.runs, removes.runs];
+  const takenPlaces = new Set(taken.flatMap(({ place, ids }) => ids.map((_, k) => place + k)));
   const result = source.filter((_, place) => !takenPlaces.has(place));
-  for (const [place, id] of put) {
-    result.splice(place, 0, id);
+  for (const { place, ids } of put) {
+    result.splice(place, 0, ...ids);
   }
   return result;
 }
