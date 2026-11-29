@@ -194,7 +194,48 @@ static nsd_pte *ModelPte(stand_in *s, eid_t model, uint8_t *pages, size_t size) 
   return &other->pte;
 }
 
-/* the animations its character's moves name that aren't drawn with its model: from its other models */
+static standin_mesh MeshOf(entry *model) {
+  standin_mesh mesh;
+
+  mesh.polys = (tgeo_polygon*)((uint8_t*)model + model->item_offsets[1]);
+  mesh.count = ((tgeo_header*)((uint8_t*)model + model->item_offsets[0]))->poly_count;
+  return mesh;
+}
+
+static uint32_t retargeted_words[RIDE_FRAME_WORDS];
+
+static int Retarget(stand_in *s, entry *anim, entry *model, int shift) {
+  svtx_frame *frame, *retargeted;
+  int i;
+
+  retargeted = (svtx_frame*)retargeted_words;
+  for (i=0;i<anim->item_count;i++) {
+    frame = (svtx_frame*)anim->items[i];
+    if (frame->length < FirstFrame(s->anim)->length
+      || !StandInRetargetFrame(MeshOf(s->model), MeshOf(model), shift, FirstFrame(s->anim), frame, retargeted)) {
+      return i == 0;
+    }
+    memcpy(frame, retargeted, sizeof(svtx_frame) + retargeted->length*sizeof(svtx_vertex));
+  }
+  return 1;
+}
+
+/*
+ * anim, of another of the character's models with the chosen one's mesh, made the chosen one's, so that what the
+ * other model has of its own doesn't show (papu papu's walk's model has a hole in his back). 0 if it hasn't the
+ * mesh; its frames are untouched then
+ */
+static int Retargeted(stand_in *s, entry *anim, uint8_t *pages, size_t size) {
+  entry *model;
+  int shift, retargeted;
+
+  if (!(model = BorrowEntry(pages, size, FirstFrame(anim)->tgeo))) { return 0; }
+  retargeted = StandInMeshShift(MeshOf(s->model), MeshOf(model), &shift) && Retarget(s, anim, model, shift);
+  free(model);
+  return retargeted;
+}
+
+/* the animations its character's moves name that aren't drawn with its model: retargeted onto it, else from its other models */
 static void ReadCharacterAnims(stand_in *s, uint8_t *pages, size_t size) {
   char names[STANDIN_CHARACTER_ANIMS_MAX][STANDIN_NAME_LENGTH+1];
   entry *anim;
@@ -205,7 +246,9 @@ static void ReadCharacterAnims(stand_in *s, uint8_t *pages, size_t size) {
   for (i=0;i<count && s->anim_count<STANDIN_ANIMS_MAX;i++) {
     if (HasAnim(s, NSStringToEID(names[i])) || !(anim = BorrowEntry(pages, size, NSStringToEID(names[i])))) { continue; }
     BorrowItemsToPointers(anim);
-    if (!(pte = ModelPte(s, FirstFrame(anim)->tgeo, pages, size))) {
+    if (FirstFrame(anim)->tgeo != s->model->eid && Retargeted(s, anim, pages, size)) {
+      pte = &s->pte;
+    } else if (!(pte = ModelPte(s, FirstFrame(anim)->tgeo, pages, size))) {
       free(anim);
       continue;
     }
