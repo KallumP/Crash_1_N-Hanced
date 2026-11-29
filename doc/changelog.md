@@ -8,6 +8,10 @@
 - a Shadow outline setting, on by default: a faint yellow ring round a player's shadow, to show where he'll land
 - the launcher's customization popup shows the picked model under its tabs, turning and playing its standing animation
 
+### Fixed
+
+- the game no longer sometimes runs slowly or stays at 30 frames a second: it waits on the graphics card far less each frame
+
 ## 2026-11-28
 
 ### Added
