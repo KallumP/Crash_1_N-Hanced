@@ -31,8 +31,6 @@ speed run mode
 local multiplayer
 - Split screen, so neither player walks out of view
 - way to assign a controller to a player (if you want p1 on keyboard, and p2 on controller 1)
-- side level custom rules, or is it fine as it is
-- p2 to be fake crash, load a different model
 
 time trails
 - Should be able to start a time trail by running over a clock object at the start of the level
@@ -42,8 +40,9 @@ time trails
 - Show the relic list somewhere?
 
 Generic
-- show yellow outline on shadow when jumping (like crash 4)
-- play as coco, and other characters from the game (might need to import coco?)
+- play as models from crash 2 and 3, read from the player's own disc images (the launcher extracts them like crash 1's), converted from their model, animation and texture formats into crash 1's at load
+    - coco: crash 2 and 3, with her own animations
+    - fake crash: crash 2 and 3 (not in crash 1's files)
 - increase render distance of custom levels. Maybe this comes with camera clamping. Define a rail for the camera, and then the geometry can be optimized for that rail
 - europe support
 - Jaws of Darkness's demo drifts from its recording: Crash dies 5 times in it
