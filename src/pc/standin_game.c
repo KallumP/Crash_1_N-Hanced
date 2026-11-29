@@ -659,7 +659,7 @@ static void DrawShown(stand_in *s, entry *crash_anim, int crash_frame, void *ot,
   svtx_frame *frame;
   entry *anim;
 
-  uint32_t turn;
+  standin_spin spin;
   int32_t up;
 
   if (s->sprite) {
@@ -671,14 +671,16 @@ static void DrawShown(stand_in *s, entry *crash_anim, int crash_frame, void *ot,
   }
   anim = ShownAnim(s, crash_anim, crash_frame, &frame);
   up = StandInBobY(NSEIDToString(s->model->eid), frames_elapsed);
-  turn = StandInSpinTurn(NSEIDToString(s->model->eid), frames_elapsed);
+  spin = StandInSpin(NSEIDToString(s->model->eid), frames_elapsed);
   obj->trans.y += up;
-  obj->rot.x += turn; /* its heading */
+  obj->rot.x += spin.round; /* its heading */
+  obj->rot.y += spin.over;  /* its pitch */
   if (anim->type == STANDIN_COLOURED_ANIM_TYPE)
     GfxTransformCvtx((cvtx_frame*)frame, ot, obj);
   else
     GfxTransformSvtxInOutfit(frame, ot, obj, 0);
-  obj->rot.x -= turn;
+  obj->rot.y -= spin.over;
+  obj->rot.x -= spin.round;
   obj->trans.y -= up;
 }
 

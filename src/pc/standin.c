@@ -421,26 +421,26 @@ int32_t StandInSpriteFloatY(const char *code) {
   return 0;
 }
 
-/* models turning round as they're drawn, round and round: the camera robot, as its object turns it in its levels */
+/* models turning round and tumbling end over end as they're drawn: the camera robot, as its object turns it in its
+   levels */
 static const char *spinning[] = { "Psr5G" };
 
-standin_spin StandInSpin(const char *model, uint32_t frame) {
-  standin_spin spin;
-
-  spin.round = spin.over = 0;
-  return spin;
+static uint32_t TurnedBy(uint32_t frame, uint32_t frames) {
+  return (frame % frames) * 4 * STANDIN_QUARTER_TURN / frames;
 }
 
-/* how far round a model is turned frame frames in (0x1000 a full turn) */
-uint32_t StandInSpinTurn(const char *model, uint32_t frame) {
+/* how far round and over a model is turned frame frames in */
+standin_spin StandInSpin(const char *model, uint32_t frame) {
+  standin_spin spin;
   size_t i;
 
+  spin.round = spin.over = 0;
   for (i=0;i<sizeof(spinning)/sizeof(spinning[0]);i++) {
-    if (SDL_strcmp(spinning[i], model) == 0) {
-      return (frame % STANDIN_SPIN_FRAMES) * 4 * STANDIN_QUARTER_TURN / STANDIN_SPIN_FRAMES;
-    }
+    if (SDL_strcmp(spinning[i], model) != 0) { continue; }
+    spin.round = TurnedBy(frame, STANDIN_SPIN_FRAMES);
+    spin.over = TurnedBy(frame, STANDIN_TUMBLE_FRAMES);
   }
-  return 0;
+  return spin;
 }
 
 /* how far a model is bobbed up (or down) frame frames in, in world units */

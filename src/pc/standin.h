@@ -70,7 +70,6 @@ typedef struct {
   uint32_t over;  /* end over end */
 } standin_spin;
 
-extern uint32_t StandInSpinTurn(const char *model, uint32_t frame);
 extern standin_spin StandInSpin(const char *model, uint32_t frame);
 extern gool_sprite_anim *StandInSpriteAnim(uint8_t *anims, size_t size, int idx);
 extern int StandInModelAnims(uint8_t *pages, size_t size, eid_t model, eid_t *anims, int most);
