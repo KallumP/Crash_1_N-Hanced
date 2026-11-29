@@ -626,10 +626,6 @@ static int Corner(const tgeo_polygon *poly, int corner) {
   return offsets[corner] / sizeof(svtx_vertex);
 }
 
-static int HasCorner(const tgeo_polygon *poly, int vertex) {
-  return Corner(poly, 0) == vertex || Corner(poly, 1) == vertex || Corner(poly, 2) == vertex;
-}
-
 /* a triangle by its vertices, whichever corner it starts from */
 static uint64_t TriangleKey(int a, int b, int c) {
   int t;
@@ -733,64 +729,69 @@ static int Partner(standin_mesh to, const sorted_triangles *from, int shift, con
   return 1;
 }
 
-/* v where it is from its placed neighbours' middle in the pose, if it has any */
-static int PlaceFromNeighbours(standin_mesh to, const svtx_frame *pose, svtx_frame *retargeted, int v,
-  const uint8_t *placed) {
-  int32_t at[3], posed[3], moved[3] = { 0 };
-  int i, k, u, axis, count;
+static int64_t DistanceSquared(const svtx_frame *frame, int a, int b) {
+  int32_t at_a[3], at_b[3];
+  int64_t sum;
+  int axis;
 
-  count = 0;
-  for (i=0;i<to.count;i++) {
-    if (!HasCorner(&to.polys[i], v)) { continue; }
-    for (k=0;k<3;k++) {
-      u = Corner(&to.polys[i], k);
-      if (u == v || u >= (int)retargeted->length || !placed[u]) { continue; }
-      Absolute(retargeted, u, at);
-      Absolute(pose, u, posed);
-      for (axis=0;axis<3;axis++)
-        moved[axis] += at[axis] - posed[axis];
-      count++;
-    }
-  }
-  if (!count) { return 0; }
-  Absolute(pose, v, at);
+  Absolute(frame, a, at_a);
+  Absolute(frame, b, at_b);
+  sum = 0;
   for (axis=0;axis<3;axis++)
-    at[axis] += (int32_t)RoundedDiv(moved[axis], count);
-  PlaceAt(retargeted, v, at, &pose->vertices[v]);
-  return 1;
+    sum += (int64_t)(at_a[axis] - at_b[axis]) * (at_a[axis] - at_b[axis]);
+  return SDL_max(sum, 1);
 }
 
-static void PlaceUnpartnered(standin_mesh to, const svtx_frame *pose, svtx_frame *retargeted, uint8_t *placed) {
-  static uint8_t placed_now[STANDIN_RETARGET_VERTICES_MAX];
-  int32_t at[3];
-  int v, placing;
+/* the partnered vertices nearest v in the pose, nearest first */
+static int Nearest(const svtx_frame *pose, const uint8_t *partnered, int v, int nearest[STANDIN_RETARGET_NEAREST]) {
+  int u, k, count;
 
-  do {
-    placing = 0;
-    memset(placed_now, 0, retargeted->length);
-    for (v=0;v<(int)retargeted->length;v++) {
-      if (!placed[v] && PlaceFromNeighbours(to, pose, retargeted, v, placed)) { placed_now[v] = placing = 1; }
+  count = 0;
+  for (u=0;u<(int)pose->length;u++) {
+    if (!partnered[u]) { continue; }
+    for (k=count;k>0 && DistanceSquared(pose, v, nearest[k-1]) > DistanceSquared(pose, v, u);k--) {
+      if (k < STANDIN_RETARGET_NEAREST) { nearest[k] = nearest[k-1]; }
     }
-    for (v=0;v<(int)retargeted->length;v++)
-      placed[v] |= placed_now[v];
-  } while (placing);
-  for (v=0;v<(int)retargeted->length;v++) {
-    if (placed[v]) { continue; }
-    Absolute(pose, v, at);
-    PlaceAt(retargeted, v, at, &pose->vertices[v]);
+    if (k < STANDIN_RETARGET_NEAREST) { nearest[k] = u; }
+    count = SDL_min(count + 1, STANDIN_RETARGET_NEAREST);
   }
+  return count;
+}
+
+/* v moved as its nearest partnered vertices are, nearer ones counting more (by 1 over their distance squared) */
+static void PlaceByNearest(const svtx_frame *pose, svtx_frame *retargeted, int v, const uint8_t *partnered) {
+  int nearest[STANDIN_RETARGET_NEAREST];
+  int32_t at[3], posed[3];
+  double moved[3] = { 0 }, weight, weights;
+  int k, axis, count;
+
+  count = Nearest(pose, partnered, v, nearest);
+  weights = 0;
+  for (k=0;k<count;k++) {
+    weight = 1.0 / DistanceSquared(pose, v, nearest[k]);
+    Absolute(retargeted, nearest[k], at);
+    Absolute(pose, nearest[k], posed);
+    for (axis=0;axis<3;axis++)
+      moved[axis] += weight * (at[axis] - posed[axis]);
+    weights += weight;
+  }
+  Absolute(pose, v, at);
+  for (axis=0;axis<3;axis++)
+    at[axis] += count ? (int32_t)SDL_floor(moved[axis] / weights + 0.5) : 0;
+  PlaceAt(retargeted, v, at, &pose->vertices[v]);
 }
 
 /*
  * frame, of the from model, as a frame of the to model, whose vertices are numbered shift higher: each vertex where
- * its partner is; one without (a patch of the to model's own) where it is from its neighbours in pose, a frame of
- * the to model's. 0 if the meshes don't fit their frames
+ * its partner is; one without (a patch of the to model's own) moved as its nearest partnered vertices in pose, a
+ * frame of the to model's. not as its neighbours in the mesh: papu papu's back patch is joined to his crotch, and
+ * stretched over his hip as his legs swung. 0 if the meshes don't fit their frames
  */
 int StandInRetargetFrame(standin_mesh to, standin_mesh from, int shift, const svtx_frame *pose,
   const svtx_frame *frame, svtx_frame *retargeted) {
   static uint8_t placed[STANDIN_RETARGET_VERTICES_MAX];
   sorted_triangles sorted;
-  int partnered;
+  int partnered, v;
 
   if (pose->length > STANDIN_RETARGET_VERTICES_MAX || !SortTriangles(from, &sorted)) { return 0; }
   memcpy(retargeted, frame, sizeof(svtx_frame));
@@ -799,6 +800,8 @@ int StandInRetargetFrame(standin_mesh to, standin_mesh from, int shift, const sv
   partnered = Partner(to, &sorted, shift, frame, retargeted, placed);
   free(sorted.keys);
   if (!partnered) { return 0; }
-  PlaceUnpartnered(to, pose, retargeted, placed);
+  for (v=0;v<(int)pose->length;v++) {
+    if (!placed[v]) { PlaceByNearest(pose, retargeted, v, placed); }
+  }
   return 1;
 }

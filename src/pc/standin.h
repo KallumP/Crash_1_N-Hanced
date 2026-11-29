@@ -87,6 +87,7 @@ typedef struct {
 
 extern int StandInMeshShift(standin_mesh to, standin_mesh from, int *shift);
 #define STANDIN_RETARGET_VERTICES_MAX 1024
+#define STANDIN_RETARGET_NEAREST 4 /* partnered vertices a vertex without one moves with */
 
 extern int StandInRetargetFrame(standin_mesh to, standin_mesh from, int shift, const svtx_frame *pose,
   const svtx_frame *frame, svtx_frame *retargeted);
