@@ -1538,6 +1538,11 @@ UTEST(standin, the_camera_robot_tumbles_end_over_end_as_it_turns_round) {
   ASSERT_EQ(0, StandInSpin("Psr5G", STANDIN_TUMBLE_FRAMES).over);
 }
 
+UTEST(standin, the_camera_robot_rolls_too_as_it_turns_and_tumbles) {
+  ASSERT_EQ(0x400, StandInSpin("Psr5G", STANDIN_ROLL_FRAMES/4).roll);
+  ASSERT_EQ(0, StandInSpin("Psr5G", STANDIN_ROLL_FRAMES).roll);
+}
+
 UTEST(standin, a_model_that_doesnt_spin_faces_the_way_crash_does) {
   standin_spin spin;
 

@@ -434,7 +434,7 @@ standin_spin StandInSpin(const char *model, uint32_t frame) {
   standin_spin spin;
   size_t i;
 
-  spin.round = spin.over = 0;
+  spin.round = spin.over = spin.roll = 0;
   for (i=0;i<sizeof(spinning)/sizeof(spinning[0]);i++) {
     if (SDL_strcmp(spinning[i], model) != 0) { continue; }
     spin.round = TurnedBy(frame, STANDIN_SPIN_FRAMES);
