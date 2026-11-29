@@ -1346,4 +1346,14 @@ UTEST(standin, the_river_plant_sways_open_and_snaps_shut_to_spin) {
   ASSERT_STREQ("RV1fV", StandInCharacterAnim("RV1fG", STANDIN_MOVE_RUN, 0));
   ASSERT_STREQ("RV2fV", StandInCharacterAnim("RV1fG", STANDIN_MOVE_SPIN, 0));
   ASSERT_STREQ("RV4fV", StandInCharacterAnim("RV1fG", STANDIN_MOVE_SPIN, 1));
+UTEST(standin, the_checkpoint_bounce_arrow_and_iron_switch_crates_loop_their_animation_whatever_crash_does) {
+  static const char *crates[][2] = {
+    { "BC10G", "BC10V" }, { "BF10G", "BF10V" }, { "BS10G", "BS10V" }, { "BA10G", "BA10V" }
+  };
+  int i, move;
+
+  for (i=0;i<4;i++) {
+    for (move=0;move<STANDIN_MOVE_COUNT;move++)
+      ASSERT_STREQ(crates[i][1], StandInCharacterAnim(crates[i][0], move, 0));
+  }
 }

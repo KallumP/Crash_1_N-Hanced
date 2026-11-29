@@ -537,6 +537,11 @@ static const character_moves characters[] = {
   { "PRS1G", { { "PRSSV" }, { "PRSSV" } } },
   /* the river plant: it sways open, standing and moving, and snaps shut and opens to spin */
   { "RV1fG", { { "RV1fV" }, { "RV1fV" }, { 0 }, { 0 }, { "RV2fV", "RV4fV" } } },
+  /* crates: each loops its own animation whatever crash does (the checkpoint, bounce, arrow and iron ! ones) */
+  { "BC10G", { { "BC10V" }, { "BC10V" }, { "BC10V" }, { "BC10V" }, { "BC10V" }, { "BC10V" } } },
+  { "BF10G", { { "BF10V" }, { "BF10V" }, { "BF10V" }, { "BF10V" }, { "BF10V" }, { "BF10V" } } },
+  { "BS10G", { { "BS10V" }, { "BS10V" }, { "BS10V" }, { "BS10V" }, { "BS10V" }, { "BS10V" } } },
+  { "BA10G", { { "BA10V" }, { "BA10V" }, { "BA10V" }, { "BA10V" }, { "BA10V" }, { "BA10V" } } },
   { "Che1G", {
     { "ChA2V", "ChA4V", "ChA3V" }, { "ChI5V" }, { 0 }, { 0 }, { "ChH3V" } } },
   { "BM1rG", { /* mutant n. brio: he runs; otherwise he stands upright (BM8rV's start: the others bend him over) */
