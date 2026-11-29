@@ -481,6 +481,8 @@ static const character_moves characters[] = {
   { "Na1iG", { { "Na1iV:0-0" }, { "Na1iV" }, { 0 }, { 0 }, { "Na2iV" } } },
   /* the hog wild native: he marches behind his shield, standing and running */
   { "Na1hG", { { "Na1hV" }, { "Na1hV" } } },
+  /* the village native's spear, poked up from behind a hut: it rises and drops back, standing and running */
+  { "NS1hG", { { "NS1hV", "NS2hV" }, { "NS1hV", "NS2hV" } } },
   { "Che1G", {
     { "ChA2V", "ChA4V", "ChA3V" }, { "ChI5V" }, { 0 }, { 0 }, { "ChH3V" } } },
   { "BM1rG", { /* mutant n. brio: he runs; otherwise he stands upright (BM8rV's start: the others bend him over) */
@@ -546,6 +548,7 @@ static const model_size model_sizes[] = {
   { "Ta1VG", 65 }, /* tawna and crash, the ending: 1.55 times crash's height, so crash at his own */
   { "Na1iG", 90 }, /* the native with a shield: 1.33 times crash's height */
   { "Na1hG", 85 }, /* the hog wild native: 1.5 times crash's height */
+  { "NS1hG", 50 }, /* the village native's spear: 2.2 times crash's height */
   { "RS1nG", 70 }, /* ripper roo: 1.7 times crash's height, stretched up */
   { "Ta1BG", 80 }, /* tawna, in the bonus rounds: 1.6 times crash's height */
 };

@@ -48,6 +48,7 @@ UTEST(model_list, a_listed_model_is_named_by_the_list) {
   ASSERT_STREQ("Mutant N. Brio", Name("BM1rV@1b"));
   ASSERT_STREQ("Tawna and Crash", Name("Ta1VV@39"));
   ASSERT_STREQ("Hog Wild native", Name("Na1hV@11"));
+  ASSERT_STREQ("Village native's spear", Name("NS1hV@11"));
   ASSERT_STREQ("Aku Aku crate", Name("BD10V@03"));
 }
 

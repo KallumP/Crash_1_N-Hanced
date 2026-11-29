@@ -1223,4 +1223,13 @@ UTEST(standin, the_hog_wild_native_marches_behind_his_shield_standing_and_runnin
 
 UTEST(standin, the_hog_wild_native_is_drawn_at_85_percent) {
   ASSERT_EQ(85, StandInModelSize("Na1hG"));
+UTEST(standin, the_village_natives_spear_rises_and_drops_back_standing_and_running) {
+  ASSERT_STREQ("NS1hV", StandInCharacterAnim("NS1hG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("NS2hV", StandInCharacterAnim("NS1hG", STANDIN_MOVE_IDLE, 1));
+  ASSERT_STREQ("NS1hV", StandInCharacterAnim("NS1hG", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("NS2hV", StandInCharacterAnim("NS1hG", STANDIN_MOVE_RUN, 1));
+}
+
+UTEST(standin, the_village_natives_spear_is_drawn_at_50_percent) {
+  ASSERT_EQ(50, StandInModelSize("NS1hG"));
 }
