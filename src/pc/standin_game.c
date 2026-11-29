@@ -294,7 +294,8 @@ static entry *BuiltWalk(stand_in *s, eid_t name, svtx_frame *pose) {
   return walk;
 }
 
-/* the walks its character's moves name that are built, not borrowed (tawna's), each from its pose */
+/* the walks its character's moves name that are built, not borrowed (tawna's), each from its pose, once it faces
+   the way crash does */
 static void BuildWalks(stand_in *s) {
   char names[STANDIN_CHARACTER_ANIMS_MAX][STANDIN_NAME_LENGTH+1];
   const char *pose_spec;
@@ -425,12 +426,12 @@ static void Read(stand_in *s, const player_model *model) {
     ReadPages(s, pages, size);
     ReadAnims(s, pages, size);
     ReadCharacterAnims(s, pages, size);
-    BuildWalks(s);
   }
   free(pages);
   if (s->model) {
     Close(s);
     Turn(s);
+    BuildWalks(s);
     SetOnFloor(s);
   }
 }

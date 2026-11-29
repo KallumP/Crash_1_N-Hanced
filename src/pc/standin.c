@@ -972,29 +972,24 @@ static void SwingLeg(const svtx_frame *pose, const int *piece, const walk_leg *l
 }
 
 /*
- * a step of a walk built from pose: its two legs (the pieces on the floor) swing about their knees, forward and back
- * opposite each other, across the line between them; the frame kept on the floor by its lowest point, so it bobs as
- * the legs spread. 0 for a model without two legs of their own
+ * a step of a walk built from pose, of a model facing the way crash does: its two legs (the pieces on the floor)
+ * swing about their knees, forward and back opposite each other (about x, not the line between them: tawna stands
+ * with one in front of the other); the frame kept on the floor by its lowest point, so it bobs as the legs spread.
+ * 0 for a model without two legs of their own
  */
 int StandInWalkFrame(standin_mesh mesh, const svtx_frame *pose, int step, svtx_frame *walked) {
+  static const double across[3] = { 1, 0, 0 };
   static int piece[STANDIN_RETARGET_VERTICES_MAX];
   walk_leg legs[2];
-  double axis[3], length, angle;
+  double angle;
 
   if (pose->length > STANDIN_RETARGET_VERTICES_MAX || !Pieces(mesh, pose->length, piece) || !Legs(pose, piece, legs)) {
     return 0;
   }
-  axis[0] = legs[1].knee[0] - legs[0].knee[0];
-  axis[1] = 0;
-  axis[2] = legs[1].knee[2] - legs[0].knee[2];
-  length = SDL_sqrt(axis[0]*axis[0] + axis[2]*axis[2]);
-  if (length == 0) { return 0; }
-  axis[0] /= length;
-  axis[2] /= length;
   memcpy(walked, pose, sizeof(svtx_frame) + pose->length*sizeof(svtx_vertex));
   angle = STANDIN_WALK_SWING * WALK_PI / 180 * SDL_sin(2 * WALK_PI * step / STANDIN_WALK_STEPS);
-  SwingLeg(pose, piece, &legs[0], axis, angle, walked);
-  SwingLeg(pose, piece, &legs[1], axis, -angle, walked);
+  SwingLeg(pose, piece, &legs[0], across, angle, walked);
+  SwingLeg(pose, piece, &legs[1], across, -angle, walked);
   walked->y += LowestOf(pose, piece, -1) - LowestOf(walked, piece, -1);
   return 1;
 }
