@@ -74,3 +74,14 @@ int PreviewTriangles(const tgeo_header *header, const tgeo_polygon *polys, const
     Triangle(header, &polys[i], frame, &tris[i]);
   return count;
 }
+
+preview_view PreviewFit(const preview_tri *tris, int count) {
+  preview_view view;
+
+  memset(&view, 0, sizeof(view));
+  return view;
+}
+
+void PreviewViewPoint(const preview_view *view, const float pos[3], uint32_t turn, float out[3]) {
+  out[0] = out[1] = out[2] = 0;
+}

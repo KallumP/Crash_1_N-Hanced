@@ -110,3 +110,36 @@ UTEST(preview, no_more_triangles_than_room_is_made_for) {
   Model();
   ASSERT_EQ(1, PreviewTriangles(header, polys, frame, tris, 1));
 }
+
+/* a triangle 10 across and 20 up from 0, 0, 0 */
+static void Fitted(preview_tri *tri) {
+  memset(tri, 0, sizeof(*tri));
+  tri->pos[1][0] = 10;
+  tri->pos[2][1] = 20;
+}
+
+UTEST(preview, a_view_centres_the_models_middle_and_fits_its_biggest_side) {
+  preview_tri tri;
+  preview_view view;
+  float out[3];
+
+  Fitted(&tri);
+  view = PreviewFit(&tri, 1);
+  PreviewViewPoint(&view, tri.pos[2], 0, out);
+  ASSERT_NEAR(-0.45f, out[0], 0.001f); /* 5 left of the middle, of 20 fitted to 1.8 */
+  ASSERT_NEAR(0.9f, out[1], 0.001f);
+  ASSERT_NEAR(0.0f, out[2], 0.001f);
+}
+
+UTEST(preview, a_view_turns_the_model_about_its_middle_upright) {
+  preview_tri tri;
+  preview_view view;
+  float out[3];
+
+  Fitted(&tri);
+  view = PreviewFit(&tri, 1);
+  PreviewViewPoint(&view, tri.pos[1], 0x400, out); /* a quarter turn */
+  ASSERT_NEAR(0.0f, out[0], 0.001f);
+  ASSERT_NEAR(-0.9f, out[1], 0.001f);
+  ASSERT_NEAR(-0.45f, out[2], 0.001f);
+}
