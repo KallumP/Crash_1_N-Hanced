@@ -1279,4 +1279,13 @@ UTEST(standin, the_crab_scuttles_and_raises_its_claws_to_spin) {
 
 UTEST(standin, the_crab_is_kept_above_the_floor_as_raising_its_claws_sits_it_lower) {
   ASSERT_TRUE(StandInKeptAboveFloor("Cr19G"));
+UTEST(standin, the_turtle_walks_pushes_out_its_spikes_to_spin_and_flips_over_to_die) {
+  ASSERT_STREQ("Tu19V", StandInCharacterAnim("Tu19G", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("Tu19V", StandInCharacterAnim("Tu19G", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("Tu29V", StandInCharacterAnim("Tu19G", STANDIN_MOVE_SPIN, 0));
+  ASSERT_STREQ("Tu59V", StandInCharacterAnim("Tu19G", STANDIN_MOVE_DEATH, 0));
+}
+
+UTEST(standin, the_turtle_is_kept_above_the_floor_as_its_flip_dips_lower) {
+  ASSERT_TRUE(StandInKeptAboveFloor("Tu19G"));
 }
