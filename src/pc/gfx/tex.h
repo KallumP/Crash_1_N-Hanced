@@ -26,6 +26,9 @@ static inline int TexturesShareRegion(const texinfo *a, const texinfo *b) {
     && a->semi_trans == b->semi_trans && a->color_mode == b->color_mode && a->uv_idx == b->uv_idx
     && a->segment == b->segment && a->offs_x == b->offs_x && a->offs_y == b->offs_y;
 }
+static inline uint32_t TextureRegionHash(const texinfo *texinfo) {
+  return texinfo->color_mode<<12|texinfo->segment<<10|texinfo->offs_x<<5|texinfo->offs_y;
+}
 extern int TextureLoadForOutfit(texinfo *texinfo, fvec(*uvs)[4], const crash_outfit *outfit);
 extern void TexturePageChanged(eid_t eid);
 // extern int TexturePageGlobal(tpage *tpage);

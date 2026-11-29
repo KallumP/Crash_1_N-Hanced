@@ -64,3 +64,21 @@ UTEST(tex, textures_from_different_pages_are_different) {
   b.tpage = 0x1237;
   ASSERT_FALSE(TexturesShareRegion(&a, &b));
 }
+
+UTEST(tex, textures_at_one_corner_with_other_uv_regions_go_in_other_cache_slots) {
+  texinfo a = a_texture(), b = a_texture();
+
+  b.uv_idx = a.uv_idx + 1;
+  ASSERT_NE(TextureRegionHash(&a), TextureRegionHash(&b));
+}
+
+UTEST(tex, a_regions_cache_slot_is_in_the_table) {
+  texinfo t = a_texture();
+
+  t.uv_idx = 1023;
+  t.color_mode = 3;
+  t.segment = 3;
+  t.offs_x = 31;
+  t.offs_y = 31;
+  ASSERT_LT(TextureRegionHash(&t), 0x8000u);
+}
