@@ -510,9 +510,7 @@ static const character_moves characters[] = {
   { "Ta1VG", { { "Ta1VV:0-0" }, { "TcWkV" } } },
   /* the native with a shield: he walks behind it, and swings it aside to spin */
   { "Na1iG", { { "Na1iV:0-0" }, { "Na1iV" }, { 0 }, { 0 }, { "Na2iV" } } },
-  /* the hog wild native: he marches behind his shield, standing and running */
-  { "Na1hG", { { "Na1hV" }, { "Na1hV" } } },
-  /* the village native's spear, poked up from behind a hut: it rises and drops back, standing and running */
+  /* the spit roast hog, turned over a fire behind a hut: it turns, standing and running */
   { "NS1hG", { { "NS1hV", "NS2hV" }, { "NS1hV", "NS2hV" } } },
   /* the lab assistant: he stands, walks, and looks around, arms out, to spin (from his other model, of his mesh) */
   { "Ls1FG", { { "LW3FV" }, { "LW1FV" }, { 0 }, { 0 }, { "LW2FV" } } },
@@ -619,8 +617,7 @@ static const model_size model_sizes[] = {
   { "Che1G", 70 }, /* papu papu: 1.8 times crash's height, and broad */
   { "Ta1VG", 65 }, /* tawna and crash, the ending: 1.55 times crash's height, so crash at his own */
   { "Na1iG", 90 }, /* the native with a shield: 1.33 times crash's height */
-  { "Na1hG", 85 }, /* the hog wild native: 1.5 times crash's height */
-  { "NS1hG", 50 }, /* the village native's spear: 2.2 times crash's height */
+  { "NS1hG", 50 }, /* the spit roast hog: 2.2 times crash's height */
   { "LW1EG", 80 }, /* stormy ascent's lab assistant: 1.6 times crash's height */
   { "Ls1FG", 80 }, /* the lab assistant: 1.6 times crash's height */
   { "Fat1G", 70 }, /* the toxic waste worker: 1.4 times crash's height, and broad */

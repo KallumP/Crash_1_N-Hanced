@@ -1238,16 +1238,6 @@ UTEST(standin, the_shield_native_is_drawn_at_90_percent) {
   ASSERT_EQ(90, StandInModelSize("Na1iG"));
 }
 
-UTEST(standin, the_hog_wild_native_marches_behind_his_shield_standing_and_running) {
-  ASSERT_STREQ("Na1hV", StandInCharacterAnim("Na1hG", STANDIN_MOVE_IDLE, 0));
-  ASSERT_STREQ("Na1hV", StandInCharacterAnim("Na1hG", STANDIN_MOVE_RUN, 0));
-  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("Na1hG", STANDIN_MOVE_SPIN, 0));
-}
-
-UTEST(standin, the_hog_wild_native_is_drawn_at_85_percent) {
-  ASSERT_EQ(85, StandInModelSize("Na1hG"));
-}
-
 UTEST(standin, the_village_natives_spear_rises_and_drops_back_standing_and_running) {
   ASSERT_STREQ("NS1hV", StandInCharacterAnim("NS1hG", STANDIN_MOVE_IDLE, 0));
   ASSERT_STREQ("NS2hV", StandInCharacterAnim("NS1hG", STANDIN_MOVE_IDLE, 1));

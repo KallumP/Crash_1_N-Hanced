@@ -2,44 +2,43 @@
 #include "model_list.h"
 
 #define CRASH      "Crash"
+#define BOSSES     "Bosses"
 #define CHARACTERS "Characters"
-#define CREATURES  "Creatures"
+#define ENEMIES    "Enemies"
 #define CRATES     "Crates"
 #define PICKUPS    "Pickups"
 
 const model_choice model_list[] = {
   { CRASH,      "Crash",                "crash"    },
-  { CHARACTERS, "Aku Aku",              "WD10V@03" },
-  { CHARACTERS, "Cortex",               "CS1BV@34" }, /* in his bonus rounds */
-  { CHARACTERS, "N. Brio",              "BS1rV@1b" },
-  { CHARACTERS, "Mutant N. Brio",       "BM1rV@1b" },
-  { CHARACTERS, "Papu Papu",            "ChA1V@0a" },
-  { CHARACTERS, "Ripper Roo",           "RS1nV@17" },
-  { CHARACTERS, "Koala Kong",           "KS1xV@21" },
-  { CHARACTERS, "Pinstripe",            "PinSV@08" },
+  { BOSSES,     "Papu Papu",            "ChA1V@0a" },
+  { BOSSES,     "Ripper Roo",           "RS1nV@17" },
+  { BOSSES,     "Koala Kong",           "KS1xV@21" },
+  { BOSSES,     "Pinstripe",            "PinSV@08" },
+  { BOSSES,     "N. Brio",              "BS1rV@1b" },
+  { BOSSES,     "Mutant N. Brio",       "BM1rV@1b" },
+  { BOSSES,     "Cortex",               "CS1BV@34" }, /* in his bonus rounds */
   { CHARACTERS, "Tawna",                "Ta1BV@24" },
   { CHARACTERS, "Tawna and Crash",      "Ta1VV@39" }, /* the ending: he carries her */
-  { CHARACTERS, "Native",               "Na1iV@12" },
-  { CHARACTERS, "Hog Wild native",      "Na1hV@11" },
-  { CHARACTERS, "Village native's spear", "NS1hV@11" }, /* poked up from behind a hut */
-  { CHARACTERS, "Lab assistant",        "LW1FV@29" },
-  { CHARACTERS, "Lab assistant (Stormy Ascent)", "LW1EV@22" }, /* with his test tubes */
-  { CHARACTERS, "Toxic Waste worker",   "FaS1V@07" },
-  { CHARACTERS, "Gunman",               "SliLV@03" },
-  { CREATURES,  "Crab",                 "Cr19V@09" },
-  { CREATURES,  "Turtle",               "Tu19V@09" },
-  { CREATURES,  "Monkey",               "Mo1fV@12" },
-  { CREATURES,  "Warthog",              "WarHV@14" },
-  { CREATURES,  "Lizard",               "LizgV@20" },
-  { CREATURES,  "Iguana",               "Ig1wV@20" },
-  { CREATURES,  "Spider",               "Sp1sV@1c" },
-  { CREATURES,  "Dog",                  "GD15V@06" },
-  { CREATURES,  "Venus flytrap",        "JuPcV@0c" },
-  { CREATURES,  "Butterfly",            "JuB9V@09" },
-  { CREATURES,  "Bat",                  "Ba1sV@1c" },
-  { CREATURES,  "Spiked robot",         "PREAV@03" },
-  { CREATURES,  "Robot",                "PRSSV@03" },
-  { CREATURES,  "River plant",          "RV1fV@0f" },
+  { ENEMIES,    "Native",               "Na1iV@12" },
+  { ENEMIES,    "Spit roast hog",       "NS1hV@11" },
+  { ENEMIES,    "Lab assistant",        "LW1FV@29" },
+  { ENEMIES,    "Lab assistant (Stormy Ascent)", "LW1EV@22" }, /* with his test tubes */
+  { ENEMIES,    "Toxic Waste worker",   "FaS1V@07" },
+  { ENEMIES,    "Gunman",               "SliLV@03" },
+  { ENEMIES,    "Crab",                 "Cr19V@09" },
+  { ENEMIES,    "Turtle",               "Tu19V@09" },
+  { ENEMIES,    "Monkey",               "Mo1fV@12" },
+  { ENEMIES,    "Warthog",              "WarHV@14" },
+  { ENEMIES,    "Lizard",               "LizgV@20" },
+  { ENEMIES,    "Walking lizard",       "Ig1wV@20" },
+  { ENEMIES,    "Spider",               "Sp1sV@1c" },
+  { ENEMIES,    "Dog (cut)",            "GD15V@06" }, /* in the game's files, not its levels */
+  { ENEMIES,    "Venus flytrap",        "JuPcV@0c" },
+  { ENEMIES,    "Butterfly",            "JuB9V@09" },
+  { ENEMIES,    "Bat",                  "Ba1sV@1c" },
+  { ENEMIES,    "Spiked robot",         "PREAV@03" },
+  { ENEMIES,    "Robot",                "PRSSV@03" },
+  { ENEMIES,    "River plant",          "RV1fV@0f" },
   { CRATES,     "Crate",                "BN10V@03" },
   { CRATES,     "? crate",              "Bp10V@03" },
   { CRATES,     "Extra life crate",     "BL10V@03" },
@@ -51,6 +50,7 @@ const model_choice model_list[] = {
   { CRATES,     "Iron crate",           "BI10V@03" },
   { CRATES,     "Iron ! crate",         "BA10V@03" },
   { CRATES,     "Outline crate",        "BG10V@03" },
+  { PICKUPS,    "Aku Aku",              "WD10V@03" },
   { PICKUPS,    "Wumpa fruit",          "FruiC#0@09" },
   { PICKUPS,    "Extra life",           "FruiC#2@09" },
   { PICKUPS,    "Tawna token",          "FruiC#5@09" },
