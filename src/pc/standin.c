@@ -377,6 +377,9 @@ static const char *kept_above_floor[] = { "RS1nG", "Na1iG" }; /* and the shield 
 static const char *kept_above_floor[] = {
   "RS1nG",
   "SlimG", /* the gunman: raising his guns sits him 23 lower */
+static const char *kept_above_floor[] = {
+  "RS1nG",
+  "Cr19G", /* the crab: raising its claws sits it 39 lower */
 };
 
 int StandInKeptAboveFloor(const char *model) {
@@ -496,6 +499,8 @@ static const character_moves characters[] = {
   { "Fat1G", { { "FaS1V" }, { "FaS1V" }, { "FaS3V" }, { 0 }, { "FaS2V" } } },
   /* the gunman, a robe without legs: he twirls his guns, standing and gliding, and raises them to spin */
   { "SlimG", { { "SliSV" }, { "SliSV" }, { 0 }, { 0 }, { "SliLV" } } },
+  /* the crab: it scuttles, and raises its claws to spin */
+  { "Cr19G", { { "Cr19V" }, { "Cr19V" }, { 0 }, { 0 }, { "Cr29V:0-0" } } },
   { "Che1G", {
     { "ChA2V", "ChA4V", "ChA3V" }, { "ChI5V" }, { 0 }, { 0 }, { "ChH3V" } } },
   { "BM1rG", { /* mutant n. brio: he runs; otherwise he stands upright (BM8rV's start: the others bend him over) */

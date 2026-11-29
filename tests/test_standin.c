@@ -1271,4 +1271,12 @@ UTEST(standin, the_gunman_is_kept_above_the_floor_as_raising_his_guns_sits_him_l
 
 UTEST(standin, the_gunman_is_drawn_at_80_percent) {
   ASSERT_EQ(80, StandInModelSize("SlimG"));
+UTEST(standin, the_crab_scuttles_and_raises_its_claws_to_spin) {
+  ASSERT_STREQ("Cr19V", StandInCharacterAnim("Cr19G", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("Cr19V", StandInCharacterAnim("Cr19G", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("Cr29V:0-0", StandInCharacterAnim("Cr19G", STANDIN_MOVE_SPIN, 0));
+}
+
+UTEST(standin, the_crab_is_kept_above_the_floor_as_raising_its_claws_sits_it_lower) {
+  ASSERT_TRUE(StandInKeptAboveFloor("Cr19G"));
 }
