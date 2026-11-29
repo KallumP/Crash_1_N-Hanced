@@ -1057,3 +1057,13 @@ UTEST(standin, a_character_whose_arms_swing_below_its_feet_isnt_kept_above_the_f
 UTEST(standin, ripper_roo_is_drawn_at_70_percent) {
   ASSERT_EQ(70, StandInModelSize("RS1nG"));
 }
+
+UTEST(standin, the_hog_wild_native_marches_behind_his_shield_standing_and_running) {
+  ASSERT_STREQ("Na1hV", StandInCharacterAnim("Na1hG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("Na1hV", StandInCharacterAnim("Na1hG", STANDIN_MOVE_RUN, 0));
+  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("Na1hG", STANDIN_MOVE_SPIN, 0));
+}
+
+UTEST(standin, the_hog_wild_native_is_drawn_at_85_percent) {
+  ASSERT_EQ(85, StandInModelSize("Na1hG"));
+}
