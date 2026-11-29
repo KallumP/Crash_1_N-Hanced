@@ -1190,6 +1190,43 @@ UTEST(standin, legs_whose_hips_are_one_ahead_of_the_other_are_both_brought_under
   ASSERT_EQ(104, AbsoluteZ(walked, 5));
 }
 
+/* a model to walk whose feet (3-5, 6-8) are pieces of their own, from 46 down to their toes on the floor at 40, and
+   whose legs (9-14) are one piece, from 50 up, joined at a crotch at 80 (15); its body (0-2) up high */
+#define FOOTED_WALKER_VERTICES 16
+#define FOOTED_WALKER_WORDS ((sizeof(svtx_frame) + FOOTED_WALKER_VERTICES*sizeof(svtx_vertex) + 3) / 4)
+
+static tgeo_polygon footed_walker_polys[6];
+static uint32_t footed_walker_words[FOOTED_WALKER_WORDS], footed_walked_words[FOOTED_WALKER_WORDS];
+static svtx_frame *footed_walker = (svtx_frame*)footed_walker_words, *footed_walked = (svtx_frame*)footed_walked_words;
+
+static standin_mesh FootedWalker(void) {
+  standin_mesh mesh;
+
+  memset(footed_walker_words, 0, sizeof(footed_walker_words));
+  footed_walker->length = FOOTED_WALKER_VERTICES;
+  footed_walker->x = footed_walker->y = footed_walker->z = 128;
+  Place(footed_walker, 0, 100, 100, 100); Place(footed_walker, 1, 110, 100, 100); Place(footed_walker, 2, 105, 110, 100);
+  Place(footed_walker, 3, 90, 46, 100); Place(footed_walker, 4, 92, 46, 100); Place(footed_walker, 5, 91, 40, 100);
+  Place(footed_walker, 6, 110, 46, 100); Place(footed_walker, 7, 112, 46, 100); Place(footed_walker, 8, 111, 40, 100);
+  Place(footed_walker, 9, 90, 50, 100); Place(footed_walker, 10, 92, 50, 100); Place(footed_walker, 11, 91, 70, 100);
+  Place(footed_walker, 12, 110, 50, 100); Place(footed_walker, 13, 112, 50, 100); Place(footed_walker, 14, 111, 70, 100);
+  Place(footed_walker, 15, 101, 80, 100);
+  Tri(&footed_walker_polys[0], 0, 1, 2);
+  Tri(&footed_walker_polys[1], 3, 4, 5);
+  Tri(&footed_walker_polys[2], 6, 7, 8);
+  Tri(&footed_walker_polys[3], 9, 10, 11);
+  Tri(&footed_walker_polys[4], 12, 13, 14);
+  Tri(&footed_walker_polys[5], 11, 14, 15);
+  mesh.polys = footed_walker_polys;
+  mesh.count = 6;
+  return mesh;
+}
+
+UTEST(standin, a_built_walks_legs_swing_from_no_lower_than_where_its_thighs_join) {
+  ASSERT_TRUE(StandInWalkFrame(FootedWalker(), footed_walker, STANDIN_WALK_STEPS/4, footed_walked));
+  ASSERT_EQ(120, AbsoluteZ(footed_walked, 5)); /* 40 below the crotch, swung 30 degrees: 20 ahead */
+}
+
 UTEST(standin, tawna_and_crash_run_together_and_he_punches_the_air) {
   ASSERT_STREQ("Ta1VV", StandInCharacterAnim("Ta1VG", STANDIN_MOVE_IDLE, 0));
   ASSERT_STREQ("Ta1VV", StandInCharacterAnim("Ta1VG", STANDIN_MOVE_RUN, 0));
