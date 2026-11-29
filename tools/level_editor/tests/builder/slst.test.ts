@@ -101,7 +101,7 @@ describe("sort lists", () => {
   test("a change reaches places past 4095", () => {
     // the game's own changes give a place in 12 bits; a custom level's lists go past it
     const full = range(0, 6000);
-    const after = [...full.slice(0, 5000), 99999 & 0x7fff, ...full.slice(5000, -1)];
+    const after = [...full.slice(0, 5000), 7000, ...full.slice(5000, -1)];
     const item = slstChange(full, after);
     expect(slstDecode(item, full, true)).toEqual(after);
     expect(slstDecode(item, after, false)).toEqual(full);
