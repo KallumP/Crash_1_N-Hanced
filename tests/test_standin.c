@@ -1489,7 +1489,7 @@ UTEST(standin, the_dog_is_drawn_at_40_percent) {
 }
 
 UTEST(standin, the_tnt_crate_counts_down_whatever_crash_does) {
-  static const char *countdown[] = { "BT10V", "BT20V", "BT30V", "BT40V" };
+  static const char *countdown[] = { "BT10V", "BT40V", "BT30V", "BT20V" }; /* 3, 2, 1 */
   int move, step;
 
   for (move=0;move<STANDIN_MOVE_COUNT;move++) {
