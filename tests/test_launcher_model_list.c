@@ -46,6 +46,8 @@ UTEST(model_list, a_listed_model_is_named_by_the_list) {
   ASSERT_STREQ("Pinstripe", Name("PinSV@08"));
   ASSERT_STREQ("Cortex", Name("CS1BV@34"));
   ASSERT_STREQ("Mutant N. Brio", Name("BM1rV@1b"));
+  ASSERT_STREQ("Spiked robot", Name("PREAV@03"));
+  ASSERT_STREQ("Robot", Name("PRSSV@03"));
   ASSERT_STREQ("Aku Aku crate", Name("BD10V@03"));
 }
 
