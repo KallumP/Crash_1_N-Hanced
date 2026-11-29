@@ -1515,3 +1515,7 @@ UTEST(standin, the_tnt_crates_numbers_are_drawn_with_their_own_models_for_their_
 UTEST(standin, a_model_of_the_chosen_ones_mesh_is_retargeted_onto_it) {
   ASSERT_FALSE(StandInDrawnWithOwnModel("ChI5G"));
 }
+
+UTEST(standin, the_butterfly_flaps_at_half_speed) {
+  ASSERT_EQ(2, StandInModelPace("JuB9G"));
+}
