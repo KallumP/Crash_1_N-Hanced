@@ -401,7 +401,8 @@ static const model_float model_floats[] = {
 
 /* models bobbing up and down as they float, by a percentage of crash's height */
 static const model_float model_bobs[] = {
-  { "PRE1G", 8 },
+  { "PRE1G", 8 }, /* the spiked robot */
+  { "WD10G", 8 }, /* aku aku */
 };
 
 /* sprites floating above the floor, by object, the same way */

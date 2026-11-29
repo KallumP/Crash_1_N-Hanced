@@ -1461,7 +1461,12 @@ UTEST(standin, the_spiked_robot_bobs_8_percent_of_crashs_height_up_and_down) {
 }
 
 UTEST(standin, a_model_that_doesnt_bob_keeps_still) {
-  ASSERT_EQ(0, StandInBobY("WD10G", STANDIN_BOB_FRAMES/4));
+  ASSERT_EQ(0, StandInBobY("Che1G", STANDIN_BOB_FRAMES/4));
+}
+
+UTEST(standin, aku_aku_bobs_up_and_down_as_the_spiked_robot_does) {
+  ASSERT_EQ(StandInBobY("PRE1G", STANDIN_BOB_FRAMES/4), StandInBobY("WD10G", STANDIN_BOB_FRAMES/4));
+  ASSERT_EQ(StandInBobY("PRE1G", 3*STANDIN_BOB_FRAMES/4), StandInBobY("WD10G", 3*STANDIN_BOB_FRAMES/4));
 }
 
 UTEST(standin, the_spit_roast_hog_is_centred_over_crash_by_its_standing_pose) {
