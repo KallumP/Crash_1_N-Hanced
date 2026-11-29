@@ -588,4 +588,28 @@ int StandInTimedMove(const char *model, int move) {
   return move;
 }
 
-int StandInCharacterAnims(const char *model, char names[][STANDIN_NAME_LENGTH+1]) { return 0; }
+static int NameListed(char names[][STANDIN_NAME_LENGTH+1], int count, const char *name) {
+  int i;
+
+  for (i=0;i<count;i++) {
+    if (SDL_strcmp(names[i], name) == 0) { return 1; }
+  }
+  return 0;
+}
+
+/* every animation the character's moves name, each once, in the order the moves name them; how many */
+int StandInCharacterAnims(const char *model, char names[][STANDIN_NAME_LENGTH+1]) {
+  char name[STANDIN_NAME_LENGTH+1];
+  const char *anim;
+  int move, step, count;
+
+  count = 0;
+  for (move=0;move<STANDIN_MOVE_COUNT;move++) {
+    for (step=0;(anim = StandInCharacterAnim(model, move, step));step++) {
+      StandInAnimName(anim, name);
+      if (!NameListed(names, count, name))
+        SDL_strlcpy(names[count++], name, STANDIN_NAME_LENGTH+1);
+    }
+  }
+  return count;
+}
