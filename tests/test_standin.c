@@ -1077,8 +1077,8 @@ UTEST(standin, a_model_with_no_animations_isnt_browsed) {
   ASSERT_EQ(STANDIN_NOT_BROWSING, StandInBrowseStep(STANDIN_NOT_BROWSING, 1, 0));
 }
 
-/* a model to walk: a body up high (vertices 0-2), and two legs (3-5, 6-8) of their own, side by side along z, each
-   with its knee at 60 and its foot 20 below on the floor at 40 */
+/* a model to walk, facing the way crash does: a body up high (vertices 0-2), and two legs (3-5, 6-8) of their own,
+   one in front of the other as tawna's are, each with its knee at 60 and its foot 20 below on the floor at 40 */
 #define WALKER_VERTICES 9
 #define WALKER_WORDS ((sizeof(svtx_frame) + WALKER_VERTICES*sizeof(svtx_vertex) + 3) / 4)
 
@@ -1093,8 +1093,8 @@ static standin_mesh Walker(int legs) {
   walker->length = WALKER_VERTICES;
   walker->x = walker->y = walker->z = 128;
   Place(walker, 0, 100, 100, 100); Place(walker, 1, 110, 100, 100); Place(walker, 2, 105, 110, 100);
-  Place(walker, 3, 100, 60, 90); Place(walker, 4, 100, 60, 92); Place(walker, 5, 100, 40, 91);
-  Place(walker, 6, 100, 60, 110); Place(walker, 7, 100, 60, 112); Place(walker, 8, 100, 40, 111);
+  Place(walker, 3, 90, 60, 100); Place(walker, 4, 92, 60, 100); Place(walker, 5, 91, 40, 100);
+  Place(walker, 6, 91, 60, 110); Place(walker, 7, 93, 60, 110); Place(walker, 8, 92, 40, 110);
   Tri(&walker_polys[0], 0, 1, 2);
   Tri(&walker_polys[1], 3, 4, 5);
   Tri(&walker_polys[2], 6, 7, 8);
@@ -1106,6 +1106,7 @@ static standin_mesh Walker(int legs) {
 }
 
 static int32_t AbsoluteX(svtx_frame *frame, int idx) { return frame->x - 128 + frame->vertices[idx].x; }
+static int32_t AbsoluteZ(svtx_frame *frame, int idx) { return frame->z - 128 + frame->vertices[idx].z; }
 static int32_t AbsoluteY(svtx_frame *frame, int idx) { return frame->y - 128 + frame->vertices[idx].y; }
 
 UTEST(standin, a_built_walks_first_step_is_its_standing_pose) {
@@ -1116,14 +1117,16 @@ UTEST(standin, a_built_walks_first_step_is_its_standing_pose) {
   for (i=0;i<WALKER_VERTICES;i++) {
     ASSERT_EQ(AbsoluteX(walker, i), AbsoluteX(walked, i));
     ASSERT_EQ(AbsoluteY(walker, i), AbsoluteY(walked, i));
+    ASSERT_EQ(AbsoluteZ(walker, i), AbsoluteZ(walked, i));
   }
 }
 
 UTEST(standin, a_quarter_through_a_built_walk_one_leg_swings_forward_and_the_other_back_about_their_knees) {
   ASSERT_TRUE(StandInWalkFrame(Walker(1), walker, STANDIN_WALK_STEPS/4, walked));
-  ASSERT_EQ(10, abs(AbsoluteX(walked, 5) - 100)); /* 20 long, swung 30 degrees */
-  ASSERT_EQ(200, AbsoluteX(walked, 5) + AbsoluteX(walked, 8));
-  ASSERT_EQ(100, AbsoluteX(walked, 3)); /* the knees stay */
+  ASSERT_EQ(10, abs(AbsoluteZ(walked, 5) - 100)); /* 20 long, swung 30 degrees */
+  ASSERT_EQ(-(AbsoluteZ(walked, 5) - 100), AbsoluteZ(walked, 8) - 110);
+  ASSERT_EQ(91, AbsoluteX(walked, 5)); /* not out to the side */
+  ASSERT_EQ(100, AbsoluteZ(walked, 3)); /* the knees stay */
 }
 
 UTEST(standin, a_built_walk_keeps_a_foot_on_the_floor_so_its_body_bobs_as_its_legs_swing) {
