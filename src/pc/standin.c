@@ -373,7 +373,10 @@ int32_t StandInAboveFloorY(const svtx_frame *frame, const svtx_frame *standing) 
 
 /* characters whose frames are each kept above the floor: ripper roo's idle stretches his feet 70 below where it
    starts. not every character: koala kong's run swings an arm below his feet, so lifting it bobbed him */
-static const char *kept_above_floor[] = { "RS1nG" };
+static const char *kept_above_floor[] = {
+  "RS1nG",
+  "JuB9G", /* the butterfly: its wings beat 83 below its body */
+};
 
 int StandInKeptAboveFloor(const char *model) {
   size_t i;
@@ -473,6 +476,8 @@ static const character_moves characters[] = {
      replayed it), then his walk and spin from his other models; still otherwise */
   /* ripper roo: he stretches up tall, hops along and spins */
   { "RS1nG", { { "RS1nV" }, { "RS2nV" }, { 0 }, { 0 }, { "RS3nV" } } },
+  /* the butterfly: it flaps, standing and flying along */
+  { "JuB9G", { { "JuB9V" }, { "JuB9V" } } },
   { "Che1G", {
     { "ChA2V", "ChA4V", "ChA3V" }, { "ChI5V" }, { 0 }, { 0 }, { "ChH3V" } } },
   { "BM1rG", { /* mutant n. brio: he runs; otherwise he stands upright (BM8rV's start: the others bend him over) */
@@ -535,6 +540,7 @@ static const model_size model_sizes[] = {
   { "Pin1G", 70 }, /* pinstripe: 1.8 times crash's height */
   { "CS1BG", 85 }, /* cortex, in his bonus rounds: his head and hover pod */
   { "Che1G", 70 }, /* papu papu: 1.8 times crash's height, and broad */
+  { "JuB9G", 300 }, /* the butterfly: 0.17 times crash's height */
   { "RS1nG", 70 }, /* ripper roo: 1.7 times crash's height, stretched up */
 };
 
