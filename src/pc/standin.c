@@ -836,13 +836,21 @@ int StandInRetargetFrame(standin_mesh to, standin_mesh from, int shift, const sv
 }
 
 #define WALK_FLOOR 8 /* a piece is on the floor if its lowest point is this near the model's */
-#define WALK_KNEE  4 /* a leg's knee: its vertices this near its top */
+#define WALK_KNEE  4 /* a leg's knee: its vertices this near its top; its toe, this near its bottom */
 #define WALK_PI    3.14159265358979323846
 
 typedef struct {
-  int piece;           /* the root vertex of its piece */
+  int piece;           /* the root vertex of its piece, from the knee down */
   double knee[3];
+  double toe[3];
+  double hip[3];
 } walk_leg;
+
+typedef struct {
+  walk_leg legs[2];
+  int thighs;          /* the piece above the knees (the hips, and thighs down to the knee), or -1 */
+  double across[3];    /* the axis the legs swing about: across the way the toes point */
+} walk_body;
 
 static int PieceRoot(int *parent, int v) {
   while (parent[v] != v) {
@@ -886,35 +894,42 @@ static int32_t LowestOf(const svtx_frame *frame, const int *piece, int of) {
   return lowest;
 }
 
-/* where a leg turns: the middle of its top */
-static void Knee(const svtx_frame *pose, const int *piece, walk_leg *leg) {
-  int32_t at[3], top;
+static int32_t HighestOf(const svtx_frame *frame, const int *piece, int of) {
+  int32_t at[3], highest;
+  int v;
+
+  highest = INT32_MIN;
+  for (v=0;v<(int)frame->length;v++) {
+    if (piece[v] != of) { continue; }
+    Absolute(frame, v, at);
+    highest = SDL_max(highest, at[1]);
+  }
+  return highest;
+}
+
+/* the middle of a piece's vertices from height low to high */
+static void MiddleOf(const svtx_frame *pose, const int *piece, int of, int32_t low, int32_t high, double middle[3]) {
+  int32_t at[3];
   int v, axis, count;
 
-  top = INT32_MIN;
-  for (v=0;v<(int)pose->length;v++) {
-    if (piece[v] != leg->piece) { continue; }
-    Absolute(pose, v, at);
-    top = SDL_max(top, at[1]);
-  }
   count = 0;
-  leg->knee[0] = leg->knee[1] = leg->knee[2] = 0;
+  middle[0] = middle[1] = middle[2] = 0;
   for (v=0;v<(int)pose->length;v++) {
-    if (piece[v] != leg->piece) { continue; }
+    if (piece[v] != of) { continue; }
     Absolute(pose, v, at);
-    if (at[1] < top - WALK_KNEE) { continue; }
+    if (at[1] < low || at[1] > high) { continue; }
     for (axis=0;axis<3;axis++)
-      leg->knee[axis] += at[axis];
+      middle[axis] += at[axis];
     count++;
   }
   for (axis=0;axis<3;axis++)
-    leg->knee[axis] /= count;
+    middle[axis] /= count;
 }
 
-/* the model's two legs: the pieces on the floor. 0 if it hasn't exactly two */
+/* the model's two legs, from the knee down: the pieces on the floor. 0 if it hasn't exactly two */
 static int Legs(const svtx_frame *pose, const int *piece, walk_leg legs[2]) {
-  int32_t floor;
-  int v, count;
+  int32_t floor, top, bottom;
+  int v, k, count;
 
   floor = LowestOf(pose, piece, -1);
   count = 0;
@@ -924,8 +939,61 @@ static int Legs(const svtx_frame *pose, const int *piece, walk_leg legs[2]) {
     legs[count++].piece = v;
   }
   if (count < 2) { return 0; }
-  Knee(pose, piece, &legs[0]);
-  Knee(pose, piece, &legs[1]);
+  for (k=0;k<2;k++) {
+    top = HighestOf(pose, piece, legs[k].piece);
+    bottom = LowestOf(pose, piece, legs[k].piece);
+    MiddleOf(pose, piece, legs[k].piece, top - WALK_KNEE, top, legs[k].knee);
+    MiddleOf(pose, piece, legs[k].piece, bottom, bottom + WALK_KNEE, legs[k].toe);
+  }
+  return 1;
+}
+
+/* the piece nearest the first knee that isn't a leg: the hips, with the thighs down to the knees */
+static int Thighs(const svtx_frame *pose, const int *piece, const walk_leg legs[2]) {
+  int32_t at[3];
+  double d, nearest;
+  int v, axis, thighs;
+
+  thighs = -1;
+  nearest = 0;
+  for (v=0;v<(int)pose->length;v++) {
+    if (piece[v] < 0 || piece[v] == legs[0].piece || piece[v] == legs[1].piece) { continue; }
+    Absolute(pose, v, at);
+    d = 0;
+    for (axis=0;axis<3;axis++)
+      d += (at[axis] - legs[0].knee[axis]) * (at[axis] - legs[0].knee[axis]);
+    if (thighs < 0 || d < nearest) { nearest = d; thighs = piece[v]; }
+  }
+  return thighs;
+}
+
+/*
+ * how its legs swing: across the way its toes point from its knees, each from a hip a shin's length above its knees
+ * (the same height for both, as tawna stands with one knee bent). 0 for a model without two legs of their own
+ */
+static int Body(standin_mesh mesh, const svtx_frame *pose, int *piece, walk_body *body) {
+  double forward[2], length, hip_y;
+  int k;
+
+  if (!Pieces(mesh, pose->length, piece) || !Legs(pose, piece, body->legs)) { return 0; }
+  forward[0] = forward[1] = 0;
+  hip_y = 0;
+  for (k=0;k<2;k++) {
+    forward[0] += body->legs[k].toe[0] - body->legs[k].knee[0];
+    forward[1] += body->legs[k].toe[2] - body->legs[k].knee[2];
+    hip_y += (2*body->legs[k].knee[1] - body->legs[k].toe[1]) / 2;
+  }
+  length = SDL_sqrt(forward[0]*forward[0] + forward[1]*forward[1]);
+  if (length == 0) { return 0; }
+  body->across[0] = -forward[1] / length;
+  body->across[1] = 0;
+  body->across[2] = forward[0] / length;
+  for (k=0;k<2;k++) {
+    body->legs[k].hip[0] = body->legs[k].knee[0];
+    body->legs[k].hip[1] = hip_y;
+    body->legs[k].hip[2] = body->legs[k].knee[2];
+  }
+  body->thighs = Thighs(pose, piece, body->legs);
   return 1;
 }
 
@@ -946,51 +1014,90 @@ static void Turned(const double p[3], const double centre[3], const double axis[
     out[i] = centre[i] + d[i]*c + cross[i]*s + axis[i]*dot*(1 - c);
 }
 
-static void SwingLeg(const svtx_frame *pose, const int *piece, const walk_leg *leg, const double axis[3], double angle,
+static int8_t NormalPart(double part) {
+  return (int8_t)SDL_clamp((int)SDL_floor(part + 0.5), -127, 127);
+}
+
+/* v of pose, bent by bend about the knee (0 for a thigh), then swung by swing about the hip */
+static void Swing(const svtx_frame *pose, int v, const walk_leg *leg, const double across[3], double bend, double swing,
   svtx_frame *walked) {
   static const double origin[3] = { 0, 0, 0 };
   const svtx_vertex *from;
-  double p[3], out[3];
+  double p[3], bent[3], out[3];
   int32_t at[3];
-  int v, i;
+  int i;
 
+  Absolute(pose, v, at);
+  for (i=0;i<3;i++)
+    p[i] = at[i];
+  Turned(p, leg->knee, across, bend, bent);
+  Turned(bent, leg->hip, across, swing, out);
+  for (i=0;i<3;i++)
+    at[i] = (int32_t)SDL_floor(out[i] + 0.5);
+  from = &pose->vertices[v];
+  PlaceAt(walked, v, at, from);
+  p[0] = from->normal_x; p[1] = from->normal_y; p[2] = from->normal_z;
+  Turned(p, origin, across, bend, bent);
+  Turned(bent, origin, across, swing, out);
+  walked->vertices[v].normal_x = NormalPart(out[0]);
+  walked->vertices[v].normal_y = NormalPart(out[1]);
+  walked->vertices[v].normal_z = NormalPart(out[2]);
+}
+
+static int NearerLeg(const walk_body *body, const int32_t at[3]) {
+  double d[2];
+  int k;
+
+  for (k=0;k<2;k++)
+    d[k] = (at[0] - body->legs[k].knee[0]) * (at[0] - body->legs[k].knee[0])
+      + (at[2] - body->legs[k].knee[2]) * (at[2] - body->legs[k].knee[2]);
+  return d[1] < d[0];
+}
+
+/* the thighs, each with its nearer leg: fully below a third of the way down to the knees, less up to the hips */
+static void SwingThighs(const svtx_frame *pose, const int *piece, const walk_body *body, const double swing[2],
+  svtx_frame *walked) {
+  double hip_y, blend, weight;
+  int32_t at[3];
+  int v, k;
+
+  hip_y = body->legs[0].hip[1];
+  blend = SDL_max((hip_y - (body->legs[0].knee[1] + body->legs[1].knee[1]) / 2) / 3, 1);
   for (v=0;v<(int)pose->length;v++) {
-    if (piece[v] != leg->piece) { continue; }
+    if (body->thighs < 0 || piece[v] != body->thighs) { continue; }
     Absolute(pose, v, at);
-    for (i=0;i<3;i++)
-      p[i] = at[i];
-    Turned(p, leg->knee, axis, angle, out);
-    for (i=0;i<3;i++)
-      at[i] = (int32_t)SDL_floor(out[i] + 0.5);
-    from = &pose->vertices[v];
-    p[0] = from->normal_x; p[1] = from->normal_y; p[2] = from->normal_z;
-    Turned(p, origin, axis, angle, out);
-    PlaceAt(walked, v, at, from);
-    walked->vertices[v].normal_x = SDL_clamp((int)SDL_floor(out[0] + 0.5), -127, 127);
-    walked->vertices[v].normal_y = SDL_clamp((int)SDL_floor(out[1] + 0.5), -127, 127);
-    walked->vertices[v].normal_z = SDL_clamp((int)SDL_floor(out[2] + 0.5), -127, 127);
+    if (at[1] >= hip_y) { continue; }
+    weight = SDL_min((hip_y - at[1]) / blend, 1);
+    k = NearerLeg(body, at);
+    Swing(pose, v, &body->legs[k], body->across, 0, weight * swing[k], walked);
   }
 }
 
 /*
- * a step of a walk built from pose, of a model facing the way crash does: its two legs (the pieces on the floor)
- * swing about their knees, forward and back opposite each other (about x, not the line between them: tawna stands
- * with one in front of the other); the frame kept on the floor by its lowest point, so it bobs as the legs spread.
- * 0 for a model without two legs of their own
+ * a step of a walk built from pose: each leg (a piece on the floor, from the knee down, and the thigh above it in the
+ * hips' piece) swings from its hip, forward and back opposite the other, about the axis across the way its toes point;
+ * a leg coming forward bends at the knee. the frame kept on the floor by its lowest point, so it bobs as the legs
+ * spread. 0 for a model without two legs of their own
  */
 int StandInWalkFrame(standin_mesh mesh, const svtx_frame *pose, int step, svtx_frame *walked) {
-  static const double across[3] = { 1, 0, 0 };
   static int piece[STANDIN_RETARGET_VERTICES_MAX];
-  walk_leg legs[2];
-  double angle;
+  walk_body body;
+  double phase, swing[2], bend[2];
+  int v, k;
 
-  if (pose->length > STANDIN_RETARGET_VERTICES_MAX || !Pieces(mesh, pose->length, piece) || !Legs(pose, piece, legs)) {
-    return 0;
-  }
+  if (pose->length > STANDIN_RETARGET_VERTICES_MAX || !Body(mesh, pose, piece, &body)) { return 0; }
   memcpy(walked, pose, sizeof(svtx_frame) + pose->length*sizeof(svtx_vertex));
-  angle = STANDIN_WALK_SWING * WALK_PI / 180 * SDL_sin(2 * WALK_PI * step / STANDIN_WALK_STEPS);
-  SwingLeg(pose, piece, &legs[0], across, angle, walked);
-  SwingLeg(pose, piece, &legs[1], across, -angle, walked);
+  for (k=0;k<2;k++) {
+    phase = 2 * WALK_PI * step / STANDIN_WALK_STEPS + k * WALK_PI;
+    swing[k] = STANDIN_WALK_SWING * WALK_PI / 180 * SDL_sin(phase);
+    bend[k] = -STANDIN_WALK_BEND * WALK_PI / 180 * SDL_max(SDL_cos(phase), 0);
+  }
+  for (v=0;v<(int)pose->length;v++) {
+    for (k=0;k<2;k++) {
+      if (piece[v] == body.legs[k].piece) { Swing(pose, v, &body.legs[k], body.across, bend[k], swing[k], walked); }
+    }
+  }
+  SwingThighs(pose, piece, &body, swing, walked);
   walked->y += LowestOf(pose, piece, -1) - LowestOf(walked, piece, -1);
   return 1;
 }

@@ -94,7 +94,8 @@ extern int StandInMeshShift(standin_mesh to, standin_mesh from, int *shift);
 
 /* a walk built from a pose, for a model with none of its own whose legs are pieces of their own (tawna) */
 #define STANDIN_WALK_STEPS 16 /* frames */
-#define STANDIN_WALK_SWING 30 /* degrees each way */
+#define STANDIN_WALK_SWING 30 /* degrees each way, from the hip */
+#define STANDIN_WALK_BEND  40 /* degrees the knee bends as its leg comes forward */
 
 extern int StandInWalkFrame(standin_mesh mesh, const svtx_frame *pose, int step, svtx_frame *walked);
 extern const char *StandInBuiltWalkPose(const char *anim);
