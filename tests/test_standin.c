@@ -1067,3 +1067,13 @@ UTEST(standin, the_lab_assistant_stands_walks_and_looks_around_to_spin) {
 UTEST(standin, the_lab_assistant_is_drawn_at_80_percent) {
   ASSERT_EQ(80, StandInModelSize("Ls1FG"));
 }
+
+UTEST(standin, stormy_ascents_lab_assistant_juggles_test_tubes_and_throws_one_to_spin) {
+  ASSERT_STREQ("LW2EV", StandInCharacterAnim("LW1EG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("LW2EV", StandInCharacterAnim("LW1EG", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("LW1EV", StandInCharacterAnim("LW1EG", STANDIN_MOVE_SPIN, 0));
+}
+
+UTEST(standin, stormy_ascents_lab_assistant_is_drawn_at_80_percent) {
+  ASSERT_EQ(80, StandInModelSize("LW1EG"));
+}
