@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
 import { PAGE_SIZE } from "../../builder/levelFiles";
-import { POLY_IDS_MAX, polyId, slstChange, slstItems, zoneSlstItems } from "../../builder/slst";
+import { POLY_IDS_MAX, polyId, SLST_ENTRY_MOST, slstChange, slstItems, zoneSlstItems } from "../../builder/slst";
 import type { BuiltPolygon } from "../../builder/worldGeometry";
 import type { WorldVertex } from "../../builder/worldMeshes";
 import type { Vec3 } from "../../builder/vectors";
@@ -83,9 +83,20 @@ describe("sort lists", () => {
 
   test("it keeps the nearest polygons the game can list", () => {
     // custom levels' lists hold at most POLY_IDS_MAX polygons; the farthest (smallest z) are left out
-    const ids = slstWords(slstItems([Array(3000).fill(0), Array(3000).fill(500)], [1000], 200, 50)[0]).words;
+    const worlds = [0, 1, 2, 3, 4].map((world) => Array(4000).fill(world * 100));
+    const ids = slstWords(slstItems(worlds, [1000], 200, 50)[0]).words;
     expect(ids.length).toBe(POLY_IDS_MAX);
-    expect(ids.filter((id) => id >> 12 === 1).length).toBe(3000); // all of the nearer world
+    expect(ids.filter((id) => id >> 12 === 4).length).toBe(4000); // all of the nearest world
+  });
+
+  test("a sort list too big for a page lists fewer polygons, still more than 4095", () => {
+    // two full lists of POLY_IDS_MAX ids (the first and last) take 64KB, more than a page
+    const worlds = [0, 1, 2, 3, 4].map((world) => Array(4000).fill(world * 100));
+    const items = slstItems(worlds, [1000, 900], 50, 50);
+    const bytes = items.reduce((sum, item) => sum + item.length, 0);
+    expect(bytes).toBeLessThanOrEqual(SLST_ENTRY_MOST);
+    expect(slstWords(items[0]).words.length).toBeGreaterThan(4095);
+    expect(slstWords(items[0]).words.length).toBeLessThan(POLY_IDS_MAX);
   });
 
   test("it lists as many polygons as the game holds", () => {

@@ -6,6 +6,7 @@ import type { BuiltPolygon } from "./worldGeometry";
 import type { WorldVertex } from "./worldMeshes";
 
 export const POLY_IDS_MAX = 4095; // polygons the game lists for custom levels (SLST_CUSTOM_POLY_IDS in src/slst.h)
+export const SLST_ENTRY_MOST = 0; // the most a sort list's items can take, to fit its entry in a page
 const SLST_FULL = 0;               // item types: SlstUpdate copies an even one, applies an odd one
 const SLST_WIDE_CHANGE = 3;        // a custom level's change (src/pc/slst_wide.h)
 export const SLST_NEAR = 64;       // how far in front of the camera a polygon has to be to be listed
