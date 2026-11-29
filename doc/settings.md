@@ -16,7 +16,7 @@ Change the settings in the [launcher](launcher.md#settings). They're kept in `se
 | Setting | Default | What it does |
 |---|---|---|
 | `box_display` | `on` | Show how many of the level's boxes Crash has broken at the top of the screen, such as `12/49`. It slides in with the lives and wumpa counters when triangle shows them, not each time a box breaks. Levels without a box gem (bosses, bonus rounds) show only the number broken. |
-| `shadow_outline` | `off` | Outline a player's shadow in yellow, to show where he'll land. |
+| `shadow_outline` | `on` | Outline a player's shadow in yellow, to show where he'll land. |
 | `skip_splash_screens` | `on` | Go straight to the main menu, skipping the Sony, Universal and Naughty Dog screens. |
 | `skip_loading_screen` | `off` | Don't show each level's loading screen while it loads. |
 | `loading_screen_min_ms` | `1000` | Keep the loading screen up for at least this many milliseconds (up to `60000`), as levels load much faster than from the PS1's CD. `0` shows it only while loading. |

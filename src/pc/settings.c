@@ -46,7 +46,7 @@ void SettingsReset(pc_settings *s) {
   s->skip_splash_screens = 1;
   s->fix_model_draw_order = 1;
   s->spin_ledge_jump = 1;
-  s->shadow_outline = 0;
+  s->shadow_outline = 1;
   s->replay_inputs = 0;
   s->replay_speed = 1;
   s->frame_rate = 60;
