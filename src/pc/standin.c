@@ -447,6 +447,8 @@ static const character_moves characters[] = {
   { "KS1xG", { /* koala kong */
     { "KS1xV", "KS2xV", "KS3xV", "KS4xV", "KS5xV", "KS6xV", "KS7xV", "KS8xV" }, /* his fight's opening */
     { "KH1xV" }, { "KS3xV" }, { "KS3xV" }, { "KS6xV" }, { "KS3xV" } } },
+  { "Che1G", { /* papu papu: his fight's staff slams, then his walk and spin from his other models; still otherwise */
+    { "ChA1V", "ChA2V", "ChA4V", "ChA3V" }, { "ChI5V" }, { 0 }, { 0 }, { "ChH3V" } } },
   { "BM1rG", { /* mutant n. brio: he runs; otherwise he stands upright (BM8rV's start: the others bend him over) */
     { "BM8rV:0-0" }, { "BM7rV" }, { "BM8rV:0-0" }, { "BM8rV:0-0" }, { "BM8rV:0-0" }, { "BM8rV:0-0" } } },
   { "BS1rG", { /* n. brio: his idle is his fight's opening; his other moves are still */
