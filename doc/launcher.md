@@ -37,7 +37,7 @@ The launcher has a field for each setting in `settings.cfg` (see [Settings](sett
 
 Under **Co-op**, **Player 1 customization** and **Player 2 customization** show each player's colours, or the name of the model they look like instead. Click one of the colour squares, or **Edit**, to choose in a popup:
 
-- **Chosen model** at the top names what the player looks like. The tabs below pick it: **Crash**, **Characters**, **Enemies**, **Crates** and **Pickups**, each a grid of buttons, with the one picked highlighted. The popup opens on the tab of the player's model. Under the tabs, the picked model turns slowly, playing the animation it plays as Crash stands (not for Crash himself; the fruit, extra life and tokens face you, as they do in the levels). Some characters play their own animations for what Crash is doing, and the player still plays as Crash.
+- **Chosen model** at the top names what the player looks like. The tabs below pick it: **Crash**, **Characters**, **Enemies**, **Crates** and **Pickups**, each a grid of buttons, with the one picked highlighted. The popup opens on the tab of the player's model. A preview of the picked model is under the tabs. Some characters play their own animations for what Crash is doing, and the player still plays as Crash.
 - Clicking the **Crash** tab picks Crash. It holds his colours:
   - **Preset** picks a ready-made set of colours: **Default** (Crash's own) or **Skunk**, which player 2 starts as.
   - The list on the left picks a part (fur, belly, hair, shorts or shoes), and the picker beside it sets that part's colour.
