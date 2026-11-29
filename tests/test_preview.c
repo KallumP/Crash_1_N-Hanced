@@ -170,3 +170,46 @@ UTEST(preview, a_coloured_frames_corners_are_their_vertices_colours_tinted_by_th
   ASSERT_EQ(50, tris[0].rgb[0][1]);
   ASSERT_EQ(25, tris[0].rgb[0][2]);
 }
+
+/* a sprite frame: a 16-bit region of page 0x5678, 1 across and 2 down, 4 pixels square (uv size 0) */
+static texinfo2 Sprite(void) {
+  texinfo2 info;
+
+  memset(&info, 0, sizeof(info));
+  info.r = 128; info.g = 128; info.b = 128;
+  info.color_mode = 2;
+  info.offs_x = 1;
+  info.offs_y = 2;
+  info.uv_idx = 0;
+  return info;
+}
+
+UTEST(preview, a_sprites_frame_is_a_square_of_its_texture_its_middle_at_0_its_top_up) {
+  preview_tri tris[2];
+  texinfo2 info;
+
+  info = Sprite();
+  ASSERT_EQ(2, PreviewSprite(&info, 0x5678, tris));
+  ASSERT_EQ(-1.5f, tris[0].pos[0][0]); /* the region's top left corner */
+  ASSERT_EQ(1.5f, tris[0].pos[0][1]);
+  ASSERT_EQ(1.5f, tris[0].pos[1][0]); /* its top right */
+  ASSERT_EQ(-1.5f, tris[0].pos[2][1]); /* its bottom left */
+  ASSERT_EQ(1.5f, tris[1].pos[1][0]); /* the other half's bottom right */
+  ASSERT_EQ(-1.5f, tris[1].pos[1][1]);
+}
+
+UTEST(preview, a_sprites_square_has_its_regions_corners_in_its_page) {
+  preview_tri tris[2];
+  texinfo2 info;
+
+  info = Sprite();
+  PreviewSprite(&info, 0x5678, tris);
+  ASSERT_TRUE(tris[0].textured);
+  ASSERT_EQ(2.0f, tris[0].uv[0][0]); /* 1 word across, 2 pixels a word at 16 bits */
+  ASSERT_EQ(8.0f, tris[0].uv[0][1]); /* 2 * 4 */
+  ASSERT_EQ(5.0f, tris[1].uv[1][0]);
+  ASSERT_EQ(11.0f, tris[1].uv[1][1]);
+  ASSERT_EQ((eid_t)0x5678, tris[1].page.tpage);
+  ASSERT_EQ(2, tris[1].page.color_mode);
+  ASSERT_EQ(128, tris[1].rgb[2][0]);
+}

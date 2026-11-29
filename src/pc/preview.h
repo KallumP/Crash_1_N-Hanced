@@ -31,6 +31,8 @@ typedef struct {
 extern int PreviewTriangles(const tgeo_header *header, const tgeo_polygon *polys, const svtx_frame *frame,
   int coloured, preview_tri *tris, int most);
 
+extern int PreviewSprite(const texinfo2 *info, eid_t tpage, preview_tri tris[2]);
+
 /* the model's middle and its biggest side, to fit it in a preview */
 typedef struct {
   float middle[3];

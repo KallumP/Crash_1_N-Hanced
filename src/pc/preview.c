@@ -101,6 +101,10 @@ int PreviewTriangles(const tgeo_header *header, const tgeo_polygon *polys, const
   return count;
 }
 
+int PreviewSprite(const texinfo2 *info, eid_t tpage, preview_tri tris[2]) {
+  return 0;
+}
+
 /* the middle of the triangles' corners (the middle of their bounds) and the biggest of their sides */
 preview_view PreviewFit(const preview_tri *tris, int count) {
   preview_view view;
