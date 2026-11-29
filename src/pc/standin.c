@@ -416,6 +416,10 @@ int32_t StandInSpriteFloatY(const char *code) {
   return 0;
 }
 
+int32_t StandInBobY(const char *model, uint32_t frame) {
+  return 0;
+}
+
 /* how far a model floats above the floor, in its units at model_scale */
 int32_t StandInFloatY(const char *model, int32_t model_scale) {
   size_t i;

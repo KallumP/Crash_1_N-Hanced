@@ -1437,3 +1437,17 @@ UTEST(standin, the_fruit_and_tokens_float_60_percent_of_crashs_height_above_the_
 UTEST(standin, a_sprite_on_the_floor_doesnt_float) {
   ASSERT_EQ(0, StandInSpriteFloatY("BoxsC"));
 }
+
+UTEST(standin, the_spiked_robot_floats_25_percent_of_crashs_height_above_the_floor) {
+  ASSERT_EQ(61, StandInFloatY("PRE1G", 3200));
+}
+
+UTEST(standin, the_spiked_robot_bobs_8_percent_of_crashs_height_up_and_down) {
+  ASSERT_EQ(0, StandInBobY("PRE1G", 0));
+  ASSERT_EQ(15648, StandInBobY("PRE1G", STANDIN_BOB_FRAMES/4)); /* 163 * 4800 / 4 world units, crash's height */
+  ASSERT_EQ(-15648, StandInBobY("PRE1G", 3*STANDIN_BOB_FRAMES/4));
+}
+
+UTEST(standin, a_model_that_doesnt_bob_keeps_still) {
+  ASSERT_EQ(0, StandInBobY("WD10G", STANDIN_BOB_FRAMES/4));
+}

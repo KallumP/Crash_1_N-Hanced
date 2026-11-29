@@ -59,6 +59,8 @@ extern int32_t StandInAboveFloorY(const svtx_frame *frame, const svtx_frame *sta
 extern int StandInKeptAboveFloor(const char *model);
 extern int32_t StandInFloatY(const char *model, int32_t model_scale);
 extern int32_t StandInSpriteFloatY(const char *code);
+#define STANDIN_BOB_FRAMES 64 /* a bob up and down, in frames */
+extern int32_t StandInBobY(const char *model, uint32_t frame);
 extern gool_sprite_anim *StandInSpriteAnim(uint8_t *anims, size_t size, int idx);
 extern int StandInModelAnims(uint8_t *pages, size_t size, eid_t model, eid_t *anims, int most);
 
