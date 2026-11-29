@@ -1,3 +1,4 @@
+#include "pc/gfx/uvmap.h"
 #include "gool.h"
 #include "globals.h"
 #include "math.h"
@@ -167,7 +168,6 @@ extern uint32_t screen_proj;
 extern mat16 mn_trans;
 extern mat16 ms_rot, ms_cam_rot;
 extern int32_t cam_rot_xz;
-extern quad28_t uv_map[600];
 
 static void GoolEmptyPlayerSlot(gool_object *slot) {
   slot->handle.type = 0;

@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "borrow.h"
@@ -95,4 +96,45 @@ int BorrowTextureSlot(page_struct *slots, int count, tpage *tp, nsd_pte *pte) {
   slots[idx].page = (page*)tp;
   slots[idx].pte = pte;
   return idx;
+}
+
+static uint8_t *ReadFile(const char *filename, long offset, size_t *size) {
+  FILE *file;
+  uint8_t *data;
+  long end;
+
+  file = fopen(filename, "rb");
+  if (!file) { return 0; }
+  fseek(file, 0, SEEK_END);
+  end = ftell(file);
+  if (end <= offset) { fclose(file); return 0; }
+  *size = end - offset;
+  data = (uint8_t*)malloc(*size);
+  if (data) {
+    fseek(file, offset, SEEK_SET);
+    if (fread(data, 1, *size, file) != *size) { free(data); data = 0; }
+  }
+  fclose(file);
+  return data;
+}
+
+static long PagesOffset(const char *nsd_name) {
+  uint8_t *data;
+  size_t size;
+  long offset;
+
+  data = ReadFile(nsd_name, 0, &size);
+  if (!data) { return -1; }
+  offset = size < sizeof(nsd) ? -1 : (long)((nsd*)data)->pages_offset * SECTOR_SIZE;
+  free(data);
+  return offset;
+}
+
+/* a level's uncompressed pages, from its nsd and nsf files; 0 if they can't be read */
+uint8_t *BorrowReadLevelPages(const char *nsd_name, const char *nsf_name, size_t *size) {
+  long offset;
+
+  offset = PagesOffset(nsd_name);
+  if (offset < 0) { return 0; }
+  return ReadFile(nsf_name, offset, size);
 }

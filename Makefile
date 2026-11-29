@@ -60,6 +60,8 @@ SRC =	src/ns.c \
 	src/pc/savepoint_game.c \
 	src/pc/cardicon_game.c \
 	src/pc/gfx/tex.c \
+	src/pc/gfx/texcopy.c \
+	src/pc/gfx/uvmap.c \
 	src/pc/gfx/soft.c \
 	src/pc/gfx/gl.c \
 	src/pc/sound/util.c \
@@ -71,6 +73,9 @@ SRC =	src/ns.c \
 
 # test sources (run with utest.h), plus the game sources they test
 TEST_SRC = $(wildcard tests/*.c) \
+	src/pc/preview.c \
+	src/pc/gfx/uvmap.c \
+	src/pc/gfx/texcopy.c \
 	src/ns.c \
 	src/pad.c \
 	src/pbak.c \
@@ -148,6 +153,7 @@ LAUNCHER_SRC = src/launcher/main.c \
 	src/launcher/settings_file.c \
 	src/launcher/outfit_edit.c \
 	src/launcher/model_list.c \
+	src/launcher/model_preview.c \
 	src/launcher/text_file.c \
 	src/launcher/controls_file.c \
 	src/launcher/controls_section.c \
@@ -178,7 +184,11 @@ LAUNCHER_SRC = src/launcher/main.c \
 	src/pc/standin.c \
 	src/pc/controls.c \
 	src/pc/gamepad.c \
-	src/pc/config.c
+	src/pc/config.c \
+	src/pc/borrow.c \
+	src/pc/preview.c \
+	src/pc/gfx/uvmap.c \
+	src/pc/gfx/texcopy.c
 
 OBJ = $(SRC:.c=.o)
 OUT = build/c1x

@@ -6,6 +6,7 @@
 #include "ns.h"
 #include "pcgfx.h"
 #include "pc/outfit.h"
+#include "texcopy.h"
 
 typedef int (*tex_create_callback_t)(dim2, uint8_t*);
 typedef void (*tex_delete_callback_t)(int);
@@ -27,7 +28,4 @@ static inline int TexturesShareRegion(const texinfo *a, const texinfo *b) {
 extern int TextureLoadForOutfit(texinfo *texinfo, fvec(*uvs)[4], const crash_outfit *outfit);
 extern void TexturePageChanged(eid_t eid);
 // extern int TexturePageGlobal(tpage *tpage);
-extern void TextureCopy(uint8_t *src, uint8_t *dst, dim2 *sdim, dim2 *ddim,
-  rect2 *srect, pnt2 *dloc,
-  void *clut, int clut_type, int color_mode, int semi_trans);
 #endif /* _TEX_H_ */

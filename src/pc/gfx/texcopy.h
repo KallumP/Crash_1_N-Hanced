@@ -1,0 +1,11 @@
+#ifndef _TEXCOPY_H_
+#define _TEXCOPY_H_
+
+#include "common.h"
+#include "geom.h"
+
+extern void TextureCopy(uint8_t *src, uint8_t *dst, dim2 *sdim, dim2 *ddim,
+  rect2 *srect, pnt2 *dloc,
+  void *clut, int clut_type, int color_mode, int semi_trans);
+
+#endif /* _TEXCOPY_H_ */
