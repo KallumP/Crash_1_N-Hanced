@@ -46,6 +46,16 @@ UTEST(model_list, a_listed_model_is_named_by_the_list) {
   ASSERT_STREQ("Pinstripe", Name("PinSV@08"));
   ASSERT_STREQ("Cortex", Name("CS1BV@34"));
   ASSERT_STREQ("Mutant N. Brio", Name("BM1rV@1b"));
+  ASSERT_STREQ("Tawna and Crash", Name("Ta1VV@39"));
+  ASSERT_STREQ("Hog Wild native", Name("Na1hV@11"));
+  ASSERT_STREQ("Village native's spear", Name("NS1hV@11"));
+  ASSERT_STREQ("Lab assistant (Stormy Ascent)", Name("LW1EV@22"));
+  ASSERT_STREQ("Butterfly", Name("JuB9V@09"));
+  ASSERT_STREQ("Bat", Name("Ba1sV@1c"));
+  ASSERT_STREQ("Iguana", Name("Ig1wV@20"));
+  ASSERT_STREQ("Spiked robot", Name("PREAV@03"));
+  ASSERT_STREQ("Robot", Name("PRSSV@03"));
+  ASSERT_STREQ("River plant", Name("RV1fV@0f"));
   ASSERT_STREQ("Aku Aku crate", Name("BD10V@03"));
 }
 

@@ -18,8 +18,12 @@ const model_choice model_list[] = {
   { CHARACTERS, "Koala Kong",           "KS1xV@21" },
   { CHARACTERS, "Pinstripe",            "PinSV@08" },
   { CHARACTERS, "Tawna",                "Ta1BV@24" },
+  { CHARACTERS, "Tawna and Crash",      "Ta1VV@39" }, /* the ending: he carries her */
   { CHARACTERS, "Native",               "Na1iV@12" },
+  { CHARACTERS, "Hog Wild native",      "Na1hV@11" },
+  { CHARACTERS, "Village native's spear", "NS1hV@11" }, /* poked up from behind a hut */
   { CHARACTERS, "Lab assistant",        "LW1FV@29" },
+  { CHARACTERS, "Lab assistant (Stormy Ascent)", "LW1EV@22" }, /* with his test tubes */
   { CHARACTERS, "Toxic Waste worker",   "FaS1V@07" },
   { CHARACTERS, "Gunman",               "SliLV@03" },
   { CREATURES,  "Crab",                 "Cr19V@09" },
@@ -27,9 +31,15 @@ const model_choice model_list[] = {
   { CREATURES,  "Monkey",               "Mo1fV@12" },
   { CREATURES,  "Warthog",              "WarHV@14" },
   { CREATURES,  "Lizard",               "LizgV@20" },
+  { CREATURES,  "Iguana",               "Ig1wV@20" },
   { CREATURES,  "Spider",               "Sp1sV@1c" },
   { CREATURES,  "Dog",                  "GD15V@06" },
   { CREATURES,  "Venus flytrap",        "JuPcV@0c" },
+  { CREATURES,  "Butterfly",            "JuB9V@09" },
+  { CREATURES,  "Bat",                  "Ba1sV@1c" },
+  { CREATURES,  "Spiked robot",         "PREAV@03" },
+  { CREATURES,  "Robot",                "PRSSV@03" },
+  { CREATURES,  "River plant",          "RV1fV@0f" },
   { CRATES,     "Crate",                "BN10V@03" },
   { CRATES,     "? crate",              "Bp10V@03" },
   { CRATES,     "Extra life crate",     "BL10V@03" },

@@ -51,10 +51,12 @@ extern entry *StandInClosedModel(entry *model, const svtx_frame *frame);
    but a stand-in stands at this whatever he does: following those sank it as he ran */
 #define STANDIN_CRASH_FEET_Y -1
 #define STANDIN_CRASH_SCALE  4800
+#define STANDIN_CRASH_HEIGHT 163 /* his standing height, in his model's units */
 
 extern int32_t StandInFloorY(const svtx_frame *model, int32_t model_scale);
 extern int32_t StandInAboveFloorY(const svtx_frame *frame, const svtx_frame *standing);
 extern int StandInKeptAboveFloor(const char *model);
+extern int32_t StandInFloatY(const char *model, int32_t model_scale);
 extern gool_sprite_anim *StandInSpriteAnim(uint8_t *anims, size_t size, int idx);
 extern int StandInModelAnims(uint8_t *pages, size_t size, eid_t model, eid_t *anims, int most);
 
@@ -88,6 +90,14 @@ typedef struct {
 #define STANDIN_SHIFT_MAX 16
 
 extern int StandInMeshShift(standin_mesh to, standin_mesh from, int *shift);
+
+/* a walk built from a pose, for a model with none of its own whose legs are pieces of their own (tawna) */
+#define STANDIN_WALK_STEPS 16 /* frames */
+#define STANDIN_WALK_SWING 30 /* degrees each way, from the hip */
+#define STANDIN_WALK_BEND  40 /* degrees the knee bends as its leg comes forward */
+
+extern int StandInWalkFrame(standin_mesh mesh, const svtx_frame *pose, int step, svtx_frame *walked);
+extern const char *StandInBuiltWalkPose(const char *anim);
 #define STANDIN_RETARGET_VERTICES_MAX 1024
 #define STANDIN_RETARGET_NEAREST 4 /* partnered vertices a vertex without one moves with */
 

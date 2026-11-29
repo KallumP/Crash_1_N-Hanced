@@ -971,7 +971,6 @@ static void Place(svtx_frame *frame, int idx, uint8_t x, uint8_t y, uint8_t z) {
   ASSERT_EQ(Y, (frame)->vertices[idx].y); \
   ASSERT_EQ(Z, (frame)->vertices[idx].z); \
 } while (0)
-
 UTEST(standin, a_retargeted_frame_has_the_models_vertices_where_its_frame_has_theirs) {
   RetargetFrames();
   from->y = 140;
@@ -1033,7 +1032,6 @@ UTEST(standin, ripper_roo_stretches_up_tall_walks_and_spins) {
 
 static uint32_t standing_words[(sizeof(svtx_frame) + 2*sizeof(svtx_vertex) + 3) / 4];
 static svtx_frame *standing = (svtx_frame*)standing_words;
-
 UTEST(standin, a_frame_that_would_go_below_the_standing_poses_feet_is_lifted_onto_them) {
   TwoVertexFrame(standing, 138, 20, 90); /* feet at 30 */
   TwoVertexFrame(stand_in_frame, 128, 10, 90); /* lowest at 10 */
@@ -1056,4 +1054,371 @@ UTEST(standin, a_character_whose_arms_swing_below_its_feet_isnt_kept_above_the_f
 
 UTEST(standin, ripper_roo_is_drawn_at_70_percent) {
   ASSERT_EQ(70, StandInModelSize("RS1nG"));
+}
+
+/* a model to walk, facing the way crash does (along z): a body up high (vertices 0-2); two legs from the knee down
+   (3-5, 6-8), pieces of their own, each with its knee at 60 and its toe 20 below on the floor at 40, under its knee
+   or a step ahead; and its hips (9-11) above them, a waist at 90, above its hips (at 80, a shin's length above the
+   knees), and the top of a thigh at 76, just below its hip, over the first leg's knee */
+#define WALKER_VERTICES 12
+#define WALKER_WORDS ((sizeof(svtx_frame) + WALKER_VERTICES*sizeof(svtx_vertex) + 3) / 4)
+
+static tgeo_polygon walker_polys[4];
+static uint32_t walker_words[WALKER_WORDS], walked_words[WALKER_WORDS];
+static svtx_frame *walker = (svtx_frame*)walker_words, *walked = (svtx_frame*)walked_words;
+
+static standin_mesh Walker(int legs, int step_ahead) {
+  standin_mesh mesh;
+
+  memset(walker_words, 0, sizeof(walker_words));
+  walker->length = WALKER_VERTICES;
+  walker->x = walker->y = walker->z = 128;
+  Place(walker, 0, 100, 100, 100); Place(walker, 1, 110, 100, 100); Place(walker, 2, 105, 110, 100);
+  Place(walker, 3, 90, 60, 100); Place(walker, 4, 92, 60, 100); Place(walker, 5, 91, 40, 100 + step_ahead);
+  Place(walker, 6, 110, 60, 100); Place(walker, 7, 112, 60, 100); Place(walker, 8, 111, 40, 100);
+  Place(walker, 9, 100, 90, 100); Place(walker, 10, 91, 76, 100); Place(walker, 11, 111, 90, 100);
+  Tri(&walker_polys[0], 0, 1, 2);
+  Tri(&walker_polys[1], 3, 4, 5);
+  Tri(&walker_polys[2], 6, 7, 8);
+  Tri(&walker_polys[3], 9, 10, 11);
+  if (!legs)
+    Tri(&walker_polys[2], 2, 5, 8); /* one piece, joined to the body */
+  mesh.polys = walker_polys;
+  mesh.count = 4;
+  return mesh;
+}
+
+static standin_mesh WalkerMesh(void) {
+  standin_mesh mesh;
+
+  mesh.polys = walker_polys;
+  mesh.count = 4;
+  return mesh;
+}
+
+static int32_t AbsoluteX(svtx_frame *frame, int idx) { return frame->x - 128 + frame->vertices[idx].x; }
+static int32_t AbsoluteY(svtx_frame *frame, int idx) { return frame->y - 128 + frame->vertices[idx].y; }
+static int32_t AbsoluteZ(svtx_frame *frame, int idx) { return frame->z - 128 + frame->vertices[idx].z; }
+UTEST(standin, a_quarter_through_a_built_walk_one_whole_leg_swings_forward_from_its_hip_and_the_other_back) {
+  ASSERT_TRUE(StandInWalkFrame(Walker(1, 0), walker, STANDIN_WALK_STEPS/4, walked));
+  ASSERT_EQ(120, AbsoluteZ(walked, 5)); /* 40 below its hip, swung 30 degrees: 20 ahead */
+  ASSERT_EQ(80, AbsoluteZ(walked, 8));
+  ASSERT_EQ(91, AbsoluteX(walked, 5)); /* not out to the side */
+}
+
+UTEST(standin, a_thigh_swings_whole_with_its_leg_right_up_to_its_hip) {
+  ASSERT_TRUE(StandInWalkFrame(Walker(1, 0), walker, STANDIN_WALK_STEPS/4, walked));
+  ASSERT_EQ(102, AbsoluteZ(walked, 10)); /* 4 below its hip, swung the leg's 30 degrees: 2 ahead */
+}
+
+UTEST(standin, the_hips_above_the_legs_stay_as_they_swing) {
+  ASSERT_TRUE(StandInWalkFrame(Walker(1, 0), walker, STANDIN_WALK_STEPS/4, walked));
+  ASSERT_EQ(100, AbsoluteZ(walked, 9));
+  ASSERT_EQ(100, AbsoluteZ(walked, 11));
+}
+
+UTEST(standin, a_leg_coming_forward_bends_at_the_knee) {
+  ASSERT_TRUE(StandInWalkFrame(Walker(1, 0), walker, 0, walked));
+  ASSERT_EQ(100, AbsoluteZ(walked, 3)); /* its knee, under its hip */
+  ASSERT_TRUE(AbsoluteZ(walked, 5) < 100); /* its foot back */
+  ASSERT_EQ(100, AbsoluteZ(walked, 8)); /* the other leg straight */
+}
+
+UTEST(standin, a_built_walk_keeps_a_foot_on_the_floor_so_its_body_bobs_as_its_legs_swing) {
+  ASSERT_TRUE(StandInWalkFrame(Walker(1, 0), walker, STANDIN_WALK_STEPS/4, walked));
+  ASSERT_EQ(40, AbsoluteY(walked, 5));
+  ASSERT_EQ(95, AbsoluteY(walked, 0)); /* the feet swung up 40 - 40 cos 30, 5 */
+}
+
+UTEST(standin, a_leg_standing_a_step_ahead_is_brought_under_its_hip_before_it_walks) {
+  ASSERT_TRUE(StandInWalkFrame(Walker(1, 8), walker, STANDIN_WALK_STEPS/2, walked)); /* its swing back to the middle */
+  ASSERT_EQ(100, AbsoluteZ(walked, 5));
+}
+
+UTEST(standin, a_model_without_two_pieces_on_the_floor_builds_no_walk) {
+  ASSERT_FALSE(StandInWalkFrame(Walker(0, 0), walker, 0, walked));
+}
+
+UTEST(standin, tawna_stands_in_her_most_upright_pose_and_walks_with_a_walk_built_from_it) {
+  ASSERT_STREQ("Ta1BV:12-12", StandInCharacterAnim("Ta1BG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("TaWkV", StandInCharacterAnim("Ta1BG", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("Ta1BV:12-12", StandInBuiltWalkPose("TaWkV"));
+}
+
+UTEST(standin, an_animation_from_the_games_files_isnt_built) {
+  ASSERT_EQ((void*)0, (void*)StandInBuiltWalkPose("ChI5V"));
+}
+
+UTEST(standin, tawna_is_turned_three_quarters_to_face_the_way_crash_does) {
+  ASSERT_EQ((uint32_t)3*STANDIN_QUARTER_TURN, StandInModelTurn("Ta1BG"));
+}
+
+UTEST(standin, tawna_is_drawn_at_80_percent) {
+  ASSERT_EQ(80, StandInModelSize("Ta1BG"));
+}
+
+UTEST(standin, a_leg_standing_across_the_other_is_brought_under_its_own_side_before_it_walks) {
+  Walker(1, 0);
+  Place(walker, 5, 105, 40, 100); /* the first leg's toe across, nearly under the other's */
+  ASSERT_TRUE(StandInWalkFrame(WalkerMesh(), walker, STANDIN_WALK_STEPS/2, walked));
+  ASSERT_EQ(91, AbsoluteX(walked, 5)); /* under its hip, the hips 20 apart */
+}
+
+UTEST(standin, legs_whose_hips_are_one_ahead_of_the_other_are_both_brought_under_the_hips_middle) {
+  Walker(1, 0);
+  Place(walker, 10, 91, 76, 108); /* the first leg's thigh, so its hip, 8 ahead */
+  ASSERT_TRUE(StandInWalkFrame(WalkerMesh(), walker, STANDIN_WALK_STEPS/2, walked));
+  ASSERT_EQ(104, AbsoluteZ(walked, 5));
+}
+
+/* a model to walk whose feet (3-5, 6-8) are pieces of their own, from 46 down to their toes on the floor at 40, and
+   whose legs (9-14) are one piece, from 50 up, joined at a crotch at 80 (15); its body (0-2) up high */
+#define FOOTED_WALKER_VERTICES 16
+#define FOOTED_WALKER_WORDS ((sizeof(svtx_frame) + FOOTED_WALKER_VERTICES*sizeof(svtx_vertex) + 3) / 4)
+
+static tgeo_polygon footed_walker_polys[6];
+static uint32_t footed_walker_words[FOOTED_WALKER_WORDS], footed_walked_words[FOOTED_WALKER_WORDS];
+static svtx_frame *footed_walker = (svtx_frame*)footed_walker_words, *footed_walked = (svtx_frame*)footed_walked_words;
+
+static standin_mesh FootedWalker(void) {
+  standin_mesh mesh;
+
+  memset(footed_walker_words, 0, sizeof(footed_walker_words));
+  footed_walker->length = FOOTED_WALKER_VERTICES;
+  footed_walker->x = footed_walker->y = footed_walker->z = 128;
+  Place(footed_walker, 0, 100, 100, 100); Place(footed_walker, 1, 110, 100, 100); Place(footed_walker, 2, 105, 110, 100);
+  Place(footed_walker, 3, 90, 46, 100); Place(footed_walker, 4, 92, 46, 100); Place(footed_walker, 5, 91, 40, 100);
+  Place(footed_walker, 6, 110, 46, 100); Place(footed_walker, 7, 112, 46, 100); Place(footed_walker, 8, 111, 40, 100);
+  Place(footed_walker, 9, 90, 50, 100); Place(footed_walker, 10, 92, 50, 100); Place(footed_walker, 11, 91, 70, 100);
+  Place(footed_walker, 12, 110, 50, 100); Place(footed_walker, 13, 112, 50, 100); Place(footed_walker, 14, 111, 70, 100);
+  Place(footed_walker, 15, 101, 80, 100);
+  Tri(&footed_walker_polys[0], 0, 1, 2);
+  Tri(&footed_walker_polys[1], 3, 4, 5);
+  Tri(&footed_walker_polys[2], 6, 7, 8);
+  Tri(&footed_walker_polys[3], 9, 10, 11);
+  Tri(&footed_walker_polys[4], 12, 13, 14);
+  Tri(&footed_walker_polys[5], 11, 14, 15);
+  mesh.polys = footed_walker_polys;
+  mesh.count = 6;
+  return mesh;
+}
+
+UTEST(standin, a_built_walks_legs_swing_from_no_lower_than_where_its_thighs_join) {
+  ASSERT_TRUE(StandInWalkFrame(FootedWalker(), footed_walker, STANDIN_WALK_STEPS/4, footed_walked));
+  ASSERT_EQ(120, AbsoluteZ(footed_walked, 5)); /* 40 below the crotch, swung 30 degrees: 20 ahead */
+}
+
+UTEST(standin, tawna_and_crash_stand_still_and_his_legs_walk_with_a_walk_built_from_the_pose) {
+  ASSERT_STREQ("Ta1VV:0-0", StandInCharacterAnim("Ta1VG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("TcWkV", StandInCharacterAnim("Ta1VG", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("Ta1VV:0-0", StandInBuiltWalkPose("TcWkV"));
+  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("Ta1VG", STANDIN_MOVE_SPIN, 0));
+}
+
+UTEST(standin, tawna_and_crash_are_turned_three_quarters_to_face_the_way_crash_does) {
+  ASSERT_EQ((uint32_t)3*STANDIN_QUARTER_TURN, StandInModelTurn("Ta1VG"));
+}
+
+UTEST(standin, tawna_and_crash_are_drawn_at_65_percent_so_crash_is_his_own_size) {
+  ASSERT_EQ(65, StandInModelSize("Ta1VG"));
+}
+
+UTEST(standin, the_shield_native_walks_behind_his_shield_and_swings_it_aside_to_spin) {
+  ASSERT_STREQ("Na1iV:0-0", StandInCharacterAnim("Na1iG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("Na1iV", StandInCharacterAnim("Na1iG", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("Na2iV", StandInCharacterAnim("Na1iG", STANDIN_MOVE_SPIN, 0));
+  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("Na1iG", STANDIN_MOVE_JUMP, 0));
+}
+
+UTEST(standin, the_shield_native_is_kept_above_the_floor_as_his_walk_dips) {
+  ASSERT_TRUE(StandInKeptAboveFloor("Na1iG"));
+}
+
+UTEST(standin, the_shield_native_is_drawn_at_90_percent) {
+  ASSERT_EQ(90, StandInModelSize("Na1iG"));
+}
+
+UTEST(standin, the_hog_wild_native_marches_behind_his_shield_standing_and_running) {
+  ASSERT_STREQ("Na1hV", StandInCharacterAnim("Na1hG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("Na1hV", StandInCharacterAnim("Na1hG", STANDIN_MOVE_RUN, 0));
+  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("Na1hG", STANDIN_MOVE_SPIN, 0));
+}
+
+UTEST(standin, the_hog_wild_native_is_drawn_at_85_percent) {
+  ASSERT_EQ(85, StandInModelSize("Na1hG"));
+}
+
+UTEST(standin, the_village_natives_spear_rises_and_drops_back_standing_and_running) {
+  ASSERT_STREQ("NS1hV", StandInCharacterAnim("NS1hG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("NS2hV", StandInCharacterAnim("NS1hG", STANDIN_MOVE_IDLE, 1));
+  ASSERT_STREQ("NS1hV", StandInCharacterAnim("NS1hG", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("NS2hV", StandInCharacterAnim("NS1hG", STANDIN_MOVE_RUN, 1));
+}
+
+UTEST(standin, the_village_natives_spear_is_drawn_at_50_percent) {
+  ASSERT_EQ(50, StandInModelSize("NS1hG"));
+}
+
+UTEST(standin, the_lab_assistant_stands_walks_and_looks_around_to_spin) {
+  ASSERT_STREQ("LW3FV", StandInCharacterAnim("Ls1FG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("LW1FV", StandInCharacterAnim("Ls1FG", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("LW2FV", StandInCharacterAnim("Ls1FG", STANDIN_MOVE_SPIN, 0));
+}
+
+UTEST(standin, the_lab_assistant_is_drawn_at_80_percent) {
+  ASSERT_EQ(80, StandInModelSize("Ls1FG"));
+}
+
+UTEST(standin, stormy_ascents_lab_assistant_juggles_test_tubes_and_throws_one_to_spin) {
+  ASSERT_STREQ("LW2EV", StandInCharacterAnim("LW1EG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("LW2EV", StandInCharacterAnim("LW1EG", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("LW1EV", StandInCharacterAnim("LW1EG", STANDIN_MOVE_SPIN, 0));
+}
+
+UTEST(standin, stormy_ascents_lab_assistant_is_drawn_at_80_percent) {
+  ASSERT_EQ(80, StandInModelSize("LW1EG"));
+}
+
+UTEST(standin, the_toxic_waste_worker_holds_a_barrel_in_front_of_him_still_whatever_crash_does) {
+  int move;
+
+  for (move=STANDIN_MOVE_IDLE;move<=STANDIN_MOVE_DEATH;move++)
+    ASSERT_STREQ("FaS2V:15-15", StandInCharacterAnim("Fat1G", move, 0));
+}
+
+UTEST(standin, the_toxic_waste_worker_is_drawn_at_70_percent) {
+  ASSERT_EQ(70, StandInModelSize("Fat1G"));
+}
+
+UTEST(standin, the_gunman_twirls_his_guns_and_raises_them_to_spin) {
+  ASSERT_STREQ("SliSV", StandInCharacterAnim("SlimG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("SliSV", StandInCharacterAnim("SlimG", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("SliLV", StandInCharacterAnim("SlimG", STANDIN_MOVE_SPIN, 0));
+}
+
+UTEST(standin, the_gunman_is_kept_above_the_floor_as_raising_his_guns_sits_him_lower) {
+  ASSERT_TRUE(StandInKeptAboveFloor("SlimG"));
+}
+
+UTEST(standin, the_gunman_is_drawn_at_80_percent) {
+  ASSERT_EQ(80, StandInModelSize("SlimG"));
+}
+
+UTEST(standin, the_crab_scuttles_and_raises_its_claws_to_spin) {
+  ASSERT_STREQ("Cr19V", StandInCharacterAnim("Cr19G", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("Cr19V", StandInCharacterAnim("Cr19G", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("Cr29V:0-0", StandInCharacterAnim("Cr19G", STANDIN_MOVE_SPIN, 0));
+}
+
+UTEST(standin, the_crab_is_kept_above_the_floor_as_raising_its_claws_sits_it_lower) {
+  ASSERT_TRUE(StandInKeptAboveFloor("Cr19G"));
+}
+
+UTEST(standin, the_turtle_walks_pushes_out_its_spikes_to_spin_and_flips_over_to_die) {
+  ASSERT_STREQ("Tu19V", StandInCharacterAnim("Tu19G", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("Tu19V", StandInCharacterAnim("Tu19G", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("Tu29V", StandInCharacterAnim("Tu19G", STANDIN_MOVE_SPIN, 0));
+  ASSERT_STREQ("Tu59V", StandInCharacterAnim("Tu19G", STANDIN_MOVE_DEATH, 0));
+}
+
+UTEST(standin, the_turtle_is_kept_above_the_floor_as_its_flip_dips_lower) {
+  ASSERT_TRUE(StandInKeptAboveFloor("Tu19G"));
+}
+
+UTEST(standin, the_monkey_knuckles_about_hops_to_jump_and_flings_its_arms_out_to_spin) {
+  ASSERT_STREQ("Mo2fV", StandInCharacterAnim("Mo1fG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("Mo2fV", StandInCharacterAnim("Mo1fG", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("Mo1fV", StandInCharacterAnim("Mo1fG", STANDIN_MOVE_JUMP, 0));
+  ASSERT_STREQ("Mo3fV", StandInCharacterAnim("Mo1fG", STANDIN_MOVE_SPIN, 0));
+}
+
+UTEST(standin, the_monkey_is_kept_above_the_floor_as_its_hop_dips_lower) {
+  ASSERT_TRUE(StandInKeptAboveFloor("Mo1fG"));
+}
+
+UTEST(standin, the_warthog_gallops_and_rears_up_to_spin) {
+  ASSERT_STREQ("WarRV:0-0", StandInCharacterAnim("WartG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("WarRV", StandInCharacterAnim("WartG", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("WarHV", StandInCharacterAnim("WartG", STANDIN_MOVE_SPIN, 0));
+}
+
+UTEST(standin, the_lizard_crouches_and_leaps_along) {
+  ASSERT_STREQ("LizgV:0-0", StandInCharacterAnim("LizgG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("LizgV", StandInCharacterAnim("LizgG", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("LizgV:10-30", StandInCharacterAnim("LizgG", STANDIN_MOVE_JUMP, 0));
+}
+
+UTEST(standin, the_spider_wiggles_its_legs_standing_and_walking) {
+  ASSERT_STREQ("Sp1sV", StandInCharacterAnim("Sp1sG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("Sp1sV", StandInCharacterAnim("Sp1sG", STANDIN_MOVE_RUN, 0));
+}
+
+UTEST(standin, the_venus_flytrap_sways_and_lunges_to_bite_to_spin) {
+  ASSERT_STREQ("JuPcV", StandInCharacterAnim("JuPcG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("JuPcV", StandInCharacterAnim("JuPcG", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("JupcV", StandInCharacterAnim("JuPcG", STANDIN_MOVE_SPIN, 0));
+}
+
+UTEST(standin, the_butterfly_flaps_standing_and_flying_along) {
+  ASSERT_STREQ("JuB9V", StandInCharacterAnim("JuB9G", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("JuB9V", StandInCharacterAnim("JuB9G", STANDIN_MOVE_RUN, 0));
+}
+
+UTEST(standin, the_butterfly_is_kept_above_the_floor_as_its_wings_beat_below_it) {
+  ASSERT_TRUE(StandInKeptAboveFloor("JuB9G"));
+}
+
+UTEST(standin, the_butterfly_is_drawn_at_300_percent) {
+  ASSERT_EQ(300, StandInModelSize("JuB9G"));
+}
+
+UTEST(standin, the_bats_flap_standing_and_flying_along) {
+  ASSERT_STREQ("Ba1sV", StandInCharacterAnim("Ba1sG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("Ba1sV", StandInCharacterAnim("Ba1sG", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("Ba1wV", StandInCharacterAnim("Ba1wG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("Ba1wV", StandInCharacterAnim("Ba1wG", STANDIN_MOVE_RUN, 0));
+}
+
+UTEST(standin, the_bats_are_kept_above_the_floor_as_their_wings_beat_below_them) {
+  ASSERT_TRUE(StandInKeptAboveFloor("Ba1sG"));
+  ASSERT_TRUE(StandInKeptAboveFloor("Ba1wG"));
+}
+
+UTEST(standin, the_iguana_walks_standing_and_running) {
+  ASSERT_STREQ("Ig1wV", StandInCharacterAnim("Ig1wG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("Ig1wV", StandInCharacterAnim("Ig1wG", STANDIN_MOVE_RUN, 0));
+}
+
+UTEST(standin, the_robots_play_their_loops_standing_and_moving) {
+  ASSERT_STREQ("PREAV", StandInCharacterAnim("PRE1G", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("PREAV", StandInCharacterAnim("PRE1G", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("PRSSV", StandInCharacterAnim("PRS1G", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("PRSSV", StandInCharacterAnim("PRS1G", STANDIN_MOVE_RUN, 0));
+}
+
+UTEST(standin, the_river_plant_sways_open_and_snaps_shut_to_spin) {
+  ASSERT_STREQ("RV1fV", StandInCharacterAnim("RV1fG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("RV1fV", StandInCharacterAnim("RV1fG", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("RV2fV", StandInCharacterAnim("RV1fG", STANDIN_MOVE_SPIN, 0));
+  ASSERT_STREQ("RV4fV", StandInCharacterAnim("RV1fG", STANDIN_MOVE_SPIN, 1));
+}
+
+UTEST(standin, the_checkpoint_bounce_arrow_and_iron_switch_crates_loop_their_animation_whatever_crash_does) {
+  static const char *crates[][2] = {
+    { "BC10G", "BC10V" }, { "BF10G", "BF10V" }, { "BS10G", "BS10V" }, { "BA10G", "BA10V" }
+  };
+  int i, move;
+
+  for (i=0;i<4;i++) {
+    for (move=0;move<STANDIN_MOVE_COUNT;move++)
+      ASSERT_STREQ(crates[i][1], StandInCharacterAnim(crates[i][0], move, 0));
+  }
+}
+
+UTEST(standin, aku_aku_floats_55_percent_of_crashs_height_above_the_floor) {
+  ASSERT_EQ(179, StandInFloatY("WD10G", 2400)); /* 163 * 4800 * 55% in his units, at a scale of 2400 */
+}
+
+UTEST(standin, a_character_on_its_feet_doesnt_float) {
+  ASSERT_EQ(0, StandInFloatY("Che1G", 2400));
 }
