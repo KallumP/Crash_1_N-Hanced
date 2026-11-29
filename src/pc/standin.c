@@ -721,6 +721,10 @@ int StandInMeshShift(standin_mesh to, standin_mesh from, int *shift) {
   return most * 10 >= to.count * 9;
 }
 
+int StandInWalkFrame(standin_mesh mesh, const svtx_frame *pose, int step, svtx_frame *walked) {
+  return 0;
+}
+
 static void Absolute(const svtx_frame *frame, int idx, int32_t at[3]) {
   at[0] = frame->x - 128 + frame->vertices[idx].x;
   at[1] = frame->y - 128 + frame->vertices[idx].y;

@@ -91,6 +91,12 @@ typedef struct {
 #define STANDIN_SHIFT_MAX 16
 
 extern int StandInMeshShift(standin_mesh to, standin_mesh from, int *shift);
+
+/* a walk built from a pose, for a model with none of its own whose legs are pieces of their own (tawna) */
+#define STANDIN_WALK_STEPS 16 /* frames */
+#define STANDIN_WALK_SWING 30 /* degrees each way */
+
+extern int StandInWalkFrame(standin_mesh mesh, const svtx_frame *pose, int step, svtx_frame *walked);
 #define STANDIN_RETARGET_VERTICES_MAX 1024
 #define STANDIN_RETARGET_NEAREST 4 /* partnered vertices a vertex without one moves with */
 
