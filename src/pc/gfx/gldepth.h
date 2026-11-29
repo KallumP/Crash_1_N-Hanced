@@ -59,4 +59,8 @@ static inline int GLLevelTriHasDepth(int32_t z0, int32_t z1, int32_t z2, int32_t
   return z0*2 > proj && z1*2 > proj && z2*2 > proj;
 }
 
+static inline int GLWritesQueuedDepthsBefore(int depth_tested, int queued) {
+  return 0;
+}
+
 #endif /* _PC_GFX_GLDEPTH_H_ */
