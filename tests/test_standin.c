@@ -1474,3 +1474,7 @@ UTEST(standin, a_model_not_listed_keeps_its_own_middle) {
   Walker(1, 0);
   ASSERT_FALSE(StandInCentreShift("Che1G", walker, &dx, &dz));
 }
+
+UTEST(standin, koala_kong_is_sunk_10_percent_of_crashs_height_to_stand_on_the_floor) {
+  ASSERT_EQ(-33, StandInFloatY("KS1xG", 2400)); /* his feet stopped above crash's shadow */
+}
