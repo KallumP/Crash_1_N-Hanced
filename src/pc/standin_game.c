@@ -407,19 +407,50 @@ static entry *ShownAnim(stand_in *s, entry *crash_anim, int crash_frame, svtx_fr
   return s->anim;
 }
 
+/* player 1's model steps to its next (step 1) or previous (step -1) animation */
+void StandInBrowse(int step) {
+  stand_in *s;
+
+  s = &stand_ins[COOP_PLAYER_ONE];
+  if (!s->linked) { return; }
+  s->browsing = StandInBrowseStep(s->browsing, step, s->anim_count);
+}
+
+/* the animation player 1's model is browsed to, and which of how many; 0 if he isn't browsing */
+int StandInBrowseText(char *text, size_t size) {
+  stand_in *s;
+
+  s = &stand_ins[COOP_PLAYER_ONE];
+  if (!s->linked || s->browsing == STANDIN_NOT_BROWSING) { return 0; }
+  return snprintf(text, size, "anim  %s %2d/%d", NSEIDToString(s->anims[s->browsing]->eid),
+    s->browsing + 1, s->anim_count);
+}
+
+/* how far up it's drawn for the animation crash is in: the game draws each of his at its own height */
+static int32_t FloorShift(stand_in *s, entry *crash_anim) {
+  int32_t floor;
+
+  floor = StandInAnimFloor((svtx_frame**)crash_anim->items, crash_anim->item_count);
+  return StandInFloorShift(floor, ((tgeo_header*)s->linked->items[0])->scale_y);
+}
+
 static void DrawShown(stand_in *s, entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
   svtx_frame *frame;
   entry *anim;
+  int32_t up;
 
   if (s->sprite) {
     GoolSpriteTransform(obj, s->sprite, frames_elapsed % s->sprite->length, ot);
     return;
   }
   anim = ShownAnim(s, crash_anim, crash_frame, &frame);
+  up = FloorShift(s, crash_anim);
+  frame->y += up;
   if (anim->type == STANDIN_COLOURED_ANIM_TYPE)
     GfxTransformCvtx((cvtx_frame*)frame, ot, obj);
   else
     GfxTransformSvtxInOutfit(frame, ot, obj, 0);
+  frame->y -= up;
 }
 
 /* the player drawn as his model, standing where crash would, doing what crash is if it can; 0 if he's crash, or it can't be drawn here */
