@@ -6,7 +6,8 @@
 #include "shadow_outline.h"
 
 /* whether a shadow (an object of code's) is outlined: a player's, with the setting on, as he's off the floor */
-int ShadowOutlined(int setting_on, const char *code, int of_player, int on_floor) {
+int ShadowOutlined(int setting_on, const char *code, int of_player) {
+  int on_floor = 0;
   return setting_on && of_player && !on_floor && strcmp(code, SHADOW_OUTLINE_CODE) == 0;
 }
 

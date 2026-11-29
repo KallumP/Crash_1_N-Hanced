@@ -2,24 +2,20 @@
 #include <SDL2/SDL.h>
 #include "pc/shadow_outline.h"
 
-UTEST(shadow_outline, a_players_shadow_is_outlined_while_hes_in_the_air) {
-  ASSERT_TRUE(ShadowOutlined(1, "ShadC", 1, 0));
+UTEST(shadow_outline, a_players_shadow_is_outlined) {
+  ASSERT_TRUE(ShadowOutlined(1, "ShadC", 1));
 }
 
 UTEST(shadow_outline, a_shadow_isnt_outlined_with_the_setting_off) {
-  ASSERT_FALSE(ShadowOutlined(0, "ShadC", 1, 0));
-}
-
-UTEST(shadow_outline, a_players_shadow_isnt_outlined_as_he_stands_on_the_floor) {
-  ASSERT_FALSE(ShadowOutlined(1, "ShadC", 1, 1));
+  ASSERT_FALSE(ShadowOutlined(0, "ShadC", 1));
 }
 
 UTEST(shadow_outline, an_enemys_shadow_isnt_outlined) {
-  ASSERT_FALSE(ShadowOutlined(1, "ShadC", 0, 0));
+  ASSERT_FALSE(ShadowOutlined(1, "ShadC", 0));
 }
 
 UTEST(shadow_outline, only_a_shadow_is_outlined) {
-  ASSERT_FALSE(ShadowOutlined(1, "WillC", 1, 0));
+  ASSERT_FALSE(ShadowOutlined(1, "WillC", 1));
 }
 
 /* a shadow: a square in the floor plane (y 128), its corners 40 from its middle at 128, 128 */
@@ -65,11 +61,11 @@ UTEST(shadow_outline, the_outline_is_a_ring_round_the_shadows_middle_in_its_plan
     ASSERT_EQ(128, ring->vertices[i].y);
 }
 
-UTEST(shadow_outline, the_ring_runs_between_two_thirds_and_most_of_the_way_to_the_shadows_corners) {
+UTEST(shadow_outline, the_ring_is_a_thin_line_under_half_way_to_the_shadows_corners) {
   Shadow(); /* its corners 57 from its middle */
   ShadowOutlineRing(shadow, ring, ring_polys);
-  ASSERT_EQ(57 * SHADOW_OUTLINE_INNER / 100, Distance(&ring->vertices[0]));
-  ASSERT_EQ(57 * SHADOW_OUTLINE_OUTER / 100, Distance(&ring->vertices[1]));
+  ASSERT_EQ(26, Distance(&ring->vertices[0])); /* 45% */
+  ASSERT_EQ(30, Distance(&ring->vertices[1])); /* 52% */
 }
 
 UTEST(shadow_outline, the_rings_polygons_join_each_inner_and_outer_pair_to_the_next) {
@@ -81,7 +77,7 @@ UTEST(shadow_outline, the_rings_polygons_join_each_inner_and_outer_pair_to_the_n
   ASSERT_EQ(0, ring_polys[SHADOW_OUTLINE_RING_POLYS-1].c_idx / (int)sizeof(svtx_vertex)); /* round to the start */
 }
 
-UTEST(shadow_outline, the_ring_is_yellow_and_seen_from_both_sides) {
+UTEST(shadow_outline, the_ring_is_a_faint_yellow_added_to_the_floor_seen_from_both_sides) {
   uint32_t words[(sizeof(tgeo_header) + sizeof(tgeo_texinfo) + 3) / 4];
   tgeo_header *header;
 
@@ -94,4 +90,6 @@ UTEST(shadow_outline, the_ring_is_yellow_and_seen_from_both_sides) {
   ASSERT_EQ(SHADOW_OUTLINE_R, (int)header->texinfos[0].r);
   ASSERT_EQ(SHADOW_OUTLINE_G, (int)header->texinfos[0].g);
   ASSERT_EQ(SHADOW_OUTLINE_B, (int)header->texinfos[0].b);
+  ASSERT_EQ(1, (int)header->texinfos[0].semi_trans); /* added */
+  ASSERT_TRUE(header->texinfos[0].r < 0x80); /* dim, so it's faint on the floor */
 }

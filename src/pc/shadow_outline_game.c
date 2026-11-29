@@ -43,8 +43,9 @@ void ShadowOutlineDraw(entry *svtx, int frame_idx, void *ot, gool_object *obj) {
   entry *model;
 
   if (!obj->global || !obj->parent) { return; }
-  if (!ShadowOutlined(game_settings.shadow_outline, NSEIDToString(obj->global->eid), CoopIsPlayer(obj->parent),
-    obj->parent->status_a & 1)) { return; }
+  if (!ShadowOutlined(game_settings.shadow_outline, NSEIDToString(obj->global->eid), CoopIsPlayer(obj->parent))) {
+    return;
+  }
   shadow = (svtx_frame*)svtx->items[frame_idx];
   model = NSLookup(&shadow->tgeo);
   if (ISERRORCODE(model)) { return; }

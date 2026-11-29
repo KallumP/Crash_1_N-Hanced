@@ -20,7 +20,7 @@
 #define SHADOW_OUTLINE_G     0xD8
 #define SHADOW_OUTLINE_B     0x00
 
-extern int ShadowOutlined(int setting_on, const char *code, int of_player, int on_floor);
+extern int ShadowOutlined(int setting_on, const char *code, int of_player);
 extern void ShadowOutlineRing(const svtx_frame *shadow, svtx_frame *ring, tgeo_polygon *polys);
 extern void ShadowOutlineHeader(tgeo_header *header, int32_t scale);
 
