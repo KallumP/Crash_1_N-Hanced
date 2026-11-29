@@ -19,6 +19,7 @@ const model_choice model_list[] = {
   { CHARACTERS, "Pinstripe",            "PinSV@08" },
   { CHARACTERS, "Tawna",                "Ta1BV@24" },
   { CHARACTERS, "Native",               "Na1iV@12" },
+  { CHARACTERS, "Village native's spear", "NS1hV@11" }, /* poked up from behind a hut */
   { CHARACTERS, "Lab assistant",        "LW1FV@29" },
   { CHARACTERS, "Toxic Waste worker",   "FaS1V@07" },
   { CHARACTERS, "Gunman",               "SliLV@03" },
