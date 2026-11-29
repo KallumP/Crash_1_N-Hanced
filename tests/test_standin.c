@@ -1308,4 +1308,8 @@ UTEST(standin, the_lizard_crouches_and_leaps_along) {
 UTEST(standin, the_spider_wiggles_its_legs_standing_and_walking) {
   ASSERT_STREQ("Sp1sV", StandInCharacterAnim("Sp1sG", STANDIN_MOVE_IDLE, 0));
   ASSERT_STREQ("Sp1sV", StandInCharacterAnim("Sp1sG", STANDIN_MOVE_RUN, 0));
+UTEST(standin, the_venus_flytrap_sways_and_lunges_to_bite_to_spin) {
+  ASSERT_STREQ("JuPcV", StandInCharacterAnim("JuPcG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("JuPcV", StandInCharacterAnim("JuPcG", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("JupcV", StandInCharacterAnim("JuPcG", STANDIN_MOVE_SPIN, 0));
 }
