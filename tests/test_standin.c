@@ -837,3 +837,20 @@ UTEST(standin, a_model_with_no_table_has_no_animations_named) {
 
   ASSERT_EQ(0, StandInCharacterAnims("WD10G", names));
 }
+
+UTEST(standin, papu_papus_idle_is_his_fights_staff_slams) {
+  static const char *idle[] = { "ChA1V", "ChA2V", "ChA4V", "ChA3V" };
+  int i;
+
+  for (i=0;i<4;i++)
+    ASSERT_STREQ(idle[i], StandInCharacterAnim("Che1G", STANDIN_MOVE_IDLE, i));
+  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("Che1G", STANDIN_MOVE_IDLE, 4));
+}
+
+UTEST(standin, papu_papu_walks_and_spins_with_his_other_models_animations) {
+  ASSERT_STREQ("ChI5V", StandInCharacterAnim("Che1G", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("ChH3V", StandInCharacterAnim("Che1G", STANDIN_MOVE_SPIN, 0));
+  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("Che1G", STANDIN_MOVE_JUMP, 0));
+  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("Che1G", STANDIN_MOVE_FALL, 0));
+  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("Che1G", STANDIN_MOVE_DEATH, 0));
+}
