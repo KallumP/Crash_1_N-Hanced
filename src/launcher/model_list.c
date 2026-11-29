@@ -18,6 +18,7 @@ const model_choice model_list[] = {
   { CHARACTERS, "Koala Kong",           "KS1xV@21" },
   { CHARACTERS, "Pinstripe",            "PinSV@08" },
   { CHARACTERS, "Tawna",                "Ta1BV@24" },
+  { CHARACTERS, "Tawna and Crash",      "Ta1VV@39" }, /* the ending: he carries her */
   { CHARACTERS, "Native",               "Na1iV@12" },
   { CHARACTERS, "Lab assistant",        "LW1FV@29" },
   { CHARACTERS, "Toxic Waste worker",   "FaS1V@07" },

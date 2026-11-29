@@ -475,6 +475,8 @@ static const character_moves characters[] = {
   { "RS1nG", { { "RS1nV" }, { "RS2nV" }, { 0 }, { 0 }, { "RS3nV" } } },
   /* tawna, in the bonus rounds: she stands in her most upright pose, and walks with a walk built from it */
   { "Ta1BG", { { "Ta1BV:12-12" }, { "TaWkV" } } },
+  /* tawna and crash, the ending: he carries her in a stride, and punches the air */
+  { "Ta1VG", { { "Ta1VV" }, { "Ta1VV" }, { "Ta2VV" }, { "Ta3VV" }, { "Ta2VV" } } },
   { "Che1G", {
     { "ChA2V", "ChA4V", "ChA3V" }, { "ChI5V" }, { 0 }, { 0 }, { "ChH3V" } } },
   { "BM1rG", { /* mutant n. brio: he runs; otherwise he stands upright (BM8rV's start: the others bend him over) */
@@ -537,6 +539,7 @@ static const model_size model_sizes[] = {
   { "Pin1G", 70 }, /* pinstripe: 1.8 times crash's height */
   { "CS1BG", 85 }, /* cortex, in his bonus rounds: his head and hover pod */
   { "Che1G", 70 }, /* papu papu: 1.8 times crash's height, and broad */
+  { "Ta1VG", 65 }, /* tawna and crash, the ending: 1.55 times crash's height, so crash at his own */
   { "RS1nG", 70 }, /* ripper roo: 1.7 times crash's height, stretched up */
   { "Ta1BG", 80 }, /* tawna, in the bonus rounds: 1.6 times crash's height */
 };

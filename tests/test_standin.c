@@ -1191,4 +1191,15 @@ UTEST(standin, legs_whose_hips_are_one_ahead_of_the_other_are_both_brought_under
   Place(walker, 10, 91, 76, 108); /* the first leg's thigh, so its hip, 8 ahead */
   ASSERT_TRUE(StandInWalkFrame(WalkerMesh(), walker, STANDIN_WALK_STEPS/2, walked));
   ASSERT_EQ(104, AbsoluteZ(walked, 5));
+UTEST(standin, tawna_and_crash_run_together_and_he_punches_the_air) {
+  ASSERT_STREQ("Ta1VV", StandInCharacterAnim("Ta1VG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("Ta1VV", StandInCharacterAnim("Ta1VG", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("Ta2VV", StandInCharacterAnim("Ta1VG", STANDIN_MOVE_JUMP, 0));
+  ASSERT_STREQ("Ta3VV", StandInCharacterAnim("Ta1VG", STANDIN_MOVE_FALL, 0));
+  ASSERT_STREQ("Ta2VV", StandInCharacterAnim("Ta1VG", STANDIN_MOVE_SPIN, 0));
+  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("Ta1VG", STANDIN_MOVE_DEATH, 0));
+}
+
+UTEST(standin, tawna_and_crash_are_drawn_at_65_percent_so_crash_is_his_own_size) {
+  ASSERT_EQ(65, StandInModelSize("Ta1VG"));
 }
