@@ -259,6 +259,57 @@ static void ReadCharacterAnims(stand_in *s, uint8_t *pages, size_t size) {
   }
 }
 
+static svtx_frame *FrameOf(stand_in *s, const char *spec) {
+  char name[STANDIN_NAME_LENGTH+1];
+  int i, first, step;
+
+  StandInAnimName(spec, name);
+  for (i=0;i<s->anim_count;i++) {
+    if (s->anims[i]->eid != NSStringToEID(name)) { continue; }
+    StandInAnimFrames(spec, s->anims[i]->item_count, &first, &step);
+    return (svtx_frame*)s->anims[i]->items[first];
+  }
+  return 0;
+}
+
+/* a walk built from pose, as an animation of its own, all in one block like a borrowed one */
+static entry *BuiltWalk(stand_in *s, eid_t name, svtx_frame *pose) {
+  size_t head, frame_size;
+  entry *walk;
+  int i;
+
+  head = sizeof(entry) + STANDIN_WALK_STEPS*sizeof(uint8_t*);
+  frame_size = (sizeof(svtx_frame) + pose->length*sizeof(svtx_vertex) + 3) & ~(size_t)3;
+  if (!(walk = malloc(head + STANDIN_WALK_STEPS*frame_size))) { return 0; }
+  *walk = *s->anim;
+  walk->eid = name;
+  walk->item_count = STANDIN_WALK_STEPS;
+  for (i=0;i<STANDIN_WALK_STEPS;i++) {
+    walk->items[i] = (uint8_t*)walk + head + i*frame_size;
+    if (!StandInWalkFrame(MeshOf(s->model), pose, i, (svtx_frame*)walk->items[i])) {
+      free(walk);
+      return 0;
+    }
+  }
+  return walk;
+}
+
+/* the walks its character's moves name that are built, not borrowed (tawna's), each from its pose */
+static void BuildWalks(stand_in *s) {
+  char names[STANDIN_CHARACTER_ANIMS_MAX][STANDIN_NAME_LENGTH+1];
+  const char *pose_spec;
+  svtx_frame *pose;
+  entry *walk;
+  int i, count;
+
+  count = StandInCharacterAnims(NSEIDToString(s->model->eid), names);
+  for (i=0;i<count && s->anim_count<STANDIN_ANIMS_MAX;i++) {
+    if (!(pose_spec = StandInBuiltWalkPose(names[i])) || !(pose = FrameOf(s, pose_spec))) { continue; }
+    if ((walk = BuiltWalk(s, NSStringToEID(names[i]), pose)))
+      s->anims[s->anim_count++] = walk;
+  }
+}
+
 /* each animation drawn with its model, its frames finding the linked model as the chosen one's do */
 static void ReadAnims(stand_in *s, uint8_t *pages, size_t size) {
   eid_t names[STANDIN_ANIMS_MAX];
@@ -303,20 +354,14 @@ static void Turn(stand_in *s) {
 
 /* the first frame its idle shows, for a character with one; else its chosen animation's first */
 static svtx_frame *StandingPose(stand_in *s) {
-  char model[STANDIN_NAME_LENGTH+1], name[STANDIN_NAME_LENGTH+1];
+  char model[STANDIN_NAME_LENGTH+1];
   const char *idle;
-  int i, first, step;
+  svtx_frame *pose;
 
   SDL_strlcpy(model, NSEIDToString(s->model->eid), sizeof(model));
   idle = StandInCharacterAnim(model, STANDIN_MOVE_IDLE, 0);
-  if (!idle) { return FirstFrame(s->anim); }
-  StandInAnimName(idle, name);
-  for (i=0;i<s->anim_count;i++) {
-    if (s->anims[i]->eid != NSStringToEID(name)) { continue; }
-    StandInAnimFrames(idle, s->anims[i]->item_count, &first, &step);
-    return (svtx_frame*)s->anims[i]->items[first];
-  }
-  return FirstFrame(s->anim);
+  pose = idle ? FrameOf(s, idle) : 0;
+  return pose ? pose : FirstFrame(s->anim);
 }
 
 static void LiftFrames(entry *anim, const svtx_frame *standing) {
@@ -380,6 +425,7 @@ static void Read(stand_in *s, const player_model *model) {
     ReadPages(s, pages, size);
     ReadAnims(s, pages, size);
     ReadCharacterAnims(s, pages, size);
+    BuildWalks(s);
   }
   free(pages);
   if (s->model) {
