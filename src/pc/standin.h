@@ -63,7 +63,15 @@ extern int32_t StandInSpriteFloatY(const char *code);
 #define STANDIN_BOB_FRAMES 64 /* a bob up and down, in frames */
 extern int32_t StandInBobY(const char *model, uint32_t frame);
 #define STANDIN_SPIN_FRAMES 32 /* a spinning model's full turn, in frames: about a second */
+#define STANDIN_TUMBLE_FRAMES 48 /* and its turn end over end, at once */
+
+typedef struct {
+  uint32_t round; /* about its upright, 0x1000 a full turn */
+  uint32_t over;  /* end over end */
+} standin_spin;
+
 extern uint32_t StandInSpinTurn(const char *model, uint32_t frame);
+extern standin_spin StandInSpin(const char *model, uint32_t frame);
 extern gool_sprite_anim *StandInSpriteAnim(uint8_t *anims, size_t size, int idx);
 extern int StandInModelAnims(uint8_t *pages, size_t size, eid_t model, eid_t *anims, int most);
 

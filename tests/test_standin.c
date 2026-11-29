@@ -1526,11 +1526,22 @@ UTEST(standin, the_camera_robot_plays_its_animation_standing_and_moving) {
 }
 
 UTEST(standin, the_camera_robot_turns_round_about_once_a_second) {
-  ASSERT_EQ(0, StandInSpinTurn("Psr5G", 0));
-  ASSERT_EQ(0x400, StandInSpinTurn("Psr5G", STANDIN_SPIN_FRAMES/4)); /* a quarter turn */
-  ASSERT_EQ(0, StandInSpinTurn("Psr5G", STANDIN_SPIN_FRAMES));
+  standin_spin spin;
+
+  spin = StandInSpin("Psr5G", STANDIN_SPIN_FRAMES/4);
+  ASSERT_EQ(0x400, spin.round); /* a quarter turn */
+  ASSERT_EQ(0, StandInSpin("Psr5G", STANDIN_SPIN_FRAMES).round);
+}
+
+UTEST(standin, the_camera_robot_tumbles_end_over_end_as_it_turns_round) {
+  ASSERT_EQ(0x400, StandInSpin("Psr5G", STANDIN_TUMBLE_FRAMES/4).over);
+  ASSERT_EQ(0, StandInSpin("Psr5G", STANDIN_TUMBLE_FRAMES).over);
 }
 
 UTEST(standin, a_model_that_doesnt_spin_faces_the_way_crash_does) {
-  ASSERT_EQ(0, StandInSpinTurn("PRE1G", STANDIN_SPIN_FRAMES/4));
+  standin_spin spin;
+
+  spin = StandInSpin("PRE1G", STANDIN_SPIN_FRAMES/4);
+  ASSERT_EQ(0, spin.round);
+  ASSERT_EQ(0, spin.over);
 }
