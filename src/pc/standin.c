@@ -483,6 +483,10 @@ static const character_moves characters[] = {
   { "Na1hG", { { "Na1hV" }, { "Na1hV" } } },
   /* the village native's spear, poked up from behind a hut: it rises and drops back, standing and running */
   { "NS1hG", { { "NS1hV", "NS2hV" }, { "NS1hV", "NS2hV" } } },
+  /* the lab assistant: he stands, walks, and looks around, arms out, to spin (from his other model, of his mesh) */
+  { "Ls1FG", { { "LW3FV" }, { "LW1FV" }, { 0 }, { 0 }, { "LW2FV" } } },
+  /* stormy ascent's lab assistant: he juggles his test tubes, standing and running, and throws one to spin */
+  { "LW1EG", { { "LW2EV" }, { "LW2EV" }, { 0 }, { 0 }, { "LW1EV" } } },
   { "Che1G", {
     { "ChA2V", "ChA4V", "ChA3V" }, { "ChI5V" }, { 0 }, { 0 }, { "ChH3V" } } },
   { "BM1rG", { /* mutant n. brio: he runs; otherwise he stands upright (BM8rV's start: the others bend him over) */
@@ -549,6 +553,8 @@ static const model_size model_sizes[] = {
   { "Na1iG", 90 }, /* the native with a shield: 1.33 times crash's height */
   { "Na1hG", 85 }, /* the hog wild native: 1.5 times crash's height */
   { "NS1hG", 50 }, /* the village native's spear: 2.2 times crash's height */
+  { "LW1EG", 80 }, /* stormy ascent's lab assistant: 1.6 times crash's height */
+  { "Ls1FG", 80 }, /* the lab assistant: 1.6 times crash's height */
   { "RS1nG", 70 }, /* ripper roo: 1.7 times crash's height, stretched up */
   { "Ta1BG", 80 }, /* tawna, in the bonus rounds: 1.6 times crash's height */
 };

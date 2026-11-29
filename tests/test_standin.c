@@ -1232,4 +1232,22 @@ UTEST(standin, the_village_natives_spear_rises_and_drops_back_standing_and_runni
 
 UTEST(standin, the_village_natives_spear_is_drawn_at_50_percent) {
   ASSERT_EQ(50, StandInModelSize("NS1hG"));
+UTEST(standin, the_lab_assistant_stands_walks_and_looks_around_to_spin) {
+  ASSERT_STREQ("LW3FV", StandInCharacterAnim("Ls1FG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("LW1FV", StandInCharacterAnim("Ls1FG", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("LW2FV", StandInCharacterAnim("Ls1FG", STANDIN_MOVE_SPIN, 0));
+}
+
+UTEST(standin, the_lab_assistant_is_drawn_at_80_percent) {
+  ASSERT_EQ(80, StandInModelSize("Ls1FG"));
+}
+
+UTEST(standin, stormy_ascents_lab_assistant_juggles_test_tubes_and_throws_one_to_spin) {
+  ASSERT_STREQ("LW2EV", StandInCharacterAnim("LW1EG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("LW2EV", StandInCharacterAnim("LW1EG", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("LW1EV", StandInCharacterAnim("LW1EG", STANDIN_MOVE_SPIN, 0));
+}
+
+UTEST(standin, stormy_ascents_lab_assistant_is_drawn_at_80_percent) {
+  ASSERT_EQ(80, StandInModelSize("LW1EG"));
 }

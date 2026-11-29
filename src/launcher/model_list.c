@@ -23,6 +23,7 @@ const model_choice model_list[] = {
   { CHARACTERS, "Hog Wild native",      "Na1hV@11" },
   { CHARACTERS, "Village native's spear", "NS1hV@11" }, /* poked up from behind a hut */
   { CHARACTERS, "Lab assistant",        "LW1FV@29" },
+  { CHARACTERS, "Lab assistant (Stormy Ascent)", "LW1EV@22" }, /* with his test tubes */
   { CHARACTERS, "Toxic Waste worker",   "FaS1V@07" },
   { CHARACTERS, "Gunman",               "SliLV@03" },
   { CREATURES,  "Crab",                 "Cr19V@09" },
