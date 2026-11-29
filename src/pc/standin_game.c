@@ -44,6 +44,7 @@ typedef struct {
   int anim_count;
   other_model others[OTHER_MODELS_MAX];
   int other_count;
+  int32_t lift;          /* a spinning model's, turning about its middle, in world units (StandInSpinLiftY) */
 } stand_in;
 
 static stand_in stand_ins[SETTINGS_PLAYER_COUNT];
@@ -416,6 +417,26 @@ static void Centre(stand_in *s) {
  * of its animations moved up or down the same, so each keeps its own rise and fall. not each
  * frame's lowest point, which can be a swinging arm (koala kong's run)
  */
+/* a spinning model, every frame moved to turn about its standing pose's middle, lifted back above the floor when it's
+   drawn: stood on the floor, it turned about crash's feet and swung round them */
+static void SpinAboutMiddle(stand_in *s) {
+  tgeo_header *header;
+  svtx_frame *pose;
+  int32_t scale, middle, lowest;
+  int i, v;
+
+  header = (tgeo_header*)((uint8_t*)s->model + s->model->item_offsets[0]);
+  scale = header->scale_y * StandInModelSize(NSEIDToString(s->model->eid)) / 100;
+  pose = StandingPose(s);
+  middle = StandInMiddleY(pose);
+  for (lowest=INT32_MAX, v=0;v<(int)pose->length;v++)
+    lowest = SDL_min(lowest, pose->y - 128 + pose->vertices[v].y);
+  s->lift = StandInSpinLiftY(middle - lowest, scale);
+  ShiftFrames(s->anim, -middle);
+  for (i=0;i<s->anim_count;i++)
+    ShiftFrames(s->anims[i], -middle);
+}
+
 static void SetOnFloor(stand_in *s) {
   tgeo_header *header;
   svtx_frame *pose;
@@ -462,7 +483,10 @@ static void Read(stand_in *s, const player_model *model) {
     Turn(s);
     BuildWalks(s);
     Centre(s);
-    SetOnFloor(s);
+    if (StandInSpins(NSEIDToString(s->model->eid)))
+      SpinAboutMiddle(s);
+    else
+      SetOnFloor(s);
   }
 }
 
@@ -670,7 +694,7 @@ static void DrawShown(stand_in *s, entry *crash_anim, int crash_frame, void *ot,
     return;
   }
   anim = ShownAnim(s, crash_anim, crash_frame, &frame);
-  up = StandInBobY(NSEIDToString(s->model->eid), frames_elapsed);
+  up = StandInBobY(NSEIDToString(s->model->eid), frames_elapsed) + s->lift;
   spin = StandInSpin(NSEIDToString(s->model->eid), frames_elapsed);
   obj->trans.y += up;
   obj->rot.x += spin.round; /* its heading */

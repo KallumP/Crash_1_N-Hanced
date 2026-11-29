@@ -72,6 +72,7 @@ typedef struct {
   uint32_t roll;  /* side over side */
 } standin_spin;
 
+extern int StandInSpins(const char *model);
 extern standin_spin StandInSpin(const char *model, uint32_t frame);
 extern int32_t StandInMiddleY(const svtx_frame *pose);
 extern int32_t StandInSpinLiftY(int32_t half_height, int32_t model_scale);
