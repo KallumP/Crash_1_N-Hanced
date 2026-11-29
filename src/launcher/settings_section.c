@@ -15,6 +15,7 @@
 #include "paths.h"
 #include "outfit_edit.h"
 #include "model_list.h"
+#include "model_preview.h"
 
 #define NUMBER_WIDTH 160.0f
 #define SLIDER_WIDTH 320.0f
@@ -35,6 +36,10 @@ static char save_status[PATH_MAX_LEN + 64]; /* what Save last did, or "" */
 static int save_failed;
 static outfit_edit popup_edit;
 static int popup_just_opened; /* so it opens on the tab of the player's model */
+
+#define PREVIEW_HEIGHT 200 /* the picked model's preview, under the picker's tabs */
+
+static const char *settings_repo = "."; /* the repo folder, for the preview to read levels from */
 
 static void SettingsPath(const char *repo, char *path, size_t size) {
   JoinPath(path, size, repo, "settings.cfg");
@@ -445,6 +450,8 @@ static void DrawOutfitPopup(const char *title) {
   if (!igBeginPopupModal(title, 0, ImGuiWindowFlags_AlwaysAutoResize)) { return; }
   DrawChosenModel();
   DrawModelTabs();
+  if (!StandInIsCrash(&popup_edit.model))
+    DrawModelPreview(settings_repo, &popup_edit.model, PREVIEW_HEIGHT);
   igSeparator();
   DrawOutfitButtons();
   igEndPopup();
@@ -525,6 +532,7 @@ static void DrawButtons(const char *repo) {
 }
 
 void DrawSettingsSection(const char *repo) {
+  settings_repo = repo;
   DrawFields(repo);
   igSpacing();
   DrawButtons(repo);

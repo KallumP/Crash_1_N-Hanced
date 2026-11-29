@@ -153,6 +153,7 @@ LAUNCHER_SRC = src/launcher/main.c \
 	src/launcher/settings_file.c \
 	src/launcher/outfit_edit.c \
 	src/launcher/model_list.c \
+	src/launcher/model_preview.c \
 	src/launcher/text_file.c \
 	src/launcher/controls_file.c \
 	src/launcher/controls_section.c \
