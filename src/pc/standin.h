@@ -86,6 +86,8 @@ typedef struct {
 #define STANDIN_SHIFT_MAX 16
 
 extern int StandInMeshShift(standin_mesh to, standin_mesh from, int *shift);
+extern void StandInRetargetFrame(standin_mesh to, standin_mesh from, int shift, const svtx_frame *pose,
+  const svtx_frame *frame, svtx_frame *retargeted);
 
 extern void StandInAnimName(const char *anim, char name[STANDIN_NAME_LENGTH+1]);
 extern int StandInAnimFrames(const char *anim, int count, int *first, int *step);

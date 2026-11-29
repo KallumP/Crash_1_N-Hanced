@@ -939,3 +939,90 @@ UTEST(standin, a_mesh_shifted_further_than_the_most_isnt_found) {
   Strip(other_strip, 0);
   ASSERT_FALSE(StandInMeshShift(Mesh(strip), Mesh(other_strip), &shift));
 }
+
+/* frames of the meshes above: the pose, of the strip numbered from 6 (its own vertices up to 32); the frame, of
+   the one numbered from 0, retargeted onto it */
+#define POSE_VERTICES 33
+#define RETARGET_WORDS ((sizeof(svtx_frame) + POSE_VERTICES*sizeof(svtx_vertex) + 3) / 4)
+
+static uint32_t pose_words[RETARGET_WORDS], from_words[RETARGET_WORDS], retargeted_words[RETARGET_WORDS];
+static svtx_frame *pose = (svtx_frame*)pose_words, *from = (svtx_frame*)from_words,
+  *retargeted = (svtx_frame*)retargeted_words;
+
+static void RetargetFrames(void) {
+  memset(pose_words, 0, sizeof(pose_words));
+  memset(from_words, 0, sizeof(from_words));
+  pose->length = POSE_VERTICES;
+  pose->x = pose->y = pose->z = 128;
+  from->length = 15;
+  from->x = from->y = from->z = 128;
+  Strip(strip, 6);
+  Strip(other_strip, 0);
+}
+
+static void Place(svtx_frame *frame, int idx, uint8_t x, uint8_t y, uint8_t z) {
+  frame->vertices[idx].x = x;
+  frame->vertices[idx].y = y;
+  frame->vertices[idx].z = z;
+}
+
+#define ASSERT_PLACED(frame, idx, X, Y, Z) do { \
+  ASSERT_EQ(X, (frame)->vertices[idx].x); \
+  ASSERT_EQ(Y, (frame)->vertices[idx].y); \
+  ASSERT_EQ(Z, (frame)->vertices[idx].z); \
+} while (0)
+
+UTEST(standin, a_retargeted_frame_has_the_models_vertices_where_its_frame_has_theirs) {
+  RetargetFrames();
+  from->y = 140;
+  from->bound_y2 = 50;
+  Place(from, 3, 10, 20, 30);
+  from->vertices[3].normal_x = 1;
+  from->vertices[3].normal_y = -2;
+  StandInRetargetFrame(Mesh(strip), Mesh(other_strip), 6, pose, from, retargeted);
+  ASSERT_EQ((uint32_t)POSE_VERTICES, retargeted->length);
+  ASSERT_EQ(140, retargeted->y);
+  ASSERT_EQ(50, retargeted->bound_y2);
+  ASSERT_PLACED(retargeted, 9, 10, 20, 30);
+  ASSERT_EQ(1, retargeted->vertices[9].normal_x);
+  ASSERT_EQ(-2, retargeted->vertices[9].normal_y);
+}
+
+UTEST(standin, a_vertex_with_no_partner_keeps_its_place_from_its_neighbours_middle_in_the_models_own_pose) {
+  RetargetFrames();
+  Tri(&strip[9], 12, 17, 30);
+  pose->y = 228;
+  Place(pose, 12, 100, 100, 100);
+  Place(pose, 17, 110, 100, 100);
+  Place(pose, 30, 105, 120, 100);
+  pose->vertices[30].normal_z = 7;
+  Place(from, 6, 50, 60, 70);
+  Place(from, 11, 60, 60, 70);
+  StandInRetargetFrame(Mesh(strip), Mesh(other_strip), 6, pose, from, retargeted);
+  ASSERT_PLACED(retargeted, 30, 55, 80, 70);
+  ASSERT_EQ(7, retargeted->vertices[30].normal_z);
+}
+
+UTEST(standin, a_vertex_next_only_to_others_with_no_partner_is_placed_from_them_once_they_are) {
+  RetargetFrames();
+  Tri(&strip[8], 6, 10, 30);
+  Tri(&strip[9], 30, 31, 32);
+  Place(pose, 6, 100, 100, 100);
+  Place(pose, 10, 110, 100, 100);
+  Place(pose, 30, 105, 120, 100);
+  Place(pose, 31, 105, 130, 100);
+  Place(pose, 32, 105, 120, 110);
+  Place(from, 0, 50, 60, 70);
+  Place(from, 4, 60, 60, 70);
+  StandInRetargetFrame(Mesh(strip), Mesh(other_strip), 6, pose, from, retargeted);
+  ASSERT_PLACED(retargeted, 30, 55, 80, 70);
+  ASSERT_PLACED(retargeted, 31, 55, 90, 70); /* 10 above 30, as in the pose */
+}
+
+UTEST(standin, a_vertex_in_no_triangle_keeps_its_place_in_the_models_own_pose) {
+  RetargetFrames();
+  from->x = 138;
+  Place(pose, 0, 21, 22, 23);
+  StandInRetargetFrame(Mesh(strip), Mesh(other_strip), 6, pose, from, retargeted);
+  ASSERT_PLACED(retargeted, 0, 11, 22, 23);
+}

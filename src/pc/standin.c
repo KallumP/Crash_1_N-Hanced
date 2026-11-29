@@ -662,3 +662,8 @@ int StandInMeshShift(standin_mesh to, standin_mesh from, int *shift) {
   }
   return most * 10 >= to.count * 9;
 }
+
+void StandInRetargetFrame(standin_mesh to, standin_mesh from, int shift, const svtx_frame *pose,
+  const svtx_frame *frame, svtx_frame *retargeted) {
+  memset(retargeted, 0, sizeof(svtx_frame) + pose->length*sizeof(svtx_vertex));
+}
