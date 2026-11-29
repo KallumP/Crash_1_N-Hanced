@@ -5,9 +5,9 @@
 
 /*
  * a custom level's sort list change (pc), wide enough for lists past 4095 polygons: the game's own changes give
- * places in 12 bits. its words: how many ids it removes, then each one's place in the list before and the id; then
- * how many it adds, then each one's place in the list after and the id. places run upwards. the removed ids are
- * kept, so it can be undone, as the camera goes back
+ * places in 12 bits. its words: how many runs of ids it removes, then each run's place in the list before, its count
+ * and its ids; then how many runs it adds, then each one's place in the list after, its count and its ids. places
+ * run upwards. the removed ids are kept, so it can be undone, as the camera goes back
  */
 #define SLST_WIDE_CHANGE  3 /* its item type: odd, as a change is */
 #define SLST_WIDE_FORWARD 1
