@@ -1202,4 +1202,17 @@ UTEST(standin, tawna_and_crash_run_together_and_he_punches_the_air) {
 
 UTEST(standin, tawna_and_crash_are_drawn_at_65_percent_so_crash_is_his_own_size) {
   ASSERT_EQ(65, StandInModelSize("Ta1VG"));
+UTEST(standin, the_shield_native_walks_behind_his_shield_and_swings_it_aside_to_spin) {
+  ASSERT_STREQ("Na1iV:0-0", StandInCharacterAnim("Na1iG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("Na1iV", StandInCharacterAnim("Na1iG", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("Na2iV", StandInCharacterAnim("Na1iG", STANDIN_MOVE_SPIN, 0));
+  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("Na1iG", STANDIN_MOVE_JUMP, 0));
+}
+
+UTEST(standin, the_shield_native_is_kept_above_the_floor_as_his_walk_dips) {
+  ASSERT_TRUE(StandInKeptAboveFloor("Na1iG"));
+}
+
+UTEST(standin, the_shield_native_is_drawn_at_90_percent) {
+  ASSERT_EQ(90, StandInModelSize("Na1iG"));
 }

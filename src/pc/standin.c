@@ -373,7 +373,7 @@ int32_t StandInAboveFloorY(const svtx_frame *frame, const svtx_frame *standing) 
 
 /* characters whose frames are each kept above the floor: ripper roo's idle stretches his feet 70 below where it
    starts. not every character: koala kong's run swings an arm below his feet, so lifting it bobbed him */
-static const char *kept_above_floor[] = { "RS1nG" };
+static const char *kept_above_floor[] = { "RS1nG", "Na1iG" }; /* and the shield native's walk dips 9 */
 
 int StandInKeptAboveFloor(const char *model) {
   size_t i;
@@ -477,6 +477,8 @@ static const character_moves characters[] = {
   { "Ta1BG", { { "Ta1BV:12-12" }, { "TaWkV" } } },
   /* tawna and crash, the ending: he carries her in a stride, and punches the air */
   { "Ta1VG", { { "Ta1VV" }, { "Ta1VV" }, { "Ta2VV" }, { "Ta3VV" }, { "Ta2VV" } } },
+  /* the native with a shield: he walks behind it, and swings it aside to spin */
+  { "Na1iG", { { "Na1iV:0-0" }, { "Na1iV" }, { 0 }, { 0 }, { "Na2iV" } } },
   { "Che1G", {
     { "ChA2V", "ChA4V", "ChA3V" }, { "ChI5V" }, { 0 }, { 0 }, { "ChH3V" } } },
   { "BM1rG", { /* mutant n. brio: he runs; otherwise he stands upright (BM8rV's start: the others bend him over) */
@@ -540,6 +542,7 @@ static const model_size model_sizes[] = {
   { "CS1BG", 85 }, /* cortex, in his bonus rounds: his head and hover pod */
   { "Che1G", 70 }, /* papu papu: 1.8 times crash's height, and broad */
   { "Ta1VG", 65 }, /* tawna and crash, the ending: 1.55 times crash's height, so crash at his own */
+  { "Na1iG", 90 }, /* the native with a shield: 1.33 times crash's height */
   { "RS1nG", 70 }, /* ripper roo: 1.7 times crash's height, stretched up */
   { "Ta1BG", 80 }, /* tawna, in the bonus rounds: 1.6 times crash's height */
 };
