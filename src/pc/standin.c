@@ -421,7 +421,7 @@ int32_t StandInSpriteFloatY(const char *code) {
   return 0;
 }
 
-/* models turning round and tumbling end over end as they're drawn: the camera robot, as its object turns it in its
+/* models turning round, tumbling end over end and rolling as they're drawn: the camera robot, as its object turns it in its
    levels */
 static const char *spinning[] = { "Psr5G" };
 
@@ -439,6 +439,7 @@ standin_spin StandInSpin(const char *model, uint32_t frame) {
     if (SDL_strcmp(spinning[i], model) != 0) { continue; }
     spin.round = TurnedBy(frame, STANDIN_SPIN_FRAMES);
     spin.over = TurnedBy(frame, STANDIN_TUMBLE_FRAMES);
+    spin.roll = TurnedBy(frame, STANDIN_ROLL_FRAMES);
   }
   return spin;
 }

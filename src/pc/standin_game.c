@@ -675,10 +675,12 @@ static void DrawShown(stand_in *s, entry *crash_anim, int crash_frame, void *ot,
   obj->trans.y += up;
   obj->rot.x += spin.round; /* its heading */
   obj->rot.y += spin.over;  /* its pitch */
+  obj->rot.z += spin.roll;  /* its roll */
   if (anim->type == STANDIN_COLOURED_ANIM_TYPE)
     GfxTransformCvtx((cvtx_frame*)frame, ot, obj);
   else
     GfxTransformSvtxInOutfit(frame, ot, obj, 0);
+  obj->rot.z -= spin.roll;
   obj->rot.y -= spin.over;
   obj->rot.x -= spin.round;
   obj->trans.y -= up;
