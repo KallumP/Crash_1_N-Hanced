@@ -1054,7 +1054,10 @@ static int NearerLeg(const walk_body *body, const int32_t at[3]) {
   return d[1] < d[0];
 }
 
-/* the thighs, each with its nearer leg: fully below a third of the way down to the knees, less up to the hips */
+/*
+ * the thighs, each with its nearer leg: whole below the hips (tawna's shorts' legs with them), and less above, up a
+ * third of a thigh's length, into the body
+ */
 static void SwingThighs(const svtx_frame *pose, const int *piece, const walk_body *body, const double swing[2],
   svtx_frame *walked) {
   double hip_y, blend, weight;
@@ -1066,8 +1069,8 @@ static void SwingThighs(const svtx_frame *pose, const int *piece, const walk_bod
   for (v=0;v<(int)pose->length;v++) {
     if (body->thighs < 0 || piece[v] != body->thighs) { continue; }
     Absolute(pose, v, at);
-    if (at[1] >= hip_y) { continue; }
-    weight = SDL_min((hip_y - at[1]) / blend, 1);
+    if (at[1] >= hip_y + blend) { continue; }
+    weight = SDL_min((hip_y + blend - at[1]) / blend, 1);
     k = NearerLeg(body, at);
     Swing(pose, v, &body->legs[k], body->across, 0, weight * swing[k], walked);
   }
