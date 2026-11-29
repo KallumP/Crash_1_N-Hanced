@@ -65,32 +65,24 @@ static void GLUpdateTexture(int texid, rect2 rect, uint8_t *buf) {
   glBindTexture(GL_TEXTURE_2D, 0);
 }
 
-/*
- * the texture cache's atlases, in one sheet (pc, see pc/gfx/sheet.h): a texture id
- * at or past GL_SHEET_TEXID is a region of it. drawing switched textures between
- * atlases thousands of times a frame, each ending a batch
- */
 #define GL_SHEET_WIDTH  4096
-#define GL_SHEET_HEIGHT 16384 /* the most the shelves may reach; the texture is cut to the height used */
-#define GL_SHEET_TEXID  0x40000000
+#define GL_SHEET_HEIGHT 16384      /* the most the shelves may reach; the texture is cut to the height used */
+#define GL_SHEET_TEXID  0x40000000 /* texture ids at or past this are regions of the sheet */
 
 static texture_sheet sheet;
 static int sheet_texid = 0;
-static int flat_texid = -1; /* a texel of 128 grey in the sheet, which an untextured tri draws from: its colour as it
-                               is (GL_RGB_SCALE 2), without turning texturing off and on between tris */
+static int flat_texid = -1; /* 128 grey, doubled by GL_RGB_SCALE 2: an untextured tri keeps its colour, textured */
 
 static int GLIsSheetRegion(int texid) {
   return texid >= GL_SHEET_TEXID;
 }
 
-/* the texture id a tri draws from: an untextured one, the sheet's flat texel */
-static int GLTriTexture(int texid) {
+static int GLTextureOrFlat(int texid) {
   return texid == -1 ? flat_texid : texid;
 }
 
-/* the gl texture a texture id draws from */
-static int GLTextureOf(int texid) {
-  texid = GLTriTexture(texid);
+static int GLBoundTextureOf(int texid) {
+  texid = GLTextureOrFlat(texid);
   return GLIsSheetRegion(texid) ? sheet_texid : texid;
 }
 
@@ -105,49 +97,49 @@ static void GLForgetSheet() {
   SheetStart(&sheet, min(GL_SHEET_WIDTH, most), min(GL_SHEET_HEIGHT, most));
 }
 
-/* the sheet's part of pixels (row_length wide): w by h of them from skip_x, skip_y, put at x, y */
-static void GLPutInSheet(uint8_t *pixels, int row_length, int skip_x, int skip_y, int x, int y, int w, int h) {
-  glPixelStorei(GL_UNPACK_ROW_LENGTH, row_length);
-  glPixelStorei(GL_UNPACK_SKIP_PIXELS, skip_x);
-  glPixelStorei(GL_UNPACK_SKIP_ROWS, skip_y);
-  glTexSubImage2D(GL_TEXTURE_2D, 0, x, y, w, h, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
+static void GLPutInSheet(uint8_t *src, int src_w, int src_x, int src_y, int dst_x, int dst_y, int w, int h) {
+  glPixelStorei(GL_UNPACK_ROW_LENGTH, src_w);
+  glPixelStorei(GL_UNPACK_SKIP_PIXELS, src_x);
+  glPixelStorei(GL_UNPACK_SKIP_ROWS, src_y);
+  glTexSubImage2D(GL_TEXTURE_2D, 0, dst_x, dst_y, w, h, GL_RGBA, GL_UNSIGNED_BYTE, src);
 }
 
-/* an atlas's pixels (rect of it) into its region; where rect reaches the atlas's edge, the edge is copied into the
-   border too, so a uv at its edge draws its edge, as a texture of its own clamped */
+/* the edges an update reaches are copied into the one texel border, so a uv at an edge samples it, as clamped */
 static void GLUpdateSheetRegion(int texid, rect2 rect, uint8_t *buf) {
   sheet_region *region;
-  int x, y;
+  int x, y, left, right, top, bottom;
 
   region = &sheet.regions[texid - GL_SHEET_TEXID];
   x = region->x + rect.x;
   y = region->y + rect.y;
+  left = rect.x == 0;
+  right = rect.x + rect.w == region->w;
+  top = rect.y == 0;
+  bottom = rect.y + rect.h == region->h;
   glBindTexture(GL_TEXTURE_2D, sheet_texid);
   GLPutInSheet(buf, rect.w, 0, 0, x, y, rect.w, rect.h);
-  if (rect.x == 0)
-    GLPutInSheet(buf, rect.w, 0, 0, x - 1, y, 1, rect.h);
-  if (rect.x + rect.w == region->w)
-    GLPutInSheet(buf, rect.w, rect.w - 1, 0, x + rect.w, y, 1, rect.h);
-  if (rect.y == 0)
-    GLPutInSheet(buf, rect.w, 0, 0, x, y - 1, rect.w, 1);
-  if (rect.y + rect.h == region->h)
-    GLPutInSheet(buf, rect.w, 0, rect.h - 1, x, y + rect.h, rect.w, 1);
+  if (left) { GLPutInSheet(buf, rect.w, 0, 0, x - 1, y, 1, rect.h); }
+  if (right) { GLPutInSheet(buf, rect.w, rect.w - 1, 0, x + rect.w, y, 1, rect.h); }
+  if (top) { GLPutInSheet(buf, rect.w, 0, 0, x, y - 1, rect.w, 1); }
+  if (bottom) { GLPutInSheet(buf, rect.w, 0, rect.h - 1, x, y + rect.h, rect.w, 1); }
+  if (left && top) { GLPutInSheet(buf, rect.w, 0, 0, x - 1, y - 1, 1, 1); }
+  if (right && top) { GLPutInSheet(buf, rect.w, rect.w - 1, 0, x + rect.w, y - 1, 1, 1); }
+  if (left && bottom) { GLPutInSheet(buf, rect.w, 0, rect.h - 1, x - 1, y + rect.h, 1, 1); }
+  if (right && bottom) { GLPutInSheet(buf, rect.w, rect.w - 1, rect.h - 1, x + rect.w, y + rect.h, 1, 1); }
   glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
   glPixelStorei(GL_UNPACK_SKIP_PIXELS, 0);
   glPixelStorei(GL_UNPACK_SKIP_ROWS, 0);
   glBindTexture(GL_TEXTURE_2D, 0);
 }
 
-/* a region of the sheet for an atlas, kept for it before the sheet's texture is made (GLMakeSheet); or a texture
-   of its own if the sheet is full, or made already */
-static int GLCreateSheetRegion(dim2 dim, uint8_t *buf) {
+/* regions can only be kept before GLMakeSheet; an atlas past that, or past a full sheet, gets a texture of its own */
+static int GLCreateAtlas(dim2 dim, uint8_t *buf) {
   int idx;
 
   idx = sheet_texid ? -1 : SheetAdd(&sheet, dim.w, dim.h);
   return idx < 0 ? GLCreateTexture(dim, buf) : GL_SHEET_TEXID + idx;
 }
 
-/* the sheet's texture, as tall as its regions reach: the texture cache's atlases all fit, crash's own among them */
 static void GLMakeSheet() {
   dim2 sheet_dim;
 
@@ -158,11 +150,11 @@ static void GLMakeSheet() {
 }
 
 /* a region goes with the sheet (GLForgetSheet) */
-static void GLDeleteSheetRegion(int texid) {
+static void GLDeleteAtlas(int texid) {
   if (!GLIsSheetRegion(texid)) { GLDeleteTexture(texid); }
 }
 
-static void GLUpdateSheetTexture(int texid, rect2 rect, uint8_t *buf) {
+static void GLUpdateAtlas(int texid, rect2 rect, uint8_t *buf) {
   if (GLIsSheetRegion(texid)) { GLUpdateSheetRegion(texid, rect, buf); }
   else { GLUpdateTexture(texid, rect, buf); }
 }
@@ -174,9 +166,9 @@ static void GLStartTextures() {
   int texid;
 
   GLForgetSheet();
-  TexturesInit(GLCreateSheetRegion, GLDeleteSheetRegion, GLUpdateSheetTexture);
+  TexturesInit(GLCreateAtlas, GLDeleteAtlas, GLUpdateAtlas);
   texel.w = texel.h = 1;
-  texid = GLCreateSheetRegion(texel, 0);
+  texid = GLCreateAtlas(texel, 0);
   GLMakeSheet();
   flat_texid = GLIsSheetRegion(texid) ? texid : -1;
   if (flat_texid == -1) { return; }
@@ -473,25 +465,27 @@ static void GLMakeRoomForTris(int count) {
 /* draw a tri; model tris (depth != 0) are placed at the gl depth of their vertex depths plus z_offs */
 static void GLDrawTri(poly3i *poly, int depth, int z_offs) {
   gl_tri_vertex *vert;
-  int ii;
+  float u, v;
+  int ii, texid;
 
   GLMakeRoomForTris(3);
   if (run_len + 3 > run_size) { return; } /* out of memory */
+  texid = GLTextureOrFlat(poly->texid);
   for (ii=0;ii<3;ii++) {
     vert = &run_verts[run_len++];
     vert->color = poly->colors[ii];
-    vert->u = poly->uvs[ii].x;
-    vert->v = poly->uvs[ii].y;
-    if (poly->texid == -1 && flat_texid != -1)
-      SheetUv(&sheet, flat_texid - GL_SHEET_TEXID, 0.5f, 0.5f, &vert->u, &vert->v);
-    else if (GLIsSheetRegion(poly->texid))
-      SheetUv(&sheet, poly->texid - GL_SHEET_TEXID, poly->uvs[ii].x, poly->uvs[ii].y, &vert->u, &vert->v);
+    u = poly->texid == -1 ? 0.5f : poly->uvs[ii].x;
+    v = poly->texid == -1 ? 0.5f : poly->uvs[ii].y;
+    vert->u = u;
+    vert->v = v;
+    if (GLIsSheetRegion(texid))
+      SheetUv(&sheet, texid - GL_SHEET_TEXID, u, v, &vert->u, &vert->v);
     vert->x = poly->verts[ii].x;
     vert->y = poly->verts[ii].y;
     if (depth)
       vert->z = -GLDepthFromZ(poly->verts[ii].z + z_offs);
     else
-      vert->z = 0; /* the nearest: it passes the depth test, which stays on, without being tested */
+      vert->z = 0; /* depth 0 passes GL_LEQUAL against anything, so the depth test can stay on */
   }
 }
 
@@ -500,7 +494,6 @@ typedef struct {
   int lines;    /* polygon mode: lines (1), filled (0), or not set yet (-1) */
   int blend;    /* GLPrimBlendMode */
   int texid;    /* bound texture, or -1 for untextured */
-  int depth_on; /* depth testing */
 } gl_tri_state;
 
 static void GLSetPolygonMode(gl_tri_state *state, int lines) {
@@ -534,7 +527,7 @@ static void GLSetBlendMode(gl_tri_state *state, int mode) {
 }
 
 static void GLSetTexture(gl_tri_state *state, int texid) {
-  texid = GLTextureOf(texid);
+  texid = GLBoundTextureOf(texid);
   if (texid == state->texid) { return; }
   GLEndTris();
   if (texid == -1) { glDisable(GL_TEXTURE_2D); }
@@ -547,14 +540,6 @@ static void GLSetTexture(gl_tri_state *state, int texid) {
     glTexEnvf(GL_TEXTURE_ENV, GL_RGB_SCALE, 2.0f);
   }
   state->texid = texid;
-}
-
-static void GLSetDepthTest(gl_tri_state *state, int depth) {
-  if (depth == state->depth_on) { return; }
-  GLEndTris();
-  if (depth) { glEnable(GL_DEPTH_TEST); }
-  else { glDisable(GL_DEPTH_TEST); }
-  state->depth_on = depth;
 }
 
 /* drawn tris whose depth is still to be written (see GLWriteTriDepths) */
@@ -579,10 +564,9 @@ static void GLQueueTriDepth(poly3i *poly) {
  * write the queued tris' depths, for fully opaque texels only, pushed back by
  * the tolerance so that a model only just behind one (e.g. a shadow on a
  * crate top, or crash's feet on the ground) can still draw over it. they're
- * held back until a tri that is depth tested is drawn, or the end (pc): tris
- * that aren't depth tested don't read depth, and depths written with
- * GL_LEQUAL keep the nearest whatever their order, so a run of them can be
- * written at once instead of a few gl calls per tri
+ * held back until the next depth tested tri (see GLWritesQueuedDepthsBefore),
+ * or the end: untested tris are drawn at depth 0 and read none, so the level's
+ * tris between two models are written together
  */
 static void GLWriteTriDepths(gl_tri_state *state) {
   int i;
@@ -590,7 +574,6 @@ static void GLWriteTriDepths(gl_tri_state *state) {
   if (!depth_len) { return; }
   GLEndTris();
   GLSetPolygonMode(state, 0);
-  if (!state->depth_on) { glEnable(GL_DEPTH_TEST); }
   glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
   glDepthMask(GL_TRUE);
   glEnable(GL_ALPHA_TEST);
@@ -602,7 +585,6 @@ static void GLWriteTriDepths(gl_tri_state *state) {
   glDisable(GL_ALPHA_TEST);
   glDepthMask(GL_FALSE);
   glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
-  if (!state->depth_on) { glDisable(GL_DEPTH_TEST); }
   depth_len = 0;
 }
 
@@ -623,9 +605,10 @@ static void GLBeginPrims() {
   /*
    * model tris are depth tested against each other (fix_model_draw_order)
    * and, in custom levels, against the level (see GL_PRIM_LEVEL); they
-   * don't write depth while drawing, see GLWriteTriDepths
+   * don't write depth while drawing, see GLWriteTriDepths. the rest are drawn
+   * at depth 0, which passes, so the test stays on throughout
    */
-  glDisable(GL_DEPTH_TEST);
+  glEnable(GL_DEPTH_TEST);
   glDepthFunc(GL_LEQUAL);
   glDepthMask(GL_FALSE);
   glAlphaFunc(GL_GEQUAL, 1.0f);
@@ -654,7 +637,6 @@ void GLDrawPrims(void *data, int count) {
   state.lines = -1;
   state.blend = 3;
   state.texid = -1;
-  state.depth_on = 0;
   custom_level = ns.ldat && ns.ldat->lid == LID_TEST;
   poly = (poly3i*)data;
   GLBeginPrims();
@@ -666,7 +648,6 @@ void GLDrawPrims(void *data, int count) {
     GLSetPolygonMode(&state, poly->type == 3);
     GLSetBlendMode(&state, GLPrimBlendMode(poly->flags));
     GLSetTexture(&state, poly->texid);
-    GLSetDepthTest(&state, 1); /* on for every tri: switching it ended a batch each time */
     GLDrawTri(poly, depth, 0);
     if (GLTriWritesDepth(poly, depth, custom_level))
       GLQueueTriDepth(poly);
@@ -818,8 +799,8 @@ void GLClear() {
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();
   /*
-   * same x/y mapping as a frustum at z=-1 (where everything else is drawn),
-   * but model tris drawn at z=-(gl depth) keep their depth (0 to 0.5)
+   * x and y as the screen; a tri drawn at z=-(gl depth) keeps its depth (0 to
+   * 0.5), and one at z=0, the near plane, is nearest
    */
   glOrtho(screen.x, screen.x+screen.w, screen.y, screen.y+screen.h,
           0.0, 2.0);
