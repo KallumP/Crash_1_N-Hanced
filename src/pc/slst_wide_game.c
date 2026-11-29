@@ -13,7 +13,7 @@ void SlstWideUpdate(slst_item *item, poly_id_list *src, poly_id_list *dst, int d
   int length;
 
   length = SlstWideApply((uint16_t*)item->poly_ids, item->length, (uint16_t*)src->ids, src->len, (uint16_t*)dst->ids,
-    SlstPolyIdCount(cur_lid), dir == 1 ? SLST_WIDE_FORWARD : SLST_WIDE_BACK);
+    SlstPolyIdCount(cur_lid), dir);
   if (length < 0) {
     if (!told) { fprintf(stderr, "a sort list change in this level doesn't apply: some of it may not be drawn\n"); }
     told = 1;
