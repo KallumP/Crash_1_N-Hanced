@@ -18,7 +18,6 @@ extern void TexturesKill();
 extern void TexturesUpdate();
 extern int TextureId();
 extern int TextureLoad(texinfo *texinfo, fvec(*uvs)[4]);
-extern uint32_t texture_generation;
 
 /* a and b draw the same pixels: their polygons' tint and culling don't matter */
 static inline int TexturesShareRegion(const texinfo *a, const texinfo *b) {

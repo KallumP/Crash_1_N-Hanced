@@ -73,7 +73,6 @@ typedef struct {
 } tex_cache;
 
 tex_cache cache;
-uint32_t texture_generation = 0; /* counts each time the cache empties: a texture found before may have moved */
 
 extern page_struct texture_pages[NS_TEXTURE_PAGE_COUNT];
 
@@ -91,7 +90,6 @@ void TexturesInit(
   cache.delete = delete;
   cache.subimage = subimage;
   memset(cache.table, 0, sizeof(cache.table));
-  texture_generation++;
   memset(cache.eids, 0, sizeof(cache.eids));
   data = cache.data;
   for (i=0;i<TEX_TPAGE_COUNT;i++) {
@@ -182,7 +180,6 @@ void TexturesUpdate() {
     /* clear cache entries for any texture pages that are replaced */
     if (texture_pages[i].eid == cache.eids[i]) { continue; }
     memset(cache.table[i], 0, sizeof(cache.table[i]));
-    texture_generation++;
     cache.eids[i] = texture_pages[i].eid;
     TexturesForgetOutfits();
   }
@@ -457,7 +454,6 @@ void TexturePageChanged(eid_t eid) {
   idx = TexturePageIdx((entry_ref*)&eid);
   if (idx == -1) { return; }
   memset(cache.table[idx], 0, sizeof(cache.table[idx]));
-  texture_generation++;
   TexturesForgetOutfits();
 }
 
