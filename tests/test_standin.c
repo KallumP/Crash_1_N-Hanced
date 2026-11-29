@@ -1487,3 +1487,21 @@ UTEST(standin, koala_kong_is_sunk_10_percent_of_crashs_height_to_stand_on_the_fl
 UTEST(standin, the_dog_is_drawn_at_40_percent) {
   ASSERT_EQ(40, StandInModelSize("GD15G"));
 }
+
+UTEST(standin, the_tnt_crate_counts_down_whatever_crash_does) {
+  static const char *countdown[] = { "BT10V", "BT20V", "BT30V", "BT40V" };
+  int move, step;
+
+  for (move=0;move<STANDIN_MOVE_COUNT;move++) {
+    for (step=0;step<4;step++)
+      ASSERT_STREQ(countdown[step], StandInCharacterAnim("BT10G", move, step));
+  }
+}
+
+UTEST(standin, the_tnt_crate_counts_a_number_a_second_as_in_the_game) {
+  ASSERT_EQ(30, StandInModelPace("BT10G"));
+}
+
+UTEST(standin, a_model_plays_a_frame_each_game_frame) {
+  ASSERT_EQ(1, StandInModelPace("Che1G"));
+}

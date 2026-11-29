@@ -696,6 +696,10 @@ static const model_size model_sizes[] = {
   { "Ta1BG", 80 }, /* tawna, in the bonus rounds: 1.6 times crash's height */
 };
 
+int StandInModelPace(const char *model) {
+  return 0;
+}
+
 /* the size a model is drawn at, as a percentage of its own */
 int StandInModelSize(const char *model) {
   size_t i;

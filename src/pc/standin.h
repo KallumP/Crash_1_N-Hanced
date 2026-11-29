@@ -113,6 +113,7 @@ extern void StandInAnimName(const char *anim, char name[STANDIN_NAME_LENGTH+1]);
 extern int StandInAnimFrames(const char *anim, int count, int *first, int *step);
 extern int StandInTimedMove(const char *model, int move);
 extern int StandInModelSize(const char *model);
+extern int StandInModelPace(const char *model);
 
 #define STANDIN_QUARTER_TURN 0x400 /* of a full turn's 0x1000 */
 
