@@ -1334,9 +1334,12 @@ UTEST(standin, the_warthog_gallops_and_rears_up_to_spin) {
   ASSERT_STREQ("WarHV", StandInCharacterAnim("WartG", STANDIN_MOVE_SPIN, 0));
 }
 
-UTEST(standin, the_lizard_crouches_and_leaps_along) {
+UTEST(standin, the_lizard_crouches_scuttles_on_the_ground_and_leaps_to_jump) {
   ASSERT_STREQ("LizgV:0-0", StandInCharacterAnim("LizgG", STANDIN_MOVE_IDLE, 0));
-  ASSERT_STREQ("LizgV", StandInCharacterAnim("LizgG", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("LizgV:40-52", StandInCharacterAnim("LizgG", STANDIN_MOVE_RUN, 0)); /* its leap's frames on the ground */
+  ASSERT_STREQ("LizgV:0-8", StandInCharacterAnim("LizgG", STANDIN_MOVE_RUN, 1));
+  ASSERT_STREQ("LizgV:8-0", StandInCharacterAnim("LizgG", STANDIN_MOVE_RUN, 2));
+  ASSERT_STREQ("LizgV:52-40", StandInCharacterAnim("LizgG", STANDIN_MOVE_RUN, 3));
   ASSERT_STREQ("LizgV:10-30", StandInCharacterAnim("LizgG", STANDIN_MOVE_JUMP, 0));
 }
 
