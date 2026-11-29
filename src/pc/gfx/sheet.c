@@ -44,6 +44,7 @@ void SheetUv(const texture_sheet *sheet, int idx, float u, float v, float *sheet
   *sheet_v = (region->y + v*region->h) / sheet->height;
 }
 
+/* how far down the shelves reach, borders and all */
 int SheetUsedHeight(const texture_sheet *sheet) {
-  return 0;
+  return sheet->shelf_y + sheet->shelf_h;
 }
