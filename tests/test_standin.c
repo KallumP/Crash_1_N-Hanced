@@ -1288,4 +1288,13 @@ UTEST(standin, the_turtle_walks_pushes_out_its_spikes_to_spin_and_flips_over_to_
 
 UTEST(standin, the_turtle_is_kept_above_the_floor_as_its_flip_dips_lower) {
   ASSERT_TRUE(StandInKeptAboveFloor("Tu19G"));
+UTEST(standin, the_monkey_knuckles_about_hops_to_jump_and_flings_its_arms_out_to_spin) {
+  ASSERT_STREQ("Mo2fV", StandInCharacterAnim("Mo1fG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("Mo2fV", StandInCharacterAnim("Mo1fG", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("Mo1fV", StandInCharacterAnim("Mo1fG", STANDIN_MOVE_JUMP, 0));
+  ASSERT_STREQ("Mo3fV", StandInCharacterAnim("Mo1fG", STANDIN_MOVE_SPIN, 0));
+}
+
+UTEST(standin, the_monkey_is_kept_above_the_floor_as_its_hop_dips_lower) {
+  ASSERT_TRUE(StandInKeptAboveFloor("Mo1fG"));
 }

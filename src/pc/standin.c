@@ -383,6 +383,9 @@ static const char *kept_above_floor[] = {
 static const char *kept_above_floor[] = {
   "RS1nG",
   "Tu19G", /* the turtle: its flip dips 15 lower */
+static const char *kept_above_floor[] = {
+  "RS1nG",
+  "Mo1fG", /* the monkey: its hop dips 46 lower */
 };
 
 int StandInKeptAboveFloor(const char *model) {
@@ -506,6 +509,8 @@ static const character_moves characters[] = {
   { "Cr19G", { { "Cr19V" }, { "Cr19V" }, { 0 }, { 0 }, { "Cr29V:0-0" } } },
   /* the turtle: it walks, pushes out its spikes to spin, and flips over (on its shell model) to die */
   { "Tu19G", { { "Tu19V" }, { "Tu19V" }, { 0 }, { 0 }, { "Tu29V" }, { "Tu59V" } } },
+  /* the monkey: it knuckles about, hops to jump, and flings its arms out to spin */
+  { "Mo1fG", { { "Mo2fV" }, { "Mo2fV" }, { "Mo1fV" }, { 0 }, { "Mo3fV" } } },
   { "Che1G", {
     { "ChA2V", "ChA4V", "ChA3V" }, { "ChI5V" }, { 0 }, { 0 }, { "ChH3V" } } },
   { "BM1rG", { /* mutant n. brio: he runs; otherwise he stands upright (BM8rV's start: the others bend him over) */
