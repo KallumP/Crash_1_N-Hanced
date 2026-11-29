@@ -13,7 +13,6 @@
 #include "pc/fps.h"
 #include "pc/spin.h"
 #include "pc/replay.h"
-#include "pc/standin.h"
 
 extern uint32_t frames_elapsed; /* gool.c */
 
@@ -82,7 +81,7 @@ static void GuiCornerOverlay() {
   static speed_tracker crash_speed;
   gool_object *obj;
   uint32_t speed;
-  char text[160], browse[40];
+  char text[128];
   int len;
 
   len = 0;
@@ -102,9 +101,7 @@ static void GuiCornerOverlay() {
       speed, crash_speed.x, crash_speed.y, crash_speed.z);
   }
   if (game_settings.spin_display)
-    len += GuiSpinText(&text[len], sizeof(text) - len, GuiLineBreak(len));
-  if (StandInBrowseText(browse, sizeof(browse)))
-    len += snprintf(&text[len], sizeof(text) - len, "%s%s", GuiLineBreak(len), browse);
+    GuiSpinText(&text[len], sizeof(text) - len, GuiLineBreak(len));
   if (text[0])
     GuiCornerText(text);
 }

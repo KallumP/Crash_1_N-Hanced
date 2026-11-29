@@ -42,7 +42,6 @@ typedef struct {
   int page_count;
   entry *anims[STANDIN_ANIMS_MAX]; /* every animation drawn with its model in its level, for its moves */
   int anim_count;
-  int browsing;          /* the animation shown (f9, f10), or STANDIN_NOT_BROWSING */
   other_model others[OTHER_MODELS_MAX];
   int other_count;
 } stand_in;
@@ -90,7 +89,6 @@ static void Forget(stand_in *s) {
     free(s->others[i].linked);
   }
   memset(s, 0, sizeof(*s));
-  s->browsing = STANDIN_NOT_BROWSING;
 }
 
 static svtx_frame *FirstFrame(entry *anim) {
@@ -608,16 +606,11 @@ static int MoveRun(stand_in *s, int move, entry *run[STANDIN_RUN_MAX], int first
  * else the chosen one's first frame
  */
 static entry *ShownAnim(stand_in *s, entry *crash_anim, int crash_frame, svtx_frame **frame) {
-  entry *anim, *run[STANDIN_RUN_MAX];
+  entry *run[STANDIN_RUN_MAX];
   int firsts[STANDIN_RUN_MAX], steps[STANDIN_RUN_MAX], counts[STANDIN_RUN_MAX];
   char model[STANDIN_NAME_LENGTH+1];
   int move, length, at, step;
 
-  if (s->browsing != STANDIN_NOT_BROWSING) {
-    anim = s->anims[s->browsing];
-    *frame = (svtx_frame*)anim->items[frames_elapsed % anim->item_count];
-    return anim;
-  }
   move = StandInCrashMove(NSEIDToString(crash_anim->eid));
   if ((length = MoveRun(s, move, run, firsts, steps, counts))) {
     SDL_strlcpy(model, NSEIDToString(s->model->eid), sizeof(model));
@@ -628,25 +621,6 @@ static entry *ShownAnim(stand_in *s, entry *crash_anim, int crash_frame, svtx_fr
   }
   *frame = FirstFrame(s->anim);
   return s->anim;
-}
-
-/* player 1's model steps to its next (step 1) or previous (step -1) animation */
-void StandInBrowse(int step) {
-  stand_in *s;
-
-  s = &stand_ins[COOP_PLAYER_ONE];
-  if (!s->linked) { return; }
-  s->browsing = StandInBrowseStep(s->browsing, step, s->anim_count);
-}
-
-/* the animation player 1's model is browsed to, and which of how many; 0 if he isn't browsing */
-int StandInBrowseText(char *text, size_t size) {
-  stand_in *s;
-
-  s = &stand_ins[COOP_PLAYER_ONE];
-  if (!s->linked || s->browsing == STANDIN_NOT_BROWSING) { return 0; }
-  return snprintf(text, size, "anim  %s %2d/%d", NSEIDToString(s->anims[s->browsing]->eid),
-    s->browsing + 1, s->anim_count);
 }
 
 static void DrawShown(stand_in *s, entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {

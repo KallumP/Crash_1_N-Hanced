@@ -1056,25 +1056,6 @@ UTEST(standin, ripper_roo_is_drawn_at_70_percent) {
   ASSERT_EQ(70, StandInModelSize("RS1nG"));
 }
 
-UTEST(standin, browsing_steps_to_the_next_and_previous_animation) {
-  ASSERT_EQ(3, StandInBrowseStep(2, 1, 5));
-  ASSERT_EQ(1, StandInBrowseStep(2, -1, 5));
-}
-
-UTEST(standin, browsing_wraps_around) {
-  ASSERT_EQ(0, StandInBrowseStep(4, 1, 5));
-  ASSERT_EQ(4, StandInBrowseStep(0, -1, 5));
-}
-
-UTEST(standin, browsing_starts_at_the_first_going_forward_and_the_last_going_back) {
-  ASSERT_EQ(0, StandInBrowseStep(STANDIN_NOT_BROWSING, 1, 5));
-  ASSERT_EQ(4, StandInBrowseStep(STANDIN_NOT_BROWSING, -1, 5));
-}
-
-UTEST(standin, a_model_with_no_animations_isnt_browsed) {
-  ASSERT_EQ(STANDIN_NOT_BROWSING, StandInBrowseStep(STANDIN_NOT_BROWSING, 1, 0));
-}
-
 /* a model to walk, facing the way crash does (along z): a body up high (vertices 0-2); two legs from the knee down
    (3-5, 6-8), pieces of their own, each with its knee at 60 and its toe 20 below on the floor at 40, under its knee
    or a step ahead; and its hips (9-11) above them, a waist at 90, above its hips (at 80, a shin's length above the
