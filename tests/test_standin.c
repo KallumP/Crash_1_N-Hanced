@@ -1136,3 +1136,17 @@ UTEST(standin, a_built_walk_keeps_a_foot_on_the_floor_so_its_body_bobs_as_its_le
 UTEST(standin, a_model_without_two_pieces_on_the_floor_builds_no_walk) {
   ASSERT_FALSE(StandInWalkFrame(Walker(0), walker, 0, walked));
 }
+
+UTEST(standin, tawna_stands_in_her_most_upright_pose_and_walks_with_a_walk_built_from_it) {
+  ASSERT_STREQ("Ta1BV:12-12", StandInCharacterAnim("Ta1BG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("TaWkV", StandInCharacterAnim("Ta1BG", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("Ta1BV:12-12", StandInBuiltWalkPose("TaWkV"));
+}
+
+UTEST(standin, an_animation_from_the_games_files_isnt_built) {
+  ASSERT_EQ((void*)0, (void*)StandInBuiltWalkPose("ChI5V"));
+}
+
+UTEST(standin, tawna_is_turned_a_quarter_as_she_faces_the_side) {
+  ASSERT_EQ((uint32_t)STANDIN_QUARTER_TURN, StandInModelTurn("Ta1BG"));
+}

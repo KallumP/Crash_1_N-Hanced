@@ -996,6 +996,10 @@ int StandInWalkFrame(standin_mesh mesh, const svtx_frame *pose, int step, svtx_f
   return 1;
 }
 
+const char *StandInBuiltWalkPose(const char *anim) {
+  return 0;
+}
+
 /* the animation after (step 1) or before (step -1) current, of count, wrapping round */
 int StandInBrowseStep(int current, int step, int count) {
   if (count <= 0) { return STANDIN_NOT_BROWSING; }
