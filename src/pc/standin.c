@@ -619,6 +619,46 @@ int StandInCharacterAnims(const char *model, char names[][STANDIN_NAME_LENGTH+1]
   return count;
 }
 
-int StandInMeshShift(standin_mesh to, standin_mesh from, int *shift) {
+static int Corner(const tgeo_polygon *poly, int corner) {
+  uint16_t offsets[3];
+
+  offsets[0] = poly->a_idx; offsets[1] = poly->b_idx; offsets[2] = poly->c_idx;
+  return offsets[corner] / sizeof(svtx_vertex);
+}
+
+static int HasCorner(const tgeo_polygon *poly, int vertex) {
+  return Corner(poly, 0) == vertex || Corner(poly, 1) == vertex || Corner(poly, 2) == vertex;
+}
+
+/* the mesh has poly's triangle, its vertices numbered shift lower */
+static int HasTriangle(standin_mesh mesh, const tgeo_polygon *poly, int shift) {
+  int i, k;
+
+  for (i=0;i<mesh.count;i++) {
+    for (k=0;k<3 && HasCorner(&mesh.polys[i], Corner(poly, k) - shift);k++);
+    if (k == 3) { return 1; }
+  }
   return 0;
+}
+
+static int SharedTriangles(standin_mesh to, standin_mesh from, int shift) {
+  int i, shared;
+
+  shared = 0;
+  for (i=0;i<to.count;i++)
+    shared += HasTriangle(from, &to.polys[i], shift);
+  return shared;
+}
+
+int StandInMeshShift(standin_mesh to, standin_mesh from, int *shift) {
+  int k, shared, most;
+
+  most = 0;
+  for (k=-STANDIN_SHIFT_MAX;k<=STANDIN_SHIFT_MAX;k++) {
+    shared = SharedTriangles(to, from, k);
+    if (shared <= most) { continue; }
+    most = shared;
+    *shift = k;
+  }
+  return most * 10 >= to.count * 9;
 }
