@@ -1057,3 +1057,18 @@ UTEST(standin, a_character_whose_arms_swing_below_its_feet_isnt_kept_above_the_f
 UTEST(standin, ripper_roo_is_drawn_at_70_percent) {
   ASSERT_EQ(70, StandInModelSize("RS1nG"));
 }
+
+UTEST(standin, the_shield_native_walks_behind_his_shield_and_swings_it_aside_to_spin) {
+  ASSERT_STREQ("Na1iV:0-0", StandInCharacterAnim("Na1iG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("Na1iV", StandInCharacterAnim("Na1iG", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("Na2iV", StandInCharacterAnim("Na1iG", STANDIN_MOVE_SPIN, 0));
+  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("Na1iG", STANDIN_MOVE_JUMP, 0));
+}
+
+UTEST(standin, the_shield_native_is_kept_above_the_floor_as_his_walk_dips) {
+  ASSERT_TRUE(StandInKeptAboveFloor("Na1iG"));
+}
+
+UTEST(standin, the_shield_native_is_drawn_at_90_percent) {
+  ASSERT_EQ(90, StandInModelSize("Na1iG"));
+}
