@@ -394,6 +394,10 @@ static const model_float model_floats[] = {
   { "WD10G", 55 },
 };
 
+int32_t StandInSpriteFloatY(const char *code) {
+  return 0;
+}
+
 /* how far a model floats above the floor, in its units at model_scale */
 int32_t StandInFloatY(const char *model, int32_t model_scale) {
   size_t i;

@@ -1412,3 +1412,28 @@ UTEST(standin, aku_aku_floats_55_percent_of_crashs_height_above_the_floor) {
 UTEST(standin, a_character_on_its_feet_doesnt_float) {
   ASSERT_EQ(0, StandInFloatY("Che1G", 2400));
 }
+
+UTEST(standin, the_butterfly_floats_60_percent_of_crashs_height_above_the_floor) {
+  ASSERT_EQ(196, StandInFloatY("JuB9G", 2400));
+}
+
+UTEST(standin, the_bats_float_40_percent_of_crashs_height_above_the_floor) {
+  ASSERT_EQ(130, StandInFloatY("Ba1sG", 2400));
+  ASSERT_EQ(130, StandInFloatY("Ba1wG", 2400));
+}
+
+UTEST(standin, the_gems_and_key_float_30_percent_of_crashs_height_above_the_floor) {
+  const char *pickups[] = { "Gc10G", "Ge10G", "Ge20G", "Ge30G", "Ge40G", "Ge50G", "Ge60G", "Gk10G" };
+  size_t i;
+
+  for (i=0;i<sizeof(pickups)/sizeof(pickups[0]);i++)
+    ASSERT_EQ(98, StandInFloatY(pickups[i], 2400));
+}
+
+UTEST(standin, the_fruit_and_tokens_float_30_percent_of_crashs_height_above_the_floor) {
+  ASSERT_EQ(14670, StandInSpriteFloatY("FruiC")); /* 163 * 4800 / 16 world units, crash's height */
+}
+
+UTEST(standin, a_sprite_on_the_floor_doesnt_float) {
+  ASSERT_EQ(0, StandInSpriteFloatY("BoxsC"));
+}
