@@ -1057,3 +1057,15 @@ UTEST(standin, a_character_whose_arms_swing_below_its_feet_isnt_kept_above_the_f
 UTEST(standin, ripper_roo_is_drawn_at_70_percent) {
   ASSERT_EQ(70, StandInModelSize("RS1nG"));
 }
+
+UTEST(standin, the_checkpoint_bounce_arrow_and_iron_switch_crates_loop_their_animation_whatever_crash_does) {
+  static const char *crates[][2] = {
+    { "BC10G", "BC10V" }, { "BF10G", "BF10V" }, { "BS10G", "BS10V" }, { "BA10G", "BA10V" }
+  };
+  int i, move;
+
+  for (i=0;i<4;i++) {
+    for (move=0;move<STANDIN_MOVE_COUNT;move++)
+      ASSERT_STREQ(crates[i][1], StandInCharacterAnim(crates[i][0], move, 0));
+  }
+}
