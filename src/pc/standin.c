@@ -397,6 +397,12 @@ static const model_float model_floats[] = {
   { "Ba1sG", 40 }, { "Ba1wG", 40 }, /* the bats */
   { "Gc10G", 40 }, { "Ge10G", 40 }, { "Ge20G", 40 }, { "Ge30G", 40 }, { "Ge40G", 40 }, { "Ge50G", 40 },
   { "Ge60G", 40 }, { "Gk10G", 40 }, /* the gems and the key */
+  { "PRE1G", 50 }, /* the spiked robot, which bobs too */
+};
+
+/* models bobbing up and down as they float, by a percentage of crash's height */
+static const model_float model_bobs[] = {
+  { "PRE1G", 8 },
 };
 
 /* sprites floating above the floor, by object, the same way */
@@ -404,19 +410,28 @@ static const model_float sprite_floats[] = {
   { "FruiC", 60 }, /* the fruit, the extra life and the tokens: drawn about their middle, half in the floor */
 };
 
-/* how far a sprite floats above the floor, in world units (STANDIN_SPRITE_UNIT of them to a unit of crash's) */
+/* how far a sprite floats above the floor, in world units (STANDIN_WORLD_UNIT of them to a unit of a model at scale 1) */
 int32_t StandInSpriteFloatY(const char *code) {
   size_t i;
 
   for (i=0;i<sizeof(sprite_floats)/sizeof(sprite_floats[0]);i++) {
     if (SDL_strcmp(sprite_floats[i].model, code) == 0) {
-      return (int32_t)RoundedDiv((int64_t)STANDIN_CRASH_HEIGHT * STANDIN_CRASH_SCALE * sprite_floats[i].percent, 100LL * STANDIN_SPRITE_UNIT);
+      return (int32_t)RoundedDiv((int64_t)STANDIN_CRASH_HEIGHT * STANDIN_CRASH_SCALE * sprite_floats[i].percent, 100LL * STANDIN_WORLD_UNIT);
     }
   }
   return 0;
 }
 
+/* how far a model is bobbed up (or down) frame frames in, in world units */
 int32_t StandInBobY(const char *model, uint32_t frame) {
+  double height;
+  size_t i;
+
+  for (i=0;i<sizeof(model_bobs)/sizeof(model_bobs[0]);i++) {
+    if (SDL_strcmp(model_bobs[i].model, model) != 0) { continue; }
+    height = (double)STANDIN_CRASH_HEIGHT * STANDIN_CRASH_SCALE * model_bobs[i].percent / (100.0 * STANDIN_WORLD_UNIT);
+    return (int32_t)SDL_floor(height * SDL_sin(2 * 3.14159265358979323846 * (frame % STANDIN_BOB_FRAMES) / STANDIN_BOB_FRAMES) + 0.5);
+  }
   return 0;
 }
 

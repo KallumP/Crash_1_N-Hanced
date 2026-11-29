@@ -1438,8 +1438,8 @@ UTEST(standin, a_sprite_on_the_floor_doesnt_float) {
   ASSERT_EQ(0, StandInSpriteFloatY("BoxsC"));
 }
 
-UTEST(standin, the_spiked_robot_floats_25_percent_of_crashs_height_above_the_floor) {
-  ASSERT_EQ(61, StandInFloatY("PRE1G", 3200));
+UTEST(standin, the_spiked_robot_floats_50_percent_of_crashs_height_above_the_floor) {
+  ASSERT_EQ(122, StandInFloatY("PRE1G", 3200));
 }
 
 UTEST(standin, the_spiked_robot_bobs_8_percent_of_crashs_height_up_and_down) {

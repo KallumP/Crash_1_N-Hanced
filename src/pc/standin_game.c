@@ -637,10 +637,13 @@ static void DrawShown(stand_in *s, entry *crash_anim, int crash_frame, void *ot,
     return;
   }
   anim = ShownAnim(s, crash_anim, crash_frame, &frame);
+  up = StandInBobY(NSEIDToString(s->model->eid), frames_elapsed);
+  obj->trans.y += up;
   if (anim->type == STANDIN_COLOURED_ANIM_TYPE)
     GfxTransformCvtx((cvtx_frame*)frame, ot, obj);
   else
     GfxTransformSvtxInOutfit(frame, ot, obj, 0);
+  obj->trans.y -= up;
 }
 
 /* the player drawn as his model, standing where crash would, doing what crash is if it can; 0 if he's crash, or it can't be drawn here */
