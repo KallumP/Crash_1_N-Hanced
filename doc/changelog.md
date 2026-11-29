@@ -10,6 +10,7 @@
 
 ### Fixed
 
+- custom levels draw many more frames a second: each level polygon's texture is looked up once
 - the game no longer sometimes runs slowly or stays at 30 frames a second: it waits on the graphics card far less each frame
 
 ## 2026-11-28
