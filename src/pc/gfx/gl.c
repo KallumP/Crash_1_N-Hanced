@@ -71,7 +71,7 @@ static void GLUpdateTexture(int texid, rect2 rect, uint8_t *buf) {
  * atlases thousands of times a frame, each ending a batch
  */
 #define GL_SHEET_WIDTH  4096
-#define GL_SHEET_HEIGHT 16384 /* the most a gl texture can be; the sheet is made as tall as its atlases need */
+#define GL_SHEET_HEIGHT 16384 /* the most the shelves may reach; the texture is cut to the height used */
 #define GL_SHEET_TEXID  0x40000000
 
 static texture_sheet sheet;
@@ -94,11 +94,15 @@ static int GLTextureOf(int texid) {
   return GLIsSheetRegion(texid) ? sheet_texid : texid;
 }
 
+/* atlases past the graphics card's largest texture get textures of their own */
 static void GLForgetSheet() {
+  GLint most;
+
   if (sheet_texid) { GLDeleteTexture(sheet_texid); }
   sheet_texid = 0;
   flat_texid = -1;
-  SheetStart(&sheet, GL_SHEET_WIDTH, GL_SHEET_HEIGHT);
+  glGetIntegerv(GL_MAX_TEXTURE_SIZE, &most);
+  SheetStart(&sheet, min(GL_SHEET_WIDTH, most), min(GL_SHEET_HEIGHT, most));
 }
 
 /* the sheet's part of pixels (row_length wide): w by h of them from skip_x, skip_y, put at x, y */
