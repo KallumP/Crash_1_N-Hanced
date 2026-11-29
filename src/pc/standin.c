@@ -484,8 +484,8 @@ static const character_moves characters[] = {
   { "RS1nG", { { "RS1nV" }, { "RS2nV" }, { 0 }, { 0 }, { "RS3nV" } } },
   /* tawna, in the bonus rounds: she stands in her most upright pose, and walks with a walk built from it */
   { "Ta1BG", { { "Ta1BV:12-12" }, { "TaWkV" } } },
-  /* tawna and crash, the ending: he carries her in a stride, and punches the air */
-  { "Ta1VG", { { "Ta1VV" }, { "Ta1VV" }, { "Ta2VV" }, { "Ta3VV" }, { "Ta2VV" } } },
+  /* tawna and crash, the ending: he stands still holding her, and his legs walk with a walk built from the pose */
+  { "Ta1VG", { { "Ta1VV:0-0" }, { "TcWkV" } } },
   /* the native with a shield: he walks behind it, and swings it aside to spin */
   { "Na1iG", { { "Na1iV:0-0" }, { "Na1iV" }, { 0 }, { 0 }, { "Na2iV" } } },
   /* the hog wild native: he marches behind his shield, standing and running */
@@ -626,6 +626,7 @@ typedef struct {
 static const model_turn model_turns[] = {
   { "CS1BG", STANDIN_QUARTER_TURN }, /* cortex, in his bonus rounds */
   { "Ta1BG", 3*STANDIN_QUARTER_TURN }, /* tawna, in the bonus rounds */
+  { "Ta1VG", STANDIN_QUARTER_TURN }, /* tawna and crash, the ending */
 };
 
 /* how far round a model is turned to face the way crash does */
@@ -1330,6 +1331,7 @@ int StandInWalkFrame(standin_mesh mesh, const svtx_frame *pose, int step, svtx_f
 /* walks built at load, by the made-up names the move table gives them, and the poses they're built from */
 static const char *built_walks[][2] = {
   { "TaWkV", "Ta1BV:12-12" }, /* tawna: her two animations pose, neither walks */
+  { "TcWkV", "Ta1VV:0-0" }, /* crash, carrying tawna: his animations bounce her about */
 };
 
 /* the pose a built walk is built from; 0 for an animation from the game's files */
