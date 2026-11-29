@@ -691,6 +691,7 @@ static const model_size model_sizes[] = {
   { "Fat1G", 70 }, /* the toxic waste worker: 1.4 times crash's height, and broad */
   { "SlimG", 80 }, /* the gunman: 1.56 times crash's height */
   { "JuB9G", 300 }, /* the butterfly: 0.17 times crash's height */
+  { "GD15G", 40 }, /* the dog (cut from the game): at its own size, bigger than crash */
   { "RS1nG", 70 }, /* ripper roo: 1.7 times crash's height, stretched up */
   { "Ta1BG", 80 }, /* tawna, in the bonus rounds: 1.6 times crash's height */
 };
