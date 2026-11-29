@@ -152,3 +152,7 @@ void TweenPacerNextGameFrame(tween_pacer *p, int32_t shown_ticks) {
   p->drawn = 0;
   p->shown_ticks = shown_ticks;
 }
+
+int32_t TweenDrawTicksAfterGameFrame(int32_t draw_ticks, int drawn, int32_t shown_ticks) {
+  return draw_ticks;
+}

@@ -369,3 +369,17 @@ UTEST(screen_plane, an_object_moved_by_the_camera_is_on_the_screen_plane) {
 UTEST(screen_plane, a_world_object_is_not_on_the_screen_plane) {
   ASSERT_FALSE(GoolIsOnScreenPlane(GOOL_FLAG_COLLIDABLE | GOOL_FLAG_GRAVITY));
 }
+
+UTEST(tween_pacer, a_frame_between_slow_once_doesnt_stop_frames_between_for_good) {
+  /* none drawn last game frame, as one was thought to take 30 ticks: a frame between draws what the game frame's own
+     did, which took 3, so it's thought to take that and they start again */
+  ASSERT_EQ(3, TweenDrawTicksAfterGameFrame(30, 0, 3));
+}
+
+UTEST(tween_pacer, frames_between_drawn_keep_their_own_time) {
+  ASSERT_EQ(30, TweenDrawTicksAfterGameFrame(30, 2, 3));
+}
+
+UTEST(tween_pacer, frames_between_none_were_drawn_of_keep_their_time_if_the_game_frames_own_took_longer) {
+  ASSERT_EQ(5, TweenDrawTicksAfterGameFrame(5, 0, 9));
+}

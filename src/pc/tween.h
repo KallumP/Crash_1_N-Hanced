@@ -70,6 +70,7 @@ extern int TweenFrameDue(const tween_pacer *p, int32_t elapsed, int32_t frame_ti
 extern void TweenPacerDrew(tween_pacer *p, int32_t elapsed, int32_t frame_ticks, uint32_t frame_rate,
   int32_t draw_ticks);
 extern void TweenPacerNextGameFrame(tween_pacer *p, int32_t shown_ticks);
+extern int32_t TweenDrawTicksAfterGameFrame(int32_t draw_ticks, int drawn, int32_t shown_ticks);
 
 static inline void TweenLerpAng(ang *a, ang *b, int32_t alpha, ang *out) {
   int i;
