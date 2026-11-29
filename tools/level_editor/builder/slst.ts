@@ -1,13 +1,13 @@
 // sort lists (slst, see src/formats/slst.h and src/slst.c): for each camera
 // path point, the polygons the game draws, in the order it draws them
 import { ByteWriter, padTo4 } from "./bytes";
-import { PAGE_SIZE } from "./levelFiles";
+import { ENTRY_SLST, PAGE_SIZE } from "./levelFiles";
+import { entryBytes } from "./levelWriting";
 import type { Vec3 } from "./vectors";
 import type { BuiltPolygon } from "./worldGeometry";
 import type { WorldVertex } from "./worldMeshes";
 
 export const POLY_IDS_MAX = 16383; // polygons the game lists for custom levels (SLST_CUSTOM_POLY_IDS in src/slst.h)
-export const SLST_ENTRY_MOST = PAGE_SIZE - 0x1000; // the most a sort list's items take: its entry fits a page, with its headers
 const REACH_SEARCHES = 16;          // halvings in the search for how far lists too big for a page can reach
 const SLST_FULL = 0;               // item types: SlstUpdate copies an even one, applies an odd one
 const SLST_WIDE_CHANGE = 3;        // a custom level's change (src/pc/slst_wide.h)
@@ -25,7 +25,10 @@ function slstItem(type: number, words: number[]): Buffer {
 
 const slstFull = (ids: number[]) => slstItem(SLST_FULL, ids);
 
-export const slstFitsPage = (items: Buffer[]) => items.reduce((sum, item) => sum + item.length, 0) <= SLST_ENTRY_MOST;
+const PAGE_HEADER_ONE_ENTRY = 16 + 4 * 2; // a page's header and offsets, holding just one entry (entryPageBytes)
+
+export const slstFitsPage = (items: Buffer[]) =>
+  entryBytes({ eid: 0, type: ENTRY_SLST, items }).length <= PAGE_SIZE - PAGE_HEADER_ONE_ENTRY;
 
 // the ids of list not in other, as runs of places next to each other: how many
 // runs, then each one's first place, its count and its ids; a run of one, its
@@ -149,9 +152,8 @@ export function slstItems(
     const changes = lists.slice(1).map((list, index) => slstChange(lists[index], list));
     return [slstFull(lists[0]), ...changes, slstFull(lists[lists.length - 1])];
   };
-  const fits = (items: Buffer[]) => items.reduce((sum, item) => sum + item.length, 0) <= SLST_ENTRY_MOST;
   const everything = itemsWithin(Infinity);
-  if (fits(everything)) {
+  if (slstFitsPage(everything)) {
     return everything;
   }
   // the farthest reach whose lists fit: a polygon then comes into view once and
@@ -162,7 +164,7 @@ export function slstItems(
   for (let search = 0; search < REACH_SEARCHES; search++) {
     const middle = (low + high) / 2;
     const items = itemsWithin(middle);
-    if (fits(items)) {
+    if (slstFitsPage(items)) {
       [low, best] = [middle, items];
     } else {
       high = middle;

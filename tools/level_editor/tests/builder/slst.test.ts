@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
 import { PAGE_SIZE } from "../../builder/levelFiles";
-import { POLY_IDS_MAX, polyId, SLST_ENTRY_MOST, slstChange, slstFitsPage, slstItems, zoneSlstItems } from "../../builder/slst";
+import { POLY_IDS_MAX, polyId, slstChange, slstFitsPage, slstItems, zoneSlstItems } from "../../builder/slst";
 import type { BuiltPolygon } from "../../builder/worldGeometry";
 import type { WorldVertex } from "../../builder/worldMeshes";
 import type { Vec3 } from "../../builder/vectors";
@@ -96,7 +96,7 @@ describe("sort lists", () => {
     // polygon, reaching further as the camera moves), so the level is drawn as far ahead everywhere
     const worlds = [range(30000, 34000), ...range(0, 4).map((world) => range(world * 4000, (world + 1) * 4000))];
     const zOf = (id: number) => worlds[id >> 12][id & 0xfff];
-    const cameras = range(40000, 34900, -500);
+    const cameras = range(40000, 31900, -500);
     const lists = slstWalk(slstItems(worlds, cameras, 500, 50));
     const farthest = lists.map((list, index) => cameras[index] - Math.min(...list.map(zOf)));
     expect(Math.max(...farthest) - Math.min(...farthest)).toBeLessThanOrEqual(4);
@@ -105,15 +105,14 @@ describe("sort lists", () => {
   test("a sort list too big for a page lists fewer polygons, still more than 4095", () => {
     // two full lists of POLY_IDS_MAX ids (the first and last) take 64KB, more than a page
     const worlds = [0, 1, 2, 3, 4].map((world) => Array(4000).fill(world * 100));
-    const items = slstItems(worlds, [1000, 900], 50, 50);
-    const bytes = items.reduce((sum, item) => sum + item.length, 0);
-    expect(bytes).toBeLessThanOrEqual(SLST_ENTRY_MOST);
+    const items = slstItems(worlds, [1000, 300], 50, 50);
+    expect(slstFitsPage(items)).toBe(true);
     expect(slstWords(items[0]).words.length).toBeGreaterThan(4095);
     expect(slstWords(items[0]).words.length).toBeLessThan(POLY_IDS_MAX);
   });
 
   test("a sort list whose item table takes it past a page doesn't fit", () => {
-    const items = range(0, 1500).map((index) => Buffer.alloc(40, index));
+    const items = range(0, 1500).map((index) => { const item = Buffer.alloc(40); item.writeUInt16LE(index); return item; });
     expect(slstFitsPage(items)).toBe(false);
   });
 
