@@ -8,7 +8,7 @@ import type { WorldVertex } from "./worldMeshes";
 
 export const POLY_IDS_MAX = 16383; // polygons the game lists for custom levels (SLST_CUSTOM_POLY_IDS in src/slst.h)
 export const SLST_ENTRY_MOST = PAGE_SIZE - 0x1000; // the most a sort list's items take: its entry fits a page, with its headers
-const LIST_SHRINK = 0.9;            // a list too big for a page tries again holding this share of the polygons
+const REACH_SEARCHES = 16;          // halvings in the search for how far lists too big for a page can reach
 const SLST_FULL = 0;               // item types: SlstUpdate copies an even one, applies an odd one
 const SLST_WIDE_CHANGE = 3;        // a custom level's change (src/pc/slst_wide.h)
 export const SLST_NEAR = 64;       // how far in front of the camera a polygon has to be to be listed
@@ -97,11 +97,12 @@ function isOnScreen(polygon: ListedPolygon, cameraZ: number, step: number, near:
 }
 
 // the polygons on screen from a camera at cameraZ for the whole step to the next
-// point, at most most (the nearest), farthest first by their middles
-function listAt(polygons: ListedPolygon[], cameraZ: number, step: number, near: number, most: number, side?: SideCamera): number[] {
-  let front = polygons.filter((polygon) => isOnScreen(polygon, cameraZ, step, near, side));
-  if (front.length > most) { // too many to list: leave out the farthest
-    front = [...front].sort((first, second) => second.zmax - first.zmax).slice(0, most);
+// point, within reach of it, at most POLY_IDS_MAX (the nearest), farthest first by
+// their middles
+function listAt(polygons: ListedPolygon[], cameraZ: number, step: number, near: number, reach: number, side?: SideCamera): number[] {
+  let front = polygons.filter((polygon) => cameraZ - polygon.zmax <= reach && isOnScreen(polygon, cameraZ, step, near, side));
+  if (front.length > POLY_IDS_MAX) { // too many to list: leave out the farthest
+    front = [...front].sort((first, second) => second.zmax - first.zmax).slice(0, POLY_IDS_MAX);
   }
   return [...front].sort((first, second) => first.zmid - second.zmid || first.id - second.id).map(({ id }) => id);
 }
@@ -110,7 +111,8 @@ function listAt(polygons: ListedPolygon[], cameraZ: number, step: number, near: 
 // the polygons (of each world, by their largest z, one list per world) that stay
 // in front of the camera all the way to the next point, so none is ever drawn
 // from behind the camera, which the renderer would project mirrored. each list
-// holds up to POLY_IDS_MAX, the nearest, fewer if the items wouldn't fit a page.
+// holds up to POLY_IDS_MAX, the nearest; if the items wouldn't fit a page, only
+// those within the farthest reach that fits.
 //
 // the game draws a list in order with no depth test (SwTransformAndShadeWorlds
 // in src/pc/gfx/soft.c), so each is farthest first by the polygons' middle z
@@ -138,14 +140,31 @@ export function slstItems(
     id: polyId(world, index),
     side: sideView?.extents[world][index],
   })));
-  for (let most = POLY_IDS_MAX; ; most = Math.floor(most * LIST_SHRINK)) {
-    const lists = cameraZs.map((cameraZ, index) => listAt(polygons, cameraZ, step, near, most, sideCameraAt(sideView, index)));
+  const itemsWithin = (reach: number) => {
+    const lists = cameraZs.map((cameraZ, index) => listAt(polygons, cameraZ, step, near, reach, sideCameraAt(sideView, index)));
     const changes = lists.slice(1).map((list, index) => slstChange(lists[index], list));
-    const items = [slstFull(lists[0]), ...changes, slstFull(lists[lists.length - 1])];
-    if (items.reduce((sum, item) => sum + item.length, 0) <= SLST_ENTRY_MOST || most === 0) {
-      return items;
+    return [slstFull(lists[0]), ...changes, slstFull(lists[lists.length - 1])];
+  };
+  const fits = (items: Buffer[]) => items.reduce((sum, item) => sum + item.length, 0) <= SLST_ENTRY_MOST;
+  const everything = itemsWithin(Infinity);
+  if (fits(everything)) {
+    return everything;
+  }
+  // the farthest reach whose lists fit: a polygon then comes into view once and
+  // leaves once, where keeping the nearest so many has it come and go as the cut
+  // moves, and the level is drawn as far ahead all along the path
+  let [low, high] = [0, Math.max(...cameraZs) - Math.min(...polygons.map(({ zmax }) => zmax))];
+  let best = itemsWithin(low);
+  for (let search = 0; search < REACH_SEARCHES; search++) {
+    const middle = (low + high) / 2;
+    const items = itemsWithin(middle);
+    if (fits(items)) {
+      [low, best] = [middle, items];
+    } else {
+      high = middle;
     }
   }
+  return best;
 }
 
 // a side view's polygons' extents across it, by world, and its cameras' x
