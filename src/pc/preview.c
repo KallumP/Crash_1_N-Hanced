@@ -139,7 +139,8 @@ int PreviewSprite(const texinfo2 *info, eid_t tpage, preview_tri tris[2]) {
   return 2;
 }
 
-/* the middle of the triangles' corners (the middle of their bounds) and the biggest of their sides */
+/* the middle of the triangles' corners (the middle of their bounds), and their bounds' diagonal: the most across
+   the model is however it's turned */
 preview_view PreviewFit(const preview_tri *tris, int count) {
   preview_view view;
   float low[3], high[3];
@@ -159,8 +160,9 @@ preview_view PreviewFit(const preview_tri *tris, int count) {
   }
   for (axis=0;axis<3;axis++) {
     view.middle[axis] = (low[axis] + high[axis]) / 2;
-    view.side = SDL_max(view.side, high[axis] - low[axis]);
+    view.side += (high[axis] - low[axis]) * (high[axis] - low[axis]);
   }
+  view.side = SDL_sqrtf(view.side);
   return view;
 }
 

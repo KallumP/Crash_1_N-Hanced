@@ -33,13 +33,13 @@ extern int PreviewTriangles(const tgeo_header *header, const tgeo_polygon *polys
 
 extern int PreviewSprite(const texinfo2 *info, eid_t tpage, preview_tri tris[2]);
 
-/* the model's middle and its biggest side, to fit it in a preview */
+/* the model's middle and the most across it is (its bounds' diagonal), to fit it in a preview */
 typedef struct {
   float middle[3];
   float side;
 } preview_view;
 
-#define PREVIEW_FILL 1.8f /* the biggest side fitted to this, of a preview 2 across (-1 to 1) */
+#define PREVIEW_FILL 1.8f /* the most across a model is fitted to this, of a preview 2 across (-1 to 1) */
 #define PREVIEW_LEAN 0xC0 /* a preview leans its model down this far (of 0x1000), to show a crate's top */
 
 extern preview_view PreviewFit(const preview_tri *tris, int count);
