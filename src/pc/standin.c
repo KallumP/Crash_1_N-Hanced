@@ -593,8 +593,9 @@ static const character_moves characters[] = {
   { "SlimG", { { "SliSV" }, { "SliSV" }, { 0 }, { 0 }, { "SliLV" } } },
   /* the crab: it scuttles, and raises its claws to spin */
   { "Cr19G", { { "Cr19V" }, { "Cr19V" }, { 0 }, { 0 }, { "Cr29V:0-0" } } },
-  /* the turtle: it walks, pushes out its spikes to spin, and flips over (on its shell model) to die */
-  { "Tu19G", { { "Tu19V" }, { "Tu19V" }, { 0 }, { 0 }, { "Tu29V" }, { "Tu59V" } } },
+  /* the turtle: it walks, pulls into its shell to jump, pushes out its spikes to spin, and flips over (on its shell
+     model) to die */
+  { "Tu19G", { { "Tu19V" }, { "Tu19V" }, { "Tu29V:3-3" }, { "Tu29V:3-3" }, { "Tu29V" }, { "Tu59V" } } },
   /* the monkey: it knuckles about, hops to jump, and flings its arms out to spin */
   { "Mo1fG", { { "Mo2fV" }, { "Mo2fV" }, { "Mo1fV" }, { 0 }, { "Mo3fV" } } },
   /* the warthog: it gallops, and rears up to spin */
