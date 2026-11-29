@@ -160,6 +160,6 @@ void TweenPacerNextGameFrame(tween_pacer *p, int32_t shown_ticks) {
  * stayed on its own frames
  */
 int32_t TweenDrawTicksAfterGameFrame(int32_t draw_ticks, int drawn, int game_drew, int32_t shown_ticks) {
-  if (drawn || shown_ticks >= draw_ticks) { return draw_ticks; }
+  if (drawn || !game_drew || shown_ticks >= draw_ticks) { return draw_ticks; }
   return shown_ticks;
 }

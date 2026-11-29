@@ -1010,7 +1010,7 @@ void GLUpdate() {
   zone_header *header;
   rgb8 fill;
   int fh;
-  int ticks_elapsed, elapsed_since, frame_ticks;
+  int ticks_elapsed, elapsed_since, frame_ticks, drew;
   gl_input gl_input;
 
   if (callbacks.pre_update)
@@ -1052,7 +1052,8 @@ void GLUpdate() {
     GLClear(); /* the frames drawn between left their own picture */
   if (ns.draw_skip_counter > 0)
     ns.draw_skip_counter--;
-  if (ns.draw_skip_counter == 0)
+  drew = ns.draw_skip_counter == 0;
+  if (drew)
     GLDraw(context.ot);
   EnhancedTitleDraw(); /* over the title screen's objects, under the fade */
   GLResetPrims(&context);
@@ -1064,6 +1065,6 @@ void GLUpdate() {
 #endif
   if (callbacks.post_update)
     (*callbacks.post_update)();
-  between_draw_ticks = TweenDrawTicksAfterGameFrame(between_draw_ticks, tween_frames_drawn, 1, GLTicksSinceDrawStart());
+  between_draw_ticks = TweenDrawTicksAfterGameFrame(between_draw_ticks, tween_frames_drawn, drew, GLTicksSinceDrawStart());
   TweenPacerNextGameFrame(&tween_pace, GLTicksSinceDrawStart()); /* its own frame was just shown */
 }
