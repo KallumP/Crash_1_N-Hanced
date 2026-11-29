@@ -559,7 +559,7 @@ typedef struct {
 /* models that face the side as they are */
 static const model_turn model_turns[] = {
   { "CS1BG", STANDIN_QUARTER_TURN }, /* cortex, in his bonus rounds */
-  { "Ta1BG", STANDIN_QUARTER_TURN }, /* tawna, in the bonus rounds */
+  { "Ta1BG", 3*STANDIN_QUARTER_TURN }, /* tawna, in the bonus rounds */
 };
 
 /* how far round a model is turned to face the way crash does */
