@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
 import { PAGE_SIZE } from "../../builder/levelFiles";
-import { POLY_IDS_MAX, polyId, SLST_ENTRY_MOST, slstChange, slstItems, zoneSlstItems } from "../../builder/slst";
+import { POLY_IDS_MAX, polyId, SLST_ENTRY_MOST, slstChange, slstFitsPage, slstItems, zoneSlstItems } from "../../builder/slst";
 import type { BuiltPolygon } from "../../builder/worldGeometry";
 import type { WorldVertex } from "../../builder/worldMeshes";
 import type { Vec3 } from "../../builder/vectors";
@@ -110,6 +110,16 @@ describe("sort lists", () => {
     expect(bytes).toBeLessThanOrEqual(SLST_ENTRY_MOST);
     expect(slstWords(items[0]).words.length).toBeGreaterThan(4095);
     expect(slstWords(items[0]).words.length).toBeLessThan(POLY_IDS_MAX);
+  });
+
+  test("a sort list whose item table takes it past a page doesn't fit", () => {
+    const items = range(0, 1500).map((index) => Buffer.alloc(40, index));
+    expect(slstFitsPage(items)).toBe(false);
+  });
+
+  test("identical sort list items take their room once", () => {
+    const item = Buffer.alloc(40000, 1);
+    expect(slstFitsPage([item, item])).toBe(true);
   });
 
   test("it lists as many polygons as the game holds", () => {

@@ -25,6 +25,8 @@ function slstItem(type: number, words: number[]): Buffer {
 
 const slstFull = (ids: number[]) => slstItem(SLST_FULL, ids);
 
+export const slstFitsPage = (items: Buffer[]) => items.reduce((sum, item) => sum + item.length, 0) <= SLST_ENTRY_MOST;
+
 // the ids of list not in other, as runs of places next to each other: how many
 // runs, then each one's first place, its count and its ids; a run of one, its
 // place flagged and its id
