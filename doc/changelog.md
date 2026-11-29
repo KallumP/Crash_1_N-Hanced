@@ -4,6 +4,7 @@
 
 ### Added
 
+- a Shadow outline setting, off by default: a player's shadow has a yellow ring round it while he's in the air, to show where he'll land
 - the launcher's customization popup shows the picked model under its tabs, turning and playing its standing animation
 
 ## 2026-11-28
