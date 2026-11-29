@@ -154,16 +154,23 @@ static int Read(const char *repo, const player_model *model) {
   return 1;
 }
 
-static entry *ModelOf(eid_t eid) {
+/* frame's model, read once, closed as the game closes it (StandInClosedModel: a crate has no back) */
+static entry *ModelOf(const svtx_frame *frame) {
+  entry *model, *closed;
   int i;
 
   for (i=0;i<preview.model_count;i++) {
-    if (preview.models[i]->eid == eid) { return preview.models[i]; }
+    if (preview.models[i]->eid == frame->tgeo) { return preview.models[i]; }
   }
-  if (preview.model_count == PREVIEW_MODELS_MAX || !(preview.models[preview.model_count] = Borrowed(eid))) {
-    return 0;
+  if (preview.model_count == PREVIEW_MODELS_MAX) { return 0; }
+  if (!(model = BorrowEntry(preview.pages, preview.size, frame->tgeo))) { return 0; }
+  if ((closed = StandInClosedModel(model, frame))) {
+    free(model);
+    model = closed;
   }
-  return preview.models[preview.model_count++];
+  BorrowItemsToPointers(model);
+  preview.models[preview.model_count++] = model;
+  return model;
 }
 
 /* the frame shown now, and its animation: its idle's, played at its pace as the game plays an idle; else the picked
@@ -204,7 +211,7 @@ static int Triangulate(void) {
 
   if (preview.sprite) { return SpriteTriangles(); }
   frame = ShownFrame(&anim);
-  if (!(model = ModelOf(frame->tgeo))) { return 0; }
+  if (!(model = ModelOf(frame))) { return 0; }
   header = (tgeo_header*)model->items[0];
   if ((int)header->poly_count > preview.tri_room) {
     free(preview.tris);
