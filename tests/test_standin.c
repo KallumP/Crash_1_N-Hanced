@@ -838,13 +838,17 @@ UTEST(standin, a_model_with_no_table_has_no_animations_named) {
   ASSERT_EQ(0, StandInCharacterAnims("WD10G", names));
 }
 
-UTEST(standin, papu_papus_idle_is_his_fights_staff_slams) {
-  static const char *idle[] = { "ChA1V", "ChA2V", "ChA4V", "ChA3V" };
+UTEST(standin, papu_papus_idle_is_his_fights_staff_slams_without_their_lead_in) {
+  static const char *idle[] = { "ChA2V", "ChA4V", "ChA3V" };
   int i;
 
-  for (i=0;i<4;i++)
+  for (i=0;i<3;i++)
     ASSERT_STREQ(idle[i], StandInCharacterAnim("Che1G", STANDIN_MOVE_IDLE, i));
-  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("Che1G", STANDIN_MOVE_IDLE, 4));
+  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("Che1G", STANDIN_MOVE_IDLE, 3));
+}
+
+UTEST(standin, papu_papu_is_drawn_at_70_percent) {
+  ASSERT_EQ(70, StandInModelSize("Che1G"));
 }
 
 UTEST(standin, papu_papu_walks_and_spins_with_his_other_models_animations) {
