@@ -386,6 +386,9 @@ static const char *kept_above_floor[] = {
 static const char *kept_above_floor[] = {
   "RS1nG",
   "Mo1fG", /* the monkey: its hop dips 46 lower */
+static const char *kept_above_floor[] = {
+  "RS1nG",
+  "JuB9G", /* the butterfly: its wings beat 83 below its body */
 };
 
 int StandInKeptAboveFloor(const char *model) {
@@ -519,6 +522,8 @@ static const character_moves characters[] = {
   { "Sp1sG", { { "Sp1sV" }, { "Sp1sV" } } },
   /* the venus flytrap: it sways, standing and gliding, and lunges to bite to spin */
   { "JuPcG", { { "JuPcV" }, { "JuPcV" }, { 0 }, { 0 }, { "JupcV" } } },
+  /* the butterfly: it flaps, standing and flying along */
+  { "JuB9G", { { "JuB9V" }, { "JuB9V" } } },
   { "Che1G", {
     { "ChA2V", "ChA4V", "ChA3V" }, { "ChI5V" }, { 0 }, { 0 }, { "ChH3V" } } },
   { "BM1rG", { /* mutant n. brio: he runs; otherwise he stands upright (BM8rV's start: the others bend him over) */
@@ -589,6 +594,7 @@ static const model_size model_sizes[] = {
   { "Ls1FG", 80 }, /* the lab assistant: 1.6 times crash's height */
   { "Fat1G", 70 }, /* the toxic waste worker: 1.4 times crash's height, and broad */
   { "SlimG", 80 }, /* the gunman: 1.56 times crash's height */
+  { "JuB9G", 300 }, /* the butterfly: 0.17 times crash's height */
   { "RS1nG", 70 }, /* ripper roo: 1.7 times crash's height, stretched up */
   { "Ta1BG", 80 }, /* tawna, in the bonus rounds: 1.6 times crash's height */
 };

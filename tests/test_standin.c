@@ -1312,4 +1312,15 @@ UTEST(standin, the_venus_flytrap_sways_and_lunges_to_bite_to_spin) {
   ASSERT_STREQ("JuPcV", StandInCharacterAnim("JuPcG", STANDIN_MOVE_IDLE, 0));
   ASSERT_STREQ("JuPcV", StandInCharacterAnim("JuPcG", STANDIN_MOVE_RUN, 0));
   ASSERT_STREQ("JupcV", StandInCharacterAnim("JuPcG", STANDIN_MOVE_SPIN, 0));
+UTEST(standin, the_butterfly_flaps_standing_and_flying_along) {
+  ASSERT_STREQ("JuB9V", StandInCharacterAnim("JuB9G", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("JuB9V", StandInCharacterAnim("JuB9G", STANDIN_MOVE_RUN, 0));
+}
+
+UTEST(standin, the_butterfly_is_kept_above_the_floor_as_its_wings_beat_below_it) {
+  ASSERT_TRUE(StandInKeptAboveFloor("JuB9G"));
+}
+
+UTEST(standin, the_butterfly_is_drawn_at_300_percent) {
+  ASSERT_EQ(300, StandInModelSize("JuB9G"));
 }
