@@ -109,8 +109,8 @@ static void GLPutInSheet(uint8_t *pixels, int row_length, int skip_x, int skip_y
   glTexSubImage2D(GL_TEXTURE_2D, 0, x, y, w, h, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
 }
 
-/* an atlas's pixels (rect of it) into its region; the whole atlas also copies its edges into its border, so a uv
-   at its edge draws its edge, as a texture of its own clamped */
+/* an atlas's pixels (rect of it) into its region; where rect reaches the atlas's edge, the edge is copied into the
+   border too, so a uv at its edge draws its edge, as a texture of its own clamped */
 static void GLUpdateSheetRegion(int texid, rect2 rect, uint8_t *buf) {
   sheet_region *region;
   int x, y;
@@ -120,12 +120,14 @@ static void GLUpdateSheetRegion(int texid, rect2 rect, uint8_t *buf) {
   y = region->y + rect.y;
   glBindTexture(GL_TEXTURE_2D, sheet_texid);
   GLPutInSheet(buf, rect.w, 0, 0, x, y, rect.w, rect.h);
-  if (rect.x == 0 && rect.y == 0 && rect.w == region->w && rect.h == region->h) {
+  if (rect.x == 0)
     GLPutInSheet(buf, rect.w, 0, 0, x - 1, y, 1, rect.h);
+  if (rect.x + rect.w == region->w)
     GLPutInSheet(buf, rect.w, rect.w - 1, 0, x + rect.w, y, 1, rect.h);
+  if (rect.y == 0)
     GLPutInSheet(buf, rect.w, 0, 0, x, y - 1, rect.w, 1);
+  if (rect.y + rect.h == region->h)
     GLPutInSheet(buf, rect.w, 0, rect.h - 1, x, y + rect.h, rect.w, 1);
-  }
   glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
   glPixelStorei(GL_UNPACK_SKIP_PIXELS, 0);
   glPixelStorei(GL_UNPACK_SKIP_ROWS, 0);
