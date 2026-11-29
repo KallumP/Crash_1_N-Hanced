@@ -389,6 +389,9 @@ static const char *kept_above_floor[] = {
 static const char *kept_above_floor[] = {
   "RS1nG",
   "JuB9G", /* the butterfly: its wings beat 83 below its body */
+static const char *kept_above_floor[] = {
+  "RS1nG",
+  "Ba1sG", "Ba1wG", /* the bats: their wings beat below them */
 };
 
 int StandInKeptAboveFloor(const char *model) {
@@ -524,6 +527,9 @@ static const character_moves characters[] = {
   { "JuPcG", { { "JuPcV" }, { "JuPcV" }, { 0 }, { 0 }, { "JupcV" } } },
   /* the butterfly: it flaps, standing and flying along */
   { "JuB9G", { { "JuB9V" }, { "JuB9V" } } },
+  /* the bats: they flap, standing and flying along */
+  { "Ba1sG", { { "Ba1sV" }, { "Ba1sV" } } },
+  { "Ba1wG", { { "Ba1wV" }, { "Ba1wV" } } },
   { "Che1G", {
     { "ChA2V", "ChA4V", "ChA3V" }, { "ChI5V" }, { 0 }, { 0 }, { "ChH3V" } } },
   { "BM1rG", { /* mutant n. brio: he runs; otherwise he stands upright (BM8rV's start: the others bend him over) */

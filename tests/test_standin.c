@@ -1323,4 +1323,14 @@ UTEST(standin, the_butterfly_is_kept_above_the_floor_as_its_wings_beat_below_it)
 
 UTEST(standin, the_butterfly_is_drawn_at_300_percent) {
   ASSERT_EQ(300, StandInModelSize("JuB9G"));
+UTEST(standin, the_bats_flap_standing_and_flying_along) {
+  ASSERT_STREQ("Ba1sV", StandInCharacterAnim("Ba1sG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("Ba1sV", StandInCharacterAnim("Ba1sG", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("Ba1wV", StandInCharacterAnim("Ba1wG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("Ba1wV", StandInCharacterAnim("Ba1wG", STANDIN_MOVE_RUN, 0));
+}
+
+UTEST(standin, the_bats_are_kept_above_the_floor_as_their_wings_beat_below_them) {
+  ASSERT_TRUE(StandInKeptAboveFloor("Ba1sG"));
+  ASSERT_TRUE(StandInKeptAboveFloor("Ba1wG"));
 }

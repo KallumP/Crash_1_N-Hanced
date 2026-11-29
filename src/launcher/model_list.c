@@ -35,6 +35,7 @@ const model_choice model_list[] = {
   { CREATURES,  "Dog",                  "GD15V@06" },
   { CREATURES,  "Venus flytrap",        "JuPcV@0c" },
   { CREATURES,  "Butterfly",            "JuB9V@09" },
+  { CREATURES,  "Bat",                  "Ba1sV@1c" },
   { CRATES,     "Crate",                "BN10V@03" },
   { CRATES,     "? crate",              "Bp10V@03" },
   { CRATES,     "Extra life crate",     "BL10V@03" },
