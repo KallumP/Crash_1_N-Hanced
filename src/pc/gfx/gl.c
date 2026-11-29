@@ -1064,6 +1064,6 @@ void GLUpdate() {
 #endif
   if (callbacks.post_update)
     (*callbacks.post_update)();
-  between_draw_ticks = TweenDrawTicksAfterGameFrame(between_draw_ticks, tween_frames_drawn, GLTicksSinceDrawStart());
+  between_draw_ticks = TweenDrawTicksAfterGameFrame(between_draw_ticks, tween_frames_drawn, 1, GLTicksSinceDrawStart());
   TweenPacerNextGameFrame(&tween_pace, GLTicksSinceDrawStart()); /* its own frame was just shown */
 }

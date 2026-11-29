@@ -159,7 +159,7 @@ void TweenPacerNextGameFrame(tween_pacer *p, int32_t shown_ticks) {
  * frame between (the first, as the driver warms up) left no time for any, so none was timed again and the game
  * stayed on its own frames
  */
-int32_t TweenDrawTicksAfterGameFrame(int32_t draw_ticks, int drawn, int32_t shown_ticks) {
+int32_t TweenDrawTicksAfterGameFrame(int32_t draw_ticks, int drawn, int game_drew, int32_t shown_ticks) {
   if (drawn || shown_ticks >= draw_ticks) { return draw_ticks; }
   return shown_ticks;
 }
