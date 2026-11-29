@@ -57,6 +57,7 @@ extern entry *StandInClosedModel(entry *model, const svtx_frame *frame);
 extern int32_t StandInFloorY(const svtx_frame *model, int32_t model_scale);
 extern int32_t StandInAboveFloorY(const svtx_frame *frame, const svtx_frame *standing);
 extern int StandInKeptAboveFloor(const char *model);
+extern int StandInCentreShift(const char *model, const svtx_frame *pose, int32_t *dx, int32_t *dz);
 extern int32_t StandInFloatY(const char *model, int32_t model_scale);
 extern int32_t StandInSpriteFloatY(const char *code);
 #define STANDIN_BOB_FRAMES 64 /* a bob up and down, in frames */

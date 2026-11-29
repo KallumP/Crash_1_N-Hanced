@@ -447,6 +447,10 @@ int32_t StandInFloatY(const char *model, int32_t model_scale) {
   return 0;
 }
 
+int StandInCentreShift(const char *model, const svtx_frame *pose, int32_t *dx, int32_t *dz) {
+  return 0;
+}
+
 int StandInKeptAboveFloor(const char *model) {
   size_t i;
 

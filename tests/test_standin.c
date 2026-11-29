@@ -1458,3 +1458,19 @@ UTEST(standin, the_spiked_robot_bobs_8_percent_of_crashs_height_up_and_down) {
 UTEST(standin, a_model_that_doesnt_bob_keeps_still) {
   ASSERT_EQ(0, StandInBobY("WD10G", STANDIN_BOB_FRAMES/4));
 }
+
+UTEST(standin, the_spit_roast_hog_is_centred_over_crash_by_its_standing_pose) {
+  int32_t dx, dz;
+
+  Walker(1, 0); /* x 90 to 112, z 100 */
+  ASSERT_TRUE(StandInCentreShift("NS1hG", walker, &dx, &dz));
+  ASSERT_EQ(-101, dx);
+  ASSERT_EQ(-100, dz);
+}
+
+UTEST(standin, a_model_not_listed_keeps_its_own_middle) {
+  int32_t dx, dz;
+
+  Walker(1, 0);
+  ASSERT_FALSE(StandInCentreShift("Che1G", walker, &dx, &dz));
+}
