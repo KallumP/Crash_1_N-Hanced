@@ -485,6 +485,7 @@ static void TwoVertexFrame(svtx_frame *frame, int32_t y, uint8_t low, uint8_t hi
 
 UTEST(standin, a_model_of_crashs_scale_stands_where_his_feet_are_as_he_stands) {
   TwoVertexFrame(stand_in_frame, 128, 10, 90);
+  ASSERT_EQ(-1, STANDIN_CRASH_FEET_Y);
   ASSERT_EQ(STANDIN_CRASH_FEET_Y + 128 - 10, StandInFloorY(stand_in_frame, STANDIN_CRASH_SCALE));
 }
 
@@ -495,8 +496,8 @@ UTEST(standin, a_model_of_another_scale_stands_where_his_feet_are_by_its_own_sca
 
 UTEST(standin, a_models_height_is_rounded_to_the_nearest) {
   TwoVertexFrame(stand_in_frame, 128, 10, 90);
-  /* -50 * 4800 / 7200 is -33.33: -33 */
-  ASSERT_EQ(-33 + 128 - 10, StandInFloorY(stand_in_frame, 7200));
+  /* -1 * 4800 / 7200 is -0.67: -1 */
+  ASSERT_EQ(-1 + 128 - 10, StandInFloorY(stand_in_frame, 7200));
 }
 
 /* a level's pages: animations drawn with Pinstripe's model and others, and a code entry */
@@ -702,6 +703,10 @@ UTEST(standin, koala_kong_is_drawn_smaller_than_his_own_boss_size) {
   ASSERT_EQ(55, StandInModelSize("KS1xG"));
 }
 
+UTEST(standin, mutant_n_brio_is_drawn_smaller_than_his_own_boss_size) {
+  ASSERT_EQ(60, StandInModelSize("BM1rG"));
+}
+
 UTEST(standin, any_other_model_is_drawn_at_its_own_size) {
   ASSERT_EQ(100, StandInModelSize("Pin1G"));
   ASSERT_EQ(100, StandInModelSize("BD10G"));
@@ -794,3 +799,15 @@ UTEST(standin, n_brios_other_moves_are_still) {
   for (move=STANDIN_MOVE_IDLE+1;move<STANDIN_MOVE_COUNT;move++)
     ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("BS1rG", move, 0));
 }
+
+UTEST(standin, mutant_n_brio_runs_and_stands_at_full_size_otherwise) {
+  int move;
+
+  ASSERT_STREQ("BM7rV", StandInCharacterAnim("BM1rG", STANDIN_MOVE_RUN, 0));
+  for (move=0;move<STANDIN_MOVE_COUNT;move++) {
+    if (move != STANDIN_MOVE_RUN)
+      ASSERT_STREQ("BM8rV:0-0", StandInCharacterAnim("BM1rG", move, 0));
+    ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("BM1rG", move, 1));
+  }
+}
+

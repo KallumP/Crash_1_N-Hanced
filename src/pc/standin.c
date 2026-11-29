@@ -447,6 +447,8 @@ static const character_moves characters[] = {
   { "KS1xG", { /* koala kong */
     { "KS1xV", "KS2xV", "KS3xV", "KS4xV", "KS5xV", "KS6xV", "KS7xV", "KS8xV" }, /* his fight's opening */
     { "KH1xV" }, { "KS3xV" }, { "KS3xV" }, { "KS6xV" }, { "KS3xV" } } },
+  { "BM1rG", { /* mutant n. brio: he runs; otherwise he stands upright (BM8rV's start: the others bend him over) */
+    { "BM8rV:0-0" }, { "BM7rV" }, { "BM8rV:0-0" }, { "BM8rV:0-0" }, { "BM8rV:0-0" }, { "BM8rV:0-0" } } },
   { "BS1rG", { /* n. brio: his idle is his fight's opening; his other moves are still */
     { "BP1rV", "BP2rV", "BL1rV", "BL2rV", "BL3rV" } } },
   /* cortex, in his bonus rounds: his other animations didn't look right. his rise forward then back, as
@@ -501,6 +503,7 @@ typedef struct {
 /* models too big for a player as they are */
 static const model_size model_sizes[] = {
   { "KS1xG", 55 }, /* koala kong, a boss: 3.8 times crash's height */
+  { "BM1rG", 60 }, /* mutant n. brio: 2.5 times crash's height */
 };
 
 /* the size a model is drawn at, as a percentage of its own */
@@ -582,3 +585,4 @@ int StandInTimedMove(const char *model, int move) {
   if (SameRun(model, move, STANDIN_MOVE_IDLE)) { return STANDIN_MOVE_IDLE; }
   return move;
 }
+

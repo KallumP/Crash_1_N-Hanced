@@ -174,6 +174,24 @@ static void Turn(stand_in *s) {
     TurnFrames(s->anims[i], turn);
 }
 
+/* the first frame its idle shows, for a character with one; else its chosen animation's first */
+static svtx_frame *StandingPose(stand_in *s) {
+  char model[STANDIN_NAME_LENGTH+1], name[STANDIN_NAME_LENGTH+1];
+  const char *idle;
+  int i, first, step;
+
+  SDL_strlcpy(model, NSEIDToString(s->model->eid), sizeof(model));
+  idle = StandInCharacterAnim(model, STANDIN_MOVE_IDLE, 0);
+  if (!idle) { return FirstFrame(s->anim); }
+  StandInAnimName(idle, name);
+  for (i=0;i<s->anim_count;i++) {
+    if (s->anims[i]->eid != NSStringToEID(name)) { continue; }
+    StandInAnimFrames(idle, s->anims[i]->item_count, &first, &step);
+    return (svtx_frame*)s->anims[i]->items[first];
+  }
+  return FirstFrame(s->anim);
+}
+
 static void ShiftFrames(entry *anim, int32_t up) {
   int i;
 
@@ -182,9 +200,9 @@ static void ShiftFrames(entry *anim, int32_t up) {
 }
 
 /*
- * on the floor where crash, standing, would be, by its standing pose (the chosen animation's
- * first frame): every frame of its animations moved up or down the same, so each keeps its own
- * rise and fall. not each frame's lowest point, which can be a swinging arm (koala kong's run)
+ * on the floor where crash, standing, would be, by its standing pose (StandingPose): every frame
+ * of its animations moved up or down the same, so each keeps its own rise and fall. not each
+ * frame's lowest point, which can be a swinging arm (koala kong's run)
  */
 static void SetOnFloor(stand_in *s) {
   tgeo_header *header;
@@ -194,7 +212,7 @@ static void SetOnFloor(stand_in *s) {
 
   header = (tgeo_header*)((uint8_t*)s->model + s->model->item_offsets[0]);
   scale = header->scale_y * StandInModelSize(NSEIDToString(s->model->eid)) / 100;
-  pose = FirstFrame(s->anim);
+  pose = StandingPose(s);
   up = StandInFloorY(pose, scale) - pose->y;
   ShiftFrames(s->anim, up);
   for (i=0;i<s->anim_count;i++)
