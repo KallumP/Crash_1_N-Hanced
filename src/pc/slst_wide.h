@@ -2,6 +2,7 @@
 #define _PC_SLST_WIDE_H_
 
 #include "common.h"
+#include "formats/slst.h"
 
 /*
  * a custom level's sort list change (pc), wide enough for lists past 4095 polygons: the game's own changes give
@@ -16,5 +17,6 @@
 
 extern int SlstWideApply(const uint16_t *words, int length, const uint16_t *src, int src_length, uint16_t *dst,
   int most, int dir);
+extern void SlstWideUpdate(slst_item *item, poly_id_list *src, poly_id_list *dst, int dir);
 
 #endif /* _PC_SLST_WIDE_H_ */
