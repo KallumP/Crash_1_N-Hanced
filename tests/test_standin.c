@@ -816,3 +816,208 @@ UTEST(standin, mutant_n_brio_runs_and_stands_at_full_size_otherwise) {
   }
 }
 
+UTEST(standin, a_characters_animations_are_every_one_its_moves_name_each_once) {
+  char names[STANDIN_CHARACTER_ANIMS_MAX][STANDIN_NAME_LENGTH+1];
+
+  ASSERT_EQ(3, StandInCharacterAnims("Pin1G", names)); /* PiG3V idle and spin, PiG2V run, PiF2V the rest */
+  ASSERT_STREQ("PiG3V", names[0]);
+  ASSERT_STREQ("PiG2V", names[1]);
+  ASSERT_STREQ("PiF2V", names[2]);
+}
+
+UTEST(standin, a_characters_animations_are_named_without_their_frames) {
+  char names[STANDIN_CHARACTER_ANIMS_MAX][STANDIN_NAME_LENGTH+1];
+
+  ASSERT_EQ(1, StandInCharacterAnims("CS1BG", names)); /* CS1BV:0-10 and CS1BV:10-0 */
+  ASSERT_STREQ("CS1BV", names[0]);
+}
+
+UTEST(standin, a_model_with_no_table_has_no_animations_named) {
+  char names[STANDIN_CHARACTER_ANIMS_MAX][STANDIN_NAME_LENGTH+1];
+
+  ASSERT_EQ(0, StandInCharacterAnims("WD10G", names));
+}
+
+UTEST(standin, papu_papus_idle_is_his_fights_staff_slams_without_their_lead_in) {
+  static const char *idle[] = { "ChA2V", "ChA4V", "ChA3V" };
+  int i;
+
+  for (i=0;i<3;i++)
+    ASSERT_STREQ(idle[i], StandInCharacterAnim("Che1G", STANDIN_MOVE_IDLE, i));
+  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("Che1G", STANDIN_MOVE_IDLE, 3));
+}
+
+UTEST(standin, papu_papu_is_drawn_at_70_percent) {
+  ASSERT_EQ(70, StandInModelSize("Che1G"));
+}
+
+UTEST(standin, papu_papu_walks_and_spins_with_his_other_models_animations) {
+  ASSERT_STREQ("ChI5V", StandInCharacterAnim("Che1G", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("ChH3V", StandInCharacterAnim("Che1G", STANDIN_MOVE_SPIN, 0));
+  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("Che1G", STANDIN_MOVE_JUMP, 0));
+  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("Che1G", STANDIN_MOVE_FALL, 0));
+  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("Che1G", STANDIN_MOVE_DEATH, 0));
+}
+
+/* a mesh of triangles numbered irregularly, so that only one shift of its vertex numbers matches it */
+#define STRIP_TRIS 10
+
+static const int strip_corners[STRIP_TRIS][3] = {
+  { 0, 4, 9 }, { 9, 4, 1 }, { 1, 7, 12 }, { 12, 7, 3 }, { 3, 10, 0 },
+  { 0, 10, 5 }, { 5, 13, 2 }, { 2, 13, 8 }, { 8, 11, 6 }, { 6, 11, 14 }
+};
+
+static tgeo_polygon strip[STRIP_TRIS], other_strip[STRIP_TRIS];
+
+static void Tri(tgeo_polygon *poly, int a, int b, int c) {
+  memset(poly, 0, sizeof(*poly));
+  poly->a_idx = a*sizeof(svtx_vertex);
+  poly->b_idx = b*sizeof(svtx_vertex);
+  poly->c_idx = c*sizeof(svtx_vertex);
+}
+
+static void Strip(tgeo_polygon *polys, int first) {
+  int i;
+
+  for (i=0;i<STRIP_TRIS;i++)
+    Tri(&polys[i], first+strip_corners[i][0], first+strip_corners[i][1], first+strip_corners[i][2]);
+}
+
+static standin_mesh Mesh(tgeo_polygon *polys) {
+  standin_mesh mesh;
+
+  mesh.polys = polys;
+  mesh.count = STRIP_TRIS;
+  return mesh;
+}
+
+UTEST(standin, a_mesh_renumbered_is_found_by_the_shift_between_its_vertex_numbers) {
+  int shift;
+
+  Strip(strip, 6);
+  Strip(other_strip, 0);
+  ASSERT_TRUE(StandInMeshShift(Mesh(strip), Mesh(other_strip), &shift));
+  ASSERT_EQ(6, shift);
+  ASSERT_TRUE(StandInMeshShift(Mesh(other_strip), Mesh(strip), &shift));
+  ASSERT_EQ(-6, shift);
+}
+
+UTEST(standin, a_meshs_triangles_match_whichever_corner_they_start_from) {
+  int shift;
+
+  Strip(strip, 6);
+  Strip(other_strip, 0);
+  Tri(&other_strip[4], 10, 0, 3);
+  ASSERT_TRUE(StandInMeshShift(Mesh(strip), Mesh(other_strip), &shift));
+  ASSERT_EQ(6, shift);
+}
+
+UTEST(standin, a_mesh_is_found_with_a_patch_of_its_own_in_one_triangle_of_ten) {
+  int shift;
+
+  Strip(strip, 6);
+  Strip(other_strip, 0);
+  Tri(&strip[9], 12, 17, 30);
+  ASSERT_TRUE(StandInMeshShift(Mesh(strip), Mesh(other_strip), &shift));
+  ASSERT_EQ(6, shift);
+}
+
+UTEST(standin, a_mesh_sharing_fewer_than_nine_triangles_in_ten_isnt_found) {
+  int shift;
+
+  Strip(strip, 6);
+  Strip(other_strip, 0);
+  Tri(&strip[8], 14, 17, 30);
+  Tri(&strip[9], 12, 17, 31);
+  ASSERT_FALSE(StandInMeshShift(Mesh(strip), Mesh(other_strip), &shift));
+}
+
+UTEST(standin, a_mesh_shifted_further_than_the_most_isnt_found) {
+  int shift;
+
+  Strip(strip, STANDIN_SHIFT_MAX+1);
+  Strip(other_strip, 0);
+  ASSERT_FALSE(StandInMeshShift(Mesh(strip), Mesh(other_strip), &shift));
+}
+
+/* frames of the meshes above: the pose, of the strip numbered from 6 (its own vertices up to 32); the frame, of
+   the one numbered from 0, retargeted onto it */
+#define POSE_VERTICES 33
+#define RETARGET_WORDS ((sizeof(svtx_frame) + POSE_VERTICES*sizeof(svtx_vertex) + 3) / 4)
+
+static uint32_t pose_words[RETARGET_WORDS], from_words[RETARGET_WORDS], retargeted_words[RETARGET_WORDS];
+static svtx_frame *pose = (svtx_frame*)pose_words, *from = (svtx_frame*)from_words,
+  *retargeted = (svtx_frame*)retargeted_words;
+
+static void RetargetFrames(void) {
+  memset(pose_words, 0, sizeof(pose_words));
+  memset(from_words, 0, sizeof(from_words));
+  pose->length = POSE_VERTICES;
+  pose->x = pose->y = pose->z = 128;
+  from->length = 15;
+  from->x = from->y = from->z = 128;
+  Strip(strip, 6);
+  Strip(other_strip, 0);
+}
+
+static void Place(svtx_frame *frame, int idx, uint8_t x, uint8_t y, uint8_t z) {
+  frame->vertices[idx].x = x;
+  frame->vertices[idx].y = y;
+  frame->vertices[idx].z = z;
+}
+
+#define ASSERT_PLACED(frame, idx, X, Y, Z) do { \
+  ASSERT_EQ(X, (frame)->vertices[idx].x); \
+  ASSERT_EQ(Y, (frame)->vertices[idx].y); \
+  ASSERT_EQ(Z, (frame)->vertices[idx].z); \
+} while (0)
+
+UTEST(standin, a_retargeted_frame_has_the_models_vertices_where_its_frame_has_theirs) {
+  RetargetFrames();
+  from->y = 140;
+  from->bound_y2 = 50;
+  Place(from, 3, 10, 20, 30);
+  from->vertices[3].normal_x = 1;
+  from->vertices[3].normal_y = -2;
+  StandInRetargetFrame(Mesh(strip), Mesh(other_strip), 6, pose, from, retargeted);
+  ASSERT_EQ((uint32_t)POSE_VERTICES, retargeted->length);
+  ASSERT_EQ(140, retargeted->y);
+  ASSERT_EQ(50, retargeted->bound_y2);
+  ASSERT_PLACED(retargeted, 9, 10, 20, 30);
+  ASSERT_EQ(1, retargeted->vertices[9].normal_x);
+  ASSERT_EQ(-2, retargeted->vertices[9].normal_y);
+}
+
+UTEST(standin, a_vertex_with_no_partner_moves_as_its_nearest_partnered_vertices_do_in_the_models_own_pose) {
+  RetargetFrames();
+  Tri(&strip[9], 12, 17, 30);
+  Place(pose, 30, 200, 200, 200);
+  pose->vertices[30].normal_z = 7;
+  Place(pose, 12, 210, 200, 200);
+  Place(pose, 13, 190, 200, 200);
+  Place(pose, 14, 200, 210, 200);
+  Place(pose, 15, 200, 190, 200);
+  Place(from, 6, 210, 205, 200);
+  Place(from, 7, 190, 205, 200);
+  Place(from, 8, 200, 215, 200);
+  Place(from, 9, 200, 195, 200);
+  StandInRetargetFrame(Mesh(strip), Mesh(other_strip), 6, pose, from, retargeted);
+  ASSERT_PLACED(retargeted, 30, 200, 205, 200);
+  ASSERT_EQ(7, retargeted->vertices[30].normal_z);
+}
+
+UTEST(standin, a_nearer_partnered_vertex_counts_more_in_where_a_vertex_with_no_partner_moves) {
+  RetargetFrames();
+  Tri(&strip[9], 12, 17, 30);
+  Place(pose, 30, 200, 200, 200);
+  Place(pose, 12, 205, 200, 200);
+  Place(pose, 13, 190, 200, 200);
+  Place(pose, 14, 200, 210, 200);
+  Place(pose, 15, 200, 190, 200);
+  Place(from, 6, 205, 220, 200); /* 5 away, 20 up */
+  Place(from, 7, 190, 200, 200); /* 10 away, still */
+  Place(from, 8, 200, 210, 200);
+  Place(from, 9, 200, 190, 200);
+  StandInRetargetFrame(Mesh(strip), Mesh(other_strip), 6, pose, from, retargeted);
+  ASSERT_PLACED(retargeted, 30, 200, 211, 200); /* 20 by 1/25, against still by 3/100 */
+}

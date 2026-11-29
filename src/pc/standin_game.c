@@ -17,6 +17,15 @@ extern ns_struct ns;
 extern int frames_elapsed;
 extern page_struct texture_pages[NS_TEXTURE_PAGE_COUNT];
 
+/* a model of the character's other than the one chosen, whose animations its moves name (papu papu's are spread over three) */
+typedef struct {
+  entry *model;          /* as read: its texture pages still named, its items still offsets */
+  entry *linked;         /* linked to this level's pages, as the chosen model is */
+  nsd_pte pte;           /* its animations' frames find it by this */
+} other_model;
+
+#define OTHER_MODELS_MAX 3
+
 typedef struct {
   player_model read_for; /* the setting it was borrowed for */
   int tried;
@@ -33,6 +42,8 @@ typedef struct {
   int page_count;
   entry *anims[STANDIN_ANIMS_MAX]; /* every animation drawn with its model in its level, for its moves */
   int anim_count;
+  other_model others[OTHER_MODELS_MAX];
+  int other_count;
 } stand_in;
 
 static stand_in stand_ins[SETTINGS_PLAYER_COUNT];
@@ -73,6 +84,10 @@ static void Forget(stand_in *s) {
   free(s->anim);
   free(s->model);
   free(s->linked);
+  for (i=0;i<s->other_count;i++) {
+    free(s->others[i].model);
+    free(s->others[i].linked);
+  }
   memset(s, 0, sizeof(*s));
 }
 
@@ -94,18 +109,32 @@ static nsd_pte *NoPage(eid_t tpage) {
   return 0;
 }
 
-/* copies of every texture page it names, for a level that hasn't them */
-static void ReadPages(stand_in *s, uint8_t *pages, size_t size) {
+static int PageKept(stand_in *s, eid_t name) {
+  int i;
+
+  for (i=0;i<s->page_count;i++) {
+    if (s->pages[i]->eid == name) { return 1; }
+  }
+  return 0;
+}
+
+/* copies of every texture page a model (as read) names, for a level that hasn't them */
+static void ReadPagesOf(stand_in *s, entry *model, uint8_t *pages, size_t size) {
   eid_t names[STANDIN_PAGES_MAX];
   tpage *found;
   int i, count;
 
-  count = StandInMissingPages((tgeo_header*)((uint8_t*)s->model + s->model->item_offsets[0]), NoPage, names);
-  for (i=0;i<count;i++) {
+  count = StandInMissingPages((tgeo_header*)((uint8_t*)model + model->item_offsets[0]), NoPage, names);
+  for (i=0;i<count && s->page_count<STANDIN_PAGES_MAX;i++) {
+    if (PageKept(s, names[i])) { continue; }
     found = BorrowFindTexturePage(pages, size, names[i]);
     if (!found || !(s->pages[s->page_count] = (tpage*)malloc(PAGE_SIZE))) { continue; }
     memcpy(s->pages[s->page_count++], found, PAGE_SIZE);
   }
+}
+
+static void ReadPages(stand_in *s, uint8_t *pages, size_t size) {
+  ReadPagesOf(s, s->model, pages, size);
 }
 
 static void KeepPage(stand_in *s, uint8_t *pages, size_t size, eid_t name) {
@@ -130,6 +159,102 @@ static void ReadSprite(stand_in *s, const player_model *model, uint8_t *pages, s
     code->item_offsets[CODE_ANIMS_ITEM+1] - code->item_offsets[CODE_ANIMS_ITEM], model->sprite);
   if (s->sprite)
     KeepPage(s, pages, size, s->sprite->tpage);
+}
+
+static int HasAnim(stand_in *s, eid_t name) {
+  int i;
+
+  for (i=0;i<s->anim_count;i++) {
+    if (s->anims[i]->eid == name) { return 1; }
+  }
+  return 0;
+}
+
+static void PointFrames(entry *anim, nsd_pte *pte) {
+  int i;
+
+  for (i=0;i<anim->item_count;i++)
+    ((svtx_frame*)anim->items[i])->tgeo = (eid_t)pte;
+}
+
+/* the entry an animation drawn with model finds it by: the chosen model's, or another of the character's, read now if need be */
+static nsd_pte *ModelPte(stand_in *s, eid_t model, uint8_t *pages, size_t size) {
+  other_model *other;
+  int i;
+
+  if (model == s->model->eid) { return &s->pte; }
+  for (i=0;i<s->other_count;i++) {
+    if (s->others[i].model->eid == model) { return &s->others[i].pte; }
+  }
+  if (s->other_count == OTHER_MODELS_MAX) { return 0; }
+  other = &s->others[s->other_count];
+  if (!(other->model = BorrowEntry(pages, size, model))) { return 0; }
+  ReadPagesOf(s, other->model, pages, size);
+  s->other_count++;
+  return &other->pte;
+}
+
+static standin_mesh MeshOf(entry *model) {
+  standin_mesh mesh;
+
+  mesh.polys = (tgeo_polygon*)((uint8_t*)model + model->item_offsets[1]);
+  mesh.count = ((tgeo_header*)((uint8_t*)model + model->item_offsets[0]))->poly_count;
+  return mesh;
+}
+
+static uint32_t retargeted_words[RIDE_FRAME_WORDS];
+
+static int Retarget(stand_in *s, entry *anim, entry *model, int shift) {
+  svtx_frame *frame, *retargeted;
+  int i;
+
+  retargeted = (svtx_frame*)retargeted_words;
+  for (i=0;i<anim->item_count;i++) {
+    frame = (svtx_frame*)anim->items[i];
+    if (frame->length < FirstFrame(s->anim)->length
+      || !StandInRetargetFrame(MeshOf(s->model), MeshOf(model), shift, FirstFrame(s->anim), frame, retargeted)) {
+      return i == 0;
+    }
+    memcpy(frame, retargeted, sizeof(svtx_frame) + retargeted->length*sizeof(svtx_vertex));
+  }
+  return 1;
+}
+
+/*
+ * anim, of another of the character's models with the chosen one's mesh, made the chosen one's, so that what the
+ * other model has of its own doesn't show (papu papu's walk's model has a hole in his back). 0 if it hasn't the
+ * mesh; its frames are untouched then
+ */
+static int Retargeted(stand_in *s, entry *anim, uint8_t *pages, size_t size) {
+  entry *model;
+  int shift, retargeted;
+
+  if (!(model = BorrowEntry(pages, size, FirstFrame(anim)->tgeo))) { return 0; }
+  retargeted = StandInMeshShift(MeshOf(s->model), MeshOf(model), &shift) && Retarget(s, anim, model, shift);
+  free(model);
+  return retargeted;
+}
+
+/* the animations its character's moves name that aren't drawn with its model: retargeted onto it, else from its other models */
+static void ReadCharacterAnims(stand_in *s, uint8_t *pages, size_t size) {
+  char names[STANDIN_CHARACTER_ANIMS_MAX][STANDIN_NAME_LENGTH+1];
+  entry *anim;
+  nsd_pte *pte;
+  int i, count;
+
+  count = StandInCharacterAnims(NSEIDToString(s->model->eid), names);
+  for (i=0;i<count && s->anim_count<STANDIN_ANIMS_MAX;i++) {
+    if (HasAnim(s, NSStringToEID(names[i])) || !(anim = BorrowEntry(pages, size, NSStringToEID(names[i])))) { continue; }
+    BorrowItemsToPointers(anim);
+    if (FirstFrame(anim)->tgeo != s->model->eid && Retargeted(s, anim, pages, size)) {
+      pte = &s->pte;
+    } else if (!(pte = ModelPte(s, FirstFrame(anim)->tgeo, pages, size))) {
+      free(anim);
+      continue;
+    }
+    PointFrames(anim, pte);
+    s->anims[s->anim_count++] = anim;
+  }
 }
 
 /* each animation drawn with its model, its frames finding the linked model as the chosen one's do */
@@ -238,6 +363,7 @@ static void Read(stand_in *s, const player_model *model) {
   if (s->model) {
     ReadPages(s, pages, size);
     ReadAnims(s, pages, size);
+    ReadCharacterAnims(s, pages, size);
   }
   free(pages);
   if (s->model) {
@@ -299,7 +425,7 @@ static int BorrowMissingPages(stand_in *s, tgeo_header *header) {
   return 1;
 }
 
-/* at a player's size: its copy's scale, which the floor it stands on is worked out by too */
+/* at the character's size (its chosen model's): its copy's scale, which the floor it stands on is worked out by too */
 static void Resize(tgeo_header *header, eid_t model) {
   int percent;
 
@@ -309,23 +435,53 @@ static void Resize(tgeo_header *header, eid_t model) {
   header->scale_z = header->scale_z * percent / 100;
 }
 
-static void Link(stand_in *s) {
+/* a copy of model linked to this level's texture pages, drawn from both sides, at the character's size; 0 if it can't be */
+static entry *Linked(stand_in *s, entry *model) {
   entry *linked;
 
-  linked = BorrowCopyEntry(s->model);
-  if (!linked) { return; }
+  linked = BorrowCopyEntry(model);
+  if (!linked) { return 0; }
   BorrowItemsToPointers(linked);
   if (!BorrowMissingPages(s, (tgeo_header*)linked->items[0])
     || !StandInLinkTextures((tgeo_header*)linked->items[0], Probe)) {
     free(linked);
-    return;
+    return 0;
   }
   StandInDrawBothSides((tgeo_header*)linked->items[0]);
-  Resize((tgeo_header*)linked->items[0], linked->eid);
-  s->linked = linked;
-  s->pte.entry = linked;
-  s->pte.eid = linked->eid;
+  Resize((tgeo_header*)linked->items[0], s->model->eid);
+  return linked;
+}
+
+static void FindBy(nsd_pte *pte, entry *linked) {
+  pte->entry = linked;
+  pte->eid = linked->eid;
+}
+
+static void ForgetLinks(stand_in *s) {
+  int i;
+
+  free(s->linked);
+  s->linked = 0;
+  for (i=0;i<s->other_count;i++) {
+    free(s->others[i].linked);
+    s->others[i].linked = 0;
+  }
+}
+
+/* every model it's drawn with: if any can't be, none is, as an animation of it would find nothing to draw */
+static void Link(stand_in *s) {
+  int i;
+
+  if (!(s->linked = Linked(s, s->model))) { return; }
+  FindBy(&s->pte, s->linked);
   FirstFrame(s->anim)->tgeo = (eid_t)&s->pte;
+  for (i=0;i<s->other_count;i++) {
+    if (!(s->others[i].linked = Linked(s, s->others[i].model))) {
+      ForgetLinks(s);
+      return;
+    }
+    FindBy(&s->others[i].pte, s->others[i].linked);
+  }
 }
 
 /* a level loaded (dying reloads it too) has page tables of its own, so links into the old ones are stale */
@@ -333,8 +489,7 @@ void StandInForgetLevel(void) {
   int i;
 
   for (i=0;i<SETTINGS_PLAYER_COUNT;i++) {
-    free(stand_ins[i].linked);
-    stand_ins[i].linked = 0;
+    ForgetLinks(&stand_ins[i]);
     stand_ins[i].link_tried = 0;
     stand_ins[i].sprite_ready = 0;
   }
