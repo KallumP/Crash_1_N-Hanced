@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
 import { PAGE_SIZE } from "../../builder/levelFiles";
-import { POLY_IDS_MAX, polyId, slstChange, slstItems, zoneSlstItems } from "../../builder/slst";
+import { POLY_IDS_MAX, polyId, SLST_ENTRY_MOST, slstChange, slstItems, zoneSlstItems } from "../../builder/slst";
 import type { BuiltPolygon } from "../../builder/worldGeometry";
 import type { WorldVertex } from "../../builder/worldMeshes";
 import type { Vec3 } from "../../builder/vectors";
@@ -82,10 +82,34 @@ describe("sort lists", () => {
   });
 
   test("it keeps the nearest polygons the game can list", () => {
-    // custom levels' lists hold at most POLY_IDS_MAX polygons; the farthest (smallest z) are left out
-    const ids = slstWords(slstItems([Array(3000).fill(0), Array(3000).fill(500)], [1000], 200, 50)[0]).words;
-    expect(ids.length).toBe(POLY_IDS_MAX);
-    expect(ids.filter((id) => id >> 12 === 1).length).toBe(3000); // all of the nearer world
+    // custom levels' lists hold at most POLY_IDS_MAX polygons, fewer to fit a page; the farthest (smallest z) are left out
+    const worlds = [0, 1, 2, 3, 4].map((world) => Array(4000).fill(world * 100));
+    const ids = slstWords(slstItems(worlds, [1000], 200, 50)[0]).words;
+    expect(ids.length).toBeLessThan(20000);
+    expect(ids.filter((id) => id >> 12 === 4).length).toBe(4000); // all of the nearest world
+    expect(ids.filter((id) => id >> 12 === 0).length).toBeLessThan(4000); // not all of the farthest
+  });
+
+  test("a sort list cut to fit a page reaches as far all along the path", () => {
+    // 4000 polygons just ahead of the camera and 16000 far beyond them, more than a page holds: each list keeps
+    // those within the same distance of its camera, not the nearest so many (which would cut at the same far
+    // polygon, reaching further as the camera moves), so the level is drawn as far ahead everywhere
+    const worlds = [range(30000, 34000), ...range(0, 4).map((world) => range(world * 4000, (world + 1) * 4000))];
+    const zOf = (id: number) => worlds[id >> 12][id & 0xfff];
+    const cameras = range(40000, 34900, -500);
+    const lists = slstWalk(slstItems(worlds, cameras, 500, 50));
+    const farthest = lists.map((list, index) => cameras[index] - Math.min(...list.map(zOf)));
+    expect(Math.max(...farthest) - Math.min(...farthest)).toBeLessThanOrEqual(4);
+  });
+
+  test("a sort list too big for a page lists fewer polygons, still more than 4095", () => {
+    // two full lists of POLY_IDS_MAX ids (the first and last) take 64KB, more than a page
+    const worlds = [0, 1, 2, 3, 4].map((world) => Array(4000).fill(world * 100));
+    const items = slstItems(worlds, [1000, 900], 50, 50);
+    const bytes = items.reduce((sum, item) => sum + item.length, 0);
+    expect(bytes).toBeLessThanOrEqual(SLST_ENTRY_MOST);
+    expect(slstWords(items[0]).words.length).toBeGreaterThan(4095);
+    expect(slstWords(items[0]).words.length).toBeLessThan(POLY_IDS_MAX);
   });
 
   test("it lists as many polygons as the game holds", () => {
@@ -94,12 +118,30 @@ describe("sort lists", () => {
     expect(Number(line.split(/\s+/)[2])).toBe(POLY_IDS_MAX);
   });
 
-  test("a change at the end of a full list fits its node", () => {
-    // a remove node holds the first place + 1 in 12 bits, and the run's length above them
-    const full = range(0, POLY_IDS_MAX);
-    const node = slstWords(slstChange(full, full.slice(0, -1))).words[2]; // the first remove node, after split and swaps
-    expect(node & 0xfff).toBe(full.length);
-    expect(node >> 12).toBe(0);
+  test("a change is a wide change, its places in 16 bits", () => {
+    expect(slstWords(slstChange([1, 2], [2, 3])).type).toBe(3);
+  });
+
+  test("a block of polygons coming into view together is one run", () => {
+    // its place and count, then its ids: a word an id, near enough, as the game's own changes take
+    const before = range(0, 100);
+    const after = [...before.slice(0, 50), ...range(500, 520), ...before.slice(50)];
+    expect(slstWords(slstChange(before, after)).words).toEqual([0, 1, 50, 20, ...range(500, 520)]);
+  });
+
+  test("a polygon coming into view alone is its place flagged and its id", () => {
+    const before = range(0, 10);
+    const after = [...before.slice(0, 5), 99, ...before.slice(5)];
+    expect(slstWords(slstChange(before, after)).words).toEqual([0, 1, 0x8000 | 5, 99]);
+  });
+
+  test("a change reaches places past 4095", () => {
+    // the game's own changes give a place in 12 bits; a custom level's lists go past it
+    const full = range(0, 6000);
+    const after = [...full.slice(0, 5000), 7000, ...full.slice(5000, -1)];
+    const item = slstChange(full, after);
+    expect(slstDecode(item, full, true)).toEqual(after);
+    expect(slstDecode(item, after, false)).toEqual(full);
   });
 
   test("a zone's list takes in the next zone's meshes", () => {

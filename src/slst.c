@@ -1,3 +1,4 @@
+#include "pc/slst_wide.h"
 #include "slst.h"
 
 /* .sbss */
@@ -253,7 +254,25 @@ static void SlstDecodeBackward(slst_item *item, poly_id_list *src, poly_id_list 
 }
 
 //----- (80029B0C) --------------------------------------------------------
+/* src changed by a custom level's wide change, into dst; left as it is if the change doesn't fit (pc) */
+static void SlstWideUpdate(slst_item *item, poly_id_list *src, poly_id_list *dst, int dir) {
+  int length;
+
+  length = SlstWideApply((uint16_t*)item->poly_ids, item->length, (uint16_t*)src->ids, src->len, (uint16_t*)dst->ids,
+    SlstPolyIdCount(cur_lid), dir == 1 ? SLST_WIDE_FORWARD : SLST_WIDE_BACK);
+  if (length < 0) {
+    memcpy(dst, src, sizeof(poly_id_list) + src->len*sizeof(poly_id));
+    return;
+  }
+  dst->len = length;
+  dst->type = src->type;
+}
+
 poly_id_list *SlstUpdate(slst_item *item, poly_id_list *src, poly_id_list *dst, int dir) {
+  if (item->type == SLST_WIDE_CHANGE) {
+    SlstWideUpdate(item, src, dst, dir);
+    return dst;
+  }
   if (item->type & 1) {
     if (dir == 1)
       SlstDecodeForward(item, src, dst);

@@ -43,7 +43,6 @@ Generic
 - play as models from crash 2 and 3, read from the player's own disc images (the launcher extracts them like crash 1's), converted from their model, animation and texture formats into crash 1's at load
     - coco: crash 2 and 3, with her own animations
     - fake crash: crash 2 and 3 (not in crash 1's files)
-- increase render distance of custom levels. Maybe this comes with camera clamping. Define a rail for the camera, and then the geometry can be optimized for that rail
 - europe support
 - Jaws of Darkness's demo drifts from its recording: Crash dies 5 times in it
 - linux download downloads a windows version...

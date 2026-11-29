@@ -57,6 +57,39 @@ function copyRun(remove: NodeReader, add: NodeReader, at: number, sourceLength: 
   return run <= 0 ? 1 : run;
 }
 
+const SLST_WIDE_CHANGE = 3; // a custom level's wide change (src/pc/slst_wide.h)
+const SLST_WIDE_SINGLE = 0x8000;
+
+// a wide change's side starting at words[at]: its runs (a place and its ids), and where the next side starts
+function wideRuns(words: number[], at: number): { runs: { place: number; ids: number[] }[]; next: number } {
+  const runs = [];
+  let cursor = at + 1;
+  for (let k = 0; k < words[at]; k++) {
+    if (words[cursor] & SLST_WIDE_SINGLE) { // a run of one id: its place flagged, without a count
+      runs.push({ place: words[cursor] & ~SLST_WIDE_SINGLE, ids: [words[cursor + 1]] });
+      cursor += 2;
+      continue;
+    }
+    const count = words[cursor + 1];
+    runs.push({ place: words[cursor], ids: words.slice(cursor + 2, cursor + 2 + count) });
+    cursor += 2 + count;
+  }
+  return { runs, next: cursor };
+}
+
+// SlstWideApply in src/pc/slst_wide.c: one side's runs taken out, the other side's put in at their places
+function wideDecode(words: number[], source: number[], forward: boolean): number[] {
+  const removes = wideRuns(words, 0);
+  const adds = wideRuns(words, removes.next);
+  const [taken, put] = forward ? [removes.runs, adds.runs] : [adds.runs, removes.runs];
+  const takenPlaces = new Set(taken.flatMap(({ place, ids }) => ids.map((_, k) => place + k)));
+  const result = source.filter((_, place) => !takenPlaces.has(place));
+  for (const { place, ids } of put) {
+    result.splice(place, 0, ...ids);
+  }
+  return result;
+}
+
 // SlstUpdate on source (a list of poly ids): a full list is copied, a change
 // applied forward (SlstDecodeForward) or backward (SlstDecodeBackward). the
 // changes here have no swaps
@@ -64,6 +97,9 @@ export function slstDecode(item: Buffer, source: number[], forward: boolean): nu
   const { length, type, words } = slstWords(item);
   if (!(type & 1)) {
     return words;
+  }
+  if (type === SLST_WIDE_CHANGE) {
+    return wideDecode(words, source, forward);
   }
   const [split, swaps] = words;
   if (swaps !== length) {

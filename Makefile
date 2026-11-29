@@ -41,6 +41,7 @@ SRC =	src/ns.c \
 	src/pc/ride_game.c \
 	src/pc/borrow_game.c \
 	src/pc/standin_game.c \
+	src/pc/slst_wide.c \
 	src/pc/shadow_outline.c \
 	src/pc/shadow_outline_game.c \
 	src/pc/levelend.c \
@@ -64,6 +65,7 @@ SRC =	src/ns.c \
 	src/pc/gfx/tex.c \
 	src/pc/gfx/texcopy.c \
 	src/pc/gfx/uvmap.c \
+	src/pc/gfx/sheet.c \
 	src/pc/gfx/soft.c \
 	src/pc/gfx/gl.c \
 	src/pc/sound/util.c \
@@ -75,6 +77,8 @@ SRC =	src/ns.c \
 
 # test sources (run with utest.h), plus the game sources they test
 TEST_SRC = $(wildcard tests/*.c) \
+	src/pc/gfx/sheet.c \
+	src/pc/slst_wide.c \
 	src/pc/shadow_outline.c \
 	src/pc/preview.c \
 	src/pc/gfx/uvmap.c \

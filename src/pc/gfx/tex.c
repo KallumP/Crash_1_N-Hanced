@@ -26,6 +26,7 @@ typedef struct {
   uint8_t *data;
   rect2 rect;
   int invalid;
+  rect2 changed;  /* the part of it to upload when invalid: only what's new, as it's drawn from while uploading */
   int tpage_id;
   int texid;
 } tex_atlas;
@@ -48,6 +49,7 @@ typedef struct {
   eid_t tpage;
   int texid;
   int invalid;
+  rect2 changed;
   int region_count;
   texinfo regions[TEX_OUTFIT_ATLAS_REGIONS];
   uint32_t data[TEX_OUTFIT_ATLAS_WIDTH*TEX_OUTFIT_ATLAS_HEIGHT];
@@ -133,22 +135,45 @@ static void TexturesForgetOutfits() {
     outfit_atlases[i].region_count = 0;
 }
 
+/* rect, taken into changed (the part of an atlas to upload) */
+static void TextureChanged(rect2 *changed, int invalid, rect2 rect) {
+  int x2, y2;
+
+  if (!invalid) {
+    *changed = rect;
+    return;
+  }
+  x2 = max(changed->x + changed->w, rect.x + rect.w);
+  y2 = max(changed->y + changed->h, rect.y + rect.h);
+  changed->x = min(changed->x, rect.x);
+  changed->y = min(changed->y, rect.y);
+  changed->w = x2 - changed->x;
+  changed->h = y2 - changed->y;
+}
+
+/* the changed part of an atlas (width w), uploaded: copied out of the atlas's rows into one block */
+static void TextureUploadChanged(int texid, uint32_t *data, int w, rect2 changed) {
+  static uint32_t block[TEX_OUTFIT_ATLAS_WIDTH*TEX_OUTFIT_ATLAS_HEIGHT];
+  int y;
+
+  for (y=0;y<changed.h;y++)
+    memcpy(&block[y*changed.w], &data[(changed.y+y)*w + changed.x], changed.w*sizeof(uint32_t));
+  (*cache.subimage)(texid, changed, (uint8_t*)block);
+}
+
 static void TexturesUpdateOutfits() {
-  rect2 rect;
   int i;
 
-  rect.x = 0; rect.y = 0;
-  rect.w = TEX_OUTFIT_ATLAS_WIDTH; rect.h = TEX_OUTFIT_ATLAS_HEIGHT;
   for (i=0;i<TEX_OUTFIT_ATLAS_COUNT;i++) {
     if (!outfit_atlases[i].invalid) { continue; }
-    (*cache.subimage)(outfit_atlases[i].texid, rect, (uint8_t*)outfit_atlases[i].data);
+    TextureUploadChanged(outfit_atlases[i].texid, outfit_atlases[i].data, TEX_OUTFIT_ATLAS_WIDTH,
+      outfit_atlases[i].changed);
     outfit_atlases[i].invalid = 0;
   }
 }
 
 void TexturesUpdate() {
   tex_atlas *atlas;
-  rect2 rect;
   int i;
 
   for (i=0;i<TEX_TPAGE_COUNT;i++) {
@@ -162,8 +187,7 @@ void TexturesUpdate() {
   for (i=0;i<TEX_TPAGE_COUNT*6;i++) {
     atlas = &cache.atlases[i];
     if (atlas->invalid) {
-      rect.x=0;rect.y=0;rect.dim=atlas->rect.dim;
-      (*cache.subimage)(atlas->texid, rect, atlas->data);
+      TextureUploadChanged(atlas->texid, (uint32_t*)atlas->data, atlas->rect.w, atlas->changed);
       atlas->invalid = 0;
     }
   }
@@ -229,6 +253,7 @@ static int TextureData(tpage *tpage, rect2 rect, pnt2 clut,
   data = atlas->data;
   TextureCopy((uint8_t*)tpage, data, 0, 0, &rect, &rect.loc,
     &clut, 1, color_mode, semi_trans);
+  TextureChanged(&atlas->changed, atlas->invalid, rect);
   atlas->invalid = 1;
   return atlas->texid;
 }
@@ -345,6 +370,7 @@ static void TextureCopyToOutfitAtlas(tex_outfit_atlas *atlas, tpage *page, texin
   dim.h = TEX_OUTFIT_ATLAS_HEIGHT;
   TextureCopy((uint8_t*)page, (uint8_t*)atlas->data, &dim, &dim, &rect, &rect.loc,
     recolored_palette, 2 /* a palette given */, 0 /* 16-colour */, texinfo->semi_trans);
+  TextureChanged(&atlas->changed, atlas->invalid, rect);
   atlas->invalid = 1;
 }
 
