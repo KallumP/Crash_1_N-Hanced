@@ -19,6 +19,7 @@
 #define PREVIEW_TURN_MS      8000 /* a full turn */
 #define PREVIEW_PAGE_HEIGHT  128
 #define PREVIEW_FULL_TURN    0x1000
+#define CODE_ANIMS_ITEM      5   /* an object's code entry's animations, its sprites among them */
 #define RESET_RENDER_STATE   ((ImDrawCallback)(-1)) /* imgui.h's ImDrawCallback_ResetRenderState, which cimgui.h hasn't */
 
 static const char name_letters[] = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_!";
@@ -35,6 +36,8 @@ static struct {
   uint8_t *pages;
   size_t size;
   entry *anim;           /* the picked animation */
+  entry *code;           /* a sprite's object code */
+  gool_sprite_anim *sprite; /* the sprite, in code */
   entry *run[STANDIN_RUN_MAX];
   int firsts[STANDIN_RUN_MAX], steps[STANDIN_RUN_MAX], counts[STANDIN_RUN_MAX];
   int length;            /* the idle's animations, 0 for a model that stands still */
@@ -99,6 +102,7 @@ void ForgetModelPreview(void) {
   for (i=0;i<preview.model_count;i++)
     free(preview.models[i]);
   free(preview.anim);
+  free(preview.code);
   free(preview.pages);
   free(preview.tris);
   memset(&preview, 0, sizeof(preview));
@@ -121,15 +125,28 @@ static void ReadIdle(void) {
   }
 }
 
+/* a sprite: one of its object's animations */
+static int ReadSprite(const player_model *model) {
+  entry *code;
+
+  if (!(code = Borrowed(NameToEid(model->anim)))) { return 0; }
+  preview.code = code;
+  if (code->item_count <= CODE_ANIMS_ITEM) { return 0; }
+  preview.sprite = StandInSpriteAnim(code->items[CODE_ANIMS_ITEM],
+    code->item_offsets[CODE_ANIMS_ITEM+1] - code->item_offsets[CODE_ANIMS_ITEM], model->sprite);
+  return preview.sprite && preview.sprite->length;
+}
+
 static int Read(const char *repo, const player_model *model) {
   char nsd[PATH_MAX_LEN], nsf[PATH_MAX_LEN], name[32];
 
-  if (StandInIsCrash(model) || model->sprite != STANDIN_NO_SPRITE) { return 0; }
+  if (StandInIsCrash(model)) { return 0; }
   SDL_snprintf(name, sizeof(name), "streams/s%07x.nsd", model->lid);
   JoinPath(nsd, sizeof(nsd), repo, name);
   SDL_snprintf(name, sizeof(name), "streams/s%07x.nsf", model->lid);
   JoinPath(nsf, sizeof(nsf), repo, name);
   if (!(preview.pages = BorrowReadLevelPages(nsd, nsf, &preview.size))) { return 0; }
+  if (model->sprite != STANDIN_NO_SPRITE) { return ReadSprite(model); }
   if (!(preview.anim = Borrowed(NameToEid(model->anim)))) { return 0; }
   if (!Animation(preview.anim) || !preview.anim->item_count) { return 0; }
   EidToName(FrameOf(preview.anim, 0)->tgeo, preview.model);
@@ -165,11 +182,27 @@ static svtx_frame *ShownFrame(entry **anim) {
   return FrameOf(preview.run[step], preview.firsts[step] + preview.steps[step]*at);
 }
 
+/* a sprite's frame, a frame each game frame, as the game plays it */
+static int SpriteTriangles(void) {
+  int frame;
+
+  if (preview.tri_room < 2) {
+    free(preview.tris);
+    preview.tris = (preview_tri*)malloc(2 * sizeof(preview_tri));
+    preview.tri_room = preview.tris ? 2 : 0;
+  }
+  if (!preview.tri_room) { return 0; }
+  frame = (int)(SDL_GetTicks() / PREVIEW_FRAME_MS % preview.sprite->length);
+  preview.tri_count = PreviewSprite(&preview.sprite->texinfos[frame], preview.sprite->tpage, preview.tris);
+  return 1;
+}
+
 static int Triangulate(void) {
   entry *model, *anim;
   tgeo_header *header;
   svtx_frame *frame;
 
+  if (preview.sprite) { return SpriteTriangles(); }
   frame = ShownFrame(&anim);
   if (!(model = ModelOf(frame->tgeo))) { return 0; }
   header = (tgeo_header*)model->items[0];
@@ -260,7 +293,7 @@ static void EndDrawing(void) {
   glDisable(GL_DEPTH_TEST);
 }
 
-static void DrawTriangle(const preview_tri *tri, uint32_t turn) {
+static void DrawTriangle(const preview_tri *tri, uint32_t turn, uint32_t lean) {
   page_texture *texture;
   float at[3];
   int k;
@@ -277,20 +310,22 @@ static void DrawTriangle(const preview_tri *tri, uint32_t turn) {
     if (texture)
       glTexCoord2f(tri->uv[k][0] / texture->width, tri->uv[k][1] / PREVIEW_PAGE_HEIGHT);
     glColor4ub(tri->rgb[k][0], tri->rgb[k][1], tri->rgb[k][2], 255);
-    PreviewViewPoint(&preview.view, tri->pos[k], turn, PREVIEW_LEAN, at);
+    PreviewViewPoint(&preview.view, tri->pos[k], turn, lean, at);
     glVertex3f(at[0], at[1], at[2]);
   }
   glEnd();
 }
 
 static void DrawCallback(const ImDrawList *list, const ImDrawCmd *cmd) {
-  uint32_t turn;
+  uint32_t turn, lean;
   int i;
 
   turn = (uint32_t)((uint64_t)SDL_GetTicks() * PREVIEW_FULL_TURN / PREVIEW_TURN_MS) + StandInModelTurn(preview.model);
+  lean = PREVIEW_LEAN;
+  if (preview.sprite) { turn = lean = 0; } /* a sprite faces the camera */
   BeginDrawing();
   for (i=0;i<preview.tri_count;i++)
-    DrawTriangle(&preview.tris[i], turn);
+    DrawTriangle(&preview.tris[i], turn, lean);
   EndDrawing();
 }
 
@@ -311,7 +346,7 @@ void DrawModelPreview(const char *repo, const player_model *model, float height)
   preview.extent.x = room.x;
   preview.extent.y = height;
   igDummy(preview.extent);
-  if (!preview.anim || !Triangulate()) { return; }
+  if ((!preview.anim && !preview.sprite) || !Triangulate()) { return; }
   list = igGetWindowDrawList();
   ImDrawList_AddCallback(list, DrawCallback, 0);
   ImDrawList_AddCallback(list, RESET_RENDER_STATE, 0);

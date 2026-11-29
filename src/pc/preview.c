@@ -101,8 +101,42 @@ int PreviewTriangles(const tgeo_header *header, const tgeo_polygon *polys, const
   return count;
 }
 
+static void SpriteCorner(const texinfo2 *info, int corner, float x, float y, float half_w, float half_h,
+  preview_tri *tri, int k) {
+  const vec28 *at;
+
+  at = &uv_map[info->uv_idx][corner];
+  tri->uv[k][0] = x + at->x;
+  tri->uv[k][1] = y + at->y;
+  tri->pos[k][0] = at->x - half_w;
+  tri->pos[k][1] = half_h - at->y;
+  tri->rgb[k][0] = info->r;
+  tri->rgb[k][1] = info->g;
+  tri->rgb[k][2] = info->b;
+}
+
+/* a sprite's frame as a square of its texture region, in two triangles: its middle at 0, its top up, a pixel a unit */
 int PreviewSprite(const texinfo2 *info, eid_t tpage, preview_tri tris[2]) {
-  return 0;
+  static const int halves[2][3] = { { 0, 1, 2 }, { 1, 3, 2 } }; /* top left, top right, bottom left; then bottom right */
+  float x, y, half_w, half_h;
+  int i, k;
+
+  x = (float)((info->segment*32 + info->offs_x) * (2 << (2 - info->color_mode)));
+  y = (float)(info->offs_y * 4);
+  half_w = uv_map[info->uv_idx][3].x / 2.0f;
+  half_h = uv_map[info->uv_idx][3].y / 2.0f;
+  for (i=0;i<2;i++) {
+    memset(&tris[i], 0, sizeof(tris[i]));
+    for (k=0;k<3;k++)
+      SpriteCorner(info, halves[i][k], x, y, half_w, half_h, &tris[i], k);
+    tris[i].textured = 1;
+    tris[i].page.tpage = tpage;
+    tris[i].page.color_mode = info->color_mode;
+    tris[i].page.clut_x = info->clut_x;
+    tris[i].page.clut_y = info->clut_y;
+    tris[i].page.semi_trans = info->semi_trans;
+  }
+  return 2;
 }
 
 /* the middle of the triangles' corners (the middle of their bounds) and the biggest of their sides */
