@@ -176,11 +176,11 @@ UTEST(settings, spin_ledge_jump_is_on_by_default) {
   ASSERT_EQ(1, s.spin_ledge_jump);
 }
 
-UTEST(settings, shadow_outline_is_off_by_default) {
+UTEST(settings, shadow_outline_is_on_by_default) {
   pc_settings s;
 
   SettingsReset(&s);
-  ASSERT_EQ(0, s.shadow_outline);
+  ASSERT_EQ(1, s.shadow_outline);
 }
 
 UTEST(settings, one_player_by_default) {
