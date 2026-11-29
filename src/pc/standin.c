@@ -511,6 +511,8 @@ static const character_moves characters[] = {
   { "Tu19G", { { "Tu19V" }, { "Tu19V" }, { 0 }, { 0 }, { "Tu29V" }, { "Tu59V" } } },
   /* the monkey: it knuckles about, hops to jump, and flings its arms out to spin */
   { "Mo1fG", { { "Mo2fV" }, { "Mo2fV" }, { "Mo1fV" }, { 0 }, { "Mo3fV" } } },
+  /* the warthog: it gallops, and rears up to spin */
+  { "WartG", { { "WarRV:0-0" }, { "WarRV" }, { 0 }, { 0 }, { "WarHV" } } },
   { "Che1G", {
     { "ChA2V", "ChA4V", "ChA3V" }, { "ChI5V" }, { 0 }, { 0 }, { "ChH3V" } } },
   { "BM1rG", { /* mutant n. brio: he runs; otherwise he stands upright (BM8rV's start: the others bend him over) */

@@ -1297,4 +1297,8 @@ UTEST(standin, the_monkey_knuckles_about_hops_to_jump_and_flings_its_arms_out_to
 
 UTEST(standin, the_monkey_is_kept_above_the_floor_as_its_hop_dips_lower) {
   ASSERT_TRUE(StandInKeptAboveFloor("Mo1fG"));
+UTEST(standin, the_warthog_gallops_and_rears_up_to_spin) {
+  ASSERT_STREQ("WarRV:0-0", StandInCharacterAnim("WartG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("WarRV", StandInCharacterAnim("WartG", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("WarHV", StandInCharacterAnim("WartG", STANDIN_MOVE_SPIN, 0));
 }
