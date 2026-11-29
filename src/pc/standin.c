@@ -447,8 +447,10 @@ static const character_moves characters[] = {
   { "KS1xG", { /* koala kong */
     { "KS1xV", "KS2xV", "KS3xV", "KS4xV", "KS5xV", "KS6xV", "KS7xV", "KS8xV" }, /* his fight's opening */
     { "KH1xV" }, { "KS3xV" }, { "KS3xV" }, { "KS6xV" }, { "KS3xV" } } },
-  { "Che1G", { /* papu papu: his fight's staff slams, then his walk and spin from his other models; still otherwise */
-    { "ChA1V", "ChA2V", "ChA4V", "ChA3V" }, { "ChI5V" }, { 0 }, { 0 }, { "ChH3V" } } },
+  /* papu papu: his fight's staff slams (not ChA1V, their lead-in from rest: ChA3V ends where it does, so the loop
+     replayed it), then his walk and spin from his other models; still otherwise */
+  { "Che1G", {
+    { "ChA2V", "ChA4V", "ChA3V" }, { "ChI5V" }, { 0 }, { 0 }, { "ChH3V" } } },
   { "BM1rG", { /* mutant n. brio: he runs; otherwise he stands upright (BM8rV's start: the others bend him over) */
     { "BM8rV:0-0" }, { "BM7rV" }, { "BM8rV:0-0" }, { "BM8rV:0-0" }, { "BM8rV:0-0" }, { "BM8rV:0-0" } } },
   { "BS1rG", { /* n. brio: his idle is his fight's opening; his other moves are still */
@@ -508,6 +510,7 @@ static const model_size model_sizes[] = {
   { "BM1rG", 60 }, /* mutant n. brio: 2.5 times crash's height */
   { "Pin1G", 70 }, /* pinstripe: 1.8 times crash's height */
   { "CS1BG", 85 }, /* cortex, in his bonus rounds: his head and hover pod */
+  { "Che1G", 70 }, /* papu papu: 1.8 times crash's height, and broad */
 };
 
 /* the size a model is drawn at, as a percentage of its own */
