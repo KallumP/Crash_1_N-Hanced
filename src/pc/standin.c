@@ -600,8 +600,9 @@ static const character_moves characters[] = {
   { "Mo1fG", { { "Mo2fV" }, { "Mo2fV" }, { "Mo1fV" }, { 0 }, { "Mo3fV" } } },
   /* the warthog: it gallops, and rears up to spin */
   { "WartG", { { "WarRV:0-0" }, { "WarRV" }, { 0 }, { 0 }, { "WarHV" } } },
-  /* the lizard: it crouches, and leaps along; its jump the leap's time in the air */
-  { "LizgG", { { "LizgV:0-0" }, { "LizgV" }, { "LizgV:10-30" } } },
+  /* the lizard: it crouches, scuttles with its leap's frames on the ground (forward and back, without a seam), and
+     leaps to jump, its jump the leap's time in the air */
+  { "LizgG", { { "LizgV:0-0" }, { "LizgV:40-52", "LizgV:0-8", "LizgV:8-0", "LizgV:52-40" }, { "LizgV:10-30" } } },
   /* the spider: it wiggles its legs, standing and walking */
   { "Sp1sG", { { "Sp1sV" }, { "Sp1sV" } } },
   /* the venus flytrap: it sways, standing and gliding, and lunges to bite to spin */
