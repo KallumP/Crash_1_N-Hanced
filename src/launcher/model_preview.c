@@ -81,6 +81,10 @@ static entry *Borrowed(eid_t eid) {
   return en;
 }
 
+static int Animation(const entry *en) {
+  return en->type == STANDIN_ANIM_TYPE || en->type == STANDIN_COLOURED_ANIM_TYPE;
+}
+
 static svtx_frame *FrameOf(entry *anim, int idx) {
   return (svtx_frame*)anim->items[idx];
 }
@@ -110,7 +114,7 @@ static void ReadIdle(void) {
   for (step=0;step<STANDIN_RUN_MAX && (anim = StandInCharacterAnim(preview.model, STANDIN_MOVE_IDLE, step));step++) {
     StandInAnimName(anim, name);
     if (!(en = Borrowed(NameToEid(name)))) { continue; }
-    if (en->type != STANDIN_ANIM_TYPE) { free(en); continue; }
+    if (!Animation(en)) { free(en); continue; }
     preview.counts[preview.length] = StandInAnimFrames(anim, en->item_count, &preview.firsts[preview.length],
       &preview.steps[preview.length]);
     preview.run[preview.length++] = en;
@@ -127,7 +131,7 @@ static int Read(const char *repo, const player_model *model) {
   JoinPath(nsf, sizeof(nsf), repo, name);
   if (!(preview.pages = BorrowReadLevelPages(nsd, nsf, &preview.size))) { return 0; }
   if (!(preview.anim = Borrowed(NameToEid(model->anim)))) { return 0; }
-  if (preview.anim->type != STANDIN_ANIM_TYPE || !preview.anim->item_count) { return 0; }
+  if (!Animation(preview.anim) || !preview.anim->item_count) { return 0; }
   EidToName(FrameOf(preview.anim, 0)->tgeo, preview.model);
   ReadIdle();
   return 1;
@@ -145,21 +149,28 @@ static entry *ModelOf(eid_t eid) {
   return preview.models[preview.model_count++];
 }
 
-/* the frame shown now: its idle's, played at its pace as the game plays an idle; else the picked one's first */
-static svtx_frame *ShownFrame(void) {
+/* the frame shown now, and its animation: its idle's, played at its pace as the game plays an idle; else the picked
+   one's first */
+static svtx_frame *ShownFrame(entry **anim) {
   uint32_t frames;
   int at, step;
 
-  if (!preview.length) { return FrameOf(preview.anim, 0); }
+  if (!preview.length) {
+    *anim = preview.anim;
+    return FrameOf(preview.anim, 0);
+  }
   frames = SDL_GetTicks() / PREVIEW_FRAME_MS / StandInModelPace(preview.model);
   at = StandInMoveFrame(STANDIN_MOVE_IDLE, 0, 1, preview.counts, preview.length, frames, &step);
+  *anim = preview.run[step];
   return FrameOf(preview.run[step], preview.firsts[step] + preview.steps[step]*at);
 }
 
-static int Triangulate(svtx_frame *frame) {
-  entry *model;
+static int Triangulate(void) {
+  entry *model, *anim;
   tgeo_header *header;
+  svtx_frame *frame;
 
+  frame = ShownFrame(&anim);
   if (!(model = ModelOf(frame->tgeo))) { return 0; }
   header = (tgeo_header*)model->items[0];
   if ((int)header->poly_count > preview.tri_room) {
@@ -167,7 +178,8 @@ static int Triangulate(svtx_frame *frame) {
     preview.tris = (preview_tri*)malloc(header->poly_count * sizeof(preview_tri));
     preview.tri_room = preview.tris ? (int)header->poly_count : 0;
   }
-  preview.tri_count = PreviewTriangles(header, (tgeo_polygon*)model->items[1], frame, 0, preview.tris,
+  preview.tri_count = PreviewTriangles(header, (tgeo_polygon*)model->items[1], frame,
+    anim->type == STANDIN_COLOURED_ANIM_TYPE, preview.tris,
     preview.tri_room);
   return preview.tri_count > 0;
 }
@@ -292,14 +304,14 @@ void DrawModelPreview(const char *repo, const player_model *model, float height)
     preview.read = 1;
     preview.shown = *model;
     if (!Read(repo, model)) { ForgetModelPreview(); preview.read = 1; preview.shown = *model; }
-    else if (Triangulate(ShownFrame())) { preview.view = PreviewFit(preview.tris, preview.tri_count); }
+    else if (Triangulate()) { preview.view = PreviewFit(preview.tris, preview.tri_count); }
   }
   igGetContentRegionAvail(&room);
   igGetCursorScreenPos(&preview.at);
   preview.extent.x = room.x;
   preview.extent.y = height;
   igDummy(preview.extent);
-  if (!preview.anim || !Triangulate(ShownFrame())) { return; }
+  if (!preview.anim || !Triangulate()) { return; }
   list = igGetWindowDrawList();
   ImDrawList_AddCallback(list, DrawCallback, 0);
   ImDrawList_AddCallback(list, RESET_RENDER_STATE, 0);

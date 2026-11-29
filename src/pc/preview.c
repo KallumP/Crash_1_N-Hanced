@@ -4,6 +4,7 @@
 #include <SDL2/SDL.h>
 #include "preview.h"
 #include "gfx/uvmap.h"
+#include "formats/cvtx.h"
 
 #define PREVIEW_AMBIENT 0.6f /* the share of a lit polygon's colour it has facing away from the light */
 
@@ -40,7 +41,27 @@ static void PageCorners(const tgeo_texinfo *info, preview_tri *tri) {
   tri->page.semi_trans = info->semi_trans;
 }
 
-static void Triangle(const tgeo_header *header, const tgeo_polygon *poly, const svtx_frame *frame, preview_tri *tri) {
+/* a coloured vertex's colour tinted by its polygon's, as the game's SwTransformCvtx tints it: a tint up to 127 a share
+   of the colour, one below 0 a share of white */
+static uint8_t Tinted(int8_t tint, uint8_t colour) {
+  int t;
+
+  t = tint;
+  if (t >= 0) { return (uint8_t)(t * colour / 128); }
+  return (uint8_t)SDL_min(((128 + t) * 255 + (-t - 1) * colour) / 128, 255);
+}
+
+static void Coloured(const tgeo_texinfo *info, const svtx_vertex *corner, uint8_t rgb[3]) {
+  const cvtx_vertex *v;
+
+  v = (const cvtx_vertex*)corner;
+  rgb[0] = Tinted(info->t1, v->r);
+  rgb[1] = Tinted(info->t2, v->g);
+  rgb[2] = Tinted(info->t3, v->b);
+}
+
+static void Triangle(const tgeo_header *header, const tgeo_polygon *poly, const svtx_frame *frame, int coloured,
+  preview_tri *tri) {
   const tgeo_texinfo *info;
   const svtx_vertex *corners[3];
   float shade;
@@ -55,6 +76,10 @@ static void Triangle(const tgeo_header *header, const tgeo_polygon *poly, const 
     tri->pos[k][0] = (float)(frame->x - 128 + corners[k]->x);
     tri->pos[k][1] = (float)(frame->y - 128 + corners[k]->y);
     tri->pos[k][2] = (float)(frame->z - 128 + corners[k]->z);
+    if (coloured) {
+      Coloured(info, corners[k], tri->rgb[k]);
+      continue;
+    }
     shade = poly->is_flat_shaded ? 1 : Lit(corners[k]);
     tri->rgb[k][0] = (uint8_t)(info->r * shade + 0.5f);
     tri->rgb[k][1] = (uint8_t)(info->g * shade + 0.5f);
@@ -64,14 +89,15 @@ static void Triangle(const tgeo_header *header, const tgeo_polygon *poly, const 
   if (tri->textured) { PageCorners(info, tri); }
 }
 
-/* a frame of a model as up to most triangles, one a polygon; how many */
+/* a frame of a model as up to most triangles, one a polygon; how many. a coloured frame (of a coloured animation:
+   the gems) has colours where a frame has normals */
 int PreviewTriangles(const tgeo_header *header, const tgeo_polygon *polys, const svtx_frame *frame,
   int coloured, preview_tri *tris, int most) {
   int i, count;
 
   count = (int)header->poly_count < most ? (int)header->poly_count : most;
   for (i=0;i<count;i++)
-    Triangle(header, &polys[i], frame, &tris[i]);
+    Triangle(header, &polys[i], frame, coloured, &tris[i]);
   return count;
 }
 
