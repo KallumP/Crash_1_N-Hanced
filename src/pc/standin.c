@@ -421,6 +421,10 @@ int32_t StandInSpriteFloatY(const char *code) {
   return 0;
 }
 
+uint32_t StandInSpinTurn(const char *model, uint32_t frame) {
+  return 0;
+}
+
 /* how far a model is bobbed up (or down) frame frames in, in world units */
 int32_t StandInBobY(const char *model, uint32_t frame) {
   double height;
