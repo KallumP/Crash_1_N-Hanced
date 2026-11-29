@@ -513,6 +513,8 @@ static const character_moves characters[] = {
   { "Mo1fG", { { "Mo2fV" }, { "Mo2fV" }, { "Mo1fV" }, { 0 }, { "Mo3fV" } } },
   /* the warthog: it gallops, and rears up to spin */
   { "WartG", { { "WarRV:0-0" }, { "WarRV" }, { 0 }, { 0 }, { "WarHV" } } },
+  /* the lizard: it crouches, and leaps along; its jump the leap's time in the air */
+  { "LizgG", { { "LizgV:0-0" }, { "LizgV" }, { "LizgV:10-30" } } },
   { "Che1G", {
     { "ChA2V", "ChA4V", "ChA3V" }, { "ChI5V" }, { 0 }, { 0 }, { "ChH3V" } } },
   { "BM1rG", { /* mutant n. brio: he runs; otherwise he stands upright (BM8rV's start: the others bend him over) */
