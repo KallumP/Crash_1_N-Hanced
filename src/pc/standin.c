@@ -615,6 +615,7 @@ static const character_moves characters[] = {
   /* the robots: the spiked one turns its spikes, the other plays its loop, standing and moving */
   { "PRE1G", { { "PREAV" }, { "PREAV" } } },
   { "PRS1G", { { "PRSSV" }, { "PRSSV" } } },
+  { "Psr5G", { { "Psr5V" }, { "Psr5V" } } }, /* the camera robot */
   /* the river plant: it sways open, standing and moving, and snaps shut and opens to spin */
   { "RV1fG", { { "RV1fV" }, { "RV1fV" }, { 0 }, { 0 }, { "RV2fV", "RV4fV" } } },
   /* crates: each loops its own animation whatever crash does (the bounce, arrow and iron ! ones; the tnt crate's

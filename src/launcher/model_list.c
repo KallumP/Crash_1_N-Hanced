@@ -38,6 +38,7 @@ const model_choice model_list[] = {
   { ENEMIES,    "Bat",                  "Ba1sV@1c" },
   { ENEMIES,    "Spiked robot",         "PREAV@03" },
   { ENEMIES,    "Robot",                "PRSSV@03" },
+  { ENEMIES,    "Camera robot",         "Psr5V@05" },
   { ENEMIES,    "River plant",          "RV1fV@0f" },
   { CRATES,     "Crate",                "BN10V@03" },
   { CRATES,     "? crate",              "Bp10V@03" },
