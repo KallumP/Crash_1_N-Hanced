@@ -700,8 +700,8 @@ static void DrawShown(stand_in *s, entry *crash_anim, int crash_frame, void *ot,
     return;
   }
   anim = ShownAnim(s, crash_anim, crash_frame, &frame);
-  up = StandInBobY(NSEIDToString(s->model->eid), frames_elapsed) + s->lift;
-  spin = StandInSpin(NSEIDToString(s->model->eid), frames_elapsed);
+  up = StandInBobY(NSEIDToString(s->model->eid), frames_elapsed, 0) + s->lift;
+  spin = StandInSpin(NSEIDToString(s->model->eid), frames_elapsed, 0);
   obj->trans.y += up;
   obj->rot.x += spin.round; /* its heading */
   obj->rot.y += spin.over;  /* its pitch */

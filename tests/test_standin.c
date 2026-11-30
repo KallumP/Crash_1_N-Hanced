@@ -1461,18 +1461,18 @@ UTEST(standin, the_spiked_robot_floats_50_percent_of_crashs_height_above_the_flo
 }
 
 UTEST(standin, the_spiked_robot_bobs_8_percent_of_crashs_height_up_and_down) {
-  ASSERT_EQ(0, StandInBobY("PRE1G", 0));
-  ASSERT_EQ(15648, StandInBobY("PRE1G", STANDIN_BOB_FRAMES/4)); /* 163 * 4800 / 4 world units, crash's height */
-  ASSERT_EQ(-15648, StandInBobY("PRE1G", 3*STANDIN_BOB_FRAMES/4));
+  ASSERT_EQ(0, StandInBobY("PRE1G", 0, 0));
+  ASSERT_EQ(15648, StandInBobY("PRE1G", STANDIN_BOB_FRAMES/4, 0)); /* 163 * 4800 / 4 world units, crash's height */
+  ASSERT_EQ(-15648, StandInBobY("PRE1G", 3*STANDIN_BOB_FRAMES/4, 0));
 }
 
 UTEST(standin, a_model_that_doesnt_bob_keeps_still) {
-  ASSERT_EQ(0, StandInBobY("Che1G", STANDIN_BOB_FRAMES/4));
+  ASSERT_EQ(0, StandInBobY("Che1G", STANDIN_BOB_FRAMES/4, 0));
 }
 
 UTEST(standin, aku_aku_bobs_up_and_down_as_the_spiked_robot_does) {
-  ASSERT_EQ(StandInBobY("PRE1G", STANDIN_BOB_FRAMES/4), StandInBobY("WD10G", STANDIN_BOB_FRAMES/4));
-  ASSERT_EQ(StandInBobY("PRE1G", 3*STANDIN_BOB_FRAMES/4), StandInBobY("WD10G", 3*STANDIN_BOB_FRAMES/4));
+  ASSERT_EQ(StandInBobY("PRE1G", STANDIN_BOB_FRAMES/4, 0), StandInBobY("WD10G", STANDIN_BOB_FRAMES/4, 0));
+  ASSERT_EQ(StandInBobY("PRE1G", 3*STANDIN_BOB_FRAMES/4, 0), StandInBobY("WD10G", 3*STANDIN_BOB_FRAMES/4, 0));
 }
 
 UTEST(standin, the_spit_roast_hog_is_centred_over_crash_by_its_standing_pose) {
@@ -1539,25 +1539,25 @@ UTEST(standin, the_camera_robot_plays_its_animation_standing_and_moving) {
 UTEST(standin, the_camera_robot_turns_round_about_once_a_second) {
   standin_spin spin;
 
-  spin = StandInSpin("Psr5G", STANDIN_SPIN_FRAMES/4);
+  spin = StandInSpin("Psr5G", STANDIN_SPIN_FRAMES/4, 0);
   ASSERT_EQ(0x400, spin.round); /* a quarter turn */
-  ASSERT_EQ(0, StandInSpin("Psr5G", STANDIN_SPIN_FRAMES).round);
+  ASSERT_EQ(0, StandInSpin("Psr5G", STANDIN_SPIN_FRAMES, 0).round);
 }
 
 UTEST(standin, the_camera_robot_tumbles_end_over_end_as_it_turns_round) {
-  ASSERT_EQ(0x400, StandInSpin("Psr5G", STANDIN_TUMBLE_FRAMES/4).over);
-  ASSERT_EQ(0, StandInSpin("Psr5G", STANDIN_TUMBLE_FRAMES).over);
+  ASSERT_EQ(0x400, StandInSpin("Psr5G", STANDIN_TUMBLE_FRAMES/4, 0).over);
+  ASSERT_EQ(0, StandInSpin("Psr5G", STANDIN_TUMBLE_FRAMES, 0).over);
 }
 
 UTEST(standin, the_camera_robot_rolls_too_as_it_turns_and_tumbles) {
-  ASSERT_EQ(0x400, StandInSpin("Psr5G", STANDIN_ROLL_FRAMES/4).roll);
-  ASSERT_EQ(0, StandInSpin("Psr5G", STANDIN_ROLL_FRAMES).roll);
+  ASSERT_EQ(0x400, StandInSpin("Psr5G", STANDIN_ROLL_FRAMES/4, 0).roll);
+  ASSERT_EQ(0, StandInSpin("Psr5G", STANDIN_ROLL_FRAMES, 0).roll);
 }
 
 UTEST(standin, a_model_that_doesnt_spin_faces_the_way_crash_does) {
   standin_spin spin;
 
-  spin = StandInSpin("PRE1G", STANDIN_SPIN_FRAMES/4);
+  spin = StandInSpin("PRE1G", STANDIN_SPIN_FRAMES/4, 0);
   ASSERT_EQ(0, spin.round);
   ASSERT_EQ(0, spin.over);
 }
@@ -1578,4 +1578,14 @@ UTEST(standin, the_hog_levels_show_crash_whatever_a_player_is) {
 
 UTEST(standin, other_levels_show_players_models) {
   ASSERT_TRUE(StandInLevelShowsModels(LID_NSANITYBEACH));
+}
+
+UTEST(standin, a_spin_part_way_through_a_frame_is_part_way_to_the_next) {
+  ASSERT_GT(StandInSpin("Psr5G", 0, STANDIN_PART_ONE/2).round, StandInSpin("Psr5G", 0, 0).round);
+  ASSERT_LT(StandInSpin("Psr5G", 0, STANDIN_PART_ONE/2).round, StandInSpin("Psr5G", 1, 0).round);
+}
+
+UTEST(standin, a_bob_part_way_through_a_frame_is_part_way_to_the_next) {
+  ASSERT_GT(StandInBobY("PRE1G", 0, STANDIN_PART_ONE/2), StandInBobY("PRE1G", 0, 0));
+  ASSERT_LT(StandInBobY("PRE1G", 0, STANDIN_PART_ONE/2), StandInBobY("PRE1G", 1, 0));
 }

@@ -445,7 +445,7 @@ int StandInSpins(const char *model) {
 }
 
 /* how far round, over and side over side a model is turned frame frames in */
-standin_spin StandInSpin(const char *model, uint32_t frame) {
+standin_spin StandInSpin(const char *model, uint32_t frame, int32_t part) {
   standin_spin spin;
 
   spin.round = spin.over = spin.roll = 0;
@@ -482,7 +482,7 @@ int32_t StandInSpinLiftY(int32_t half_height, int32_t model_scale) {
 }
 
 /* how far a model is bobbed up (or down) frame frames in, in world units */
-int32_t StandInBobY(const char *model, uint32_t frame) {
+int32_t StandInBobY(const char *model, uint32_t frame, int32_t part) {
   double height;
   size_t i;
 
