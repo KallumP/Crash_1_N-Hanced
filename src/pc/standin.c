@@ -377,60 +377,128 @@ int32_t StandInAboveFloorY(const svtx_frame *frame, const svtx_frame *standing) 
   return lowest < feet ? frame->y + feet - lowest : frame->y;
 }
 
-/* characters whose frames are each kept above the floor: ripper roo's idle stretches his feet 70 below where it
-   starts. not every character: koala kong's run swings an arm below his feet, so lifting it bobbed him */
-static const char *kept_above_floor[] = {
-  "RS1nG",
-  "Na1iG", /* the shield native's walk dips 9 */
-  "SlimG", /* the gunman: raising his guns sits him 23 lower */
-  "Cr19G", /* the crab: raising its claws sits it 39 lower */
-  "Tu19G", /* the turtle: its flip dips 15 lower */
-  "Mo1fG", /* the monkey: its hop dips 46 lower */
-};
+#define KEPT_ABOVE_FLOOR 1 /* each frame kept above the floor, not just its standing pose */
+#define SPINS            2 /* turns round, tumbles and rolls as it's drawn (StandInSpin) */
+#define CENTRED          4 /* drawn to one side of its middle, so moved over crash (StandInCentreShift) */
+#define OWN_MODEL        8 /* drawn with its own model, not retargeted onto a chosen one's mesh */
 
-/* models floating above the floor (or sunk, below 0), by a percentage of crash's height: aku aku by crash's head,
-   the fliers, and the pickups, as they float in the levels */
+/* everything a model is drawn with, beyond its own model: 0 for anything that's as it is */
 typedef struct {
-  const char *model;
-  int percent;
-} model_float;
+  const char *model;  /* or a sprite's object's code */
+  const char *moves[STANDIN_MOVE_COUNT][STANDIN_RUN_MAX]; /* each move's animations, played in turn */
+  int size;           /* a percentage of its own; 0 for 100 */
+  int pace;           /* game frames to each frame of its animations; 0 for 1 */
+  uint32_t turn;      /* how far round it's turned to face the way crash does */
+  int float_percent;  /* of crash's height above the floor (below 0, sunk) */
+  int bob_percent;    /* of crash's height, up and down as it floats */
+  int flags;
+} model_profile;
 
-static const model_float model_floats[] = {
-  { "WD10G", 55 },
-  { "JuB9G", 60 }, /* the butterfly */
-  { "Ba1sG", 40 }, { "Ba1wG", 40 }, /* the bats */
-  { "Gc10G", 40 }, { "Ge10G", 40 }, { "Ge20G", 40 }, { "Ge30G", 40 }, { "Ge40G", 40 }, { "Ge50G", 40 },
-  { "Ge60G", 40 }, { "Gk10G", 40 }, /* the gems and the key */
-  { "PRE1G", 50 }, /* the spiked robot, which bobs too */
-  { "KS1xG", -10 }, /* koala kong, sunk: by his standing pose alone, his feet stopped above crash's shadow */
+#define IDLE(...)  [STANDIN_MOVE_IDLE] = { __VA_ARGS__ }
+#define RUN(...)   [STANDIN_MOVE_RUN] = { __VA_ARGS__ }
+#define JUMP(...)  [STANDIN_MOVE_JUMP] = { __VA_ARGS__ }
+#define FALL(...)  [STANDIN_MOVE_FALL] = { __VA_ARGS__ }
+#define SPIN(...)  [STANDIN_MOVE_SPIN] = { __VA_ARGS__ }
+#define DEATH(...) [STANDIN_MOVE_DEATH] = { __VA_ARGS__ }
+#define EVERY_MOVE(...) { IDLE(__VA_ARGS__), RUN(__VA_ARGS__), JUMP(__VA_ARGS__), FALL(__VA_ARGS__), \
+  SPIN(__VA_ARGS__), DEATH(__VA_ARGS__) }
+
+/*
+ * a move with no animations holds the chosen animation's first frame. "NAME:a-b" plays frames a to b ("n-n" holds
+ * one, a > b plays them backwards); sizes bring big models nearer crash's height
+ */
+static const model_profile profiles[] = {
+  /* characters */
+  { "Pin1G", { IDLE("PiG3V"), RUN("PiG2V"), JUMP("PiF2V"), FALL("PiF2V"), SPIN("PiG3V"), DEATH("PiF2V") },
+    .size = 70 }, /* pinstripe */
+  { "KS1xG", { IDLE("KS1xV", "KS2xV", "KS3xV", "KS4xV", "KS5xV", "KS6xV", "KS7xV", "KS8xV"), RUN("KH1xV"),
+    JUMP("KS3xV"), FALL("KS3xV"), SPIN("KS6xV"), DEATH("KS3xV") },
+    .size = 55, .float_percent = -10 }, /* koala kong: 3.8 times crash's height; sunk to his shadow */
+  { "Che1G", { IDLE("ChA2V", "ChA4V", "ChA3V"), RUN("ChI5V"), SPIN("ChH3V") },
+    .size = 70 }, /* papu papu: his staff slams, and his walk and spin from his other models */
+  { "RS1nG", { IDLE("RS1nV"), RUN("RS2nV"), SPIN("RS3nV") },
+    .size = 70, .flags = KEPT_ABOVE_FLOOR }, /* ripper roo: his idle stretches his feet 70 below where it starts */
+  { "BM1rG", { IDLE("BM8rV:0-0"), RUN("BM7rV"), JUMP("BM8rV:0-0"), FALL("BM8rV:0-0"), SPIN("BM8rV:0-0"),
+    DEATH("BM8rV:0-0") }, .size = 60 }, /* mutant n. brio: upright but running (BM8rV's start: the others bend him) */
+  { "BS1rG", { IDLE("BP1rV", "BP2rV", "BL1rV", "BL2rV", "BL3rV") } }, /* n. brio */
+  { "CS1BG", EVERY_MOVE("CS1BV:0-10", "CS1BV:10-0"),
+    .size = 85, .turn = STANDIN_QUARTER_TURN }, /* cortex, bonus rounds: no cut of CS1BV loops without a drop */
+  { "Ta1BG", { IDLE("Ta1BV:12-12"), RUN("TaWkV") },
+    .size = 80, .turn = 3*STANDIN_QUARTER_TURN }, /* tawna, bonus rounds: her most upright pose, and a walk built */
+  { "Ta1VG", { IDLE("Ta1VV:0-0"), RUN("TcWkV") },
+    .size = 65, .turn = 3*STANDIN_QUARTER_TURN }, /* tawna and crash, the ending: crash at his own height */
+  { "Ls1FG", { IDLE("LW3FV"), RUN("LW1FV"), SPIN("LW2FV") }, .size = 80 }, /* the lab assistant */
+  { "LW1EG", { IDLE("LW2EV"), RUN("LW2EV"), SPIN("LW1EV") }, .size = 80 }, /* stormy ascent's lab assistant */
+  { "Fat1G", EVERY_MOVE("FaS2V:15-15"), .size = 70 }, /* the toxic waste worker: as he lifts a barrel, most upright */
+  { "Na1iG", { IDLE("Na1iV:0-0"), RUN("Na1iV"), SPIN("Na2iV") },
+    .size = 90, .flags = KEPT_ABOVE_FLOOR }, /* the native with a shield: his walk dips 9 */
+  { "GD15G", .size = 40 }, /* the dog, cut from the game */
+
+  /* enemies and creatures */
+  { "NS1hG", { IDLE("NS1hV", "NS2hV"), RUN("NS1hV", "NS2hV") },
+    .size = 50, .flags = CENTRED }, /* the spit roast hog: it turns on a spit off to its side */
+  { "SlimG", { IDLE("SliSV"), RUN("SliSV"), SPIN("SliLV") },
+    .size = 80, .flags = KEPT_ABOVE_FLOOR }, /* the gunman: raising his guns sits him 23 lower */
+  { "Cr19G", { IDLE("Cr19V"), RUN("Cr19V"), SPIN("Cr29V:0-0") },
+    .flags = KEPT_ABOVE_FLOOR }, /* the crab: raising its claws sits it 39 lower */
+  { "Tu19G", { IDLE("Tu19V"), RUN("Tu19V"), JUMP("Tu29V:3-3"), FALL("Tu29V:3-3"), SPIN("Tu29V"), DEATH("Tu59V") },
+    .flags = KEPT_ABOVE_FLOOR }, /* the turtle: its flip dips 15 lower */
+  { "Mo1fG", { IDLE("Mo2fV"), RUN("Mo2fV"), JUMP("Mo1fV"), SPIN("Mo3fV") },
+    .flags = KEPT_ABOVE_FLOOR }, /* the monkey: its hop dips 46 lower */
+  { "WartG", { IDLE("WarRV:0-0"), RUN("WarRV"), SPIN("WarHV") } }, /* the warthog */
+  { "LizgG", { IDLE("LizgV:0-0"), RUN("LizgV:40-52", "LizgV:0-8", "LizgV:8-0", "LizgV:52-40"),
+    JUMP("LizgV:10-30") } }, /* the lizard: its run, its leap's frames on the ground, forward and back */
+  { "Sp1sG", { IDLE("Sp1sV"), RUN("Sp1sV") } }, /* the spider */
+  { "JuPcG", { IDLE("JuPcV"), RUN("JuPcV"), SPIN("JupcV") } }, /* the venus flytrap */
+  { "JuB9G", { IDLE("JuB9V"), RUN("JuB9V") },
+    .size = 300, .pace = 2, .float_percent = 60 }, /* the butterfly: 0.17 times crash's height; a flap not a blur */
+  { "Ba1sG", { IDLE("Ba1sV"), RUN("Ba1sV") }, .float_percent = 40 }, /* the bat */
+  { "Ba1wG", { IDLE("Ba1wV"), RUN("Ba1wV") }, .float_percent = 40 }, /* the same bat, in another level */
+  { "Ig1wG", { IDLE("Ig1wV"), RUN("Ig1wV") } }, /* the iguana */
+  { "PRE1G", { IDLE("PREAV"), RUN("PREAV") }, .float_percent = 50, .bob_percent = 8 }, /* the spiked robot */
+  { "PRS1G", { IDLE("PRSSV"), RUN("PRSSV") } }, /* the robot */
+  { "Psr5G", { IDLE("Psr5V"), RUN("Psr5V") }, .flags = SPINS }, /* the camera robot */
+  { "RV1fG", { IDLE("RV1fV"), RUN("RV1fV"), SPIN("RV2fV", "RV4fV") } }, /* the river plant */
+
+  /* crates: each loops its own animation */
+  { "BT10G", EVERY_MOVE("BT10V", "BT40V", "BT30V", "BT20V"), .pace = 30 }, /* tnt: a number a second, as the game's */
+  { "BT20G", .flags = OWN_MODEL }, { "BT30G", .flags = OWN_MODEL }, { "BT40G", .flags = OWN_MODEL }, /* its numbers */
+  { "BF10G", EVERY_MOVE("BF10V") }, /* bounce */
+  { "BS10G", EVERY_MOVE("BS10V") }, /* arrow */
+  { "BA10G", EVERY_MOVE("BA10V") }, /* iron ! */
+
+  /* aku aku and the pickups, floating as they do in the levels */
+  { "WD10G", .float_percent = 55, .bob_percent = 8 }, /* aku aku, by crash's head */
+  { "Gc10G", .float_percent = 40 }, { "Ge10G", .float_percent = 40 }, { "Ge20G", .float_percent = 40 },
+  { "Ge30G", .float_percent = 40 }, { "Ge40G", .float_percent = 40 }, { "Ge50G", .float_percent = 40 },
+  { "Ge60G", .float_percent = 40 }, { "Gk10G", .float_percent = 40 }, /* the gems and the key */
+  { "FruiC", .float_percent = 60 }, /* the fruit, lives and tokens: sprites drawn about their middle */
 };
 
-/* models bobbing up and down as they float, by a percentage of crash's height */
-static const model_float model_bobs[] = {
-  { "PRE1G", 8 }, /* the spiked robot */
-  { "WD10G", 8 }, /* aku aku */
-};
-
-/* sprites floating above the floor, by object, the same way */
-static const model_float sprite_floats[] = {
-  { "FruiC", 60 }, /* the fruit, the extra life and the tokens: drawn about their middle, half in the floor */
-};
-
-/* how far a sprite floats above the floor, in world units (STANDIN_WORLD_UNIT of them to a unit of a model at scale 1) */
-int32_t StandInSpriteFloatY(const char *code) {
+static const model_profile *Profile(const char *model) {
   size_t i;
 
-  for (i=0;i<sizeof(sprite_floats)/sizeof(sprite_floats[0]);i++) {
-    if (SDL_strcmp(sprite_floats[i].model, code) == 0) {
-      return (int32_t)RoundedDiv((int64_t)STANDIN_CRASH_HEIGHT * STANDIN_CRASH_SCALE * sprite_floats[i].percent, 100LL * STANDIN_WORLD_UNIT);
-    }
+  for (i=0;i<sizeof(profiles)/sizeof(profiles[0]);i++) {
+    if (SDL_strcmp(profiles[i].model, model) == 0) { return &profiles[i]; }
   }
   return 0;
 }
 
-/* models turning round, tumbling end over end and rolling as they're drawn: the camera robot, as its object turns it in its
-   levels */
-static const char *spinning[] = { "Psr5G" };
+static int HasFlag(const char *model, int flag) {
+  const model_profile *profile;
+
+  profile = Profile(model);
+  return profile && (profile->flags & flag);
+}
+
+/* how far a sprite floats above the floor, in world units (STANDIN_WORLD_UNIT of them to a unit of a model at scale 1) */
+int32_t StandInSpriteFloatY(const char *code) {
+  const model_profile *profile;
+
+  if (!(profile = Profile(code))) { return 0; }
+  return (int32_t)RoundedDiv((int64_t)STANDIN_CRASH_HEIGHT * STANDIN_CRASH_SCALE * profile->float_percent,
+    100LL * STANDIN_WORLD_UNIT);
+}
 
 static uint32_t TurnedBy(uint32_t frame, int32_t part, uint32_t frames) {
   uint64_t parts;
@@ -440,12 +508,7 @@ static uint32_t TurnedBy(uint32_t frame, int32_t part, uint32_t frames) {
 }
 
 int StandInSpins(const char *model) {
-  size_t i;
-
-  for (i=0;i<sizeof(spinning)/sizeof(spinning[0]);i++) {
-    if (SDL_strcmp(spinning[i], model) == 0) { return 1; }
-  }
-  return 0;
+  return HasFlag(model, SPINS);
 }
 
 /* how far round, over and side over side a model is turned frame frames in */
@@ -487,43 +550,31 @@ int32_t StandInSpinLiftY(int32_t half_height, int32_t model_scale) {
 
 /* how far a model is bobbed up (or down) frame frames in, in world units */
 int32_t StandInBobY(const char *model, uint32_t frame, int32_t part) {
+  const model_profile *profile;
   double height, through;
-  size_t i;
 
-  for (i=0;i<sizeof(model_bobs)/sizeof(model_bobs[0]);i++) {
-    if (SDL_strcmp(model_bobs[i].model, model) != 0) { continue; }
-    height = (double)STANDIN_CRASH_HEIGHT * STANDIN_CRASH_SCALE * model_bobs[i].percent / (100.0 * STANDIN_WORLD_UNIT);
-    through = ((frame % STANDIN_BOB_FRAMES) + (double)part / STANDIN_PART_ONE) / STANDIN_BOB_FRAMES;
-    return (int32_t)SDL_floor(height * SDL_sin(2 * 3.14159265358979323846 * through) + 0.5);
-  }
-  return 0;
+  if (!(profile = Profile(model)) || !profile->bob_percent) { return 0; }
+  height = (double)STANDIN_CRASH_HEIGHT * STANDIN_CRASH_SCALE * profile->bob_percent / (100.0 * STANDIN_WORLD_UNIT);
+  through = ((frame % STANDIN_BOB_FRAMES) + (double)part / STANDIN_PART_ONE) / STANDIN_BOB_FRAMES;
+  return (int32_t)SDL_floor(height * SDL_sin(2 * 3.14159265358979323846 * through) + 0.5);
 }
 
 /* how far a model floats above the floor, in its units at model_scale */
 int32_t StandInFloatY(const char *model, int32_t model_scale) {
-  size_t i;
+  const model_profile *profile;
 
-  for (i=0;i<sizeof(model_floats)/sizeof(model_floats[0]);i++) {
-    if (SDL_strcmp(model_floats[i].model, model) == 0) {
-      return (int32_t)RoundedDiv((int64_t)STANDIN_CRASH_HEIGHT * STANDIN_CRASH_SCALE * model_floats[i].percent, 100LL * model_scale);
-    }
-  }
-  return 0;
+  if (!(profile = Profile(model))) { return 0; }
+  return (int32_t)RoundedDiv((int64_t)STANDIN_CRASH_HEIGHT * STANDIN_CRASH_SCALE * profile->float_percent,
+    100LL * model_scale);
 }
-
-/* models drawn to one side of their middle: the spit roast hog turns on a spit off to its side */
-static const char *centred[] = { "NS1hG" };
 
 /* how far to move a listed model across (dx) and along (dz) to put its standing pose's middle over crash; 0 for one
    that isn't listed */
 int StandInCentreShift(const char *model, const svtx_frame *pose, int32_t *dx, int32_t *dz) {
   int32_t at[3], low[2], high[2];
-  size_t i;
-  int v, listed;
+  int v;
 
-  for (listed=0, i=0;i<sizeof(centred)/sizeof(centred[0]);i++)
-    listed = listed || SDL_strcmp(centred[i], model) == 0;
-  if (!listed || !pose->length) { return 0; }
+  if (!HasFlag(model, CENTRED) || !pose->length) { return 0; }
   low[0] = low[1] = INT32_MAX;
   high[0] = high[1] = INT32_MIN;
   for (v=0;v<(int)pose->length;v++) {
@@ -537,12 +588,7 @@ int StandInCentreShift(const char *model, const svtx_frame *pose, int32_t *dx, i
 }
 
 int StandInKeptAboveFloor(const char *model) {
-  size_t i;
-
-  for (i=0;i<sizeof(kept_above_floor)/sizeof(kept_above_floor[0]);i++) {
-    if (!strcmp(kept_above_floor[i], model)) { return 1; }
-  }
-  return 0;
+  return HasFlag(model, KEPT_ABOVE_FLOOR);
 }
 
 #define TEXTURE_PAGE_TYPE 1
@@ -618,99 +664,13 @@ int StandInCrashMove(const char *crash_anim) {
   return STANDIN_MOVE_IDLE;
 }
 
-typedef struct {
-  const char *model;
-  const char *anims[STANDIN_MOVE_COUNT][STANDIN_RUN_MAX]; /* idle, run, jump, fall, spin, death: each played in turn */
-} character_moves;
-
-/* each picked by eye, playing a model's animations in turn */
-static const character_moves characters[] = {
-  { "Pin1G", { /* pinstripe */
-    { "PiG3V" }, { "PiG2V" }, { "PiF2V" }, { "PiF2V" }, { "PiG3V" }, { "PiF2V" } } },
-  { "KS1xG", { /* koala kong */
-    { "KS1xV", "KS2xV", "KS3xV", "KS4xV", "KS5xV", "KS6xV", "KS7xV", "KS8xV" }, /* his fight's opening */
-    { "KH1xV" }, { "KS3xV" }, { "KS3xV" }, { "KS6xV" }, { "KS3xV" } } },
-  /* papu papu: his fight's staff slams (not ChA1V, their lead-in from rest: ChA3V ends where it does, so the loop
-     replayed it), then his walk and spin from his other models; still otherwise */
-  /* ripper roo: he stretches up tall, hops along and spins */
-  { "RS1nG", { { "RS1nV" }, { "RS2nV" }, { 0 }, { 0 }, { "RS3nV" } } },
-  /* tawna, in the bonus rounds: she stands in her most upright pose, and walks with a walk built from it */
-  { "Ta1BG", { { "Ta1BV:12-12" }, { "TaWkV" } } },
-  /* tawna and crash, the ending: he stands still holding her, and his legs walk with a walk built from the pose */
-  { "Ta1VG", { { "Ta1VV:0-0" }, { "TcWkV" } } },
-  /* the native with a shield: he walks behind it, and swings it aside to spin */
-  { "Na1iG", { { "Na1iV:0-0" }, { "Na1iV" }, { 0 }, { 0 }, { "Na2iV" } } },
-  /* the spit roast hog, turned over a fire behind a hut: it turns, standing and running */
-  { "NS1hG", { { "NS1hV", "NS2hV" }, { "NS1hV", "NS2hV" } } },
-  /* the lab assistant: he stands, walks, and looks around, arms out, to spin (from his other model, of his mesh) */
-  { "Ls1FG", { { "LW3FV" }, { "LW1FV" }, { 0 }, { 0 }, { "LW2FV" } } },
-  /* stormy ascent's lab assistant: he juggles his test tubes, standing and running, and throws one to spin */
-  { "LW1EG", { { "LW2EV" }, { "LW2EV" }, { 0 }, { 0 }, { "LW1EV" } } },
-  /* the toxic waste worker, a torso (he throws barrels from behind a wall): he holds a barrel in front of him, still,
-     whatever crash does (his throw, as he lifts it, most upright) */
-  { "Fat1G", { { "FaS2V:15-15" }, { "FaS2V:15-15" }, { "FaS2V:15-15" }, { "FaS2V:15-15" },
-    { "FaS2V:15-15" }, { "FaS2V:15-15" } } },
-  /* the gunman, a robe without legs: he twirls his guns, standing and gliding, and raises them to spin */
-  { "SlimG", { { "SliSV" }, { "SliSV" }, { 0 }, { 0 }, { "SliLV" } } },
-  /* the crab: it scuttles, and raises its claws to spin */
-  { "Cr19G", { { "Cr19V" }, { "Cr19V" }, { 0 }, { 0 }, { "Cr29V:0-0" } } },
-  /* the turtle: it walks, pulls into its shell to jump, pushes out its spikes to spin, and flips over (on its shell
-     model) to die */
-  { "Tu19G", { { "Tu19V" }, { "Tu19V" }, { "Tu29V:3-3" }, { "Tu29V:3-3" }, { "Tu29V" }, { "Tu59V" } } },
-  /* the monkey: it knuckles about, hops to jump, and flings its arms out to spin */
-  { "Mo1fG", { { "Mo2fV" }, { "Mo2fV" }, { "Mo1fV" }, { 0 }, { "Mo3fV" } } },
-  /* the warthog: it gallops, and rears up to spin */
-  { "WartG", { { "WarRV:0-0" }, { "WarRV" }, { 0 }, { 0 }, { "WarHV" } } },
-  /* the lizard: it crouches, scuttles with its leap's frames on the ground (forward and back, without a seam), and
-     leaps to jump, its jump the leap's time in the air */
-  { "LizgG", { { "LizgV:0-0" }, { "LizgV:40-52", "LizgV:0-8", "LizgV:8-0", "LizgV:52-40" }, { "LizgV:10-30" } } },
-  /* the spider: it wiggles its legs, standing and walking */
-  { "Sp1sG", { { "Sp1sV" }, { "Sp1sV" } } },
-  /* the venus flytrap: it sways, standing and gliding, and lunges to bite to spin */
-  { "JuPcG", { { "JuPcV" }, { "JuPcV" }, { 0 }, { 0 }, { "JupcV" } } },
-  /* the butterfly: it flaps, standing and flying along */
-  { "JuB9G", { { "JuB9V" }, { "JuB9V" } } },
-  /* the bats: they flap, standing and flying along */
-  { "Ba1sG", { { "Ba1sV" }, { "Ba1sV" } } },
-  { "Ba1wG", { { "Ba1wV" }, { "Ba1wV" } } },
-  /* the iguana: it walks, standing and running */
-  { "Ig1wG", { { "Ig1wV" }, { "Ig1wV" } } },
-  /* the robots: the spiked one turns its spikes, the other plays its loop, standing and moving */
-  { "PRE1G", { { "PREAV" }, { "PREAV" } } },
-  { "PRS1G", { { "PRSSV" }, { "PRSSV" } } },
-  { "Psr5G", { { "Psr5V" }, { "Psr5V" } } }, /* the camera robot */
-  /* the river plant: it sways open, standing and moving, and snaps shut and opens to spin */
-  { "RV1fG", { { "RV1fV" }, { "RV1fV" }, { 0 }, { 0 }, { "RV2fV", "RV4fV" } } },
-  /* crates: each loops its own animation whatever crash does (the bounce, arrow and iron ! ones; the tnt crate's
-     countdown, a model a number: 3, 2, 1) */
-  { "BT10G", { { "BT10V", "BT40V", "BT30V", "BT20V" }, { "BT10V", "BT40V", "BT30V", "BT20V" },
-    { "BT10V", "BT40V", "BT30V", "BT20V" }, { "BT10V", "BT40V", "BT30V", "BT20V" },
-    { "BT10V", "BT40V", "BT30V", "BT20V" }, { "BT10V", "BT40V", "BT30V", "BT20V" } } },
-  { "BF10G", { { "BF10V" }, { "BF10V" }, { "BF10V" }, { "BF10V" }, { "BF10V" }, { "BF10V" } } },
-  { "BS10G", { { "BS10V" }, { "BS10V" }, { "BS10V" }, { "BS10V" }, { "BS10V" }, { "BS10V" } } },
-  { "BA10G", { { "BA10V" }, { "BA10V" }, { "BA10V" }, { "BA10V" }, { "BA10V" }, { "BA10V" } } },
-  { "Che1G", {
-    { "ChA2V", "ChA4V", "ChA3V" }, { "ChI5V" }, { 0 }, { 0 }, { "ChH3V" } } },
-  { "BM1rG", { /* mutant n. brio: he runs; otherwise he stands upright (BM8rV's start: the others bend him over) */
-    { "BM8rV:0-0" }, { "BM7rV" }, { "BM8rV:0-0" }, { "BM8rV:0-0" }, { "BM8rV:0-0" }, { "BM8rV:0-0" } } },
-  { "BS1rG", { /* n. brio: his idle is his fight's opening; his other moves are still */
-    { "BP1rV", "BP2rV", "BL1rV", "BL2rV", "BL3rV" } } },
-  /* cortex, in his bonus rounds: his other animations didn't look right. his rise forward then back, as
-     no cut of CS1BV loops without a drop: its fall stops above frame 0 */
-  { "CS1BG", {
-    { "CS1BV:0-10", "CS1BV:10-0" }, { "CS1BV:0-10", "CS1BV:10-0" }, { "CS1BV:0-10", "CS1BV:10-0" },
-    { "CS1BV:0-10", "CS1BV:10-0" }, { "CS1BV:0-10", "CS1BV:10-0" }, { "CS1BV:0-10", "CS1BV:10-0" } } },
-};
-
 /* the character's step'th animation for a move of crash's; 0 past the last, or for a model with no table */
 const char *StandInCharacterAnim(const char *model, int move, int step) {
-  size_t i;
+  const model_profile *profile;
 
   if (move < 0 || move >= STANDIN_MOVE_COUNT || step < 0 || step >= STANDIN_RUN_MAX) { return 0; }
-  for (i=0;i<sizeof(characters)/sizeof(characters[0]);i++) {
-    if (SDL_strcmp(characters[i].model, model) == 0) { return characters[i].anims[move][step]; }
-  }
-  return 0;
+  profile = Profile(model);
+  return profile ? profile->moves[move][step] : 0;
 }
 
 static int RunFrames(const int *counts, int run_length) {
@@ -739,90 +699,33 @@ int StandInMoveFrame(int move, int crash_frame, int crash_count, const int *coun
   return at;
 }
 
-typedef struct {
-  const char *model;
-  int percent;
-} model_size;
-
-/* models too big beside crash as they are */
-static const model_size model_sizes[] = {
-  { "KS1xG", 55 }, /* koala kong, a boss: 3.8 times crash's height */
-  { "BM1rG", 60 }, /* mutant n. brio: 2.5 times crash's height */
-  { "Pin1G", 70 }, /* pinstripe: 1.8 times crash's height */
-  { "CS1BG", 85 }, /* cortex, in his bonus rounds: his head and hover pod */
-  { "Che1G", 70 }, /* papu papu: 1.8 times crash's height, and broad */
-  { "Ta1VG", 65 }, /* tawna and crash, the ending: 1.55 times crash's height, so crash at his own */
-  { "Na1iG", 90 }, /* the native with a shield: 1.33 times crash's height */
-  { "NS1hG", 50 }, /* the spit roast hog: 2.2 times crash's height */
-  { "LW1EG", 80 }, /* stormy ascent's lab assistant: 1.6 times crash's height */
-  { "Ls1FG", 80 }, /* the lab assistant: 1.6 times crash's height */
-  { "Fat1G", 70 }, /* the toxic waste worker: 1.4 times crash's height, and broad */
-  { "SlimG", 80 }, /* the gunman: 1.56 times crash's height */
-  { "JuB9G", 300 }, /* the butterfly: 0.17 times crash's height */
-  { "GD15G", 40 }, /* the dog (cut from the game): at its own size, bigger than crash */
-  { "RS1nG", 70 }, /* ripper roo: 1.7 times crash's height, stretched up */
-  { "Ta1BG", 80 }, /* tawna, in the bonus rounds: 1.6 times crash's height */
-};
-
-/* models whose animations play slower than a frame each game frame: game frames to each of their frames */
-static const model_size model_paces[] = {
-  { "BT10G", 30 }, /* the tnt crate: its countdown, a number a second as in the game */
-  { "JuB9G", 2 }, /* the butterfly: a flap every 16 frames, not a blur */
-};
-
 /* game frames to each frame of a model's animations */
 int StandInModelPace(const char *model) {
-  size_t i;
+  const model_profile *profile;
 
-  for (i=0;i<sizeof(model_paces)/sizeof(model_paces[0]);i++) {
-    if (SDL_strcmp(model_paces[i].model, model) == 0) { return model_paces[i].percent; }
-  }
-  return 1;
+  profile = Profile(model);
+  return profile && profile->pace ? profile->pace : 1;
 }
-
-/* models of a chosen one's mesh drawn with their own anyway, for their textures: the tnt crate's numbers */
-static const char *own_models[] = { "BT20G", "BT30G", "BT40G" };
 
 /* whether a model's animations are drawn with it, not retargeted onto the chosen model's mesh */
 int StandInDrawnWithOwnModel(const char *model) {
-  size_t i;
-
-  for (i=0;i<sizeof(own_models)/sizeof(own_models[0]);i++) {
-    if (SDL_strcmp(own_models[i], model) == 0) { return 1; }
-  }
-  return 0;
+  return HasFlag(model, OWN_MODEL);
 }
 
 /* the size a model is drawn at, as a percentage of its own */
 int StandInModelSize(const char *model) {
-  size_t i;
+  const model_profile *profile;
 
-  for (i=0;i<sizeof(model_sizes)/sizeof(model_sizes[0]);i++) {
-    if (SDL_strcmp(model_sizes[i].model, model) == 0) { return model_sizes[i].percent; }
-  }
-  return 100;
+  profile = Profile(model);
+  return profile && profile->size ? profile->size : 100;
 }
-
-typedef struct {
-  const char *model;
-  uint32_t turn;
-} model_turn;
-
-/* models that face the side as they are */
-static const model_turn model_turns[] = {
-  { "CS1BG", STANDIN_QUARTER_TURN }, /* cortex, in his bonus rounds */
-  { "Ta1BG", 3*STANDIN_QUARTER_TURN }, /* tawna, in the bonus rounds */
-  { "Ta1VG", 3*STANDIN_QUARTER_TURN }, /* tawna and crash, the ending */
-};
 
 /* how far round a model is turned to face the way crash does */
 uint32_t StandInModelTurn(const char *model) {
-  size_t i;
+  const model_profile *profile;
 
-  for (i=0;i<sizeof(model_turns)/sizeof(model_turns[0]);i++) {
-    if (SDL_strcmp(model_turns[i].model, model) == 0) { return model_turns[i].turn; }
-  }
-  return 0;
+  profile = Profile(model);
+  return profile ? profile->turn : 0;
 }
 
 #define FRAMES_SEPARATOR ':'
