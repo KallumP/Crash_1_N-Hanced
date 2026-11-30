@@ -34,6 +34,12 @@ UTEST(standin, a_level_is_given_in_hex) {
   ASSERT_EQ(0x1Fu, s.models[0].lid);
 }
 
+UTEST(standin, a_custom_level_isnt_a_models_level) {
+  player_model model;
+
+  ASSERT_FALSE(StandInParseModel("BD10V@01", &model));
+}
+
 UTEST(standin, crash_sets_a_player_back_to_crash) {
   pc_settings s;
 
