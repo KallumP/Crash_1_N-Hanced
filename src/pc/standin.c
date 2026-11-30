@@ -335,7 +335,7 @@ gool_sprite_anim *StandInSpriteAnim(uint8_t *anims, size_t size, int idx) {
     anim = (gool_anim*)&anims[at];
     length = AnimSize(anim, size - at);
     if (length == NO_SIZE || at + length > size) { return 0; }
-    if (i == idx) { return anim->type == GOOL_ANIM_TYPE_SPRITE ? &anim->s : 0; }
+    if (i == idx) { return anim->type == GOOL_ANIM_TYPE_SPRITE && anim->length > 0 ? &anim->s : 0; }
   }
   return 0;
 }
