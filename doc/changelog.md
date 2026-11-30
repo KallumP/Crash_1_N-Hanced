@@ -11,6 +11,7 @@
 - a player picked as another model no longer sometimes loses his textures in parts of a level
 - a spinning or bobbing model moves smoothly at high frame rates
 - the launcher's model preview shows again after the game's files are added, once its popup is opened again
+- the launcher no longer sometimes closes when a model is picked in the customization popup
 
 ## 2026-11-29
 
