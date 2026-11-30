@@ -7,34 +7,10 @@
 #include "formats/svtx.h"
 #include "formats/gool.h"
 
-/*
- * a stand-in (pc): another model from the game drawn in a player's place,
- * borrowed from the level it's in. it's an animation (an SVTX entry, whose
- * frames name the model they're drawn with), and the level it's taken from
- */
-#define STANDIN_NAME_LENGTH 5 /* an entry's name: WillG, BD10V */
-#define STANDIN_ANIM_SUFFIX 'V'
-#define STANDIN_CODE_SUFFIX 'C' /* an object's code entry: FruiC */
-#define STANDIN_NO_SPRITE   -1
-#define STANDIN_SPRITE_MAX  99
+#include "standin_model.h"
+
 #define STANDIN_ANIM_TYPE   1  /* an animation's entry type */
 #define STANDIN_COLOURED_ANIM_TYPE 20 /* one whose vertices have colours, not normals (gems); its frames lay out the same */
-
-/* or a sprite: one of an object's animations, named by its code entry (FruiC#0@09, a wumpa) */
-typedef struct {
-  char anim[STANDIN_NAME_LENGTH+1]; /* "" for crash himself; the code entry, for a sprite */
-  uint32_t lid;
-  int sprite;                       /* the object's animation, for a sprite; else STANDIN_NO_SPRITE */
-} player_model;
-
-extern int StandInParseModel(const char *value, player_model *model);
-extern int StandInIsCrash(const player_model *model);
-extern int StandInIsSprite(const player_model *model);
-extern int StandInModelsEqual(const player_model *a, const player_model *b);
-
-#define STANDIN_VALUE_MAX 16 /* a setting's value: crash, BD10V@09 */
-
-extern void StandInFormatModel(const player_model *model, char value[STANDIN_VALUE_MAX]);
 
 /* a texture page's entry in the loaded level, or 0 if it hasn't the page */
 typedef nsd_pte *(*standin_probe)(eid_t tpage);
@@ -153,7 +129,5 @@ extern int StandInShownItem(int move, int crash_frame, int crash_count, const st
 extern void StandInForgetLevel(void);
 extern int StandInIsAnim(const entry *en);
 extern void StandInDrawPart(int32_t part);
-
-extern int StandInLevelShowsModels(uint32_t lid);
 
 #endif /* _PC_STANDIN_H_ */
