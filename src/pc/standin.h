@@ -141,6 +141,7 @@ extern int StandInMoveFrame(int move, int crash_frame, int crash_count, const in
 struct _gool_object;
 extern int StandInDraw(entry *crash_anim, int crash_frame, void *ot, struct _gool_object *obj);
 extern void StandInForgetLevel(void);
+extern int StandInIsAnim(const entry *en);
 extern void StandInDrawPart(int32_t part);
 
 extern int StandInLevelShowsModels(uint32_t lid);

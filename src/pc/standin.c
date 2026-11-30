@@ -547,7 +547,7 @@ int StandInKeptAboveFloor(const char *model) {
 
 #define TEXTURE_PAGE_TYPE 1
 
-static int IsAnim(const entry *en) {
+int StandInIsAnim(const entry *en) {
   return en->magic == MAGIC_ENTRY && en->item_count > 0
     && (en->type == STANDIN_ANIM_TYPE || en->type == STANDIN_COLOURED_ANIM_TYPE);
 }
@@ -559,7 +559,7 @@ static int DrawsWith(const page *pg, uint32_t offset, eid_t model) {
 
   if (offset + sizeof(entry) + sizeof(uint32_t) > PAGE_SIZE) { return 0; }
   en = (const entry*)((const uint8_t*)pg + offset);
-  if (!IsAnim(en)) { return 0; }
+  if (!StandInIsAnim(en)) { return 0; }
   frame_at = offset + en->item_offsets[0];
   if (frame_at + sizeof(svtx_frame) > PAGE_SIZE) { return 0; }
   return ((const svtx_frame*)((const uint8_t*)pg + frame_at))->tgeo == model;

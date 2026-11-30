@@ -490,6 +490,10 @@ static void Read(stand_in *s, const player_model *model) {
     return;
   }
   s->anim = BorrowEntry(pages, size, NSStringToEID((char*)model->anim));
+  if (s->anim && !StandInIsAnim(s->anim)) {
+    free(s->anim);
+    s->anim = 0;
+  }
   if (s->anim) {
     BorrowItemsToPointers(s->anim);
     s->model = BorrowEntry(pages, size, FirstFrame(s->anim)->tgeo);
