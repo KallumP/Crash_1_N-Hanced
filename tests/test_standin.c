@@ -845,7 +845,7 @@ UTEST(standin, n_brios_other_moves_are_still) {
     ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("BS1rG", move, 0));
 }
 
-UTEST(standin, mutant_n_brio_runs_and_stands_at_full_size_otherwise) {
+UTEST(standin, mutant_n_brio_runs_and_stands_upright_otherwise) {
   int move;
 
   ASSERT_STREQ("BM7rV", StandInCharacterAnim("BM1rG", STANDIN_MOVE_RUN, 0));
@@ -1288,14 +1288,14 @@ UTEST(standin, the_shield_native_is_drawn_at_90_percent) {
   ASSERT_EQ(90, StandInModelSize("Na1iG"));
 }
 
-UTEST(standin, the_village_natives_spear_rises_and_drops_back_standing_and_running) {
+UTEST(standin, the_spit_roast_hog_turns_standing_and_running) {
   ASSERT_STREQ("NS1hV", StandInCharacterAnim("NS1hG", STANDIN_MOVE_IDLE, 0));
   ASSERT_STREQ("NS2hV", StandInCharacterAnim("NS1hG", STANDIN_MOVE_IDLE, 1));
   ASSERT_STREQ("NS1hV", StandInCharacterAnim("NS1hG", STANDIN_MOVE_RUN, 0));
   ASSERT_STREQ("NS2hV", StandInCharacterAnim("NS1hG", STANDIN_MOVE_RUN, 1));
 }
 
-UTEST(standin, the_village_natives_spear_is_drawn_at_50_percent) {
+UTEST(standin, the_spit_roast_hog_is_drawn_at_50_percent) {
   ASSERT_EQ(50, StandInModelSize("NS1hG"));
 }
 
@@ -1409,7 +1409,7 @@ UTEST(standin, the_butterfly_flaps_standing_and_flying_along) {
   ASSERT_STREQ("JuB9V", StandInCharacterAnim("JuB9G", STANDIN_MOVE_RUN, 0));
 }
 
-UTEST(standin, the_butterflys_body_holds_its_height_as_its_wings_beat_below_it) {
+UTEST(standin, the_butterfly_isnt_kept_above_the_floor) {
   ASSERT_FALSE(StandInKeptAboveFloor("JuB9G")); /* it floats clear of the floor */
 }
 
@@ -1424,7 +1424,7 @@ UTEST(standin, the_bats_flap_standing_and_flying_along) {
   ASSERT_STREQ("Ba1wV", StandInCharacterAnim("Ba1wG", STANDIN_MOVE_RUN, 0));
 }
 
-UTEST(standin, the_bats_bodies_hold_their_height_as_their_wings_beat_below_them) {
+UTEST(standin, the_bats_arent_kept_above_the_floor) {
   ASSERT_FALSE(StandInKeptAboveFloor("Ba1sG")); /* they float clear of the floor */
   ASSERT_FALSE(StandInKeptAboveFloor("Ba1wG"));
 }
@@ -1460,7 +1460,7 @@ UTEST(standin, the_bounce_arrow_and_iron_switch_crates_loop_their_animation_what
   }
 }
 
-UTEST(standin, the_checkpoint_crate_holds_still_whatever_crash_does) {
+UTEST(standin, the_checkpoint_crate_has_no_animations_for_moves) {
   int move;
 
   for (move=0;move<STANDIN_MOVE_COUNT;move++)
