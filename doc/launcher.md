@@ -39,7 +39,7 @@ Under **Co-op**, **Player 1 customization** and **Player 2 customization** show 
 
 - **Chosen model** at the top names what the player looks like.
 - The tabs below pick it: **Crash**, **Characters**, **Enemies**, **Crates** and **Pickups**. The popup opens on the player's model's tab.
-- A preview of the picked model is under the tabs.
+- A preview of the picked model is under each tab's models.
 - Many models play their own animations for what Crash is doing. The player still plays as Crash, and on the hog levels he's drawn as Crash.
 - Clicking the **Crash** tab picks Crash. It holds his colours:
   - **Preset** picks a ready-made set of colours: **Default** (Crash's own) or **Skunk**, which player 2 starts as.
