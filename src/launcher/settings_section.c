@@ -448,8 +448,9 @@ static void DrawChosenModel(void) {
   DrawTooltip("What this player looks like. He still plays as Crash, and on the hog levels he's drawn as Crash.");
 }
 
-static void DrawOutfitPopup(const char *title) {
-  if (!igBeginPopupModal(title, 0, ImGuiWindowFlags_AlwaysAutoResize)) { return; }
+/* whether it's open */
+static int DrawOutfitPopup(const char *title) {
+  if (!igBeginPopupModal(title, 0, ImGuiWindowFlags_AlwaysAutoResize)) { return 0; }
   DrawChosenModel();
   DrawModelTabs();
   if (!StandInIsCrash(&popup_edit.model))
@@ -457,6 +458,7 @@ static void DrawOutfitPopup(const char *title) {
   igSeparator();
   DrawOutfitButtons();
   igEndPopup();
+  return 1;
 }
 
 static void OpenOutfitPopup(const char *title, int player_idx, int colour_idx) {
@@ -478,23 +480,30 @@ static void DrawOutfitSummary(const char *label, int player_idx) {
   if (clicked != NO_COLOUR) { OpenOutfitPopup(label, player_idx, clicked); }
 }
 
-static void DrawOutfit(const char *label, int player_idx) {
+/* whether its popup is open */
+static int DrawOutfit(const char *label, int player_idx) {
+  int open;
+
   BeginFieldRow(label, "What this player looks like: Crash in colours of your own, or another model from the game.");
   igPushID_Str(label);
   DrawOutfitSummary(label, player_idx);
   igSameLine(0, -1);
   if (igSmallButton("Edit")) { OpenOutfitPopup(label, player_idx, OUTFIT_COLOUR_FUR); }
   DrawTooltip("Choose this player's model and colours.");
-  DrawOutfitPopup(label);
+  open = DrawOutfitPopup(label);
   igPopID();
+  return open;
 }
 
 static void DrawCoopFields(void) {
+  int open;
+
   DrawFieldGroupTitle("Co-op");
   DrawOnOff("Couch co-op", &settings.two_players,
     "A second Crash plays beside the first, on the Player 2 keyboard keys or a second controller.");
-  DrawOutfit("Player 1 customization", 0);
-  DrawOutfit("Player 2 customization", 1);
+  open = DrawOutfit("Player 1 customization", 0);
+  open = DrawOutfit("Player 2 customization", 1) || open;
+  if (!open) { ForgetModelPreview(); } /* read again when a popup next opens: the game's files may be there by then */
 }
 
 /* the game's own save and load screens */

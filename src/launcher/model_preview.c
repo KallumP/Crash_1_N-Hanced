@@ -336,18 +336,24 @@ static void DrawCallback(const ImDrawList *list, const ImDrawCmd *cmd) {
   EndDrawing();
 }
 
+/* tried once for each model picked: one that can't be read is left blank until the popup opens again */
+static void ReadPreview(const char *repo, const player_model *model) {
+  ForgetModelPreview();
+  if (!Read(repo, model))
+    ForgetModelPreview();
+  else if (Triangulate())
+    preview.view = PreviewFit(preview.tris, preview.tri_count);
+  preview.read = 1;
+  preview.shown = *model;
+}
+
 /* the picked model, height tall and as wide as there's room for, read again when it changes */
 void DrawModelPreview(const char *repo, const player_model *model, float height) {
   ImDrawList *list;
   ImVec2 room;
 
-  if (!preview.read || !StandInModelsEqual(&preview.shown, model)) {
-    ForgetModelPreview();
-    preview.read = 1;
-    preview.shown = *model;
-    if (!Read(repo, model)) { ForgetModelPreview(); preview.read = 1; preview.shown = *model; }
-    else if (Triangulate()) { preview.view = PreviewFit(preview.tris, preview.tri_count); }
-  }
+  if (!preview.read || !StandInModelsEqual(&preview.shown, model))
+    ReadPreview(repo, model);
   igGetContentRegionAvail(&room);
   igGetCursorScreenPos(&preview.at);
   preview.extent.x = room.x;
