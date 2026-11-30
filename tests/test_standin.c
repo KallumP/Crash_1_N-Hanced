@@ -694,6 +694,13 @@ UTEST(standin, an_idle_starts_its_run_again_after_the_last) {
   ASSERT_EQ(0, step);
 }
 
+UTEST(standin, a_moves_frame_at_the_end_of_an_animation_is_the_next_ones_first) {
+  static const int counts[] = { 4, 6 }; /* 10 frames in all */
+
+  ASSERT_EQ(0, MoveFrame(STANDIN_MOVE_RUN, 4, 10, counts, 2, 99));
+  ASSERT_EQ(1, step);
+}
+
 UTEST(standin, any_other_move_follows_crash_through_its_whole_run) {
   static const int counts[] = { 4, 6 }; /* 10 frames in all */
 
@@ -780,6 +787,27 @@ UTEST(standin, a_moves_frames_go_no_further_than_its_animation) {
 
   ASSERT_EQ(4, StandInAnimFrames("CS1BV:20-30", 24, &first, &step));
   ASSERT_EQ(20, first);
+}
+
+UTEST(standin, a_moves_frames_starting_past_its_animation_play_them_all) {
+  int first;
+
+  ASSERT_EQ(24, StandInAnimFrames("CS1BV:30-40", 24, &first, &step));
+  ASSERT_EQ(0, first);
+}
+
+UTEST(standin, a_moves_frames_without_a_last_play_them_all) {
+  int first;
+
+  ASSERT_EQ(24, StandInAnimFrames("CS1BV:5", 24, &first, &step));
+  ASSERT_EQ(0, first);
+}
+
+UTEST(standin, a_moves_frames_before_the_first_play_them_all) {
+  int first;
+
+  ASSERT_EQ(24, StandInAnimFrames("CS1BV:-1-3", 24, &first, &step));
+  ASSERT_EQ(0, first);
 }
 
 UTEST(standin, a_moves_frames_can_run_backwards) {
@@ -1576,6 +1604,7 @@ UTEST(standin, a_model_that_doesnt_spin_faces_the_way_crash_does) {
   spin = StandInSpin("PRE1G", STANDIN_SPIN_FRAMES/4, 0);
   ASSERT_EQ(0, spin.round);
   ASSERT_EQ(0, spin.over);
+  ASSERT_EQ(0, spin.roll);
 }
 
 UTEST(standin, a_spinning_model_turns_about_its_standing_poses_middle) {
