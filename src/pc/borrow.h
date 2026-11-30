@@ -25,6 +25,7 @@ extern tpage *BorrowFindTexturePage(uint8_t *pages, size_t size, eid_t eid);
 #define BORROW_TEXTURE_SLOT_STATE 22
 
 extern int BorrowTextureSlot(page_struct *slots, int count, tpage *tp, nsd_pte *pte);
+extern int BorrowedSlotOf(page_struct *slots, int count, eid_t eid);
 
 extern uint8_t *BorrowLevelPages(uint32_t lid, size_t *size);
 extern uint8_t *BorrowReadLevelPages(const char *nsd_name, const char *nsf_name, size_t *size);

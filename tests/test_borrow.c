@@ -195,3 +195,14 @@ UTEST(borrow, a_borrowed_texture_page_is_found_by_its_page_table_entry) {
   ASSERT_EQ((void*)will_page, (void*)borrowed_pte.entry);
   ASSERT_EQ((void*)&borrowed_pte, (void*)slots[0].pte);
 }
+
+UTEST(borrow, a_borrowed_slot_holding_a_page_is_found) {
+  Slots(2);
+  BorrowTextureSlot(slots, SLOTS, will_page, &borrowed_pte);
+  ASSERT_EQ(2, BorrowedSlotOf(slots, SLOTS, NSStringToEID("WillT")));
+}
+
+UTEST(borrow, a_levels_own_slot_holding_a_page_isnt_a_borrowed_one) {
+  Slots(-1);
+  ASSERT_EQ(-1, BorrowedSlotOf(slots, SLOTS, NSStringToEID("BA10T")));
+}
