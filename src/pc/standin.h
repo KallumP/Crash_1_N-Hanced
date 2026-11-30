@@ -96,6 +96,7 @@ extern int StandInMeshShift(standin_mesh to, standin_mesh from, int *shift);
 extern int StandInWalkFrame(standin_mesh mesh, const svtx_frame *pose, int step, svtx_frame *walked);
 extern const char *StandInBuiltWalkPose(const char *anim);
 #define STANDIN_RETARGET_VERTICES_MAX 1024
+#define STANDIN_FRAME_WORDS ((sizeof(svtx_frame) + STANDIN_RETARGET_VERTICES_MAX*sizeof(svtx_vertex) + 3) / 4)
 #define STANDIN_RETARGET_NEAREST 4 /* partnered vertices a vertex without one moves with */
 
 extern int StandInRetargetFrame(standin_mesh to, standin_mesh from, int shift, const svtx_frame *pose,

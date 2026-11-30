@@ -17,6 +17,7 @@ extern int ModelListFind(const player_model *model);
 
 #define MODEL_LIST_HEADINGS_MAX 8
 
+extern int ModelListIsCrashHeading(const char *heading);
 extern int ModelListHeadings(const char *headings[MODEL_LIST_HEADINGS_MAX]);
 extern int ModelListHeadingOf(const player_model *model, const char *headings[], int count);
 extern const char *ModelListName(const player_model *model, char code[STANDIN_VALUE_MAX]);

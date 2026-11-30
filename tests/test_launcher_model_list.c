@@ -159,3 +159,11 @@ UTEST(model_list, the_gems_and_key_are_named_by_colour) {
   ASSERT_STREQ("Yellow gem", Name("Ge60V@12"));
   ASSERT_STREQ("Key", Name("Gk10V@24"));
 }
+
+UTEST(model_list, crashs_heading_is_the_crash_heading) {
+  const char *headings[MODEL_LIST_HEADINGS_MAX];
+
+  ModelListHeadings(headings);
+  ASSERT_TRUE(ModelListIsCrashHeading(headings[0]));
+  ASSERT_FALSE(ModelListIsCrashHeading(headings[1]));
+}

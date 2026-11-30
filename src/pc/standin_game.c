@@ -229,7 +229,7 @@ static standin_mesh MeshOf(entry *model) {
   return mesh;
 }
 
-static uint32_t retargeted_words[RIDE_FRAME_WORDS];
+static uint32_t retargeted_words[STANDIN_FRAME_WORDS];
 
 static int RetargetFrame(stand_in *s, svtx_frame *frame, entry *model, int shift, svtx_frame *retargeted) {
   return frame->length >= FirstFrame(s->anim)->length
@@ -359,7 +359,8 @@ static void ReadAnims(stand_in *s, uint8_t *pages, size_t size) {
   }
 }
 
-static uint32_t turned_words[RIDE_FRAME_WORDS];
+SDL_COMPILE_TIME_ASSERT(turned_frame_fits, STANDIN_FRAME_WORDS >= RIDE_FRAME_WORDS); /* RideTurn fills it */
+static uint32_t turned_words[STANDIN_FRAME_WORDS];
 
 static void TurnFrames(entry *anim, uint32_t turn) {
   svtx_frame *frame, *turned;

@@ -39,7 +39,6 @@ static int popup_just_opened; /* so it opens on the tab of the player's model */
 
 #define PREVIEW_HEIGHT 200 /* the picked model's preview, under the picker's tabs */
 
-static const char *settings_repo = "."; /* the repo folder, for the preview to read levels from */
 
 static void SettingsPath(const char *repo, char *path, size_t size) {
   JoinPath(path, size, repo, "settings.cfg");
@@ -412,15 +411,16 @@ static ImVec2 TabSize(void) {
 /* every tab the same size, so the popup doesn't change size between them; a long one scrolls */
 static void DrawModelTab(const char *headings[], int idx, int opened_on) {
   ImGuiTabItemFlags flags;
-  int open;
+  int open, crash_tab;
 
   flags = idx == opened_on ? ImGuiTabItemFlags_SetSelected : 0;
+  crash_tab = ModelListIsCrashHeading(headings[idx]);
   open = igBeginTabItem(headings[idx], 0, flags);
-  if (idx == 0 && igIsItemClicked(ImGuiMouseButton_Left))
+  if (crash_tab && igIsItemClicked(ImGuiMouseButton_Left))
     StandInParseModel("crash", &popup_edit.model); /* the crash tab picks him */
   if (!open) { return; }
   igBeginChild_Str("##tab", TabSize(), false, 0);
-  if (idx == 0)
+  if (crash_tab)
     DrawCrashTab();
   else
     DrawModelGrid(headings[idx]);
@@ -449,12 +449,12 @@ static void DrawChosenModel(void) {
 }
 
 /* whether it's open */
-static int DrawOutfitPopup(const char *title) {
+static int DrawOutfitPopup(const char *repo, const char *title) {
   if (!igBeginPopupModal(title, 0, ImGuiWindowFlags_AlwaysAutoResize)) { return 0; }
   DrawChosenModel();
   DrawModelTabs();
   if (!StandInIsCrash(&popup_edit.model))
-    DrawModelPreview(settings_repo, &popup_edit.model, PREVIEW_HEIGHT);
+    DrawModelPreview(repo, &popup_edit.model, PREVIEW_HEIGHT);
   igSeparator();
   DrawOutfitButtons();
   igEndPopup();
@@ -481,7 +481,7 @@ static void DrawOutfitSummary(const char *label, int player_idx) {
 }
 
 /* whether its popup is open */
-static int DrawOutfit(const char *label, int player_idx) {
+static int DrawOutfit(const char *repo, const char *label, int player_idx) {
   int open;
 
   BeginFieldRow(label, "What this player looks like: Crash in colours of your own, or another model from the game.");
@@ -490,19 +490,19 @@ static int DrawOutfit(const char *label, int player_idx) {
   igSameLine(0, -1);
   if (igSmallButton("Edit")) { OpenOutfitPopup(label, player_idx, OUTFIT_COLOUR_FUR); }
   DrawTooltip("Choose this player's model and colours.");
-  open = DrawOutfitPopup(label);
+  open = DrawOutfitPopup(repo, label);
   igPopID();
   return open;
 }
 
-static void DrawCoopFields(void) {
+static void DrawCoopFields(const char *repo) {
   int open;
 
   DrawFieldGroupTitle("Co-op");
   DrawOnOff("Couch co-op", &settings.two_players,
     "A second Crash plays beside the first, on the Player 2 keyboard keys or a second controller.");
-  open = DrawOutfit("Player 1 customization", 0);
-  open = DrawOutfit("Player 2 customization", 1) || open;
+  open = DrawOutfit(repo, "Player 1 customization", 0);
+  open = DrawOutfit(repo, "Player 2 customization", 1) || open;
   if (!open) { ForgetModelPreview(); } /* read again when a popup next opens: the game's files may be there by then */
 }
 
@@ -526,7 +526,7 @@ static void DrawFields(const char *repo) {
   DrawBootLevel(repo);
   DrawGeneralFields();
   DrawGameAdjustmentFields();
-  DrawCoopFields();
+  DrawCoopFields(repo);
   DrawSavingFields();
   DrawReplayFields();
   EndFieldRows();
@@ -543,7 +543,6 @@ static void DrawButtons(const char *repo) {
 }
 
 void DrawSettingsSection(const char *repo) {
-  settings_repo = repo;
   DrawFields(repo);
   igSpacing();
   DrawButtons(repo);
