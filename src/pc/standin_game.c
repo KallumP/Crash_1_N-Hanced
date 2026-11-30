@@ -587,19 +587,24 @@ static void ForgetLinks(stand_in *s) {
 }
 
 /* every model it's drawn with: if any can't be, none is, as an animation of it would find nothing to draw */
-static void Link(stand_in *s) {
+static int LinkAll(stand_in *s) {
   int i;
 
-  if (!(s->linked = Linked(s, s->model))) { return; }
+  if (!(s->linked = Linked(s, s->model))) { return 0; }
   FindBy(&s->pte, s->linked);
   FirstFrame(s->anim)->tgeo = (eid_t)&s->pte;
   for (i=0;i<s->other_count;i++) {
-    if (!(s->others[i].linked = Linked(s, s->others[i].model))) {
-      ForgetLinks(s);
-      return;
-    }
+    if (!(s->others[i].linked = Linked(s, s->others[i].model))) { return 0; }
     FindBy(&s->others[i].pte, s->others[i].linked);
   }
+  return 1;
+}
+
+/* one that can't be gives back the slots it took, for the level's own pages */
+static void Link(stand_in *s) {
+  if (LinkAll(s)) { return; }
+  ForgetLinks(s);
+  GiveBackSlots(s);
 }
 
 /* a level loaded (dying reloads it too) has page tables of its own, so links into the old ones are stale */
