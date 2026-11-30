@@ -353,19 +353,31 @@ static void ReadPreview(const char *repo, const player_model *model) {
 }
 
 /* the picked model, height tall and as wide as there's room for, read again when it changes */
-void DrawModelPreview(const char *repo, const player_model *model, float height) {
+static void AddDrawCallbacks(void) {
   ImDrawList *list;
+
+  if ((!preview.anim && !preview.sprite) || !Triangulate()) { return; }
+  list = igGetWindowDrawList();
+  ImDrawList_AddCallback(list, DrawCallback, 0);
+  ImDrawList_AddCallback(list, RESET_RENDER_STATE, 0);
+}
+
+/*
+ * in a child window of its own: a popup's draw list ending on these callbacks (anything below them clipped, as the
+ * popup grows to fit the preview) fails imgui's check as it dims the screen behind the popup
+ */
+void DrawModelPreview(const char *repo, const player_model *model, float height) {
   ImVec2 room;
 
   if (!preview.tried || !StandInModelsEqual(&preview.read_for, model))
     ReadPreview(repo, model);
+  igBeginChild_Str("##model_preview", (ImVec2){0, height}, false,
+    ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
   igGetContentRegionAvail(&room);
   igGetCursorScreenPos(&preview.at);
   preview.extent.x = room.x;
   preview.extent.y = height;
   igDummy(preview.extent);
-  if ((!preview.anim && !preview.sprite) || !Triangulate()) { return; }
-  list = igGetWindowDrawList();
-  ImDrawList_AddCallback(list, DrawCallback, 0);
-  ImDrawList_AddCallback(list, RESET_RENDER_STATE, 0);
+  AddDrawCallbacks();
+  igEndChild();
 }
