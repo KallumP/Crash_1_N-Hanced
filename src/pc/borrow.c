@@ -99,6 +99,11 @@ int BorrowTextureSlot(page_struct *slots, int count, tpage *tp, nsd_pte *pte) {
 }
 
 int BorrowedSlotOf(page_struct *slots, int count, eid_t eid) {
+  int i;
+
+  for (i=0;i<count;i++) {
+    if (slots[i].state == BORROW_TEXTURE_SLOT_STATE && slots[i].eid == eid) { return i; }
+  }
   return -1;
 }
 

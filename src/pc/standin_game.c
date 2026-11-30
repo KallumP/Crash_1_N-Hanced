@@ -506,17 +506,12 @@ static stand_in *Borrowed(int player_idx) {
   return s;
 }
 
-/* the level's own page, or one a player's model has already borrowed into it */
+/* a page a player's model has borrowed: never the level's own, which a zone can leave unloaded or unload */
 static nsd_pte *Probe(eid_t tpage) {
-  nsd_pte *pte;
-  int i;
+  int idx;
 
-  pte = NSProbeSafe(tpage);
-  if (!ISERRORCODE(pte)) { return pte; }
-  for (i=0;i<NS_TEXTURE_PAGE_COUNT;i++) {
-    if (IsBorrowedSlot(&texture_pages[i]) && texture_pages[i].eid == tpage) { return texture_pages[i].pte; }
-  }
-  return 0;
+  idx = BorrowedSlotOf(texture_pages, NS_TEXTURE_PAGE_COUNT, tpage);
+  return idx < 0 ? 0 : texture_pages[idx].pte;
 }
 
 static int BorrowPage(stand_in *s, eid_t name) {
