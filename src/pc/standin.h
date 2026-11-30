@@ -140,6 +140,16 @@ extern int StandInMoveFrame(int move, int crash_frame, int crash_count, const in
 
 struct _gool_object;
 extern int StandInDraw(entry *crash_anim, int crash_frame, void *ot, struct _gool_object *obj);
+/* a move's run of animations: each one's frames played, the first, and each step on (1) or back (-1) */
+typedef struct {
+  int length;
+  int counts[STANDIN_RUN_MAX];
+  int firsts[STANDIN_RUN_MAX];
+  int steps[STANDIN_RUN_MAX];
+} standin_run;
+
+extern int StandInShownItem(int move, int crash_frame, int crash_count, const standin_run *run, uint32_t frames,
+  int *step);
 extern void StandInForgetLevel(void);
 extern int StandInIsAnim(const entry *en);
 extern void StandInDrawPart(int32_t part);

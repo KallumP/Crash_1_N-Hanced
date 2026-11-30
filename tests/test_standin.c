@@ -1634,3 +1634,32 @@ UTEST(standin, a_bob_part_way_through_a_frame_is_part_way_to_the_next) {
   ASSERT_GT(StandInBobY("PRE1G", 0, STANDIN_PART_ONE/2), StandInBobY("PRE1G", 0, 0));
   ASSERT_LT(StandInBobY("PRE1G", 0, STANDIN_PART_ONE/2), StandInBobY("PRE1G", 1, 0));
 }
+
+/* forward over 4 frames from 0, then back over 6 from 9 */
+static standin_run Run(void) {
+  standin_run run;
+
+  memset(&run, 0, sizeof(run));
+  run.length = 2;
+  run.counts[0] = 4; run.firsts[0] = 0; run.steps[0] = 1;
+  run.counts[1] = 6; run.firsts[1] = 9; run.steps[1] = -1;
+  return run;
+}
+
+UTEST(standin, a_move_shows_the_item_of_its_animation_its_frame_is_at) {
+  standin_run run;
+  int step;
+
+  run = Run();
+  ASSERT_EQ(2, StandInShownItem(STANDIN_MOVE_RUN, 2, 10, &run, 0, &step));
+  ASSERT_EQ(0, step);
+}
+
+UTEST(standin, a_move_run_backwards_shows_its_items_counting_down) {
+  standin_run run;
+  int step;
+
+  run = Run();
+  ASSERT_EQ(8, StandInShownItem(STANDIN_MOVE_RUN, 5, 10, &run, 0, &step)); /* a frame into the second, back from 9 */
+  ASSERT_EQ(1, step);
+}

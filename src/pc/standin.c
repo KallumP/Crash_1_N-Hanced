@@ -755,6 +755,12 @@ int StandInAnimFrames(const char *anim, int count, int *first, int *step) {
   return last - *first + 1;
 }
 
+int StandInShownItem(int move, int crash_frame, int crash_count, const standin_run *run, uint32_t frames,
+  int *step) {
+  *step = 0;
+  return 0;
+}
+
 static int SameRun(const char *model, int a, int b) {
   const char *anim_a, *anim_b;
   int step;
