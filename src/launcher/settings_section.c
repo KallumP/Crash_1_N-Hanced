@@ -37,7 +37,7 @@ static int save_failed;
 static outfit_edit popup_edit;
 static int popup_just_opened; /* so it opens on the tab of the player's model */
 
-#define PREVIEW_HEIGHT 200 /* the picked model's preview, under the picker's tabs */
+#define PREVIEW_HEIGHT 200 /* the picked model's preview, under a tab's models */
 
 
 static void SettingsPath(const char *repo, char *path, size_t size) {
@@ -401,14 +401,37 @@ static void DrawCrashTab(void) {
   igEndDisabled();
 }
 
-/* the crash tab's size, the biggest: the preset, and the colour picker with its hex box */
-static ImVec2 TabSize(void) {
-  return (ImVec2){ TabWidth(),
-    igGetFrameHeightWithSpacing() * 2 + PickerWidth() + igGetStyle()->WindowPadding.y };
+static int GridRows(const char *heading) {
+  int i, count;
+
+  for (i=0, count=0;i<model_list_count;i++)
+    count += SDL_strcmp(model_list[i].group, heading) == 0;
+  return (count + MODEL_COLUMNS - 1) / MODEL_COLUMNS;
 }
 
-/* every tab the same size, so the popup doesn't change size between them; a long one scrolls */
-static void DrawModelTab(const char *headings[], int idx, int opened_on) {
+/* the tallest tab's size: the crash tab (the preset, and the colour picker with its hex box), or the longest grid of
+   models with the preview under it */
+static ImVec2 TabSize(const char *headings[], int count) {
+  float crash, models;
+  int i, rows;
+
+  for (i=0, rows=0;i<count;i++) {
+    if (!ModelListIsCrashHeading(headings[i])) { rows = SDL_max(rows, GridRows(headings[i])); }
+  }
+  crash = igGetFrameHeightWithSpacing() * 2 + PickerWidth();
+  models = igGetFrameHeightWithSpacing() * rows + PREVIEW_HEIGHT;
+  return (ImVec2){ TabWidth(), SDL_max(crash, models) + igGetStyle()->WindowPadding.y };
+}
+
+/* the picked model under a tab's models, as soon as they end */
+static void DrawModelsTab(const char *repo, const char *heading) {
+  DrawModelGrid(heading);
+  if (!StandInIsCrash(&popup_edit.model))
+    DrawModelPreview(repo, &popup_edit.model, PREVIEW_HEIGHT);
+}
+
+/* every tab the same size, so the popup doesn't change size between them */
+static void DrawModelTab(const char *repo, const char *headings[], int idx, int opened_on, ImVec2 size) {
   ImGuiTabItemFlags flags;
   int open, crash_tab;
 
@@ -418,25 +441,27 @@ static void DrawModelTab(const char *headings[], int idx, int opened_on) {
   if (crash_tab && igIsItemClicked(ImGuiMouseButton_Left))
     StandInParseModel("crash", &popup_edit.model); /* the crash tab picks him */
   if (!open) { return; }
-  igBeginChild_Str("##tab", TabSize(), false, 0);
+  igBeginChild_Str("##tab", size, false, 0);
   if (crash_tab)
     DrawCrashTab();
   else
-    DrawModelGrid(headings[idx]);
+    DrawModelsTab(repo, headings[idx]);
   igEndChild();
   igEndTabItem();
 }
 
-static void DrawModelTabs(void) {
+static void DrawModelTabs(const char *repo) {
   const char *headings[MODEL_LIST_HEADINGS_MAX];
+  ImVec2 size;
   int i, count, opened_on;
 
   count = ModelListHeadings(headings);
+  size = TabSize(headings, count);
   opened_on = popup_just_opened ? ModelListHeadingOf(&popup_edit.model, headings, count) : -1;
   popup_just_opened = 0;
   if (!igBeginTabBar("##models", 0)) { return; }
   for (i=0;i<count;i++)
-    DrawModelTab(headings, i, opened_on);
+    DrawModelTab(repo, headings, i, opened_on, size);
   igEndTabBar();
 }
 
@@ -451,9 +476,7 @@ static void DrawChosenModel(void) {
 static int DrawOutfitPopup(const char *repo, const char *title) {
   if (!igBeginPopupModal(title, 0, ImGuiWindowFlags_AlwaysAutoResize)) { return 0; }
   DrawChosenModel();
-  DrawModelTabs();
-  if (!StandInIsCrash(&popup_edit.model))
-    DrawModelPreview(repo, &popup_edit.model, PREVIEW_HEIGHT);
+  DrawModelTabs(repo);
   igSeparator();
   DrawOutfitButtons();
   igEndPopup();
