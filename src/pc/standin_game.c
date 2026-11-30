@@ -667,20 +667,21 @@ static entry *Anim(stand_in *s, eid_t name) {
   return 0;
 }
 
-/* the character's run of animations for what crash is doing, with the frames each plays; 0 long for a model with no table */
-static int MoveRun(stand_in *s, int move, entry *run[STANDIN_RUN_MAX], int firsts[STANDIN_RUN_MAX],
-  int steps[STANDIN_RUN_MAX], int counts[STANDIN_RUN_MAX]) {
+/* the character's run of animations for what crash is doing, with the frames each plays; 0 long for a model with no
+   table, or one missing an animation */
+static void MoveRun(stand_in *s, int move, entry *anims[STANDIN_RUN_MAX], standin_run *run) {
   char model[STANDIN_NAME_LENGTH+1], name[STANDIN_NAME_LENGTH+1];
   const char *anim;
-  int length;
+  int i;
 
   SDL_strlcpy(model, NSEIDToString(s->model->eid), sizeof(model));
-  for (length=0;length<STANDIN_RUN_MAX && (anim = StandInCharacterAnim(model, move, length));length++) {
+  run->length = 0;
+  for (i=0;i<STANDIN_RUN_MAX && (anim = StandInCharacterAnim(model, move, i));i++) {
     StandInAnimName(anim, name);
-    if (!(run[length] = Anim(s, NSStringToEID(name)))) { return 0; }
-    counts[length] = StandInAnimFrames(anim, run[length]->item_count, &firsts[length], &steps[length]);
+    if (!(anims[i] = Anim(s, NSStringToEID(name)))) { return; }
+    run->counts[i] = StandInAnimFrames(anim, anims[i]->item_count, &run->firsts[i], &run->steps[i]);
   }
-  return length;
+  run->length = i;
 }
 
 /*
@@ -688,18 +689,19 @@ static int MoveRun(stand_in *s, int move, entry *run[STANDIN_RUN_MAX], int first
  * else the chosen one's first frame
  */
 static entry *ShownAnim(stand_in *s, entry *crash_anim, int crash_frame, svtx_frame **frame) {
-  entry *run[STANDIN_RUN_MAX];
-  int firsts[STANDIN_RUN_MAX], steps[STANDIN_RUN_MAX], counts[STANDIN_RUN_MAX];
+  entry *anims[STANDIN_RUN_MAX];
+  standin_run run;
   char model[STANDIN_NAME_LENGTH+1];
-  int move, length, at, step;
+  int move, item, step;
 
   move = StandInCrashMove(NSEIDToString(crash_anim->eid));
-  if ((length = MoveRun(s, move, run, firsts, steps, counts))) {
+  MoveRun(s, move, anims, &run);
+  if (run.length) {
     SDL_strlcpy(model, NSEIDToString(s->model->eid), sizeof(model));
-    at = StandInMoveFrame(StandInTimedMove(model, move), crash_frame, crash_anim->item_count, counts, length,
+    item = StandInShownItem(StandInTimedMove(model, move), crash_frame, crash_anim->item_count, &run,
       frames_elapsed / StandInModelPace(model), &step);
-    *frame = (svtx_frame*)run[step]->items[firsts[step] + steps[step]*at];
-    return run[step];
+    *frame = (svtx_frame*)anims[step]->items[item];
+    return anims[step];
   }
   *frame = FirstFrame(s->anim);
   return s->anim;

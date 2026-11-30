@@ -755,10 +755,13 @@ int StandInAnimFrames(const char *anim, int count, int *first, int *step) {
   return last - *first + 1;
 }
 
+/* the item of the run's step'th animation a move shows: its frame (StandInMoveFrame) counted from its first */
 int StandInShownItem(int move, int crash_frame, int crash_count, const standin_run *run, uint32_t frames,
   int *step) {
-  *step = 0;
-  return 0;
+  int at;
+
+  at = StandInMoveFrame(move, crash_frame, crash_count, run->counts, run->length, frames, step);
+  return run->firsts[*step] + run->steps[*step]*at;
 }
 
 static int SameRun(const char *model, int a, int b) {

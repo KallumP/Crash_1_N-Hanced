@@ -38,9 +38,8 @@ static struct {
   entry *anim;           /* the picked animation */
   entry *code;           /* a sprite's object code */
   gool_sprite_anim *sprite; /* the sprite, in code */
-  entry *run[STANDIN_RUN_MAX];
-  int firsts[STANDIN_RUN_MAX], steps[STANDIN_RUN_MAX], counts[STANDIN_RUN_MAX];
-  int length;            /* the idle's animations, 0 for a model that stands still */
+  entry *idle[STANDIN_RUN_MAX];
+  standin_run run;       /* the idle's, 0 long for a model that stands still */
   char model[STANDIN_NAME_LENGTH+1];
   entry *models[PREVIEW_MODELS_MAX];
   int model_count;
@@ -97,8 +96,8 @@ void ForgetModelPreview(void) {
 
   for (i=0;i<preview.texture_count;i++)
     glDeleteTextures(1, &preview.textures[i].texture);
-  for (i=0;i<preview.length;i++)
-    free(preview.run[i]);
+  for (i=0;i<preview.run.length;i++)
+    free(preview.idle[i]);
   for (i=0;i<preview.model_count;i++)
     free(preview.models[i]);
   free(preview.anim);
@@ -108,20 +107,32 @@ void ForgetModelPreview(void) {
   memset(&preview, 0, sizeof(preview));
 }
 
-/* its idle's animations (StandInCharacterAnim), each with its frames; those its level hasn't (a built walk) left out */
+static void ForgetIdle(void) {
+  int i;
+
+  for (i=0;i<preview.run.length;i++)
+    free(preview.idle[i]);
+  preview.run.length = 0;
+}
+
+/* its idle's animations (StandInCharacterAnim), each with its frames; none if its level hasn't them all, as the game
+   plays none then */
 static void ReadIdle(void) {
   const char *anim;
   char name[STANDIN_NAME_LENGTH+1];
   entry *en;
-  int step;
+  int i;
 
-  for (step=0;step<STANDIN_RUN_MAX && (anim = StandInCharacterAnim(preview.model, STANDIN_MOVE_IDLE, step));step++) {
+  for (i=0;i<STANDIN_RUN_MAX && (anim = StandInCharacterAnim(preview.model, STANDIN_MOVE_IDLE, i));i++) {
     StandInAnimName(anim, name);
-    if (!(en = Borrowed(NameToEid(name)))) { continue; }
-    if (!Animation(en)) { free(en); continue; }
-    preview.counts[preview.length] = StandInAnimFrames(anim, en->item_count, &preview.firsts[preview.length],
-      &preview.steps[preview.length]);
-    preview.run[preview.length++] = en;
+    if (!(en = Borrowed(NameToEid(name))) || !Animation(en)) {
+      free(en);
+      ForgetIdle();
+      return;
+    }
+    preview.run.counts[i] = StandInAnimFrames(anim, en->item_count, &preview.run.firsts[i], &preview.run.steps[i]);
+    preview.idle[i] = en;
+    preview.run.length = i + 1;
   }
 }
 
@@ -177,16 +188,16 @@ static entry *ModelOf(const svtx_frame *frame) {
    one's first */
 static svtx_frame *ShownFrame(entry **anim) {
   uint32_t frames;
-  int at, step;
+  int item, step;
 
-  if (!preview.length) {
+  if (!preview.run.length) {
     *anim = preview.anim;
     return FrameOf(preview.anim, 0);
   }
   frames = SDL_GetTicks() / PREVIEW_FRAME_MS / StandInModelPace(preview.model);
-  at = StandInMoveFrame(STANDIN_MOVE_IDLE, 0, 1, preview.counts, preview.length, frames, &step);
-  *anim = preview.run[step];
-  return FrameOf(preview.run[step], preview.firsts[step] + preview.steps[step]*at);
+  item = StandInShownItem(STANDIN_MOVE_IDLE, 0, 1, &preview.run, frames, &step);
+  *anim = preview.idle[step];
+  return FrameOf(preview.idle[step], item);
 }
 
 /* a sprite's frame, a frame each game frame, as the game plays it */
