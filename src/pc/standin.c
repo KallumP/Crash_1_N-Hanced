@@ -966,7 +966,7 @@ int StandInMeshShift(standin_mesh to, standin_mesh from, int *shift) {
   sorted_triangles sorted;
   int k, shared, most;
 
-  if (!SortTriangles(from, &sorted)) { return 0; }
+  if (!to.count || !SortTriangles(from, &sorted)) { return 0; }
   most = 0;
   for (k=-STANDIN_SHIFT_MAX;k<=STANDIN_SHIFT_MAX;k++) {
     shared = SharedTriangles(to, &sorted, k);
