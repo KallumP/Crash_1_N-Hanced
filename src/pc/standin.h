@@ -140,4 +140,6 @@ struct _gool_object;
 extern int StandInDraw(entry *crash_anim, int crash_frame, void *ot, struct _gool_object *obj);
 extern void StandInForgetLevel(void);
 
+extern int StandInLevelShowsModels(uint32_t lid);
+
 #endif /* _PC_STANDIN_H_ */

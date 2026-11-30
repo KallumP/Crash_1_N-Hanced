@@ -90,6 +90,10 @@ void StandInFormatModel(const player_model *model, char value[STANDIN_VALUE_MAX]
     SDL_snprintf(value, STANDIN_VALUE_MAX, "%s%c%02x", model->anim, LEVEL_SEPARATOR, model->lid);
 }
 
+int StandInLevelShowsModels(uint32_t lid) {
+  return 1;
+}
+
 int StandInIsSprite(const player_model *model) {
   return !StandInIsCrash(model) && model->sprite != STANDIN_NO_SPRITE;
 }

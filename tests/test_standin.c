@@ -1564,3 +1564,12 @@ UTEST(standin, a_spinning_model_turns_about_its_standing_poses_middle) {
 UTEST(standin, a_spinning_model_is_lifted_half_its_height_and_30_percent_of_crashs_above_the_floor) {
   ASSERT_EQ(35*2400/STANDIN_WORLD_UNIT + 58680, StandInSpinLiftY(35, 2400)); /* 163 * 4800 * 30% / 4 world units */
 }
+
+UTEST(standin, the_hog_levels_show_crash_whatever_a_player_is) {
+  ASSERT_FALSE(StandInLevelShowsModels(LID_HOGWILD));
+  ASSERT_FALSE(StandInLevelShowsModels(LID_WHOLEHOG));
+}
+
+UTEST(standin, other_levels_show_players_models) {
+  ASSERT_TRUE(StandInLevelShowsModels(LID_NSANITYBEACH));
+}
