@@ -914,6 +914,16 @@ UTEST(standin, a_mesh_renumbered_is_found_by_the_shift_between_its_vertex_number
   ASSERT_EQ(-6, shift);
 }
 
+UTEST(standin, a_mesh_of_no_polygons_has_no_shift) {
+  standin_mesh none;
+  int shift;
+
+  Strip(other_strip, 0);
+  none.polys = strip;
+  none.count = 0;
+  ASSERT_FALSE(StandInMeshShift(none, Mesh(other_strip), &shift));
+}
+
 UTEST(standin, a_meshs_triangles_match_whichever_corner_they_start_from) {
   int shift;
 
