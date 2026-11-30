@@ -215,17 +215,23 @@ static standin_mesh MeshOf(entry *model) {
 
 static uint32_t retargeted_words[RIDE_FRAME_WORDS];
 
+static int RetargetFrame(stand_in *s, svtx_frame *frame, entry *model, int shift, svtx_frame *retargeted) {
+  return frame->length >= FirstFrame(s->anim)->length
+    && StandInRetargetFrame(MeshOf(s->model), MeshOf(model), shift, FirstFrame(s->anim), frame, retargeted);
+}
+
+/* every frame or none: each is tried before any is changed */
 static int Retarget(stand_in *s, entry *anim, entry *model, int shift) {
   svtx_frame *frame, *retargeted;
   int i;
 
   retargeted = (svtx_frame*)retargeted_words;
   for (i=0;i<anim->item_count;i++) {
+    if (!RetargetFrame(s, (svtx_frame*)anim->items[i], model, shift, retargeted)) { return 0; }
+  }
+  for (i=0;i<anim->item_count;i++) {
     frame = (svtx_frame*)anim->items[i];
-    if (frame->length < FirstFrame(s->anim)->length
-      || !StandInRetargetFrame(MeshOf(s->model), MeshOf(model), shift, FirstFrame(s->anim), frame, retargeted)) {
-      return i == 0;
-    }
+    RetargetFrame(s, frame, model, shift, retargeted);
     memcpy(frame, retargeted, sizeof(svtx_frame) + retargeted->length*sizeof(svtx_vertex));
   }
   return 1;
