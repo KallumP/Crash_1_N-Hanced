@@ -35,12 +35,12 @@ If any of the game's files are missing, the launcher lists them instead of showi
 
 The launcher has a field for each setting in `settings.cfg` (see [Settings](settings.md)): a checkbox for each on/off setting and a box for each number. Hover over a field to see what it does.
 
-Under **Co-op**, **Player 1 customization** and **Player 2 customization** show each player's colours, or the name of the model they look like instead. Click one of the colour squares, or **Edit**, to choose in a popup:
+Under **Co-op**, **Player 1 customization** and **Player 2 customization** show each player's colours, or the name of the model they look like instead. Click **Edit**, or one of Crash's colour squares, to choose in a popup:
 
 - **Chosen model** at the top names what the player looks like.
 - The tabs below pick it: **Crash**, **Characters**, **Enemies**, **Crates** and **Pickups**. The popup opens on the player's model's tab.
 - A preview of the picked model is under the tabs.
-- Some characters play their own animations for what Crash is doing. The player still plays as Crash.
+- Many models play their own animations for what Crash is doing. The player still plays as Crash, and on the hog levels he's drawn as Crash.
 - Clicking the **Crash** tab picks Crash. It holds his colours:
   - **Preset** picks a ready-made set of colours: **Default** (Crash's own) or **Skunk**, which player 2 starts as.
   - The list on the left picks a part (fur, belly, hair, shorts or shoes), and the picker beside it sets that part's colour.

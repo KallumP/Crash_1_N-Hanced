@@ -445,7 +445,7 @@ static void DrawChosenModel(void) {
   char code[STANDIN_VALUE_MAX];
 
   igText("Chosen model: %s", ModelListName(&popup_edit.model, code));
-  DrawTooltip("What this player looks like. He still plays as Crash, and other models don't animate.");
+  DrawTooltip("What this player looks like. He still plays as Crash, and on the hog levels he's drawn as Crash.");
 }
 
 static void DrawOutfitPopup(const char *title) {
