@@ -713,6 +713,7 @@ int StandInDraw(entry *crash_anim, int crash_frame, void *ot, gool_object *obj) 
 
   player_idx = CoopPlayerIndex(obj);
   if (player_idx == COOP_NOT_A_PLAYER || !CoopLevelShowsOutfits(ns.ldat->lid)) { return 0; }
+  if (!StandInLevelShowsModels(ns.ldat->lid)) { return 0; }
   s = Ready(player_idx);
   if (!s) { return 0; }
   scale_x = obj->scale.x;
