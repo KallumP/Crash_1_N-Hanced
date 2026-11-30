@@ -149,7 +149,7 @@ UTEST(model_list, a_sprite_is_told_from_its_objects_others) {
   ASSERT_STREQ("FruiC#1@09", Name("FruiC#1@09"));
 }
 
-UTEST(model_list, the_gems_and_key_are_pickups) {
+UTEST(model_list, the_gems_and_key_are_named_by_colour) {
   ASSERT_STREQ("Clear gem", Name("Gc10V@03"));
   ASSERT_STREQ("Blue gem", Name("Ge10V@03"));
   ASSERT_STREQ("Red gem", Name("Ge20V@14"));
@@ -158,4 +158,12 @@ UTEST(model_list, the_gems_and_key_are_pickups) {
   ASSERT_STREQ("Green gem", Name("Ge50V@0c"));
   ASSERT_STREQ("Yellow gem", Name("Ge60V@12"));
   ASSERT_STREQ("Key", Name("Gk10V@24"));
+}
+
+UTEST(model_list, crashs_heading_is_the_crash_heading) {
+  const char *headings[MODEL_LIST_HEADINGS_MAX];
+
+  ModelListHeadings(headings);
+  ASSERT_TRUE(ModelListIsCrashHeading(headings[0]));
+  ASSERT_FALSE(ModelListIsCrashHeading(headings[1]));
 }

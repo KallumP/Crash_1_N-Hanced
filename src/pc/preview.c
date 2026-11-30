@@ -117,7 +117,7 @@ static void SpriteCorner(const texinfo2 *info, int corner, float x, float y, flo
 
 /* a sprite's frame as a square of its texture region, in two triangles: its middle at 0, its top up, a pixel a unit */
 int PreviewSprite(const texinfo2 *info, eid_t tpage, preview_tri tris[2]) {
-  static const int halves[2][3] = { { 0, 1, 2 }, { 1, 3, 2 } }; /* top left, top right, bottom left; then bottom right */
+  static const int halves[2][3] = { { 0, 1, 2 }, { 1, 3, 2 } }; /* top left, top right, bottom left; bottom right */
   float x, y, half_w, half_h;
   int i, k;
 

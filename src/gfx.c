@@ -1,4 +1,3 @@
-#include "pc/gfx/uvmap.h"
 #include "globals.h"
 #include "ns.h"
 #include "math.h"
@@ -28,6 +27,7 @@ static inline void GfxCopyMatrix(mat16 *m_s, mat16 *m_d) {
 #include "pc/gfx/soft.h"
 #include "pc/gfx/tex.h"
 #include "pc/gfx/gl.h"
+#include "pc/gfx/uvmap.h"
 #include "pc/slash.h"
 #include "pc/coop.h"
 extern sw_transform_struct params;

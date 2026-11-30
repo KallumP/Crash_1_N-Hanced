@@ -1,5 +1,3 @@
-#include "pc/shadow_outline.h"
-#include "pc/gfx/uvmap.h"
 #include "gool.h"
 #include "globals.h"
 #include "math.h"
@@ -9,6 +7,8 @@
 #include "audio.h"
 #include "midi.h"
 #include "pc/gfx/soft.h"
+#include "pc/gfx/uvmap.h"
+#include "pc/shadow_outline.h"
 #include "pc/gfx/gte.h"
 #include "pc/levelend.h"
 #include "pc/fling.h"
@@ -1385,12 +1385,14 @@ void GoolDrawObjectsTweened(int32_t alpha) {
   int i;
 
   if (!crash) { return; }
+  StandInDrawPart(alpha);
   for (i=0;i<8;i++) {
     GoolObjectHandleTraverseTreePreorder(
       OBJECT(&handles[i]),
       GoolObjectDrawTweened,
       alpha);
   }
+  StandInDrawPart(STANDIN_PART_ONE);
 }
 
 /* a frame of a sprite animation, drawn at the object facing the camera; 200 * 2^(scale/27279) across */

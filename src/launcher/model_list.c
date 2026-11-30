@@ -94,6 +94,13 @@ const char *ModelListName(const player_model *model, char code[STANDIN_VALUE_MAX
   return code;
 }
 
+int ModelListIsCrashHeading(const char *heading) {
+  player_model crash;
+
+  StandInParseModel("crash", &crash);
+  return ModelListFind(&crash) >= 0 && SDL_strcmp(model_list[ModelListFind(&crash)].group, heading) == 0;
+}
+
 static int HeadingIdx(const char *heading, const char *headings[], int count) {
   int i;
 
