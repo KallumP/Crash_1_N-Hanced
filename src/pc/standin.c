@@ -28,6 +28,7 @@ static int ParseLevel(const char *digits, uint32_t *lid) {
   if (*digits == 0 || strlen(digits) > LEVEL_DIGITS_MAX || !SDL_isxdigit(digits[0])) { return 0; }
   value = strtoul(digits, &end, 16);
   if (*end != 0 || value == 0 || value > LID_GAMEWIN) { return 0; }
+  if (value == LID_TEST) { return 0; } /* a custom level's id: whichever one is loaded */
   *lid = value;
   return 1;
 }
