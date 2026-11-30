@@ -459,6 +459,12 @@ UTEST(standin, an_animation_that_isnt_a_sprite_isnt_one) {
   ASSERT_EQ((void*)0, (void*)StandInSpriteAnim(anims, anims_size, 2));
 }
 
+UTEST(standin, a_sprite_of_no_frames_isnt_one) {
+  Anims();
+  AnimAt(0, GOOL_ANIM_TYPE_SPRITE, 0);
+  ASSERT_EQ((void*)0, (void*)StandInSpriteAnim(anims, anims_size, 0));
+}
+
 UTEST(standin, an_animation_past_the_last_isnt_found) {
   Anims();
   ASSERT_EQ((void*)0, (void*)StandInSpriteAnim(anims, anims_size, 4));
