@@ -1385,12 +1385,14 @@ void GoolDrawObjectsTweened(int32_t alpha) {
   int i;
 
   if (!crash) { return; }
+  StandInDrawPart(alpha);
   for (i=0;i<8;i++) {
     GoolObjectHandleTraverseTreePreorder(
       OBJECT(&handles[i]),
       GoolObjectDrawTweened,
       alpha);
   }
+  StandInDrawPart(STANDIN_PART_ONE);
 }
 
 /* a frame of a sprite animation, drawn at the object facing the camera; 200 * 2^(scale/27279) across */

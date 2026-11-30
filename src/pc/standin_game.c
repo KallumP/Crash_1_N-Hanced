@@ -48,6 +48,22 @@ typedef struct {
 } stand_in;
 
 static stand_in stand_ins[SETTINGS_PLAYER_COUNT];
+static int32_t drawn_part = STANDIN_PART_ONE; /* how far from the last game frame to this one a frame is drawn */
+
+/* a frame drawn between game frames is part of the way from the last to this one: a spin or bob moves smoothly */
+void StandInDrawPart(int32_t part) {
+  drawn_part = part;
+}
+
+/* the game frame drawn and how far into it, a part of the way from the one before */
+static uint32_t DrawnFrame(int32_t *part) {
+  if (drawn_part >= STANDIN_PART_ONE || frames_elapsed == 0) {
+    *part = 0;
+    return frames_elapsed;
+  }
+  *part = drawn_part;
+  return frames_elapsed - 1;
+}
 
 static int IsBorrowedSlot(page_struct *slot) {
   return slot->state == BORROW_TEXTURE_SLOT_STATE;
@@ -688,9 +704,9 @@ static entry *ShownAnim(stand_in *s, entry *crash_anim, int crash_frame, svtx_fr
 static void DrawShown(stand_in *s, entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
   svtx_frame *frame;
   entry *anim;
-
   standin_spin spin;
-  int32_t up;
+  int32_t up, part;
+  uint32_t at;
 
   if (s->sprite) {
     up = StandInSpriteFloatY(NSEIDToString(s->code->eid));
@@ -700,8 +716,9 @@ static void DrawShown(stand_in *s, entry *crash_anim, int crash_frame, void *ot,
     return;
   }
   anim = ShownAnim(s, crash_anim, crash_frame, &frame);
-  up = StandInBobY(NSEIDToString(s->model->eid), frames_elapsed, 0) + s->lift;
-  spin = StandInSpin(NSEIDToString(s->model->eid), frames_elapsed, 0);
+  at = DrawnFrame(&part);
+  up = StandInBobY(NSEIDToString(s->model->eid), at, part) + s->lift;
+  spin = StandInSpin(NSEIDToString(s->model->eid), at, part);
   obj->trans.y += up;
   obj->rot.x += spin.round; /* its heading */
   obj->rot.y += spin.over;  /* its pitch */

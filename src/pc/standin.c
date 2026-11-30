@@ -431,8 +431,11 @@ int32_t StandInSpriteFloatY(const char *code) {
    levels */
 static const char *spinning[] = { "Psr5G" };
 
-static uint32_t TurnedBy(uint32_t frame, uint32_t frames) {
-  return (frame % frames) * 4 * STANDIN_QUARTER_TURN / frames;
+static uint32_t TurnedBy(uint32_t frame, int32_t part, uint32_t frames) {
+  uint64_t parts;
+
+  parts = (uint64_t)(frame % frames) * STANDIN_PART_ONE + part;
+  return (uint32_t)(parts * 4 * STANDIN_QUARTER_TURN / ((uint64_t)frames * STANDIN_PART_ONE));
 }
 
 int StandInSpins(const char *model) {
@@ -450,9 +453,9 @@ standin_spin StandInSpin(const char *model, uint32_t frame, int32_t part) {
 
   spin.round = spin.over = spin.roll = 0;
   if (!StandInSpins(model)) { return spin; }
-  spin.round = TurnedBy(frame, STANDIN_SPIN_FRAMES);
-  spin.over = TurnedBy(frame, STANDIN_TUMBLE_FRAMES);
-  spin.roll = TurnedBy(frame, STANDIN_ROLL_FRAMES);
+  spin.round = TurnedBy(frame, part, STANDIN_SPIN_FRAMES);
+  spin.over = TurnedBy(frame, part, STANDIN_TUMBLE_FRAMES);
+  spin.roll = TurnedBy(frame, part, STANDIN_ROLL_FRAMES);
   return spin;
 }
 
@@ -483,13 +486,14 @@ int32_t StandInSpinLiftY(int32_t half_height, int32_t model_scale) {
 
 /* how far a model is bobbed up (or down) frame frames in, in world units */
 int32_t StandInBobY(const char *model, uint32_t frame, int32_t part) {
-  double height;
+  double height, through;
   size_t i;
 
   for (i=0;i<sizeof(model_bobs)/sizeof(model_bobs[0]);i++) {
     if (SDL_strcmp(model_bobs[i].model, model) != 0) { continue; }
     height = (double)STANDIN_CRASH_HEIGHT * STANDIN_CRASH_SCALE * model_bobs[i].percent / (100.0 * STANDIN_WORLD_UNIT);
-    return (int32_t)SDL_floor(height * SDL_sin(2 * 3.14159265358979323846 * (frame % STANDIN_BOB_FRAMES) / STANDIN_BOB_FRAMES) + 0.5);
+    through = ((frame % STANDIN_BOB_FRAMES) + (double)part / STANDIN_PART_ONE) / STANDIN_BOB_FRAMES;
+    return (int32_t)SDL_floor(height * SDL_sin(2 * 3.14159265358979323846 * through) + 0.5);
   }
   return 0;
 }
