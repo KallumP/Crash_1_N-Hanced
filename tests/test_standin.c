@@ -410,7 +410,8 @@ UTEST(standin, a_model_missing_more_pages_than_it_can_borrow_misses_too_many) {
   ASSERT_EQ(-1, StandInMissingPages(model, Probe, missing));
 }
 
-/* an object's animations: a model's, a 3-frame sprite, a 2-frame fragment animation of 2 fragments each, a 1-frame sprite */
+/* an object's animations: a model's, a 3-frame sprite, a 2-frame fragment animation of 2 fragments each, a 1-frame
+   sprite */
 static uint32_t anim_words[64];
 static uint8_t *anims = (uint8_t*)anim_words;
 static size_t anims_size;
@@ -1236,11 +1237,13 @@ static standin_mesh FootedWalker(void) {
   memset(footed_walker_words, 0, sizeof(footed_walker_words));
   footed_walker->length = FOOTED_WALKER_VERTICES;
   footed_walker->x = footed_walker->y = footed_walker->z = 128;
-  Place(footed_walker, 0, 100, 100, 100); Place(footed_walker, 1, 110, 100, 100); Place(footed_walker, 2, 105, 110, 100);
+  Place(footed_walker, 0, 100, 100, 100); Place(footed_walker, 1, 110, 100, 100);
+  Place(footed_walker, 2, 105, 110, 100);
   Place(footed_walker, 3, 90, 46, 100); Place(footed_walker, 4, 92, 46, 100); Place(footed_walker, 5, 91, 40, 100);
   Place(footed_walker, 6, 110, 46, 100); Place(footed_walker, 7, 112, 46, 100); Place(footed_walker, 8, 111, 40, 100);
   Place(footed_walker, 9, 90, 50, 100); Place(footed_walker, 10, 92, 50, 100); Place(footed_walker, 11, 91, 70, 100);
-  Place(footed_walker, 12, 110, 50, 100); Place(footed_walker, 13, 112, 50, 100); Place(footed_walker, 14, 111, 70, 100);
+  Place(footed_walker, 12, 110, 50, 100); Place(footed_walker, 13, 112, 50, 100);
+  Place(footed_walker, 14, 111, 70, 100);
   Place(footed_walker, 15, 101, 80, 100);
   Tri(&footed_walker_polys[0], 0, 1, 2);
   Tri(&footed_walker_polys[1], 3, 4, 5);
@@ -1493,7 +1496,7 @@ UTEST(standin, the_gems_and_key_float_40_percent_of_crashs_height_above_the_floo
 }
 
 UTEST(standin, the_fruit_and_tokens_float_60_percent_of_crashs_height_above_the_floor) {
-  ASSERT_EQ(117360, StandInSpriteFloatY("FruiC")); /* 163 * 4800 / 4 world units, crash's height */
+  ASSERT_EQ(117360, StandInSpriteFloatY("FruiC")); /* 163 * 4800 * 60% / 4 world units */
 }
 
 UTEST(standin, a_sprite_on_the_floor_doesnt_float) {
@@ -1506,7 +1509,7 @@ UTEST(standin, the_spiked_robot_floats_50_percent_of_crashs_height_above_the_flo
 
 UTEST(standin, the_spiked_robot_bobs_8_percent_of_crashs_height_up_and_down) {
   ASSERT_EQ(0, StandInBobY("PRE1G", 0, 0));
-  ASSERT_EQ(15648, StandInBobY("PRE1G", STANDIN_BOB_FRAMES/4, 0)); /* 163 * 4800 / 4 world units, crash's height */
+  ASSERT_EQ(15648, StandInBobY("PRE1G", STANDIN_BOB_FRAMES/4, 0)); /* 163 * 4800 * 8% / 4 world units */
   ASSERT_EQ(-15648, StandInBobY("PRE1G", 3*STANDIN_BOB_FRAMES/4, 0));
 }
 

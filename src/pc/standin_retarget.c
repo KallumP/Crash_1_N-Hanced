@@ -15,8 +15,10 @@ static uint64_t TriangleKey(int a, int b, int c) {
 }
 
 static int CompareKeys(const void *a, const void *b) {
-  uint64_t x = *(const uint64_t*)a, y = *(const uint64_t*)b;
+  uint64_t x, y;
 
+  x = *(const uint64_t*)a;
+  y = *(const uint64_t*)b;
   return (x > y) - (x < y);
 }
 
@@ -32,7 +34,8 @@ static int SortTriangles(standin_mesh mesh, sorted_triangles *sorted) {
   sorted->count = mesh.count;
   if (!(sorted->keys = malloc(SDL_max(mesh.count, 1) * sizeof(uint64_t)))) { return 0; }
   for (i=0;i<mesh.count;i++)
-    sorted->keys[i] = TriangleKey(StandInCorner(&mesh.polys[i], 0), StandInCorner(&mesh.polys[i], 1), StandInCorner(&mesh.polys[i], 2));
+    sorted->keys[i] = TriangleKey(StandInCorner(&mesh.polys[i], 0), StandInCorner(&mesh.polys[i], 1),
+      StandInCorner(&mesh.polys[i], 2));
   qsort(sorted->keys, mesh.count, sizeof(uint64_t), CompareKeys);
   return 1;
 }
@@ -71,7 +74,7 @@ int StandInMeshShift(standin_mesh to, standin_mesh from, int *shift) {
     *shift = k;
   }
   free(sorted.keys);
-  return most * 10 >= to.count * 9;
+  return most * 100 >= to.count * STANDIN_MESH_SHARED_PERCENT;
 }
 
 static int Partner(standin_mesh to, const sorted_triangles *from, int shift, const svtx_frame *frame,
@@ -123,9 +126,10 @@ static int Nearest(const svtx_frame *pose, const uint8_t *partnered, int v, int 
 static void PlaceByNearest(const svtx_frame *pose, svtx_frame *retargeted, int v, const uint8_t *partnered) {
   int nearest[STANDIN_RETARGET_NEAREST];
   int32_t at[3], posed[3];
-  double moved[3] = { 0 }, weight, weights;
+  double moved[3], weight, weights;
   int k, axis, count;
 
+  moved[0] = moved[1] = moved[2] = 0;
   count = Nearest(pose, partnered, v, nearest);
   weights = 0;
   for (k=0;k<count;k++) {

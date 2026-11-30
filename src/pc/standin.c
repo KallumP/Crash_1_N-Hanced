@@ -44,7 +44,8 @@ int StandInLinkTextures(tgeo_header *header, standin_probe probe) {
   return 1;
 }
 
-/* the game culls polygons facing away unless told not to, and a model it only shows from one side may have none on the other */
+/* the game culls polygons facing away unless told not to, and a model it only shows from one side may have none on
+   the other */
 void StandInDrawBothSides(tgeo_header *header) {
   uint32_t *at, word;
 
@@ -84,7 +85,8 @@ static int PolyOnSide(const tgeo_polygon *poly, const svtx_frame *frame, int axi
     && VertexOnSide(frame, poly->c_idx, axis, side);
 }
 
-static uint32_t PolysOnSide(const tgeo_polygon *polys, uint32_t count, const svtx_frame *frame, int axis, uint8_t side) {
+static uint32_t PolysOnSide(const tgeo_polygon *polys, uint32_t count, const svtx_frame *frame, int axis,
+  uint8_t side) {
   uint32_t i, on;
 
   for (i=0, on=0;i<count;i++)
@@ -166,14 +168,15 @@ entry *StandInClosedModel(entry *model, const svtx_frame *frame) {
   tgeo_polygon *polys, *added;
   box_side side;
   entry *closed;
-  uint32_t i, count, extra;
+  uint32_t i, count, extra, mirrored;
 
   if (model->item_count != MODEL_ITEMS) { return 0; }
   header = (tgeo_header*)((uint8_t*)model + model->item_offsets[0]);
   polys = (tgeo_polygon*)((uint8_t*)model + model->item_offsets[1]);
   count = header->poly_count;
   if (!OpenSide(polys, count, frame, &side)) { return 0; }
-  closed = (entry*)malloc(EntrySize(model) + PolysOnSide(polys, count, frame, side.axis, side.covered)*sizeof(tgeo_polygon));
+  mirrored = PolysOnSide(polys, count, frame, side.axis, side.covered);
+  closed = (entry*)malloc(EntrySize(model) + mirrored*sizeof(tgeo_polygon));
   if (!closed) { return 0; }
   memcpy(closed, model, EntrySize(model));
   added = (tgeo_polygon*)((uint8_t*)closed + model->item_offsets[2]);
@@ -237,6 +240,15 @@ gool_sprite_anim *StandInSpriteAnim(uint8_t *anims, size_t size, int idx) {
   return 0;
 }
 
+#define CODE_ANIMS_ITEM 5 /* an object's code entry's animations, its sprites among them */
+
+/* a code entry's sprite (StandInSpriteAnim), its items pointers */
+gool_sprite_anim *StandInCodeSprite(entry *code, int idx) {
+  if (code->item_count <= CODE_ANIMS_ITEM) { return 0; }
+  return StandInSpriteAnim(code->items[CODE_ANIMS_ITEM],
+    code->item_offsets[CODE_ANIMS_ITEM+1] - code->item_offsets[CODE_ANIMS_ITEM], idx);
+}
+
 static uint8_t LowestY(const svtx_frame *frame) {
   uint32_t i;
   uint8_t lowest;
@@ -264,7 +276,7 @@ int32_t StandInFloorY(const svtx_frame *model, int32_t model_scale) {
   return (int32_t)RoundedDiv((int64_t)STANDIN_CRASH_FEET_Y * STANDIN_CRASH_SCALE, model_scale) + 128 - LowestY(model);
 }
 
-/* frame's height, lifted if it would go lower than the standing pose's feet */
+/* lifted to the standing pose's feet */
 int32_t StandInAboveFloorY(const svtx_frame *frame, const svtx_frame *standing) {
   int32_t feet, lowest;
 
@@ -387,7 +399,7 @@ static int HasFlag(const char *model, int flag) {
   return profile && (profile->flags & flag);
 }
 
-/* how far a sprite floats above the floor, in world units (STANDIN_WORLD_UNIT of them to a unit of a model at scale 1) */
+/* how far a sprite floats above the floor, in world units */
 int32_t StandInSpriteFloatY(const char *code) {
   const model_profile *profile;
 
@@ -419,7 +431,6 @@ standin_spin StandInSpin(const char *model, uint32_t frame, int32_t part) {
   return spin;
 }
 
-/* the height of the middle of a pose, from its lowest point to its highest */
 int32_t StandInMiddleY(const svtx_frame *pose) {
   int32_t at[3], low, high;
   int v;
@@ -439,7 +450,7 @@ int32_t StandInMiddleY(const svtx_frame *pose) {
    half its height (half_height of its units at model_scale), and floating 30% of crash's height above it */
 int32_t StandInSpinLiftY(int32_t half_height, int32_t model_scale) {
   return half_height * model_scale / STANDIN_WORLD_UNIT
-    + STANDIN_CRASH_HEIGHT * STANDIN_CRASH_SCALE * 30 / (100 * STANDIN_WORLD_UNIT);
+    + STANDIN_CRASH_HEIGHT * STANDIN_CRASH_SCALE * STANDIN_SPIN_FLOAT_PERCENT / (100 * STANDIN_WORLD_UNIT);
 }
 
 /* how far a model is bobbed up (or down) frame frames in, in world units */
@@ -525,7 +536,7 @@ int StandInModelAnims(uint8_t *pages, size_t size, eid_t model, eid_t *anims, in
 }
 
 typedef struct {
-  const char *prefix; /* of the animation's name */
+  const char *name_prefix;
   int move;
 } crash_move;
 
@@ -553,7 +564,8 @@ int StandInCrashMove(const char *crash_anim) {
   size_t i;
 
   for (i=0;i<sizeof(crash_moves)/sizeof(crash_moves[0]);i++) {
-    if (SDL_strncmp(crash_anim, crash_moves[i].prefix, strlen(crash_moves[i].prefix)) == 0) { return crash_moves[i].move; }
+    if (SDL_strncmp(crash_anim, crash_moves[i].name_prefix, strlen(crash_moves[i].name_prefix)) == 0)
+      return crash_moves[i].move;
   }
   return STANDIN_MOVE_IDLE;
 }
@@ -593,7 +605,6 @@ int StandInMoveFrame(int move, int crash_frame, int crash_count, const int *coun
   return at;
 }
 
-/* game frames to each frame of a model's animations */
 int StandInModelPace(const char *model) {
   const model_profile *profile;
 
@@ -601,12 +612,10 @@ int StandInModelPace(const char *model) {
   return profile && profile->pace ? profile->pace : 1;
 }
 
-/* whether a model's animations are drawn with it, not retargeted onto the chosen model's mesh */
 int StandInDrawnWithOwnModel(const char *model) {
   return HasFlag(model, OWN_MODEL);
 }
 
-/* the size a model is drawn at, as a percentage of its own */
 int StandInModelSize(const char *model) {
   const model_profile *profile;
 
@@ -614,7 +623,6 @@ int StandInModelSize(const char *model) {
   return profile && profile->size ? profile->size : 100;
 }
 
-/* how far round a model is turned to face the way crash does */
 uint32_t StandInModelTurn(const char *model) {
   const model_profile *profile;
 

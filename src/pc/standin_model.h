@@ -4,7 +4,7 @@
 #include "common.h"
 
 /*
- * a stand-in (pc): another model from the game drawn in a player's place,
+ * a stand-in: another model from the game drawn in a player's place,
  * borrowed from the level it's in. it's an animation (an SVTX entry, whose
  * frames name the model they're drawn with), and the level it's taken from
  */
@@ -14,7 +14,8 @@
 #define STANDIN_NO_SPRITE   -1
 #define STANDIN_SPRITE_MAX  99
 
-/* or a sprite: one of an object's animations, named by its code entry (FruiC#0@09, a wumpa) */
+/* what a player looks like: crash, an animation, or a sprite (one of an object's animations, named by its code
+   entry: FruiC#0@09), and the level it's from */
 typedef struct {
   char anim[STANDIN_NAME_LENGTH+1]; /* "" for crash himself; the code entry, for a sprite */
   uint32_t lid;

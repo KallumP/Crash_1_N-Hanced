@@ -383,7 +383,8 @@ static void Swing(const svtx_frame *pose, int v, const walk_leg *leg, const doub
   walked->vertices[v].normal_z = NormalPart(out[2]);
 }
 
-/* the thighs, each with its leg: whole below the hips (tawna's shorts' legs with them), and less above, into the body */
+/* the thighs, each with its leg: whole below the hips (tawna's shorts' legs with them), and less above, into the
+   body */
 static void SwingThighs(const svtx_frame *pose, const int *side, const walk_body *body, const double swing[2],
   svtx_frame *walked) {
   static const double across[3] = { -1, 0, 0 };
@@ -397,7 +398,8 @@ static void SwingThighs(const svtx_frame *pose, const int *side, const walk_body
     StandInAbsolute(pose, v, at);
     if (at[1] >= hip_y + body->blend) { continue; }
     weight = SDL_min((hip_y + body->blend - at[1]) / body->blend, 1);
-    Swing(pose, v, &body->legs[side[v]], across, 0, weight * body->legs[side[v]].splay, weight * swing[side[v]], walked);
+    Swing(pose, v, &body->legs[side[v]], across, 0, weight * body->legs[side[v]].splay, weight * swing[side[v]],
+      walked);
   }
 }
 

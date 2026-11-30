@@ -8,8 +8,6 @@
  * the launcher's models against the game's own files (streams/, skipped without them): each is in the level it's
  * listed at, and every animation its character's moves name is in that level too, playing only frames it has
  */
-#define CODE_ANIMS_ITEM 5
-
 static uint8_t *LevelPages(uint32_t lid, size_t *size) {
   char nsd[64], nsf[64];
 
@@ -71,8 +69,7 @@ static int SpriteFound(uint8_t *pages, size_t size, const player_model *model) {
   int found;
 
   if (!(code = Borrowed(pages, size, model->anim))) { return 0; }
-  found = code->item_count > CODE_ANIMS_ITEM && StandInSpriteAnim(code->items[CODE_ANIMS_ITEM],
-    code->item_offsets[CODE_ANIMS_ITEM+1] - code->item_offsets[CODE_ANIMS_ITEM], model->sprite) != 0;
+  found = StandInCodeSprite(code, model->sprite) != 0;
   free(code);
   return found;
 }

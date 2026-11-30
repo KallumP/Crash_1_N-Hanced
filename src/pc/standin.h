@@ -10,7 +10,7 @@
 #include "standin_model.h"
 
 #define STANDIN_ANIM_TYPE   1  /* an animation's entry type */
-#define STANDIN_COLOURED_ANIM_TYPE 20 /* one whose vertices have colours, not normals (gems); its frames lay out the same */
+#define STANDIN_COLOURED_ANIM_TYPE 20 /* its vertices have colours, not normals (gems), laid out the same */
 
 /* a texture page's entry in the loaded level, or 0 if it hasn't the page */
 typedef nsd_pte *(*standin_probe)(eid_t tpage);
@@ -22,13 +22,12 @@ extern int StandInLinkTextures(tgeo_header *header, standin_probe probe);
 extern int StandInMissingPages(tgeo_header *header, standin_probe probe, eid_t missing[STANDIN_PAGES_MAX]);
 extern void StandInDrawBothSides(tgeo_header *header);
 extern entry *StandInClosedModel(entry *model, const svtx_frame *frame);
-/* where crash's feet are as he stands (his standing animation's lowest point), and the scale of his
-   model's units. the game draws his other animations lower (his run's lowest points are down to -51),
-   but a stand-in stands at this whatever he does: following those sank it as he ran */
+/* where crash's feet are as he stands (his standing animation's lowest point), and his model's scale: a stand-in
+   stands at this whatever he does, as his other animations go lower (his run's to -51) */
 #define STANDIN_CRASH_FEET_Y -1
 #define STANDIN_CRASH_SCALE  4800
 #define STANDIN_CRASH_HEIGHT 163 /* his standing height, in his model's units */
-#define STANDIN_WORLD_UNIT   4   /* a model unit at scale 1 in world units, measured on screen with a floated sprite */
+#define STANDIN_WORLD_UNIT   4   /* a model unit at scale 1, in world units */
 
 extern int32_t StandInFloorY(const svtx_frame *model, int32_t model_scale);
 extern int32_t StandInAboveFloorY(const svtx_frame *frame, const svtx_frame *standing);
@@ -37,12 +36,13 @@ extern int StandInCentreShift(const char *model, const svtx_frame *pose, int32_t
 extern int32_t StandInFloatY(const char *model, int32_t model_scale);
 extern int32_t StandInSpriteFloatY(const char *code);
 #define STANDIN_BOB_FRAMES 64 /* a bob up and down, in frames */
+#define STANDIN_SPIN_FLOAT_PERCENT 30 /* of crash's height, a spinning model floats clear of the floor */
 #define STANDIN_PART_ONE 0x1000 /* a whole frame, as part of one (TWEEN_ONE) */
 
 extern int32_t StandInBobY(const char *model, uint32_t frame, int32_t part);
 #define STANDIN_SPIN_FRAMES 32 /* a spinning model's full turn, in frames: about a second */
-#define STANDIN_TUMBLE_FRAMES 48 /* and its turn end over end, at once */
-#define STANDIN_ROLL_FRAMES   40 /* and its roll, side over side */
+#define STANDIN_TUMBLE_FRAMES 48 /* its turn end over end, in frames */
+#define STANDIN_ROLL_FRAMES   40 /* its roll side over side, in frames */
 
 typedef struct {
   uint32_t round; /* about its upright, 0x1000 a full turn */
@@ -55,6 +55,7 @@ extern standin_spin StandInSpin(const char *model, uint32_t frame, int32_t part)
 extern int32_t StandInMiddleY(const svtx_frame *pose);
 extern int32_t StandInSpinLiftY(int32_t half_height, int32_t model_scale);
 extern gool_sprite_anim *StandInSpriteAnim(uint8_t *anims, size_t size, int idx);
+extern gool_sprite_anim *StandInCodeSprite(entry *code, int idx);
 extern int StandInModelAnims(uint8_t *pages, size_t size, eid_t model, eid_t *anims, int most);
 
 #define STANDIN_ANIMS_MAX 64 /* animations kept of a model's, for its moves */
@@ -85,6 +86,7 @@ typedef struct {
 } standin_mesh;
 
 #define STANDIN_SHIFT_MAX 16
+#define STANDIN_MESH_SHARED_PERCENT 90 /* of one's triangles the other has, for a mesh to be the same */
 
 extern int StandInMeshShift(standin_mesh to, standin_mesh from, int *shift);
 

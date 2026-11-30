@@ -5,7 +5,7 @@
 #include "ns.h"
 
 /*
- * entries borrowed from another level's files (pc): a level's pages are read
+ * entries borrowed from another level's files: a level's pages are read
  * whole, an entry found in them by name and copied out, its items offsets
  * from its start until they're turned to pointers, as the game's own are once
  * their page loads

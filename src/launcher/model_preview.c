@@ -19,8 +19,7 @@
 #define PREVIEW_TURN_MS      8000 /* a full turn */
 #define PREVIEW_PAGE_HEIGHT  128
 #define PREVIEW_FULL_TURN    0x1000
-#define CODE_ANIMS_ITEM      5   /* an object's code entry's animations, its sprites among them */
-#define RESET_RENDER_STATE   ((ImDrawCallback)(-1)) /* imgui.h's ImDrawCallback_ResetRenderState, which cimgui.h hasn't */
+#define RESET_RENDER_STATE   ((ImDrawCallback)(-1)) /* imgui.h's ImDrawCallback_ResetRenderState: cimgui.h hasn't it */
 
 static const char name_letters[] = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_!";
 
@@ -31,8 +30,8 @@ typedef struct {
 } page_texture;
 
 static struct {
-  player_model shown;    /* what it was read for */
-  int read;              /* whether it was tried */
+  player_model read_for;
+  int tried;
   uint8_t *pages;
   size_t size;
   entry *anim;           /* the picked animation */
@@ -51,6 +50,7 @@ static struct {
   ImVec2 at, extent;     /* where it's drawn, and how big, on screen */
 } preview;
 
+/* the game's own entry name encoding (NSStringToEID, NSEIDToString in ns.c, which the launcher doesn't link) */
 static eid_t NameToEid(const char *name) {
   const char *letter;
   uint32_t eid;
@@ -81,10 +81,6 @@ static entry *Borrowed(eid_t eid) {
   en = BorrowEntry(preview.pages, preview.size, eid);
   if (en) { BorrowItemsToPointers(en); }
   return en;
-}
-
-static int Animation(const entry *en) {
-  return en->type == STANDIN_ANIM_TYPE || en->type == STANDIN_COLOURED_ANIM_TYPE;
 }
 
 static svtx_frame *FrameOf(entry *anim, int idx) {
@@ -125,7 +121,7 @@ static void ReadIdle(void) {
 
   for (i=0;i<STANDIN_RUN_MAX && (anim = StandInCharacterAnim(preview.model, STANDIN_MOVE_IDLE, i));i++) {
     StandInAnimName(anim, name);
-    if (!(en = Borrowed(NameToEid(name))) || !Animation(en)) {
+    if (!(en = Borrowed(NameToEid(name))) || !StandInIsAnim(en)) {
       free(en);
       ForgetIdle();
       return;
@@ -142,9 +138,7 @@ static int ReadSprite(const player_model *model) {
 
   if (!(code = Borrowed(NameToEid(model->anim)))) { return 0; }
   preview.code = code;
-  if (code->item_count <= CODE_ANIMS_ITEM) { return 0; }
-  preview.sprite = StandInSpriteAnim(code->items[CODE_ANIMS_ITEM],
-    code->item_offsets[CODE_ANIMS_ITEM+1] - code->item_offsets[CODE_ANIMS_ITEM], model->sprite);
+  preview.sprite = StandInCodeSprite(code, model->sprite);
   return preview.sprite && preview.sprite->length;
 }
 
@@ -159,7 +153,7 @@ static int Read(const char *repo, const player_model *model) {
   if (!(preview.pages = BorrowReadLevelPages(nsd, nsf, &preview.size))) { return 0; }
   if (model->sprite != STANDIN_NO_SPRITE) { return ReadSprite(model); }
   if (!(preview.anim = Borrowed(NameToEid(model->anim)))) { return 0; }
-  if (!Animation(preview.anim) || !preview.anim->item_count) { return 0; }
+  if (!StandInIsAnim(preview.anim)) { return 0; }
   EidToName(FrameOf(preview.anim, 0)->tgeo, preview.model);
   ReadIdle();
   return 1;
@@ -354,8 +348,8 @@ static void ReadPreview(const char *repo, const player_model *model) {
     ForgetModelPreview();
   else if (Triangulate())
     preview.view = PreviewFit(preview.tris, preview.tri_count);
-  preview.read = 1;
-  preview.shown = *model;
+  preview.tried = 1;
+  preview.read_for = *model;
 }
 
 /* the picked model, height tall and as wide as there's room for, read again when it changes */
@@ -363,7 +357,7 @@ void DrawModelPreview(const char *repo, const player_model *model, float height)
   ImDrawList *list;
   ImVec2 room;
 
-  if (!preview.read || !StandInModelsEqual(&preview.shown, model))
+  if (!preview.tried || !StandInModelsEqual(&preview.read_for, model))
     ReadPreview(repo, model);
   igGetContentRegionAvail(&room);
   igGetCursorScreenPos(&preview.at);

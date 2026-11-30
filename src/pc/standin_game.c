@@ -17,9 +17,10 @@ extern ns_struct ns;
 extern int frames_elapsed;
 extern page_struct texture_pages[NS_TEXTURE_PAGE_COUNT];
 
-/* a model of the character's other than the one chosen, whose animations its moves name (papu papu's are spread over three) */
+/* a model of the character's other than the one chosen, whose animations its moves name (papu papu's are spread over
+   three) */
 typedef struct {
-  entry *model;          /* as read: its texture pages still named, its items still offsets */
+  entry *model;
   entry *linked;         /* linked to this level's pages, as the chosen model is */
   nsd_pte pte;           /* its animations' frames find it by this */
 } other_model;
@@ -112,7 +113,6 @@ static svtx_frame *FirstFrame(entry *anim) {
   return (svtx_frame*)anim->items[0];
 }
 
-/* it's seen from every side, as the player turns */
 static void Close(stand_in *s) {
   entry *closed;
 
@@ -158,11 +158,11 @@ static void KeepPage(stand_in *s, uint8_t *pages, size_t size, eid_t name) {
   tpage *found;
 
   found = BorrowFindTexturePage(pages, size, name);
-  if (!found || s->page_count == STANDIN_PAGES_MAX || !(s->pages[s->page_count] = (tpage*)malloc(PAGE_SIZE))) { return; }
+  if (!found || s->page_count == STANDIN_PAGES_MAX) { return; }
+  if (!(s->pages[s->page_count] = (tpage*)malloc(PAGE_SIZE))) { return; }
   memcpy(s->pages[s->page_count++], found, PAGE_SIZE);
 }
 
-#define CODE_ANIMS_ITEM 5 /* an object's code entry's animations */
 
 static void ReadSprite(stand_in *s, const player_model *model, uint8_t *pages, size_t size) {
   entry *code;
@@ -171,9 +171,7 @@ static void ReadSprite(stand_in *s, const player_model *model, uint8_t *pages, s
   if (!code) { return; }
   s->code = code;
   BorrowItemsToPointers(code);
-  if (code->item_count <= CODE_ANIMS_ITEM) { return; }
-  s->sprite = StandInSpriteAnim(code->items[CODE_ANIMS_ITEM],
-    code->item_offsets[CODE_ANIMS_ITEM+1] - code->item_offsets[CODE_ANIMS_ITEM], model->sprite);
+  s->sprite = StandInCodeSprite(code, model->sprite);
   if (s->sprite)
     KeepPage(s, pages, size, s->sprite->tpage);
 }
@@ -269,7 +267,8 @@ static int Retargeted(stand_in *s, entry *anim, uint8_t *pages, size_t size) {
   return retargeted;
 }
 
-/* the animations its character's moves name that aren't drawn with its model: retargeted onto it, else from its other models */
+/* the animations its character's moves name that aren't drawn with its model: retargeted onto it, else drawn with
+   its other models */
 static void ReadCharacterAnims(stand_in *s, uint8_t *pages, size_t size) {
   char names[STANDIN_CHARACTER_ANIMS_MAX][STANDIN_NAME_LENGTH+1];
   entry *anim;
@@ -278,7 +277,8 @@ static void ReadCharacterAnims(stand_in *s, uint8_t *pages, size_t size) {
 
   count = StandInCharacterAnims(NSEIDToString(s->model->eid), names);
   for (i=0;i<count && s->anim_count<STANDIN_ANIMS_MAX;i++) {
-    if (HasAnim(s, NSStringToEID(names[i])) || !(anim = BorrowEntry(pages, size, NSStringToEID(names[i])))) { continue; }
+    if (HasAnim(s, NSStringToEID(names[i]))) { continue; }
+    if (!(anim = BorrowEntry(pages, size, NSStringToEID(names[i])))) { continue; }
     BorrowItemsToPointers(anim);
     if (FirstFrame(anim)->tgeo != s->model->eid && Retargeted(s, anim, pages, size)) {
       pte = &s->pte;
@@ -435,11 +435,6 @@ static void Centre(stand_in *s) {
     ShiftFramesAcross(s->anims[i], dx, dz);
 }
 
-/*
- * on the floor where crash, standing, would be, by its standing pose (StandingPose): every frame
- * of its animations moved up or down the same, so each keeps its own rise and fall. not each
- * frame's lowest point, which can be a swinging arm (koala kong's run)
- */
 /* a spinning model, every frame moved to turn about its standing pose's middle, lifted back above the floor when it's
    drawn: stood on the floor, it turned about crash's feet and swung round them */
 static void SpinAboutMiddle(stand_in *s) {
@@ -460,6 +455,8 @@ static void SpinAboutMiddle(stand_in *s) {
     ShiftFrames(s->anims[i], -middle);
 }
 
+/* every frame moved up or down the same, by its standing pose, so each keeps its own rise and fall: each frame's
+   lowest point can be a swinging arm (koala kong's run) */
 static void SetOnFloor(stand_in *s) {
   tgeo_header *header;
   svtx_frame *pose;
@@ -574,7 +571,7 @@ static void Resize(tgeo_header *header, eid_t model) {
   header->scale_z = header->scale_z * percent / 100;
 }
 
-/* a copy of model linked to this level's texture pages, drawn from both sides, at the character's size; 0 if it can't be */
+/* a copy of model linked to this level's texture pages; 0 if it can't be */
 static entry *Linked(stand_in *s, entry *model) {
   entry *linked;
 
@@ -727,9 +724,9 @@ static void DrawShown(stand_in *s, entry *crash_anim, int crash_frame, void *ot,
   up = StandInBobY(NSEIDToString(s->model->eid), at, part) + s->lift;
   spin = StandInSpin(NSEIDToString(s->model->eid), at, part);
   obj->trans.y += up;
-  obj->rot.x += spin.round; /* its heading */
-  obj->rot.y += spin.over;  /* its pitch */
-  obj->rot.z += spin.roll;  /* its roll */
+  obj->rot.x += spin.round;
+  obj->rot.y += spin.over;
+  obj->rot.z += spin.roll;
   if (anim->type == STANDIN_COLOURED_ANIM_TYPE)
     GfxTransformCvtx((cvtx_frame*)frame, ot, obj);
   else
@@ -740,7 +737,8 @@ static void DrawShown(stand_in *s, entry *crash_anim, int crash_frame, void *ot,
   obj->trans.y -= up;
 }
 
-/* the player drawn as his model, standing where crash would, doing what crash is if it can; 0 if he's crash, or it can't be drawn here */
+/* the player drawn as his model, where crash would be, doing what crash is if it can; 0 if he's crash, or it can't
+   be drawn here */
 int StandInDraw(entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
   stand_in *s;
   int32_t scale_x;
@@ -752,7 +750,7 @@ int StandInDraw(entry *crash_anim, int crash_frame, void *ot, gool_object *obj) 
   s = Ready(player_idx);
   if (!s) { return 0; }
   scale_x = obj->scale.x;
-  obj->scale.x = abs(scale_x); /* the game flips crash for some moves (a negative scale), for his animations, not another model's */
+  obj->scale.x = abs(scale_x); /* the game flips crash for some moves, for his animations, not another model's */
   DrawShown(s, crash_anim, crash_frame, ot, obj);
   obj->scale.x = scale_x;
   return 1;

@@ -391,8 +391,7 @@ static void DrawModelGrid(const char *heading) {
   }
 }
 
-/* colours are crash's only */
-/* a model set by hand that the list hasn't can leave the popup on this tab though he isn't crash */
+/* disabled unless crash: a model set by hand that the list hasn't opens the popup on this tab */
 static void DrawCrashTab(void) {
   igBeginDisabled(!StandInIsCrash(&popup_edit.model));
   DrawPresetChoice();
@@ -467,7 +466,6 @@ static void OpenOutfitPopup(const char *title, int player_idx, int colour_idx) {
   igOpenPopup_Str(title, 0);
 }
 
-/* crash's colours, or the name of the model he's drawn as instead */
 static void DrawOutfitSummary(const char *label, int player_idx) {
   char code[STANDIN_VALUE_MAX];
   int clicked;
