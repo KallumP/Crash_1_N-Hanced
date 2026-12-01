@@ -152,3 +152,10 @@ void TweenPacerNextGameFrame(tween_pacer *p, int32_t shown_ticks) {
   p->drawn = 0;
   p->shown_ticks = shown_ticks;
 }
+
+/* a drawn game frame draws what a frame between does, so with none between drawn its time caps the estimate: one slow
+   frame between (as the driver warms up) would otherwise leave no time for any, and none would be timed again */
+int32_t TweenDrawTicksAfterGameFrame(int32_t draw_ticks, int drawn, int game_drew, int32_t shown_ticks) {
+  if (drawn || !game_drew || shown_ticks >= draw_ticks) { return draw_ticks; }
+  return shown_ticks;
+}

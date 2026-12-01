@@ -107,3 +107,15 @@ UTEST(gldepth, level_tri_with_a_corner_the_gte_saturated_has_no_depth) {
   ASSERT_FALSE(GLLevelTriHasDepth(400, 0, 600, 300));
   ASSERT_TRUE(GLLevelTriHasDepth(400, 151, 600, 300));
 }
+
+UTEST(gldepth, a_depth_tested_tri_reads_the_depths_queued_before_it) {
+  ASSERT_TRUE(GLWritesQueuedDepthsBefore(1, 3));
+}
+
+UTEST(gldepth, an_untested_tri_leaves_the_queued_depths_queued) {
+  ASSERT_FALSE(GLWritesQueuedDepthsBefore(0, 3));
+}
+
+UTEST(gldepth, a_depth_tested_tri_with_none_queued_writes_none) {
+  ASSERT_FALSE(GLWritesQueuedDepthsBefore(1, 0));
+}

@@ -37,11 +37,15 @@ SRC =	src/ns.c \
 	src/pc/borrow.c \
 	src/pc/outfit.c \
 	src/pc/standin.c \
+	src/pc/standin_model.c \
+	src/pc/standin_retarget.c \
+	src/pc/standin_walk.c \
 	src/pc/coop_game.c \
 	src/pc/ride_game.c \
 	src/pc/borrow_game.c \
 	src/pc/standin_game.c \
 	src/pc/slst_wide.c \
+	src/pc/slst_wide_game.c \
 	src/pc/shadow_outline.c \
 	src/pc/shadow_outline_game.c \
 	src/pc/levelend.c \
@@ -107,6 +111,9 @@ TEST_SRC = $(wildcard tests/*.c) \
 	src/pc/borrow.c \
 	src/pc/outfit.c \
 	src/pc/standin.c \
+	src/pc/standin_model.c \
+	src/pc/standin_retarget.c \
+	src/pc/standin_walk.c \
 	src/pc/levelend.c \
 	src/pc/audiosong.c \
 	src/pc/boxhud.c \
@@ -189,6 +196,9 @@ LAUNCHER_SRC = src/launcher/main.c \
 	src/pc/settings.c \
 	src/pc/outfit.c \
 	src/pc/standin.c \
+	src/pc/standin_model.c \
+	src/pc/standin_retarget.c \
+	src/pc/standin_walk.c \
 	src/pc/controls.c \
 	src/pc/gamepad.c \
 	src/pc/config.c \

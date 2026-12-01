@@ -17,9 +17,10 @@ extern ns_struct ns;
 extern int frames_elapsed;
 extern page_struct texture_pages[NS_TEXTURE_PAGE_COUNT];
 
-/* a model of the character's other than the one chosen, whose animations its moves name (papu papu's are spread over three) */
+/* a model of the character's other than the one chosen, whose animations its moves name (papu papu's are spread over
+   three) */
 typedef struct {
-  entry *model;          /* as read: its texture pages still named, its items still offsets */
+  entry *model;
   entry *linked;         /* linked to this level's pages, as the chosen model is */
   nsd_pte pte;           /* its animations' frames find it by this */
 } other_model;
@@ -48,6 +49,22 @@ typedef struct {
 } stand_in;
 
 static stand_in stand_ins[SETTINGS_PLAYER_COUNT];
+static int32_t drawn_part = STANDIN_PART_ONE; /* how far from the last game frame to this one a frame is drawn */
+
+/* a frame drawn between game frames is part of the way from the last to this one: a spin or bob moves smoothly */
+void StandInDrawPart(int32_t part) {
+  drawn_part = part;
+}
+
+/* the game frame drawn and how far into it, a part of the way from the one before */
+static uint32_t DrawnFrame(int32_t *part) {
+  if (drawn_part >= STANDIN_PART_ONE || frames_elapsed == 0) {
+    *part = 0;
+    return frames_elapsed;
+  }
+  *part = drawn_part;
+  return frames_elapsed - 1;
+}
 
 static int IsBorrowedSlot(page_struct *slot) {
   return slot->state == BORROW_TEXTURE_SLOT_STATE;
@@ -96,7 +113,6 @@ static svtx_frame *FirstFrame(entry *anim) {
   return (svtx_frame*)anim->items[0];
 }
 
-/* it's seen from every side, as the player turns */
 static void Close(stand_in *s) {
   entry *closed;
 
@@ -142,11 +158,11 @@ static void KeepPage(stand_in *s, uint8_t *pages, size_t size, eid_t name) {
   tpage *found;
 
   found = BorrowFindTexturePage(pages, size, name);
-  if (!found || s->page_count == STANDIN_PAGES_MAX || !(s->pages[s->page_count] = (tpage*)malloc(PAGE_SIZE))) { return; }
+  if (!found || s->page_count == STANDIN_PAGES_MAX) { return; }
+  if (!(s->pages[s->page_count] = (tpage*)malloc(PAGE_SIZE))) { return; }
   memcpy(s->pages[s->page_count++], found, PAGE_SIZE);
 }
 
-#define CODE_ANIMS_ITEM 5 /* an object's code entry's animations */
 
 static void ReadSprite(stand_in *s, const player_model *model, uint8_t *pages, size_t size) {
   entry *code;
@@ -155,9 +171,7 @@ static void ReadSprite(stand_in *s, const player_model *model, uint8_t *pages, s
   if (!code) { return; }
   s->code = code;
   BorrowItemsToPointers(code);
-  if (code->item_count <= CODE_ANIMS_ITEM) { return; }
-  s->sprite = StandInSpriteAnim(code->items[CODE_ANIMS_ITEM],
-    code->item_offsets[CODE_ANIMS_ITEM+1] - code->item_offsets[CODE_ANIMS_ITEM], model->sprite);
+  s->sprite = StandInCodeSprite(code, model->sprite);
   if (s->sprite)
     KeepPage(s, pages, size, s->sprite->tpage);
 }
@@ -213,19 +227,25 @@ static standin_mesh MeshOf(entry *model) {
   return mesh;
 }
 
-static uint32_t retargeted_words[RIDE_FRAME_WORDS];
+static uint32_t retargeted_words[STANDIN_FRAME_WORDS];
 
+static int RetargetFrame(stand_in *s, svtx_frame *frame, entry *model, int shift, svtx_frame *retargeted) {
+  return frame->length >= FirstFrame(s->anim)->length
+    && StandInRetargetFrame(MeshOf(s->model), MeshOf(model), shift, FirstFrame(s->anim), frame, retargeted);
+}
+
+/* every frame or none: each is tried before any is changed */
 static int Retarget(stand_in *s, entry *anim, entry *model, int shift) {
   svtx_frame *frame, *retargeted;
   int i;
 
   retargeted = (svtx_frame*)retargeted_words;
   for (i=0;i<anim->item_count;i++) {
+    if (!RetargetFrame(s, (svtx_frame*)anim->items[i], model, shift, retargeted)) { return 0; }
+  }
+  for (i=0;i<anim->item_count;i++) {
     frame = (svtx_frame*)anim->items[i];
-    if (frame->length < FirstFrame(s->anim)->length
-      || !StandInRetargetFrame(MeshOf(s->model), MeshOf(model), shift, FirstFrame(s->anim), frame, retargeted)) {
-      return i == 0;
-    }
+    RetargetFrame(s, frame, model, shift, retargeted);
     memcpy(frame, retargeted, sizeof(svtx_frame) + retargeted->length*sizeof(svtx_vertex));
   }
   return 1;
@@ -247,7 +267,8 @@ static int Retargeted(stand_in *s, entry *anim, uint8_t *pages, size_t size) {
   return retargeted;
 }
 
-/* the animations its character's moves name that aren't drawn with its model: retargeted onto it, else from its other models */
+/* the animations its character's moves name that aren't drawn with its model: retargeted onto it, else drawn with
+   its other models */
 static void ReadCharacterAnims(stand_in *s, uint8_t *pages, size_t size) {
   char names[STANDIN_CHARACTER_ANIMS_MAX][STANDIN_NAME_LENGTH+1];
   entry *anim;
@@ -256,7 +277,8 @@ static void ReadCharacterAnims(stand_in *s, uint8_t *pages, size_t size) {
 
   count = StandInCharacterAnims(NSEIDToString(s->model->eid), names);
   for (i=0;i<count && s->anim_count<STANDIN_ANIMS_MAX;i++) {
-    if (HasAnim(s, NSStringToEID(names[i])) || !(anim = BorrowEntry(pages, size, NSStringToEID(names[i])))) { continue; }
+    if (HasAnim(s, NSStringToEID(names[i]))) { continue; }
+    if (!(anim = BorrowEntry(pages, size, NSStringToEID(names[i])))) { continue; }
     BorrowItemsToPointers(anim);
     if (FirstFrame(anim)->tgeo != s->model->eid && Retargeted(s, anim, pages, size)) {
       pte = &s->pte;
@@ -337,7 +359,8 @@ static void ReadAnims(stand_in *s, uint8_t *pages, size_t size) {
   }
 }
 
-static uint32_t turned_words[RIDE_FRAME_WORDS];
+SDL_COMPILE_TIME_ASSERT(turned_frame_fits, STANDIN_FRAME_WORDS >= RIDE_FRAME_WORDS); /* RideTurn fills it */
+static uint32_t turned_words[STANDIN_FRAME_WORDS];
 
 static void TurnFrames(entry *anim, uint32_t turn) {
   svtx_frame *frame, *turned;
@@ -412,11 +435,6 @@ static void Centre(stand_in *s) {
     ShiftFramesAcross(s->anims[i], dx, dz);
 }
 
-/*
- * on the floor where crash, standing, would be, by its standing pose (StandingPose): every frame
- * of its animations moved up or down the same, so each keeps its own rise and fall. not each
- * frame's lowest point, which can be a swinging arm (koala kong's run)
- */
 /* a spinning model, every frame moved to turn about its standing pose's middle, lifted back above the floor when it's
    drawn: stood on the floor, it turned about crash's feet and swung round them */
 static void SpinAboutMiddle(stand_in *s) {
@@ -437,6 +455,8 @@ static void SpinAboutMiddle(stand_in *s) {
     ShiftFrames(s->anims[i], -middle);
 }
 
+/* every frame moved up or down the same, by its standing pose, so each keeps its own rise and fall: each frame's
+   lowest point can be a swinging arm (koala kong's run) */
 static void SetOnFloor(stand_in *s) {
   tgeo_header *header;
   svtx_frame *pose;
@@ -468,6 +488,10 @@ static void Read(stand_in *s, const player_model *model) {
     return;
   }
   s->anim = BorrowEntry(pages, size, NSStringToEID((char*)model->anim));
+  if (s->anim && !StandInIsAnim(s->anim)) {
+    free(s->anim);
+    s->anim = 0;
+  }
   if (s->anim) {
     BorrowItemsToPointers(s->anim);
     s->model = BorrowEntry(pages, size, FirstFrame(s->anim)->tgeo);
@@ -506,17 +530,12 @@ static stand_in *Borrowed(int player_idx) {
   return s;
 }
 
-/* the level's own page, or one a player's model has already borrowed into it */
+/* a page a player's model has borrowed: never the level's own, which a zone can leave unloaded or unload */
 static nsd_pte *Probe(eid_t tpage) {
-  nsd_pte *pte;
-  int i;
+  int idx;
 
-  pte = NSProbeSafe(tpage);
-  if (!ISERRORCODE(pte)) { return pte; }
-  for (i=0;i<NS_TEXTURE_PAGE_COUNT;i++) {
-    if (IsBorrowedSlot(&texture_pages[i]) && texture_pages[i].eid == tpage) { return texture_pages[i].pte; }
-  }
-  return 0;
+  idx = BorrowedSlotOf(texture_pages, NS_TEXTURE_PAGE_COUNT, tpage);
+  return idx < 0 ? 0 : texture_pages[idx].pte;
 }
 
 static int BorrowPage(stand_in *s, eid_t name) {
@@ -552,7 +571,7 @@ static void Resize(tgeo_header *header, eid_t model) {
   header->scale_z = header->scale_z * percent / 100;
 }
 
-/* a copy of model linked to this level's texture pages, drawn from both sides, at the character's size; 0 if it can't be */
+/* a copy of model linked to this level's texture pages; 0 if it can't be */
 static entry *Linked(stand_in *s, entry *model) {
   entry *linked;
 
@@ -586,19 +605,24 @@ static void ForgetLinks(stand_in *s) {
 }
 
 /* every model it's drawn with: if any can't be, none is, as an animation of it would find nothing to draw */
-static void Link(stand_in *s) {
+static int LinkAll(stand_in *s) {
   int i;
 
-  if (!(s->linked = Linked(s, s->model))) { return; }
+  if (!(s->linked = Linked(s, s->model))) { return 0; }
   FindBy(&s->pte, s->linked);
   FirstFrame(s->anim)->tgeo = (eid_t)&s->pte;
   for (i=0;i<s->other_count;i++) {
-    if (!(s->others[i].linked = Linked(s, s->others[i].model))) {
-      ForgetLinks(s);
-      return;
-    }
+    if (!(s->others[i].linked = Linked(s, s->others[i].model))) { return 0; }
     FindBy(&s->others[i].pte, s->others[i].linked);
   }
+  return 1;
+}
+
+/* one that can't be gives back the slots it took, for the level's own pages */
+static void Link(stand_in *s) {
+  if (LinkAll(s)) { return; }
+  ForgetLinks(s);
+  GiveBackSlots(s);
 }
 
 /* a level loaded (dying reloads it too) has page tables of its own, so links into the old ones are stale */
@@ -641,20 +665,21 @@ static entry *Anim(stand_in *s, eid_t name) {
   return 0;
 }
 
-/* the character's run of animations for what crash is doing, with the frames each plays; 0 long for a model with no table */
-static int MoveRun(stand_in *s, int move, entry *run[STANDIN_RUN_MAX], int firsts[STANDIN_RUN_MAX],
-  int steps[STANDIN_RUN_MAX], int counts[STANDIN_RUN_MAX]) {
+/* the character's run of animations for what crash is doing, with the frames each plays; 0 long for a model with no
+   table, or one missing an animation */
+static void MoveRun(stand_in *s, int move, entry *anims[STANDIN_RUN_MAX], standin_run *run) {
   char model[STANDIN_NAME_LENGTH+1], name[STANDIN_NAME_LENGTH+1];
   const char *anim;
-  int length;
+  int i;
 
   SDL_strlcpy(model, NSEIDToString(s->model->eid), sizeof(model));
-  for (length=0;length<STANDIN_RUN_MAX && (anim = StandInCharacterAnim(model, move, length));length++) {
+  run->length = 0;
+  for (i=0;i<STANDIN_RUN_MAX && (anim = StandInCharacterAnim(model, move, i));i++) {
     StandInAnimName(anim, name);
-    if (!(run[length] = Anim(s, NSStringToEID(name)))) { return 0; }
-    counts[length] = StandInAnimFrames(anim, run[length]->item_count, &firsts[length], &steps[length]);
+    if (!(anims[i] = Anim(s, NSStringToEID(name)))) { return; }
+    run->counts[i] = StandInAnimFrames(anim, anims[i]->item_count, &run->firsts[i], &run->steps[i]);
   }
-  return length;
+  run->length = i;
 }
 
 /*
@@ -662,18 +687,19 @@ static int MoveRun(stand_in *s, int move, entry *run[STANDIN_RUN_MAX], int first
  * else the chosen one's first frame
  */
 static entry *ShownAnim(stand_in *s, entry *crash_anim, int crash_frame, svtx_frame **frame) {
-  entry *run[STANDIN_RUN_MAX];
-  int firsts[STANDIN_RUN_MAX], steps[STANDIN_RUN_MAX], counts[STANDIN_RUN_MAX];
+  entry *anims[STANDIN_RUN_MAX];
+  standin_run run;
   char model[STANDIN_NAME_LENGTH+1];
-  int move, length, at, step;
+  int move, item, step;
 
   move = StandInCrashMove(NSEIDToString(crash_anim->eid));
-  if ((length = MoveRun(s, move, run, firsts, steps, counts))) {
+  MoveRun(s, move, anims, &run);
+  if (run.length) {
     SDL_strlcpy(model, NSEIDToString(s->model->eid), sizeof(model));
-    at = StandInMoveFrame(StandInTimedMove(model, move), crash_frame, crash_anim->item_count, counts, length,
+    item = StandInShownItem(StandInTimedMove(model, move), crash_frame, crash_anim->item_count, &run,
       frames_elapsed / StandInModelPace(model), &step);
-    *frame = (svtx_frame*)run[step]->items[firsts[step] + steps[step]*at];
-    return run[step];
+    *frame = (svtx_frame*)anims[step]->items[item];
+    return anims[step];
   }
   *frame = FirstFrame(s->anim);
   return s->anim;
@@ -682,9 +708,9 @@ static entry *ShownAnim(stand_in *s, entry *crash_anim, int crash_frame, svtx_fr
 static void DrawShown(stand_in *s, entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
   svtx_frame *frame;
   entry *anim;
-
   standin_spin spin;
-  int32_t up;
+  int32_t up, part;
+  uint32_t at;
 
   if (s->sprite) {
     up = StandInSpriteFloatY(NSEIDToString(s->code->eid));
@@ -694,12 +720,13 @@ static void DrawShown(stand_in *s, entry *crash_anim, int crash_frame, void *ot,
     return;
   }
   anim = ShownAnim(s, crash_anim, crash_frame, &frame);
-  up = StandInBobY(NSEIDToString(s->model->eid), frames_elapsed) + s->lift;
-  spin = StandInSpin(NSEIDToString(s->model->eid), frames_elapsed);
+  at = DrawnFrame(&part);
+  up = StandInBobY(NSEIDToString(s->model->eid), at, part) + s->lift;
+  spin = StandInSpin(NSEIDToString(s->model->eid), at, part);
   obj->trans.y += up;
-  obj->rot.x += spin.round; /* its heading */
-  obj->rot.y += spin.over;  /* its pitch */
-  obj->rot.z += spin.roll;  /* its roll */
+  obj->rot.x += spin.round;
+  obj->rot.y += spin.over;
+  obj->rot.z += spin.roll;
   if (anim->type == STANDIN_COLOURED_ANIM_TYPE)
     GfxTransformCvtx((cvtx_frame*)frame, ot, obj);
   else
@@ -710,7 +737,8 @@ static void DrawShown(stand_in *s, entry *crash_anim, int crash_frame, void *ot,
   obj->trans.y -= up;
 }
 
-/* the player drawn as his model, standing where crash would, doing what crash is if it can; 0 if he's crash, or it can't be drawn here */
+/* the player drawn as his model, where crash would be, doing what crash is if it can; 0 if he's crash, or it can't
+   be drawn here */
 int StandInDraw(entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
   stand_in *s;
   int32_t scale_x;
@@ -718,10 +746,11 @@ int StandInDraw(entry *crash_anim, int crash_frame, void *ot, gool_object *obj) 
 
   player_idx = CoopPlayerIndex(obj);
   if (player_idx == COOP_NOT_A_PLAYER || !CoopLevelShowsOutfits(ns.ldat->lid)) { return 0; }
+  if (!StandInLevelShowsModels(ns.ldat->lid)) { return 0; }
   s = Ready(player_idx);
   if (!s) { return 0; }
   scale_x = obj->scale.x;
-  obj->scale.x = abs(scale_x); /* the game flips crash for some moves (a negative scale), for his animations, not another model's */
+  obj->scale.x = abs(scale_x); /* the game flips crash for some moves, for his animations, not another model's */
   DrawShown(s, crash_anim, crash_frame, ot, obj);
   obj->scale.x = scale_x;
   return 1;

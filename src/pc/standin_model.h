@@ -1,0 +1,36 @@
+#ifndef _PC_STANDIN_MODEL_H_
+#define _PC_STANDIN_MODEL_H_
+
+#include "common.h"
+
+/*
+ * a stand-in: another model from the game drawn in a player's place,
+ * borrowed from the level it's in. it's an animation (an SVTX entry, whose
+ * frames name the model they're drawn with), and the level it's taken from
+ */
+#define STANDIN_NAME_LENGTH 5 /* an entry's name: WillG, BD10V */
+#define STANDIN_ANIM_SUFFIX 'V'
+#define STANDIN_CODE_SUFFIX 'C' /* an object's code entry: FruiC */
+#define STANDIN_NO_SPRITE   -1
+#define STANDIN_SPRITE_MAX  99
+
+/* what a player looks like: crash, an animation, or a sprite (one of an object's animations, named by its code
+   entry: FruiC#0@09), and the level it's from */
+typedef struct {
+  char anim[STANDIN_NAME_LENGTH+1]; /* "" for crash himself; the code entry, for a sprite */
+  uint32_t lid;
+  int sprite;                       /* the object's animation, for a sprite; else STANDIN_NO_SPRITE */
+} player_model;
+
+extern int StandInParseModel(const char *value, player_model *model);
+extern int StandInIsCrash(const player_model *model);
+extern int StandInIsSprite(const player_model *model);
+extern int StandInModelsEqual(const player_model *a, const player_model *b);
+
+#define STANDIN_VALUE_MAX 16 /* a setting's value: crash, BD10V@09 */
+
+extern void StandInFormatModel(const player_model *model, char value[STANDIN_VALUE_MAX]);
+
+extern int StandInLevelShowsModels(uint32_t lid);
+
+#endif /* _PC_STANDIN_MODEL_H_ */

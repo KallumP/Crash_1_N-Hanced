@@ -4,7 +4,7 @@
 #include <stddef.h>
 #include "common.h"
 #include "outfit.h"
-#include "standin.h"
+#include "standin_model.h"
 
 #define SETTINGS_LOADING_SCREEN_MAX_MS 60000
 #define SETTINGS_REPLAY_SPEED_MAX      16

@@ -87,6 +87,15 @@ UTEST(preview, a_lit_polygon_facing_the_light_is_its_full_colour) {
   ASSERT_EQ(128, tris[1].rgb[0][0]);
 }
 
+UTEST(preview, a_lit_polygon_facing_away_from_the_light_is_its_ambient_share) {
+  preview_tri tris[2];
+
+  Model();
+  frame->vertices[1].normal_z = -127;
+  PreviewTriangles(header, polys, frame, 0, tris, 2);
+  ASSERT_EQ(77, tris[1].rgb[0][0]); /* 128 * 0.6 */
+}
+
 UTEST(preview, a_textured_polygon_has_its_regions_corners_in_its_page_and_its_pages_key) {
   preview_tri tris[2];
 
@@ -126,7 +135,7 @@ UTEST(preview, a_view_centres_the_models_middle_and_fits_its_bounds_diagonal_to_
   Fitted(&tri);
   view = PreviewFit(&tri, 1);
   PreviewViewPoint(&view, tri.pos[2], 0, 0, out);
-  ASSERT_NEAR(-0.4025f, out[0], 0.001f); /* 5 left of the middle, of a diagonal of 22.36 (10 across, 20 up) fitted to 1.8 */
+  ASSERT_NEAR(-0.4025f, out[0], 0.001f); /* 5 left of the middle; a diagonal of 22.36 (10 by 20) fitted to 1.8 */
   ASSERT_NEAR(0.805f, out[1], 0.001f);
   ASSERT_NEAR(0.0f, out[2], 0.001f);
 }
@@ -171,6 +180,44 @@ UTEST(preview, a_coloured_frames_corners_are_their_vertices_colours_tinted_by_th
   ASSERT_EQ(25, tris[0].rgb[0][2]);
 }
 
+UTEST(preview, a_tint_below_0_is_a_share_of_white) {
+  preview_tri tris[2];
+
+  Model();
+  header->texinfos[0].t1 = -64;
+  frame->vertices[0].normal_x = (int8_t)200;
+  PreviewTriangles(header, polys, frame, 1, tris, 2);
+  ASSERT_EQ(225, tris[0].rgb[0][0]); /* (64 of white's 255 and 63 of the colour's 200) / 128 */
+}
+
+/* a view of a model at 0, fitted to a scale of 1 */
+static preview_view UnitView(void) {
+  preview_view view;
+
+  memset(&view, 0, sizeof(view));
+  view.side = PREVIEW_FILL;
+  return view;
+}
+
+UTEST(preview, a_quarter_turn_turns_a_point_in_front_to_the_right) {
+  preview_view view;
+  float pos[3] = { 0, 0, 1 }, out[3];
+
+  view = UnitView();
+  PreviewViewPoint(&view, pos, 0x400, 0, out);
+  ASSERT_NEAR(1.0f, out[0], 0.001f);
+  ASSERT_NEAR(0.0f, out[2], 0.001f);
+}
+
+UTEST(preview, a_lean_takes_a_point_in_front_down) {
+  preview_view view;
+  float pos[3] = { 0, 0, 1 }, out[3];
+
+  view = UnitView();
+  PreviewViewPoint(&view, pos, 0, 0x400, out);
+  ASSERT_NEAR(-1.0f, out[1], 0.001f);
+}
+
 /* a sprite frame: a 16-bit region of page 0x5678, 1 across and 2 down, 4 pixels square (uv size 0) */
 static texinfo2 Sprite(void) {
   texinfo2 info;
@@ -212,4 +259,16 @@ UTEST(preview, a_sprites_square_has_its_regions_corners_in_its_page) {
   ASSERT_EQ((eid_t)0x5678, tris[1].page.tpage);
   ASSERT_EQ(2, tris[1].page.color_mode);
   ASSERT_EQ(128, tris[1].rgb[2][0]);
+}
+
+UTEST(preview, a_sprites_square_has_its_palette) {
+  preview_tri tris[2];
+  texinfo2 info;
+
+  info = Sprite();
+  info.clut_x = 3;
+  info.clut_y = 4;
+  PreviewSprite(&info, 0x5678, tris);
+  ASSERT_EQ(3, tris[0].page.clut_x);
+  ASSERT_EQ(4, tris[0].page.clut_y);
 }

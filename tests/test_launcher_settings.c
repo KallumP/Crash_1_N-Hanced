@@ -170,6 +170,15 @@ UTEST(launcher_settings, settings_with_a_different_model_differ) {
   ASSERT_FALSE(AreSettingsEqual(&a, &b));
 }
 
+UTEST(launcher_settings, settings_with_a_different_model_for_player_1_differ) {
+  pc_settings a, b;
+
+  SettingsReset(&a);
+  SettingsReset(&b);
+  StandInParseModel("BD10V@09", &b.models[0]);
+  ASSERT_FALSE(AreSettingsEqual(&a, &b));
+}
+
 /* CommentOutSettingLine's result for text, compared with expected, then freed */
 static int CommentOutGives(const char *text, const char *name, const char *expected) {
   char *result;

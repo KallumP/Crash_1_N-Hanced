@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-01
+
+### Changed
+
+- the game is built with optimisation, so it draws more frames a second
+
+## 2026-11-30
+
+### Changed
+
+- on Hog Wild and Whole Hog, a player picked as another model is drawn as Crash, riding his hog
+
+### Fixed
+
+- a player picked as another model no longer sometimes loses his textures in parts of a level
+- a spinning or bobbing model moves smoothly at high frame rates
+- the launcher's model preview shows again after the game's files are added, once its popup is opened again
+- the launcher no longer sometimes closes when a model is picked in the customization popup
+
 ## 2026-11-29
 
 ### Added
@@ -10,8 +29,10 @@
 
 ### Fixed
 
-- the game is built with optimisation, so it draws about twice as many frames a second
-- the game no longer sometimes runs slowly or stays at 30 frames a second: it waits on the graphics card far less each frame
+- levels draw more frames a second, custom ones most of all
+- the game no longer sometimes runs slowly or stays at 30 frames a second for a whole run
+- models hide each other properly with Fix model draw order on, and always in custom levels
+- textures show on graphics cards that can't make very large textures
 
 ## 2026-11-28
 

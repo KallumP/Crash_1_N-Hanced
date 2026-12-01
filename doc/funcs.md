@@ -224,6 +224,7 @@ These are here for now but will likely moved into code as function comments in t
 ### pc
 - `SlstDecodeForward` - delta decode a poly id list using slst delta item, for a forward change in progress
 - `SlstDecodeBackward` - delta decode a poly id list using slst delta item, for a backward change in progress
+- `SlstWideUpdate` (`pc/slst_wide_game.c`) - apply a custom level's wide change (`SlstWideApply`, `pc/slst_wide.c`), whose places reach past 4095
 
 ## solid.c
 - `TransSmoothStopAtSolid` - wrapper for `TransPullStopAtSolid`

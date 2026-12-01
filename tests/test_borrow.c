@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "utest.h"
@@ -108,6 +109,66 @@ UTEST(borrow, an_entry_with_no_items_isnt_borrowed) {
   ASSERT_EQ((void*)0, (void*)BorrowEntry(pages, sizeof(pages), NSStringToEID("WiK1V")));
 }
 
+UTEST(borrow, an_entry_with_too_many_items_isnt_borrowed) {
+  Pages();
+  Items(Entry(Page(1, ENTRY_PAGE), 0x800, "WiK1V"))->item_count = ENTRY_ITEMS_MAX;
+  ASSERT_EQ((void*)0, (void*)BorrowEntry(pages, sizeof(pages), NSStringToEID("WiK1V")));
+}
+
+UTEST(borrow, an_entry_whose_item_offsets_run_past_the_pages_isnt_borrowed) {
+  entry *en;
+
+  Pages();
+  en = Entry(Page(1, ENTRY_PAGE), PAGE_SIZE - sizeof(entry), "WiK1V");
+  en->item_count = 2;
+  ASSERT_EQ((void*)0, (void*)BorrowEntry(pages, sizeof(pages), NSStringToEID("WiK1V")));
+}
+
+UTEST(borrow, an_entry_listed_past_its_page_isnt_found) {
+  page *pg;
+
+  Pages();
+  pg = Page(1, ENTRY_PAGE);
+  pg->entry_offsets[pg->entry_count++] = PAGE_SIZE - 4;
+  ASSERT_EQ((void*)0, (void*)BorrowFindEntry(pages, sizeof(pages), NSStringToEID("WiK1V")));
+}
+
+#define LEVEL_NSD "build/test_borrow.nsd"
+#define LEVEL_NSF "build/test_borrow.nsf"
+
+/* a level whose pages start sectors sectors into its nsf, Pages() its pages */
+static void LevelFiles(uint32_t sectors) {
+  FILE *file;
+  nsd *header;
+  uint8_t *skipped;
+
+  header = (nsd*)calloc(1, sizeof(nsd));
+  header->pages_offset = sectors;
+  file = fopen(LEVEL_NSD, "wb");
+  fwrite(header, sizeof(nsd), 1, file);
+  fclose(file);
+  free(header);
+  skipped = (uint8_t*)calloc(sectors, SECTOR_SIZE);
+  Pages();
+  file = fopen(LEVEL_NSF, "wb");
+  fwrite(skipped, SECTOR_SIZE, sectors, file);
+  fwrite(pages, sizeof(pages), 1, file);
+  fclose(file);
+  free(skipped);
+}
+
+UTEST(borrow, a_levels_pages_are_read_from_the_sector_its_nsd_gives) {
+  uint8_t *read;
+  size_t size;
+
+  LevelFiles(3);
+  read = BorrowReadLevelPages(LEVEL_NSD, LEVEL_NSF, &size);
+  ASSERT_TRUE(read != 0);
+  ASSERT_EQ(sizeof(pages), size);
+  ASSERT_EQ(0, memcmp(read, pages, sizeof(pages)));
+  free(read);
+}
+
 static tpage *TexturePage(int idx, char *name) {
   tpage *tp;
 
@@ -194,4 +255,15 @@ UTEST(borrow, a_borrowed_texture_page_is_found_by_its_page_table_entry) {
   ASSERT_EQ(NSStringToEID("WillT"), borrowed_pte.eid);
   ASSERT_EQ((void*)will_page, (void*)borrowed_pte.entry);
   ASSERT_EQ((void*)&borrowed_pte, (void*)slots[0].pte);
+}
+
+UTEST(borrow, a_borrowed_slot_holding_a_page_is_found) {
+  Slots(2);
+  BorrowTextureSlot(slots, SLOTS, will_page, &borrowed_pte);
+  ASSERT_EQ(2, BorrowedSlotOf(slots, SLOTS, NSStringToEID("WillT")));
+}
+
+UTEST(borrow, a_levels_own_slot_holding_a_page_isnt_a_borrowed_one) {
+  Slots(-1);
+  ASSERT_EQ(-1, BorrowedSlotOf(slots, SLOTS, NSStringToEID("BA10T")));
 }

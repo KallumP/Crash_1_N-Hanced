@@ -11,9 +11,9 @@ extern poly_id_list *next_poly_ids;
 #define cur_poly_ids poly_id_buf1
 #define prev_poly_ids poly_id_buf2
 
-/* custom levels (pc) list more polygons than the game's own levels, so
-   they draw further: past the 4095 a delta's remove node can reach (it holds
-   a place + 1 in 12 bits), with wide changes (pc/slst_wide.h) */
+/* custom levels (pc) list more polygons than the game's own, so they draw
+   further, changed by wide changes (pc/slst_wide.h). two bytes an id, so a
+   path's first and last full lists about fill a page */
 #define SLST_CUSTOM_POLY_IDS 16383
 
 /* how many polygons a level's sort lists hold */

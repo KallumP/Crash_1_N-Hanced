@@ -19,8 +19,7 @@
 #define PREVIEW_TURN_MS      8000 /* a full turn */
 #define PREVIEW_PAGE_HEIGHT  128
 #define PREVIEW_FULL_TURN    0x1000
-#define CODE_ANIMS_ITEM      5   /* an object's code entry's animations, its sprites among them */
-#define RESET_RENDER_STATE   ((ImDrawCallback)(-1)) /* imgui.h's ImDrawCallback_ResetRenderState, which cimgui.h hasn't */
+#define RESET_RENDER_STATE   ((ImDrawCallback)(-1)) /* imgui.h's ImDrawCallback_ResetRenderState: cimgui.h hasn't it */
 
 static const char name_letters[] = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_!";
 
@@ -31,16 +30,15 @@ typedef struct {
 } page_texture;
 
 static struct {
-  player_model shown;    /* what it was read for */
-  int read;              /* whether it was tried */
+  player_model read_for;
+  int tried;
   uint8_t *pages;
   size_t size;
   entry *anim;           /* the picked animation */
   entry *code;           /* a sprite's object code */
   gool_sprite_anim *sprite; /* the sprite, in code */
-  entry *run[STANDIN_RUN_MAX];
-  int firsts[STANDIN_RUN_MAX], steps[STANDIN_RUN_MAX], counts[STANDIN_RUN_MAX];
-  int length;            /* the idle's animations, 0 for a model that stands still */
+  entry *idle[STANDIN_RUN_MAX];
+  standin_run run;       /* the idle's, 0 long for a model that stands still */
   char model[STANDIN_NAME_LENGTH+1];
   entry *models[PREVIEW_MODELS_MAX];
   int model_count;
@@ -52,6 +50,7 @@ static struct {
   ImVec2 at, extent;     /* where it's drawn, and how big, on screen */
 } preview;
 
+/* the game's own entry name encoding (NSStringToEID, NSEIDToString in ns.c, which the launcher doesn't link) */
 static eid_t NameToEid(const char *name) {
   const char *letter;
   uint32_t eid;
@@ -84,10 +83,6 @@ static entry *Borrowed(eid_t eid) {
   return en;
 }
 
-static int Animation(const entry *en) {
-  return en->type == STANDIN_ANIM_TYPE || en->type == STANDIN_COLOURED_ANIM_TYPE;
-}
-
 static svtx_frame *FrameOf(entry *anim, int idx) {
   return (svtx_frame*)anim->items[idx];
 }
@@ -97,8 +92,8 @@ void ForgetModelPreview(void) {
 
   for (i=0;i<preview.texture_count;i++)
     glDeleteTextures(1, &preview.textures[i].texture);
-  for (i=0;i<preview.length;i++)
-    free(preview.run[i]);
+  for (i=0;i<preview.run.length;i++)
+    free(preview.idle[i]);
   for (i=0;i<preview.model_count;i++)
     free(preview.models[i]);
   free(preview.anim);
@@ -108,20 +103,32 @@ void ForgetModelPreview(void) {
   memset(&preview, 0, sizeof(preview));
 }
 
-/* its idle's animations (StandInCharacterAnim), each with its frames; those its level hasn't (a built walk) left out */
+static void ForgetIdle(void) {
+  int i;
+
+  for (i=0;i<preview.run.length;i++)
+    free(preview.idle[i]);
+  preview.run.length = 0;
+}
+
+/* its idle's animations (StandInCharacterAnim), each with its frames; none if its level hasn't them all, as the game
+   plays none then */
 static void ReadIdle(void) {
   const char *anim;
   char name[STANDIN_NAME_LENGTH+1];
   entry *en;
-  int step;
+  int i;
 
-  for (step=0;step<STANDIN_RUN_MAX && (anim = StandInCharacterAnim(preview.model, STANDIN_MOVE_IDLE, step));step++) {
+  for (i=0;i<STANDIN_RUN_MAX && (anim = StandInCharacterAnim(preview.model, STANDIN_MOVE_IDLE, i));i++) {
     StandInAnimName(anim, name);
-    if (!(en = Borrowed(NameToEid(name)))) { continue; }
-    if (!Animation(en)) { free(en); continue; }
-    preview.counts[preview.length] = StandInAnimFrames(anim, en->item_count, &preview.firsts[preview.length],
-      &preview.steps[preview.length]);
-    preview.run[preview.length++] = en;
+    if (!(en = Borrowed(NameToEid(name))) || !StandInIsAnim(en)) {
+      free(en);
+      ForgetIdle();
+      return;
+    }
+    preview.run.counts[i] = StandInAnimFrames(anim, en->item_count, &preview.run.firsts[i], &preview.run.steps[i]);
+    preview.idle[i] = en;
+    preview.run.length = i + 1;
   }
 }
 
@@ -131,9 +138,7 @@ static int ReadSprite(const player_model *model) {
 
   if (!(code = Borrowed(NameToEid(model->anim)))) { return 0; }
   preview.code = code;
-  if (code->item_count <= CODE_ANIMS_ITEM) { return 0; }
-  preview.sprite = StandInSpriteAnim(code->items[CODE_ANIMS_ITEM],
-    code->item_offsets[CODE_ANIMS_ITEM+1] - code->item_offsets[CODE_ANIMS_ITEM], model->sprite);
+  preview.sprite = StandInCodeSprite(code, model->sprite);
   return preview.sprite && preview.sprite->length;
 }
 
@@ -148,7 +153,7 @@ static int Read(const char *repo, const player_model *model) {
   if (!(preview.pages = BorrowReadLevelPages(nsd, nsf, &preview.size))) { return 0; }
   if (model->sprite != STANDIN_NO_SPRITE) { return ReadSprite(model); }
   if (!(preview.anim = Borrowed(NameToEid(model->anim)))) { return 0; }
-  if (!Animation(preview.anim) || !preview.anim->item_count) { return 0; }
+  if (!StandInIsAnim(preview.anim)) { return 0; }
   EidToName(FrameOf(preview.anim, 0)->tgeo, preview.model);
   ReadIdle();
   return 1;
@@ -177,16 +182,16 @@ static entry *ModelOf(const svtx_frame *frame) {
    one's first */
 static svtx_frame *ShownFrame(entry **anim) {
   uint32_t frames;
-  int at, step;
+  int item, step;
 
-  if (!preview.length) {
+  if (!preview.run.length) {
     *anim = preview.anim;
     return FrameOf(preview.anim, 0);
   }
   frames = SDL_GetTicks() / PREVIEW_FRAME_MS / StandInModelPace(preview.model);
-  at = StandInMoveFrame(STANDIN_MOVE_IDLE, 0, 1, preview.counts, preview.length, frames, &step);
-  *anim = preview.run[step];
-  return FrameOf(preview.run[step], preview.firsts[step] + preview.steps[step]*at);
+  item = StandInShownItem(STANDIN_MOVE_IDLE, 0, 1, &preview.run, frames, &step);
+  *anim = preview.idle[step];
+  return FrameOf(preview.idle[step], item);
 }
 
 /* a sprite's frame, a frame each game frame, as the game plays it */
@@ -336,25 +341,43 @@ static void DrawCallback(const ImDrawList *list, const ImDrawCmd *cmd) {
   EndDrawing();
 }
 
+/* tried once for each model picked: one that can't be read is left blank until the popup opens again */
+static void ReadPreview(const char *repo, const player_model *model) {
+  ForgetModelPreview();
+  if (!Read(repo, model))
+    ForgetModelPreview();
+  else if (Triangulate())
+    preview.view = PreviewFit(preview.tris, preview.tri_count);
+  preview.tried = 1;
+  preview.read_for = *model;
+}
+
 /* the picked model, height tall and as wide as there's room for, read again when it changes */
-void DrawModelPreview(const char *repo, const player_model *model, float height) {
+static void AddDrawCallbacks(void) {
   ImDrawList *list;
+
+  if ((!preview.anim && !preview.sprite) || !Triangulate()) { return; }
+  list = igGetWindowDrawList();
+  ImDrawList_AddCallback(list, DrawCallback, 0);
+  ImDrawList_AddCallback(list, RESET_RENDER_STATE, 0);
+}
+
+/*
+ * in a child window of its own: a popup's draw list ending on these callbacks (anything below them clipped, as the
+ * popup grows to fit the preview) fails imgui's check as it dims the screen behind the popup
+ */
+void DrawModelPreview(const char *repo, const player_model *model, float height) {
   ImVec2 room;
 
-  if (!preview.read || !StandInModelsEqual(&preview.shown, model)) {
-    ForgetModelPreview();
-    preview.read = 1;
-    preview.shown = *model;
-    if (!Read(repo, model)) { ForgetModelPreview(); preview.read = 1; preview.shown = *model; }
-    else if (Triangulate()) { preview.view = PreviewFit(preview.tris, preview.tri_count); }
-  }
+  if (!preview.tried || !StandInModelsEqual(&preview.read_for, model))
+    ReadPreview(repo, model);
+  igBeginChild_Str("##model_preview", (ImVec2){0, height}, false,
+    ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
   igGetContentRegionAvail(&room);
   igGetCursorScreenPos(&preview.at);
   preview.extent.x = room.x;
   preview.extent.y = height;
   igDummy(preview.extent);
-  if ((!preview.anim && !preview.sprite) || !Triangulate()) { return; }
-  list = igGetWindowDrawList();
-  ImDrawList_AddCallback(list, DrawCallback, 0);
-  ImDrawList_AddCallback(list, RESET_RENDER_STATE, 0);
+  AddDrawCallbacks();
+  igEndChild();
 }
