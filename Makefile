@@ -221,7 +221,8 @@ INCLUDE = -I./src/
 
 # C compiler flags (-g -O3 -Wall)
 DEFS = -DCFLAGS_GFX_SW_PERSP -DCFLAGS_GUI
-CFLAGS = -g -O2 -fplan9-extensions -m32 -std=gnu17 -Wno-error=incompatible-pointer-types
+OPT ?= -O2
+CFLAGS = -g $(OPT) -fplan9-extensions -m32 -std=gnu17 -Wno-error=incompatible-pointer-types
 TEST_CFLAGS = -g -fplan9-extensions -m32 -std=gnu17
 TEST_LDLIBS = -lSDL2 -lsndfile -lm -lstdc++
 ifeq ($(OS),Windows_NT)
