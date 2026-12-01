@@ -12,6 +12,8 @@ To compile c1x, install the dependencies listed below, then run `rebuild.bat` on
 
 `make launcher` builds just the launcher, and `make tools` just the tools.
 
+The game and launcher are built optimised (`-O2`). For an unoptimised build, easier to step through in a debugger, set `OPT`: `make OPT=-O0`, or `OPT=-O0 ./rebuild.sh`. `make` doesn't rebuild files when only the flags change, so run `make remove-objects` first whenever you switch between the two.
+
 ## The level build and editor without Node
 
 `c1x_tools.exe` is c1x's tools bundled into one file with Node.js built in (a [single executable application](https://nodejs.org/api/single-executable-applications.html)): the level build (`tools/level_editor/builder/`), the level editor's server (`server/`) and the launcher's commands (`launcher/`: the check for a newer release, the levels shared on mod.io, and downloading a level or a new release).
