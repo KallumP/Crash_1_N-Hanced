@@ -4,7 +4,7 @@
 
 ### Changed
 
-- the game is built with optimisation, so it draws more frames a second
+- the game is built with optimisation
 
 ## 2026-11-30
 
