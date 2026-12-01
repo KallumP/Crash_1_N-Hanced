@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-01
+
+### Changed
+
+- the game is built with optimisation
+
 ## 2026-11-30
 
 ### Changed
