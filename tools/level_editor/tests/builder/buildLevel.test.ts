@@ -20,6 +20,8 @@ const newFolder = (name: string) => {
   return folder;
 };
 
+const range = (start: number, end: number) => Array.from({ length: end - start }, (_, index) => start + index);
+
 // the error a function throws
 function errorThrownBy(run: () => unknown): unknown {
   try {
@@ -183,6 +185,24 @@ describe("building a level", () => {
     const warnings = logged.filter(([line]) => String(line).startsWith("warning:"));
     expect(warnings).toHaveLength(2);
     warnings.forEach((said) => expect(said).toHaveLength(1));
+  });
+
+  // a floor 12 m wide and 90 m long of quads 0.35 m across: more than a zone's sort list can list
+  const denseObj = () => {
+    const across = 34;
+    const along = 258;
+    const vertices = range(0, along + 1).flatMap((k) => range(0, across + 1).map((i) => `v ${-6 + i * 0.35} 0 ${-k * 0.35}`));
+    const at = (i: number, k: number) => k * (across + 1) + i + 1;
+    const faces = range(0, along).flatMap((k) => range(0, across).map((i) => `f ${at(i, k)} ${at(i + 1, k)} ${at(i + 1, k + 1)} ${at(i, k + 1)}`));
+    return ["o Floor", ...vertices, ...faces].join("\n");
+  };
+
+  test.skipIf(!existsSync(join(STREAMS, "s0000009.nsd")))("a level too dense to draw all of warns where, and how far ahead it's drawn", () => {
+    const folder = newFolder("dense");
+    writeFileSync(join(folder, "dense.obj"), denseObj());
+    const { ok, output } = quietBuild(folder, STREAMS);
+    expect(ok).toBe(true);
+    expect(output).toMatch(/warning: the map from about 0 to 50 m along its route has too many faces to draw all of, so there it's drawn only \d+ m ahead: use fewer faces there/);
   });
 
   test.skipIf(!hasLoadingScreens)("a level's loading screen is the game's sign with its title, not jungle rollers'", () => {
