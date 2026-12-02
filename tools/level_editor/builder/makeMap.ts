@@ -80,6 +80,7 @@ export interface MapOptions {
   camera?: Camera;                // how the follow camera looks at crash; as it always was without one
   readOtherLevel?: (lid: number) => Level; // the real levels enemies are taken from (see OBJECT_DONORS)
   music?: string;                 // one of the soundtracks (src/music.ts); jungle rollers' without one
+  warn?: (line: string) => void;  // what the map would be better without, such as too many faces to draw
 }
 
 // collision blocks for cells
@@ -851,6 +852,23 @@ function zoneHeaderTemplate(header: Buffer, sky: Sky, music: LevelMusic | null):
   return withLevelMusic(withSky(header, sky), music);
 }
 
+// how far along the route, in metres from the map's start, a zone's sort list lists: it and the next zone, which
+// it draws, within the map (its zones run on past it to a whole zone)
+function listedMetres({ fitted, spans, route }: FittedMap, zone: number, scale: number): [number, number] {
+  const alongs = fitted.mesh.vertices.map((vertex) => vertex[route.axis]);
+  const [mapStart, mapEnd] = route.way > 0 ? [Math.min(...alongs), Math.max(...alongs)] : [Math.max(...alongs), Math.min(...alongs)];
+  const fromStart = (along: number) => (along - mapStart) * route.way;
+  const drawn = [spans[zone], spans[Math.min(zone + 1, spans.length - 1)]].flat().map(fromStart);
+  const within = (distance: number) => Math.min(Math.max(distance, 0), fromStart(mapEnd)) / scale;
+  return [within(Math.min(...drawn)), within(Math.max(...drawn))];
+}
+
+function drawDistanceWarning(map: FittedMap, zone: number, reach: number, scale: number): string {
+  const [from, to] = listedMetres(map, zone, scale).map(Math.round);
+  return `warning: the map from about ${from} to ${to} m along its route has too many faces to draw all of, `
+    + `so there it's drawn only ${Math.round(reach / scale)} m ahead: use fewer faces there`;
+}
+
 export function makeMap(level: Level, text: string, options: MapOptions = {}): Level {
   const { scale = MAP_SCALE, images = new Map(), objects = [], sky = DEFAULT_SKY, camera = DEFAULT_CAMERA, readOtherLevel } = options;
   const music = soundtrackMusic(options.music, readOtherLevel);
@@ -951,10 +969,13 @@ export function makeMap(level: Level, text: string, options: MapOptions = {}): L
   const donors = objectDonorObjects(donorLevels);
   for (let step = MAP_PATH_STEP; ; step *= 2) {
     try {
+      const cuts: [zone: number, reach: number][] = [];
       const out = assembleLevel({
         level, templates, size, zones: zonePlans(step), step, spawnZone, pageEids: withBase.pageEids, texturePages: pages, donors, camera, music,
+        onCut: (zone, reach) => cuts.push([zone, reach]),
       });
       out.nsd.ldat.boxTotal = breakableBoxes(boxes);
+      cuts.forEach(([zone, reach]) => options.warn?.(drawDistanceWarning(map, zone, reach, scale)));
       return out;
     } catch (error) {
       const isSortListTooBig = error instanceof EntryTooBig && error.entry.type === ENTRY_SLST;

@@ -273,14 +273,14 @@ function sideViewOf(listed: ListedMesh[], cameras: Vec3[], lookDown: number, isS
   return { extents: listed.map((mesh) => polygonSideExtents(mesh, lookDown)), cameraXs: cameras.map(([x]) => x) };
 }
 
-// slstItems for a zone's path (its cameras' points, looking lookDown below level)
+// slstEntry for a zone's path (its cameras' points, looking lookDown below level)
 // over the meshes it lists: its own (offset 0) and its neighbours'. a camera
 // looking down sees the floor reaching back under it, so whether a polygon is
 // in front is taken along its view, not along z. a side view lists only what's
 // near enough either side of the camera to see
-export function zoneSlstItems(listed: ListedMesh[], cameras: Vec3[], step: number, lookDown = 0, isSideView = false): Buffer[] {
+export function zoneSlst(listed: ListedMesh[], cameras: Vec3[], step: number, lookDown = 0, isSideView = false): { items: Buffer[]; reach: number } {
   const worldPlaces = listed.map((mesh) => polygonPlaces(mesh, lookDown));
   const viewStep = step * Math.cos(lookDown);
   const sideView = sideViewOf(listed, cameras, lookDown, isSideView);
-  return slstItems(worldPlaces, cameraPlaces(cameras, lookDown), viewStep, SLST_NEAR, listed.map(polygonMiddles), sideView);
+  return slstEntry(worldPlaces, cameraPlaces(cameras, lookDown), viewStep, SLST_NEAR, listed.map(polygonMiddles), sideView);
 }
