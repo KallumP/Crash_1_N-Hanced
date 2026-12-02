@@ -196,8 +196,20 @@ int CoopPlayerTwoCarries(int two_players, int lid, int in_demo) {
   return two_players && !in_demo && (lid == LID_HOGWILD || lid == LID_WHOLEHOG);
 }
 
+static uint32_t RideButtons(uint32_t rider, uint32_t carrier) {
+  return (rider & ~PAD_CROSS) | (carrier & PAD_CROSS);
+}
+
+/* on the hog levels, the buttons crash rides by: player one's, but player two jumps */
 pad CoopRidePad(pad rider, pad carrier) {
-  return rider;
+  pad ride;
+
+  ride.tapped = RideButtons(rider.tapped, carrier.tapped);
+  ride.held = RideButtons(rider.held, carrier.held);
+  ride.held_prev = RideButtons(rider.held_prev, carrier.held_prev);
+  ride.tapped_prev = RideButtons(rider.tapped_prev, carrier.tapped_prev);
+  ride.held_prev2 = RideButtons(rider.held_prev2, carrier.held_prev2);
+  return ride;
 }
 
 vec CoopSpawnBeside(vec one, int (*has_floor)(vec *trans)) {
