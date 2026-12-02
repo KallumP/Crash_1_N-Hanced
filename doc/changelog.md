@@ -28,6 +28,10 @@
 
 ## 2026-12-02
 
+### Added
+
+- a new custom level, Frost Fork: snowy shores and ice floes over icy water, made for two players, forking midway into two lanes where each lane's switches build the other lane's way across
+
 ### Changed
 
 - on Hog Wild and Whole Hog in co-op, player 1 steers and player 2 jumps
