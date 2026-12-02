@@ -8,6 +8,7 @@
 
 ### Fixed
 
+- after a level, the island map opens facing Crash, rather than turning round to him from the same spot every time
 - a player picked as a flat model, like the wumpa fruit, faces the camera, so he shows in side-scroll levels, and turns once round when he spins
 
 ## 2026-12-01
