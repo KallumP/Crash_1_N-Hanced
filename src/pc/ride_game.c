@@ -108,11 +108,6 @@ static int Stage(entry *svtx) {
   return RIDE_RIDING;
 }
 
-static int Carried(gool_object *obj) {
-  if (CoopPlayerIndex(obj) != COOP_PLAYER_ONE) { return 0; }
-  return CoopPlayerTwoCarries(game_settings.two_players, ns.ldat->lid, pbak_state != 0);
-}
-
 /* drawn from a copy: drawing turns a frame's model name into the loaded level's own pointer to it */
 static int CopyFrame(svtx_frame *from, svtx_frame *to) {
   if (from->length > RIDE_MAX_VERTICES) { return 0; }
@@ -155,7 +150,7 @@ int RideDraw(entry *svtx, int frame_idx, void *ot, gool_object *obj) {
   uint32_t seat_share;
   int stage;
 
-  if (!Carried(obj)) { return 0; }
+  if (!CoopIsCarried(obj)) { return 0; }
   frame = (svtx_frame*)svtx->items[frame_idx];
   tgeo = NSLookup(&frame->tgeo);
   if (ISERRORCODE(tgeo) || !IsHogModel(tgeo)) { return 0; }

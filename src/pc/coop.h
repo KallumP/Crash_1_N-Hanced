@@ -76,6 +76,8 @@ extern vec CoopSpawnBeside(vec one, int (*has_floor)(vec *trans));
 extern int CoopFloorBelow(vec *trans);
 extern const crash_outfit *CoopOutfitOf(int player_idx);
 extern const crash_outfit *CoopPlayerOutfit(gool_object *obj);
+extern int CoopIsCarried(gool_object *obj);
+extern pad CoopPlayerPad(gool_object *obj);
 extern void CoopSpinnersClear(coop_spinners *spinners);
 extern int CoopSpinnerOf(const coop_spinners *spinners, int slot);
 extern void CoopForgetSpinner(coop_spinners *spinners, int slot);

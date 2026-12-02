@@ -1237,7 +1237,7 @@ static void CrashJumpGrace(gool_object *obj) {
   grace = &graces[CoopPlayerIndex(obj)];
   JumpGraceTrackFloor(grace, obj->status_a & 1);
   if (!game_settings.spin_ledge_jump) { return; }
-  tapped = pads[CoopObjectPadPort(obj)].tapped;
+  tapped = CoopPlayerPad(obj).tapped;
   if (JumpGraceCountsAsFloor(grace, obj->velocity.y, tapped))
     obj->status_a |= JUMP_GRACE_FLOOR;
 }
@@ -1913,7 +1913,7 @@ static inline int32_t GoolObjectControlDir(gool_object *obj, int scale) {
   }
   if (state_flags & GOOL_FLAG_FLING_STATE) /* ??? */
     accel_state = &accel_states[3];
-  dir = (pads[CoopObjectPadPort(obj)].held >> 12) & 0xF; /* directional buttons */
+  dir = (CoopPlayerPad(obj).held >> 12) & 0xF; /* directional buttons */
   move_state = &move_states[dir];
   if (move_state->dir == 8) { /* none pressed or invalid combination? */
     decel = accel_state->decel;
@@ -2491,7 +2491,7 @@ static int GoolObjectInterpretCode(gool_object *obj, uint32_t flags, gool_state_
       uint32_t res;
       pad controller;
 
-      controller = CoopObjectPad(obj);
+      controller = CoopPlayerPad(obj);
       res = GoolTestControls(instruction&0x1FFFFF,&controller);
       GoolObjectPush(obj,res);
       break;
