@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
 import { PAGE_SIZE } from "../../builder/levelFiles";
-import { POLY_IDS_MAX, polyId, slstChange, slstEntry, slstFitsPage, slstItems, zoneSlstItems } from "../../builder/slst";
+import { POLY_IDS_MAX, polyId, slstChange, slstEntry, slstFitsPage, slstItems, zoneSlst } from "../../builder/slst";
 import type { BuiltPolygon } from "../../builder/worldGeometry";
 import type { WorldVertex } from "../../builder/worldMeshes";
 import type { Vec3 } from "../../builder/vectors";
@@ -186,7 +186,7 @@ describe("sort lists", () => {
   test("a zone's list takes in the next zone's meshes", () => {
     // the next zone is further along -z, so its meshes are offset by -16384 in this zone's frame, and come first
     const triangle = triangleMesh([[0, 0, 1000], [8, 0, 1000], [0, 0, 1008]]);
-    const items = zoneSlstItems([triangle, { ...triangle, zOffset: -16384 }], [[0, 0, 3000]], 200);
+    const items = zoneSlst([triangle, { ...triangle, zOffset: -16384 }], [[0, 0, 3000]], 200).items;
     expect(slstWords(items[0]).words).toEqual([polyId(1, 0), polyId(0, 0)]);
   });
 
@@ -195,12 +195,12 @@ describe("sort lists", () => {
     // level, the triangle reaches behind it; tilted 54 degrees down, it's all in front
     const meshes = [triangleMesh([[0, 0, 2000], [800, 0, 2000], [0, 0, 3500]])];
     const cameras: [number, number, number][] = [[0, 1930, 3000]];
-    expect(slstWords(zoneSlstItems(meshes, cameras, 128)[0]).words).toEqual([]);
-    expect(slstWords(zoneSlstItems(meshes, cameras, 128, (54 * Math.PI) / 180)[0]).words).toEqual([polyId(0, 0)]);
+    expect(slstWords(zoneSlst(meshes, cameras, 128).items[0]).words).toEqual([]);
+    expect(slstWords(zoneSlst(meshes, cameras, 128, (54 * Math.PI) / 180).items[0]).words).toEqual([polyId(0, 0)]);
   });
 
   test("a camera looking down leaves out what is above and behind it", () => {
-    const items = zoneSlstItems([triangleMesh([[0, 2400, 3200], [800, 2400, 3200], [0, 2400, 3500]])], [[0, 1930, 3000]], 128, (54 * Math.PI) / 180);
+    const items = zoneSlst([triangleMesh([[0, 2400, 3200], [800, 2400, 3200], [0, 2400, 3500]])], [[0, 1930, 3000]], 128, (54 * Math.PI) / 180).items;
     expect(slstWords(items[0]).words).toEqual([]);
   });
 
@@ -211,30 +211,30 @@ describe("sort lists", () => {
     const camera: Vec3 = [0, 0, 3000];
 
     test("leaves out polygons too far left or right of the camera to be on screen", () => {
-      expect(slstWords(zoneSlstItems([near, farRight], [camera], 200, 0, true)[0]).words).toEqual([polyId(0, 0)]);
+      expect(slstWords(zoneSlst([near, farRight], [camera], 200, 0, true).items[0]).words).toEqual([polyId(0, 0)]);
     });
 
     test("lists them again as the camera comes alongside", () => {
-      const items = zoneSlstItems([near, farRight], [camera, [20000, 0, 3000]], 200, 0, true);
+      const items = zoneSlst([near, farRight], [camera, [20000, 0, 3000]], 200, 0, true).items;
       expect(slstWords(items[items.length - 1]).words).toEqual([polyId(1, 0)]);
     });
 
     test("places a neighbouring zone's meshes by their offset along x", () => {
       const pulledIn = { ...farRight, xOffset: -20000 };
-      expect(slstWords(zoneSlstItems([pulledIn], [camera], 200, 0, true)[0]).words).toEqual([polyId(0, 0)]);
+      expect(slstWords(zoneSlst([pulledIn], [camera], 200, 0, true).items[0]).words).toEqual([polyId(0, 0)]);
     });
 
     test("sees further either side the further away a polygon is", () => {
       // 4000 to the right: off screen at 2000 in front, on it at 20000 in front
       const close = triangleMesh([[4000, 0, 1000], [4008, 0, 1000], [4000, 0, 1008]]);
       const distant = triangleMesh([[4000, 0, -17000], [4008, 0, -17000], [4000, 0, -16992]]);
-      expect(slstWords(zoneSlstItems([close, distant], [camera], 200, 0, true)[0]).words).toEqual([polyId(1, 0)]);
+      expect(slstWords(zoneSlst([close, distant], [camera], 200, 0, true).items[0]).words).toEqual([polyId(1, 0)]);
     });
   });
 
   test("behind crash, a polygon far to the side is still listed", () => {
     const near = triangleMesh([[0, 0, 1000], [8, 0, 1000], [0, 0, 1008]]);
     const farRight = triangleMesh([[20000, 0, 1000], [20008, 0, 1000], [20000, 0, 1008]]);
-    expect(slstWords(zoneSlstItems([near, farRight], [[0, 0, 3000]], 200)[0]).words).toEqual([polyId(0, 0), polyId(1, 0)]);
+    expect(slstWords(zoneSlst([near, farRight], [[0, 0, 3000]], 200).items[0]).words).toEqual([polyId(0, 0), polyId(1, 0)]);
   });
 });

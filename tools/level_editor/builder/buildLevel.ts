@@ -154,7 +154,7 @@ export function buildLevel(source: string, { streamsDir, levelsDir, log }: Build
     writeGameTextures(dirname(objPath), streamsDir);
     const images = mapImages(objPath, text, log);
     const readOtherLevel = (lid: number) => readLevel(streamsDir, lid);
-    const built = makeMap(readLevel(streamsDir, BASE_LEVEL.lid), text, { ...options, images, objects, readOtherLevel });
+    const built = makeMap(readLevel(streamsDir, BASE_LEVEL.lid), text, { ...options, images, objects, readOtherLevel, warn: log });
     setLoadingImage(built, loadingImageFor(dirname(objPath), options.title, streamsDir));
     writeLevel(built, levelsDir, name);
     copyAudioSong(dirname(objPath), levelsDir, name, options.music);
