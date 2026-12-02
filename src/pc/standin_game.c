@@ -705,6 +705,20 @@ static entry *ShownAnim(stand_in *s, entry *crash_anim, int crash_frame, svtx_fr
   return s->anim;
 }
 
+/* a sprite is flat, so it faces the camera rather than the way crash does, or it'd be edge on in a side-scroll level */
+static void DrawSprite(stand_in *s, entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
+  int32_t up, facing;
+
+  up = StandInSpriteFloatY(NSEIDToString(s->code->eid));
+  facing = obj->rot.x;
+  obj->rot.x = StandInSpriteTurn(StandInCrashMove(NSEIDToString(crash_anim->eid)), crash_frame,
+    crash_anim->item_count);
+  obj->trans.y += up;
+  GoolSpriteTransform(obj, s->sprite, frames_elapsed % s->sprite->length, ot);
+  obj->trans.y -= up;
+  obj->rot.x = facing;
+}
+
 static void DrawShown(stand_in *s, entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
   svtx_frame *frame;
   entry *anim;
@@ -713,10 +727,7 @@ static void DrawShown(stand_in *s, entry *crash_anim, int crash_frame, void *ot,
   uint32_t at;
 
   if (s->sprite) {
-    up = StandInSpriteFloatY(NSEIDToString(s->code->eid));
-    obj->trans.y += up;
-    GoolSpriteTransform(obj, s->sprite, frames_elapsed % s->sprite->length, ot);
-    obj->trans.y -= up;
+    DrawSprite(s, crash_anim, crash_frame, ot, obj);
     return;
   }
   anim = ShownAnim(s, crash_anim, crash_frame, &frame);
