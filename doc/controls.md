@@ -44,6 +44,6 @@ With **Couch co-op** on in the launcher's settings, player 2 plays on a second c
 - circle - <kbd>Keypad 6</kbd>
 - triangle - <kbd>Keypad 8</kbd>
 
-On Hog Wild and Whole Hog, player 2 carries player 1 in place of the hog: player 1 steers, and player 2 jumps.
-
 Change them on the launcher's Controls tab, under **Player 2 keyboard**.
+
+On Hog Wild and Whole Hog, player 2 carries player 1 in place of the hog: player 1 steers, and player 2 jumps.
