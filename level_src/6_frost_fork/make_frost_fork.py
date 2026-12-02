@@ -1,0 +1,376 @@
+# makes frost_fork.obj, frost_fork.mtl and its textures, in blender's axes
+# (x across, y along the route, z up; written to the .obj as y up, -z along).
+# run it from anywhere: python3 make_frost_fork.py
+import math
+import os
+import random
+
+from PIL import Image, ImageDraw, ImageFilter
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+NAME = "frost_fork"
+
+WATER_Z = -1.2   # the icy water, a pit
+FLOOR_BOTTOM = -2.5
+BANK_INNER = 10.5
+BANK_OUTER = 14.0
+LEVEL_START = -4.0
+LEVEL_END = 246.0
+LANE_INNER = 2.5   # the fork's channel is 5 m of water
+LANE_OUTER = 8.5
+LOW = 1.5          # the fork's floor
+HIGH = 3.5         # the fork's lanes past their stairs
+
+
+class Obj:
+    def __init__(self):
+        self.vertices = []
+        self.objects = {}  # name: {material: [faces]}
+
+    def face(self, obj, material, corners):
+        start = len(self.vertices) + 1
+        self.vertices.extend(corners)
+        self.objects.setdefault(obj, {}).setdefault(material, []).append(list(range(start, start + len(corners))))
+
+    def write(self, path):
+        with open(path, "w") as out:
+            out.write(f"# {NAME}, made by make_frost_fork.py\nmtllib {NAME}.mtl\n")
+            for x, y, z in self.vertices:
+                out.write(f"v {x:.4f} {z:.4f} {-y + 0:.4f}\n")
+            for obj, materials in self.objects.items():
+                out.write(f"o {obj}\n")
+                for material, faces in materials.items():
+                    out.write(f"usemtl {material}\n")
+                    for face in faces:
+                        out.write("f " + " ".join(map(str, face)) + "\n")
+
+
+MESH = Obj()
+
+
+def quad(obj, material, a, b, c, d):
+    MESH.face(obj, material, [a, b, c, d])
+
+
+def steps(start, end, most):
+    count = max(1, math.ceil(abs(end - start) / most))
+    return [start + (end - start) * k / count for k in range(count + 1)]
+
+
+# a strip of floor along the route: sections (y, left x, right x, top z), its
+# sides upright walls down to bottom, its ends capped
+def strip(sections, top="snow", side="ice", bottom=FLOOR_BOTTOM, obj="terrain", caps=(True, True)):
+    for (y0, l0, r0, z0), (y1, l1, r1, z1) in zip(sections, sections[1:]):
+        across = steps(0, 1, 3.0 / max(r0 - l0, r1 - l1, 0.1) * 1.0)
+        for u0, u1 in zip(across, across[1:]):
+            a = (l0 + (r0 - l0) * u0, y0, z0)
+            b = (l0 + (r0 - l0) * u1, y0, z0)
+            c = (l1 + (r1 - l1) * u1, y1, z1)
+            d = (l1 + (r1 - l1) * u0, y1, z1)
+            quad(obj, top, a, b, c, d)
+        quad(obj, side, (l1, y1, z1), (l1, y1, bottom), (l0, y0, bottom), (l0, y0, z0))
+        quad(obj, side, (r0, y0, z0), (r0, y0, bottom), (r1, y1, bottom), (r1, y1, z1))
+    if caps[0]:
+        y, l, r, z = sections[0]
+        quad(obj, side, (l, y, z), (l, y, bottom), (r, y, bottom), (r, y, z))
+    if caps[1]:
+        y, l, r, z = sections[-1]
+        quad(obj, side, (r, y, z), (r, y, bottom), (l, y, bottom), (l, y, z))
+
+
+# a shore's edge at x, worn by the water: the same at any y for the same x,
+# so floors that meet there meet edge to edge
+def ragged(x, y):
+    return x + 0.3 * math.sin(0.8 * y + 1.7 * x) + 0.15 * math.sin(2.1 * y + x)
+
+
+# a run of floor from y0 to y1, sections every 1 m so it can bend
+def run(y0, y1, left, right, z=0.0, **options):
+    ys = steps(y0, y1, 1.0)
+    value = lambda f, y: f(y) if callable(f) else f
+    strip([(y, ragged(value(left, y), y), ragged(value(right, y), y), value(z, y)) for y in ys], **options)
+
+
+# a round floe or iceberg: a ring of upright sides round a flat top
+def floe(cx, cy, radius, z, top="ice", side="ice", bottom=FLOOR_BOTTOM, sides=10, wobble=0.06, seed=0):
+    rng = random.Random(seed)
+    ring = []
+    for k in range(sides):
+        angle = 2 * math.pi * k / sides
+        r = radius * (1 + rng.uniform(-wobble, wobble))
+        ring.append((cx + r * math.cos(angle), cy + r * math.sin(angle)))
+    for k in range(sides):
+        (x0, y0), (x1, y1) = ring[k], ring[(k + 1) % sides]
+        MESH.face("terrain", top, [(cx, cy, z), (x0, y0, z), (x1, y1, z)])
+        quad("terrain", side, (x0, y0, z), (x0, y0, bottom), (x1, y1, bottom), (x1, y1, z))
+    return ring
+
+
+def pine(x, y, z, height, seed):
+    rng = random.Random(seed)
+    sides = 6
+    trunk = 0.25
+    for k in range(sides):
+        a0, a1 = 2 * math.pi * k / sides, 2 * math.pi * (k + 1) / sides
+        p0 = (x + trunk * math.cos(a0), y + trunk * math.sin(a0))
+        p1 = (x + trunk * math.cos(a1), y + trunk * math.sin(a1))
+        quad("scenery", "bark", (p0[0], p0[1], z + 1.0), (p0[0], p0[1], z), (p1[0], p1[1], z), (p1[0], p1[1], z + 1.0))
+    base = z + 0.8
+    tiers = 3
+    for tier in range(tiers):
+        bottom = base + (height - 1.0) * tier / tiers * 0.8
+        top = bottom + (height - 0.8) / tiers * 1.5
+        radius = (1.6 - 0.4 * tier) * height / 5 * rng.uniform(0.9, 1.1)
+        material = "pine"
+        for k in range(sides + 2):
+            a0, a1 = 2 * math.pi * k / (sides + 2), 2 * math.pi * (k + 1) / (sides + 2)
+            p0 = (x + radius * math.cos(a0), y + radius * math.sin(a0), bottom)
+            p1 = (x + radius * math.cos(a1), y + radius * math.sin(a1), bottom)
+            MESH.face("scenery", material, [p1, (x, y, top), p0])
+            MESH.face("scenery", material, [p0, (x, y, bottom), p1])
+
+
+def boulder(x, y, z, size, seed):
+    floe(x, y, size, z + size * 0.7, top="snow", side="rock", bottom=z - 1.5, sides=7, wobble=0.25, seed=seed)
+
+
+def wave(y, seed, amount=0.6):
+    return amount * (math.sin(y * 0.21 + seed) * 0.6 + math.sin(y * 0.073 + seed * 2.3) * 0.4)
+
+
+# the snowbanks either side: an upright icy face over the water, snow on top
+# rising away from it, and pines
+def banks():
+    ys = steps(LEVEL_START, LEVEL_END, 2.0)
+    for sign, seed in ((-1, 1.0), (1, 4.0)):
+        inner = [sign * (BANK_INNER + wave(y, seed)) for y in ys]
+        rise = [3.2 + wave(y, seed + 7, 0.8) for y in ys]
+        for k in range(len(ys) - 1):
+            y0, y1 = ys[k], ys[k + 1]
+            i0, i1 = inner[k], inner[k + 1]
+            z0, z1 = rise[k], rise[k + 1]
+            o0 = o1 = sign * BANK_OUTER
+            m0, m1 = (i0 + o0) / 2, (i1 + o1) / 2
+            hi0, hi1 = z0 + 2.2, z1 + 2.2
+            face = [(i1, y1, z1), (i1, y1, FLOOR_BOTTOM), (i0, y0, FLOOR_BOTTOM), (i0, y0, z0)]
+            tops = [[(i0, y0, z0), (m0, y0, hi0), (m1, y1, hi1), (i1, y1, z1)],
+                    [(m0, y0, hi0), (o0, y0, hi0 + 0.6), (o1, y1, hi1 + 0.6), (m1, y1, hi1)]]
+            if sign < 0:
+                face = face[::-1]
+                tops = [t[::-1] for t in tops]
+            quad("terrain", "cliff", *face)
+            for t in tops:
+                quad("terrain", "snow", *t)
+        for j in range(1, len(ys) - 1, 2):
+            rng = random.Random(j * 31 + int(seed))
+            into = rng.uniform(1.4, 2.8)
+            half = (BANK_OUTER - abs(inner[j])) / 2
+            ground = rise[j] + (2.2 * into / half if into <= half else 2.2 + 0.6 * (into - half) / half)
+            if rng.random() < 0.7:
+                pine(inner[j] + sign * into, ys[j], ground - 0.2, rng.uniform(4.0, 6.5), j * 13 + int(seed))
+
+
+# the walls closing the start and the end
+def end_walls():
+    for y, flip in ((LEVEL_START, True), (LEVEL_END, False)):
+        corners = [(-BANK_OUTER, y, 7.0), (-BANK_OUTER, y, FLOOR_BOTTOM), (BANK_OUTER, y, FLOOR_BOTTOM), (BANK_OUTER, y, 7.0)]
+        if flip:
+            corners = corners[::-1]
+        quad("terrain", "cliff", *corners)
+
+
+def water():
+    xs = steps(-BANK_INNER - 1.0, BANK_INNER + 1.0, 4.0)
+    ys = steps(LEVEL_START, LEVEL_END, 4.0)
+    for x0, x1 in zip(xs, xs[1:]):
+        for y0, y1 in zip(ys, ys[1:]):
+            quad("pit_water", "water", (x0, y0, WATER_Z), (x1, y0, WATER_Z), (x1, y1, WATER_Z), (x0, y1, WATER_Z))
+
+
+def lerp(a, b, t):
+    return a + (b - a) * max(0.0, min(1.0, t))
+
+
+# the route, start to end
+def route():
+    # the start camp, narrowing to the frozen lake
+    run(LEVEL_START, 16, lambda y: -lerp(6, 3.5, (y - 12) / 4), lambda y: lerp(6, 3.5, (y - 12) / 4), 0.0, caps=(False, True))
+    # the frozen lake: floes 2 m apart at most
+    for k, (x, y) in enumerate(((-1.0, 19.2), (1.0, 23.2), (-1.0, 27.2), (1.0, 31.2))):
+        floe(x, y, 1.4, -0.2, seed=10 + k)
+    # the shore, drifting left and ramping up onto a ridge
+    centre = lambda y: lerp(0, -2, (y - 36) / 14)
+    height = lambda y: lerp(0, LOW, (y - 46) / 8)
+    run(34.5, 64, lambda y: centre(y) - 4, lambda y: centre(y) + 4, height)
+    # the ice bridge over the inlet, broken in the middle
+    bend = lambda y: -2 + 2 * math.sin((y - 66) / 16 * math.pi)
+    run(66, 73, lambda y: bend(y) - 1.2, lambda y: bend(y) + 1.2, LOW, top="ice")
+    run(75, 82, lambda y: bend(y) - 1.2, lambda y: bend(y) + 1.2, LOW, top="ice")
+    # the checkpoint plateau, widening to the fork
+    run(84, 100, lambda y: -lerp(4.5, LANE_OUTER, (y - 90) / 8), lambda y: lerp(4.5, LANE_OUTER, (y - 90) / 8), LOW, caps=(True, False))
+    fork()
+    # the rejoined plateau
+    run(176, 190, -LANE_OUTER, LANE_OUTER, LOW, caps=(False, True))
+    # up the frozen falls in two steps
+    run(190, 196, -4.5, 4.5, 2.5)
+    run(196, 204, -4.5, 4.5, HIGH)
+    # icebergs over the falls' pool
+    for k, (x, y, z) in enumerate(((-1.2, 206.6, 3.2), (1.2, 210.4, 3.0), (-1.0, 214.2, 3.4), (1.2, 218.0, 3.2))):
+        floe(x, y, 1.3, z, seed=30 + k, wobble=0.08)
+    # the end shore
+    run(221, LEVEL_END, -5.5, 5.5, HIGH, caps=(True, False))
+
+
+# each lane's gaps, where the other lane's switches fill in boxes (see objects.json)
+GAP_ONE = (114.0, 119.2)     # water, bridged by iron boxes
+STAIRS = 138.0               # the lane steps up 2 m here, stairs of iron boxes
+GAP_THREE = (160.0, 165.2)   # water, iron boxes stepping down to the far shore
+CROSSINGS = (109.0, 131.0, 153.0)  # the channel's floes, to change lanes alone
+
+
+def lane(sign):
+    edge = lambda inner, outer: (sign * inner, sign * outer) if sign > 0 else (sign * outer, sign * inner)
+    l, r = edge(LANE_INNER, LANE_OUTER)
+    run(100, GAP_ONE[0], l, r, LOW, caps=(False, True))
+    run(GAP_ONE[1], STAIRS, l, r, LOW, caps=(True, False))
+    # the step up: the lower floor's end and the higher one's start share a wall
+    run(STAIRS, STAIRS + 2, l, r, HIGH, caps=(True, False))
+    run(STAIRS + 2, GAP_THREE[0], l, r, HIGH, caps=(False, True))
+    run(GAP_THREE[1], 176, l, r, LOW, caps=(True, False))
+
+
+def fork():
+    lane(-1)
+    lane(1)
+    for k, y in enumerate(CROSSINGS):
+        z = LOW - 0.3 if y < STAIRS else HIGH - 0.3
+        floe(0, y, 1.0, z, seed=50 + k, wobble=0.06)
+    # the plateaus' faces over the channel's ends
+    for y, sign in ((100, 1), (176, -1)):
+        r, l = ragged(sign * LANE_INNER, y), ragged(-sign * LANE_INNER, y)
+        quad("terrain", "ice", (r, y, LOW), (r, y, FLOOR_BOTTOM), (l, y, FLOOR_BOTTOM), (l, y, LOW))
+
+
+def texture(name, base, noise, seed, extra=None):
+    rng = random.Random(seed)
+    size = 128
+    image = Image.new("RGB", (size, size), base)
+    pixels = image.load()
+    for y in range(size):
+        for x in range(size):
+            d = rng.randint(-noise, noise)
+            r, g, b = pixels[x, y]
+            pixels[x, y] = (max(0, min(255, r + d)), max(0, min(255, g + d)), max(0, min(255, b + d)))
+    if extra:
+        extra(image, rng)
+    image.save(os.path.join(HERE, f"{name}.png"))
+
+
+def snow_sparkle(image, rng):
+    draw = ImageDraw.Draw(image)
+    for _ in range(90):
+        x, y = rng.randrange(128), rng.randrange(128)
+        draw.point((x, y), fill=(255, 255, 255))
+    for _ in range(25):
+        x, y = rng.randrange(128), rng.randrange(128)
+        draw.ellipse((x - 6, y - 3, x + 6, y + 3), fill=(205, 220, 240))
+    image.paste(image.filter(ImageFilter.SMOOTH), (0, 0))
+
+
+def ice_cracks(image, rng):
+    draw = ImageDraw.Draw(image)
+    for _ in range(9):
+        x, y = rng.randrange(128), rng.randrange(128)
+        for _ in range(5):
+            nx, ny = x + rng.randint(-22, 22), y + rng.randint(-22, 22)
+            draw.line((x, y, nx, ny), fill=(235, 250, 255), width=1)
+            x, y = nx, ny
+    for _ in range(6):
+        x, y = rng.randrange(128), rng.randrange(128)
+        draw.ellipse((x - 10, y - 5, x + 10, y + 5), fill=(150, 205, 230))
+
+
+def water_ripples(image, rng):
+    draw = ImageDraw.Draw(image)
+    for _ in range(30):
+        x, y = rng.randrange(128), rng.randrange(128)
+        w = rng.randint(8, 22)
+        draw.arc((x - w, y - 3, x + w, y + 3), 200, 340, fill=(120, 185, 215), width=1)
+    for _ in range(6):
+        x, y = rng.randrange(128), rng.randrange(128)
+        w = rng.randint(4, 9)
+        draw.ellipse((x - w, y - w // 2, x + w, y + w // 2), fill=(215, 235, 245))
+
+
+def cliff_layers(image, rng):
+    draw = ImageDraw.Draw(image)
+    y = 0
+    while y < 128:
+        h = rng.randint(6, 16)
+        shade = rng.randint(-18, 18)
+        draw.rectangle((0, y, 127, y + 1), fill=(150 + shade, 185 + shade, 215 + shade))
+        y += h
+    for _ in range(40):
+        x, y = rng.randrange(128), rng.randrange(128)
+        draw.line((x, y, x, y + rng.randint(4, 14)), fill=(225, 240, 250))
+
+
+def rock_snow(image, rng):
+    draw = ImageDraw.Draw(image)
+    for _ in range(14):
+        x, y = rng.randrange(128), rng.randrange(128)
+        draw.ellipse((x - 9, y - 5, x + 9, y + 5), fill=(225, 232, 240))
+    for _ in range(10):
+        x, y = rng.randrange(128), rng.randrange(128)
+        draw.line((x, y, x + rng.randint(-15, 15), y + rng.randint(-15, 15)), fill=(70, 74, 82), width=2)
+
+
+def pine_needles(image, rng):
+    draw = ImageDraw.Draw(image)
+    for _ in range(160):
+        x, y = rng.randrange(128), rng.randrange(128)
+        draw.line((x, y, x + rng.randint(-5, 5), y + rng.randint(2, 6)), fill=(20, 70, 45))
+    for _ in range(30):
+        x, y = rng.randrange(128), rng.randrange(128)
+        draw.ellipse((x - 5, y - 2, x + 5, y + 2), fill=(235, 242, 250))
+
+
+def bark_lines(image, rng):
+    draw = ImageDraw.Draw(image)
+    for _ in range(30):
+        x = rng.randrange(128)
+        draw.line((x, 0, x + rng.randint(-3, 3), 127), fill=(55, 35, 25))
+
+
+MATERIALS = {
+    "snow": ((232, 240, 250), 10, snow_sparkle),
+    "ice": ((170, 220, 240), 8, ice_cracks),
+    "water": ((40, 95, 140), 10, water_ripples),
+    "cliff": ((175, 205, 230), 10, cliff_layers),
+    "rock": ((115, 120, 132), 14, rock_snow),
+    "pine": ((35, 95, 60), 12, pine_needles),
+    "bark": ((95, 65, 45), 12, bark_lines),
+}
+
+
+def write_textures():
+    for k, (name, (base, noise, extra)) in enumerate(MATERIALS.items()):
+        texture(name, base, noise, 100 + k, extra)
+    with open(os.path.join(HERE, f"{NAME}.mtl"), "w") as out:
+        for name in MATERIALS:
+            out.write(f"newmtl {name}\nKd 1.000000 1.000000 1.000000\nd 1.000000\nillum 1\nmap_Kd {name}.png\n\n")
+
+
+def main():
+    route()
+    for k, (x, y) in enumerate(((-6.5, 44), (5.0, 58), (-6.8, 90), (6.8, 92), (-6.0, 186), (6.0, 188), (-4.0, 236), (4.2, 230))):
+        boulder(x, y, LOW if 84 <= y <= 190 else (HIGH if y > 200 else 0.0), 0.9, 70 + k)
+    banks()
+    end_walls()
+    water()
+    MESH.write(os.path.join(HERE, f"{NAME}.obj"))
+    write_textures()
+
+
+if __name__ == "__main__":
+    main()
