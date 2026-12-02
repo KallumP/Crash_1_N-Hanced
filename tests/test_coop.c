@@ -969,3 +969,28 @@ UTEST(coop, a_fling_from_outside_the_pool_stays_a_fling) {
   ASSERT_EQ((uint32_t)GOOL_EVENT_FLING,
     CoopFlungEventFor(&spinners, NOT_IN_POOL, &slots[COOP_PLAYER_TWO], GOOL_EVENT_FLING));
 }
+
+UTEST(coop, the_follow_camera_slides_between_both_players_behind_them) {
+  gool_object slots[GOOL_PLAYER_COUNT];
+  vec aim = { 0x19000, 0, 0 };
+
+  PlacePlayersApart(slots);
+  ASSERT_EQ(0xC800, CoopCameraAcross(&aim, 0));
+}
+
+UTEST(coop, the_follow_camera_slides_to_the_aim_with_one_player_in_play) {
+  gool_object slots[GOOL_PLAYER_COUNT];
+  vec aim = { 0x1000, 0, 0 };
+
+  PlacePlayersApart(slots);
+  slots[COOP_PLAYER_TWO].handle.type = 0;
+  ASSERT_EQ(0x1000, CoopCameraAcross(&aim, 0));
+}
+
+UTEST(coop, the_follow_camera_slides_to_the_aim_side_on) {
+  gool_object slots[GOOL_PLAYER_COUNT];
+  vec aim = { 0x19000, 0, 0 };
+
+  PlacePlayersApart(slots);
+  ASSERT_EQ(0x19000, CoopCameraAcross(&aim, 0x1000));
+}
