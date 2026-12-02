@@ -711,8 +711,7 @@ static void DrawSprite(stand_in *s, entry *crash_anim, int crash_frame, void *ot
 
   up = StandInSpriteFloatY(NSEIDToString(s->code->eid));
   facing = obj->rot.x;
-  obj->rot.x = StandInSpriteTurn(StandInCrashMove(NSEIDToString(crash_anim->eid)), crash_frame,
-    crash_anim->item_count);
+  obj->rot.x = StandInSpriteTurn(NSEIDToString(crash_anim->eid), crash_frame, crash_anim->item_count);
   obj->trans.y += up;
   GoolSpriteTransform(obj, s->sprite, frames_elapsed % s->sprite->length, ot);
   obj->trans.y -= up;
