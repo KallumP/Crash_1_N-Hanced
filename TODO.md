@@ -7,6 +7,7 @@ Custom levels
 
 
 Editor
+- jaws of darkness horizontal spike trap obstacle
 - allow spacees in the level name folder
 - delete a level. need to know how to do this using the api or just request it by email to me
 - cant grab axis through a model. It just does normal drag on the model
@@ -40,6 +41,8 @@ time trails
 - Show the relic list somewhere?
 
 Generic
+- Island starts in the wrong location and rotates towards crash after finishign a level
+- in hog levels coop, p1 controls left right, p2 controls jump
 - acid rain is still not showing the whole map, second section doesnt show far back
 - play as models from crash 2 and 3, read from the player's own disc images (the launcher extracts them like crash 1's), converted from their model, animation and texture formats into crash 1's at load
     - coco: crash 2 and 3, with her own animations
