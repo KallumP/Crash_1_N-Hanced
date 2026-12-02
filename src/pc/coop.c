@@ -176,8 +176,13 @@ vec CoopCameraAim(coop_camera *camera, vec *camera_trans) {
   return camera->aim;
 }
 
+/* the x the follow camera slides to: along a path behind the players, halfway
+   between both in play, so neither walks off the side of the screen; side on,
+   where it slides along the path, and alone, the aim's */
 int32_t CoopCameraAcross(vec *aim, int16_t path_direction_x) {
-  return aim->x;
+  if (path_direction_x != 0 || !CoopPlayerInPlay(COOP_PLAYER_TWO) || !CoopPlayerInPlay(0))
+    return aim->x;
+  return players[0]->trans.x / 2 + players[COOP_PLAYER_TWO]->trans.x / 2;
 }
 
 /* the checkpoint is player one's: a player two running crash's script never saves it */
