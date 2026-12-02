@@ -41,7 +41,6 @@ time trails
 - Show the relic list somewhere?
 
 Generic
-- Island starts in the wrong location and rotates towards crash after finishign a level
 - acid rain is still not showing the whole map, second section doesnt show far back
 - play as models from crash 2 and 3, read from the player's own disc images (the launcher extracts them like crash 1's), converted from their model, animation and texture formats into crash 1's at load
     - coco: crash 2 and 3, with her own animations
