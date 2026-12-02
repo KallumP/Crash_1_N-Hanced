@@ -6,6 +6,7 @@
 #include "solid.h"
 #include "ns.h"
 #include "settings.h"
+#include "globals.h"
 
 #define NO_FLOOR       -999999999 /* the game's own floor search's "nothing there" */
 #define FLOOR_BELOW    0x8000     /* how far under a spot still counts as its floor: a third of a box */
@@ -13,6 +14,7 @@
 
 extern ns_struct ns;
 extern entry *cur_zone;
+extern pad pads[2];
 extern bound test_bound_surface; /* the sliver of crash the game finds his floor with */
 
 static zone_query floor_query;
@@ -47,4 +49,16 @@ const crash_outfit *CoopOutfitOf(int player_idx) {
 
 const crash_outfit *CoopPlayerOutfit(gool_object *obj) {
   return CoopOutfitOf(CoopPlayerIndex(obj));
+}
+
+/* player one on the hog levels, riding on player two's shoulders */
+int CoopIsCarried(gool_object *obj) {
+  if (CoopPlayerIndex(obj) != COOP_PLAYER_ONE) { return 0; }
+  return CoopPlayerTwoCarries(game_settings.two_players, ns.ldat->lid, pbak_state != 0);
+}
+
+/* the buttons obj's code reads: a carried player one steers, but player two jumps */
+pad CoopPlayerPad(gool_object *obj) {
+  if (CoopIsCarried(obj)) { return CoopRidePad(pads[COOP_PLAYER_ONE], pads[COOP_PLAYER_TWO]); }
+  return CoopObjectPad(obj);
 }

@@ -54,6 +54,46 @@ UTEST(coop, no_one_carries_player_one_in_a_demo) {
   ASSERT_FALSE(CoopPlayerTwoCarries(1, LID_HOGWILD, 1));
 }
 
+UTEST(coop, the_rider_steers_the_ride) {
+  pad rider = { .held = PAD_LEFT }, carrier = { 0 };
+
+  ASSERT_EQ((uint32_t)PAD_LEFT, CoopRidePad(rider, carrier).held);
+}
+
+UTEST(coop, the_carriers_d_pad_doesnt_steer_the_ride) {
+  pad rider = { 0 }, carrier = { .held = PAD_RIGHT };
+
+  ASSERT_EQ(0u, CoopRidePad(rider, carrier).held);
+}
+
+UTEST(coop, the_carrier_makes_the_ride_jump) {
+  pad rider = { 0 }, carrier = { .tapped = PAD_CROSS, .held = PAD_CROSS };
+  pad ride;
+
+  ride = CoopRidePad(rider, carrier);
+  ASSERT_EQ((uint32_t)PAD_CROSS, ride.tapped);
+  ASSERT_EQ((uint32_t)PAD_CROSS, ride.held);
+}
+
+UTEST(coop, the_riders_jump_button_doesnt_jump_the_ride) {
+  pad rider = { .tapped = PAD_CROSS, .held = PAD_CROSS }, carrier = { 0 };
+  pad ride;
+
+  ride = CoopRidePad(rider, carrier);
+  ASSERT_EQ(0u, ride.tapped);
+  ASSERT_EQ(0u, ride.held);
+}
+
+UTEST(coop, the_ride_remembers_the_carriers_jump_on_the_frames_before) {
+  pad rider = { 0 }, carrier = { .held_prev = PAD_CROSS, .tapped_prev = PAD_CROSS, .held_prev2 = PAD_CROSS };
+  pad ride;
+
+  ride = CoopRidePad(rider, carrier);
+  ASSERT_EQ((uint32_t)PAD_CROSS, ride.held_prev);
+  ASSERT_EQ((uint32_t)PAD_CROSS, ride.tapped_prev);
+  ASSERT_EQ((uint32_t)PAD_CROSS, ride.held_prev2);
+}
+
 UTEST(coop, a_level_shows_the_players_colours) {
   ASSERT_TRUE(CoopLevelShowsOutfits(LID_BOULDERS));
 }
