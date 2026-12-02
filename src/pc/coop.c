@@ -200,7 +200,6 @@ static uint32_t RideButtons(uint32_t rider, uint32_t carrier) {
   return (rider & ~PAD_CROSS) | (carrier & PAD_CROSS);
 }
 
-/* on the hog levels, the buttons crash rides by: player one's, but player two jumps */
 pad CoopRidePad(pad rider, pad carrier) {
   pad ride;
 
