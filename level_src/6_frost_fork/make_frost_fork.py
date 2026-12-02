@@ -11,7 +11,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 NAME = "frost_fork"
 
 WATER_Z = -1.2   # the icy water, a pit
-FLOOR_BOTTOM = -2.5
+FLOOR_BOTTOM = -1.6   # just under the water: deeper is more faces, never seen
+TEXTURE_METRES = 2.6  # a texture's size on a face, as the builder repeats it
 BANK_INNER = 10.5
 BANK_OUTER = 14.0
 LEVEL_START = -4.0
@@ -22,14 +23,33 @@ LOW = 1.5          # the fork's floor
 HIGH = 3.5         # the fork's lanes past their stairs
 
 
+# a face's own uvs, all on its image: projected onto the plane it most faces,
+# TEXTURE_METRES to the image, squeezed onto it if the face is bigger. the
+# builder slices a face with uvs off its image every texture repeat across and
+# up, so this keeps faces whole but for its slices along the route
+def face_uvs(corners):
+    a, b, c = corners[0], corners[1], corners[2]
+    e1 = [b[k] - a[k] for k in range(3)]
+    e2 = [c[k] - a[k] for k in range(3)]
+    normal = [abs(e1[1] * e2[2] - e1[2] * e2[1]), abs(e1[2] * e2[0] - e1[0] * e2[2]), abs(e1[0] * e2[1] - e1[1] * e2[0])]
+    facing = normal.index(max(normal))
+    axes = [axis for axis in range(3) if axis != facing]
+    flat = [(corner[axes[0]], corner[axes[1]]) for corner in corners]
+    low = [min(point[k] for point in flat) for k in range(2)]
+    size = max(TEXTURE_METRES, *(max(point[k] for point in flat) - low[k] for k in range(2)))
+    return [((u - low[0]) / size, (v - low[1]) / size) for u, v in flat]
+
+
 class Obj:
     def __init__(self):
         self.vertices = []
+        self.uvs = []
         self.objects = {}  # name: {material: [faces]}
 
     def face(self, obj, material, corners):
         start = len(self.vertices) + 1
         self.vertices.extend(corners)
+        self.uvs.extend(face_uvs(corners))
         self.objects.setdefault(obj, {}).setdefault(material, []).append(list(range(start, start + len(corners))))
 
     def write(self, path):
@@ -37,12 +57,14 @@ class Obj:
             out.write(f"# {NAME}, made by make_frost_fork.py\nmtllib {NAME}.mtl\n")
             for x, y, z in self.vertices:
                 out.write(f"v {x:.4f} {z:.4f} {-y + 0:.4f}\n")
+            for u, v in self.uvs:
+                out.write(f"vt {u:.4f} {v:.4f}\n")
             for obj, materials in self.objects.items():
                 out.write(f"o {obj}\n")
                 for material, faces in materials.items():
                     out.write(f"usemtl {material}\n")
                     for face in faces:
-                        out.write("f " + " ".join(map(str, face)) + "\n")
+                        out.write("f " + " ".join(f"{index}/{index}" for index in face) + "\n")
 
 
 MESH = Obj()
@@ -108,7 +130,7 @@ def floe(cx, cy, radius, z, top="ice", side="ice", bottom=FLOOR_BOTTOM, sides=10
 
 def pine(x, y, z, height, seed):
     rng = random.Random(seed)
-    sides = 6
+    sides = 4
     trunk = 0.25
     for k in range(sides):
         a0, a1 = 2 * math.pi * k / sides, 2 * math.pi * (k + 1) / sides
@@ -116,18 +138,17 @@ def pine(x, y, z, height, seed):
         p1 = (x + trunk * math.cos(a1), y + trunk * math.sin(a1))
         quad("scenery", "bark", (p0[0], p0[1], z + 1.0), (p0[0], p0[1], z), (p1[0], p1[1], z), (p1[0], p1[1], z + 1.0))
     base = z + 0.8
-    tiers = 3
+    tiers = 2
     for tier in range(tiers):
-        bottom = base + (height - 1.0) * tier / tiers * 0.8
-        top = bottom + (height - 0.8) / tiers * 1.5
-        radius = (1.6 - 0.4 * tier) * height / 5 * rng.uniform(0.9, 1.1)
+        bottom = base + (height - 1.0) * tier / tiers * 0.7
+        top = bottom + (height - 0.8) / tiers * 1.4
+        radius = (1.6 - 0.5 * tier) * height / 5 * rng.uniform(0.9, 1.1)
         material = "pine"
-        for k in range(sides + 2):
-            a0, a1 = 2 * math.pi * k / (sides + 2), 2 * math.pi * (k + 1) / (sides + 2)
+        for k in range(6):
+            a0, a1 = 2 * math.pi * k / 6, 2 * math.pi * (k + 1) / 6
             p0 = (x + radius * math.cos(a0), y + radius * math.sin(a0), bottom)
             p1 = (x + radius * math.cos(a1), y + radius * math.sin(a1), bottom)
             MESH.face("scenery", material, [p1, (x, y, top), p0])
-            MESH.face("scenery", material, [p0, (x, y, bottom), p1])
 
 
 def boulder(x, y, z, size, seed):
@@ -166,7 +187,7 @@ def banks():
             into = rng.uniform(1.4, 2.8)
             half = (BANK_OUTER - abs(inner[j])) / 2
             ground = rise[j] + (2.2 * into / half if into <= half else 2.2 + 0.6 * (into - half) / half)
-            if rng.random() < 0.7:
+            if rng.random() < 0.5:
                 pine(inner[j] + sign * into, ys[j], ground - 0.2, rng.uniform(4.0, 6.5), j * 13 + int(seed))
 
 
