@@ -149,6 +149,18 @@ export function slstItems(
   worldZmid = worldZmax,
   sideView?: SideView,
 ): Buffer[] {
+  return slstEntry(worldZmax, cameraZs, step, near, worldZmid, sideView).items;
+}
+
+// slstItems, and how far ahead its lists reach: Infinity, or the reach they were cut to, to fit a page
+export function slstEntry(
+  worldZmax: number[][],
+  cameraZs: number[],
+  step: number,
+  near: number,
+  worldZmid = worldZmax,
+  sideView?: SideView,
+): { items: Buffer[]; reach: number } {
   const polygons = worldZmax.flatMap((zmaxes, world) => zmaxes.map((zmax, index) => ({
     zmax,
     zmid: worldZmid[world][index],
@@ -163,7 +175,7 @@ export function slstItems(
   };
   const everything = itemsWithin(Infinity);
   if (slstFitsPage(everything)) {
-    return everything;
+    return { items: everything, reach: Infinity };
   }
   const farthest = Math.max(...cameraZs) - polygons.reduce((least, { zmax }) => Math.min(least, zmax), Infinity);
   return farthestFittingItems(itemsWithin, farthest);
@@ -171,7 +183,7 @@ export function slstItems(
 
 // cut by distance, not by count: a polygon then comes into view once and leaves once, and the level is drawn as far
 // ahead all along the path. the items within the farthest reach that fits a page, searched up to farthest
-function farthestFittingItems(itemsWithin: (reach: number) => Buffer[], farthest: number): Buffer[] {
+function farthestFittingItems(itemsWithin: (reach: number) => Buffer[], farthest: number): { items: Buffer[]; reach: number } {
   let low = 0;
   let high = farthest;
   let best = itemsWithin(low);
@@ -185,19 +197,7 @@ function farthestFittingItems(itemsWithin: (reach: number) => Buffer[], farthest
       high = middle;
     }
   }
-  return best;
-}
-
-// slstItems, and how far ahead its lists reach: Infinity, or the reach they were cut to, to fit a page
-export function slstEntry(
-  worldZmax: number[][],
-  cameraZs: number[],
-  step: number,
-  near: number,
-  worldZmid = worldZmax,
-  sideView?: SideView,
-): { items: Buffer[]; reach: number } {
-  return { items: slstItems(worldZmax, cameraZs, step, near, worldZmid, sideView), reach: Infinity };
+  return { items: best, reach: low };
 }
 
 // a side view's polygons' extents across it, by world, and its cameras' x
