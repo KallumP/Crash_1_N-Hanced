@@ -408,8 +408,10 @@ int32_t StandInSpriteFloatY(const char *code) {
     100LL * STANDIN_WORLD_UNIT);
 }
 
+/* how far round a sprite is turned from facing the camera: once round over crash's spin, else not at all */
 uint32_t StandInSpriteTurn(int move, int crash_frame, int crash_frames) {
-  return 0;
+  if (move != STANDIN_MOVE_SPIN || crash_frames <= 0) { return 0; }
+  return (uint32_t)(crash_frame % crash_frames) * 4 * STANDIN_QUARTER_TURN / crash_frames;
 }
 
 static uint32_t TurnedBy(uint32_t frame, int32_t part, uint32_t frames) {
