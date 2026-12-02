@@ -196,6 +196,10 @@ int CoopPlayerTwoCarries(int two_players, int lid, int in_demo) {
   return two_players && !in_demo && (lid == LID_HOGWILD || lid == LID_WHOLEHOG);
 }
 
+pad CoopRidePad(pad rider, pad carrier) {
+  return rider;
+}
+
 vec CoopSpawnBeside(vec one, int (*has_floor)(vec *trans)) {
   vec spot;
   int32_t distance;

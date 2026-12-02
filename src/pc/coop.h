@@ -71,6 +71,7 @@ extern vec CoopCameraAim(coop_camera *camera, vec *camera_trans);
 extern int CoopPlayerTwoJoins(int two_players, int on_title, int in_demo);
 extern int CoopLevelShowsOutfits(int lid);
 extern int CoopPlayerTwoCarries(int two_players, int lid, int in_demo);
+extern pad CoopRidePad(pad rider, pad carrier);
 extern vec CoopSpawnBeside(vec one, int (*has_floor)(vec *trans));
 extern int CoopFloorBelow(vec *trans);
 extern const crash_outfit *CoopOutfitOf(int player_idx);
