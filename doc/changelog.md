@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-02
+
+### Fixed
+
+- a player picked as a flat model, like the wumpa fruit, faces the camera, so he shows in side-scroll levels, and turns once round when he spins
+
 ## 2026-12-01
 
 ### Changed
