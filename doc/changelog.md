@@ -5,6 +5,7 @@
 ### Changed
 
 - on Hog Wild and Whole Hog in co-op, player 1 steers and player 2 jumps
+- in two-player custom levels, the camera sits between both players, so neither walks off the side of the screen
 
 ### Fixed
 
