@@ -35,6 +35,7 @@ extern int StandInKeptAboveFloor(const char *model);
 extern int StandInCentreShift(const char *model, const svtx_frame *pose, int32_t *dx, int32_t *dz);
 extern int32_t StandInFloatY(const char *model, int32_t model_scale);
 extern int32_t StandInSpriteFloatY(const char *code);
+extern uint32_t StandInSpriteTurn(int move, int crash_frame, int crash_frames);
 #define STANDIN_BOB_FRAMES 64 /* a bob up and down, in frames */
 #define STANDIN_SPIN_FLOAT_PERCENT 30 /* of crash's height, a spinning model floats clear of the floor */
 #define STANDIN_PART_ONE 0x1000 /* a whole frame, as part of one (TWEEN_ONE) */

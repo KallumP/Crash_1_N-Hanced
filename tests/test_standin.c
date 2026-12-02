@@ -1503,6 +1503,18 @@ UTEST(standin, a_sprite_on_the_floor_doesnt_float) {
   ASSERT_EQ(0, StandInSpriteFloatY("BoxsC"));
 }
 
+UTEST(standin, a_sprite_faces_the_camera_whichever_way_crash_faces) {
+  ASSERT_EQ(0u, StandInSpriteTurn(STANDIN_MOVE_IDLE, 0, 10));
+  ASSERT_EQ(0u, StandInSpriteTurn(STANDIN_MOVE_RUN, 5, 10));
+  ASSERT_EQ(0u, StandInSpriteTurn(STANDIN_MOVE_JUMP, 3, 10));
+}
+
+UTEST(standin, a_sprite_turns_once_round_over_crashs_spin) {
+  ASSERT_EQ(0u, StandInSpriteTurn(STANDIN_MOVE_SPIN, 0, 16));
+  ASSERT_EQ(0x400u, StandInSpriteTurn(STANDIN_MOVE_SPIN, 4, 16));
+  ASSERT_EQ(0x800u, StandInSpriteTurn(STANDIN_MOVE_SPIN, 8, 16));
+}
+
 UTEST(standin, the_spiked_robot_floats_50_percent_of_crashs_height_above_the_floor) {
   ASSERT_EQ(122, StandInFloatY("PRE1G", 3200));
 }

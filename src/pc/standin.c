@@ -408,6 +408,10 @@ int32_t StandInSpriteFloatY(const char *code) {
     100LL * STANDIN_WORLD_UNIT);
 }
 
+uint32_t StandInSpriteTurn(int move, int crash_frame, int crash_frames) {
+  return 0;
+}
+
 static uint32_t TurnedBy(uint32_t frame, int32_t part, uint32_t frames) {
   uint64_t parts;
 
