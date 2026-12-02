@@ -6,8 +6,6 @@
 
 - on Hog Wild and Whole Hog in co-op, player 1 steers and player 2 jumps
 
-## 2026-12-02
-
 ### Fixed
 
 - a player picked as a flat model, like the wumpa fruit, faces the camera, so he shows in side-scroll levels, and turns once round when he spins
