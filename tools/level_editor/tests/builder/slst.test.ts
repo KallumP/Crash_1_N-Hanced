@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
 import { PAGE_SIZE } from "../../builder/levelFiles";
-import { POLY_IDS_MAX, polyId, slstChange, slstFitsPage, slstItems, zoneSlstItems } from "../../builder/slst";
+import { POLY_IDS_MAX, polyId, slstChange, slstEntry, slstFitsPage, slstItems, zoneSlstItems } from "../../builder/slst";
 import type { BuiltPolygon } from "../../builder/worldGeometry";
 import type { WorldVertex } from "../../builder/worldMeshes";
 import type { Vec3 } from "../../builder/vectors";
@@ -100,6 +100,21 @@ describe("sort lists", () => {
     const lists = slstWalk(slstItems(worlds, cameras, 500, 50));
     const farthest = lists.map((list, index) => cameras[index] - Math.min(...list.map(zOf)));
     expect(Math.max(...farthest) - Math.min(...farthest)).toBeLessThanOrEqual(4);
+  });
+
+  test("a sort list that fits a page reaches everything", () => {
+    expect(slstEntry([POLY_ZMAX], CAMERA_ZS, 200, 50).reach).toBe(Infinity);
+  });
+
+  test("a sort list cut to fit a page says how far ahead it reaches", () => {
+    const worlds = [range(30000, 34000), ...range(0, 4).map((world) => range(world * 4000, (world + 1) * 4000))];
+    const zOf = (id: number) => worlds[id >> 12][id & 0xfff];
+    const cameras = range(40000, 31900, -500);
+    const { items, reach } = slstEntry(worlds, cameras, 500, 50);
+    const farthest = slstWalk(items).map((list, index) => cameras[index] - Math.min(...list.map(zOf)));
+    expect(reach).toBeLessThan(Infinity);
+    farthest.forEach((distance) => expect(distance).toBeLessThanOrEqual(reach));
+    expect(Math.max(...farthest)).toBeGreaterThan(reach - 600);
   });
 
   test("a sort list too big for a page lists fewer polygons, more than 4095", () => {
