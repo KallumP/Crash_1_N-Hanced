@@ -11,6 +11,7 @@
 #include "formats/zdat.h"
 #include "pc/follow.h"
 #include "pc/coop.h"
+#include "pc/islandcam.h"
 
 /* .sdata */
 int32_t cam_offset_z  = -0x12C00; /* 800564A4; gp[0x2A] */
@@ -591,7 +592,7 @@ int CamUpdate() {
       if (island_cam_state == -1) {
         pt_idx = progress >> 8;
         point = &path->points[pt_idx];
-        if (abs(GoolAngDiff(point->rot_y, abs(angle))) < 0x17) { break; }
+        if (IslandCamPointFaces(point, abs(angle))) { break; }
       }
       if (next_island_cam_state & 4)
         n_progress = progress + 0x400;
