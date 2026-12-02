@@ -14,3 +14,7 @@ static int32_t TurnBetween(int32_t a, int32_t b) {
 int IslandCamPointFaces(const zone_path_point *point, int32_t angle) {
   return TurnBetween(point->rot_x, angle) < ISLAND_CAM_FACING;
 }
+
+int16_t IslandCamPointTurn(const zone_path_point *point) {
+  return 0;
+}

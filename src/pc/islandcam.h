@@ -13,5 +13,6 @@
 #define ISLAND_CAM_FACING 0x17 /* how near a point's turn is to the spot's, to face it (of 0x1000 a turn) */
 
 extern int IslandCamPointFaces(const zone_path_point *point, int32_t angle);
+extern int16_t IslandCamPointTurn(const zone_path_point *point);
 
 #endif /* _PC_ISLANDCAM_H_ */

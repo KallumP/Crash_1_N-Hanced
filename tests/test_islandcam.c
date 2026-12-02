@@ -38,3 +38,9 @@ UTEST(islandcam, a_point_faces_a_spot_across_a_full_turn) {
 
   ASSERT_TRUE(IslandCamPointFaces(&point, 0x5));
 }
+
+UTEST(islandcam, a_points_turn_about_the_island_is_its_rot_x) {
+  zone_path_point point = { .rot_x = 0x2E0, .rot_y = MAP_TILT };
+
+  ASSERT_EQ(0x2E0, IslandCamPointTurn(&point));
+}
