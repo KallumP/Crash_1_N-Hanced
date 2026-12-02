@@ -5,3 +5,4 @@
 3_sunset_canyon
 4_acid_cave
 5_grave_switchback
+6_frost_fork
