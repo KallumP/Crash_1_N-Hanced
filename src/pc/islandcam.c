@@ -16,5 +16,5 @@ int IslandCamPointFaces(const zone_path_point *point, int32_t angle) {
 }
 
 int16_t IslandCamPointTurn(const zone_path_point *point) {
-  return 0;
+  return point->rot_x;
 }
