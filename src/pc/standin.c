@@ -412,8 +412,8 @@ int32_t StandInSpriteFloatY(const char *code) {
 
 /* how far round a sprite is turned from facing the camera: once round over crash's spin, else not at all */
 uint32_t StandInSpriteTurn(const char *crash_anim, int crash_frame, int crash_frames) {
-  if (SDL_strncmp(crash_anim, CRASH_SPIN_ANIM, strlen(CRASH_SPIN_ANIM)) != 0 || crash_frames <= 0) { return 0; }
-  return (uint32_t)(crash_frame % crash_frames) * 4 * STANDIN_QUARTER_TURN / crash_frames;
+  if (SDL_strncmp(crash_anim, CRASH_SPIN_ANIM, strlen(CRASH_SPIN_ANIM)) != 0) { return 0; }
+  return (uint32_t)crash_frame * 4 * STANDIN_QUARTER_TURN / crash_frames;
 }
 
 static uint32_t TurnedBy(uint32_t frame, int32_t part, uint32_t frames) {
