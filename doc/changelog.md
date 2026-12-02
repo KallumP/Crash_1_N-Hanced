@@ -31,6 +31,7 @@
 ### Added
 
 - a new custom level, Frost Fork: snowy shores and ice floes over icy water, made for two players, forking midway into two lanes where each lane's switches build the other lane's way across
+- building a custom level warns where its map has too many faces to draw all of, and how far ahead it's drawn there
 
 ### Changed
 
