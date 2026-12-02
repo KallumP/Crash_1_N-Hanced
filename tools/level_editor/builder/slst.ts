@@ -188,6 +188,18 @@ function farthestFittingItems(itemsWithin: (reach: number) => Buffer[], farthest
   return best;
 }
 
+// slstItems, and how far ahead its lists reach: Infinity, or the reach they were cut to, to fit a page
+export function slstEntry(
+  worldZmax: number[][],
+  cameraZs: number[],
+  step: number,
+  near: number,
+  worldZmid = worldZmax,
+  sideView?: SideView,
+): { items: Buffer[]; reach: number } {
+  return { items: slstItems(worldZmax, cameraZs, step, near, worldZmid, sideView), reach: Infinity };
+}
+
 // a side view's polygons' extents across it, by world, and its cameras' x
 export interface SideView {
   extents: SideExtent[][];
