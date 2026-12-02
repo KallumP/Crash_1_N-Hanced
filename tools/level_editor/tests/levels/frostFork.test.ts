@@ -1,13 +1,44 @@
-import { existsSync, mkdtempSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
 import { buildLevel } from "../../builder/buildLevel";
+import { parseObjects, type LevelObject, type Vec3 } from "../../src/objects";
+import { overlappingBoxes, type Triangle } from "../../src/overlaps";
 
 const LEVEL = fileURLToPath(new URL("../../../../level_src/6_frost_fork", import.meta.url));
 const STREAMS = fileURLToPath(new URL("../../../../streams", import.meta.url));
 const hasStreams = ["s0000009", "s000000c", "s000002e"].every((file) => existsSync(join(STREAMS, `${file}.nsd`)));
+
+const FORK = { start: 100, end: 176, channelHalfWidth: 2.5 }; // LANE_INNER and the fork's ends in make_frost_fork.py
+const SCALE = 400;
+
+const objects = parseObjects(readFileSync(join(LEVEL, "objects.json"), "utf8"));
+const inFork = ({ at: [x, y] }: LevelObject) => y > FORK.start && y < FORK.end && Math.abs(x) > FORK.channelHalfWidth;
+const laneOf = ({ at: [x] }: LevelObject) => Math.sign(x);
+const forkSwitches = objects.filter((object) => object.switch !== undefined && inFork(object));
+const outlinesOf = (number: number) => objects.filter((object) => object.outline === number);
+
+// the .obj's triangles in blender's axes (its y up, -z along the route)
+function mapTriangles(): Triangle[] {
+  const text = readFileSync(join(LEVEL, "frost_fork.obj"), "utf8");
+  const vertices: Vec3[] = [];
+  const triangles: Triangle[] = [];
+  for (const line of text.split("\n")) {
+    const [tag, ...rest] = line.trim().split(/\s+/);
+    if (tag === "v") {
+      const [x, y, z] = rest.map(Number);
+      vertices.push([x, -z, y]);
+    } else if (tag === "f") {
+      const corners = rest.map((corner) => vertices[Number(corner.split("/")[0]) - 1]);
+      for (let k = 1; k + 1 < corners.length; k++) {
+        triangles.push([corners[0], corners[k], corners[k + 1]]);
+      }
+    }
+  }
+  return triangles;
+}
 
 describe("frost fork", () => {
   test.skipIf(!hasStreams)("builds with no warnings", () => {
@@ -15,5 +46,26 @@ describe("frost fork", () => {
     const lines: string[] = [];
     expect(buildLevel(LEVEL, { streamsDir: STREAMS, levelsDir, log: (line) => lines.push(line) })).toBe(true);
     expect(lines).toEqual([`wrote ${join(levelsDir, "6_frost_fork")}`]);
+  });
+
+  test("each lane of the fork has three switches, one for each of the other lane's gaps", () => {
+    expect(forkSwitches.filter((object) => laneOf(object) < 0)).toHaveLength(3);
+    expect(forkSwitches.filter((object) => laneOf(object) > 0)).toHaveLength(3);
+  });
+
+  test("each fork switch fills in boxes only in the other lane of the fork", () => {
+    expect(forkSwitches).not.toHaveLength(0);
+    for (const forkSwitch of forkSwitches) {
+      const outlines = outlinesOf(forkSwitch.switch!);
+      expect(outlines).not.toHaveLength(0);
+      outlines.forEach((outline) => {
+        expect(inFork(outline)).toBe(true);
+        expect(laneOf(outline)).toBe(-laneOf(forkSwitch));
+      });
+    }
+  });
+
+  test("no box is stuck in the ice or in another box", () => {
+    expect([...overlappingBoxes(objects, SCALE, mapTriangles())]).toEqual([]);
   });
 });
