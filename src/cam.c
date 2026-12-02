@@ -592,7 +592,7 @@ int CamUpdate() {
       if (island_cam_state == -1) {
         pt_idx = progress >> 8;
         point = &path->points[pt_idx];
-        if (IslandCamPointFaces(point, abs(angle))) { break; }
+        if (abs(GoolAngDiff(IslandCamPointTurn(point), abs(angle))) < 0x17) { break; }
       }
       if (next_island_cam_state & 4)
         n_progress = progress + 0x400;
