@@ -174,7 +174,7 @@ describe("frosted fork", () => {
   });
 
   test("the start shore's edges bend gently, with no sawtooth", () => {
-    const START = [4.6, 12]; // the start camp, past the start pillars, before it narrows to the lake
+    const START = [5.8, 12]; // the start camp, past its ragged front (CAMP_BACK), before it narrows to the lake
     const edges = new Map<number, number[]>();
     mapTriangles()
       .flat()
