@@ -243,6 +243,13 @@ describe("frosted fork", () => {
     expect(aboveWater).toEqual([]);
   });
 
+  test("every flat top faces up, for the builder keeps no face that faces down", () => {
+    const facingDown = mapTriangles().filter(
+      (corners) => corners.every(([, , z]) => z === corners[0][2]) && unitNormal(corners)[2] < 0,
+    );
+    expect(facingDown).toEqual([]);
+  });
+
   test("no box is stuck in the ice or in another box", () => {
     expect([...overlappingBoxes(objects, SCALE, mapTriangles())]).toEqual([]);
   });
