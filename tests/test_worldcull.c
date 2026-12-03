@@ -5,14 +5,14 @@ static void set(vec *v, int32_t x, int32_t y) {
   v->x = x; v->y = y; v->z = 1000;
 }
 
-/* a polygon going clockwise on screen (y down), as its front does */
+/* a polygon going anticlockwise on screen (y down), as its front does */
 static void front(vec *v) {
-  set(&v[0], 0, 0); set(&v[1], 100, 0); set(&v[2], 0, 100);
+  set(&v[0], 0, 0); set(&v[1], 0, 100); set(&v[2], 100, 0);
 }
 
-/* the same polygon seen from behind: anticlockwise on screen */
+/* the same polygon seen from behind: clockwise on screen */
 static void back(vec *v) {
-  set(&v[0], 0, 0); set(&v[1], 0, 100); set(&v[2], 100, 0);
+  set(&v[0], 0, 0); set(&v[1], 100, 0); set(&v[2], 0, 100);
 }
 
 UTEST(worldcull, a_custom_levels_polygon_seen_from_the_front_is_drawn) {
