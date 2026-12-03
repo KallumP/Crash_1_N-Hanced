@@ -155,6 +155,11 @@ describe("frosted fork", () => {
     expect(farWalls).toEqual([]);
   });
 
+  test("nothing reaches below the water, for the sort list to draw over it", () => {
+    const lowest = Math.min(...mapTriangles().flat().map(([, , z]) => z));
+    expect(lowest).toBeGreaterThanOrEqual(WATER_Z);
+  });
+
   test("no box is stuck in the ice or in another box", () => {
     expect([...overlappingBoxes(objects, SCALE, mapTriangles())]).toEqual([]);
   });
