@@ -65,6 +65,14 @@ function roundsSwitchesAreHit(): Map<number, number> {
   }
 }
 
+// a triangle's unit normal, out of its front (anticlockwise seen from above)
+function unitNormal([a, b, c]: Triangle): Vec3 {
+  const [u, v] = [b.map((value, k) => value - a[k]), c.map((value, k) => value - a[k])];
+  const n: Vec3 = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+  const length = Math.hypot(...n);
+  return [n[0] / length, n[1] / length, n[2] / length];
+}
+
 describe("frosted fork", () => {
   test.skipIf(!hasStreams)("builds with no warnings", () => {
     const levelsDir = mkdtempSync(join(tmpdir(), "frosted-fork-"));
@@ -135,6 +143,16 @@ describe("frosted fork", () => {
           .map(([, , z]) => z),
       );
     expect(floorAt(STAIRS + 1, STAIRS + 2) - floorAt(STAIRS - 2, STAIRS - 1)).toBeGreaterThanOrEqual(3);
+  });
+
+  test("the floes and icebergs have no walls facing away from the camera, to be drawn over their tops", () => {
+    const FLOES = [[17.5, 33], [205, 219.5]]; // the frozen lake and the icebergs over the falls' pool
+    const farWalls = mapTriangles().filter((corners) => {
+      const [x, y] = [0, 1].map((axis) => corners.reduce((sum, corner) => sum + corner[axis], 0) / 3);
+      const [, along, up] = unitNormal(corners);
+      return Math.abs(x) < 3 && FLOES.some(([start, end]) => y > start && y < end) && Math.abs(up) < 0.5 && along > 0.01;
+    });
+    expect(farWalls).toEqual([]);
   });
 
   test("no box is stuck in the ice or in another box", () => {
