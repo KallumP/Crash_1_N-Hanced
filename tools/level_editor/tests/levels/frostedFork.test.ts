@@ -13,6 +13,8 @@ const hasStreams = ["s0000009", "s000000c", "s000002e"].every((file) => existsSy
 
 const FORK = { start: 100, end: 176, channelHalfWidth: 3.5 }; // LANE_INNER and the fork's ends in make_frosted_fork.py
 const SCALE = 400;
+const BOX = 1; // BOX_UNITS / SCALE
+const GAP_ONE_END = 119.2; // GAP_ONE in make_frosted_fork.py
 
 const objects = parseObjects(readFileSync(join(LEVEL, "objects.json"), "utf8"));
 const inFork = ({ at: [x, y] }: LevelObject) => y > FORK.start && y < FORK.end && Math.abs(x) > FORK.channelHalfWidth;
@@ -72,6 +74,21 @@ describe("frosted fork", () => {
       .filter(([x, y]) => y > FORK.start + 1 && y < FORK.end - 1 && Math.abs(x) > floeReach)
       .map(([x]) => Math.abs(x));
     expect(2 * Math.min(...channelEdges)).toBeGreaterThanOrEqual(6);
+  });
+
+  test("the first gap is bridged in iron to cross back over, the stairs and last gap in basic crates that break behind you", () => {
+    const forkOutlines = objects.filter((object) => object.outline !== undefined && inFork(object));
+    expect(forkOutlines).not.toHaveLength(0);
+    forkOutlines.forEach((outline) => {
+      expect(outline.box).toBe(outline.at[1] < GAP_ONE_END ? "iron" : "basic");
+    });
+  });
+
+  test("a bridge's boxes are spaced apart along the route", () => {
+    for (const number of forkSwitches.map((forkSwitch) => forkSwitch.switch!)) {
+      const ys = [...new Set(outlinesOf(number).map((outline) => outline.at[1]))].sort((a, b) => a - b);
+      ys.slice(1).forEach((y, k) => expect(y - ys[k] - BOX).toBeGreaterThanOrEqual(0.3));
+    }
   });
 
   test("no box is stuck in the ice or in another box", () => {
