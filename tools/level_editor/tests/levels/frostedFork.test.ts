@@ -7,11 +7,11 @@ import { buildLevel } from "../../builder/buildLevel";
 import { parseObjects, type LevelObject, type Vec3 } from "../../src/objects";
 import { overlappingBoxes, type Triangle } from "../../src/overlaps";
 
-const LEVEL = fileURLToPath(new URL("../../../../level_src/6_frost_fork", import.meta.url));
+const LEVEL = fileURLToPath(new URL("../../../../level_src/6_frosted_fork", import.meta.url));
 const STREAMS = fileURLToPath(new URL("../../../../streams", import.meta.url));
 const hasStreams = ["s0000009", "s000000c", "s000002e"].every((file) => existsSync(join(STREAMS, `${file}.nsd`)));
 
-const FORK = { start: 100, end: 176, channelHalfWidth: 2.5 }; // LANE_INNER and the fork's ends in make_frost_fork.py
+const FORK = { start: 100, end: 176, channelHalfWidth: 2.5 }; // LANE_INNER and the fork's ends in make_frosted_fork.py
 const SCALE = 400;
 
 const objects = parseObjects(readFileSync(join(LEVEL, "objects.json"), "utf8"));
@@ -22,7 +22,7 @@ const outlinesOf = (number: number) => objects.filter((object) => object.outline
 
 // the .obj's triangles in blender's axes (its y up, -z along the route)
 function mapTriangles(): Triangle[] {
-  const text = readFileSync(join(LEVEL, "frost_fork.obj"), "utf8");
+  const text = readFileSync(join(LEVEL, "frosted_fork.obj"), "utf8");
   const vertices: Vec3[] = [];
   const triangles: Triangle[] = [];
   for (const line of text.split("\n")) {
@@ -40,12 +40,12 @@ function mapTriangles(): Triangle[] {
   return triangles;
 }
 
-describe("frost fork", () => {
+describe("frosted fork", () => {
   test.skipIf(!hasStreams)("builds with no warnings", () => {
-    const levelsDir = mkdtempSync(join(tmpdir(), "frost-fork-"));
+    const levelsDir = mkdtempSync(join(tmpdir(), "frosted-fork-"));
     const lines: string[] = [];
     expect(buildLevel(LEVEL, { streamsDir: STREAMS, levelsDir, log: (line) => lines.push(line) })).toBe(true);
-    expect(lines).toEqual([`wrote ${join(levelsDir, "6_frost_fork")}`]);
+    expect(lines).toEqual([`wrote ${join(levelsDir, "6_frosted_fork")}`]);
   });
 
   test("each lane of the fork has three switches, one for each of the other lane's gaps", () => {
