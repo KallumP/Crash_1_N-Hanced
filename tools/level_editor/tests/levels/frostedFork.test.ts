@@ -42,6 +42,22 @@ function mapTriangles(): Triangle[] {
   return triangles;
 }
 
+// a player in each lane, never crossing, hits every switch short of its lane's first unopened bridge;
+// the lanes whose bridges open in each round
+function lanesOpenedByRound(): number[][] {
+  const bridgeStart = (number: number) => Math.min(...outlinesOf(number).map((outline) => outline.at[1])) - BOX / 2;
+  const unopened = new Set(forkSwitches.map((forkSwitch) => forkSwitch.switch!));
+  const reach = (lane: number) =>
+    Math.min(FORK.end, ...[...unopened].filter((n) => laneOf(outlinesOf(n)[0]) === lane).map(bridgeStart));
+  const rounds: number[][] = [];
+  for (;;) {
+    const hit = forkSwitches.filter((s) => unopened.has(s.switch!) && s.at[1] < reach(laneOf(s)));
+    if (hit.length === 0) return rounds;
+    hit.forEach((s) => unopened.delete(s.switch!));
+    rounds.push(hit.map((s) => -laneOf(s)));
+  }
+}
+
 describe("frosted fork", () => {
   test.skipIf(!hasStreams)("builds with no warnings", () => {
     const levelsDir = mkdtempSync(join(tmpdir(), "frosted-fork-"));
@@ -89,6 +105,13 @@ describe("frosted fork", () => {
       const ys = [...new Set(outlinesOf(number).map((outline) => outline.at[1]))].sort((a, b) => a - b);
       ys.slice(1).forEach((y, k) => expect(y - ys[k] - BOX).toBeGreaterThanOrEqual(0.3));
     }
+  });
+
+  test("the lanes take turns, each opening the other's way once its own is open", () => {
+    const rounds = lanesOpenedByRound();
+    expect(rounds).toHaveLength(forkSwitches.length);
+    rounds.forEach((lanes) => expect(lanes).toHaveLength(1));
+    rounds.slice(1).forEach(([lane], k) => expect(lane).toBe(-rounds[k][0]));
   });
 
   test("no box is stuck in the ice or in another box", () => {
