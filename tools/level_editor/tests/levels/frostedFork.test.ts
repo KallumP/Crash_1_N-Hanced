@@ -15,6 +15,7 @@ const FORK = { start: 100, end: 176, channelHalfWidth: 3.5 }; // LANE_INNER and 
 const SCALE = 400;
 const BOX = 1; // BOX_UNITS / SCALE
 const GAP_ONE_END = 119.2; // GAP_ONE in make_frosted_fork.py
+const STAIRS = 138; // STAIRS in make_frosted_fork.py
 
 const objects = parseObjects(readFileSync(join(LEVEL, "objects.json"), "utf8"));
 const inFork = ({ at: [x, y] }: LevelObject) => y > FORK.start && y < FORK.end && Math.abs(x) > FORK.channelHalfWidth;
@@ -112,6 +113,17 @@ describe("frosted fork", () => {
     expect(rounds).toHaveLength(forkSwitches.length);
     rounds.forEach((lanes) => expect(lanes).toHaveLength(1));
     rounds.slice(1).forEach(([lane], k) => expect(lane).toBe(-rounds[k][0]));
+  });
+
+  test("the lanes' step up is too high to jump without its crates", () => {
+    const floorAt = (y0: number, y1: number) =>
+      Math.max(
+        ...mapTriangles()
+          .flat()
+          .filter(([x, y]) => y >= y0 && y <= y1 && Math.abs(x) > 4.5 && Math.abs(x) < 7.5)
+          .map(([, , z]) => z),
+      );
+    expect(floorAt(STAIRS + 1, STAIRS + 2) - floorAt(STAIRS - 2, STAIRS - 1)).toBeGreaterThanOrEqual(3);
   });
 
   test("no box is stuck in the ice or in another box", () => {
