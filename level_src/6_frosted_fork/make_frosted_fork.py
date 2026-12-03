@@ -99,12 +99,42 @@ def strip(sections, top="snow", side="ice", bottom=FLOOR_BOTTOM, obj="terrain", 
             quad(obj, top, a, b, c, d)
         quad(obj, side, (l1, y1, z1), (l1, y1, bottom), (l0, y0, bottom), (l0, y0, z0))
         quad(obj, side, (r0, y0, z0), (r0, y0, bottom), (r1, y1, bottom), (r1, y1, z1))
-    if caps[0]:
-        y, l, r, z = sections[0]
-        quad(obj, side, (l, y, z), (l, y, bottom), (r, y, bottom), (r, y, z))
-    if caps[1]:
-        y, l, r, z = sections[-1]
-        quad(obj, side, (r, y, z), (r, y, bottom), (l, y, bottom), (l, y, z))
+    for (y, l, r, z), (_, nl, nr, _), cap, outward in ((*sections[:2], caps[0], -1), (*sections[:-3:-1], caps[1], 1)):
+        if callable(cap):
+            across = steps(0, 1, 3.0 / max(r - l, nr - nl, 0.1) * 1.0)
+            ragged_cap([l + (r - l) * u for u in across], y, z, outward, cap, top, side, bottom, obj)
+        elif cap and outward < 0:
+            quad(obj, side, (l, y, z), (l, y, bottom), (r, y, bottom), (r, y, z))
+        elif cap:
+            quad(obj, side, (r, y, z), (r, y, bottom), (l, y, bottom), (l, y, z))
+
+
+# a strip's end worn ragged: past the row of corners xs at y, outward along the
+# route (-1 at its start, 1 at its end) by offset(x). its top fans onto those
+# corners, so it meets the strip corner to corner, with no cracks between
+def ragged_cap(xs, y, z, outward, offset, top, side, bottom, obj):
+    edge = lambda x: (x, y + outward * offset(x), z)
+    outline = [(xs[0], y, z)]
+    for xa, xb in zip(xs, xs[1:]):
+        front = [edge(x) for x in steps(xa, xb, 0.4)]
+        corner_a, corner_b = (xa, y, z), (xb, y, z)
+        for fa, fb in zip(front, front[1:]):
+            if fb != corner_b:
+                MESH.face(obj, top, facing_up([fa, fb, corner_b]))
+        if front[0] != corner_a:
+            MESH.face(obj, top, facing_up([front[0], corner_b, corner_a]))
+        outline.extend(front if xa == xs[0] else front[1:])
+    outline.append((xs[-1], y, z))
+    for p, q in zip(outline, outline[1:]):
+        if p != q:
+            a, b = (p, q) if outward < 0 else (q, p)
+            quad(obj, side, a, (a[0], a[1], bottom), (b[0], b[1], bottom), b)
+
+
+# a top face's corners in the order that faces it up: anticlockwise seen from above
+def facing_up(corners):
+    (ax, ay, _), (bx, by, _), (cx, cy, _) = corners
+    return corners if (bx - ax) * (cy - ay) - (cx - ax) * (by - ay) > 0 else corners[::-1]
 
 
 # a shore's edge at x, worn by the water: the same at any y for the same x,
@@ -244,34 +274,14 @@ def camp_front_y(x):
     return 4.35 + 0.3 * math.sin(1.4 * x + 0.6) + 0.18 * math.sin(3.1 * x + 2.0) + 0.2 * (x / 6) ** 2
 
 
-# the start camp's ragged front, up to y_back, where its run goes on from. its
-# snow fans onto the corners the run's first row has there (as strip lays them
-# out), so they meet corner to corner, with no cracks between
-def camp_front(y_back):
-    left, right = ragged(-6, y_back), ragged(6, y_back)
-    next_left, next_right = ragged(-6, y_back + 1), ragged(6, y_back + 1)
-    across = steps(0, 1, 3.0 / max(right - left, next_right - next_left))
-    backs = [left + (right - left) * u for u in across]
-    for back_a, back_b in zip(backs, backs[1:]):
-        xs = steps(back_a, back_b, 0.4)
-        front = [(x, camp_front_y(x), 0.0) for x in xs]
-        corner_a, corner_b = (back_a, y_back, 0.0), (back_b, y_back, 0.0)
-        for fa, fb in zip(front, front[1:]):
-            MESH.face("terrain", "snow", [fa, fb, corner_b])
-            quad("terrain", "ice", fa, (fa[0], fa[1], FLOOR_BOTTOM), (fb[0], fb[1], FLOOR_BOTTOM), fb)
-        MESH.face("terrain", "snow", [front[0], corner_b, corner_a])
-    quad("terrain", "ice", (left, y_back, 0.0), (left, y_back, FLOOR_BOTTOM), (left, camp_front_y(left), FLOOR_BOTTOM), (left, camp_front_y(left), 0.0))
-    quad("terrain", "ice", (right, camp_front_y(right), 0.0), (right, camp_front_y(right), FLOOR_BOTTOM), (right, y_back, FLOOR_BOTTOM), (right, y_back, 0.0))
-
-
 # the route, start to end
 def route():
     # the start: a snowy pillar for each player (the second starts 2 m right
     # of the first), then a jump to the camp, narrowing to the frozen lake
     for k, x in enumerate(START_PILLARS):
         floe(x, START_Y, 0.8, 0.0, top="snow", seed=60 + k)
-    camp_front(CAMP_BACK)
-    run(CAMP_BACK, 16, lambda y: -lerp(6, 3.5, (y - 12) / 4), lambda y: lerp(6, 3.5, (y - 12) / 4), 0.0, caps=(False, True))
+    camp_front = lambda x: CAMP_BACK - camp_front_y(x)
+    run(CAMP_BACK, 16, lambda y: -lerp(6, 3.5, (y - 12) / 4), lambda y: lerp(6, 3.5, (y - 12) / 4), 0.0, caps=(camp_front, True))
 
     # the frozen lake: floes 2 m apart at most
     for k, (x, y) in enumerate(((-1.0, 19.2), (1.0, 23.2), (-1.0, 27.2), (1.0, 31.2))):
