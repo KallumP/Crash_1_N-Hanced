@@ -223,6 +223,17 @@ describe("frosted fork", () => {
     expect([...cornersOn((y) => y < CAMP_BACK)].sort()).toEqual([...cornersOn((y) => y > CAMP_BACK)].sort());
   });
 
+  // the builder cuts a face along the route only if it's longer than a piece:
+  // a cut face beside an uncut one would leave a corner partway along the
+  // uncut one's edge, and a crack along it
+  test("no top face of the start shore is longer along the route than a piece", () => {
+    const PIECE = 1.28; // MAP_PIECE (512 units) in metres
+    const lengths = mapTriangles()
+      .filter((corners) => corners.every(([, y, z]) => z === 0 && y > 3.5 && y < 12))
+      .map((corners) => Math.max(...corners.map(([, y]) => y)) - Math.min(...corners.map(([, y]) => y)));
+    expect(Math.max(...lengths)).toBeLessThanOrEqual(PIECE);
+  });
+
   test("no box is stuck in the ice or in another box", () => {
     expect([...overlappingBoxes(objects, SCALE, mapTriangles())]).toEqual([]);
   });
