@@ -73,6 +73,13 @@ function unitNormal([a, b, c]: Triangle): Vec3 {
   return [n[0] / length, n[1] / length, n[2] / length];
 }
 
+// whether a point is inside a triangle seen from above
+function isInside(px: number, py: number, [a, b, c]: Triangle): boolean {
+  const side = (p: Vec3, q: Vec3) => (q[0] - p[0]) * (py - p[1]) - (q[1] - p[1]) * (px - p[0]);
+  const [ab, bc, ca] = [side(a, b), side(b, c), side(c, a)];
+  return (ab >= 0 && bc >= 0 && ca >= 0) || (ab <= 0 && bc <= 0 && ca <= 0);
+}
+
 describe("frosted fork", () => {
   test.skipIf(!hasStreams)("builds with no warnings", () => {
     const levelsDir = mkdtempSync(join(tmpdir(), "frosted-fork-"));
@@ -178,6 +185,18 @@ describe("frosted fork", () => {
       const xs = ys.map((y) => side(...edges.get(y)!));
       xs.slice(1).forEach((x, k) => expect(Math.abs(x - xs[k])).toBeLessThanOrEqual(0.25));
     }
+  });
+
+  test("the players start on a pillar each, with a gap between them and a jump to the shore", () => {
+    const BESIDE = 2; // COOP_BESIDE_DISTANCE in src/pc/coop.h: where player two starts, right of player one
+    const [x, y] = objects.find((object) => object.kind === "spawn")!.at;
+    const tops = mapTriangles().filter((corners) => corners.every(([, , z]) => z === 0));
+    const standsOn = (px: number, py: number) => tops.some((corners) => isInside(px, py, corners));
+    expect(standsOn(x, y)).toBe(true);
+    expect(standsOn(x + BESIDE, y)).toBe(true);
+    expect(standsOn(x + BESIDE / 2, y)).toBe(false);
+    expect(standsOn(x, y + 1.5)).toBe(false);
+    expect(standsOn(x, y + 3)).toBe(true);
   });
 
   test("no box is stuck in the ice or in another box", () => {
