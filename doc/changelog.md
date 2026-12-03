@@ -34,6 +34,7 @@
 ### Fixed
 
 - in custom levels seen from above, the ground or water at the foot of a wall is no longer drawn over the wall, so walls meet the ground in a clean line
+- custom levels don't draw a wall from behind, so a shore's far wall no longer shows over its edge in a sawtooth
 
 ## 2026-12-02
 
