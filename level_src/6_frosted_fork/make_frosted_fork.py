@@ -105,9 +105,10 @@ def strip(sections, top="snow", side="ice", bottom=FLOOR_BOTTOM, obj="terrain", 
 
 
 # a shore's edge at x, worn by the water: the same at any y for the same x,
-# so floors that meet there meet edge to edge
+# so floors that meet there meet edge to edge. it wobbles slowly: sampled every
+# metre, a quicker wobble zigzags, which looks like a sawtooth seen at a slant
 def ragged(x, y):
-    return x + 0.3 * math.sin(0.8 * y + 1.7 * x) + 0.15 * math.sin(2.1 * y + x)
+    return x + 0.3 * math.sin(0.35 * y + 1.7 * x) + 0.12 * math.sin(0.9 * y + x)
 
 
 # a run of floor from y0 to y1, sections every 1 m so it can bend
