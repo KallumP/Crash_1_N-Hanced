@@ -323,7 +323,7 @@ def route():
 
 # each lane's gaps, where the other lane's switches fill in boxes (see objects.json)
 GAP_ONE = (114.0, 119.2)     # water, bridged by iron boxes
-STAIRS = 138.0               # the lane steps up 3 m here, stairs of iron boxes
+STAIRS = 138.0               # the lane steps up 3 m here: a jump from a crate against it
 GAP_THREE = (160.0, 165.2)   # water, iron boxes stepping down to the far shore
 
 
