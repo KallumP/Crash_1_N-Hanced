@@ -280,11 +280,7 @@ def route():
     centre = lambda y: lerp(0, -2, (y - 36) / 14)
     height = lambda y: lerp(0, LOW, (y - 46) / 8)
     run(34.5, 64, lambda y: centre(y) - 4, lambda y: centre(y) + 4, height)
-    # the ice bridge over the inlet, broken in the middle
-    bend = lambda y: -2 + 2 * math.sin((y - 66) / 16 * math.pi)
-    run(66, 73, lambda y: bend(y) - 1.2, lambda y: bend(y) + 1.2, LOW, top="ice")
-    run(75, 82, lambda y: bend(y) - 1.2, lambda y: bend(y) + 1.2, LOW, top="ice")
-    # the checkpoint plateau, widening to the fork
+    # the inlet, open water, then the checkpoint plateau, widening to the fork
     run(84, 100, lambda y: -lerp(4.5, LANE_OUTER, (y - 90) / 8), lambda y: lerp(4.5, LANE_OUTER, (y - 90) / 8), LOW, caps=(True, False))
     fork()
     # the rejoined plateau
