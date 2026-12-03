@@ -160,6 +160,12 @@ describe("frosted fork", () => {
     expect(lowest).toBeGreaterThanOrEqual(WATER_Z);
   });
 
+  test("the water reaches no further than the banks' feet, with none hidden under them", () => {
+    const BANK_FOOT_MOST = 11.1; // BANK_INNER and wave's amount in make_frosted_fork.py
+    const water = mapTriangles().filter((corners) => corners.every(([, , z]) => z === WATER_Z));
+    expect(Math.max(...water.flat().map(([x]) => Math.abs(x)))).toBeLessThanOrEqual(BANK_FOOT_MOST);
+  });
+
   test("no box is stuck in the ice or in another box", () => {
     expect([...overlappingBoxes(objects, SCALE, mapTriangles())]).toEqual([]);
   });
