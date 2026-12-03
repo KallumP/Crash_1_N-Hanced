@@ -247,7 +247,6 @@ def route():
 GAP_ONE = (114.0, 119.2)     # water, bridged by iron boxes
 STAIRS = 138.0               # the lane steps up 3 m here, stairs of iron boxes
 GAP_THREE = (160.0, 165.2)   # water, iron boxes stepping down to the far shore
-CROSSINGS = (109.0, 131.0, 153.0)  # the channel's floes, to change lanes alone
 
 
 def lane(sign):
@@ -264,9 +263,6 @@ def lane(sign):
 def fork():
     lane(-1)
     lane(1)
-    for k, y in enumerate(CROSSINGS):
-        z = LOW - 0.3 if y < STAIRS else FORK_HIGH - 0.3
-        floe(0, y, 1.5, z, seed=50 + k, wobble=0.06)
     # the plateaus' faces over the channel's ends
     for y, sign in ((100, 1), (176, -1)):
         r, l = ragged(sign * LANE_INNER, y), ragged(-sign * LANE_INNER, y)
