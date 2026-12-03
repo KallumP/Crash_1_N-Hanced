@@ -1,6 +1,6 @@
-# makes frost_fork.obj, frost_fork.mtl and its textures, in blender's axes
+# makes frosted_fork.obj, frosted_fork.mtl and its textures, in blender's axes
 # (x across, y along the route, z up; written to the .obj as y up, -z along).
-# run it from anywhere: python3 make_frost_fork.py
+# run it from anywhere: python3 make_frosted_fork.py
 import math
 import os
 import random
@@ -8,7 +8,7 @@ import random
 from PIL import Image, ImageDraw, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-NAME = "frost_fork"
+NAME = "frosted_fork"
 
 WATER_Z = -1.2   # the icy water, a pit
 FLOOR_BOTTOM = -1.6   # just under the water: deeper is more faces, never seen
@@ -54,7 +54,7 @@ class Obj:
 
     def write(self, path):
         with open(path, "w") as out:
-            out.write(f"# {NAME}, made by make_frost_fork.py\nmtllib {NAME}.mtl\n")
+            out.write(f"# {NAME}, made by make_frosted_fork.py\nmtllib {NAME}.mtl\n")
             for x, y, z in self.vertices:
                 out.write(f"v {x:.4f} {z:.4f} {-y + 0:.4f}\n")
             for u, v in self.uvs:
