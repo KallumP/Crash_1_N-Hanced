@@ -17,7 +17,7 @@ BANK_INNER = 10.5
 BANK_OUTER = 14.0
 LEVEL_START = -4.0
 LEVEL_END = 246.0
-LANE_INNER = 2.5   # the fork's channel is 5 m of water
+LANE_INNER = 3.5   # the fork's channel is 7 m of water, too far to jump
 LANE_OUTER = 8.5
 LOW = 1.5          # the fork's floor
 HIGH = 3.5         # the fork's lanes past their stairs
@@ -265,7 +265,7 @@ def fork():
     lane(1)
     for k, y in enumerate(CROSSINGS):
         z = LOW - 0.3 if y < STAIRS else HIGH - 0.3
-        floe(0, y, 1.0, z, seed=50 + k, wobble=0.06)
+        floe(0, y, 1.5, z, seed=50 + k, wobble=0.06)
     # the plateaus' faces over the channel's ends
     for y, sign in ((100, 1), (176, -1)):
         r, l = ragged(sign * LANE_INNER, y), ragged(-sign * LANE_INNER, y)
