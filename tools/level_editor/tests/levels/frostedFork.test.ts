@@ -152,6 +152,14 @@ describe("frosted fork", () => {
     expect(floorAt(STAIRS + 1, STAIRS + 2) - floorAt(STAIRS - 2, STAIRS - 1)).toBeGreaterThanOrEqual(3);
   });
 
+  test("the lanes' stairs are one crate tall, the step a 2 m jump from its top", () => {
+    const stairs = objects.filter((object) => object.outline !== undefined && inFork(object) && stageOf(object.outline) === 1);
+    const STEP_TOP = 4.5; // FORK_HIGH in make_frosted_fork.py
+    expect(stairs.length).toBeGreaterThan(0);
+    expect(stairs.map((crate) => crate.stack)).toEqual(stairs.map(() => 1));
+    expect(stairs.map((crate) => STEP_TOP - (crate.at[2] + BOX))).toEqual(stairs.map(() => 2));
+  });
+
   test("the floes and icebergs have no walls facing away from the camera, to be drawn over their tops", () => {
     const FLOES = [[17.5, 33], [205, 219.5]]; // the frozen lake and the icebergs over the falls' pool
     const farWalls = mapTriangles().filter((corners) => {
