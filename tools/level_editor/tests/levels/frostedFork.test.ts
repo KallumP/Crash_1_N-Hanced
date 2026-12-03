@@ -166,6 +166,20 @@ describe("frosted fork", () => {
     expect(Math.max(...water.flat().map(([x]) => Math.abs(x)))).toBeLessThanOrEqual(BANK_FOOT_MOST);
   });
 
+  test("the start shore's edges bend gently, with no sawtooth", () => {
+    const START = [-4, 12]; // the start camp, before it narrows to the lake
+    const edges = new Map<number, number[]>();
+    mapTriangles()
+      .flat()
+      .filter(([, y, z]) => z === 0 && y >= START[0] && y <= START[1])
+      .forEach(([x, y]) => edges.set(y, [...(edges.get(y) ?? []), x]));
+    const ys = [...edges.keys()].sort((a, b) => a - b);
+    for (const side of [Math.min, Math.max]) {
+      const xs = ys.map((y) => side(...edges.get(y)!));
+      xs.slice(1).forEach((x, k) => expect(Math.abs(x - xs[k])).toBeLessThanOrEqual(0.25));
+    }
+  });
+
   test("no box is stuck in the ice or in another box", () => {
     expect([...overlappingBoxes(objects, SCALE, mapTriangles())]).toEqual([]);
   });
