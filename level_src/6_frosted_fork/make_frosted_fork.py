@@ -20,7 +20,8 @@ LEVEL_END = 246.0
 LANE_INNER = 3.5   # the fork's channel is 7 m of water, too far to jump
 LANE_OUTER = 8.5
 LOW = 1.5          # the fork's floor
-HIGH = 3.5         # the fork's lanes past their stairs
+HIGH = 3.5         # the falls' top and the end shore
+FORK_HIGH = 4.5    # the fork's lanes past their stairs, 3 m up: too high to jump
 
 
 # a face's own uvs, all on its image: projected onto the plane it most faces,
@@ -244,7 +245,7 @@ def route():
 
 # each lane's gaps, where the other lane's switches fill in boxes (see objects.json)
 GAP_ONE = (114.0, 119.2)     # water, bridged by iron boxes
-STAIRS = 138.0               # the lane steps up 2 m here, stairs of iron boxes
+STAIRS = 138.0               # the lane steps up 3 m here, stairs of iron boxes
 GAP_THREE = (160.0, 165.2)   # water, iron boxes stepping down to the far shore
 CROSSINGS = (109.0, 131.0, 153.0)  # the channel's floes, to change lanes alone
 
@@ -255,8 +256,8 @@ def lane(sign):
     run(100, GAP_ONE[0], l, r, LOW, caps=(False, True))
     run(GAP_ONE[1], STAIRS, l, r, LOW, caps=(True, False))
     # the step up: the lower floor's end and the higher one's start share a wall
-    run(STAIRS, STAIRS + 2, l, r, HIGH, caps=(True, False))
-    run(STAIRS + 2, GAP_THREE[0], l, r, HIGH, caps=(False, True))
+    run(STAIRS, STAIRS + 2, l, r, FORK_HIGH, caps=(True, False))
+    run(STAIRS + 2, GAP_THREE[0], l, r, FORK_HIGH, caps=(False, True))
     run(GAP_THREE[1], 176, l, r, LOW, caps=(True, False))
 
 
@@ -264,7 +265,7 @@ def fork():
     lane(-1)
     lane(1)
     for k, y in enumerate(CROSSINGS):
-        z = LOW - 0.3 if y < STAIRS else HIGH - 0.3
+        z = LOW - 0.3 if y < STAIRS else FORK_HIGH - 0.3
         floe(0, y, 1.5, z, seed=50 + k, wobble=0.06)
     # the plateaus' faces over the channel's ends
     for y, sign in ((100, 1), (176, -1)):
