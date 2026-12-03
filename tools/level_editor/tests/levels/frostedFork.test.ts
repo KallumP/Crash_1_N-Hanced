@@ -16,6 +16,7 @@ const SCALE = 400;
 const BOX = 1; // BOX_UNITS / SCALE
 const GAP_ONE_END = 119.2; // GAP_ONE in make_frosted_fork.py
 const STAIRS = 138; // STAIRS in make_frosted_fork.py
+const WATER_Z = -1.2; // WATER_Z in make_frosted_fork.py
 
 const objects = parseObjects(readFileSync(join(LEVEL, "objects.json"), "utf8"));
 const inFork = ({ at: [x, y] }: LevelObject) => y > FORK.start && y < FORK.end && Math.abs(x) > FORK.channelHalfWidth;
@@ -84,11 +85,10 @@ describe("frosted fork", () => {
     }
   });
 
-  test("the channel's shores are too far apart to jump between, but for its floes", () => {
-    const floeReach = 1.7;
+  test("nothing stands in the channel, and its shores are too far apart to jump between", () => {
     const channelEdges = mapTriangles()
       .flat()
-      .filter(([x, y]) => y > FORK.start + 1 && y < FORK.end - 1 && Math.abs(x) > floeReach)
+      .filter(([, y, z]) => y > FORK.start + 1 && y < FORK.end - 1 && z > WATER_Z)
       .map(([x]) => Math.abs(x));
     expect(2 * Math.min(...channelEdges)).toBeGreaterThanOrEqual(6);
   });
