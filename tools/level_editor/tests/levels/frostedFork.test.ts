@@ -11,7 +11,7 @@ const LEVEL = fileURLToPath(new URL("../../../../level_src/6_frosted_fork", impo
 const STREAMS = fileURLToPath(new URL("../../../../streams", import.meta.url));
 const hasStreams = ["s0000009", "s000000c", "s000002e"].every((file) => existsSync(join(STREAMS, `${file}.nsd`)));
 
-const FORK = { start: 100, end: 176, channelHalfWidth: 2.5 }; // LANE_INNER and the fork's ends in make_frosted_fork.py
+const FORK = { start: 100, end: 176, channelHalfWidth: 3.5 }; // LANE_INNER and the fork's ends in make_frosted_fork.py
 const SCALE = 400;
 
 const objects = parseObjects(readFileSync(join(LEVEL, "objects.json"), "utf8"));
