@@ -1,11 +1,16 @@
 # Changelog
 
+## 2026-12-03
+
+### Changed
+
+- in two-player custom levels seen from behind, the camera sits between both players, so neither walks off the side of the screen, as far as it can keep the one it follows well in view
+
 ## 2026-12-02
 
 ### Changed
 
 - on Hog Wild and Whole Hog in co-op, player 1 steers and player 2 jumps
-- in two-player custom levels, the camera sits between both players, so neither walks off the side of the screen
 
 ### Fixed
 
