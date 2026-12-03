@@ -168,12 +168,21 @@ def wave(y, seed, amount=0.6):
     return amount * (math.sin(y * 0.21 + seed) * 0.6 + math.sin(y * 0.073 + seed * 2.3) * 0.4)
 
 
+BANK_SEEDS = {-1: 1.0, 1: 4.0}
+BANK_STEP = 2.0
+
+
+# where a bank's icy face meets the water, on the left (-1) or the right (1)
+def bank_foot(sign, y):
+    return sign * (BANK_INNER + wave(y, BANK_SEEDS[sign]))
+
+
 # the snowbanks either side: an upright icy face over the water, snow on top
 # rising away from it, and pines
 def banks():
-    ys = steps(LEVEL_START, LEVEL_END, 2.0)
-    for sign, seed in ((-1, 1.0), (1, 4.0)):
-        inner = [sign * (BANK_INNER + wave(y, seed)) for y in ys]
+    ys = steps(LEVEL_START, LEVEL_END, BANK_STEP)
+    for sign, seed in BANK_SEEDS.items():
+        inner = [bank_foot(sign, y) for y in ys]
         rise = [3.2 + wave(y, seed + 7, 0.8) for y in ys]
         for k in range(len(ys) - 1):
             y0, y1 = ys[k], ys[k + 1]
@@ -209,12 +218,16 @@ def end_walls():
         quad("terrain", "cliff", *corners)
 
 
+# the water from bank to bank, its edges on the banks' feet: none hidden under
+# them, where it could be drawn over a cliff's face
 def water():
-    xs = steps(-BANK_INNER - 1.0, BANK_INNER + 1.0, 4.0)
-    ys = steps(LEVEL_START, LEVEL_END, 4.0)
-    for x0, x1 in zip(xs, xs[1:]):
-        for y0, y1 in zip(ys, ys[1:]):
-            quad("pit_water", "water", (x0, y0, WATER_Z), (x1, y0, WATER_Z), (x1, y1, WATER_Z), (x0, y1, WATER_Z))
+    ys = steps(LEVEL_START, LEVEL_END, BANK_STEP)
+    columns = steps(0.0, 1.0, 4.0 / (2 * BANK_INNER))
+    for y0, y1 in zip(ys, ys[1:]):
+        across = lambda y, t: lerp(bank_foot(-1, y), bank_foot(1, y), t)
+        for t0, t1 in zip(columns, columns[1:]):
+            quad("pit_water", "water", (across(y0, t0), y0, WATER_Z), (across(y0, t1), y0, WATER_Z),
+                 (across(y1, t1), y1, WATER_Z), (across(y1, t0), y1, WATER_Z))
 
 
 def lerp(a, b, t):
