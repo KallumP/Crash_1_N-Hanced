@@ -210,6 +210,19 @@ describe("frosted fork", () => {
     expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThanOrEqual(0.5);
   });
 
+  test("the start shore's front meets the rest of it corner to corner, with no cracks between", () => {
+    const CAMP_BACK = 5.8; // CAMP_BACK in make_frosted_fork.py
+    const cornersOn = (isSide: (y: number) => boolean) =>
+      new Set(
+        mapTriangles()
+          .filter((corners) => corners.every(([, y, z]) => z === 0 && y > 3.5 && y < 7 && (y === CAMP_BACK || isSide(y))))
+          .flat()
+          .filter(([, y]) => y === CAMP_BACK)
+          .map(([x]) => x.toFixed(4)),
+      );
+    expect([...cornersOn((y) => y < CAMP_BACK)].sort()).toEqual([...cornersOn((y) => y > CAMP_BACK)].sort());
+  });
+
   test("no box is stuck in the ice or in another box", () => {
     expect([...overlappingBoxes(objects, SCALE, mapTriangles())]).toEqual([]);
   });
