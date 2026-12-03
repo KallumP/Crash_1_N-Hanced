@@ -65,6 +65,15 @@ describe("frosted fork", () => {
     }
   });
 
+  test("the channel's shores are too far apart to jump between, but for its floes", () => {
+    const floeReach = 1.7;
+    const channelEdges = mapTriangles()
+      .flat()
+      .filter(([x, y]) => y > FORK.start + 1 && y < FORK.end - 1 && Math.abs(x) > floeReach)
+      .map(([x]) => Math.abs(x));
+    expect(2 * Math.min(...channelEdges)).toBeGreaterThanOrEqual(6);
+  });
+
   test("no box is stuck in the ice or in another box", () => {
     expect([...overlappingBoxes(objects, SCALE, mapTriangles())]).toEqual([]);
   });
