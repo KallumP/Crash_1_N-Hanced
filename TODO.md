@@ -31,6 +31,8 @@ speed run mode
 
 local multiplayer
 - Split screen, so neither player walks out of view
+    - custom levels' camera sits between both players left and right, but its height and how far along the route it is still follow one player, and it never zooms out to fit both
+    - side by side, the camera is as far across from either player, so which one it follows can flip on a jump or a step back (and its height with him)
 - way to assign a controller to a player (if you want p1 on keyboard, and p2 on controller 1)
 
 time trails
@@ -41,6 +43,8 @@ time trails
 - Show the relic list somewhere?
 
 Generic
+frost level should be called frosted fork
+- an out of date level should rebuild when clicking play. This should happen at least for the base levels
 - acid rain is still not showing the whole map, second section doesnt show far back
 - play as models from crash 2 and 3, read from the player's own disc images (the launcher extracts them like crash 1's), converted from their model, animation and texture formats into crash 1's at load
     - coco: crash 2 and 3, with her own animations
