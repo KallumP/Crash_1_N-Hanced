@@ -28,6 +28,8 @@ LANE_OUTER = 8.5
 LOW = 1.5          # the fork's floor
 HIGH = 3.5         # the falls' top and the end shore
 FORK_HIGH = 4.5    # the fork's lanes past their stairs, 3 m up: too high to jump
+WORN = "worn"      # a strip's cap worn ragged by the water
+WORN_DEPTH = 0.8   # how far past its end a worn cap reaches, at most
 
 
 # a face's own uvs, all on its image: projected onto the plane it most faces,
@@ -100,6 +102,8 @@ def strip(sections, top="snow", side="ice", bottom=FLOOR_BOTTOM, obj="terrain", 
         quad(obj, side, (l1, y1, z1), (l1, y1, bottom), (l0, y0, bottom), (l0, y0, z0))
         quad(obj, side, (r0, y0, z0), (r0, y0, bottom), (r1, y1, bottom), (r1, y1, z1))
     for (y, l, r, z), (_, nl, nr, _), cap, outward in ((*sections[:2], caps[0], -1), (*sections[:-3:-1], caps[1], 1)):
+        if cap == WORN:
+            cap = worn_edge(y, l, r)
         if callable(cap):
             across = steps(0, 1, 3.0 / max(r - l, nr - nl, 0.1) * 1.0)
             ragged_cap([l + (r - l) * u for u in across], y, z, outward, cap, top, side, bottom, obj)
@@ -129,6 +133,18 @@ def ragged_cap(xs, y, z, outward, offset, top, side, bottom, obj):
         if p != q:
             a, b = (p, q) if outward < 0 else (q, p)
             quad(obj, side, a, (a[0], a[1], bottom), (b[0], b[1], bottom), b)
+
+
+# how far a worn cap reaches past its strip's end at y, l to r across, at x:
+# none at its sides, rounding its corners, and wobbling across its middle
+def worn_edge(y, l, r):
+    def offset(x):
+        u = (x - l) / (r - l)
+        if u <= 1e-9 or u >= 1 - 1e-9:
+            return 0.0
+        wobble = 0.6 + 0.25 * math.sin(1.4 * x + y) + 0.15 * math.sin(3.1 * x + 2 * y)
+        return WORN_DEPTH * math.sqrt(math.sin(math.pi * u)) * wobble
+    return offset
 
 
 # a top face's corners in the order that faces it up: anticlockwise seen from above
@@ -281,7 +297,7 @@ def route():
     for k, x in enumerate(START_PILLARS):
         floe(x, START_Y, 0.8, 0.0, top="snow", seed=60 + k)
     camp_front = lambda x: CAMP_BACK - camp_front_y(x)
-    run(CAMP_BACK, 16, lambda y: -lerp(6, 3.5, (y - 12) / 4), lambda y: lerp(6, 3.5, (y - 12) / 4), 0.0, caps=(camp_front, True))
+    run(CAMP_BACK, 16, lambda y: -lerp(6, 3.5, (y - 12) / 4), lambda y: lerp(6, 3.5, (y - 12) / 4), 0.0, caps=(camp_front, WORN))
 
     # the frozen lake: floes 2 m apart at most
     for k, (x, y) in enumerate(((-1.0, 19.2), (1.0, 23.2), (-1.0, 27.2), (1.0, 31.2))):
@@ -289,20 +305,20 @@ def route():
     # the shore, drifting left and ramping up onto a ridge
     centre = lambda y: lerp(0, -2, (y - 36) / 14)
     height = lambda y: lerp(0, LOW, (y - 46) / 8)
-    run(34.5, 64, lambda y: centre(y) - 4, lambda y: centre(y) + 4, height)
+    run(34.5, 64, lambda y: centre(y) - 4, lambda y: centre(y) + 4, height, caps=(WORN, WORN))
     # the inlet, open water, then the checkpoint plateau, widening to the fork
-    run(84, 100, lambda y: -lerp(4.5, LANE_OUTER, (y - 90) / 8), lambda y: lerp(4.5, LANE_OUTER, (y - 90) / 8), LOW, caps=(True, False))
+    run(84, 100, lambda y: -lerp(4.5, LANE_OUTER, (y - 90) / 8), lambda y: lerp(4.5, LANE_OUTER, (y - 90) / 8), LOW, caps=(WORN, False))
     fork()
     # the rejoined plateau
     run(176, 190, -LANE_OUTER, LANE_OUTER, LOW, caps=(False, True))
     # up the frozen falls in two steps
     run(190, 196, -4.5, 4.5, 2.5)
-    run(196, 204, -4.5, 4.5, HIGH)
+    run(196, 204, -4.5, 4.5, HIGH, caps=(True, WORN))
     # icebergs over the falls' pool
     for k, (x, y, z) in enumerate(((-1.2, 206.6, 3.2), (1.2, 210.4, 3.0), (-1.0, 214.2, 3.4), (1.2, 218.0, 3.2))):
         floe(x, y, 1.3, z, seed=30 + k, wobble=0.08)
     # the end shore
-    run(221, LEVEL_END, -5.5, 5.5, HIGH, caps=(True, False))
+    run(221, LEVEL_END, -5.5, 5.5, HIGH, caps=(WORN, False))
 
 
 # each lane's gaps, where the other lane's switches fill in boxes (see objects.json)
@@ -314,12 +330,12 @@ GAP_THREE = (160.0, 165.2)   # water, iron boxes stepping down to the far shore
 def lane(sign):
     edge = lambda inner, outer: (sign * inner, sign * outer) if sign > 0 else (sign * outer, sign * inner)
     l, r = edge(LANE_INNER, LANE_OUTER)
-    run(100, GAP_ONE[0], l, r, LOW, caps=(False, True))
-    run(GAP_ONE[1], STAIRS, l, r, LOW, caps=(True, False))
+    run(100, GAP_ONE[0] - WORN_DEPTH, l, r, LOW, caps=(False, WORN))
+    run(GAP_ONE[1] + WORN_DEPTH, STAIRS, l, r, LOW, caps=(WORN, False))
     # the step up: the lower floor's end and the higher one's start share a wall
     run(STAIRS, STAIRS + 2, l, r, FORK_HIGH, caps=(True, False))
-    run(STAIRS + 2, GAP_THREE[0], l, r, FORK_HIGH, caps=(False, True))
-    run(GAP_THREE[1], 176, l, r, LOW, caps=(True, False))
+    run(STAIRS + 2, GAP_THREE[0] - WORN_DEPTH, l, r, FORK_HIGH, caps=(False, WORN))
+    run(GAP_THREE[1] + WORN_DEPTH, 176, l, r, LOW, caps=(WORN, False))
 
 
 def fork():
