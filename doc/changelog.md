@@ -11,6 +11,10 @@
 
 - in two-player custom levels seen from behind, the camera sits between both players, so neither walks off the side of the screen, as far as it can keep the one it follows well in view
 
+### Fixed
+
+- in custom levels seen from above, the ground or water at the foot of a wall is no longer drawn over the wall, so walls meet the ground in a clean line
+
 ## 2026-12-02
 
 ### Changed
