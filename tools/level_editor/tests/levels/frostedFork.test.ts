@@ -174,7 +174,7 @@ describe("frosted fork", () => {
   });
 
   test("the start shore's edges bend gently, with no sawtooth", () => {
-    const START = [5.8, 12]; // the start camp, past its ragged front (CAMP_BACK), before it narrows to the lake
+    const START = [5.1, 12]; // the start camp, past its ragged front (CAMP_BACK), before it narrows to the lake
     const edges = new Map<number, number[]>();
     mapTriangles()
       .flat()
@@ -211,7 +211,7 @@ describe("frosted fork", () => {
   });
 
   test("the start shore's front meets the rest of it corner to corner, with no cracks between", () => {
-    const CAMP_BACK = 5.8; // CAMP_BACK in make_frosted_fork.py
+    const CAMP_BACK = 5.1; // CAMP_BACK in make_frosted_fork.py
     const cornersOn = (isSide: (y: number) => boolean) =>
       new Set(
         mapTriangles()

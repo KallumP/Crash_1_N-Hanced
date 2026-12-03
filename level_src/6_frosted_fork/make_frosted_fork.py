@@ -21,7 +21,7 @@ BANK_OUTER = 14.0
 LEVEL_START = -4.0
 START_Y = 2.0
 START_PILLARS = (-1.0, 1.0)  # under the spawn and the second player, beside it
-CAMP_BACK = 5.8   # where the start camp's ragged front meets its run
+CAMP_BACK = 5.1   # where the start camp's ragged front meets its run: under a piece (1.28 m) past all of the front, so the builder cuts none of its faces
 LEVEL_END = 246.0
 LANE_INNER = 3.5   # the fork's channel is 7 m of water, too far to jump
 LANE_OUTER = 8.5
@@ -251,7 +251,7 @@ def route():
 # where the start camp's front is along the route, at x across: worn ragged,
 # a jump from the pillars in the middle and further back towards the sides
 def camp_front_y(x):
-    return 4.35 + 0.3 * math.sin(1.4 * x + 0.6) + 0.18 * math.sin(3.1 * x + 2.0) + 0.6 * (x / 6) ** 2
+    return 4.35 + 0.3 * math.sin(1.4 * x + 0.6) + 0.18 * math.sin(3.1 * x + 2.0) + 0.2 * (x / 6) ** 2
 
 
 # the start camp's ragged front, up to y_back, where its run goes on from. its
