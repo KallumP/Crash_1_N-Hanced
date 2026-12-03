@@ -125,7 +125,12 @@ def floe(cx, cy, radius, z, top="ice", side="ice", bottom=FLOOR_BOTTOM, sides=10
     for k in range(sides):
         (x0, y0), (x1, y1) = ring[k], ring[(k + 1) % sides]
         MESH.face("terrain", top, [(cx, cy, z), (x0, y0, z), (x1, y1, z)])
-        quad("terrain", side, (x0, y0, z), (x0, y0, bottom), (x1, y1, bottom), (x1, y1, z))
+        # the sort list orders faces by their middle along the route, so a far
+        # wall ties with the top in front of it and can be drawn over it; the
+        # camera, always behind, never sees a far wall, so there's none
+        faces_away = x1 < x0
+        if not faces_away:
+            quad("terrain", side, (x0, y0, z), (x0, y0, bottom), (x1, y1, bottom), (x1, y1, z))
     return ring
 
 
