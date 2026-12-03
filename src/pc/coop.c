@@ -176,6 +176,21 @@ vec CoopCameraAim(coop_camera *camera, vec *camera_trans) {
   return camera->aim;
 }
 
+static int Framed(int idx) {
+  return CoopPlayerInPlay(idx) && !(players[idx]->state_flags & COOP_DYING_STATE_FLAG);
+}
+
+/* halfway between both players, so neither walks off the side of the screen, but
+   no further from the aim than its reach, so the one the camera follows never does */
+int32_t CoopFramedX(vec *aim, vec *camera_trans) {
+  int32_t middle, reach;
+
+  if (!Framed(COOP_PLAYER_ONE) || !Framed(COOP_PLAYER_TWO)) { return aim->x; }
+  middle = players[COOP_PLAYER_ONE]->trans.x / 2 + players[COOP_PLAYER_TWO]->trans.x / 2;
+  reach = (int32_t)((int64_t)ApxDist(aim, camera_trans) * COOP_FRAME_REACH_PERCENT / 100);
+  return limit(middle, aim->x - reach, aim->x + reach);
+}
+
 /* the checkpoint is player one's: a player two running crash's script never saves it */
 int CoopMaySaveLevelState(gool_object *obj) {
   return CoopPlayerIndex(obj) != COOP_PLAYER_TWO;

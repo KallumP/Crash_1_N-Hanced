@@ -494,7 +494,7 @@ int CamUpdate() {
   zone_path_point *point;
   int next_island_cam_state;
   int i, cam_mode, skip, n_path_idx, pt_idx;
-  int32_t path_x, path_y;
+  int32_t path_x, path_y, target_x;
 
   if (!crash) { return 0; }
   cam_aim = CoopCameraAim(&coop_cam, &cam_trans);
@@ -519,10 +519,8 @@ int CamUpdate() {
     cam_zoom = (int32_t)cur_path->cam_zoom << 8;
     CamFollow(cam_followed, 0); /* along the path; LevelUpdate keeps the offsets on */
     path_x = cam_trans.x - follow_cam_offset;
-    follow_cam_offset = FollowCamSlide( /* level with him along a side view's path */
-      follow_cam_offset,
-      cam_aim.x - path_x,
-      cur_path->direction_x);
+    target_x = cur_path->direction_x ? cam_aim.x : CoopFramedX(&cam_aim, &cam_trans); /* side on, level with him */
+    follow_cam_offset = FollowCamSlide(follow_cam_offset, target_x - path_x, cur_path->direction_x);
     cam_trans.x = path_x + follow_cam_offset;
     path_y = cam_trans.y; /* the path's until the camera has a height of its own */
     /* the aim's height, though it's his floor: they differ only while the camera eases over */

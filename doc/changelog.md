@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-03
+
+### Changed
+
+- in two-player custom levels seen from behind, the camera sits between both players, so neither walks off the side of the screen, as far as it can keep the one it follows well in view
+
 ## 2026-12-02
 
 ### Changed

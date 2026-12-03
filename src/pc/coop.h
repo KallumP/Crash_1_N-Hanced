@@ -17,6 +17,8 @@
 #define COOP_BESIDE_DISTANCE 0x32000 /* how far beside player one he starts: two boxes */
 #define COOP_BESIDE_STEP     0xC800  /* how much nearer each try with no floor is: half a box */
 #define COOP_CAMERA_EASE     8       /* the aim closes 1/8 of its lag a frame */
+#define COOP_FRAME_REACH_PERCENT 60  /* the follow camera frames across from its aim at most this share of its distance
+                                        from it, so the player it follows stays well inside the screen */
 
 typedef struct {
   gool_object *followed; /* 0 with no one to ease from; never read through: his slot may be freed */
@@ -68,6 +70,7 @@ extern int CoopMaySaveLevelState(gool_object *obj);
 extern void CoopCameraReset(coop_camera *camera);
 extern vec CoopCameraStep(coop_camera *camera, gool_object *followed);
 extern vec CoopCameraAim(coop_camera *camera, vec *camera_trans);
+extern int32_t CoopFramedX(vec *aim, vec *camera_trans);
 extern int CoopPlayerTwoJoins(int two_players, int on_title, int in_demo);
 extern int CoopLevelShowsOutfits(int lid);
 extern int CoopPlayerTwoCarries(int two_players, int lid, int in_demo);

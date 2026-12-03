@@ -6,7 +6,7 @@ int32_t follow_cam_ground_y = FOLLOW_CAM_NO_GROUND; /* height of the floor crash
 
 /*
  * the follow camera's next sideways offset from its path, from offset
- * towards target (crash's x less the path's): 1/FOLLOW_CAM_EASE of the way,
+ * towards target (the x it frames less the path's): 1/FOLLOW_CAM_EASE of the way,
  * at most FOLLOW_CAM_STEP_MAX, and the rest of the way once it's that close
  */
 int32_t FollowCamOffset(int32_t offset, int32_t target) {
@@ -21,7 +21,7 @@ int32_t FollowCamOffset(int32_t offset, int32_t target) {
 
 /*
  * the follow camera's next offset along x from its path (path_direction_x is
- * its path's direction_x), towards target (crash's x less the path's): along a
+ * its path's direction_x), towards target (the x it frames less the path's): along a
  * path behind crash, eased (FollowCamOffset); along a side view's path, which
  * runs along x, all the way at once, so the camera stays level with him left
  * and right, never trailing or looking ahead of him

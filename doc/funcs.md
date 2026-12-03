@@ -10,6 +10,7 @@ These are here for now but will likely moved into code as function comments in t
 - `CamFollow` - adjust current progress according to a delta calculated based on the projected progress of the player (or more correctly, a point slightly behind or left/right of the player which dynamically zooms and/or pans) along the nearest camera path and update the level
 - `CamUpdate` - update progress and level according to current path's camera mode (where mode 5 and 6 use `CamFollow`)
   - with two players, "the player" in these is whichever Crash is nearest the camera, and the point followed eases over to him when that changes (`CoopCameraAim` in `src/pc/coop.c`)
+  - in a custom level's follow camera (mode 9) behind the players, it slides across to between both of them, no further from the one it follows than a share of its distance from him (`CoopFramedX` in `src/pc/coop.c`)
 - `CamDeath` - update camera during the spinning death sequence
 
 ## gfx.c
