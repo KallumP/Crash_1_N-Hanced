@@ -994,3 +994,70 @@ UTEST(coop, the_follow_camera_slides_to_the_aim_side_on) {
   PlacePlayersApart(slots);
   ASSERT_EQ(0x19000, CoopCameraAcross(&aim, 0x1000));
 }
+
+#define CAMERA_BACK 0x100000 /* how far behind the aim the camera is, along z */
+
+/* both players in play, at x one and two, neither dying */
+static void PlacePlayersAcross(gool_object *slots, int32_t one, int32_t two) {
+  memset(slots, 0, sizeof(gool_object) * GOOL_PLAYER_COUNT);
+  UsePlayerSlots(slots);
+  slots[COOP_PLAYER_ONE].handle.type = 1;
+  slots[COOP_PLAYER_ONE].trans = (vec){ one, 0, 0 };
+  slots[COOP_PLAYER_TWO].handle.type = 1;
+  slots[COOP_PLAYER_TWO].trans = (vec){ two, 0, 0 };
+}
+
+/* how far across from the aim the camera frames, with the camera back behind it */
+static int32_t ReachFrom(int32_t back) {
+  return (int32_t)((int64_t)back * COOP_FRAME_REACH_PERCENT / 100);
+}
+
+UTEST(coop, the_camera_frames_the_middle_of_both_players) {
+  gool_object slots[GOOL_PLAYER_COUNT];
+  vec aim = { 0x14000, 0, 0 }, camera = { 0x14000, 0, CAMERA_BACK };
+
+  PlacePlayersAcross(slots, 0x10000, 0x30000);
+  ASSERT_EQ(0x20000, CoopFramedX(&aim, &camera));
+}
+
+UTEST(coop, the_camera_frames_no_further_right_of_its_aim_than_its_reach) {
+  gool_object slots[GOOL_PLAYER_COUNT];
+  vec aim = { 0, 0, 0 }, camera = { 0, 0, CAMERA_BACK };
+
+  PlacePlayersAcross(slots, 0, 0x400000);
+  ASSERT_EQ(ReachFrom(CAMERA_BACK), CoopFramedX(&aim, &camera));
+}
+
+UTEST(coop, the_camera_frames_no_further_left_of_its_aim_than_its_reach) {
+  gool_object slots[GOOL_PLAYER_COUNT];
+  vec aim = { 0, 0, 0 }, camera = { 0, 0, CAMERA_BACK };
+
+  PlacePlayersAcross(slots, 0, -0x400000);
+  ASSERT_EQ(-ReachFrom(CAMERA_BACK), CoopFramedX(&aim, &camera));
+}
+
+UTEST(coop, a_camera_further_back_frames_further_from_its_aim) {
+  gool_object slots[GOOL_PLAYER_COUNT];
+  vec aim = { 0, 0, 0 }, camera = { 0, 0, 2 * CAMERA_BACK };
+
+  PlacePlayersAcross(slots, 0, 0x400000);
+  ASSERT_EQ(ReachFrom(2 * CAMERA_BACK), CoopFramedX(&aim, &camera));
+}
+
+UTEST(coop, the_camera_frames_its_aim_with_player_two_out_of_play) {
+  gool_object slots[GOOL_PLAYER_COUNT];
+  vec aim = { 0x14000, 0, 0 }, camera = { 0x14000, 0, CAMERA_BACK };
+
+  PlacePlayersAcross(slots, 0x10000, 0x30000);
+  slots[COOP_PLAYER_TWO].handle.type = 0;
+  ASSERT_EQ(0x14000, CoopFramedX(&aim, &camera));
+}
+
+UTEST(coop, the_camera_frames_its_aim_while_a_player_dies) {
+  gool_object slots[GOOL_PLAYER_COUNT];
+  vec aim = { 0x14000, 0, 0 }, camera = { 0x14000, 0, CAMERA_BACK };
+
+  PlacePlayersAcross(slots, 0x10000, 0x30000);
+  slots[COOP_PLAYER_TWO].state_flags |= COOP_DYING_STATE_FLAG;
+  ASSERT_EQ(0x14000, CoopFramedX(&aim, &camera));
+}

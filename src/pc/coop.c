@@ -185,6 +185,10 @@ int32_t CoopCameraAcross(vec *aim, int16_t path_direction_x) {
   return players[0]->trans.x / 2 + players[COOP_PLAYER_TWO]->trans.x / 2;
 }
 
+int32_t CoopFramedX(vec *aim, vec *camera_trans) {
+  return aim->x;
+}
+
 /* the checkpoint is player one's: a player two running crash's script never saves it */
 int CoopMaySaveLevelState(gool_object *obj) {
   return CoopPlayerIndex(obj) != COOP_PLAYER_TWO;
