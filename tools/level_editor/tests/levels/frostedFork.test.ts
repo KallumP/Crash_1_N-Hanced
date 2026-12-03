@@ -17,6 +17,7 @@ const BOX = 1; // BOX_UNITS / SCALE
 const GAP_ONE_END = 119.2; // GAP_ONE in make_frosted_fork.py
 const STAIRS = 138; // STAIRS in make_frosted_fork.py
 const WATER_Z = -1.2; // WATER_Z in make_frosted_fork.py
+const [LEFT, RIGHT] = [-1, 1];
 
 const objects = parseObjects(readFileSync(join(LEVEL, "objects.json"), "utf8"));
 const inFork = ({ at: [x, y] }: LevelObject) => y > FORK.start && y < FORK.end && Math.abs(x) > FORK.channelHalfWidth;
@@ -44,19 +45,23 @@ function mapTriangles(): Triangle[] {
   return triangles;
 }
 
-// a player in each lane, never crossing, hits every switch short of its lane's first unopened bridge;
-// the lanes whose bridges open in each round
-function lanesOpenedByRound(): number[][] {
-  const bridgeStart = (number: number) => Math.min(...outlinesOf(number).map((outline) => outline.at[1])) - BOX / 2;
+const bridgeStart = (number: number) => Math.min(...outlinesOf(number).map((outline) => outline.at[1])) - BOX / 2;
+const stageOf = (number: number) => [GAP_ONE_END, STAIRS, FORK.end].findIndex((end) => bridgeStart(number) < end);
+
+// a player in each lane, never crossing, hits every switch short of its lane's first unopened bridge,
+// round after round: the round each switch is hit in
+function roundsSwitchesAreHit(): Map<number, number> {
   const unopened = new Set(forkSwitches.map((forkSwitch) => forkSwitch.switch!));
   const reach = (lane: number) =>
     Math.min(FORK.end, ...[...unopened].filter((n) => laneOf(outlinesOf(n)[0]) === lane).map(bridgeStart));
-  const rounds: number[][] = [];
-  for (;;) {
+  const rounds = new Map<number, number>();
+  for (let round = 0; ; round++) {
     const hit = forkSwitches.filter((s) => unopened.has(s.switch!) && s.at[1] < reach(laneOf(s)));
     if (hit.length === 0) return rounds;
-    hit.forEach((s) => unopened.delete(s.switch!));
-    rounds.push(hit.map((s) => -laneOf(s)));
+    hit.forEach((s) => {
+      unopened.delete(s.switch!);
+      rounds.set(s.switch!, round);
+    });
   }
 }
 
@@ -108,11 +113,17 @@ describe("frosted fork", () => {
     }
   });
 
-  test("the lanes take turns, each opening the other's way once its own is open", () => {
-    const rounds = lanesOpenedByRound();
-    expect(rounds).toHaveLength(forkSwitches.length);
-    rounds.forEach((lanes) => expect(lanes).toHaveLength(1));
-    rounds.slice(1).forEach(([lane], k) => expect(lane).toBe(-rounds[k][0]));
+  test("the lead swaps sides each stage: right over the first gap, left up the stairs, right over the last gap", () => {
+    const rounds = roundsSwitchesAreHit();
+    expect(rounds.size).toBe(forkSwitches.length);
+    [RIGHT, LEFT, RIGHT].forEach((leader, stage) => {
+      const [first, second] = [...rounds]
+        .filter(([number]) => stageOf(number) === stage)
+        .sort(([, a], [, b]) => a - b);
+      expect(laneOf(outlinesOf(first[0])[0])).toBe(leader);
+      expect(laneOf(outlinesOf(second[0])[0])).toBe(-leader);
+      expect(second[1]).toBeGreaterThan(first[1]);
+    });
   });
 
   test("the lanes' step up is too high to jump without its crates", () => {
