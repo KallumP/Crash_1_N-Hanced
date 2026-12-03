@@ -1,5 +1,5 @@
 [
-  {"kind": "spawn", "at": [-1.602, 84.44, 1.5]},
+  {"kind": "spawn", "at": [-1, 2, 0]},
 
   {"kind": "box", "type": "switch", "switch": 1, "at": [-7.2, 105, 1.5]},
   {"kind": "box", "type": "switch", "switch": 3, "at": [-7.2, 146, 4.5]},
