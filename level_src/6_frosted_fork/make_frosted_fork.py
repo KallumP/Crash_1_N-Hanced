@@ -19,6 +19,8 @@ TEXTURE_METRES = 2.6  # a texture's size on a face, as the builder repeats it
 BANK_INNER = 10.5
 BANK_OUTER = 14.0
 LEVEL_START = -4.0
+START_Y = 2.0
+START_PILLARS = (-1.0, 1.0)  # under the spawn and the second player, beside it
 LEVEL_END = 246.0
 LANE_INNER = 3.5   # the fork's channel is 7 m of water, too far to jump
 LANE_OUTER = 8.5
@@ -237,8 +239,11 @@ def lerp(a, b, t):
 
 # the route, start to end
 def route():
-    # the start camp, narrowing to the frozen lake
-    run(LEVEL_START, 16, lambda y: -lerp(6, 3.5, (y - 12) / 4), lambda y: lerp(6, 3.5, (y - 12) / 4), 0.0, caps=(False, True))
+    # the start: a snowy pillar for each player (the second starts 2 m right
+    # of the first), then a jump to the camp, narrowing to the frozen lake
+    for k, x in enumerate(START_PILLARS):
+        floe(x, START_Y, 0.8, 0.0, top="snow", seed=60 + k)
+    run(START_Y + 2.6, 16, lambda y: -lerp(6, 3.5, (y - 12) / 4), lambda y: lerp(6, 3.5, (y - 12) / 4), 0.0)
     # the frozen lake: floes 2 m apart at most
     for k, (x, y) in enumerate(((-1.0, 19.2), (1.0, 23.2), (-1.0, 27.2), (1.0, 31.2))):
         floe(x, y, 1.4, -0.2, seed=10 + k)
