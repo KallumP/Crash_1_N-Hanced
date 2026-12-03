@@ -243,6 +243,23 @@ describe("frosted fork", () => {
     expect(aboveWater).toEqual([]);
   });
 
+  test("every floor's end over the water is ragged, not a straight cut", () => {
+    // where floors end over the water in make_frosted_fork.py: the start shore,
+    // the lake's far shore and its end, the checkpoint plateau, the fork's gaps,
+    // the falls' top and the end shore
+    const ENDS = [16, 34.5, 64, 84, 114, 119.2, 160, 165.2, 204, 221];
+    const BANK_INNER = 10.5; // BANK_INNER in make_frosted_fork.py
+    const straightCuts = ENDS.filter((end) =>
+      mapTriangles().some((corners) => {
+        const xs = corners.map(([x]) => x);
+        const facesAlong = Math.abs(unitNormal(corners)[1]) > 0.9 && Math.abs(unitNormal(corners)[2]) < 0.1;
+        const nearEnd = corners.every(([x, y]) => Math.abs(y - end) <= 1 && Math.abs(x) < BANK_INNER - 1);
+        return facesAlong && nearEnd && Math.max(...xs) - Math.min(...xs) > 0.5;
+      }),
+    );
+    expect(straightCuts).toEqual([]);
+  });
+
   test("every flat top faces up, for the builder keeps no face that faces down", () => {
     const facingDown = mapTriangles().filter(
       (corners) => corners.every(([, , z]) => z === corners[0][2]) && unitNormal(corners)[2] < 0,
