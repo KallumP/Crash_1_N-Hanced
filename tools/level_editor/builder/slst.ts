@@ -130,8 +130,9 @@ function listAt(
 // those within the farthest reach that fits.
 //
 // the game draws a list in order with no depth test (SwTransformAndShadeWorlds
-// in src/pc/gfx/soft.c), so each is farthest first by the polygons' middle z
-// (worldZmid, laid out like worldZmax; their largest z if not given).
+// in src/pc/gfx/soft.c), so each is farthest first by the polygons' middles
+// (worldZmid, laid out like worldZmax; their largest z if not given), which
+// zoneSlst takes along the camera's view.
 //
 // LevelUpdate copies item 0 at the first point and item N (one past the last
 // point) at the last, so those are full lists; between them, item k is the
@@ -246,11 +247,13 @@ function polygonPlaces({ vertices, polygons, zOffset }: ListedMesh, lookDown: nu
   })));
 }
 
-// each mesh's polygons' middle z, to draw them farthest first
-function polygonMiddles({ vertices, polygons, zOffset }: ListedMesh): number[] {
+// each mesh's polygons' middles along the view, to draw them farthest first:
+// looking down, what's lower is further along it, as a wall's foot is beyond its top
+function polygonMiddles({ vertices, polygons, zOffset }: ListedMesh, lookDown: number): number[] {
   return polygons.map(({ corners }) => {
-    const [a, b, c] = corners.map((index) => vertices[index].at[2]);
-    return (a + b + c) / 3 + zOffset;
+    const points = corners.map((index) => vertices[index].at);
+    const middle = (axis: number) => points.reduce((sum, point) => sum + point[axis], 0) / points.length;
+    return backAlongView(middle(2) + zOffset, middle(1), lookDown);
   });
 }
 
@@ -282,5 +285,5 @@ export function zoneSlst(listed: ListedMesh[], cameras: Vec3[], step: number, lo
   const worldPlaces = listed.map((mesh) => polygonPlaces(mesh, lookDown));
   const viewStep = step * Math.cos(lookDown);
   const sideView = sideViewOf(listed, cameras, lookDown, isSideView);
-  return slstEntry(worldPlaces, cameraPlaces(cameras, lookDown), viewStep, SLST_NEAR, listed.map(polygonMiddles), sideView);
+  return slstEntry(worldPlaces, cameraPlaces(cameras, lookDown), viewStep, SLST_NEAR, listed.map((mesh) => polygonMiddles(mesh, lookDown)), sideView);
 }
