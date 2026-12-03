@@ -70,7 +70,6 @@ extern int CoopMaySaveLevelState(gool_object *obj);
 extern void CoopCameraReset(coop_camera *camera);
 extern vec CoopCameraStep(coop_camera *camera, gool_object *followed);
 extern vec CoopCameraAim(coop_camera *camera, vec *camera_trans);
-extern int32_t CoopCameraAcross(vec *aim, int16_t path_direction_x);
 extern int32_t CoopFramedX(vec *aim, vec *camera_trans);
 extern int CoopPlayerTwoJoins(int two_players, int on_title, int in_demo);
 extern int CoopLevelShowsOutfits(int lid);
