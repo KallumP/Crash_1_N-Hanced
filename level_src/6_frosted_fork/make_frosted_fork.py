@@ -11,7 +11,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 NAME = "frosted_fork"
 
 WATER_Z = -1.2   # the icy water, a pit
-FLOOR_BOTTOM = -1.6   # just under the water: deeper is more faces, never seen
+# where walls end: at the water, not under it. the sort list orders faces only by
+# their middle along the route, so a wall going under could be drawn after the
+# water in front of it and show through in teeth
+FLOOR_BOTTOM = WATER_Z
 TEXTURE_METRES = 2.6  # a texture's size on a face, as the builder repeats it
 BANK_INNER = 10.5
 BANK_OUTER = 14.0
@@ -158,7 +161,7 @@ def pine(x, y, z, height, seed):
 
 
 def boulder(x, y, z, size, seed):
-    floe(x, y, size, z + size * 0.7, top="snow", side="rock", bottom=z - 1.5, sides=7, wobble=0.25, seed=seed)
+    floe(x, y, size, z + size * 0.7, top="snow", side="rock", bottom=max(z - 1.5, WATER_Z), sides=7, wobble=0.25, seed=seed)
 
 
 def wave(y, seed, amount=0.6):
