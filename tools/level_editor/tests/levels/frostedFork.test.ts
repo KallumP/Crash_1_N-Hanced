@@ -234,6 +234,15 @@ describe("frosted fork", () => {
     expect(Math.max(...lengths)).toBeLessThanOrEqual(PIECE);
   });
 
+  test("the inlet between the shore and the checkpoint plateau is open water, for lily pads", () => {
+    const INLET = [64, 84]; // the shore's end and the plateau's start in make_frosted_fork.py
+    const BANK_INNER = 10.5; // BANK_INNER in make_frosted_fork.py
+    const aboveWater = mapTriangles().filter((corners) =>
+      corners.every(([x, y, z]) => y > INLET[0] && y < INLET[1] && Math.abs(x) < BANK_INNER && z > WATER_Z),
+    );
+    expect(aboveWater).toEqual([]);
+  });
+
   test("no box is stuck in the ice or in another box", () => {
     expect([...overlappingBoxes(objects, SCALE, mapTriangles())]).toEqual([]);
   });
