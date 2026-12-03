@@ -238,16 +238,6 @@ def lerp(a, b, t):
     return a + (b - a) * max(0.0, min(1.0, t))
 
 
-# the route, start to end
-def route():
-    # the start: a snowy pillar for each player (the second starts 2 m right
-    # of the first), then a jump to the camp, narrowing to the frozen lake
-    for k, x in enumerate(START_PILLARS):
-        floe(x, START_Y, 0.8, 0.0, top="snow", seed=60 + k)
-    camp_front(CAMP_BACK)
-    run(CAMP_BACK, 16, lambda y: -lerp(6, 3.5, (y - 12) / 4), lambda y: lerp(6, 3.5, (y - 12) / 4), 0.0, caps=(False, True))
-
-
 # where the start camp's front is along the route, at x across: worn ragged,
 # a jump from the pillars in the middle and further back towards the sides
 def camp_front_y(x):
@@ -272,6 +262,17 @@ def camp_front(y_back):
         MESH.face("terrain", "snow", [front[0], corner_b, corner_a])
     quad("terrain", "ice", (left, y_back, 0.0), (left, y_back, FLOOR_BOTTOM), (left, camp_front_y(left), FLOOR_BOTTOM), (left, camp_front_y(left), 0.0))
     quad("terrain", "ice", (right, camp_front_y(right), 0.0), (right, camp_front_y(right), FLOOR_BOTTOM), (right, y_back, FLOOR_BOTTOM), (right, y_back, 0.0))
+
+
+# the route, start to end
+def route():
+    # the start: a snowy pillar for each player (the second starts 2 m right
+    # of the first), then a jump to the camp, narrowing to the frozen lake
+    for k, x in enumerate(START_PILLARS):
+        floe(x, START_Y, 0.8, 0.0, top="snow", seed=60 + k)
+    camp_front(CAMP_BACK)
+    run(CAMP_BACK, 16, lambda y: -lerp(6, 3.5, (y - 12) / 4), lambda y: lerp(6, 3.5, (y - 12) / 4), 0.0, caps=(False, True))
+
     # the frozen lake: floes 2 m apart at most
     for k, (x, y) in enumerate(((-1.0, 19.2), (1.0, 23.2), (-1.0, 27.2), (1.0, 31.2))):
         floe(x, y, 1.4, -0.2, seed=10 + k)
