@@ -199,6 +199,17 @@ describe("frosted fork", () => {
     expect(standsOn(x, y + 3)).toBe(true);
   });
 
+  test("the start shore's front, jumped onto from the pillars, is ragged, not a straight cut", () => {
+    const frontWalls = mapTriangles().filter((corners) => {
+      const [, along, up] = unitNormal(corners);
+      const [x, y] = [0, 1].map((axis) => corners.reduce((sum, corner) => sum + corner[axis], 0) / 3);
+      return Math.abs(up) < 0.5 && along < -0.5 && Math.abs(x) < 5 && y > 3.5 && y < 6;
+    });
+    const tops = frontWalls.flat().filter(([, , z]) => z === 0);
+    const ys = tops.map(([, y]) => y);
+    expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThanOrEqual(0.5);
+  });
+
   test("no box is stuck in the ice or in another box", () => {
     expect([...overlappingBoxes(objects, SCALE, mapTriangles())]).toEqual([]);
   });
