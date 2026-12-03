@@ -254,14 +254,22 @@ def camp_front_y(x):
     return 4.35 + 0.3 * math.sin(1.4 * x + 0.6) + 0.18 * math.sin(3.1 * x + 2.0) + 0.6 * (x / 6) ** 2
 
 
-# the start camp's ragged front, up to y_back, where its run goes on from
+# the start camp's ragged front, up to y_back, where its run goes on from. its
+# snow fans onto the corners the run's first row has there (as strip lays them
+# out), so they meet corner to corner, with no cracks between
 def camp_front(y_back):
     left, right = ragged(-6, y_back), ragged(6, y_back)
-    xs = steps(left, right, 0.4)
-    for xa, xb in zip(xs, xs[1:]):
-        ya, yb = camp_front_y(xa), camp_front_y(xb)
-        quad("terrain", "snow", (xa, ya, 0.0), (xb, yb, 0.0), (xb, y_back, 0.0), (xa, y_back, 0.0))
-        quad("terrain", "ice", (xa, ya, 0.0), (xa, ya, FLOOR_BOTTOM), (xb, yb, FLOOR_BOTTOM), (xb, yb, 0.0))
+    next_left, next_right = ragged(-6, y_back + 1), ragged(6, y_back + 1)
+    across = steps(0, 1, 3.0 / max(right - left, next_right - next_left))
+    backs = [left + (right - left) * u for u in across]
+    for back_a, back_b in zip(backs, backs[1:]):
+        xs = steps(back_a, back_b, 0.4)
+        front = [(x, camp_front_y(x), 0.0) for x in xs]
+        corner_a, corner_b = (back_a, y_back, 0.0), (back_b, y_back, 0.0)
+        for fa, fb in zip(front, front[1:]):
+            MESH.face("terrain", "snow", [fa, fb, corner_b])
+            quad("terrain", "ice", fa, (fa[0], fa[1], FLOOR_BOTTOM), (fb[0], fb[1], FLOOR_BOTTOM), fb)
+        MESH.face("terrain", "snow", [front[0], corner_b, corner_a])
     quad("terrain", "ice", (left, y_back, 0.0), (left, y_back, FLOOR_BOTTOM), (left, camp_front_y(left), FLOOR_BOTTOM), (left, camp_front_y(left), 0.0))
     quad("terrain", "ice", (right, camp_front_y(right), 0.0), (right, camp_front_y(right), FLOOR_BOTTOM), (right, y_back, FLOOR_BOTTOM), (right, y_back, 0.0))
     # the frozen lake: floes 2 m apart at most
