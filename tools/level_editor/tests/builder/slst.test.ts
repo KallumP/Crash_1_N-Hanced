@@ -199,6 +199,15 @@ describe("sort lists", () => {
     expect(slstWords(zoneSlst(meshes, cameras, 128, (54 * Math.PI) / 180).items[0]).words).toEqual([polyId(0, 0)]);
   });
 
+  test("a camera looking down draws a floor first, before a raised top just beyond it along the route", () => {
+    // the top 800 up with its middle at z 990, the floor at its foot with its middle at z 1010:
+    // looking down 45 degrees, the floor is further along the view
+    const top = triangleMesh([[0, 800, 960], [800, 800, 1000], [0, 800, 1010]]);
+    const floor = triangleMesh([[0, 0, 1000], [800, 0, 1010], [0, 0, 1020]]);
+    const items = zoneSlst([top, floor], [[0, 3000, 4000]], 128, Math.PI / 4).items;
+    expect(slstWords(items[0]).words).toEqual([polyId(1, 0), polyId(0, 0)]);
+  });
+
   test("a camera looking down leaves out what is above and behind it", () => {
     const items = zoneSlst([triangleMesh([[0, 2400, 3200], [800, 2400, 3200], [0, 2400, 3500]])], [[0, 1930, 3000]], 128, (54 * Math.PI) / 180).items;
     expect(slstWords(items[0]).words).toEqual([]);
