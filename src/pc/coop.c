@@ -238,7 +238,19 @@ vec CoopSpawnBeside(vec one, int (*has_floor)(vec *trans)) {
   return one; /* unchecked: he's standing on it */
 }
 
+static int WithinABox(int32_t a, int32_t b) {
+  return abs(a - b) < COOP_SPOT_REACH;
+}
+
 const coop_spawn_spot *CoopSpawnSpot(const coop_spawn_spot *spots, int count, int lid, vec one) {
+  int idx;
+
+  for (idx=0;idx<count;idx++) {
+    if (spots[idx].lid != lid) { continue; }
+    if (WithinABox(one.x, spots[idx].one.x) && WithinABox(one.y, spots[idx].one.y)
+      && WithinABox(one.z, spots[idx].one.z))
+      return &spots[idx];
+  }
   return 0;
 }
 
