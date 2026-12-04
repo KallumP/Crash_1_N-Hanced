@@ -97,11 +97,12 @@ const NUMBER_SLIDERS: Record<NumberSetting, { label: string; step: number }> = {
 const NODE_AXES = ["x", "y", "z"] as const; // a path node can go anywhere, up and down too // z is the floor's height under the object, set by placing, dragging and Drop to floor
 const TURNS = ["0", "90", "180", "270"] as const; // degrees, the turns the build does
 
-export default function PropertiesPanel({ state, warnings, pathWarnings, outlineWarnings, scale, triangles, dispatch, levelCfg, levelName, songs, onLevelCfg }: {
+export default function PropertiesPanel({ state, warnings, pathWarnings, outlineWarnings, startWarnings, scale, triangles, dispatch, levelCfg, levelName, songs, onLevelCfg }: {
   state: EditorState;
   warnings: Set<number>;
   pathWarnings: Set<number>; // the path enemies whose paths leave the floor or run through a wall
   outlineWarnings: Set<number>; // the outlines whose switch isn't in the level
+  startWarnings: Set<number>; // the spawn and checkpoints where player 2 would start in a wall, or behind one
   scale: number;
   triangles: Triangle[]; // the level's, for dropping a box to the floor
   dispatch: (action: EditorAction) => void;
@@ -534,6 +535,7 @@ export default function PropertiesPanel({ state, warnings, pathWarnings, outline
           {warnings.has(index) && renderOverlapNote()}
           {outlineWarnings.has(index) && <p className="error">There's no switch {object.outline} in the level: pick another, or the level won't build.</p>}
           {pathWarnings.has(index) && <p className="warning">This path leaves the floor or runs through a wall.</p>}
+          {startWarnings.has(index) && <p className="warning">In two-player, player 2 starts in a wall here, or behind one: leave two boxes of floor clear to the right.</p>}
           <button className="delete" onClick={() => dispatch({ type: "remove", index })}>Delete</button>
         </>
       ) : (

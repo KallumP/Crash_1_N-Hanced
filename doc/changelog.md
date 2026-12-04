@@ -2,6 +2,10 @@
 
 ## 2026-12-04
 
+### Added
+
+- the level editor outlines the spawn or a checkpoint in red when player 2 would start in a wall, or behind one
+
 ### Fixed
 
 - in two-player, player 2 no longer starts or respawns stuck in the scenery at some base level starts and checkpoints, or on top of player 1 where there is room beside him
