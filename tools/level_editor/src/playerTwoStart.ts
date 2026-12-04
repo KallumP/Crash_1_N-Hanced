@@ -15,7 +15,7 @@ const FLOOR_BELOW = 1 / 3;
 // in boxes: the space player 2 takes up over his floor, and the height between
 // the players that's checked for a wall, clear of any step he could walk up
 const BODY_HALF_WIDTH = 0.25;
-const BODY_BOTTOM = 0.1;
+const BODY_BOTTOM = 0.4;
 const BODY_TOP = 1;
 const WAY_BOTTOM = 0.7;
 const WAY_HALF_WIDTH = 0.05;
