@@ -70,6 +70,10 @@ gool_object *CoopPlayersOwn(gool_object *obj, gool_object *stored) {
   return own ? own : stored;
 }
 
+int CoopKeepsLight(gool_object *holder, gool_object *writer, uint32_t value) {
+  return 0;
+}
+
 int CoopAddZone(entry **zones, int count, entry *zone) {
   int idx;
 
