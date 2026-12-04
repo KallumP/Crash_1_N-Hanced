@@ -1,6 +1,6 @@
 // c1x_tools check-level-updates: the levels downloaded from mod.io whose file
 // there has changed since, one line each for the launcher's Levels tab to read
-import { readdirSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { isProblem, type Answer } from "../scripts/answer";
 import { listOnlineLevelsById, type OnlineLevel } from "../scripts/modio";
@@ -17,6 +17,9 @@ interface DownloadedLevel extends ModioNote {
 // the levels in level_src/ (root) whose note says the mod.io level and file
 // they're from (one downloaded before notes kept its file can't be compared)
 function downloadedLevels(root: string): DownloadedLevel[] {
+  if (!existsSync(root)) {
+    return [];
+  }
   const folders = readdirSync(root, { withFileTypes: true }).filter((entry) => entry.isDirectory());
   return folders.flatMap(({ name }) => {
     const note = readModioNote(join(root, name));
