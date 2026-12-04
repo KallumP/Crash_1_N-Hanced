@@ -5,6 +5,7 @@
 ### Fixed
 
 - in two-player, player 2 no longer starts stuck in a wall, a boulder or the scenery at the start of Boulders, Lights Out, Dr. N. Brio, The Lab and Stormy Ascent, and at a checkpoint in Jungle Rollers, Boulder Dash and Cortex Power
+- in two-player, player 2 no longer respawns stuck in the scenery at two of Sunset Vista's checkpoints
 
 ## 2026-12-03
 
