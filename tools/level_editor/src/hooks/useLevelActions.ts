@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { bootLevel, buildLevel, type LevelInfo } from "../api";
-import { bootedStatus, statusAfterEdit } from "../actionStatus";
+import { bootedStatus, statusThatHolds } from "../actionStatus";
 import { buildWarnings, builtText } from "../buildOutput";
 import { errorMessage } from "../errorMessage";
 
@@ -8,7 +8,7 @@ export interface ActionStatus {
   text: string;
   detail?: string; // the build's whole output, shown on hover
   failed?: boolean;
-  booted?: boolean; // says what the game's CUSTOM LEVEL starts
+  booted?: boolean; // true for the note on what the game's CUSTOM LEVEL starts
 }
 
 const lastLine = (output: string) => output.trim().split(/\r?\n/).pop() ?? "";
@@ -23,11 +23,10 @@ export function useLevelActions(level: LevelInfo | null, unsaved: boolean, save:
     setStatus(null);
     setWarnings([]);
   }, [level]);
+  // also on a status change, as a level edited while it builds is already unsaved when the note comes
   useEffect(() => {
-    if (unsaved) {
-      setStatus(statusAfterEdit);
-    }
-  }, [unsaved]);
+    setStatus((shown) => statusThatHolds(shown, unsaved));
+  }, [unsaved, status]);
 
   // saves first, as the build reads objects.json; whether it saved
   const saveFirst = async (): Promise<boolean> => {

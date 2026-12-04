@@ -5,11 +5,7 @@ export function bootedStatus(name: string): ActionStatus {
   return { text: `CUSTOM LEVEL on the game's title screen starts ${name}`, booted: true };
 }
 
-// the status once the level has changes: the boot text no longer says what the game would start
-export function statusAfterEdit(status: ActionStatus | null): ActionStatus | null {
-  return status?.booted ? null : status;
-}
-
+// the status, unless the level's unsaved changes make it out of date
 export function statusThatHolds(status: ActionStatus | null, unsaved: boolean): ActionStatus | null {
-  return status;
+  return unsaved && status?.booted ? null : status;
 }
