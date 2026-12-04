@@ -38,8 +38,9 @@ entry *CoopOwnZone(gool_object *obj) {
   return obj->zone;
 }
 
+/* a player isn't unloaded with the zone the camera leaves behind while the other plays on */
 int CoopStaysLoaded(gool_object *obj) {
-  return 0;
+  return CoopIsPlayer(obj) && CoopPlayerInPlay(COOP_PLAYER_TWO);
 }
 
 int CoopAddZone(entry **zones, int count, entry *zone) {
