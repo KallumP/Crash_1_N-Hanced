@@ -2261,6 +2261,22 @@ G_TRANS_GOPB(obj,ins,b)
                : obj->regs[a])
 
 
+static int GoolGlobalIndex(void *global) {
+  return (uint32_t*)global - (uint32_t*)&globals;
+}
+
+/* in co-op, the mask the game keeps is the one of the player obj acts for */
+static uint32_t GoolReadGlobal(gool_object *obj, int idx) {
+  if (idx == GoolGlobalIndex(&doctor))
+    return (uint32_t)CoopPlayersOwn(obj, doctor);
+  return ((uint32_t*)&globals)[idx];
+}
+
+static void GoolWriteGlobal(gool_object *obj, int idx, uint32_t value) {
+  if (idx == GoolGlobalIndex(&light_src_obj) && CoopKeepsLight(light_src_obj, obj, value)) { return; }
+  ((uint32_t*)&globals)[idx] = value;
+}
+
 /* whether obj is a native (The Great Gate's SheNC) in a custom level */
 static int GoolObjectIsCustomLevelNative(gool_object *obj) {
   static eid_t native_eid = 0;
@@ -2524,11 +2540,11 @@ static int GoolObjectInterpretCode(gool_object *obj, uint32_t flags, gool_state_
       break;
     case 0x1F:
       G_TRANS_GOP(obj,instruction,b);
-      GoolObjectPush(obj,((uint32_t*)&globals)[b>>8]);
+      GoolObjectPush(obj,GoolReadGlobal(obj,b>>8));
       break;
     case 0x20:
       G_TRANS_GOPS(obj,instruction,a,b);
-      ((uint32_t*)&globals)[b>>8]=a;
+      GoolWriteGlobal(obj,b>>8,a);
       break;
     case 0x21: {
       int32_t ang_dist;
