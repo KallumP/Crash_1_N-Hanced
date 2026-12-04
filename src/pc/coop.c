@@ -70,8 +70,11 @@ gool_object *CoopPlayersOwn(gool_object *obj, gool_object *stored) {
   return own ? own : stored;
 }
 
+/* each player's mask turns the dark levels' one light off every frame it is unlit,
+   so in co-op only the mask holding the light may turn it off */
 int CoopKeepsLight(gool_object *holder, gool_object *writer, uint32_t value) {
-  return 0;
+  if (value || !holder || writer == holder || !CoopPlayerInPlay(COOP_PLAYER_TWO)) { return 0; }
+  return CoopIsPlayer(holder->parent) && CoopIsPlayer(writer->parent);
 }
 
 int CoopAddZone(entry **zones, int count, entry *zone) {
