@@ -20,6 +20,19 @@
 #define COOP_FRAME_REACH_PERCENT 60  /* the follow camera frames across from its aim at most this share of its distance
                                         from it, so the player it follows stays well inside the screen */
 
+/*
+ * where player two starts at a spawn where beside player one is a wall or the
+ * like: in that level, when player one spawns within a box of one, two starts at
+ * one plus two
+ */
+#define COOP_SPOT_REACH 0x19000
+
+typedef struct {
+  int lid;
+  vec one; /* where player one spawns */
+  vec two; /* player two's offset from him */
+} coop_spawn_spot;
+
 typedef struct {
   gool_object *followed; /* 0 with no one to ease from; never read through: his slot may be freed */
   vec aim;
@@ -76,7 +89,10 @@ extern int CoopLevelShowsOutfits(int lid);
 extern int CoopPlayerTwoCarries(int two_players, int lid, int in_demo);
 extern pad CoopRidePad(pad rider, pad carrier);
 extern vec CoopSpawnBeside(vec one, int (*has_floor)(vec *trans));
+extern const coop_spawn_spot *CoopSpawnSpot(const coop_spawn_spot *spots, int count, int lid, vec one);
+extern vec CoopSpawnTwo(const coop_spawn_spot *spots, int count, int lid, vec one, int (*has_floor)(vec *trans));
 extern int CoopFloorBelow(vec *trans);
+extern vec CoopSpawnTwoBeside(vec one);
 extern const crash_outfit *CoopOutfitOf(int player_idx);
 extern const crash_outfit *CoopPlayerOutfit(gool_object *obj);
 extern int CoopIsCarried(gool_object *obj);
