@@ -23,7 +23,7 @@ Everything else is quick to set up again in the launcher.
 
 If you're offline, or the update server doesn't answer, it can't check, so the update button won't show. It checks again the next time the launcher opens.
 
-Besides this check, the launcher only goes online for mod.io's levels, when you open the Levels tab, search or download one, and when you install a release.
+Besides this check, the launcher only goes online for mod.io's levels, when you open the Levels tab (to list them and check your downloaded levels for updates), search or download one, and when you install a release.
 
 ## Game
 
@@ -68,6 +68,7 @@ The Levels tab lists the custom levels (see [Custom levels](custom_levels.md)). 
 Beside each level is whether it's built. It says `out of date` when a file in its source folder was saved after it was built (its `.blend` doesn't count: export the `.obj` again).
 
 - **Build** builds that level, showing how it went below. Once it's built, it's the **Custom level**. Only one level builds at a time.
+- A downloaded level says `update available` when its maker has uploaded a newer version. Its **Update** button downloads that version and builds it. Any changes you made to the level are lost.
 - **Check again** looks for level sources added, and ones saved, since the launcher opened.
 - **Open levels folder** opens the folder the levels are in, to drop a level into.
 
