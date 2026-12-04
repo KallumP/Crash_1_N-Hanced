@@ -2,8 +2,9 @@
  * the levels tab's levels shared on mod.io: the most downloaded, listed by c1x's
  * tools when the tab first opens, or those with the search box's name in theirs
  * when asked, each with a Download button that downloads it into level_src/
- * and builds it (c1x_tools list-online-levels and download-level, in the
- * background)
+ * and builds it; and the downloaded levels with a newer file there, checked when
+ * the tab first opens and after each download (c1x_tools list-online-levels,
+ * download-level and check-level-updates, in the background)
  */
 #include <SDL2/SDL.h>
 #define CIMGUI_DEFINE_ENUMS_AND_STRUCTS
@@ -11,6 +12,7 @@
 #include "online_levels_section.h"
 #include "command.h"
 #include "levels_section.h"
+#include "level_updates.h"
 #include "online_levels.h"
 #include "paths.h"
 #include "settings_section.h"
@@ -25,11 +27,14 @@
 
 static background_command level_list;     /* c1x_tools list-online-levels */
 static background_command level_download; /* c1x_tools download-level */
+static background_command update_check;   /* c1x_tools check-level-updates */
+static level_updates updates;
 static online_levels found;
 static char search[ONLINE_SEARCH_MAX];   /* what's typed in the search box */
 static char searched[ONLINE_SEARCH_MAX]; /* the search the list was for */
 static int has_listed_top_levels;
 static int download_id; /* the last download's level's mod's id */
+static int has_checked_updates;
 static char download_name[ONLINE_LEVEL_TEXT_MAX];
 static char problem[COMMAND_MAX + 32]; /* why a list or download couldn't start, or "" */
 
@@ -65,10 +70,10 @@ static int StartDownloadOf(const char *repo, int id) {
     sizeof(problem));
 }
 
-static void StartLevelDownload(const char *repo, int index) {
-  if (!StartDownloadOf(repo, found.ids[index])) { return; }
-  download_id = found.ids[index];
-  SDL_strlcpy(download_name, found.names[index], sizeof(download_name));
+static void StartLevelDownload(const char *repo, int id, const char *name) {
+  if (!StartDownloadOf(repo, id)) { return; }
+  download_id = id;
+  SDL_strlcpy(download_name, name, sizeof(download_name));
 }
 
 /* the last download again, as the player has signed in */
@@ -76,8 +81,27 @@ static void RetryLevelDownload(const char *repo) {
   StartDownloadOf(repo, download_id);
 }
 
+void StartLevelUpdate(const char *repo, int id, const char *title) {
+  StartLevelDownload(repo, id, title);
+}
+
+/* a check that can't start, or can't reach mod.io, flags no level */
+static void StartUpdateCheck(const char *repo) {
+  char command[COMMAND_MAX], unsaid[COMMAND_MAX + 32];
+  int has_command;
+
+  updates.count = 0;
+  has_command = CheckLevelUpdatesCommand(repo, command, sizeof(command));
+  StartToolsCommand(&update_check, repo, has_command, command, unsaid, sizeof(unsaid));
+}
+
+int LevelUpdateIdOf(const char *name) {
+  return LevelUpdateId(&updates, name);
+}
+
 /* the levels the list has found so far; once a download finishes, the level
-   it made is listed with the others, and for boot_level */
+   it made is listed with the others, and for boot_level, and the levels with
+   an update are checked again */
 void UpdateOnlineLevelsSection(const char *repo) {
   int was_listing;
 
@@ -86,9 +110,13 @@ void UpdateOnlineLevelsSection(const char *repo) {
   if (was_listing) {
     FindOnlineLevels(level_list.output, &found);
   }
+  if (UpdateBackgroundCommand(&update_check)) {
+    FindLevelUpdates(update_check.output, &updates);
+  }
   if (UpdateBackgroundCommand(&level_download)) {
     LoadLevelsSection(repo);
     ListSettingsLevels(repo);
+    StartUpdateCheck(repo);
   }
   UpdateSignInSection();
   if (HasJustSignedIn()) { RetryLevelDownload(repo); }
@@ -98,6 +126,11 @@ void StopOnlineLevelsSection(void) {
   StopBackgroundCommand(&level_list);
   StopBackgroundCommand(&level_download);
   StopSignInSection();
+  StopBackgroundCommand(&update_check);
+}
+
+int CanDownloadLevels(const char *repo) {
+  return !IsListingOrDownloading() && CanBuildLevels(repo);
 }
 
 static void DrawOnlineLevelRow(const char *repo, int index, int can_download) {
@@ -111,7 +144,7 @@ static void DrawOnlineLevelRow(const char *repo, int index, int can_download) {
   igPushID_Int(index);
   igBeginDisabled(!can_download);
   if (igButton("Download", (ImVec2){BUTTON_WIDTH, 0})) {
-    StartLevelDownload(repo, index);
+    StartLevelDownload(repo, found.ids[index], found.names[index]);
   }
   igEndDisabled();
   igPopID();
@@ -134,7 +167,7 @@ static void DrawOnlineLevelTable(const char *repo) {
   ImGuiTableFlags flags;
   int can_download, i;
 
-  can_download = !IsListingOrDownloading() && CanBuildLevels(repo);
+  can_download = CanDownloadLevels(repo);
   flags = ImGuiTableFlags_SizingFixedFit;
   if (!igBeginTable("online_levels", 3, flags, (ImVec2){0, 0}, 0)) { return; }
   igTableSetupColumn("name", ImGuiTableColumnFlags_WidthStretch, 0, 0);
@@ -219,8 +252,15 @@ static void ListTopLevelsOnce(const char *repo) {
   StartLevelList(repo, "");
 }
 
+static void CheckUpdatesOnce(const char *repo) {
+  if (has_checked_updates || !AreToolsBuilt(repo)) { return; }
+  has_checked_updates = 1;
+  StartUpdateCheck(repo);
+}
+
 void DrawOnlineLevelsSection(const char *repo) {
   ListTopLevelsOnce(repo);
+  CheckUpdatesOnce(repo);
   DrawHeading("Online levels");
   igTextWrapped("Levels other players have shared. "
     "Browse the top levels or search for one below.");

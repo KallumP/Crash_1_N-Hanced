@@ -17,7 +17,7 @@
 #include "settings_section.h"
 #include "ui.h"
 
-#define STATUS_WIDTH 90.0f
+#define STATUS_WIDTH 120.0f
 
 static custom_levels levels;
 static background_command build;
@@ -63,18 +63,40 @@ static void DrawToolsMissing(const char *repo) {
   igTextWrapped("Build it with make, which needs Node.js (see doc/building.md).");
 }
 
+static void DrawBuildButton(const char *repo, int index, int can_build) {
+  igBeginDisabled(!can_build);
+  if (igButton("Build", (ImVec2){BUTTON_WIDTH, 0})) { StartLevelBuild(repo, levels.names[index]); }
+  igEndDisabled();
+}
+
+/* downloads the newer file of a level from mod.io (id), and builds it */
+static void DrawUpdateButton(const char *repo, int index, int id) {
+  igBeginDisabled(!CanDownloadLevels(repo));
+  if (igButton("Update", (ImVec2){BUTTON_WIDTH, 0})) {
+    StartLevelUpdate(repo, id, levels.titles[index]);
+  }
+  igEndDisabled();
+  DrawTooltip("Download its newer version from mod.io and build it. "
+    "Changes you've made to it are lost.");
+}
+
 static void DrawLevelRow(const char *repo, int index, int can_build) {
+  int update_id;
+
+  update_id = LevelUpdateIdOf(levels.names[index]);
   igTableNextRow(0, 0);
   igTableNextColumn();
   igAlignTextToFramePadding();
   igText("%s", levels.titles[index]);
   igTableNextColumn();
-  igText("%s", CustomLevelStatus(&levels, index));
+  igText("%s", update_id ? "update available" : CustomLevelStatus(&levels, index));
   igTableNextColumn();
   igPushID_Int(index);
-  igBeginDisabled(!can_build);
-  if (igButton("Build", (ImVec2){BUTTON_WIDTH, 0})) { StartLevelBuild(repo, levels.names[index]); }
-  igEndDisabled();
+  if (update_id) {
+    DrawUpdateButton(repo, index, update_id);
+  } else {
+    DrawBuildButton(repo, index, can_build);
+  }
   igPopID();
 }
 
