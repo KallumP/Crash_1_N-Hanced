@@ -74,6 +74,7 @@ extern entry *CoopOwnZone(gool_object *obj);
 extern int CoopStaysLoaded(gool_object *obj);
 extern gool_object *CoopPlayersOwn(gool_object *obj, gool_object *stored);
 extern int CoopKeepsLight(gool_object *holder, gool_object *writer, uint32_t value);
+extern gool_object *CoopLightHolder(gool_object *light, gool_object *kept);
 extern int CoopAddZone(entry **zones, int count, entry *zone);
 extern gool_colors *CoopZoneColors(gool_object *obj, zone_header *header);
 extern int CoopPlayerTweenSlot(int idx);

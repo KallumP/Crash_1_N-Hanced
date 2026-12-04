@@ -77,6 +77,10 @@ int CoopKeepsLight(gool_object *holder, gool_object *writer, uint32_t value) {
   return CoopIsPlayer(holder->parent) && CoopIsPlayer(writer->parent);
 }
 
+gool_object *CoopLightHolder(gool_object *light, gool_object *kept) {
+  return kept;
+}
+
 int CoopAddZone(entry **zones, int count, entry *zone) {
   int idx;
 
