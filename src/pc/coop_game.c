@@ -67,6 +67,7 @@ static const coop_spawn_spot base_spawn_spots[] = {
   { LID_GENERATORROOM, { 818944, 409088, -179200 }, ONE_AND_A_HALF_BOXES_AWAY }, /* start */
   { LID_PINSTRIPE,     { -384512, 3072, 893696 }, ONE_BOX_RIGHT },        /* start */
   { LID_THEHIGHROAD,   { 0, 409600, -6963200 }, TWO_BOXES_RIGHT_ONE_NEARER }, /* start */
+  { LID_SUNSETVISTA,   { 13670400, -21299968, 204544 }, TWO_BOXES_LEFT }, /* checkpoint 49 */
   { LID_SUNSETVISTA,   { 29491200, -21094400, 50944 }, TWO_BOXES_LEFT },  /* checkpoint 91 */
   { LID_SUNSETVISTA,   { 24883200, -15463168, -512256 }, ON_PLAYER_ONE }, /* checkpoint 108 */
 };
