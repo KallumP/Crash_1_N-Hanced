@@ -4,6 +4,10 @@
 extern void LoadLevelsSection(const char *repo);
 extern void UpdateLevelsSection(const char *repo);
 extern void DrawLevelsSection(const char *repo);
+extern void StopLevelsSection(void);
+
+/* asks mod.io which downloaded levels have a newer file, in the background */
+extern void CheckLevelUpdates(const char *repo);
 
 /* building a level, as the boot level dropdown does for one that isn't built */
 extern int IsLevelBuilding(void);

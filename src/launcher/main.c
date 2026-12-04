@@ -182,6 +182,7 @@ int main(int argc, char *argv[]) {
   }
   CloseEditorSection();
   StopNewerRelease();
+  StopLevelsSection();
   StopOnlineLevelsSection();
   CloseLauncherWindow();
   return 0;
