@@ -180,8 +180,20 @@ UTEST(coop, a_spawn_spot_is_found_with_player_one_under_a_box_from_it) {
   ASSERT_TRUE(CoopSpawnSpot(spots, 2, LID_BOULDERS, near) == &spots[0]);
 }
 
-UTEST(coop, no_spawn_spot_is_found_with_player_one_a_box_or_more_from_it) {
+UTEST(coop, no_spawn_spot_is_found_with_player_one_a_box_or_more_from_it_along_z) {
   vec far = { boulders_spot.x, boulders_spot.y, boulders_spot.z + COOP_SPOT_REACH };
+
+  ASSERT_TRUE(CoopSpawnSpot(spots, 2, LID_BOULDERS, far) == 0);
+}
+
+UTEST(coop, no_spawn_spot_is_found_with_player_one_a_box_or_more_from_it_along_x) {
+  vec far = { boulders_spot.x - COOP_SPOT_REACH, boulders_spot.y, boulders_spot.z };
+
+  ASSERT_TRUE(CoopSpawnSpot(spots, 2, LID_BOULDERS, far) == 0);
+}
+
+UTEST(coop, no_spawn_spot_is_found_with_player_one_a_box_or_more_from_it_along_y) {
+  vec far = { boulders_spot.x, boulders_spot.y + COOP_SPOT_REACH, boulders_spot.z };
 
   ASSERT_TRUE(CoopSpawnSpot(spots, 2, LID_BOULDERS, far) == 0);
 }
