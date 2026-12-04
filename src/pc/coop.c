@@ -38,6 +38,10 @@ entry *CoopOwnZone(gool_object *obj) {
   return obj->zone;
 }
 
+int CoopAddZone(entry **zones, int count, entry *zone) {
+  return count;
+}
+
 gool_colors *CoopZoneColors(gool_object *obj, zone_header *header) {
   if (CoopIsPlayer(obj)) { return &header->player_colors; }
   return &header->object_colors;

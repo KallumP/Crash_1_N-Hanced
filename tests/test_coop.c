@@ -1123,3 +1123,16 @@ UTEST(coop, a_player_in_no_zone_has_no_own_zone) {
   slots[COOP_PLAYER_TWO].zone = 0;
   ASSERT_TRUE(0 == CoopOwnZone(&slots[COOP_PLAYER_TWO]));
 }
+
+UTEST(coop, a_new_zone_joins_the_end_of_the_list) {
+  entry zones[2], *list[2] = { &zones[0] };
+
+  ASSERT_EQ(2, CoopAddZone(list, 1, &zones[1]));
+  ASSERT_TRUE(&zones[1] == list[1]);
+}
+
+UTEST(coop, a_zone_already_listed_is_listed_once) {
+  entry zones[2], *list[2] = { &zones[0], &zones[1] };
+
+  ASSERT_EQ(2, CoopAddZone(list, 2, &zones[0]));
+}
