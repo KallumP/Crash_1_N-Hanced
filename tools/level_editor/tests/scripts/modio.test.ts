@@ -244,7 +244,7 @@ const LEVEL_ANSWER = {
   name: "Tide Ruins",
   metadata_blob: "1_tide_ruins",
   submitted_by: { username: "kallum" },
-  modfile: { download: { binary_url: "https://mod.io/files/tide.zip" } },
+  modfile: { id: 52001, download: { binary_url: "https://mod.io/files/tide.zip" } },
 };
 
 describe("listing the levels on mod.io", () => {
@@ -279,7 +279,7 @@ describe("listing the levels on mod.io", () => {
     });
   });
 
-  test("is each level's id, name and author", async () => {
+  test("is each level's id, name, author and file", async () => {
     const { fetchUrl } = standInFetch({ data: [LEVEL_ANSWER] });
     expect(await listOnlineLevels("", fetchUrl)).toEqual([
       {
@@ -287,6 +287,7 @@ describe("listing the levels on mod.io", () => {
         name: "Tide Ruins",
         author: "kallum",
         fileUrl: "https://mod.io/files/tide.zip",
+        fileId: 52001,
       },
     ]);
   });
@@ -315,6 +316,7 @@ describe("a level on mod.io, by its id", () => {
       name: "Tide Ruins",
       author: "kallum",
       fileUrl: "https://mod.io/files/tide.zip",
+      fileId: 52001,
     });
   });
 

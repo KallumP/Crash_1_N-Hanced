@@ -13,6 +13,7 @@ const TIDE_RUINS: OnlineLevel = {
   name: "Tide Ruins",
   author: "kallum",
   fileUrl: "",
+  fileId: 1,
 };
 
 // runs the command for name with stand-in levels (or why there are none); its exit
