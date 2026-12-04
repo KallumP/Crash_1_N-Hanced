@@ -9,3 +9,7 @@ export function bootedStatus(name: string): ActionStatus {
 export function statusThatHolds(status: ActionStatus | null, unsaved: boolean): ActionStatus | null {
   return unsaved && status?.booted ? null : status;
 }
+
+export function builtStatus(name: string, warnings: string[], output: string): ActionStatus {
+  return { text: `${name}${warnings.length}${output}` };
+}
