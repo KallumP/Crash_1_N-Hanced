@@ -4,6 +4,7 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  renameSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -85,6 +86,27 @@ describe("unzipping a level", () => {
       "level.cfg",
       "tide_ruins.obj",
     ]);
+  });
+});
+
+describe("other folders downloaded from the same mod.io level", () => {
+  test("are replaced, as one renamed is the same level", () => {
+    unzipLevel(root, zipOf(TIDE_RUINS), FROM);
+    renameSync(join(root, "1_tide_ruins"), join(root, "tide_renamed"));
+    unzipLevel(root, zipOf(TIDE_RUINS), FROM);
+    expect(readdirSync(root)).toEqual(["1_tide_ruins"]);
+  });
+
+  test("leave a level downloaded from another mod.io level", () => {
+    unzipLevel(root, zipOf(["cave/cave.obj"]), { modId: 1, fileId: 1 });
+    unzipLevel(root, zipOf(TIDE_RUINS), FROM);
+    expect(readdirSync(root).sort()).toEqual(["1_tide_ruins", "cave"]);
+  });
+
+  test("leave a level of the player's own", () => {
+    mkdirSync(join(root, "mine"));
+    unzipLevel(root, zipOf(TIDE_RUINS), FROM);
+    expect(readdirSync(root).sort()).toEqual(["1_tide_ruins", "mine"]);
   });
 });
 
