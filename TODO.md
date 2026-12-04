@@ -40,6 +40,10 @@ time trails
 - Show the relic list somewhere?
 
 Generic
+- frosted fork should be a downloadable level rather than built into the game
+- stuck in boulders. Boot me into every base game level so that i can see where the spawns are. And also boot into every base level's checkpoint as two player. The boulders one should get p2 stuck, but we need to see what others this will happen to. Spawns are happening outside of playable areas still
+- in two player mode, when camera gets too far away from a player they fall out of the game. Very repeatabile, in nsanity, get p2 and p1 to past the first pit, then one of the players walks backwards. the player left behind falls to death. Fix this, both players should load geometry
+- how to make other models work for the hog ride. We already have two crash models working
 - an out of date level should rebuild when clicking play. This should happen at least for the base levels
 - acid rain is still not showing the whole map, second section doesnt show far back
 - play as models from crash 2 and 3, read from the player's own disc images (the launcher extracts them like crash 1's), converted from their model, animation and texture formats into crash 1's at load
