@@ -14,6 +14,8 @@ Editor
 - zone size chooser? Should show error if a zone has too many objects
 - invisible walls
 - death zones
+- custom levels: player 2 starts two boxes right of player 1, so custom_levels.md should say to leave two boxes of floor to the right of the spawn and each checkpoint
+- level editor warning when the spot two boxes right of the spawn or a checkpoint has no floor or is inside scenery
 
 - prisoner hands
 - different textuers for moving platforms? Some are the same code, but select what level the textures come from 
@@ -39,6 +41,7 @@ time trails
 - Show the relic list somewhere?
 
 Generic
+- two player camera needs to bind to the closest player better. Things like jumping triggers it, it should be closest to the point on the floor if possible on front on levels
 - tawna bonus 2 (booted straight into) didnt look like it had an ending, maybe none of the bonus rounds do
 - an out of date level should rebuild when clicking play. This should happen at least for the base levels
 - acid rain is still not showing the whole map, second section doesnt show far back
