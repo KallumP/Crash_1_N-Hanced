@@ -1,21 +1,28 @@
 import { describe, expect, test } from "vitest";
-import { bootedStatus, statusAfterEdit } from "../../src/bootStatus";
+import { bootedStatus, statusThatHolds } from "../../src/actionStatus";
 
-describe("the status after setting a level as the game's custom level", () => {
+describe("the note after setting a level as the game's custom level", () => {
   test("says CUSTOM LEVEL on the title screen starts it", () => {
     expect(bootedStatus("x").text).toBe("CUSTOM LEVEL on the game's title screen starts x");
   });
 
-  test("goes once the level is edited", () => {
-    expect(statusAfterEdit(bootedStatus("x"))).toBeNull();
+  test("goes while the level has unsaved changes", () => {
+    expect(statusThatHolds(bootedStatus("x"), true)).toBeNull();
   });
 
-  test("any other status stays when the level is edited", () => {
-    const built = { text: "Built x" };
-    expect(statusAfterEdit(built)).toBe(built);
+  test("stays while the level is saved", () => {
+    const booted = bootedStatus("x");
+    expect(statusThatHolds(booted, false)).toBe(booted);
+  });
+});
+
+describe("a status the level's changes don't touch", () => {
+  test("stays while the level has unsaved changes", () => {
+    const building = { text: "Building x..." };
+    expect(statusThatHolds(building, true)).toBe(building);
   });
 
-  test("no status stays none when the level is edited", () => {
-    expect(statusAfterEdit(null)).toBeNull();
+  test("with no status, changes leave none", () => {
+    expect(statusThatHolds(null, true)).toBeNull();
   });
 });

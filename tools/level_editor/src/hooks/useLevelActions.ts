@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { bootLevel, buildLevel, type LevelInfo } from "../api";
-import { bootedStatus, statusAfterEdit } from "../bootStatus";
+import { bootedStatus, statusAfterEdit } from "../actionStatus";
 import { buildWarnings, builtText } from "../buildOutput";
 import { errorMessage } from "../errorMessage";
 

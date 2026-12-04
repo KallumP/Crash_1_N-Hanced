@@ -9,3 +9,7 @@ export function bootedStatus(name: string): ActionStatus {
 export function statusAfterEdit(status: ActionStatus | null): ActionStatus | null {
   return status?.booted ? null : status;
 }
+
+export function statusThatHolds(status: ActionStatus | null, unsaved: boolean): ActionStatus | null {
+  return status;
+}
