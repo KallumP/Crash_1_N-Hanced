@@ -112,6 +112,16 @@ describe("checking with no level_src", () => {
 });
 
 describe("what the launcher reads", () => {
+  test("is the line its tests read", async () => {
+    addLevel("1_tide_ruins", JSON.stringify({ modId: 17302, fileId: 1 }));
+    const { said } = await checked([onlineLevel(17302, 2)]);
+    const launcherTest = readFileSync(
+      fileURLToPath(new URL("../../../../tests/test_launcher_level_updates.c", import.meta.url)),
+      "utf8",
+    );
+    expect(launcherTest).toContain(JSON.stringify(`${said[0]}\n`));
+  });
+
   test("starts as the launcher's code says it does", () => {
     const launcherCode = readFileSync(
       fileURLToPath(new URL("../../../../src/launcher/level_updates.c", import.meta.url)),
