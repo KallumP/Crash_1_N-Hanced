@@ -38,6 +38,10 @@ entry *CoopOwnZone(gool_object *obj) {
   return obj->zone;
 }
 
+int CoopStaysLoaded(gool_object *obj) {
+  return 0;
+}
+
 int CoopAddZone(entry **zones, int count, entry *zone) {
   int idx;
 
