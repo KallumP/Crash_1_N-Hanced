@@ -1159,7 +1159,7 @@ UTEST(coop, each_player_stays_loaded_while_both_play) {
     ASSERT_TRUE(CoopStaysLoaded(&slots[idx]));
 }
 
-UTEST(coop, other_objects_unload_with_their_zone) {
+UTEST(coop, other_objects_are_not_kept_loaded) {
   gool_object slots[GOOL_PLAYER_COUNT], other;
   entry zones[GOOL_PLAYER_COUNT];
 
@@ -1167,7 +1167,7 @@ UTEST(coop, other_objects_unload_with_their_zone) {
   ASSERT_FALSE(CoopStaysLoaded(&other));
 }
 
-UTEST(coop, player_one_alone_unloads_with_his_zone) {
+UTEST(coop, player_one_alone_is_not_kept_loaded) {
   gool_object slots[GOOL_PLAYER_COUNT];
   entry zones[GOOL_PLAYER_COUNT];
 
