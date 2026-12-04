@@ -1077,3 +1077,62 @@ UTEST(coop, the_camera_frames_its_aim_while_a_player_dies) {
   slots[COOP_PLAYER_TWO].state_flags |= COOP_DYING_STATE_FLAG;
   ASSERT_EQ(0x14000, CoopFramedX(&aim, &camera));
 }
+
+/* both players in play, each in a zone of their own */
+static void BothPlayInZones(gool_object *slots, entry *zones) {
+  UsePlayerSlots(slots);
+  slots[COOP_PLAYER_ONE].handle.type = 1;
+  slots[COOP_PLAYER_TWO].handle.type = 1;
+  slots[COOP_PLAYER_ONE].zone = &zones[COOP_PLAYER_ONE];
+  slots[COOP_PLAYER_TWO].zone = &zones[COOP_PLAYER_TWO];
+}
+
+UTEST(coop, each_player_stands_in_their_own_zone_while_both_play) {
+  gool_object slots[GOOL_PLAYER_COUNT];
+  entry zones[GOOL_PLAYER_COUNT];
+  int idx;
+
+  BothPlayInZones(slots, zones);
+  for (idx=0;idx<GOOL_PLAYER_COUNT;idx++)
+    ASSERT_TRUE(&zones[idx] == CoopOwnZone(&slots[idx]));
+}
+
+UTEST(coop, other_objects_have_no_own_zone) {
+  gool_object slots[GOOL_PLAYER_COUNT], other;
+  entry zones[GOOL_PLAYER_COUNT];
+
+  BothPlayInZones(slots, zones);
+  other.zone = &zones[COOP_PLAYER_ONE];
+  ASSERT_TRUE(0 == CoopOwnZone(&other));
+}
+
+UTEST(coop, player_one_alone_has_no_own_zone) {
+  gool_object slots[GOOL_PLAYER_COUNT];
+  entry zones[GOOL_PLAYER_COUNT];
+
+  BothPlayInZones(slots, zones);
+  slots[COOP_PLAYER_TWO].handle.type = 0;
+  ASSERT_TRUE(0 == CoopOwnZone(&slots[COOP_PLAYER_ONE]));
+}
+
+UTEST(coop, a_player_in_no_zone_has_no_own_zone) {
+  gool_object slots[GOOL_PLAYER_COUNT];
+  entry zones[GOOL_PLAYER_COUNT];
+
+  BothPlayInZones(slots, zones);
+  slots[COOP_PLAYER_TWO].zone = 0;
+  ASSERT_TRUE(0 == CoopOwnZone(&slots[COOP_PLAYER_TWO]));
+}
+
+UTEST(coop, a_new_zone_joins_the_end_of_the_list) {
+  entry zones[2], *list[2] = { &zones[0] };
+
+  ASSERT_EQ(2, CoopAddZone(list, 1, &zones[1]));
+  ASSERT_TRUE(&zones[1] == list[1]);
+}
+
+UTEST(coop, a_zone_already_listed_is_listed_once) {
+  entry zones[2], *list[2] = { &zones[0], &zones[1] };
+
+  ASSERT_EQ(2, CoopAddZone(list, 2, &zones[0]));
+}

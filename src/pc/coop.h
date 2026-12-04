@@ -70,6 +70,8 @@ extern coop_spinners spun_by;
 extern int CoopPlayerIndex(gool_object *obj);
 extern int CoopIsPlayer(gool_object *obj);
 extern int CoopPlayerInPlay(int idx);
+extern entry *CoopOwnZone(gool_object *obj);
+extern int CoopAddZone(entry **zones, int count, entry *zone);
 extern gool_colors *CoopZoneColors(gool_object *obj, zone_header *header);
 extern int CoopPlayerTweenSlot(int idx);
 extern int CoopObjectPadPort(gool_object *obj);

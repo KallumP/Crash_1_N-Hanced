@@ -32,6 +32,22 @@ int CoopPlayerInPlay(int idx) {
   return players[idx]->handle.type != 0;
 }
 
+/* the zone a player stands in, while both play: the camera's may be too far off to hold his floor */
+entry *CoopOwnZone(gool_object *obj) {
+  if (!CoopIsPlayer(obj) || !CoopPlayerInPlay(COOP_PLAYER_TWO)) { return 0; }
+  return obj->zone;
+}
+
+int CoopAddZone(entry **zones, int count, entry *zone) {
+  int idx;
+
+  for (idx=0;idx<count;idx++) {
+    if (zones[idx] == zone) { return count; }
+  }
+  zones[count] = zone;
+  return count + 1;
+}
+
 gool_colors *CoopZoneColors(gool_object *obj, zone_header *header) {
   if (CoopIsPlayer(obj)) { return &header->player_colors; }
   return &header->object_colors;
