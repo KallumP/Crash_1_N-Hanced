@@ -255,6 +255,13 @@ const coop_spawn_spot *CoopSpawnSpot(const coop_spawn_spot *spots, int count, in
 }
 
 vec CoopSpawnTwo(const coop_spawn_spot *spots, int count, int lid, vec one, int (*has_floor)(vec *trans)) {
+  const coop_spawn_spot *spot;
+
+  spot = CoopSpawnSpot(spots, count, lid, one);
+  if (!spot) { return CoopSpawnBeside(one, has_floor); }
+  one.x += spot->two.x;
+  one.y += spot->two.y;
+  one.z += spot->two.z;
   return one;
 }
 
