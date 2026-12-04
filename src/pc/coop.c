@@ -32,6 +32,10 @@ int CoopPlayerInPlay(int idx) {
   return players[idx]->handle.type != 0;
 }
 
+entry *CoopOwnZone(gool_object *obj) {
+  return 0;
+}
+
 gool_colors *CoopZoneColors(gool_object *obj, zone_header *header) {
   if (CoopIsPlayer(obj)) { return &header->player_colors; }
   return &header->object_colors;
