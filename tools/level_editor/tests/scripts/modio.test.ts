@@ -10,6 +10,7 @@ import {
   listOnlineLevelsById,
   fetchOnlineLevel,
   MODIO_GAME,
+  MODIO_PAGE_MAX,
   LEVELS_WITH_NAME,
   TOP_LEVELS,
   emailSignInCode,
@@ -310,8 +311,22 @@ describe("the levels on mod.io with the ids given", () => {
     expect(Object.fromEntries(url.searchParams)).toEqual({
       api_key: MODIO_GAME.apiKey,
       "id-in": "17302,17400",
-      _limit: "100",
+      _limit: String(MODIO_PAGE_MAX),
     });
+  });
+
+  test("asks for a page of them at a time, as mod.io answers no more", async () => {
+    const ids = Array.from({ length: MODIO_PAGE_MAX + 1 }, (_, i) => i + 1);
+    const { fetchUrl, requests } = standInFetch({ data: [] });
+    await listOnlineLevelsById(ids, fetchUrl);
+    const asked = requests.map((request) => new URL(request.url).searchParams.get("id-in"));
+    expect(asked.map((idIn) => idIn?.split(",").length)).toEqual([MODIO_PAGE_MAX, 1]);
+  });
+
+  test("is the levels of every page", async () => {
+    const ids = Array.from({ length: MODIO_PAGE_MAX + 1 }, (_, i) => i + 1);
+    const { fetchUrl } = standInFetch({ data: [LEVEL_ANSWER] });
+    expect(await listOnlineLevelsById(ids, fetchUrl)).toHaveLength(2);
   });
 
   test("is each level with a file", async () => {

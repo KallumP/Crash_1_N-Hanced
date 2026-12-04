@@ -235,6 +235,7 @@ const publicUrl = (path: string, query: Record<string, string> = {}) =>
 // ONLINE_LEVELS_MAX for as many as it keeps, and a test checks they're the same
 export const TOP_LEVELS = 10;
 export const LEVELS_WITH_NAME = 100;
+export const MODIO_PAGE_MAX = 100;
 
 // the levels with a file to download in mod.io's list of mods
 function levelsIn(answer: Answer<{ data: OnlineModAnswer[] }>): Answer<OnlineLevel[]> {
