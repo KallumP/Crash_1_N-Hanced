@@ -49,6 +49,7 @@ Generic
     - fake crash: crash 2 and 3 (not in crash 1's files)
 - europe support
 - Jaws of Darkness's demo drifts from its recording: Crash dies 5 times in it
+- once a replay finishes and hands back to the keyboard, what is played after is not recorded, so a run cannot be carried on from a replay
 - linux download downloads a windows version...
 
 - sunset vista demo gameplay doesnt playback properly

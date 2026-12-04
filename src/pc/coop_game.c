@@ -40,17 +40,36 @@ int CoopFloorBelow(vec *trans) {
 
 #define TWO_BOXES_LEFT { -0x32000, 0, 0 }
 #define ONE_BOX_LEFT   { -0x19000, 0, 0 } /* where two boxes left is a pit or a ledge */
+#define ON_PLAYER_ONE  { 0, 0, 0 }        /* where there is no room beside him */
+#define ONE_BOX_RIGHT  { 0x19000, 0, 0 }
+#define ONE_AND_A_HALF_BOXES_RIGHT { 0x25800, 0, 0 } /* where two boxes right is a pit or a ledge */
+#define TWO_BOXES_RIGHT_ONE_NEARER { 0x32000, 0, 0x19000 } /* two boxes right, a box towards the camera */
+#define ONE_AND_A_HALF_BOXES_AWAY  { 0, 0, -0x25800 } /* away from the camera */
 
 /* the base levels' spawns where two boxes right of player one is a wall or the like */
 static const coop_spawn_spot base_spawn_spots[] = {
   { LID_JUNGLEROLLERS, { -615168, 2236928, 15666176 }, ONE_BOX_LEFT },   /* checkpoint 46 */
   { LID_BOULDERS,      { 2303744, 9011200, -23501312 }, ONE_BOX_LEFT },   /* start */
+  { LID_BOULDERS,      { 2303232, 6860544, -5172480 }, ONE_BOX_LEFT },    /* checkpoint 59 */
   { LID_BOULDERDASH,   { 2252032, 6861568, -5223168 }, ONE_BOX_LEFT },    /* checkpoint 79 */
+  { LID_BOULDERDASH,   { 2099200, 8293888, -17664768 }, ONE_AND_A_HALF_BOXES_RIGHT }, /* start */
   { LID_CORTEXPOWER,   { 3276032, 1075200, 22527232 }, ONE_BOX_LEFT },    /* checkpoint 84 */
   { LID_LIGHTSOUT,     { 2048000, 1024000, 31948800 }, ONE_BOX_LEFT },   /* start */
   { LID_DRNBRIO,       { 204800, -256, -205568 }, TWO_BOXES_LEFT },        /* start */
   { LID_THELAB,        { 2048000, 1024000, 31948800 }, ONE_BOX_LEFT },   /* start */
   { LID_STORMYASCENT,  { 2560000, -18125568, 101632 }, TWO_BOXES_LEFT },  /* start */
+  { LID_STORMYASCENT,  { 2560000, -6861568, -154368 }, ON_PLAYER_ONE },  /* checkpoint 54 */
+  { LID_STORMYASCENT,  { 21913600, -6963968, -154368 }, ON_PLAYER_ONE }, /* checkpoint 108 */
+  { LID_STORMYASCENT,  { 34611200, -1946368, -154368 }, ON_PLAYER_ONE }, /* checkpoint 66 */
+  { LID_THEGREATGATE,  { 11570944, -12697600, 306944 }, ONE_AND_A_HALF_BOXES_RIGHT }, /* start */
+  { LID_NATIVEFORTRESS, { 11570944, -12697600, 307200 }, ONE_AND_A_HALF_BOXES_RIGHT }, /* start */
+  { LID_ROADTONOWHERE, { 0, 409600, 307200 }, ONE_AND_A_HALF_BOXES_RIGHT },  /* start */
+  { LID_GENERATORROOM, { 818944, 409088, -179200 }, ONE_AND_A_HALF_BOXES_AWAY }, /* start */
+  { LID_PINSTRIPE,     { -384512, 3072, 893696 }, ONE_BOX_RIGHT },        /* start */
+  { LID_THEHIGHROAD,   { 0, 409600, -6963200 }, TWO_BOXES_RIGHT_ONE_NEARER }, /* start */
+  { LID_SUNSETVISTA,   { 13670400, -21299968, 204544 }, TWO_BOXES_LEFT }, /* checkpoint 49 */
+  { LID_SUNSETVISTA,   { 29491200, -21094400, 50944 }, TWO_BOXES_LEFT },  /* checkpoint 91 */
+  { LID_SUNSETVISTA,   { 24883200, -15463168, -512256 }, ON_PLAYER_ONE }, /* checkpoint 108 */
 };
 
 /* where player two starts, with player one spawned at one */
