@@ -77,7 +77,9 @@ int CoopKeepsLight(gool_object *holder, gool_object *writer, uint32_t value) {
   return CoopIsPlayer(holder->parent) && CoopIsPlayer(writer->parent);
 }
 
+/* the game draws the dark levels' light round the one mask it keeps; in co-op round the lit one */
 gool_object *CoopLightHolder(gool_object *light, gool_object *kept) {
+  if (light && CoopPlayerInPlay(COOP_PLAYER_TWO)) { return light; }
   return kept;
 }
 
