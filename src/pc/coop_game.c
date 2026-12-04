@@ -58,6 +58,7 @@ static const coop_spawn_spot base_spawn_spots[] = {
   { LID_STORMYASCENT,  { 34611200, -1946368, -154368 }, ON_PLAYER_ONE }, /* checkpoint 66 */
   { LID_THEGREATGATE,  { 11570944, -12697600, 306944 }, ONE_AND_A_HALF_BOXES_RIGHT }, /* start */
   { LID_NATIVEFORTRESS, { 11570944, -12697600, 307200 }, ONE_AND_A_HALF_BOXES_RIGHT }, /* start */
+  { LID_ROADTONOWHERE, { 0, 409600, 307200 }, ONE_AND_A_HALF_BOXES_RIGHT },  /* start */
   { LID_SUNSETVISTA,   { 29491200, -21094400, 50944 }, TWO_BOXES_LEFT },  /* checkpoint 91 */
   { LID_SUNSETVISTA,   { 24883200, -15463168, -512256 }, ON_PLAYER_ONE }, /* checkpoint 108 */
 };
