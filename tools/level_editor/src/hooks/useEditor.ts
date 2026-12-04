@@ -3,6 +3,7 @@ import { fetchObjects, saveObjects, type LevelInfo } from "../api";
 import { editorReducer, emptyEditor } from "../editor";
 import { formatObjects, parseObjects } from "../objects";
 import { errorMessage } from "../errorMessage";
+import { saveErrorText } from "../saveError";
 
 // the open level's objects as they're edited: read from its objects.json when it
 // opens, and written back on save. unsaved is whether they differ from the file, and isLoaded whether
@@ -52,7 +53,7 @@ export function useEditor(level: LevelInfo | null, onError: (message: string) =>
       setSavedText(text);
       return true;
     } catch (error) {
-      onError(`couldn't save: ${errorMessage(error)}`);
+      onError(saveErrorText("objects.json", error));
       return false;
     }
   };

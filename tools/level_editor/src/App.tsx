@@ -22,6 +22,7 @@ import {
   useTriangles,
   useWarnings,
 } from "./hooks/useWarnings";
+import { errorAfterSave } from "./saveError";
 import "./App.css";
 
 const SELECT: Tool = { kind: "select" };
@@ -49,7 +50,8 @@ export default function App() {
   );
   const [tool, setTool] = useState<Tool>(SELECT);
   const [grid, setGrid] = useState(0);
-  const { save, isSaving } = useSave(editor, levelCfg);
+  const clearSaveError = useCallback(() => setError(errorAfterSave), []);
+  const { save, isSaving } = useSave(editor, levelCfg, clearSaveError);
 
   const [isSharing, setIsSharing] = useState(false);
 

@@ -28,12 +28,16 @@ export function saveButtonText(isSaving: boolean, unsaved: boolean): string {
 }
 
 // saving the level's objects, then its level.cfg, whichever changed
-export function useSave(objects: Savable, levelCfg: Savable) {
+export function useSave(objects: Savable, levelCfg: Savable, onSaved: () => void) {
   const [isSaving, setIsSaving] = useState(false);
   const save = async (): Promise<boolean> => {
     setIsSaving(true);
     try {
-      return await saveChanged([objects, levelCfg]);
+      const saved = await saveChanged([objects, levelCfg]);
+      if (saved) {
+        onSaved();
+      }
+      return saved;
     } finally {
       setIsSaving(false);
     }
