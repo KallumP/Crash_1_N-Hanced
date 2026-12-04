@@ -4,7 +4,7 @@ import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { isProblem, type Answer } from "../scripts/answer";
 import { listOnlineLevelsById, type OnlineLevel } from "../scripts/modio";
-import { readModioNote, type ModioNote } from "./levelUnzip";
+import { readModioNote, type ModioNote } from "./modioNote";
 
 // what's said before each level's line, which the launcher looks for.
 // level_updates.c has the same text, and a test checks the two are the same
@@ -20,7 +20,7 @@ function downloadedLevels(root: string): DownloadedLevel[] {
   const folders = readdirSync(root, { withFileTypes: true }).filter((entry) => entry.isDirectory());
   return folders.flatMap(({ name }) => {
     const note = readModioNote(join(root, name));
-    if (typeof note?.modId !== "number" || typeof note.fileId !== "number") {
+    if (note?.fileId == null) {
       return [];
     }
     return [{ folder: name, modId: note.modId, fileId: note.fileId }];
