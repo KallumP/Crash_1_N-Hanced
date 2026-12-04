@@ -164,6 +164,32 @@ UTEST(coop, player_ones_own_spot_isnt_checked_for_floor) {
   ASSERT_EQ(COOP_BESIDE_DISTANCE / COOP_BESIDE_STEP, floor_checks);
 }
 
+static const coop_spawn_spot spots[] = {
+  { LID_BOULDERS, { 0x100000, 0x200000, 0x300000 }, { -0x32000, 0, 0 } },
+  { LID_THELAB,   { 0x400000, 0x500000, 0x600000 }, { 0, 0, 0x19000 } },
+};
+static const vec boulders_spot = { 0x100000, 0x200000, 0x300000 };
+
+UTEST(coop, a_spawn_spot_is_found_for_its_level_where_player_one_spawns) {
+  ASSERT_TRUE(CoopSpawnSpot(spots, 2, LID_BOULDERS, boulders_spot) == &spots[0]);
+}
+
+UTEST(coop, a_spawn_spot_is_found_with_player_one_under_a_box_from_it) {
+  vec near = { boulders_spot.x + COOP_SPOT_REACH - 1, boulders_spot.y - COOP_SPOT_REACH + 1, boulders_spot.z };
+
+  ASSERT_TRUE(CoopSpawnSpot(spots, 2, LID_BOULDERS, near) == &spots[0]);
+}
+
+UTEST(coop, no_spawn_spot_is_found_with_player_one_a_box_or_more_from_it) {
+  vec far = { boulders_spot.x, boulders_spot.y, boulders_spot.z + COOP_SPOT_REACH };
+
+  ASSERT_TRUE(CoopSpawnSpot(spots, 2, LID_BOULDERS, far) == 0);
+}
+
+UTEST(coop, no_spawn_spot_is_found_at_its_spot_in_another_level) {
+  ASSERT_TRUE(CoopSpawnSpot(spots, 2, LID_BOULDERDASH, boulders_spot) == 0);
+}
+
 UTEST(coop, each_player_slot_has_its_player_index) {
   gool_object slots[GOOL_PLAYER_COUNT];
   int idx;

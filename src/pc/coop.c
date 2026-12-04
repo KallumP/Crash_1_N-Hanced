@@ -238,6 +238,10 @@ vec CoopSpawnBeside(vec one, int (*has_floor)(vec *trans)) {
   return one; /* unchecked: he's standing on it */
 }
 
+const coop_spawn_spot *CoopSpawnSpot(const coop_spawn_spot *spots, int count, int lid, vec one) {
+  return 0;
+}
+
 int CoopOneDiesWhileAnotherPlays(void) {
   int idx, dying, playing;
 
