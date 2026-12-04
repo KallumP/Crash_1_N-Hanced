@@ -43,6 +43,10 @@ int CoopStaysLoaded(gool_object *obj) {
   return CoopIsPlayer(obj) && CoopPlayerInPlay(COOP_PLAYER_TWO);
 }
 
+gool_object *CoopPlayersOwn(gool_object *obj, gool_object *stored) {
+  return 0;
+}
+
 int CoopAddZone(entry **zones, int count, entry *zone) {
   int idx;
 
