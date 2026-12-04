@@ -832,7 +832,7 @@ static void GoolPlayerTwoStandBesideCrash() {
   gool_object *two;
 
   two = players[COOP_PLAYER_TWO];
-  two->trans = CoopSpawnBeside(crash->trans, CoopFloorBelow);
+  two->trans = CoopSpawnTwoBeside(crash->trans);
   two->rot = crash->rot;
   two->target_rot = crash->target_rot;
   two->scale = crash->scale;

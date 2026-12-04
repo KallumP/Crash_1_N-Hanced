@@ -38,6 +38,27 @@ int CoopFloorBelow(vec *trans) {
   return found.floor_nodes_y != NO_FLOOR || found.solid_nodes_y != NO_FLOOR;
 }
 
+#define TWO_BOXES_LEFT { -0x32000, 0, 0 }
+#define ONE_BOX_LEFT   { -0x19000, 0, 0 } /* where two boxes left is a pit or a ledge */
+
+/* the base levels' spawns where two boxes right of player one is a wall or the like */
+static const coop_spawn_spot base_spawn_spots[] = {
+  { LID_JUNGLEROLLERS, { -615168, 2236928, 15666176 }, ONE_BOX_LEFT },   /* checkpoint 46 */
+  { LID_BOULDERS,      { 2303744, 9011200, -23501312 }, ONE_BOX_LEFT },   /* start */
+  { LID_BOULDERDASH,   { 2252032, 6861568, -5223168 }, ONE_BOX_LEFT },    /* checkpoint 79 */
+  { LID_CORTEXPOWER,   { 3276032, 1075200, 22527232 }, ONE_BOX_LEFT },    /* checkpoint 84 */
+  { LID_LIGHTSOUT,     { 2048000, 1024000, 31948800 }, TWO_BOXES_LEFT }, /* start */
+  { LID_DRNBRIO,       { 204800, -256, -205568 }, TWO_BOXES_LEFT },        /* start */
+  { LID_THELAB,        { 2048000, 1024000, 31948800 }, TWO_BOXES_LEFT }, /* start */
+  { LID_STORMYASCENT,  { 2560000, -18125568, 101632 }, TWO_BOXES_LEFT },  /* start */
+};
+
+/* where player two starts, with player one spawned at one */
+vec CoopSpawnTwoBeside(vec one) {
+  return CoopSpawnTwo(base_spawn_spots, sizeof(base_spawn_spots) / sizeof(base_spawn_spots[0]),
+    ns.ldat->lid, one, CoopFloorBelow);
+}
+
 const crash_outfit *CoopOutfitOf(int player_idx) {
   const crash_outfit *outfit;
 
