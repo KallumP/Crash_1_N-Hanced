@@ -40,6 +40,7 @@ int CoopFloorBelow(vec *trans) {
 
 #define TWO_BOXES_LEFT { -0x32000, 0, 0 }
 #define ONE_BOX_LEFT   { -0x19000, 0, 0 } /* where two boxes left is a pit or a ledge */
+#define ON_PLAYER_ONE  { 0, 0, 0 }        /* where there is no room beside him */
 
 /* the base levels' spawns where two boxes right of player one is a wall or the like */
 static const coop_spawn_spot base_spawn_spots[] = {
@@ -51,6 +52,8 @@ static const coop_spawn_spot base_spawn_spots[] = {
   { LID_DRNBRIO,       { 204800, -256, -205568 }, TWO_BOXES_LEFT },        /* start */
   { LID_THELAB,        { 2048000, 1024000, 31948800 }, ONE_BOX_LEFT },   /* start */
   { LID_STORMYASCENT,  { 2560000, -18125568, 101632 }, TWO_BOXES_LEFT },  /* start */
+  { LID_SUNSETVISTA,   { 29491200, -21094400, 50944 }, TWO_BOXES_LEFT },  /* checkpoint 91 */
+  { LID_SUNSETVISTA,   { 24883200, -15463168, -512256 }, ON_PLAYER_ONE }, /* checkpoint 108 */
 };
 
 /* where player two starts, with player one spawned at one */
