@@ -8,8 +8,9 @@ import { isPlainName, tryUnzip, zippedFiles } from "./zipEntries";
 
 // the file in a downloaded level's folder noting the mod.io level it's from
 const MODIO_NOTE = ".modio.json";
-interface ModioNote {
+export interface ModioNote {
   modId: number;
+  fileId: number;
 }
 
 // the one folder all the files are in, or null if they aren't in one
@@ -79,24 +80,23 @@ function unzipProblem(
 function writeLevel(
   folder: string,
   files: Map<string, Uint8Array>,
-  modId: number,
+  note: ModioNote,
 ): void {
   rmSync(folder, { recursive: true, force: true });
   mkdirSync(folder, { recursive: true });
   for (const [file, data] of files) {
     writeFileSync(join(folder, file), data);
   }
-  const note: ModioNote = { modId };
   writeFileSync(join(folder, MODIO_NOTE), JSON.stringify(note));
 }
 
-// unzips zip, downloaded from the mod.io level modId, into level_src/ (root),
-// noting where it's from, and replacing it if it was downloaded from there before;
-// its folder's name
+// unzips zip, downloaded from the mod.io level and file note names, into
+// level_src/ (root), noting where it's from, and replacing it if it was
+// downloaded from there before; its folder's name
 export function unzipLevel(
   root: string,
   zip: Uint8Array,
-  modId: number,
+  note: ModioNote,
 ): Answer<{ name: string }> {
   const unzippedFiles = tryUnzip(zip);
   if (!unzippedFiles) {
@@ -108,10 +108,10 @@ export function unzipLevel(
     return { problem: "The zip doesn't hold one level's folder." };
   }
   const files = levelFiles(entries);
-  const problem = unzipProblem(root, name, files, modId);
+  const problem = unzipProblem(root, name, files, note.modId);
   if (problem) {
     return { problem };
   }
-  writeLevel(join(root, name), files, modId);
+  writeLevel(join(root, name), files, note);
   return { name };
 }

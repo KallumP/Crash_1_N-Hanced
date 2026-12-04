@@ -204,13 +204,14 @@ export interface OnlineLevel {
   name: string;
   author: string;
   fileUrl: string; // its newest zip
+  fileId: number; // its newest zip's id, which changes when a new one is uploaded
 }
 
 type OnlineModAnswer = {
   id: number;
   name: string;
   submitted_by: { username: string };
-  modfile: { download: { binary_url: string } } | null;
+  modfile: { id: number; download: { binary_url: string } } | null;
 };
 
 // the level a mod is, or null if it has no file to download yet
@@ -223,6 +224,7 @@ function onlineLevelOf(mod: OnlineModAnswer): OnlineLevel | null {
     name: mod.name,
     author: mod.submitted_by.username,
     fileUrl: mod.modfile.download.binary_url,
+    fileId: mod.modfile.id,
   };
 }
 
