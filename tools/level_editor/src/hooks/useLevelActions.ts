@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { bootLevel, buildLevel, type LevelInfo } from "../api";
+import { bootedStatus, statusAfterEdit } from "../bootStatus";
 import { buildWarnings, builtText } from "../buildOutput";
 import { errorMessage } from "../errorMessage";
 
@@ -22,6 +23,11 @@ export function useLevelActions(level: LevelInfo | null, unsaved: boolean, save:
     setStatus(null);
     setWarnings([]);
   }, [level]);
+  useEffect(() => {
+    if (unsaved) {
+      setStatus(statusAfterEdit);
+    }
+  }, [unsaved]);
 
   // saves first, as the build reads objects.json; whether it saved
   const saveFirst = async (): Promise<boolean> => {
@@ -74,7 +80,7 @@ export function useLevelActions(level: LevelInfo | null, unsaved: boolean, save:
     setStatus({ text: "Setting it as the game's custom level..." });
     try {
       await bootLevel(level.name);
-      setStatus({ text: `CUSTOM LEVEL on the game's title screen starts ${level.name}` });
+      setStatus(bootedStatus(level.name));
     } catch (error) {
       setStatus({
         text: `Couldn't set boot_level: ${errorMessage(error)}`,
