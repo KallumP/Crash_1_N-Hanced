@@ -43,6 +43,7 @@ int CoopFloorBelow(vec *trans) {
 #define ON_PLAYER_ONE  { 0, 0, 0 }        /* where there is no room beside him */
 #define ONE_BOX_RIGHT  { 0x19000, 0, 0 }
 #define ONE_AND_A_HALF_BOXES_RIGHT { 0x25800, 0, 0 } /* where two boxes right is a pit or a ledge */
+#define TWO_BOXES_RIGHT_ONE_NEARER { 0x32000, 0, 0x19000 } /* two boxes right, a box towards the camera */
 #define ONE_AND_A_HALF_BOXES_AWAY  { 0, 0, -0x25800 } /* away from the camera */
 
 /* the base levels' spawns where two boxes right of player one is a wall or the like */
@@ -64,6 +65,7 @@ static const coop_spawn_spot base_spawn_spots[] = {
   { LID_ROADTONOWHERE, { 0, 409600, 307200 }, ONE_AND_A_HALF_BOXES_RIGHT },  /* start */
   { LID_GENERATORROOM, { 818944, 409088, -179200 }, ONE_AND_A_HALF_BOXES_AWAY }, /* start */
   { LID_PINSTRIPE,     { -384512, 3072, 893696 }, ONE_BOX_RIGHT },        /* start */
+  { LID_THEHIGHROAD,   { 0, 409600, -6963200 }, TWO_BOXES_RIGHT_ONE_NEARER }, /* start */
   { LID_SUNSETVISTA,   { 29491200, -21094400, 50944 }, TWO_BOXES_LEFT },  /* checkpoint 91 */
   { LID_SUNSETVISTA,   { 24883200, -15463168, -512256 }, ON_PLAYER_ONE }, /* checkpoint 108 */
 };
