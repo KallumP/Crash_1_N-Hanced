@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { uploadLevel, type UploadCalls } from "../../scripts/levelUpload";
@@ -192,5 +192,22 @@ describe("a level's picture", () => {
       mod: ONLINE,
       isNew: false,
     });
+  });
+});
+
+describe("uploading a level downloaded from mod.io", () => {
+  const NOTE = join("my_level", ".modio.json");
+  beforeEach(() => { writeFileSync(join(root, NOTE), JSON.stringify({ modId: 1, fileId: 1 })); });
+
+  test("makes it the player's own: its download note goes", async () => {
+    const { modio } = standInModio(null);
+    await uploadLevel("token", root, "my_level", DETAILS, modio);
+    expect(existsSync(join(root, NOTE))).toBe(false);
+  });
+
+  test("keeps its download note when mod.io refuses it", async () => {
+    const { modio } = standInModio(null, { addLevelFile: { problem: "zip too big" } });
+    await uploadLevel("token", root, "my_level", DETAILS, modio);
+    expect(existsSync(join(root, NOTE))).toBe(true);
   });
 });
