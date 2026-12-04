@@ -19,6 +19,7 @@ import { confirmDiscard, useUnsavedWarning } from "./hooks/useUnsavedWarning";
 import {
   useOutlineWarnings,
   usePathWarnings,
+  useStartWarnings,
   useTriangles,
   useWarnings,
 } from "./hooks/useWarnings";
@@ -44,9 +45,10 @@ export default function App() {
   const warnings = useWarnings(state.objects, scale, triangles);
   const pathWarnings = usePathWarnings(state.objects, turn, scale, triangles);
   const outlineWarnings = useOutlineWarnings(state.objects);
+  const startWarnings = useStartWarnings(state.objects, turn, scale, triangles);
   const boxWarnings = useMemo(
-    () => new Set([...warnings, ...outlineWarnings]),
-    [warnings, outlineWarnings],
+    () => new Set([...warnings, ...outlineWarnings, ...startWarnings]),
+    [warnings, outlineWarnings, startWarnings],
   );
   const [tool, setTool] = useState<Tool>(SELECT);
   const [grid, setGrid] = useState(0);
@@ -109,6 +111,7 @@ export default function App() {
         warnings={warnings}
         pathWarnings={pathWarnings}
         outlineWarnings={outlineWarnings}
+        startWarnings={startWarnings}
         scale={scale}
         triangles={triangles}
         dispatch={dispatch}
