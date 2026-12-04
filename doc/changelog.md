@@ -4,7 +4,7 @@
 
 ### Fixed
 
-- in two-player, player 2 no longer starts or respawns stuck in the scenery or on top of player 1 at some base level starts and checkpoints
+- in two-player, player 2 no longer starts or respawns stuck in the scenery at some base level starts and checkpoints, or on top of player 1 where there is room beside him
 
 ## 2026-12-03
 
