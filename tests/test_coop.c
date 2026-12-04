@@ -190,6 +190,21 @@ UTEST(coop, no_spawn_spot_is_found_at_its_spot_in_another_level) {
   ASSERT_TRUE(CoopSpawnSpot(spots, 2, LID_BOULDERDASH, boulders_spot) == 0);
 }
 
+UTEST(coop, player_two_starts_at_the_spawn_spots_offset_from_player_one) {
+  vec near = { boulders_spot.x + 0x100, boulders_spot.y, boulders_spot.z };
+  vec spot = CoopSpawnTwo(spots, 2, LID_BOULDERS, near, FloorEverywhere);
+
+  ASSERT_EQ(near.x - 0x32000, spot.x);
+  ASSERT_EQ(near.y, spot.y);
+  ASSERT_EQ(near.z, spot.z);
+}
+
+UTEST(coop, with_no_spawn_spot_player_two_starts_beside_player_one) {
+  vec spot = CoopSpawnTwo(spots, 2, LID_BOULDERDASH, boulders_spot, FloorEverywhere);
+
+  ASSERT_EQ(CoopSpawnBeside(boulders_spot, FloorEverywhere).x, spot.x);
+}
+
 UTEST(coop, each_player_slot_has_its_player_index) {
   gool_object slots[GOOL_PLAYER_COUNT];
   int idx;

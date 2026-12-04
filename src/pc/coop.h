@@ -90,6 +90,7 @@ extern int CoopPlayerTwoCarries(int two_players, int lid, int in_demo);
 extern pad CoopRidePad(pad rider, pad carrier);
 extern vec CoopSpawnBeside(vec one, int (*has_floor)(vec *trans));
 extern const coop_spawn_spot *CoopSpawnSpot(const coop_spawn_spot *spots, int count, int lid, vec one);
+extern vec CoopSpawnTwo(const coop_spawn_spot *spots, int count, int lid, vec one, int (*has_floor)(vec *trans));
 extern int CoopFloorBelow(vec *trans);
 extern const crash_outfit *CoopOutfitOf(int player_idx);
 extern const crash_outfit *CoopPlayerOutfit(gool_object *obj);

@@ -254,6 +254,10 @@ const coop_spawn_spot *CoopSpawnSpot(const coop_spawn_spot *spots, int count, in
   return 0;
 }
 
+vec CoopSpawnTwo(const coop_spawn_spot *spots, int count, int lid, vec one, int (*has_floor)(vec *trans)) {
+  return one;
+}
+
 int CoopOneDiesWhileAnotherPlays(void) {
   int idx, dying, playing;
 
