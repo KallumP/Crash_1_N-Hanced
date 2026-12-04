@@ -1,5 +1,6 @@
 // a level downloaded from mod.io, unzipped into level_src/: the zip holds the
-// level's folder (doc/custom_levels.md), which keeps a note of the mod it's from
+// level's folder (doc/custom_levels.md), which keeps a note of the mod and file
+// it's from
 import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { isBootableName } from "../server/settings";

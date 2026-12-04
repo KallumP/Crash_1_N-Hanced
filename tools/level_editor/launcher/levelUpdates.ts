@@ -1,5 +1,6 @@
-// c1x_tools check-level-updates: the levels downloaded from mod.io whose file
-// there has changed since, one line each for the launcher's Levels tab to read
+// c1x_tools check-level-updates: the levels downloaded from mod.io with a newer
+// file there, one line each for the launcher's Levels tab to read. mod.io only
+// changes a mod's file when a newer one is uploaded, so a different file is newer
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { isProblem, type Answer } from "../scripts/answer";
@@ -14,14 +15,12 @@ interface DownloadedLevel extends ModioNote {
   folder: string;
 }
 
-// the levels in level_src/ (root) whose note says the mod.io level and file
-// they're from (one downloaded before notes kept its file can't be compared)
+// a level whose note says no file can't be compared, so is left out
 function downloadedLevels(root: string): DownloadedLevel[] {
   if (!existsSync(root)) {
     return [];
   }
-  const folders = readdirSync(root, { withFileTypes: true }).filter((entry) => entry.isDirectory());
-  return folders.flatMap(({ name }) => {
+  return readdirSync(root).flatMap((name) => {
     const note = readModioNote(join(root, name));
     if (note?.fileId == null) {
       return [];
@@ -33,9 +32,14 @@ function downloadedLevels(root: string): DownloadedLevel[] {
 const updateLine = ({ folder, modId }: DownloadedLevel) =>
   `${LEVEL_UPDATE_PREFIX}${folder}\t${modId}`;
 
-// says the line of each level in level_src/ (root) with a newer file on mod.io,
-// or why it can't tell; returns the exit code, 1 when it can't tell. list is a
-// test's stand-in
+// a level taken off mod.io has none
+function hasNewerFile(level: DownloadedLevel, onlineFileIds: Map<number, number>): boolean {
+  const onlineFileId = onlineFileIds.get(level.modId);
+  return onlineFileId !== undefined && onlineFileId !== level.fileId;
+}
+
+// says each level in level_src/ (root) with a newer file on mod.io; 1 if mod.io
+// can't be asked. list is a test's stand-in
 export async function checkLevelUpdatesCommand(
   root: string,
   say: (line: string) => void,
@@ -50,9 +54,11 @@ export async function checkLevelUpdatesCommand(
     say(`couldn't check the downloaded levels for updates: ${online.problem}`);
     return 1;
   }
-  const fileIds = new Map(online.map(({ id, fileId }) => [id, fileId]));
-  downloaded
-    .filter(({ modId, fileId }) => fileIds.has(modId) && fileIds.get(modId) !== fileId)
-    .forEach((level) => say(updateLine(level)));
+  const onlineFileIds = new Map(online.map(({ id, fileId }) => [id, fileId]));
+  for (const level of downloaded) {
+    if (hasNewerFile(level, onlineFileIds)) {
+      say(updateLine(level));
+    }
+  }
   return 0;
 }

@@ -27,14 +27,13 @@ function zipOf(paths: string[], folders: string[] = []): Uint8Array {
   return zipSync({ ...folderEntries, ...files });
 }
 
-// the mod.io level the zip is from, and the id of its file there
-const FROM = { modId: 17302, fileId: 52001 };
+const NOTE = { modId: 17302, fileId: 52001 };
 const TIDE_RUINS = ["1_tide_ruins/tide_ruins.obj", "1_tide_ruins/level.cfg"];
 const filesIn = (name: string) => readdirSync(join(root, name)).sort();
 
 describe("unzipping a level", () => {
   test("puts its folder in level_src, and says its name", () => {
-    expect(unzipLevel(root, zipOf(TIDE_RUINS), FROM)).toEqual({
+    expect(unzipLevel(root, zipOf(TIDE_RUINS), NOTE)).toEqual({
       name: "1_tide_ruins",
     });
     expect(readFileSync(join(root, "1_tide_ruins", "tide_ruins.obj"), "utf8")).toBe(
@@ -43,16 +42,16 @@ describe("unzipping a level", () => {
   });
 
   test("notes which mod.io level and file it is", () => {
-    unzipLevel(root, zipOf(TIDE_RUINS), FROM);
+    unzipLevel(root, zipOf(TIDE_RUINS), NOTE);
     const note = readFileSync(join(root, "1_tide_ruins", ".modio.json"), "utf8");
-    expect(JSON.parse(note)).toEqual(FROM);
+    expect(JSON.parse(note)).toEqual(NOTE);
   });
 
   test("skips folders inside the level's folder", () => {
     unzipLevel(
       root,
       zipOf([...TIDE_RUINS, "1_tide_ruins/backup/old.obj"]),
-      FROM,
+      NOTE,
     );
     expect(filesIn("1_tide_ruins")).toEqual([
       ".modio.json",
@@ -68,7 +67,7 @@ describe("unzipping a level", () => {
   ])(
     "skips a file whose name could leave the level's folder: %j",
     (path) => {
-      unzipLevel(root, zipOf([...TIDE_RUINS, path]), FROM);
+      unzipLevel(root, zipOf([...TIDE_RUINS, path]), NOTE);
       expect(filesIn("1_tide_ruins")).toEqual([
         ".modio.json",
         "level.cfg",
@@ -79,8 +78,8 @@ describe("unzipping a level", () => {
   );
 
   test("replaces the level downloaded from the same mod.io level before", () => {
-    unzipLevel(root, zipOf([...TIDE_RUINS, "1_tide_ruins/old.png"]), FROM);
-    unzipLevel(root, zipOf(TIDE_RUINS), FROM);
+    unzipLevel(root, zipOf([...TIDE_RUINS, "1_tide_ruins/old.png"]), NOTE);
+    unzipLevel(root, zipOf(TIDE_RUINS), NOTE);
     expect(filesIn("1_tide_ruins")).toEqual([
       ".modio.json",
       "level.cfg",
@@ -91,47 +90,47 @@ describe("unzipping a level", () => {
 
 describe("other folders downloaded from the same mod.io level", () => {
   test("are replaced, as one renamed is the same level", () => {
-    unzipLevel(root, zipOf(TIDE_RUINS), FROM);
+    unzipLevel(root, zipOf(TIDE_RUINS), NOTE);
     renameSync(join(root, "1_tide_ruins"), join(root, "tide_renamed"));
-    unzipLevel(root, zipOf(TIDE_RUINS), FROM);
+    unzipLevel(root, zipOf(TIDE_RUINS), NOTE);
     expect(readdirSync(root)).toEqual(["1_tide_ruins"]);
   });
 
   test("leave a level downloaded from another mod.io level", () => {
     unzipLevel(root, zipOf(["cave/cave.obj"]), { modId: 1, fileId: 1 });
-    unzipLevel(root, zipOf(TIDE_RUINS), FROM);
+    unzipLevel(root, zipOf(TIDE_RUINS), NOTE);
     expect(readdirSync(root).sort()).toEqual(["1_tide_ruins", "cave"]);
   });
 
   test("leave a level of the player's own", () => {
     mkdirSync(join(root, "mine"));
-    unzipLevel(root, zipOf(TIDE_RUINS), FROM);
+    unzipLevel(root, zipOf(TIDE_RUINS), NOTE);
     expect(readdirSync(root).sort()).toEqual(["1_tide_ruins", "mine"]);
   });
 });
 
 describe("a zip that can't be unzipped as a level", () => {
   test("has its files outside a folder", () => {
-    expect(unzipLevel(root, zipOf(["tide_ruins.obj"]), FROM)).toEqual({
+    expect(unzipLevel(root, zipOf(["tide_ruins.obj"]), NOTE)).toEqual({
       problem: "The zip doesn't hold one level's folder.",
     });
   });
 
   test("holds two folders", () => {
-    expect(unzipLevel(root, zipOf(["a/a.obj", "b/b.obj"]), FROM)).toEqual({
+    expect(unzipLevel(root, zipOf(["a/a.obj", "b/b.obj"]), NOTE)).toEqual({
       problem: "The zip doesn't hold one level's folder.",
     });
   });
 
   test("has no map", () => {
-    expect(unzipLevel(root, zipOf(["1_tide_ruins/level.cfg"]), FROM)).toEqual({
+    expect(unzipLevel(root, zipOf(["1_tide_ruins/level.cfg"]), NOTE)).toEqual({
       problem: "1_tide_ruins has no map (a .obj) in it.",
     });
   });
 
   test("has a folder the game can't boot by its name", () => {
     const zip = zipOf(["tide ruins/tide_ruins.obj"]);
-    expect(unzipLevel(root, zip, FROM)).toEqual({
+    expect(unzipLevel(root, zip, NOTE)).toEqual({
       problem: "The level's folder, tide ruins, can only have letters, digits, _ and - in its name.",
     });
   });
@@ -139,7 +138,7 @@ describe("a zip that can't be unzipped as a level", () => {
   test("would replace a level that isn't from mod.io", () => {
     mkdirSync(join(root, "1_tide_ruins"));
     writeFileSync(join(root, "1_tide_ruins", "mine.obj"), "mine");
-    expect(unzipLevel(root, zipOf(TIDE_RUINS), FROM)).toEqual({
+    expect(unzipLevel(root, zipOf(TIDE_RUINS), NOTE)).toEqual({
       problem: "There's already a level called 1_tide_ruins: rename its folder in level_src first.",
     });
     expect(filesIn("1_tide_ruins")).toEqual(["mine.obj"]);
@@ -148,20 +147,20 @@ describe("a zip that can't be unzipped as a level", () => {
   test("would replace a level whose mod.io note can't be read", () => {
     mkdirSync(join(root, "1_tide_ruins"));
     writeFileSync(join(root, "1_tide_ruins", ".modio.json"), "{ not json");
-    expect(unzipLevel(root, zipOf(TIDE_RUINS), FROM)).toEqual({
+    expect(unzipLevel(root, zipOf(TIDE_RUINS), NOTE)).toEqual({
       problem: "There's already a level called 1_tide_ruins: rename its folder in level_src first.",
     });
   });
 
   test("would replace a level from another mod.io level", () => {
     unzipLevel(root, zipOf(TIDE_RUINS), { modId: 1, fileId: 1 });
-    expect(unzipLevel(root, zipOf(TIDE_RUINS), FROM)).toEqual({
+    expect(unzipLevel(root, zipOf(TIDE_RUINS), NOTE)).toEqual({
       problem: "There's already a level called 1_tide_ruins: rename its folder in level_src first.",
     });
   });
 
   test("isn't a zip", () => {
-    expect(unzipLevel(root, new Uint8Array([1, 2, 3]), FROM)).toEqual({
+    expect(unzipLevel(root, new Uint8Array([1, 2, 3]), NOTE)).toEqual({
       problem: "The download isn't a zip.",
     });
   });
