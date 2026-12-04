@@ -20,10 +20,11 @@ extern int CheckLevelUpdatesCommand(const char *repo, char *command, size_t size
 
 /* the levels in the check's output, which has a line for each:
      level update: <folder>\t<id>
-   a line not all there yet, or with a folder too long to keep, is left out */
+   a line not all there yet, with a folder too long to keep, or without a whole
+   number for an id is left out */
 extern void FindLevelUpdates(const char *output, level_updates *updates);
 
-/* the mod.io id of the level called name's update, or 0 if it has none */
-extern int LevelUpdateId(const level_updates *updates, const char *name);
+/* the mod.io id of the level called name if it has an update, or 0 */
+extern int UpdatableModId(const level_updates *updates, const char *name);
 
 #endif /* _LAUNCHER_LEVEL_UPDATES_H_ */

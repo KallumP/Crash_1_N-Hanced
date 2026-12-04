@@ -133,12 +133,12 @@ UTEST(launcher_level_updates, a_level_with_an_update_has_its_mods_id) {
   level_updates updates;
 
   FindLevelUpdates("level update: tide\t1\nlevel update: cave\t2\n", &updates);
-  ASSERT_EQ(2, LevelUpdateId(&updates, "cave"));
+  ASSERT_EQ(2, UpdatableModId(&updates, "cave"));
 }
 
 UTEST(launcher_level_updates, a_level_without_an_update_has_no_mod_id) {
   level_updates updates;
 
   FindLevelUpdates(TIDE_RUINS_LINE, &updates);
-  ASSERT_EQ(0, LevelUpdateId(&updates, "cave"));
+  ASSERT_EQ(0, UpdatableModId(&updates, "cave"));
 }

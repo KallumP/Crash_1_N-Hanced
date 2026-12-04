@@ -96,7 +96,7 @@ static void StartUpdateCheck(const char *repo) {
 }
 
 int LevelUpdateIdOf(const char *name) {
-  return LevelUpdateId(&updates, name);
+  return UpdatableModId(&updates, name);
 }
 
 /* the levels the list has found so far; once a download finishes, the level

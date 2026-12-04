@@ -9,7 +9,6 @@
 
 #define DOWNLOAD_ARGS_MAX 48
 #define LIST_COMMAND "list-online-levels"
-#define ID_DIGITS_MAX 9 /* the most an id has: any more could be too big for an int */
 /* what the tools say before each level's line. onlineLevels.ts has the same
    text, and one of its tests checks the two are the same */
 #define ONLINE_LEVEL "online level: "
@@ -54,13 +53,14 @@ int DownloadLevelCommand(const char *repo, int id, char *command, size_t size) {
 }
 
 /* the id at the start of a level's line, then the tab after it; 0 if there isn't one */
-static int ReadId(const char *line, size_t *length) {
+static int ReadIdAndTab(const char *line, size_t *length) {
   size_t digits;
+  int id;
 
-  digits = DigitCount(line);
-  if (digits == 0 || digits > ID_DIGITS_MAX || line[digits] != '\t') { return 0; }
+  id = ReadId(line, &digits);
+  if (!id || line[digits] != '\t') { return 0; }
   *length = digits + 1;
-  return SDL_atoi(line);
+  return id;
 }
 
 /* the field after field (length long), past the tab between them; 0 if there's no tab */
@@ -76,7 +76,7 @@ static void ReadLevelLine(const char *line, online_levels *levels) {
   const char *author, *name;
   int id, at;
 
-  id = ReadId(line, &id_length);
+  id = ReadIdAndTab(line, &id_length);
   if (!id) { return; }
   author = line + id_length;
   author_length = FieldLength(author);
