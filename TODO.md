@@ -51,7 +51,6 @@ Generic
 - Jaws of Darkness's demo drifts from its recording: Crash dies 5 times in it
 - once a replay finishes and hands back to the keyboard, what is played after is not recorded, so a run cannot be carried on from a replay
 - linux download downloads a windows version...
-- in two-player, when the camera moves back with one player and player 2 stays still, player 2 sometimes gets deloaded
 
 - sunset vista demo gameplay doesnt playback properly
 - jaws of darkness demo gamplay isnt right
