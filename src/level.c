@@ -1364,35 +1364,10 @@ void ZoneColorsScaleSeekByEntityNode(gool_object *obj) {
   }
 }
 
-#define ZONE_NEIGHBOR_COUNT (sizeof(((zone_header*)0)->neighbors) / sizeof(eid_t))
-
-static int ZoneAddNeighbors(entry *zone, entry **zones, int count) {
-  zone_header *header;
-  int i;
-
-  header = (zone_header*)zone->items[0];
-  for (i=0;i<header->neighbor_count;i++)
-    count = CoopAddZone(zones, count, NSLookup(&header->neighbors[i]));
-  return count;
-}
-
-/* the zones next to the camera's, and in co-op next to the player obj's own:
-   he can be too far from the camera for its zones to reach his floor */
-static int ZonesToQuery(gool_object *obj, entry **zones) {
-  entry *own_zone;
-  int count;
-
-  count = ZoneAddNeighbors(cur_zone, zones, 0);
-  own_zone = obj ? CoopOwnZone(obj) : 0;
-  if (own_zone)
-    count = ZoneAddNeighbors(own_zone, zones, count);
-  return count;
-}
-
 //----- (800294B0) --------------------------------------------------------
 int ZoneQueryOctrees(vec *v, gool_object *obj, zone_query *query) {
   zone_rect *z_rect;
-  entry *zones[ZONE_NEIGHBOR_COUNT * 2];
+  entry *zones[COOP_ZONES_TO_QUERY_MAX];
   zone_query_results *results_tail;
   int i, count, zone_count;
 
@@ -1404,7 +1379,7 @@ int ZoneQueryOctrees(vec *v, gool_object *obj, zone_query *query) {
   query->nodes_bound.p2.x = v->x + 76800;
   query->nodes_bound.p2.y = v->y + 238720;
   query->nodes_bound.p2.z = v->z + 76800;
-  zone_count = ZonesToQuery(obj, zones);
+  zone_count = CoopZonesToQuery(obj, zones);
   for (i=0;i<zone_count;i++) {
     z_rect = (zone_rect*)zones[i]->items[1];
     if (TestRectIntersectsBound(&query->nodes_bound, (rect*)z_rect)) {

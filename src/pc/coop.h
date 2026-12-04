@@ -17,6 +17,7 @@
 #define COOP_BESIDE_DISTANCE 0x32000 /* how far beside player one he starts: two boxes */
 #define COOP_BESIDE_STEP     0xC800  /* how much nearer each try with no floor is: half a box */
 #define COOP_CAMERA_EASE     8       /* the aim closes 1/8 of its lag a frame */
+#define COOP_ZONES_TO_QUERY_MAX 16  /* a zone's 8 neighbors, the camera's and a player's own */
 #define COOP_FRAME_REACH_PERCENT 60  /* the follow camera frames across from its aim at most this share of its distance
                                         from it, so the player it follows stays well inside the screen */
 
@@ -76,6 +77,8 @@ extern gool_object *CoopPlayersOwn(gool_object *obj, gool_object *stored);
 extern int CoopKeepsLight(gool_object *holder, gool_object *writer, uint32_t value);
 extern gool_object *CoopLightHolder(gool_object *light, gool_object *kept);
 extern int CoopAddZone(entry **zones, int count, entry *zone);
+extern int CoopZonesToQuery(gool_object *obj, entry **zones);
+extern entry *CoopZoneAt(gool_object *obj, vec *v);
 extern gool_colors *CoopZoneColors(gool_object *obj, zone_header *header);
 extern int CoopPlayerTweenSlot(int idx);
 extern int CoopObjectPadPort(gool_object *obj);

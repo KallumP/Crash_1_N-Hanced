@@ -32,15 +32,15 @@ int CoopPlayerInPlay(int idx) {
   return players[idx]->handle.type != 0;
 }
 
-/* the zone a player stands in, while both play: the camera's may be too far off to hold his floor */
-entry *CoopOwnZone(gool_object *obj) {
-  if (!CoopIsPlayer(obj) || !CoopPlayerInPlay(COOP_PLAYER_TWO)) { return 0; }
-  return obj->zone;
-}
-
 /* a player isn't unloaded with the zone the camera leaves behind while the other plays on */
 int CoopStaysLoaded(gool_object *obj) {
   return CoopIsPlayer(obj) && CoopPlayerInPlay(COOP_PLAYER_TWO);
+}
+
+/* the zone a player stands in, while both play: the camera's may be too far off to hold his floor */
+entry *CoopOwnZone(gool_object *obj) {
+  if (!CoopStaysLoaded(obj)) { return 0; }
+  return obj->zone;
 }
 
 static gool_object *ActingPlayer(gool_object *obj) {

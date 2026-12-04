@@ -72,6 +72,39 @@ static const coop_spawn_spot base_spawn_spots[] = {
   { LID_SUNSETVISTA,   { 24883200, -15463168, -512256 }, ON_PLAYER_ONE }, /* checkpoint 108 */
 };
 
+static int AddNeighbors(entry *zone, entry **zones, int count) {
+  zone_header *header;
+  int i;
+
+  header = (zone_header*)zone->items[0];
+  for (i=0;i<header->neighbor_count;i++)
+    count = CoopAddZone(zones, count, NSLookup(&header->neighbors[i]));
+  return count;
+}
+
+/* the zones next to the camera's, and in co-op next to the player obj's own:
+   he can be too far from the camera for its zones to reach his floor */
+int CoopZonesToQuery(gool_object *obj, entry **zones) {
+  entry *own_zone;
+  int count;
+
+  count = AddNeighbors(cur_zone, zones, 0);
+  own_zone = obj ? CoopOwnZone(obj) : 0;
+  if (own_zone)
+    count = AddNeighbors(own_zone, zones, count);
+  return count;
+}
+
+entry *CoopZoneAt(gool_object *obj, vec *v) {
+  entry *neighbor, *own_zone;
+
+  neighbor = ZoneFindNeighbor(cur_zone, v);
+  own_zone = CoopOwnZone(obj);
+  if (ISERRORCODE(neighbor) && own_zone)
+    return ZoneFindNeighbor(own_zone, v);
+  return neighbor;
+}
+
 /* where player two starts, with player one spawned at one */
 vec CoopSpawnTwoBeside(vec one) {
   return CoopSpawnTwo(base_spawn_spots, sizeof(base_spawn_spots) / sizeof(base_spawn_spots[0]),
