@@ -261,6 +261,13 @@ export async function listOnlineLevels(
   return levels.filter((level): level is OnlineLevel => level !== null);
 }
 
+export async function listOnlineLevelsById(
+  _ids: number[],
+  _fetchUrl: Fetch = fetch,
+): Promise<Answer<OnlineLevel[]>> {
+  return [];
+}
+
 export async function fetchOnlineLevel(
   modId: number,
   fetchUrl: Fetch = fetch,

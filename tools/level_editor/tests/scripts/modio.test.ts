@@ -7,6 +7,7 @@ import {
   addLevelMod,
   findOwnLevelMod,
   listOnlineLevels,
+  listOnlineLevelsById,
   fetchOnlineLevel,
   MODIO_GAME,
   LEVELS_WITH_NAME,
@@ -295,6 +296,42 @@ describe("listing the levels on mod.io", () => {
   test("leaves out a level with no file yet", async () => {
     const { fetchUrl } = standInFetch({ data: [{ ...LEVEL_ANSWER, modfile: null }] });
     expect(await listOnlineLevels("", fetchUrl)).toEqual([]);
+  });
+});
+
+describe("the levels on mod.io with the ids given", () => {
+  test("asks for the game's mods with those ids, with the game's api key", async () => {
+    const { fetchUrl, requests } = standInFetch({ data: [LEVEL_ANSWER] });
+    await listOnlineLevelsById([17302, 17400], fetchUrl);
+    const url = new URL(requests[0].url);
+    expect(`${url.origin}${url.pathname}`).toBe(
+      `${MODIO_GAME.apiUrl}/games/${MODIO_GAME.gameId}/mods`,
+    );
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      api_key: MODIO_GAME.apiKey,
+      "id-in": "17302,17400",
+      _limit: "100",
+    });
+  });
+
+  test("is each level with a file", async () => {
+    const { fetchUrl } = standInFetch({
+      data: [LEVEL_ANSWER, { ...LEVEL_ANSWER, id: 17400, modfile: null }],
+    });
+    expect(await listOnlineLevelsById([17302, 17400], fetchUrl)).toEqual([
+      {
+        id: 17302,
+        name: "Tide Ruins",
+        author: "kallum",
+        fileUrl: "https://mod.io/files/tide.zip",
+        fileId: 52001,
+      },
+    ]);
+  });
+
+  test("says why mod.io wouldn't answer", async () => {
+    const { fetchUrl } = standInFetch({ error: { message: "Down." } }, 503);
+    expect(await listOnlineLevelsById([17302], fetchUrl)).toHaveProperty("problem");
   });
 });
 
