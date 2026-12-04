@@ -154,6 +154,7 @@ TEST_SRC = $(wildcard tests/*.c) \
 	src/launcher/release_download.c \
 	src/launcher/online_levels.c \
 	src/launcher/sign_in.c \
+	src/launcher/level_updates.c \
 	src/launcher/tool_output.c \
 	src/launcher/version.c \
 	src/launcher/help.c
@@ -196,6 +197,7 @@ LAUNCHER_SRC = src/launcher/main.c \
 	src/launcher/release_download.c \
 	src/launcher/online_levels.c \
 	src/launcher/sign_in.c \
+	src/launcher/level_updates.c \
 	src/launcher/tool_output.c \
 	src/launcher/version_corner.c \
 	src/pc/settings.c \

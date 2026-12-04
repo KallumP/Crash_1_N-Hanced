@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -90,5 +91,17 @@ describe("checking downloaded levels for updates", () => {
       said: ["couldn't check the downloaded levels for updates: mod.io didn't answer."],
       askedFor: [[17302]],
     });
+  });
+});
+
+describe("what the launcher reads", () => {
+  test("starts as the launcher's code says it does", () => {
+    const launcherCode = readFileSync(
+      fileURLToPath(new URL("../../../../src/launcher/level_updates.c", import.meta.url)),
+      "utf8",
+    );
+    expect(/#define LEVEL_UPDATE "(.*)"/.exec(launcherCode)?.[1]).toBe(
+      LEVEL_UPDATE_PREFIX,
+    );
   });
 });
