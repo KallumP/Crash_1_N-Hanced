@@ -1,7 +1,7 @@
 // where player 2 starts beside player 1, as the game picks it (CoopSpawnBeside in
 // src/pc/coop.c), so the editor can warn when that's in a wall
 import { boxSize, stoneRolling } from "./coords";
-import type { Vec3 } from "./objects";
+import type { LevelObject, Vec3 } from "./objects";
 import { floorBelow, type Triangle } from "./overlaps";
 
 // in boxes: how far beside player 1 he tries first, how much nearer each try with
@@ -31,4 +31,8 @@ export function playerTwoStart(one: Vec3, turn: number, scale: number, triangles
     }
   }
   return one;
+}
+
+export function crampedStarts(objects: LevelObject[], turn: number, scale: number, triangles: Triangle[]): Set<number> {
+  return new Set();
 }
