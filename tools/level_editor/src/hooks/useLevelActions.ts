@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import { bootLevel, buildLevel, type LevelInfo } from "../api";
-import { bootedStatus, statusThatHolds } from "../actionStatus";
-import { buildWarnings, builtText } from "../buildOutput";
+import { bootedStatus, builtStatus, statusThatHolds } from "../actionStatus";
+import { buildWarnings } from "../buildOutput";
 import { errorMessage } from "../errorMessage";
 
 export interface ActionStatus {
   text: string;
   detail?: string; // the build's whole output, shown on hover
   failed?: boolean;
-  booted?: boolean; // true for the note on what the game's CUSTOM LEVEL starts
+  outdatedByChanges?: boolean; // about the level as it was built, so wrong once it changes
 }
 
 const lastLine = (output: string) => output.trim().split(/\r?\n/).pop() ?? "";
@@ -57,7 +57,7 @@ export function useLevelActions(level: LevelInfo | null, unsaved: boolean, save:
       if (result.ok) {
         const builtWarnings = buildWarnings(result.output);
         setWarnings(builtWarnings);
-        setStatus({ text: builtText(level.name, builtWarnings), detail: result.output });
+        setStatus(builtStatus(level.name, builtWarnings, result.output));
       } else {
         setStatus({ text: `Build failed: ${lastLine(result.output)}`, detail: result.output, failed: true });
       }
