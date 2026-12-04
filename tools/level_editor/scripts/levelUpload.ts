@@ -1,7 +1,9 @@
 // uploading a level source to mod.io as the signed-in player: a new mod the
 // first time, then a new file on that same mod each time after
+import { join } from "node:path";
 import { includedLevels } from "../server/levels";
 import { isBootableName } from "../server/settings";
+import { removeModioNote } from "../launcher/modioNote";
 import { zipLevel } from "./levelZip";
 import * as modio from "./modio";
 import { isProblem, type Answer } from "./answer";
@@ -80,7 +82,8 @@ function uploadProblem(root: string, name: string): { problem: string } | null {
 }
 
 // uploads level_src/<name>, signed in with the player's token, zipped as the
-// newest file of its mod
+// newest file of its mod. a level downloaded and uploaded is the player's own
+// from then on, so it's never offered the mod.io level's updates
 export async function uploadLevel(
   token: string,
   root: string,
@@ -100,5 +103,6 @@ export async function uploadLevel(
   if (isProblem(file)) {
     return file;
   }
+  removeModioNote(join(root, name));
   return uploaded;
 }

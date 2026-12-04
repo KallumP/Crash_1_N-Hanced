@@ -1,5 +1,5 @@
 // the note in a downloaded level's folder of the mod.io level and file it's from
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const MODIO_NOTE = ".modio.json";
@@ -37,4 +37,8 @@ export function readModioNote(folder: string): ReadNote | null {
 
 export function writeModioNote(folder: string, note: ModioNote): void {
   writeFileSync(join(folder, MODIO_NOTE), JSON.stringify(note));
+}
+
+export function removeModioNote(folder: string): void {
+  rmSync(join(folder, MODIO_NOTE), { force: true });
 }
