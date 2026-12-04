@@ -7,7 +7,7 @@
 - in two-player, player 2 no longer starts or respawns stuck in the scenery at some base level starts and checkpoints, or on top of player 1 where there is room beside him
 - in two-player, a player who walks far from the camera no longer falls through the floor
 - in two-player, a player left standing where the camera moves away from stays in the level instead of vanishing
-- in two-player on Fumbling in the Dark and Lights Out, an Aku Aku player 1 picks up lights the dark around him, not only one player 2 picks up
+- in two-player, player 1's Aku Aku lights the dark levels
 
 ## 2026-12-03
 
