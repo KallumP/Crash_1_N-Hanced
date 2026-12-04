@@ -43,8 +43,31 @@ int CoopStaysLoaded(gool_object *obj) {
   return CoopIsPlayer(obj) && CoopPlayerInPlay(COOP_PLAYER_TWO);
 }
 
-gool_object *CoopPlayersOwn(gool_object *obj, gool_object *stored) {
+static gool_object *ActingPlayer(gool_object *obj) {
+  if (CoopIsPlayer(obj)) { return obj; }
+  if (CoopIsPlayer(obj->parent)) { return obj->parent; }
+  return obj->player;
+}
+
+static gool_object *ChildRunning(gool_object *parent, entry *program) {
+  gool_object *child;
+
+  for (child=parent->children;child;child=child->sibling) {
+    if (child->global == program) { return child; }
+  }
   return 0;
+}
+
+/* the game keeps one of some things a crash has, like his mask: in co-op, obj gets
+   the one belonging to the player it acts for, not whichever player's was kept */
+gool_object *CoopPlayersOwn(gool_object *obj, gool_object *stored) {
+  gool_object *player, *own;
+
+  if (!stored || !CoopIsPlayer(stored->parent) || !CoopPlayerInPlay(COOP_PLAYER_TWO)) { return stored; }
+  player = ActingPlayer(obj);
+  if (!CoopIsPlayer(player)) { return stored; }
+  own = ChildRunning(player, stored->global);
+  return own ? own : stored;
 }
 
 int CoopAddZone(entry **zones, int count, entry *zone) {
