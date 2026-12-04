@@ -1136,3 +1136,30 @@ UTEST(coop, a_zone_already_listed_is_listed_once) {
 
   ASSERT_EQ(2, CoopAddZone(list, 2, &zones[0]));
 }
+
+UTEST(coop, each_player_stays_loaded_while_both_play) {
+  gool_object slots[GOOL_PLAYER_COUNT];
+  entry zones[GOOL_PLAYER_COUNT];
+  int idx;
+
+  BothPlayInZones(slots, zones);
+  for (idx=0;idx<GOOL_PLAYER_COUNT;idx++)
+    ASSERT_TRUE(CoopStaysLoaded(&slots[idx]));
+}
+
+UTEST(coop, other_objects_unload_with_their_zone) {
+  gool_object slots[GOOL_PLAYER_COUNT], other;
+  entry zones[GOOL_PLAYER_COUNT];
+
+  BothPlayInZones(slots, zones);
+  ASSERT_FALSE(CoopStaysLoaded(&other));
+}
+
+UTEST(coop, player_one_alone_unloads_with_his_zone) {
+  gool_object slots[GOOL_PLAYER_COUNT];
+  entry zones[GOOL_PLAYER_COUNT];
+
+  BothPlayInZones(slots, zones);
+  slots[COOP_PLAYER_TWO].handle.type = 0;
+  ASSERT_FALSE(CoopStaysLoaded(&slots[COOP_PLAYER_ONE]));
+}
