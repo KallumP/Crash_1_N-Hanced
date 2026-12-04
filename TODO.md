@@ -15,7 +15,6 @@ Editor
 - invisible walls
 - death zones
 
-- the text about the game booting should go away once any changes are detected.
 - prisoner hands
 - different textuers for moving platforms? Some are the same code, but select what level the textures come from 
     - wall platforms and rotating platforms from slippery climb + sunset vista, 

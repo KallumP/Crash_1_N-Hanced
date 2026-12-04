@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { bootLevel, buildLevel, type LevelInfo } from "../api";
-import { buildWarnings, builtText } from "../buildOutput";
+import { bootedStatus, builtStatus, statusThatHolds } from "../actionStatus";
+import { buildWarnings } from "../buildOutput";
 import { errorMessage } from "../errorMessage";
 
 export interface ActionStatus {
   text: string;
   detail?: string; // the build's whole output, shown on hover
   failed?: boolean;
+  outdatedByChanges?: boolean; // about the level as it was built, so wrong once it changes
 }
 
 const lastLine = (output: string) => output.trim().split(/\r?\n/).pop() ?? "";
@@ -21,6 +23,10 @@ export function useLevelActions(level: LevelInfo | null, unsaved: boolean, save:
     setStatus(null);
     setWarnings([]);
   }, [level]);
+  // also on a status change, as a level edited while it builds is already unsaved when the note comes
+  useEffect(() => {
+    setStatus((shown) => statusThatHolds(shown, unsaved));
+  }, [unsaved, status]);
 
   // saves first, as the build reads objects.json; whether it saved
   const saveFirst = async (): Promise<boolean> => {
@@ -51,7 +57,7 @@ export function useLevelActions(level: LevelInfo | null, unsaved: boolean, save:
       if (result.ok) {
         const builtWarnings = buildWarnings(result.output);
         setWarnings(builtWarnings);
-        setStatus({ text: builtText(level.name, builtWarnings), detail: result.output });
+        setStatus(builtStatus(level.name, builtWarnings, result.output));
       } else {
         setStatus({ text: `Build failed: ${lastLine(result.output)}`, detail: result.output, failed: true });
       }
@@ -73,7 +79,7 @@ export function useLevelActions(level: LevelInfo | null, unsaved: boolean, save:
     setStatus({ text: "Setting it as the game's custom level..." });
     try {
       await bootLevel(level.name);
-      setStatus({ text: `CUSTOM LEVEL on the game's title screen starts ${level.name}` });
+      setStatus(bootedStatus(level.name));
     } catch (error) {
       setStatus({
         text: `Couldn't set boot_level: ${errorMessage(error)}`,

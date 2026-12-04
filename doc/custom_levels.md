@@ -96,7 +96,7 @@ See [Objects](../level_src/README.md#objects) for how each box, enemy and obstac
 
 **Build** (or Ctrl+Shift+B) on its own saves and builds the level without changing which level **CUSTOM LEVEL** starts. Hovering over a button shows its shortcut.
 
-**After any change** to the map or objects, build again.
+**After any change** to the map or objects, build again. The note saying it built, or which level **CUSTOM LEVEL** starts, goes as soon as you change the level, as it's about the level as it was built.
 
 **To take CUSTOM LEVEL off the title screen**, choose **none** as the launcher's **Custom level**. It stays there, starting the level, until you do, even after you close the editor.
 
