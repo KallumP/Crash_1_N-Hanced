@@ -40,6 +40,11 @@ const block: Tri[] = [
   [[2.3, -5, 0], [2.3, 5, 0], [2.3, 5, 3]], [[2.3, -5, 0], [2.3, 5, 3], [2.3, -5, 3]],
   [[1.7, -5, 3], [2.3, -5, 3], [2.3, 5, 3]], [[1.7, -5, 3], [2.3, 5, 3], [1.7, 5, 3]],
 ];
+// a step a third of a box high, from x 2.1 on
+const step: Tri[] = [
+  [[2.1, -5, 0], [2.1, 5, 0.3], [2.1, 5, 0]], [[2.1, -5, 0], [2.1, -5, 0.3], [2.1, 5, 0.3]],
+  [[2.1, -5, 0.3], [5, -5, 0.3], [5, 5, 0.3]], [[2.1, -5, 0.3], [5, 5, 0.3], [2.1, 5, 0.3]],
+];
 
 describe("the spawn and checkpoints where player 2 starts in a wall or behind one", () => {
   test("a spawn with room beside it is fine", () => {
@@ -56,6 +61,10 @@ describe("the spawn and checkpoints where player 2 starts in a wall or behind on
 
   test("a checkpoint with a wall between it and player 2's start is flagged", () => {
     expect(crampedStarts([newObject("checkpoint", [0, 0, 0])], 0, SCALE, [...floor, ...wall])).toEqual(new Set([0]));
+  });
+
+  test("a spawn with a low step beside player 2's start is fine", () => {
+    expect(crampedStarts([newObject("spawn", [0, 0, 0])], 0, SCALE, [...floor, ...step])).toEqual(new Set());
   });
 
   test("another box with a wall beside it is fine", () => {
