@@ -8,6 +8,7 @@
 - in two-player, a player who walks far from the camera no longer falls through the floor
 - in two-player, a player left standing where the camera moves away from stays in the level instead of vanishing
 - in two-player, both players' Aku Aku light up the dark levels
+- the level editor's "CUSTOM LEVEL on the game's title screen starts" note goes once the level is changed
 
 ## 2026-12-03
 
