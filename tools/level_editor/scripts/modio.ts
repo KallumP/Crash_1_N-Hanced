@@ -236,6 +236,15 @@ const publicUrl = (path: string, query: Record<string, string> = {}) =>
 export const TOP_LEVELS = 10;
 export const LEVELS_WITH_NAME = 100;
 
+// the levels with a file to download in mod.io's list of mods
+function levelsIn(answer: Answer<{ data: OnlineModAnswer[] }>): Answer<OnlineLevel[]> {
+  if (isProblem(answer)) {
+    return answer;
+  }
+  const levels = answer.data.map(onlineLevelOf);
+  return levels.filter((level): level is OnlineLevel => level !== null);
+}
+
 function levelListQuery(name: string): Record<string, string> {
   const sort = { _sort: "-downloads_total" };
   if (!name) {
@@ -251,21 +260,20 @@ export async function listOnlineLevels(
   fetchUrl: Fetch = fetch,
 ): Promise<Answer<OnlineLevel[]>> {
   const url = publicUrl("/mods", levelListQuery(name));
-  const answer = await askModio<{ data: OnlineModAnswer[] }>(fetchUrl, url, {
+  return levelsIn(await askModio<{ data: OnlineModAnswer[] }>(fetchUrl, url, {
     headers: JSON_ACCEPTED,
-  });
-  if (isProblem(answer)) {
-    return answer;
-  }
-  const levels = answer.data.map(onlineLevelOf);
-  return levels.filter((level): level is OnlineLevel => level !== null);
+  }));
 }
 
+// the levels with a file to download among the mods with those ids
 export async function listOnlineLevelsById(
-  _ids: number[],
-  _fetchUrl: Fetch = fetch,
+  ids: number[],
+  fetchUrl: Fetch = fetch,
 ): Promise<Answer<OnlineLevel[]>> {
-  return [];
+  const url = publicUrl("/mods", { "id-in": ids.join(","), _limit: String(LEVELS_WITH_NAME) });
+  return levelsIn(await askModio<{ data: OnlineModAnswer[] }>(fetchUrl, url, {
+    headers: JSON_ACCEPTED,
+  }));
 }
 
 export async function fetchOnlineLevel(

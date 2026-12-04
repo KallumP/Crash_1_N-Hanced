@@ -28,19 +28,22 @@ function levelFiles(files: [string[], Uint8Array][]): Map<string, Uint8Array> {
   return new Map(direct.map(([parts, data]) => [parts[1], data]));
 }
 
-// the mod.io level folder was downloaded from, or null if it wasn't (or its note
-// can't be read)
-function downloadedFrom(folder: string): number | null {
+// the note of where folder was downloaded from on mod.io, or null if it wasn't
+// (or its note can't be read)
+export function readModioNote(folder: string): Partial<ModioNote> | null {
   const note = join(folder, MODIO_NOTE);
   if (!existsSync(note)) {
     return null;
   }
   try {
-    return (JSON.parse(readFileSync(note, "utf8")) as Partial<ModioNote>).modId ?? null;
+    return JSON.parse(readFileSync(note, "utf8")) as Partial<ModioNote>;
   } catch {
     return null;
   }
 }
+
+// the mod.io level folder was downloaded from, or null if it wasn't
+const downloadedFrom = (folder: string) => readModioNote(folder)?.modId ?? null;
 
 function folderNameProblem(name: string): string | null {
   if (!isBootableName(name)) {
