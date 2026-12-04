@@ -49,7 +49,7 @@ static const coop_spawn_spot base_spawn_spots[] = {
   { LID_CORTEXPOWER,   { 3276032, 1075200, 22527232 }, ONE_BOX_LEFT },    /* checkpoint 84 */
   { LID_LIGHTSOUT,     { 2048000, 1024000, 31948800 }, ONE_BOX_LEFT },   /* start */
   { LID_DRNBRIO,       { 204800, -256, -205568 }, TWO_BOXES_LEFT },        /* start */
-  { LID_THELAB,        { 2048000, 1024000, 31948800 }, TWO_BOXES_LEFT }, /* start */
+  { LID_THELAB,        { 2048000, 1024000, 31948800 }, ONE_BOX_LEFT },   /* start */
   { LID_STORMYASCENT,  { 2560000, -18125568, 101632 }, TWO_BOXES_LEFT },  /* start */
 };
 
