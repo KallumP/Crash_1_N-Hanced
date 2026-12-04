@@ -36,6 +36,8 @@
 # Generic
 - two player camera needs to bind to the closest player better. Things like jumping triggers it, it should be closest to the point on the floor if possible on front on levels
 - tawna bonus 2 (booted straight into) didnt look like it had an ending, maybe none of the bonus rounds do
+- frosted fork should be a downloadable level rather than built into the game
+- how to make other models work for the hog ride. We already have two crash models working
 - an out of date level should rebuild when clicking play. This should happen at least for the base levels
 - acid rain is still not showing the whole map, second section doesnt show far back
 - play as models from crash 2 and 3, read from the player's own disc images (the launcher extracts them like crash 1's), converted from their model, animation and texture formats into crash 1's at load
