@@ -1,5 +1,5 @@
 [
-  {"kind": "spawn", "at": [0.198, 1.114, 0]},
+  {"kind": "spawn", "at": [0.198, 0.203, 0]},
 
   {"kind": "box", "type": "iron", "at": [-1.5, -35, 0], "raise": 5},
   {"kind": "box", "type": "basic", "at": [-1.5, -35, 0], "raise": 12},
