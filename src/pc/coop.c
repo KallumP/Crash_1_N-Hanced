@@ -39,7 +39,13 @@ entry *CoopOwnZone(gool_object *obj) {
 }
 
 int CoopAddZone(entry **zones, int count, entry *zone) {
-  return count;
+  int idx;
+
+  for (idx=0;idx<count;idx++) {
+    if (zones[idx] == zone) { return count; }
+  }
+  zones[count] = zone;
+  return count + 1;
 }
 
 gool_colors *CoopZoneColors(gool_object *obj, zone_header *header) {
