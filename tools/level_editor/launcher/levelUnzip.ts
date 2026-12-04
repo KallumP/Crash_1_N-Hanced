@@ -1,6 +1,6 @@
 // a level downloaded from mod.io, unzipped into level_src/: the zip holds the
 // level's folder (doc/custom_levels.md), which keeps a note of the mod it's from
-import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { isBootableName } from "../server/settings";
 import type { Answer } from "../scripts/answer";
@@ -70,9 +70,18 @@ function writeLevel(
   writeModioNote(folder, note);
 }
 
-// unzips zip, downloaded from the mod.io level and file note names, into
-// level_src/ (root), noting where it's from, and replacing it if it was
-// downloaded from there before; its folder's name
+// a copy renamed by the player, or under the folder name the maker used before
+function removeOtherCopies(root: string, name: string, modId: number): void {
+  for (const other of readdirSync(root)) {
+    const folder = join(root, other);
+    if (other !== name && readModioNote(folder)?.modId === modId) {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  }
+}
+
+// unzips zip into level_src/ (root) with note in its folder, replacing any
+// folder downloaded from the same mod.io level; its folder's name
 export function unzipLevel(
   root: string,
   zip: Uint8Array,
@@ -93,5 +102,6 @@ export function unzipLevel(
     return { problem };
   }
   writeLevel(join(root, name), files, note);
+  removeOtherCopies(root, name, note.modId);
   return { name };
 }
