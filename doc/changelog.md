@@ -7,6 +7,7 @@
 - in two-player, player 2 no longer starts stuck in a wall, a boulder or the scenery at the start of Boulders, Lights Out, Dr. N. Brio, The Lab and Stormy Ascent, and at a checkpoint in Jungle Rollers, Boulder Dash and Cortex Power
 - in two-player, player 2 no longer respawns stuck in the scenery at two of Sunset Vista's checkpoints and three of Stormy Ascent's
 - in two-player, player 2 no longer starts on top of player 1 at the start of The Great Gate, Native Fortress, Road to Nowhere, Boulder Dash, Generator Room, Pinstripe and The High Road, but beside him
+- in two-player, player 2 respawns beside player 1 at Boulders' checkpoint, not up by the boulder, and clear of the sliding wall at Sunset Vista's first checkpoint
 
 ## 2026-12-03
 
