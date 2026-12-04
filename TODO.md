@@ -40,6 +40,7 @@ time trails
 - Show the relic list somewhere?
 
 Generic
+- in fumbling in the dark, aku aku doesnt always give lighting
 - an out of date level should rebuild when clicking play. This should happen at least for the base levels
 - acid rain is still not showing the whole map, second section doesnt show far back
 - play as models from crash 2 and 3, read from the player's own disc images (the launcher extracts them like crash 1's), converted from their model, animation and texture formats into crash 1's at load
