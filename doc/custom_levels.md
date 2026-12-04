@@ -131,6 +131,8 @@ Once it's up, **Update level** in **Share** uploads your changes.
 2. Click **Download** beside the one you want. It goes in `level_src/` and builds.
 3. Choose it as the **Custom level**.
 
-When the maker uploads a newer version, the launcher's **Levels** tab says `update available` beside the level. Click **Update** to download and build it. Any changes you made to the level are lost.
+When the maker uploads a newer version, an **Update** button appears beside the level in the launcher's **Levels** tab. Click it to download and build the new version. Any changes you made to the level are lost, even if you renamed its folder.
+
+If you upload a level you downloaded, it becomes your own: it's listed under **Your own**, and never offered the original's updates.
 
 A level you made yourself is never replaced: if one has the same folder name, rename yours first.
