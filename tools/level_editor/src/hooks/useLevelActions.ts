@@ -7,6 +7,7 @@ export interface ActionStatus {
   text: string;
   detail?: string; // the build's whole output, shown on hover
   failed?: boolean;
+  booted?: boolean; // says what the game's CUSTOM LEVEL starts
 }
 
 const lastLine = (output: string) => output.trim().split(/\r?\n/).pop() ?? "";
