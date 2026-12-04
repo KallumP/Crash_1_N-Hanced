@@ -50,6 +50,7 @@ int CoopFloorBelow(vec *trans) {
 static const coop_spawn_spot base_spawn_spots[] = {
   { LID_JUNGLEROLLERS, { -615168, 2236928, 15666176 }, ONE_BOX_LEFT },   /* checkpoint 46 */
   { LID_BOULDERS,      { 2303744, 9011200, -23501312 }, ONE_BOX_LEFT },   /* start */
+  { LID_BOULDERS,      { 2303232, 6860544, -5172480 }, ONE_BOX_LEFT },    /* checkpoint 59 */
   { LID_BOULDERDASH,   { 2252032, 6861568, -5223168 }, ONE_BOX_LEFT },    /* checkpoint 79 */
   { LID_BOULDERDASH,   { 2099200, 8293888, -17664768 }, ONE_AND_A_HALF_BOXES_RIGHT }, /* start */
   { LID_CORTEXPOWER,   { 3276032, 1075200, 22527232 }, ONE_BOX_LEFT },    /* checkpoint 84 */
