@@ -235,10 +235,17 @@ const publicUrl = (path: string, query: Record<string, string> = {}) =>
 // ONLINE_LEVELS_MAX for as many as it keeps, and a test checks they're the same
 export const TOP_LEVELS = 10;
 export const LEVELS_WITH_NAME = 100;
-export const MODIO_PAGE_MAX = 100;
+export const MODIO_PAGE_MAX = 100; // the most mods mod.io lists in one answer
 
-// the levels with a file to download in mod.io's list of mods
-function levelsIn(answer: Answer<{ data: OnlineModAnswer[] }>): Answer<OnlineLevel[]> {
+// the levels with a file to download among the game's mods query picks
+async function levelsWhere(
+  query: Record<string, string>,
+  fetchUrl: Fetch,
+): Promise<Answer<OnlineLevel[]>> {
+  const url = publicUrl("/mods", query);
+  const answer = await askModio<{ data: OnlineModAnswer[] }>(fetchUrl, url, {
+    headers: JSON_ACCEPTED,
+  });
   if (isProblem(answer)) {
     return answer;
   }
@@ -260,21 +267,25 @@ export async function listOnlineLevels(
   name: string,
   fetchUrl: Fetch = fetch,
 ): Promise<Answer<OnlineLevel[]>> {
-  const url = publicUrl("/mods", levelListQuery(name));
-  return levelsIn(await askModio<{ data: OnlineModAnswer[] }>(fetchUrl, url, {
-    headers: JSON_ACCEPTED,
-  }));
+  return levelsWhere(levelListQuery(name), fetchUrl);
 }
+
+const idsQuery = (ids: number[]) => ({ "id-in": ids.join(","), _limit: String(MODIO_PAGE_MAX) });
 
 // the levels with a file to download among the mods with those ids
 export async function listOnlineLevelsById(
   ids: number[],
   fetchUrl: Fetch = fetch,
 ): Promise<Answer<OnlineLevel[]>> {
-  const url = publicUrl("/mods", { "id-in": ids.join(","), _limit: String(LEVELS_WITH_NAME) });
-  return levelsIn(await askModio<{ data: OnlineModAnswer[] }>(fetchUrl, url, {
-    headers: JSON_ACCEPTED,
-  }));
+  const levels: OnlineLevel[] = [];
+  for (let start = 0; start < ids.length; start += MODIO_PAGE_MAX) {
+    const page = await levelsWhere(idsQuery(ids.slice(start, start + MODIO_PAGE_MAX)), fetchUrl);
+    if (isProblem(page)) {
+      return page;
+    }
+    levels.push(...page);
+  }
+  return levels;
 }
 
 export async function fetchOnlineLevel(
