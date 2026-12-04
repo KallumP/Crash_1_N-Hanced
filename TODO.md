@@ -40,7 +40,6 @@ time trails
 - Show the relic list somewhere?
 
 Generic
-- in fumbling in the dark, aku aku doesnt always give lighting, looks like only p2 gets lighting when picking up, p1 doesnt activate it
 - tawna bonus 2 (booted straight into) didnt look like it had an ending, maybe none of the bonus rounds do
 - an out of date level should rebuild when clicking play. This should happen at least for the base levels
 - acid rain is still not showing the whole map, second section doesnt show far back

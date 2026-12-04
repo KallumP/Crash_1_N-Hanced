@@ -7,6 +7,7 @@
 - in two-player, player 2 no longer starts or respawns stuck in the scenery at some base level starts and checkpoints, or on top of player 1 where there is room beside him
 - in two-player, a player who walks far from the camera no longer falls through the floor
 - in two-player, a player left standing where the camera moves away from stays in the level instead of vanishing
+- in two-player, both players' Aku Aku light up the dark levels
 
 ## 2026-12-03
 

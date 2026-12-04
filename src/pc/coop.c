@@ -43,6 +43,46 @@ int CoopStaysLoaded(gool_object *obj) {
   return CoopIsPlayer(obj) && CoopPlayerInPlay(COOP_PLAYER_TWO);
 }
 
+static gool_object *ActingPlayer(gool_object *obj) {
+  if (CoopIsPlayer(obj)) { return obj; }
+  if (CoopIsPlayer(obj->parent)) { return obj->parent; }
+  return obj->player;
+}
+
+static gool_object *ChildRunning(gool_object *parent, entry *program) {
+  gool_object *child;
+
+  for (child=parent->children;child;child=child->sibling) {
+    if (child->global == program) { return child; }
+  }
+  return 0;
+}
+
+/* the game keeps one of some things a crash has, like his mask: in co-op, obj gets
+   the one belonging to the player it acts for, not whichever player's was kept */
+gool_object *CoopPlayersOwn(gool_object *obj, gool_object *stored) {
+  gool_object *player, *own;
+
+  if (!stored || !CoopIsPlayer(stored->parent) || !CoopPlayerInPlay(COOP_PLAYER_TWO)) { return stored; }
+  player = ActingPlayer(obj);
+  if (!CoopIsPlayer(player)) { return stored; }
+  own = ChildRunning(player, stored->global);
+  return own ? own : stored;
+}
+
+/* each player's mask turns the dark levels' one light off every frame it is unlit,
+   so in co-op only the mask holding the light may turn it off */
+int CoopKeepsLight(gool_object *holder, gool_object *writer, uint32_t value) {
+  if (value || !holder || writer == holder || !CoopPlayerInPlay(COOP_PLAYER_TWO)) { return 0; }
+  return CoopIsPlayer(holder->parent) && CoopIsPlayer(writer->parent);
+}
+
+/* the game draws the dark levels' light round the one mask it keeps; in co-op round the lit one */
+gool_object *CoopLightHolder(gool_object *light, gool_object *kept) {
+  if (light && CoopPlayerInPlay(COOP_PLAYER_TWO)) { return light; }
+  return kept;
+}
+
 int CoopAddZone(entry **zones, int count, entry *zone) {
   int idx;
 

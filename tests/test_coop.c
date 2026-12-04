@@ -1163,3 +1163,135 @@ UTEST(coop, player_one_alone_unloads_with_his_zone) {
   slots[COOP_PLAYER_TWO].handle.type = 0;
   ASSERT_FALSE(CoopStaysLoaded(&slots[COOP_PLAYER_ONE]));
 }
+
+/* both players in play, each wearing a mask run by the same program */
+static void BothWearMasks(gool_object *slots, gool_object *masks, entry *program) {
+  int idx;
+
+  memset(slots, 0, sizeof(gool_object) * GOOL_PLAYER_COUNT);
+  memset(masks, 0, sizeof(gool_object) * GOOL_PLAYER_COUNT);
+  UsePlayerSlots(slots);
+  for (idx=0;idx<GOOL_PLAYER_COUNT;idx++) {
+    slots[idx].handle.type = 1;
+    slots[idx].children = &masks[idx];
+    masks[idx].parent = &slots[idx];
+    masks[idx].global = program;
+  }
+}
+
+UTEST(coop, an_object_for_player_one_reads_his_mask_for_player_twos) {
+  gool_object slots[GOOL_PLAYER_COUNT], masks[GOOL_PLAYER_COUNT], box = { 0 };
+  entry program;
+
+  BothWearMasks(slots, masks, &program);
+  box.player = &slots[COOP_PLAYER_ONE];
+  ASSERT_TRUE(&masks[COOP_PLAYER_ONE] == CoopPlayersOwn(&box, &masks[COOP_PLAYER_TWO]));
+}
+
+UTEST(coop, a_players_mask_reads_its_own_player_for_the_other_players) {
+  gool_object slots[GOOL_PLAYER_COUNT], masks[GOOL_PLAYER_COUNT];
+  entry program;
+
+  BothWearMasks(slots, masks, &program);
+  masks[COOP_PLAYER_ONE].player = &slots[COOP_PLAYER_TWO];
+  ASSERT_TRUE(&masks[COOP_PLAYER_ONE]
+    == CoopPlayersOwn(&masks[COOP_PLAYER_ONE], &masks[COOP_PLAYER_TWO]));
+}
+
+UTEST(coop, an_object_reads_what_is_no_players_as_it_is) {
+  gool_object slots[GOOL_PLAYER_COUNT], masks[GOOL_PLAYER_COUNT], box = { 0 }, boss = { 0 };
+  entry program;
+
+  BothWearMasks(slots, masks, &program);
+  box.player = &slots[COOP_PLAYER_ONE];
+  ASSERT_TRUE(&boss == CoopPlayersOwn(&box, &boss));
+}
+
+UTEST(coop, an_object_reads_a_mask_as_it_is_with_player_two_out_of_play) {
+  gool_object slots[GOOL_PLAYER_COUNT], masks[GOOL_PLAYER_COUNT], box = { 0 };
+  entry program;
+
+  BothWearMasks(slots, masks, &program);
+  slots[COOP_PLAYER_TWO].handle.type = 0;
+  box.player = &slots[COOP_PLAYER_ONE];
+  ASSERT_TRUE(&masks[COOP_PLAYER_TWO] == CoopPlayersOwn(&box, &masks[COOP_PLAYER_TWO]));
+}
+
+UTEST(coop, an_object_reads_a_mask_as_it_is_when_its_player_has_none) {
+  gool_object slots[GOOL_PLAYER_COUNT], masks[GOOL_PLAYER_COUNT], box = { 0 };
+  entry program;
+
+  BothWearMasks(slots, masks, &program);
+  slots[COOP_PLAYER_ONE].children = 0;
+  box.player = &slots[COOP_PLAYER_ONE];
+  ASSERT_TRUE(&masks[COOP_PLAYER_TWO] == CoopPlayersOwn(&box, &masks[COOP_PLAYER_TWO]));
+}
+
+UTEST(coop, an_unlit_mask_leaves_the_other_players_light_on) {
+  gool_object slots[GOOL_PLAYER_COUNT], masks[GOOL_PLAYER_COUNT];
+  entry program;
+
+  BothWearMasks(slots, masks, &program);
+  ASSERT_TRUE(CoopKeepsLight(&masks[COOP_PLAYER_ONE], &masks[COOP_PLAYER_TWO], 0));
+}
+
+UTEST(coop, a_lit_mask_turns_its_own_light_off) {
+  gool_object slots[GOOL_PLAYER_COUNT], masks[GOOL_PLAYER_COUNT];
+  entry program;
+
+  BothWearMasks(slots, masks, &program);
+  ASSERT_FALSE(CoopKeepsLight(&masks[COOP_PLAYER_ONE], &masks[COOP_PLAYER_ONE], 0));
+}
+
+UTEST(coop, a_mask_lighting_up_takes_the_light) {
+  gool_object slots[GOOL_PLAYER_COUNT], masks[GOOL_PLAYER_COUNT];
+  entry program;
+
+  BothWearMasks(slots, masks, &program);
+  ASSERT_FALSE(CoopKeepsLight(&masks[COOP_PLAYER_ONE], &masks[COOP_PLAYER_TWO],
+    (uint32_t)&masks[COOP_PLAYER_TWO]));
+}
+
+UTEST(coop, an_unlit_mask_turns_the_light_off_with_player_two_out_of_play) {
+  gool_object slots[GOOL_PLAYER_COUNT], masks[GOOL_PLAYER_COUNT];
+  entry program;
+
+  BothWearMasks(slots, masks, &program);
+  slots[COOP_PLAYER_TWO].handle.type = 0;
+  ASSERT_FALSE(CoopKeepsLight(&masks[COOP_PLAYER_ONE], &masks[COOP_PLAYER_TWO], 0));
+}
+
+UTEST(coop, an_object_of_no_players_turns_the_light_off) {
+  gool_object slots[GOOL_PLAYER_COUNT], masks[GOOL_PLAYER_COUNT], level_object = { 0 };
+  entry program;
+
+  BothWearMasks(slots, masks, &program);
+  ASSERT_FALSE(CoopKeepsLight(&masks[COOP_PLAYER_ONE], &level_object, 0));
+}
+
+UTEST(coop, the_dark_is_lit_around_the_lit_mask) {
+  gool_object slots[GOOL_PLAYER_COUNT], masks[GOOL_PLAYER_COUNT];
+  entry program;
+
+  BothWearMasks(slots, masks, &program);
+  ASSERT_TRUE(&masks[COOP_PLAYER_ONE]
+    == CoopLightHolder(&masks[COOP_PLAYER_ONE], &masks[COOP_PLAYER_TWO]));
+}
+
+UTEST(coop, the_dark_centres_on_the_kept_mask_while_unlit) {
+  gool_object slots[GOOL_PLAYER_COUNT], masks[GOOL_PLAYER_COUNT];
+  entry program;
+
+  BothWearMasks(slots, masks, &program);
+  ASSERT_TRUE(&masks[COOP_PLAYER_TWO] == CoopLightHolder(0, &masks[COOP_PLAYER_TWO]));
+}
+
+UTEST(coop, the_dark_centres_on_the_kept_mask_with_player_two_out_of_play) {
+  gool_object slots[GOOL_PLAYER_COUNT], masks[GOOL_PLAYER_COUNT];
+  entry program;
+
+  BothWearMasks(slots, masks, &program);
+  slots[COOP_PLAYER_TWO].handle.type = 0;
+  ASSERT_TRUE(&masks[COOP_PLAYER_TWO]
+    == CoopLightHolder(&masks[COOP_PLAYER_ONE], &masks[COOP_PLAYER_TWO]));
+}

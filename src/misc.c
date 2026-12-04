@@ -8,6 +8,7 @@
 #include "audio.h"
 
 #include "pc/time.h"
+#include "pc/coop.h"
 
 /**
  * below are various 'light sequences' or precomputed sequences
@@ -137,6 +138,7 @@ void ShaderParamsUpdate(int init) {
   char buf[6];
   rgb c, ca, cb;
   vec *trans;
+  gool_object *holder;
   uint32_t val, elapsed_since;
   uint32_t pitch, vol;
   int32_t t;
@@ -325,7 +327,8 @@ void ShaderParamsUpdate(int init) {
     return;
   case LID_LIGHTSOUT:
   case LID_FUMBLINGINTHEDARK:
-    trans = doctor ? &doctor->trans : &crash->trans;
+    holder = CoopLightHolder(light_src_obj, doctor);
+    trans = holder ? &holder->trans : &crash->trans;
     dark_illum = *trans;
     if (!light_src_obj) {
       if (prev_light_src_obj) {
