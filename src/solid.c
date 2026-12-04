@@ -396,17 +396,6 @@ static int StopAtFloor(gool_object *obj, vec *trans, vec *next_trans, zone_query
   return floor;
 }
 
-/* the zone v is in, from the camera's zone, or in co-op from the player obj's own */
-static entry *ZoneFindObjectNeighbor(gool_object *obj, vec *v) {
-  entry *neighbor, *own_zone;
-
-  neighbor = ZoneFindNeighbor(cur_zone, v);
-  own_zone = CoopOwnZone(obj);
-  if (ISERRORCODE(neighbor) && own_zone)
-    return ZoneFindNeighbor(own_zone, v);
-  return neighbor;
-}
-
 //----- (8002CD9C) --------------------------------------------------------
 static int StopAtCeil(gool_object *obj, vec *next_trans, zone_query *query) {
   entry *neighbor;
@@ -445,7 +434,7 @@ static int StopAtCeil(gool_object *obj, vec *next_trans, zone_query *query) {
     above_zone.x = next_trans->x;
     above_zone.y = query->collider_bound.p2.y;
     above_zone.z = next_trans->z;
-    neighbor = ZoneFindObjectNeighbor(obj, &above_zone);
+    neighbor = CoopZoneAt(obj, &above_zone);
     if (ISERRORCODE(neighbor)) { /* no such zone? */
       /* then it is ok to limit ceil (to the top of the obj zone)  */
       rect = (zone_rect*)obj->zone->items[1];
@@ -472,7 +461,7 @@ static int StopAtZone(gool_object *obj, vec *next_trans) {
   zone_rect *rect;
   uint32_t arg;
 
-  neighbor = ZoneFindObjectNeighbor(obj, next_trans);
+  neighbor = CoopZoneAt(obj, next_trans);
   if (ISERRORCODE(neighbor)) { /* obj is not within the current zone or any of its neighbors? */
     rect = (zone_rect*)obj->zone->items[1];
     if (next_trans->y + obj->bound.p1.y < (rect->y << 8)) { /* below the top of the zone? */
