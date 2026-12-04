@@ -52,6 +52,7 @@ static const coop_spawn_spot base_spawn_spots[] = {
   { LID_DRNBRIO,       { 204800, -256, -205568 }, TWO_BOXES_LEFT },        /* start */
   { LID_THELAB,        { 2048000, 1024000, 31948800 }, ONE_BOX_LEFT },   /* start */
   { LID_STORMYASCENT,  { 2560000, -18125568, 101632 }, TWO_BOXES_LEFT },  /* start */
+  { LID_STORMYASCENT,  { 2560000, -6861568, -154368 }, ON_PLAYER_ONE },  /* checkpoint 54 */
   { LID_SUNSETVISTA,   { 29491200, -21094400, 50944 }, TWO_BOXES_LEFT },  /* checkpoint 91 */
   { LID_SUNSETVISTA,   { 24883200, -15463168, -512256 }, ON_PLAYER_ONE }, /* checkpoint 108 */
 };
