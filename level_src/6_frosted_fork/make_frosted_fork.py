@@ -90,9 +90,9 @@ def steps(start, end, most):
 
 # a strip of floor along the route: sections (y, left x, right x, top z), its
 # sides upright walls down to bottom, its ends capped
-def strip(sections, top="snow", side="ice", bottom=FLOOR_BOTTOM, obj="terrain", caps=(True, True)):
+def strip(sections, top="snow", side="ice", bottom=FLOOR_BOTTOM, obj="terrain", caps=(True, True), across=None):
+    across = across or steps(0, 1, 3.0 / max(max(r - l for _, l, r, _ in sections), 0.1))
     for (y0, l0, r0, z0), (y1, l1, r1, z1) in zip(sections, sections[1:]):
-        across = steps(0, 1, 3.0 / max(r0 - l0, r1 - l1, 0.1) * 1.0)
         for u0, u1 in zip(across, across[1:]):
             a = (l0 + (r0 - l0) * u0, y0, z0)
             b = (l0 + (r0 - l0) * u1, y0, z0)
@@ -105,7 +105,6 @@ def strip(sections, top="snow", side="ice", bottom=FLOOR_BOTTOM, obj="terrain", 
         if cap == WORN:
             cap = worn_edge(y, l, r)
         if callable(cap):
-            across = steps(0, 1, 3.0 / max(r - l, nr - nl, 0.1) * 1.0)
             ragged_cap([l + (r - l) * u for u in across], y, z, outward, cap, top, side, bottom, obj)
         elif cap and outward < 0:
             quad(obj, side, (l, y, z), (l, y, bottom), (r, y, bottom), (r, y, z))
@@ -114,8 +113,8 @@ def strip(sections, top="snow", side="ice", bottom=FLOOR_BOTTOM, obj="terrain", 
 
 
 # a strip's end worn ragged: past the row of corners xs at y, outward along the
-# route (-1 at its start, 1 at its end) by offset(x). its top fans onto those
-# corners, so it meets the strip corner to corner, with no cracks between
+# route (-1 at its start, 1 at its end) by offset(x). its top's corners along
+# the strip are those corners, so it meets the strip corner to corner, with no cracks between
 def ragged_cap(xs, y, z, outward, offset, top, side, bottom, obj):
     edge = lambda x: (x, y + outward * offset(x), z)
     outline = [(xs[0], y, z)]
@@ -338,10 +337,11 @@ def route():
     height = lambda y: lerp(0, LOW, (y - 46) / 8)
     run(34.5, 64, lambda y: centre(y) - 4, lambda y: centre(y) + 4, height, caps=(WORN, WORN))
     # the inlet, open water, then the checkpoint plateau, widening to the fork
-    run(84, 100, lambda y: -lerp(4.5, LANE_OUTER, (y - 90) / 8), lambda y: lerp(4.5, LANE_OUTER, (y - 90) / 8), LOW, caps=(WORN, False))
+    run(84, 100, lambda y: -lerp(4.5, LANE_OUTER, (y - 90) / 8), lambda y: lerp(4.5, LANE_OUTER, (y - 90) / 8), LOW,
+        caps=(WORN, False), across=meeting_lanes(100))
     fork()
     # the rejoined plateau
-    run(176, 190, -LANE_OUTER, LANE_OUTER, LOW, caps=(False, True))
+    run(176, 190, -LANE_OUTER, LANE_OUTER, LOW, caps=(False, True), across=meeting_lanes(176))
     # up the frozen falls in two steps
     run(190, 196, -4.5, 4.5, 2.5)
     run(196, 204, -4.5, 4.5, HIGH, caps=(True, WORN))
@@ -358,15 +358,30 @@ STAIRS = 138.0               # the lane steps up 3 m here: a jump from a crate a
 GAP_THREE = (160.0, 165.2)   # water, iron boxes stepping down to the far shore
 
 
+LANE_ACROSS = (0.0, 0.5, 1.0)  # where a lane's corners lie across it, from its left to its right
+
+
+# where a plateau's corners lie across it, so at y it meets both lanes corner to corner
+def meeting_lanes(y):
+    left, right = ragged(-LANE_OUTER, y), ragged(LANE_OUTER, y)
+    xs = []
+    for l, r in ((-LANE_OUTER, -LANE_INNER), (LANE_INNER, LANE_OUTER)):
+        l, r = ragged(l, y), ragged(r, y)
+        xs += [l + (r - l) * u for u in LANE_ACROSS]
+    channel_middle = (xs[2] + xs[3]) / 2
+    xs.insert(3, channel_middle)
+    return [(x - left) / (right - left) for x in xs]
+
+
 def lane(sign):
     edge = lambda inner, outer: (sign * inner, sign * outer) if sign > 0 else (sign * outer, sign * inner)
     l, r = edge(LANE_INNER, LANE_OUTER)
-    run(100, GAP_ONE[0] - WORN_DEPTH, l, r, LOW, caps=(False, WORN))
-    run(GAP_ONE[1] + WORN_DEPTH, STAIRS, l, r, LOW, caps=(WORN, False))
+    run(100, GAP_ONE[0] - WORN_DEPTH, l, r, LOW, caps=(False, WORN), across=LANE_ACROSS)
+    run(GAP_ONE[1] + WORN_DEPTH, STAIRS, l, r, LOW, caps=(WORN, False), across=LANE_ACROSS)
     # the step up: the lower floor's end and the higher one's start share a wall
-    run(STAIRS, STAIRS + 2, l, r, FORK_HIGH, caps=(True, False))
-    run(STAIRS + 2, GAP_THREE[0] - WORN_DEPTH, l, r, FORK_HIGH, caps=(False, WORN))
-    run(GAP_THREE[1] + WORN_DEPTH, 176, l, r, LOW, caps=(WORN, False))
+    run(STAIRS, STAIRS + 2, l, r, FORK_HIGH, caps=(True, False), across=LANE_ACROSS)
+    run(STAIRS + 2, GAP_THREE[0] - WORN_DEPTH, l, r, FORK_HIGH, caps=(False, WORN), across=LANE_ACROSS)
+    run(GAP_THREE[1] + WORN_DEPTH, 176, l, r, LOW, caps=(WORN, False), across=LANE_ACROSS)
 
 
 def fork():
