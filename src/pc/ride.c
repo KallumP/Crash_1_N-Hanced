@@ -60,16 +60,25 @@ static void CopyFrame(const svtx_frame *from, svtx_frame *to) {
 }
 
 /* the hog's feet are the model's lowest point in its animation's first frame (crash dips below
-   them in a few later ones); its polygons, folded to one point, draw nothing */
+   them in a few later ones) */
+static int HogPiece(pieces *p, const svtx_frame *first, const tgeo_polygon *polys, uint32_t poly_count) {
+  FindPieces(p, polys, poly_count, first->length);
+  return Root(p, LowestVertex(first, polys, poly_count));
+}
+
+static int Copyable(const svtx_frame *ridden, const svtx_frame *first, uint32_t poly_count) {
+  return ridden->length <= RIDE_MAX_VERTICES && first->length == ridden->length && poly_count;
+}
+
+/* the hog's polygons, folded to one point, draw nothing */
 int RideRiderFrame(const svtx_frame *ridden, const svtx_frame *first,
   const tgeo_polygon *polys, uint32_t poly_count, uint32_t seat_share, svtx_frame *rider) {
   static pieces p;
   int idx, hog, fold_to;
 
-  if (ridden->length > RIDE_MAX_VERTICES || first->length != ridden->length || !poly_count) { return 0; }
+  if (!Copyable(ridden, first, poly_count)) { return 0; }
   CopyFrame(ridden, rider);
-  FindPieces(&p, polys, poly_count, ridden->length);
-  hog = Root(&p, LowestVertex(first, polys, poly_count));
+  hog = HogPiece(&p, first, polys, poly_count);
   fold_to = LowestVertex(ridden, polys, poly_count);
   for (idx=0;idx<(int)ridden->length;idx++) {
     if (Root(&p, idx) == hog)
@@ -80,9 +89,28 @@ int RideRiderFrame(const svtx_frame *ridden, const svtx_frame *first,
   return 1;
 }
 
+static int AnyOfPiece(pieces *p, int piece, int vertex_count) {
+  int idx;
+
+  for (idx=0;idx<vertex_count && Root(p, idx) != piece;idx++);
+  return idx;
+}
+
+/* everything but the hog folded into one of its points */
 int RideHogFrame(const svtx_frame *ridden, const svtx_frame *first,
   const tgeo_polygon *polys, uint32_t poly_count, svtx_frame *hog) {
-  return 0;
+  static pieces p;
+  int idx, piece, fold_to;
+
+  if (!Copyable(ridden, first, poly_count)) { return 0; }
+  CopyFrame(ridden, hog);
+  piece = HogPiece(&p, first, polys, poly_count);
+  fold_to = AnyOfPiece(&p, piece, ridden->length);
+  for (idx=0;idx<(int)ridden->length;idx++) {
+    if (Root(&p, idx) != piece)
+      hog->vertices[idx] = ridden->vertices[fold_to];
+  }
+  return 1;
 }
 
 int RideRunFrame(int hog_frame_idx, int hog_frame_count, int run_frame_count) {
