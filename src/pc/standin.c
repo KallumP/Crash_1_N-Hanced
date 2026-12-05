@@ -461,6 +461,10 @@ int32_t StandInSpinLiftY(int32_t half_height, int32_t model_scale) {
     + STANDIN_CRASH_HEIGHT * STANDIN_CRASH_SCALE * STANDIN_SPIN_FLOAT_PERCENT / (100 * STANDIN_WORLD_UNIT);
 }
 
+int32_t StandInRiseY(const svtx_frame *pose, int32_t model_scale) {
+  return 0;
+}
+
 /* how far a model is bobbed up (or down) frame frames in, in world units */
 int32_t StandInBobY(const char *model, uint32_t frame, int32_t part) {
   const model_profile *profile;

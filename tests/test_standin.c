@@ -1635,6 +1635,17 @@ UTEST(standin, a_spinning_model_is_lifted_half_its_height_and_30_percent_of_cras
   ASSERT_EQ(35*2400/STANDIN_WORLD_UNIT + 58680, StandInSpinLiftY(35, 2400)); /* 163 * 4800 * 30% / 4 world units */
 }
 
+/* crash's top stands 162 of his units up (his feet at -1, 163 tall), at his scale of 4800: 194400 world units */
+UTEST(standin, a_model_shorter_than_crash_has_its_top_below_his) {
+  Walker(1, 0); /* its top at 110 */
+  ASSERT_EQ(110*1200 - 194400, StandInRiseY(walker, 4800));
+}
+
+UTEST(standin, a_model_drawn_bigger_than_crash_has_its_top_above_his) {
+  Walker(1, 0);
+  ASSERT_EQ(110*2400 - 194400, StandInRiseY(walker, 9600));
+}
+
 UTEST(standin, the_hog_levels_show_crash_whatever_a_player_is) {
   ASSERT_FALSE(StandInLevelShowsModels(LID_HOGWILD));
   ASSERT_FALSE(StandInLevelShowsModels(LID_WHOLEHOG));
