@@ -114,6 +114,27 @@ UTEST(ride, a_model_too_big_to_copy_has_no_rider) {
   ASSERT_FALSE(RideRiderFrame(in, in, polys, 2, RIDE_SEATED, out));
 }
 
+UTEST(ride, crash_folds_away_to_a_point_off_the_hog) {
+  HogUnderRider();
+  ASSERT_TRUE(RideHogFrame(in, in, polys, 2, out));
+  ASSERT_TRUE(SameSpot(&out->vertices[3], &out->vertices[4]));
+  ASSERT_TRUE(SameSpot(&out->vertices[3], &out->vertices[5]));
+}
+
+UTEST(ride, the_hog_keeps_its_shape_with_crash_folded_away) {
+  HogUnderRider();
+  RideHogFrame(in, in, polys, 2, out);
+  ASSERT_TRUE(SameSpot(&in->vertices[0], &out->vertices[0]));
+  ASSERT_TRUE(SameSpot(&in->vertices[1], &out->vertices[1]));
+  ASSERT_TRUE(SameSpot(&in->vertices[2], &out->vertices[2]));
+}
+
+UTEST(ride, a_model_too_big_to_copy_has_no_hog_frame) {
+  HogUnderRider();
+  in->length = RIDE_MAX_VERTICES + 1;
+  ASSERT_FALSE(RideHogFrame(in, in, polys, 2, out));
+}
+
 #define HOG_FRAMES 11
 #define RUN_FRAMES 10
 
