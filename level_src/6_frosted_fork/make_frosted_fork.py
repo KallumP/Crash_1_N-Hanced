@@ -29,6 +29,12 @@ LOW = 1.5          # the fork's floor
 HIGH = 3.5         # the falls' top and the end shore
 FORK_HIGH = 4.5    # the fork's lanes past their stairs, 3 m up: too high to jump
 WORN = "worn"      # a strip's cap worn ragged by the water
+
+
+# a strip's cap that's a step up from a lower floor, ending at its foot at that floor's height
+class StepUpFrom:
+    def __init__(self, height):
+        self.height = height
 WORN_DEPTH = 0.8   # how far past its end a worn cap reaches, at most
 
 
@@ -92,24 +98,40 @@ def steps(start, end, most):
 # sides upright walls down to bottom, its ends capped
 def strip(sections, top="snow", side="ice", bottom=FLOOR_BOTTOM, obj="terrain", caps=(True, True), across=None):
     across = across or steps(0, 1, 3.0 / max(max(r - l for _, l, r, _ in sections), 0.1))
-    for (y0, l0, r0, z0), (y1, l1, r1, z1) in zip(sections, sections[1:]):
+    ledge = caps[0].height if isinstance(caps[0], StepUpFrom) else None
+    for k, ((y0, l0, r0, z0), (y1, l1, r1, z1)) in enumerate(zip(sections, sections[1:])):
         for u0, u1 in zip(across, across[1:]):
             a = (l0 + (r0 - l0) * u0, y0, z0)
             b = (l0 + (r0 - l0) * u1, y0, z0)
             c = (l1 + (r1 - l1) * u1, y1, z1)
             d = (l1 + (r1 - l1) * u0, y1, z1)
             quad(obj, top, a, b, c, d)
-        quad(obj, side, (l1, y1, z1), (l1, y1, bottom), (l0, y0, bottom), (l0, y0, z0))
-        quad(obj, side, (r0, y0, z0), (r0, y0, bottom), (r1, y1, bottom), (r1, y1, z1))
+        # at a step up, the lower floor's sides end partway down the first sides' near edge
+        at_ledge = lambda x: [(x, y0, ledge)] if k == 0 and ledge is not None else []
+        MESH.face(obj, side, [(l1, y1, z1), (l1, y1, bottom), (l0, y0, bottom), *at_ledge(l0), (l0, y0, z0)])
+        MESH.face(obj, side, [(r1, y1, z1), (r0, y0, z0), *at_ledge(r0), (r0, y0, bottom), (r1, y1, bottom)])
     for (y, l, r, z), (_, nl, nr, _), cap, outward in ((*sections[:2], caps[0], -1), (*sections[:-3:-1], caps[1], 1)):
         if cap == WORN:
             cap = worn_edge(y, l, r)
         if callable(cap):
             ragged_cap([l + (r - l) * u for u in across], y, z, outward, cap, top, side, bottom, obj)
-        elif cap and outward < 0:
-            quad(obj, side, (l, y, z), (l, y, bottom), (r, y, bottom), (r, y, z))
         elif cap:
-            quad(obj, side, (r, y, z), (r, y, bottom), (l, y, bottom), (l, y, z))
+            ledge = cap.height if isinstance(cap, StepUpFrom) else None
+            wall([l + (r - l) * u for u in across], y, z, bottom, outward, side, obj, ledge)
+
+
+# an upright wall across the route at y, from z down to bottom, facing outward
+# along it (-1 back, 1 on), with a corner at each of xs, and at each of them at
+# the ledge's height too if a lower floor ends against it there, so whatever
+# meets it meets it corner to corner
+def wall(xs, y, z, bottom, outward, material, obj="terrain", ledge=None):
+    heights = [z, ledge, bottom] if ledge is not None else [z, bottom]
+    for high, low in zip(heights, heights[1:]):
+        for x0, x1 in zip(xs, xs[1:]):
+            if outward < 0:
+                quad(obj, material, (x0, y, high), (x0, y, low), (x1, y, low), (x1, y, high))
+            else:
+                quad(obj, material, (x1, y, high), (x1, y, low), (x0, y, low), (x0, y, high))
 
 
 # a strip's end worn ragged: past the row of corners xs at y, outward along the
@@ -295,23 +317,27 @@ def banks():
 
 # the walls closing the start and the end
 def end_walls():
-    for y, flip in ((LEVEL_START, True), (LEVEL_END, False)):
-        corners = [(-BANK_OUTER, y, 7.0), (-BANK_OUTER, y, FLOOR_BOTTOM), (BANK_OUTER, y, FLOOR_BOTTOM), (BANK_OUTER, y, 7.0)]
-        if flip:
-            corners = corners[::-1]
-        quad("terrain", "cliff", *corners)
+    for y, outward in ((LEVEL_START, 1), (LEVEL_END, -1)):
+        wall([-BANK_OUTER, *water_across(y), BANK_OUTER], y, 7.0, FLOOR_BOTTOM, outward, "cliff")
 
 
 # the water from bank to bank, its edges on the banks' feet: none hidden under
 # them, where it could be drawn over a cliff's face
+WATER_COLUMNS = steps(0.0, 1.0, 4.0 / (2 * BANK_INNER))
+
+
+# where the water's corners lie across it at y, from bank foot to bank foot
+def water_across(y):
+    return [lerp(bank_foot(-1, y), bank_foot(1, y), t) for t in WATER_COLUMNS]
+
+
 def water():
     ys = steps(LEVEL_START, LEVEL_END, BANK_STEP)
-    columns = steps(0.0, 1.0, 4.0 / (2 * BANK_INNER))
     for y0, y1 in zip(ys, ys[1:]):
-        across = lambda y, t: lerp(bank_foot(-1, y), bank_foot(1, y), t)
-        for t0, t1 in zip(columns, columns[1:]):
-            quad("pit_water", "water", (across(y0, t0), y0, WATER_Z), (across(y0, t1), y0, WATER_Z),
-                 (across(y1, t1), y1, WATER_Z), (across(y1, t0), y1, WATER_Z))
+        near, far = water_across(y0), water_across(y1)
+        for k in range(len(WATER_COLUMNS) - 1):
+            quad("pit_water", "water", (near[k], y0, WATER_Z), (near[k + 1], y0, WATER_Z),
+                 (far[k + 1], y1, WATER_Z), (far[k], y1, WATER_Z))
 
 
 def lerp(a, b, t):
@@ -347,8 +373,8 @@ def route():
     # the rejoined plateau
     run(176, 190, -LANE_OUTER, LANE_OUTER, LOW, caps=(False, True), across=meeting_lanes(176))
     # up the frozen falls in two steps
-    run(190, 196, -4.5, 4.5, 2.5)
-    run(196, 204, -4.5, 4.5, HIGH, caps=(True, WORN))
+    run(190, 196, -4.5, 4.5, 2.5, caps=(True, False))
+    run(196, 204, -4.5, 4.5, HIGH, caps=(StepUpFrom(2.5), WORN))
     # icebergs over the falls' pool
     for k, (x, y, z) in enumerate(((-1.2, 206.6, 3.2), (1.2, 210.4, 3.0), (-1.0, 214.2, 3.4), (1.2, 218.0, 3.2))):
         floe(x, y, 1.3, z, seed=30 + k, wobble=0.08)
@@ -365,16 +391,22 @@ GAP_THREE = (160.0, 165.2)   # water, iron boxes stepping down to the far shore
 LANE_ACROSS = (0.0, 0.5, 1.0)  # where a lane's corners lie across it, from its left to its right
 
 
-# where a plateau's corners lie across it, so at y it meets both lanes corner to corner
-def meeting_lanes(y):
-    left, right = ragged(-LANE_OUTER, y), ragged(LANE_OUTER, y)
+# where a plateau's corners lie across it at y, where it meets both lanes corner
+# to corner: each lane's corners, and the middle of the channel between them
+def corners_meeting_lanes(y):
     xs = []
     for l, r in ((-LANE_OUTER, -LANE_INNER), (LANE_INNER, LANE_OUTER)):
         l, r = ragged(l, y), ragged(r, y)
         xs += [l + (r - l) * u for u in LANE_ACROSS]
     channel_middle = (xs[2] + xs[3]) / 2
     xs.insert(3, channel_middle)
-    return [(x - left) / (right - left) for x in xs]
+    return xs
+
+
+# those corners as how far across the plateau each is, for its strip
+def meeting_lanes(y):
+    left, right = ragged(-LANE_OUTER, y), ragged(LANE_OUTER, y)
+    return [(x - left) / (right - left) for x in corners_meeting_lanes(y)]
 
 
 def lane(sign):
@@ -382,8 +414,8 @@ def lane(sign):
     l, r = edge(LANE_INNER, LANE_OUTER)
     run(100, GAP_ONE[0] - WORN_DEPTH, l, r, LOW, caps=(False, WORN), across=LANE_ACROSS)
     run(GAP_ONE[1] + WORN_DEPTH, STAIRS, l, r, LOW, caps=(WORN, False), across=LANE_ACROSS)
-    # the step up: the lower floor's end and the higher one's start share a wall
-    run(STAIRS, STAIRS + 2, l, r, FORK_HIGH, caps=(True, False), across=LANE_ACROSS)
+    # the step up: the lower floor ends against the higher one's wall
+    run(STAIRS, STAIRS + 2, l, r, FORK_HIGH, caps=(StepUpFrom(LOW), False), across=LANE_ACROSS)
     run(STAIRS + 2, GAP_THREE[0] - WORN_DEPTH, l, r, FORK_HIGH, caps=(False, WORN), across=LANE_ACROSS)
     run(GAP_THREE[1] + WORN_DEPTH, 176, l, r, LOW, caps=(WORN, False), across=LANE_ACROSS)
 
@@ -392,9 +424,8 @@ def fork():
     lane(-1)
     lane(1)
     # the plateaus' faces over the channel's ends
-    for y, sign in ((100, 1), (176, -1)):
-        r, l = ragged(sign * LANE_INNER, y), ragged(-sign * LANE_INNER, y)
-        quad("terrain", "ice", (r, y, LOW), (r, y, FLOOR_BOTTOM), (l, y, FLOOR_BOTTOM), (l, y, LOW))
+    for y, outward in ((100, 1), (176, -1)):
+        wall(corners_meeting_lanes(y)[2:5], y, LOW, FLOOR_BOTTOM, outward, "ice")
 
 
 def texture(name, base, noise, seed, extra=None):

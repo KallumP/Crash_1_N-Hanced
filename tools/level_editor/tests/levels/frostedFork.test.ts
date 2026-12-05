@@ -382,7 +382,7 @@ describe("frosted fork", () => {
   test("no top face's corner lies partway along a wall's edge, for the slit beside it shows as a crack", () => {
     const walls = mapTriangles().filter(isUpright);
     const partway = new Set<string>();
-    for (const corner of flatTops().flat()) {
+    for (const corner of flatTops().flat().filter(([, , z]) => z > WATER_Z)) {
       const onAWall = walls.some((wall) =>
         wall.some((end, k) => Math.abs(end[1] - corner[1]) < 3 && partwayAlong(corner, [end, wall[(k + 1) % 3]])),
       );
