@@ -126,6 +126,12 @@ function partwayAlongAnEdge(corner: Vec3, triangle: Triangle): boolean {
   });
 }
 
+// the builder cuts a face with its own uvs where the route crosses a multiple of
+// a piece, but only if it reaches further along the route than a piece
+const PIECE = 512 / SCALE;
+const isCut = (corners: Triangle) => Math.max(...corners.map(([, y]) => y)) - Math.min(...corners.map(([, y]) => y)) > PIECE;
+const crossesAPieceEnd = ([a, b]: Vec3[]) => Math.floor(a[1] / PIECE) !== Math.floor(b[1] / PIECE);
+
 const placeOf = (corners: Triangle) => corners.map(([x, y]) => `(${x.toFixed(2)}, ${y.toFixed(2)})`).join(" ");
 
 describe("frosted fork", () => {
@@ -344,6 +350,21 @@ describe("frosted fork", () => {
       }
     }
     expect([...partway]).toEqual([]);
+  });
+
+  test("no edge the builder cuts is shared with a face it leaves whole, for the cut corner, snapped, opens a crack", () => {
+    const facesOfEdge = new Map<string, Triangle[]>();
+    for (const triangle of mapTriangles()) {
+      triangle.forEach((corner, k) => {
+        const edge = [corner, triangle[(k + 1) % 3]].map((point) => point.join()).sort().join("|");
+        facesOfEdge.set(edge, [...(facesOfEdge.get(edge) ?? []), triangle]);
+      });
+    }
+    const mixed = [...facesOfEdge.entries()].filter(([edge, faces]) => {
+      const ends = edge.split("|").map((point) => point.split(",").map(Number) as Vec3);
+      return crossesAPieceEnd(ends) && new Set(faces.map(isCut)).size > 1;
+    });
+    expect(mixed.map(([edge]) => edge)).toEqual([]);
   });
 
   test("no box is stuck in the ice or in another box", () => {
