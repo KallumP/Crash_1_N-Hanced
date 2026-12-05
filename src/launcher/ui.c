@@ -114,6 +114,57 @@ void DrawFieldGroupTitle(const char *title) {
   igTableNextColumn();
 }
 
+/* a rounded button, in the active colour while it's lit, such as the one picked of a set */
+int DrawLitButton(const char *label, int lit, float width) {
+  ImGuiStyle *style;
+  int clicked;
+
+  style = igGetStyle();
+  igPushStyleColor_Vec4(ImGuiCol_Button, style->Colors[lit ? ImGuiCol_ButtonActive : ImGuiCol_FrameBg]);
+  clicked = igButton(label, (ImVec2){ width, 0 });
+  igPopStyleColor(1);
+  return clicked;
+}
+
+static int toggles_drawn; /* in the toggles drawn since BeginToggles */
+
+/* toggles drawn next go side by side, wrapping onto a new line when there's no room */
+void BeginToggles(void) {
+  toggles_drawn = 0;
+}
+
+/* a button named for an on/off setting, as wide as its name, lit while it's
+   on; returns whether it was clicked */
+int DrawToggle(const char *label, int on, const char *tooltip) {
+  ImVec2 room;
+  float width;
+  int clicked;
+
+  width = ButtonWidth(label);
+  if (toggles_drawn++) {
+    igSameLine(0, -1);
+    igGetContentRegionAvail(&room);
+    if (room.x < width) { igNewLine(); }
+  }
+  clicked = DrawLitButton(label, on, width);
+  DrawTooltip(tooltip);
+  return clicked;
+}
+
+/* a dimmed title over a group of settings, outside rows of fields, with a gap above it */
+void DrawGroupTitle(const char *title) {
+  igDummy((ImVec2){0, FIELD_GROUP_GAP});
+  igTextDisabled("%s", title);
+}
+
+/* a label (hover it for tooltip) outside rows of fields; the field drawn next goes just after it */
+void BeginLabelled(const char *label, const char *tooltip) {
+  igAlignTextToFramePadding();
+  igText("%s", label);
+  DrawTooltip(tooltip);
+  igSameLine(0, -1);
+}
+
 /* a row's label (hover it for tooltip); the field drawn next goes beside it */
 void BeginFieldRow(const char *label, const char *tooltip) {
   igTableNextRow(0, 0);

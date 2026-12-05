@@ -28,6 +28,7 @@
 #define NO_BOOT_LEVEL "none"
 #define CHANGE_CHECK_MS 500 /* how often to look for settings.cfg changing */
 
+
 static pc_settings settings;
 static pc_settings saved;     /* what settings.cfg had when last loaded or saved */
 static Uint32 last_change_check;
@@ -97,26 +98,18 @@ void UpdateSettingsSection(const char *repo) {
 }
 
 static void DrawOnOff(const char *label, int *setting, const char *tooltip) {
-  bool on;
-
-  BeginFieldRow(label, tooltip);
-  on = *setting != 0;
-  igPushID_Str(label);
-  if (igCheckbox("##on", &on)) { *setting = on; }
-  igPopID();
-  DrawTooltip(tooltip);
+  if (DrawToggle(label, *setting != 0, tooltip)) { *setting = !*setting; }
 }
 
-/* a number box beside the setting drawn just before it, as part of it, greyed
-   out when it doesn't apply; name tells it apart */
-static void DrawNumberBeside(const char *name, uint32_t *setting, uint32_t step,
+/* a row of a number box, greyed out when it doesn't apply */
+static void DrawNumberRow(const char *label, uint32_t *setting, uint32_t step,
   uint32_t max, int applies, const char *tooltip) {
   uint32_t step_fast;
 
-  igSameLine(0, -1);
+  BeginLabelled(label, tooltip);
   step_fast = step * 10;
   igSetNextItemWidth(NUMBER_WIDTH);
-  igPushID_Str(name);
+  igPushID_Str(label);
   igBeginDisabled(!applies);
   if (igInputScalar("##number", ImGuiDataType_U32, setting, &step, &step_fast, "%u", 0)) {
     if (*setting > max) { *setting = max; }
@@ -126,13 +119,12 @@ static void DrawNumberBeside(const char *name, uint32_t *setting, uint32_t step,
   DrawTooltip(tooltip);
 }
 
-/* a slider from min to max (ctrl+click to type a value, still kept in range),
-   beside the setting drawn just before it, as part of it */
-static void DrawSliderBeside(const char *name, uint32_t *setting, uint32_t min,
+/* a row of a slider from min to max (ctrl+click to type a value, still kept in range) */
+static void DrawSliderRow(const char *label, uint32_t *setting, uint32_t min,
   uint32_t max, const char *tooltip) {
-  igSameLine(0, -1);
+  BeginLabelled(label, tooltip);
   igSetNextItemWidth(SLIDER_WIDTH);
-  igPushID_Str(name);
+  igPushID_Str(label);
   igSliderScalar("##slider", ImGuiDataType_U32, setting, &min, &max, "%u",
     ImGuiSliderFlags_AlwaysClamp);
   igPopID();
@@ -197,7 +189,7 @@ static void DrawBootLevel(const char *repo) {
   char preview[64];
   int i;
 
-  BeginFieldRow("Custom level", BOOT_LEVEL_TOOLTIP);
+  BeginLabelled("Custom level", BOOT_LEVEL_TOOLTIP);
   BootLevelPreview(preview, sizeof(preview));
   igSetNextItemWidth(BOOT_LEVEL_WIDTH);
   if (igBeginCombo("##boot_level", preview, 0)) {
@@ -214,20 +206,22 @@ static void DrawBootLevel(const char *repo) {
 
 /* the window, sound and what's shown over the game */
 static void DrawGeneralFields(void) {
-  DrawFieldGroupTitle("General");
+  DrawGroupTitle("General");
+  BeginToggles();
   DrawOnOff("Fullscreen", &settings.fullscreen,
     "Alt+Enter or F11 switches while playing.");
   DrawOnOff("FPS display", &settings.fps_display,
     "Shows an FPS counter in the top right corner.");
-  DrawSliderBeside("frame_rate", &settings.frame_rate, SETTINGS_FRAME_RATE_MIN,
+  DrawOnOff("Mute", &settings.mute, "Start the game with no sound.");
+  DrawSliderRow("Frame rate", &settings.frame_rate, SETTINGS_FRAME_RATE_MIN,
     SETTINGS_FRAME_RATE_MAX,
     "Target frame rate: frames drawn a second. The game logic still runs at the PS1's speed, so it plays the same.");
-  DrawOnOff("Mute", &settings.mute, "Start the game with no sound.");
 }
 
 /* changes to how the original game plays or looks */
 static void DrawGameAdjustmentFields(void) {
-  DrawFieldGroupTitle("Game adjustments");
+  DrawGroupTitle("Game adjustments");
+  BeginToggles();
   DrawOnOff("Box counter", &settings.box_display,
     "Show the level's boxes count (eg 12/49) in the in-game hud");
   DrawOnOff("Shadow outline", &settings.shadow_outline,
@@ -236,9 +230,6 @@ static void DrawGameAdjustmentFields(void) {
     "Go straight to the main menu when the game starts.");
   DrawOnOff("Skip loading screen", &settings.skip_loading_screen,
     "Don't show each level's loading screen while it loads.");
-  DrawNumberBeside("loading_screen_min_ms", &settings.loading_screen_min_ms,
-    100, SETTINGS_LOADING_SCREEN_MAX_MS, !settings.skip_loading_screen,
-    "Minimum loading screen time (ms): keep the loading screen up for at least this long. 0 shows it only while loading.");
   DrawOnOff("Fix model draw order", &settings.fix_model_draw_order,
     "Draw 3D models in front of or behind each other by their actual depth.");
   DrawOnOff("Fix spinning + jumping off a ledge", &settings.spin_ledge_jump,
@@ -247,6 +238,9 @@ static void DrawGameAdjustmentFields(void) {
     "Show how fast Crash is moving in the top right corner.");
   DrawOnOff("Spin display", &settings.spin_display,
     "Show how many spins Crash has left in the top right corner.");
+  DrawNumberRow("Loading screen time (ms)", &settings.loading_screen_min_ms,
+    100, SETTINGS_LOADING_SCREEN_MAX_MS, !settings.skip_loading_screen,
+    "Minimum loading screen time: keep the loading screen up for at least this long. 0 shows it only while loading.");
 }
 
 static ImVec4 ColorToVec4(uint32_t color) {
@@ -298,18 +292,6 @@ static void DrawPresetChoice(void) {
   DrawTooltip("A ready-made set of colours. Changing a colour below makes it Custom.");
 }
 
-/* one of a set to pick from: a rounded button, in the active colour while it's the one picked */
-static int DrawChoiceButton(const char *label, int picked, float width) {
-  ImGuiStyle *style;
-  int clicked;
-
-  style = igGetStyle();
-  igPushStyleColor_Vec4(ImGuiCol_Button, style->Colors[picked ? ImGuiCol_ButtonActive : ImGuiCol_FrameBg]);
-  clicked = igButton(label, (ImVec2){ width, 0 });
-  igPopStyleColor(1);
-  return clicked;
-}
-
 static void DrawColourListRow(int colour_idx) {
   int picked;
 
@@ -319,7 +301,7 @@ static void DrawColourListRow(int colour_idx) {
     popup_edit.colour_idx = colour_idx;
   }
   igSameLine(0, -1);
-  if (DrawChoiceButton(outfit_colours[colour_idx].label, picked, COLOUR_LIST_WIDTH)) {
+  if (DrawLitButton(outfit_colours[colour_idx].label, picked, COLOUR_LIST_WIDTH)) {
     popup_edit.colour_idx = colour_idx;
   }
   DrawTooltip(outfit_colours[colour_idx].covers);
@@ -374,7 +356,7 @@ static void DrawOutfitButtons(void) {
 
 static void DrawModelButton(int idx, int current, int column) {
   if (column > 0) { igSameLine(0, -1); }
-  if (DrawChoiceButton(model_list[idx].name, current == idx, MODEL_BUTTON_WIDTH))
+  if (DrawLitButton(model_list[idx].name, current == idx, MODEL_BUTTON_WIDTH))
     StandInParseModel(model_list[idx].value, &popup_edit.model);
 }
 
@@ -505,7 +487,7 @@ static void DrawOutfitSummary(const char *label, int player_idx) {
 static int DrawOutfit(const char *repo, const char *label, int player_idx) {
   int open;
 
-  BeginFieldRow(label, "What this player looks like: Crash in colours of your own, or another model from the game.");
+  BeginLabelled(label, "What this player looks like: Crash in colours of your own, or another model from the game.");
   igPushID_Str(label);
   DrawOutfitSummary(label, player_idx);
   igSameLine(0, -1);
@@ -519,7 +501,8 @@ static int DrawOutfit(const char *repo, const char *label, int player_idx) {
 static void DrawCoopFields(const char *repo) {
   int open;
 
-  DrawFieldGroupTitle("Co-op");
+  DrawGroupTitle("Co-op");
+  BeginToggles();
   DrawOnOff("Couch co-op", &settings.two_players,
     "A second Crash plays beside the first, on the Player 2 keyboard keys or a second controller.");
   open = DrawOutfit(repo, "Player 1 customization", 0);
@@ -529,28 +512,28 @@ static void DrawCoopFields(const char *repo) {
 
 /* the game's own save and load screens */
 static void DrawSavingFields(void) {
-  DrawFieldGroupTitle("Saving");
+  DrawGroupTitle("Saving");
+  BeginToggles();
   DrawOnOff("Memory card", &settings.memory_card,
     "Lets the game's own save and load screens save your progress, to files in the memory_card folder.");
 }
 
 static void DrawReplayFields(void) {
-  DrawFieldGroupTitle("Replays");
+  DrawGroupTitle("Replays");
+  BeginToggles();
   DrawOnOff("Replay inputs", &settings.replay_inputs,
     "Play back the newest recording in build/recorded_inputs/, with the settings it was recorded with");
-  DrawNumberBeside("replay_speed", &settings.replay_speed, 1, SETTINGS_REPLAY_SPEED_MAX,
-    settings.replay_inputs, "Replay speed: how many times normal speed replays play at, or 0 for as fast as possible.");
+  DrawNumberRow("Replay speed", &settings.replay_speed, 1, SETTINGS_REPLAY_SPEED_MAX,
+    settings.replay_inputs, "How many times normal speed replays play at, or 0 for as fast as possible.");
 }
 
 static void DrawFields(const char *repo) {
-  if (!BeginFieldRows("settings_fields")) { return; }
   DrawBootLevel(repo);
   DrawGeneralFields();
   DrawGameAdjustmentFields();
   DrawCoopFields(repo);
   DrawSavingFields();
   DrawReplayFields();
-  EndFieldRows();
 }
 
 static void DrawButtons(const char *repo) {
