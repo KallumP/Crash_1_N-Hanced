@@ -428,6 +428,19 @@ describe("frosted fork", () => {
     expect(underAFloor.map(placeOf)).toEqual([]);
   });
 
+  test("every rock stands on a floor or in the water, never floating over a hole", () => {
+    const floorsAt = (x: number, y: number, foot: number) =>
+      mapTriangles("terrain").some((top) =>
+        unitNormal(top)[2] > 0.01 && top[0][2] >= foot && top[0][2] <= foot + 1.5 && isInside(x, y, top));
+    const feet = mapTriangles("terrain").filter(isUpright).flatMap((side) => {
+      const foot = Math.min(...side.map(([, , z]) => z));
+      const bottom = side.filter(([, , z]) => z === foot);
+      return bottom.length === 2 ? [[(bottom[0][0] + bottom[1][0]) / 2, (bottom[0][1] + bottom[1][1]) / 2, foot]] : [];
+    });
+    const floating = feet.filter(([x, y, foot]) => foot > WATER_Z && !floorsAt(x, y, foot));
+    expect(floating.map(([x, y, z]) => `(${x.toFixed(2)}, ${y.toFixed(2)}, ${z})`)).toEqual([]);
+  });
+
   test("no box is stuck in the ice or in another box", () => {
     expect([...overlappingBoxes(objects, SCALE, mapTriangles())]).toEqual([]);
   });
