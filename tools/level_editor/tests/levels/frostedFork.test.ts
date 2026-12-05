@@ -25,17 +25,21 @@ const laneOf = ({ at: [x] }: LevelObject) => Math.sign(x);
 const forkSwitches = objects.filter((object) => object.switch !== undefined && inFork(object));
 const outlinesOf = (number: number) => objects.filter((object) => object.outline === number);
 
-// the .obj's triangles in blender's axes (its y up, -z along the route)
-function mapTriangles(): Triangle[] {
+// the .obj's triangles in blender's axes (its y up, -z along the route), all
+// of them or only the named object's
+function mapTriangles(object?: string): Triangle[] {
   const text = readFileSync(join(LEVEL, "frosted_fork.obj"), "utf8");
   const vertices: Vec3[] = [];
   const triangles: Triangle[] = [];
+  let current = "";
   for (const line of text.split("\n")) {
     const [tag, ...rest] = line.trim().split(/\s+/);
     if (tag === "v") {
       const [x, y, z] = rest.map(Number);
       vertices.push([x, -z, y]);
-    } else if (tag === "f") {
+    } else if (tag === "o") {
+      current = rest[0];
+    } else if (tag === "f" && (object === undefined || current === object)) {
       const corners = rest.map((corner) => vertices[Number(corner.split("/")[0]) - 1]);
       for (let k = 1; k + 1 < corners.length; k++) {
         triangles.push([corners[0], corners[k], corners[k + 1]]);
@@ -402,6 +406,25 @@ describe("frosted fork", () => {
       }),
     );
     expect(offGrid.length).toBe(0);
+  });
+
+  test("no water lies under a floor, where it could be drawn over it", () => {
+    const tops = mapTriangles("terrain").filter((corners) => unitNormal(corners)[2] > 0.01);
+    const square = ([x, y]: number[]) => `${Math.floor(x)},${Math.floor(y)}`;
+    const topsNear = new Map<string, Triangle[]>();
+    for (const top of tops) {
+      const [xs, ys] = [0, 1].map((axis) => top.map((corner) => Math.floor(corner[axis])));
+      for (let x = Math.min(...xs); x <= Math.max(...xs); x++) {
+        for (let y = Math.min(...ys); y <= Math.max(...ys); y++) {
+          topsNear.set(`${x},${y}`, [...(topsNear.get(`${x},${y}`) ?? []), top]);
+        }
+      }
+    }
+    const underAFloor = mapTriangles("pit_water").filter((water) => {
+      const [x, y] = [0, 1].map((axis) => water.reduce((sum, corner) => sum + corner[axis], 0) / 3);
+      return (topsNear.get(square([x, y])) ?? []).some((top) => isInside(x, y, top));
+    });
+    expect(underAFloor.map(placeOf)).toEqual([]);
   });
 
   test("no box is stuck in the ice or in another box", () => {
