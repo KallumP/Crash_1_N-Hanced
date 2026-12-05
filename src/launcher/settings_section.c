@@ -97,14 +97,7 @@ void UpdateSettingsSection(const char *repo) {
 }
 
 static void DrawOnOff(const char *label, int *setting, const char *tooltip) {
-  bool on;
-
-  BeginFieldRow(label, tooltip);
-  on = *setting != 0;
-  igPushID_Str(label);
-  if (igCheckbox("##on", &on)) { *setting = on; }
-  igPopID();
-  DrawTooltip(tooltip);
+  if (DrawToggleRow(label, *setting != 0, tooltip)) { *setting = !*setting; }
 }
 
 /* a number box beside the setting drawn just before it, as part of it, greyed
@@ -298,18 +291,6 @@ static void DrawPresetChoice(void) {
   DrawTooltip("A ready-made set of colours. Changing a colour below makes it Custom.");
 }
 
-/* one of a set to pick from: a rounded button, in the active colour while it's the one picked */
-static int DrawChoiceButton(const char *label, int picked, float width) {
-  ImGuiStyle *style;
-  int clicked;
-
-  style = igGetStyle();
-  igPushStyleColor_Vec4(ImGuiCol_Button, style->Colors[picked ? ImGuiCol_ButtonActive : ImGuiCol_FrameBg]);
-  clicked = igButton(label, (ImVec2){ width, 0 });
-  igPopStyleColor(1);
-  return clicked;
-}
-
 static void DrawColourListRow(int colour_idx) {
   int picked;
 
@@ -319,7 +300,7 @@ static void DrawColourListRow(int colour_idx) {
     popup_edit.colour_idx = colour_idx;
   }
   igSameLine(0, -1);
-  if (DrawChoiceButton(outfit_colours[colour_idx].label, picked, COLOUR_LIST_WIDTH)) {
+  if (DrawLitButton(outfit_colours[colour_idx].label, picked, COLOUR_LIST_WIDTH)) {
     popup_edit.colour_idx = colour_idx;
   }
   DrawTooltip(outfit_colours[colour_idx].covers);
@@ -374,7 +355,7 @@ static void DrawOutfitButtons(void) {
 
 static void DrawModelButton(int idx, int current, int column) {
   if (column > 0) { igSameLine(0, -1); }
-  if (DrawChoiceButton(model_list[idx].name, current == idx, MODEL_BUTTON_WIDTH))
+  if (DrawLitButton(model_list[idx].name, current == idx, MODEL_BUTTON_WIDTH))
     StandInParseModel(model_list[idx].value, &popup_edit.model);
 }
 

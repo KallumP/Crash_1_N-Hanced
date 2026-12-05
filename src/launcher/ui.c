@@ -114,6 +114,34 @@ void DrawFieldGroupTitle(const char *title) {
   igTableNextColumn();
 }
 
+/* a rounded button, in the active colour while it's lit, such as the one picked of a set */
+int DrawLitButton(const char *label, int lit, float width) {
+  ImGuiStyle *style;
+  int clicked;
+
+  style = igGetStyle();
+  igPushStyleColor_Vec4(ImGuiCol_Button, style->Colors[lit ? ImGuiCol_ButtonActive : ImGuiCol_FrameBg]);
+  clicked = igButton(label, (ImVec2){ width, 0 });
+  igPopStyleColor(1);
+  return clicked;
+}
+
+/* a row of an on/off setting: a button named for it, filling the label column
+   (or wider, to fit a long name), lit while it's on; returns whether it was
+   clicked. anything drawn next, such as a number that goes with it, goes beside it */
+int DrawToggleRow(const char *label, int on, const char *tooltip) {
+  ImVec2 room;
+  int clicked;
+
+  igTableNextRow(0, 0);
+  igTableNextColumn();
+  igGetContentRegionAvail(&room);
+  clicked = DrawLitButton(label, on, SDL_max(room.x, ButtonWidth(label)));
+  DrawTooltip(tooltip);
+  igTableNextColumn();
+  return clicked;
+}
+
 /* a row's label (hover it for tooltip); the field drawn next goes beside it */
 void BeginFieldRow(const char *label, const char *tooltip) {
   igTableNextRow(0, 0);
