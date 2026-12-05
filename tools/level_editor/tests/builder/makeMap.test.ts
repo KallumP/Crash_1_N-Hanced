@@ -751,14 +751,20 @@ describe.skipIf(!hasBase)("making a level from a map", () => {
       expect(fromFirst(path).at(-1)).toEqual([400, 0, 2400]);
     });
 
-    test("a leaf drifts as soon as it spawns, from its first node, not once crash is near", () => {
-      const [, b, c] = initFlagsOf(build([obstacle("leaf")]).zone, OBSTACLE_ENTITIES.leaf);
-      expect([b, c]).toEqual([128, 0]);
+    test("a leaf starts drifting as soon as it spawns", () => {
+      const [, , startsWithin] = initFlagsOf(build([obstacle("leaf")]).zone, OBSTACLE_ENTITIES.leaf);
+      expect(startsWithin).toBe(0);
     });
 
-    test("a leaf with a path of its own drifts as soon as it spawns too", () => {
-      const [, b, c] = initFlagsOf(build([obstacle("leaf", { path: [[0, 0, 0], [4, 0, 0]] })]).zone, OBSTACLE_ENTITIES.leaf);
-      expect([b, c]).toEqual([128, 0]);
+    test("a leaf with a path of its own starts drifting as soon as it spawns", () => {
+      const leaf = obstacle("leaf", { path: [[0, 0, 0], [4, 0, 0]] });
+      const [, , startsWithin] = initFlagsOf(build([leaf]).zone, OBSTACLE_ENTITIES.leaf);
+      expect(startsWithin).toBe(0);
+    });
+
+    test("a leaf starts its drift at its first node, half way round", () => {
+      const [, startShare] = initFlagsOf(build([obstacle("leaf")]).zone, OBSTACLE_ENTITIES.leaf);
+      expect(startShare).toBe(128);
     });
 
     test("a leaf's drift is the one the editor draws", () => {
