@@ -370,7 +370,8 @@ describe("frosted fork", () => {
 
   test("no edge the builder cuts is shared with a face it leaves whole, for the cut corner, snapped, opens a crack", () => {
     const facesOfEdge = new Map<string, Triangle[]>();
-    for (const triangle of mapTriangles()) {
+    // the water has no uvs of its own, so the builder cuts all of it alike
+    for (const triangle of [...mapTriangles("terrain"), ...mapTriangles("scenery")]) {
       triangle.forEach((corner, k) => {
         const edge = [corner, triangle[(k + 1) % 3]].map((point) => point.join()).sort().join("|");
         facesOfEdge.set(edge, [...(facesOfEdge.get(edge) ?? []), triangle]);

@@ -60,18 +60,20 @@ class Obj:
     def __init__(self):
         self.vertices = []
         self.uvs = []
-        self.objects = {}  # name: {material: [faces]}
+        self.objects = {}  # name: {material: [(face's vertex indices, whether it's tiled)]}
 
     # every corner on the builder's grid, so building moves none of them and
-    # faces that meet here still meet once built
-    def face(self, obj, material, corners):
+    # faces that meet here still meet once built. a tiled face has no uvs of its
+    # own: the builder repeats its texture across it, however big it is
+    def face(self, obj, material, corners, tiled=False):
         corners = dedupe([on_grid(corner) for corner in corners])
         if len(corners) < 3:
             return
         start = len(self.vertices) + 1
         self.vertices.extend(corners)
         self.uvs.extend(face_uvs(corners))
-        self.objects.setdefault(obj, {}).setdefault(material, []).append(list(range(start, start + len(corners))))
+        indices = list(range(start, start + len(corners)))
+        self.objects.setdefault(obj, {}).setdefault(material, []).append((indices, tiled))
 
     def write(self, path):
         with open(path, "w") as out:
@@ -84,8 +86,8 @@ class Obj:
                 out.write(f"o {obj}\n")
                 for material, faces in materials.items():
                     out.write(f"usemtl {material}\n")
-                    for face in faces:
-                        out.write("f " + " ".join(f"{index}/{index}" for index in face) + "\n")
+                    for face, tiled in faces:
+                        out.write("f " + " ".join(str(index) if tiled else f"{index}/{index}" for index in face) + "\n")
 
 
 MESH = Obj()
@@ -360,7 +362,7 @@ def water():
 
 def terrain_triangles():
     for faces in MESH.objects["terrain"].values():
-        for face in faces:
+        for face, _ in faces:
             corners = [MESH.vertices[index - 1] for index in face]
             for k in range(1, len(corners) - 1):
                 yield corners[0], corners[k], corners[k + 1]
@@ -419,7 +421,7 @@ def water_span(bounds, y0, y1, corners_at):
             corners = [near[i], far[j + 1], far[j]]
             j += 1
         if abs(turn(*corners)) > 1e-12:
-            MESH.face("pit_water", "water", facing_up(corners))
+            MESH.face("pit_water", "water", facing_up(corners), tiled=True)
 
 
 def lerp(a, b, t):
