@@ -52,7 +52,6 @@
 # demos
 - sunset vista demo gameplay doesnt playback properly
 - Jaws of Darkness's demo drifts from its recording: Crash dies 5 times in it
-- jaws of darkness demo gamplay isnt right
 - the lab demo gamplay isnt isnt right
 
 # found while doing other tickets
