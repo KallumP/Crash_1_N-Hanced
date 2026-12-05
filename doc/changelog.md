@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-05
+
+### Fixed
+
+- floating leaves in custom levels drift as soon as their part of the level loads, so one is never seen still and waiting for Crash to come near
+
 ## 2026-12-04
 
 ### Added
