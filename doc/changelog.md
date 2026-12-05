@@ -5,6 +5,7 @@
 ### Changed
 
 - the launcher's on/off settings are buttons named for them, lit while they're on and side by side, instead of a name with a checkbox beside it on a row each
+- on Hog Wild and Whole Hog a player's chosen model rides the hog in Crash's place, and in two-player the rider and the one carrying him are both drawn as their players' models
 
 ### Fixed
 
