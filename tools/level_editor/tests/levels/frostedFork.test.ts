@@ -279,8 +279,10 @@ describe("frosted fork", () => {
   test("the inlet between the shore and the checkpoint plateau is open water, for lily pads", () => {
     const INLET = [64, 84]; // the shore's end and the plateau's start in make_frosted_fork.py
     const BANK_INNER = 10.5; // BANK_INNER in make_frosted_fork.py
+    const WORN_DEPTH = 0.8; // how far a worn floor's end reaches past it, WORN_DEPTH in make_frosted_fork.py
+    const [start, end] = [INLET[0] + WORN_DEPTH, INLET[1] - WORN_DEPTH];
     const aboveWater = mapTriangles().filter((corners) =>
-      corners.every(([x, y, z]) => y > INLET[0] && y < INLET[1] && Math.abs(x) < BANK_INNER && z > WATER_Z),
+      corners.every(([x, y, z]) => y > start && y < end && Math.abs(x) < BANK_INNER && z > WATER_Z),
     );
     expect(aboveWater).toEqual([]);
   });

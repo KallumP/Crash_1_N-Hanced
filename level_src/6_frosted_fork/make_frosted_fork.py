@@ -121,18 +121,49 @@ def ragged_cap(xs, y, z, outward, offset, top, side, bottom, obj):
     outline = [(xs[0], y, z)]
     for xa, xb in zip(xs, xs[1:]):
         front = [edge(x) for x in steps(xa, xb, 0.4)]
-        corner_a, corner_b = (xa, y, z), (xb, y, z)
-        for fa, fb in zip(front, front[1:]):
-            if fb != corner_b:
-                MESH.face(obj, top, facing_up([fa, fb, corner_b]))
-        if front[0] != corner_a:
-            MESH.face(obj, top, facing_up([front[0], corner_b, corner_a]))
+        for corners in ear_clipped(dedupe([(xa, y, z), *front, (xb, y, z)])):
+            MESH.face(obj, top, facing_up(corners))
         outline.extend(front if xa == xs[0] else front[1:])
     outline.append((xs[-1], y, z))
     for p, q in zip(outline, outline[1:]):
         if p != q:
             a, b = (p, q) if outward < 0 else (q, p)
             quad(obj, side, a, (a[0], a[1], bottom), (b[0], b[1], bottom), b)
+
+
+# a polygon's corners without any repeated one after another, nor the last repeating the first
+def dedupe(corners):
+    kept = [c for c, previous in zip(corners, corners[-1:] + corners[:-1]) if c != previous]
+    return kept or corners[:1]
+
+
+def turn(a, b, c):
+    return (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])
+
+
+def inside_or_on(p, a, b, c):
+    return turn(a, b, p) >= 0 and turn(b, c, p) >= 0 and turn(c, a, p) >= 0
+
+
+# a polygon seen from above cut into triangles that never fold over each other,
+# however its outline wobbles: each cut takes off a corner with nothing else inside it
+def ear_clipped(corners):
+    if sum(turn(corners[0], p, q) for p, q in zip(corners[1:], corners[2:])) < 0:
+        corners = corners[::-1]
+    triangles = []
+    while len(corners) > 3:
+        for k in range(len(corners)):
+            a, b, c = corners[k - 1], corners[k], corners[(k + 1) % len(corners)]
+            others = [p for p in corners if p not in (a, b, c)]
+            if turn(a, b, c) > 1e-12 and not any(inside_or_on(p, a, b, c) for p in others):
+                triangles.append([a, b, c])
+                del corners[k]
+                break
+        else:
+            raise ValueError(f"no corner to cut off of {corners}")
+    if turn(*corners) > 1e-12:
+        triangles.append(corners)
+    return triangles
 
 
 # how far a worn cap reaches past its strip's end at y, l to r across, at x:
