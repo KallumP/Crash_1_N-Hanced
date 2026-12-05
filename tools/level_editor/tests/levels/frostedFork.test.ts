@@ -80,6 +80,40 @@ function isInside(px: number, py: number, [a, b, c]: Triangle): boolean {
   return (ab >= 0 && bc >= 0 && ca >= 0) || (ab <= 0 && bc <= 0 && ca <= 0);
 }
 
+// the map's flat tops: faces facing up, every corner at the same height
+const flatTops = () =>
+  mapTriangles().filter((corners) => corners.every(([, , z]) => z === corners[0][2]) && unitNormal(corners)[2] > 0.99);
+
+// whether two triangles at the same height share some of their inside seen
+// from above, not just an edge or a corner: no edge of either separates them
+function overlap(first: Triangle, second: Triangle): boolean {
+  const separates = ([a, b]: Vec3[]) => {
+    const across = [b[1] - a[1], a[0] - b[0]];
+    const along = (corners: Triangle) => corners.map(([x, y]) => x * across[0] + y * across[1]);
+    const [p, q] = [along(first), along(second)];
+    const gap = 1e-6 * Math.hypot(across[0], across[1]);
+    return Math.max(...p) <= Math.min(...q) + gap || Math.max(...q) <= Math.min(...p) + gap;
+  };
+  const edges = [first, second].flatMap((corners) => corners.map((corner, k) => [corner, corners[(k + 1) % 3]]));
+  return first[0][2] === second[0][2] && !edges.some(separates);
+}
+
+// the flat tops near each other, in 2 m squares seen from above
+function topsBySquare(): Map<string, Triangle[]> {
+  const squares = new Map<string, Triangle[]>();
+  for (const top of flatTops()) {
+    const [xs, ys] = [0, 1].map((axis) => top.map((corner) => Math.floor(corner[axis] / 2)));
+    for (let x = Math.min(...xs); x <= Math.max(...xs); x++) {
+      for (let y = Math.min(...ys); y <= Math.max(...ys); y++) {
+        squares.set(`${x},${y}`, [...(squares.get(`${x},${y}`) ?? []), top]);
+      }
+    }
+  }
+  return squares;
+}
+
+const placeOf = (corners: Triangle) => corners.map(([x, y]) => `(${x.toFixed(2)}, ${y.toFixed(2)})`).join(" ");
+
 describe("frosted fork", () => {
   test.skipIf(!hasStreams)("builds with no warnings", () => {
     const levelsDir = mkdtempSync(join(tmpdir(), "frosted-fork-"));
@@ -273,6 +307,16 @@ describe("frosted fork", () => {
       (corners) => corners.every(([, , z]) => z === corners[0][2]) && unitNormal(corners)[2] < 0,
     );
     expect(facingDown).toEqual([]);
+  });
+
+  test("no two top faces overlap, for faces folded over each other leave a hole beside them", () => {
+    const overlapping = new Set<string>();
+    for (const tops of topsBySquare().values()) {
+      tops.forEach((top, k) => {
+        tops.slice(k + 1).filter((other) => overlap(top, other)).forEach(() => overlapping.add(placeOf(top)));
+      });
+    }
+    expect([...overlapping]).toEqual([]);
   });
 
   test("no box is stuck in the ice or in another box", () => {
