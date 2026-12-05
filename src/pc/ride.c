@@ -70,6 +70,11 @@ static int Copyable(const svtx_frame *ridden, const svtx_frame *first, uint32_t 
   return ridden->length <= RIDE_MAX_VERTICES && first->length == ridden->length && poly_count;
 }
 
+void RideLift(uint32_t seat_share, int32_t *y, int32_t *z) {
+  *y += (RIDE_SEAT_Y * (int32_t)seat_share) / RIDE_SEATED;
+  *z += (RIDE_SEAT_Z * (int32_t)seat_share) / RIDE_SEATED;
+}
+
 /* the hog's polygons, folded to one point, draw nothing */
 int RideRiderFrame(const svtx_frame *ridden, const svtx_frame *first,
   const tgeo_polygon *polys, uint32_t poly_count, uint32_t seat_share, svtx_frame *rider) {
@@ -84,8 +89,7 @@ int RideRiderFrame(const svtx_frame *ridden, const svtx_frame *first,
     if (Root(&p, idx) == hog)
       rider->vertices[idx] = ridden->vertices[fold_to];
   }
-  rider->y += (RIDE_SEAT_Y * (int32_t)seat_share) / RIDE_SEATED;
-  rider->z += (RIDE_SEAT_Z * (int32_t)seat_share) / RIDE_SEATED;
+  RideLift(seat_share, &rider->y, &rider->z);
   return 1;
 }
 

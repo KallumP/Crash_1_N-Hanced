@@ -21,6 +21,8 @@
 
 #define RIDE_SEATED       0x1000 /* a seat share of all of the lift onto the shoulders */
 
+/* up onto the mount's shoulders, by seat_share of the way */
+extern void RideLift(uint32_t seat_share, int32_t *y, int32_t *z);
 extern int RideRiderFrame(const svtx_frame *ridden, const svtx_frame *first,
   const tgeo_polygon *polys, uint32_t poly_count, uint32_t seat_share, svtx_frame *rider);
 extern int RideHogFrame(const svtx_frame *ridden, const svtx_frame *first,

@@ -815,6 +815,15 @@ int StandInIsShown(int player_idx) {
   return Shown(player_idx) != 0;
 }
 
+int32_t StandInRise(int player_idx) {
+  stand_in *s;
+  tgeo_header *header;
+
+  if (!(s = Shown(player_idx)) || s->sprite) { return 0; }
+  header = (tgeo_header*)s->linked->items[0];
+  return StandInRiseY(StandingPose(s), header->scale_y) + s->lift;
+}
+
 int StandInDrawAt(int player_idx, int move, int frame, int frames, const int32_t at[3], void *ot, gool_object *obj) {
   standin_doing doing;
   stand_in *s;

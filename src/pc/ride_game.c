@@ -154,26 +154,68 @@ typedef struct {
   uint32_t seat_share;
 } ridden;
 
-/* player one on the hog, drawn on player two's shoulders as he runs */
-static int Carried(ridden *r, void *ot, gool_object *obj) {
-  svtx_frame *rider, *mount;
-
-  rider = (svtx_frame*)rider_words;
-  mount = (svtx_frame*)mount_words;
-  if (!RideRiderFrame(r->frame, (svtx_frame*)r->svtx->items[0], r->polys, r->header->poly_count, r->seat_share, rider))
-    return 0;
-  if (!Mount(r->stage, r->frame_idx, r->svtx->item_count, mount)) { return 0; }
-  GfxTransformSvtxInOutfit(rider, ot, obj, CoopOutfitOf(COOP_PLAYER_ONE));
-  GfxTransformSvtxInOutfit(mount, ot, obj, CoopOutfitOf(COOP_PLAYER_TWO));
-  return 1;
-}
-
 /* the seat, from the hog's units to the world's, raised so the model's feet are on it, not crash's */
 static void SeatInWorld(const int32_t seat[3], const tgeo_header *header, int32_t at[3]) {
   at[0] = seat[0] * header->scale_x / STANDIN_WORLD_UNIT;
   at[1] = seat[1] * header->scale_y / STANDIN_WORLD_UNIT
     - STANDIN_CRASH_FEET_Y * STANDIN_CRASH_SCALE / STANDIN_WORLD_UNIT;
   at[2] = seat[2] * header->scale_z / STANDIN_WORLD_UNIT;
+}
+
+/* player one, his hog folded away, drawn as crash on the mount's shoulders */
+static int RiderAsCrash(ridden *r, int32_t rise, void *ot, gool_object *obj) {
+  svtx_frame *rider;
+
+  rider = (svtx_frame*)rider_words;
+  if (!RideRiderFrame(r->frame, (svtx_frame*)r->svtx->items[0], r->polys, r->header->poly_count, r->seat_share, rider))
+    return 0;
+  rider->y += rise * STANDIN_WORLD_UNIT / r->header->scale_y;
+  GfxTransformSvtxInOutfit(rider, ot, obj, CoopOutfitOf(COOP_PLAYER_ONE));
+  return 1;
+}
+
+/* player one drawn as his model, standing on the mount's shoulders */
+static int RiderAsModel(ridden *r, int32_t rise, void *ot, gool_object *obj) {
+  int32_t seat[3], at[3];
+
+  if (!RideSeat(r->frame, (svtx_frame*)r->svtx->items[0], r->polys, r->header->poly_count, r->seat_share, seat))
+    return 0;
+  RideLift(r->seat_share, &seat[1], &seat[2]);
+  SeatInWorld(seat, r->header, at);
+  at[1] += rise;
+  return StandInDrawAt(COOP_PLAYER_ONE, STANDIN_MOVE_IDLE, r->frame_idx, r->svtx->item_count, at, ot, obj);
+}
+
+/* player two drawn as his model: spinning until player one has climbed on, then running */
+static int MountAsModel(ridden *r, void *ot, gool_object *obj) {
+  static const int32_t here[3] = { 0, 0, 0 };
+  int move;
+
+  move = r->stage == RIDE_RIDING ? STANDIN_MOVE_RUN : STANDIN_MOVE_SPIN;
+  return StandInDrawAt(COOP_PLAYER_TWO, move, r->frame_idx, r->svtx->item_count, here, ot, obj);
+}
+
+static int MountAsCrash(ridden *r, void *ot, gool_object *obj) {
+  svtx_frame *mount;
+
+  mount = (svtx_frame*)mount_words;
+  if (!Mount(r->stage, r->frame_idx, r->svtx->item_count, mount)) { return 0; }
+  GfxTransformSvtxInOutfit(mount, ot, obj, CoopOutfitOf(COOP_PLAYER_TWO));
+  return 1;
+}
+
+/* player one on the hog, drawn on player two's shoulders as he runs, each as crash or his model; a mount taller than
+   crash lifts the rider higher */
+static int Carried(ridden *r, void *ot, gool_object *obj) {
+  int32_t rise;
+
+  int mounted;
+
+  mounted = StandInIsShown(COOP_PLAYER_TWO) ? MountAsModel(r, ot, obj) : MountAsCrash(r, ot, obj);
+  if (!mounted) { return 0; }
+  rise = StandInRise(COOP_PLAYER_TWO) * (int32_t)r->seat_share / RIDE_SEATED;
+  if (StandInIsShown(COOP_PLAYER_ONE)) { return RiderAsModel(r, rise, ot, obj); }
+  return RiderAsCrash(r, rise, ot, obj);
 }
 
 /* the player on the hog drawn as his model, riding it in crash's place */

@@ -122,6 +122,8 @@ extern int StandInMoveFrame(int move, int crash_frame, int crash_count, const in
 struct _gool_object;
 extern int StandInDraw(entry *crash_anim, int crash_frame, void *ot, struct _gool_object *obj);
 extern int StandInIsShown(int player_idx);
+/* how far the player's model's top stands above crash's (StandInRiseY), in world units; 0 if he's crash */
+extern int32_t StandInRise(int player_idx);
 /* the player's model doing move, frame of frames through, moved by at (world units) from where crash is drawn */
 extern int StandInDrawAt(int player_idx, int move, int frame, int frames, const int32_t at[3], void *ot,
   struct _gool_object *obj);
