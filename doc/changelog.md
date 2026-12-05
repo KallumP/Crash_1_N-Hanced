@@ -5,7 +5,7 @@
 ### Fixed
 
 - floating leaves in custom levels drift as soon as their part of the level loads, so one is never seen still and waiting for Crash to come near
-- Frosted Fork's snow and ice have no holes, cracks or specks in them: at the floors' worn edges, where the fork's lanes meet the plateaus, across the floes, at the steps, and where the water showed through the start shore
+- Frosted Fork's snow and ice have no holes, cracks or specks in them: at the floors' worn edges, where the fork's lanes meet the plateaus, across the floes, at the steps, and where the water showed through the start shore, and the rocks beside the checkpoint plateau stand in the water instead of floating over it
 
 ## 2026-12-04
 
