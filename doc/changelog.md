@@ -5,7 +5,6 @@
 ### Fixed
 
 - floating leaves in custom levels drift as soon as their part of the level loads, so one is never seen still and waiting for Crash to come near
-- Frosted Fork's snow and ice have no holes, cracks or specks in them: at the floors' worn edges, where the fork's lanes meet the plateaus, across the floes, at the steps, and where the water showed through the start shore, and the rocks beside the checkpoint plateau stand in the water instead of floating over it
 
 ## 2026-12-04
 
@@ -26,16 +25,10 @@
 ### Added
 
 - a new custom level, Frosted Fork: snowy shores and ice floes over icy water, made for two players, forking midway into two lanes that take turns building each other's way across
-- building a custom level warns where its map has too many faces to draw all of, and how far ahead it's drawn there
 
 ### Changed
 
 - in two-player custom levels seen from behind, the camera sits between both players, so neither walks off the side of the screen, as far as it can keep the one it follows well in view
-
-### Fixed
-
-- in custom levels seen from above, the ground or water at the foot of a wall is no longer drawn over the wall, so walls meet the ground in a clean line
-- custom levels don't draw a wall from behind, so a shore's far wall no longer shows over its edge in a sawtooth
 
 ## 2026-12-02
 
