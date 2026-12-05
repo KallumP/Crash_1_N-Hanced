@@ -461,8 +461,18 @@ int32_t StandInSpinLiftY(int32_t half_height, int32_t model_scale) {
     + STANDIN_CRASH_HEIGHT * STANDIN_CRASH_SCALE * STANDIN_SPIN_FLOAT_PERCENT / (100 * STANDIN_WORLD_UNIT);
 }
 
+/* how far its standing pose's top stands above crash's as he stands, in world units: a rider on it sits that much
+   higher than on him */
 int32_t StandInRiseY(const svtx_frame *pose, int32_t model_scale) {
-  return 0;
+  int32_t at[3], top;
+  int v;
+
+  top = INT32_MIN;
+  for (v=0;v<(int)pose->length;v++) {
+    StandInAbsolute(pose, v, at);
+    top = SDL_max(top, at[1]);
+  }
+  return (top * model_scale - (STANDIN_CRASH_FEET_Y + STANDIN_CRASH_HEIGHT) * STANDIN_CRASH_SCALE) / STANDIN_WORLD_UNIT;
 }
 
 /* how far a model is bobbed up (or down) frame frames in, in world units */
