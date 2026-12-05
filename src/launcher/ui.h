@@ -17,7 +17,9 @@ extern int BeginFieldRows(const char *id);
 extern void DrawFieldGroupTitle(const char *title);
 extern void BeginFieldRow(const char *label, const char *tooltip);
 extern int DrawLitButton(const char *label, int lit, float width);
-extern int DrawToggleRow(const char *label, int on, const char *tooltip);
+extern void BeginToggles(void);
+extern int DrawToggle(const char *label, int on, const char *tooltip);
+extern void DrawGroupTitle(const char *title);
 extern void EndFieldRows(void);
 extern void DrawCommandOutput(const char *id, const background_command *c);
 

@@ -126,20 +126,35 @@ int DrawLitButton(const char *label, int lit, float width) {
   return clicked;
 }
 
-/* a row of an on/off setting: a button named for it, filling the label column
-   (or wider, to fit a long name), lit while it's on; returns whether it was
-   clicked. anything drawn next, such as a number that goes with it, goes beside it */
-int DrawToggleRow(const char *label, int on, const char *tooltip) {
+static int toggles_drawn; /* in the toggles drawn since BeginToggles */
+
+/* toggles drawn next go side by side, wrapping onto a new line when there's no room */
+void BeginToggles(void) {
+  toggles_drawn = 0;
+}
+
+/* a button named for an on/off setting, as wide as its name, lit while it's
+   on; returns whether it was clicked */
+int DrawToggle(const char *label, int on, const char *tooltip) {
   ImVec2 room;
+  float width;
   int clicked;
 
-  igTableNextRow(0, 0);
-  igTableNextColumn();
-  igGetContentRegionAvail(&room);
-  clicked = DrawLitButton(label, on, SDL_max(room.x, ButtonWidth(label)));
+  width = ButtonWidth(label);
+  if (toggles_drawn++) {
+    igSameLine(0, -1);
+    igGetContentRegionAvail(&room);
+    if (room.x < width) { igNewLine(); }
+  }
+  clicked = DrawLitButton(label, on, width);
   DrawTooltip(tooltip);
-  igTableNextColumn();
   return clicked;
+}
+
+/* a dimmed title over a group of settings, outside rows of fields, with a gap above it */
+void DrawGroupTitle(const char *title) {
+  igDummy((ImVec2){0, FIELD_GROUP_GAP});
+  igTextDisabled("%s", title);
 }
 
 /* a row's label (hover it for tooltip); the field drawn next goes beside it */
