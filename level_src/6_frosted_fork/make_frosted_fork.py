@@ -279,8 +279,17 @@ def pine(x, y, z, height, seed):
             MESH.face("scenery", material, [p1, (x, y, top), p0])
 
 
+# a boulder at height z: sunk into the floor there, or, off the floor's edge,
+# standing in the water
 def boulder(x, y, z, size, seed):
-    floe(x, y, size, z + size * 0.7, top="snow", side="rock", bottom=max(z - 1.5, WATER_Z), sides=7, wobble=0.25, seed=seed)
+    bottom = max(z - 1.5, WATER_Z) if is_on_a_floor(x, y, z) else WATER_Z
+    floe(x, y, size, z + size * 0.7, top="snow", side="rock", bottom=bottom, sides=7, wobble=0.25, seed=seed)
+
+
+def is_on_a_floor(x, y, z):
+    point = (x, y, z)
+    return any(abs(top[0][2] - z) < 1e-6 and inside_or_on(point, *top)
+               for top in terrain_triangles() if area_from_above(top) > 1e-9)
 
 
 def wave(y, seed, amount=0.6):
