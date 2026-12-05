@@ -1,0 +1,42 @@
+newmtl snow
+Kd 1.000000 1.000000 1.000000
+d 1.000000
+illum 1
+map_Kd snow.png
+
+newmtl ice
+Kd 1.000000 1.000000 1.000000
+d 1.000000
+illum 1
+map_Kd ice.png
+
+newmtl water
+Kd 1.000000 1.000000 1.000000
+d 1.000000
+illum 1
+map_Kd water.png
+
+newmtl cliff
+Kd 1.000000 1.000000 1.000000
+d 1.000000
+illum 1
+map_Kd cliff.png
+
+newmtl rock
+Kd 1.000000 1.000000 1.000000
+d 1.000000
+illum 1
+map_Kd rock.png
+
+newmtl pine
+Kd 1.000000 1.000000 1.000000
+d 1.000000
+illum 1
+map_Kd pine.png
+
+newmtl bark
+Kd 1.000000 1.000000 1.000000
+d 1.000000
+illum 1
+map_Kd bark.png
+

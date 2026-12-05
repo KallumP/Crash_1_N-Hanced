@@ -34,22 +34,24 @@
 - Show the relic list somewhere?
 
 # Generic
+- make checkbox options in the launcher main page toggalable buttons, instead of label + checkbox
 - two player camera needs to bind to the closest player better. Things like jumping triggers it, it should be closest to the point on the floor if possible on front on levels
-- tawna bonus 2 (booted straight into) didnt look like it had an ending, maybe none of the bonus rounds do
+- frosted fork should be a downloadable level rather than built into the game
+- how to make other models work for the hog ride. We already have two crash models working
 - an out of date level should rebuild when clicking play. This should happen at least for the base levels
+- once a replay finishes and hands back to the keyboard, what is played after is not recorded, so a run cannot be carried on from a replay
 - acid rain is still not showing the whole map, second section doesnt show far back
 - play as models from crash 2 and 3, read from the player's own disc images (the launcher extracts them like crash 1's), converted from their model, animation and texture formats into crash 1's at load
     - coco: crash 2 and 3, with her own animations
     - fake crash: crash 2 and 3 (not in crash 1's files)
 - europe support
-- once a replay finishes and hands back to the keyboard, what is played after is not recorded, so a run cannot be carried on from a replay
+- tawna bonus 2 (booted straight into) didnt look like it had an ending, maybe none of the bonus rounds do
 - linux download downloads a windows version...
 - arrow iron crate rendering split in great gate
 
 # demos
 - sunset vista demo gameplay doesnt playback properly
 - Jaws of Darkness's demo drifts from its recording: Crash dies 5 times in it
-- jaws of darkness demo gamplay isnt right
 - the lab demo gamplay isnt isnt right
 
 # found while doing other tickets

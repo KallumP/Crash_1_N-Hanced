@@ -130,8 +130,9 @@ function listAt(
 // those within the farthest reach that fits.
 //
 // the game draws a list in order with no depth test (SwTransformAndShadeWorlds
-// in src/pc/gfx/soft.c), so each is farthest first by the polygons' middle z
-// (worldZmid, laid out like worldZmax; their largest z if not given).
+// in src/pc/gfx/soft.c), so each is farthest first by the polygons' middles
+// (worldZmid, laid out like worldZmax; their largest z if not given), which
+// zoneSlst takes along the camera's view.
 //
 // LevelUpdate copies item 0 at the first point and item N (one past the last
 // point) at the last, so those are full lists; between them, item k is the
@@ -149,6 +150,18 @@ export function slstItems(
   worldZmid = worldZmax,
   sideView?: SideView,
 ): Buffer[] {
+  return slstEntry(worldZmax, cameraZs, step, near, worldZmid, sideView).items;
+}
+
+// slstItems, and how far ahead its lists reach: Infinity, or the reach they were cut to, to fit a page
+export function slstEntry(
+  worldZmax: number[][],
+  cameraZs: number[],
+  step: number,
+  near: number,
+  worldZmid = worldZmax,
+  sideView?: SideView,
+): { items: Buffer[]; reach: number } {
   const polygons = worldZmax.flatMap((zmaxes, world) => zmaxes.map((zmax, index) => ({
     zmax,
     zmid: worldZmid[world][index],
@@ -163,7 +176,7 @@ export function slstItems(
   };
   const everything = itemsWithin(Infinity);
   if (slstFitsPage(everything)) {
-    return everything;
+    return { items: everything, reach: Infinity };
   }
   const farthest = Math.max(...cameraZs) - polygons.reduce((least, { zmax }) => Math.min(least, zmax), Infinity);
   return farthestFittingItems(itemsWithin, farthest);
@@ -171,7 +184,7 @@ export function slstItems(
 
 // cut by distance, not by count: a polygon then comes into view once and leaves once, and the level is drawn as far
 // ahead all along the path. the items within the farthest reach that fits a page, searched up to farthest
-function farthestFittingItems(itemsWithin: (reach: number) => Buffer[], farthest: number): Buffer[] {
+function farthestFittingItems(itemsWithin: (reach: number) => Buffer[], farthest: number): { items: Buffer[]; reach: number } {
   let low = 0;
   let high = farthest;
   let best = itemsWithin(low);
@@ -185,7 +198,7 @@ function farthestFittingItems(itemsWithin: (reach: number) => Buffer[], farthest
       high = middle;
     }
   }
-  return best;
+  return { items: best, reach: low };
 }
 
 // a side view's polygons' extents across it, by world, and its cameras' x
@@ -234,11 +247,13 @@ function polygonPlaces({ vertices, polygons, zOffset }: ListedMesh, lookDown: nu
   })));
 }
 
-// each mesh's polygons' middle z, to draw them farthest first
-function polygonMiddles({ vertices, polygons, zOffset }: ListedMesh): number[] {
+// each mesh's polygons' middles along the view, to draw them farthest first:
+// looking down, what's lower is further along it, as a wall's foot is beyond its top
+function polygonMiddles({ vertices, polygons, zOffset }: ListedMesh, lookDown: number): number[] {
   return polygons.map(({ corners }) => {
-    const [a, b, c] = corners.map((index) => vertices[index].at[2]);
-    return (a + b + c) / 3 + zOffset;
+    const points = corners.map((index) => vertices[index].at);
+    const middle = (axis: number) => points.reduce((sum, point) => sum + point[axis], 0) / points.length;
+    return backAlongView(middle(2) + zOffset, middle(1), lookDown);
   });
 }
 
@@ -261,14 +276,14 @@ function sideViewOf(listed: ListedMesh[], cameras: Vec3[], lookDown: number, isS
   return { extents: listed.map((mesh) => polygonSideExtents(mesh, lookDown)), cameraXs: cameras.map(([x]) => x) };
 }
 
-// slstItems for a zone's path (its cameras' points, looking lookDown below level)
+// slstEntry for a zone's path (its cameras' points, looking lookDown below level)
 // over the meshes it lists: its own (offset 0) and its neighbours'. a camera
 // looking down sees the floor reaching back under it, so whether a polygon is
 // in front is taken along its view, not along z. a side view lists only what's
 // near enough either side of the camera to see
-export function zoneSlstItems(listed: ListedMesh[], cameras: Vec3[], step: number, lookDown = 0, isSideView = false): Buffer[] {
+export function zoneSlst(listed: ListedMesh[], cameras: Vec3[], step: number, lookDown = 0, isSideView = false): { items: Buffer[]; reach: number } {
   const worldPlaces = listed.map((mesh) => polygonPlaces(mesh, lookDown));
   const viewStep = step * Math.cos(lookDown);
   const sideView = sideViewOf(listed, cameras, lookDown, isSideView);
-  return slstItems(worldPlaces, cameraPlaces(cameras, lookDown), viewStep, SLST_NEAR, listed.map(polygonMiddles), sideView);
+  return slstEntry(worldPlaces, cameraPlaces(cameras, lookDown), viewStep, SLST_NEAR, listed.map((mesh) => polygonMiddles(mesh, lookDown)), sideView);
 }

@@ -22,6 +22,10 @@
 
 ## 2026-12-03
 
+### Added
+
+- a new custom level, Frosted Fork: snowy shores and ice floes over icy water, made for two players, forking midway into two lanes that take turns building each other's way across
+
 ### Changed
 
 - in two-player custom levels seen from behind, the camera sits between both players, so neither walks off the side of the screen, as far as it can keep the one it follows well in view

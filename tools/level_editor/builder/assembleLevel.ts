@@ -13,7 +13,7 @@ import type { BuiltWorld } from "./mapTextures";
 import type { LevelMusic } from "./music";
 import { blocksRectBytes, type Block } from "./octree";
 import { FOLLOW_CAM_MODE, pathBytes, type PathLink } from "./paths";
-import { zoneSlstItems } from "./slst";
+import { zoneSlst } from "./slst";
 import type { Templates } from "./templates";
 import type { Vec3 } from "./vectors";
 import { readWorldHeader, worldHeaderBytes, worldPolygonBytes, worldVertexBytes } from "./worldGeometry";
@@ -59,6 +59,7 @@ export interface Assembly {
   donors: DonorObject[];   // objects taken from other levels, such as enemies jungle rollers doesn't have
   camera?: Camera;         // how the follow camera looks at crash (level.cfg's); as it always was without one
   music?: LevelMusic | null; // music from another level the zones play (level.cfg's); the real level's without one
+  onCut?: (zone: number, reach: number) => void; // told of each zone whose sort list was cut to fit a page, and how far it reaches
 }
 
 // how far behind crash the game keeps the camera along its path (its zoom): its
@@ -141,7 +142,10 @@ function zonePath(assembly: Assembly, zoneIndex: number, neighbours: number[]): 
     followHeight: cameraOffsets(camera).height,
   });
   const isSideView = camera.view === "side";
-  const items = zoneSlstItems(listed, zone.points, step, lookDown(rotation), isSideView);
+  const { items, reach } = zoneSlst(listed, zone.points, step, lookDown(rotation), isSideView);
+  if (reach < Infinity) {
+    assembly.onCut?.(zoneIndex, reach);
+  }
   const sortList = { eid: sortListEid(zoneIndex), type: ENTRY_SLST, items };
   return { path, sortList };
 }

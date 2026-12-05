@@ -8,8 +8,12 @@
 #include "math.h"
 #include "gte.h"
 #include "gpu.h"
+#include "worldcull.h"
+#include "ns.h"
 #include "pc/reach.h"
 #include "pc/outfit.h"
+
+extern ns_struct ns;
 
 #define gte_divide(a,b) ((a)/(b))
 
@@ -696,9 +700,10 @@ static void SwTransformAndShadeWorlds(
   poly3i *prim, *next;
   int32_t z_sum;
   int texid, z_idx, min_z_idx, offs;
-  int i, ii, world_idx, poly_idx, info_idx;
+  int i, ii, world_idx, poly_idx, info_idx, custom_level;
 
   worlds = params->worlds;
+  custom_level = ns.ldat && ns.ldat->lid == LID_TEST;
   poly_ids = poly_id_list->ids;
   min_z_idx = 0x7FF;
   for (i=poly_id_list->len-1;i>=0;i--) {
@@ -747,6 +752,7 @@ static void SwTransformAndShadeWorlds(
 #ifdef CFLAGS_GFX_SW_PERSP
     if (!GpuPolygonFits(r_verts)) { continue; } /* as the gpu */
 #endif
+    if (!world->header->is_backdrop && WorldPolygonCulled(r_verts, custom_level)) { continue; }
     if (!world->header->is_backdrop)
       terrain_reach = ReachWithPolygon(terrain_reach, r_verts);
     info_idx = poly->tinf_idx;
