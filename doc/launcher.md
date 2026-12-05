@@ -33,7 +33,7 @@ If any of the game's files are missing, the launcher lists them instead of showi
 
 ## Settings
 
-The launcher has a field for each setting in `settings.cfg` (see [Settings](settings.md)): a checkbox for each on/off setting and a box for each number. Hover over a field to see what it does.
+The launcher has a field for each setting in `settings.cfg` (see [Settings](settings.md)): a button for each on/off setting, named for it, which is lit while it's on (click it to turn it on or off), and a box for each number. Hover over a field to see what it does.
 
 Under **Co-op**, **Player 1 customization** and **Player 2 customization** show each player's colours, or the name of the model they look like instead. Click **Edit**, or one of Crash's colour squares, to choose in a popup:
 
