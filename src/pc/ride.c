@@ -113,9 +113,64 @@ int RideHogFrame(const svtx_frame *ridden, const svtx_frame *first,
   return 1;
 }
 
+typedef struct {
+  int32_t low[3], high[3];
+} extent;
+
+static void Grow(extent *e, const svtx_frame *frame, uint16_t offset) {
+  const svtx_vertex *v;
+  int32_t at[3];
+  int axis;
+
+  v = &frame->vertices[VertexIdx(offset)];
+  at[0] = frame->x - 128 + v->x;
+  at[1] = frame->y - 128 + v->y;
+  at[2] = frame->z - 128 + v->z;
+  for (axis=0;axis<3;axis++) {
+    e->low[axis] = at[axis] < e->low[axis] ? at[axis] : e->low[axis];
+    e->high[axis] = at[axis] > e->high[axis] ? at[axis] : e->high[axis];
+  }
+}
+
+static void Empty(extent *e) {
+  int axis;
+
+  for (axis=0;axis<3;axis++) {
+    e->low[axis] = INT32_MAX;
+    e->high[axis] = INT32_MIN;
+  }
+}
+
+/* the vertices polygons use, the hog's and crash's apart */
+static void Extents(pieces *p, int hog, const svtx_frame *frame, const tgeo_polygon *polys, uint32_t poly_count,
+  extent *of_hog, extent *of_crash) {
+  uint32_t i;
+  extent *e;
+
+  Empty(of_hog);
+  Empty(of_crash);
+  for (i=0;i<poly_count;i++) {
+    e = Root(p, VertexIdx(polys[i].a_idx)) == hog ? of_hog : of_crash;
+    Grow(e, frame, polys[i].a_idx);
+    Grow(e, frame, polys[i].b_idx);
+    Grow(e, frame, polys[i].c_idx);
+  }
+}
+
+/* where crash's stand-in stands: on the ground where his feet are, rising to the hog's top as he gets on */
 int RideSeat(const svtx_frame *ridden, const svtx_frame *first,
   const tgeo_polygon *polys, uint32_t poly_count, uint32_t seat_share, int32_t seat[3]) {
-  return 0;
+  static pieces p;
+  extent of_hog, of_crash;
+  int32_t feet;
+
+  if (!Copyable(ridden, first, poly_count)) { return 0; }
+  Extents(&p, HogPiece(&p, first, polys, poly_count), ridden, polys, poly_count, &of_hog, &of_crash);
+  feet = of_crash.low[1];
+  seat[0] = (of_crash.low[0] + of_crash.high[0]) / 2;
+  seat[1] = feet + ((of_hog.high[1] - feet) * (int32_t)seat_share) / RIDE_SEATED;
+  seat[2] = (of_crash.low[2] + of_crash.high[2]) / 2;
+  return 1;
 }
 
 int RideRunFrame(int hog_frame_idx, int hog_frame_count, int run_frame_count) {
