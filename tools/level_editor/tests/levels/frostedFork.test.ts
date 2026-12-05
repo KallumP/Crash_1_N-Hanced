@@ -132,6 +132,18 @@ const PIECE = 512 / SCALE;
 const isCut = (corners: Triangle) => Math.max(...corners.map(([, y]) => y)) - Math.min(...corners.map(([, y]) => y)) > PIECE;
 const crossesAPieceEnd = ([a, b]: Vec3[]) => Math.floor(a[1] / PIECE) !== Math.floor(b[1] / PIECE);
 
+// whether a point lies on a segment partway along it, not at either end
+function partwayAlong(point: Vec3, [a, b]: Vec3[]): boolean {
+  const near = 1e-4;
+  const along = b.map((value, k) => value - a[k]);
+  const length = Math.hypot(...along);
+  const t = point.reduce((sum, value, k) => sum + (value - a[k]) * along[k], 0) / length;
+  const closest = a.map((value, k) => value + (along[k] * t) / length);
+  return t > near && t < length - near && Math.hypot(...point.map((value, k) => value - closest[k])) < near;
+}
+
+const isUpright = (corners: Triangle) => Math.abs(unitNormal(corners)[2]) < 0.01;
+
 const placeOf = (corners: Triangle) => corners.map(([x, y]) => `(${x.toFixed(2)}, ${y.toFixed(2)})`).join(" ");
 
 describe("frosted fork", () => {
@@ -365,6 +377,18 @@ describe("frosted fork", () => {
       return crossesAPieceEnd(ends) && new Set(faces.map(isCut)).size > 1;
     });
     expect(mixed.map(([edge]) => edge)).toEqual([]);
+  });
+
+  test("no top face's corner lies partway along a wall's edge, for the slit beside it shows as a crack", () => {
+    const walls = mapTriangles().filter(isUpright);
+    const partway = new Set<string>();
+    for (const corner of flatTops().flat()) {
+      const onAWall = walls.some((wall) =>
+        wall.some((end, k) => Math.abs(end[1] - corner[1]) < 3 && partwayAlong(corner, [end, wall[(k + 1) % 3]])),
+      );
+      if (onAWall) partway.add(`(${corner[0].toFixed(2)}, ${corner[1].toFixed(2)}, ${corner[2]})`);
+    }
+    expect([...partway]).toEqual([]);
   });
 
   test("no box is stuck in the ice or in another box", () => {
