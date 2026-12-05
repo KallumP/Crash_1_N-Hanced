@@ -28,17 +28,6 @@
 #define NO_BOOT_LEVEL "none"
 #define CHANGE_CHECK_MS 500 /* how often to look for settings.cfg changing */
 
-/* the labels of the tab's rows, which its label column fits */
-#define CUSTOM_LEVEL_LABEL "Custom level"
-#define FRAME_RATE_LABEL "Frame rate"
-#define LOADING_SCREEN_TIME_LABEL "Loading screen time (ms)"
-#define PLAYER_1_LABEL "Player 1 customization"
-#define PLAYER_2_LABEL "Player 2 customization"
-#define REPLAY_SPEED_LABEL "Replay speed"
-static const char *const row_labels[] = {
-  CUSTOM_LEVEL_LABEL, FRAME_RATE_LABEL, LOADING_SCREEN_TIME_LABEL,
-  PLAYER_1_LABEL, PLAYER_2_LABEL, REPLAY_SPEED_LABEL,
-};
 
 static pc_settings settings;
 static pc_settings saved;     /* what settings.cfg had when last loaded or saved */
@@ -117,7 +106,7 @@ static void DrawNumberRow(const char *label, uint32_t *setting, uint32_t step,
   uint32_t max, int applies, const char *tooltip) {
   uint32_t step_fast;
 
-  BeginFieldRow(label, tooltip);
+  BeginLabelled(label, tooltip);
   step_fast = step * 10;
   igSetNextItemWidth(NUMBER_WIDTH);
   igPushID_Str(label);
@@ -133,7 +122,7 @@ static void DrawNumberRow(const char *label, uint32_t *setting, uint32_t step,
 /* a row of a slider from min to max (ctrl+click to type a value, still kept in range) */
 static void DrawSliderRow(const char *label, uint32_t *setting, uint32_t min,
   uint32_t max, const char *tooltip) {
-  BeginFieldRow(label, tooltip);
+  BeginLabelled(label, tooltip);
   igSetNextItemWidth(SLIDER_WIDTH);
   igPushID_Str(label);
   igSliderScalar("##slider", ImGuiDataType_U32, setting, &min, &max, "%u",
@@ -200,7 +189,7 @@ static void DrawBootLevel(const char *repo) {
   char preview[64];
   int i;
 
-  BeginFieldRow(CUSTOM_LEVEL_LABEL, BOOT_LEVEL_TOOLTIP);
+  BeginLabelled("Custom level", BOOT_LEVEL_TOOLTIP);
   BootLevelPreview(preview, sizeof(preview));
   igSetNextItemWidth(BOOT_LEVEL_WIDTH);
   if (igBeginCombo("##boot_level", preview, 0)) {
@@ -215,12 +204,6 @@ static void DrawBootLevel(const char *repo) {
   DrawLevelBuildStatus();
 }
 
-/* rows of a label, then its field, the labels' column only as wide as the tab's
-   widest label, so each field is near its label and they all line up */
-static int BeginLabelledRows(const char *id) {
-  return BeginFieldRowsLabelled(id, LabelColumnWidth(row_labels, SDL_arraysize(row_labels)));
-}
-
 /* the window, sound and what's shown over the game */
 static void DrawGeneralFields(void) {
   DrawGroupTitle("General");
@@ -230,11 +213,9 @@ static void DrawGeneralFields(void) {
   DrawOnOff("FPS display", &settings.fps_display,
     "Shows an FPS counter in the top right corner.");
   DrawOnOff("Mute", &settings.mute, "Start the game with no sound.");
-  if (!BeginLabelledRows("general_fields")) { return; }
-  DrawSliderRow(FRAME_RATE_LABEL, &settings.frame_rate, SETTINGS_FRAME_RATE_MIN,
+  DrawSliderRow("Frame rate", &settings.frame_rate, SETTINGS_FRAME_RATE_MIN,
     SETTINGS_FRAME_RATE_MAX,
     "Target frame rate: frames drawn a second. The game logic still runs at the PS1's speed, so it plays the same.");
-  EndFieldRows();
 }
 
 /* changes to how the original game plays or looks */
@@ -257,11 +238,9 @@ static void DrawGameAdjustmentFields(void) {
     "Show how fast Crash is moving in the top right corner.");
   DrawOnOff("Spin display", &settings.spin_display,
     "Show how many spins Crash has left in the top right corner.");
-  if (!BeginLabelledRows("game_adjustment_fields")) { return; }
-  DrawNumberRow(LOADING_SCREEN_TIME_LABEL, &settings.loading_screen_min_ms,
+  DrawNumberRow("Loading screen time (ms)", &settings.loading_screen_min_ms,
     100, SETTINGS_LOADING_SCREEN_MAX_MS, !settings.skip_loading_screen,
     "Minimum loading screen time: keep the loading screen up for at least this long. 0 shows it only while loading.");
-  EndFieldRows();
 }
 
 static ImVec4 ColorToVec4(uint32_t color) {
@@ -508,7 +487,7 @@ static void DrawOutfitSummary(const char *label, int player_idx) {
 static int DrawOutfit(const char *repo, const char *label, int player_idx) {
   int open;
 
-  BeginFieldRow(label, "What this player looks like: Crash in colours of your own, or another model from the game.");
+  BeginLabelled(label, "What this player looks like: Crash in colours of your own, or another model from the game.");
   igPushID_Str(label);
   DrawOutfitSummary(label, player_idx);
   igSameLine(0, -1);
@@ -526,10 +505,8 @@ static void DrawCoopFields(const char *repo) {
   BeginToggles();
   DrawOnOff("Couch co-op", &settings.two_players,
     "A second Crash plays beside the first, on the Player 2 keyboard keys or a second controller.");
-  if (!BeginLabelledRows("coop_fields")) { return; }
-  open = DrawOutfit(repo, PLAYER_1_LABEL, 0);
-  open = DrawOutfit(repo, PLAYER_2_LABEL, 1) || open;
-  EndFieldRows();
+  open = DrawOutfit(repo, "Player 1 customization", 0);
+  open = DrawOutfit(repo, "Player 2 customization", 1) || open;
   if (!open) { ForgetModelPreview(); } /* read again when a popup next opens: the game's files may be there by then */
 }
 
@@ -546,17 +523,12 @@ static void DrawReplayFields(void) {
   BeginToggles();
   DrawOnOff("Replay inputs", &settings.replay_inputs,
     "Play back the newest recording in build/recorded_inputs/, with the settings it was recorded with");
-  if (!BeginLabelledRows("replay_fields")) { return; }
-  DrawNumberRow(REPLAY_SPEED_LABEL, &settings.replay_speed, 1, SETTINGS_REPLAY_SPEED_MAX,
+  DrawNumberRow("Replay speed", &settings.replay_speed, 1, SETTINGS_REPLAY_SPEED_MAX,
     settings.replay_inputs, "How many times normal speed replays play at, or 0 for as fast as possible.");
-  EndFieldRows();
 }
 
 static void DrawFields(const char *repo) {
-  if (BeginLabelledRows("boot_level_fields")) {
-    DrawBootLevel(repo);
-    EndFieldRows();
-  }
+  DrawBootLevel(repo);
   DrawGeneralFields();
   DrawGameAdjustmentFields();
   DrawCoopFields(repo);

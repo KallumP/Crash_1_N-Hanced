@@ -99,29 +99,10 @@ void DrawTooltip(const char *text) {
 
 /* rows of a label, then its field; returns 0 if there's nothing to draw */
 int BeginFieldRows(const char *id) {
-  return BeginFieldRowsLabelled(id, LABEL_WIDTH);
-}
-
-/* the same, with the labels' column label_width wide */
-int BeginFieldRowsLabelled(const char *id, float label_width) {
   if (!igBeginTable(id, 2, ImGuiTableFlags_SizingFixedFit, (ImVec2){0, 0}, 0)) { return 0; }
-  igTableSetupColumn("label", ImGuiTableColumnFlags_WidthFixed, label_width, 0);
+  igTableSetupColumn("label", ImGuiTableColumnFlags_WidthFixed, LABEL_WIDTH, 0);
   igTableSetupColumn("field", ImGuiTableColumnFlags_WidthStretch, 0, 0);
   return 1;
-}
-
-/* how wide a labels' column has to be to fit the widest of labels */
-float LabelColumnWidth(const char *const *labels, int count) {
-  ImVec2 size;
-  float widest;
-  int i;
-
-  widest = 0;
-  for (i = 0; i < count; i++) {
-    igCalcTextSize(&size, labels[i], 0, false, -1);
-    widest = SDL_max(widest, size.x);
-  }
-  return widest;
 }
 
 /* a dimmed title over a group of rows, with a gap above it */
@@ -174,6 +155,14 @@ int DrawToggle(const char *label, int on, const char *tooltip) {
 void DrawGroupTitle(const char *title) {
   igDummy((ImVec2){0, FIELD_GROUP_GAP});
   igTextDisabled("%s", title);
+}
+
+/* a label (hover it for tooltip) outside rows of fields; the field drawn next goes just after it */
+void BeginLabelled(const char *label, const char *tooltip) {
+  igAlignTextToFramePadding();
+  igText("%s", label);
+  DrawTooltip(tooltip);
+  igSameLine(0, -1);
 }
 
 /* a row's label (hover it for tooltip); the field drawn next goes beside it */
