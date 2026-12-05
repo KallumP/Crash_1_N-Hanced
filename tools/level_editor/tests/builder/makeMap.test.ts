@@ -751,6 +751,22 @@ describe.skipIf(!hasBase)("making a level from a map", () => {
       expect(fromFirst(path).at(-1)).toEqual([400, 0, 2400]);
     });
 
+    test("a leaf starts drifting as soon as it spawns", () => {
+      const [, , startsWithin] = initFlagsOf(build([obstacle("leaf")]).zone, OBSTACLE_ENTITIES.leaf);
+      expect(startsWithin).toBe(0);
+    });
+
+    test("a leaf with a path of its own starts drifting as soon as it spawns", () => {
+      const leaf = obstacle("leaf", { path: [[0, 0, 0], [4, 0, 0]] });
+      const [, , startsWithin] = initFlagsOf(build([leaf]).zone, OBSTACLE_ENTITIES.leaf);
+      expect(startsWithin).toBe(0);
+    });
+
+    test("a leaf starts its drift at its first node, half way round", () => {
+      const [, startShare] = initFlagsOf(build([obstacle("leaf")]).zone, OBSTACLE_ENTITIES.leaf);
+      expect(startShare).toBe(128);
+    });
+
     test("a leaf's drift is the one the editor draws", () => {
       const [path] = obstaclePaths(build([obstacle("leaf")]).zone, "leaf");
       expect(fromFirst(path).map(([x, , z]) => [x, z])).toEqual(LEAF_DRIFT);

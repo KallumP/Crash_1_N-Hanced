@@ -322,6 +322,16 @@ function withSlideStart(entity: Buffer, obstacle: LevelObject): Buffer {
   return withInitFlagB(entity, HALF_WAY_ROUND);
 }
 
+// up the creek's leaf (RivOC) waits, unseen, until crash is within its init
+// flag C (4 units each) along the game's z; 0 starts it drifting as it spawns
+const LEAF_STARTS_AT_ONCE = 0;
+function withLeafDrift(entity: Buffer, obstacle: LevelObject): Buffer {
+  if (obstacle.obstacle !== "leaf") {
+    return entity;
+  }
+  return withInitFlagC(entity, LEAF_STARTS_AT_ONCE);
+}
+
 // a carrying platform's init flag A: its step along its path a frame, in
 // 256ths of a point (temple ruins' code), so its points' steps take the frames
 // its path length game units long at scale takes at its speed (metres a second)
@@ -899,7 +909,8 @@ export function makeMap(level: Level, text: string, options: MapOptions = {}): L
   const timed = obstacles.filter((obstacle) => TIMED_OBSTACLES.includes(obstacle.obstacle!));
   const placedApart: ObstacleType[] = ["rolling_stone", "mossy_slide", "slamming_walls", ...TIMED_OBSTACLES];
   const movers = obstacles.filter((obstacle) => !placedApart.includes(obstacle.obstacle!)); // the rest, from their levels
-  const obstacleOf = (obstacle: LevelObject) => obstacleExample(donorLevels.get(obstacle.obstacle!)!, obstacle.obstacle!);
+  const exampleOf = (obstacle: LevelObject) => obstacleExample(donorLevels.get(obstacle.obstacle!)!, obstacle.obstacle!);
+  const obstacleOf = (obstacle: LevelObject) => withLeafDrift(exampleOf(obstacle), obstacle);
   slides.forEach((slide) => placer.placeSlide(slide, obstacleOf(slide), slidePath(slide, scale)));
   timed.forEach((obstacle) => placer.placeTimedObstacle(obstacle, obstacleOf(obstacle)));
   obstacles.filter((obstacle) => obstacle.obstacle === "slamming_walls")
