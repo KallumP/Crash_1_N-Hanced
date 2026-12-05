@@ -4,7 +4,7 @@
 
 ### Changed
 
-- the launcher's on/off settings are buttons named for them, lit while they're on, instead of a name with a checkbox beside it
+- the launcher's on/off settings are buttons named for them, lit while they're on and side by side, instead of a name with a checkbox beside it on a row each
 
 ### Fixed
 
