@@ -112,6 +112,20 @@ function topsBySquare(): Map<string, Triangle[]> {
   return squares;
 }
 
+// whether a corner lies on an edge of a triangle at its height, partway along
+// it rather than at either end, seen from above
+function partwayAlongAnEdge(corner: Vec3, triangle: Triangle): boolean {
+  const near = 1e-4;
+  return triangle.some((a, k) => {
+    const b = triangle[(k + 1) % 3];
+    const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+    const length = Math.hypot(dx, dy);
+    const along = ((corner[0] - a[0]) * dx + (corner[1] - a[1]) * dy) / length;
+    const off = Math.abs((corner[0] - a[0]) * dy - (corner[1] - a[1]) * dx) / length;
+    return corner[2] === a[2] && off < near && along > near && along < length - near;
+  });
+}
+
 const placeOf = (corners: Triangle) => corners.map(([x, y]) => `(${x.toFixed(2)}, ${y.toFixed(2)})`).join(" ");
 
 describe("frosted fork", () => {
@@ -319,6 +333,17 @@ describe("frosted fork", () => {
       });
     }
     expect([...overlapping]).toEqual([]);
+  });
+
+  test("no top face's corner lies partway along another's edge, for the gap beside it shows as a crack", () => {
+    const partway = new Set<string>();
+    for (const tops of topsBySquare().values()) {
+      for (const top of tops) {
+        top.filter((corner) => tops.some((other) => partwayAlongAnEdge(corner, other)))
+          .forEach(([x, y]) => partway.add(`(${x.toFixed(2)}, ${y.toFixed(2)})`));
+      }
+    }
+    expect([...partway]).toEqual([]);
   });
 
   test("no box is stuck in the ice or in another box", () => {
