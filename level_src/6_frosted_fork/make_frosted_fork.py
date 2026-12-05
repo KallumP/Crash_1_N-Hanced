@@ -205,9 +205,13 @@ def floe(cx, cy, radius, z, top="ice", side="ice", bottom=FLOOR_BOTTOM, sides=10
         angle = 2 * math.pi * k / sides
         r = radius * (1 + rng.uniform(-wobble, wobble))
         ring.append((cx + r * math.cos(angle), cy + r * math.sin(angle)))
+    # its top a fan round the centre and a ring of quads round that, no face
+    # longer along the route than a piece, so the builder cuts none of them
+    middle = lambda x, y: ((cx + x) / 2, (cy + y) / 2, z)
     for k in range(sides):
         (x0, y0), (x1, y1) = ring[k], ring[(k + 1) % sides]
-        MESH.face("terrain", top, [(cx, cy, z), (x0, y0, z), (x1, y1, z)])
+        MESH.face("terrain", top, [(cx, cy, z), middle(x0, y0), middle(x1, y1)])
+        quad("terrain", top, middle(x0, y0), (x0, y0, z), (x1, y1, z), middle(x1, y1))
         # the sort list orders faces by their middle along the route, so a far
         # wall ties with the top in front of it and can be drawn over it; the
         # camera, always behind, never sees a far wall, so there's none
