@@ -2,6 +2,10 @@
 
 ## 2026-12-05
 
+### Changed
+
+- the launcher's on/off settings are buttons named for them, lit while they're on, instead of a name with a checkbox beside it
+
 ### Fixed
 
 - floating leaves in custom levels drift as soon as their part of the level loads, so one is never seen still and waiting for Crash to come near
