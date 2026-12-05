@@ -135,6 +135,59 @@ UTEST(ride, a_model_too_big_to_copy_has_no_hog_frame) {
   ASSERT_FALSE(RideHogFrame(in, in, polys, 2, out));
 }
 
+UTEST(ride, the_seat_is_over_crashs_middle) {
+  int32_t seat[3];
+
+  HogUnderRider();
+  ASSERT_TRUE(RideSeat(in, in, polys, 2, RIDE_SEATED, seat));
+  ASSERT_EQ(120, seat[0]);
+  ASSERT_EQ(115, seat[2]);
+}
+
+UTEST(ride, standing_by_the_seat_is_at_crashs_feet) {
+  int32_t seat[3];
+
+  HogUnderRider();
+  RideSeat(in, in, polys, 2, 0, seat);
+  ASSERT_EQ(50, seat[1]);
+}
+
+UTEST(ride, seated_the_seat_is_on_top_of_the_hog) {
+  int32_t seat[3];
+
+  HogUnderRider();
+  RideSeat(in, in, polys, 2, RIDE_SEATED, seat);
+  ASSERT_EQ(40, seat[1]);
+}
+
+UTEST(ride, halfway_seated_the_seat_is_halfway_from_his_feet_to_the_hogs_top) {
+  int32_t seat[3];
+
+  HogUnderRider();
+  RideSeat(in, in, polys, 2, RIDE_SEATED / 2, seat);
+  ASSERT_EQ(45, seat[1]);
+}
+
+UTEST(ride, a_vertex_no_polygon_uses_is_no_part_of_crash) {
+  int32_t seat[3];
+
+  HogUnderRider();
+  in->length = 7;
+  Vertex(6, 0, 0, 0);
+  RideSeat(in, in, polys, 2, 0, seat);
+  ASSERT_EQ(120, seat[0]);
+  ASSERT_EQ(50, seat[1]);
+  ASSERT_EQ(115, seat[2]);
+}
+
+UTEST(ride, a_model_too_big_to_read_has_no_seat) {
+  int32_t seat[3];
+
+  HogUnderRider();
+  in->length = RIDE_MAX_VERTICES + 1;
+  ASSERT_FALSE(RideSeat(in, in, polys, 2, RIDE_SEATED, seat));
+}
+
 #define HOG_FRAMES 11
 #define RUN_FRAMES 10
 

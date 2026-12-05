@@ -25,6 +25,8 @@ extern int RideRiderFrame(const svtx_frame *ridden, const svtx_frame *first,
   const tgeo_polygon *polys, uint32_t poly_count, uint32_t seat_share, svtx_frame *rider);
 extern int RideHogFrame(const svtx_frame *ridden, const svtx_frame *first,
   const tgeo_polygon *polys, uint32_t poly_count, svtx_frame *hog);
+extern int RideSeat(const svtx_frame *ridden, const svtx_frame *first,
+  const tgeo_polygon *polys, uint32_t poly_count, uint32_t seat_share, int32_t seat[3]);
 
 /* where he is at the start of the level: the hog animation he's in */
 #define RIDE_STANDING_BY  0 /* standing by the hog (WH5hV, WH6hV) */
