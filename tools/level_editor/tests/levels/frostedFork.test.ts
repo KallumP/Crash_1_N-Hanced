@@ -391,6 +391,19 @@ describe("frosted fork", () => {
     expect([...partway]).toEqual([]);
   });
 
+  test("every corner is on the builder's grid, so building moves none and opens no gap between faces", () => {
+    const GRID = 8 / SCALE; // the builder snaps corners to multiples of 8 units from the map's lowest
+    const corners = mapTriangles().flat();
+    const lowest = [0, 1, 2].map((axis) => Math.min(...corners.map((corner) => corner[axis])));
+    const offGrid = corners.filter((corner) =>
+      corner.some((value, axis) => {
+        const steps = (value - lowest[axis]) / GRID;
+        return Math.abs(steps - Math.round(steps)) > 1e-3;
+      }),
+    );
+    expect(offGrid.length).toBe(0);
+  });
+
   test("no box is stuck in the ice or in another box", () => {
     expect([...overlappingBoxes(objects, SCALE, mapTriangles())]).toEqual([]);
   });
