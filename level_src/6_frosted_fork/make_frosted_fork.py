@@ -15,6 +15,7 @@ WATER_Z = -1.2   # the icy water, a pit
 # their middle along the route, so a wall going under could be drawn after the
 # water in front of it and show through in teeth
 FLOOR_BOTTOM = WATER_Z
+GRID = 8 / 400       # the builder snaps every corner to multiples of 8 units, at 400 a metre
 TEXTURE_METRES = 2.6  # a texture's size on a face, as the builder repeats it
 BANK_INNER = 10.5
 BANK_OUTER = 14.0
@@ -61,7 +62,12 @@ class Obj:
         self.uvs = []
         self.objects = {}  # name: {material: [faces]}
 
+    # every corner on the builder's grid, so building moves none of them and
+    # faces that meet here still meet once built
     def face(self, obj, material, corners):
+        corners = dedupe([on_grid(corner) for corner in corners])
+        if len(corners) < 3:
+            return
         start = len(self.vertices) + 1
         self.vertices.extend(corners)
         self.uvs.extend(face_uvs(corners))
@@ -141,8 +147,9 @@ def ragged_cap(xs, y, z, outward, offset, top, side, bottom, obj):
     edge = lambda x: (x, y + outward * offset(x), z)
     outline = [(xs[0], y, z)]
     for xa, xb in zip(xs, xs[1:]):
-        front = [edge(x) for x in steps(xa, xb, 0.4)]
-        for corners in ear_clipped(dedupe([(xa, y, z), *front, (xb, y, z)])):
+        front = [on_grid(edge(x)) for x in steps(xa, xb, 0.4)]
+        # on the grid before it's cut up, so snapping can't flip a thin triangle
+        for corners in ear_clipped(dedupe([on_grid((xa, y, z)), *front, on_grid((xb, y, z))])):
             MESH.face(obj, top, facing_up(corners))
         outline.extend(front if xa == xs[0] else front[1:])
     outline.append((xs[-1], y, z))
@@ -150,6 +157,10 @@ def ragged_cap(xs, y, z, outward, offset, top, side, bottom, obj):
         if p != q:
             a, b = (p, q) if outward < 0 else (q, p)
             quad(obj, side, a, (a[0], a[1], bottom), (b[0], b[1], bottom), b)
+
+
+def on_grid(point):
+    return tuple(round(value / GRID) * GRID for value in point)
 
 
 # a polygon's corners without any repeated one after another, nor the last repeating the first
