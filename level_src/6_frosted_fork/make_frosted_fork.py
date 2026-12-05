@@ -329,26 +329,97 @@ def banks():
 # the walls closing the start and the end
 def end_walls():
     for y, outward in ((LEVEL_START, 1), (LEVEL_END, -1)):
-        wall([-BANK_OUTER, *water_across(y), BANK_OUTER], y, 7.0, FLOOR_BOTTOM, outward, "cliff")
+        wall([-BANK_OUTER, bank_foot(-1, y), bank_foot(1, y), BANK_OUTER], y, 7.0, FLOOR_BOTTOM, outward, "cliff")
 
 
 # the water from bank to bank, its edges on the banks' feet: none hidden under
 # them, where it could be drawn over a cliff's face
-WATER_COLUMNS = steps(0.0, 1.0, 4.0 / (2 * BANK_INNER))
-
-
-# where the water's corners lie across it at y, from bank foot to bank foot
-def water_across(y):
-    return [lerp(bank_foot(-1, y), bank_foot(1, y), t) for t in WATER_COLUMNS]
-
-
+# the water: wherever between the banks no terrain top covers it, so none lies
+# hidden under a floor, where the sort list could draw it over the floor. the
+# route is cut into bands at every top's corner, each band's uncovered spans
+# being water; a span carries on into the next band while the same two edges
+# bound it, and has a corner at every top's corner on its ends' lines
 def water():
-    ys = steps(LEVEL_START, LEVEL_END, BANK_STEP)
-    for y0, y1 in zip(ys, ys[1:]):
-        near, far = water_across(y0), water_across(y1)
-        for k in range(len(WATER_COLUMNS) - 1):
-            quad("pit_water", "water", (near[k], y0, WATER_Z), (near[k + 1], y0, WATER_Z),
-                 (far[k + 1], y1, WATER_Z), (far[k], y1, WATER_Z))
+    tops = [triangle for triangle in terrain_triangles() if area_from_above(triangle) > 1e-9]
+    corners_at = {}
+    for triangle in tops:
+        for x, y, _ in triangle:
+            corners_at.setdefault(y, set()).add(x)
+    lines = sorted(y for y in corners_at if LEVEL_START <= y <= LEVEL_END)
+    open_spans = {}
+    for y0, y1 in zip(lines, lines[1:]):
+        middle = (y0 + y1) / 2
+        spans = {bounds: start for bounds in uncovered_spans(tops, middle)
+                 for start in [open_spans.pop(bounds, y0)]}
+        for bounds, start in open_spans.items():
+            water_span(bounds, start, y0, corners_at)
+        open_spans = spans
+    for bounds, start in open_spans.items():
+        water_span(bounds, start, lines[-1], corners_at)
+
+
+def terrain_triangles():
+    for faces in MESH.objects["terrain"].values():
+        for face in faces:
+            corners = [MESH.vertices[index - 1] for index in face]
+            for k in range(1, len(corners) - 1):
+                yield corners[0], corners[k], corners[k + 1]
+
+
+def area_from_above(triangle):
+    return turn(*triangle) / 2
+
+
+# the edges bounding each span across the route at y that no top covers,
+# between the banks: (the left one, the right one), each an edge's two ends
+def uncovered_spans(tops, y):
+    covered = []
+    for triangle in tops:
+        crossing = [(a, b) for a, b in zip(triangle, triangle[1:] + triangle[:1]) if min(a[1], b[1]) < y < max(a[1], b[1])]
+        if len(crossing) == 2:
+            covered.append(sorted((x_along(edge, y), edge) for edge in crossing))
+    covered.sort(key=lambda span: span[0][0])
+    merged = []  # [left, right, left edge, right edge], each a run of tops touching each other
+    for (left, left_edge), (right, right_edge) in covered:
+        if merged and left <= merged[-1][1] + 1e-9:
+            if right > merged[-1][1]:
+                merged[-1][1], merged[-1][3] = right, right_edge
+        else:
+            merged.append([left, right, left_edge, right_edge])
+    return [(merged[k][3], merged[k + 1][2]) for k in range(len(merged) - 1)]
+
+
+def x_along(edge, y):
+    (ax, ay, _), (bx, by, _) = edge
+    if y == ay:
+        return ax
+    if y == by:
+        return bx
+    return ax + (bx - ax) * (y - ay) / (by - ay)
+
+
+# a span of water from y0 to y1 between its two edges: a strip from its corners
+# along y0 to its corners along y1
+def water_span(bounds, y0, y1, corners_at):
+    left, right = bounds
+    ends = []
+    for y in (y0, y1):
+        # a corner partway along an edge is rounded onto the grid under the top
+        # beside it, so the water never stops short of the edge and leaves a slit
+        l = math.floor(x_along(left, y) / GRID + 1e-6) * GRID
+        r = math.ceil(x_along(right, y) / GRID - 1e-6) * GRID
+        ends.append(dedupe([(x, y, WATER_Z) for x in [l, *sorted(x for x in corners_at[y] if l < x < r), r]]))
+    near, far = ends
+    i = j = 0
+    while i < len(near) - 1 or j < len(far) - 1:
+        if j == len(far) - 1 or (i < len(near) - 1 and near[i + 1][0] <= far[j + 1][0]):
+            corners = [near[i], near[i + 1], far[j]]
+            i += 1
+        else:
+            corners = [near[i], far[j + 1], far[j]]
+            j += 1
+        if abs(turn(*corners)) > 1e-12:
+            MESH.face("pit_water", "water", facing_up(corners))
 
 
 def lerp(a, b, t):
