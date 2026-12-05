@@ -31,6 +31,4 @@ extern int StandInModelsEqual(const player_model *a, const player_model *b);
 
 extern void StandInFormatModel(const player_model *model, char value[STANDIN_VALUE_MAX]);
 
-extern int StandInLevelShowsModels(uint32_t lid);
-
 #endif /* _PC_STANDIN_MODEL_H_ */

@@ -10,6 +10,7 @@
 #include "gfx.h"
 #include "ns.h"
 #include "settings.h"
+#include "standin.h"
 
 #define RIDE_HOG_MODEL     "WH1hG" /* crash on the hog */
 #define HOG_STANDING_BY_1  "WH5hV" /* crash standing by the hog at the level's start */
@@ -28,6 +29,7 @@ extern int frames_elapsed;
 
 static uint32_t rider_words[RIDE_FRAME_WORDS];
 static uint32_t mount_words[RIDE_FRAME_WORDS];
+static uint32_t hog_words[RIDE_FRAME_WORDS];
 
 typedef struct {
   int tried;
@@ -141,28 +143,68 @@ static int Mount(int stage, int hog_frame_idx, int hog_frame_count, svtx_frame *
   return Running(hog_frame_idx, hog_frame_count, mount);
 }
 
-/* player one on the hog, drawn on player two's shoulders as he runs; 0 if he isn't on it */
-int RideDraw(entry *svtx, int frame_idx, void *ot, gool_object *obj) {
-  svtx_frame *frame, *rider, *mount;
-  entry *tgeo;
+/* the ridden frame and what it's drawn with */
+typedef struct {
+  entry *svtx;
+  int frame_idx;
+  svtx_frame *frame;
   tgeo_header *header;
   tgeo_polygon *polys;
-  uint32_t seat_share;
   int stage;
+  uint32_t seat_share;
+} ridden;
 
-  if (!CoopIsCarried(obj)) { return 0; }
-  frame = (svtx_frame*)svtx->items[frame_idx];
-  tgeo = NSLookup(&frame->tgeo);
-  if (ISERRORCODE(tgeo) || !IsHogModel(tgeo)) { return 0; }
+/* player one on the hog, drawn on player two's shoulders as he runs */
+static int Carried(ridden *r, void *ot, gool_object *obj) {
+  svtx_frame *rider, *mount;
+
   rider = (svtx_frame*)rider_words;
   mount = (svtx_frame*)mount_words;
-  header = (tgeo_header*)tgeo->items[0];
-  polys = (tgeo_polygon*)tgeo->items[1];
-  stage = Stage(svtx);
-  seat_share = RideSeatShare(stage, frame_idx, svtx->item_count);
-  if (!RideRiderFrame(frame, (svtx_frame*)svtx->items[0], polys, header->poly_count, seat_share, rider)) { return 0; }
-  if (!Mount(stage, frame_idx, svtx->item_count, mount)) { return 0; }
+  if (!RideRiderFrame(r->frame, (svtx_frame*)r->svtx->items[0], r->polys, r->header->poly_count, r->seat_share, rider))
+    return 0;
+  if (!Mount(r->stage, r->frame_idx, r->svtx->item_count, mount)) { return 0; }
   GfxTransformSvtxInOutfit(rider, ot, obj, CoopOutfitOf(COOP_PLAYER_ONE));
   GfxTransformSvtxInOutfit(mount, ot, obj, CoopOutfitOf(COOP_PLAYER_TWO));
   return 1;
+}
+
+/* the seat, from the hog's units to the world's, raised so the model's feet are on it, not crash's */
+static void SeatInWorld(const int32_t seat[3], const tgeo_header *header, int32_t at[3]) {
+  at[0] = seat[0] * header->scale_x / STANDIN_WORLD_UNIT;
+  at[1] = seat[1] * header->scale_y / STANDIN_WORLD_UNIT
+    - STANDIN_CRASH_FEET_Y * STANDIN_CRASH_SCALE / STANDIN_WORLD_UNIT;
+  at[2] = seat[2] * header->scale_z / STANDIN_WORLD_UNIT;
+}
+
+/* the player on the hog drawn as his model, riding it in crash's place */
+static int RiddenByModel(ridden *r, int player_idx, void *ot, gool_object *obj) {
+  svtx_frame *hog, *first;
+  int32_t seat[3], at[3];
+
+  hog = (svtx_frame*)hog_words;
+  first = (svtx_frame*)r->svtx->items[0];
+  if (!StandInIsShown(player_idx)) { return 0; }
+  if (!RideHogFrame(r->frame, first, r->polys, r->header->poly_count, hog)) { return 0; }
+  if (!RideSeat(r->frame, first, r->polys, r->header->poly_count, r->seat_share, seat)) { return 0; }
+  SeatInWorld(seat, r->header, at);
+  GfxTransformSvtx(hog, ot, obj);
+  return StandInDrawAt(player_idx, STANDIN_MOVE_IDLE, r->frame_idx, r->svtx->item_count, at, ot, obj);
+}
+
+/* crash on the hog drawn otherwise than as he is: carried in co-op, or as a player's model; 0 if he isn't */
+int RideDraw(entry *svtx, int frame_idx, void *ot, gool_object *obj) {
+  ridden r;
+  entry *tgeo;
+
+  r.svtx = svtx;
+  r.frame_idx = frame_idx;
+  r.frame = (svtx_frame*)svtx->items[frame_idx];
+  tgeo = NSLookup(&r.frame->tgeo);
+  if (ISERRORCODE(tgeo) || !IsHogModel(tgeo)) { return 0; }
+  r.header = (tgeo_header*)tgeo->items[0];
+  r.polys = (tgeo_polygon*)tgeo->items[1];
+  r.stage = Stage(svtx);
+  r.seat_share = RideSeatShare(r.stage, frame_idx, svtx->item_count);
+  if (CoopIsCarried(obj)) { return Carried(&r, ot, obj); }
+  return RiddenByModel(&r, CoopPlayerIndex(obj), ot, obj);
 }

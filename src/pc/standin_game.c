@@ -682,21 +682,27 @@ static void MoveRun(stand_in *s, int move, entry *anims[STANDIN_RUN_MAX], standi
   run->length = i;
 }
 
+/* what crash is doing, and how far through: the character does that too */
+typedef struct {
+  char anim[STANDIN_NAME_LENGTH+1]; /* crash's animation */
+  int move;
+  int frame, frames;
+} standin_doing;
+
 /*
  * the animation shown and its frame: the character's for crash's move (StandInMoveFrame), or
  * else the chosen one's first frame
  */
-static entry *ShownAnim(stand_in *s, entry *crash_anim, int crash_frame, svtx_frame **frame) {
+static entry *ShownAnim(stand_in *s, const standin_doing *doing, svtx_frame **frame) {
   entry *anims[STANDIN_RUN_MAX];
   standin_run run;
   char model[STANDIN_NAME_LENGTH+1];
-  int move, item, step;
+  int item, step;
 
-  move = StandInCrashMove(NSEIDToString(crash_anim->eid));
-  MoveRun(s, move, anims, &run);
+  MoveRun(s, doing->move, anims, &run);
   if (run.length) {
     SDL_strlcpy(model, NSEIDToString(s->model->eid), sizeof(model));
-    item = StandInShownItem(StandInTimedMove(model, move), crash_frame, crash_anim->item_count, &run,
+    item = StandInShownItem(StandInTimedMove(model, doing->move), doing->frame, doing->frames, &run,
       frames_elapsed / StandInModelPace(model), &step);
     *frame = (svtx_frame*)anims[step]->items[item];
     return anims[step];
@@ -706,33 +712,60 @@ static entry *ShownAnim(stand_in *s, entry *crash_anim, int crash_frame, svtx_fr
 }
 
 /* a sprite is flat, so it faces the camera rather than the way crash does, or it'd be edge on in a side-scroll level */
-static void DrawSprite(stand_in *s, entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
+static void DrawSprite(stand_in *s, const standin_doing *doing, int32_t at_y, void *ot, gool_object *obj) {
   int32_t up, facing;
 
-  up = StandInSpriteFloatY(NSEIDToString(s->code->eid));
+  up = StandInSpriteFloatY(NSEIDToString(s->code->eid)) + at_y;
   facing = obj->rot.x;
-  obj->rot.x = StandInSpriteTurn(NSEIDToString(crash_anim->eid), crash_frame, crash_anim->item_count);
+  obj->rot.x = StandInSpriteTurn(doing->anim, doing->frame, doing->frames);
   obj->trans.y += up;
   GoolSpriteTransform(obj, s->sprite, frames_elapsed % s->sprite->length, ot);
   obj->trans.y -= up;
   obj->rot.x = facing;
 }
 
-static void DrawShown(stand_in *s, entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
+static uint32_t moved_words[STANDIN_FRAME_WORDS];
+
+static int Unmoved(const int32_t at[3]) {
+  return !at[0] && !at[1] && !at[2];
+}
+
+/* a copy of frame moved by at, in world units, as its model's scale draws it */
+static svtx_frame *Moved(svtx_frame *frame, const int32_t at[3]) {
+  svtx_frame *moved;
+  tgeo_header *header;
+  entry *model;
+  size_t size;
+
+  size = sizeof(svtx_frame) + frame->length*sizeof(svtx_vertex);
+  if (Unmoved(at) || size > sizeof(moved_words)) { return frame; }
+  moved = (svtx_frame*)moved_words;
+  memcpy(moved, frame, size);
+  model = NSLookup(&moved->tgeo);
+  if (ISERRORCODE(model)) { return frame; }
+  header = (tgeo_header*)model->items[0];
+  moved->x += at[0] * STANDIN_WORLD_UNIT / header->scale_x;
+  moved->y += at[1] * STANDIN_WORLD_UNIT / header->scale_y;
+  moved->z += at[2] * STANDIN_WORLD_UNIT / header->scale_z;
+  return moved;
+}
+
+static void DrawShown(stand_in *s, const standin_doing *doing, const int32_t at[3], void *ot, gool_object *obj) {
   svtx_frame *frame;
   entry *anim;
   standin_spin spin;
   int32_t up, part;
-  uint32_t at;
+  uint32_t drawn;
 
   if (s->sprite) {
-    DrawSprite(s, crash_anim, crash_frame, ot, obj);
+    DrawSprite(s, doing, at[1], ot, obj);
     return;
   }
-  anim = ShownAnim(s, crash_anim, crash_frame, &frame);
-  at = DrawnFrame(&part);
-  up = StandInBobY(NSEIDToString(s->model->eid), at, part) + s->lift;
-  spin = StandInSpin(NSEIDToString(s->model->eid), at, part);
+  anim = ShownAnim(s, doing, &frame);
+  frame = Moved(frame, at);
+  drawn = DrawnFrame(&part);
+  up = StandInBobY(NSEIDToString(s->model->eid), drawn, part) + s->lift;
+  spin = StandInSpin(NSEIDToString(s->model->eid), drawn, part);
   obj->trans.y += up;
   obj->rot.x += spin.round;
   obj->rot.y += spin.over;
@@ -747,21 +780,50 @@ static void DrawShown(stand_in *s, entry *crash_anim, int crash_frame, void *ot,
   obj->trans.y -= up;
 }
 
+/* the player's model, ready to be drawn in this level; 0 if he's crash, or it can't be */
+static stand_in *Shown(int player_idx) {
+  if (player_idx == COOP_NOT_A_PLAYER || !CoopLevelShowsOutfits(ns.ldat->lid)) { return 0; }
+  return Ready(player_idx);
+}
+
+static void Draw(stand_in *s, const standin_doing *doing, const int32_t at[3], void *ot, gool_object *obj) {
+  int32_t scale_x;
+
+  scale_x = obj->scale.x;
+  obj->scale.x = abs(scale_x); /* the game flips crash for some moves, for his animations, not another model's */
+  DrawShown(s, doing, at, ot, obj);
+  obj->scale.x = scale_x;
+}
+
 /* the player drawn as his model, where crash would be, doing what crash is if it can; 0 if he's crash, or it can't
    be drawn here */
 int StandInDraw(entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
+  static const int32_t here[3] = { 0, 0, 0 };
+  standin_doing doing;
   stand_in *s;
-  int32_t scale_x;
-  int player_idx;
 
-  player_idx = CoopPlayerIndex(obj);
-  if (player_idx == COOP_NOT_A_PLAYER || !CoopLevelShowsOutfits(ns.ldat->lid)) { return 0; }
-  if (!StandInLevelShowsModels(ns.ldat->lid)) { return 0; }
-  s = Ready(player_idx);
-  if (!s) { return 0; }
-  scale_x = obj->scale.x;
-  obj->scale.x = abs(scale_x); /* the game flips crash for some moves, for his animations, not another model's */
-  DrawShown(s, crash_anim, crash_frame, ot, obj);
-  obj->scale.x = scale_x;
+  if (!(s = Shown(CoopPlayerIndex(obj)))) { return 0; }
+  SDL_strlcpy(doing.anim, NSEIDToString(crash_anim->eid), sizeof(doing.anim));
+  doing.move = StandInCrashMove(doing.anim);
+  doing.frame = crash_frame;
+  doing.frames = crash_anim->item_count;
+  Draw(s, &doing, here, ot, obj);
+  return 1;
+}
+
+int StandInIsShown(int player_idx) {
+  return Shown(player_idx) != 0;
+}
+
+int StandInDrawAt(int player_idx, int move, int frame, int frames, const int32_t at[3], void *ot, gool_object *obj) {
+  standin_doing doing;
+  stand_in *s;
+
+  if (!(s = Shown(player_idx))) { return 0; }
+  doing.anim[0] = 0;
+  doing.move = move;
+  doing.frame = frame;
+  doing.frames = frames;
+  Draw(s, &doing, at, ot, obj);
   return 1;
 }

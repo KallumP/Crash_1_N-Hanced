@@ -1646,15 +1646,6 @@ UTEST(standin, a_model_drawn_bigger_than_crash_has_its_top_above_his) {
   ASSERT_EQ(110*2400 - 194400, StandInRiseY(walker, 9600));
 }
 
-UTEST(standin, the_hog_levels_show_crash_whatever_a_player_is) {
-  ASSERT_FALSE(StandInLevelShowsModels(LID_HOGWILD));
-  ASSERT_FALSE(StandInLevelShowsModels(LID_WHOLEHOG));
-}
-
-UTEST(standin, other_levels_show_players_models) {
-  ASSERT_TRUE(StandInLevelShowsModels(LID_NSANITYBEACH));
-}
-
 UTEST(standin, a_spin_part_way_through_a_frame_is_part_way_to_the_next) {
   ASSERT_GT(StandInSpin("Psr5G", 0, STANDIN_PART_ONE/2).round, StandInSpin("Psr5G", 0, 0).round);
   ASSERT_LT(StandInSpin("Psr5G", 0, STANDIN_PART_ONE/2).round, StandInSpin("Psr5G", 1, 0).round);
