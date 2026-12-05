@@ -5,6 +5,7 @@
 ### Fixed
 
 - floating leaves in custom levels drift as soon as their part of the level loads, so one is never seen still and waiting for Crash to come near
+- Frosted Fork's snow has no holes or cracks in it, at the floors' worn edges and where the fork's lanes meet the plateaus
 
 ## 2026-12-04
 

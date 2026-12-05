@@ -34,6 +34,7 @@
 - Show the relic list somewhere?
 
 # Generic
+- make checkbox options in the launcher main page toggalable buttons, instead of label + checkbox
 - two player camera needs to bind to the closest player better. Things like jumping triggers it, it should be closest to the point on the floor if possible on front on levels
 - tawna bonus 2 (booted straight into) didnt look like it had an ending, maybe none of the bonus rounds do
 - reveal video should be called the "friend slop update"
