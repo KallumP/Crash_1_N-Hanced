@@ -49,3 +49,11 @@ UTEST(worldcull, an_original_levels_polygon_seen_from_behind_is_drawn) {
   back(v);
   ASSERT_FALSE(WorldPolygonCulled(v, 0, 0));
 }
+
+/* seen from a player's eyes (nearclip.h) a polygon right beside them reaches far off the screen */
+UTEST(worldcull, a_polygon_reaching_far_off_the_screen_seen_from_the_front_is_drawn) {
+  vec v[3];
+
+  set(&v[0], 0, 0); set(&v[1], 0, 60000); set(&v[2], 60000, 0);
+  ASSERT_FALSE(WorldPolygonCulled(v, 1));
+}
