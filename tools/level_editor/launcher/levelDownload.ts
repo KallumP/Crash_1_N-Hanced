@@ -3,13 +3,25 @@
 import { unzipLevel } from "./levelUnzip";
 import { downloadFile } from "./download";
 import { isProblem, type Answer } from "../scripts/answer";
-import { fetchOnlineLevel } from "../scripts/modio";
+import { authorizationHeader, fetchOnlineLevel } from "../scripts/modio";
 
-// mod.io's calls and the level build, or a test's stand-ins for them
+// mod.io's calls, the player's sign-in and the level build, or a test's stand-ins for them
 export interface DownloadCalls {
   fetchOnlineLevel: typeof fetchOnlineLevel;
-  downloadFile: typeof downloadFile;
+  downloadFile: (
+    url: string,
+    headers: Record<string, string>,
+  ) => ReturnType<typeof downloadFile>;
+  signedInToken: () => string | null; // the player's saved sign-in, if it hasn't run out
   buildLevel: (name: string) => boolean; // whether it built
+}
+
+// signed in, mod.io gives a level's file even while the game isn't live
+function signInHeaders(token: string | null): Record<string, string> {
+  if (!token) {
+    return {};
+  }
+  return authorizationHeader(token);
 }
 
 // the level mod modId is, unzipped into level_src/ (root): its name there and on mod.io
@@ -22,7 +34,8 @@ async function downloadedLevel(
   if (isProblem(level)) {
     return level;
   }
-  const zip = await calls.downloadFile(level.fileUrl);
+  const headers = signInHeaders(calls.signedInToken());
+  const zip = await calls.downloadFile(level.fileUrl, headers);
   if (isProblem(zip)) {
     return zip;
   }

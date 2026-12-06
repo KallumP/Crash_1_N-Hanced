@@ -10,6 +10,7 @@ import { downloadLevelCommand } from "../launcher/levelDownload";
 import { downloadReleaseCommand } from "../launcher/releaseDownload";
 import { downloadFile } from "../launcher/download";
 import { fetchOnlineLevel } from "./modio";
+import { signedInToken } from "./savedSignIn";
 import { listOnlineLevelsCommand } from "../launcher/onlineLevels";
 import { checkUpdate } from "../launcher/updateCheck";
 
@@ -86,7 +87,9 @@ function runBuildLevel(repo: string, level: string): boolean {
 function runDownloadLevel(repo: string, modId: number): Promise<number> {
   const calls = {
     fetchOnlineLevel,
-    downloadFile,
+    downloadFile: (url: string, headers: Record<string, string>) =>
+      downloadFile(url, fetch, headers),
+    signedInToken: () => signedInToken(repo, Date.now() / 1000),
     buildLevel: (name: string) => runBuildLevel(repo, name),
   };
   return downloadLevelCommand(repoFolders(repo).sourcesDir, modId, console.log, calls);
