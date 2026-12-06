@@ -84,6 +84,48 @@ UTEST(replay, each_update_records_player_twos_buttons) {
   ASSERT_EQ((uint32_t)PAD_CROSS, frames[0].held[PAD_PLAYER_TWO]);
 }
 
+UTEST(replay, each_update_records_the_look_set_for_it) {
+  replay_header header;
+  replay_frame frames[1];
+  replay_look look = { .yaw = 0x123, .pitch = -0x45 };
+
+  StartClean();
+  ASSERT_EQ(1, ReplayStart(TEST_REPLAY, REPLAY_RECORD, RECORDED_LEVEL, RECORDED_SEED));
+  ReplaySetLook(look);
+  ReplayUpdate();
+  ReplayStop();
+  ASSERT_EQ(1, ReadRecording(&header, frames, 1));
+  ASSERT_EQ(0x123, frames[0].look.yaw);
+  ASSERT_EQ(-0x45, frames[0].look.pitch);
+}
+
+UTEST(replay, replay_gives_back_the_recorded_look) {
+  replay_look look = { .yaw = 0x123, .pitch = -0x45 };
+  replay_look replayed = { 0 };
+
+  StartClean();
+  ReplayStart(TEST_REPLAY, REPLAY_RECORD, RECORDED_LEVEL, RECORDED_SEED);
+  ReplaySetLook(look);
+  ReplayUpdate();
+  ReplayStop();
+  ASSERT_EQ(1, ReplayStart(TEST_REPLAY, REPLAY_PLAY, RECORDED_LEVEL, RECORDED_SEED));
+  ReplayUpdate();
+  ASSERT_TRUE(ReplayLook(&replayed));
+  ASSERT_EQ(0x123, replayed.yaw);
+  ASSERT_EQ(-0x45, replayed.pitch);
+  ReplayStop();
+}
+
+UTEST(replay, theres_no_look_from_a_replay_while_recording) {
+  replay_look replayed;
+
+  StartClean();
+  ASSERT_EQ(1, ReplayStart(TEST_REPLAY, REPLAY_RECORD, RECORDED_LEVEL, RECORDED_SEED));
+  ReplayUpdate();
+  ASSERT_FALSE(ReplayLook(&replayed));
+  ReplayStop();
+}
+
 UTEST(replay, stopping_goes_back_to_the_real_clock) {
   StartClean();
   ASSERT_EQ(1, ReplayStart(TEST_REPLAY, REPLAY_RECORD, RECORDED_LEVEL, RECORDED_SEED));
@@ -210,7 +252,7 @@ UTEST(replay, replay_refuses_a_recording_from_another_boot_level) {
   ASSERT_FALSE(TimeIsFixed());
 }
 
-#define OLD_REPLAY_MAGIC 0x31434552 /* "REC1": one pad a frame */
+#define OLD_REPLAY_MAGIC 0x32434552 /* "REC2": no look in a frame */
 
 UTEST(replay, a_finished_recording_can_be_played) {
   SDL_Scancode held[1] = { 0 };
@@ -224,7 +266,7 @@ UTEST(replay, an_empty_file_cant_be_played) {
   ASSERT_FALSE(ReplayCanPlay(TEST_REPLAY));
 }
 
-UTEST(replay, a_recording_in_the_one_pad_format_cant_be_played) {
+UTEST(replay, a_recording_in_an_older_format_cant_be_played) {
   replay_header header = { OLD_REPLAY_MAGIC, RECORDED_LEVEL, RECORDED_SEED, 0 };
   FILE *file;
 
