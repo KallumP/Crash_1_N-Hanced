@@ -171,3 +171,8 @@ UTEST(launcher_online_levels, a_download_that_couldnt_get_its_level_didnt_downlo
 
   ASSERT_FALSE(DidLevelDownload(output));
 }
+
+UTEST(launcher_online_levels, a_download_says_it_downloaded_after_other_lines) {
+  ASSERT_TRUE(DidLevelDownload("(node:1) a warning\n"
+    "downloaded Frosted Fork into level_src/frosted_fork\n"));
+}
