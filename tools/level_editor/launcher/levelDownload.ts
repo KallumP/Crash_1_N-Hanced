@@ -24,7 +24,8 @@ export interface DownloadCalls {
 export const DOWNLOADED_PREFIX = "downloaded ";
 
 // what the tools say when a level's file is refused to a player who hasn't signed
-// in, for the launcher to ask them to
+// in, for the launcher to ask them to. sign_in.c has the same text, and a test
+// checks the two are the same
 export const SIGN_IN_TO_DOWNLOAD = "sign in to mod.io to download this level";
 
 // how mod.io refuses a file to a player who isn't signed in, while the game isn't live

@@ -168,7 +168,19 @@ static int DidDownloadNeedSignIn(void) {
     && DownloadNeedsSignIn(level_download.output);
 }
 
-/* how the last download went, in a line, with its output while it runs or if it failed */
+/* why the last download failed: before or after its level downloaded */
+static void DrawDownloadProblem(void) {
+  if (DidLevelDownload(level_download.output)) {
+    igTextColored(PROBLEM_COLOUR, "%s downloaded, but didn't build; the output says why.",
+      download_name);
+  } else {
+    igTextColored(PROBLEM_COLOUR, "%s didn't download; the output says why.",
+      download_name);
+  }
+}
+
+/* how the last download went: that it worked, the sign-in it needs, or a line
+   saying it's running or why it failed, with its output */
 static void DrawLevelDownloadStatus(const char *repo) {
   if (!level_download.output[0]) { return; }
   if (DidDownloadWork()) {
@@ -181,12 +193,8 @@ static void DrawLevelDownloadStatus(const char *repo) {
   }
   if (IsBackgroundCommandRunning(&level_download)) {
     igText("Downloading %s...", download_name);
-  } else if (DidLevelDownload(level_download.output)) {
-    igTextColored(PROBLEM_COLOUR, "%s downloaded, but didn't build; the output says why.",
-      download_name);
   } else {
-    igTextColored(PROBLEM_COLOUR, "%s didn't download; the output says why.",
-      download_name);
+    DrawDownloadProblem();
   }
   DrawCommandOutput("download_output", &level_download);
 }

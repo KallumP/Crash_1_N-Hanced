@@ -3,8 +3,8 @@
 
 /*
  * signing in to mod.io from the launcher's Online levels, with c1x's tools
- * (c1x_tools sign-in-email), for a player to download levels while the game
- * isn't live on mod.io
+ * (c1x_tools sign-in-email and sign-in-code), for a player to download levels
+ * while the game isn't live on mod.io
  */
 #include <stddef.h>
 
@@ -21,9 +21,8 @@ extern int IsEmailCharacter(int c);
 extern int DownloadNeedsSignIn(const char *output);
 
 /* the command having mod.io email a sign-in code to email (run in repo); 0 if
-   email is empty, too long, or has a character other than a letter, number or
-   . _ - + @ (it goes on the tools' command line as it is), or the tools' path
-   can't be quoted */
+   email is empty, too long or has a character IsEmailCharacter doesn't allow,
+   or the tools' path can't be quoted */
 extern int SignInEmailCommand(const char *repo, const char *email, char *command,
   size_t size);
 
@@ -31,8 +30,8 @@ extern int SignInEmailCommand(const char *repo, const char *email, char *command
 extern int IsCodeCharacter(int c);
 
 /* the command signing in to mod.io with the code that was emailed (run in repo),
-   saving the sign-in for downloads; 0 if code is empty, too long, or has a
-   character other than a letter or number, or the tools' path can't be quoted */
+   saving the sign-in for downloads; 0 if code is empty, too long or has a
+   character IsCodeCharacter doesn't allow, or the tools' path can't be quoted */
 extern int SignInCodeCommand(const char *repo, const char *code, char *command,
   size_t size);
 
