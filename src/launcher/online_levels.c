@@ -83,7 +83,6 @@ static void ReadLevelLine(const char *line, online_levels *levels) {
   name = FieldAfter(author, author_length);
   if (!name) { return; }
   name_length = LineLength(name);
-  if (!name[name_length]) { return; } /* no line end yet: more of it may be to come */
   at = levels->count;
   levels->ids[at] = id;
   CopyCutShort(levels->authors[at], ONLINE_LEVEL_TEXT_MAX, author, author_length);
@@ -93,11 +92,12 @@ static void ReadLevelLine(const char *line, online_levels *levels) {
 
 void FindOnlineLevels(const char *output, online_levels *levels) {
   const char *line;
+  size_t length;
 
   line = output;
   levels->count = 0;
-  while (levels->count < ONLINE_LEVELS_MAX && (line = SDL_strstr(line, ONLINE_LEVEL))) {
-    line += SDL_strlen(ONLINE_LEVEL);
+  while (levels->count < ONLINE_LEVELS_MAX
+    && (line = CompleteLineAfter(line, ONLINE_LEVEL, &length))) {
     ReadLevelLine(line, levels);
   }
 }
