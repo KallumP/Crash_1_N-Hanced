@@ -70,50 +70,25 @@ void StopSignInSection(void) {
   StopBackgroundCommand(&code_sign_in);
 }
 
-/* imgui drops a typed character when this returns nonzero */
-static int FilterEmailCharacter(ImGuiInputTextCallbackData *data) {
-  return !IsEmailCharacter(data->EventChar);
-}
+static const typed_field EMAIL_FIELD = {
+  "##sign_in_email", "Email", 0, EMAIL_WIDTH, IsEmailCharacter,
+  "Send code", "mod.io emails you a code to sign in with.", 1,
+};
+
+static const typed_field CODE_FIELD = {
+  "##sign_in_code", "Code", 0, CODE_WIDTH, IsCodeCharacter,
+  "Sign in", "Sign in with the code mod.io emailed you, then download the level.", 1,
+};
 
 static void DrawEmailBox(const char *repo) {
-  ImGuiInputTextFlags flags;
-  int entered;
-
   igBeginDisabled(IsSigningIn());
-  flags = ImGuiInputTextFlags_CallbackCharFilter | ImGuiInputTextFlags_EnterReturnsTrue;
-  igSetNextItemWidth(EMAIL_WIDTH);
-  entered = igInputTextWithHint("##sign_in_email", "Email", email, sizeof(email), flags,
-    FilterEmailCharacter, 0);
-  igSameLine(0, -1);
-  igBeginDisabled(!email[0]);
-  if ((igButton("Send code", (ImVec2){0, 0}) || entered) && email[0]) {
-    StartCodeEmail(repo);
-  }
-  DrawTooltip("mod.io emails you a code to sign in with.");
+  if (DrawTypedField(&EMAIL_FIELD, email, sizeof(email))) { StartCodeEmail(repo); }
   igEndDisabled();
-  igEndDisabled();
-}
-
-static int FilterCodeCharacter(ImGuiInputTextCallbackData *data) {
-  return !IsCodeCharacter(data->EventChar);
 }
 
 static void DrawCodeBox(const char *repo) {
-  ImGuiInputTextFlags flags;
-  int entered;
-
   igBeginDisabled(IsSigningIn());
-  flags = ImGuiInputTextFlags_CallbackCharFilter | ImGuiInputTextFlags_EnterReturnsTrue;
-  igSetNextItemWidth(CODE_WIDTH);
-  entered = igInputTextWithHint("##sign_in_code", "Code", code, sizeof(code), flags,
-    FilterCodeCharacter, 0);
-  igSameLine(0, -1);
-  igBeginDisabled(!code[0]);
-  if ((igButton("Sign in", (ImVec2){0, 0}) || entered) && code[0]) {
-    StartCodeSignIn(repo);
-  }
-  DrawTooltip("Sign in with the code mod.io emailed you, then download the level.");
-  igEndDisabled();
+  if (DrawTypedField(&CODE_FIELD, code, sizeof(code))) { StartCodeSignIn(repo); }
   igEndDisabled();
 }
 

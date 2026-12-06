@@ -192,26 +192,17 @@ static void DrawLevelDownloadStatus(const char *repo) {
   DrawCommandOutput("download_output", &level_download);
 }
 
-/* imgui drops a typed character when this returns nonzero */
-static int FilterSearchCharacter(ImGuiInputTextCallbackData *data) {
-  return !IsSearchCharacter(data->EventChar);
-}
+static const typed_field SEARCH_FIELD = {
+  "##search", "Level name", "Leave it empty for the most downloaded levels.",
+  SEARCH_WIDTH, IsSearchCharacter,
+  "Find levels", "List the online levels with this in their name.", 0,
+};
 
 static void DrawSearch(const char *repo) {
-  ImGuiInputTextFlags flags;
-  int entered;
-
   igBeginDisabled(IsListingOrDownloading() || !AreToolsBuilt(repo));
-  flags = ImGuiInputTextFlags_CallbackCharFilter | ImGuiInputTextFlags_EnterReturnsTrue;
-  igSetNextItemWidth(SEARCH_WIDTH);
-  entered = igInputTextWithHint("##search", "Level name", search, sizeof(search), flags,
-    FilterSearchCharacter, 0);
-  DrawTooltip("Leave it empty for the most downloaded levels.");
-  igSameLine(0, -1);
-  if (igButton("Find levels", (ImVec2){0, 0}) || entered) {
+  if (DrawTypedField(&SEARCH_FIELD, search, sizeof(search))) {
     StartLevelList(repo, search);
   }
-  DrawTooltip("List the online levels with this in their name.");
   igEndDisabled();
 }
 

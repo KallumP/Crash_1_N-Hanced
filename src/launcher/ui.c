@@ -189,3 +189,27 @@ void DrawCommandOutput(const char *id, const background_command *c) {
   if (IsBackgroundCommandRunning(c)) { igSetScrollHereY(1.0f); }
   igEndChild();
 }
+
+/* imgui drops a typed character when this returns nonzero */
+static int FilterTypedCharacter(ImGuiInputTextCallbackData *data) {
+  const typed_field *field = data->UserData;
+
+  return !field->is_character(data->EventChar);
+}
+
+int DrawTypedField(const typed_field *field, char *text, size_t size) {
+  ImGuiInputTextFlags flags;
+  int entered, clicked;
+
+  flags = ImGuiInputTextFlags_CallbackCharFilter | ImGuiInputTextFlags_EnterReturnsTrue;
+  igSetNextItemWidth(field->width);
+  entered = igInputTextWithHint(field->id, field->hint, text, size, flags,
+    FilterTypedCharacter, (void *)field);
+  if (field->box_tooltip) { DrawTooltip(field->box_tooltip); }
+  igSameLine(0, -1);
+  igBeginDisabled(field->needs_text && !text[0]);
+  clicked = igButton(field->button, (ImVec2){0, 0}) || entered;
+  DrawTooltip(field->button_tooltip);
+  igEndDisabled();
+  return clicked && (!field->needs_text || text[0]);
+}
