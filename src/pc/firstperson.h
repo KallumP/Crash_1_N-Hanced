@@ -21,6 +21,16 @@ typedef struct {
   int32_t pitch;
 } first_person_look;
 
+/* what the game is showing, as far as first person goes */
+typedef struct {
+  int setting_on;
+  int in_level;  /* not the title, its map, the intro or a level's end screen */
+  int cam_mode;  /* the camera path's */
+  int death_cam; /* the camera circles a player who was spun to death */
+  int in_demo;
+} first_person_scene;
+
+extern int FirstPersonApplies(const first_person_scene *scene);
 extern vec FirstPersonEye(const vec *player_trans);
 extern first_person_look FirstPersonLookAlong(int32_t facing);
 extern void FirstPersonTurn(first_person_look *look, int32_t yaw_turn, int32_t pitch_turn);

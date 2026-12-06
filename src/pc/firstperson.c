@@ -3,6 +3,16 @@
  */
 #include "firstperson.h"
 
+/* a path the camera moves itself along (a cutscene's 1 and 3, the map's 7 and 8) shows what the game wants seen */
+static int CameraMovesItself(int cam_mode) {
+  return cam_mode == 1 || cam_mode == 3 || cam_mode == 7 || cam_mode == 8;
+}
+
+int FirstPersonApplies(const first_person_scene *scene) {
+  return scene->setting_on && scene->in_level && !scene->in_demo
+    && !scene->death_cam && !CameraMovesItself(scene->cam_mode);
+}
+
 vec FirstPersonEye(const vec *player_trans) {
   vec eye;
 
