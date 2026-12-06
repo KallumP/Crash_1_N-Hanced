@@ -116,3 +116,7 @@ const cam_state *FirstPersonGamesOwnCamera(void) {
 int FirstPersonGameHidesObject(gool_object *obj) {
   return FirstPersonHidesPlayer(eye_is_camera, CoopPlayerIndex(obj));
 }
+
+int32_t FirstPersonGameControlYaw(gool_object *obj, int32_t camera_yaw) {
+  return FirstPersonControlYaw(eye_is_camera, CoopPlayerIndex(obj), &look, camera_yaw);
+}

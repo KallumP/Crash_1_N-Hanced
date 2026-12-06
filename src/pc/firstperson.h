@@ -54,6 +54,8 @@ extern void FirstPersonMouseLook(first_person_look *look, first_person_mouse *mo
 extern void FirstPersonStickLook(first_person_look *look, int32_t stick_x, int32_t stick_y,
   uint32_t sensitivity);
 extern int FirstPersonHidesPlayer(int through_eye, int player_idx);
+extern int32_t FirstPersonControlYaw(int through_eye, int player_idx, const first_person_look *look,
+  int32_t camera_yaw);
 
 /*
  * how far the screen is from the eye, in the units a level's fov gives it
@@ -72,5 +74,6 @@ extern void FirstPersonGameUpdate(void);
 extern void FirstPersonGameGiveCameraBack(void);
 extern const cam_state *FirstPersonGamesOwnCamera(void);
 extern int FirstPersonGameHidesObject(gool_object *obj);
+extern int32_t FirstPersonGameControlYaw(gool_object *obj, int32_t camera_yaw);
 
 #endif /* _PC_FIRSTPERSON_H_ */

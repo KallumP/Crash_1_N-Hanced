@@ -91,3 +91,10 @@ void FirstPersonStickLook(first_person_look *look, int32_t stick_x, int32_t stic
 int FirstPersonHidesPlayer(int through_eye, int player_idx) {
   return through_eye && player_idx == COOP_PLAYER_ONE;
 }
+
+/* the yaw his pad's directions are from: up is the way he looks, where it was the way the game's camera does */
+int32_t FirstPersonControlYaw(int through_eye, int player_idx, const first_person_look *look,
+  int32_t camera_yaw) {
+  if (FirstPersonHidesPlayer(through_eye, player_idx)) { return look->yaw; }
+  return camera_yaw;
+}

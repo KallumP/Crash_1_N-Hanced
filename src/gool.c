@@ -1928,7 +1928,7 @@ static inline int32_t GoolObjectControlDir(gool_object *obj, int scale) {
   }
   /* else a valid combination of directional buttons */
   cur_ang_xz = obj->target_rot.x;
-  tgt_ang_xz = angle12(move_state->angle + cam_rot_xz);
+  tgt_ang_xz = angle12(move_state->angle + FirstPersonGameControlYaw(obj, cam_rot_xz));
   delta = abs(tgt_ang_xz - cur_ang_xz);
   if (delta > 0x800)
     delta = 0x1000 - delta;
