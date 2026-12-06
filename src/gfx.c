@@ -3,6 +3,7 @@
 #include "math.h"
 #include "slst.h"
 #include "pc/reach.h"
+#include "pc/firstperson.h"
 #include "level.h"
 
 #include "formats/svtx.h"
@@ -170,6 +171,16 @@ int GfxInitMatrices() {
   screen_ro.y = 0;
 }
 
+/* the projection distance everything is drawn with from now: a level starts with its own, by its fov */
+void GfxSetScreenProj(uint32_t proj) {
+  screen_proj = proj;
+  params.screen_proj = proj;
+}
+
+uint32_t GfxGetScreenProj() {
+  return screen_proj;
+}
+
 //----- (80017A14) --------------------------------------------------------
 void GfxUpdateMatrices() {
   int16_t s, c;
@@ -243,8 +254,9 @@ void GfxUpdateMatrices() {
   params.screen.y = screen_ro.y + (screen_shake >> 8);
   y_offs = screen_shake >> 8;
   screen_shake = (y_offs ? y_offs < 0 ? ~y_offs : 1-y_offs : 0) << 8;
-  cam_trans_ro = cam_trans; /* 80061920 */
-  cam_rot_ro = cam_rot;     /* 8006192C */
+  /* what the level's objects are told is the game's own camera, wherever the frame is drawn from */
+  cam_trans_ro = FirstPersonGamesOwnCamera()->trans; /* 80061920 */
+  cam_rot_ro = FirstPersonGamesOwnCamera()->rot;     /* 8006192C */
   if (header->flags & 0x1000)
     cam_rot_xz = 0;
   else {

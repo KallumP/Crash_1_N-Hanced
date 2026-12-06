@@ -277,6 +277,7 @@ void CoreLoop(lid_t lid) {
     if (ns.ldat->lid == LID_TITLE)
       TitleUpdate(ot);
     GLUpdate();
+    FirstPersonGameGiveCameraBack();
   } while (!done);
   cur_display_flags = 0;
   NSKill(&ns);

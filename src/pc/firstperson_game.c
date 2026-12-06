@@ -23,6 +23,13 @@ static first_person_mouse mouse;
 static int applies; /* this game frame */
 static int mouse_captured;
 static vec last_trans; /* player one's, the game frame before */
+static int eye_is_camera;
+
+/* what the eye took the place of */
+static struct {
+  cam_state cam;
+  uint32_t screen_proj;
+} games_own;
 
 static int FirstPersonGameApplies(void) {
   first_person_scene scene;
@@ -69,6 +76,15 @@ static int PlayerWasPlaced(void) {
   return TweenJumpedFurther(&last_trans, &crash->trans, TWEEN_JUMP);
 }
 
+static void LookThroughEye(void) {
+  games_own.cam = cam;
+  games_own.screen_proj = GfxGetScreenProj();
+  cam.trans = FirstPersonEye(&crash->trans);
+  cam.rot = FirstPersonViewRot(&look);
+  GfxSetScreenProj(FIRST_PERSON_SCREEN_PROJ);
+  eye_is_camera = 1;
+}
+
 /* once a game frame, after the camera's own update */
 void FirstPersonGameUpdate(void) {
   int applied;
@@ -78,7 +94,21 @@ void FirstPersonGameUpdate(void) {
   CaptureMouse(applies && !paused);
   if (!applies) { return; }
   if (!applied || PlayerWasPlaced())
-    look = FirstPersonLookAlong(crash->target_rot.x);
+    look = FirstPersonLookAsCamera(&cam.rot);
   if (!paused) { LookAround(); }
   last_trans = crash->trans;
+  LookThroughEye();
+}
+
+/* once a game frame, when it and the frames between it and the next are drawn */
+void FirstPersonGameGiveCameraBack(void) {
+  if (!eye_is_camera) { return; }
+  cam = games_own.cam;
+  GfxSetScreenProj(games_own.screen_proj);
+  eye_is_camera = 0;
+}
+
+const cam_state *FirstPersonGamesOwnCamera(void) {
+  if (eye_is_camera) { return &games_own.cam; }
+  return &cam;
 }

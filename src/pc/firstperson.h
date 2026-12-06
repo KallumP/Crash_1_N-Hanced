@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "geom.h"
+#include "gfx.h"
 
 /*
  * first person (pc): with the first_person setting on, a level is drawn from
@@ -11,9 +12,6 @@
  */
 #define FIRST_PERSON_EYE_HEIGHT 0x28000 /* above his feet: 1.6 boxes, of the 1.9 he stands */
 #define FIRST_PERSON_PITCH_MAX  0x380   /* how far up or down he looks: 79 degrees, short of straight up */
-
-/* the facing (an object's rot.x) of a player walking the way a camera turned to yaw 0 looks: up on the pad */
-#define FIRST_PERSON_FACING_AHEAD 0x800
 
 /* which way the eye looks, in 12 bit angles as a camera's rot: yaw its x, pitch its y (up is positive) */
 typedef struct {
@@ -47,7 +45,7 @@ typedef struct {
 
 extern int FirstPersonApplies(const first_person_scene *scene);
 extern vec FirstPersonEye(const vec *player_trans);
-extern first_person_look FirstPersonLookAlong(int32_t facing);
+extern first_person_look FirstPersonLookAsCamera(const ang *camera_rot);
 extern void FirstPersonTurn(first_person_look *look, int32_t yaw_turn, int32_t pitch_turn);
 extern ang FirstPersonViewRot(const first_person_look *look);
 extern void FirstPersonMouseLook(first_person_look *look, first_person_mouse *mouse,
@@ -55,7 +53,21 @@ extern void FirstPersonMouseLook(first_person_look *look, first_person_mouse *mo
 extern void FirstPersonStickLook(first_person_look *look, int32_t stick_x, int32_t stick_y,
   uint32_t sensitivity);
 
-/* in the game (firstperson_game.c) */
+/*
+ * how far the screen is from the eye, in the units a level's fov gives it
+ * (288, its widest, to 960): 77 degrees across, where a level made to be seen
+ * from far off can be as narrow as 30
+ */
+#define FIRST_PERSON_SCREEN_PROJ 320
+
+/*
+ * in the game (firstperson_game.c). while it applies, the eye stands in for
+ * the camera from the game frame's FirstPersonGameUpdate until
+ * FirstPersonGameGiveCameraBack, so the frame, and the frames between, are
+ * drawn from it; the game's own camera moves on from where it was
+ */
 extern void FirstPersonGameUpdate(void);
+extern void FirstPersonGameGiveCameraBack(void);
+extern const cam_state *FirstPersonGamesOwnCamera(void);
 
 #endif /* _PC_FIRSTPERSON_H_ */
