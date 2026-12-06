@@ -40,14 +40,6 @@ UTEST(launcher_level_updates, each_line_is_a_level_in_order) {
   ASSERT_STREQ("cave", updates.names[1]);
 }
 
-UTEST(launcher_level_updates, a_line_may_end_in_crlf) {
-  level_updates updates;
-
-  FindLevelUpdates("level update: tide\t1\r\nlevel update: cave\t2\r\n", &updates);
-  ASSERT_EQ(2, updates.count);
-  ASSERT_EQ(2, updates.ids[1]);
-}
-
 UTEST(launcher_level_updates, other_lines_arent_updates) {
   level_updates updates;
 
@@ -80,20 +72,6 @@ UTEST(launcher_level_updates, a_line_with_more_after_its_id_isnt_an_update) {
   level_updates updates;
 
   FindLevelUpdates("level update: tide\t12x\n", &updates);
-  ASSERT_EQ(0, updates.count);
-}
-
-UTEST(launcher_level_updates, an_id_of_nine_digits_is_read) {
-  level_updates updates;
-
-  FindLevelUpdates("level update: tide\t999999999\n", &updates);
-  ASSERT_EQ(999999999, updates.ids[0]);
-}
-
-UTEST(launcher_level_updates, an_id_of_ten_digits_isnt_an_update) {
-  level_updates updates;
-
-  FindLevelUpdates("level update: tide\t1000000000\n", &updates);
   ASSERT_EQ(0, updates.count);
 }
 

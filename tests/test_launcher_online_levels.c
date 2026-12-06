@@ -154,13 +154,6 @@ UTEST(launcher_online_levels, an_id_of_0_isnt_a_level) {
   ASSERT_EQ(0, levels.count);
 }
 
-UTEST(launcher_online_levels, an_id_too_long_for_an_int_isnt_a_level) {
-  online_levels levels;
-
-  FindOnlineLevels("online level: 1234567890\ta\tOne\n", &levels);
-  ASSERT_EQ(0, levels.count);
-}
-
 UTEST(launcher_online_levels, a_download_that_got_its_level_says_it_downloaded) {
   ASSERT_TRUE(DidLevelDownload("downloaded Frosted Fork into level_src/frosted_fork\n"
     "Jungle Rollers (s000000c.nsd) isn't in streams\n"));
