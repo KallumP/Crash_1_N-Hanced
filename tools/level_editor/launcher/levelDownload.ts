@@ -8,7 +8,11 @@ import { authorizationHeader, fetchOnlineLevel } from "../scripts/modio";
 // mod.io's calls, the player's sign-in and the level build, or a test's stand-ins for them
 export interface DownloadCalls {
   fetchOnlineLevel: typeof fetchOnlineLevel;
-  downloadFile: typeof downloadFile;
+  // always given the headers, unlike downloadFile, so a download can't forget the sign-in
+  downloadFile: (
+    url: string,
+    headers: Record<string, string>,
+  ) => ReturnType<typeof downloadFile>;
   signedInToken: () => string | null; // the player's saved sign-in, if it hasn't run out
   forgetSignIn: () => void;
   buildLevel: (name: string) => boolean; // whether it built
