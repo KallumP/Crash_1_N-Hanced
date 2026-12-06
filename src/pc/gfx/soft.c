@@ -10,6 +10,7 @@
 #include "gpu.h"
 #include "worldcull.h"
 #include "nearclip.h"
+#include "everypoly.h"
 #include "ns.h"
 #include "pc/reach.h"
 #include "pc/outfit.h"
@@ -774,11 +775,23 @@ typedef struct {
   int custom_level;
 } sw_world_prims;
 
-/* add a world triangle to the ot, no nearer its front than the one before: the sort list's order holds */
+static int SwWorldOtIndex(sw_world_prims *prims, vec *verts) {
+  int z_idx;
+
+  z_idx = prims->far - ((verts[0].z+verts[1].z+verts[2].z)/32);
+  return limit(z_idx, 0, 0x7FF);
+}
+
+/* no nearer the ot's front than the triangle before: the sort list's order holds */
+static int SwWorldOtIndexInListOrder(sw_world_prims *prims, vec *verts) {
+  prims->min_z_idx = min(prims->min_z_idx, SwWorldOtIndex(prims, verts));
+  return prims->min_z_idx;
+}
+
 static void SwAddWorldPrim(sw_world_prims *prims, vec *verts, rgb8 *colors, fvec *uvs,
-  int texid, int flags) {
+  int texid, int flags, int z_idx) {
   poly3i *prim;
-  int ii, z_idx;
+  int ii;
 
   prim = (poly3i*)*prims->prims_tail;
   for (ii=0;ii<3;ii++) {
@@ -788,12 +801,9 @@ static void SwAddWorldPrim(sw_world_prims *prims, vec *verts, rgb8 *colors, fvec
   }
   prim->texid = texid;
   prim->flags = flags;
-  z_idx = prims->far - ((verts[0].z+verts[1].z+verts[2].z)/32);
-  z_idx = limit(z_idx, 0, 0x7FF);
-  prims->min_z_idx = min(prims->min_z_idx, z_idx);
-  prim->next = ((poly3i**)prims->ot)[prims->min_z_idx];
+  prim->next = ((poly3i**)prims->ot)[z_idx];
   prim->type = 1;
-  ((poly3i**)prims->ot)[prims->min_z_idx] = prim;
+  ((poly3i**)prims->ot)[z_idx] = prim;
   *prims->prims_tail += sizeof(poly3i);
 }
 
@@ -803,7 +813,7 @@ static int SwWhollyNearer(vec *verts, int32_t near) {
 
 /* the triangle of a fan's first corner and its ones at i and after */
 static void SwAddWorldFanPrim(sw_world_prims *prims, near_clip_vertex *fan, vec *seen, int i,
-  int texid, int flags) {
+  int texid, int flags, int z_idx) {
   const int corners[3] = { 0, i, i+1 };
   vec verts[3];
   rgb8 colors[3];
@@ -815,13 +825,14 @@ static void SwAddWorldFanPrim(sw_world_prims *prims, near_clip_vertex *fan, vec 
     colors[ii] = fan[corners[ii]].color;
     uvs[ii] = fan[corners[ii]].uv;
   }
-  SwAddWorldPrim(prims, verts, colors, uvs, texid, flags);
+  SwAddWorldPrim(prims, verts, colors, uvs, texid, flags, z_idx);
 }
 
 /*
  * a world polygon seen from a player's eyes (see nearclip.h): the part of
- * it past the near plane, projected as it is, with its depth, as the sort
- * list's order is the game's own camera's
+ * it past the near plane, projected as it is, with its depth and at its own
+ * place in the ot, as a sort list's order is the game's own camera's. a
+ * backdrop has no depth, so it goes behind everything
  */
 static void SwAddWorldPolygonFromEye(sw_world_prims *prims, zone_world *world, wgeo_polygon *poly,
   vec *v_verts, rgb8 *colors, int anim_counter, sw_transform_struct *params) {
@@ -829,7 +840,7 @@ static void SwAddWorldPolygonFromEye(sw_world_prims *prims, zone_world *world, w
   vec seen[NEAR_CLIP_VERTICES_MAX];
   texinfo info;
   fvec uvs[4] = { 0 };
-  int i, count, texid, flags, is_terrain;
+  int i, count, texid, flags, is_terrain, z_idx;
 
   if (SwWhollyNearer(v_verts, params->near_clip)) { return; }
   texid = SwWorldPolygonTexture(world, poly, anim_counter, &info, &uvs);
@@ -844,12 +855,27 @@ static void SwAddWorldPolygonFromEye(sw_world_prims *prims, zone_world *world, w
   is_terrain = !world->header->is_backdrop;
   if (is_terrain && WorldPolygonCulled(seen, prims->custom_level, poly->two_sided)) { return; }
   flags = info.semi_trans;
+  z_idx = 0;
   if (is_terrain) {
     terrain_reach = ReachWithPolygon(terrain_reach, seen);
     flags |= GL_PRIM_LEVEL;
+    z_idx = SwWorldOtIndex(prims, v_verts);
   }
   for (i=1;i+1<count;i++)
-    SwAddWorldFanPrim(prims, kept, seen, i, texid, flags);
+    SwAddWorldFanPrim(prims, kept, seen, i, texid, flags, z_idx);
+}
+
+static poly_id every_polygon_ids[EVERY_POLYGON_IDS_MAX];
+
+static int SwEveryWorldPolygonIds(zone_world *worlds, poly_id *ids) {
+  zone_header *header;
+  uint32_t poly_counts[EVERY_POLYGON_WORLDS_MAX];
+  uint32_t i;
+
+  header = (zone_header*)cur_zone->items[0];
+  for (i=0;i<header->world_count;i++)
+    poly_counts[i] = worlds[i].header->poly_count;
+  return EveryPolygonIds(poly_counts, header->world_count, ids);
 }
 
 static void SwTransformAndShadeWorlds(
@@ -862,6 +888,7 @@ static void SwTransformAndShadeWorlds(
   sw_shader_t pre_shader,
   sw_shader_t post_shader) {
   zone_world *world;
+  poly_id *poly_ids; /* before poly_id, which hides its type */
   poly_id poly_id;
   wgeo_polygon *poly;
   texinfo info;
@@ -869,15 +896,21 @@ static void SwTransformAndShadeWorlds(
   rgb8 colors[3];
   fvec uvs[4]; /* only first 3 are used */
   sw_world_prims prims;
-  int i, texid, flags, is_backdrop;
+  int i, texid, flags, is_backdrop, poly_count;
 
+  poly_ids = poly_id_list->ids;
+  poly_count = poly_id_list->len;
+  if (params->near_clip) {
+    poly_ids = every_polygon_ids;
+    poly_count = SwEveryWorldPolygonIds(params->worlds, every_polygon_ids);
+  }
   prims.ot = ot;
   prims.prims_tail = prims_tail;
   prims.far = far;
   prims.min_z_idx = 0x7FF;
   prims.custom_level = ns.ldat && ns.ldat->lid == LID_TEST;
-  for (i=poly_id_list->len-1;i>=0;i--) {
-    poly_id = poly_id_list->ids[i];
+  for (i=poly_count-1;i>=0;i--) {
+    poly_id = poly_ids[i];
     world = &params->worlds[poly_id.world_idx];
     poly = &world->polygons[poly_id.poly_idx];
     is_backdrop = world->header->is_backdrop;
@@ -901,7 +934,8 @@ static void SwTransformAndShadeWorlds(
     if (!is_backdrop
       && GLLevelTriHasDepth(r_verts[0].z, r_verts[1].z, r_verts[2].z, params->screen_proj))
       flags |= GL_PRIM_LEVEL; /* can write depth (custom levels) */
-    SwAddWorldPrim(&prims, r_verts, colors, uvs, texid, flags);
+    SwAddWorldPrim(&prims, r_verts, colors, uvs, texid, flags,
+      SwWorldOtIndexInListOrder(&prims, r_verts));
   }
 }
 
