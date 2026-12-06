@@ -10,7 +10,20 @@
  * part of the level is loaded and drawn, and what its objects do
  */
 #define FIRST_PERSON_EYE_HEIGHT 0x28000 /* above his feet: 1.6 boxes, of the 1.9 he stands */
+#define FIRST_PERSON_PITCH_MAX  0x380   /* how far up or down he looks: 79 degrees, short of straight up */
+
+/* the facing (an object's rot.x) of a player walking the way a camera turned to yaw 0 looks: up on the pad */
+#define FIRST_PERSON_FACING_AHEAD 0x800
+
+/* which way the eye looks, in 12 bit angles as a camera's rot: yaw its x, pitch its y (up is positive) */
+typedef struct {
+  int32_t yaw;
+  int32_t pitch;
+} first_person_look;
 
 extern vec FirstPersonEye(const vec *player_trans);
+extern first_person_look FirstPersonLookAlong(int32_t facing);
+extern void FirstPersonTurn(first_person_look *look, int32_t yaw_turn, int32_t pitch_turn);
+extern ang FirstPersonViewRot(const first_person_look *look);
 
 #endif /* _PC_FIRSTPERSON_H_ */
