@@ -1,5 +1,5 @@
 // the note in a downloaded level's folder of the mod.io level and file it's from
-import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const MODIO_NOTE = ".modio.json";
@@ -10,29 +10,39 @@ export interface ModioNote {
 }
 
 // a note from before downloads kept their file has none
-export interface ReadNote {
-  modId: number;
-  fileId: number | null;
-}
+export type SavedModioNote = Omit<ModioNote, "fileId"> & { fileId: number | null };
 
-function parsedNote(folder: string): unknown {
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null;
+
+// the note's json, or null if there's no note or it can't be read
+function parsedNote(folder: string): Record<string, unknown> | null {
   try {
-    return JSON.parse(readFileSync(join(folder, MODIO_NOTE), "utf8"));
+    const note: unknown = JSON.parse(readFileSync(join(folder, MODIO_NOTE), "utf8"));
+    if (!isRecord(note)) {
+      return null;
+    }
+    return note;
   } catch {
     return null;
   }
 }
 
+function numberOrNull(value: unknown): number | null {
+  if (typeof value !== "number") {
+    return null;
+  }
+  return value;
+}
+
 // null if folder wasn't downloaded from mod.io, or its note can't be read
-export function readModioNote(folder: string): ReadNote | null {
-  if (!existsSync(join(folder, MODIO_NOTE))) {
+export function readModioNote(folder: string): SavedModioNote | null {
+  const note = parsedNote(folder);
+  const modId = numberOrNull(note?.modId);
+  if (modId === null) {
     return null;
   }
-  const note = parsedNote(folder) as Partial<Record<keyof ModioNote, unknown>> | null;
-  if (typeof note?.modId !== "number") {
-    return null;
-  }
-  return { modId: note.modId, fileId: typeof note.fileId === "number" ? note.fileId : null };
+  return { modId, fileId: numberOrNull(note?.fileId) };
 }
 
 export function writeModioNote(folder: string, note: ModioNote): void {
