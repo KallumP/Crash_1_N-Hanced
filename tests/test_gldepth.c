@@ -7,11 +7,13 @@
 #define BLEND_SUBTRACT    2
 #define BLEND_ADD_QUARTER 3 /* the background plus a quarter of the prim */
 
-/* GLPrimLevelWritesDepth's and GLPrimModelDepthTested's flags */
+/* whether the level is a custom one, the setting is on, and who sees it */
 #define ORIGINAL_LEVEL 0
 #define CUSTOM_LEVEL   1
 #define FIX_MODEL_DRAW_ORDER_OFF 0
 #define FIX_MODEL_DRAW_ORDER_ON  1
+#define GAMES_CAMERA    0
+#define THROUGH_THE_EYE 1
 
 UTEST(gldepth, nearer_vertex_has_smaller_depth) {
   ASSERT_LT(GLDepthFromZ(1000), GLDepthFromZ(2000));
@@ -94,6 +96,30 @@ UTEST(gldepth, models_are_tested_with_the_setting) {
 
 UTEST(gldepth, models_are_tested_in_custom_levels) {
   ASSERT_TRUE(GLPrimModelDepthTested(GL_PRIM_DEPTH, FIX_MODEL_DRAW_ORDER_OFF, CUSTOM_LEVEL));
+}
+
+UTEST(gldepth, an_original_level_seen_through_the_eye_has_depth) {
+  ASSERT_TRUE(GLLevelHasDepth(ORIGINAL_LEVEL, THROUGH_THE_EYE));
+}
+
+UTEST(gldepth, a_custom_level_seen_by_the_games_camera_has_depth) {
+  ASSERT_TRUE(GLLevelHasDepth(CUSTOM_LEVEL, GAMES_CAMERA));
+}
+
+UTEST(gldepth, an_original_level_seen_by_the_games_camera_has_no_depth) {
+  ASSERT_FALSE(GLLevelHasDepth(ORIGINAL_LEVEL, GAMES_CAMERA));
+}
+
+UTEST(gldepth, level_prims_are_depth_tested_seen_through_the_eye) {
+  ASSERT_TRUE(GLPrimLevelDepthTested(GL_PRIM_LEVEL | BLEND_AVERAGE, THROUGH_THE_EYE));
+}
+
+UTEST(gldepth, level_prims_arent_depth_tested_seen_by_the_games_camera) {
+  ASSERT_FALSE(GLPrimLevelDepthTested(GL_PRIM_LEVEL | BLEND_AVERAGE, GAMES_CAMERA));
+}
+
+UTEST(gldepth, unmarked_level_prims_arent_depth_tested_seen_through_the_eye) {
+  ASSERT_FALSE(GLPrimLevelDepthTested(BLEND_AVERAGE, THROUGH_THE_EYE));
 }
 
 UTEST(gldepth, level_tri_in_front_of_the_camera_has_depth) {
