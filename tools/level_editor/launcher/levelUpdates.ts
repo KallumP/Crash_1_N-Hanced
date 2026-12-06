@@ -33,9 +33,20 @@ const updateLine = ({ folder, modId }: DownloadedLevel) =>
   `${LEVEL_UPDATE_PREFIX}${folder}\t${modId}`;
 
 // a level taken off mod.io has none
-function hasNewerFile(level: DownloadedLevel, onlineFileIds: Map<number, number>): boolean {
+function hasNewerFile(
+  level: DownloadedLevel,
+  onlineFileIds: Map<number, number>,
+): boolean {
   const onlineFileId = onlineFileIds.get(level.modId);
   return onlineFileId !== undefined && onlineFileId !== level.fileId;
+}
+
+function levelsWithNewerFile(
+  downloaded: DownloadedLevel[],
+  online: OnlineLevel[],
+): DownloadedLevel[] {
+  const onlineFileIds = new Map(online.map(({ id, fileId }) => [id, fileId]));
+  return downloaded.filter((level) => hasNewerFile(level, onlineFileIds));
 }
 
 // says each level in level_src/ (root) with a newer file on mod.io; 1 if mod.io
@@ -54,11 +65,6 @@ export async function checkLevelUpdatesCommand(
     say(`couldn't check the downloaded levels for updates: ${online.problem}`);
     return 1;
   }
-  const onlineFileIds = new Map(online.map(({ id, fileId }) => [id, fileId]));
-  for (const level of downloaded) {
-    if (hasNewerFile(level, onlineFileIds)) {
-      say(updateLine(level));
-    }
-  }
+  levelsWithNewerFile(downloaded, online).forEach((level) => say(updateLine(level)));
   return 0;
 }
