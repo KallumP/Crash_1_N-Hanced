@@ -9,7 +9,6 @@
 //                               ({ online })
 //   POST /levels/<name>/upload  uploads it ({ logo: a base64 png, or null for none }),
 //                               as an Uploaded
-import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { levelOptions } from "../builder/levelCfg";
 import { repoFolders } from "../builder/repoFolders";
@@ -19,8 +18,8 @@ import {
   emailSignInCode,
   findOwnLevelMod,
   signInWithCode,
-  type SignIn,
 } from "../scripts/modio";
+import { forgetSignIn, saveSignIn, signedInToken } from "../scripts/savedSignIn";
 import { json, NOT_FOUND, refused, type ApiResponse, type ReadBody } from "./api";
 import { hasLevelSource } from "./levels";
 import { errorMessage } from "../src/errorMessage";
@@ -42,7 +41,6 @@ const MODIO_CALLS: ModioCalls = {
   now: () => Date.now() / 1000,
 };
 
-const TOKEN_FILE = "modio_token.json";
 const NOT_SIGNED_IN: ApiResponse = {
   status: 401,
   type: "text/plain",
@@ -60,9 +58,6 @@ function answered<T>(
   return json(toBody(answer));
 }
 
-const tokenPath = (repo: string) => join(repo, TOKEN_FILE);
-const forgetToken = (repo: string) => rmSync(tokenPath(repo), { force: true });
-
 // mod.io's answer to a request signed in as the player, as answered gives it, or
 // signed out, the token forgotten, when mod.io refused the token
 function answeredSignedIn<T>(
@@ -71,40 +66,10 @@ function answeredSignedIn<T>(
   toBody?: (value: T) => unknown,
 ): ApiResponse {
   if (isProblem(answer) && answer.signedOut) {
-    forgetToken(repo);
+    forgetSignIn(repo);
     return NOT_SIGNED_IN;
   }
   return answered(answer, toBody);
-}
-
-// the sign-in kept in the token file, or null if there isn't one it can read
-function savedSignIn(repo: string): SignIn | null {
-  if (!existsSync(tokenPath(repo))) {
-    return null;
-  }
-  try {
-    return signInIn(JSON.parse(readFileSync(tokenPath(repo), "utf8")));
-  } catch {
-    return null;
-  }
-}
-
-// the sign-in a token file's json holds, or null if it's missing its token or expiry
-function signInIn(saved: unknown): SignIn | null {
-  const { token, expires } = (saved ?? {}) as Partial<Record<keyof SignIn, unknown>>;
-  if (typeof token !== "string" || typeof expires !== "number") {
-    return null;
-  }
-  return { token, expires };
-}
-
-// the player's token, if they've signed in and it hasn't run out
-function signedInToken(repo: string, now: number): string | null {
-  const signIn = savedSignIn(repo);
-  if (!signIn || signIn.expires <= now) {
-    return null;
-  }
-  return signIn.token;
 }
 
 async function signInWithBody(
@@ -117,7 +82,7 @@ async function signInWithBody(
   if (isProblem(signIn)) {
     return refused(signIn.problem);
   }
-  writeFileSync(tokenPath(repo), JSON.stringify(signIn));
+  saveSignIn(repo, signIn);
   return json({ signedIn: true });
 }
 
@@ -139,7 +104,7 @@ async function accountResponse(
     return signInWithBody(repo, readBody, calls);
   }
   if (method === "POST" && step === "sign-out") {
-    forgetToken(repo);
+    forgetSignIn(repo);
     return json({});
   }
   return NOT_FOUND;
