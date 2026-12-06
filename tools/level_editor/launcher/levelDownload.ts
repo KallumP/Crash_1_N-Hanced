@@ -13,6 +13,7 @@ export interface DownloadCalls {
     headers: Record<string, string>,
   ) => ReturnType<typeof downloadFile>;
   signedInToken: () => string | null; // the player's saved sign-in, if it hasn't run out
+  forgetSignIn: () => void;
   buildLevel: (name: string) => boolean; // whether it built
 }
 
@@ -27,6 +28,8 @@ export const SIGN_IN_TO_DOWNLOAD = "sign in to mod.io to download this level";
 
 // how mod.io refuses a file to a player who isn't signed in, while the game isn't live
 const REFUSED_WITHOUT_SIGN_IN = [401, 403, 404];
+// how it refuses a saved sign-in it no longer takes
+const REJECTED_SIGN_IN = 401;
 
 // signed in, mod.io gives a level's file even while the game isn't live
 function signInHeaders(token: string | null): Record<string, string> {
@@ -58,22 +61,15 @@ async function downloadedLevel(
   return { folder: unzipped.name, name: level.name };
 }
 
-function isRefusedWithoutSignIn(problem: Problem, token: string | null): boolean {
-  if (token || problem.status === undefined) {
+// whether signing in (again, if the player had) would get the file mod.io refused
+function needsSignIn(problem: Problem, token: string | null): boolean {
+  if (problem.status === undefined) {
     return false;
   }
-  return REFUSED_WITHOUT_SIGN_IN.includes(problem.status);
-}
-
-function downloadProblemLine(
-  modId: number,
-  problem: Problem,
-  token: string | null,
-): string {
-  if (isRefusedWithoutSignIn(problem, token)) {
-    return SIGN_IN_TO_DOWNLOAD;
+  if (token) {
+    return problem.status === REJECTED_SIGN_IN;
   }
-  return `couldn't download level ${modId}: ${problem.problem}`;
+  return REFUSED_WITHOUT_SIGN_IN.includes(problem.status);
 }
 
 // downloads the level mod modId into level_src/ (root) and builds it, saying
@@ -86,8 +82,13 @@ export async function downloadLevelCommand(
 ): Promise<number> {
   const token = calls.signedInToken();
   const downloaded = await downloadedLevel(root, modId, token, calls);
+  if (isProblem(downloaded) && needsSignIn(downloaded, token)) {
+    calls.forgetSignIn();
+    say(SIGN_IN_TO_DOWNLOAD);
+    return 1;
+  }
   if (isProblem(downloaded)) {
-    say(downloadProblemLine(modId, downloaded, token));
+    say(`couldn't download level ${modId}: ${downloaded.problem}`);
     return 1;
   }
   say(`${DOWNLOADED_PREFIX}${downloaded.name} into level_src/${downloaded.folder}`);
