@@ -21,6 +21,15 @@ typedef struct {
   int32_t pitch;
 } first_person_look;
 
+/* a pixel of mouse movement turns the look sensitivity/5 angle units: 0.09 degrees at the default, 5 */
+#define FIRST_PERSON_MOUSE_PIXELS_PER_UNIT 5
+
+/* mouse movement not yet turned into look: under a whole angle unit each way */
+typedef struct {
+  int32_t carried_x;
+  int32_t carried_y;
+} first_person_mouse;
+
 /* what the game is showing, as far as first person goes */
 typedef struct {
   int setting_on;
@@ -35,5 +44,10 @@ extern vec FirstPersonEye(const vec *player_trans);
 extern first_person_look FirstPersonLookAlong(int32_t facing);
 extern void FirstPersonTurn(first_person_look *look, int32_t yaw_turn, int32_t pitch_turn);
 extern ang FirstPersonViewRot(const first_person_look *look);
+extern void FirstPersonMouseLook(first_person_look *look, first_person_mouse *mouse,
+  int32_t moved_x, int32_t moved_y, uint32_t sensitivity);
+
+/* in the game (firstperson_game.c) */
+extern void FirstPersonGameUpdate(void);
 
 #endif /* _PC_FIRSTPERSON_H_ */

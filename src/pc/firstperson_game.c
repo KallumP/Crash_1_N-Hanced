@@ -1,0 +1,69 @@
+/*
+ * first person in the game: the look, kept each game frame. see firstperson.h
+ */
+#include <SDL2/SDL.h>
+#include "firstperson.h"
+#include "coop.h"
+#include "tween.h"
+#include "settings.h"
+#include "globals.h"
+#include "gool.h"
+#include "level.h"
+#include "ns.h"
+
+extern ns_struct ns;
+extern zone_path *cur_path;
+extern gool_object *crash;
+extern int paused;
+
+static first_person_look look;
+static first_person_mouse mouse;
+static int applies; /* this game frame */
+static int mouse_captured;
+static vec last_trans; /* player one's, the game frame before */
+
+static int FirstPersonGameApplies(void) {
+  first_person_scene scene;
+
+  if (!crash || !cur_path) { return 0; }
+  scene.setting_on = game_settings.first_person;
+  scene.in_level = CoopLevelShowsOutfits(ns.ldat->lid);
+  scene.cam_mode = cur_path->cam_mode;
+  scene.death_cam = (cur_display_flags & GOOL_FLAG_SPIN_DEATH) != 0;
+  scene.in_demo = pbak_state != 0;
+  return FirstPersonApplies(&scene);
+}
+
+/* captured, the mouse has no pointer and reports only how far it moved */
+static void CaptureMouse(int capture) {
+  if (capture == mouse_captured) { return; }
+  SDL_SetRelativeMouseMode(capture);
+  SDL_GetRelativeMouseState(0, 0); /* what it moved before now isn't a look */
+  mouse_captured = capture;
+}
+
+static void LookWithMouse(void) {
+  int moved_x, moved_y;
+
+  SDL_GetRelativeMouseState(&moved_x, &moved_y);
+  FirstPersonMouseLook(&look, &mouse, moved_x, moved_y, game_settings.look_sensitivity);
+}
+
+/* put somewhere (a spawn, a checkpoint, a warp), not walked there */
+static int PlayerWasPlaced(void) {
+  return TweenJumpedFurther(&last_trans, &crash->trans, TWEEN_JUMP);
+}
+
+/* once a game frame, after the camera's own update */
+void FirstPersonGameUpdate(void) {
+  int applied;
+
+  applied = applies;
+  applies = FirstPersonGameApplies();
+  CaptureMouse(applies && !paused);
+  if (!applies) { return; }
+  if (!applied || PlayerWasPlaced())
+    look = FirstPersonLookAlong(crash->target_rot.x);
+  if (mouse_captured) { LookWithMouse(); }
+  last_trans = crash->trans;
+}

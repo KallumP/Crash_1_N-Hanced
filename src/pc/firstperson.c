@@ -42,3 +42,22 @@ ang FirstPersonViewRot(const first_person_look *look) {
   rot.z = 0;
   return rot;
 }
+
+/* the whole angle units in moved pixels and what was carried; the rest is carried on */
+static int32_t MouseTurn(int32_t moved, uint32_t sensitivity, int32_t *carried) {
+  int32_t total;
+
+  total = moved * (int32_t)sensitivity + *carried;
+  *carried = total % FIRST_PERSON_MOUSE_PIXELS_PER_UNIT;
+  return total / FIRST_PERSON_MOUSE_PIXELS_PER_UNIT;
+}
+
+/* the mouse moved right (x) and down (y): a camera turns right as its yaw falls */
+void FirstPersonMouseLook(first_person_look *look, first_person_mouse *mouse,
+  int32_t moved_x, int32_t moved_y, uint32_t sensitivity) {
+  int32_t right, down;
+
+  right = MouseTurn(moved_x, sensitivity, &mouse->carried_x);
+  down = MouseTurn(moved_y, sensitivity, &mouse->carried_y);
+  FirstPersonTurn(look, -right, -down);
+}
