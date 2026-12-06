@@ -9,6 +9,7 @@
 #include "pc/gfx/soft.h"
 #include "pc/gfx/uvmap.h"
 #include "pc/shadow_outline.h"
+#include "pc/firstperson.h"
 #include "pc/gfx/gte.h"
 #include "pc/levelend.h"
 #include "pc/fling.h"
@@ -1444,6 +1445,7 @@ void GoolObjectTransform(gool_object *obj) {
   void *ot, **prims_tail;
   char *eid_str;
 
+  if (FirstPersonGameHidesObject(obj)) { return; }
   status_b = obj->status_b;
   anim = (gool_anim*)obj->anim_seq;
   frame_idx = obj->anim_frame >> 8;

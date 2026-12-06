@@ -4,6 +4,7 @@
 #include "common.h"
 #include "geom.h"
 #include "gfx.h"
+#include "gool.h"
 
 /*
  * first person (pc): with the first_person setting on, a level is drawn from
@@ -52,6 +53,7 @@ extern void FirstPersonMouseLook(first_person_look *look, first_person_mouse *mo
   int32_t moved_x, int32_t moved_y, uint32_t sensitivity);
 extern void FirstPersonStickLook(first_person_look *look, int32_t stick_x, int32_t stick_y,
   uint32_t sensitivity);
+extern int FirstPersonHidesPlayer(int through_eye, int player_idx);
 
 /*
  * how far the screen is from the eye, in the units a level's fov gives it
@@ -69,5 +71,6 @@ extern void FirstPersonStickLook(first_person_look *look, int32_t stick_x, int32
 extern void FirstPersonGameUpdate(void);
 extern void FirstPersonGameGiveCameraBack(void);
 extern const cam_state *FirstPersonGamesOwnCamera(void);
+extern int FirstPersonGameHidesObject(gool_object *obj);
 
 #endif /* _PC_FIRSTPERSON_H_ */

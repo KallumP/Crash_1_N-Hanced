@@ -2,6 +2,7 @@
  * the first person view. see firstperson.h
  */
 #include "firstperson.h"
+#include "coop.h"
 
 /* a path the camera moves itself along (a cutscene's 1 and 3, the map's 7 and 8) shows what the game wants seen */
 static int CameraMovesItself(int cam_mode) {
@@ -84,4 +85,9 @@ static int32_t StickTurn(int32_t axis, uint32_t sensitivity) {
 void FirstPersonStickLook(first_person_look *look, int32_t stick_x, int32_t stick_y,
   uint32_t sensitivity) {
   FirstPersonTurn(look, -StickTurn(stick_x, sensitivity), -StickTurn(stick_y, sensitivity));
+}
+
+/* the eye is in his head, so his own model would only get in its way */
+int FirstPersonHidesPlayer(int through_eye, int player_idx) {
+  return through_eye && player_idx == COOP_PLAYER_ONE;
 }

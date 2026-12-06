@@ -112,3 +112,7 @@ const cam_state *FirstPersonGamesOwnCamera(void) {
   if (eye_is_camera) { return &games_own.cam; }
   return &cam;
 }
+
+int FirstPersonGameHidesObject(gool_object *obj) {
+  return FirstPersonHidesPlayer(eye_is_camera, CoopPlayerIndex(obj));
+}
