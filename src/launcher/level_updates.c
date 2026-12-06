@@ -42,6 +42,10 @@ void FindLevelUpdates(const char *output, level_updates *updates) {
   }
 }
 
+void ReadUpdateCheck(const char *output, int exit_code, level_updates *updates) {
+  if (exit_code == 0) { FindLevelUpdates(output, updates); }
+}
+
 int UpdatableModId(const level_updates *updates, const char *name) {
   int i;
 

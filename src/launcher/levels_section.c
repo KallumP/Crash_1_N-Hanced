@@ -65,7 +65,7 @@ void CheckLevelUpdates(const char *repo) {
 
 static void FollowLevelUpdates(void) {
   if (UpdateBackgroundCommand(&update_check)) {
-    FindLevelUpdates(update_check.output, &updates);
+    ReadUpdateCheck(update_check.output, update_check.exit_code, &updates);
   }
 }
 
