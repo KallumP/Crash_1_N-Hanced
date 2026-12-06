@@ -68,6 +68,15 @@ static inline int GLPrimLevelWritesDepthAsDrawn(int flags, int through_eye) {
   return GLPrimLevelDepthTested(flags, through_eye) && GLPrimLevelWritesDepth(flags, 1);
 }
 
+/*
+ * seen through the eye the level's triangles are drawn by how far each is,
+ * and a big one reaching behind a model can come after it: so models write
+ * their depth there as they do with fix_model_draw_order, or it'd draw over them
+ */
+static inline int GLModelsHaveDepth(int fix_model_draw_order, int through_eye) {
+  return fix_model_draw_order || through_eye;
+}
+
 /* model tris are depth tested with fix_model_draw_order (against each other), and in custom levels (against the level) */
 static inline int GLPrimModelDepthTested(int flags, int fix_model_draw_order, int custom_level) {
   return GLPrimDepthTested(flags) && (fix_model_draw_order || custom_level);

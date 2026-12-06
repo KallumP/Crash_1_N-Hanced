@@ -607,16 +607,16 @@ static void GLWriteTriDepths(gl_tri_state *state) {
   depth_len = 0;
 }
 
-static int GLTriDepthTested(poly3i *poly, int custom_level, int through_eye) {
+static int GLTriDepthTested(poly3i *poly, int custom_level, int models_have_depth, int through_eye) {
   if (poly->type != 1) { return 0; }
-  if (GLPrimModelDepthTested(poly->flags, game_settings.fix_model_draw_order, custom_level))
+  if (GLPrimModelDepthTested(poly->flags, models_have_depth, custom_level))
     return 1;
   return GLPrimLevelDepthTested(poly->flags, through_eye);
 }
 
 /* whether the tri's depth is written after it is drawn */
-static int GLTriWritesDepth(poly3i *poly, int depth, int custom_level) {
-  if (depth && game_settings.fix_model_draw_order && GLPrimWritesDepth(poly->flags))
+static int GLTriWritesDepth(poly3i *poly, int depth, int custom_level, int models_have_depth) {
+  if (depth && models_have_depth && GLPrimWritesDepth(poly->flags))
     return 1;
   return poly->type == 1 && GLPrimLevelWritesDepth(poly->flags, custom_level);
 }
@@ -669,7 +669,7 @@ static void GLEndPrims() {
 void GLDrawPrims(void *data, int count) {
   gl_tri_state state;
   poly3i *poly;
-  int i, depth, level_has_depth, through_eye, as_drawn;
+  int i, depth, level_has_depth, models_have_depth, through_eye, as_drawn;
 
   state.lines = -1;
   state.blend = 3;
@@ -677,10 +677,11 @@ void GLDrawPrims(void *data, int count) {
   state.depth_write = 0;
   through_eye = FirstPersonGameSeesThroughEye();
   level_has_depth = GLLevelHasDepth(ns.ldat && ns.ldat->lid == LID_TEST, through_eye);
+  models_have_depth = GLModelsHaveDepth(game_settings.fix_model_draw_order, through_eye);
   poly = (poly3i*)data;
   GLBeginPrims();
   for (i=0;i<count;i++,poly++) {
-    depth = GLTriDepthTested(poly, level_has_depth, through_eye);
+    depth = GLTriDepthTested(poly, level_has_depth, models_have_depth, through_eye);
     if (GLWritesQueuedDepthsBefore(depth, depth_len))
       GLWriteTriDepths(&state);
     GLSetPolygonMode(&state, poly->type == 3);
@@ -689,7 +690,7 @@ void GLDrawPrims(void *data, int count) {
     as_drawn = GLTriWritesDepthAsDrawn(poly, through_eye);
     GLSetDepthWrite(&state, as_drawn);
     GLDrawTri(poly, depth, GLTriDepthOffset(poly, through_eye));
-    if (!as_drawn && GLTriWritesDepth(poly, depth, level_has_depth))
+    if (!as_drawn && GLTriWritesDepth(poly, depth, level_has_depth, models_have_depth))
       GLQueueTriDepth(poly);
   }
   GLWriteTriDepths(&state);
