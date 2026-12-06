@@ -57,3 +57,46 @@ UTEST(firstperson, the_view_turns_and_tilts_with_the_look_and_never_rolls) {
   ASSERT_EQ(-0x80, rot.y);
   ASSERT_EQ(0, rot.z);
 }
+
+static const first_person_scene playing_a_level = {
+  .setting_on = 1, .in_level = 1, .cam_mode = 5, .death_cam = 0, .in_demo = 0,
+};
+
+UTEST(firstperson, applies_while_playing_a_level_with_the_setting_on) {
+  ASSERT_TRUE(FirstPersonApplies(&playing_a_level));
+}
+
+UTEST(firstperson, doesnt_apply_with_the_setting_off) {
+  first_person_scene scene = playing_a_level;
+
+  scene.setting_on = 0;
+  ASSERT_FALSE(FirstPersonApplies(&scene));
+}
+
+UTEST(firstperson, doesnt_apply_outside_a_level) {
+  first_person_scene scene = playing_a_level;
+
+  scene.in_level = 0;
+  ASSERT_FALSE(FirstPersonApplies(&scene));
+}
+
+UTEST(firstperson, doesnt_apply_while_the_camera_moves_itself_along_its_path) {
+  first_person_scene scene = playing_a_level;
+
+  scene.cam_mode = 1;
+  ASSERT_FALSE(FirstPersonApplies(&scene));
+}
+
+UTEST(firstperson, doesnt_apply_while_the_camera_circles_a_dying_player) {
+  first_person_scene scene = playing_a_level;
+
+  scene.death_cam = 1;
+  ASSERT_FALSE(FirstPersonApplies(&scene));
+}
+
+UTEST(firstperson, doesnt_apply_in_a_demo) {
+  first_person_scene scene = playing_a_level;
+
+  scene.in_demo = 1;
+  ASSERT_FALSE(FirstPersonApplies(&scene));
+}
