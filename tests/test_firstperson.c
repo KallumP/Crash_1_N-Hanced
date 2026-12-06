@@ -100,3 +100,36 @@ UTEST(firstperson, doesnt_apply_in_a_demo) {
   scene.in_demo = 1;
   ASSERT_FALSE(FirstPersonApplies(&scene));
 }
+
+UTEST(firstperson, moving_the_mouse_right_turns_the_look_right) {
+  first_person_look look = { .yaw = 0x100, .pitch = 0 };
+  first_person_mouse mouse = { 0 };
+
+  FirstPersonMouseLook(&look, &mouse, 10, 0, 5);
+  ASSERT_EQ(0x100 - 10, look.yaw);
+}
+
+UTEST(firstperson, moving_the_mouse_down_looks_down) {
+  first_person_look look = { .yaw = 0, .pitch = 0 };
+  first_person_mouse mouse = { 0 };
+
+  FirstPersonMouseLook(&look, &mouse, 0, 10, 5);
+  ASSERT_EQ(-10, look.pitch);
+}
+
+UTEST(firstperson, the_mouse_turns_the_look_further_at_a_higher_sensitivity) {
+  first_person_look look = { .yaw = 0x100, .pitch = 0 };
+  first_person_mouse mouse = { 0 };
+
+  FirstPersonMouseLook(&look, &mouse, 10, 0, 10);
+  ASSERT_EQ(0x100 - 20, look.yaw);
+}
+
+UTEST(firstperson, a_mouse_move_too_small_to_turn_the_look_adds_to_the_next) {
+  first_person_look look = { .yaw = 0x100, .pitch = 0 };
+  first_person_mouse mouse = { 0 };
+
+  FirstPersonMouseLook(&look, &mouse, 3, 0, 1);
+  FirstPersonMouseLook(&look, &mouse, 2, 0, 1);
+  ASSERT_EQ(0x100 - 1, look.yaw);
+}
