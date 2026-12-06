@@ -40,6 +40,7 @@ function standInCalls(answers: StandInAnswers = {}) {
     urls: [] as string[],
     headers: [] as Record<string, string>[],
     built: [] as string[],
+    forgotSignIn: false,
   };
   const calls: DownloadCalls = {
     fetchOnlineLevel: async (id) => {
@@ -52,6 +53,9 @@ function standInCalls(answers: StandInAnswers = {}) {
       return answers.zip ?? ZIP;
     },
     signedInToken: () => answers.token ?? null,
+    forgetSignIn: () => {
+      asked.forgotSignIn = true;
+    },
     buildLevel: (name) => {
       asked.built.push(name);
       return answers.builds ?? true;
@@ -143,6 +147,26 @@ describe("a level that can't be downloaded", () => {
     expect((await download(calls)).said).toEqual([
       "couldn't download level 17302: the download answered 404",
     ]);
+  });
+
+  test("asks the player to sign in again when mod.io rejects their saved sign-in", async () => {
+    const rejected = { problem: "the download answered 401", status: 401 };
+    const { calls } = standInCalls({ zip: rejected, token: "abc" });
+    expect((await download(calls)).said).toEqual([SIGN_IN_TO_DOWNLOAD]);
+  });
+
+  test("forgets a saved sign-in mod.io rejects", async () => {
+    const rejected = { problem: "the download answered 401", status: 401 };
+    const { calls, asked } = standInCalls({ zip: rejected, token: "abc" });
+    await download(calls);
+    expect(asked.forgotSignIn).toBe(true);
+  });
+
+  test("keeps the saved sign-in when its file is refused for another reason", async () => {
+    const refused = { problem: "the download answered 404", status: 404 };
+    const { calls, asked } = standInCalls({ zip: refused, token: "abc" });
+    await download(calls);
+    expect(asked.forgotSignIn).toBe(false);
   });
 
   test("builds nothing when it can't be unzipped, and fails", async () => {
