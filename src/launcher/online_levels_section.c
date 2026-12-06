@@ -33,9 +33,12 @@ static int download_id; /* the last download's level's mod's id */
 static char download_name[ONLINE_LEVEL_TEXT_MAX];
 static char problem[COMMAND_MAX + 32]; /* why a list or download couldn't start, or "" */
 
+int IsLevelDownloading(void) {
+  return IsBackgroundCommandRunning(&level_download);
+}
+
 static int IsListingOrDownloading(void) {
-  return IsBackgroundCommandRunning(&level_list)
-    || IsBackgroundCommandRunning(&level_download);
+  return IsBackgroundCommandRunning(&level_list) || IsLevelDownloading();
 }
 
 /* lists the levels with name in theirs, or the top levels for "" */
