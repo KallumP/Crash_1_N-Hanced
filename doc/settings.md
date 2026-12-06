@@ -25,6 +25,12 @@ Change the settings in the [launcher](launcher.md#settings). They're kept in `se
 | `speed_display` | `off` | Show how fast Crash is moving in the top right corner. |
 | `spin_display` | `off` | Show how many spins Crash has left in the top right corner, and the seconds until the next comes back. He holds up to 5, and each comes back 2 seconds after it's used. |
 
+### First person
+
+| Setting | Default | What it does |
+|---|---|---|
+| `first_person` | `off` | See levels from Crash's eyes. The mouse or a controller's right stick looks around, and Crash moves the way you're looking. The game only draws the part of a level its own camera would see, so parts of the level can be missing when you look away from the way the level goes. The title screen, map and cutscenes keep the game's own camera. |
+
 ### Co-op
 
 Each colour is six hex digits: red, green, blue. Player 1's colours apply with one player too. A colour left at Crash's own (player 1's defaults) leaves that part exactly as the original draws it. The colours show in levels, not on the title screen's map, game over or level-end screens.
