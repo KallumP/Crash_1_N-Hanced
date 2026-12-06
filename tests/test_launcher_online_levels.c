@@ -160,3 +160,19 @@ UTEST(launcher_online_levels, an_id_too_long_for_an_int_isnt_a_level) {
   FindOnlineLevels("online level: 1234567890\ta\tOne\n", &levels);
   ASSERT_EQ(0, levels.count);
 }
+
+UTEST(launcher_online_levels, a_download_that_got_its_level_says_it_downloaded) {
+  ASSERT_TRUE(DidLevelDownload("downloaded Frosted Fork into level_src/frosted_fork\n"
+    "Jungle Rollers (s000000c.nsd) isn't in streams\n"));
+}
+
+UTEST(launcher_online_levels, a_download_that_couldnt_get_its_level_didnt_download) {
+  const char *output = "couldn't download level 17302: the download answered 500\n";
+
+  ASSERT_FALSE(DidLevelDownload(output));
+}
+
+UTEST(launcher_online_levels, a_download_says_it_downloaded_after_other_lines) {
+  ASSERT_TRUE(DidLevelDownload("(node:1) a warning\n"
+    "downloaded Frosted Fork into level_src/frosted_fork\n"));
+}

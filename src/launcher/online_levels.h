@@ -47,4 +47,8 @@ extern int DownloadLevelCommand(const char *repo, int id, char *command, size_t 
    a line not all there yet (the output is read while the list runs) is left out */
 extern void FindOnlineLevels(const char *output, online_levels *levels);
 
+/* whether a download's output says its level downloaded, which it does before
+   building it, so a download that failed after this only failed to build */
+extern int DidLevelDownload(const char *output);
+
 #endif /* _LAUNCHER_ONLINE_LEVELS_H_ */

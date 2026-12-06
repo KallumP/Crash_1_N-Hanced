@@ -153,6 +153,7 @@ TEST_SRC = $(wildcard tests/*.c) \
 	src/launcher/newer_release.c \
 	src/launcher/release_download.c \
 	src/launcher/online_levels.c \
+	src/launcher/sign_in.c \
 	src/launcher/tool_output.c \
 	src/launcher/version.c \
 	src/launcher/help.c
@@ -189,10 +190,12 @@ LAUNCHER_SRC = src/launcher/main.c \
 	src/launcher/level_build.c \
 	src/launcher/levels_section.c \
 	src/launcher/online_levels_section.c \
+	src/launcher/sign_in_section.c \
 	src/launcher/editor_section.c \
 	src/launcher/newer_release.c \
 	src/launcher/release_download.c \
 	src/launcher/online_levels.c \
+	src/launcher/sign_in.c \
 	src/launcher/tool_output.c \
 	src/launcher/version_corner.c \
 	src/pc/settings.c \
@@ -264,9 +267,14 @@ OBJ += $(SRC:.c=.o)
 LAUNCHER_OBJ = $(CIMGUI_OBJ) $(LAUNCHER_SRC:.c=.o)
 
 # the tools' sources: the level build, the editor's server, the editor's code
-# they share, and the scripts (the check for a newer release among them)
+# they share, the scripts, and the launcher's commands (downloads and sign-in)
 EDITOR_PATH = tools/level_editor
-TOOLS_SRC = $(wildcard $(EDITOR_PATH)/builder/*.ts $(EDITOR_PATH)/src/*.ts $(EDITOR_PATH)/server/*.ts $(EDITOR_PATH)/scripts/*.ts) \
+TOOLS_SRC = $(wildcard \
+	$(EDITOR_PATH)/builder/*.ts \
+	$(EDITOR_PATH)/src/*.ts \
+	$(EDITOR_PATH)/server/*.ts \
+	$(EDITOR_PATH)/scripts/*.ts \
+	$(EDITOR_PATH)/launcher/*.ts) \
 	$(EDITOR_PATH)/package.json
 # the level editor's page, built by vite into build/editor for the tools to serve, and its sources
 EDITOR_PAGE = build/editor/index.html

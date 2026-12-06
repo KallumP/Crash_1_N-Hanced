@@ -21,4 +21,12 @@ extern int AreToolsBuilt(const char *repo);
    can't be quoted. args are the launcher's own, with nothing to quote */
 extern int ToolsCommand(const char *repo, const char *args, char *command, size_t size);
 
+/* whether c is an ascii letter or number */
+extern int IsAsciiAlnum(int c);
+
+/* whether text, typed by the player, can be one of the tools' args as it is: it
+   fits in max with its terminating 0, and is_character allows each of its
+   characters (an empty text can) */
+extern int IsToolsArgument(const char *text, size_t max, int (*is_character)(int));
+
 #endif /* _LAUNCHER_TOOLS_H_ */

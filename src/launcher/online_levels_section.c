@@ -14,6 +14,8 @@
 #include "online_levels.h"
 #include "paths.h"
 #include "settings_section.h"
+#include "sign_in.h"
+#include "sign_in_section.h"
 #include "tools.h"
 #include "ui.h"
 
@@ -27,12 +29,16 @@ static online_levels found;
 static char search[ONLINE_SEARCH_MAX];   /* what's typed in the search box */
 static char searched[ONLINE_SEARCH_MAX]; /* the search the list was for */
 static int has_listed_top_levels;
+static int download_id; /* the last download's level's mod's id */
 static char download_name[ONLINE_LEVEL_TEXT_MAX];
 static char problem[COMMAND_MAX + 32]; /* why a list or download couldn't start, or "" */
 
+int IsLevelDownloading(void) {
+  return IsBackgroundCommandRunning(&level_download);
+}
+
 static int IsListingOrDownloading(void) {
-  return IsBackgroundCommandRunning(&level_list)
-    || IsBackgroundCommandRunning(&level_download);
+  return IsBackgroundCommandRunning(&level_list) || IsLevelDownloading();
 }
 
 /* lists the levels with name in theirs, or the top levels for "" */
@@ -49,15 +55,25 @@ static void StartLevelList(const char *repo, const char *name) {
   }
 }
 
-static void StartLevelDownload(const char *repo, int index) {
+/* whether the download of the level with mod id started */
+static int StartDownloadOf(const char *repo, int id) {
   char command[COMMAND_MAX];
   int has_command;
 
-  has_command = DownloadLevelCommand(repo, found.ids[index], command, sizeof(command));
-  if (StartToolsCommand(&level_download, repo, has_command, command, problem,
-    sizeof(problem))) {
-    SDL_strlcpy(download_name, found.names[index], sizeof(download_name));
-  }
+  has_command = DownloadLevelCommand(repo, id, command, sizeof(command));
+  return StartToolsCommand(&level_download, repo, has_command, command, problem,
+    sizeof(problem));
+}
+
+static void StartLevelDownload(const char *repo, int index) {
+  if (!StartDownloadOf(repo, found.ids[index])) { return; }
+  download_id = found.ids[index];
+  SDL_strlcpy(download_name, found.names[index], sizeof(download_name));
+}
+
+/* the last download again, as the player has signed in */
+static void RetryLevelDownload(const char *repo) {
+  StartDownloadOf(repo, download_id);
 }
 
 /* the levels the list has found so far; once a download finishes, the level
@@ -74,11 +90,14 @@ void UpdateOnlineLevelsSection(const char *repo) {
     LoadLevelsSection(repo);
     ListSettingsLevels(repo);
   }
+  UpdateSignInSection();
+  if (HasJustSignedIn()) { RetryLevelDownload(repo); }
 }
 
 void StopOnlineLevelsSection(void) {
   StopBackgroundCommand(&level_list);
   StopBackgroundCommand(&level_download);
+  StopSignInSection();
 }
 
 static void DrawOnlineLevelRow(const char *repo, int index, int can_download) {
@@ -144,42 +163,53 @@ static int DidDownloadWork(void) {
   return !IsBackgroundCommandRunning(&level_download) && level_download.exit_code == 0;
 }
 
-/* how the last download went, in a line, with its output while it runs or if it failed */
-static void DrawLevelDownloadStatus(void) {
+static int DidDownloadNeedSignIn(void) {
+  return !IsBackgroundCommandRunning(&level_download)
+    && DownloadNeedsSignIn(level_download.output);
+}
+
+/* why the last download failed: before or after its level downloaded */
+static void DrawDownloadProblem(void) {
+  if (DidLevelDownload(level_download.output)) {
+    igTextColored(PROBLEM_COLOUR, "%s downloaded, but didn't build; the output says why.",
+      download_name);
+  } else {
+    igTextColored(PROBLEM_COLOUR, "%s didn't download; the output says why.",
+      download_name);
+  }
+}
+
+/* how the last download went: that it worked, the sign-in it needs, or a line
+   saying it's running or why it failed, with its output */
+static void DrawLevelDownloadStatus(const char *repo) {
   if (!level_download.output[0]) { return; }
   if (DidDownloadWork()) {
     igText("Downloaded and built %s: it's in the list above.", download_name);
     return;
   }
+  if (DidDownloadNeedSignIn()) {
+    DrawSignInSection(repo);
+    return;
+  }
   if (IsBackgroundCommandRunning(&level_download)) {
     igText("Downloading %s...", download_name);
   } else {
-    igTextColored(PROBLEM_COLOUR, "%s didn't download and build; the output says why.",
-      download_name);
+    DrawDownloadProblem();
   }
   DrawCommandOutput("download_output", &level_download);
 }
 
-/* imgui drops a typed character when this returns nonzero */
-static int FilterSearchCharacter(ImGuiInputTextCallbackData *data) {
-  return !IsSearchCharacter(data->EventChar);
-}
+static const typed_field SEARCH_FIELD = {
+  "##search", "Level name", "Leave it empty for the most downloaded levels.",
+  SEARCH_WIDTH, IsSearchCharacter,
+  "Find levels", "List the online levels with this in their name.", 0,
+};
 
 static void DrawSearch(const char *repo) {
-  ImGuiInputTextFlags flags;
-  int entered;
-
   igBeginDisabled(IsListingOrDownloading() || !AreToolsBuilt(repo));
-  flags = ImGuiInputTextFlags_CallbackCharFilter | ImGuiInputTextFlags_EnterReturnsTrue;
-  igSetNextItemWidth(SEARCH_WIDTH);
-  entered = igInputTextWithHint("##search", "Level name", search, sizeof(search), flags,
-    FilterSearchCharacter, 0);
-  DrawTooltip("Leave it empty for the most downloaded levels.");
-  igSameLine(0, -1);
-  if (igButton("Find levels", (ImVec2){0, 0}) || entered) {
+  if (DrawTypedField(&SEARCH_FIELD, search, sizeof(search))) {
     StartLevelList(repo, search);
   }
-  DrawTooltip("List the online levels with this in their name.");
   igEndDisabled();
 }
 
@@ -198,5 +228,5 @@ void DrawOnlineLevelsSection(const char *repo) {
   if (problem[0]) { igTextColored(PROBLEM_COLOUR, "%s", problem); }
   DrawLevelListStatus();
   DrawOnlineLevelTable(repo);
-  DrawLevelDownloadStatus();
+  DrawLevelDownloadStatus(repo);
 }

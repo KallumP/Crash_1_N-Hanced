@@ -37,8 +37,9 @@ void StartLevelBuild(const char *repo, const char *level) {
   StartToolsCommand(&build, repo, has_command, command, problem, sizeof(problem));
 }
 
+/* a download builds its level too, so it counts */
 int IsLevelBuilding(void) {
-  return IsBackgroundCommandRunning(&build);
+  return IsBackgroundCommandRunning(&build) || IsLevelDownloading();
 }
 
 int CanBuildLevels(const char *repo) {

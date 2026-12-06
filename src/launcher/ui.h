@@ -24,4 +24,20 @@ extern void DrawGroupTitle(const char *title);
 extern void EndFieldRows(void);
 extern void DrawCommandOutput(const char *id, const background_command *c);
 
+/* a box the player types into, with a button beside it */
+typedef struct {
+  const char *id;           /* the box's imgui id, as "##name" */
+  const char *hint;         /* shown in the box while it's empty */
+  const char *box_tooltip;  /* or 0 for none */
+  float width;              /* the box's */
+  int (*is_character)(int); /* the typed characters it keeps */
+  const char *button;
+  const char *button_tooltip;
+  int needs_text;           /* the button is off while the box is empty */
+} typed_field;
+
+/* draws field with what's typed in text (size long); whether its button was
+   clicked, or Enter pressed in the box */
+extern int DrawTypedField(const typed_field *field, char *text, size_t size);
+
 #endif /* _LAUNCHER_UI_H_ */

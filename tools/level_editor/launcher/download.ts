@@ -9,12 +9,15 @@ const DOWNLOAD_TIMEOUT_MS = 10 * 60 * 1000;
 
 export async function downloadFile(
   url: string,
+  headers: Record<string, string> = {},
   fetchUrl: Fetch = fetch,
 ): Promise<Answer<Uint8Array>> {
   try {
-    const response = await fetchWithTimeout(fetchUrl, url, DOWNLOAD_TIMEOUT_MS);
+    const init = { headers };
+    const response = await fetchWithTimeout(fetchUrl, url, DOWNLOAD_TIMEOUT_MS, init);
     if (!response.ok) {
-      return { problem: `the download answered ${response.status}` };
+      const { status } = response;
+      return { problem: `the download answered ${status}`, status };
     }
     return new Uint8Array(await response.arrayBuffer());
   } catch (error) {

@@ -32,8 +32,12 @@ const JSON_ACCEPTED = { Accept: "application/json" };
 
 const gameUrl = (path: string) =>
   `${MODIO_GAME.apiUrl}/games/${MODIO_GAME.gameId}${path}`;
-const signedInHeaders = (token: string) => ({
+export const authorizationHeader = (token: string) => ({
   Authorization: `Bearer ${token}`,
+});
+
+const signedInHeaders = (token: string) => ({
+  ...authorizationHeader(token),
   ...JSON_ACCEPTED,
 });
 

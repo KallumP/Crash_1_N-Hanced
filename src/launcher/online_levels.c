@@ -13,10 +13,13 @@
 /* what the tools say before each level's line. onlineLevels.ts has the same
    text, and one of its tests checks the two are the same */
 #define ONLINE_LEVEL "online level: "
+/* what the tools say at the start of a line once a level is downloaded, before it's
+   built. levelDownload.ts has the same text, and one of its tests checks the two
+   are the same */
+#define DOWNLOADED "downloaded "
 
 int IsSearchCharacter(int c) {
-  if (c < 0 || c > 127) { return 0; } /* isalnum is only defined for a byte */
-  return SDL_isalnum(c) || c == ' ' || c == '-' || c == '_';
+  return IsAsciiAlnum(c) || c == ' ' || c == '-' || c == '_';
 }
 
 void TidySearch(const char *search, char *tidy, size_t size) {
@@ -32,20 +35,12 @@ void TidySearch(const char *search, char *tidy, size_t size) {
   tidy[length] = 0;
 }
 
-static int CanSearchFor(const char *name) {
-  size_t i;
-
-  for (i = 0; name[i]; i++) {
-    if (!IsSearchCharacter((unsigned char)name[i])) { return 0; }
-  }
-  return i < ONLINE_SEARCH_MAX;
-}
 
 int ListOnlineLevelsCommand(const char *repo, const char *name, char *command,
   size_t size) {
   char args[sizeof(LIST_COMMAND) + ONLINE_SEARCH_MAX];
 
-  if (!CanSearchFor(name)) { return 0; }
+  if (!IsToolsArgument(name, ONLINE_SEARCH_MAX, IsSearchCharacter)) { return 0; }
   if (!name[0]) { return ToolsCommand(repo, LIST_COMMAND, command, size); }
   SDL_snprintf(args, sizeof(args), LIST_COMMAND " %s", name);
   return ToolsCommand(repo, args, command, size);
@@ -105,4 +100,9 @@ void FindOnlineLevels(const char *output, online_levels *levels) {
     line += SDL_strlen(ONLINE_LEVEL);
     ReadLevelLine(line, levels);
   }
+}
+
+int DidLevelDownload(const char *output) {
+  return SDL_strncmp(output, DOWNLOADED, SDL_strlen(DOWNLOADED)) == 0
+    || SDL_strstr(output, "\n" DOWNLOADED) != 0;
 }
