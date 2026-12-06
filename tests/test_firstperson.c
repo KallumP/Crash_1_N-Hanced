@@ -1,5 +1,6 @@
 #include "utest.h"
 #include "pc/firstperson.h"
+#include "pc/coop.h"
 
 UTEST(firstperson, the_eye_is_above_the_players_feet_at_his_head) {
   vec feet = { .x = 1000, .y = 2000, .z = 3000 };
@@ -173,4 +174,20 @@ UTEST(firstperson, the_stick_turns_the_look_further_at_a_higher_sensitivity) {
 
   FirstPersonStickLook(&look, STICK_FULL, 0, 10);
   ASSERT_EQ(0x400 - 2 * FIRST_PERSON_STICK_TURN, look.yaw);
+}
+
+UTEST(firstperson, the_player_seen_through_isnt_drawn) {
+  ASSERT_TRUE(FirstPersonHidesPlayer(1, COOP_PLAYER_ONE));
+}
+
+UTEST(firstperson, the_other_player_is_drawn) {
+  ASSERT_FALSE(FirstPersonHidesPlayer(1, COOP_PLAYER_TWO));
+}
+
+UTEST(firstperson, an_object_that_isnt_a_player_is_drawn) {
+  ASSERT_FALSE(FirstPersonHidesPlayer(1, COOP_NOT_A_PLAYER));
+}
+
+UTEST(firstperson, player_one_is_drawn_when_the_view_isnt_through_his_eyes) {
+  ASSERT_FALSE(FirstPersonHidesPlayer(0, COOP_PLAYER_ONE));
 }
