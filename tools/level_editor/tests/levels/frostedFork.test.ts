@@ -7,7 +7,7 @@ import { buildLevel } from "../../builder/buildLevel";
 import { parseObjects, type LevelObject, type Vec3 } from "../../src/objects";
 import { overlappingBoxes, type Triangle } from "../../src/overlaps";
 
-const LEVEL = fileURLToPath(new URL("../../../../level_src/6_frosted_fork", import.meta.url));
+const LEVEL = fileURLToPath(new URL("../../../../level_src/frosted_fork", import.meta.url));
 const STREAMS = fileURLToPath(new URL("../../../../streams", import.meta.url));
 const hasStreams = ["s0000009", "s000000c", "s000002e"].every((file) => existsSync(join(STREAMS, `${file}.nsd`)));
 
@@ -155,7 +155,7 @@ describe("frosted fork", () => {
     const levelsDir = mkdtempSync(join(tmpdir(), "frosted-fork-"));
     const lines: string[] = [];
     expect(buildLevel(LEVEL, { streamsDir: STREAMS, levelsDir, log: (line) => lines.push(line) })).toBe(true);
-    expect(lines).toEqual([`wrote ${join(levelsDir, "6_frosted_fork")}`]);
+    expect(lines).toEqual([`wrote ${join(levelsDir, "frosted_fork")}`]);
   });
 
   test("each lane of the fork has three switches, one for each of the other lane's gaps", () => {
