@@ -267,9 +267,14 @@ OBJ += $(SRC:.c=.o)
 LAUNCHER_OBJ = $(CIMGUI_OBJ) $(LAUNCHER_SRC:.c=.o)
 
 # the tools' sources: the level build, the editor's server, the editor's code
-# they share, and the scripts (the check for a newer release among them)
+# they share, the scripts, and the launcher's commands (downloads and sign-in)
 EDITOR_PATH = tools/level_editor
-TOOLS_SRC = $(wildcard $(EDITOR_PATH)/builder/*.ts $(EDITOR_PATH)/src/*.ts $(EDITOR_PATH)/server/*.ts $(EDITOR_PATH)/scripts/*.ts) \
+TOOLS_SRC = $(wildcard \
+	$(EDITOR_PATH)/builder/*.ts \
+	$(EDITOR_PATH)/src/*.ts \
+	$(EDITOR_PATH)/server/*.ts \
+	$(EDITOR_PATH)/scripts/*.ts \
+	$(EDITOR_PATH)/launcher/*.ts) \
 	$(EDITOR_PATH)/package.json
 # the level editor's page, built by vite into build/editor for the tools to serve, and its sources
 EDITOR_PAGE = build/editor/index.html
