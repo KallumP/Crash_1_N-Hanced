@@ -134,6 +134,18 @@ UTEST(gldepth, level_prims_seen_by_the_games_camera_dont_write_depth_as_theyre_d
   ASSERT_FALSE(GLPrimLevelWritesDepthAsDrawn(GL_PRIM_LEVEL | BLEND_AVERAGE, GAMES_CAMERA));
 }
 
+UTEST(gldepth, models_seen_through_the_eye_have_depth_without_the_setting) {
+  ASSERT_TRUE(GLModelsHaveDepth(FIX_MODEL_DRAW_ORDER_OFF, THROUGH_THE_EYE));
+}
+
+UTEST(gldepth, models_seen_by_the_games_camera_have_depth_with_the_setting) {
+  ASSERT_TRUE(GLModelsHaveDepth(FIX_MODEL_DRAW_ORDER_ON, GAMES_CAMERA));
+}
+
+UTEST(gldepth, models_seen_by_the_games_camera_have_no_depth_without_the_setting) {
+  ASSERT_FALSE(GLModelsHaveDepth(FIX_MODEL_DRAW_ORDER_OFF, GAMES_CAMERA));
+}
+
 UTEST(gldepth, level_tri_in_front_of_the_camera_has_depth) {
   ASSERT_TRUE(GLLevelTriHasDepth(400, 500, 600, 300));
 }
