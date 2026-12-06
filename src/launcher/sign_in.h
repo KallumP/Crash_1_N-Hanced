@@ -10,6 +10,8 @@
 
 /* an email's text, with room for its terminating 0 */
 #define SIGN_IN_EMAIL_MAX 128
+/* a sign-in code's text (mod.io's are 5 characters), with room for its terminating 0 */
+#define SIGN_IN_CODE_MAX 16
 
 /* whether c can be in an email: a letter, number or . _ - + @. the email goes on
    the tools' command line as it is, so nothing a shell would read can be */
@@ -23,6 +25,15 @@ extern int DownloadNeedsSignIn(const char *output);
    . _ - + @ (it goes on the tools' command line as it is), or the tools' path
    can't be quoted */
 extern int SignInEmailCommand(const char *repo, const char *email, char *command,
+  size_t size);
+
+/* whether c can be in a sign-in code: a letter or number */
+extern int IsCodeCharacter(int c);
+
+/* the command signing in to mod.io with the code that was emailed (run in repo),
+   saving the sign-in for downloads; 0 if code is empty, too long, or has a
+   character other than a letter or number, or the tools' path can't be quoted */
+extern int SignInCodeCommand(const char *repo, const char *code, char *command,
   size_t size);
 
 #endif /* _LAUNCHER_SIGN_IN_H_ */

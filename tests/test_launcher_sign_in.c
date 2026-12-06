@@ -41,3 +41,30 @@ UTEST(launcher_sign_in, an_email_too_long_to_keep_runs_nothing) {
   email[SIGN_IN_EMAIL_MAX] = 0;
   ASSERT_FALSE(SignInEmailCommand(REPO, email, command, sizeof(command)));
 }
+
+UTEST(launcher_sign_in, a_code_runs_from_the_tools) {
+  char command[512];
+
+  ASSERT_TRUE(SignInCodeCommand(REPO, "A1b2C", command, sizeof(command)));
+  ASSERT_STREQ(TOOLS " sign-in-code A1b2C", command);
+}
+
+UTEST(launcher_sign_in, a_code_with_other_characters_runs_nothing) {
+  char command[512];
+
+  ASSERT_FALSE(SignInCodeCommand(REPO, "12 & 3", command, sizeof(command)));
+}
+
+UTEST(launcher_sign_in, no_code_runs_nothing) {
+  char command[512];
+
+  ASSERT_FALSE(SignInCodeCommand(REPO, "", command, sizeof(command)));
+}
+
+UTEST(launcher_sign_in, a_code_too_long_to_keep_runs_nothing) {
+  char command[512], code[SIGN_IN_CODE_MAX + 1];
+
+  memset(code, 'a', SIGN_IN_CODE_MAX);
+  code[SIGN_IN_CODE_MAX] = 0;
+  ASSERT_FALSE(SignInCodeCommand(REPO, code, command, sizeof(command)));
+}
