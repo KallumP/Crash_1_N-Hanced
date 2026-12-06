@@ -90,9 +90,8 @@ void UpdateOnlineLevelsSection(const char *repo) {
     LoadLevelsSection(repo);
     ListSettingsLevels(repo);
   }
-  if (UpdateSignInSection()) {
-    RetryLevelDownload(repo);
-  }
+  UpdateSignInSection();
+  if (HasJustSignedIn()) { RetryLevelDownload(repo); }
 }
 
 void StopOnlineLevelsSection(void) {

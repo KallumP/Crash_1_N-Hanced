@@ -22,6 +22,7 @@ static background_command code_sign_in; /* c1x_tools sign-in-code */
 static char email[SIGN_IN_EMAIL_MAX]; /* what's typed in the email box */
 static char code[SIGN_IN_CODE_MAX];   /* what's typed in the code box */
 static char problem[COMMAND_MAX + 32]; /* why a command couldn't start, or "" */
+static int just_signed_in;
 
 static int IsSigningIn(void) {
   return IsBackgroundCommandRunning(&code_email)
@@ -49,20 +50,23 @@ static void StartCodeSignIn(const char *repo) {
   StartToolsCommand(&code_sign_in, repo, has_command, command, problem, sizeof(problem));
 }
 
-/* starts over, for the next time a download needs a sign-in */
+/* starts over for the next time a download needs a sign-in, keeping the email,
+   as it's likely the same */
 static void ClearSignIn(void) {
   code_email.output[0] = 0;
   code_sign_in.output[0] = 0;
   code[0] = 0;
+  problem[0] = 0;
 }
 
-int UpdateSignInSection(void) {
+void UpdateSignInSection(void) {
   UpdateBackgroundCommand(&code_email);
-  if (!UpdateBackgroundCommand(&code_sign_in) || code_sign_in.exit_code != 0) {
-    return 0;
-  }
-  ClearSignIn();
-  return 1;
+  just_signed_in = UpdateBackgroundCommand(&code_sign_in) && code_sign_in.exit_code == 0;
+  if (just_signed_in) { ClearSignIn(); }
+}
+
+int HasJustSignedIn(void) {
+  return just_signed_in;
 }
 
 void StopSignInSection(void) {
