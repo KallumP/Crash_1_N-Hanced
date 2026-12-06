@@ -495,6 +495,7 @@ typedef struct {
   int lines;    /* polygon mode: lines (1), filled (0), or not set yet (-1) */
   int blend;    /* GLPrimBlendMode */
   int texid;    /* bound texture, or -1 for untextured */
+  int depth_write; /* tris write their depth as they're drawn, where a texel isn't see through */
 } gl_tri_state;
 
 static void GLSetPolygonMode(gl_tri_state *state, int lines) {
@@ -525,6 +526,22 @@ static void GLSetBlendMode(gl_tri_state *state, int mode) {
     break;
   }
   state->blend = mode;
+}
+
+static void GLSetDepthWrite(gl_tri_state *state, int depth_write) {
+  if (depth_write == state->depth_write) { return; }
+  GLEndTris();
+  if (depth_write) {
+    glDepthMask(GL_TRUE);
+    glAlphaFunc(GL_GREATER, 0.0f);
+    glEnable(GL_ALPHA_TEST);
+  }
+  else {
+    glDepthMask(GL_FALSE);
+    glDisable(GL_ALPHA_TEST);
+    glAlphaFunc(GL_GEQUAL, 1.0f);
+  }
+  state->depth_write = depth_write;
 }
 
 static void GLSetTexture(gl_tri_state *state, int texid) {
@@ -574,6 +591,7 @@ static void GLWriteTriDepths(gl_tri_state *state) {
 
   if (!depth_len) { return; }
   GLEndTris();
+  GLSetDepthWrite(state, 0);
   GLSetPolygonMode(state, 0);
   glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
   glDepthMask(GL_TRUE);
@@ -601,6 +619,17 @@ static int GLTriWritesDepth(poly3i *poly, int depth, int custom_level) {
   if (depth && game_settings.fix_model_draw_order && GLPrimWritesDepth(poly->flags))
     return 1;
   return poly->type == 1 && GLPrimLevelWritesDepth(poly->flags, custom_level);
+}
+
+static int GLTriWritesDepthAsDrawn(poly3i *poly, int through_eye) {
+  return poly->type == 1 && GLPrimLevelWritesDepthAsDrawn(poly->flags, through_eye);
+}
+
+/* a level tri seen through the eye, one that writes its depth or not, is drawn where the level's depths are */
+static int GLTriDepthOffset(poly3i *poly, int through_eye) {
+  if (poly->type == 1 && GLPrimLevelDepthTested(poly->flags, through_eye))
+    return GL_DEPTH_TOLERANCE;
+  return 0;
 }
 
 static void GLBeginPrims() {
@@ -640,11 +669,12 @@ static void GLEndPrims() {
 void GLDrawPrims(void *data, int count) {
   gl_tri_state state;
   poly3i *poly;
-  int i, depth, level_has_depth, through_eye;
+  int i, depth, level_has_depth, through_eye, as_drawn;
 
   state.lines = -1;
   state.blend = 3;
   state.texid = -1;
+  state.depth_write = 0;
   through_eye = FirstPersonGameSeesThroughEye();
   level_has_depth = GLLevelHasDepth(ns.ldat && ns.ldat->lid == LID_TEST, through_eye);
   poly = (poly3i*)data;
@@ -656,11 +686,14 @@ void GLDrawPrims(void *data, int count) {
     GLSetPolygonMode(&state, poly->type == 3);
     GLSetBlendMode(&state, GLPrimBlendMode(poly->flags));
     GLSetTexture(&state, poly->texid);
-    GLDrawTri(poly, depth, 0);
-    if (GLTriWritesDepth(poly, depth, level_has_depth))
+    as_drawn = GLTriWritesDepthAsDrawn(poly, through_eye);
+    GLSetDepthWrite(&state, as_drawn);
+    GLDrawTri(poly, depth, GLTriDepthOffset(poly, through_eye));
+    if (!as_drawn && GLTriWritesDepth(poly, depth, level_has_depth))
       GLQueueTriDepth(poly);
   }
   GLWriteTriDepths(&state);
+  GLSetDepthWrite(&state, 0);
   GLEndPrims();
 }
 

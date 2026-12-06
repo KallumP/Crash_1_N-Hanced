@@ -57,6 +57,17 @@ static inline int GLPrimLevelDepthTested(int flags, int through_eye) {
   return through_eye && (flags & GL_PRIM_LEVEL) != 0;
 }
 
+/*
+ * seen through the eye every polygon of the level is drawn (everypoly.h), too
+ * many to write each one's depth after it as a model's is (GLWriteTriDepths):
+ * a level triangle's is written as it's drawn, GL_DEPTH_TOLERANCE behind where
+ * it is, so the level is that far back as a whole and a model just behind it
+ * still draws over it
+ */
+static inline int GLPrimLevelWritesDepthAsDrawn(int flags, int through_eye) {
+  return GLPrimLevelDepthTested(flags, through_eye) && GLPrimLevelWritesDepth(flags, 1);
+}
+
 /* model tris are depth tested with fix_model_draw_order (against each other), and in custom levels (against the level) */
 static inline int GLPrimModelDepthTested(int flags, int fix_model_draw_order, int custom_level) {
   return GLPrimDepthTested(flags) && (fix_model_draw_order || custom_level);
