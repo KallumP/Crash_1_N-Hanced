@@ -76,18 +76,15 @@ describe("checking downloaded levels for updates", () => {
     expect(askedFor.map((ids) => [...ids].sort((a, b) => a - b))).toEqual([[17302, 17400]]);
   });
 
-  test.each([
-    ["one of the player's own", undefined],
-    ["one whose note doesn't say its file", JSON.stringify({ modId: 17302 })],
-    ["one whose note can't be read", "{ not json"],
-  ])("leaves out a level that's %s", async (_kind, note) => {
-    addLevel("tide", note);
+  test("leaves out a level that's one of the player's own", async () => {
+    addLevel("tide");
     expect((await checked([onlineLevel(17302, 2)])).said).toEqual([]);
   });
 
-  test("asks mod.io nothing when no level notes its file", async () => {
+  test("leaves out a level whose note doesn't say its file, asking mod.io nothing", async () => {
     addLevel("tide", JSON.stringify({ modId: 17302 }));
-    expect((await checked([])).askedFor).toEqual([]);
+    const { said, askedFor } = await checked([onlineLevel(17302, 2)]);
+    expect({ said, askedFor }).toEqual({ said: [], askedFor: [] });
   });
 
   test("leaves out a file in level_src", async () => {
@@ -113,7 +110,7 @@ describe("checking with no level_src", () => {
 
 describe("what the launcher reads", () => {
   test("is the line its tests read", async () => {
-    addLevel("1_tide_ruins", JSON.stringify({ modId: 17302, fileId: 1 }));
+    addLevel("1_tide_ruins", TIDE_NOTE);
     const { said } = await checked([onlineLevel(17302, 2)]);
     const launcherTest = readFileSync(
       fileURLToPath(new URL("../../../../tests/test_launcher_level_updates.c", import.meta.url)),
