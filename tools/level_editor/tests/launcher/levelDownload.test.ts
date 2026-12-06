@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { strToU8, zipSync } from "fflate";
 import {
   downloadLevelCommand,
@@ -144,5 +145,17 @@ describe("a level that can't be downloaded", () => {
     calls.downloadFile = async () => new Uint8Array([1, 2, 3]);
     expect((await download(calls)).exitCode).toBe(1);
     expect(asked.built).toEqual([]);
+  });
+});
+
+describe("the line asking for a sign-in", () => {
+  test("is the one the launcher's code looks for", () => {
+    const launcherCode = readFileSync(
+      fileURLToPath(new URL("../../../../src/launcher/sign_in.c", import.meta.url)),
+      "utf8",
+    );
+    expect(/#define SIGN_IN_TO_DOWNLOAD "(.*)"/.exec(launcherCode)?.[1]).toBe(
+      SIGN_IN_TO_DOWNLOAD,
+    );
   });
 });
