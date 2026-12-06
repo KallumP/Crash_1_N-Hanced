@@ -11,6 +11,10 @@
 /* an email's text, with room for its terminating 0 */
 #define SIGN_IN_EMAIL_MAX 128
 
+/* whether c can be in an email: a letter, number or . _ - + @. the email goes on
+   the tools' command line as it is, so nothing a shell would read can be */
+extern int IsEmailCharacter(int c);
+
 /* whether a download's output says the level was refused for want of a sign-in */
 extern int DownloadNeedsSignIn(const char *output);
 

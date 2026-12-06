@@ -14,6 +14,8 @@
 #include "online_levels.h"
 #include "paths.h"
 #include "settings_section.h"
+#include "sign_in.h"
+#include "sign_in_section.h"
 #include "tools.h"
 #include "ui.h"
 
@@ -74,11 +76,13 @@ void UpdateOnlineLevelsSection(const char *repo) {
     LoadLevelsSection(repo);
     ListSettingsLevels(repo);
   }
+  UpdateSignInSection();
 }
 
 void StopOnlineLevelsSection(void) {
   StopBackgroundCommand(&level_list);
   StopBackgroundCommand(&level_download);
+  StopSignInSection();
 }
 
 static void DrawOnlineLevelRow(const char *repo, int index, int can_download) {
@@ -144,11 +148,20 @@ static int DidDownloadWork(void) {
   return !IsBackgroundCommandRunning(&level_download) && level_download.exit_code == 0;
 }
 
+static int DidDownloadNeedSignIn(void) {
+  return !IsBackgroundCommandRunning(&level_download)
+    && DownloadNeedsSignIn(level_download.output);
+}
+
 /* how the last download went, in a line, with its output while it runs or if it failed */
-static void DrawLevelDownloadStatus(void) {
+static void DrawLevelDownloadStatus(const char *repo) {
   if (!level_download.output[0]) { return; }
   if (DidDownloadWork()) {
     igText("Downloaded and built %s: it's in the list above.", download_name);
+    return;
+  }
+  if (DidDownloadNeedSignIn()) {
+    DrawSignInSection(repo);
     return;
   }
   if (IsBackgroundCommandRunning(&level_download)) {
@@ -198,5 +211,5 @@ void DrawOnlineLevelsSection(const char *repo) {
   if (problem[0]) { igTextColored(PROBLEM_COLOUR, "%s", problem); }
   DrawLevelListStatus();
   DrawOnlineLevelTable(repo);
-  DrawLevelDownloadStatus();
+  DrawLevelDownloadStatus(repo);
 }
