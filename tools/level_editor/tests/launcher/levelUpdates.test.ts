@@ -127,7 +127,7 @@ describe("what the launcher reads", () => {
       fileURLToPath(new URL("../../../../src/launcher/level_updates.c", import.meta.url)),
       "utf8",
     );
-    expect(/#define LEVEL_UPDATE "(.*)"/.exec(launcherCode)?.[1]).toBe(
+    expect(/#define LEVEL_UPDATE_PREFIX "(.*)"/.exec(launcherCode)?.[1]).toBe(
       LEVEL_UPDATE_PREFIX,
     );
   });
