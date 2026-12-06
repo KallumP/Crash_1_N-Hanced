@@ -209,3 +209,27 @@ UTEST(firstperson, player_one_moves_by_the_games_camera_when_the_view_isnt_throu
 
   ASSERT_EQ(0x100, FirstPersonControlYaw(0, COOP_PLAYER_ONE, &look, 0x100));
 }
+
+UTEST(firstperson, a_crate_seen_through_the_eye_is_drawn_again_for_its_back) {
+  ASSERT_TRUE(FirstPersonDrawsBackOf(1, FIRST_PERSON_CRATE_TYPE));
+}
+
+UTEST(firstperson, a_crate_seen_by_the_games_camera_is_drawn_once) {
+  ASSERT_FALSE(FirstPersonDrawsBackOf(0, FIRST_PERSON_CRATE_TYPE));
+}
+
+UTEST(firstperson, an_object_that_isnt_a_crate_is_drawn_once) {
+  ASSERT_FALSE(FirstPersonDrawsBackOf(1, FIRST_PERSON_CRATE_TYPE + 1));
+}
+
+UTEST(firstperson, turned_round_faces_the_opposite_way) {
+  ang rot = { .y = 0x10, .x = 0x300, .z = 0x20 };
+
+  ASSERT_EQ(0xB00, FirstPersonTurnedRound(&rot).x);
+}
+
+UTEST(firstperson, turned_round_keeps_its_tilt) {
+  ang rot = { .y = 0x10, .x = 0x300, .z = 0x20 };
+
+  ASSERT_EQ(0x10, FirstPersonTurnedRound(&rot).y);
+}
