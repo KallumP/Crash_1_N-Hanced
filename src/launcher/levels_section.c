@@ -57,7 +57,7 @@ void CheckLevelUpdates(const char *repo) {
   char command[PATH_MAX_LEN + 64], ignored_problem[PATH_MAX_LEN + 96];
   int has_command;
 
-  has_checked_updates = 1;
+  if (!AreToolsBuilt(repo)) { return; }
   has_command = CheckLevelUpdatesCommand(repo, command, sizeof(command));
   StartToolsCommand(&update_check, repo, has_command, command, ignored_problem,
     sizeof(ignored_problem));
@@ -168,13 +168,15 @@ void DrawLevelBuildStatus(void) {
 }
 
 static void CheckUpdatesOnce(const char *repo) {
-  if (!has_checked_updates && AreToolsBuilt(repo)) { CheckLevelUpdates(repo); }
+  if (has_checked_updates || !AreToolsBuilt(repo)) { return; }
+  has_checked_updates = 1;
+  CheckLevelUpdates(repo);
 }
 
 static void DrawCheckAgainButton(const char *repo) {
   if (igButton("Check again", (ImVec2){0, 0})) {
     LoadLevelsSection(repo);
-    if (AreToolsBuilt(repo)) { CheckLevelUpdates(repo); }
+    CheckLevelUpdates(repo);
   }
   DrawTooltip("Look for new level sources in level_src/, ones saved since they were built, "
     "and newer versions of downloaded levels.");
