@@ -103,8 +103,7 @@ function runBuildLevel(repo: string, level: string): boolean {
 function runDownloadLevel(repo: string, modId: number): Promise<number> {
   const calls = {
     fetchOnlineLevel,
-    downloadFile: (url: string, headers: Record<string, string>) =>
-      downloadFile(url, fetch, headers),
+    downloadFile,
     signedInToken: () => signedInToken(repo, Date.now() / 1000),
     forgetSignIn: () => forgetSignIn(repo),
     buildLevel: (name: string) => runBuildLevel(repo, name),

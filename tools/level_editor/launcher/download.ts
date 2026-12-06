@@ -9,8 +9,8 @@ const DOWNLOAD_TIMEOUT_MS = 10 * 60 * 1000;
 
 export async function downloadFile(
   url: string,
-  fetchUrl: Fetch = fetch,
   headers: Record<string, string> = {},
+  fetchUrl: Fetch = fetch,
 ): Promise<Answer<Uint8Array>> {
   try {
     const response = await fetchWithTimeout(fetchUrl, url, DOWNLOAD_TIMEOUT_MS, { headers });
