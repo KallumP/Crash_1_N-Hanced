@@ -19,7 +19,12 @@ import {
   findOwnLevelMod,
   signInWithCode,
 } from "../scripts/modio";
-import { forgetSignIn, saveSignIn, signedInToken } from "../scripts/savedSignIn";
+import {
+  forgetSignIn,
+  nowInSeconds,
+  saveSignIn,
+  signedInToken,
+} from "../scripts/savedSignIn";
 import { json, NOT_FOUND, refused, type ApiResponse, type ReadBody } from "./api";
 import { hasLevelSource } from "./levels";
 import { errorMessage } from "../src/errorMessage";
@@ -38,7 +43,7 @@ const MODIO_CALLS: ModioCalls = {
   signInWithCode,
   findOwnLevelMod,
   uploadLevel,
-  now: () => Date.now() / 1000,
+  now: nowInSeconds,
 };
 
 const NOT_SIGNED_IN: ApiResponse = {

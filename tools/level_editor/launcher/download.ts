@@ -13,7 +13,8 @@ export async function downloadFile(
   fetchUrl: Fetch = fetch,
 ): Promise<Answer<Uint8Array>> {
   try {
-    const response = await fetchWithTimeout(fetchUrl, url, DOWNLOAD_TIMEOUT_MS, { headers });
+    const init = { headers };
+    const response = await fetchWithTimeout(fetchUrl, url, DOWNLOAD_TIMEOUT_MS, init);
     if (!response.ok) {
       const { status } = response;
       return { problem: `the download answered ${status}`, status };

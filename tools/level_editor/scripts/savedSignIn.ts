@@ -38,7 +38,10 @@ function savedSignIn(repo: string): SignIn | null {
   }
 }
 
-// the player's token, if they've signed in and it hasn't run out; now in seconds since 1970
+// the clock, as a sign-in's expiry is: seconds since 1970
+export const nowInSeconds = () => Date.now() / 1000;
+
+// the player's token, if they've signed in and it hasn't run out at now
 export function signedInToken(repo: string, now: number): string | null {
   const signIn = savedSignIn(repo);
   if (!signIn || signIn.expires <= now) {

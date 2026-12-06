@@ -15,13 +15,13 @@
 
 #define EMAIL_WIDTH 260.0f
 #define CODE_WIDTH 120.0f
-#define COMMAND_MAX (PATH_MAX_LEN + SIGN_IN_EMAIL_MAX + 64)
+#define SIGN_IN_COMMAND_MAX (PATH_MAX_LEN + SIGN_IN_EMAIL_MAX + 64)
 
 static background_command code_email;   /* c1x_tools sign-in-email */
 static background_command code_sign_in; /* c1x_tools sign-in-code */
 static char email[SIGN_IN_EMAIL_MAX]; /* what's typed in the email box */
 static char code[SIGN_IN_CODE_MAX];   /* what's typed in the code box */
-static char problem[COMMAND_MAX + 32]; /* why a command couldn't start, or "" */
+static char problem[SIGN_IN_COMMAND_MAX + 32]; /* why a command couldn't start, or "" */
 static int just_signed_in;
 
 static int IsSigningIn(void) {
@@ -35,7 +35,7 @@ static int WasCodeEmailed(void) {
 }
 
 static void StartCodeEmail(const char *repo) {
-  char command[COMMAND_MAX];
+  char command[SIGN_IN_COMMAND_MAX];
   int has_command;
 
   has_command = SignInEmailCommand(repo, email, command, sizeof(command));
@@ -43,7 +43,7 @@ static void StartCodeEmail(const char *repo) {
 }
 
 static void StartCodeSignIn(const char *repo) {
-  char command[COMMAND_MAX];
+  char command[SIGN_IN_COMMAND_MAX];
   int has_command;
 
   has_command = SignInCodeCommand(repo, code, command, sizeof(command));

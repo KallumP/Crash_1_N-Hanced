@@ -121,7 +121,8 @@ describe("the launcher's commands reach their own handlers", () => {
 
   test("sign-in-email", async () => {
     const handlers = standInHandlers();
-    expect(await runTools(["sign-in-email", "crash@example.com"], handlers)).toBe(EXIT_CODE);
+    const args = ["sign-in-email", "crash@example.com"];
+    expect(await runTools(args, handlers)).toBe(EXIT_CODE);
     expect(handlers.signInEmail).toHaveBeenCalledWith("crash@example.com");
   });
 
