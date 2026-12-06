@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-06
+
+### Fixed
+
+- a shared level with other files in its folder, such as a script, can be downloaded
+
 ## 2026-12-05
 
 ### Changed

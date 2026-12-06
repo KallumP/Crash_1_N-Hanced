@@ -4,14 +4,18 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { zipSync, type Zippable } from "fflate";
 import { readGameTextures } from "../builder/gameTextures";
+import { isAudioSongName } from "../src/music";
 
-// a .blend, or blender's backups of one (.blend1, ...)
-const BLENDER_FILE = /\.blend\d*$/i;
+// the map, its materials' images (as builder/images.ts reads), level.cfg and the
+// json files. anything else, like a script, mod.io flags as harmful and won't serve
+const LEVEL_FILE = /\.(obj|mtl|png|jpe?g|tiff?|cfg|json)$/i;
 
-// whether a file in the level's folder is shared: not hidden, not blender's,
-// and not one of the game's own images, which each player's build makes
+const isLevelsKindOfFile = (file: string): boolean => LEVEL_FILE.test(file) || isAudioSongName(file);
+
+// whether a file in the level's folder is shared: a level's kind of file, not
+// hidden, and not one of the game's own images, which each player's build makes
 function isShared(file: string, gameImages: Set<string>): boolean {
-  return !file.startsWith(".") && !BLENDER_FILE.test(file) && !gameImages.has(file);
+  return !file.startsWith(".") && isLevelsKindOfFile(file) && !gameImages.has(file);
 }
 
 // the files in level_src/<name> that go in its zip, folders inside it left out
