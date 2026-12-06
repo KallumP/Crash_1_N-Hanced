@@ -2,8 +2,13 @@
 
 ## 2026-12-06
 
+### Added
+
+- the launcher lets you sign in to download shared levels, when a download asks you to
+
 ### Fixed
 
+- long lines in the launcher's output boxes wrap instead of running off the edge
 - a shared level with other files in its folder, such as a script, can be downloaded
 
 ## 2026-12-05

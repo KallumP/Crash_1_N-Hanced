@@ -71,7 +71,7 @@ Beside each level is whether it's built. It says `out of date` when a file in it
 - **Check again** looks for level sources added, and ones saved, since the launcher opened.
 - **Open levels folder** opens the folder the levels are in, to drop a level into.
 
-**Online levels** lists the 10 most downloaded levels players have shared (see [Sharing levels](custom_levels.md#sharing-levels)) when you open the tab. Type part of a name in the box and click **Find levels** to list the levels with that in their name. **Download** adds a level and builds it.
+**Online levels** lists the 10 most downloaded levels players have shared (see [Sharing levels](custom_levels.md#sharing-levels)) when you open the tab. Type part of a name in the box and click **Find levels** to list the levels with that in their name. **Download** adds a level and builds it. If a download asks you to sign in, enter your email and click **Send code**, then enter the code you're emailed and click **Sign in**: the level downloads once you're signed in.
 
 ## Level editor
 

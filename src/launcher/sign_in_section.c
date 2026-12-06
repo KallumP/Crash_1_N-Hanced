@@ -118,8 +118,9 @@ static void DrawCodeBox(const char *repo) {
 }
 
 void DrawSignInSection(const char *repo) {
-  igTextWrapped("Sign in to mod.io to download levels: enter your email, "
-    "and mod.io sends you a code.");
+  igTextWrapped("Before you can download levels, you need to sign in to mod.io. "
+    "It's quick and easy, all you need to do is enter your email, "
+    "and you will receive a sign in code from them.");
   DrawEmailBox(repo);
   if (WasCodeEmailed()) { DrawCodeBox(repo); }
   if (problem[0]) { igTextColored(PROBLEM_COLOUR, "%s", problem); }
