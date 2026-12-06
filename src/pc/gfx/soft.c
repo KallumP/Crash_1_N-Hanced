@@ -11,7 +11,6 @@
 #include "worldcull.h"
 #include "nearclip.h"
 #include "everypoly.h"
-#include "modelcull.h"
 #include "ns.h"
 #include "pc/reach.h"
 #include "pc/outfit.h"
@@ -362,7 +361,7 @@ void SwTransformSvtx(
   poly3i *prim, *next;
   int32_t ndot;
   int32_t z_min, z_max, z_sum;
-  int i,ii,texid,z_idx,res,from_behind;
+  int i,ii,texid,z_idx,res;
 
   SwCopyMat(lm, params->m_light.m);
   SwCopyMat(cm, params->m_color.m);
@@ -390,11 +389,12 @@ void SwTransformSvtx(
       if (!res) { break; }
     }
     if (!res) { continue; }
-    ndot = (r_verts[0].x*r_verts[1].y) + (r_verts[1].x*r_verts[2].y)
-         + (r_verts[2].x*r_verts[0].y) - (r_verts[0].x*r_verts[2].y)
-         - (r_verts[1].x*r_verts[0].y) - (r_verts[2].x*r_verts[1].y);
-    from_behind = !info.no_cull && ModelPolygonSeenFromBehind(ndot, cull_face);
-    if (from_behind && !ModelPolygonDrawnFromBehind(ndot, params->near_clip)) { continue; }
+    if (!info.no_cull) {
+      ndot = (r_verts[0].x*r_verts[1].y) + (r_verts[1].x*r_verts[2].y)
+           + (r_verts[2].x*r_verts[0].y) - (r_verts[0].x*r_verts[2].y)
+           - (r_verts[1].x*r_verts[0].y) - (r_verts[2].x*r_verts[1].y);
+      if (ndot == 0 || (ndot ^ cull_face) < 0) { continue; }
+    }
     prim=(poly3i*)*prims_tail;
     if (poly->is_flat_shaded) {
       color.r=info.r;
@@ -410,11 +410,6 @@ void SwTransformSvtx(
         n.x=(int32_t)vert->normal_x*256;
         n.y=(int32_t)vert->normal_y*256;
         n.z=(int32_t)vert->normal_z*256;
-        if (from_behind) { /* lit as its front is, where it stands in for a side the model hasn't got */
-          n.x=-n.x;
-          n.y=-n.y;
-          n.z=-n.z;
-        }
         ldir.x=(((int64_t)lm[0][0]*n.x)+((int64_t)lm[0][1]*n.y)+((int64_t)lm[0][2]*n.z))>>12;
         ldir.y=(((int64_t)lm[1][0]*n.x)+((int64_t)lm[1][1]*n.y)+((int64_t)lm[1][2]*n.z))>>12;
         ldir.z=(((int64_t)lm[2][0]*n.x)+((int64_t)lm[2][1]*n.y)+((int64_t)lm[2][2]*n.z))>>12;
@@ -521,9 +516,9 @@ void SwTransformCvtx(
     ndot = (r_verts[0].x*r_verts[1].y) + (r_verts[1].x*r_verts[2].y)
          + (r_verts[2].x*r_verts[0].y) - (r_verts[0].x*r_verts[2].y)
          - (r_verts[1].x*r_verts[0].y) - (r_verts[2].x*r_verts[1].y);
-    if (ModelPolygonSeenFromBehind(ndot, cull_face)) {
-      if (info.no_cull) { idx_adj = 12; }
-      else if (!ModelPolygonDrawnFromBehind(ndot, params->near_clip)) { continue; }
+    if (ndot == 0 || (ndot ^ cull_face) < 0) {
+      if (!info.no_cull) { continue; }
+      idx_adj = 12;
     }
     prim=(poly3i*)*prims_tail;
     t1=info.t1;t2=info.t2;t3=info.t3;
