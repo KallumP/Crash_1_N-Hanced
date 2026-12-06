@@ -9,6 +9,17 @@ describe("downloading a file", () => {
     );
   });
 
+  test("sends the headers it's given", async () => {
+    const sent: RequestInit[] = [];
+    const fetchUrl = async (_url: string, init?: RequestInit) => {
+      sent.push(init ?? {});
+      return new Response(new Uint8Array([1]));
+    };
+    const headers = { Authorization: "Bearer abc" };
+    await downloadFile("https://mod.io/files/tide.zip", fetchUrl, headers);
+    expect(sent[0].headers).toEqual({ Authorization: "Bearer abc" });
+  });
+
   test("says when the download can't be reached", async () => {
     const fetchUrl = async () => { throw new Error("offline"); };
     expect(await downloadFile("https://mod.io/files/tide.zip", fetchUrl)).toEqual({

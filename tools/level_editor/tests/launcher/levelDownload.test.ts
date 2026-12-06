@@ -24,19 +24,27 @@ type StandInAnswers = Partial<{
   level: { problem: string };
   zip: { problem: string };
   builds: boolean;
+  token: string | null; // the player's saved sign-in
 }>;
 
 function standInCalls(answers: StandInAnswers = {}) {
-  const asked = { ids: [] as number[], urls: [] as string[], built: [] as string[] };
+  const asked = {
+    ids: [] as number[],
+    urls: [] as string[],
+    headers: [] as Record<string, string>[],
+    built: [] as string[],
+  };
   const calls: DownloadCalls = {
     fetchOnlineLevel: async (id) => {
       asked.ids.push(id);
       return answers.level ?? TIDE_RUINS;
     },
-    downloadFile: async (url) => {
+    downloadFile: async (url, headers) => {
       asked.urls.push(url);
+      asked.headers.push(headers);
       return answers.zip ?? ZIP;
     },
+    signedInToken: () => answers.token ?? null,
     buildLevel: (name) => {
       asked.built.push(name);
       return answers.builds ?? true;
@@ -61,6 +69,18 @@ describe("downloading a level", () => {
     const { calls, asked } = standInCalls();
     await download(calls);
     expect([asked.ids, asked.urls]).toEqual([[17302], [TIDE_RUINS.fileUrl]]);
+  });
+
+  test("downloads the file signed in, when the player has signed in", async () => {
+    const { calls, asked } = standInCalls({ token: "abc" });
+    await download(calls);
+    expect(asked.headers).toEqual([{ Authorization: "Bearer abc" }]);
+  });
+
+  test("downloads the file without a sign-in, when the player hasn't signed in", async () => {
+    const { calls, asked } = standInCalls();
+    await download(calls);
+    expect(asked.headers).toEqual([{}]);
   });
 
   test("notes which mod.io level it is", async () => {
