@@ -19,8 +19,7 @@
 #define DOWNLOADED "downloaded "
 
 int IsSearchCharacter(int c) {
-  if (c < 0 || c > 127) { return 0; } /* isalnum is only defined for a byte */
-  return SDL_isalnum(c) || c == ' ' || c == '-' || c == '_';
+  return IsAsciiAlnum(c) || c == ' ' || c == '-' || c == '_';
 }
 
 void TidySearch(const char *search, char *tidy, size_t size) {
@@ -36,20 +35,12 @@ void TidySearch(const char *search, char *tidy, size_t size) {
   tidy[length] = 0;
 }
 
-static int CanSearchFor(const char *name) {
-  size_t i;
-
-  for (i = 0; name[i]; i++) {
-    if (!IsSearchCharacter((unsigned char)name[i])) { return 0; }
-  }
-  return i < ONLINE_SEARCH_MAX;
-}
 
 int ListOnlineLevelsCommand(const char *repo, const char *name, char *command,
   size_t size) {
   char args[sizeof(LIST_COMMAND) + ONLINE_SEARCH_MAX];
 
-  if (!CanSearchFor(name)) { return 0; }
+  if (!IsToolsArgument(name, ONLINE_SEARCH_MAX, IsSearchCharacter)) { return 0; }
   if (!name[0]) { return ToolsCommand(repo, LIST_COMMAND, command, size); }
   SDL_snprintf(args, sizeof(args), LIST_COMMAND " %s", name);
   return ToolsCommand(repo, args, command, size);

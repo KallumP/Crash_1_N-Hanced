@@ -35,3 +35,17 @@ int ToolsCommand(const char *repo, const char *args, char *command, size_t size)
   SDL_snprintf(command, size, "%c%s%c %s", QUOTE, path, QUOTE, args);
   return 1;
 }
+
+int IsAsciiAlnum(int c) {
+  if (c <= 0 || c > 127) { return 0; } /* isalnum is only defined for a byte */
+  return SDL_isalnum(c);
+}
+
+int IsToolsArgument(const char *text, size_t max, int (*is_character)(int)) {
+  size_t i;
+
+  for (i = 0; text[i]; i++) {
+    if (i + 1 >= max || !is_character((unsigned char)text[i])) { return 0; }
+  }
+  return 1;
+}
