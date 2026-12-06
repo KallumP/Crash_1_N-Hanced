@@ -183,7 +183,9 @@ void EndFieldRows(void) {
 void DrawCommandOutput(const char *id, const background_command *c) {
   if (!c->output[0]) { return; }
   igBeginChild_Str(id, (ImVec2){0, OUTPUT_HEIGHT}, true, 0);
+  igPushTextWrapPos(0.0f); /* 0: wrap long lines at the box's edge */
   igTextUnformatted(c->output, 0);
+  igPopTextWrapPos();
   if (IsBackgroundCommandRunning(c)) { igSetScrollHereY(1.0f); }
   igEndChild();
 }
