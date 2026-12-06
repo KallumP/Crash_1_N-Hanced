@@ -20,6 +20,7 @@ static const struct {
   { "fix_model_draw_order", offsetof(pc_settings, fix_model_draw_order) },
   { "spin_ledge_jump",      offsetof(pc_settings, spin_ledge_jump) },
   { "shadow_outline",       offsetof(pc_settings, shadow_outline) },
+  { "first_person",         offsetof(pc_settings, first_person) },
   { "replay_inputs",        offsetof(pc_settings, replay_inputs) },
   { "fullscreen",           offsetof(pc_settings, fullscreen) },
   { "memory_card",          offsetof(pc_settings, memory_card) },
@@ -181,6 +182,13 @@ UTEST(settings, shadow_outline_is_on_by_default) {
 
   SettingsReset(&s);
   ASSERT_EQ(1, s.shadow_outline);
+}
+
+UTEST(settings, first_person_is_off_by_default) {
+  pc_settings s;
+
+  SettingsReset(&s);
+  ASSERT_EQ(0, s.first_person);
 }
 
 UTEST(settings, one_player_by_default) {
