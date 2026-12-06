@@ -24,7 +24,7 @@
 
 static custom_levels levels;
 static background_command build;
-static background_command update_check; /* c1x_tools check-level-updates */
+static background_command update_check;
 static level_updates updates;
 static int has_checked_updates;
 static char building[SETTINGS_BOOT_LEVEL_MAX+1]; /* the level last built */

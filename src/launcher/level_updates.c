@@ -14,7 +14,6 @@ int CheckLevelUpdatesCommand(const char *repo, char *command, size_t size) {
   return ToolsCommand(repo, "check-level-updates", command, size);
 }
 
-/* skips a line that isn't a folder, a tab and nothing but an id */
 static void AddUpdateFromLine(const char *line, size_t length, level_updates *updates) {
   size_t name_length, id_length, digits;
   int id, at;

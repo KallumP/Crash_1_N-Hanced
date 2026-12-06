@@ -23,8 +23,8 @@
 #define SEARCH_WIDTH 200.0f
 #define COMMAND_MAX (PATH_MAX_LEN + 64)
 
-static background_command level_list;     /* c1x_tools list-online-levels */
-static background_command level_download; /* c1x_tools download-level */
+static background_command level_list;
+static background_command level_download;
 static online_levels found;
 static char search[ONLINE_SEARCH_MAX];   /* what's typed in the search box */
 static char searched[ONLINE_SEARCH_MAX]; /* the search the list was for */
