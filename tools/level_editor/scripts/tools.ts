@@ -153,7 +153,8 @@ export function toolsHandlers(repo: string): ToolsHandlers {
     editor: () => runEditor(repo),
     checkUpdate: (version) => checkUpdate(version, console.log),
     listOnlineLevels: (name) => listOnlineLevelsCommand(name, console.log),
-    checkLevelUpdates: () => checkLevelUpdatesCommand(repoFolders(repo).sourcesDir, console.log),
+    checkLevelUpdates: () =>
+      checkLevelUpdatesCommand(repoFolders(repo).sourcesDir, console.log),
     downloadLevel: (modId) => runDownloadLevel(repo, modId),
     downloadRelease: (version) => downloadReleaseCommand(repo, version, console.log),
     signInEmail: (email) => emailSignInCodeCommand(email, console.log),

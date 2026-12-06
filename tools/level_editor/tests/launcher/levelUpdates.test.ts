@@ -73,7 +73,8 @@ describe("checking downloaded levels for updates", () => {
     addLevel("tide", TIDE_NOTE);
     addLevel("cave", JSON.stringify({ modId: 17400, fileId: 5 }));
     const { askedFor } = await checked([]);
-    expect(askedFor.map((ids) => [...ids].sort((a, b) => a - b))).toEqual([[17302, 17400]]);
+    const sorted = askedFor.map((ids) => [...ids].sort((a, b) => a - b));
+    expect(sorted).toEqual([[17302, 17400]]);
   });
 
   test("leaves out a level that's one of the player's own", async () => {
@@ -112,10 +113,11 @@ describe("what the launcher reads", () => {
   test("is the line its tests read", async () => {
     addLevel("1_tide_ruins", TIDE_NOTE);
     const { said } = await checked([onlineLevel(17302, 2)]);
-    const launcherTest = readFileSync(
-      fileURLToPath(new URL("../../../../tests/test_launcher_level_updates.c", import.meta.url)),
-      "utf8",
+    const url = new URL(
+      "../../../../tests/test_launcher_level_updates.c",
+      import.meta.url,
     );
+    const launcherTest = readFileSync(fileURLToPath(url), "utf8");
     expect(launcherTest).toContain(JSON.stringify(`${said[0]}\n`));
   });
 

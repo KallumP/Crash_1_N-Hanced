@@ -270,7 +270,10 @@ export async function listOnlineLevels(
   return levelsWhere(levelListQuery(name), fetchUrl);
 }
 
-const idsQuery = (ids: number[]) => ({ "id-in": ids.join(","), _limit: String(MODIO_PAGE_MAX) });
+const idsQuery = (ids: number[]) => ({
+  "id-in": ids.join(","),
+  _limit: String(MODIO_PAGE_MAX),
+});
 
 // the levels with a file to download among the mods with those ids
 export async function listOnlineLevelsById(
@@ -279,7 +282,8 @@ export async function listOnlineLevelsById(
 ): Promise<Answer<OnlineLevel[]>> {
   const levels: OnlineLevel[] = [];
   for (let start = 0; start < ids.length; start += MODIO_PAGE_MAX) {
-    const page = await levelsWhere(idsQuery(ids.slice(start, start + MODIO_PAGE_MAX)), fetchUrl);
+    const pageOfIds = ids.slice(start, start + MODIO_PAGE_MAX);
+    const page = await levelsWhere(idsQuery(pageOfIds), fetchUrl);
     if (isProblem(page)) {
       return page;
     }

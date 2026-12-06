@@ -16,6 +16,7 @@ int CheckLevelUpdatesCommand(const char *repo, char *command, size_t size) {
 
 static void AddUpdateFromLine(const char *line, size_t length, level_updates *updates) {
   size_t name_length, id_length, digits;
+  char *name;
   int id, at;
 
   name_length = FieldLength(line);
@@ -24,7 +25,8 @@ static void AddUpdateFromLine(const char *line, size_t length, level_updates *up
   id = ReadId(line + name_length + 1, &digits);
   if (!id || digits != id_length) { return; }
   at = updates->count;
-  if (!CopyWhole(updates->names[at], sizeof(updates->names[at]), line, name_length)) { return; }
+  name = updates->names[at];
+  if (!CopyWhole(name, sizeof(updates->names[at]), line, name_length)) { return; }
   updates->ids[at] = id;
   updates->count++;
 }

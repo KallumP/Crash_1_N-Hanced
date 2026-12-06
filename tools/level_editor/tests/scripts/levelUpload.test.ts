@@ -197,7 +197,9 @@ describe("a level's picture", () => {
 
 describe("uploading a level downloaded from mod.io", () => {
   const NOTE = join("my_level", ".modio.json");
-  beforeEach(() => { writeFileSync(join(root, NOTE), JSON.stringify({ modId: 1, fileId: 1 })); });
+  beforeEach(() => {
+    writeFileSync(join(root, NOTE), JSON.stringify({ modId: 1, fileId: 1 }));
+  });
 
   test("makes it the player's own: its download note goes", async () => {
     const { modio } = standInModio(null);

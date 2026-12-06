@@ -93,7 +93,9 @@ static void DrawToolsMissing(const char *repo) {
 
 static void DrawBuildButton(const char *repo, int index, int can_build) {
   igBeginDisabled(!can_build);
-  if (igButton("Build", (ImVec2){BUTTON_WIDTH, 0})) { StartLevelBuild(repo, levels.names[index]); }
+  if (igButton("Build", (ImVec2){BUTTON_WIDTH, 0})) {
+    StartLevelBuild(repo, levels.names[index]);
+  }
   igEndDisabled();
 }
 

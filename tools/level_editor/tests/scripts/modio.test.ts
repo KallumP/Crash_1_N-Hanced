@@ -319,7 +319,8 @@ describe("the levels on mod.io with the ids given", () => {
     const ids = Array.from({ length: MODIO_PAGE_MAX + 1 }, (_, i) => i + 1);
     const { fetchUrl, requests } = standInFetch({ data: [] });
     await listOnlineLevelsById(ids, fetchUrl);
-    const asked = requests.map((request) => new URL(request.url).searchParams.get("id-in"));
+    const idIn = (url: string) => new URL(url).searchParams.get("id-in");
+    const asked = requests.map((request) => idIn(request.url));
     expect(asked.map((idIn) => idIn?.split(",").length)).toEqual([MODIO_PAGE_MAX, 1]);
   });
 

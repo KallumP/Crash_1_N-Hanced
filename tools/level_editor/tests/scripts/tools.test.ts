@@ -29,7 +29,8 @@ describe("the tools exe's commands", () => {
   });
 
   test("check-level-updates says which downloaded levels have a newer file", () => {
-    expect(toolsCommand(["check-level-updates"])).toEqual({ kind: "check-level-updates" });
+    const command = toolsCommand(["check-level-updates"]);
+    expect(command).toEqual({ kind: "check-level-updates" });
   });
 
   test("download-level <id> downloads a level from mod.io", () => {
