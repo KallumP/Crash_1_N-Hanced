@@ -64,6 +64,9 @@ extern int32_t FirstPersonControlYaw(int through_eye, int player_idx, const firs
  */
 #define FIRST_PERSON_SCREEN_PROJ 320
 
+/* nothing nearer the eye than this is drawn: a sixth of a box, and where the depth buffer starts (GL_DEPTH_NEAR) */
+#define FIRST_PERSON_NEAR 64
+
 /*
  * in the game (firstperson_game.c). while it applies, the eye stands in for
  * the camera from the game frame's FirstPersonGameUpdate until

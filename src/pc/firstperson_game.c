@@ -13,11 +13,13 @@
 #include "gool.h"
 #include "level.h"
 #include "ns.h"
+#include "gfx/soft.h"
 
 extern ns_struct ns;
 extern zone_path *cur_path;
 extern gool_object *crash;
 extern int paused;
+extern sw_transform_struct params;
 
 static first_person_look look;
 static first_person_mouse mouse;
@@ -106,6 +108,7 @@ static void LookThroughEye(void) {
   cam.trans = FirstPersonEye(&crash->trans);
   cam.rot = FirstPersonViewRot(&look);
   GfxSetScreenProj(FIRST_PERSON_SCREEN_PROJ);
+  params.near_clip = FIRST_PERSON_NEAR;
   eye_is_camera = 1;
 }
 
@@ -129,6 +132,7 @@ void FirstPersonGameGiveCameraBack(void) {
   if (!eye_is_camera) { return; }
   cam = games_own.cam;
   GfxSetScreenProj(games_own.screen_proj);
+  params.near_clip = 0;
   eye_is_camera = 0;
 }
 

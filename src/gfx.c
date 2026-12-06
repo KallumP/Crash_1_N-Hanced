@@ -379,6 +379,12 @@ static inline int GfxCalcObjectZoneMatrices(
   return 1;
 }
 
+/* an object no deeper than this in front of the camera isn't drawn: seen from a player's eyes, things are nearer */
+static int32_t GfxNearestObjectDepth() {
+  if (params.near_clip) { return params.near_clip; }
+  return screen_proj;
+}
+
 //----- (800180CC) --------------------------------------------------------
 int GfxCalcObjectMatrices(svtx_frame *frame, tgeo_header *t_header,
   gool_object *obj, int flag, int32_t *zdist) {
@@ -408,7 +414,7 @@ int GfxCalcObjectMatrices(svtx_frame *frame, tgeo_header *t_header,
     status_b = obj->process.status_b;
     colors = &obj->colors;
     if ((status_b & 0x40000) == 0) {
-      if ((int32_t)screen_proj >= r_trans->z) { return 0; }
+      if (GfxNearestObjectDepth() >= r_trans->z) { return 0; }
       if ((status_b & 0x80000000) == 0) {
         if (r_trans->z == 0) { return 0; }
         s_trans.x=((int32_t)screen_proj*r_trans->x)/r_trans->z;
