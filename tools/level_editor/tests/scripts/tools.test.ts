@@ -42,6 +42,13 @@ describe("the tools exe's commands", () => {
     });
   });
 
+  test("sign-in-email <email> has mod.io email the player a sign-in code", () => {
+    expect(toolsCommand(["sign-in-email", "crash@example.com"])).toEqual({
+      kind: "sign-in-email",
+      email: "crash@example.com",
+    });
+  });
+
   const NOT_IDS = ["", "abc", "1.5", "-3", "0"];
 
   test.each(NOT_IDS)("download-level needs a mod's id: %j", (id) => {
@@ -56,6 +63,7 @@ describe("the tools exe's commands", () => {
     [["check-update"]],
     [["check-update", "1.4", "1.5"]],
     [["download-release"]],
+    [["sign-in-email"]],
     [["play"]],
   ])("anything else says how to use it: %j", (args) => {
     expect(toolsCommand(args)).toEqual({ kind: "usage" });
@@ -73,6 +81,7 @@ function standInHandlers(): ToolsHandlers {
     listOnlineLevels: vi.fn(async () => EXIT_CODE),
     downloadLevel: vi.fn(async () => EXIT_CODE),
     downloadRelease: vi.fn(async () => EXIT_CODE),
+    signInEmail: vi.fn(async () => EXIT_CODE),
   };
 }
 
@@ -99,5 +108,11 @@ describe("the launcher's commands reach their own handlers", () => {
     const handlers = standInHandlers();
     expect(await runTools(["download-release", "1.5"], handlers)).toBe(EXIT_CODE);
     expect(handlers.downloadRelease).toHaveBeenCalledWith("1.5");
+  });
+
+  test("sign-in-email", async () => {
+    const handlers = standInHandlers();
+    expect(await runTools(["sign-in-email", "crash@example.com"], handlers)).toBe(EXIT_CODE);
+    expect(handlers.signInEmail).toHaveBeenCalledWith("crash@example.com");
   });
 });
