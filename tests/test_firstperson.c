@@ -191,3 +191,21 @@ UTEST(firstperson, an_object_that_isnt_a_player_is_drawn) {
 UTEST(firstperson, player_one_is_drawn_when_the_view_isnt_through_his_eyes) {
   ASSERT_FALSE(FirstPersonHidesPlayer(0, COOP_PLAYER_ONE));
 }
+
+UTEST(firstperson, the_player_seen_through_moves_the_way_he_looks) {
+  first_person_look look = { .yaw = 0x300, .pitch = 0x40 };
+
+  ASSERT_EQ(0x300, FirstPersonControlYaw(1, COOP_PLAYER_ONE, &look, 0x100));
+}
+
+UTEST(firstperson, the_other_player_moves_by_the_games_camera) {
+  first_person_look look = { .yaw = 0x300, .pitch = 0 };
+
+  ASSERT_EQ(0x100, FirstPersonControlYaw(1, COOP_PLAYER_TWO, &look, 0x100));
+}
+
+UTEST(firstperson, player_one_moves_by_the_games_camera_when_the_view_isnt_through_his_eyes) {
+  first_person_look look = { .yaw = 0x300, .pitch = 0 };
+
+  ASSERT_EQ(0x100, FirstPersonControlYaw(0, COOP_PLAYER_ONE, &look, 0x100));
+}
