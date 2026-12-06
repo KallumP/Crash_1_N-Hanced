@@ -15,7 +15,8 @@ export async function downloadFile(
   try {
     const response = await fetchWithTimeout(fetchUrl, url, DOWNLOAD_TIMEOUT_MS, { headers });
     if (!response.ok) {
-      return { problem: `the download answered ${response.status}` };
+      const { status } = response;
+      return { problem: `the download answered ${status}`, status };
     }
     return new Uint8Array(await response.arrayBuffer());
   } catch (error) {
