@@ -235,6 +235,32 @@ UTEST(settings, frame_rate_takes_30_to_240) {
   ASSERT_EQ(240u, s.frame_rate);
 }
 
+UTEST(settings, look_sensitivity_is_5_by_default) {
+  pc_settings s;
+
+  SettingsReset(&s);
+  ASSERT_EQ(5u, s.look_sensitivity);
+}
+
+UTEST(settings, look_sensitivity_takes_1_to_10) {
+  pc_settings s;
+
+  SettingsReset(&s);
+  ASSERT_EQ(1, SettingsParseLine("look_sensitivity = 1", &s));
+  ASSERT_EQ(1u, s.look_sensitivity);
+  ASSERT_EQ(1, SettingsParseLine("look_sensitivity = 10", &s));
+  ASSERT_EQ(10u, s.look_sensitivity);
+}
+
+UTEST(settings, look_sensitivity_rejects_numbers_outside_1_to_10) {
+  pc_settings s;
+
+  SettingsReset(&s);
+  ASSERT_EQ(-1, SettingsParseLine("look_sensitivity = 0", &s));
+  ASSERT_EQ(-1, SettingsParseLine("look_sensitivity = 11", &s));
+  ASSERT_EQ(5u, s.look_sensitivity);
+}
+
 UTEST(settings, replay_speed_takes_0_to_16) {
   pc_settings s;
 
