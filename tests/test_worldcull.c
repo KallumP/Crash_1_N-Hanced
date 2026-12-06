@@ -55,5 +55,5 @@ UTEST(worldcull, a_polygon_reaching_far_off_the_screen_seen_from_the_front_is_dr
   vec v[3];
 
   set(&v[0], 0, 0); set(&v[1], 0, 60000); set(&v[2], 60000, 0);
-  ASSERT_FALSE(WorldPolygonCulled(v, 1));
+  ASSERT_FALSE(WorldPolygonCulled(v, 1, 0));
 }
