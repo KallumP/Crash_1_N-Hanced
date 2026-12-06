@@ -5,6 +5,8 @@
 #include "firstperson.h"
 #include "coop.h"
 #include "tween.h"
+#include "gamepad.h"
+#include "pad.h"
 #include "settings.h"
 #include "globals.h"
 #include "gool.h"
@@ -49,6 +51,19 @@ static void LookWithMouse(void) {
   FirstPersonMouseLook(&look, &mouse, moved_x, moved_y, game_settings.look_sensitivity);
 }
 
+static void LookWithStick(void) {
+  int stick_x, stick_y;
+
+  stick_x = GamepadAxis(PAD_PLAYER_ONE, SDL_CONTROLLER_AXIS_RIGHTX);
+  stick_y = GamepadAxis(PAD_PLAYER_ONE, SDL_CONTROLLER_AXIS_RIGHTY);
+  FirstPersonStickLook(&look, stick_x, stick_y, game_settings.look_sensitivity);
+}
+
+static void LookAround(void) {
+  LookWithMouse();
+  LookWithStick();
+}
+
 /* put somewhere (a spawn, a checkpoint, a warp), not walked there */
 static int PlayerWasPlaced(void) {
   return TweenJumpedFurther(&last_trans, &crash->trans, TWEEN_JUMP);
@@ -64,6 +79,6 @@ void FirstPersonGameUpdate(void) {
   if (!applies) { return; }
   if (!applied || PlayerWasPlaced())
     look = FirstPersonLookAlong(crash->target_rot.x);
-  if (mouse_captured) { LookWithMouse(); }
+  if (!paused) { LookAround(); }
   last_trans = crash->trans;
 }

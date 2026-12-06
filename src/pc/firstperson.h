@@ -30,6 +30,12 @@ typedef struct {
   int32_t carried_y;
 } first_person_mouse;
 
+/* a stick's axis runs -32768 to 32767 */
+#define FIRST_PERSON_STICK_REST 8000  /* a stick this near its centre is at rest */
+#define FIRST_PERSON_STICK_FULL 32767
+#define FIRST_PERSON_STICK_TURN 68    /* angle units a game frame pushed all the way, at sensitivity 5: 180 degrees a second */
+#define FIRST_PERSON_STICK_SENSITIVITY 5 /* the sensitivity that turn is at */
+
 /* what the game is showing, as far as first person goes */
 typedef struct {
   int setting_on;
@@ -46,6 +52,8 @@ extern void FirstPersonTurn(first_person_look *look, int32_t yaw_turn, int32_t p
 extern ang FirstPersonViewRot(const first_person_look *look);
 extern void FirstPersonMouseLook(first_person_look *look, first_person_mouse *mouse,
   int32_t moved_x, int32_t moved_y, uint32_t sensitivity);
+extern void FirstPersonStickLook(first_person_look *look, int32_t stick_x, int32_t stick_y,
+  uint32_t sensitivity);
 
 /* in the game (firstperson_game.c) */
 extern void FirstPersonGameUpdate(void);
