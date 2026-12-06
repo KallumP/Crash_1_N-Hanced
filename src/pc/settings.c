@@ -48,6 +48,7 @@ void SettingsReset(pc_settings *s) {
   s->spin_ledge_jump = 1;
   s->shadow_outline = 1;
   s->first_person = 0;
+  s->look_sensitivity = 5;
   s->replay_inputs = 0;
   s->replay_speed = 1;
   s->frame_rate = 60;
@@ -181,6 +182,9 @@ static int SettingsApply(const char *name, const char *value, pc_settings *s) {
     return AppliedOrInvalid(SettingsParseOnOff(value, &s->shadow_outline));
   if (SDL_strcasecmp(name, "first_person") == 0)
     return AppliedOrInvalid(SettingsParseOnOff(value, &s->first_person));
+  if (SDL_strcasecmp(name, "look_sensitivity") == 0)
+    return AppliedOrInvalid(SettingsParseNumberFrom(value, SETTINGS_LOOK_SENSITIVITY_MIN,
+      SETTINGS_LOOK_SENSITIVITY_MAX, &s->look_sensitivity));
   if (SDL_strcasecmp(name, "replay_inputs") == 0)
     return AppliedOrInvalid(SettingsParseOnOff(value, &s->replay_inputs));
   if (SDL_strcasecmp(name, "replay_speed") == 0)
