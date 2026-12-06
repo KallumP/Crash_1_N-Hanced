@@ -29,6 +29,7 @@ static online_levels found;
 static char search[ONLINE_SEARCH_MAX];   /* what's typed in the search box */
 static char searched[ONLINE_SEARCH_MAX]; /* the search the list was for */
 static int has_listed_top_levels;
+static int download_id; /* the last download's level's mod's id */
 static char download_name[ONLINE_LEVEL_TEXT_MAX];
 static char problem[COMMAND_MAX + 32]; /* why a list or download couldn't start, or "" */
 
@@ -51,14 +52,15 @@ static void StartLevelList(const char *repo, const char *name) {
   }
 }
 
-static void StartLevelDownload(const char *repo, int index) {
+static void StartLevelDownload(const char *repo, int id, const char *name) {
   char command[COMMAND_MAX];
   int has_command;
 
-  has_command = DownloadLevelCommand(repo, found.ids[index], command, sizeof(command));
+  has_command = DownloadLevelCommand(repo, id, command, sizeof(command));
   if (StartToolsCommand(&level_download, repo, has_command, command, problem,
     sizeof(problem))) {
-    SDL_strlcpy(download_name, found.names[index], sizeof(download_name));
+    download_id = id;
+    SDL_strlcpy(download_name, name, sizeof(download_name));
   }
 }
 
@@ -76,7 +78,9 @@ void UpdateOnlineLevelsSection(const char *repo) {
     LoadLevelsSection(repo);
     ListSettingsLevels(repo);
   }
-  UpdateSignInSection();
+  if (UpdateSignInSection()) {
+    StartLevelDownload(repo, download_id, download_name);
+  }
 }
 
 void StopOnlineLevelsSection(void) {
@@ -96,7 +100,7 @@ static void DrawOnlineLevelRow(const char *repo, int index, int can_download) {
   igPushID_Int(index);
   igBeginDisabled(!can_download);
   if (igButton("Download", (ImVec2){BUTTON_WIDTH, 0})) {
-    StartLevelDownload(repo, index);
+    StartLevelDownload(repo, found.ids[index], found.names[index]);
   }
   igEndDisabled();
   igPopID();
