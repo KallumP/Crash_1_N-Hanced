@@ -25,7 +25,7 @@ If you're offline, or the update server doesn't answer, it can't check, so the u
 
 Besides this check, the launcher only goes online:
 
-- for mod.io's levels: when you open the Levels tab, to list them and check your downloaded levels for newer versions, when you click **Check again**, and when you search for or download one
+- for online levels: when you open the Levels tab, to list them and check your downloaded levels for newer versions, when you click **Check again**, and when you search for or download one
 - when you install a release
 
 ## Game

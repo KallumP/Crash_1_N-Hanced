@@ -26,7 +26,7 @@
 ### Added
 
 - the level editor outlines the spawn or a checkpoint in red when player 2 would start in a wall, or behind one
-- an Update button in the launcher's Levels tab when a level you downloaded has a newer version on mod.io, which downloads and builds it
+- the launcher's Levels tab has an Update button beside a downloaded level with a newer version
 
 ### Fixed
 
