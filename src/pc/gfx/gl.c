@@ -20,6 +20,7 @@ static PFNGLBLENDEQUATIONPROC pglBlendEquation;
 #include "pc/gfx/sheet.h"
 #include "pc/gfx/gldepth.h"
 #include "pc/settings.h"
+#include "pc/firstperson.h"
 #include "pc/card_game.h"
 #include "pc/savepoint.h"
 #include "pc/time.h"
@@ -998,7 +999,8 @@ void GLUpdate() {
 
   if (callbacks.pre_update)
     (*callbacks.pre_update)();
-  ReplayUpdate(); /* record (or replay) the buttons for the next frame */
+  FirstPersonGameLookAround();
+  ReplayUpdate(); /* record (or replay) the buttons, and the look, for the next frame */
   if (callbacks.input) {
     (*callbacks.input)(&gl_input);
   }

@@ -6,6 +6,7 @@
 #include "coop.h"
 #include "tween.h"
 #include "gamepad.h"
+#include "replay.h"
 #include "pad.h"
 #include "settings.h"
 #include "globals.h"
@@ -66,9 +67,32 @@ static void LookWithStick(void) {
   FirstPersonStickLook(&look, stick_x, stick_y, game_settings.look_sensitivity);
 }
 
-static void LookAround(void) {
+static replay_look LookToRecord(void) {
+  replay_look recorded;
+
+  recorded.yaw = look.yaw;
+  recorded.pitch = look.pitch;
+  return recorded;
+}
+
+static void LookAsReplayed(void) {
+  replay_look recorded;
+
+  if (!ReplayLook(&recorded)) { return; }
+  look.yaw = recorded.yaw;
+  look.pitch = recorded.pitch;
+}
+
+/*
+ * once a game frame, just before its inputs are recorded: the mouse and
+ * stick turn the look for the next game frame, as the buttons read then are
+ * the next's, and it's recorded with them. a replay's look is its recording's
+ */
+void FirstPersonGameLookAround(void) {
+  if (!applies || paused || ReplayIsPlaying()) { return; }
   LookWithMouse();
   LookWithStick();
+  ReplaySetLook(LookToRecord());
 }
 
 /* put somewhere (a spawn, a checkpoint, a warp), not walked there */
@@ -91,11 +115,11 @@ void FirstPersonGameUpdate(void) {
 
   applied = applies;
   applies = FirstPersonGameApplies();
-  CaptureMouse(applies && !paused);
+  CaptureMouse(applies && !paused && !ReplayIsPlaying());
   if (!applies) { return; }
+  LookAsReplayed();
   if (!applied || PlayerWasPlaced())
     look = FirstPersonLookAsCamera(&cam.rot);
-  if (!paused) { LookAround(); }
   last_trans = crash->trans;
   LookThroughEye();
 }

@@ -71,6 +71,7 @@ extern int32_t FirstPersonControlYaw(int through_eye, int player_idx, const firs
  * drawn from it; the game's own camera moves on from where it was
  */
 extern void FirstPersonGameUpdate(void);
+extern void FirstPersonGameLookAround(void);
 extern void FirstPersonGameGiveCameraBack(void);
 extern const cam_state *FirstPersonGamesOwnCamera(void);
 extern int FirstPersonGameHidesObject(gool_object *obj);
