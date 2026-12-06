@@ -11,10 +11,11 @@ UTEST(firstperson, the_eye_is_above_the_players_feet_at_his_head) {
   ASSERT_EQ(3000, eye.z);
 }
 
-UTEST(firstperson, a_look_starts_level_the_way_the_player_faces) {
+UTEST(firstperson, a_look_starts_level_the_way_the_games_camera_is_turned) {
   first_person_look look;
+  ang camera_rot = { .x = 0x1200, .y = -0x90, .z = 0x10 };
 
-  look = FirstPersonLookAlong(0xA00);
+  look = FirstPersonLookAsCamera(&camera_rot);
   ASSERT_EQ(0x200, look.yaw);
   ASSERT_EQ(0, look.pitch);
 }
