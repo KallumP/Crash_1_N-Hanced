@@ -149,6 +149,13 @@ int FirstPersonGameHidesObject(gool_object *obj) {
   return FirstPersonHidesPlayer(eye_is_camera, CoopPlayerIndex(obj));
 }
 
+int FirstPersonGameDrawsBackOf(gool_object *obj) {
+  gool_header *header;
+
+  header = (gool_header*)obj->global->items[0];
+  return FirstPersonDrawsBackOf(eye_is_camera, header->type);
+}
+
 int32_t FirstPersonGameControlYaw(gool_object *obj, int32_t camera_yaw) {
   return FirstPersonControlYaw(eye_is_camera, CoopPlayerIndex(obj), &look, camera_yaw);
 }

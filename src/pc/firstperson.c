@@ -87,6 +87,18 @@ void FirstPersonStickLook(first_person_look *look, int32_t stick_x, int32_t stic
   FirstPersonTurn(look, -StickTurn(stick_x, sensitivity), -StickTurn(stick_y, sensitivity));
 }
 
+int FirstPersonDrawsBackOf(int through_eye, int gool_type) {
+  return through_eye && gool_type == FIRST_PERSON_CRATE_TYPE;
+}
+
+ang FirstPersonTurnedRound(const ang *rot) {
+  ang turned;
+
+  turned = *rot;
+  turned.x = angle12(rot->x + 0x800);
+  return turned;
+}
+
 /* the eye is in his head, so his own model would only get in its way */
 int FirstPersonHidesPlayer(int through_eye, int player_idx) {
   return through_eye && player_idx == COOP_PLAYER_ONE;

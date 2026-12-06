@@ -1106,6 +1106,15 @@ static void GoolRecordObjectPoses() {
     GoolRecordObjectPose(&objects[i]);
 }
 
+static void GoolDrawModelTurnedRound(svtx_frame *frame, void *ot, gool_object *obj) {
+  ang rot;
+
+  rot = obj->rot;
+  obj->rot = FirstPersonTurnedRound(&rot);
+  GfxTransformSvtx(frame, ot, obj);
+  obj->rot = rot;
+}
+
 //----- (8001D5EC) --------------------------------------------------------
 void GoolUpdateObjects(int flag) {
   gool_handle *handle;
@@ -1458,6 +1467,8 @@ void GoolObjectTransform(gool_object *obj) {
       svtx = NSLookup(&anim->v.eid);
       if (!RideDraw(svtx, frame_idx, ot, obj) && !StandInDraw(svtx, frame_idx, ot, obj)) {
         GfxTransformSvtx((svtx_frame*)svtx->items[frame_idx], ot, obj);
+        if (FirstPersonGameDrawsBackOf(obj))
+          GoolDrawModelTurnedRound((svtx_frame*)svtx->items[frame_idx], ot, obj);
         ShadowOutlineDraw(svtx, frame_idx, ot, obj);
       }
     }

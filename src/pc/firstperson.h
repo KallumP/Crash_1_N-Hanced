@@ -54,6 +54,15 @@ extern void FirstPersonMouseLook(first_person_look *look, first_person_mouse *mo
 extern void FirstPersonStickLook(first_person_look *look, int32_t stick_x, int32_t stick_y,
   uint32_t sensitivity);
 extern int FirstPersonHidesPlayer(int through_eye, int player_idx);
+
+/*
+ * a crate's model has no back: the game's camera never sees it. seen through
+ * the eye a crate is drawn a second time turned half way round, so its front
+ * is its back too
+ */
+#define FIRST_PERSON_CRATE_TYPE 0x22 /* the gool type of every kind of crate */
+extern int FirstPersonDrawsBackOf(int through_eye, int gool_type);
+extern ang FirstPersonTurnedRound(const ang *rot);
 extern int32_t FirstPersonControlYaw(int through_eye, int player_idx, const first_person_look *look,
   int32_t camera_yaw);
 
@@ -79,6 +88,7 @@ extern void FirstPersonGameGiveCameraBack(void);
 extern const cam_state *FirstPersonGamesOwnCamera(void);
 extern int FirstPersonGameSeesThroughEye(void);
 extern int FirstPersonGameHidesObject(gool_object *obj);
+extern int FirstPersonGameDrawsBackOf(gool_object *obj);
 extern int32_t FirstPersonGameControlYaw(gool_object *obj, int32_t camera_yaw);
 
 #endif /* _PC_FIRSTPERSON_H_ */
