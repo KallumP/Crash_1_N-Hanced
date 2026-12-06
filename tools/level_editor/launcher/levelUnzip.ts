@@ -1,16 +1,12 @@
 // a level downloaded from mod.io, unzipped into level_src/: the zip holds the
-// level's folder (doc/custom_levels.md), which keeps a note of the mod it's from
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+// level's folder (doc/custom_levels.md), which keeps a note of the mod and file
+// it's from
+import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { isBootableName } from "../server/settings";
 import type { Answer } from "../scripts/answer";
 import { isPlainName, tryUnzip, zippedFiles } from "./zipEntries";
-
-// the file in a downloaded level's folder noting the mod.io level it's from
-const MODIO_NOTE = ".modio.json";
-interface ModioNote {
-  modId: number;
-}
+import { readModioNote, writeModioNote, type ModioNote } from "./modioNote";
 
 // the one folder all the files are in, or null if they aren't in one
 function levelFolderName(files: [string[], Uint8Array][]): string | null {
@@ -25,20 +21,6 @@ function levelFolderName(files: [string[], Uint8Array][]): string | null {
 function levelFiles(files: [string[], Uint8Array][]): Map<string, Uint8Array> {
   const direct = files.filter(([parts]) => parts.length === 2 && isPlainName(parts[1]));
   return new Map(direct.map(([parts, data]) => [parts[1], data]));
-}
-
-// the mod.io level folder was downloaded from, or null if it wasn't (or its note
-// can't be read)
-function downloadedFrom(folder: string): number | null {
-  const note = join(folder, MODIO_NOTE);
-  if (!existsSync(note)) {
-    return null;
-  }
-  try {
-    return (JSON.parse(readFileSync(note, "utf8")) as Partial<ModioNote>).modId ?? null;
-  } catch {
-    return null;
-  }
 }
 
 function folderNameProblem(name: string): string | null {
@@ -58,7 +40,7 @@ function missingMapProblem(name: string, files: Map<string, Uint8Array>): string
 // a level of the player's own, or another mod.io level's, already in level_src/<name>
 function existingFolderProblem(root: string, name: string, modId: number): string | null {
   const folder = join(root, name);
-  if (existsSync(folder) && downloadedFrom(folder) !== modId) {
+  if (existsSync(folder) && readModioNote(folder)?.modId !== modId) {
     return `There's already a level called ${name}: rename its folder in level_src first.`;
   }
   return null;
@@ -79,24 +61,32 @@ function unzipProblem(
 function writeLevel(
   folder: string,
   files: Map<string, Uint8Array>,
-  modId: number,
+  note: ModioNote,
 ): void {
   rmSync(folder, { recursive: true, force: true });
   mkdirSync(folder, { recursive: true });
   for (const [file, data] of files) {
     writeFileSync(join(folder, file), data);
   }
-  const note: ModioNote = { modId };
-  writeFileSync(join(folder, MODIO_NOTE), JSON.stringify(note));
+  writeModioNote(folder, note);
 }
 
-// unzips zip, downloaded from the mod.io level modId, into level_src/ (root),
-// noting where it's from, and replacing it if it was downloaded from there before;
-// its folder's name
+// a copy renamed by the player, or under the folder name the maker used before
+function removeOtherCopies(root: string, name: string, modId: number): void {
+  for (const other of readdirSync(root)) {
+    const folder = join(root, other);
+    if (other !== name && readModioNote(folder)?.modId === modId) {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  }
+}
+
+// unzips zip into level_src/ (root) with note in its folder, replacing any
+// folder downloaded from the same mod.io level; its folder's name
 export function unzipLevel(
   root: string,
   zip: Uint8Array,
-  modId: number,
+  note: ModioNote,
 ): Answer<{ name: string }> {
   const unzippedFiles = tryUnzip(zip);
   if (!unzippedFiles) {
@@ -108,10 +98,11 @@ export function unzipLevel(
     return { problem: "The zip doesn't hold one level's folder." };
   }
   const files = levelFiles(entries);
-  const problem = unzipProblem(root, name, files, modId);
+  const problem = unzipProblem(root, name, files, note.modId);
   if (problem) {
     return { problem };
   }
-  writeLevel(join(root, name), files, modId);
+  writeLevel(join(root, name), files, note);
+  removeOtherCopies(root, name, note.modId);
   return { name };
 }

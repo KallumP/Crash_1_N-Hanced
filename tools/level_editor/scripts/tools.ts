@@ -12,6 +12,7 @@ import { downloadFile } from "../launcher/download";
 import { fetchOnlineLevel } from "./modio";
 import { forgetSignIn, nowInSeconds, signedInToken } from "./savedSignIn";
 import { listOnlineLevelsCommand } from "../launcher/onlineLevels";
+import { checkLevelUpdatesCommand } from "../launcher/levelUpdates";
 import { checkUpdate } from "../launcher/updateCheck";
 import { emailSignInCodeCommand, signInWithCodeCommand } from "../launcher/signIn";
 
@@ -20,6 +21,7 @@ export type ToolsCommand =
   | { kind: "editor" }
   | { kind: "check-update"; version: string }
   | { kind: "list-online-levels"; name: string }
+  | { kind: "check-level-updates" }
   | { kind: "download-level"; modId: number }
   | { kind: "download-release"; version: string }
   | { kind: "sign-in-email"; email: string }
@@ -30,6 +32,7 @@ export const USAGE = `usage: c1x_tools build-level <level>
        c1x_tools editor
        c1x_tools check-update <version>
        c1x_tools list-online-levels [name]
+       c1x_tools check-level-updates
        c1x_tools download-level <id>
        c1x_tools download-release <version>
        c1x_tools sign-in-email <email>
@@ -47,6 +50,9 @@ export const USAGE = `usage: c1x_tools build-level <level>
   list-online-levels
                lists the 10 most downloaded levels shared on mod.io, or those
                with name in theirs, one a line: its id, author and name
+  check-level-updates
+               lists the levels in level_src downloaded from mod.io that have
+               a newer file there, one a line: its folder and id
   download-level
                downloads the level with that id from mod.io into level_src,
                then builds it
@@ -62,36 +68,6 @@ export const USAGE = `usage: c1x_tools build-level <level>
 
 const MOD_ID = /^[1-9]\d*$/; // a mod's id on mod.io
 const EDITOR_PORT = 5173; // vite's, as npm run dev has it
-
-// what the command line asks for
-export function toolsCommand(args: string[]): ToolsCommand {
-  const [command, ...rest] = args;
-  if (command === "build-level" && rest.length === 1) {
-    return { kind: "build-level", level: rest[0] };
-  }
-  if (command === "editor" && rest.length === 0) {
-    return { kind: "editor" };
-  }
-  if (command === "check-update" && rest.length === 1) {
-    return { kind: "check-update", version: rest[0] };
-  }
-  if (command === "list-online-levels") {
-    return { kind: "list-online-levels", name: rest.join(" ") };
-  }
-  if (command === "download-release" && rest.length === 1) {
-    return { kind: "download-release", version: rest[0] };
-  }
-  if (command === "sign-in-email" && rest.length === 1) {
-    return { kind: "sign-in-email", email: rest[0] };
-  }
-  if (command === "sign-in-code" && rest.length === 1) {
-    return { kind: "sign-in-code", code: rest[0] };
-  }
-  if (command === "download-level" && rest.length === 1 && MOD_ID.test(rest[0])) {
-    return { kind: "download-level", modId: Number(rest[0]) };
-  }
-  return { kind: "usage" };
-}
 
 // builds a level; whether it did
 function runBuildLevel(repo: string, level: string): boolean {
@@ -130,6 +106,7 @@ export type ToolsHandlers = {
   editor: () => Promise<boolean>;
   checkUpdate: (version: string) => Promise<number>;
   listOnlineLevels: (name: string) => Promise<number>;
+  checkLevelUpdates: () => Promise<number>;
   downloadLevel: (modId: number) => Promise<number>;
   downloadRelease: (version: string) => Promise<number>;
   signInEmail: (email: string) => Promise<number>;
@@ -143,6 +120,8 @@ export function toolsHandlers(repo: string): ToolsHandlers {
     editor: () => runEditor(repo),
     checkUpdate: (version) => checkUpdate(version, console.log),
     listOnlineLevels: (name) => listOnlineLevelsCommand(name, console.log),
+    checkLevelUpdates: () =>
+      checkLevelUpdatesCommand(repoFolders(repo).sourcesDir, console.log),
     downloadLevel: (modId) => runDownloadLevel(repo, modId),
     downloadRelease: (version) => downloadReleaseCommand(repo, version, console.log),
     signInEmail: (email) => emailSignInCodeCommand(email, console.log),
@@ -150,33 +129,106 @@ export function toolsHandlers(repo: string): ToolsHandlers {
   };
 }
 
+type ExitCode = number | Promise<number>;
+
+interface CommandEntry {
+  parse: (args: string[]) => ToolsCommand | null;
+  // runs what args ask for with handlers, or nothing if they don't ask for the command
+  run: (args: string[], handlers: ToolsHandlers) => ExitCode | undefined;
+}
+
+// a command: how its arguments are read, and what's run for it once they are
+function entry<C extends ToolsCommand>(
+  parse: (args: string[]) => C | null,
+  runCommand: (command: C, handlers: ToolsHandlers) => ExitCode,
+): CommandEntry {
+  const run = (args: string[], handlers: ToolsHandlers) => {
+    const command = parse(args);
+    if (!command) {
+      return undefined;
+    }
+    return runCommand(command, handlers);
+  };
+  return { parse, run };
+}
+
+function noArguments<C extends ToolsCommand>(command: C) {
+  return (args: string[]): C | null => {
+    if (args.length !== 0) {
+      return null;
+    }
+    return command;
+  };
+}
+
+function oneArgument<C extends ToolsCommand>(toCommand: (argument: string) => C | null) {
+  return (args: string[]): C | null => {
+    if (args.length !== 1) {
+      return null;
+    }
+    return toCommand(args[0]);
+  };
+}
+
+function downloadLevelOf(id: string): ToolsCommand & { kind: "download-level" } | null {
+  if (!MOD_ID.test(id)) {
+    return null;
+  }
+  return { kind: "download-level", modId: Number(id) };
+}
+
+const COMMANDS = new Map<string, CommandEntry>([
+  ["build-level", entry(
+    oneArgument((level) => ({ kind: "build-level", level })),
+    ({ level }, handlers) => Number(!handlers.buildLevel(level)),
+  )],
+  ["editor", entry(
+    noArguments({ kind: "editor" }),
+    async (_command, handlers) => Number(!(await handlers.editor())),
+  )],
+  ["check-update", entry(
+    oneArgument((version) => ({ kind: "check-update", version })),
+    ({ version }, handlers) => handlers.checkUpdate(version),
+  )],
+  ["list-online-levels", entry(
+    (args) => ({ kind: "list-online-levels", name: args.join(" ") }),
+    ({ name }, handlers) => handlers.listOnlineLevels(name),
+  )],
+  ["check-level-updates", entry(
+    noArguments({ kind: "check-level-updates" }),
+    (_command, handlers) => handlers.checkLevelUpdates(),
+  )],
+  ["download-level", entry(
+    oneArgument(downloadLevelOf),
+    ({ modId }, handlers) => handlers.downloadLevel(modId),
+  )],
+  ["download-release", entry(
+    oneArgument((version) => ({ kind: "download-release", version })),
+    ({ version }, handlers) => handlers.downloadRelease(version),
+  )],
+  ["sign-in-email", entry(
+    oneArgument((email) => ({ kind: "sign-in-email", email })),
+    ({ email }, handlers) => handlers.signInEmail(email),
+  )],
+  ["sign-in-code", entry(
+    oneArgument((code) => ({ kind: "sign-in-code", code })),
+    ({ code }, handlers) => handlers.signInCode(code),
+  )],
+]);
+
+// what the command line asks for
+export function toolsCommand(args: string[]): ToolsCommand {
+  const [name, ...rest] = args;
+  return COMMANDS.get(name)?.parse(rest) ?? { kind: "usage" };
+}
+
 // runs what the command line asks for with handlers; its exit code
 export async function runTools(args: string[], handlers: ToolsHandlers): Promise<number> {
-  const command = toolsCommand(args);
-  if (command.kind === "build-level") {
-    return Number(!handlers.buildLevel(command.level));
+  const [name, ...rest] = args;
+  const exitCode = await COMMANDS.get(name)?.run(rest, handlers);
+  if (exitCode === undefined) {
+    console.log(USAGE);
+    return 1;
   }
-  if (command.kind === "editor") {
-    return Number(!(await handlers.editor()));
-  }
-  if (command.kind === "check-update") {
-    return handlers.checkUpdate(command.version);
-  }
-  if (command.kind === "list-online-levels") {
-    return handlers.listOnlineLevels(command.name);
-  }
-  if (command.kind === "download-release") {
-    return handlers.downloadRelease(command.version);
-  }
-  if (command.kind === "download-level") {
-    return handlers.downloadLevel(command.modId);
-  }
-  if (command.kind === "sign-in-email") {
-    return handlers.signInEmail(command.email);
-  }
-  if (command.kind === "sign-in-code") {
-    return handlers.signInCode(command.code);
-  }
-  console.log(USAGE);
-  return 1;
+  return exitCode;
 }

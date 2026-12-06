@@ -56,7 +56,7 @@ async function downloadedLevel(
   if (isProblem(zip)) {
     return zip;
   }
-  const unzipped = unzipLevel(root, zip, modId);
+  const unzipped = unzipLevel(root, zip, { modId, fileId: level.fileId });
   if (isProblem(unzipped)) {
     return unzipped;
   }

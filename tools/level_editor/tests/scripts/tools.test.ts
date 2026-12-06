@@ -28,6 +28,11 @@ describe("the tools exe's commands", () => {
     });
   });
 
+  test("check-level-updates says which downloaded levels have a newer file", () => {
+    const command = toolsCommand(["check-level-updates"]);
+    expect(command).toEqual({ kind: "check-level-updates" });
+  });
+
   test("download-level <id> downloads a level from mod.io", () => {
     expect(toolsCommand(["download-level", "17302"])).toEqual({
       kind: "download-level",
@@ -72,6 +77,7 @@ describe("the tools exe's commands", () => {
     [["download-release"]],
     [["sign-in-email"]],
     [["sign-in-code"]],
+    [["check-level-updates", "tide"]],
     [["play"]],
   ])("anything else says how to use it: %j", (args) => {
     expect(toolsCommand(args)).toEqual({ kind: "usage" });
@@ -87,6 +93,7 @@ function standInHandlers(): ToolsHandlers {
     editor: vi.fn(async () => true),
     checkUpdate: vi.fn(async () => EXIT_CODE),
     listOnlineLevels: vi.fn(async () => EXIT_CODE),
+    checkLevelUpdates: vi.fn(async () => EXIT_CODE),
     downloadLevel: vi.fn(async () => EXIT_CODE),
     downloadRelease: vi.fn(async () => EXIT_CODE),
     signInEmail: vi.fn(async () => EXIT_CODE),
@@ -105,6 +112,12 @@ describe("the launcher's commands reach their own handlers", () => {
     const handlers = standInHandlers();
     expect(await runTools(["list-online-levels", "tide"], handlers)).toBe(EXIT_CODE);
     expect(handlers.listOnlineLevels).toHaveBeenCalledWith("tide");
+  });
+
+  test("check-level-updates", async () => {
+    const handlers = standInHandlers();
+    expect(await runTools(["check-level-updates"], handlers)).toBe(EXIT_CODE);
+    expect(handlers.checkLevelUpdates).toHaveBeenCalled();
   });
 
   test("download-level", async () => {

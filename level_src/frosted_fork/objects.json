@@ -54,7 +54,6 @@
   {"kind": "box", "type": "basic", "at": [-3.179, 31.03, -2.97], "raise": 1.757},
   {"kind": "box", "type": "basic", "at": [3.429, 26.628, -0.2], "raise": -0.943},
   {"kind": "box", "type": "basic", "at": [3.429, 19.777, -0.2], "raise": -0.943},
-  {"kind": "box", "type": "basic", "at": [5.086, 23.047, -0.2], "raise": -0.943},
   {"kind": "box", "type": "life", "at": [-3.827, 57.573, 1.5]},
   {"kind": "box", "type": "life", "at": [0.04, 51.317, 1.067]},
   {"kind": "box", "type": "basic", "at": [-2.418, 83.188, -1.2], "raise": 1.331},

@@ -7,8 +7,10 @@ import {
   addLevelMod,
   findOwnLevelMod,
   listOnlineLevels,
+  listOnlineLevelsById,
   fetchOnlineLevel,
   MODIO_GAME,
+  MODIO_PAGE_MAX,
   LEVELS_WITH_NAME,
   TOP_LEVELS,
   emailSignInCode,
@@ -244,7 +246,7 @@ const LEVEL_ANSWER = {
   name: "Tide Ruins",
   metadata_blob: "1_tide_ruins",
   submitted_by: { username: "kallum" },
-  modfile: { download: { binary_url: "https://mod.io/files/tide.zip" } },
+  modfile: { id: 52001, download: { binary_url: "https://mod.io/files/tide.zip" } },
 };
 
 describe("listing the levels on mod.io", () => {
@@ -279,7 +281,7 @@ describe("listing the levels on mod.io", () => {
     });
   });
 
-  test("is each level's id, name and author", async () => {
+  test("is each level's id, name, author and file", async () => {
     const { fetchUrl } = standInFetch({ data: [LEVEL_ANSWER] });
     expect(await listOnlineLevels("", fetchUrl)).toEqual([
       {
@@ -287,6 +289,7 @@ describe("listing the levels on mod.io", () => {
         name: "Tide Ruins",
         author: "kallum",
         fileUrl: "https://mod.io/files/tide.zip",
+        fileId: 52001,
       },
     ]);
   });
@@ -294,6 +297,42 @@ describe("listing the levels on mod.io", () => {
   test("leaves out a level with no file yet", async () => {
     const { fetchUrl } = standInFetch({ data: [{ ...LEVEL_ANSWER, modfile: null }] });
     expect(await listOnlineLevels("", fetchUrl)).toEqual([]);
+  });
+});
+
+describe("the levels on mod.io with the ids given", () => {
+  test("asks for the game's mods with those ids, with the game's api key", async () => {
+    const { fetchUrl, requests } = standInFetch({ data: [LEVEL_ANSWER] });
+    await listOnlineLevelsById([17302, 17400], fetchUrl);
+    const url = new URL(requests[0].url);
+    expect(`${url.origin}${url.pathname}`).toBe(
+      `${MODIO_GAME.apiUrl}/games/${MODIO_GAME.gameId}/mods`,
+    );
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      api_key: MODIO_GAME.apiKey,
+      "id-in": "17302,17400",
+      _limit: String(MODIO_PAGE_MAX),
+    });
+  });
+
+  test("asks for a page of them at a time, as mod.io answers no more", async () => {
+    const ids = Array.from({ length: MODIO_PAGE_MAX + 1 }, (_, i) => i + 1);
+    const { fetchUrl, requests } = standInFetch({ data: [] });
+    await listOnlineLevelsById(ids, fetchUrl);
+    const idIn = (url: string) => new URL(url).searchParams.get("id-in");
+    const asked = requests.map((request) => idIn(request.url));
+    expect(asked.map((idIn) => idIn?.split(",").length)).toEqual([MODIO_PAGE_MAX, 1]);
+  });
+
+  test("is the levels of every page", async () => {
+    const ids = Array.from({ length: MODIO_PAGE_MAX + 1 }, (_, i) => i + 1);
+    const { fetchUrl } = standInFetch({ data: [LEVEL_ANSWER] });
+    expect(await listOnlineLevelsById(ids, fetchUrl)).toHaveLength(2);
+  });
+
+  test("says why mod.io wouldn't answer", async () => {
+    const { fetchUrl } = standInFetch({ error: { message: "Down." } }, 503);
+    expect(await listOnlineLevelsById([17302], fetchUrl)).toHaveProperty("problem");
   });
 });
 
@@ -315,6 +354,7 @@ describe("a level on mod.io, by its id", () => {
       name: "Tide Ruins",
       author: "kallum",
       fileUrl: "https://mod.io/files/tide.zip",
+      fileId: 52001,
     });
   });
 

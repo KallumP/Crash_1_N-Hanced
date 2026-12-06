@@ -204,13 +204,14 @@ export interface OnlineLevel {
   name: string;
   author: string;
   fileUrl: string; // its newest zip
+  fileId: number; // its newest zip's id, which changes when a new one is uploaded
 }
 
 type OnlineModAnswer = {
   id: number;
   name: string;
   submitted_by: { username: string };
-  modfile: { download: { binary_url: string } } | null;
+  modfile: { id: number; download: { binary_url: string } } | null;
 };
 
 // the level a mod is, or null if it has no file to download yet
@@ -223,6 +224,7 @@ function onlineLevelOf(mod: OnlineModAnswer): OnlineLevel | null {
     name: mod.name,
     author: mod.submitted_by.username,
     fileUrl: mod.modfile.download.binary_url,
+    fileId: mod.modfile.id,
   };
 }
 
@@ -233,6 +235,23 @@ const publicUrl = (path: string, query: Record<string, string> = {}) =>
 // ONLINE_LEVELS_MAX for as many as it keeps, and a test checks they're the same
 export const TOP_LEVELS = 10;
 export const LEVELS_WITH_NAME = 100;
+export const MODIO_PAGE_MAX = 100; // the most mods mod.io lists in one answer
+
+// the levels with a file to download among the game's mods query picks
+async function levelsWhere(
+  query: Record<string, string>,
+  fetchUrl: Fetch,
+): Promise<Answer<OnlineLevel[]>> {
+  const url = publicUrl("/mods", query);
+  const answer = await askModio<{ data: OnlineModAnswer[] }>(fetchUrl, url, {
+    headers: JSON_ACCEPTED,
+  });
+  if (isProblem(answer)) {
+    return answer;
+  }
+  const levels = answer.data.map(onlineLevelOf);
+  return levels.filter((level): level is OnlineLevel => level !== null);
+}
 
 function levelListQuery(name: string): Record<string, string> {
   const sort = { _sort: "-downloads_total" };
@@ -248,15 +267,29 @@ export async function listOnlineLevels(
   name: string,
   fetchUrl: Fetch = fetch,
 ): Promise<Answer<OnlineLevel[]>> {
-  const url = publicUrl("/mods", levelListQuery(name));
-  const answer = await askModio<{ data: OnlineModAnswer[] }>(fetchUrl, url, {
-    headers: JSON_ACCEPTED,
-  });
-  if (isProblem(answer)) {
-    return answer;
+  return levelsWhere(levelListQuery(name), fetchUrl);
+}
+
+const idsQuery = (ids: number[]) => ({
+  "id-in": ids.join(","),
+  _limit: String(MODIO_PAGE_MAX),
+});
+
+// the levels with a file to download among the mods with those ids
+export async function listOnlineLevelsById(
+  ids: number[],
+  fetchUrl: Fetch = fetch,
+): Promise<Answer<OnlineLevel[]>> {
+  const levels: OnlineLevel[] = [];
+  for (let start = 0; start < ids.length; start += MODIO_PAGE_MAX) {
+    const pageOfIds = ids.slice(start, start + MODIO_PAGE_MAX);
+    const page = await levelsWhere(idsQuery(pageOfIds), fetchUrl);
+    if (isProblem(page)) {
+      return page;
+    }
+    levels.push(...page);
   }
-  const levels = answer.data.map(onlineLevelOf);
-  return levels.filter((level): level is OnlineLevel => level !== null);
+  return levels;
 }
 
 export async function fetchOnlineLevel(

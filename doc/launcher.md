@@ -23,7 +23,10 @@ Everything else is quick to set up again in the launcher.
 
 If you're offline, or the update server doesn't answer, it can't check, so the update button won't show. It checks again the next time the launcher opens.
 
-Besides this check, the launcher only goes online for mod.io's levels, when you open the Levels tab, search or download one, and when you install a release.
+Besides this check, the launcher only goes online:
+
+- for online levels: when you open the Levels tab, to list them and check your downloaded levels for newer versions, when you click **Check again**, and when you search for or download one
+- when you install a release
 
 ## Game
 
@@ -68,7 +71,8 @@ The Levels tab lists the custom levels (see [Custom levels](custom_levels.md)). 
 Beside each level is whether it's built. It says `out of date` when a file in its source folder was saved after it was built (its `.blend` doesn't count: export the `.obj` again).
 
 - **Build** builds that level, showing how it went below. Once it's built, it's the **Custom level**. Only one level builds at a time.
-- **Check again** looks for level sources added, and ones saved, since the launcher opened.
+- **Update** appears beside a downloaded level when its maker has uploaded a newer version. It downloads that version and builds it. Any changes you made to the level are lost.
+- **Check again** looks for level sources added, and ones saved, since the launcher opened, and for newer versions of downloaded levels.
 - **Open levels folder** opens the folder the levels are in, to drop a level into.
 
 **Online levels** lists the 10 most downloaded levels players have shared (see [Sharing levels](custom_levels.md#sharing-levels)) when you open the tab. Type part of a name in the box and click **Find levels** to list the levels with that in their name. **Download** adds a level and builds it. If a download asks you to sign in, enter your email and click **Send code**, then enter the code you're emailed and click **Sign in**: the level downloads once you're signed in.

@@ -23,6 +23,7 @@ const TIDE_RUINS: OnlineLevel = {
   name: "Tide Ruins",
   author: "kallum",
   fileUrl: "https://mod.io/files/tide.zip",
+  fileId: 52001,
 };
 const ZIP = zipSync({ "1_tide_ruins/tide_ruins.obj": strToU8("o Floor\n") });
 
@@ -94,10 +95,10 @@ describe("downloading a level", () => {
     expect(asked.headers).toEqual([{}]);
   });
 
-  test("notes which mod.io level it is", async () => {
+  test("notes which mod.io level and file it is", async () => {
     await download(standInCalls().calls);
     const note = readFileSync(join(root, "1_tide_ruins", ".modio.json"), "utf8");
-    expect(JSON.parse(note)).toEqual({ modId: 17302 });
+    expect(JSON.parse(note)).toEqual({ modId: 17302, fileId: 52001 });
   });
 
   test("builds it, saying so", async () => {

@@ -10,6 +10,10 @@
 /* how many digits text starts with */
 extern size_t DigitCount(const char *text);
 
+/* the id text starts with, and its digit count in *digits; 0 if it doesn't
+   start with one, or it has more than 9 digits, which could be too big for an int */
+extern int ReadId(const char *text, size_t *digits);
+
 /* how many characters text has before its line ends, or it does */
 extern size_t LineLength(const char *text);
 
