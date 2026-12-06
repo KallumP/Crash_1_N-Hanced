@@ -120,18 +120,22 @@ describe("a level that can't be downloaded", () => {
   });
 
   test("says why its file didn't download", async () => {
-    const { calls } = standInCalls({ zip: { problem: "the download answered 404" } });
+    const failed = { problem: "the download answered 500", status: 500 };
+    const { calls } = standInCalls({ zip: failed });
     expect(await download(calls)).toEqual({
       exitCode: 1,
-      said: ["couldn't download level 17302: the download answered 404"],
+      said: ["couldn't download level 17302: the download answered 500"],
     });
   });
 
-  test("asks the player to sign in when its file is refused and they haven't", async () => {
-    const refused = { problem: "the download answered 404", status: 404 };
-    const { calls } = standInCalls({ zip: refused });
-    expect(await download(calls)).toEqual({ exitCode: 1, said: [SIGN_IN_TO_DOWNLOAD] });
-  });
+  test.each([401, 403, 404])(
+    "asks the player to sign in when its file is refused (%i) and they haven't",
+    async (status) => {
+      const refused = { problem: `the download answered ${status}`, status };
+      const { calls } = standInCalls({ zip: refused });
+      expect(await download(calls)).toEqual({ exitCode: 1, said: [SIGN_IN_TO_DOWNLOAD] });
+    },
+  );
 
   test("says why its file was refused when the player has signed in", async () => {
     const refused = { problem: "the download answered 404", status: 404 };
