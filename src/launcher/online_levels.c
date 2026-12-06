@@ -13,6 +13,10 @@
 /* what the tools say before each level's line. onlineLevels.ts has the same
    text, and one of its tests checks the two are the same */
 #define ONLINE_LEVEL "online level: "
+/* what the tools say at the start of a line once a level is downloaded, before it's
+   built. levelDownload.ts has the same text, and one of its tests checks the two
+   are the same */
+#define DOWNLOADED "downloaded "
 
 int IsSearchCharacter(int c) {
   if (c < 0 || c > 127) { return 0; } /* isalnum is only defined for a byte */
@@ -105,4 +109,9 @@ void FindOnlineLevels(const char *output, online_levels *levels) {
     line += SDL_strlen(ONLINE_LEVEL);
     ReadLevelLine(line, levels);
   }
+}
+
+int DidLevelDownload(const char *output) {
+  return SDL_strncmp(output, DOWNLOADED, SDL_strlen(DOWNLOADED)) == 0
+    || SDL_strstr(output, "\n" DOWNLOADED) != 0;
 }

@@ -16,6 +16,11 @@ export interface DownloadCalls {
   buildLevel: (name: string) => boolean; // whether it built
 }
 
+// what's said before a level's name once it's downloaded, before it's built, for the
+// launcher to tell a level that didn't build from one that didn't download.
+// online_levels.c has the same text, and a test checks the two are the same
+export const DOWNLOADED_PREFIX = "downloaded ";
+
 // what the tools say when a level's file is refused to a player who hasn't signed
 // in, for the launcher to ask them to
 export const SIGN_IN_TO_DOWNLOAD = "sign in to mod.io to download this level";
@@ -85,7 +90,7 @@ export async function downloadLevelCommand(
     say(downloadProblemLine(modId, downloaded, token));
     return 1;
   }
-  say(`downloaded ${downloaded.name} into level_src/${downloaded.folder}`);
+  say(`${DOWNLOADED_PREFIX}${downloaded.name} into level_src/${downloaded.folder}`);
   if (!calls.buildLevel(downloaded.folder)) {
     return 1;
   }

@@ -170,8 +170,11 @@ static void DrawLevelDownloadStatus(const char *repo) {
   }
   if (IsBackgroundCommandRunning(&level_download)) {
     igText("Downloading %s...", download_name);
+  } else if (DidLevelDownload(level_download.output)) {
+    igTextColored(PROBLEM_COLOUR, "%s downloaded, but didn't build; the output says why.",
+      download_name);
   } else {
-    igTextColored(PROBLEM_COLOUR, "%s didn't download and build; the output says why.",
+    igTextColored(PROBLEM_COLOUR, "%s didn't download; the output says why.",
       download_name);
   }
   DrawCommandOutput("download_output", &level_download);
