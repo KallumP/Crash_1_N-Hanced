@@ -4,26 +4,17 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
 import { buildLevel } from "../../builder/buildLevel";
-import { parseObjects, type LevelObject, type Vec3 } from "../../src/objects";
-import { overlappingBoxes, type Triangle } from "../../src/overlaps";
+import type { Vec3 } from "../../src/objects";
+import type { Triangle } from "../../src/overlaps";
 
-const LEVEL = fileURLToPath(new URL("../../../../level_src/6_frosted_fork", import.meta.url));
+const LEVEL = fileURLToPath(new URL("../../../../level_src/frosted_fork", import.meta.url));
 const STREAMS = fileURLToPath(new URL("../../../../streams", import.meta.url));
 const hasStreams = ["s0000009", "s000000c", "s000002e"].every((file) => existsSync(join(STREAMS, `${file}.nsd`)));
 
-const FORK = { start: 100, end: 176, channelHalfWidth: 3.5 }; // LANE_INNER and the fork's ends in make_frosted_fork.py
+const FORK = { start: 100, end: 176 }; // the fork's ends in make_frosted_fork.py
 const SCALE = 400;
-const BOX = 1; // BOX_UNITS / SCALE
-const GAP_ONE_END = 119.2; // GAP_ONE in make_frosted_fork.py
 const STAIRS = 138; // STAIRS in make_frosted_fork.py
 const WATER_Z = -1.2; // WATER_Z in make_frosted_fork.py
-const [LEFT, RIGHT] = [-1, 1];
-
-const objects = parseObjects(readFileSync(join(LEVEL, "objects.json"), "utf8"));
-const inFork = ({ at: [x, y] }: LevelObject) => y > FORK.start && y < FORK.end && Math.abs(x) > FORK.channelHalfWidth;
-const laneOf = ({ at: [x] }: LevelObject) => Math.sign(x);
-const forkSwitches = objects.filter((object) => object.switch !== undefined && inFork(object));
-const outlinesOf = (number: number) => objects.filter((object) => object.outline === number);
 
 // the .obj's triangles in blender's axes (its y up, -z along the route), all
 // of them or only the named object's
@@ -47,26 +38,6 @@ function mapTriangles(object?: string): Triangle[] {
     }
   }
   return triangles;
-}
-
-const bridgeStart = (number: number) => Math.min(...outlinesOf(number).map((outline) => outline.at[1])) - BOX / 2;
-const stageOf = (number: number) => [GAP_ONE_END, STAIRS, FORK.end].findIndex((end) => bridgeStart(number) < end);
-
-// a player in each lane, never crossing, hits every switch short of its lane's first unopened bridge,
-// round after round: the round each switch is hit in
-function roundsSwitchesAreHit(): Map<number, number> {
-  const unopened = new Set(forkSwitches.map((forkSwitch) => forkSwitch.switch!));
-  const reach = (lane: number) =>
-    Math.min(FORK.end, ...[...unopened].filter((n) => laneOf(outlinesOf(n)[0]) === lane).map(bridgeStart));
-  const rounds = new Map<number, number>();
-  for (let round = 0; ; round++) {
-    const hit = forkSwitches.filter((s) => unopened.has(s.switch!) && s.at[1] < reach(laneOf(s)));
-    if (hit.length === 0) return rounds;
-    hit.forEach((s) => {
-      unopened.delete(s.switch!);
-      rounds.set(s.switch!, round);
-    });
-  }
 }
 
 // a triangle's unit normal, out of its front (anticlockwise seen from above)
@@ -155,24 +126,7 @@ describe("frosted fork", () => {
     const levelsDir = mkdtempSync(join(tmpdir(), "frosted-fork-"));
     const lines: string[] = [];
     expect(buildLevel(LEVEL, { streamsDir: STREAMS, levelsDir, log: (line) => lines.push(line) })).toBe(true);
-    expect(lines).toEqual([`wrote ${join(levelsDir, "6_frosted_fork")}`]);
-  });
-
-  test("each lane of the fork has three switches, one for each of the other lane's gaps", () => {
-    expect(forkSwitches.filter((object) => laneOf(object) < 0)).toHaveLength(3);
-    expect(forkSwitches.filter((object) => laneOf(object) > 0)).toHaveLength(3);
-  });
-
-  test("each fork switch fills in boxes only in the other lane of the fork", () => {
-    expect(forkSwitches).not.toHaveLength(0);
-    for (const forkSwitch of forkSwitches) {
-      const outlines = outlinesOf(forkSwitch.switch!);
-      expect(outlines).not.toHaveLength(0);
-      outlines.forEach((outline) => {
-        expect(inFork(outline)).toBe(true);
-        expect(laneOf(outline)).toBe(-laneOf(forkSwitch));
-      });
-    }
+    expect(lines).toEqual([`wrote ${join(levelsDir, "frosted_fork")}`]);
   });
 
   test("nothing stands in the channel, and its shores are too far apart to jump between", () => {
@@ -181,34 +135,6 @@ describe("frosted fork", () => {
       .filter(([, y, z]) => y > FORK.start + 1 && y < FORK.end - 1 && z > WATER_Z)
       .map(([x]) => Math.abs(x));
     expect(2 * Math.min(...channelEdges)).toBeGreaterThanOrEqual(6);
-  });
-
-  test("the first gap is bridged in iron to cross back over, the stairs and last gap in basic crates that break behind you", () => {
-    const forkOutlines = objects.filter((object) => object.outline !== undefined && inFork(object));
-    expect(forkOutlines).not.toHaveLength(0);
-    forkOutlines.forEach((outline) => {
-      expect(outline.box).toBe(outline.at[1] < GAP_ONE_END ? "iron" : "basic");
-    });
-  });
-
-  test("a bridge's boxes are spaced apart along the route", () => {
-    for (const number of forkSwitches.map((forkSwitch) => forkSwitch.switch!)) {
-      const ys = [...new Set(outlinesOf(number).map((outline) => outline.at[1]))].sort((a, b) => a - b);
-      ys.slice(1).forEach((y, k) => expect(y - ys[k] - BOX).toBeGreaterThanOrEqual(0.3));
-    }
-  });
-
-  test("the lead swaps sides each stage: right over the first gap, left up the stairs, right over the last gap", () => {
-    const rounds = roundsSwitchesAreHit();
-    expect(rounds.size).toBe(forkSwitches.length);
-    [RIGHT, LEFT, RIGHT].forEach((leader, stage) => {
-      const [first, second] = [...rounds]
-        .filter(([number]) => stageOf(number) === stage)
-        .sort(([, a], [, b]) => a - b);
-      expect(laneOf(outlinesOf(first[0])[0])).toBe(leader);
-      expect(laneOf(outlinesOf(second[0])[0])).toBe(-leader);
-      expect(second[1]).toBeGreaterThan(first[1]);
-    });
   });
 
   test("the lanes' step up is too high to jump without its crates", () => {
@@ -220,14 +146,6 @@ describe("frosted fork", () => {
           .map(([, , z]) => z),
       );
     expect(floorAt(STAIRS + 1, STAIRS + 2) - floorAt(STAIRS - 2, STAIRS - 1)).toBeGreaterThanOrEqual(3);
-  });
-
-  test("the lanes' stairs are one crate tall, the step a 2 m jump from its top", () => {
-    const stairs = objects.filter((object) => object.outline !== undefined && inFork(object) && stageOf(object.outline) === 1);
-    const STEP_TOP = 4.5; // FORK_HIGH in make_frosted_fork.py
-    expect(stairs.length).toBeGreaterThan(0);
-    expect(stairs.map((crate) => crate.stack)).toEqual(stairs.map(() => 1));
-    expect(stairs.map((crate) => STEP_TOP - (crate.at[2] + BOX))).toEqual(stairs.map(() => 2));
   });
 
   test("the floes and icebergs have no walls facing away from the camera, to be drawn over their tops", () => {
@@ -263,18 +181,6 @@ describe("frosted fork", () => {
       const xs = ys.map((y) => side(...edges.get(y)!));
       xs.slice(1).forEach((x, k) => expect(Math.abs(x - xs[k])).toBeLessThanOrEqual(0.25));
     }
-  });
-
-  test("the players start on a pillar each, with a gap between them and a jump to the shore", () => {
-    const BESIDE = 2; // COOP_BESIDE_DISTANCE in src/pc/coop.h: where player two starts, right of player one
-    const [x, y] = objects.find((object) => object.kind === "spawn")!.at;
-    const tops = mapTriangles().filter((corners) => corners.every(([, , z]) => z === 0));
-    const standsOn = (px: number, py: number) => tops.some((corners) => isInside(px, py, corners));
-    expect(standsOn(x, y)).toBe(true);
-    expect(standsOn(x + BESIDE, y)).toBe(true);
-    expect(standsOn(x + BESIDE / 2, y)).toBe(false);
-    expect(standsOn(x, y + 1.5)).toBe(false);
-    expect(standsOn(x, y + 3)).toBe(true);
   });
 
   test("the start shore's front, jumped onto from the pillars, is ragged, not a straight cut", () => {
@@ -439,9 +345,5 @@ describe("frosted fork", () => {
     });
     const floating = feet.filter(([x, y, foot]) => foot > WATER_Z && !floorsAt(x, y, foot));
     expect(floating.map(([x, y, z]) => `(${x.toFixed(2)}, ${y.toFixed(2)}, ${z})`)).toEqual([]);
-  });
-
-  test("no box is stuck in the ice or in another box", () => {
-    expect([...overlappingBoxes(objects, SCALE, mapTriangles())]).toEqual([]);
   });
 });

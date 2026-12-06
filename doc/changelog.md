@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-06
+
+### Fixed
+
+- a shared level with other files in its folder, such as a script, can be downloaded
+
 ## 2026-12-05
 
 ### Changed
@@ -28,7 +34,7 @@
 
 ### Added
 
-- a new custom level, Frosted Fork: snowy shores and ice floes over icy water, made for two players, forking midway into two lanes that take turns building each other's way across
+- a new custom level to download from Online levels, Frosted Fork: snowy shores and ice floes over icy water, made for two players, forking midway into two lanes that take turns building each other's way across
 
 ### Changed
 

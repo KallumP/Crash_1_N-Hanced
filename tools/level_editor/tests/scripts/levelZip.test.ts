@@ -70,6 +70,19 @@ describe("a level's zip", () => {
     expect(zippedNames(zipLevel(root, "my_level"))).toEqual(["my_level/my_level.obj"]);
   });
 
+  test.each(["make_level.py", "setup.exe", "run.bat"])(
+    "leaves out %s, which isn't a level's and mod.io flags as harmful",
+    (file) => {
+      makeLevel("my_level", ["my_level.obj", file]);
+      expect(zippedNames(zipLevel(root, "my_level"))).toEqual(["my_level/my_level.obj"]);
+    },
+  );
+
+  test.each(["song.mp3", "rock.jpg", "rock.tiff"])("keeps %s, which a level can use", (file) => {
+    makeLevel("my_level", ["my_level.obj", file]);
+    expect(zippedNames(zipLevel(root, "my_level"))).toEqual(["my_level/my_level.obj", `my_level/${file}`].sort());
+  });
+
   test("leaves out hidden files", () => {
     makeLevel("my_level", ["my_level.obj", ".modio.json"]);
     expect(zippedNames(zipLevel(root, "my_level"))).toEqual(["my_level/my_level.obj"]);

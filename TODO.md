@@ -34,8 +34,8 @@
 - Show the relic list somewhere?
 
 # Generic
+- make sure nobody but kallump can upload a github release
 - two player camera needs to bind to the closest player better. Things like jumping triggers it, it should be closest to the point on the floor if possible on front on levels
-- frosted fork should be a downloadable level rather than built into the game
 - how to make other models work for the hog ride. We already have two crash models working
 - an out of date level should rebuild when clicking play. This should happen at least for the base levels
 - once a replay finishes and hands back to the keyboard, what is played after is not recorded, so a run cannot be carried on from a replay

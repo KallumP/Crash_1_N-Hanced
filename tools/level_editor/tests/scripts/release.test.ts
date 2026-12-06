@@ -27,8 +27,10 @@ const GIT_FILES = [
   "Makefile",
   "src/main.c",
   "level_src/README.md",
+  "level_src/included_levels.txt",
   "level_src/1_tide_ruins/level.cfg",
   "level_src/1_tide_ruins/tide_ruins.obj",
+  "level_src/frosted_fork/frosted_fork.obj",
   "assets/enhanced_title.bmp",
   "tools/level_editor/package.json",
   "tools/level_editor/src/music.ts",
@@ -37,8 +39,10 @@ const GIT_FILES = [
 ];
 const BUILD_FILES = ["c1x.exe", "c1x_tools.exe", "SDL2.dll", "libgcc_s_dw2-1.DLL", "tests.exe", "event_log.txt", "test_config.cfg"];
 const EDITOR_PAGE_FILES = ["index.html", "assets/index-abc.js", "assets/index-abc.css"];
+const INCLUDED_LEVELS = ["1_tide_ruins"];
 
-const files = (buildFiles = BUILD_FILES, editorPageFiles = EDITOR_PAGE_FILES) => releaseFiles(GIT_FILES, buildFiles, editorPageFiles);
+const files = (buildFiles = BUILD_FILES, editorPageFiles = EDITOR_PAGE_FILES) =>
+  releaseFiles(GIT_FILES, buildFiles, editorPageFiles, INCLUDED_LEVELS);
 const destinations = () => files().map((file) => file.to);
 const sourceOf = (to: string) => files().find((file) => file.to === to)?.from;
 
@@ -78,8 +82,17 @@ describe("the release zip's files", () => {
     expect(destinations().filter((to) => to.startsWith("streams/"))).toEqual(["streams/README.html"]);
   });
 
-  test("level_src/ has only the level sources git has, so not a player's own", () => {
-    expect(destinations().filter((to) => to.startsWith("level_src/")).sort()).toEqual(["level_src/1_tide_ruins/level.cfg", "level_src/1_tide_ruins/tide_ruins.obj", "level_src/README.html"]);
+  test("level_src/ has its own files and the levels that come with c1x, so not a player's own", () => {
+    expect(destinations().filter((to) => to.startsWith("level_src/")).sort()).toEqual([
+      "level_src/1_tide_ruins/level.cfg",
+      "level_src/1_tide_ruins/tide_ruins.obj",
+      "level_src/README.html",
+      "level_src/included_levels.txt",
+    ]);
+  });
+
+  test("a level git has that doesn't come with c1x stays out, for players to download", () => {
+    expect(destinations().filter((to) => to.startsWith("level_src/frosted_fork/"))).toEqual([]);
   });
 
   test("doc/ has the docs for players, not the ones for building c1x", () => {
@@ -111,7 +124,7 @@ describe("the release zip's files", () => {
   test.each(["modio_token.json", "settings.cfg", "controls.cfg", "imgui.ini"])(
     "the player's own %s doesn't go in, even if git had it",
     (playersFile) => {
-      const released = releaseFiles([...GIT_FILES, playersFile], BUILD_FILES, EDITOR_PAGE_FILES);
+      const released = releaseFiles([...GIT_FILES, playersFile], BUILD_FILES, EDITOR_PAGE_FILES, INCLUDED_LEVELS);
       expect(released.map((file) => file.to)).not.toContain(playersFile);
     },
   );
