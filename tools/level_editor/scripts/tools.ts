@@ -13,7 +13,7 @@ import { fetchOnlineLevel } from "./modio";
 import { signedInToken } from "./savedSignIn";
 import { listOnlineLevelsCommand } from "../launcher/onlineLevels";
 import { checkUpdate } from "../launcher/updateCheck";
-import { emailSignInCodeCommand } from "../launcher/signIn";
+import { emailSignInCodeCommand, signInWithCodeCommand } from "../launcher/signIn";
 
 export type ToolsCommand =
   | { kind: "build-level"; level: string }
@@ -23,6 +23,7 @@ export type ToolsCommand =
   | { kind: "download-level"; modId: number }
   | { kind: "download-release"; version: string }
   | { kind: "sign-in-email"; email: string }
+  | { kind: "sign-in-code"; code: string }
   | { kind: "usage" };
 
 export const USAGE = `usage: c1x_tools build-level <level>
@@ -32,6 +33,7 @@ export const USAGE = `usage: c1x_tools build-level <level>
        c1x_tools download-level <id>
        c1x_tools download-release <version>
        c1x_tools sign-in-email <email>
+       c1x_tools sign-in-code <code>
        (from tools/level_editor: npm run build-level -- <level>, npm run editor)
 
   build-level  builds a level source into build/levels: its name, such as
@@ -54,7 +56,9 @@ export const USAGE = `usage: c1x_tools build-level <level>
                and says where
   sign-in-email
                has mod.io email a sign-in code to email, for downloading levels
-               signed in`;
+               signed in
+  sign-in-code signs in to mod.io with the code that was emailed, keeping the
+               sign-in in modio_token.json`;
 
 const MOD_ID = /^[1-9]\d*$/; // a mod's id on mod.io
 const EDITOR_PORT = 5173; // vite's, as npm run dev has it
@@ -79,6 +83,9 @@ export function toolsCommand(args: string[]): ToolsCommand {
   }
   if (command === "sign-in-email" && rest.length === 1) {
     return { kind: "sign-in-email", email: rest[0] };
+  }
+  if (command === "sign-in-code" && rest.length === 1) {
+    return { kind: "sign-in-code", code: rest[0] };
   }
   if (command === "download-level" && rest.length === 1 && MOD_ID.test(rest[0])) {
     return { kind: "download-level", modId: Number(rest[0]) };
@@ -126,6 +133,7 @@ export type ToolsHandlers = {
   downloadLevel: (modId: number) => Promise<number>;
   downloadRelease: (version: string) => Promise<number>;
   signInEmail: (email: string) => Promise<number>;
+  signInCode: (code: string) => Promise<number>;
 };
 
 // the commands, run in the project's folder repo
@@ -138,6 +146,7 @@ export function toolsHandlers(repo: string): ToolsHandlers {
     downloadLevel: (modId) => runDownloadLevel(repo, modId),
     downloadRelease: (version) => downloadReleaseCommand(repo, version, console.log),
     signInEmail: (email) => emailSignInCodeCommand(email, console.log),
+    signInCode: (code) => signInWithCodeCommand(repo, code, console.log),
   };
 }
 
@@ -164,6 +173,9 @@ export async function runTools(args: string[], handlers: ToolsHandlers): Promise
   }
   if (command.kind === "sign-in-email") {
     return handlers.signInEmail(command.email);
+  }
+  if (command.kind === "sign-in-code") {
+    return handlers.signInCode(command.code);
   }
   console.log(USAGE);
   return 1;
