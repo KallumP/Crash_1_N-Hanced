@@ -8,7 +8,7 @@
 
 /* what the tools say before each level's line. levelUpdates.ts has the same
    text, and one of its tests checks the two are the same */
-#define LEVEL_UPDATE "level update: "
+#define LEVEL_UPDATE_PREFIX "level update: "
 
 int CheckLevelUpdatesCommand(const char *repo, char *command, size_t size) {
   return ToolsCommand(repo, "check-level-updates", command, size);
@@ -37,7 +37,7 @@ void FindLevelUpdates(const char *output, level_updates *updates) {
   line = output;
   updates->count = 0;
   while (updates->count < CUSTOM_LEVELS_MAX
-    && (line = CompleteLineAfter(line, LEVEL_UPDATE, &length))) {
+    && (line = CompleteLineAfter(line, LEVEL_UPDATE_PREFIX, &length))) {
     AddUpdateFromLine(line, length, updates);
   }
 }
