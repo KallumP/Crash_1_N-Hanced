@@ -55,16 +55,25 @@ static void StartLevelList(const char *repo, const char *name) {
   }
 }
 
-static void StartLevelDownload(const char *repo, int id, const char *name) {
+/* whether the download of the level with mod id started */
+static int StartDownloadOf(const char *repo, int id) {
   char command[COMMAND_MAX];
   int has_command;
 
   has_command = DownloadLevelCommand(repo, id, command, sizeof(command));
-  if (StartToolsCommand(&level_download, repo, has_command, command, problem,
-    sizeof(problem))) {
-    download_id = id;
-    SDL_strlcpy(download_name, name, sizeof(download_name));
-  }
+  return StartToolsCommand(&level_download, repo, has_command, command, problem,
+    sizeof(problem));
+}
+
+static void StartLevelDownload(const char *repo, int index) {
+  if (!StartDownloadOf(repo, found.ids[index])) { return; }
+  download_id = found.ids[index];
+  SDL_strlcpy(download_name, found.names[index], sizeof(download_name));
+}
+
+/* the last download again, as the player has signed in */
+static void RetryLevelDownload(const char *repo) {
+  StartDownloadOf(repo, download_id);
 }
 
 /* the levels the list has found so far; once a download finishes, the level
@@ -82,7 +91,7 @@ void UpdateOnlineLevelsSection(const char *repo) {
     ListSettingsLevels(repo);
   }
   if (UpdateSignInSection()) {
-    StartLevelDownload(repo, download_id, download_name);
+    RetryLevelDownload(repo);
   }
 }
 
@@ -103,7 +112,7 @@ static void DrawOnlineLevelRow(const char *repo, int index, int can_download) {
   igPushID_Int(index);
   igBeginDisabled(!can_download);
   if (igButton("Download", (ImVec2){BUTTON_WIDTH, 0})) {
-    StartLevelDownload(repo, found.ids[index], found.names[index]);
+    StartLevelDownload(repo, index);
   }
   igEndDisabled();
   igPopID();
