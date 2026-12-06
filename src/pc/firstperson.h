@@ -11,7 +11,7 @@
  * player one's eyes. the game keeps its own camera for everything else: which
  * part of the level is loaded and drawn, and what its objects do
  */
-#define FIRST_PERSON_EYE_HEIGHT 0x28000 /* above his feet: 1.6 boxes, of the 1.9 he stands */
+#define FIRST_PERSON_EYE_HEIGHT 0x2F800 /* above his feet: 1.9 boxes, the top of his head fur */
 #define FIRST_PERSON_PITCH_MAX  0x380   /* how far up or down he looks: 79 degrees, short of straight up */
 
 /* which way the eye looks, in 12 bit angles as a camera's rot: yaw its x, pitch its y (up is positive) */
