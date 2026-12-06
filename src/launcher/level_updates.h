@@ -24,6 +24,10 @@ extern int CheckLevelUpdatesCommand(const char *repo, char *command, size_t size
    number for an id is left out */
 extern void FindLevelUpdates(const char *output, level_updates *updates);
 
+/* what a finished check found, from its output and exit code: a check that failed
+   (it couldn't reach mod.io, say) leaves updates as they were */
+extern void ReadUpdateCheck(const char *output, int exit_code, level_updates *updates);
+
 /* the mod.io id of the level called name if it has an update, or 0 */
 extern int UpdatableModId(const level_updates *updates, const char *name);
 
