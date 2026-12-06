@@ -141,6 +141,10 @@ const cam_state *FirstPersonGamesOwnCamera(void) {
   return &cam;
 }
 
+int FirstPersonGameSeesThroughEye(void) {
+  return eye_is_camera;
+}
+
 int FirstPersonGameHidesObject(gool_object *obj) {
   return FirstPersonHidesPlayer(eye_is_camera, CoopPlayerIndex(obj));
 }

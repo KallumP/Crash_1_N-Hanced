@@ -77,6 +77,7 @@ extern void FirstPersonGameUpdate(void);
 extern void FirstPersonGameLookAround(void);
 extern void FirstPersonGameGiveCameraBack(void);
 extern const cam_state *FirstPersonGamesOwnCamera(void);
+extern int FirstPersonGameSeesThroughEye(void);
 extern int FirstPersonGameHidesObject(gool_object *obj);
 extern int32_t FirstPersonGameControlYaw(gool_object *obj, int32_t camera_yaw);
 

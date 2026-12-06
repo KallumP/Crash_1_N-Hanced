@@ -44,6 +44,19 @@ static inline int GLPrimLevelWritesDepth(int flags, int custom_level) {
     && GLPrimBlendMode(flags) != 1 && GLPrimBlendMode(flags) != 2;
 }
 
+/*
+ * seen through a player's eyes (firstperson.h) any level is as a custom one:
+ * its sort lists are made for the game's camera. its own triangles are depth
+ * tested against each other too, as from the eye those lists order them wrong
+ */
+static inline int GLLevelHasDepth(int custom_level, int through_eye) {
+  return custom_level || through_eye;
+}
+
+static inline int GLPrimLevelDepthTested(int flags, int through_eye) {
+  return through_eye && (flags & GL_PRIM_LEVEL) != 0;
+}
+
 /* model tris are depth tested with fix_model_draw_order (against each other), and in custom levels (against the level) */
 static inline int GLPrimModelDepthTested(int flags, int fix_model_draw_order, int custom_level) {
   return GLPrimDepthTested(flags) && (fix_model_draw_order || custom_level);
