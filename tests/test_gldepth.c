@@ -122,6 +122,18 @@ UTEST(gldepth, unmarked_level_prims_arent_depth_tested_seen_through_the_eye) {
   ASSERT_FALSE(GLPrimLevelDepthTested(BLEND_AVERAGE, THROUGH_THE_EYE));
 }
 
+UTEST(gldepth, level_prims_seen_through_the_eye_write_depth_as_theyre_drawn) {
+  ASSERT_TRUE(GLPrimLevelWritesDepthAsDrawn(GL_PRIM_LEVEL | BLEND_AVERAGE, THROUGH_THE_EYE));
+}
+
+UTEST(gldepth, effect_level_prims_seen_through_the_eye_dont_write_depth_as_theyre_drawn) {
+  ASSERT_FALSE(GLPrimLevelWritesDepthAsDrawn(GL_PRIM_LEVEL | BLEND_ADD, THROUGH_THE_EYE));
+}
+
+UTEST(gldepth, level_prims_seen_by_the_games_camera_dont_write_depth_as_theyre_drawn) {
+  ASSERT_FALSE(GLPrimLevelWritesDepthAsDrawn(GL_PRIM_LEVEL | BLEND_AVERAGE, GAMES_CAMERA));
+}
+
 UTEST(gldepth, level_tri_in_front_of_the_camera_has_depth) {
   ASSERT_TRUE(GLLevelTriHasDepth(400, 500, 600, 300));
 }
