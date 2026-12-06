@@ -10,6 +10,7 @@
 #include "cimgui.h"
 #include "levels_section.h"
 #include "level_build.h"
+#include "level_download_section.h"
 #include "tools.h"
 #include "levels.h"
 #include "level_updates.h"
@@ -69,10 +70,20 @@ static void FollowLevelUpdates(void) {
   }
 }
 
+/* once a download finishes, the level it made is listed here and for boot_level,
+   and is checked for updates */
+static void FollowLevelDownload(const char *repo) {
+  if (!UpdateLevelDownload(repo)) { return; }
+  LoadLevelsSection(repo);
+  ListSettingsLevels(repo);
+  CheckLevelUpdates(repo);
+}
+
 /* once a build finishes, the levels it made are listed here and for
    boot_level, and a level that built is the one the title screen's CUSTOM LEVEL starts */
 void UpdateLevelsSection(const char *repo) {
   FollowLevelUpdates();
+  FollowLevelDownload(repo);
   if (!UpdateBackgroundCommand(&build)) { return; }
   LoadLevelsSection(repo);
   ListSettingsLevels(repo);
@@ -81,6 +92,7 @@ void UpdateLevelsSection(const char *repo) {
 
 void StopLevelsSection(void) {
   StopBackgroundCommand(&update_check);
+  StopLevelDownload();
 }
 
 static void DrawToolsMissing(const char *repo) {
@@ -101,7 +113,7 @@ static void DrawBuildButton(const char *repo, int index, int can_build) {
 
 /* while the check runs, its levels may be out of date: one just updated is still listed */
 static void DrawUpdateButton(const char *repo, int index, int mod_id) {
-  igBeginDisabled(!CanDownloadLevels(repo) || IsBackgroundCommandRunning(&update_check));
+  igBeginDisabled(!CanBuildLevels(repo) || IsBackgroundCommandRunning(&update_check));
   if (igButton("Update", (ImVec2){BUTTON_WIDTH, 0})) {
     StartLevelDownload(repo, mod_id, levels.titles[index]);
   }

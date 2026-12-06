@@ -143,7 +143,7 @@ static void DrawFrame() {
   UpdateSettingsSection(repo);
   UpdateEditorSection();
   UpdateLevelsSection(repo);
-  UpdateOnlineLevelsSection(repo);
+  UpdateOnlineLevelsSection();
   FollowNewerRelease();
   DrawLauncher();
   igRender();
