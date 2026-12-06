@@ -4,6 +4,8 @@
 import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, posix, sep } from "node:path";
+import { repoFolders } from "../builder/repoFolders";
+import { includedLevels } from "../server/levels";
 import { docLink, htmlDocPage } from "./htmlDocs";
 import { isReleaseVersion, releaseName } from "./releaseName";
 
@@ -25,11 +27,22 @@ const BUILT_FILES = ["c1x.exe", "c1x_tools.exe"];
 // the level editor's page, built by make, which the tools serve
 const EDITOR_PAGE_DIR = "build/editor";
 const EDITOR_PAGE_INDEX = "index.html";
-// the folders whose files git has go in: the level sources (so not a player's own),
-// and the game's own pictures
-const GIT_FOLDERS = ["level_src/", "assets/"];
+// of the files git has, the game's own pictures go in, and level_src/'s own files and
+// the levels that come with c1x: not a player's own, or one shared online to download
+const ASSETS_FOLDER = "assets/";
+const LEVEL_SOURCES_FOLDER = "level_src/";
 
-const isInGitFolder = (path: string): boolean => GIT_FOLDERS.some((folder) => path.startsWith(folder));
+function isReleasedLevelSource(path: string, included: string[]): boolean {
+  const [folder, ...inside] = path.slice(LEVEL_SOURCES_FOLDER.length).split("/");
+  return inside.length === 0 || included.includes(folder);
+}
+
+function isReleasedGitFile(path: string, included: string[]): boolean {
+  if (path.startsWith(ASSETS_FOLDER)) {
+    return true;
+  }
+  return path.startsWith(LEVEL_SOURCES_FOLDER) && isReleasedLevelSource(path, included);
+}
 
 const sameName = (path: string): ReleaseFile => ({ from: path, to: path });
 
@@ -69,15 +82,21 @@ function asReleased(file: ReleaseFile): ReleaseFile {
 }
 
 // gitFiles: every file git has (git ls-files); buildFiles: the names of the files
-// in build/; pageFiles: the paths of the files in build/editor/
-export function releaseFiles(gitFiles: string[], buildFiles: string[], pageFiles: string[]): ReleaseFile[] {
+// in build/; pageFiles: the paths of the files in build/editor/; included: the
+// level_src/ folders of the levels that come with c1x (included_levels.txt)
+export function releaseFiles(
+  gitFiles: string[],
+  buildFiles: string[],
+  pageFiles: string[],
+  included: string[],
+): ReleaseFile[] {
   return [
     ...TOP_FILES.map(sameName),
     { from: PLAYER_README, to: "README.md" },
     ...PLAYER_DOCS.map(sameName),
     ...buildFolderFiles(buildFiles),
     ...editorPageFiles(pageFiles),
-    ...gitFiles.filter(isInGitFolder).map(sameName),
+    ...gitFiles.filter((path) => isReleasedGitFile(path, included)).map(sameName),
   ].map(asReleased);
 }
 
@@ -211,7 +230,12 @@ export function makeRelease(
 ): string {
   const folder = releaseFolder(repo, version);
   checkLauncherVersion(askLauncher(repo), version);
-  const files = releaseFiles(gitFilesIn(repo), buildFilesIn(repo), filesUnder(join(repo, EDITOR_PAGE_DIR)));
+  const files = releaseFiles(
+    gitFilesIn(repo),
+    buildFilesIn(repo),
+    filesUnder(join(repo, EDITOR_PAGE_DIR)),
+    includedLevels(repoFolders(repo).sourcesDir),
+  );
   copyReleaseFiles(repo, files, folder);
   return zipFolder(folder);
 }
