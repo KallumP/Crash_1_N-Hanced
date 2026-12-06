@@ -27,10 +27,11 @@ describe("downloading a file", () => {
     });
   });
 
-  test("says when the download is refused", async () => {
+  test("says when the download is refused, and its status", async () => {
     const fetchUrl = async () => new Response("gone", { status: 404 });
     expect(await downloadFile("https://mod.io/files/tide.zip", fetchUrl)).toEqual({
       problem: "the download answered 404",
+      status: 404,
     });
   });
 });

@@ -3,7 +3,12 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { strToU8, zipSync } from "fflate";
-import { downloadLevelCommand, type DownloadCalls } from "../../launcher/levelDownload";
+import {
+  downloadLevelCommand,
+  SIGN_IN_TO_DOWNLOAD,
+  type DownloadCalls,
+} from "../../launcher/levelDownload";
+import type { Problem } from "../../scripts/answer";
 import type { OnlineLevel } from "../../scripts/modio";
 
 let root: string; // a stand-in for level_src/
@@ -22,7 +27,7 @@ const ZIP = zipSync({ "1_tide_ruins/tide_ruins.obj": strToU8("o Floor\n") });
 // stand-ins for mod.io and the build, answering as given, and what they were asked
 type StandInAnswers = Partial<{
   level: { problem: string };
-  zip: { problem: string };
+  zip: Problem;
   builds: boolean;
   token: string | null; // the player's saved sign-in
 }>;
@@ -118,6 +123,20 @@ describe("a level that can't be downloaded", () => {
       exitCode: 1,
       said: ["couldn't download level 17302: the download answered 404"],
     });
+  });
+
+  test("asks the player to sign in when its file is refused and they haven't", async () => {
+    const refused = { problem: "the download answered 404", status: 404 };
+    const { calls } = standInCalls({ zip: refused });
+    expect(await download(calls)).toEqual({ exitCode: 1, said: [SIGN_IN_TO_DOWNLOAD] });
+  });
+
+  test("says why its file was refused when the player has signed in", async () => {
+    const refused = { problem: "the download answered 404", status: 404 };
+    const { calls } = standInCalls({ zip: refused, token: "abc" });
+    expect((await download(calls)).said).toEqual([
+      "couldn't download level 17302: the download answered 404",
+    ]);
   });
 
   test("builds nothing when it can't be unzipped, and fails", async () => {
