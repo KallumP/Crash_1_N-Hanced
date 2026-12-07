@@ -49,3 +49,40 @@ export async function setDisplayName(
   }
   return set;
 }
+
+export interface OwnLevel {
+  id: number;
+  folder: string;
+  version: number;
+}
+
+export interface NewLevel {
+  name: string;
+  folder: string;
+  logo: Uint8Array;
+}
+
+export async function findOwnLevel(
+  _account: Account,
+  _folder: string,
+  _fetchUrl: Fetch = fetch,
+): Promise<Answer<OwnLevel | null>> {
+  return { problem: "todo" };
+}
+
+export async function addLevel(
+  _account: Account,
+  _level: NewLevel,
+  _fetchUrl: Fetch = fetch,
+): Promise<Answer<OwnLevel>> {
+  return { problem: "todo" };
+}
+
+export async function addLevelVersion(
+  _account: Account,
+  _level: OwnLevel,
+  _zip: Uint8Array,
+  _fetchUrl: Fetch = fetch,
+): Promise<Answer<OwnLevel>> {
+  return { problem: "todo" };
+}
