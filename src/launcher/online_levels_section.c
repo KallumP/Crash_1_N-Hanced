@@ -1,5 +1,5 @@
 /*
- * the levels tab's levels shared on mod.io: the most downloaded, listed by c1x's
+ * the levels tab's levels shared online: the most downloaded, listed by c1x's
  * tools when the tab first opens, or those with the search box's name in theirs
  * when asked (c1x_tools list-online-levels, in the background), each with a
  * Download button (level_download_section.h)
@@ -142,7 +142,6 @@ static void ListTopLevelsOnce(const char *repo) {
 void DrawOnlineLevelsSection(const char *repo) {
   ListTopLevelsOnce(repo);
   DrawHeading("Online levels");
-  igTextColored(PROBLEM_COLOUR, "Uploading and downloading custom levels doesn't currently work.");
   igTextWrapped("Levels other players have shared. "
     "Browse the top levels or search for one below.");
   DrawSearch(repo);

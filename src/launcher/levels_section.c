@@ -2,7 +2,7 @@
  * the launcher's levels tab: every custom level, built or not, each with a
  * Build button running build-level in the background, so a level source
  * dropped into level_src/ builds without node or the level editor. a downloaded
- * level with a newer file on mod.io (c1x_tools check-level-updates, run when the
+ * level with a newer version online (c1x_tools check-level-updates, run when the
  * tab first opens) gets an Update button too
  */
 #include <SDL2/SDL.h>
@@ -53,7 +53,7 @@ int CanBuildLevels(const char *repo) {
   return AreToolsBuilt(repo) && !IsLevelBuilding();
 }
 
-/* a check that can't start, or can't reach mod.io, leaves the levels as they were */
+/* a check that can't start, or can't reach the level server, leaves the levels as they were */
 void CheckLevelUpdates(const char *repo) {
   char command[PATH_MAX_LEN + 64], ignored_problem[PATH_MAX_LEN + 96];
   int has_command;
@@ -73,7 +73,7 @@ static void FollowLevelUpdates(void) {
 /* once a download finishes, the level it made is listed here and for boot_level,
    and is checked for updates */
 static void FollowLevelDownload(const char *repo) {
-  if (!UpdateLevelDownload(repo)) { return; }
+  if (!UpdateLevelDownload()) { return; }
   LoadLevelsSection(repo);
   ListSettingsLevels(repo);
   CheckLevelUpdates(repo);
@@ -112,20 +112,20 @@ static void DrawBuildButton(const char *repo, int index, int can_build) {
 }
 
 /* while the check runs, its levels may be out of date: one just updated is still listed */
-static void DrawUpdateButton(const char *repo, int index, int mod_id) {
+static void DrawUpdateButton(const char *repo, int index, int level_id) {
   igBeginDisabled(!CanBuildLevels(repo) || IsBackgroundCommandRunning(&update_check));
   if (igButton("Update", (ImVec2){BUTTON_WIDTH, 0})) {
-    StartLevelDownload(repo, mod_id, levels.titles[index]);
+    StartLevelDownload(repo, level_id, levels.titles[index]);
   }
   igEndDisabled();
-  DrawTooltip("A newer version is on mod.io: download and build it. "
+  DrawTooltip("A newer version is online: download and build it. "
     "Changes you've made to this level are lost.");
 }
 
 static void DrawLevelRow(const char *repo, int index, int can_build) {
-  int mod_id;
+  int level_id;
 
-  mod_id = UpdatableModId(&updates, levels.names[index]);
+  level_id = UpdatableLevelId(&updates, levels.names[index]);
   igTableNextRow(0, 0);
   igTableNextColumn();
   igAlignTextToFramePadding();
@@ -136,7 +136,7 @@ static void DrawLevelRow(const char *repo, int index, int can_build) {
   igPushID_Int(index);
   DrawBuildButton(repo, index, can_build);
   igTableNextColumn();
-  if (mod_id) { DrawUpdateButton(repo, index, mod_id); }
+  if (level_id) { DrawUpdateButton(repo, index, level_id); }
   igPopID();
 }
 
@@ -213,7 +213,7 @@ void DrawLevelsSection(const char *repo) {
   igSpacing();
   DrawLevelBuildStatus();
   DrawCommandOutput("build_output", &build);
-  DrawLevelDownloadStatus(repo);
+  DrawLevelDownloadStatus();
   igSpacing();
   DrawOnlineLevelsSection(repo);
 }

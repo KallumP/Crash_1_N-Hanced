@@ -96,7 +96,7 @@ UTEST(launcher_online_levels, each_line_is_a_level_in_order) {
 UTEST(launcher_online_levels, other_lines_arent_levels) {
   online_levels levels;
 
-  FindOnlineLevels("no levels are on mod.io yet\n", &levels);
+  FindOnlineLevels("no levels are online yet\n", &levels);
   ASSERT_EQ(0, levels.count);
 }
 
