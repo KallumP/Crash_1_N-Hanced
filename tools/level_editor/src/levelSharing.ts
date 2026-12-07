@@ -1,7 +1,7 @@
-// what the editor says when sharing a level on mod.io
+// what the editor says when sharing a level online
 import { errorMessage } from "./errorMessage";
 import { defaultLevelTitle } from "./levelTitle";
-import { isSignedOutError, type Uploaded } from "./modioApi";
+import { isSignedOutError, type Uploaded } from "./onlineApi";
 
 export function uploadButtonText(isOnline: boolean): string {
   if (isOnline) {
@@ -18,7 +18,7 @@ export function uploadedText({ isNew }: Uploaded): string {
   return "Upload successful, a new version is up.";
 }
 
-// the name players see the level by on mod.io: its title, as the upload names it
+// the name players see the level by online: its title, as the upload names it
 // (levelOptions' titleOf), from level.cfg's title or else its folder's name
 export function showsUpAsText(cfgTitle: string, folderName: string): string {
   return `This level will show up as: ${cfgTitle || defaultLevelTitle(folderName)}`;

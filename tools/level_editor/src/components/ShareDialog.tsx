@@ -2,7 +2,7 @@
 // and uploading it
 import type { LevelInfo } from "../api";
 import { useLevelUpload } from "../hooks/useLevelUpload";
-import { useModioAccount } from "../hooks/useModioAccount";
+import { useOnlineAccount } from "../hooks/useOnlineAccount";
 import {
   onlineText,
   showsUpAsText,
@@ -20,7 +20,7 @@ export default function ShareDialog({ level, title, save, onClose }: {
   save: () => Promise<boolean>;
   onClose: () => void;
 }) {
-  const modio = useModioAccount();
+  const modio = useOnlineAccount();
   const levelUpload = useLevelUpload(level, modio.signedIn, save, modio.returnToSignIn);
 
   const renderEmailStep = () => (
