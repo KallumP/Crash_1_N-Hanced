@@ -4,6 +4,7 @@
 
 ### Changed
 
+- Frosted Fork comes with the game again, instead of being a level to download
 - uploading and downloading custom levels doesn't currently work: the launcher's Levels tab says so, and the level editor's Share button is greyed out
 
 ## 2026-12-06
@@ -46,7 +47,7 @@
 
 ### Added
 
-- a new custom level to download from Online levels, Frosted Fork: snowy shores and ice floes over icy water, made for two players, forking midway into two lanes that take turns building each other's way across
+- a new custom level, Frosted Fork: snowy shores and ice floes over icy water, made for two players, forking midway into two lanes that take turns building each other's way across
 
 ### Changed
 
