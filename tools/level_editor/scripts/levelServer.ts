@@ -50,6 +50,7 @@ export async function setDisplayName(
   return set;
 }
 
+// one of the player's levels: its version is the newest zip's, 0 before the first
 export interface OwnLevel {
   id: number;
   folder: string;
@@ -57,32 +58,87 @@ export interface OwnLevel {
 }
 
 export interface NewLevel {
-  name: string;
-  folder: string;
-  logo: Uint8Array;
+  name: string;     // the title players see
+  folder: string;   // its folder in level_src/
+  logo: Uint8Array; // a 16:9 png
+}
+
+const OWN_LEVEL_COLUMNS = "id,folder,version";
+
+const filePath = (account: Account, folder: string, file: string) =>
+  `${account.userId}/${folder}/${file}`;
+
+// puts bytes in the levels bucket at path, replacing what's there (a retried upload)
+async function uploadFile(
+  account: Account,
+  path: string,
+  bytes: Uint8Array,
+  type: string,
+  fetchUrl: Fetch,
+): Promise<Answer<object>> {
+  const request = {
+    method: "POST",
+    headers: { "Content-Type": type, "x-upsert": "true" },
+    body: bytes,
+  };
+  return askSupabase(fetchUrl, `/storage/v1/object/levels/${path}`, request, account.token);
 }
 
 export async function findOwnLevel(
-  _account: Account,
-  _folder: string,
-  _fetchUrl: Fetch = fetch,
+  account: Account,
+  folder: string,
+  fetchUrl: Fetch = fetch,
 ): Promise<Answer<OwnLevel | null>> {
-  return { problem: "todo" };
+  const query = `select=${OWN_LEVEL_COLUMNS}&owner=eq.${account.userId}&folder=eq.${folder}`;
+  const levels = await askSupabase<OwnLevel[]>(fetchUrl, `/rest/v1/levels?${query}`, {}, account.token);
+  if (isProblem(levels)) {
+    return levels;
+  }
+  return levels[0] ?? null;
 }
 
+// its picture, then its row; it's listed once addLevelVersion adds its first zip
 export async function addLevel(
-  _account: Account,
-  _level: NewLevel,
-  _fetchUrl: Fetch = fetch,
+  account: Account,
+  { name, folder, logo }: NewLevel,
+  fetchUrl: Fetch = fetch,
 ): Promise<Answer<OwnLevel>> {
-  return { problem: "todo" };
+  const logoPath = filePath(account, folder, "logo.png");
+  const uploaded = await uploadFile(account, logoPath, logo, "image/png", fetchUrl);
+  if (isProblem(uploaded)) {
+    return uploaded;
+  }
+  const request = postJson({ folder, name });
+  const headers = { ...request.headers, Prefer: "return=representation" };
+  const path = `/rest/v1/levels?select=${OWN_LEVEL_COLUMNS}`;
+  const added = await askSupabase<OwnLevel[]>(fetchUrl, path, { ...request, headers }, account.token);
+  if (isProblem(added)) {
+    return added;
+  }
+  return added[0];
 }
 
+// each version is its own zip, so a download never gets a cached older one
 export async function addLevelVersion(
-  _account: Account,
-  _level: OwnLevel,
-  _zip: Uint8Array,
-  _fetchUrl: Fetch = fetch,
+  account: Account,
+  level: OwnLevel,
+  zip: Uint8Array,
+  fetchUrl: Fetch = fetch,
 ): Promise<Answer<OwnLevel>> {
-  return { problem: "todo" };
+  const version = level.version + 1;
+  const zipPath = filePath(account, level.folder, `${version}.zip`);
+  const uploaded = await uploadFile(account, zipPath, zip, "application/zip", fetchUrl);
+  if (isProblem(uploaded)) {
+    return uploaded;
+  }
+  const request = {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ version, updated_at: new Date().toISOString() }),
+  };
+  const raised = await askSupabase(fetchUrl, `/rest/v1/levels?id=eq.${level.id}`, request, account.token);
+  if (isProblem(raised)) {
+    return raised;
+  }
+  return { ...level, version };
 }
