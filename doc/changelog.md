@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-07
+
+### Changed
+
+- uploading and downloading custom levels doesn't currently work: the launcher's Levels tab says so, and the level editor's Share button is greyed out
+
 ## 2026-12-06
 
 ### Added
