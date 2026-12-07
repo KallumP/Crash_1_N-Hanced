@@ -3,7 +3,7 @@
 // its picture and each version's zip in the levels bucket
 import { isProblem, type Answer } from "./answer";
 import type { Fetch } from "./fetch";
-import { askSupabase, postJson } from "./supabase";
+import { askSupabase, postJson, SUPABASE } from "./supabase";
 
 // who the player is signed in as: a SignIn is one
 export interface Account {
@@ -143,30 +143,89 @@ export async function addLevelVersion(
   return { ...level, version };
 }
 
+// a level players can download
 export interface OnlineLevel {
   id: number;
   name: string;
-  author: string;
+  author: string;   // its uploader's display name
   version: number;
-  zipUrl: string;
+  zipUrl: string;   // its newest version's zip
 }
 
-export const TOP_LEVELS = 0;
-export const LEVELS_WITH_NAME = 0;
-export const PAGE_MAX = 0;
+type OnlineLevelRow = Omit<OnlineLevel, "zipUrl"> & { owner: string; folder: string };
 
-export async function listOnlineLevels(_name: string, _fetchUrl: Fetch = fetch): Promise<Answer<OnlineLevel[]>> {
-  return { problem: "todo" };
+// online_levels.h has the same numbers, TOP_LEVELS for the launcher to say and
+// ONLINE_LEVELS_MAX for as many as it keeps, and a test checks they're the same
+export const TOP_LEVELS = 10;
+export const LEVELS_WITH_NAME = 100;
+export const PAGE_MAX = 100; // the most ids asked for in one request
+
+const LISTED = "/rest/v1/online_levels?select=id,name,author,owner,folder,version";
+
+function onlineLevelOf({ id, name, author, version, owner, folder }: OnlineLevelRow): OnlineLevel {
+  const zipUrl = `${SUPABASE.url}/storage/v1/object/public/levels/${owner}/${folder}/${version}.zip`;
+  return { id, name, author, version, zipUrl };
 }
 
-export async function listOnlineLevelsById(_ids: number[], _fetchUrl: Fetch = fetch): Promise<Answer<OnlineLevel[]>> {
-  return { problem: "todo" };
+async function levelsWhere(query: string, fetchUrl: Fetch): Promise<Answer<OnlineLevel[]>> {
+  const rows = await askSupabase<OnlineLevelRow[]>(fetchUrl, `${LISTED}&${query}`, {});
+  if (isProblem(rows)) {
+    return rows;
+  }
+  return rows.map(onlineLevelOf);
 }
 
-export async function fetchOnlineLevel(_id: number, _fetchUrl: Fetch = fetch): Promise<Answer<OnlineLevel>> {
-  return { problem: "todo" };
+function levelListQuery(name: string): string {
+  const sort = "order=downloads.desc";
+  if (!name) {
+    return `${sort}&limit=${TOP_LEVELS}`;
+  }
+  return `${sort}&limit=${LEVELS_WITH_NAME}&name=ilike.*${encodeURIComponent(name)}*`;
 }
 
-export async function countDownload(_id: number, _fetchUrl: Fetch = fetch): Promise<Answer<object>> {
-  return { problem: "todo" };
+// the most downloaded levels, or those with name in theirs
+export async function listOnlineLevels(
+  name: string,
+  fetchUrl: Fetch = fetch,
+): Promise<Answer<OnlineLevel[]>> {
+  return levelsWhere(levelListQuery(name), fetchUrl);
+}
+
+// the levels online among those with ids, a page of ids at a time
+export async function listOnlineLevelsById(
+  ids: number[],
+  fetchUrl: Fetch = fetch,
+): Promise<Answer<OnlineLevel[]>> {
+  const levels: OnlineLevel[] = [];
+  for (let start = 0; start < ids.length; start += PAGE_MAX) {
+    const pageOfIds = ids.slice(start, start + PAGE_MAX);
+    const page = await levelsWhere(`id=in.(${pageOfIds.join(",")})&limit=${PAGE_MAX}`, fetchUrl);
+    if (isProblem(page)) {
+      return page;
+    }
+    levels.push(...page);
+  }
+  return levels;
+}
+
+export async function fetchOnlineLevel(
+  id: number,
+  fetchUrl: Fetch = fetch,
+): Promise<Answer<OnlineLevel>> {
+  const levels = await levelsWhere(`id=eq.${id}`, fetchUrl);
+  if (isProblem(levels)) {
+    return levels;
+  }
+  return levels[0] ?? { problem: `Level ${id} isn't online.` };
+}
+
+export async function countDownload(
+  id: number,
+  fetchUrl: Fetch = fetch,
+): Promise<Answer<object>> {
+  const counted = await askSupabase(fetchUrl, "/rest/v1/rpc/count_download", postJson({ level_id: id }));
+  if (isProblem(counted)) {
+    return counted;
+  }
+  return {};
 }
