@@ -142,6 +142,7 @@ static void ListTopLevelsOnce(const char *repo) {
 void DrawOnlineLevelsSection(const char *repo) {
   ListTopLevelsOnce(repo);
   DrawHeading("Online levels");
+  igTextColored(PROBLEM_COLOUR, "Uploading and downloading custom levels doesn't currently work.");
   igTextWrapped("Levels other players have shared. "
     "Browse the top levels or search for one below.");
   DrawSearch(repo);

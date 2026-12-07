@@ -62,11 +62,12 @@ export default function Toolbar(props: ToolbarProps) {
     </button>
   );
 
+  // off while uploads don't work: put disabled={!level} and its old title back with them
   const renderShareButton = () => (
     <button
-      disabled={!level}
+      disabled
       onClick={props.onShare}
-      title="Upload this level for others to play"
+      title="Uploads don't currently work"
     >
       Share
     </button>
