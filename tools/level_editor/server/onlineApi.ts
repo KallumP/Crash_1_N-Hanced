@@ -1,26 +1,241 @@
-import type { ApiResponse, ReadBody } from "./api";
-import type { Answer } from "../scripts/answer";
-import type { Account, OwnLevel } from "../scripts/levelServer";
-import type { LevelDetails, Uploaded } from "../scripts/levelUpload";
-import type { SignIn } from "../scripts/supabase";
+// the level editor's online levels api, for sharing a level from the editor.
+// paths are after /api/online:
+//   GET  /account               whether the player is signed in, and their display
+//                               name, null until they pick one ({ signedIn, displayName })
+//   POST /email                 has the level server email the player a code ({ email })
+//   POST /code                  signs in with it ({ email, code }), keeping the sign-in
+//                               in online_sign_in.json
+//   POST /display-name          sets the player's display name ({ name })
+//   POST /sign-out              forgets the sign-in
+//   GET  /levels/<name>         the player's level for it, if they have one ({ online })
+//   POST /levels/<name>/upload  uploads it ({ logo: a base64 png, or null for none }),
+//                               as an Uploaded
+import { join } from "node:path";
+import { levelOptions } from "../builder/levelCfg";
+import { repoFolders } from "../builder/repoFolders";
+import { uploadLevel } from "../scripts/levelUpload";
+import { isProblem, type Answer } from "../scripts/answer";
+import {
+  displayName,
+  findOwnLevel,
+  setDisplayName,
+  type Account,
+} from "../scripts/levelServer";
+import { emailSignInCode, refreshSignIn, signInWithCode } from "../scripts/supabase";
+import {
+  currentSignIn,
+  forgetSignIn,
+  nowInSeconds,
+  saveSignIn,
+} from "../scripts/playerSignIn";
+import { json, NOT_FOUND, refused, type ApiResponse, type ReadBody } from "./api";
+import { hasLevelSource } from "./levels";
+import { errorMessage } from "../src/errorMessage";
 
+// the level server's calls and the clock, or a test's stand-ins for them
 export interface OnlineCalls {
-  emailSignInCode: (email: string) => Promise<Answer<object>>;
-  signInWithCode: (email: string, code: string) => Promise<Answer<SignIn>>;
-  refreshSignIn: (refreshToken: string) => Promise<Answer<SignIn>>;
-  displayName: (account: Account) => Promise<Answer<string | null>>;
-  setDisplayName: (account: Account, name: string) => Promise<Answer<object>>;
-  findOwnLevel: (account: Account, folder: string) => Promise<Answer<OwnLevel | null>>;
-  uploadLevel: (account: Account, root: string, name: string, details: LevelDetails) => Promise<Answer<Uploaded>>;
-  now: () => number;
+  emailSignInCode: typeof emailSignInCode;
+  signInWithCode: typeof signInWithCode;
+  refreshSignIn: typeof refreshSignIn;
+  displayName: typeof displayName;
+  setDisplayName: typeof setDisplayName;
+  findOwnLevel: typeof findOwnLevel;
+  uploadLevel: typeof uploadLevel;
+  now: () => number; // seconds since 1970
 }
 
-export async function onlineApi(
-  _repo: string,
-  _method: string,
-  _path: string,
-  _readBody: ReadBody,
-  _calls?: OnlineCalls,
+const ONLINE_CALLS: OnlineCalls = {
+  emailSignInCode,
+  signInWithCode,
+  refreshSignIn,
+  displayName,
+  setDisplayName,
+  findOwnLevel,
+  uploadLevel,
+  now: nowInSeconds,
+};
+
+const NOT_SIGNED_IN: ApiResponse = {
+  status: 401,
+  type: "text/plain",
+  body: "Sign in first.",
+};
+
+const SIGNED_OUT_ACCOUNT = { signedIn: false, displayName: null };
+
+// the level server's answer as json, or a 400 saying why it refused
+function answered<T>(
+  answer: Answer<T>,
+  toBody: (value: T) => unknown = (value) => value,
+): ApiResponse {
+  if (isProblem(answer)) {
+    return refused(answer.problem);
+  }
+  return json(toBody(answer));
+}
+
+// the level server's answer to a request signed in as the player, as answered
+// gives it, or signed out, the sign-in forgotten, when it refused their token
+function answeredSignedIn<T>(
+  repo: string,
+  answer: Answer<T>,
+  toBody?: (value: T) => unknown,
+): ApiResponse {
+  if (isProblem(answer) && answer.signedOut) {
+    forgetSignIn(repo);
+    return NOT_SIGNED_IN;
+  }
+  return answered(answer, toBody);
+}
+
+// the player's account to sign requests in with, or the response when there's none
+async function signedInAccount(repo: string, calls: OnlineCalls): Promise<Account | ApiResponse> {
+  const signIn = await currentSignIn(repo, calls.now(), calls.refreshSignIn);
+  if (isProblem(signIn)) {
+    return refused(signIn.problem);
+  }
+  return signIn ?? NOT_SIGNED_IN;
+}
+
+const isAccount = (account: Account | ApiResponse): account is Account => "token" in account;
+
+async function accountStatus(repo: string, calls: OnlineCalls): Promise<ApiResponse> {
+  const account = await signedInAccount(repo, calls);
+  if (account === NOT_SIGNED_IN) {
+    return json(SIGNED_OUT_ACCOUNT);
+  }
+  if (!isAccount(account)) {
+    return account;
+  }
+  const name = await calls.displayName(account);
+  if (isProblem(name) && name.signedOut) {
+    forgetSignIn(repo);
+    return json(SIGNED_OUT_ACCOUNT);
+  }
+  return answered(name, (displayName) => ({ signedIn: true, displayName }));
+}
+
+async function signInWithBody(
+  repo: string,
+  readBody: ReadBody,
+  calls: OnlineCalls,
 ): Promise<ApiResponse> {
-  return { status: 500, type: "text/plain", body: "todo" };
+  const { email, code } = JSON.parse(await readBody());
+  const signIn = await calls.signInWithCode(String(email), String(code));
+  if (isProblem(signIn)) {
+    return refused(signIn.problem);
+  }
+  saveSignIn(repo, signIn);
+  return json({ signedIn: true });
+}
+
+async function displayNameWithBody(
+  repo: string,
+  readBody: ReadBody,
+  calls: OnlineCalls,
+): Promise<ApiResponse> {
+  const account = await signedInAccount(repo, calls);
+  if (!isAccount(account)) {
+    return account;
+  }
+  const name = String(JSON.parse(await readBody()).name).trim();
+  const set = await calls.setDisplayName(account, name);
+  return answeredSignedIn(repo, set, () => ({ displayName: name }));
+}
+
+async function accountResponse(
+  repo: string,
+  method: string,
+  step: string,
+  readBody: ReadBody,
+  calls: OnlineCalls,
+): Promise<ApiResponse> {
+  if (method === "GET" && step === "account") {
+    return accountStatus(repo, calls);
+  }
+  if (method === "POST" && step === "email") {
+    const { email } = JSON.parse(await readBody());
+    return answered(await calls.emailSignInCode(String(email)));
+  }
+  if (method === "POST" && step === "code") {
+    return signInWithBody(repo, readBody, calls);
+  }
+  if (method === "POST" && step === "display-name") {
+    return displayNameWithBody(repo, readBody, calls);
+  }
+  if (method === "POST" && step === "sign-out") {
+    forgetSignIn(repo);
+    return json({});
+  }
+  return NOT_FOUND;
+}
+
+// a base64 logo's bytes, or null for none
+function logoBytes(logo: unknown): Uint8Array | null {
+  if (typeof logo !== "string" || logo === "") {
+    return null;
+  }
+  return new Uint8Array(Buffer.from(logo, "base64"));
+}
+
+async function uploadWithBody(
+  repo: string,
+  name: string,
+  account: Account,
+  readBody: ReadBody,
+  calls: OnlineCalls,
+): Promise<ApiResponse> {
+  const root = repoFolders(repo).sourcesDir;
+  const { logo } = JSON.parse(await readBody());
+  const details = { name: levelOptions(join(root, name)).title, logo: logoBytes(logo) };
+  return answeredSignedIn(repo, await calls.uploadLevel(account, root, name, details));
+}
+
+async function levelResponse(
+  repo: string,
+  method: string,
+  parts: string[],
+  readBody: ReadBody,
+  calls: OnlineCalls,
+): Promise<ApiResponse> {
+  const [name, action] = parts;
+  if (!hasLevelSource(repoFolders(repo).sourcesDir, name)) {
+    return NOT_FOUND;
+  }
+  const account = await signedInAccount(repo, calls);
+  if (!isAccount(account)) {
+    return account;
+  }
+  if (method === "GET" && parts.length === 1) {
+    const own = await calls.findOwnLevel(account, name);
+    return answeredSignedIn(repo, own, (online) => ({ online }));
+  }
+  if (method === "POST" && action === "upload" && parts.length === 2) {
+    return uploadWithBody(repo, name, account, readBody, calls);
+  }
+  return NOT_FOUND;
+}
+
+// answers a request to the online levels api in repo: its method, its path after
+// /api/online, and its body when it's needed. a request that fails is a 400 saying
+// why, one for a path it doesn't have a 404, and one needing a sign-in without one a 401
+export async function onlineApi(
+  repo: string,
+  method: string,
+  path: string,
+  readBody: ReadBody,
+  calls: OnlineCalls = ONLINE_CALLS,
+): Promise<ApiResponse> {
+  const parts = decodeURIComponent(path.split("?")[0]).split("/").filter(Boolean);
+  try {
+    if (parts[0] === "levels") {
+      return await levelResponse(repo, method, parts.slice(1), readBody, calls);
+    }
+    if (parts.length === 1) {
+      return await accountResponse(repo, method, parts[0], readBody, calls);
+    }
+    return NOT_FOUND;
+  } catch (error) {
+    return refused(errorMessage(error));
+  }
 }
