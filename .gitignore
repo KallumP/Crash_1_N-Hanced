@@ -33,5 +33,5 @@ memory_card_replay/
 # claude code plans and project skills
 .claude/
 
-# the level editor's mod.io sign-in
-modio_token.json
+# the level editor's sign-in for sharing levels
+online_sign_in.json
