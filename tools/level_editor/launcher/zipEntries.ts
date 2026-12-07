@@ -1,4 +1,4 @@
-// reading a zip's files, for a level from mod.io and a release from GitHub
+// reading a zip's files, for an online level and a release from GitHub
 import { unzipSync, type Unzipped } from "fflate";
 
 const MAC_FOLDER = "__MACOSX/"; // what a mac adds to a zip it makes

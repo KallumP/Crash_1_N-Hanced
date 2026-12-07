@@ -1,5 +1,4 @@
-// a level's logo on mod.io: the editor's view, cropped to 16:9 (mod.io wants a
-// logo that shape, at least 512x288)
+// a level's picture online: the editor's view, cropped to 16:9
 export const LOGO_WIDTH = 1280;
 export const LOGO_HEIGHT = 720;
 

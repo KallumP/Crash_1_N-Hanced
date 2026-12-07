@@ -71,7 +71,7 @@ describe("a level's zip", () => {
   });
 
   test.each(["make_level.py", "setup.exe", "run.bat"])(
-    "leaves out %s, which isn't a level's and mod.io flags as harmful",
+    "leaves out %s, which isn't a level's",
     (file) => {
       makeLevel("my_level", ["my_level.obj", file]);
       expect(zippedNames(zipLevel(root, "my_level"))).toEqual(["my_level/my_level.obj"]);
@@ -84,7 +84,7 @@ describe("a level's zip", () => {
   });
 
   test("leaves out hidden files", () => {
-    makeLevel("my_level", ["my_level.obj", ".modio.json"]);
+    makeLevel("my_level", ["my_level.obj", ".online_level.json"]);
     expect(zippedNames(zipLevel(root, "my_level"))).toEqual(["my_level/my_level.obj"]);
   });
 
