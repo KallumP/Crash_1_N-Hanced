@@ -7,11 +7,10 @@ import { strToU8, zipSync } from "fflate";
 import {
   DOWNLOADED_PREFIX,
   downloadLevelCommand,
-  SIGN_IN_TO_DOWNLOAD,
   type DownloadCalls,
 } from "../../launcher/levelDownload";
 import type { Problem } from "../../scripts/answer";
-import type { OnlineLevel } from "../../scripts/modio";
+import type { OnlineLevel } from "../../scripts/levelServer";
 
 let root: string; // a stand-in for level_src/
 
@@ -19,43 +18,41 @@ beforeEach(() => { root = mkdtempSync(join(tmpdir(), "level_src-")); });
 afterEach(() => { rmSync(root, { recursive: true, force: true }); });
 
 const TIDE_RUINS: OnlineLevel = {
-  id: 17302,
+  id: 7,
   name: "Tide Ruins",
   author: "kallum",
-  fileUrl: "https://mod.io/files/tide.zip",
-  fileId: 52001,
+  version: 3,
+  zipUrl: "https://example.supabase.co/storage/v1/object/public/levels/u/1_tide_ruins/3.zip",
 };
 const ZIP = zipSync({ "1_tide_ruins/tide_ruins.obj": strToU8("o Floor\n") });
 
-// stand-ins for mod.io and the build, answering as given, and what they were asked
+// stand-ins for the level server and the build, answering as given, and what they were asked
 type StandInAnswers = Partial<{
   level: { problem: string };
   zip: Problem;
+  count: { problem: string };
   builds: boolean;
-  token: string | null; // the player's saved sign-in
 }>;
 
 function standInCalls(answers: StandInAnswers = {}) {
   const asked = {
     ids: [] as number[],
     urls: [] as string[],
-    headers: [] as Record<string, string>[],
+    counted: [] as number[],
     built: [] as string[],
-    forgotSignIn: false,
   };
   const calls: DownloadCalls = {
     fetchOnlineLevel: async (id) => {
       asked.ids.push(id);
       return answers.level ?? TIDE_RUINS;
     },
-    downloadFile: async (url, headers) => {
+    downloadFile: async (url) => {
       asked.urls.push(url);
-      asked.headers.push(headers);
       return answers.zip ?? ZIP;
     },
-    signedInToken: () => answers.token ?? null,
-    forgetSignIn: () => {
-      asked.forgotSignIn = true;
+    countDownload: async (id) => {
+      asked.counted.push(id);
+      return answers.count ?? {};
     },
     buildLevel: (name) => {
       asked.built.push(name);
@@ -69,7 +66,7 @@ async function download(calls: DownloadCalls) {
   const said: string[] = [];
   const exitCode = await downloadLevelCommand(
     root,
-    17302,
+    7,
     (line) => said.push(line),
     calls,
   );
@@ -77,28 +74,28 @@ async function download(calls: DownloadCalls) {
 }
 
 describe("downloading a level", () => {
-  test("downloads the mod's newest file", async () => {
+  test("downloads its newest version's zip", async () => {
     const { calls, asked } = standInCalls();
     await download(calls);
-    expect([asked.ids, asked.urls]).toEqual([[17302], [TIDE_RUINS.fileUrl]]);
+    expect([asked.ids, asked.urls]).toEqual([[7], [TIDE_RUINS.zipUrl]]);
   });
 
-  test("downloads the file signed in, when the player has signed in", async () => {
-    const { calls, asked } = standInCalls({ token: "abc" });
-    await download(calls);
-    expect(asked.headers).toEqual([{ Authorization: "Bearer abc" }]);
-  });
-
-  test("downloads the file without a sign-in, when the player hasn't signed in", async () => {
-    const { calls, asked } = standInCalls();
-    await download(calls);
-    expect(asked.headers).toEqual([{}]);
-  });
-
-  test("notes which mod.io level and file it is", async () => {
+  test("notes which online level and version it is", async () => {
     await download(standInCalls().calls);
-    const note = readFileSync(join(root, "1_tide_ruins", ".modio.json"), "utf8");
-    expect(JSON.parse(note)).toEqual({ modId: 17302, fileId: 52001 });
+    const note = readFileSync(join(root, "1_tide_ruins", ".online_level.json"), "utf8");
+    expect(JSON.parse(note)).toEqual({ levelId: 7, version: 3 });
+  });
+
+  test("counts the download", async () => {
+    const { calls, asked } = standInCalls();
+    await download(calls);
+    expect(asked.counted).toEqual([7]);
+  });
+
+  test("still builds it when the download can't be counted", async () => {
+    const { calls, asked } = standInCalls({ count: { problem: "offline" } });
+    expect((await download(calls)).exitCode).toBe(0);
+    expect(asked.built).toEqual(["1_tide_ruins"]);
   });
 
   test("builds it, saying so", async () => {
@@ -116,77 +113,28 @@ describe("downloading a level", () => {
 });
 
 describe("a level that can't be downloaded", () => {
-  test("says why mod.io wouldn't give it", async () => {
-    const { calls } = standInCalls({ level: { problem: "Not found." } });
+  test("says why the level server wouldn't give it", async () => {
+    const { calls } = standInCalls({ level: { problem: "Level 7 isn't online." } });
     expect(await download(calls)).toEqual({
       exitCode: 1,
-      said: ["couldn't download level 17302: Not found."],
+      said: ["couldn't download level 7: Level 7 isn't online."],
     });
   });
 
-  test("says why its file didn't download", async () => {
+  test("says why its zip didn't download", async () => {
     const failed = { problem: "the download answered 500", status: 500 };
     const { calls } = standInCalls({ zip: failed });
     expect(await download(calls)).toEqual({
       exitCode: 1,
-      said: ["couldn't download level 17302: the download answered 500"],
+      said: ["couldn't download level 7: the download answered 500"],
     });
-  });
-
-  test.each([401, 403, 404])(
-    "asks the player to sign in when its file is refused (%i) and they haven't",
-    async (status) => {
-      const refused = { problem: `the download answered ${status}`, status };
-      const { calls } = standInCalls({ zip: refused });
-      expect(await download(calls)).toEqual({ exitCode: 1, said: [SIGN_IN_TO_DOWNLOAD] });
-    },
-  );
-
-  test("says why its file was refused when the player has signed in", async () => {
-    const refused = { problem: "the download answered 404", status: 404 };
-    const { calls } = standInCalls({ zip: refused, token: "abc" });
-    expect((await download(calls)).said).toEqual([
-      "couldn't download level 17302: the download answered 404",
-    ]);
-  });
-
-  test("asks the player to sign in again when mod.io rejects their saved sign-in", async () => {
-    const rejected = { problem: "the download answered 401", status: 401 };
-    const { calls } = standInCalls({ zip: rejected, token: "abc" });
-    expect((await download(calls)).said).toEqual([SIGN_IN_TO_DOWNLOAD]);
-  });
-
-  test("forgets a saved sign-in mod.io rejects", async () => {
-    const rejected = { problem: "the download answered 401", status: 401 };
-    const { calls, asked } = standInCalls({ zip: rejected, token: "abc" });
-    await download(calls);
-    expect(asked.forgotSignIn).toBe(true);
-  });
-
-  test("keeps the saved sign-in when its file is refused for another reason", async () => {
-    const refused = { problem: "the download answered 404", status: 404 };
-    const { calls, asked } = standInCalls({ zip: refused, token: "abc" });
-    await download(calls);
-    expect(asked.forgotSignIn).toBe(false);
   });
 
   test("builds nothing when it can't be unzipped, and fails", async () => {
     const { calls, asked } = standInCalls();
     calls.downloadFile = async () => new Uint8Array([1, 2, 3]);
     expect((await download(calls)).exitCode).toBe(1);
-    expect(asked.built).toEqual([]);
-  });
-});
-
-describe("the line asking for a sign-in", () => {
-  test("is the one the launcher's code looks for", () => {
-    const launcherCode = readFileSync(
-      fileURLToPath(new URL("../../../../src/launcher/sign_in.c", import.meta.url)),
-      "utf8",
-    );
-    expect(/#define SIGN_IN_TO_DOWNLOAD "(.*)"/.exec(launcherCode)?.[1]).toBe(
-      SIGN_IN_TO_DOWNLOAD,
-    );
+    expect([asked.counted, asked.built]).toEqual([[], []]);
   });
 });
 

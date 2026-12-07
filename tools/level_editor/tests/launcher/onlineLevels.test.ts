@@ -6,14 +6,14 @@ import {
   ONLINE_LEVEL_PREFIX,
   onlineLevelLine,
 } from "../../launcher/onlineLevels";
-import type { OnlineLevel } from "../../scripts/modio";
+import type { OnlineLevel } from "../../scripts/levelServer";
 
 const TIDE_RUINS: OnlineLevel = {
   id: 17302,
   name: "Tide Ruins",
   author: "kallum",
-  fileUrl: "",
-  fileId: 1,
+  version: 1,
+  zipUrl: "",
 };
 
 // runs the command for name with stand-in levels (or why there are none); its exit
@@ -56,7 +56,7 @@ describe("listing the online levels", () => {
   test("says when there are none", async () => {
     expect(await listed([])).toMatchObject({
       exitCode: 0,
-      said: ["no levels are on mod.io yet"],
+      said: ["no levels are online yet"],
     });
   });
 
@@ -67,15 +67,15 @@ describe("listing the online levels", () => {
   test("says when none have the name in theirs", async () => {
     expect(await listed([], "zzz")).toMatchObject({
       exitCode: 0,
-      said: ['no levels on mod.io have "zzz" in their name'],
+      said: ['no online levels have "zzz" in their name'],
     });
   });
 
   test("says why it couldn't list them, and fails", async () => {
-    const offline = { problem: "mod.io couldn't be reached (offline)" };
+    const offline = { problem: "the level server couldn't be reached (offline)" };
     expect(await listed(offline)).toMatchObject({
       exitCode: 1,
-      said: ["couldn't list the levels on mod.io: mod.io couldn't be reached (offline)"],
+      said: ["couldn't list the online levels: the level server couldn't be reached (offline)"],
     });
   });
 });

@@ -7,28 +7,28 @@ import {
   checkLevelUpdatesCommand,
   LEVEL_UPDATE_PREFIX,
 } from "../../launcher/levelUpdates";
-import type { OnlineLevel } from "../../scripts/modio";
+import type { OnlineLevel } from "../../scripts/levelServer";
 
 let root: string; // a stand-in for level_src/
 
 beforeEach(() => { root = mkdtempSync(join(tmpdir(), "level_src-")); });
 afterEach(() => { rmSync(root, { recursive: true, force: true }); });
 
-// a level source in level_src/name, with note as its .modio.json if given
+// a level source in level_src/name, with note as its .online_level.json if given
 function addLevel(name: string, note?: string) {
   mkdirSync(join(root, name));
   writeFileSync(join(root, name, `${name}.obj`), "o Floor\n");
   if (note !== undefined) {
-    writeFileSync(join(root, name, ".modio.json"), note);
+    writeFileSync(join(root, name, ".online_level.json"), note);
   }
 }
 
-const onlineLevel = (id: number, fileId: number): OnlineLevel => ({
+const onlineLevel = (id: number, version: number): OnlineLevel => ({
   id,
   name: `level ${id}`,
   author: "kallum",
-  fileUrl: "",
-  fileId,
+  version,
+  zipUrl: "",
 });
 
 // runs the command with stand-in online levels (or why they couldn't be had);
@@ -44,34 +44,39 @@ async function checked(online: OnlineLevel[] | { problem: string }) {
   return { exitCode, said, askedFor };
 }
 
-const TIDE_NOTE = JSON.stringify({ modId: 17302, fileId: 1 });
+const TIDE_NOTE = JSON.stringify({ levelId: 17302, version: 1 });
 
 describe("checking downloaded levels for updates", () => {
-  test("says a level whose file on mod.io isn't the one downloaded", async () => {
+  test("says a level with a newer version online than the one downloaded", async () => {
     addLevel("tide", TIDE_NOTE);
     expect((await checked([onlineLevel(17302, 2)])).said).toEqual([
       `${LEVEL_UPDATE_PREFIX}tide\t17302`,
     ]);
   });
 
-  test("works once mod.io answers", async () => {
+  test("works once the level server answers", async () => {
     addLevel("tide", TIDE_NOTE);
     expect((await checked([onlineLevel(17302, 2)])).exitCode).toBe(0);
   });
 
-  test("says nothing of a level whose file is the one downloaded", async () => {
+  test("says nothing of a level whose version is the one downloaded", async () => {
     addLevel("tide", TIDE_NOTE);
     expect((await checked([onlineLevel(17302, 1)])).said).toEqual([]);
   });
 
-  test("says nothing of a level taken off mod.io", async () => {
+  test("says nothing of a level downloaded at a newer version than is listed", async () => {
+    addLevel("tide", JSON.stringify({ levelId: 17302, version: 3 }));
+    expect((await checked([onlineLevel(17302, 2)])).said).toEqual([]);
+  });
+
+  test("says nothing of a level taken offline", async () => {
     addLevel("tide", TIDE_NOTE);
     expect((await checked([])).said).toEqual([]);
   });
 
-  test("asks mod.io once, for every level noting its file", async () => {
+  test("asks the level server once, for every downloaded level", async () => {
     addLevel("tide", TIDE_NOTE);
-    addLevel("cave", JSON.stringify({ modId: 17400, fileId: 5 }));
+    addLevel("cave", JSON.stringify({ levelId: 17400, version: 5 }));
     const { askedFor } = await checked([]);
     const sorted = askedFor.map((ids) => [...ids].sort((a, b) => a - b));
     expect(sorted).toEqual([[17302, 17400]]);
@@ -82,8 +87,8 @@ describe("checking downloaded levels for updates", () => {
     expect((await checked([onlineLevel(17302, 2)])).said).toEqual([]);
   });
 
-  test("leaves out a level whose note doesn't say its file, asking mod.io nothing", async () => {
-    addLevel("tide", JSON.stringify({ modId: 17302 }));
+  test("leaves out a level whose note doesn't say its version, asking the level server nothing", async () => {
+    addLevel("tide", JSON.stringify({ levelId: 17302 }));
     const { said, askedFor } = await checked([onlineLevel(17302, 2)]);
     expect({ said, askedFor }).toEqual({ said: [], askedFor: [] });
   });
@@ -95,9 +100,9 @@ describe("checking downloaded levels for updates", () => {
 
   test("says why it can't tell", async () => {
     addLevel("tide", TIDE_NOTE);
-    expect(await checked({ problem: "mod.io didn't answer." })).toMatchObject({
+    expect(await checked({ problem: "the level server didn't answer." })).toMatchObject({
       exitCode: 1,
-      said: ["couldn't check the downloaded levels for updates: mod.io didn't answer."],
+      said: ["couldn't check the downloaded levels for updates: the level server didn't answer."],
     });
   });
 });
