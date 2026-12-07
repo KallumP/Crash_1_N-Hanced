@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { fetchOwnLevelMod } from "../../src/modioApi";
+import { fetchOwnLevel } from "../../src/onlineApi";
 import {
   onlineText,
   failureOutcome,
@@ -20,7 +20,7 @@ describe("the upload button", () => {
   });
 });
 
-describe("what the level shows up as on mod.io", () => {
+describe("what the level shows up as online", () => {
   test("is the title its level.cfg gives", () => {
     expect(showsUpAsText("Ice Climb", "7_my-level")).toBe("This level will show up as: Ice Climb");
   });
@@ -59,7 +59,7 @@ describe("what a failed request does", () => {
 
   async function failureOf(status: number) {
     try {
-      await fetchOwnLevelMod("1_tide_ruins", refusedWith(status));
+      await fetchOwnLevel("1_tide_ruins", refusedWith(status));
     } catch (error) {
       return failureOutcome(error);
     }

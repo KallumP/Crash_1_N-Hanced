@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { trySendCode, trySendEmail } from "../../src/modioSignIn";
+import { trySendCode, trySendDisplayName, trySendEmail } from "../../src/signIn";
 
 // a stand-in for sending to the editor server: what it was sent, failing with
 // refusal if there's one
@@ -24,7 +24,7 @@ describe("sending the email to sign in with", () => {
   test("sends nothing when it isn't an email, saying so", async () => {
     const { send, sent } = standInSend();
     expect(await trySendEmail("me", send)).toBe(
-      "Type the email you sign in to mod.io with.",
+      "Type your email.",
     );
     expect(sent).toEqual([]);
   });
@@ -35,23 +35,42 @@ describe("sending the email to sign in with", () => {
   });
 });
 
-describe("sending the code mod.io emailed", () => {
-  test("sends it as mod.io takes it, with nothing wrong", async () => {
+describe("sending the emailed code", () => {
+  test("sends it without spaces, with nothing wrong", async () => {
     const { send, sent } = standInSend();
-    expect(await trySendCode(" ab12c ", send)).toBeNull();
-    expect(sent).toEqual(["AB12C"]);
+    expect(await trySendCode(" 123 456 ", send)).toBeNull();
+    expect(sent).toEqual(["123456"]);
   });
 
   test("sends nothing when it isn't a code, saying so", async () => {
     const { send, sent } = standInSend();
-    expect(await trySendCode("ab", send)).toBe(
-      "The code mod.io emailed is 5 letters and digits.",
-    );
+    expect(await trySendCode("12", send)).toBe("The emailed code is 6 digits.");
     expect(sent).toEqual([]);
   });
 
   test("is why the server refused it", async () => {
-    const { send } = standInSend("The security code is invalid.");
-    expect(await trySendCode("AB12C", send)).toBe("The security code is invalid.");
+    const { send } = standInSend("Token has expired or is invalid");
+    expect(await trySendCode("123456", send)).toBe("Token has expired or is invalid");
+  });
+});
+
+describe("sending the display name", () => {
+  test("sends it without the spaces around it, with nothing wrong", async () => {
+    const { send, sent } = standInSend();
+    expect(await trySendDisplayName(" crash ", send)).toBeNull();
+    expect(sent).toEqual(["crash"]);
+  });
+
+  test("sends nothing when it's too short, saying so", async () => {
+    const { send, sent } = standInSend();
+    expect(await trySendDisplayName("c", send)).toBe("A name is 2 to 32 characters long.");
+    expect(sent).toEqual([]);
+  });
+
+  test("is why the server refused it", async () => {
+    const { send } = standInSend("Someone already has that name: pick another.");
+    expect(await trySendDisplayName("crash", send)).toBe(
+      "Someone already has that name: pick another.",
+    );
   });
 });
