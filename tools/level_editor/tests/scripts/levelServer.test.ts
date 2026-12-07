@@ -1,10 +1,19 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
 import {
   addLevel,
   addLevelVersion,
+  countDownload,
   displayName,
+  fetchOnlineLevel,
   findOwnLevel,
+  LEVELS_WITH_NAME,
+  listOnlineLevels,
+  listOnlineLevelsById,
+  PAGE_MAX,
   setDisplayName,
+  TOP_LEVELS,
 } from "../../scripts/levelServer";
 import { SUPABASE } from "../../scripts/supabase";
 
@@ -179,5 +188,108 @@ describe("adding a level's next version", () => {
       status: 413,
     });
     expect(requests).toHaveLength(1);
+  });
+});
+
+const LEVEL_ROW = {
+  id: 7,
+  name: "My Level",
+  author: "crash",
+  owner: "user-1",
+  folder: "my_level",
+  version: 3,
+};
+const ONLINE_LEVEL = {
+  id: 7,
+  name: "My Level",
+  author: "crash",
+  version: 3,
+  zipUrl: `${SUPABASE.url}/storage/v1/object/public/levels/user-1/my_level/3.zip`,
+};
+const LISTED = "online_levels?select=id,name,author,owner,folder,version";
+
+describe("listing the online levels", () => {
+  test("without a name, asks for the most downloaded, not signed in", async () => {
+    const { fetchUrl, requests } = answering([LEVEL_ROW]);
+    await listOnlineLevels("", fetchUrl);
+    expect(requests[0].url).toBe(rest(`${LISTED}&order=downloads.desc&limit=${TOP_LEVELS}`));
+    expect(sentHeader(requests[0].init, "Authorization")).toBe(`Bearer ${SUPABASE.anonKey}`);
+  });
+
+  test("with a name, asks for those with it anywhere in theirs, whatever its case", async () => {
+    const { fetchUrl, requests } = answering([LEVEL_ROW]);
+    await listOnlineLevels("tide ruins", fetchUrl);
+    expect(requests[0].url).toBe(rest(
+      `${LISTED}&order=downloads.desc&limit=${LEVELS_WITH_NAME}&name=ilike.*tide%20ruins*`,
+    ));
+  });
+
+  test("is each level, with its newest version's zip", async () => {
+    const { fetchUrl } = answering([LEVEL_ROW]);
+    expect(await listOnlineLevels("", fetchUrl)).toEqual([ONLINE_LEVEL]);
+  });
+
+  test("is why, when they can't be listed", async () => {
+    const { fetchUrl } = answering({ message: "boom" }, 500);
+    expect(await listOnlineLevels("", fetchUrl)).toEqual({ problem: "boom", status: 500 });
+  });
+});
+
+describe("listing online levels by id", () => {
+  test("asks for those ids", async () => {
+    const { fetchUrl, requests } = answering([LEVEL_ROW]);
+    await listOnlineLevelsById([7, 9], fetchUrl);
+    expect(requests[0].url).toBe(rest(`${LISTED}&id=in.(7,9)&limit=${PAGE_MAX}`));
+  });
+
+  test("asks a page at a time, for as many ids as it's given", async () => {
+    const ids = Array.from({ length: PAGE_MAX + 1 }, (_, index) => index + 1);
+    const { fetchUrl, requests } = answering([LEVEL_ROW]);
+    expect(await listOnlineLevelsById(ids, fetchUrl)).toEqual([ONLINE_LEVEL, ONLINE_LEVEL]);
+    expect(requests[1].url).toContain(`id=in.(${PAGE_MAX + 1})`);
+  });
+});
+
+describe("fetching an online level", () => {
+  test("asks for it by id", async () => {
+    const { fetchUrl, requests } = answering([LEVEL_ROW]);
+    await fetchOnlineLevel(7, fetchUrl);
+    expect(requests[0].url).toBe(rest(`${LISTED}&id=eq.7`));
+  });
+
+  test("is the level", async () => {
+    const { fetchUrl } = answering([LEVEL_ROW]);
+    expect(await fetchOnlineLevel(7, fetchUrl)).toEqual(ONLINE_LEVEL);
+  });
+
+  test("says when it isn't online", async () => {
+    const { fetchUrl } = answering([]);
+    expect(await fetchOnlineLevel(7, fetchUrl)).toEqual({ problem: "Level 7 isn't online." });
+  });
+});
+
+describe("counting a download", () => {
+  test("calls the download count for the level", async () => {
+    const { fetchUrl, requests } = answering(undefined, 204);
+    expect(await countDownload(7, fetchUrl)).toEqual({});
+    expect(requests[0].url).toBe(rest("rpc/count_download"));
+    expect(sentJson(requests[0].init)).toEqual({ level_id: 7 });
+  });
+});
+
+// the number online_levels.h defines as name
+function launchersNumber(name: string): number {
+  const codeUrl = new URL("../../../../src/launcher/online_levels.h", import.meta.url);
+  const launcherCode = readFileSync(fileURLToPath(codeUrl), "utf8");
+  return Number(new RegExp(`#define ${name} (\\d+)`).exec(launcherCode)?.[1]);
+}
+
+describe("how many levels a list has", () => {
+  test("without a search, is as many as the launcher says there are", () => {
+    expect(launchersNumber("TOP_LEVELS")).toBe(TOP_LEVELS);
+  });
+
+  test("with a search, is as many as the launcher keeps", () => {
+    expect(launchersNumber("ONLINE_LEVELS_MAX")).toBe(LEVELS_WITH_NAME);
   });
 });

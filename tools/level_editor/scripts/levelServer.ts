@@ -142,3 +142,31 @@ export async function addLevelVersion(
   }
   return { ...level, version };
 }
+
+export interface OnlineLevel {
+  id: number;
+  name: string;
+  author: string;
+  version: number;
+  zipUrl: string;
+}
+
+export const TOP_LEVELS = 0;
+export const LEVELS_WITH_NAME = 0;
+export const PAGE_MAX = 0;
+
+export async function listOnlineLevels(_name: string, _fetchUrl: Fetch = fetch): Promise<Answer<OnlineLevel[]>> {
+  return { problem: "todo" };
+}
+
+export async function listOnlineLevelsById(_ids: number[], _fetchUrl: Fetch = fetch): Promise<Answer<OnlineLevel[]>> {
+  return { problem: "todo" };
+}
+
+export async function fetchOnlineLevel(_id: number, _fetchUrl: Fetch = fetch): Promise<Answer<OnlineLevel>> {
+  return { problem: "todo" };
+}
+
+export async function countDownload(_id: number, _fetchUrl: Fetch = fetch): Promise<Answer<object>> {
+  return { problem: "todo" };
+}
