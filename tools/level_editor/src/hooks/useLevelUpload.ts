@@ -63,7 +63,7 @@ export function useLevelUpload(
       return;
     }
     setUploaded(done);
-    setOnline(done.mod);
+    setOnline(done.level);
   };
 
   const upload = async () => {
