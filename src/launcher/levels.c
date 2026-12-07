@@ -156,19 +156,19 @@ static int IncludedRank(const char *included, const char *name) {
   return NOT_INCLUDED;
 }
 
-#define MODIO_NOTE_MOD_KEY "\"modId\":"
+#define LEVEL_NOTE_ID_KEY "\"levelId\":"
 
-/* whether the level source called name was downloaded from mod.io: its
-   .modio.json notes the mod it's from */
+/* whether the level source called name was downloaded: its .online_level.json
+   notes the online level it's from */
 static int WasDownloaded(const char *repo, const char *name) {
   char path[PATH_MAX_LEN], file[SETTINGS_BOOT_LEVEL_MAX+32];
   char *note;
   int downloaded;
 
-  SDL_snprintf(file, sizeof(file), "level_src/%s/.modio.json", name);
+  SDL_snprintf(file, sizeof(file), "level_src/%s/.online_level.json", name);
   JoinPath(path, sizeof(path), repo, file);
   note = ReadWholeFileOrEmpty(path);
-  downloaded = SDL_strstr(note, MODIO_NOTE_MOD_KEY) != 0;
+  downloaded = SDL_strstr(note, LEVEL_NOTE_ID_KEY) != 0;
   SDL_free(note);
   return downloaded;
 }
@@ -180,7 +180,7 @@ static level_kind KindOfLevel(int rank, int downloaded) {
 }
 
 /* where each level is from, and its place among those that come with c1x, by
-   level_src/included_levels.txt and each source's .modio.json */
+   level_src/included_levels.txt and each source's .online_level.json */
 static void FindKinds(const char *repo, custom_levels *levels) {
   char path[PATH_MAX_LEN];
   char *included;
