@@ -1,9 +1,8 @@
-// c1x_tools list-online-levels [name]: the top levels players have shared on
-// mod.io, or those with name in theirs, one line each for the launcher's Levels
-// tab to read
+// c1x_tools list-online-levels [name]: the top levels players have shared, or
+// those with name in theirs, one line each for the launcher's Levels tab to read
 
 import { isProblem, type Answer } from "../scripts/answer";
-import { listOnlineLevels, type OnlineLevel } from "../scripts/modio";
+import { listOnlineLevels, type OnlineLevel } from "../scripts/levelServer";
 
 // what's said before each level's line, which the launcher looks for.
 // online_levels.c has the same text, and a test checks the two are the same
@@ -20,12 +19,12 @@ export function onlineLevelLine({ id, author, name }: OnlineLevel): string {
 
 function noLevelsLine(name: string): string {
   if (!name) {
-    return "no levels are on mod.io yet";
+    return "no levels are online yet";
   }
-  return `no levels on mod.io have "${name}" in their name`;
+  return `no online levels have "${name}" in their name`;
 }
 
-// says the line of each top level on mod.io, or each with name in theirs, or that
+// says the line of each top online level, or each with name in theirs, or that
 // there are none, or why it can't tell; returns the exit code, 1 when it can't
 // tell. list is a test's stand-in
 export async function listOnlineLevelsCommand(
@@ -35,7 +34,7 @@ export async function listOnlineLevelsCommand(
 ): Promise<number> {
   const levels = await list(name);
   if (isProblem(levels)) {
-    say(`couldn't list the levels on mod.io: ${levels.problem}`);
+    say(`couldn't list the online levels: ${levels.problem}`);
     return 1;
   }
   if (levels.length === 0) {

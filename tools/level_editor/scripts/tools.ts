@@ -9,8 +9,7 @@ import { addressLine, startEditorServer } from "../server/editorServer";
 import { downloadLevelCommand } from "../launcher/levelDownload";
 import { downloadReleaseCommand } from "../launcher/releaseDownload";
 import { downloadFile } from "../launcher/download";
-import { fetchOnlineLevel } from "./modio";
-import { forgetSignIn, nowInSeconds, signedInToken } from "./savedSignIn";
+import { countDownload, fetchOnlineLevel } from "./levelServer";
 import { listOnlineLevelsCommand } from "../launcher/onlineLevels";
 import { checkLevelUpdatesCommand } from "../launcher/levelUpdates";
 import { checkUpdate } from "../launcher/updateCheck";
@@ -75,13 +74,12 @@ function runBuildLevel(repo: string, level: string): boolean {
   return buildLevel(levelSourcePath(level, sourcesDir), { streamsDir, levelsDir, log: console.log });
 }
 
-// downloads a level from mod.io into level_src and builds it; its exit code
+// downloads an online level into level_src and builds it; its exit code
 function runDownloadLevel(repo: string, modId: number): Promise<number> {
   const calls = {
     fetchOnlineLevel,
-    downloadFile,
-    signedInToken: () => signedInToken(repo, nowInSeconds()),
-    forgetSignIn: () => forgetSignIn(repo),
+    downloadFile: (url: string) => downloadFile(url),
+    countDownload,
     buildLevel: (name: string) => runBuildLevel(repo, name),
   };
   return downloadLevelCommand(repoFolders(repo).sourcesDir, modId, console.log, calls);
