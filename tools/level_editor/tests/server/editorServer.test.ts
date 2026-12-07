@@ -53,6 +53,14 @@ describe("the editor server", () => {
     expect(await (await fetch(`${address}api/levels/cave/objects`, { method: "PUT", body: "[]" })).json()).toEqual({});
   });
 
+  test("answers the online levels api under /api/online", async () => {
+    const { address } = await started();
+    expect(await (await fetch(`${address}api/online/account`)).json()).toEqual({
+      signedIn: false,
+      displayName: null,
+    });
+  });
+
   test("a file that isn't part of the page is not found, even one outside it", async () => {
     const { address } = await started();
     expect((await fetch(`${address}nope.js`)).status).toBe(404);
