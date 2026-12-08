@@ -42,11 +42,8 @@ describe("the display name", () => {
 });
 
 describe("what the code step says", () => {
-  test("says where the code went, and that the first email may only confirm the address", () => {
-    expect(codeSentText("me@example.com", false)).toBe(
-      "We emailed a code to me@example.com. The first time, the email asks you to " +
-        "confirm your email instead: click its link, then come back and click Send a new code.",
-    );
+  test("says where the code went", () => {
+    expect(codeSentText("me@example.com", false)).toBe("We emailed a code to me@example.com.");
   });
 
   test("says a new code was sent", () => {
