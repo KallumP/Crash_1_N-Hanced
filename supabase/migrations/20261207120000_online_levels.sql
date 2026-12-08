@@ -1,7 +1,5 @@
--- custom levels players share (see doc/custom_levels.md). a level's files are in the
--- levels bucket under its owner's id and its folder:
---   <owner>/<folder>/logo.png       its picture
---   <owner>/<folder>/<version>.zip  each version's zip of its source folder
+-- custom levels players share (see doc/custom_levels.md). each version's zip of a
+-- level's source folder is in the levels bucket at <owner>/<folder>/<version>.zip
 -- a level is listed once its first version is up (version 1)
 
 create table public.profiles (
@@ -70,9 +68,9 @@ revoke execute on function public.count_download(bigint) from public;
 grant execute on function public.count_download(bigint) to anon, authenticated;
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('levels', 'levels', true, 52428800, array['application/zip', 'image/png']);
+values ('levels', 'levels', true, 52428800, array['application/zip']);
 
--- uploads replace a file that's there (a retried upload), which needs all three
+-- uploads replace a zip that's there (a retried upload), which needs all three
 create policy "a user reads their own level files" on storage.objects
   for select to authenticated using (
     bucket_id = 'levels' and (storage.foldername(name))[1] = (select auth.uid())::text
