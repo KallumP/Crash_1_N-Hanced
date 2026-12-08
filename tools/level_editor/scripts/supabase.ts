@@ -20,10 +20,25 @@ export interface SignIn {
   userId: string;
 }
 
-type Refusal = { msg?: string; message?: string; error_description?: string } | null;
+type Refusal = {
+  msg?: string;
+  message?: string;
+  error_description?: string;
+  error_code?: string;
+} | null;
+
+// supabase emails an address at most once a minute
+function tooSoonReason(refusal: Refusal): string {
+  const seconds = /after (\d+) seconds/.exec(refusal?.msg ?? "")?.[1];
+  const wait = seconds ? `${seconds} seconds` : "a minute";
+  return `A code was emailed a moment ago. Check your inbox, or wait ${wait} to send another.`;
+}
 
 function refusalReason(answer: unknown, status: number): string {
   const refusal = answer as Refusal;
+  if (refusal?.error_code === "over_email_send_rate_limit") {
+    return tooSoonReason(refusal);
+  }
   return refusal?.msg ?? refusal?.message ?? refusal?.error_description
     ?? `the level server answered ${status}`;
 }
