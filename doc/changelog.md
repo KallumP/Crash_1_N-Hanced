@@ -4,7 +4,7 @@
 
 ### Changed
 
-- sharing custom levels works again, through c1x's own level server: downloading a level needs no sign-in, and the first time you share one you pick the name your levels show up by
+- sharing custom levels works again, through c1x's own level server: downloading a level needs no sign-in, and the first time you share one you pick your creator name, shown as the author of your levels
 - Frosted Fork comes with the game again, instead of being a level to download
 - uploading and downloading custom levels doesn't currently work: the launcher's Levels tab says so, and the level editor's Share button is greyed out
 

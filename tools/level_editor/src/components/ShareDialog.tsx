@@ -60,15 +60,18 @@ export default function ShareDialog({ level, title, save, onClose }: {
 
   const renderNameStep = () => (
     <form onSubmit={(event) => { event.preventDefault(); account.sendDisplayName(); }}>
-      <p>Pick the name your levels show up by.</p>
+      <p>
+        Pick your creator name. It's your name, not the level's: players see it as
+        the author of every level you share. You only pick it once.
+      </p>
       <input
-        placeholder="Display name"
+        placeholder="Your creator name"
         maxLength={32}
         value={account.name}
         onChange={(event) => account.setName(event.target.value)}
         autoFocus
       />
-      <button type="submit" disabled={account.isBusy}>Save name</button>
+      <button type="submit" disabled={account.isBusy}>Save creator name</button>
     </form>
   );
 
