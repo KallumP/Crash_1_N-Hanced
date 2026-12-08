@@ -145,6 +145,22 @@ describe("murky swamp", () => {
     expect(Math.max(...roof.map(([, , z]) => z)) - floorZ).toBeLessThanOrEqual(3.5);
   });
 
+  test("the hollow log is closed over its floor's middle", () => {
+    const middle = (LOG[0] + LOG[1]) / 2;
+    const overhead = mapTriangles("terrain").filter((corners) => unitNormal(corners)[2] < -0.5 && corners.every(([, , z]) => z > 2) && isInside(0, middle, corners));
+    expect(overhead.length).toBeGreaterThan(0);
+  });
+
+  test("the hollow log's ends flare out like a funnel, its mouths at least 1.3 times as wide as its middle", () => {
+    const widthAt = (at: number) => {
+      const xs = mapTriangles("terrain").flat().filter(([x, y]) => y === at && Math.abs(x) < 6).map(([x]) => x);
+      return Math.max(...xs) - Math.min(...xs);
+    };
+    const middle = widthAt((LOG[0] + LOG[1]) / 2);
+    expect(widthAt(LOG[0]) / middle).toBeGreaterThanOrEqual(1.3);
+    expect(widthAt(LOG[1]) / middle).toBeGreaterThanOrEqual(1.3);
+  });
+
   test("nothing reaches below the water, for the sort list to draw over it", () => {
     expect(Math.min(...mapTriangles().flat().map(([, , z]) => z))).toBeGreaterThanOrEqual(WATER_Z);
   });
