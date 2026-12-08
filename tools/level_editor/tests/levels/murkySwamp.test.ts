@@ -151,6 +151,13 @@ describe("murky swamp", () => {
     expect(overhead.length).toBeGreaterThan(0);
   });
 
+  test("the hollow log's funnel ends are open over the top, for the camera to see in", () => {
+    const overFloorAt = (y: number) =>
+      mapTriangles("terrain").filter((corners) => corners.every(([, , z]) => z > 3) && isInside(0, y, corners));
+    expect(overFloorAt(LOG[0] + 1)).toEqual([]);
+    expect(overFloorAt(LOG[1] - 1)).toEqual([]);
+  });
+
   test("the hollow log's ends flare out like a funnel, its mouths at least 1.3 times as wide as its middle", () => {
     const widthAt = (at: number) => {
       const xs = mapTriangles("terrain").flat().filter(([x, y]) => y === at && Math.abs(x) < 6).map(([x]) => x);
