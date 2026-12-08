@@ -13,6 +13,7 @@ import {
   isInside,
   mapTriangles as mapAt,
   overlappingTops,
+  placeOf,
   topCornersPartwayAlongTops,
   topCornersPartwayAlongWalls,
   topsFacingDown,
@@ -156,6 +157,17 @@ describe("murky swamp", () => {
       mapTriangles("terrain").filter((corners) => corners.every(([, , z]) => z > 3) && isInside(0, y, corners));
     expect(overFloorAt(LOG[0] + 1)).toEqual([]);
     expect(overFloorAt(LOG[1] - 1)).toEqual([]);
+  });
+
+  test("no face of the hollow log's funnel ends faces down far enough for the builder to leave it out, to be seen through", () => {
+    const FUNNEL = 4; // LOG_FLARE_LENGTH in make_murky_swamp.py
+    const FACING = 0.5; // FACING in builder/faces.ts: faces whose normal points further down than this aren't drawn
+    const inAFunnel = ([, y]: Vec3) => (y >= LOG[0] && y <= LOG[0] + FUNNEL) || (y >= LOG[1] - FUNNEL && y <= LOG[1]);
+    const overhead = ([, , z]: Vec3) => z > 1.5; // over the floor, not the bark's underside on the water
+    const hidden = mapTriangles("terrain").filter(
+      (corners) => corners.every(inAFunnel) && corners.every(overhead) && unitNormal(corners)[2] < -FACING,
+    );
+    expect(hidden.map(placeOf)).toEqual([]);
   });
 
   test("the hollow log's ends flare out like a funnel, its mouths at least 1.3 times as wide as its middle", () => {
