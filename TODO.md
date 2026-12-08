@@ -34,6 +34,7 @@
 - Show the relic list somewhere?
 
 # Generic
+- the 
 - notification channel through supabase
 - the Linux build of build/c1x_tools doesn't hold the tools script (Fedora's node is a shared libnode), so every c1x_tools command fails there; the Windows .exe is fine
 - while replay input is on, press a number key to set that speed

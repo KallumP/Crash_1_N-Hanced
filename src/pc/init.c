@@ -350,6 +350,7 @@ int init() {
   GLInit(&callbacks);
   sranda2();
   InitCustomLevel();
+  if (getenv("C1X_BOOT_LID")) { boot_lid = strtol(getenv("C1X_BOOT_LID"), 0, 0); }
   if (replaying)
     StartReplay(recording_path);
   if (recording)
