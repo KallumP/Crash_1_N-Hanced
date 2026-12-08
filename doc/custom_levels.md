@@ -120,7 +120,7 @@ Levels are shared online through c1x, each as a zip of its folder of up to 50 MB
 
 1. Open the level.
 2. Click **Share** in the top left corner.
-3. Sign in with your email: you're emailed a code to sign in with. The first time, pick the name your levels show up by.
+3. Sign in with your email: you're emailed a code to sign in with. The first time, the email may ask you to confirm your email instead: click its link, then click **Send a new code**. Once you're in, pick the name your levels show up by.
 4. Click **Upload**.
 
 Once it's up, **Update level** in **Share** uploads your changes.
