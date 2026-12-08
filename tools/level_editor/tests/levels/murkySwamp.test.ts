@@ -11,6 +11,7 @@ import {
   cutEdgesSharedWithWholeFaces,
   feetOverHoles,
   isInside,
+  isUpright,
   mapTriangles as mapAt,
   overlappingTops,
   topCornersPartwayAlongTops,
@@ -26,6 +27,7 @@ const hasStreams = ["s0000009"].every((file) => existsSync(join(STREAMS, `${file
 
 const WATER_Z = -1.2; // WATER_Z in make_murky_swamp.py
 const BANK_FOOT_LEAST = 10; // where the banks' feet come nearest the route, BANK_INNER less its wave in make_murky_swamp.py
+const HILL = [164.6, 238]; // where the hill starts and ends, HILL in make_murky_swamp.py
 const LONGEST_JUMP = 2; // metres across, a jump Crash makes with room to spare
 const HIGHEST_JUMP = 1; // metres up, likewise
 
@@ -135,6 +137,16 @@ describe("murky swamp", () => {
       });
     }
     expect(reached.has(end)).toBe(true);
+  });
+
+  test("no wall rising from the water on the hill stands more than 2.5 m out of it, so it rises out of the swamp rather than standing as a block", () => {
+    const onTheHill = mapTriangles("terrain").filter(
+      (corners) =>
+        isUpright(corners) &&
+        corners.some(([, , z]) => z === WATER_Z) &&
+        corners.every(([x, y]) => y >= HILL[0] && y <= HILL[1] && Math.abs(x) < BANK_FOOT_LEAST),
+    );
+    expect(Math.max(...onTheHill.flat().map(([, , z]) => z - WATER_Z))).toBeLessThanOrEqual(2.5);
   });
 
   test("nothing reaches below the water, for the sort list to draw over it", () => {
