@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
+  codeSentText,
   displayNameProblem,
   emailProblem,
   signInCodeProblem,
@@ -37,5 +38,18 @@ describe("the display name", () => {
 
   test.each(["", "c", "  c  ", "a".repeat(33)])("needs 2 to 32 characters: %j", (name) => {
     expect(displayNameProblem(name)).toBe("A name is 2 to 32 characters long.");
+  });
+});
+
+describe("what the code step says", () => {
+  test("says where the code went, and that the first email may only confirm the address", () => {
+    expect(codeSentText("me@example.com", false)).toBe(
+      "We emailed a code to me@example.com. The first time, the email asks you to " +
+        "confirm your email instead: click its link, then come back and click Send a new code.",
+    );
+  });
+
+  test("says a new code was sent", () => {
+    expect(codeSentText("me@example.com", true)).toBe("We emailed a new code to me@example.com.");
   });
 });
