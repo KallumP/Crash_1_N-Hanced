@@ -34,6 +34,8 @@ const mapTriangles = (...objects: string[]) => mapAt(join(LEVEL, "murky_swamp.ob
 interface LevelObject { kind: string; at: Vec3 }
 const objects = (): LevelObject[] => JSON.parse(readFileSync(join(LEVEL, "objects.json"), "utf8"));
 
+const along = (kind: string) => objects().find((object) => object.kind === kind)!.at[1];
+
 const key = (point: Vec3) => point.join();
 
 // the floors Crash can stand on between the banks, each a run of tops sharing corners
@@ -102,9 +104,16 @@ describe("murky swamp", () => {
     expect(objects().map(({ kind }) => kind).sort()).toEqual(["end", "spawn"]);
   });
 
-  test("the end is at least 340 m along the route from the spawn", () => {
-    const along = (kind: string) => objects().find((object) => object.kind === kind)!.at[1];
-    expect(along("end") - along("spawn")).toBeGreaterThanOrEqual(340);
+  test("the end is at least 420 m along the route from the spawn", () => {
+    expect(along("end") - along("spawn")).toBeGreaterThanOrEqual(420);
+  });
+
+  test("the route's highest floor is a hill at least 10 m up, in the middle third of the route", () => {
+    const [highest] = floors().flat().flat().sort((first, second) => second[2] - first[2]);
+    const third = (along("end") - along("spawn")) / 3;
+    expect(highest[2]).toBeGreaterThanOrEqual(10);
+    expect(highest[1]).toBeGreaterThan(along("spawn") + third);
+    expect(highest[1]).toBeLessThan(along("end") - third);
   });
 
   test("the end can be reached from the spawn in jumps Crash makes with room to spare", () => {
