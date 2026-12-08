@@ -100,6 +100,27 @@ describe("emailing a sign-in code", () => {
     const { fetchUrl } = standInFetch({});
     expect(await emailSignInCode("crash@example.com", fetchUrl)).toEqual({});
   });
+
+  test("asked for again too soon, says one was just sent and how long to wait", async () => {
+    const tooSoon = {
+      code: 429,
+      error_code: "over_email_send_rate_limit",
+      msg: "For security purposes, you can only request this after 35 seconds.",
+    };
+    const { fetchUrl } = standInFetch(tooSoon, 429);
+    expect(await emailSignInCode("crash@example.com", fetchUrl)).toEqual({
+      problem: "A code was emailed a moment ago. Check your inbox, or wait 35 seconds to send another.",
+      status: 429,
+    });
+  });
+
+  test("asked for again too soon with no wait given, says to wait a minute", async () => {
+    const { fetchUrl } = standInFetch({ error_code: "over_email_send_rate_limit" }, 429);
+    expect(await emailSignInCode("crash@example.com", fetchUrl)).toEqual({
+      problem: "A code was emailed a moment ago. Check your inbox, or wait a minute to send another.",
+      status: 429,
+    });
+  });
 });
 
 describe("signing in with the emailed code", () => {
