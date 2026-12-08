@@ -11,7 +11,6 @@ import {
   cutEdgesSharedWithWholeFaces,
   feetOverHoles,
   isInside,
-  isUpright,
   mapTriangles as mapAt,
   overlappingTops,
   topCornersPartwayAlongTops,
@@ -27,7 +26,7 @@ const hasStreams = ["s0000009"].every((file) => existsSync(join(STREAMS, `${file
 
 const WATER_Z = -1.2; // WATER_Z in make_murky_swamp.py
 const BANK_FOOT_LEAST = 10; // where the banks' feet come nearest the route, BANK_INNER less its wave in make_murky_swamp.py
-const HILL = [164.6, 238]; // where the hill starts and ends, HILL in make_murky_swamp.py
+const LOG = [175, 225]; // where the hollow log starts and ends, LOG in make_murky_swamp.py
 const LONGEST_JUMP = 2; // metres across, a jump Crash makes with room to spare
 const HIGHEST_JUMP = 1; // metres up, likewise
 
@@ -110,14 +109,6 @@ describe("murky swamp", () => {
     expect(along("end") - along("spawn")).toBeGreaterThanOrEqual(420);
   });
 
-  test("the route's highest floor is a hill at least 10 m up, in the middle third of the route", () => {
-    const [highest] = floors().flat().flat().sort((first, second) => second[2] - first[2]);
-    const third = (along("end") - along("spawn")) / 3;
-    expect(highest[2]).toBeGreaterThanOrEqual(10);
-    expect(highest[1]).toBeGreaterThan(along("spawn") + third);
-    expect(highest[1]).toBeLessThan(along("end") - third);
-  });
-
   test("the end can be reached from the spawn in jumps Crash makes with room to spare", () => {
     const found = floors();
     const outlines = found.map(outline);
@@ -139,14 +130,19 @@ describe("murky swamp", () => {
     expect(reached.has(end)).toBe(true);
   });
 
-  test("no wall rising from the water on the hill stands more than 2.5 m out of it, so it rises out of the swamp rather than standing as a block", () => {
-    const onTheHill = mapTriangles("terrain").filter(
-      (corners) =>
-        isUpright(corners) &&
-        corners.some(([, , z]) => z === WATER_Z) &&
-        corners.every(([x, y]) => y >= HILL[0] && y <= HILL[1] && Math.abs(x) < BANK_FOOT_LEAST),
+  test("the hollow log's floor is 3 to 4.5 m wide and its roof 2.4 to 3.5 m above it, to walk and jump about in", () => {
+    const middle = (LOG[0] + LOG[1]) / 2;
+    const inTheLog = mapTriangles("terrain").filter((corners) =>
+      corners.every(([x, y]) => Math.abs(x) < 3 && y >= middle - 1 && y <= middle + 1),
     );
-    expect(Math.max(...onTheHill.flat().map(([, , z]) => z - WATER_Z))).toBeLessThanOrEqual(2.5);
+    const floor = inTheLog.filter((corners) => corners.every(([, , z]) => z === corners[0][2]) && unitNormal(corners)[2] > 0.99);
+    const floorZ = Math.min(...floor.map(([[, , z]]) => z));
+    const floorXs = floor.filter(([[, , z]]) => z === floorZ).flat().map(([x]) => x);
+    const roof = inTheLog.filter((corners) => unitNormal(corners)[2] < -0.1).flat();
+    expect(Math.max(...floorXs) - Math.min(...floorXs)).toBeGreaterThanOrEqual(3);
+    expect(Math.max(...floorXs) - Math.min(...floorXs)).toBeLessThanOrEqual(4.5);
+    expect(Math.max(...roof.map(([, , z]) => z)) - floorZ).toBeGreaterThanOrEqual(2.4);
+    expect(Math.max(...roof.map(([, , z]) => z)) - floorZ).toBeLessThanOrEqual(3.5);
   });
 
   test("nothing reaches below the water, for the sort list to draw over it", () => {
