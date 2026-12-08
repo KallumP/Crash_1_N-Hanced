@@ -40,6 +40,12 @@ d 1.000000
 illum 1
 map_Kd wood.png
 
+newmtl heartwood
+Kd 1.000000 1.000000 1.000000
+d 1.000000
+illum 1
+map_Kd heartwood.png
+
 newmtl cypress
 Kd 1.000000 1.000000 1.000000
 d 1.000000

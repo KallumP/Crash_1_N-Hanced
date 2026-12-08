@@ -93,23 +93,19 @@ def steps(start, end, most):
 
 
 # a strip of floor along the route: sections (y, left x, right x, top z), its
-# sides upright walls down to bottom, its ends capped. a section's z can be a
-# list, its height at each of the strip's corners across, but where it's capped
-# it has to be level
+# sides upright walls down to bottom, its ends capped
 def strip(sections, top="moss", side="mud", bottom=FLOOR_BOTTOM, obj="terrain", caps=(True, True), across=None):
     across = across or steps(0, 1, 3.0 / max(max(r - l for _, l, r, _ in sections), 0.1))
-    height = lambda z, k: z[k] if isinstance(z, list) else z
     for (y0, l0, r0, z0), (y1, l1, r1, z1) in zip(sections, sections[1:]):
-        for k, (u0, u1) in enumerate(zip(across, across[1:])):
-            a = (l0 + (r0 - l0) * u0, y0, height(z0, k))
-            b = (l0 + (r0 - l0) * u1, y0, height(z0, k + 1))
-            c = (l1 + (r1 - l1) * u1, y1, height(z1, k + 1))
-            d = (l1 + (r1 - l1) * u0, y1, height(z1, k))
+        for u0, u1 in zip(across, across[1:]):
+            a = (l0 + (r0 - l0) * u0, y0, z0)
+            b = (l0 + (r0 - l0) * u1, y0, z0)
+            c = (l1 + (r1 - l1) * u1, y1, z1)
+            d = (l1 + (r1 - l1) * u0, y1, z1)
             quad(obj, top, a, b, c, d)
-        quad(obj, side, (l1, y1, height(z1, 0)), (l1, y1, bottom), (l0, y0, bottom), (l0, y0, height(z0, 0)))
-        quad(obj, side, (r1, y1, height(z1, -1)), (r0, y0, height(z0, -1)), (r0, y0, bottom), (r1, y1, bottom))
+        quad(obj, side, (l1, y1, z1), (l1, y1, bottom), (l0, y0, bottom), (l0, y0, z0))
+        quad(obj, side, (r1, y1, z1), (r0, y0, z0), (r0, y0, bottom), (r1, y1, bottom))
     for (y, l, r, z), (_, nl, nr, _), cap, outward in ((*sections[:2], caps[0], -1), (*sections[:-3:-1], caps[1], 1)):
-        z = height(z, 0)
         if cap == WORN:
             cap = worn_edge(y, l, r)
         if callable(cap):
@@ -470,31 +466,59 @@ ISLAND_FIVE = lambda y: lerp(-1, -3, (y - 290.4) / 20)
 ISLAND_SIX = lambda y: lerp(0, 2, (y - 326.4) / 18)
 HIGH_MOUND_MIDDLE = lambda y: lerp(-0.6, 2, (y - 384.4) / 26)
 
-# the hill in the middle of the swamp: its path's height at points along the
-# route, up a ramp to a rest, on up to its summit, and down its far side
-HILL = ((164.6, 1.0), (168, 1.0), (184, 6.5), (190, 6.5), (202, 10.5), (210, 10.5), (232, 1.0), (238, 1.0))
-HILL_HALF = 9.0
-HILL_ACROSS = (0.0, 0.12, 0.24, 0.36, 0.64, 0.76, 0.88, 1.0)
-HILL_SHOULDERS = (1.0, 0.55, 0.2, 0.0, 0.0, 0.2, 0.55, 1.0)  # how far each corner across sinks of the hill's shoulder drop
+# the hollow log lying in the water midway: where it starts and ends along the
+# route, its floor's height, its hollow's and its bark's middle height and
+# radius, and how far either side of its top, in degrees, it's rotted open, so
+# the camera, behind and above, sees in
+LOG = (175.0, 225.0)
+LOG_FLOOR = 0.4
+LOG_HOLLOW = (1.35, 2.0)
+LOG_BARK = (1.3, 2.5)  # a little lower than the hollow's, so no corner of its ends shares a height with the hollow's beside it
+LOG_OPEN = 30
 
 
-def along(points, y):
-    for (y0, z0), (y1, z1) in zip(points, points[1:]):
-        if y <= y1:
-            return lerp(z0, z1, (y - y0) / (y1 - y0))
-    return points[-1][1]
+# the hollow's outline and the bark's across the log, from one side of the
+# rotted opening round under it to the other, a corner of each at each angle
+def log_outlines():
+    floor_edge = math.degrees(math.acos((LOG_FLOOR - LOG_HOLLOW[0]) / LOG_HOLLOW[1]))
+    angles = sorted({*range(LOG_OPEN, 360 - LOG_OPEN + 1, 15), floor_edge, 360 - floor_edge})
+    def hollow(angle):
+        a = math.radians(angle)
+        x, z = LOG_HOLLOW[1] * math.sin(a), LOG_HOLLOW[0] + LOG_HOLLOW[1] * math.cos(a)
+        if z < LOG_FLOOR:
+            along = (LOG_FLOOR - LOG_HOLLOW[0]) / math.cos(a)
+            x, z = along * math.sin(a), LOG_FLOOR
+        return x, z
+    bark = lambda angle: (LOG_BARK[1] * math.sin(math.radians(angle)), LOG_BARK[0] + LOG_BARK[1] * math.cos(math.radians(angle)))
+    return [hollow(angle) for angle in angles], [bark(angle) for angle in angles]
 
 
-# the hill: its path level across, its sides sloping away from it down to the
-# height of its ends, low over the water, so it rises out of the swamp rather
-# than standing like a block
-def hill():
-    foot = HILL[0][1]
-    def section(y):
-        z = along(HILL, y)
-        drop = z - foot
-        return (y, ragged(-HILL_HALF, y), ragged(HILL_HALF, y), [z - drop * sink for sink in HILL_SHOULDERS])
-    strip([section(y) for y in steps(HILL[0][0], HILL[-1][0], 1.0)], caps=(WORN, WORN), across=HILL_ACROSS)
+# a face's corners in the order that faces it towards direction
+def facing(corners, direction):
+    a, b, c = corners[0], corners[1], corners[2]
+    e1 = [b[k] - a[k] for k in range(3)]
+    e2 = [c[k] - a[k] for k in range(3)]
+    normal = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]]
+    return corners if sum(normal[k] * direction[k] for k in range(3)) > 0 else corners[::-1]
+
+
+# a run of faces along the log between two outlines' corners k and k + 1, each facing as faces(x, z) says
+def along_log(outline, material, faces):
+    for y0, y1 in zip(steps(*LOG, 1.0), steps(*LOG, 1.0)[1:]):
+        for (xa, za), (xb, zb) in zip(outline, outline[1:]):
+            corners = [(xa, y0, za), (xb, y0, zb), (xb, y1, zb), (xa, y1, za)]
+            MESH.face("terrain", material, facing(corners, faces((xa + xb) / 2, (za + zb) / 2)))
+
+
+def hollow_log():
+    hollow, bark = log_outlines()
+    along_log(hollow, "heartwood", lambda x, z: (-x, 0, LOG_HOLLOW[0] - z))
+    along_log(bark, "bark", lambda x, z: (x, 0, z - LOG_BARK[0]))
+    for end in (0, -1):
+        along_log([hollow[end], bark[end]], "heartwood", lambda x, z: (-x, 0, 1))
+    for y, outward in ((LOG[0], -1), (LOG[1], 1)):
+        for (hx0, hz0), (hx1, hz1), (bx0, bz0), (bx1, bz1) in zip(hollow, hollow[1:], bark, bark[1:]):
+            MESH.face("terrain", "heartwood", facing([(hx0, y, hz0), (bx0, y, bz0), (bx1, y, bz1), (hx1, y, hz1)], (0, outward, 0)))
 
 
 # the route, start to end: islands of mud and moss, a jump apart, over the water
@@ -512,9 +536,11 @@ def route():
         boardwalk(y0, y1, -2.0, 1.0, 0.7)
     # a mound rising out of the swamp
     run(120, 150, lambda y: MOUND_MIDDLE(y) - 5, lambda y: MOUND_MIDDLE(y) + 5, lambda y: lerp(0.7, MOUND, (y - 127) / 10), caps=(WORN, WORN))
-    # stumps climbing to the hill, and down from it
-    stumps(((1.6, 152.4, 1.6), (-0.2, 155.6, 1.4), (1.4, 158.8, 1.2), (-0.4, 162.0, 1.0)), seed=30)
-    hill()
+    stumps(((1.6, 152.4, 1.6), (-0.2, 155.6, 1.2), (1.4, 158.8, 0.8), (-0.4, 162.0, 0.4)), seed=30)
+    # through a hollow log, a hop from a small island at either end
+    run(164.6, LOG[0] - 1, -4, 4, LOG_FLOOR, caps=(WORN, WORN))
+    hollow_log()
+    run(LOG[1] + 1, 238, -4, 4, LOG_FLOOR, caps=(WORN, WORN))
     stumps(((1.0, 240.8, 0.8), (-1.0, 244.0, 0.6), (0.8, 247.2, 0.4), (-0.8, 250.4, 0.2)), seed=80)
     run(253.0, 274.4, lambda y: ISLAND_FOUR(y) - 4.5, lambda y: ISLAND_FOUR(y) + 4.5, 0.0, caps=(WORN, WORN))
     stumps(((2.0, 277.6, 0.2), (-0.2, 280.8, 0.5), (-2.4, 284.0, 0.3), (-0.4, 287.2, 0.6)), seed=40)
@@ -537,13 +563,13 @@ def route():
 # trees and mossy stones on the islands, clear of the way across them
 def island_scenery():
     for k, (x, y, z) in enumerate(((-3.0, 4, 0.0), (ISLAND_TWO(40) + 2.6, 40, 0.0), (ISLAND_THREE(70) - 3.0, 70, 0.2),
-                                   (MOUND_MIDDLE(142) - 3.2, 142, MOUND), (-1.6, 187, 6.5), (1.7, 206, 10.5),
+                                   (MOUND_MIDDLE(142) - 3.2, 142, MOUND), (2.8, 233, LOG_FLOOR),
                                    (ISLAND_FOUR(264.4) + 2.6, 264.4, 0.0), (ISLAND_FIVE(300.4) - 2.6, 300.4, 0.3),
                                    (ISLAND_SIX(336.4) + 2.8, 336.4, 0.4), (HIGH_MOUND_MIDDLE(400.4) - 3.2, 400.4, HIGH_MOUND),
                                    (3.6, 432.4, 0.0))):
         cypress(x, y, z, 6.5 + k % 3, 50 + k)
     for k, (x, y, z) in enumerate(((2.6, 7, 0.0), (ISLAND_TWO(34) - 2.4, 34, 0.0), (ISLAND_THREE(76) + 2.8, 76, 0.2),
-                                   (MOUND_MIDDLE(146) + 3.0, 146, MOUND), (-1.8, 208, 10.5),
+                                   (MOUND_MIDDLE(146) + 3.0, 146, MOUND), (2.6, 170, LOG_FLOOR),
                                    (ISLAND_FOUR(258.4) - 2.4, 258.4, 0.0), (ISLAND_FIVE(294.4) + 2.4, 294.4, 0.3),
                                    (ISLAND_SIX(340.4) - 2.6, 340.4, 0.4), (HIGH_MOUND_MIDDLE(406.4) + 3.0, 406.4, HIGH_MOUND),
                                    (-3.4, 428.4, 0.0))):
@@ -554,7 +580,7 @@ def island_scenery():
 def snags():
     rng = random.Random(5)
     for k, y in enumerate(range(8, int(LEVEL_END) - 8, 9)):
-        if HILL[0][0] - 3 < y < HILL[-1][0] + 3:
+        if LOG[0] - 3 < y < LOG[1] + 3:
             continue
         side = -1 if k % 2 else 1
         x = side * rng.uniform(8.0, 9.2)
@@ -638,6 +664,15 @@ def wood_planks(image, rng):
     specks(image, rng, 15, (70, 95, 45), (2, 5))
 
 
+def heartwood_fibres(image, rng):
+    draw = ImageDraw.Draw(image)
+    for _ in range(50):
+        y = rng.randrange(128)
+        draw.line((0, y, 127, y + rng.randint(-3, 3)), fill=(rng.randint(85, 105), rng.randint(55, 70), 35))
+    specks(image, rng, 25, (70, 50, 30), (2, 6))
+    specks(image, rng, 12, (80, 105, 45), (2, 5))
+
+
 def cypress_needles(image, rng):
     draw = ImageDraw.Draw(image)
     for _ in range(180):
@@ -668,6 +703,7 @@ MATERIALS = {
     "water": ((55, 68, 42), 8, swamp_water),
     "bark": ((80, 65, 50), 12, bark_lines),
     "wood": ((88, 70, 48), 10, wood_planks),
+    "heartwood": ((120, 82, 48), 12, heartwood_fibres),
     "cypress": ((55, 85, 40), 12, cypress_needles),
     "hanging_moss": ((130, 150, 110), 10, moss_strands),
     "reed": ((100, 125, 60), 10, reed_stalks),
