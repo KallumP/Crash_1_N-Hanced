@@ -475,6 +475,7 @@ LOG_HOLLOW = 2.0
 LOG_BARK = 2.5
 LOG_FLARE = 0.45
 LOG_FLARE_LENGTH = 4.0
+LOG_OPEN = 45  # degrees either side of its top the funnels are rotted open, so the camera sees in
 LOG_ANGLES = [22.5 * k for k in range(17)]  # round the log from its top, its last corner its first again
 
 
@@ -484,8 +485,8 @@ def log_flare(y):
     return 1 + LOG_FLARE * max(0.0, 1 - into / LOG_FLARE_LENGTH) ** 2
 
 
-# the hollow's outline and the bark's across the log at y, a corner of each at
-# each of LOG_ANGLES and where the hollow's floor meets its sides. the bark sits on the water, however wide; the hollow's
+# the angles round the log at y, and the hollow's outline and the bark's across
+# it, a corner of each at each of LOG_ANGLES and where the hollow's floor meets its sides. the bark sits on the water, however wide; the hollow's
 # middle is a little higher than the bark's, so no corner of the log's ends
 # shares a height with the one beside it, and its floor is level
 def log_outlines(y):
@@ -503,7 +504,7 @@ def log_outlines(y):
             x, z = along * math.sin(a), LOG_FLOOR
         return x, z
     bark = lambda angle: (bark_radius * math.sin(math.radians(angle)), bark_middle + bark_radius * math.cos(math.radians(angle)))
-    return [hollow(angle) for angle in angles], [bark(angle) for angle in angles], hollow_middle, bark_middle
+    return angles, [hollow(angle) for angle in angles], [bark(angle) for angle in angles], hollow_middle, bark_middle
 
 
 # a face's corners in the order that faces it towards direction
@@ -515,20 +516,51 @@ def facing(corners, direction):
     return corners if sum(normal[k] * direction[k] for k in range(3)) > 0 else corners[::-1]
 
 
+# whether the log is rotted open between two angles round it, along a funnel
+def is_open(angle0, angle1, in_funnel):
+    near_top = lambda angle: min(angle, 360 - angle) <= LOG_OPEN + 1e-6
+    return in_funnel and near_top(angle0) and near_top(angle1)
+
+
+# a face between the hollow's corner and the bark's at each of two places, facing direction
+def cut_face(hollow0, bark0, hollow1, bark1, direction):
+    MESH.face("terrain", "heartwood", facing([hollow0, bark0, bark1, hollow1], direction))
+
+
 def hollow_log():
     ys = steps(*LOG, 1.0)
     sections = [(y, *log_outlines(y)) for y in ys]
-    for (y0, hollow0, bark0, hm0, bm0), (y1, hollow1, bark1, hm1, bm1) in zip(sections, sections[1:]):
+    funnel_ends = (LOG[0] + LOG_FLARE_LENGTH, LOG[1] - LOG_FLARE_LENGTH)
+    in_funnel = lambda y0, y1: y1 <= funnel_ends[0] + 1e-6 or y0 >= funnel_ends[1] - 1e-6
+    for (y0, angles, hollow0, bark0, hm0, bm0), (y1, _, hollow1, bark1, hm1, bm1) in zip(sections, sections[1:]):
         for k in range(len(hollow0) - 1):
+            if is_open(angles[k], angles[k + 1], in_funnel(y0, y1)):
+                continue
             (ha, hza), (hb, hzb), (hc, hzc), (hd, hzd) = hollow0[k], hollow0[k + 1], hollow1[k + 1], hollow1[k]
             inward = (-(ha + hb) / 2, 0, (hm0 + hm1) / 2 - (hza + hzb) / 2)
             MESH.face("terrain", "heartwood", facing([(ha, y0, hza), (hb, y0, hzb), (hc, y1, hzc), (hd, y1, hzd)], inward))
             (ba, bza), (bb, bzb), (bc, bzc), (bd, bzd) = bark0[k], bark0[k + 1], bark1[k + 1], bark1[k]
             outward = ((ba + bb) / 2, 0, (bza + bzb) / 2 - (bm0 + bm1) / 2)
             MESH.face("terrain", "bark", facing([(ba, y0, bza), (bb, y0, bzb), (bc, y1, bzc), (bd, y1, bzd)], outward))
-    for (y, hollow, bark, _, _), outward in ((sections[0], -1), (sections[-1], 1)):
-        for (hx0, hz0), (hx1, hz1), (bx0, bz0), (bx1, bz1) in zip(hollow, hollow[1:], bark, bark[1:]):
-            MESH.face("terrain", "heartwood", facing([(hx0, y, hz0), (bx0, y, bz0), (bx1, y, bz1), (hx1, y, hz1)], (0, outward, 0)))
+            # the rotted edge, where the wood stops beside the opening
+            for edge, other in ((k, k + 1), (k + 1, k)):
+                beside = (edge - 1, edge) if edge == k else (edge, edge + 1)
+                if 0 <= beside[0] and beside[1] < len(angles) and is_open(angles[beside[0]], angles[beside[1]], in_funnel(y0, y1)):
+                    (hx0, hz0), (bx0, bz0), (hx1, hz1), (bx1, bz1) = hollow0[edge], bark0[edge], hollow1[edge], bark1[edge]
+                    toward = (hollow0[other][0] - hx0) * -1, 0, 1
+                    cut_face((hx0, y0, hz0), (bx0, y0, bz0), (hx1, y1, hz1), (bx1, y1, bz1), toward)
+    # the log's ends, and where each funnel's opening stops along it
+    for (y, angles, hollow, bark, _, _), outward, opening in ((sections[0], -1, True), (sections[-1], 1, True)):
+        for k in range(len(hollow) - 1):
+            if not is_open(angles[k], angles[k + 1], opening):
+                cut_face((hollow[k][0], y, hollow[k][1]), (bark[k][0], y, bark[k][1]),
+                         (hollow[k + 1][0], y, hollow[k + 1][1]), (bark[k + 1][0], y, bark[k + 1][1]), (0, outward, 0))
+    for funnel_end, toward in zip(funnel_ends, (-1, 1)):
+        y, angles, hollow, bark, _, _ = next(section for section in sections if abs(section[0] - funnel_end) < 1e-6)
+        for k in range(len(hollow) - 1):
+            if is_open(angles[k], angles[k + 1], True):
+                cut_face((hollow[k][0], y, hollow[k][1]), (bark[k][0], y, bark[k][1]),
+                         (hollow[k + 1][0], y, hollow[k + 1][1]), (bark[k + 1][0], y, bark[k + 1][1]), (0, toward, 0))
 
 
 # the route, start to end: islands of mud and moss, a jump apart, over the water
