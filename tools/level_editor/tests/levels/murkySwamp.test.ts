@@ -21,7 +21,7 @@ import {
   waterUnderFloors,
 } from "./mapChecks";
 
-const LEVEL = fileURLToPath(new URL("../../../../level_src/7_murky_swamp", import.meta.url));
+const LEVEL = fileURLToPath(new URL("../../../../level_src/murky_swamp", import.meta.url));
 const STREAMS = fileURLToPath(new URL("../../../../streams", import.meta.url));
 const hasStreams = ["s0000009"].every((file) => existsSync(join(STREAMS, `${file}.nsd`)));
 
@@ -99,7 +99,7 @@ describe("murky swamp", () => {
     const levelsDir = mkdtempSync(join(tmpdir(), "murky-swamp-"));
     const lines: string[] = [];
     expect(buildLevel(LEVEL, { streamsDir: STREAMS, levelsDir, log: (line) => lines.push(line) })).toBe(true);
-    expect(lines).toEqual([`wrote ${join(levelsDir, "7_murky_swamp")}`]);
+    expect(lines).toEqual([`wrote ${join(levelsDir, "murky_swamp")}`]);
   });
 
   test("has only its spawn and its end: no boxes, enemies or obstacles", () => {

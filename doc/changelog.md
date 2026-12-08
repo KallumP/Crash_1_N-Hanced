@@ -4,7 +4,7 @@
 
 ### Added
 
-- a new custom level, Murky Swamp: hop mud islands, mossy stumps, fallen logs and broken boardwalks across murky water between banks of cypress trees, and walk through a hollow log in its middle. It has no boxes or enemies yet
+- a new custom level to download from Online levels, Murky Swamp: hop mud islands, mossy stumps, fallen logs and broken boardwalks across murky water between banks of cypress trees, and walk through a hollow log in its middle. It has no boxes or enemies yet
 - change your creator name from **Change name** in the level editor's Share
 - delete a downloaded level, or one of your own, from the launcher's Levels tab
 - custom levels can have more than one end pad
