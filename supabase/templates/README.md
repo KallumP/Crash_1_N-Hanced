@@ -1,10 +1,8 @@
 # Email templates
 
-The emails Supabase sends when someone signs in to share a level. Paste each into the project's dashboard: Authentication, then Emails, then Templates, in **Source**.
+The email Supabase sends when someone signs in to share a level: a code to type into the level editor, with no link. Paste [sign_in_code.html](sign_in_code.html) into both of these templates in the project's dashboard (Authentication, then Emails, then Templates, in **Source**), each with the subject `Your Crash 1 N-Hanced sign-in code`:
 
-| Template | File | Subject |
-| --- | --- | --- |
-| Confirm signup | [confirm_signup.html](confirm_signup.html) | Confirm your email for Crash 1 N-Hanced |
-| Magic Link | [magic_link.html](magic_link.html) | Your Crash 1 N-Hanced sign-in code |
+- **Confirm signup**: an email's first sign-in
+- **Magic Link**: every sign-in after that
 
 Styles are written on each tag, as most mail apps ignore `<style>` blocks.
