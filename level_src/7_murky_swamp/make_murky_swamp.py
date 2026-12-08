@@ -472,10 +472,10 @@ HIGH_MOUND_MIDDLE = lambda y: lerp(-0.6, 2, (y - 384.4) / 26)
 
 # the hill in the middle of the swamp: its path's height at points along the
 # route, up a ramp to a rest, on up to its summit, and down its far side
-HILL = ((164.6, 4.4), (168, 4.4), (182, 8.0), (188, 8.0), (200, 11.0), (212, 11.0), (234, 4.4), (238, 4.4))
-HILL_HALF = 6.5
-HILL_ACROSS = (0.0, 0.15, 0.3, 0.7, 0.85, 1.0)
-HILL_SHOULDERS = (1.0, 0.5, 0.0, 0.0, 0.5, 1.0)  # how far each corner across sinks of the hill's shoulder drop
+HILL = ((164.6, 1.0), (168, 1.0), (184, 6.5), (190, 6.5), (202, 10.5), (210, 10.5), (232, 1.0), (238, 1.0))
+HILL_HALF = 9.0
+HILL_ACROSS = (0.0, 0.12, 0.24, 0.36, 0.64, 0.76, 0.88, 1.0)
+HILL_SHOULDERS = (1.0, 0.55, 0.2, 0.0, 0.0, 0.2, 0.55, 1.0)  # how far each corner across sinks of the hill's shoulder drop
 
 
 def along(points, y):
@@ -485,13 +485,14 @@ def along(points, y):
     return points[-1][1]
 
 
-# the hill: its path level across, its sides sloping away from it more the
-# higher it is, so it rounds off like a hill rather than standing like a block
+# the hill: its path level across, its sides sloping away from it down to the
+# height of its ends, low over the water, so it rises out of the swamp rather
+# than standing like a block
 def hill():
     foot = HILL[0][1]
     def section(y):
         z = along(HILL, y)
-        drop = 0.7 * (z - foot)
+        drop = z - foot
         return (y, ragged(-HILL_HALF, y), ragged(HILL_HALF, y), [z - drop * sink for sink in HILL_SHOULDERS])
     strip([section(y) for y in steps(HILL[0][0], HILL[-1][0], 1.0)], caps=(WORN, WORN), across=HILL_ACROSS)
 
@@ -512,9 +513,9 @@ def route():
     # a mound rising out of the swamp
     run(120, 150, lambda y: MOUND_MIDDLE(y) - 5, lambda y: MOUND_MIDDLE(y) + 5, lambda y: lerp(0.7, MOUND, (y - 127) / 10), caps=(WORN, WORN))
     # stumps climbing to the hill, and down from it
-    stumps(((1.6, 152.4, 2.6), (-0.2, 155.6, 3.2), (1.4, 158.8, 3.8), (-0.4, 162.0, 4.4)), seed=30)
+    stumps(((1.6, 152.4, 1.6), (-0.2, 155.6, 1.4), (1.4, 158.8, 1.2), (-0.4, 162.0, 1.0)), seed=30)
     hill()
-    stumps(((1.0, 240.8, 3.6), (-1.0, 244.0, 2.8), (0.8, 247.2, 2.0), (-0.8, 250.4, 1.2)), seed=80)
+    stumps(((1.0, 240.8, 0.8), (-1.0, 244.0, 0.6), (0.8, 247.2, 0.4), (-0.8, 250.4, 0.2)), seed=80)
     run(253.0, 274.4, lambda y: ISLAND_FOUR(y) - 4.5, lambda y: ISLAND_FOUR(y) + 4.5, 0.0, caps=(WORN, WORN))
     stumps(((2.0, 277.6, 0.2), (-0.2, 280.8, 0.5), (-2.4, 284.0, 0.3), (-0.4, 287.2, 0.6)), seed=40)
     run(289.8, 310.4, lambda y: ISLAND_FIVE(y) - 4, lambda y: ISLAND_FIVE(y) + 4, 0.3, caps=(WORN, WORN))
@@ -536,13 +537,13 @@ def route():
 # trees and mossy stones on the islands, clear of the way across them
 def island_scenery():
     for k, (x, y, z) in enumerate(((-3.0, 4, 0.0), (ISLAND_TWO(40) + 2.6, 40, 0.0), (ISLAND_THREE(70) - 3.0, 70, 0.2),
-                                   (MOUND_MIDDLE(142) - 3.2, 142, MOUND), (-1.6, 185, 8.0), (1.7, 206, 11.0),
+                                   (MOUND_MIDDLE(142) - 3.2, 142, MOUND), (-1.6, 187, 6.5), (1.7, 206, 10.5),
                                    (ISLAND_FOUR(264.4) + 2.6, 264.4, 0.0), (ISLAND_FIVE(300.4) - 2.6, 300.4, 0.3),
                                    (ISLAND_SIX(336.4) + 2.8, 336.4, 0.4), (HIGH_MOUND_MIDDLE(400.4) - 3.2, 400.4, HIGH_MOUND),
                                    (3.6, 432.4, 0.0))):
         cypress(x, y, z, 6.5 + k % 3, 50 + k)
     for k, (x, y, z) in enumerate(((2.6, 7, 0.0), (ISLAND_TWO(34) - 2.4, 34, 0.0), (ISLAND_THREE(76) + 2.8, 76, 0.2),
-                                   (MOUND_MIDDLE(146) + 3.0, 146, MOUND), (-1.8, 209, 11.0),
+                                   (MOUND_MIDDLE(146) + 3.0, 146, MOUND), (-1.8, 208, 10.5),
                                    (ISLAND_FOUR(258.4) - 2.4, 258.4, 0.0), (ISLAND_FIVE(294.4) + 2.4, 294.4, 0.3),
                                    (ISLAND_SIX(340.4) - 2.6, 340.4, 0.4), (HIGH_MOUND_MIDDLE(406.4) + 3.0, 406.4, HIGH_MOUND),
                                    (-3.4, 428.4, 0.0))):
@@ -553,6 +554,8 @@ def island_scenery():
 def snags():
     rng = random.Random(5)
     for k, y in enumerate(range(8, int(LEVEL_END) - 8, 9)):
+        if HILL[0][0] - 3 < y < HILL[-1][0] + 3:
+            continue
         side = -1 if k % 2 else 1
         x = side * rng.uniform(8.0, 9.2)
         snag(x, y + rng.uniform(-2, 2), rng.uniform(0.6, 3.0), rng.uniform(0.4, 0.7), 200 + k)
