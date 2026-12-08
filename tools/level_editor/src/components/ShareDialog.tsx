@@ -9,6 +9,7 @@ import {
   uploadButtonText,
   uploadedText,
 } from "../levelSharing";
+import { codeSentText } from "../signIn";
 import "./ShareDialog.css";
 
 const INCLUDED_LEVEL_TEXT = "This level comes with c1x, so it can't be shared.";
@@ -40,7 +41,7 @@ export default function ShareDialog({ level, title, save, onClose }: {
 
   const renderCodeStep = () => (
     <form onSubmit={(event) => { event.preventDefault(); account.sendCode(); }}>
-      <p>We emailed a code to {account.email}.</p>
+      <p>{codeSentText(account.email.trim(), account.isNewCode)}</p>
       <input
         placeholder="Code"
         value={account.code}
@@ -48,6 +49,9 @@ export default function ShareDialog({ level, title, save, onClose }: {
         autoFocus
       />
       <button type="submit" disabled={account.isBusy}>Sign in</button>
+      <button type="button" disabled={account.isBusy} onClick={account.sendNewCode}>
+        Send a new code
+      </button>
       <button type="button" disabled={account.isBusy} onClick={account.startAgain}>
         Use another email
       </button>
