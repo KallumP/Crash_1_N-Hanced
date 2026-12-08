@@ -217,11 +217,11 @@ describe("a level online", () => {
   test("POST /levels/<name>/upload uploads it as the player, titled by its folder's name", async () => {
     signIn();
     const { calls, sent } = standInCalls();
-    await request("POST", "/levels/1_tide_ruins/upload", { logo: "AQID" }, calls);
+    await request("POST", "/levels/1_tide_ruins/upload", {}, calls);
     expect(sent.uploads).toEqual([{
       account: SIGN_IN,
       name: "1_tide_ruins",
-      details: { name: "Tide Ruins", logo: new Uint8Array([1, 2, 3]) },
+      details: { name: "Tide Ruins" },
     }]);
   });
 
@@ -229,25 +229,18 @@ describe("a level online", () => {
     signIn();
     writeFileSync(join(repo, "level_src", "1_tide_ruins", "level.cfg"), "title = Sunken Steps\n");
     const { calls, sent } = standInCalls();
-    await request("POST", "/levels/1_tide_ruins/upload", { logo: "AQID" }, calls);
+    await request("POST", "/levels/1_tide_ruins/upload", {}, calls);
     expect(sent.uploads[0].details.name).toBe("Sunken Steps");
-  });
-
-  test("POST /levels/<name>/upload without a logo sends none", async () => {
-    signIn();
-    const { calls, sent } = standInCalls();
-    await request("POST", "/levels/1_tide_ruins/upload", { logo: null }, calls);
-    expect(sent.uploads[0].details.logo).toBeNull();
   });
 
   test("POST /levels/<name>/upload is the uploaded level", async () => {
     signIn();
-    const response = await request("POST", "/levels/1_tide_ruins/upload", { logo: "AQID" });
+    const response = await request("POST", "/levels/1_tide_ruins/upload");
     expect(json(response.body)).toEqual({ level: ONLINE, isNew: true });
   });
 
   test("needs the player signed in", async () => {
-    const response = await request("POST", "/levels/1_tide_ruins/upload", { logo: "AQID" });
+    const response = await request("POST", "/levels/1_tide_ruins/upload");
     expect([response.status, response.body.toString()]).toEqual([401, "Sign in first."]);
   });
 
@@ -261,7 +254,7 @@ describe("a level online", () => {
   test("the level server refusing the player's token signs them out, forgetting it", async () => {
     signIn();
     const { calls } = standInCalls({ problem: "JWT expired", signedOut: true });
-    const response = await request("POST", "/levels/1_tide_ruins/upload", { logo: "AQID" }, calls);
+    const response = await request("POST", "/levels/1_tide_ruins/upload", {}, calls);
     expect([response.status, response.body.toString()]).toEqual([401, "Sign in first."]);
     expect(existsSync(signInPath())).toBe(false);
   });

@@ -36,7 +36,6 @@ const sentJson = (init?: RequestInit) => JSON.parse(String(init?.body));
 const ACCOUNT = { token: "access", userId: "user-1" };
 const rest = (path: string) => `${SUPABASE.url}/rest/v1/${path}`;
 const storage = (path: string) => `${SUPABASE.url}/storage/v1/object/levels/${path}`;
-const LOGO = new Uint8Array([1, 2, 3]);
 const ZIP = new Uint8Array([4, 5, 6]);
 const OWN_LEVEL = { id: 7, folder: "my_level", version: 2 };
 
@@ -111,28 +110,17 @@ describe("finding the player's own level", () => {
 });
 
 describe("adding a level", () => {
-  const NEW_LEVEL = { name: "My Level", folder: "my_level", logo: LOGO };
-  const added = () => standInFetch({ body: { Key: "levels/user-1/my_level/logo.png" } }, {
-    body: [{ id: 7, folder: "my_level", version: 0 }],
-    status: 201,
-  });
+  const NEW_LEVEL = { name: "My Level", folder: "my_level" };
+  const added = () => answering([{ id: 7, folder: "my_level", version: 0 }], 201);
 
-  test("uploads its logo to its folder under the player's id", async () => {
+  test("adds only its row, with its folder and name, signed in", async () => {
     const { fetchUrl, requests } = added();
     await addLevel(ACCOUNT, NEW_LEVEL, fetchUrl);
-    expect(requests[0].url).toBe(storage("user-1/my_level/logo.png"));
+    expect(requests.map((request) => request.url)).toEqual([rest("levels?select=id,folder,version")]);
     expect(requests[0].init?.method).toBe("POST");
-    expect(sentHeader(requests[0].init, "Content-Type")).toBe("image/png");
-    expect(sentHeader(requests[0].init, "x-upsert")).toBe("true");
-    expect(requests[0].init?.body).toEqual(LOGO);
-  });
-
-  test("then adds its row, with its folder and name", async () => {
-    const { fetchUrl, requests } = added();
-    await addLevel(ACCOUNT, NEW_LEVEL, fetchUrl);
-    expect(requests[1].url).toBe(rest("levels?select=id,folder,version"));
-    expect(sentHeader(requests[1].init, "Prefer")).toBe("return=representation");
-    expect(sentJson(requests[1].init)).toEqual({ folder: "my_level", name: "My Level" });
+    expect(sentHeader(requests[0].init, "Prefer")).toBe("return=representation");
+    expect(sentHeader(requests[0].init, "Authorization")).toBe("Bearer access");
+    expect(sentJson(requests[0].init)).toEqual({ folder: "my_level", name: "My Level" });
   });
 
   test("is the new level, with no version yet", async () => {
@@ -144,13 +132,12 @@ describe("adding a level", () => {
     });
   });
 
-  test("adds no row when the logo's refused", async () => {
-    const { fetchUrl, requests } = answering({ message: "Payload too large" }, 413);
+  test("is why, when it's refused", async () => {
+    const { fetchUrl } = answering({ message: "duplicate key value" }, 409);
     expect(await addLevel(ACCOUNT, NEW_LEVEL, fetchUrl)).toEqual({
-      problem: "Payload too large",
-      status: 413,
+      problem: "duplicate key value",
+      status: 409,
     });
-    expect(requests).toHaveLength(1);
   });
 });
 

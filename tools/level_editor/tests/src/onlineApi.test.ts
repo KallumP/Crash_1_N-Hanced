@@ -79,14 +79,14 @@ describe("uploading a level through the editor server", () => {
 
   test("posts to the level's upload path", async () => {
     const { fetchUrl, requests } = serverUploading();
-    await uploadLevel("1_tide_ruins", "AQID", fetchUrl);
+    await uploadLevel("1_tide_ruins", fetchUrl);
     expect(requests[0].url).toBe("/api/online/levels/1_tide_ruins/upload");
     expect(requests[0].init?.method).toBe("POST");
   });
 
-  test("sends only its picture", async () => {
+  test("sends nothing but its name, in the path", async () => {
     const { fetchUrl, requests } = serverUploading();
-    await uploadLevel("1_tide_ruins", "AQID", fetchUrl);
-    expect(JSON.parse(String(requests[0].init?.body))).toEqual({ logo: "AQID" });
+    await uploadLevel("1_tide_ruins", fetchUrl);
+    expect(JSON.parse(String(requests[0].init?.body))).toEqual({});
   });
 });

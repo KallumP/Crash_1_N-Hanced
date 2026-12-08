@@ -15,8 +15,7 @@ beforeEach(() => {
 afterEach(() => { rmSync(root, { recursive: true, force: true }); });
 
 const ACCOUNT: Account = { token: "token", userId: "user-1" };
-const LOGO = new Uint8Array([1, 2, 3]);
-const DETAILS = { name: "My Level", logo: LOGO };
+const DETAILS = { name: "My Level" };
 const ONLINE: OwnLevel = { id: 7, folder: "my_level", version: 2 };
 const NEW_LEVEL: OwnLevel = { id: 8, folder: "my_level", version: 0 };
 const versionAfter = (level: OwnLevel) => ({ ...level, version: level.version + 1 });
@@ -51,7 +50,7 @@ function standInServer(own: OwnLevel | null, answers: Refusals = {}) {
 }
 
 describe("uploading a level that isn't online yet", () => {
-  test("adds it as a new level, with its name, picture and folder name", async () => {
+  test("adds it as a new level, with its name and folder name", async () => {
     const { server, sent } = standInServer(null);
     await uploadLevel(ACCOUNT, root, "my_level", DETAILS, server);
     expect(sent.newLevels).toMatchObject([{ ...DETAILS, folder: "my_level" }]);
@@ -155,10 +154,10 @@ describe("uploading a level the level server refuses", () => {
   test("is why the server didn't add the level, adding no version", async () => {
     const { server, sent } = standInServer(
       null,
-      { addLevel: { problem: "logo too big" } },
+      { addLevel: { problem: "duplicate key value" } },
     );
     expect(await uploadLevel(ACCOUNT, root, "my_level", DETAILS, server)).toEqual({
-      problem: "logo too big",
+      problem: "duplicate key value",
     });
     expect(sent.versions).toEqual([]);
   });
@@ -167,26 +166,6 @@ describe("uploading a level the level server refuses", () => {
     const { server } = standInServer(ONLINE, { addLevelVersion: { problem: "zip too big" } });
     expect(await uploadLevel(ACCOUNT, root, "my_level", DETAILS, server)).toEqual({
       problem: "zip too big",
-    });
-  });
-});
-
-describe("a level's picture", () => {
-  test("is needed for a new level", async () => {
-    const { server, sent } = standInServer(null);
-    const noLogo = { ...DETAILS, logo: null };
-    expect(await uploadLevel(ACCOUNT, root, "my_level", noLogo, server)).toEqual({
-      problem: "A level needs a picture the first time it's uploaded.",
-    });
-    expect([sent.newLevels, sent.versions]).toEqual([[], []]);
-  });
-
-  test("isn't needed for a new version", async () => {
-    const { server } = standInServer(ONLINE);
-    const noLogo = { ...DETAILS, logo: null };
-    expect(await uploadLevel(ACCOUNT, root, "my_level", noLogo, server)).toEqual({
-      level: versionAfter(ONLINE),
-      isNew: false,
     });
   });
 });
