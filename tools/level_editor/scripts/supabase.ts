@@ -6,7 +6,10 @@ import { isProblem, type Answer, type Problem } from "./answer";
 import { fetchWithTimeout, type Fetch } from "./fetch";
 
 // the anon key only reads what's public and signs players in, so it ships with the game
-export const SUPABASE = { url: "https://example.supabase.co", anonKey: "anon-key" };
+export const SUPABASE = {
+  url: "https://cbyzezkhsafbeylceahd.supabase.co",
+  anonKey: "sb_publishable_J1xVXHRFK_siAbxZ3qw0pA_F3aM9V2V",
+};
 
 const TIMEOUT_MS = 60000; // uploads can be big
 
