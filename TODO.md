@@ -34,6 +34,7 @@
 - Show the relic list somewhere?
 
 # Generic
+- notification channel through supabase
 - while replay input is on, press a number key to set that speed
 - two player camera needs to bind to the closest player better. Things like jumping triggers it, it should be closest to the point on the floor if possible on front on levels
 - how to make other models work for the hog ride. We already have two crash models working
