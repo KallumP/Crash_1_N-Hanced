@@ -475,7 +475,7 @@ LOG_HOLLOW = 2.0
 LOG_BARK = 2.5
 LOG_FLARE = 0.45
 LOG_FLARE_LENGTH = 4.0
-LOG_OPEN = 45  # degrees either side of its top the funnels are rotted open, so the camera sees in
+LOG_OPEN = 60  # degrees either side of its top the funnels are rotted open, so the camera sees in: the builder leaves out any face pointing further down than this
 LOG_ANGLES = [22.5 * k for k in range(17)]  # round the log from its top, its last corner its first again
 
 
@@ -486,7 +486,7 @@ def log_flare(y):
 
 
 # the angles round the log at y, and the hollow's outline and the bark's across
-# it, a corner of each at each of LOG_ANGLES and where the hollow's floor meets its sides. the bark sits on the water, however wide; the hollow's
+# it, a corner of each at each of LOG_ANGLES, where the funnels' openings end and where the hollow's floor meets its sides. the bark sits on the water, however wide; the hollow's
 # middle is a little higher than the bark's, so no corner of the log's ends
 # shares a height with the one beside it, and its floor is level
 def log_outlines(y):
@@ -495,7 +495,7 @@ def log_outlines(y):
     bark_middle = WATER_Z + bark_radius
     hollow_middle = bark_middle + 0.05
     floor_edge = math.degrees(math.acos((LOG_FLOOR - hollow_middle) / hollow_radius))
-    angles = sorted([*LOG_ANGLES, floor_edge, 360 - floor_edge])
+    angles = sorted([*LOG_ANGLES, LOG_OPEN, 360 - LOG_OPEN, floor_edge, 360 - floor_edge])
     def hollow(angle):
         a = math.radians(angle)
         x, z = hollow_radius * math.sin(a), hollow_middle + hollow_radius * math.cos(a)
