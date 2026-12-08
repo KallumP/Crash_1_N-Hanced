@@ -23,13 +23,11 @@ export function signInCodeProblem(code: string): string | null {
   return null;
 }
 
-// a new address's first email can confirm it rather than hold a code
 export function codeSentText(email: string, isNewCode: boolean): string {
   if (isNewCode) {
     return `We emailed a new code to ${email}.`;
   }
-  return `We emailed a code to ${email}. The first time, the email asks you to ` +
-    "confirm your email instead: click its link, then come back and click Send a new code.";
+  return `We emailed a code to ${email}.`;
 }
 
 export function displayNameProblem(name: string): string | null {
