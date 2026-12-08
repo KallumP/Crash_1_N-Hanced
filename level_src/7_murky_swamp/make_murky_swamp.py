@@ -20,8 +20,9 @@ TEXTURE_METRES = 2.6  # a texture's size on a face, as the builder repeats it
 BANK_INNER = 11.0
 BANK_OUTER = 15.0
 LEVEL_START = -5.0
-LEVEL_END = 180.0
-MOUND = 2.0        # the mound's top, before the stumps step back down
+LEVEL_END = 352.0
+MOUND = 2.0        # the first mound's top, before the stumps step back down
+HIGH_MOUND = 2.6   # the second's
 WORN = "worn"      # a strip's cap worn ragged by the water
 
 
@@ -284,7 +285,7 @@ def snag(x, y, height, radius, seed):
 # a boulder at height z: sunk into the floor there, or, off the floor's edge,
 # standing in the water
 def boulder(x, y, z, size, seed):
-    bottom = max(z - 1.5, WATER_Z) if is_on_a_floor(x, y, z) else WATER_Z
+    bottom = max(z - 1.4, WATER_Z) if is_on_a_floor(x, y, z) else WATER_Z
     floe(x, y, size, z + size * 0.7, top="moss", side="bank", bottom=bottom, sides=7, wobble=0.25, seed=seed)
 
 
@@ -460,6 +461,10 @@ def tussocks(spots, seed):
 ISLAND_TWO = lambda y: lerp(0, 2, (y - 29) / 19)
 ISLAND_THREE = lambda y: lerp(2, -1, (y - 62) / 18)
 MOUND_MIDDLE = lambda y: lerp(-2, 1, (y - 120) / 30)
+ISLAND_FOUR = lambda y: lerp(0, 3, (y - 165) / 21)
+ISLAND_FIVE = lambda y: lerp(-1, -3, (y - 202) / 20)
+ISLAND_SIX = lambda y: lerp(0, 2, (y - 238) / 18)
+HIGH_MOUND_MIDDLE = lambda y: lerp(-0.6, 2, (y - 296) / 26)
 
 
 # the route, start to end: islands of mud and moss, a jump apart, over the water
@@ -478,17 +483,35 @@ def route():
     # a mound rising out of the swamp
     run(120, 150, lambda y: MOUND_MIDDLE(y) - 5, lambda y: MOUND_MIDDLE(y) + 5, lambda y: lerp(0.7, MOUND, (y - 127) / 10), caps=(WORN, WORN))
     stumps(((1.6, 152.4, 1.6), (-0.2, 155.6, 1.2), (1.4, 158.8, 0.8), (-0.4, 162.0, 0.4)), seed=30)
+    run(164.6, 186, lambda y: ISLAND_FOUR(y) - 4.5, lambda y: ISLAND_FOUR(y) + 4.5, 0.0, caps=(WORN, WORN))
+    stumps(((2.0, 189.2, 0.2), (-0.2, 192.4, 0.5), (-2.4, 195.6, 0.3), (-0.4, 198.8, 0.6)), seed=40)
+    run(201.4, 222, lambda y: ISLAND_FIVE(y) - 4, lambda y: ISLAND_FIVE(y) + 4, 0.3, caps=(WORN, WORN))
+    # a log fallen slantwise to the next island
+    strip([(y, lerp(-3, 0, (y - 223.2) / 13.8) - 0.7, lerp(-3, 0, (y - 223.2) / 13.8) + 0.7, 0.4) for y in steps(223.2, 237.0, 1.0)],
+          top="bark", side="bark")
+    run(238.2, 256, lambda y: ISLAND_SIX(y) - 4.5, lambda y: ISLAND_SIX(y) + 4.5, 0.4, caps=(WORN, WORN))
+    tussocks(((3.0, 259.0, 0.2), (0.8, 262.2, 0.5), (-1.2, 265.4, 0.3), (0.8, 268.6, 0.6), (2.8, 271.8, 0.4)), seed=60)
+    # a boardwalk zigzagging between the rotten gaps
+    for y0, y1, cx in ((274.4, 280.6, 2.6), (281.8, 287.6, 1.0), (288.8, 294.8, -0.6)):
+        boardwalk(y0, y1, cx, 1.0, 0.9)
+    run(296, 322, lambda y: HIGH_MOUND_MIDDLE(y) - 5, lambda y: HIGH_MOUND_MIDDLE(y) + 5,
+        lambda y: lerp(0.9, HIGH_MOUND, (y - 302) / 10), caps=(WORN, WORN))
+    stumps(((2.6, 324.4, 2.1), (0.6, 327.6, 1.6), (2.2, 330.8, 1.1), (0.4, 334.0, 0.6)), seed=70)
     # the end island, against the end wall
-    run(164.6, LEVEL_END, -5.5, 5.5, 0.0, caps=(WORN, False))
+    run(336.6, LEVEL_END, -5.5, 5.5, 0.0, caps=(WORN, False))
 
 
 # trees and mossy stones on the islands, clear of the way across them
 def island_scenery():
     for k, (x, y, z) in enumerate(((-3.0, 4, 0.0), (ISLAND_TWO(40) + 2.6, 40, 0.0), (ISLAND_THREE(70) - 3.0, 70, 0.2),
-                                   (MOUND_MIDDLE(142) - 3.2, 142, MOUND), (3.6, 172, 0.0))):
+                                   (MOUND_MIDDLE(142) - 3.2, 142, MOUND), (ISLAND_FOUR(176) + 2.6, 176, 0.0),
+                                   (ISLAND_FIVE(212) - 2.6, 212, 0.3), (ISLAND_SIX(248) + 2.8, 248, 0.4),
+                                   (HIGH_MOUND_MIDDLE(312) - 3.2, 312, HIGH_MOUND), (3.6, 344, 0.0))):
         cypress(x, y, z, 6.5 + k % 3, 50 + k)
     for k, (x, y, z) in enumerate(((2.6, 7, 0.0), (ISLAND_TWO(34) - 2.4, 34, 0.0), (ISLAND_THREE(76) + 2.8, 76, 0.2),
-                                   (MOUND_MIDDLE(132) + 3.0, 132, MOUND), (-3.4, 168, 0.0))):
+                                   (MOUND_MIDDLE(146) + 3.0, 146, MOUND), (ISLAND_FOUR(170) - 2.4, 170, 0.0),
+                                   (ISLAND_FIVE(206) + 2.4, 206, 0.3), (ISLAND_SIX(252) - 2.6, 252, 0.4),
+                                   (HIGH_MOUND_MIDDLE(318) + 3.0, 318, HIGH_MOUND), (-3.4, 340, 0.0))):
         boulder(x, y, z, 0.7, 70 + k)
 
 
