@@ -5,3 +5,4 @@
 4_acid_cave
 5_grave_switchback
 6_frosted_fork
+7_murky_swamp
