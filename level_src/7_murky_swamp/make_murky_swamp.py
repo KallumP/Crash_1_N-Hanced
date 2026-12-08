@@ -20,7 +20,7 @@ TEXTURE_METRES = 2.6  # a texture's size on a face, as the builder repeats it
 BANK_INNER = 11.0
 BANK_OUTER = 15.0
 LEVEL_START = -5.0
-LEVEL_END = 352.0
+LEVEL_END = 440.4
 MOUND = 2.0        # the first mound's top, before the stumps step back down
 HIGH_MOUND = 2.6   # the second's
 WORN = "worn"      # a strip's cap worn ragged by the water
@@ -93,19 +93,23 @@ def steps(start, end, most):
 
 
 # a strip of floor along the route: sections (y, left x, right x, top z), its
-# sides upright walls down to bottom, its ends capped
+# sides upright walls down to bottom, its ends capped. a section's z can be a
+# list, its height at each of the strip's corners across, but where it's capped
+# it has to be level
 def strip(sections, top="moss", side="mud", bottom=FLOOR_BOTTOM, obj="terrain", caps=(True, True), across=None):
     across = across or steps(0, 1, 3.0 / max(max(r - l for _, l, r, _ in sections), 0.1))
+    height = lambda z, k: z[k] if isinstance(z, list) else z
     for (y0, l0, r0, z0), (y1, l1, r1, z1) in zip(sections, sections[1:]):
-        for u0, u1 in zip(across, across[1:]):
-            a = (l0 + (r0 - l0) * u0, y0, z0)
-            b = (l0 + (r0 - l0) * u1, y0, z0)
-            c = (l1 + (r1 - l1) * u1, y1, z1)
-            d = (l1 + (r1 - l1) * u0, y1, z1)
+        for k, (u0, u1) in enumerate(zip(across, across[1:])):
+            a = (l0 + (r0 - l0) * u0, y0, height(z0, k))
+            b = (l0 + (r0 - l0) * u1, y0, height(z0, k + 1))
+            c = (l1 + (r1 - l1) * u1, y1, height(z1, k + 1))
+            d = (l1 + (r1 - l1) * u0, y1, height(z1, k))
             quad(obj, top, a, b, c, d)
-        quad(obj, side, (l1, y1, z1), (l1, y1, bottom), (l0, y0, bottom), (l0, y0, z0))
-        quad(obj, side, (r1, y1, z1), (r0, y0, z0), (r0, y0, bottom), (r1, y1, bottom))
+        quad(obj, side, (l1, y1, height(z1, 0)), (l1, y1, bottom), (l0, y0, bottom), (l0, y0, height(z0, 0)))
+        quad(obj, side, (r1, y1, height(z1, -1)), (r0, y0, height(z0, -1)), (r0, y0, bottom), (r1, y1, bottom))
     for (y, l, r, z), (_, nl, nr, _), cap, outward in ((*sections[:2], caps[0], -1), (*sections[:-3:-1], caps[1], 1)):
+        z = height(z, 0)
         if cap == WORN:
             cap = worn_edge(y, l, r)
         if callable(cap):
@@ -461,10 +465,35 @@ def tussocks(spots, seed):
 ISLAND_TWO = lambda y: lerp(0, 2, (y - 29) / 19)
 ISLAND_THREE = lambda y: lerp(2, -1, (y - 62) / 18)
 MOUND_MIDDLE = lambda y: lerp(-2, 1, (y - 120) / 30)
-ISLAND_FOUR = lambda y: lerp(0, 3, (y - 165) / 21)
-ISLAND_FIVE = lambda y: lerp(-1, -3, (y - 202) / 20)
-ISLAND_SIX = lambda y: lerp(0, 2, (y - 238) / 18)
-HIGH_MOUND_MIDDLE = lambda y: lerp(-0.6, 2, (y - 296) / 26)
+ISLAND_FOUR = lambda y: lerp(0, 3, (y - 253.4) / 21)
+ISLAND_FIVE = lambda y: lerp(-1, -3, (y - 290.4) / 20)
+ISLAND_SIX = lambda y: lerp(0, 2, (y - 326.4) / 18)
+HIGH_MOUND_MIDDLE = lambda y: lerp(-0.6, 2, (y - 384.4) / 26)
+
+# the hill in the middle of the swamp: its path's height at points along the
+# route, up a ramp to a rest, on up to its summit, and down its far side
+HILL = ((164.6, 4.4), (168, 4.4), (182, 8.0), (188, 8.0), (200, 11.0), (212, 11.0), (234, 4.4), (238, 4.4))
+HILL_HALF = 6.5
+HILL_ACROSS = (0.0, 0.15, 0.3, 0.7, 0.85, 1.0)
+HILL_SHOULDERS = (1.0, 0.5, 0.0, 0.0, 0.5, 1.0)  # how far each corner across sinks of the hill's shoulder drop
+
+
+def along(points, y):
+    for (y0, z0), (y1, z1) in zip(points, points[1:]):
+        if y <= y1:
+            return lerp(z0, z1, (y - y0) / (y1 - y0))
+    return points[-1][1]
+
+
+# the hill: its path level across, its sides sloping away from it more the
+# higher it is, so it rounds off like a hill rather than standing like a block
+def hill():
+    foot = HILL[0][1]
+    def section(y):
+        z = along(HILL, y)
+        drop = 0.7 * (z - foot)
+        return (y, ragged(-HILL_HALF, y), ragged(HILL_HALF, y), [z - drop * sink for sink in HILL_SHOULDERS])
+    strip([section(y) for y in steps(HILL[0][0], HILL[-1][0], 1.0)], caps=(WORN, WORN), across=HILL_ACROSS)
 
 
 # the route, start to end: islands of mud and moss, a jump apart, over the water
@@ -482,36 +511,41 @@ def route():
         boardwalk(y0, y1, -2.0, 1.0, 0.7)
     # a mound rising out of the swamp
     run(120, 150, lambda y: MOUND_MIDDLE(y) - 5, lambda y: MOUND_MIDDLE(y) + 5, lambda y: lerp(0.7, MOUND, (y - 127) / 10), caps=(WORN, WORN))
-    stumps(((1.6, 152.4, 1.6), (-0.2, 155.6, 1.2), (1.4, 158.8, 0.8), (-0.4, 162.0, 0.4)), seed=30)
-    run(164.6, 186, lambda y: ISLAND_FOUR(y) - 4.5, lambda y: ISLAND_FOUR(y) + 4.5, 0.0, caps=(WORN, WORN))
-    stumps(((2.0, 189.2, 0.2), (-0.2, 192.4, 0.5), (-2.4, 195.6, 0.3), (-0.4, 198.8, 0.6)), seed=40)
-    run(201.4, 222, lambda y: ISLAND_FIVE(y) - 4, lambda y: ISLAND_FIVE(y) + 4, 0.3, caps=(WORN, WORN))
+    # stumps climbing to the hill, and down from it
+    stumps(((1.6, 152.4, 2.6), (-0.2, 155.6, 3.2), (1.4, 158.8, 3.8), (-0.4, 162.0, 4.4)), seed=30)
+    hill()
+    stumps(((1.0, 240.8, 3.6), (-1.0, 244.0, 2.8), (0.8, 247.2, 2.0), (-0.8, 250.4, 1.2)), seed=80)
+    run(253.0, 274.4, lambda y: ISLAND_FOUR(y) - 4.5, lambda y: ISLAND_FOUR(y) + 4.5, 0.0, caps=(WORN, WORN))
+    stumps(((2.0, 277.6, 0.2), (-0.2, 280.8, 0.5), (-2.4, 284.0, 0.3), (-0.4, 287.2, 0.6)), seed=40)
+    run(289.8, 310.4, lambda y: ISLAND_FIVE(y) - 4, lambda y: ISLAND_FIVE(y) + 4, 0.3, caps=(WORN, WORN))
     # a log fallen slantwise to the next island
-    strip([(y, lerp(-3, 0, (y - 223.2) / 13.8) - 0.7, lerp(-3, 0, (y - 223.2) / 13.8) + 0.7, 0.4) for y in steps(223.2, 237.0, 1.0)],
+    strip([(y, lerp(-3, 0, (y - 311.6) / 13.8) - 0.7, lerp(-3, 0, (y - 311.6) / 13.8) + 0.7, 0.4) for y in steps(311.6, 325.4, 1.0)],
           top="bark", side="bark")
-    run(238.2, 256, lambda y: ISLAND_SIX(y) - 4.5, lambda y: ISLAND_SIX(y) + 4.5, 0.4, caps=(WORN, WORN))
-    tussocks(((3.0, 259.0, 0.2), (0.8, 262.2, 0.5), (-1.2, 265.4, 0.3), (0.8, 268.6, 0.6), (2.8, 271.8, 0.4)), seed=60)
+    run(326.6, 344.4, lambda y: ISLAND_SIX(y) - 4.5, lambda y: ISLAND_SIX(y) + 4.5, 0.4, caps=(WORN, WORN))
+    tussocks(((3.0, 347.4, 0.2), (0.8, 350.6, 0.5), (-1.2, 353.8, 0.3), (0.8, 357.0, 0.6), (2.8, 360.2, 0.4)), seed=60)
     # a boardwalk zigzagging between the rotten gaps
-    for y0, y1, cx in ((274.4, 280.6, 2.6), (281.8, 287.6, 1.0), (288.8, 294.8, -0.6)):
+    for y0, y1, cx in ((362.8, 369.0, 2.6), (370.2, 376.0, 1.0), (377.2, 383.2, -0.6)):
         boardwalk(y0, y1, cx, 1.0, 0.9)
-    run(296, 322, lambda y: HIGH_MOUND_MIDDLE(y) - 5, lambda y: HIGH_MOUND_MIDDLE(y) + 5,
-        lambda y: lerp(0.9, HIGH_MOUND, (y - 302) / 10), caps=(WORN, WORN))
-    stumps(((2.6, 324.4, 2.1), (0.6, 327.6, 1.6), (2.2, 330.8, 1.1), (0.4, 334.0, 0.6)), seed=70)
+    run(384.4, 410.4, lambda y: HIGH_MOUND_MIDDLE(y) - 5, lambda y: HIGH_MOUND_MIDDLE(y) + 5,
+        lambda y: lerp(0.9, HIGH_MOUND, (y - 390.4) / 10), caps=(WORN, WORN))
+    stumps(((2.6, 412.8, 2.1), (0.6, 416.0, 1.6), (2.2, 419.2, 1.1), (0.4, 422.4, 0.6)), seed=70)
     # the end island, against the end wall
-    run(336.6, LEVEL_END, -5.5, 5.5, 0.0, caps=(WORN, False))
+    run(425.0, LEVEL_END, -5.5, 5.5, 0.0, caps=(WORN, False))
 
 
 # trees and mossy stones on the islands, clear of the way across them
 def island_scenery():
     for k, (x, y, z) in enumerate(((-3.0, 4, 0.0), (ISLAND_TWO(40) + 2.6, 40, 0.0), (ISLAND_THREE(70) - 3.0, 70, 0.2),
-                                   (MOUND_MIDDLE(142) - 3.2, 142, MOUND), (ISLAND_FOUR(176) + 2.6, 176, 0.0),
-                                   (ISLAND_FIVE(212) - 2.6, 212, 0.3), (ISLAND_SIX(248) + 2.8, 248, 0.4),
-                                   (HIGH_MOUND_MIDDLE(312) - 3.2, 312, HIGH_MOUND), (3.6, 344, 0.0))):
+                                   (MOUND_MIDDLE(142) - 3.2, 142, MOUND), (-1.6, 185, 8.0), (1.7, 206, 11.0),
+                                   (ISLAND_FOUR(264.4) + 2.6, 264.4, 0.0), (ISLAND_FIVE(300.4) - 2.6, 300.4, 0.3),
+                                   (ISLAND_SIX(336.4) + 2.8, 336.4, 0.4), (HIGH_MOUND_MIDDLE(400.4) - 3.2, 400.4, HIGH_MOUND),
+                                   (3.6, 432.4, 0.0))):
         cypress(x, y, z, 6.5 + k % 3, 50 + k)
     for k, (x, y, z) in enumerate(((2.6, 7, 0.0), (ISLAND_TWO(34) - 2.4, 34, 0.0), (ISLAND_THREE(76) + 2.8, 76, 0.2),
-                                   (MOUND_MIDDLE(146) + 3.0, 146, MOUND), (ISLAND_FOUR(170) - 2.4, 170, 0.0),
-                                   (ISLAND_FIVE(206) + 2.4, 206, 0.3), (ISLAND_SIX(252) - 2.6, 252, 0.4),
-                                   (HIGH_MOUND_MIDDLE(318) + 3.0, 318, HIGH_MOUND), (-3.4, 340, 0.0))):
+                                   (MOUND_MIDDLE(146) + 3.0, 146, MOUND), (-1.8, 209, 11.0),
+                                   (ISLAND_FOUR(258.4) - 2.4, 258.4, 0.0), (ISLAND_FIVE(294.4) + 2.4, 294.4, 0.3),
+                                   (ISLAND_SIX(340.4) - 2.6, 340.4, 0.4), (HIGH_MOUND_MIDDLE(406.4) + 3.0, 406.4, HIGH_MOUND),
+                                   (-3.4, 428.4, 0.0))):
         boulder(x, y, z, 0.7, 70 + k)
 
 
