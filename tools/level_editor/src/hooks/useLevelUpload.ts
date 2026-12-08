@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import type { LevelInfo } from "../api";
-import { viewLogo } from "../levelLogo";
 import { failureOutcome, uploadAfterSaving } from "../levelSharing";
 import {
   fetchOwnLevel,
@@ -9,17 +8,8 @@ import {
   type Uploaded,
 } from "../onlineApi";
 
-// the editor's view, as a picture for the level, or null if there's no view
-function takeViewPicture(): string | null {
-  const canvas = document.querySelector<HTMLCanvasElement>(".viewport canvas");
-  if (!canvas) {
-    return null;
-  }
-  return viewLogo(canvas);
-}
-
-// uploading the open level once the player's signed in: a new level, its picture
-// the view as it was when the Share dialog opened, or a new version of the one it has
+// uploading the open level once the player's signed in: a new level, or a new
+// version of the one it has
 export function useLevelUpload(
   level: LevelInfo,
   signedIn: boolean | null,
@@ -29,7 +19,6 @@ export function useLevelUpload(
 ) {
   // undefined until the level server says
   const [online, setOnline] = useState<OwnLevel | null | undefined>(undefined);
-  const [viewPicture] = useState(takeViewPicture);
   const [problem, setProblem] = useState<string | null>(null);
   const [isBusy, setIsBusy] = useState(false);
   const [uploaded, setUploaded] = useState<Uploaded | null>(null);
@@ -55,7 +44,7 @@ export function useLevelUpload(
   }, [level, signedIn]);
 
   const sendUpload = async () => {
-    const send = () => uploadLevel(level.name, viewPicture);
+    const send = () => uploadLevel(level.name);
     const done = await uploadAfterSaving(save, send);
     if (!done) {
       setProblem("It didn't save, so it wasn't uploaded.");

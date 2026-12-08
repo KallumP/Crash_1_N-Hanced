@@ -16,14 +16,10 @@ export interface UploadCalls {
   addLevelVersion: typeof levelServer.addLevelVersion;
 }
 
-// what players see of a new level: its name and picture (null if there's none,
-// which only a new version can do without, as it keeps its own)
+// what players see of a new level: its name
 export interface LevelDetails {
   name: string;
-  logo: Uint8Array | null;
 }
-
-const NO_LOGO = { problem: "A level needs a picture the first time it's uploaded." };
 
 export interface Uploaded {
   level: OwnLevel; // at the version just uploaded
@@ -44,11 +40,7 @@ async function findOrAddLevel(
   if (own) {
     return { level: own, isNew: false };
   }
-  const { name: title, logo } = details;
-  if (!logo) {
-    return NO_LOGO;
-  }
-  const added = await calls.addLevel(account, { name: title, logo, folder: name });
+  const added = await calls.addLevel(account, { name: details.name, folder: name });
   if (isProblem(added)) {
     return added;
   }

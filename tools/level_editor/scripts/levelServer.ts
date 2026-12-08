@@ -58,28 +58,25 @@ export interface OwnLevel {
 }
 
 export interface NewLevel {
-  name: string;     // the title players see
-  folder: string;   // its folder in level_src/
-  logo: Uint8Array; // a 16:9 png
+  name: string;   // the title players see
+  folder: string; // its folder in level_src/
 }
 
 const OWN_LEVEL_COLUMNS = "id,folder,version";
 
-const filePath = (account: Account, folder: string, file: string) =>
-  `${account.userId}/${folder}/${file}`;
-
-// puts bytes in the levels bucket at path, replacing what's there (a retried upload)
-async function uploadFile(
+// puts a version's zip in the levels bucket, replacing one that's there (a retried upload)
+async function uploadZip(
   account: Account,
-  path: string,
-  bytes: Uint8Array,
-  type: string,
+  { folder }: OwnLevel,
+  version: number,
+  zip: Uint8Array,
   fetchUrl: Fetch,
 ): Promise<Answer<object>> {
+  const path = `${account.userId}/${folder}/${version}.zip`;
   const request = {
     method: "POST",
-    headers: { "Content-Type": type, "x-upsert": "true" },
-    body: bytes,
+    headers: { "Content-Type": "application/zip", "x-upsert": "true" },
+    body: zip,
   };
   return askSupabase(fetchUrl, `/storage/v1/object/levels/${path}`, request, account.token);
 }
@@ -97,17 +94,12 @@ export async function findOwnLevel(
   return levels[0] ?? null;
 }
 
-// its picture, then its row; it's listed once addLevelVersion adds its first zip
+// its row; it's listed once addLevelVersion adds its first zip
 export async function addLevel(
   account: Account,
-  { name, folder, logo }: NewLevel,
+  { name, folder }: NewLevel,
   fetchUrl: Fetch = fetch,
 ): Promise<Answer<OwnLevel>> {
-  const logoPath = filePath(account, folder, "logo.png");
-  const uploaded = await uploadFile(account, logoPath, logo, "image/png", fetchUrl);
-  if (isProblem(uploaded)) {
-    return uploaded;
-  }
   const request = postJson({ folder, name });
   const headers = { ...request.headers, Prefer: "return=representation" };
   const path = `/rest/v1/levels?select=${OWN_LEVEL_COLUMNS}`;
@@ -126,8 +118,7 @@ export async function addLevelVersion(
   fetchUrl: Fetch = fetch,
 ): Promise<Answer<OwnLevel>> {
   const version = level.version + 1;
-  const zipPath = filePath(account, level.folder, `${version}.zip`);
-  const uploaded = await uploadFile(account, zipPath, zip, "application/zip", fetchUrl);
+  const uploaded = await uploadZip(account, level, version, zip, fetchUrl);
   if (isProblem(uploaded)) {
     return uploaded;
   }

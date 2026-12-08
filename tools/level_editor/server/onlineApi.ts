@@ -8,8 +8,7 @@
 //   POST /display-name          sets the player's display name ({ name })
 //   POST /sign-out              forgets the sign-in
 //   GET  /levels/<name>         the player's level for it, if they have one ({ online })
-//   POST /levels/<name>/upload  uploads it ({ logo: a base64 png, or null for none }),
-//                               as an Uploaded
+//   POST /levels/<name>/upload  uploads it, as an Uploaded
 import { join } from "node:path";
 import { levelOptions } from "../builder/levelCfg";
 import { repoFolders } from "../builder/repoFolders";
@@ -170,24 +169,15 @@ async function accountResponse(
   return NOT_FOUND;
 }
 
-// a base64 logo's bytes, or null for none
-function logoBytes(logo: unknown): Uint8Array | null {
-  if (typeof logo !== "string" || logo === "") {
-    return null;
-  }
-  return new Uint8Array(Buffer.from(logo, "base64"));
-}
-
-async function uploadWithBody(
+// titled as its level.cfg does
+async function uploadOwnLevel(
   repo: string,
   name: string,
   account: Account,
-  readBody: ReadBody,
   calls: OnlineCalls,
 ): Promise<ApiResponse> {
   const root = repoFolders(repo).sourcesDir;
-  const { logo } = JSON.parse(await readBody());
-  const details = { name: levelOptions(join(root, name)).title, logo: logoBytes(logo) };
+  const details = { name: levelOptions(join(root, name)).title };
   return answeredSignedIn(repo, await calls.uploadLevel(account, root, name, details));
 }
 
@@ -195,7 +185,6 @@ async function levelResponse(
   repo: string,
   method: string,
   parts: string[],
-  readBody: ReadBody,
   calls: OnlineCalls,
 ): Promise<ApiResponse> {
   const [name, action] = parts;
@@ -211,7 +200,7 @@ async function levelResponse(
     return answeredSignedIn(repo, own, (online) => ({ online }));
   }
   if (method === "POST" && action === "upload" && parts.length === 2) {
-    return uploadWithBody(repo, name, account, readBody, calls);
+    return uploadOwnLevel(repo, name, account, calls);
   }
   return NOT_FOUND;
 }
@@ -229,7 +218,7 @@ export async function onlineApi(
   const parts = decodeURIComponent(path.split("?")[0]).split("/").filter(Boolean);
   try {
     if (parts[0] === "levels") {
-      return await levelResponse(repo, method, parts.slice(1), readBody, calls);
+      return await levelResponse(repo, method, parts.slice(1), calls);
     }
     if (parts.length === 1) {
       return await accountResponse(repo, method, parts[0], readBody, calls);
