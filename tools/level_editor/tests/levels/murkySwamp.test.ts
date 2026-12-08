@@ -102,6 +102,11 @@ describe("murky swamp", () => {
     expect(objects().map(({ kind }) => kind).sort()).toEqual(["end", "spawn"]);
   });
 
+  test("the end is at least 340 m along the route from the spawn", () => {
+    const along = (kind: string) => objects().find((object) => object.kind === kind)!.at[1];
+    expect(along("end") - along("spawn")).toBeGreaterThanOrEqual(340);
+  });
+
   test("the end can be reached from the spawn in jumps Crash makes with room to spare", () => {
     const found = floors();
     const outlines = found.map(outline);
