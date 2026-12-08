@@ -26,7 +26,7 @@ const hasStreams = ["s0000009"].every((file) => existsSync(join(STREAMS, `${file
 
 const WATER_Z = -1.2; // WATER_Z in make_murky_swamp.py
 const BANK_FOOT_LEAST = 10; // where the banks' feet come nearest the route, BANK_INNER less its wave in make_murky_swamp.py
-const LOG = [175, 225]; // where the hollow log starts and ends, LOG in make_murky_swamp.py
+const LOG = [194, 214]; // where the hollow log starts and ends, LOG in make_murky_swamp.py
 const LONGEST_JUMP = 2; // metres across, a jump Crash makes with room to spare
 const HIGHEST_JUMP = 1; // metres up, likewise
 

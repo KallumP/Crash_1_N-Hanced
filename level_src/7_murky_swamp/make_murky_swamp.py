@@ -467,30 +467,43 @@ ISLAND_SIX = lambda y: lerp(0, 2, (y - 326.4) / 18)
 HIGH_MOUND_MIDDLE = lambda y: lerp(-0.6, 2, (y - 384.4) / 26)
 
 # the hollow log lying in the water midway: where it starts and ends along the
-# route, its floor's height, its hollow's and its bark's middle height and
-# radius, and how far either side of its top, in degrees, it's rotted open, so
-# the camera, behind and above, sees in
-LOG = (175.0, 225.0)
+# route, its floor's height, its hollow's and its bark's radius, how far each
+# of its ends flares out, as a funnel, and over how many metres
+LOG = (194.0, 214.0)
 LOG_FLOOR = 0.4
-LOG_HOLLOW = (1.35, 2.0)
-LOG_BARK = (1.3, 2.5)  # a little lower than the hollow's, so no corner of its ends shares a height with the hollow's beside it
-LOG_OPEN = 30
+LOG_HOLLOW = 2.0
+LOG_BARK = 2.5
+LOG_FLARE = 0.45
+LOG_FLARE_LENGTH = 4.0
+LOG_ANGLES = [22.5 * k for k in range(17)]  # round the log from its top, its last corner its first again
 
 
-# the hollow's outline and the bark's across the log, from one side of the
-# rotted opening round under it to the other, a corner of each at each angle
-def log_outlines():
-    floor_edge = math.degrees(math.acos((LOG_FLOOR - LOG_HOLLOW[0]) / LOG_HOLLOW[1]))
-    angles = sorted({*range(LOG_OPEN, 360 - LOG_OPEN + 1, 15), floor_edge, 360 - floor_edge})
+# how much wider than its middle the log is at y: flaring out towards its ends
+def log_flare(y):
+    into = min(y - LOG[0], LOG[1] - y)
+    return 1 + LOG_FLARE * max(0.0, 1 - into / LOG_FLARE_LENGTH) ** 2
+
+
+# the hollow's outline and the bark's across the log at y, a corner of each at
+# each of LOG_ANGLES and where the hollow's floor meets its sides. the bark sits on the water, however wide; the hollow's
+# middle is a little higher than the bark's, so no corner of the log's ends
+# shares a height with the one beside it, and its floor is level
+def log_outlines(y):
+    flare = log_flare(y)
+    bark_radius, hollow_radius = LOG_BARK * flare, LOG_HOLLOW * flare
+    bark_middle = WATER_Z + bark_radius
+    hollow_middle = bark_middle + 0.05
+    floor_edge = math.degrees(math.acos((LOG_FLOOR - hollow_middle) / hollow_radius))
+    angles = sorted([*LOG_ANGLES, floor_edge, 360 - floor_edge])
     def hollow(angle):
         a = math.radians(angle)
-        x, z = LOG_HOLLOW[1] * math.sin(a), LOG_HOLLOW[0] + LOG_HOLLOW[1] * math.cos(a)
+        x, z = hollow_radius * math.sin(a), hollow_middle + hollow_radius * math.cos(a)
         if z < LOG_FLOOR:
-            along = (LOG_FLOOR - LOG_HOLLOW[0]) / math.cos(a)
+            along = (LOG_FLOOR - hollow_middle) / math.cos(a)
             x, z = along * math.sin(a), LOG_FLOOR
         return x, z
-    bark = lambda angle: (LOG_BARK[1] * math.sin(math.radians(angle)), LOG_BARK[0] + LOG_BARK[1] * math.cos(math.radians(angle)))
-    return [hollow(angle) for angle in angles], [bark(angle) for angle in angles]
+    bark = lambda angle: (bark_radius * math.sin(math.radians(angle)), bark_middle + bark_radius * math.cos(math.radians(angle)))
+    return [hollow(angle) for angle in angles], [bark(angle) for angle in angles], hollow_middle, bark_middle
 
 
 # a face's corners in the order that faces it towards direction
@@ -502,21 +515,18 @@ def facing(corners, direction):
     return corners if sum(normal[k] * direction[k] for k in range(3)) > 0 else corners[::-1]
 
 
-# a run of faces along the log between two outlines' corners k and k + 1, each facing as faces(x, z) says
-def along_log(outline, material, faces):
-    for y0, y1 in zip(steps(*LOG, 1.0), steps(*LOG, 1.0)[1:]):
-        for (xa, za), (xb, zb) in zip(outline, outline[1:]):
-            corners = [(xa, y0, za), (xb, y0, zb), (xb, y1, zb), (xa, y1, za)]
-            MESH.face("terrain", material, facing(corners, faces((xa + xb) / 2, (za + zb) / 2)))
-
-
 def hollow_log():
-    hollow, bark = log_outlines()
-    along_log(hollow, "heartwood", lambda x, z: (-x, 0, LOG_HOLLOW[0] - z))
-    along_log(bark, "bark", lambda x, z: (x, 0, z - LOG_BARK[0]))
-    for end in (0, -1):
-        along_log([hollow[end], bark[end]], "heartwood", lambda x, z: (-x, 0, 1))
-    for y, outward in ((LOG[0], -1), (LOG[1], 1)):
+    ys = steps(*LOG, 1.0)
+    sections = [(y, *log_outlines(y)) for y in ys]
+    for (y0, hollow0, bark0, hm0, bm0), (y1, hollow1, bark1, hm1, bm1) in zip(sections, sections[1:]):
+        for k in range(len(hollow0) - 1):
+            (ha, hza), (hb, hzb), (hc, hzc), (hd, hzd) = hollow0[k], hollow0[k + 1], hollow1[k + 1], hollow1[k]
+            inward = (-(ha + hb) / 2, 0, (hm0 + hm1) / 2 - (hza + hzb) / 2)
+            MESH.face("terrain", "heartwood", facing([(ha, y0, hza), (hb, y0, hzb), (hc, y1, hzc), (hd, y1, hzd)], inward))
+            (ba, bza), (bb, bzb), (bc, bzc), (bd, bzd) = bark0[k], bark0[k + 1], bark1[k + 1], bark1[k]
+            outward = ((ba + bb) / 2, 0, (bza + bzb) / 2 - (bm0 + bm1) / 2)
+            MESH.face("terrain", "bark", facing([(ba, y0, bza), (bb, y0, bzb), (bc, y1, bzc), (bd, y1, bzd)], outward))
+    for (y, hollow, bark, _, _), outward in ((sections[0], -1), (sections[-1], 1)):
         for (hx0, hz0), (hx1, hz1), (bx0, bz0), (bx1, bz1) in zip(hollow, hollow[1:], bark, bark[1:]):
             MESH.face("terrain", "heartwood", facing([(hx0, y, hz0), (bx0, y, bz0), (bx1, y, bz1), (hx1, y, hz1)], (0, outward, 0)))
 
@@ -537,10 +547,13 @@ def route():
     # a mound rising out of the swamp
     run(120, 150, lambda y: MOUND_MIDDLE(y) - 5, lambda y: MOUND_MIDDLE(y) + 5, lambda y: lerp(0.7, MOUND, (y - 127) / 10), caps=(WORN, WORN))
     stumps(((1.6, 152.4, 1.6), (-0.2, 155.6, 1.2), (1.4, 158.8, 0.8), (-0.4, 162.0, 0.4)), seed=30)
+    run(164.6, 176, -4, 4, LOG_FLOOR, caps=(WORN, WORN))
+    tussocks(((0.0, 179.4, 0.3), (2.0, 182.6, 0.5), (0.0, 185.8, 0.3)), seed=90)
     # through a hollow log, a hop from a small island at either end
-    run(164.6, LOG[0] - 1, -4, 4, LOG_FLOOR, caps=(WORN, WORN))
+    run(188.4, LOG[0] - 1, -4, 4, LOG_FLOOR, caps=(WORN, WORN))
     hollow_log()
-    run(LOG[1] + 1, 238, -4, 4, LOG_FLOOR, caps=(WORN, WORN))
+    run(LOG[1] + 1, 224, -4, 4, LOG_FLOOR, caps=(WORN, WORN))
+    tussocks(((-1.0, 227.2, 0.3), (1.0, 230.4, 0.5), (-0.6, 233.6, 0.4), (1.0, 236.8, 0.6)), seed=95)
     stumps(((1.0, 240.8, 0.8), (-1.0, 244.0, 0.6), (0.8, 247.2, 0.4), (-0.8, 250.4, 0.2)), seed=80)
     run(253.0, 274.4, lambda y: ISLAND_FOUR(y) - 4.5, lambda y: ISLAND_FOUR(y) + 4.5, 0.0, caps=(WORN, WORN))
     stumps(((2.0, 277.6, 0.2), (-0.2, 280.8, 0.5), (-2.4, 284.0, 0.3), (-0.4, 287.2, 0.6)), seed=40)
@@ -563,13 +576,13 @@ def route():
 # trees and mossy stones on the islands, clear of the way across them
 def island_scenery():
     for k, (x, y, z) in enumerate(((-3.0, 4, 0.0), (ISLAND_TWO(40) + 2.6, 40, 0.0), (ISLAND_THREE(70) - 3.0, 70, 0.2),
-                                   (MOUND_MIDDLE(142) - 3.2, 142, MOUND), (2.8, 233, LOG_FLOOR),
+                                   (MOUND_MIDDLE(142) - 3.2, 142, MOUND), (2.6, 170, LOG_FLOOR), (-2.4, 220, LOG_FLOOR),
                                    (ISLAND_FOUR(264.4) + 2.6, 264.4, 0.0), (ISLAND_FIVE(300.4) - 2.6, 300.4, 0.3),
                                    (ISLAND_SIX(336.4) + 2.8, 336.4, 0.4), (HIGH_MOUND_MIDDLE(400.4) - 3.2, 400.4, HIGH_MOUND),
                                    (3.6, 432.4, 0.0))):
         cypress(x, y, z, 6.5 + k % 3, 50 + k)
     for k, (x, y, z) in enumerate(((2.6, 7, 0.0), (ISLAND_TWO(34) - 2.4, 34, 0.0), (ISLAND_THREE(76) + 2.8, 76, 0.2),
-                                   (MOUND_MIDDLE(146) + 3.0, 146, MOUND), (2.6, 170, LOG_FLOOR),
+                                   (MOUND_MIDDLE(146) + 3.0, 146, MOUND), (-2.6, 167, LOG_FLOOR),
                                    (ISLAND_FOUR(258.4) - 2.4, 258.4, 0.0), (ISLAND_FIVE(294.4) + 2.4, 294.4, 0.3),
                                    (ISLAND_SIX(340.4) - 2.6, 340.4, 0.4), (HIGH_MOUND_MIDDLE(406.4) + 3.0, 406.4, HIGH_MOUND),
                                    (-3.4, 428.4, 0.0))):
