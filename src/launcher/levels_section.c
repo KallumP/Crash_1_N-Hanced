@@ -316,7 +316,7 @@ static void DrawYourLevelsIntro(const char *repo) {
   igTableNextRow(0, 0);
   igTableNextColumn();
   igTextWrapped("Levels to play from CUSTOM LEVEL on the game's title screen. "
-    "Playing or building one puts it there.");
+    "Playing or building one puts it there. Hover a level to play or rebuild it.");
   igTableNextColumn();
   DrawCheckAgainButton(repo);
   igSameLine(0, -1);
