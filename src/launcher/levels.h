@@ -42,6 +42,9 @@ extern int StartsLevelKind(const custom_levels *levels, int index);
 /* "built", "not built" or "out of date", for the levels tab */
 extern const char *CustomLevelStatus(const custom_levels *levels, int index);
 
+/* "Build", or "Rebuild" for a level that's built, for its button */
+extern const char *BuildButtonLabel(const custom_levels *levels, int index);
+
 /* level_src/ as a file:// url, for opening it in the file browser */
 extern void LevelSourcesFolderUrl(const char *repo, char *url, size_t size);
 

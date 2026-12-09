@@ -218,6 +218,17 @@ UTEST(launcher_levels, statuses_say_whether_built_and_up_to_date) {
   ASSERT_STREQ("out of date", CustomLevelStatus(&levels, 0));
 }
 
+UTEST(launcher_levels, a_built_level_is_rebuilt_and_an_unbuilt_one_built) {
+  custom_levels levels;
+
+  MakeOneLevel(&levels, 0, 0);
+  ASSERT_STREQ("Build", BuildButtonLabel(&levels, 0));
+  MakeOneLevel(&levels, 1, 0);
+  ASSERT_STREQ("Rebuild", BuildButtonLabel(&levels, 0));
+  MakeOneLevel(&levels, 1, 1);
+  ASSERT_STREQ("Rebuild", BuildButtonLabel(&levels, 0));
+}
+
 UTEST(launcher_levels, a_built_levels_label_is_its_title) {
   custom_levels levels;
   char label[64];
