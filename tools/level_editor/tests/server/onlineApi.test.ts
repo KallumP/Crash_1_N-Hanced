@@ -13,6 +13,7 @@ import { onlineApi, type OnlineCalls } from "../../server/onlineApi";
 import type { LevelDetails } from "../../scripts/levelUpload";
 import type { Account, OwnLevel } from "../../scripts/levelServer";
 import type { SignIn } from "../../scripts/supabase";
+import type { Problem } from "../../scripts/answer";
 
 let repo: string;
 
@@ -28,14 +29,15 @@ const NOW = 1700000000; // seconds since 1970
 const SIGN_IN: SignIn = { token: "token", refreshToken: "refresh", expires: NOW + 3600, userId: "user-1" };
 const NEW_SIGN_IN: SignIn = { ...SIGN_IN, token: "new token", refreshToken: "new refresh" };
 const ONLINE: OwnLevel = { id: 7, folder: "1_tide_ruins", version: 2 };
+const JWT_EXPIRED: Problem = { problem: "JWT expired", signedOut: true };
 const signInPath = () => join(repo, "online_sign_in.json");
 const signIn = (expires = SIGN_IN.expires) =>
   writeFileSync(signInPath(), JSON.stringify({ ...SIGN_IN, expires }));
 
-// stand-ins for the level server, answering as given, and what they were sent
+// stand-ins for the level server, answering as given (each call refused if it's in
+// refused), and what they were sent
 type StandInAnswers = Partial<{
-  problem: string;
-  signedOut: true;
+  refused: Partial<Record<keyof OnlineCalls, Problem>>;
   own: OwnLevel | null;
   name: string | null;
 }>;
@@ -48,34 +50,29 @@ function standInCalls(answers: StandInAnswers = {}) {
     refreshed: [] as string[],
     uploads: [] as { account: Account; name: string; details: LevelDetails }[],
   };
-  const answer = <T>(value: T) => {
-    if (answers.problem) {
-      return { problem: answers.problem, signedOut: answers.signedOut };
-    }
-    return value;
-  };
+  const answer = <T>(call: keyof OnlineCalls, value: T) => answers.refused?.[call] ?? value;
   const calls: OnlineCalls = {
     emailSignInCode: async (email) => {
       sent.emails.push(email);
-      return answer({});
+      return answer("emailSignInCode", {});
     },
     signInWithCode: async (email, code) => {
       sent.codes.push({ email, code });
-      return answer(NEW_SIGN_IN);
+      return answer("signInWithCode", NEW_SIGN_IN);
     },
     refreshSignIn: async (refreshToken) => {
       sent.refreshed.push(refreshToken);
-      return answer(NEW_SIGN_IN);
+      return answer("refreshSignIn", NEW_SIGN_IN);
     },
-    displayName: async () => answer(answers.name === undefined ? "crash" : answers.name),
+    displayName: async () => answer("displayName", answers.name === undefined ? "crash" : answers.name),
     setDisplayName: async (account, name) => {
       sent.names.push({ account, name });
-      return answer({});
+      return answer("setDisplayName", {});
     },
-    findOwnLevel: async () => answer(answers.own ?? null),
+    findOwnLevel: async () => answer("findOwnLevel", answers.own ?? null),
     uploadLevel: async (account, _root, name, details) => {
       sent.uploads.push({ account, name, details });
-      return answer({ level: ONLINE, isNew: true });
+      return answer("uploadLevel", { level: ONLINE, isNew: true });
     },
     now: () => NOW,
   };
@@ -128,7 +125,9 @@ describe("the editor's account on the level server", () => {
 
   test("isn't signed in once the refresh is refused", async () => {
     signIn(NOW);
-    const { calls } = standInCalls({ problem: "Invalid Refresh Token", signedOut: true });
+    const { calls } = standInCalls({
+      refused: { refreshSignIn: { problem: "Invalid Refresh Token", signedOut: true } },
+    });
     expect(json((await request("GET", "/account", {}, calls)).body)).toEqual({
       signedIn: false,
       displayName: null,
@@ -174,7 +173,9 @@ describe("the editor's account on the level server", () => {
   });
 
   test("the level server's refusal of the code is a 400 saying why", async () => {
-    const { calls } = standInCalls({ problem: "Token has expired or is invalid" });
+    const { calls } = standInCalls({
+      refused: { signInWithCode: { problem: "Token has expired or is invalid" } },
+    });
     const response = await request("POST", "/code", { email: "me@example.com", code: "000000" }, calls);
     expect([response.status, response.body.toString()]).toEqual([
       400,
@@ -254,14 +255,14 @@ describe("a level online", () => {
 
   test("GET /levels/<name> is the level server's refusal, a 400 saying why", async () => {
     signIn();
-    const { calls } = standInCalls({ problem: "Too many requests." });
+    const { calls } = standInCalls({ refused: { findOwnLevel: { problem: "Too many requests." } } });
     const response = await request("GET", "/levels/1_tide_ruins", {}, calls);
     expect([response.status, response.body.toString()]).toEqual([400, "Too many requests."]);
   });
 
   test("the level server refusing the player's token signs them out, forgetting it", async () => {
     signIn();
-    const { calls } = standInCalls({ problem: "JWT expired", signedOut: true });
+    const { calls } = standInCalls({ refused: { uploadLevel: JWT_EXPIRED } });
     const response = await request("POST", "/levels/1_tide_ruins/upload", {}, calls);
     expect([response.status, response.body.toString()]).toEqual([401, "Sign in first."]);
     expect(existsSync(signInPath())).toBe(false);
@@ -292,5 +293,50 @@ describe("a request the api can't read", () => {
 
   test("a path that isn't url encoding is refused", async () => {
     expect((await request("GET", "/levels/%")).status).toBe(400);
+  });
+});
+
+describe("a refused or unreachable sign-in", () => {
+  test("GET /account isn't signed in once the player's token is refused", async () => {
+    signIn();
+    const { calls } = standInCalls({ refused: { displayName: JWT_EXPIRED } });
+    expect(json((await request("GET", "/account", {}, calls)).body)).toMatchObject({ signedIn: false });
+  });
+
+  test("GET /account forgets a token that's refused", async () => {
+    signIn();
+    const { calls } = standInCalls({ refused: { displayName: JWT_EXPIRED } });
+    await request("GET", "/account", {}, calls);
+    expect(existsSync(signInPath())).toBe(false);
+  });
+
+  test("GET /account is a 400 when a refresh can't reach the level server", async () => {
+    signIn(NOW);
+    const offline = { problem: "the level server couldn't be reached (offline)" };
+    const { calls } = standInCalls({ refused: { refreshSignIn: offline } });
+    expect((await request("GET", "/account", {}, calls)).status).toBe(400);
+  });
+
+  test("POST /display-name forgets a token that's refused, answering 401", async () => {
+    signIn();
+    const { calls } = standInCalls({ refused: { setDisplayName: JWT_EXPIRED } });
+    expect((await request("POST", "/display-name", { name: "crash" }, calls)).status).toBe(401);
+    expect(existsSync(signInPath())).toBe(false);
+  });
+
+  test("GET /levels/<name> forgets a token that's refused, answering 401", async () => {
+    signIn();
+    const { calls } = standInCalls({ refused: { findOwnLevel: JWT_EXPIRED } });
+    expect((await request("GET", "/levels/1_tide_ruins", {}, calls)).status).toBe(401);
+    expect(existsSync(signInPath())).toBe(false);
+  });
+});
+
+describe("a display name sent with spaces around it", () => {
+  test("is set without them", async () => {
+    signIn();
+    const { calls, sent } = standInCalls();
+    await request("POST", "/display-name", { name: " crash " }, calls);
+    expect(sent.names.map(({ name }) => name)).toEqual(["crash"]);
   });
 });
