@@ -71,3 +71,12 @@ export async function trySendDisplayName(typed: string, send: Send): Promise<str
   const name = typed.trim();
   return displayNameProblem(name) ?? attempt(() => send(name));
 }
+
+// sends a new name for the player called current, as trySendDisplayName does;
+// it isn't sent when it's the name they have
+export async function trySendRename(typed: string, current: string, send: Send): Promise<string | null> {
+  if (typed.trim() === current) {
+    return "That's your name already.";
+  }
+  return trySendDisplayName(typed, send);
+}
