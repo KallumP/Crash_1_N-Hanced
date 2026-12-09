@@ -38,13 +38,13 @@
 
 # Generic
 - how to force level structure in the zip files that are uploaded
+- the launcher's Online levels list shows more about each level, such as how many times it's been downloaded and when it was last updated (the level server needs to send these)
 - a kallump/kallum179 user only way to moderate the supabase, maybe a webpage
 - notification channel through supabase
 - `npm run tools-exe` on its own makes a build/c1x_tools that can't run on Fedora (its node is a shared libnode); ./rebuild.sh downloads a node it can use, so build with that
 - while replay input is on, press a number key to set that speed
 - two player camera needs to bind to the closest player better. Things like jumping triggers it, it should be closest to the point on the floor if possible on front on levels
 - how to make other models work for the hog ride. We already have two crash models working
-- an out of date level should rebuild when clicking play. This should happen at least for the base levels
 - once a replay finishes and hands back to the keyboard, what is played after is not recorded, so a run cannot be carried on from a replay
 - acid rain is still not showing the whole map, second section doesnt show far back
 - play as models from crash 2 and 3, read from the player's own disc images (the launcher extracts them like crash 1's), converted from their model, animation and texture formats into crash 1's at load

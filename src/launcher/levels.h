@@ -48,8 +48,15 @@ extern const char *CustomLevelStatus(const custom_levels *levels, int index);
 /* "Build", or "Rebuild" for a level that's built, for its button */
 extern const char *BuildButtonLabel(const custom_levels *levels, int index);
 
+/* whether the level isn't built, or is out of date, so it's built before it's played */
+extern int NeedsBuildBeforePlay(const custom_levels *levels, int index);
+
 /* whether another level has the same title as the one at index */
 extern int SharesTitle(const custom_levels *levels, int index);
+
+/* deletes the level called name: its source folder in level_src/, with all
+   that's in it, and its built files; whether it's all gone */
+extern int DeleteCustomLevel(const char *repo, const char *name);
 
 /* level_src/ as a file:// url, for opening it in the file browser */
 extern void LevelSourcesFolderUrl(const char *repo, char *url, size_t size);

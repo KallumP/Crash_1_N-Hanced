@@ -15,6 +15,12 @@ extern int CanBuildLevels(const char *repo);
 extern void StartLevelBuild(const char *repo, const char *level);
 extern void DrawLevelBuildStatus(void);
 
+/* puts the level called name on the title screen and starts the game, building
+   it first if it isn't built or is out of date */
+extern void PlayLevel(const char *repo, const char *name);
+/* whether the game starts once the level building now is built */
+extern int IsPlayingAfterBuild(void);
+
 /* whether you have the online level id, downloaded; and whether a newer version of it is online */
 extern int HasOnlineLevel(int id);
 extern int HasOnlineLevelUpdate(int id);

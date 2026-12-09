@@ -193,7 +193,7 @@ static void DrawBootLevel(const char *repo) {
   char preview[64];
   int i;
 
-  BeginLabelled("Custom level", BOOT_LEVEL_TOOLTIP);
+  BeginLabelled("Level on title screen", BOOT_LEVEL_TOOLTIP);
   BootLevelPreview(preview, sizeof(preview));
   igSetNextItemWidth(BOOT_LEVEL_WIDTH);
   if (igBeginCombo("##boot_level", preview, 0)) {

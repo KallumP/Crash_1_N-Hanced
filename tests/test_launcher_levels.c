@@ -1,6 +1,7 @@
 #include <string.h>
 #include <time.h>
 #include <utime.h>
+#include <sys/stat.h>
 #include "utest.h"
 #include "launcher/levels.h"
 #include "test_files.h"
@@ -255,6 +256,22 @@ UTEST(launcher_levels, a_level_with_its_own_title_shares_none) {
   ASSERT_FALSE(SharesTitle(&levels, 2));
 }
 
+UTEST(launcher_levels, a_level_not_built_or_out_of_date_is_built_before_its_played) {
+  custom_levels levels;
+
+  MakeOneLevel(&levels, 0, 0);
+  ASSERT_TRUE(NeedsBuildBeforePlay(&levels, 0));
+  MakeOneLevel(&levels, 1, 1);
+  ASSERT_TRUE(NeedsBuildBeforePlay(&levels, 0));
+}
+
+UTEST(launcher_levels, an_up_to_date_level_is_played_as_it_is) {
+  custom_levels levels;
+
+  MakeOneLevel(&levels, 1, 0);
+  ASSERT_FALSE(NeedsBuildBeforePlay(&levels, 0));
+}
+
 UTEST(launcher_levels, a_built_levels_label_is_its_title) {
   custom_levels levels;
   char label[64];
@@ -502,4 +519,44 @@ UTEST(launcher_levels, an_included_level_that_was_downloaded_comes_with_c1x) {
   NoteDownloaded("build/test_launcher_levels_both", "1_tide_ruins");
   ListCustomLevels("build/test_launcher_levels_both", &levels);
   ASSERT_EQ(LEVEL_COMES_WITH_C1X, levels.kinds[0]);
+}
+
+#define TEST_DELETE_REPO "build/test_launcher_levels_delete"
+
+static int IsThere(const char *path) {
+  struct stat info;
+
+  return stat(path, &info) == 0;
+}
+
+/* a built level source called name in TEST_DELETE_REPO, with a folder inside its own */
+static void MakeLevelToDelete(const char *name) {
+  char folder[256], file[256];
+
+  MakeSourceIn(TEST_DELETE_REPO, name, folder, sizeof(folder));
+  snprintf(file, sizeof(file), "%s/textures", folder);
+  MakeFolder(file);
+  MakeEmptyFile(file, "floor.png");
+  MakeFolder(TEST_DELETE_REPO "/build");
+  MakeFolder(TEST_DELETE_REPO "/build/levels");
+  snprintf(file, sizeof(file), "%s.nsd", name);
+  MakeEmptyFile(TEST_DELETE_REPO "/build/levels", file);
+  snprintf(file, sizeof(file), "%s.nsf", name);
+  MakeEmptyFile(TEST_DELETE_REPO "/build/levels", file);
+}
+
+UTEST(launcher_levels, deleting_a_level_removes_its_source_and_its_build) {
+  MakeLevelToDelete("gone");
+  ASSERT_TRUE(DeleteCustomLevel(TEST_DELETE_REPO, "gone"));
+  ASSERT_FALSE(IsThere(TEST_DELETE_REPO "/level_src/gone"));
+  ASSERT_FALSE(IsThere(TEST_DELETE_REPO "/build/levels/gone.nsd"));
+  ASSERT_FALSE(IsThere(TEST_DELETE_REPO "/build/levels/gone.nsf"));
+}
+
+UTEST(launcher_levels, deleting_a_level_leaves_the_others) {
+  MakeLevelToDelete("gone");
+  MakeLevelToDelete("kept");
+  DeleteCustomLevel(TEST_DELETE_REPO, "gone");
+  ASSERT_TRUE(IsThere(TEST_DELETE_REPO "/level_src/kept/textures/floor.png"));
+  ASSERT_TRUE(IsThere(TEST_DELETE_REPO "/build/levels/kept.nsf"));
 }

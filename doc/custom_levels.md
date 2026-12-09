@@ -89,18 +89,18 @@ See [Objects](../level_src/README.md#objects) for how each box, enemy and obstac
 
 **Set it up (once):** add the game's files (see [Running](running.md)). The launcher and the level editor build levels themselves, so there's nothing else to install.
 
-**From the launcher** (no editor needed, as for a level someone sent you: put its folder in `level_src/`): in the **Levels** tab, click **Build** beside the level, or choose it as the **Custom level**, where a level that isn't built yet says `(not built)` and builds when chosen. Once it builds, it's the level the title screen's **CUSTOM LEVEL** starts. Click **Play**, then choose **CUSTOM LEVEL** (under **LOAD GAME**).
+**From the launcher** (no editor needed, as for a level someone sent you: put its folder in `level_src/`): in the **Levels** tab, click **Build** beside the level, or choose it as the **Level on title screen**, where a level that isn't built yet says `(not built)` and builds when chosen. Once it builds, it's the level the title screen's **CUSTOM LEVEL** starts. Click **Play**, then choose **CUSTOM LEVEL** (under **LOAD GAME**).
 
 **From the level editor:**
 
-1. Click **Build + boot** at the top right (or press **F5**). It saves your changes, builds the level, then, if the build worked, sets it as the launcher's **Custom level**. A bar slides along the bottom of the top bar while it works, and it says `CUSTOM LEVEL on the game's title screen starts my_level` when it's done, or why it failed (hover over the message for the full output).
+1. Click **Build + boot** at the top right (or press **F5**). It saves your changes, builds the level, then, if the build worked, sets it as the launcher's **Level on title screen**. A bar slides along the bottom of the top bar while it works, and it says `CUSTOM LEVEL on the game's title screen starts my_level` when it's done, or why it failed (hover over the message for the full output).
 2. In the launcher, click **Play**, then choose **CUSTOM LEVEL** on the title screen (under **LOAD GAME**). When the level ends, the game is back at the title screen.
 
 **Build** (or Ctrl+Shift+B) on its own saves and builds the level without changing which level **CUSTOM LEVEL** starts. Hovering over a button shows its shortcut.
 
 **After any change** to the map or objects, build again. The note saying it built, or which level **CUSTOM LEVEL** starts, goes as soon as you change the level, as it's about the level as it was built.
 
-**To take CUSTOM LEVEL off the title screen**, choose **none** as the launcher's **Custom level**. It stays there, starting the level, until you do, even after you close the editor.
+**To take CUSTOM LEVEL off the title screen**, choose **none** as the launcher's **Level on title screen**. It stays there, starting the level, until you do, even after you close the editor.
 
 ### If something looks wrong
 
@@ -132,7 +132,7 @@ To change your creator name, click **Change name** beside **Signed in as** in **
 
 1. Open the **Levels** tab: **Online levels** lists the most downloaded. To search for one, type part of its name and click **Find levels**.
 2. Click **Download** beside the one you want. It goes in `level_src/` and builds.
-3. Choose it as the **Custom level**.
+3. Choose it as the **Level on title screen**.
 
 When the maker uploads a newer version, an **Update** button appears beside the level in the launcher's **Levels** tab. Click it to download and build the new version. Any changes you made to the level are lost, even if you renamed its folder.
 

@@ -5,6 +5,8 @@
  */
 #include <SDL2/SDL.h>
 #include <dirent.h>
+#include <stdio.h>
+#include <unistd.h>
 #include <sys/stat.h>
 #include "levels.h"
 #include "help.h"
@@ -341,6 +343,72 @@ const char *CustomLevelStatus(const custom_levels *levels, int index) {
 
 const char *BuildButtonLabel(const custom_levels *levels, int index) {
   return levels->built[index] ? "Rebuild" : "Build";
+}
+
+int NeedsBuildBeforePlay(const custom_levels *levels, int index) {
+  return !levels->built[index] || levels->out_of_date[index];
+}
+
+/* a link is removed itself, never what it points to */
+static int StatWithoutFollowing(const char *path, struct stat *info) {
+#ifdef _WIN32
+  return stat(path, info);
+#else
+  return lstat(path, info);
+#endif
+}
+
+static int IsDotEntry(const char *name) {
+  return SDL_strcmp(name, ".") == 0 || SDL_strcmp(name, "..") == 0;
+}
+
+static int RemoveTree(const char *path);
+
+static int RemoveFolderContents(const char *folder) {
+  char path[PATH_MAX_LEN];
+  struct dirent *entry;
+  DIR *dir;
+  int removed = 1;
+
+  dir = opendir(folder);
+  if (!dir) { return 0; }
+  while ((entry = readdir(dir))) {
+    if (IsDotEntry(entry->d_name)) { continue; }
+    JoinPath(path, sizeof(path), folder, entry->d_name);
+    removed = RemoveTree(path) && removed;
+  }
+  closedir(dir);
+  return removed;
+}
+
+/* removes the file or folder at path, with everything in it; one that isn't there is gone already */
+static int RemoveTree(const char *path) {
+  struct stat info;
+
+  if (StatWithoutFollowing(path, &info) != 0) { return 1; }
+  if (!S_ISDIR(info.st_mode)) { return remove(path) == 0; }
+  return RemoveFolderContents(path) && rmdir(path) == 0;
+}
+
+static int RemoveBuiltFile(const char *repo, const char *name, const char *extension) {
+  char path[PATH_MAX_LEN], file[SETTINGS_BOOT_LEVEL_MAX+32];
+
+  SDL_snprintf(file, sizeof(file), "build/levels/%s%s", name, extension);
+  JoinPath(path, sizeof(path), repo, file);
+  return RemoveTree(path);
+}
+
+/* only a name boot_level takes, so never one reaching out of level_src/ */
+int DeleteCustomLevel(const char *repo, const char *name) {
+  char path[PATH_MAX_LEN], folder[SETTINGS_BOOT_LEVEL_MAX+16];
+  int removed;
+
+  if (!IsBootableName(name)) { return 0; }
+  SDL_snprintf(folder, sizeof(folder), "level_src/%s", name);
+  JoinPath(path, sizeof(path), repo, folder);
+  removed = RemoveTree(path);
+  removed = RemoveBuiltFile(repo, name, ".nsd") && removed;
+  return RemoveBuiltFile(repo, name, ".nsf") && removed;
 }
 
 int SharesTitle(const custom_levels *levels, int index) {

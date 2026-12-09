@@ -24,6 +24,11 @@
 
 #define STATUS_WIDTH 100.0f
 #define ROW_BUTTON_MARGIN 12.0f
+#define DELETE_POPUP "Delete level?"
+#define DELETE_POPUP_WRAP 420.0f
+#define DELETE_COLOUR         ((ImVec4){0.6f, 0.22f, 0.2f, 1.0f})
+#define DELETE_HOVERED_COLOUR ((ImVec4){0.75f, 0.28f, 0.25f, 1.0f})
+#define DELETE_ACTIVE_COLOUR  ((ImVec4){0.85f, 0.32f, 0.28f, 1.0f})
 #define CHECK_AGAIN "Check again"
 #define OPEN_LEVELS_FOLDER "Open levels folder"
 #define BUILT_COLOUR       ((ImVec4){0.45f, 0.8f, 0.5f, 1.0f})
@@ -36,6 +41,11 @@ static background_command update_check;
 static level_updates updates;
 static int has_checked_updates;
 static char building[SETTINGS_BOOT_LEVEL_MAX+1]; /* the level last built */
+static int play_after_build; /* whether the game starts once the build works */
+static char to_delete[SETTINGS_BOOT_LEVEL_MAX+1]; /* the level Delete asks about */
+static char to_delete_title[LEVEL_TITLE_MAX + SETTINGS_BOOT_LEVEL_MAX + 4];
+static int is_delete_asked; /* whether Delete was just clicked, to open its popup */
+static char delete_problem[LEVEL_TITLE_MAX + SETTINGS_BOOT_LEVEL_MAX + 100]; /* why the last delete didn't finish, or "" */
 static char problem[PATH_MAX_LEN + 64];          /* why it couldn't start, or "" */
 
 void LoadLevelsSection(const char *repo) {
@@ -47,6 +57,7 @@ void StartLevelBuild(const char *repo, const char *level) {
   int has_command;
 
   SDL_strlcpy(building, level, sizeof(building));
+  play_after_build = 0;
   has_command = BuildLevelCommand(repo, level, command, sizeof(command));
   StartToolsCommand(&build, repo, has_command, command, problem, sizeof(problem));
 }
@@ -110,6 +121,30 @@ void UpdateLevelsSection(const char *repo) {
   LoadLevelsSection(repo);
   ListSettingsLevels(repo);
   if (build.exit_code == 0) { BootIntoLevel(repo, building); }
+  if (build.exit_code == 0 && play_after_build) { SaveAndStartGame(repo); }
+  play_after_build = 0;
+}
+
+/* whether the level called name is built first, as it isn't built or is out of date */
+static int IsBuiltBeforePlay(const char *repo, const char *name) {
+  int index;
+
+  index = FindCustomLevel(&levels, name);
+  return index >= 0 && NeedsBuildBeforePlay(&levels, index) && AreToolsBuilt(repo);
+}
+
+void PlayLevel(const char *repo, const char *name) {
+  if (IsBuiltBeforePlay(repo, name)) {
+    StartLevelBuild(repo, name);
+    play_after_build = IsBackgroundCommandRunning(&build);
+    return;
+  }
+  BootIntoLevel(repo, name);
+  SaveAndStartGame(repo);
+}
+
+int IsPlayingAfterBuild(void) {
+  return play_after_build;
 }
 
 void StopLevelsSection(void) {
@@ -153,17 +188,23 @@ static float RowButtonWidth(const char *label) {
 static float PlayWidth(void) { return RowButtonWidth("Play"); }
 static float BuildWidth(void) { return RowButtonWidth("Rebuild"); }
 static float UpdateWidth(void) { return RowButtonWidth("Update"); }
+static float DeleteWidth(void) { return RowButtonWidth("Delete"); }
 
-/* makes the level the Custom level, then starts the game */
+/* puts the level on the title screen, then starts the game */
 static void DrawPlayButton(const char *repo, int index) {
-  igBeginDisabled(!levels.built[index] || !CanStartGame(repo));
-  if (igButton("Play", (ImVec2){PlayWidth(), 0})) {
-    BootIntoLevel(repo, levels.names[index]);
-    SaveAndStartGame(repo);
-  }
+  int needs_build;
+
+  needs_build = NeedsBuildBeforePlay(&levels, index);
+  igBeginDisabled(!CanStartGame(repo) || (needs_build && !CanBuildLevels(repo)));
+  if (igButton("Play", (ImVec2){PlayWidth(), 0})) { PlayLevel(repo, levels.names[index]); }
   igEndDisabled();
-  DrawTooltip("Put this level on the title screen and start the game: choose "
-    "CUSTOM LEVEL there to play it.");
+  if (needs_build) {
+    DrawTooltip("Build this level, put it on the title screen and start the game: "
+      "choose CUSTOM LEVEL there to play it.");
+  } else {
+    DrawTooltip("Put this level on the title screen and start the game: choose "
+      "CUSTOM LEVEL there to play it.");
+  }
 }
 
 static void DrawBuildButton(const char *repo, int index, int can_build) {
@@ -172,6 +213,46 @@ static void DrawBuildButton(const char *repo, int index, int can_build) {
     StartLevelBuild(repo, levels.names[index]);
   }
   igEndDisabled();
+}
+
+/* a red button, for deleting; whether it was clicked */
+static int DrawDeleteColouredButton(float width) {
+  int clicked;
+
+  igPushStyleColor_Vec4(ImGuiCol_Button, DELETE_COLOUR);
+  igPushStyleColor_Vec4(ImGuiCol_ButtonHovered, DELETE_HOVERED_COLOUR);
+  igPushStyleColor_Vec4(ImGuiCol_ButtonActive, DELETE_ACTIVE_COLOUR);
+  clicked = igButton("Delete", (ImVec2){width, 0});
+  igPopStyleColor(3);
+  return clicked;
+}
+
+/* a level that comes with the game stays */
+static int CanDelete(int index) {
+  return levels.kinds[index] != LEVEL_COMES_WITH_C1X;
+}
+
+/* what Delete's popup calls the level: its title, and its folder's name if
+   another level has the same title */
+static void DeleteTitle(int index) {
+  if (SharesTitle(&levels, index)) {
+    SDL_snprintf(to_delete_title, sizeof(to_delete_title), "%s (%s)", levels.titles[index],
+      levels.names[index]);
+  } else {
+    SDL_strlcpy(to_delete_title, levels.titles[index], sizeof(to_delete_title));
+  }
+}
+
+/* asks before deleting, in a popup DrawDeletePopup opens */
+static void DrawDeleteButton(int index) {
+  igBeginDisabled(IsLevelBuilding());
+  if (DrawDeleteColouredButton(DeleteWidth())) {
+    SDL_strlcpy(to_delete, levels.names[index], sizeof(to_delete));
+    DeleteTitle(index);
+    is_delete_asked = 1;
+  }
+  igEndDisabled();
+  DrawTooltip("Delete this level's folder and its build.");
 }
 
 /* while the check runs, its levels may be out of date: one just updated is still listed */
@@ -192,7 +273,7 @@ static void DrawCustomLevelTag(void) {
 }
 
 /* its title, with its folder's name after it when another level has the same
-   title, and tagged if it's the Custom level */
+   title, and tagged if it's on the title screen */
 static void DrawLevelName(int index) {
   igText("%s", levels.titles[index]);
   if (SharesTitle(&levels, index)) {
@@ -217,6 +298,8 @@ static void DrawLevelRow(const char *repo, int index, int can_build, int has_upd
   if (is_hovered) { DrawPlayButton(repo, index); }
   igTableNextColumn();
   if (is_hovered) { DrawBuildButton(repo, index, can_build); }
+  igTableNextColumn();
+  if (is_hovered && CanDelete(index)) { DrawDeleteButton(index); }
   if (has_updates) { igTableNextColumn(); }
   if (level_id) { DrawUpdateButton(repo, index, level_id); }
   igPopID();
@@ -236,11 +319,12 @@ static void DrawLevelTable(const char *repo, int can_build) {
   int has_updates, i;
 
   has_updates = HasAnyUpdate();
-  if (!BeginLevelList("custom_levels", has_updates ? 5 : 4)) { return; }
+  if (!BeginLevelList("custom_levels", has_updates ? 6 : 5)) { return; }
   igTableSetupColumn("name", ImGuiTableColumnFlags_WidthStretch, 0, 0);
   igTableSetupColumn("status", ImGuiTableColumnFlags_WidthFixed, STATUS_WIDTH, 0);
   igTableSetupColumn("play", ImGuiTableColumnFlags_WidthFixed, PlayWidth(), 0);
   igTableSetupColumn("build", ImGuiTableColumnFlags_WidthFixed, BuildWidth(), 0);
+  igTableSetupColumn("delete", ImGuiTableColumnFlags_WidthFixed, DeleteWidth(), 0);
   if (has_updates) {
     igTableSetupColumn("update", ImGuiTableColumnFlags_WidthFixed, UpdateWidth(), 0);
   }
@@ -278,7 +362,7 @@ static void DrawLevelBuildResult(void) {
   } else if (build.output[0] && build.exit_code != 0) {
     igTextColored(PROBLEM_COLOUR, "%s didn't build; the Levels tab's output says why.", building);
   } else if (build.output[0]) {
-    igText("Built %s, and set it as the boot level.", building);
+    igText("Built %s, and put it on the title screen.", building);
   }
 }
 
@@ -315,8 +399,8 @@ static void DrawYourLevelsIntro(const char *repo) {
   igTableSetupColumn("buttons", ImGuiTableColumnFlags_WidthFixed, buttons, 0);
   igTableNextRow(0, 0);
   igTableNextColumn();
-  igTextWrapped("Levels to play from CUSTOM LEVEL on the game's title screen. "
-    "Playing or building one puts it there.");
+  igAlignTextToFramePadding();
+  igTextWrapped("Hover a level to play, rebuild or delete it.");
   igTableNextColumn();
   DrawCheckAgainButton(repo);
   igSameLine(0, -1);
@@ -331,11 +415,47 @@ static void DrawLevelResults(void) {
   DrawLevelDownloadStatus();
 }
 
+/* a level deleted from the title screen comes off it */
+static void DeleteLevel(const char *repo) {
+  delete_problem[0] = 0;
+  if (!DeleteCustomLevel(repo, to_delete)) {
+    SDL_snprintf(delete_problem, sizeof(delete_problem), "Couldn't delete all of %s: "
+      "a file in its folder may be open in another program.", to_delete_title);
+  }
+  if (SDL_strcmp(to_delete, ChosenCustomLevel()) == 0) { BootIntoLevel(repo, ""); }
+  LoadLevelsSection(repo);
+  ListSettingsLevels(repo);
+}
+
+static void DrawDeletePopupButtons(const char *repo) {
+  if (DrawDeleteColouredButton(BUTTON_WIDTH)) {
+    DeleteLevel(repo);
+    igCloseCurrentPopup();
+  }
+  igSameLine(0, -1);
+  if (igButton("Cancel", (ImVec2){BUTTON_WIDTH, 0})) { igCloseCurrentPopup(); }
+}
+
+static void DrawDeletePopup(const char *repo) {
+  if (is_delete_asked) { igOpenPopup_Str(DELETE_POPUP, 0); }
+  is_delete_asked = 0;
+  if (!igBeginPopupModal(DELETE_POPUP, 0, ImGuiWindowFlags_AlwaysAutoResize)) { return; }
+  igText("Delete %s?", to_delete_title);
+  igPushTextWrapPos(DELETE_POPUP_WRAP);
+  igTextUnformatted("Its folder in level_src/ and its build are deleted for good.", 0);
+  igPopTextWrapPos();
+  igSpacing();
+  DrawDeletePopupButtons(repo);
+  igEndPopup();
+}
+
 static void DrawYourLevels(const char *repo) {
   DrawYourLevelsIntro(repo);
   if (!AreToolsBuilt(repo)) { DrawToolsMissing(repo); }
   igSpacing();
   DrawLevelTable(repo, CanBuildLevels(repo));
+  DrawDeletePopup(repo);
+  if (delete_problem[0]) { igTextColored(PROBLEM_COLOUR, "%s", delete_problem); }
   DrawLevelResults();
 }
 
