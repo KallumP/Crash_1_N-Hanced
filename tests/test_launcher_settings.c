@@ -387,7 +387,7 @@ UTEST(launcher_settings, a_changed_setting_needs_saving) {
   ASSERT_TRUE(SettingsNeedSaving(&now, &saved, &failed));
 }
 
-UTEST(launcher_settings, settings_that_just_failed_to_save_dont_need_saving_until_they_change) {
+UTEST(launcher_settings, settings_that_just_failed_to_save_dont_need_saving) {
   pc_settings now, saved, failed;
 
   SettingsReset(&saved);
@@ -395,7 +395,16 @@ UTEST(launcher_settings, settings_that_just_failed_to_save_dont_need_saving_unti
   now.mute = !saved.mute;
   failed = now;
   ASSERT_FALSE(SettingsNeedSaving(&now, &saved, &failed));
-  now.fps_display = !now.fps_display;
+}
+
+UTEST(launcher_settings, settings_changed_after_a_failed_save_need_saving) {
+  pc_settings now, saved, failed;
+
+  SettingsReset(&saved);
+  failed = saved;
+  failed.mute = !saved.mute;
+  now = failed;
+  now.fps_display = !failed.fps_display;
   ASSERT_TRUE(SettingsNeedSaving(&now, &saved, &failed));
 }
 
