@@ -9,7 +9,7 @@
 ### Changed
 
 - the launcher's Levels tab only shows a build's or a download's output when it fails
-- the launcher's Levels tab is easier to read: striped rows under shaded group titles, coloured statuses, and **Build** lit only for levels that need building
+- the launcher's Levels tab is easier to read: padded, striped rows under bold group titles, coloured statuses, and **Build** lit only for levels that need building; the levels that come with the game are under **Comes with Crash 1 N-Hanced**
 - sharing custom levels works again, through c1x's own level server: downloading a level needs no sign-in, and the first time you share one you pick your creator name, shown as the author of your levels
 
 ### Fixed
