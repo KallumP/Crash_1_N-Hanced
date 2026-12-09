@@ -347,6 +347,10 @@ int NeedsBuildBeforePlay(const custom_levels *levels, int index) {
   return !levels->built[index] || levels->out_of_date[index];
 }
 
+int DeleteCustomLevel(const char *repo, const char *name) {
+  return 0;
+}
+
 int SharesTitle(const custom_levels *levels, int index) {
   int i;
 
