@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -29,15 +29,19 @@ const hasStreams = ["s0000009"].every((file) => existsSync(join(STREAMS, `${file
 const WATER_Z = -1.2; // WATER_Z in make_murky_swamp.py
 const BANK_FOOT_LEAST = 10; // where the banks' feet come nearest the route, BANK_INNER less its wave in make_murky_swamp.py
 const LOG = [194, 214]; // where the hollow log starts and ends, LOG in make_murky_swamp.py
+// a spot on the island before the open water left for obstacles to cross, and one on the mound after it
+const OPEN_WATER_NEAR_SHORE: Vec3 = [-0.5, 76, 0];
+const OPEN_WATER_FAR_SHORE: Vec3 = [-1.5, 124, 0];
+const OPEN_WATER = [82, 118]; // along the route, clear of both shores' worn edges
+const ROUTE_HALF_WIDTH = 7;   // the dead stumps in the water either side stand further out
 const LONGEST_JUMP = 2; // metres across, a jump Crash makes with room to spare
 const HIGHEST_JUMP = 1; // metres up, likewise
 
 const mapTriangles = (...objects: string[]) => mapAt(join(LEVEL, "murky_swamp.obj"), ...objects);
 
-interface LevelObject { kind: string; at: Vec3 }
-const objects = (): LevelObject[] => JSON.parse(readFileSync(join(LEVEL, "objects.json"), "utf8"));
-
-const along = (kind: string) => objects().find((object) => object.kind === kind)!.at[1];
+// where the level starts and ends, on its first island and its last: route() in make_murky_swamp.py
+const START: Vec3 = [0, 1, 0];
+const END: Vec3 = [0, 435, 0];
 
 const key = (point: Vec3) => point.join();
 
@@ -95,6 +99,23 @@ function canJump(from: [Vec3, Vec3][], to: [Vec3, Vec3][]): boolean {
 const floorUnder = (floorsFound: Triangle[][], [x, y]: Vec3) =>
   floorsFound.findIndex((floor) => floor.some((corners) => isInside(x, y, corners)));
 
+// the floors Crash can get to from one of them, jumping from floor to floor
+function reachedInJumps(floorsFound: Triangle[][], start: number): Set<number> {
+  const outlines = floorsFound.map(outline);
+  const reached = new Set([start]);
+  const next = [start];
+  while (next.length > 0) {
+    const from = next.pop()!;
+    outlines.forEach((to, k) => {
+      if (!reached.has(k) && canJump(outlines[from], to)) {
+        reached.add(k);
+        next.push(k);
+      }
+    });
+  }
+  return reached;
+}
+
 describe("murky swamp", () => {
   test.skipIf(!hasStreams)("builds with no warnings", () => {
     const levelsDir = mkdtempSync(join(tmpdir(), "murky-swamp-"));
@@ -103,29 +124,32 @@ describe("murky swamp", () => {
     expect(lines).toEqual([`wrote ${join(levelsDir, "murky_swamp")}`]);
   });
 
-  test("the end is at least 420 m along the route from the spawn", () => {
-    expect(along("end") - along("spawn")).toBeGreaterThanOrEqual(420);
+  test("its floors run at least 420 m along the route", () => {
+    const along = floors().flat(2).map(([, y]) => y);
+    expect(Math.max(...along) - Math.min(...along)).toBeGreaterThanOrEqual(420);
   });
 
-  test("the end can be reached from the spawn in jumps Crash makes with room to spare", () => {
+  test("the open water's near shore can be reached from the start in jumps Crash makes with room to spare", () => {
     const found = floors();
-    const outlines = found.map(outline);
-    const at = (kind: string) => floorUnder(found, objects().find((object) => object.kind === kind)!.at);
-    const [start, end] = [at("spawn"), at("end")];
+    const [start, shore] = [floorUnder(found, START), floorUnder(found, OPEN_WATER_NEAR_SHORE)];
     expect(start).toBeGreaterThanOrEqual(0);
+    expect(shore).toBeGreaterThanOrEqual(0);
+    expect(reachedInJumps(found, start).has(shore)).toBe(true);
+  });
+
+  test("the end can be reached from the open water's far shore in jumps Crash makes with room to spare", () => {
+    const found = floors();
+    const [shore, end] = [floorUnder(found, OPEN_WATER_FAR_SHORE), floorUnder(found, END)];
+    expect(shore).toBeGreaterThanOrEqual(0);
     expect(end).toBeGreaterThanOrEqual(0);
-    const reached = new Set([start]);
-    const next = [start];
-    while (next.length > 0) {
-      const from = next.pop()!;
-      outlines.forEach((to, k) => {
-        if (!reached.has(k) && canJump(outlines[from], to)) {
-          reached.add(k);
-          next.push(k);
-        }
-      });
-    }
-    expect(reached.has(end)).toBe(true);
+    expect(reachedInJumps(found, shore).has(end)).toBe(true);
+  });
+
+  test("no floor stands in the open water left for obstacles to cross", () => {
+    const inTheOpenWater = floors().flat().filter((corners) =>
+      corners.every(([x, y]) => Math.abs(x) < ROUTE_HALF_WIDTH && y > OPEN_WATER[0] && y < OPEN_WATER[1]),
+    );
+    expect(inTheOpenWater.map(placeOf)).toEqual([]);
   });
 
   test("the hollow log's floor is 3 to 4.5 m wide and its roof 2.4 to 3.5 m above it, to walk and jump about in", () => {

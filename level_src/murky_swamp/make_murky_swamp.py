@@ -576,10 +576,7 @@ def route():
     # a fallen log over to the next island
     strip([(y, 1.3, 2.7, 0.2) for y in steps(49.2, 61.0, 1.0)], top="bark", side="bark")
     run(62.2, 80, lambda y: ISLAND_THREE(y) - 4.5, lambda y: ISLAND_THREE(y) + 4.5, 0.2, caps=(WORN, WORN))
-    tussocks(((-2.2, 83.0, 0.0), (0.2, 86.2, 0.3), (2.2, 89.4, 0.1), (0.2, 92.6, 0.4), (-1.8, 95.8, 0.2)), seed=20)
-    # a boardwalk, rotted through in two places
-    for y0, y1 in ((98.4, 104.6), (105.8, 111.6), (112.8, 118.8)):
-        boardwalk(y0, y1, -2.0, 1.0, 0.7)
+    # open water from here to the mound, 40 m of it: crossed on obstacles placed in the editor
     # a mound rising out of the swamp
     run(120, 150, lambda y: MOUND_MIDDLE(y) - 5, lambda y: MOUND_MIDDLE(y) + 5, lambda y: lerp(0.7, MOUND, (y - 127) / 10), caps=(WORN, WORN))
     stumps(((1.6, 152.4, 1.6), (-0.2, 155.6, 1.2), (1.4, 158.8, 0.8), (-0.4, 162.0, 0.4)), seed=30)
