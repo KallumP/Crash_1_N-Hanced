@@ -66,16 +66,16 @@ The Controls tab shows each PlayStation button's keys, on its **Player 1 keyboar
 
 ## Levels
 
-The Levels tab lists the custom levels under **Your levels** (see [Custom levels](custom_levels.md)). Each is listed by its title (its loading screen's, set under **Level** in the level editor), under **Comes with Crash 1 N-Hanced** (the levels that do), **Downloaded** and **Your own**. The **Custom level** setting lists them the same way.
+The Levels tab lists the custom levels under **Your levels** (see [Custom levels](custom_levels.md)). Each is listed by its title (its loading screen's, set under **Level** in the level editor), under **Comes with Crash 1 N-Hanced** (the levels that do), **Downloaded** and **Your own**. The **Custom level** setting lists them the same way. The level that's the **Custom level** says so beside its title. When two levels have the same title, each shows its folder's name after it.
 
 Beside each level is whether it's built: `built` in green, `out of date` in amber, `not built` greyed out. It says `out of date` when a file in its source folder was saved after it was built (its `.blend` doesn't count: export the `.obj` again).
 
-- **Build** builds that level, showing how it went below. It's lit for a level that's out of date or not built. Once it's built, it's the **Custom level**. Only one level builds at a time.
-- **Update** appears beside a downloaded level when its maker has uploaded a newer version. It downloads that version and builds it. Any changes you made to the level are lost.
-- **Check again** looks for level sources added, and ones saved, since the launcher opened, and for newer versions of downloaded levels.
-- **Open levels folder** opens the folder the levels are in, to drop a level into.
+- **Build** builds that level, or **Rebuild** for one that's built already. It's lit for a level that's out of date or not built. While it builds, its row says `building...`, and how it went shows under the list. Once it's built, it's the **Custom level**. Only one level builds at a time.
+- **Update** appears beside a downloaded level when its maker has uploaded a newer version. It downloads that version and builds it, with its row saying `updating...`. Any changes you made to the level are lost.
+- **Check again**, beside **Your levels**, looks for level sources added, and ones saved, since the launcher opened, and for newer versions of downloaded levels.
+- **Open levels folder**, beside it, opens the folder the levels are in, to drop a level into.
 
-**Online levels** lists the 10 most downloaded levels players have shared (see [Sharing levels](custom_levels.md#sharing-levels)) when you open the tab. Type part of a name in the box and click **Find levels** to list the levels with that in their name. **Download** adds a level and builds it. Downloading needs no sign-in.
+**Online levels** lists the 10 most downloaded levels players have shared (see [Sharing levels](custom_levels.md#sharing-levels)) when you open the tab. Type part of a name in the box and click **Find levels** to list the levels with that in their name. **Download** adds a level and builds it, saying **Downloading...** until it's done. Downloading needs no sign-in.
 
 ## Level editor
 
