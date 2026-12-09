@@ -119,6 +119,11 @@ describe("the editor's account on the level server", () => {
     const { calls, sent } = standInCalls();
     await request("GET", "/account", {}, calls);
     expect(sent.refreshed).toEqual(["refresh"]);
+  });
+
+  test("keeps the refreshed sign-in", async () => {
+    signIn(NOW);
+    await request("GET", "/account");
     expect(json(readFileSync(signInPath()))).toEqual(NEW_SIGN_IN);
   });
 

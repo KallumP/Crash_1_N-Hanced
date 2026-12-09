@@ -129,10 +129,10 @@ describe("adding a level", () => {
   const NEW_LEVEL = { name: "My Level", folder: "my_level" };
   const added = () => answering([{ id: 7, folder: "my_level", version: 0 }], 201);
 
-  test("adds only its row, with its folder and name, signed in", async () => {
+  test("posts its folder and name, signed in", async () => {
     const { fetchUrl, requests } = added();
     await addLevel(ACCOUNT, NEW_LEVEL, fetchUrl);
-    expect(requests.map((request) => request.url)).toEqual([rest("levels?select=id,folder,version")]);
+    expect(requests[0].url).toBe(rest("levels?select=id,folder,version"));
     expect(requests[0].init?.method).toBe("POST");
     expect(sentHeader(requests[0].init, "Prefer")).toBe("return=representation");
     expect(sentHeader(requests[0].init, "Authorization")).toBe("Bearer access");

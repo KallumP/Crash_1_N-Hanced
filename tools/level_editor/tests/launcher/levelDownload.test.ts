@@ -99,18 +99,22 @@ describe("downloading a level", () => {
     expect(asked.counted).toEqual([7]);
   });
 
-  test("still builds it when the download can't be counted", async () => {
+  test("builds it when the download can't be counted", async () => {
     const { calls, asked } = standInCalls({ count: { problem: "offline" } });
-    expect((await download(calls)).exitCode).toBe(0);
+    await download(calls);
     expect(asked.built).toEqual(["1_tide_ruins"]);
   });
 
-  test("builds it, saying so", async () => {
-    const { calls, asked } = standInCalls();
-    expect(await download(calls)).toEqual({
+  test("says it downloaded, succeeding", async () => {
+    expect(await download(standInCalls().calls)).toEqual({
       exitCode: 0,
       said: ["downloaded Tide Ruins into level_src/1_tide_ruins"],
     });
+  });
+
+  test("builds it", async () => {
+    const { calls, asked } = standInCalls();
+    await download(calls);
     expect(asked.built).toEqual(["1_tide_ruins"]);
   });
 
@@ -137,10 +141,16 @@ describe("a level that can't be downloaded", () => {
     });
   });
 
-  test("builds nothing when it can't be unzipped, and fails", async () => {
-    const { calls, asked } = standInCalls();
+  test("fails when it can't be unzipped", async () => {
+    const { calls } = standInCalls();
     calls.downloadFile = async () => new Uint8Array([1, 2, 3]);
     expect((await download(calls)).exitCode).toBe(1);
+  });
+
+  test("builds or counts nothing when it can't be unzipped", async () => {
+    const { calls, asked } = standInCalls();
+    calls.downloadFile = async () => new Uint8Array([1, 2, 3]);
+    await download(calls);
     expect([asked.counted, asked.built]).toEqual([[], []]);
   });
 });

@@ -26,8 +26,8 @@ describe("a downloaded level's note", () => {
   });
 });
 
-describe("a folder without a note", () => {
-  test("has none to read", () => {
+describe("a level's note that can't be used", () => {
+  test("is none when the folder has no note", () => {
     expect(readLevelNote(folder)).toBeNull();
   });
 
@@ -36,7 +36,7 @@ describe("a folder without a note", () => {
     ["isn't an object", "7"],
     ["has a level id that isn't a number", JSON.stringify({ levelId: "7", version: 3 })],
     ["has no version", JSON.stringify({ levelId: 7 })],
-  ])("has none when its note %s", (_kind, text) => {
+  ])("is none when it %s", (_kind, text) => {
     noteSaying(text);
     expect(readLevelNote(folder)).toBeNull();
   });
