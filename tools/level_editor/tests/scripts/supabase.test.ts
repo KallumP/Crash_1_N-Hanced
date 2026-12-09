@@ -7,7 +7,6 @@ import {
   SUPABASE,
 } from "../../scripts/supabase";
 
-// a stand-in for fetch answering every request with answer, and the requests it was sent
 function standInFetch(answer: unknown, status = 200) {
   const requests: { url: string; init?: RequestInit }[] = [];
   const fetchUrl = async (url: string, init?: RequestInit) => {

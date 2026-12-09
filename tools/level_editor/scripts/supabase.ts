@@ -1,6 +1,4 @@
-// c1x's Supabase project, where custom levels are shared (see doc/custom_levels.md),
-// asked over its http api: auth for signing in, rest for the levels' rows, and
-// storage for their files
+// c1x's Supabase project, where custom levels are shared (see supabase/README.md)
 import { errorMessage } from "../src/errorMessage";
 import { isProblem, type Answer, type Problem } from "./answer";
 import { fetchWithTimeout, type Fetch } from "./fetch";
@@ -66,8 +64,6 @@ const headersFor = (token: string | undefined, init: RequestInit) => ({
   ...(init.headers as Record<string, string> | undefined),
 });
 
-// supabase's answer to a request at path, signed in with token if there is one,
-// taken to be a T, or why there isn't one
 export async function askSupabase<T>(
   fetchUrl: Fetch,
   path: string,

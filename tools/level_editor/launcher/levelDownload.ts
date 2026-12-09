@@ -6,7 +6,6 @@ import { downloadFile } from "./download";
 import { isProblem, type Answer } from "../scripts/answer";
 import { countDownload, fetchOnlineLevel } from "../scripts/levelServer";
 
-// the level server's calls and the level build, or a test's stand-ins for them
 export interface DownloadCalls {
   fetchOnlineLevel: typeof fetchOnlineLevel;
   downloadFile: typeof downloadFile;
@@ -19,7 +18,6 @@ export interface DownloadCalls {
 // online_levels.c has the same text, and a test checks the two are the same
 export const DOWNLOADED_PREFIX = "downloaded ";
 
-// the online level id, unzipped into level_src/ (root): its name there and online
 async function downloadedLevel(
   root: string,
   id: number,
@@ -40,9 +38,8 @@ async function downloadedLevel(
   return { folder: unzipped.name, name: level.name };
 }
 
-// downloads the online level id into level_src/ (root) and builds it, saying
-// what it did or why it couldn't; returns the exit code, 1 if it didn't build.
-// a download that can't be counted is still a download, and an update isn't counted
+// returns the exit code, 1 if it didn't build. a download that can't be counted
+// is still a download, and an update isn't counted
 export async function downloadLevelCommand(
   root: string,
   id: number,

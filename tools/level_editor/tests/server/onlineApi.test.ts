@@ -24,7 +24,7 @@ beforeEach(() => {
 });
 afterEach(() => { rmSync(repo, { recursive: true, force: true }); });
 
-const NOW = 1700000000; // seconds since 1970
+const NOW = 1700000000;
 const SIGN_IN: SignIn = { token: "token", refreshToken: "refresh", expires: NOW + 3600, userId: "user-1" };
 const NEW_SIGN_IN: SignIn = { ...SIGN_IN, token: "new token", refreshToken: "new refresh" };
 const ONLINE: OwnLevel = { id: 7, folder: "1_tide_ruins", version: 2 };

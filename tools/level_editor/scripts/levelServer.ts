@@ -61,7 +61,6 @@ const zipPath = (owner: string, folder: string, version: number) => `${owner}/${
 // a level's row is added before its first zip, which can fail to upload
 export const isUploaded = (level: OwnLevel) => level.version > 0;
 
-// puts a version's zip in the levels bucket, replacing one that's there (a retried upload)
 async function uploadZip(
   account: Account,
   { folder }: OwnLevel,
@@ -93,7 +92,6 @@ export async function findOwnLevel(
   return levels[0] ?? null;
 }
 
-// its row; it's listed once addLevelVersion adds its first zip
 export async function addLevel(
   account: Account,
   { name, folder }: NewLevel,
@@ -129,7 +127,6 @@ export async function addLevelVersion(
   return { ...level, version };
 }
 
-// a level players can download
 export interface OnlineLevel {
   id: number;
   name: string;
@@ -172,7 +169,6 @@ function levelListQuery(name: string): string {
   return `${sort}&limit=${NAME_SEARCH_MAX}&name=ilike.*${encodeURIComponent(likeText(name))}*`;
 }
 
-// the most downloaded levels, or those with name in theirs
 export async function listOnlineLevels(
   name: string,
   fetchUrl: Fetch = fetch,
@@ -180,7 +176,6 @@ export async function listOnlineLevels(
   return levelsWhere(levelListQuery(name), fetchUrl);
 }
 
-// the levels online among those with ids, a page of ids at a time
 export async function listOnlineLevelsById(
   ids: number[],
   fetchUrl: Fetch = fetch,

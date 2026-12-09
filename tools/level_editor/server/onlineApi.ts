@@ -1,6 +1,6 @@
 // the level editor's online levels api, for sharing a level from the editor.
 // paths are after /api/online:
-//   GET  /account               whether the player is signed in, and their display
+//   GET  /account               whether the player is signed in, and their creator
 //                               name, null until they pick one ({ signedIn, creatorName })
 //   POST /email                 has the level server email the player a code ({ email })
 //   POST /code                  signs in with it ({ email, code }), keeping the sign-in
@@ -32,7 +32,6 @@ import { json, NOT_FOUND, refused, type ApiResponse, type ReadBody } from "./api
 import { hasLevelSource } from "./levels";
 import { errorMessage } from "../src/errorMessage";
 
-// the level server's calls and the clock, or a test's stand-ins for them
 export interface OnlineCalls {
   emailSignInCode: typeof emailSignInCode;
   signInWithCode: typeof signInWithCode;
@@ -41,7 +40,7 @@ export interface OnlineCalls {
   setCreatorName: typeof setCreatorName;
   findOwnLevel: typeof findOwnLevel;
   uploadLevel: typeof uploadLevel;
-  now: () => number; // seconds since 1970
+  now: () => number;
 }
 
 const ONLINE_CALLS: OnlineCalls = {
@@ -83,8 +82,7 @@ function forgotRefusedSignIn<T>(repo: string, answer: Answer<T>): boolean {
   return false;
 }
 
-// the level server's answer to a request signed in as the player, as answered
-// gives it, or signed out, the sign-in forgotten, when it refused their token
+// as answered, but a refused token forgets the sign-in and answers 401
 function answeredSignedIn<T>(
   repo: string,
   answer: Answer<T>,
@@ -96,7 +94,6 @@ function answeredSignedIn<T>(
   return answered(answer, toBody);
 }
 
-// the player's account to sign requests in with, or the response when there's none
 async function signedInAccount(repo: string, calls: OnlineCalls): Promise<Account | ApiResponse> {
   const signIn = await currentSignIn(repo, calls.now(), calls.refreshSignIn);
   if (isProblem(signIn)) {
@@ -188,7 +185,6 @@ async function accountResponse(
   return NOT_FOUND;
 }
 
-// titled as its level.cfg does
 async function uploadOwnLevel(
   repo: string,
   name: string,
@@ -224,9 +220,7 @@ async function levelResponse(
   return NOT_FOUND;
 }
 
-// answers a request to the online levels api in repo: its method, its path after
-// /api/online, and its body when it's needed. a request that fails is a 400 saying
-// why, one for a path it doesn't have a 404, and one needing a sign-in without one a 401
+// a request that fails is a 400 saying why
 export async function onlineApi(
   repo: string,
   method: string,

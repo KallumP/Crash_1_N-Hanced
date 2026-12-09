@@ -1,6 +1,4 @@
-// the player's sign-in for sharing levels, kept in the repo's online_sign_in.json:
-// made when they sign in from the level editor's Share, and sent with uploads.
-// its token lasts an hour, then its refresh token gets a new one
+// the player's sign-in for sharing levels, kept in the repo's online_sign_in.json
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { isProblem, type Answer } from "./answer";
@@ -31,7 +29,6 @@ function isSignIn(saved: unknown): saved is SignIn {
     && typeof expires === "number";
 }
 
-// the sign-in kept in the file, or null if there isn't one it can read
 function savedSignIn(repo: string): SignIn | null {
   try {
     const saved: unknown = JSON.parse(readFileSync(signInPath(repo), "utf8"));
@@ -45,15 +42,14 @@ function savedSignIn(repo: string): SignIn | null {
   }
 }
 
-// the clock, as a sign-in's expiry is: seconds since 1970
 export const nowInSeconds = () => Date.now() / 1000;
 
 const isStillFresh = (signIn: SignIn, now: number) => signIn.expires - REFRESH_EARLY_SECONDS > now;
 
 type Refresh = (refreshToken: string) => Promise<Answer<SignIn>>;
 
-// the player's sign-in at now, refreshed if its token has run out; null if they
-// aren't signed in, or their refresh token was refused. refresh is a test's stand-in
+// refreshed if its token has run out; null if the player isn't signed in, or their
+// refresh token was refused
 export async function currentSignIn(
   repo: string,
   now: number,

@@ -44,7 +44,6 @@ describe("a request the editor server refuses", () => {
   });
 });
 
-// a stand-in for fetch answering every request with answer, and the requests it was sent
 function serverAnswerWith(answer: unknown) {
   const requests: { url: string; init?: RequestInit }[] = [];
   const fetchUrl = async (url: string, init?: RequestInit) => {
