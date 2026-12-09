@@ -47,6 +47,7 @@ static char to_delete_title[LEVEL_TITLE_MAX + SETTINGS_BOOT_LEVEL_MAX + 4];
 static int is_delete_asked; /* whether Delete was just clicked, to open its popup */
 static char delete_problem[LEVEL_TITLE_MAX + SETTINGS_BOOT_LEVEL_MAX + 100]; /* why the last delete didn't finish, or "" */
 static char problem[PATH_MAX_LEN + 64];          /* why it couldn't start, or "" */
+static char play_build_problem[PATH_MAX_LEN + 64];     /* why Play's build didn't start the game, or "" */
 
 void LoadLevelsSection(const char *repo) {
   ListCustomLevels(repo, &levels);
@@ -122,6 +123,10 @@ void UpdateLevelsSection(const char *repo) {
   ListSettingsLevels(repo);
   if (build.exit_code == 0) { BootIntoLevel(repo, building); }
   if (build.exit_code == 0 && play_after_build) { SaveAndStartGame(repo); }
+  if (build.exit_code != 0 && play_after_build) {
+    SDL_snprintf(play_build_problem, sizeof(play_build_problem),
+      "%s didn't build, so the game wasn't started: the Levels tab says why.", building);
+  }
   play_after_build = 0;
 }
 
@@ -139,13 +144,19 @@ void PlayLevel(const char *repo, const char *name) {
   char level[SETTINGS_BOOT_LEVEL_MAX+1];
 
   SDL_strlcpy(level, name, sizeof(level));
+  play_build_problem[0] = 0;
   LoadLevelsSection(repo);
   if (IsBuiltBeforePlay(repo, level)) {
     play_after_build = StartLevelBuild(repo, level);
+    if (!play_after_build) { SDL_strlcpy(play_build_problem, problem, sizeof(play_build_problem)); }
     return;
   }
   BootIntoLevel(repo, level);
   SaveAndStartGame(repo);
+}
+
+const char *PlayBuildProblem(void) {
+  return play_build_problem;
 }
 
 int IsPlayingAfterBuild(void) {

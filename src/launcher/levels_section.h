@@ -21,6 +21,8 @@ extern void DrawLevelBuildStatus(void);
 extern void PlayLevel(const char *repo, const char *name);
 /* whether the game starts once the level building now is built */
 extern int IsPlayingAfterBuild(void);
+/* why the build Play started didn't start the game, or "" */
+extern const char *PlayBuildProblem(void);
 
 /* whether you have the online level id, downloaded; and whether a newer version of it is online */
 extern int HasOnlineLevel(int id);

@@ -109,6 +109,7 @@ static void DrawPlayButton(const char *repo) {
   igEndDisabled();
   if (building) { DrawBuildingNote(); }
   if (play_problem[0]) { igTextColored(PROBLEM_COLOUR, "%s", play_problem); }
+  if (PlayBuildProblem()[0]) { igTextColored(PROBLEM_COLOUR, "%s", PlayBuildProblem()); }
 }
 
 void DrawGameSection(const char *repo) {
