@@ -451,6 +451,13 @@ UTEST(launcher_levels, no_level_is_found_for_an_online_level_you_dont_have) {
   ASSERT_EQ(-1, FindDownloadedLevel(&levels, ZZ_DOWNLOAD_ID + 1));
 }
 
+UTEST(launcher_levels, no_level_is_found_for_online_id_0) {
+  static custom_levels levels;
+
+  ListLevelsOfEachKind(&levels);
+  ASSERT_EQ(-1, FindDownloadedLevel(&levels, 0));
+}
+
 #define TEST_SORTED_IDS_REPO "build/test_launcher_levels_sorted_ids"
 
 /* two downloaded levels, a_level titled Zebra and b_level titled Apple, so
