@@ -1,5 +1,5 @@
 [
-  {"kind": "spawn", "at": [0.42, 222.238, 0.4]},
+  {"kind": "spawn", "at": [0, 1, 0]},
 
   {"kind": "box", "type": "aku_aku", "at": [-2.5, 10.25, 0]},
   {"kind": "box", "type": "basic", "at": [-1.5, 10.25, 0]},
@@ -79,6 +79,7 @@
   {"kind": "obstacle", "type": "dropping_pillar", "at": [1.402, 231.616, -1.2], "raise": 1.796},
   {"kind": "obstacle", "type": "dropping_pillar", "at": [1.391, 247.922, -1.2], "raise": 1.773},
   {"kind": "obstacle", "type": "dropping_pillar", "at": [-1.997, 240.2, -1.2], "raise": 1.699},
+  {"kind": "obstacle", "type": "sliding_pillar", "at": [1.242, 282.377, -1.2], "raise": 2.355, "path": [[-1.197, 4.119, 0], [1.236, -4.38, 0]]},
 
   {"kind": "end", "at": [0.893, 300.437, 0.3], "raise": 0.32}
 ]
