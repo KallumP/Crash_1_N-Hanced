@@ -77,11 +77,17 @@ describe("add", () => {
     expect(state.selected).toBe(1);
   });
 
-  test("moves the spawn or end there if the level has one already", () => {
+  test("moves the spawn there if the level has one already", () => {
     const spawn = newObject("spawn", [0, 0, 0]);
     const state = editorReducer(withObjects([spawn, box(1)]), { type: "add", object: newObject("spawn", [5, 5, 0]) });
     expect(state.objects).toEqual([newObject("spawn", [5, 5, 0]), box(1)]);
     expect(state.selected).toBe(0);
+  });
+
+  test("adds another end where the level has one already", () => {
+    const end = newObject("end", [0, 0, 0]);
+    const state = editorReducer(withObjects([end]), { type: "add", object: newObject("end", [5, 5, 0]) });
+    expect(state.objects).toEqual([end, newObject("end", [5, 5, 0])]);
   });
 });
 
