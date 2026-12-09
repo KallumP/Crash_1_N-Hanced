@@ -2,6 +2,10 @@
 
 ## 2026-12-09
 
+### Added
+
+- change your creator name from **Change name** in the level editor's Share
+
 ### Changed
 
 - sharing custom levels works again, through c1x's own level server: downloading a level needs no sign-in, and the first time you share one you pick your creator name, shown as the author of your levels
