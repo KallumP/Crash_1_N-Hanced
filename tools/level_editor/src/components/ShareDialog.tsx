@@ -65,7 +65,7 @@ export default function ShareDialog({ level, title, save, onClose }: {
     <form onSubmit={(event) => { event.preventDefault(); account.sendDisplayName(); }}>
       <p>
         Pick your creator name. It's your name, not the level's: players see it as
-        the author of every level you share. You only pick it once.
+        the author of every level you share. You can change it later from Share.
       </p>
       <input
         placeholder="Your creator name"
