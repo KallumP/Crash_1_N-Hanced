@@ -260,6 +260,14 @@ UTEST(launcher_levels, a_level_titled_as_another_shares_its_title) {
   ASSERT_TRUE(SharesTitle(&levels, 1));
 }
 
+UTEST(launcher_levels, titles_in_different_capitals_are_shared) {
+  custom_levels levels;
+
+  MakeThreeLevels(&levels);
+  strcpy(levels.titles[1], "murky SWAMP");
+  ASSERT_TRUE(SharesTitle(&levels, 0));
+}
+
 UTEST(launcher_levels, a_level_with_its_own_title_shares_none) {
   custom_levels levels;
 
