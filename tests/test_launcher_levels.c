@@ -255,6 +255,22 @@ UTEST(launcher_levels, a_level_with_its_own_title_shares_none) {
   ASSERT_FALSE(SharesTitle(&levels, 2));
 }
 
+UTEST(launcher_levels, a_level_not_built_or_out_of_date_is_built_before_its_played) {
+  custom_levels levels;
+
+  MakeOneLevel(&levels, 0, 0);
+  ASSERT_TRUE(NeedsBuildBeforePlay(&levels, 0));
+  MakeOneLevel(&levels, 1, 1);
+  ASSERT_TRUE(NeedsBuildBeforePlay(&levels, 0));
+}
+
+UTEST(launcher_levels, an_up_to_date_level_is_played_as_it_is) {
+  custom_levels levels;
+
+  MakeOneLevel(&levels, 1, 0);
+  ASSERT_FALSE(NeedsBuildBeforePlay(&levels, 0));
+}
+
 UTEST(launcher_levels, a_built_levels_label_is_its_title) {
   custom_levels levels;
   char label[64];

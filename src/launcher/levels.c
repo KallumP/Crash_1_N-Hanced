@@ -343,6 +343,10 @@ const char *BuildButtonLabel(const custom_levels *levels, int index) {
   return levels->built[index] ? "Rebuild" : "Build";
 }
 
+int NeedsBuildBeforePlay(const custom_levels *levels, int index) {
+  return 0;
+}
+
 int SharesTitle(const custom_levels *levels, int index) {
   int i;
 

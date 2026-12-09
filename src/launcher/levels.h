@@ -48,6 +48,9 @@ extern const char *CustomLevelStatus(const custom_levels *levels, int index);
 /* "Build", or "Rebuild" for a level that's built, for its button */
 extern const char *BuildButtonLabel(const custom_levels *levels, int index);
 
+/* whether the level isn't built, or is out of date, so it's built before it's played */
+extern int NeedsBuildBeforePlay(const custom_levels *levels, int index);
+
 /* whether another level has the same title as the one at index */
 extern int SharesTitle(const custom_levels *levels, int index);
 
