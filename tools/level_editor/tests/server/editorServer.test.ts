@@ -53,10 +53,11 @@ describe("the editor server", () => {
     expect(await (await fetch(`${address}api/levels/cave/objects`, { method: "PUT", body: "[]" })).json()).toEqual({});
   });
 
-  test("answers the mod.io api under /api/modio", async () => {
+  test("answers the online levels api under /api/online", async () => {
     const { address } = await started();
-    expect(await (await fetch(`${address}api/modio/account`)).json()).toEqual({
+    expect(await (await fetch(`${address}api/online/account`)).json()).toEqual({
       signedIn: false,
+      displayName: null,
     });
   });
 

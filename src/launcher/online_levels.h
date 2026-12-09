@@ -2,13 +2,13 @@
 #define _LAUNCHER_ONLINE_LEVELS_H_
 
 /*
- * the levels players have shared on mod.io, listed and downloaded by c1x's
+ * the levels players have shared online, listed and downloaded by c1x's
  * tools (tools.h: c1x_tools list-online-levels and download-level)
  */
 #include <stddef.h>
 
 #define ONLINE_LEVELS_MAX 100
-/* how many most downloaded levels the tools list without a search. modio.ts has
+/* how many most downloaded levels the tools list without a search. levelServer.ts has
    the same number, and one of its tests checks the two are the same */
 #define TOP_LEVELS 10
 /* an author's or name's text, with room for its terminating 0; longer is cut short */
@@ -18,14 +18,14 @@
 
 typedef struct {
   int count;
-  int ids[ONLINE_LEVELS_MAX]; /* each level's mod's id on mod.io */
+  int ids[ONLINE_LEVELS_MAX]; /* each level's online id */
   char authors[ONLINE_LEVELS_MAX][ONLINE_LEVEL_TEXT_MAX];
   char names[ONLINE_LEVELS_MAX][ONLINE_LEVEL_TEXT_MAX];
 } online_levels;
 
 /* whether c can be in a search: a letter, number, space, - or _. the search goes
    on the tools' command line as it is, so nothing a shell would read can be, and
-   into mod.io's name filter, so neither can its wildcards (* and %) */
+   into the level server's name filter, so neither can its wildcards (* and %) */
 extern int IsSearchCharacter(int c);
 
 /* search, trimmed and with one space between its words, into tidy (size long),

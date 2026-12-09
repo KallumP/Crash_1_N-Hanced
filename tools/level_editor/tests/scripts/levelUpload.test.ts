@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { uploadLevel, type UploadCalls } from "../../scripts/levelUpload";
-import type { LevelMod, NewLevel } from "../../scripts/modio";
+import type { Account, NewLevel, OwnLevel } from "../../scripts/levelServer";
 
 let root: string; // a stand-in for level_src/
 
@@ -14,91 +14,86 @@ beforeEach(() => {
 });
 afterEach(() => { rmSync(root, { recursive: true, force: true }); });
 
-const LOGO = new Uint8Array([1, 2, 3]);
-const DETAILS = { name: "My Level", logo: LOGO };
-const ONLINE: LevelMod = { id: 17302 };
-const NEW_MOD: LevelMod = { id: 20000 };
+const ACCOUNT: Account = { token: "token", userId: "user-1" };
+const DETAILS = { name: "My Level" };
+const ONLINE: OwnLevel = { id: 7, folder: "my_level", version: 2 };
+const NEW_LEVEL: OwnLevel = { id: 8, folder: "my_level", version: 0 };
+const versionAfter = (level: OwnLevel) => ({ ...level, version: level.version + 1 });
 
-// stand-ins for mod.io's calls: the player has the mod own (or none), and each
-// call answers as given; what they were sent is kept
+// stand-ins for the level server's calls: the player has the level own (or none),
+// and each call answers as given; what they were sent is kept
 type Refusals = Partial<Record<keyof UploadCalls, { problem: string }>>;
 
-function standInModio(own: LevelMod | null, answers: Refusals = {}) {
+function standInServer(own: OwnLevel | null, answers: Refusals = {}) {
   const sent = {
     newLevels: [] as NewLevel[],
-    files: [] as { modId: number; zip: Uint8Array }[],
-    tokens: [] as string[],
+    versions: [] as { level: OwnLevel; zip: Uint8Array }[],
+    accounts: [] as Account[],
   };
-  const modio: UploadCalls = {
-    findOwnLevelMod: async (token) => {
-      sent.tokens.push(token);
-      return answers.findOwnLevelMod ?? own;
+  const server: UploadCalls = {
+    findOwnLevel: async (account) => {
+      sent.accounts.push(account);
+      return answers.findOwnLevel ?? own;
     },
-    addLevelMod: async (token, level) => {
-      sent.tokens.push(token);
+    addLevel: async (account, level) => {
+      sent.accounts.push(account);
       sent.newLevels.push(level);
-      return answers.addLevelMod ?? NEW_MOD;
+      return answers.addLevel ?? NEW_LEVEL;
     },
-    addLevelFile: async (token, modId, zip) => {
-      sent.tokens.push(token);
-      sent.files.push({ modId, zip });
-      return answers.addLevelFile ?? {};
+    addLevelVersion: async (account, level, zip) => {
+      sent.accounts.push(account);
+      sent.versions.push({ level, zip });
+      return answers.addLevelVersion ?? versionAfter(level);
     },
   };
-  return { modio, sent };
+  return { server, sent };
 }
 
 describe("uploading a level that isn't online yet", () => {
-  test("adds it as a new mod, with its name, picture and folder name", async () => {
-    const { modio, sent } = standInModio(null);
-    await uploadLevel("token", root, "my_level", DETAILS, modio);
+  test("adds it as a new level, with its name and folder name", async () => {
+    const { server, sent } = standInServer(null);
+    await uploadLevel(ACCOUNT, root, "my_level", DETAILS, server);
     expect(sent.newLevels).toMatchObject([{ ...DETAILS, folder: "my_level" }]);
   });
 
-  test("gives the new mod a summary made from its name", async () => {
-    const { modio, sent } = standInModio(null);
-    await uploadLevel("token", root, "my_level", DETAILS, modio);
-    expect(sent.newLevels[0].summary).toBe("My Level, a custom level for c1x.");
+  test("adds its zip as the new level's first version", async () => {
+    const { server, sent } = standInServer(null);
+    await uploadLevel(ACCOUNT, root, "my_level", DETAILS, server);
+    expect(sent.versions.map((version) => version.level)).toEqual([NEW_LEVEL]);
   });
 
-  test("adds its zip to the new mod", async () => {
-    const { modio, sent } = standInModio(null);
-    await uploadLevel("token", root, "my_level", DETAILS, modio);
-    expect(sent.files.map((file) => file.modId)).toEqual([NEW_MOD.id]);
-  });
-
-  test("is the new mod, said to be new", async () => {
-    const { modio } = standInModio(null);
-    expect(await uploadLevel("token", root, "my_level", DETAILS, modio)).toEqual({
-      mod: NEW_MOD,
+  test("is the new level at its first version, said to be new", async () => {
+    const { server } = standInServer(null);
+    expect(await uploadLevel(ACCOUNT, root, "my_level", DETAILS, server)).toEqual({
+      level: versionAfter(NEW_LEVEL),
       isNew: true,
     });
   });
 
-  test("signs each call in with the player's token", async () => {
-    const { modio, sent } = standInModio(null);
-    await uploadLevel("token", root, "my_level", DETAILS, modio);
-    expect(sent.tokens).toEqual(["token", "token", "token"]);
+  test("signs each call in as the player", async () => {
+    const { server, sent } = standInServer(null);
+    await uploadLevel(ACCOUNT, root, "my_level", DETAILS, server);
+    expect(sent.accounts).toEqual([ACCOUNT, ACCOUNT, ACCOUNT]);
   });
 });
 
 describe("uploading a level that's already online", () => {
-  test("adds no new mod", async () => {
-    const { modio, sent } = standInModio(ONLINE);
-    await uploadLevel("token", root, "my_level", DETAILS, modio);
+  test("adds no new level", async () => {
+    const { server, sent } = standInServer(ONLINE);
+    await uploadLevel(ACCOUNT, root, "my_level", DETAILS, server);
     expect(sent.newLevels).toEqual([]);
   });
 
-  test("adds its zip to the mod it has", async () => {
-    const { modio, sent } = standInModio(ONLINE);
-    await uploadLevel("token", root, "my_level", DETAILS, modio);
-    expect(sent.files.map((file) => file.modId)).toEqual([ONLINE.id]);
+  test("adds its zip as the next version of the level it has", async () => {
+    const { server, sent } = standInServer(ONLINE);
+    await uploadLevel(ACCOUNT, root, "my_level", DETAILS, server);
+    expect(sent.versions.map((version) => version.level)).toEqual([ONLINE]);
   });
 
-  test("is the mod it has, not said to be new", async () => {
-    const { modio } = standInModio(ONLINE);
-    expect(await uploadLevel("token", root, "my_level", DETAILS, modio)).toEqual({
-      mod: ONLINE,
+  test("is the level at its next version, not said to be new", async () => {
+    const { server } = standInServer(ONLINE);
+    expect(await uploadLevel(ACCOUNT, root, "my_level", DETAILS, server)).toEqual({
+      level: versionAfter(ONLINE),
       isNew: false,
     });
   });
@@ -111,17 +106,17 @@ describe("uploading a level whose folder the game can't boot", () => {
   });
 
   test("says to rename its folder", async () => {
-    const { modio } = standInModio(null);
-    expect(await uploadLevel("token", root, "my level", DETAILS, modio)).toEqual({
+    const { server } = standInServer(null);
+    expect(await uploadLevel(ACCOUNT, root, "my level", DETAILS, server)).toEqual({
       problem: "Rename the level's folder, my level, to only letters, digits, _ and - "
         + "first: otherwise players can't download it.",
     });
   });
 
-  test("asks mod.io nothing", async () => {
-    const { modio, sent } = standInModio(null);
-    await uploadLevel("token", root, "my level", DETAILS, modio);
-    expect(sent.tokens).toEqual([]);
+  test("asks the level server nothing", async () => {
+    const { server, sent } = standInServer(null);
+    await uploadLevel(ACCOUNT, root, "my level", DETAILS, server);
+    expect(sent.accounts).toEqual([]);
   });
 });
 
@@ -131,85 +126,65 @@ describe("uploading a level that comes with c1x", () => {
   });
 
   test("says it can't be uploaded", async () => {
-    const { modio } = standInModio(null);
-    expect(await uploadLevel("token", root, "my_level", DETAILS, modio)).toEqual({
+    const { server } = standInServer(null);
+    expect(await uploadLevel(ACCOUNT, root, "my_level", DETAILS, server)).toEqual({
       problem: "This level comes with c1x, so it can't be uploaded.",
     });
   });
 
-  test("asks mod.io nothing", async () => {
-    const { modio, sent } = standInModio(null);
-    await uploadLevel("token", root, "my_level", DETAILS, modio);
-    expect(sent.tokens).toEqual([]);
+  test("asks the level server nothing", async () => {
+    const { server, sent } = standInServer(null);
+    await uploadLevel(ACCOUNT, root, "my_level", DETAILS, server);
+    expect(sent.accounts).toEqual([]);
   });
 });
 
-describe("uploading a level mod.io refuses", () => {
-  test("is why mod.io couldn't say if it's online", async () => {
-    const { modio, sent } = standInModio(
+describe("uploading a level the level server refuses", () => {
+  test("is why the server couldn't say if it's online", async () => {
+    const { server, sent } = standInServer(
       null,
-      { findOwnLevelMod: { problem: "expired" } },
+      { findOwnLevel: { problem: "expired" } },
     );
-    expect(await uploadLevel("token", root, "my_level", DETAILS, modio)).toEqual({
+    expect(await uploadLevel(ACCOUNT, root, "my_level", DETAILS, server)).toEqual({
       problem: "expired",
     });
-    expect(sent.files).toEqual([]);
+    expect(sent.versions).toEqual([]);
   });
 
-  test("is why mod.io didn't add its mod, adding no file", async () => {
-    const { modio, sent } = standInModio(
+  test("is why the server didn't add the level, adding no version", async () => {
+    const { server, sent } = standInServer(
       null,
-      { addLevelMod: { problem: "logo too small" } },
+      { addLevel: { problem: "duplicate key value" } },
     );
-    expect(await uploadLevel("token", root, "my_level", DETAILS, modio)).toEqual({
-      problem: "logo too small",
+    expect(await uploadLevel(ACCOUNT, root, "my_level", DETAILS, server)).toEqual({
+      problem: "duplicate key value",
     });
-    expect(sent.files).toEqual([]);
+    expect(sent.versions).toEqual([]);
   });
 
-  test("is why mod.io didn't add its file", async () => {
-    const { modio } = standInModio(ONLINE, { addLevelFile: { problem: "zip too big" } });
-    expect(await uploadLevel("token", root, "my_level", DETAILS, modio)).toEqual({
+  test("is why the server didn't add its version", async () => {
+    const { server } = standInServer(ONLINE, { addLevelVersion: { problem: "zip too big" } });
+    expect(await uploadLevel(ACCOUNT, root, "my_level", DETAILS, server)).toEqual({
       problem: "zip too big",
     });
   });
 });
 
-describe("a level's picture", () => {
-  test("is needed for a new level", async () => {
-    const { modio, sent } = standInModio(null);
-    const noLogo = { ...DETAILS, logo: null };
-    expect(await uploadLevel("token", root, "my_level", noLogo, modio)).toEqual({
-      problem: "A level needs a picture the first time it's uploaded.",
-    });
-    expect([sent.newLevels, sent.files]).toEqual([[], []]);
-  });
-
-  test("isn't needed for a new version", async () => {
-    const { modio } = standInModio(ONLINE);
-    const noLogo = { ...DETAILS, logo: null };
-    expect(await uploadLevel("token", root, "my_level", noLogo, modio)).toEqual({
-      mod: ONLINE,
-      isNew: false,
-    });
-  });
-});
-
-describe("uploading a level downloaded from mod.io", () => {
-  const NOTE = join("my_level", ".modio.json");
+describe("uploading a downloaded level", () => {
+  const NOTE = join("my_level", ".online_level.json");
   beforeEach(() => {
-    writeFileSync(join(root, NOTE), JSON.stringify({ modId: 1, fileId: 1 }));
+    writeFileSync(join(root, NOTE), JSON.stringify({ levelId: 1, version: 1 }));
   });
 
   test("makes it the player's own: its download note goes", async () => {
-    const { modio } = standInModio(null);
-    await uploadLevel("token", root, "my_level", DETAILS, modio);
+    const { server } = standInServer(null);
+    await uploadLevel(ACCOUNT, root, "my_level", DETAILS, server);
     expect(existsSync(join(root, NOTE))).toBe(false);
   });
 
-  test("keeps its download note when mod.io refuses it", async () => {
-    const { modio } = standInModio(null, { addLevelFile: { problem: "zip too big" } });
-    await uploadLevel("token", root, "my_level", DETAILS, modio);
+  test("keeps its download note when the server refuses it", async () => {
+    const { server } = standInServer(null, { addLevelVersion: { problem: "zip too big" } });
+    await uploadLevel(ACCOUNT, root, "my_level", DETAILS, server);
     expect(existsSync(join(root, NOTE))).toBe(true);
   });
 });

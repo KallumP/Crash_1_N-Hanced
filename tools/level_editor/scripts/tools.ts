@@ -1,6 +1,6 @@
 // c1x's tools for players, packed with node as build/c1x_tools.exe (toolsExe.ts)
 // so they need nothing installed: the level build, the level editor, the
-// launcher's check for a newer release, and the levels shared on mod.io
+// launcher's check for a newer release, and the levels players share online
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { buildLevel, levelSourcePath } from "../builder/buildLevel";
@@ -9,12 +9,10 @@ import { addressLine, startEditorServer } from "../server/editorServer";
 import { downloadLevelCommand } from "../launcher/levelDownload";
 import { downloadReleaseCommand } from "../launcher/releaseDownload";
 import { downloadFile } from "../launcher/download";
-import { fetchOnlineLevel } from "./modio";
-import { forgetSignIn, nowInSeconds, signedInToken } from "./savedSignIn";
+import { countDownload, fetchOnlineLevel } from "./levelServer";
 import { listOnlineLevelsCommand } from "../launcher/onlineLevels";
 import { checkLevelUpdatesCommand } from "../launcher/levelUpdates";
 import { checkUpdate } from "../launcher/updateCheck";
-import { emailSignInCodeCommand, signInWithCodeCommand } from "../launcher/signIn";
 
 export type ToolsCommand =
   | { kind: "build-level"; level: string }
@@ -22,10 +20,8 @@ export type ToolsCommand =
   | { kind: "check-update"; version: string }
   | { kind: "list-online-levels"; name: string }
   | { kind: "check-level-updates" }
-  | { kind: "download-level"; modId: number }
+  | { kind: "download-level"; levelId: number }
   | { kind: "download-release"; version: string }
-  | { kind: "sign-in-email"; email: string }
-  | { kind: "sign-in-code"; code: string }
   | { kind: "usage" };
 
 export const USAGE = `usage: c1x_tools build-level <level>
@@ -35,8 +31,6 @@ export const USAGE = `usage: c1x_tools build-level <level>
        c1x_tools check-level-updates
        c1x_tools download-level <id>
        c1x_tools download-release <version>
-       c1x_tools sign-in-email <email>
-       c1x_tools sign-in-code <code>
        (from tools/level_editor: npm run build-level -- <level>, npm run editor)
 
   build-level  builds a level source into build/levels: its name, such as
@@ -48,25 +42,20 @@ export const USAGE = `usage: c1x_tools build-level <level>
   check-update asks GitHub for c1x's latest release, and says if it's newer
                than version (two numbers, like 1.3), or why it can't tell
   list-online-levels
-               lists the 10 most downloaded levels shared on mod.io, or those
+               lists the 10 most downloaded levels shared online, or those
                with name in theirs, one a line: its id, author and name
   check-level-updates
-               lists the levels in level_src downloaded from mod.io that have
-               a newer file there, one a line: its folder and id
+               lists the downloaded levels in level_src that have a newer
+               version online, one a line: its folder and id
   download-level
-               downloads the level with that id from mod.io into level_src,
+               downloads the online level with that id into level_src,
                then builds it
   download-release
                downloads that release of c1x (two numbers, like 1.5), unzips
                it beside this c1x's folder with the player's things copied in,
-               and says where
-  sign-in-email
-               has mod.io email a sign-in code to email, for downloading levels
-               signed in
-  sign-in-code signs in to mod.io with the code that was emailed, keeping the
-               sign-in in modio_token.json`;
+               and says where`;
 
-const MOD_ID = /^[1-9]\d*$/; // a mod's id on mod.io
+const LEVEL_ID = /^[1-9]\d*$/; // an online level's id
 const EDITOR_PORT = 5173; // vite's, as npm run dev has it
 
 // builds a level; whether it did
@@ -75,16 +64,15 @@ function runBuildLevel(repo: string, level: string): boolean {
   return buildLevel(levelSourcePath(level, sourcesDir), { streamsDir, levelsDir, log: console.log });
 }
 
-// downloads a level from mod.io into level_src and builds it; its exit code
-function runDownloadLevel(repo: string, modId: number): Promise<number> {
+// downloads an online level into level_src and builds it; its exit code
+function runDownloadLevel(repo: string, levelId: number): Promise<number> {
   const calls = {
     fetchOnlineLevel,
-    downloadFile,
-    signedInToken: () => signedInToken(repo, nowInSeconds()),
-    forgetSignIn: () => forgetSignIn(repo),
+    downloadFile: (url: string) => downloadFile(url),
+    countDownload,
     buildLevel: (name: string) => runBuildLevel(repo, name),
   };
-  return downloadLevelCommand(repoFolders(repo).sourcesDir, modId, console.log, calls);
+  return downloadLevelCommand(repoFolders(repo).sourcesDir, levelId, console.log, calls);
 }
 
 // starts the editor, which runs until the process is stopped; whether it started
@@ -107,10 +95,8 @@ export type ToolsHandlers = {
   checkUpdate: (version: string) => Promise<number>;
   listOnlineLevels: (name: string) => Promise<number>;
   checkLevelUpdates: () => Promise<number>;
-  downloadLevel: (modId: number) => Promise<number>;
+  downloadLevel: (levelId: number) => Promise<number>;
   downloadRelease: (version: string) => Promise<number>;
-  signInEmail: (email: string) => Promise<number>;
-  signInCode: (code: string) => Promise<number>;
 };
 
 // the commands, run in the project's folder repo
@@ -122,10 +108,8 @@ export function toolsHandlers(repo: string): ToolsHandlers {
     listOnlineLevels: (name) => listOnlineLevelsCommand(name, console.log),
     checkLevelUpdates: () =>
       checkLevelUpdatesCommand(repoFolders(repo).sourcesDir, console.log),
-    downloadLevel: (modId) => runDownloadLevel(repo, modId),
+    downloadLevel: (levelId) => runDownloadLevel(repo, levelId),
     downloadRelease: (version) => downloadReleaseCommand(repo, version, console.log),
-    signInEmail: (email) => emailSignInCodeCommand(email, console.log),
-    signInCode: (code) => signInWithCodeCommand(repo, code, console.log),
   };
 }
 
@@ -171,10 +155,10 @@ function oneArgument<C extends ToolsCommand>(toCommand: (argument: string) => C 
 }
 
 function downloadLevelOf(id: string): ToolsCommand & { kind: "download-level" } | null {
-  if (!MOD_ID.test(id)) {
+  if (!LEVEL_ID.test(id)) {
     return null;
   }
-  return { kind: "download-level", modId: Number(id) };
+  return { kind: "download-level", levelId: Number(id) };
 }
 
 const COMMANDS = new Map<string, CommandEntry>([
@@ -200,19 +184,11 @@ const COMMANDS = new Map<string, CommandEntry>([
   )],
   ["download-level", entry(
     oneArgument(downloadLevelOf),
-    ({ modId }, handlers) => handlers.downloadLevel(modId),
+    ({ levelId }, handlers) => handlers.downloadLevel(levelId),
   )],
   ["download-release", entry(
     oneArgument((version) => ({ kind: "download-release", version })),
     ({ version }, handlers) => handlers.downloadRelease(version),
-  )],
-  ["sign-in-email", entry(
-    oneArgument((email) => ({ kind: "sign-in-email", email })),
-    ({ email }, handlers) => handlers.signInEmail(email),
-  )],
-  ["sign-in-code", entry(
-    oneArgument((code) => ({ kind: "sign-in-code", code })),
-    ({ code }, handlers) => handlers.signInCode(code),
   )],
 ]);
 

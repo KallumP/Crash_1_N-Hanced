@@ -35,7 +35,7 @@ describe("copying the player's things into the new version", () => {
     "settings.cfg",
     "controls.cfg",
     "imgui.ini", // the launcher's window layout
-    "modio_token.json", // the level editor's mod.io sign-in
+    "online_sign_in.json", // the level editor's sign-in for sharing levels
     "streams/s0000003.nsd", // the game's files from their disc
     "memory_card/BASCUS-94900/save",
   ])("copies %s", (path) => {

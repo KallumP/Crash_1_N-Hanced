@@ -114,13 +114,13 @@ See [Objects](../level_src/README.md#objects) for how each box, enemy and obstac
 
 ## Sharing levels
 
-Levels are shared on [c1x's page on mod.io](https://mod.io/g/crash-1-n-hanced), each as a zip of its folder.
+Levels are shared online through c1x, each as a zip of its folder of up to 50 MB.
 
 **Share yours from the level editor:**
 
 1. Open the level.
 2. Click **Share** in the top left corner.
-3. Sign in to mod.io with your email. It emails you a code to sign in with.
+3. Sign in with your email: you're emailed a code to sign in with. Once you're in, pick your creator name: the author name shown on every level you share.
 4. Click **Upload**.
 
 Once it's up, **Update level** in **Share** uploads your changes.

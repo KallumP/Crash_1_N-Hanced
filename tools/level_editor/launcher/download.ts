@@ -1,4 +1,4 @@
-// downloading a file whole, for a level from mod.io and a release from GitHub
+// downloading a file whole, for an online level and a release from GitHub
 import { errorMessage } from "../src/errorMessage";
 import type { Answer } from "../scripts/answer";
 import { fetchWithTimeout, type Fetch } from "../scripts/fetch";

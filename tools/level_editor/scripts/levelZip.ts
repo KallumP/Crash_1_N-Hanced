@@ -1,4 +1,4 @@
-// a level source's folder as a zip, to share it on mod.io (see doc/custom_levels.md):
+// a level source's folder as a zip, to share it online (see doc/custom_levels.md):
 // the folder itself, holding only the level's own files
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -7,7 +7,7 @@ import { readGameTextures } from "../builder/gameTextures";
 import { isAudioSongName } from "../src/music";
 
 // the map, its materials' images (as builder/images.ts reads), level.cfg and the
-// json files. anything else, like a script, mod.io flags as harmful and won't serve
+// json files. anything else, like a script, is left out, so a shared level can't carry it
 const LEVEL_FILE = /\.(obj|mtl|png|jpe?g|tiff?|cfg|json)$/i;
 
 const isLevelsKindOfFile = (file: string): boolean => LEVEL_FILE.test(file) || isAudioSongName(file);

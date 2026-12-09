@@ -58,7 +58,7 @@ UTEST(launcher_online_levels, a_search_has_nothing_past_ascii) {
   ASSERT_FALSE(IsSearchCharacter(0x4E2D));
 }
 
-UTEST(launcher_online_levels, a_search_has_nothing_a_shell_or_mod_io_reads) {
+UTEST(launcher_online_levels, a_search_has_nothing_a_shell_or_the_level_server_reads) {
   const char *refused;
 
   for (refused = "&\"'*%|;"; *refused; refused++) {
@@ -96,7 +96,7 @@ UTEST(launcher_online_levels, each_line_is_a_level_in_order) {
 UTEST(launcher_online_levels, other_lines_arent_levels) {
   online_levels levels;
 
-  FindOnlineLevels("no levels are on mod.io yet\n", &levels);
+  FindOnlineLevels("no levels are online yet\n", &levels);
   ASSERT_EQ(0, levels.count);
 }
 

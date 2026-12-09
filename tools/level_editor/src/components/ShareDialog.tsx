@@ -1,14 +1,15 @@
-// sharing the open level on mod.io: signing in, whether it's online already,
-// and uploading it
+// sharing the open level online: signing in, picking a display name the first
+// time, whether it's online already, and uploading it
 import type { LevelInfo } from "../api";
 import { useLevelUpload } from "../hooks/useLevelUpload";
-import { useModioAccount } from "../hooks/useModioAccount";
+import { useOnlineAccount } from "../hooks/useOnlineAccount";
 import {
   onlineText,
   showsUpAsText,
   uploadButtonText,
   uploadedText,
 } from "../levelSharing";
+import { codeSentText } from "../signIn";
 import "./ShareDialog.css";
 
 const INCLUDED_LEVEL_TEXT = "This level comes with c1x, so it can't be shared.";
@@ -20,41 +21,62 @@ export default function ShareDialog({ level, title, save, onClose }: {
   save: () => Promise<boolean>;
   onClose: () => void;
 }) {
-  const modio = useModioAccount();
-  const levelUpload = useLevelUpload(level, modio.signedIn, save, modio.returnToSignIn);
+  const account = useOnlineAccount();
+  const hasName = account.signedIn && account.displayName !== null;
+  const levelUpload = useLevelUpload(level, hasName, save, account.returnToSignIn);
 
   const renderEmailStep = () => (
-    <form onSubmit={(event) => { event.preventDefault(); modio.sendEmail(); }}>
-      <p>Sign in to mod.io to share levels. It emails you a code to sign in with.</p>
+    <form onSubmit={(event) => { event.preventDefault(); account.sendEmail(); }}>
+      <p>Sign in to share levels. We'll email you a code to sign in with.</p>
       <input
         type="email"
         placeholder="Email"
-        value={modio.email}
-        onChange={(event) => modio.setEmail(event.target.value)}
+        value={account.email}
+        onChange={(event) => account.setEmail(event.target.value)}
         autoFocus
       />
-      <button type="submit" disabled={modio.isBusy}>Email me a code</button>
+      <button type="submit" disabled={account.isBusy}>Email me a code</button>
     </form>
   );
 
   const renderCodeStep = () => (
-    <form onSubmit={(event) => { event.preventDefault(); modio.sendCode(); }}>
-      <p>mod.io emailed a code to {modio.email}.</p>
+    <form onSubmit={(event) => { event.preventDefault(); account.sendCode(); }}>
+      <p>{codeSentText(account.email.trim(), account.isNewCode)}</p>
       <input
         placeholder="Code"
-        value={modio.code}
-        onChange={(event) => modio.setCode(event.target.value)}
+        value={account.code}
+        onChange={(event) => account.setCode(event.target.value)}
         autoFocus
       />
-      <button type="submit" disabled={modio.isBusy}>Sign in</button>
-      <button type="button" disabled={modio.isBusy} onClick={modio.startAgain}>
+      <button type="submit" disabled={account.isBusy}>Sign in</button>
+      <button type="button" disabled={account.isBusy} onClick={account.sendNewCode}>
+        Send a new code
+      </button>
+      <button type="button" disabled={account.isBusy} onClick={account.startAgain}>
         Use another email
       </button>
     </form>
   );
 
+  const renderNameStep = () => (
+    <form onSubmit={(event) => { event.preventDefault(); account.sendDisplayName(); }}>
+      <p>
+        Pick your creator name. It's your name, not the level's: players see it as
+        the author of every level you share. You only pick it once.
+      </p>
+      <input
+        placeholder="Your creator name"
+        maxLength={32}
+        value={account.name}
+        onChange={(event) => account.setName(event.target.value)}
+        autoFocus
+      />
+      <button type="submit" disabled={account.isBusy}>Save creator name</button>
+    </form>
+  );
+
   const renderSignIn = () => {
-    if (modio.step === "code") {
+    if (account.step === "code") {
       return renderCodeStep();
     }
     return renderEmailStep();
@@ -96,8 +118,8 @@ export default function ShareDialog({ level, title, save, onClose }: {
   // that the player's signed in, under the title, with a way out
   const renderAccountLine = () => (
     <div className="share-account">
-      <span>Signed in to mod.io</span>
-      <button disabled={modio.isBusy} onClick={modio.signOut}>Sign out</button>
+      <span>Signed in as {account.displayName}</span>
+      <button disabled={account.isBusy} onClick={account.signOut}>Sign out</button>
     </div>
   );
 
@@ -114,11 +136,14 @@ export default function ShareDialog({ level, title, save, onClose }: {
     if (level.included) {
       return <p>{INCLUDED_LEVEL_TEXT}</p>;
     }
-    if (modio.signedIn === null) {
-      return <p>Checking mod.io...</p>;
+    if (account.signedIn === null) {
+      return <p>Checking whether you're signed in...</p>;
     }
-    if (!modio.signedIn) {
+    if (!account.signedIn) {
       return renderSignIn();
+    }
+    if (account.displayName === null) {
+      return renderNameStep();
     }
     return renderSignedIn();
   };
@@ -126,7 +151,7 @@ export default function ShareDialog({ level, title, save, onClose }: {
   const renderShareFooter = () => (
     <footer className="share-footer">
       <button onClick={onClose}>Close</button>
-      {modio.signedIn && !level.included && renderUploadButton()}
+      {hasName && !level.included && renderUploadButton()}
     </footer>
   );
 
@@ -140,7 +165,7 @@ export default function ShareDialog({ level, title, save, onClose }: {
       >
         <h2>Share {level.name}</h2>
         {renderShareContent()}
-        {modio.problem && <p className="error">{modio.problem}</p>}
+        {account.problem && <p className="error">{account.problem}</p>}
         {renderShareFooter()}
       </section>
     </div>

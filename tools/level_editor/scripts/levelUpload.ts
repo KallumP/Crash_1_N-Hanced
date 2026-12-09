@@ -1,62 +1,50 @@
-// uploading a level source to mod.io as the signed-in player: a new mod the
-// first time, then a new file on that same mod each time after
+// uploading a level source to the level server as the signed-in player: a new
+// level the first time, then a new version of that same level each time after
 import { join } from "node:path";
 import { includedLevels } from "../server/levels";
 import { isBootableName } from "../server/settings";
-import { removeModioNote } from "../launcher/modioNote";
+import { removeLevelNote } from "../launcher/levelNote";
 import { zipLevel } from "./levelZip";
-import * as modio from "./modio";
+import * as levelServer from "./levelServer";
 import { isProblem, type Answer } from "./answer";
-import type { LevelMod } from "./modio";
+import type { Account, OwnLevel } from "./levelServer";
 
-// mod.io's calls the upload makes, or a test's stand-ins for them
+// the level server's calls the upload makes, or a test's stand-ins for them
 export interface UploadCalls {
-  findOwnLevelMod: typeof modio.findOwnLevelMod;
-  addLevelMod: typeof modio.addLevelMod;
-  addLevelFile: typeof modio.addLevelFile;
+  findOwnLevel: typeof levelServer.findOwnLevel;
+  addLevel: typeof levelServer.addLevel;
+  addLevelVersion: typeof levelServer.addLevelVersion;
 }
 
-// what players see of a new level's mod: its name and picture (null if there's
-// none, which only a new version can do without, as it keeps its own)
+// what players see of a new level: its name
 export interface LevelDetails {
   name: string;
-  logo: Uint8Array | null;
 }
-
-// mod.io needs a summary for a new mod: one made from the level's name
-const levelSummary = (name: string) => `${name}, a custom level for c1x.`;
-
-const NO_LOGO = { problem: "A level needs a picture the first time it's uploaded." };
 
 export interface Uploaded {
-  mod: LevelMod;
-  isNew: boolean; // whether its mod was added, rather than updated
+  level: OwnLevel; // at the version just uploaded
+  isNew: boolean;  // whether the level was added, rather than updated
 }
 
-// the player's mod for level_src/<name>, adding one if they don't have it yet
-async function findOrAddLevelMod(
-  token: string,
+// the player's level for level_src/<name>, adding one if they don't have it yet
+async function findOrAddLevel(
+  account: Account,
   name: string,
   details: LevelDetails,
   calls: UploadCalls,
-): Promise<Answer<Uploaded>> {
-  const own = await calls.findOwnLevelMod(token, name);
+): Promise<Answer<{ level: OwnLevel; isNew: boolean }>> {
+  const own = await calls.findOwnLevel(account, name);
   if (isProblem(own)) {
     return own;
   }
   if (own) {
-    return { mod: own, isNew: false };
+    return { level: own, isNew: false };
   }
-  const { name: title, logo } = details;
-  if (!logo) {
-    return NO_LOGO;
-  }
-  const level = { name: title, summary: levelSummary(title), logo, folder: name };
-  const added = await calls.addLevelMod(token, level);
+  const added = await calls.addLevel(account, { name: details.name, folder: name });
   if (isProblem(added)) {
     return added;
   }
-  return { mod: added, isNew: true };
+  return { level: added, isNew: true };
 }
 
 // why level_src/<name> can't be uploaded, or null if it can: a download is
@@ -81,28 +69,28 @@ function uploadProblem(root: string, name: string): { problem: string } | null {
   return folderNameProblem(name);
 }
 
-// uploads level_src/<name>, signed in with the player's token, zipped as the
-// newest file of its mod. a level downloaded and uploaded is the player's own
-// from then on, so it's never offered the mod.io level's updates
+// uploads level_src/<name>, signed in as the player, zipped as the next version
+// of their level. a level downloaded and uploaded is the player's own from then
+// on, so it's never offered the downloaded level's updates
 export async function uploadLevel(
-  token: string,
+  account: Account,
   root: string,
   name: string,
   details: LevelDetails,
-  calls: UploadCalls = modio,
+  calls: UploadCalls = levelServer,
 ): Promise<Answer<Uploaded>> {
   const problem = uploadProblem(root, name);
   if (problem) {
     return problem;
   }
-  const uploaded = await findOrAddLevelMod(token, name, details, calls);
-  if (isProblem(uploaded)) {
-    return uploaded;
+  const found = await findOrAddLevel(account, name, details, calls);
+  if (isProblem(found)) {
+    return found;
   }
-  const file = await calls.addLevelFile(token, uploaded.mod.id, zipLevel(root, name));
-  if (isProblem(file)) {
-    return file;
+  const level = await calls.addLevelVersion(account, found.level, zipLevel(root, name));
+  if (isProblem(level)) {
+    return level;
   }
-  removeModioNote(join(root, name));
-  return uploaded;
+  removeLevelNote(join(root, name));
+  return { level, isNew: found.isNew };
 }

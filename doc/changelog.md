@@ -4,6 +4,7 @@
 
 ### Changed
 
+- sharing custom levels works again, through c1x's own level server: downloading a level needs no sign-in, and the first time you share one you pick your creator name, shown as the author of your levels
 - Frosted Fork comes with the game again, instead of being a level to download
 - uploading and downloading custom levels doesn't currently work: the launcher's Levels tab says so, and the level editor's Share button is greyed out
 
@@ -152,11 +153,11 @@
 
 ### Added
 
-- share custom levels on mod.io: Share in the level editor uploads one, and the launcher's Levels tab finds and downloads them
+- share custom levels online: Share in the level editor uploads one, and the launcher's Levels tab finds and downloads them
 - an Open levels folder button in the launcher's Levels tab
-- the launcher lists custom levels by their titles, under the ones that come with c1x, the ones downloaded from mod.io and your own
+- the launcher lists custom levels by their titles, under the ones that come with c1x, the ones downloaded and your own
 - the launcher's new version button installs the release beside your c1x folder, with your settings, saves and levels, and opens it
-- the launcher's Levels tab lists mod.io's 10 most downloaded levels, and searches them by name
+- the launcher's Levels tab lists the 10 most downloaded shared levels, and searches them by name
 - a Mute setting starts the game with no sound
 
 ## 2026-11-22

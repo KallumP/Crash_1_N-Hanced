@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { fetchOwnLevelMod } from "../../src/modioApi";
+import { fetchOwnLevel } from "../../src/onlineApi";
 import {
   onlineText,
   failureOutcome,
@@ -9,7 +9,7 @@ import {
   uploadedText,
 } from "../../src/levelSharing";
 
-const MOD = { id: 17302 };
+const LEVEL = { id: 7, folder: "my_level", version: 1 };
 
 describe("the upload button", () => {
   test.each([
@@ -20,7 +20,7 @@ describe("the upload button", () => {
   });
 });
 
-describe("what the level shows up as on mod.io", () => {
+describe("what the level shows up as online", () => {
   test("is the title its level.cfg gives", () => {
     expect(showsUpAsText("Ice Climb", "7_my-level")).toBe("This level will show up as: Ice Climb");
   });
@@ -32,11 +32,11 @@ describe("what the level shows up as on mod.io", () => {
 
 describe("what an upload says", () => {
   test("for a new level, that it uploaded", () => {
-    expect(uploadedText({ mod: MOD, isNew: true })).toBe("Upload successful.");
+    expect(uploadedText({ level: LEVEL, isNew: true })).toBe("Upload successful.");
   });
 
   test("for a level already online, that its new version uploaded", () => {
-    expect(uploadedText({ mod: MOD, isNew: false })).toBe(
+    expect(uploadedText({ level: LEVEL, isNew: false })).toBe(
       "Upload successful, a new version is up.",
     );
   });
@@ -59,7 +59,7 @@ describe("what a failed request does", () => {
 
   async function failureOf(status: number) {
     try {
-      await fetchOwnLevelMod("1_tide_ruins", refusedWith(status));
+      await fetchOwnLevel("1_tide_ruins", refusedWith(status));
     } catch (error) {
       return failureOutcome(error);
     }
@@ -76,7 +76,7 @@ describe("what a failed request does", () => {
 });
 
 describe("uploading after saving", () => {
-  const UPLOADED = { mod: MOD, isNew: true };
+  const UPLOADED = { level: LEVEL, isNew: true };
 
   test("uploads once it's saved", async () => {
     expect(await uploadAfterSaving(async () => true, async () => UPLOADED)).toEqual(

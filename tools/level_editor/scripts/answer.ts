@@ -1,8 +1,8 @@
 // what a call answered, or why there's no answer, for the calls the tools make
-// online (mod.io, GitHub) and what they do with it
+// online (the level server, GitHub) and what they do with it
 
 export type Answer<T> = T | Problem;
-// signedOut when mod.io refused the player's token; status, the http status of
+// signedOut when the level server refused the player's sign-in; status, the http status of
 // a request that was refused
 export type Problem = { problem: string; signedOut?: true; status?: number };
 

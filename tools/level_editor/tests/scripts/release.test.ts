@@ -121,7 +121,7 @@ describe("the release zip's files", () => {
       .forEach((file) => expect(sameNamed(file.from)).toBe(file.to));
   });
 
-  test.each(["modio_token.json", "settings.cfg", "controls.cfg", "imgui.ini"])(
+  test.each(["online_sign_in.json", "settings.cfg", "controls.cfg", "imgui.ini"])(
     "the player's own %s doesn't go in, even if git had it",
     (playersFile) => {
       const released = releaseFiles([...GIT_FILES, playersFile], BUILD_FILES, EDITOR_PAGE_FILES, INCLUDED_LEVELS);

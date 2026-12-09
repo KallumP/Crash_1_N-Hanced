@@ -1,5 +1,5 @@
 /*
- * listing the levels shared on mod.io, and downloading one, with c1x's tools
+ * listing the levels shared online, and downloading one, with c1x's tools
  * (c1x_tools list-online-levels and download-level)
  */
 #include <SDL2/SDL.h>

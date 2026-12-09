@@ -8,7 +8,7 @@
 #define TEST_LEVELS_REPO "build/test_launcher_levels_repo"
 #define TEST_BUILT TEST_LEVELS_REPO "/build/levels"
 #define TEST_SOURCES TEST_LEVELS_REPO "/level_src"
-#define TEST_MODIO_REPO "build/test_launcher_levels_modio"
+#define TEST_NOTE_REPO "build/test_launcher_levels_note"
 #define TEST_TITLES_REPO "build/test_launcher_levels_titles"
 
 static void MakeFileSaying(const char *folder, const char *name, const char *text) {
@@ -250,24 +250,24 @@ UTEST(launcher_levels, the_level_sources_folder_opens_as_a_file_url) {
 }
 
 /* a level source called name in its own repo, kept apart from the other tests'
-   levels, with a .modio.json saying note */
-static void MakeLevelWithModioNote(const char *name, const char *note) {
+   levels, with a .online_level.json saying note */
+static void MakeLevelWithNote(const char *name, const char *note) {
   char folder[256];
 
-  MakeSourceIn(TEST_MODIO_REPO, name, folder, sizeof(folder));
-  MakeFileSaying(folder, ".modio.json", note);
+  MakeSourceIn(TEST_NOTE_REPO, name, folder, sizeof(folder));
+  MakeFileSaying(folder, ".online_level.json", note);
 }
 
 /* the kind the launcher lists the level source called name as */
 static level_kind KindOf(custom_levels *levels, const char *name) {
-  ListCustomLevels(TEST_MODIO_REPO, levels);
+  ListCustomLevels(TEST_NOTE_REPO, levels);
   return levels->kinds[FindCustomLevel(levels, name)];
 }
 
-UTEST(launcher_levels, a_mod_io_note_without_a_mod_id_is_your_own) {
+UTEST(launcher_levels, a_note_without_a_level_id_is_your_own) {
   static custom_levels levels;
 
-  MakeLevelWithModioNote("broken_note", "{}");
+  MakeLevelWithNote("broken_note", "{}");
   ASSERT_EQ(LEVEL_OWN, KindOf(&levels, "broken_note"));
 }
 
@@ -346,18 +346,18 @@ UTEST(launcher_levels, levels_not_included_are_in_order_of_their_titles) {
   ASSERT_STREQ("beta", levels.names[1]);
 }
 
-/* repo's level source called name, downloaded from mod.io: it notes its mod */
+/* repo's level source called name, downloaded: it notes its online level */
 static void NoteDownloaded(const char *repo, const char *name) {
   char folder[256];
 
   snprintf(folder, sizeof(folder), "%s/level_src/%s", repo, name);
-  MakeFileSaying(folder, ".modio.json", "{\"modId\":1}");
+  MakeFileSaying(folder, ".online_level.json", "{\"levelId\":1,\"version\":1}");
 }
 
 #define TEST_KINDS_REPO "build/test_launcher_levels_kinds"
 
 /* the levels in TEST_KINDS_REPO: 1_tide_ruins comes with c1x, zz_download was
-   downloaded from mod.io, and aardvark is the player's own */
+   downloaded, and aardvark is the player's own */
 static void ListLevelsOfEachKind(custom_levels *levels) {
   const char *names[] = { "aardvark", "zz_download", "1_tide_ruins", 0 };
 
@@ -373,7 +373,7 @@ UTEST(launcher_levels, an_included_level_comes_with_c1x) {
   ASSERT_EQ(LEVEL_COMES_WITH_C1X, levels.kinds[FindCustomLevel(&levels, "1_tide_ruins")]);
 }
 
-UTEST(launcher_levels, a_level_noting_its_mod_was_downloaded) {
+UTEST(launcher_levels, a_level_noting_its_online_level_was_downloaded) {
   static custom_levels levels;
 
   ListLevelsOfEachKind(&levels);
@@ -443,7 +443,7 @@ UTEST(launcher_levels, the_included_list_can_have_blank_lines_and_windows_line_e
   ASSERT_STREQ("1_tide_ruins", levels.names[1]);
 }
 
-UTEST(launcher_levels, an_included_level_downloaded_from_mod_io_comes_with_c1x) {
+UTEST(launcher_levels, an_included_level_that_was_downloaded_comes_with_c1x) {
   static custom_levels levels;
   const char *names[] = { "1_tide_ruins", 0 };
 

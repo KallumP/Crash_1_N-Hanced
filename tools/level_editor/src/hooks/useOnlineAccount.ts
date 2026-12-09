@@ -1,27 +1,38 @@
 import { useEffect, useState } from "react";
 import {
-  fetchSignedIn,
+  fetchAccount,
   sendSignInEmail,
-  signOutOfModio,
+  signOut as signOutOnline,
+  submitDisplayName,
   submitSignInCode,
-} from "../modioApi";
-import { attempt, trySendCode, trySendEmail } from "../modioSignIn";
+} from "../onlineApi";
+import { attempt, trySendCode, trySendDisplayName, trySendEmail } from "../signIn";
 import { errorMessage } from "../errorMessage";
 
 type SignInStep = "email" | "code";
 
-// signing in to mod.io: the player's email, then the code mod.io emails them
-export function useModioAccount() {
+// signing in to share levels: the player's email, then the code the level server
+// emails them, then the first time, the display name their levels go by
+export function useOnlineAccount() {
   // null until the server says
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  const [displayName, setDisplayName] = useState<string | null>(null);
   const [step, setStep] = useState<SignInStep>("email");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
+  const [isNewCode, setIsNewCode] = useState(false);
+  const [name, setName] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   const [isBusy, setIsBusy] = useState(false);
 
+  const loadAccount = async () => {
+    const account = await fetchAccount();
+    setDisplayName(account.displayName);
+    setSignedIn(account.signedIn);
+  };
+
   useEffect(() => {
-    fetchSignedIn().then(setSignedIn, (error) => setProblem(errorMessage(error)));
+    loadAccount().catch((error) => setProblem(errorMessage(error)));
   }, []);
 
   // runs a step, busy until it's done, showing why if it failed; whether it worked
@@ -42,9 +53,21 @@ export function useModioAccount() {
     }
   };
 
+  const sendNewCode = async () => {
+    if (await runStep(() => trySendEmail(email, sendSignInEmail))) {
+      setCode("");
+      setIsNewCode(true);
+    }
+  };
+
   const sendCode = async () => {
-    if (await runStep(() => trySendCode(code, submitSignInCode))) {
-      setSignedIn(true);
+    const send = (typed: string) => submitSignInCode(email.trim(), typed);
+    await runStep(async () => await trySendCode(code, send) ?? attempt(loadAccount));
+  };
+
+  const sendDisplayName = async () => {
+    if (await runStep(() => trySendDisplayName(name, submitDisplayName))) {
+      setDisplayName(name.trim());
     }
   };
 
@@ -52,6 +75,7 @@ export function useModioAccount() {
   const startAgain = () => {
     setStep("email");
     setCode("");
+    setIsNewCode(false);
     setProblem(null);
   };
 
@@ -59,26 +83,33 @@ export function useModioAccount() {
   // refused
   const returnToSignIn = () => {
     setSignedIn(false);
+    setDisplayName(null);
     startAgain();
   };
 
   const signOut = async () => {
-    if (await runStep(() => attempt(signOutOfModio))) {
+    if (await runStep(() => attempt(signOutOnline))) {
       returnToSignIn();
     }
   };
 
   return {
     signedIn,
+    displayName,
     step,
     email,
     setEmail,
     code,
     setCode,
+    isNewCode,
+    name,
+    setName,
     problem,
     isBusy,
     sendEmail,
+    sendNewCode,
     sendCode,
+    sendDisplayName,
     startAgain,
     signOut,
     returnToSignIn,

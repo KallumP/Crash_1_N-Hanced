@@ -1,0 +1,139 @@
+// c1x's Supabase project, where custom levels are shared (see doc/custom_levels.md),
+// asked over its http api: auth for signing in, rest for the levels' rows, and
+// storage for their files
+import { errorMessage } from "../src/errorMessage";
+import { isProblem, type Answer, type Problem } from "./answer";
+import { fetchWithTimeout, type Fetch } from "./fetch";
+
+// the anon key only reads what's public and signs players in, so it ships with the game
+export const SUPABASE = {
+  url: "https://cbyzezkhsafbeylceahd.supabase.co",
+  anonKey: "sb_publishable_J1xVXHRFK_siAbxZ3qw0pA_F3aM9V2V",
+};
+
+const TIMEOUT_MS = 60000; // uploads can be big
+
+export interface SignIn {
+  token: string;        // signs requests in as the player, for an hour
+  refreshToken: string; // gets a new token once that runs out
+  expires: number;      // when the token runs out, in seconds since 1970
+  userId: string;
+}
+
+type Refusal = {
+  msg?: string;
+  message?: string;
+  error_description?: string;
+  error_code?: string;
+} | null;
+
+// supabase emails an address at most once a minute
+function tooSoonReason(refusal: Refusal): string {
+  const seconds = /after (\d+) seconds/.exec(refusal?.msg ?? "")?.[1];
+  const wait = seconds ? `${seconds} seconds` : "a minute";
+  return `A code was emailed a moment ago. Check your inbox, or wait ${wait} to send another.`;
+}
+
+function refusalReason(answer: unknown, status: number): string {
+  const refusal = answer as Refusal;
+  if (refusal?.error_code === "over_email_send_rate_limit") {
+    return tooSoonReason(refusal);
+  }
+  return refusal?.msg ?? refusal?.message ?? refusal?.error_description
+    ?? `the level server answered ${status}`;
+}
+
+// a refused token means signed out (a wrong emailed code is refused too, but
+// that request isn't signed in)
+function refusal(answer: unknown, status: number, token?: string): Problem {
+  const problem = { problem: refusalReason(answer, status), status };
+  if (status === 401 && token) {
+    return { ...problem, signedOut: true };
+  }
+  return problem;
+}
+
+const headersFor = (token: string | undefined, init: RequestInit) => ({
+  apikey: SUPABASE.anonKey,
+  Authorization: `Bearer ${token ?? SUPABASE.anonKey}`,
+  ...(init.headers as Record<string, string> | undefined),
+});
+
+// supabase's answer to a request at path, signed in with token if there is one,
+// taken to be a T, or why there isn't one
+export async function askSupabase<T>(
+  fetchUrl: Fetch,
+  path: string,
+  init: RequestInit,
+  token?: string,
+): Promise<Answer<T>> {
+  try {
+    const request = { ...init, headers: headersFor(token, init) };
+    const response = await fetchWithTimeout(fetchUrl, `${SUPABASE.url}${path}`, TIMEOUT_MS, request);
+    const answer = await response.json().catch(() => null);
+    if (!response.ok) {
+      return refusal(answer, response.status, token);
+    }
+    return answer as T;
+  } catch (error) {
+    return { problem: `the level server couldn't be reached (${errorMessage(error)})` };
+  }
+}
+
+export const postJson = (body: unknown): RequestInit => ({
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(body),
+});
+
+export async function emailSignInCode(
+  email: string,
+  fetchUrl: Fetch = fetch,
+): Promise<Answer<object>> {
+  const sent = await askSupabase(fetchUrl, "/auth/v1/otp", postJson({ email, create_user: true }));
+  if (isProblem(sent)) {
+    return sent;
+  }
+  return {};
+}
+
+type SessionAnswer = {
+  access_token: string;
+  refresh_token: string;
+  expires_at: number;
+  user: { id: string };
+};
+
+function signInOf(answer: Answer<SessionAnswer>): Answer<SignIn> {
+  if (isProblem(answer)) {
+    return answer;
+  }
+  return {
+    token: answer.access_token,
+    refreshToken: answer.refresh_token,
+    expires: answer.expires_at,
+    userId: answer.user.id,
+  };
+}
+
+export async function signInWithCode(
+  email: string,
+  code: string,
+  fetchUrl: Fetch = fetch,
+): Promise<Answer<SignIn>> {
+  const request = postJson({ type: "email", email, token: code });
+  return signInOf(await askSupabase<SessionAnswer>(fetchUrl, "/auth/v1/verify", request));
+}
+
+// a refresh token supabase refuses is one the player has to sign in again for
+export async function refreshSignIn(
+  refreshToken: string,
+  fetchUrl: Fetch = fetch,
+): Promise<Answer<SignIn>> {
+  const path = "/auth/v1/token?grant_type=refresh_token";
+  const answer = await askSupabase<SessionAnswer>(fetchUrl, path, postJson({ refresh_token: refreshToken }));
+  if (isProblem(answer) && answer.status !== undefined) {
+    return { ...answer, signedOut: true };
+  }
+  return signInOf(answer);
+}

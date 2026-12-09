@@ -111,14 +111,14 @@ UTEST(launcher_level_updates, a_level_with_an_update_has_its_mods_id) {
   level_updates updates;
 
   FindLevelUpdates("level update: tide\t1\nlevel update: cave\t2\n", &updates);
-  ASSERT_EQ(2, UpdatableModId(&updates, "cave"));
+  ASSERT_EQ(2, UpdatableLevelId(&updates, "cave"));
 }
 
-UTEST(launcher_level_updates, a_level_without_an_update_has_no_mod_id) {
+UTEST(launcher_level_updates, a_level_without_an_update_has_no_level_id) {
   level_updates updates;
 
   FindLevelUpdates(TIDE_RUINS_LINE, &updates);
-  ASSERT_EQ(0, UpdatableModId(&updates, "cave"));
+  ASSERT_EQ(0, UpdatableLevelId(&updates, "cave"));
 }
 
 UTEST(launcher_level_updates, a_check_that_failed_leaves_the_updates_as_they_were) {
@@ -126,7 +126,7 @@ UTEST(launcher_level_updates, a_check_that_failed_leaves_the_updates_as_they_wer
 
   FindLevelUpdates(TIDE_RUINS_LINE, &updates);
   ReadUpdateCheck("couldn't check for level updates: offline\n", 1, &updates);
-  ASSERT_EQ(17302, UpdatableModId(&updates, "1_tide_ruins"));
+  ASSERT_EQ(17302, UpdatableLevelId(&updates, "1_tide_ruins"));
 }
 
 UTEST(launcher_level_updates, a_check_that_worked_replaces_the_updates) {
