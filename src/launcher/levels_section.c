@@ -24,6 +24,7 @@
 #define STATUS_WIDTH 100.0f
 #define BUILT_COLOUR       ((ImVec4){0.45f, 0.8f, 0.5f, 1.0f})
 #define OUT_OF_DATE_COLOUR ((ImVec4){0.95f, 0.75f, 0.35f, 1.0f})
+#define CUSTOM_LEVEL_COLOUR ((ImVec4){0.45f, 0.7f, 1.0f, 1.0f})
 
 static custom_levels levels;
 static background_command build;
@@ -140,12 +141,22 @@ static void DrawUpdateButton(const char *repo, int index, int level_id) {
     "Changes you've made to this level are lost.");
 }
 
-/* its title, with its folder's name after it when another level has the same title */
+static void DrawCustomLevelTag(void) {
+  igSameLine(0, -1);
+  igTextColored(CUSTOM_LEVEL_COLOUR, "Custom level");
+  DrawTooltip("CUSTOM LEVEL on the game's title screen starts this level. "
+    "Choose another in Settings, or build one.");
+}
+
+/* its title, with its folder's name after it when another level has the same
+   title, and tagged if it's the Custom level */
 static void DrawLevelName(int index) {
   igText("%s", levels.titles[index]);
-  if (!SharesTitle(&levels, index)) { return; }
-  igSameLine(0, -1);
-  igTextDisabled("%s", levels.names[index]);
+  if (SharesTitle(&levels, index)) {
+    igSameLine(0, -1);
+    igTextDisabled("%s", levels.names[index]);
+  }
+  if (SDL_strcmp(levels.names[index], ChosenCustomLevel()) == 0) { DrawCustomLevelTag(); }
 }
 
 static void DrawLevelRow(const char *repo, int index, int can_build) {

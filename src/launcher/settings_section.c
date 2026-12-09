@@ -61,6 +61,10 @@ void ListSettingsLevels(const char *repo) {
   ListCustomLevels(repo, &levels);
 }
 
+const char *ChosenCustomLevel(void) {
+  return settings.boot_level;
+}
+
 void BootIntoLevel(const char *repo, const char *level) {
   SDL_strlcpy(settings.boot_level, level, sizeof(settings.boot_level));
   SaveSettingsSection(repo);
