@@ -68,7 +68,7 @@ function runBuildLevel(repo: string, level: string): boolean {
 function runDownloadLevel(repo: string, levelId: number): Promise<number> {
   const calls = {
     fetchOnlineLevel,
-    downloadFile: (url: string) => downloadFile(url),
+    downloadFile,
     countDownload,
     buildLevel: (name: string) => runBuildLevel(repo, name),
   };

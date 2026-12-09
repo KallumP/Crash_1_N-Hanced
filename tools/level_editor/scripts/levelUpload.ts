@@ -16,11 +16,6 @@ export interface UploadCalls {
   addLevelVersion: typeof levelServer.addLevelVersion;
 }
 
-// what players see of a new level: its name
-export interface LevelDetails {
-  name: string;
-}
-
 export interface Uploaded {
   level: OwnLevel; // at the version just uploaded
   isNew: boolean;  // whether the level was added, rather than updated
@@ -30,9 +25,9 @@ export interface Uploaded {
 async function findOrAddLevel(
   account: Account,
   name: string,
-  details: LevelDetails,
+  title: string,
   calls: UploadCalls,
-): Promise<Answer<{ level: OwnLevel; isNew: boolean }>> {
+): Promise<Answer<Uploaded>> {
   const own = await calls.findOwnLevel(account, name);
   if (isProblem(own)) {
     return own;
@@ -40,7 +35,7 @@ async function findOrAddLevel(
   if (own) {
     return { level: own, isNew: !levelServer.isUploaded(own) };
   }
-  const added = await calls.addLevel(account, { name: details.name, folder: name });
+  const added = await calls.addLevel(account, { name: title, folder: name });
   if (isProblem(added)) {
     return added;
   }
@@ -76,18 +71,18 @@ export async function uploadLevel(
   account: Account,
   root: string,
   name: string,
-  details: LevelDetails,
+  title: string,
   calls: UploadCalls = levelServer,
 ): Promise<Answer<Uploaded>> {
   const problem = uploadProblem(root, name);
   if (problem) {
     return problem;
   }
-  const found = await findOrAddLevel(account, name, details, calls);
+  const found = await findOrAddLevel(account, name, title, calls);
   if (isProblem(found)) {
     return found;
   }
-  const level = await calls.addLevelVersion(account, found.level, details.name, zipLevel(root, name));
+  const level = await calls.addLevelVersion(account, found.level, title, zipLevel(root, name));
   if (isProblem(level)) {
     return level;
   }

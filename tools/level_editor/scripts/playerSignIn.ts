@@ -45,8 +45,6 @@ function savedSignIn(repo: string): SignIn | null {
   }
 }
 
-export const hasSavedSignIn = (repo: string) => savedSignIn(repo) !== null;
-
 // the clock, as a sign-in's expiry is: seconds since 1970
 export const nowInSeconds = () => Date.now() / 1000;
 

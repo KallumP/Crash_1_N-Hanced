@@ -9,7 +9,7 @@ import { countDownload, fetchOnlineLevel } from "../scripts/levelServer";
 // the level server's calls and the level build, or a test's stand-ins for them
 export interface DownloadCalls {
   fetchOnlineLevel: typeof fetchOnlineLevel;
-  downloadFile: (url: string) => ReturnType<typeof downloadFile>;
+  downloadFile: typeof downloadFile;
   countDownload: typeof countDownload;
   buildLevel: (name: string) => boolean; // whether it built
 }

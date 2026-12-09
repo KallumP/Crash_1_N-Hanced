@@ -10,7 +10,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { onlineApi, type OnlineCalls } from "../../server/onlineApi";
-import type { LevelDetails } from "../../scripts/levelUpload";
 import type { Account, OwnLevel } from "../../scripts/levelServer";
 import type { SignIn } from "../../scripts/supabase";
 import type { Problem } from "../../scripts/answer";
@@ -48,7 +47,7 @@ function standInCalls(answers: StandInAnswers = {}) {
     codes: [] as { email: string; code: string }[],
     names: [] as { account: Account; name: string }[],
     refreshed: [] as string[],
-    uploads: [] as { account: Account; name: string; details: LevelDetails }[],
+    uploads: [] as { account: Account; name: string; title: string }[],
   };
   const answer = <T>(call: keyof OnlineCalls, value: T) => answers.refused?.[call] ?? value;
   const calls: OnlineCalls = {
@@ -70,8 +69,8 @@ function standInCalls(answers: StandInAnswers = {}) {
       return answer("setCreatorName", {});
     },
     findOwnLevel: async () => answer("findOwnLevel", answers.own ?? null),
-    uploadLevel: async (account, _root, name, details) => {
-      sent.uploads.push({ account, name, details });
+    uploadLevel: async (account, _root, name, title) => {
+      sent.uploads.push({ account, name, title });
       return answer("uploadLevel", { level: ONLINE, isNew: true });
     },
     now: () => NOW,
@@ -230,7 +229,7 @@ describe("a level online", () => {
     expect(sent.uploads).toEqual([{
       account: SIGN_IN,
       name: "1_tide_ruins",
-      details: { name: "Tide Ruins" },
+      title: "Tide Ruins",
     }]);
   });
 
@@ -239,7 +238,7 @@ describe("a level online", () => {
     writeFileSync(join(repo, "level_src", "1_tide_ruins", "level.cfg"), "title = Sunken Steps\n");
     const { calls, sent } = standInCalls();
     await request("POST", "/levels/1_tide_ruins/upload", {}, calls);
-    expect(sent.uploads[0].details.name).toBe("Sunken Steps");
+    expect(sent.uploads[0].title).toBe("Sunken Steps");
   });
 
   test("POST /levels/<name>/upload is the uploaded level", async () => {

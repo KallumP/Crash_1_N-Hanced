@@ -196,8 +196,8 @@ async function uploadOwnLevel(
   calls: OnlineCalls,
 ): Promise<ApiResponse> {
   const root = repoFolders(repo).sourcesDir;
-  const details = { name: levelOptions(join(root, name)).title };
-  return answeredSignedIn(repo, await calls.uploadLevel(account, root, name, details));
+  const { title } = levelOptions(join(root, name));
+  return answeredSignedIn(repo, await calls.uploadLevel(account, root, name, title));
 }
 
 async function levelResponse(

@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import {
   currentSignIn,
   forgetSignIn,
-  hasSavedSignIn,
   saveSignIn,
 } from "../../scripts/playerSignIn";
 import type { SignIn } from "../../scripts/supabase";
@@ -35,16 +34,10 @@ describe("keeping the player's sign-in", () => {
     expect(JSON.parse(readFileSync(signInFile(), "utf8"))).toEqual(SIGN_IN);
   });
 
-  test("is there once saved, and not once forgotten", () => {
+  test("is gone once forgotten", () => {
     saveSignIn(repo, SIGN_IN);
-    expect(hasSavedSignIn(repo)).toBe(true);
     forgetSignIn(repo);
-    expect(hasSavedSignIn(repo)).toBe(false);
-  });
-
-  test("a file without a refresh token isn't a sign-in", () => {
-    writeFileSync(signInFile(), JSON.stringify({ token: "access", expires: NOW + 3600 }));
-    expect(hasSavedSignIn(repo)).toBe(false);
+    expect(existsSync(signInFile())).toBe(false);
   });
 });
 
@@ -101,6 +94,6 @@ describe("the player's current sign-in", () => {
     expect(await currentSignIn(repo, SIGN_IN.expires, refresh)).toEqual({
       problem: "the level server couldn't be reached (offline)",
     });
-    expect(hasSavedSignIn(repo)).toBe(true);
+    expect(existsSync(signInFile())).toBe(true);
   });
 });

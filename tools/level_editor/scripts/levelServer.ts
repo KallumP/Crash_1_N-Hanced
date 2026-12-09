@@ -1,6 +1,4 @@
-// the shared levels in c1x's Supabase project (supabase/migrations/): a row in
-// levels for each, listed with its author's creator name in online_levels, and
-// its picture and each version's zip in the levels bucket
+// the shared levels in c1x's Supabase project (see supabase/README.md)
 import { isProblem, type Answer } from "./answer";
 import type { Fetch } from "./fetch";
 import { NAME_LENGTH_PROBLEM } from "../src/signIn";
