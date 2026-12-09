@@ -11,6 +11,7 @@
 #include "levels_section.h"
 #include "level_build.h"
 #include "level_download_section.h"
+#include "level_delete_section.h"
 #include "tools.h"
 #include "levels.h"
 #include "level_updates.h"
@@ -24,8 +25,6 @@
 
 #define STATUS_WIDTH 100.0f
 #define ROW_BUTTON_MARGIN 12.0f
-#define DELETE_POPUP "Delete level?"
-#define DELETE_POPUP_WRAP 420.0f
 #define CHECK_AGAIN "Check again"
 #define OPEN_LEVELS_FOLDER "Open levels folder"
 #define BUILT_COLOUR       ((ImVec4){0.45f, 0.8f, 0.5f, 1.0f})
@@ -39,10 +38,6 @@ static level_updates updates;
 static int has_checked_updates;
 static char last_built_level[SETTINGS_BOOT_LEVEL_MAX+1]; /* or the one building now */
 static int play_after_build; /* whether the game starts once the build works */
-static char to_delete[SETTINGS_BOOT_LEVEL_MAX+1]; /* the level Delete asks about */
-static char to_delete_title[LEVEL_TITLE_MAX + SETTINGS_BOOT_LEVEL_MAX + 4];
-static int open_delete_popup; /* opened outside the table, so its id matches the one drawing it */
-static char delete_problem[LEVEL_TITLE_MAX + SETTINGS_BOOT_LEVEL_MAX + 100]; /* why the last delete didn't finish, or "" */
 static char problem[PATH_MAX_LEN + 64];          /* why it couldn't start, or "" */
 static char play_build_problem[PATH_MAX_LEN + 64];     /* why Play's build didn't start the game, or "" */
 
@@ -253,25 +248,9 @@ static int CanDelete(int index) {
   return levels.kinds[index] != LEVEL_COMES_WITH_C1X;
 }
 
-/* the level Delete's popup asks about, called by its title, and its folder's name
-   if another level has the same title */
-static void RememberLevelToDelete(int index) {
-  SDL_strlcpy(to_delete, levels.names[index], sizeof(to_delete));
-  if (SharesTitle(&levels, index)) {
-    SDL_snprintf(to_delete_title, sizeof(to_delete_title), "%s (%s)", levels.titles[index],
-      levels.names[index]);
-  } else {
-    SDL_strlcpy(to_delete_title, levels.titles[index], sizeof(to_delete_title));
-  }
-}
-
-/* asks before deleting, in a popup DrawDeletePopup opens */
 static void DrawDeleteButton(int index) {
   igBeginDisabled(IsLevelBuilding());
-  if (DrawDangerButton("Delete", DeleteWidth())) {
-    RememberLevelToDelete(index);
-    open_delete_popup = 1;
-  }
+  if (DrawDangerButton("Delete", DeleteWidth())) { AskToDeleteLevel(&levels, index); }
   igEndDisabled();
   DrawTooltip("Delete this level's folder and its build.");
 }
@@ -401,7 +380,7 @@ static void CheckUpdatesOnce(const char *repo) {
 
 static void DrawCheckAgainButton(const char *repo) {
   if (igButton(CHECK_AGAIN, (ImVec2){0, 0})) {
-    delete_problem[0] = 0;
+    ForgetLevelDeleteProblem();
     LoadLevelsSection(repo);
     CheckLevelUpdates(repo);
   }
@@ -446,38 +425,15 @@ static void ForgetResultsOf(const char *name) {
   problem[0] = 0;
 }
 
-static void DeleteLevel(const char *repo) {
-  delete_problem[0] = 0;
-  ForgetResultsOf(to_delete);
-  if (!DeleteCustomLevel(repo, to_delete)) {
-    SDL_snprintf(delete_problem, sizeof(delete_problem), "Couldn't delete all of %s: "
-      "a file in its folder may be open in another program.", to_delete_title);
-  }
-  TakeLevelOffTitleScreen(repo, to_delete);
+static void DeleteLevelSaidYesTo(const char *repo) {
+  const char *name;
+
+  name = DrawLevelDeletePopup();
+  if (!name) { return; }
+  ForgetResultsOf(name);
+  DeleteAskedLevel(repo);
   LoadLevelsSection(repo);
   ListSettingsLevels(repo);
-}
-
-static void DrawDeletePopupButtons(const char *repo) {
-  if (DrawDangerButton("Delete", BUTTON_WIDTH)) {
-    DeleteLevel(repo);
-    igCloseCurrentPopup();
-  }
-  igSameLine(0, -1);
-  if (igButton("Cancel", (ImVec2){BUTTON_WIDTH, 0})) { igCloseCurrentPopup(); }
-}
-
-static void DrawDeletePopup(const char *repo) {
-  if (open_delete_popup) { igOpenPopup_Str(DELETE_POPUP, 0); }
-  open_delete_popup = 0;
-  if (!igBeginPopupModal(DELETE_POPUP, 0, ImGuiWindowFlags_AlwaysAutoResize)) { return; }
-  igText("Delete %s?", to_delete_title);
-  igPushTextWrapPos(DELETE_POPUP_WRAP);
-  igTextUnformatted("Its folder in level_src/ and its build are deleted for good.", 0);
-  igPopTextWrapPos();
-  igSpacing();
-  DrawDeletePopupButtons(repo);
-  igEndPopup();
 }
 
 static void DrawYourLevels(const char *repo) {
@@ -485,8 +441,8 @@ static void DrawYourLevels(const char *repo) {
   if (!AreToolsBuilt(repo)) { DrawToolsMissing(repo); }
   igSpacing();
   DrawLevelTable(repo, CanBuildLevels(repo));
-  DrawDeletePopup(repo);
-  if (delete_problem[0]) { igTextColored(PROBLEM_COLOUR, "%s", delete_problem); }
+  DeleteLevelSaidYesTo(repo);
+  DrawLevelDeleteProblem();
   DrawLevelResults();
 }
 
