@@ -1,12 +1,12 @@
 // a level downloaded from the level server, unzipped into level_src/: the zip
 // holds the level's folder (doc/custom_levels.md), which keeps a note of the
 // online level and version it's from
-import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { isBootableName } from "../server/settings";
 import type { Answer } from "../scripts/answer";
 import { isPlainName, tryUnzip, zippedFiles } from "./zipEntries";
-import { readLevelNote, writeLevelNote, type LevelNote } from "./levelNote";
+import { foldersOfLevel, readLevelNote, writeLevelNote, type LevelNote } from "./levelNote";
 
 // the one folder all the files are in, or null if they aren't in one
 function levelFolderName(files: [string[], Uint8Array][]): string | null {
@@ -73,10 +73,9 @@ function writeLevel(
 
 // a copy renamed by the player, or under the folder name the maker used before
 function removeOtherCopies(root: string, name: string, levelId: number): void {
-  for (const other of readdirSync(root)) {
-    const folder = join(root, other);
-    if (other !== name && readLevelNote(folder)?.levelId === levelId) {
-      rmSync(folder, { recursive: true, force: true });
+  for (const other of foldersOfLevel(root, levelId)) {
+    if (other !== name) {
+      rmSync(join(root, other), { recursive: true, force: true });
     }
   }
 }

@@ -1,6 +1,7 @@
 // c1x_tools download-level <id>: a level shared online, downloaded into
 // level_src/ and built, for the launcher's Levels tab
 import { unzipLevel } from "./levelUnzip";
+import { foldersOfLevel } from "./levelNote";
 import { downloadFile } from "./download";
 import { isProblem, type Answer } from "../scripts/answer";
 import { countDownload, fetchOnlineLevel } from "../scripts/levelServer";
@@ -41,19 +42,22 @@ async function downloadedLevel(
 
 // downloads the online level id into level_src/ (root) and builds it, saying
 // what it did or why it couldn't; returns the exit code, 1 if it didn't build.
-// a download that can't be counted is still a download
+// a download that can't be counted is still a download, and an update isn't counted
 export async function downloadLevelCommand(
   root: string,
   id: number,
   say: (line: string) => void,
   calls: DownloadCalls,
 ): Promise<number> {
+  const isUpdate = foldersOfLevel(root, id).length > 0;
   const downloaded = await downloadedLevel(root, id, calls);
   if (isProblem(downloaded)) {
     say(`couldn't download level ${id}: ${downloaded.problem}`);
     return 1;
   }
-  await calls.countDownload(id);
+  if (!isUpdate) {
+    await calls.countDownload(id);
+  }
   say(`${DOWNLOADED_PREFIX}${downloaded.name} into level_src/${downloaded.folder}`);
   if (!calls.buildLevel(downloaded.folder)) {
     return 1;
