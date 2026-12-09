@@ -577,6 +577,19 @@ UTEST(launcher_levels, deleting_a_level_leaves_one_whose_name_starts_the_same) {
   ASSERT_TRUE(IsThere(TEST_DELETE_REPO "/build/levels/gone_too.nsf"));
 }
 
+UTEST(launcher_levels, a_level_with_no_name_isnt_deleted) {
+  MakeLevelToDelete("kept");
+  ASSERT_FALSE(DeleteCustomLevel(TEST_DELETE_REPO, ""));
+  ASSERT_TRUE(IsThere(TEST_DELETE_REPO "/level_src/kept/map.obj"));
+}
+
+UTEST(launcher_levels, a_name_reaching_out_of_level_src_isnt_deleted) {
+  MakeFolder(TEST_DELETE_REPO "/outside");
+  MakeEmptyFile(TEST_DELETE_REPO "/outside", "keep.txt");
+  ASSERT_FALSE(DeleteCustomLevel(TEST_DELETE_REPO, "../outside"));
+  ASSERT_TRUE(IsThere(TEST_DELETE_REPO "/outside/keep.txt"));
+}
+
 #ifndef _WIN32
 /* gone's textures folder can't have its files removed until UnlockTextures */
 static void LockTextures(void) {
