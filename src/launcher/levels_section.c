@@ -440,14 +440,13 @@ static void DrawLevelResults(void) {
   DrawLevelDownloadStatus();
 }
 
-/* a level deleted from the title screen comes off it */
 static void DeleteLevel(const char *repo) {
   delete_problem[0] = 0;
   if (!DeleteCustomLevel(repo, to_delete)) {
     SDL_snprintf(delete_problem, sizeof(delete_problem), "Couldn't delete all of %s: "
       "a file in its folder may be open in another program.", to_delete_title);
   }
-  if (SDL_strcmp(to_delete, ChosenCustomLevel()) == 0) { BootIntoLevel(repo, ""); }
+  TakeLevelOffTitleScreen(repo, to_delete);
   LoadLevelsSection(repo);
   ListSettingsLevels(repo);
 }
