@@ -66,7 +66,7 @@ The Controls tab shows each PlayStation button's keys, on its **Player 1 keyboar
 
 ## Levels
 
-The Levels tab lists the custom levels under **Your levels** (see [Custom levels](custom_levels.md)). Each is listed by its title (its loading screen's, set under **Level** in the level editor), under **Comes with c1x** (the five levels that do), **Downloaded** and **Your own**. The **Custom level** setting lists them the same way.
+The Levels tab lists the custom levels under **Your levels** (see [Custom levels](custom_levels.md)). Each is listed by its title (its loading screen's, set under **Level** in the level editor), under **Comes with Crash 1 N-Hanced** (the levels that do), **Downloaded** and **Your own**. The **Custom level** setting lists them the same way.
 
 Beside each level is whether it's built: `built` in green, `out of date` in amber, `not built` greyed out. It says `out of date` when a file in its source folder was saved after it was built (its `.blend` doesn't count: export the `.obj` again).
 
