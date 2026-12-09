@@ -153,11 +153,11 @@
 
 ### Added
 
-- share custom levels on mod.io: Share in the level editor uploads one, and the launcher's Levels tab finds and downloads them
+- share custom levels online: Share in the level editor uploads one, and the launcher's Levels tab finds and downloads them
 - an Open levels folder button in the launcher's Levels tab
-- the launcher lists custom levels by their titles, under the ones that come with c1x, the ones downloaded from mod.io and your own
+- the launcher lists custom levels by their titles, under the ones that come with c1x, the ones downloaded and your own
 - the launcher's new version button installs the release beside your c1x folder, with your settings, saves and levels, and opens it
-- the launcher's Levels tab lists mod.io's 10 most downloaded levels, and searches them by name
+- the launcher's Levels tab lists the 10 most downloaded shared levels, and searches them by name
 - a Mute setting starts the game with no sound
 
 ## 2026-11-22
