@@ -1,7 +1,7 @@
 /*
  * the launcher's settings section: a field for each setting in
- * settings.cfg (see doc/settings.md), and Save. it reloads settings.cfg when
- * something else changes it, such as the level editor's Boot button
+ * settings.cfg (see doc/settings.md), saved as soon as one changes. it reloads
+ * settings.cfg when something else changes it: the level editor's Build + boot
  */
 #include <float.h>
 #include <SDL2/SDL.h>
@@ -33,8 +33,8 @@ static pc_settings settings;
 static pc_settings saved;     /* what settings.cfg had when last loaded or saved */
 static Uint32 last_change_check;
 static custom_levels levels;
-static char save_status[PATH_MAX_LEN + 64]; /* what Save last did, or "" */
-static int save_failed;
+static pc_settings unsaveable; /* what last couldn't be saved */
+static char save_problem[PATH_MAX_LEN + 64]; /* why the last save failed, or "" */
 static outfit_edit popup_edit;
 static int popup_just_opened; /* so it opens on the tab of the player's model */
 
@@ -52,9 +52,8 @@ void LoadSettingsSection(const char *repo) {
 
   SettingsPath(repo, path, sizeof(path));
   if (!ReadSettingsFile(path, &settings)) { SaveSettingsSection(repo); } /* the defaults */
-  saved = settings;
+  saved = unsaveable = settings;
   ListSettingsLevels(repo);
-  save_status[0] = 0;
 }
 
 void ListSettingsLevels(const char *repo) {
@@ -91,11 +90,14 @@ int SaveSettingsSection(const char *repo) {
 
   SettingsPath(repo, path, sizeof(path));
   JoinPath(example_path, sizeof(example_path), repo, "settings.example.cfg");
-  save_failed = !SaveSettingsFile(path, example_path, &settings);
-  if (!save_failed) { saved = settings; }
-  SDL_snprintf(save_status, sizeof(save_status),
-    save_failed ? "Couldn't save %s." : "Saved %s.", path);
-  return !save_failed;
+  if (!SaveSettingsFile(path, example_path, &settings)) {
+    unsaveable = settings;
+    SDL_snprintf(save_problem, sizeof(save_problem), "Couldn't save %s.", path);
+    return 0;
+  }
+  saved = settings;
+  save_problem[0] = 0;
+  return 1;
 }
 
 static int HasUnsavedChanges(void) {
@@ -103,7 +105,7 @@ static int HasUnsavedChanges(void) {
 }
 
 /* reload settings.cfg if something else changed it, unless that would lose
-   changes made here (Play or Save then writes those over it) */
+   changes made here that aren't saved yet */
 void UpdateSettingsSection(const char *repo) {
   char path[PATH_MAX_LEN];
   pc_settings on_disk;
@@ -555,18 +557,16 @@ static void DrawFields(const char *repo) {
   DrawReplayFields();
 }
 
-static void DrawButtons(const char *repo) {
-  if (igButton("Save", (ImVec2){BUTTON_WIDTH, 0})) { SaveSettingsSection(repo); }
-  igSameLine(0, -1);
-  if (igButton("Reload", (ImVec2){BUTTON_WIDTH, 0})) { LoadSettingsSection(repo); }
-  DrawTooltip("Read settings.cfg again, and look for newly built levels.");
-  if (!save_status[0]) { return; }
-  if (save_failed) { igTextColored(PROBLEM_COLOUR, "%s", save_status); }
-  else { igText("%s", save_status); }
+/* not while a field is being dragged or typed in, so it saves once that ends */
+static void SaveChangedSettings(const char *repo) {
+  if (igIsAnyItemActive()) { return; }
+  if (SettingsNeedSaving(&settings, &saved, &unsaveable)) { SaveSettingsSection(repo); }
 }
 
 void DrawSettingsSection(const char *repo) {
   DrawFields(repo);
+  SaveChangedSettings(repo);
+  if (!save_problem[0]) { return; }
   igSpacing();
-  DrawButtons(repo);
+  igTextColored(PROBLEM_COLOUR, "%s", save_problem);
 }
