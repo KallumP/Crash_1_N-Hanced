@@ -99,6 +99,17 @@ async function signedInAccount(repo: string, calls: OnlineCalls): Promise<Accoun
 
 const isAccount = (account: Account | ApiResponse): account is Account => "token" in account;
 
+// the request body's text fields, refusing the request (by throwing) without them
+async function bodyFields<F extends string>(readBody: ReadBody, ...fields: F[]): Promise<Record<F, string>> {
+  const body = JSON.parse(await readBody()) as Record<string, unknown>;
+  for (const field of fields) {
+    if (typeof body[field] !== "string") {
+      throw new Error(`The request has no ${field}.`);
+    }
+  }
+  return body as Record<F, string>;
+}
+
 async function accountStatus(repo: string, calls: OnlineCalls): Promise<ApiResponse> {
   const account = await signedInAccount(repo, calls);
   if (account === NOT_SIGNED_IN) {
@@ -120,8 +131,8 @@ async function signInWithBody(
   readBody: ReadBody,
   calls: OnlineCalls,
 ): Promise<ApiResponse> {
-  const { email, code } = JSON.parse(await readBody());
-  const signIn = await calls.signInWithCode(String(email), String(code));
+  const { email, code } = await bodyFields(readBody, "email", "code");
+  const signIn = await calls.signInWithCode(email, code);
   if (isProblem(signIn)) {
     return refused(signIn.problem);
   }
@@ -138,7 +149,7 @@ async function displayNameWithBody(
   if (!isAccount(account)) {
     return account;
   }
-  const name = String(JSON.parse(await readBody()).name).trim();
+  const name = (await bodyFields(readBody, "name")).name.trim();
   const set = await calls.setDisplayName(account, name);
   return answeredSignedIn(repo, set, () => ({ displayName: name }));
 }
@@ -154,8 +165,8 @@ async function accountResponse(
     return accountStatus(repo, calls);
   }
   if (method === "POST" && step === "email") {
-    const { email } = JSON.parse(await readBody());
-    return answered(await calls.emailSignInCode(String(email)));
+    const { email } = await bodyFields(readBody, "email");
+    return answered(await calls.emailSignInCode(email));
   }
   if (method === "POST" && step === "code") {
     return signInWithBody(repo, readBody, calls);
@@ -216,8 +227,8 @@ export async function onlineApi(
   readBody: ReadBody,
   calls: OnlineCalls = ONLINE_CALLS,
 ): Promise<ApiResponse> {
-  const parts = decodeURIComponent(path.split("?")[0]).split("/").filter(Boolean);
   try {
+    const parts = decodeURIComponent(path.split("?")[0]).split("/").filter(Boolean);
     if (parts[0] === "levels") {
       return await levelResponse(repo, method, parts.slice(1), calls);
     }
