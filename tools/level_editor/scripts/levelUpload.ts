@@ -38,7 +38,7 @@ async function findOrAddLevel(
     return own;
   }
   if (own) {
-    return { level: own, isNew: false };
+    return { level: own, isNew: !levelServer.isUploaded(own) };
   }
   const added = await calls.addLevel(account, { name: details.name, folder: name });
   if (isProblem(added)) {

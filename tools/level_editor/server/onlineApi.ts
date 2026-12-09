@@ -17,6 +17,7 @@ import { isProblem, type Answer } from "../scripts/answer";
 import {
   displayName,
   findOwnLevel,
+  isUploaded,
   setDisplayName,
   type Account,
 } from "../scripts/levelServer";
@@ -197,7 +198,7 @@ async function levelResponse(
   }
   if (method === "GET" && parts.length === 1) {
     const own = await calls.findOwnLevel(account, name);
-    return answeredSignedIn(repo, own, (online) => ({ online }));
+    return answeredSignedIn(repo, own, (level) => ({ online: level && isUploaded(level) ? level : null }));
   }
   if (method === "POST" && action === "upload" && parts.length === 2) {
     return uploadOwnLevel(repo, name, account, calls);

@@ -64,6 +64,9 @@ export interface NewLevel {
 
 const OWN_LEVEL_COLUMNS = "id,folder,version";
 
+// a level's row is added before its first zip, which can fail to upload
+export const isUploaded = (level: OwnLevel) => level.version > 0;
+
 // puts a version's zip in the levels bucket, replacing one that's there (a retried upload)
 async function uploadZip(
   account: Account,
