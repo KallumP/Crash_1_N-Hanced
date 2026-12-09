@@ -205,9 +205,12 @@ static void DrawLevelTable(const char *repo, int can_build) {
 static void DrawOpenLevelsFolderButton(const char *repo) {
   char url[FILE_URL_MAX];
 
-  if (!igButton("Open levels folder", (ImVec2){0, 0})) { return; }
-  LevelSourcesFolderUrl(repo, url, sizeof(url));
-  SDL_OpenURL(url);
+  if (igButton("Open levels folder", (ImVec2){0, 0})) {
+    LevelSourcesFolderUrl(repo, url, sizeof(url));
+    SDL_OpenURL(url);
+  }
+  DrawTooltip("Each level is a folder in level_src/, with its map. Drop a level's "
+    "folder in here to add it, then click Check again. Built levels go to build/levels/.");
 }
 
 /* how the last build went, once it's finished, in a line */
@@ -251,8 +254,8 @@ void DrawLevelsSection(const char *repo) {
 
   CheckUpdatesOnce(repo);
   DrawHeading("Your levels");
-  igTextWrapped("Custom levels: each level source in level_src/ (a folder with its map), "
-    "and the levels built from them to build/levels/.");
+  igTextWrapped("Levels to play from CUSTOM LEVEL on the game's title screen. "
+    "Build a level to make it the Custom level.");
   if (!has_tools) { DrawToolsMissing(repo); }
   igSpacing();
   if (levels.count == 0) {
