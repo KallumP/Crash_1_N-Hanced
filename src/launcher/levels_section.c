@@ -22,6 +22,8 @@
 #include "ui.h"
 
 #define STATUS_WIDTH 100.0f
+#define CHECK_AGAIN "Check again"
+#define OPEN_LEVELS_FOLDER "Open levels folder"
 #define BUILT_COLOUR       ((ImVec4){0.45f, 0.8f, 0.5f, 1.0f})
 #define OUT_OF_DATE_COLOUR ((ImVec4){0.95f, 0.75f, 0.35f, 1.0f})
 #define CUSTOM_LEVEL_COLOUR ((ImVec4){0.45f, 0.7f, 1.0f, 1.0f})
@@ -205,7 +207,7 @@ static void DrawLevelTable(const char *repo, int can_build) {
 static void DrawOpenLevelsFolderButton(const char *repo) {
   char url[FILE_URL_MAX];
 
-  if (igButton("Open levels folder", (ImVec2){0, 0})) {
+  if (igButton(OPEN_LEVELS_FOLDER, (ImVec2){0, 0})) {
     LevelSourcesFolderUrl(repo, url, sizeof(url));
     SDL_OpenURL(url);
   }
@@ -241,7 +243,7 @@ static void CheckUpdatesOnce(const char *repo) {
 }
 
 static void DrawCheckAgainButton(const char *repo) {
-  if (igButton("Check again", (ImVec2){0, 0})) {
+  if (igButton(CHECK_AGAIN, (ImVec2){0, 0})) {
     LoadLevelsSection(repo);
     CheckLevelUpdates(repo);
   }
@@ -249,11 +251,22 @@ static void DrawCheckAgainButton(const char *repo) {
     "and newer versions of downloaded levels.");
 }
 
+/* Your levels, with Check again and Open levels folder on its right */
+static void DrawLevelsHeading(const char *repo) {
+  BeginHeading("Your levels");
+  SameLineAtRight(ButtonWidth(CHECK_AGAIN) + igGetStyle()->ItemSpacing.x
+    + ButtonWidth(OPEN_LEVELS_FOLDER));
+  DrawCheckAgainButton(repo);
+  igSameLine(0, -1);
+  DrawOpenLevelsFolderButton(repo);
+  EndHeading();
+}
+
 void DrawLevelsSection(const char *repo) {
   int has_tools = AreToolsBuilt(repo);
 
   CheckUpdatesOnce(repo);
-  DrawHeading("Your levels");
+  DrawLevelsHeading(repo);
   igTextWrapped("Levels to play from CUSTOM LEVEL on the game's title screen. "
     "Build a level to make it the Custom level.");
   if (!has_tools) { DrawToolsMissing(repo); }
@@ -262,10 +275,6 @@ void DrawLevelsSection(const char *repo) {
     igText("There are no level sources in level_src/.");
   }
   DrawLevelTable(repo, CanBuildLevels(repo));
-  DrawCheckAgainButton(repo);
-  igSameLine(0, -1);
-  DrawOpenLevelsFolderButton(repo);
-  igSpacing();
   DrawLevelBuildResult();
   if (DidBackgroundCommandFail(&build)) { DrawCommandOutput("build_output", &build); }
   DrawLevelDownloadStatus();
