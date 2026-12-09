@@ -324,8 +324,6 @@ void DrawLevelListNote(const char *text) {
   igPopClipRect();
 }
 
-static int is_row_hovered; /* whether the mouse is over the level row begun last */
-
 /* whether the mouse is over the row whose first cell the cursor is at */
 static int IsMouseOverRow(void) {
   ImVec2 at, window;
@@ -335,26 +333,26 @@ static int IsMouseOverRow(void) {
   igGetWindowPos(&window);
   top = at.y - LEVEL_LIST_CELL_PADDING.y;
   bottom = at.y + igGetFrameHeight() + LEVEL_LIST_CELL_PADDING.y;
-  /* unclipped: the clip is the first cell's, which would leave out the row's buttons.
-     and still over it while one of them is held down, or it'd vanish before the click */
+  /* unclipped, as the clip is only the first cell's; and still hovered while one of the
+     row's buttons is held, or the button would vanish before the click lands */
   return igIsWindowHovered(ImGuiHoveredFlags_AllowWhenBlockedByActiveItem)
     && igIsMouseHoveringRect((ImVec2){window.x, top}, (ImVec2){RowRightEdge(), bottom}, false);
 }
 
 /* a level's row, its first cell next, its text lined up with its buttons, lit
-   while the mouse is over it */
-void BeginLevelListRow(void) {
+   while the mouse is over it; whether it is */
+int BeginLevelListRow(void) {
+  int is_hovered;
+
   igTableNextRow(0, 0);
   igTableNextColumn();
-  is_row_hovered = IsMouseOverRow();
-  if (is_row_hovered) {
-    igTableSetBgColor(ImGuiTableBgTarget_RowBg1, igGetColorU32_Col(ImGuiCol_HeaderHovered, 0.35f), -1);
+  is_hovered = IsMouseOverRow();
+  if (is_hovered) {
+    igTableSetBgColor(ImGuiTableBgTarget_RowBg1,
+      igGetColorU32_Col(ImGuiCol_HeaderHovered, 0.35f), -1);
   }
   igAlignTextToFramePadding();
-}
-
-int IsLevelListRowHovered(void) {
-  return is_row_hovered;
+  return is_hovered;
 }
 
 void EndLevelList(void) {

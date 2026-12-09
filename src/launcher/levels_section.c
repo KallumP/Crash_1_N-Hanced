@@ -25,6 +25,10 @@
 
 #define STATUS_WIDTH 100.0f
 #define ROW_BUTTON_MARGIN 12.0f
+#define PLAY "Play"
+#define REBUILD "Rebuild"
+#define UPDATE "Update"
+#define DELETE "Delete"
 #define CHECK_AGAIN "Check again"
 #define OPEN_LEVELS_FOLDER "Open levels folder"
 #define BUILT_COLOUR       ((ImVec4){0.45f, 0.8f, 0.5f, 1.0f})
@@ -213,10 +217,10 @@ static float RowButtonWidth(const char *label) {
   return ButtonWidth(label) + 2 * ROW_BUTTON_MARGIN;
 }
 
-static float PlayWidth(void) { return RowButtonWidth("Play"); }
-static float BuildWidth(void) { return RowButtonWidth("Rebuild"); }
-static float UpdateWidth(void) { return RowButtonWidth("Update"); }
-static float DeleteWidth(void) { return RowButtonWidth("Delete"); }
+static float PlayWidth(void) { return RowButtonWidth(PLAY); }
+static float BuildWidth(void) { return RowButtonWidth(REBUILD); }
+static float UpdateWidth(void) { return RowButtonWidth(UPDATE); }
+static float DeleteWidth(void) { return RowButtonWidth(DELETE); }
 
 /* puts the level on the title screen, then starts the game */
 static void DrawPlayButton(const char *repo, int index) {
@@ -224,7 +228,7 @@ static void DrawPlayButton(const char *repo, int index) {
 
   needs_build = NeedsBuildBeforePlay(&levels, index);
   igBeginDisabled(!CanPlayLevel(repo, levels.names[index]));
-  if (igButton("Play", (ImVec2){PlayWidth(), 0})) { PlayLevel(repo, levels.names[index]); }
+  if (igButton(PLAY, (ImVec2){PlayWidth(), 0})) { PlayLevel(repo, levels.names[index]); }
   igEndDisabled();
   if (needs_build) {
     DrawTooltip("Build this level, put it on the title screen and start the game: "
@@ -250,7 +254,7 @@ static int CanDelete(int index) {
 
 static void DrawDeleteButton(int index) {
   igBeginDisabled(IsLevelBuilding());
-  if (DrawDangerButton("Delete", DeleteWidth())) { AskToDeleteLevel(&levels, index); }
+  if (DrawDangerButton(DELETE, DeleteWidth())) { AskToDeleteLevel(&levels, index); }
   igEndDisabled();
   DrawTooltip("Delete this level's folder and its build.");
 }
@@ -258,7 +262,7 @@ static void DrawDeleteButton(int index) {
 /* while the check runs, its levels may be out of date: one just updated is still listed */
 static void DrawUpdateButton(const char *repo, int index, int update_id) {
   igBeginDisabled(!CanBuildLevels(repo) || IsCheckingLevelUpdates());
-  if (igButton("Update", (ImVec2){UpdateWidth(), 0})) {
+  if (igButton(UPDATE, (ImVec2){UpdateWidth(), 0})) {
     StartLevelDownload(repo, update_id, levels.titles[index]);
   }
   igEndDisabled();
@@ -288,8 +292,7 @@ static void DrawLevelRow(const char *repo, int index, int can_build, int has_upd
   int update_id, is_hovered;
 
   update_id = UpdatableLevelId(&updates, levels.names[index]);
-  BeginLevelListRow();
-  is_hovered = IsLevelListRowHovered();
+  is_hovered = BeginLevelListRow();
   DrawLevelName(index);
   igTableNextColumn();
   DrawStatus(index, update_id);
