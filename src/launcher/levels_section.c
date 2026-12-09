@@ -19,9 +19,11 @@
 #include "command.h"
 #include "paths.h"
 #include "settings_section.h"
+#include "game_section.h"
 #include "ui.h"
 
 #define STATUS_WIDTH 100.0f
+#define PLAY_WIDTH 70.0f
 #define CHECK_AGAIN "Check again"
 #define OPEN_LEVELS_FOLDER "Open levels folder"
 #define BUILT_COLOUR       ((ImVec4){0.45f, 0.8f, 0.5f, 1.0f})
@@ -147,6 +149,18 @@ static void DrawStatus(int index, int level_id) {
   }
 }
 
+/* makes the level the Custom level, then starts the game */
+static void DrawPlayButton(const char *repo, int index) {
+  igBeginDisabled(!levels.built[index] || !CanStartGame(repo));
+  if (igButton("Play", (ImVec2){PLAY_WIDTH, 0})) {
+    BootIntoLevel(repo, levels.names[index]);
+    SaveAndStartGame(repo);
+  }
+  igEndDisabled();
+  DrawTooltip("Make this the Custom level and start the game: choose CUSTOM LEVEL "
+    "on the title screen to play it.");
+}
+
 /* lit when the level needs building, so the ones to build stand out */
 static void DrawBuildButton(const char *repo, int index, int can_build) {
   igBeginDisabled(!can_build);
@@ -195,6 +209,8 @@ static void DrawLevelRow(const char *repo, int index, int can_build) {
   DrawStatus(index, level_id);
   igTableNextColumn();
   igPushID_Int(index);
+  DrawPlayButton(repo, index);
+  igTableNextColumn();
   DrawBuildButton(repo, index, can_build);
   igTableNextColumn();
   if (level_id) { DrawUpdateButton(repo, index, level_id); }
@@ -204,9 +220,10 @@ static void DrawLevelRow(const char *repo, int index, int can_build) {
 static void DrawLevelTable(const char *repo, int can_build) {
   int i;
 
-  if (!BeginLevelList("custom_levels", 4)) { return; }
+  if (!BeginLevelList("custom_levels", 5)) { return; }
   igTableSetupColumn("name", ImGuiTableColumnFlags_WidthStretch, 0, 0);
   igTableSetupColumn("status", ImGuiTableColumnFlags_WidthFixed, STATUS_WIDTH, 0);
+  igTableSetupColumn("play", ImGuiTableColumnFlags_WidthFixed, PLAY_WIDTH, 0);
   igTableSetupColumn("build", ImGuiTableColumnFlags_WidthFixed, BUTTON_WIDTH, 0);
   igTableSetupColumn("update", ImGuiTableColumnFlags_WidthFixed, BUTTON_WIDTH, 0);
   for (i = 0; i < levels.count; i++) {

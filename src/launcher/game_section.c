@@ -62,7 +62,11 @@ static void DrawStreamsMissing(const char *repo) {
   if (DrawExtractStreams(repo)) { LoadGameSection(repo); }
 }
 
-static void SaveAndStartGame(const char *repo) {
+int CanStartGame(const char *repo) {
+  return IsGameBuilt(repo) && missing_streams.count == 0 && !IsLevelBuilding();
+}
+
+void SaveAndStartGame(const char *repo) {
   char path[PATH_MAX_LEN];
 
   play_problem[0] = 0;

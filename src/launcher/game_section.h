@@ -4,4 +4,9 @@
 extern void LoadGameSection(const char *repo);
 extern void DrawGameSection(const char *repo);
 
+/* whether the game can start: it's built, has its files, and no level is building */
+extern int CanStartGame(const char *repo);
+/* saves the settings and controls, then starts the game, as Play does */
+extern void SaveAndStartGame(const char *repo);
+
 #endif /* _LAUNCHER_GAME_SECTION_H_ */
