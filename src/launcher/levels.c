@@ -330,6 +330,11 @@ const char *BuildButtonLabel(const custom_levels *levels, int index) {
 }
 
 int SharesTitle(const custom_levels *levels, int index) {
+  int i;
+
+  for (i = 0; i < levels->count; i++) {
+    if (i != index && SDL_strcmp(levels->titles[i], levels->titles[index]) == 0) { return 1; }
+  }
   return 0;
 }
 
