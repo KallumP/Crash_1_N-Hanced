@@ -133,13 +133,19 @@ static int IsBuiltBeforePlay(const char *repo, const char *name) {
   return index >= 0 && NeedsBuildBeforePlay(&levels, index) && AreToolsBuilt(repo);
 }
 
+/* the levels are listed again first, so one saved since they were listed counts as
+   out of date; name is copied first, as it may be one of the list's own */
 void PlayLevel(const char *repo, const char *name) {
-  if (IsBuiltBeforePlay(repo, name)) {
-    StartLevelBuild(repo, name);
+  char level[SETTINGS_BOOT_LEVEL_MAX+1];
+
+  SDL_strlcpy(level, name, sizeof(level));
+  LoadLevelsSection(repo);
+  if (IsBuiltBeforePlay(repo, level)) {
+    StartLevelBuild(repo, level);
     play_after_build = IsBackgroundCommandRunning(&build);
     return;
   }
-  BootIntoLevel(repo, name);
+  BootIntoLevel(repo, level);
   SaveAndStartGame(repo);
 }
 
