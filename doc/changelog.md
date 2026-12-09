@@ -5,11 +5,14 @@
 ### Added
 
 - change your creator name from **Change name** in the level editor's Share
+- delete a downloaded level, or one of your own, from the launcher's Levels tab
 
 ### Changed
 
 - the launcher's Levels tab only shows a build's or a download's output when it fails
 - the launcher's Levels tab is overhauled
+- the launcher's **Play** builds a level that's out of date, or not built, before starting the game
+- the launcher's **Custom level** setting is now **Level on title screen**
 - sharing custom levels works again, through c1x's own level server: downloading a level needs no sign-in, and the first time you share one you pick your creator name, shown as the author of your levels
 
 ### Fixed
