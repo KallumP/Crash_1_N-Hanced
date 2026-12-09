@@ -25,7 +25,12 @@ const BLACK_WORD = 4;
 function worldWith(words: number[], origin: [number, number, number] = [0, 0, 0], x = 0): CutWorld {
   const vertices = words.flatMap((_, index) => [[x, 0, index * 800], [x + 400, 0, index * 800], [x, 0, index * 800 + 400]])
     .map((at) => ({ at: at as [number, number, number], colour: [100, 100, 100] as Rgb }));
-  const polygons: BuiltPolygon[] = words.map((texinfo, index) => ({ corners: [3 * index, 3 * index + 1, 3 * index + 2], texinfo, page: 0 }));
+  const polygons = words.map((texinfo, index): BuiltPolygon => ({
+    corners: [3 * index, 3 * index + 1, 3 * index + 2],
+    texinfo,
+    page: 0,
+    twoSided: false,
+  }));
   return { name: "k0_4W", origin, header, pages: [PAGE], vertices, polygons };
 }
 const levelOf = (...worlds: CutWorld[]): CutLevel => ({ worlds, texturePages: new Map([[PAGE, page]]), entities: [], solids: [] });
@@ -50,7 +55,7 @@ describe("a cut level as a blender scene", () => {
   const triangleWorld = (corners: Vec3[]): CutWorld => ({
     name: "k0_4W", origin: [0, 0, 0], header, pages: [PAGE],
     vertices: corners.map((at) => ({ at, colour: [100, 100, 100] as Rgb })),
-    polygons: [{ corners: [0, 1, 2], texinfo: ROCK_WORD, page: 0 }],
+    polygons: [{ corners: [0, 1, 2], texinfo: ROCK_WORD, page: 0, twoSided: false }],
   });
   const upOf = ({ corners: [a, b, c] }: { corners: Vec3[] }) => {
     const normal = cross(subtract(b, a), subtract(c, a));

@@ -19,6 +19,7 @@
 ### Fixed
 
 - the launcher uses a smooth font on Fedora and Arch Linux, instead of a blocky pixel one
+- custom levels' end pads show their stone base again
 
 ## 2026-12-07
 

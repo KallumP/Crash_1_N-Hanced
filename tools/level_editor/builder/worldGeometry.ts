@@ -14,6 +14,7 @@ export interface BuiltPolygon {
   corners: [number, number, number];
   texinfo: number;
   page: number;
+  twoSided: boolean; // wgeo's two_sided bit
 }
 
 export interface WorldHeader {
@@ -71,13 +72,20 @@ export function readWorldVertex(data: Buffer): WorldVertex {
 }
 
 // a triangle of vertex indices with a texinfo on a texture page slot, not animated
-export function worldPolygonBytes({ corners: [a, b, c], texinfo, page }: BuiltPolygon): Buffer {
+export function worldPolygonBytes(polygon: BuiltPolygon): Buffer {
+  const { corners: [a, b, c], texinfo, page, twoSided } = polygon;
   const word0 = ((c << 20) | (texinfo << 8) | (page << 5)) >>> 0; // c, tinf, tpag, anim_phase
-  const word1 = ((a << 20) | (b << 8)) >>> 0;                     // a, b, anim_period, anim_mask
+  // a, b, anim_period, anim_mask, two_sided
+  const word1 = ((a << 20) | (b << 8) | Number(twoSided)) >>> 0;
   return new ByteWriter().u32(word0).u32(word1).toBuffer();
 }
 
 export function readWorldPolygon(data: Buffer): BuiltPolygon {
   const [word0, word1] = [data.readUInt32LE(0), data.readUInt32LE(4)];
-  return { corners: [word1 >>> 20, (word1 >>> 8) & 0xfff, word0 >>> 20], texinfo: (word0 >>> 8) & 0xfff, page: (word0 >>> 5) & 7 };
+  return {
+    corners: [word1 >>> 20, (word1 >>> 8) & 0xfff, word0 >>> 20],
+    texinfo: (word0 >>> 8) & 0xfff,
+    page: (word0 >>> 5) & 7,
+    twoSided: Boolean(word1 & 1),
+  };
 }
