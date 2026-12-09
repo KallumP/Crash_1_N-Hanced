@@ -23,11 +23,15 @@
 static ImFont *heading_font; /* 0 to use the body font */
 static ImFont *bold_font;    /* the heading's at the body's size, or 0 */
 
-/* where Windows, Debian and Ubuntu, Fedora, and Arch keep a sans font */
+/* a sans font family on Windows, Debian and Ubuntu, Fedora, Fedora's variable Noto,
+   Arch's Noto, then Fedora's and Arch's DejaVu: a heading is in the same family as
+   the body, in its bold where there is one */
 static const char *BODY_FONTS[] = {
   "C:/Windows/Fonts/segoeui.ttf",
   "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
   "/usr/share/fonts/google-noto/NotoSans-Regular.ttf",
+  "/usr/share/fonts/google-noto-vf/NotoSans[wght].ttf",
+  "/usr/share/fonts/noto/NotoSans-Regular.ttf",
   "/usr/share/fonts/dejavu-sans-fonts/DejaVuSans.ttf",
   "/usr/share/fonts/TTF/DejaVuSans.ttf",
 };
@@ -35,26 +39,34 @@ static const char *HEADING_FONTS[] = {
   "C:/Windows/Fonts/segoeuib.ttf",
   "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
   "/usr/share/fonts/google-noto/NotoSans-Bold.ttf",
+  "/usr/share/fonts/google-noto-vf/NotoSans[wght].ttf",
+  "/usr/share/fonts/noto/NotoSans-Bold.ttf",
   "/usr/share/fonts/dejavu-sans-fonts/DejaVuSans-Bold.ttf",
   "/usr/share/fonts/TTF/DejaVuSans-Bold.ttf",
 };
 
-static ImFont *AddFirstFontThere(const char **paths, int count, float size) {
-  int at;
+static ImFont *AddFont(const char *path, float size) {
+  return ImFontAtlas_AddFontFromFileTTF(igGetIO()->Fonts, path, size, 0, 0);
+}
 
-  at = FirstFileThere(paths, count);
-  if (at < 0) { return 0; }
-  return ImFontAtlas_AddFontFromFileTTF(igGetIO()->Fonts, paths[at], size, 0, 0);
+static const char *HeadingFontFor(int family) {
+  const char *choices[2];
+
+  choices[0] = HEADING_FONTS[family];
+  choices[1] = BODY_FONTS[family];
+  return choices[FirstFileThere(choices, 2) == 0 ? 0 : 1];
 }
 
 /* the system's font, or imgui's own if it's missing; call before the first frame */
 void LoadLauncherFonts(void) {
-  if (!AddFirstFontThere(BODY_FONTS, SDL_arraysize(BODY_FONTS), BODY_FONT_SIZE)) {
-    return; /* the first font is the body's */
-  }
-  heading_font = AddFirstFontThere(HEADING_FONTS, SDL_arraysize(HEADING_FONTS),
-    HEADING_FONT_SIZE);
-  bold_font = AddFirstFontThere(HEADING_FONTS, SDL_arraysize(HEADING_FONTS), BODY_FONT_SIZE);
+  int family;
+  const char *heading;
+
+  family = FirstFileThere(BODY_FONTS, SDL_arraysize(BODY_FONTS));
+  if (family < 0 || !AddFont(BODY_FONTS[family], BODY_FONT_SIZE)) { return; }
+  heading = HeadingFontFor(family);
+  heading_font = AddFont(heading, HEADING_FONT_SIZE);
+  bold_font = AddFont(heading, BODY_FONT_SIZE);
 }
 
 void SetLauncherStyle(void) {
