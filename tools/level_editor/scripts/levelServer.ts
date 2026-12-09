@@ -89,7 +89,8 @@ export async function findOwnLevel(
   folder: string,
   fetchUrl: Fetch = fetch,
 ): Promise<Answer<OwnLevel | null>> {
-  const query = `select=${OWN_LEVEL_COLUMNS}&owner=eq.${account.userId}&folder=eq.${folder}`;
+  const owned = `owner=eq.${account.userId}&folder=eq.${encodeURIComponent(folder)}`;
+  const query = `select=${OWN_LEVEL_COLUMNS}&${owned}`;
   const levels = await askSupabase<OwnLevel[]>(fetchUrl, `/rest/v1/levels?${query}`, {}, account.token);
   if (isProblem(levels)) {
     return levels;
@@ -170,12 +171,15 @@ async function levelsWhere(query: string, fetchUrl: Fetch): Promise<Answer<Onlin
   return rows.map(onlineLevelOf);
 }
 
+// like's wildcards, and its escape, matched as themselves
+const likeText = (text: string) => text.replace(/[\\%_]/g, (wildcard) => `\\${wildcard}`);
+
 function levelListQuery(name: string): string {
   const sort = "order=downloads.desc";
   if (!name) {
     return `${sort}&limit=${TOP_LEVELS}`;
   }
-  return `${sort}&limit=${LEVELS_WITH_NAME}&name=ilike.*${encodeURIComponent(name)}*`;
+  return `${sort}&limit=${LEVELS_WITH_NAME}&name=ilike.*${encodeURIComponent(likeText(name))}*`;
 }
 
 // the most downloaded levels, or those with name in theirs
