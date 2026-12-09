@@ -600,6 +600,21 @@ UTEST(launcher_levels, deleting_a_level_leaves_one_whose_name_starts_the_same) {
   ASSERT_TRUE(IsThere(TEST_DELETE_REPO "/build/levels/gone_too.nsf"));
 }
 
+UTEST(launcher_levels, a_built_level_with_no_source_is_deleted) {
+  MakeFolder(TEST_DELETE_REPO);
+  MakeFolder(TEST_DELETE_REPO "/build");
+  MakeFolder(TEST_DELETE_REPO "/build/levels");
+  MakeEmptyFile(TEST_DELETE_REPO "/build/levels", "sourceless.nsf");
+  ASSERT_TRUE(DeleteCustomLevel(TEST_DELETE_REPO, "sourceless"));
+}
+
+UTEST(launcher_levels, a_source_never_built_is_deleted) {
+  char folder[256];
+
+  MakeSourceIn(TEST_DELETE_REPO, "unbuilt", folder, sizeof(folder));
+  ASSERT_TRUE(DeleteCustomLevel(TEST_DELETE_REPO, "unbuilt"));
+}
+
 UTEST(launcher_levels, a_level_with_no_name_isnt_deleted) {
   MakeLevelToDelete("kept");
   ASSERT_FALSE(DeleteCustomLevel(TEST_DELETE_REPO, ""));
