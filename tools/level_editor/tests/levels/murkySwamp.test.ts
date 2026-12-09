@@ -29,10 +29,8 @@ const hasStreams = ["s0000009"].every((file) => existsSync(join(STREAMS, `${file
 const WATER_Z = -1.2; // WATER_Z in make_murky_swamp.py
 const BANK_FOOT_LEAST = 10; // where the banks' feet come nearest the route, BANK_INNER less its wave in make_murky_swamp.py
 const LOG = [194, 214]; // where the hollow log starts and ends, LOG in make_murky_swamp.py
-// a spot on the island before the open water left for obstacles to cross, and one on the mound after it
-const OPEN_WATER_NEAR_SHORE: Vec3 = [-0.5, 76, 0];
-const OPEN_WATER_FAR_SHORE: Vec3 = [-1.5, 124, 0];
-const OPEN_WATER = [82, 118]; // along the route, clear of both shores' worn edges
+// the open waters left for obstacles to cross, each from and to where along the route, clear of its shores' worn edges
+const OPEN_WATERS = [[82, 118], [313, 382]];
 const ROUTE_HALF_WIDTH = 7;   // the dead stumps in the water either side stand further out
 const LONGEST_JUMP = 2; // metres across, a jump Crash makes with room to spare
 const HIGHEST_JUMP = 1; // metres up, likewise
@@ -42,6 +40,13 @@ const mapTriangles = (...objects: string[]) => mapAt(join(LEVEL, "murky_swamp.ob
 // where the level starts and ends, on its first island and its last: route() in make_murky_swamp.py
 const START: Vec3 = [0, 1, 0];
 const END: Vec3 = [0, 435, 0];
+
+// the stretches between the open waters: a spot on each one's first floor and one on its last
+const STRETCHES: { name: string; from: Vec3; to: Vec3 }[] = [
+  { name: "from the start to the first open water", from: START, to: [-0.5, 76, 0] },
+  { name: "from the first open water to the second", from: [-1.5, 124, 0], to: [-2.5, 306, 0] },
+  { name: "from the second open water to the end", from: [0, 388, 0], to: END },
+];
 
 const key = (point: Vec3) => point.join();
 
@@ -129,27 +134,18 @@ describe("murky swamp", () => {
     expect(Math.max(...along) - Math.min(...along)).toBeGreaterThanOrEqual(420);
   });
 
-  test("the open water's near shore can be reached from the start in jumps Crash makes with room to spare", () => {
+  test.each(STRETCHES)("the stretch $name can be crossed in jumps Crash makes with room to spare", ({ from, to }) => {
     const found = floors();
-    const [start, shore] = [floorUnder(found, START), floorUnder(found, OPEN_WATER_NEAR_SHORE)];
-    expect(start).toBeGreaterThanOrEqual(0);
-    expect(shore).toBeGreaterThanOrEqual(0);
-    expect(reachedInJumps(found, start).has(shore)).toBe(true);
+    const [first, last] = [floorUnder(found, from), floorUnder(found, to)];
+    expect(first).toBeGreaterThanOrEqual(0);
+    expect(last).toBeGreaterThanOrEqual(0);
+    expect(reachedInJumps(found, first).has(last)).toBe(true);
   });
 
-  test("the end can be reached from the open water's far shore in jumps Crash makes with room to spare", () => {
-    const found = floors();
-    const [shore, end] = [floorUnder(found, OPEN_WATER_FAR_SHORE), floorUnder(found, END)];
-    expect(shore).toBeGreaterThanOrEqual(0);
-    expect(end).toBeGreaterThanOrEqual(0);
-    expect(reachedInJumps(found, shore).has(end)).toBe(true);
-  });
-
-  test("no floor stands in the open water left for obstacles to cross", () => {
-    const inTheOpenWater = floors().flat().filter((corners) =>
-      corners.every(([x, y]) => Math.abs(x) < ROUTE_HALF_WIDTH && y > OPEN_WATER[0] && y < OPEN_WATER[1]),
-    );
-    expect(inTheOpenWater.map(placeOf)).toEqual([]);
+  test("no floor stands in the open waters left for obstacles to cross", () => {
+    const isInOpenWater = ([x, y]: Vec3) => Math.abs(x) < ROUTE_HALF_WIDTH && OPEN_WATERS.some(([from, to]) => y > from && y < to);
+    const inOpenWater = floors().flat().filter((corners) => corners.every(isInOpenWater));
+    expect(inOpenWater.map(placeOf)).toEqual([]);
   });
 
   test("the hollow log's floor is 3 to 4.5 m wide and its roof 2.4 to 3.5 m above it, to walk and jump about in", () => {

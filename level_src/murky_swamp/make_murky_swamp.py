@@ -446,11 +446,6 @@ def lerp(a, b, t):
     return a + (b - a) * max(0.0, min(1.0, t))
 
 
-# a straight run of boardwalk planks, cx across, half its width either side
-def boardwalk(y0, y1, cx, half, z):
-    strip([(y, cx - half, cx + half, z) for y in steps(y0, y1, 1.0)], top="wood", side="wood")
-
-
 def stumps(spots, seed):
     for k, (x, y, z) in enumerate(spots):
         floe(x, y, 1.15, z, top="moss", side="bark", sides=9, wobble=0.1, seed=seed + k)
@@ -467,7 +462,6 @@ ISLAND_THREE = lambda y: lerp(2, -1, (y - 62) / 18)
 MOUND_MIDDLE = lambda y: lerp(-2, 1, (y - 120) / 30)
 ISLAND_FOUR = lambda y: lerp(0, 3, (y - 253.4) / 21)
 ISLAND_FIVE = lambda y: lerp(-1, -3, (y - 290.4) / 20)
-ISLAND_SIX = lambda y: lerp(0, 2, (y - 326.4) / 18)
 HIGH_MOUND_MIDDLE = lambda y: lerp(-0.6, 2, (y - 384.4) / 26)
 
 # the hollow log lying in the water midway: where it starts and ends along the
@@ -591,14 +585,7 @@ def route():
     run(253.0, 274.4, lambda y: ISLAND_FOUR(y) - 4.5, lambda y: ISLAND_FOUR(y) + 4.5, 0.0, caps=(WORN, WORN))
     stumps(((2.0, 277.6, 0.2), (-0.2, 280.8, 0.5), (-2.4, 284.0, 0.3), (-0.4, 287.2, 0.6)), seed=40)
     run(289.8, 310.4, lambda y: ISLAND_FIVE(y) - 4, lambda y: ISLAND_FIVE(y) + 4, 0.3, caps=(WORN, WORN))
-    # a log fallen slantwise to the next island
-    strip([(y, lerp(-3, 0, (y - 311.6) / 13.8) - 0.7, lerp(-3, 0, (y - 311.6) / 13.8) + 0.7, 0.4) for y in steps(311.6, 325.4, 1.0)],
-          top="bark", side="bark")
-    run(326.6, 344.4, lambda y: ISLAND_SIX(y) - 4.5, lambda y: ISLAND_SIX(y) + 4.5, 0.4, caps=(WORN, WORN))
-    tussocks(((3.0, 347.4, 0.2), (0.8, 350.6, 0.5), (-1.2, 353.8, 0.3), (0.8, 357.0, 0.6), (2.8, 360.2, 0.4)), seed=60)
-    # a boardwalk zigzagging between the rotten gaps
-    for y0, y1, cx in ((362.8, 369.0, 2.6), (370.2, 376.0, 1.0), (377.2, 383.2, -0.6)):
-        boardwalk(y0, y1, cx, 1.0, 0.9)
+    # open water from here to the high mound, 74 m of it: crossed on obstacles placed in the editor
     run(384.4, 410.4, lambda y: HIGH_MOUND_MIDDLE(y) - 5, lambda y: HIGH_MOUND_MIDDLE(y) + 5,
         lambda y: lerp(0.9, HIGH_MOUND, (y - 390.4) / 10), caps=(WORN, WORN))
     stumps(((2.6, 412.8, 2.1), (0.6, 416.0, 1.6), (2.2, 419.2, 1.1), (0.4, 422.4, 0.6)), seed=70)
@@ -611,13 +598,13 @@ def island_scenery():
     for k, (x, y, z) in enumerate(((-3.0, 4, 0.0), (ISLAND_TWO(40) + 2.6, 40, 0.0), (ISLAND_THREE(70) - 3.0, 70, 0.2),
                                    (MOUND_MIDDLE(142) - 3.2, 142, MOUND), (2.6, 170, LOG_FLOOR), (-2.4, 220, LOG_FLOOR),
                                    (ISLAND_FOUR(264.4) + 2.6, 264.4, 0.0), (ISLAND_FIVE(300.4) - 2.6, 300.4, 0.3),
-                                   (ISLAND_SIX(336.4) + 2.8, 336.4, 0.4), (HIGH_MOUND_MIDDLE(400.4) - 3.2, 400.4, HIGH_MOUND),
+                                   (HIGH_MOUND_MIDDLE(400.4) - 3.2, 400.4, HIGH_MOUND),
                                    (3.6, 432.4, 0.0))):
         cypress(x, y, z, 6.5 + k % 3, 50 + k)
     for k, (x, y, z) in enumerate(((2.6, 7, 0.0), (ISLAND_TWO(34) - 2.4, 34, 0.0), (ISLAND_THREE(76) + 2.8, 76, 0.2),
                                    (MOUND_MIDDLE(146) + 3.0, 146, MOUND), (-2.6, 167, LOG_FLOOR),
                                    (ISLAND_FOUR(258.4) - 2.4, 258.4, 0.0), (ISLAND_FIVE(294.4) + 2.4, 294.4, 0.3),
-                                   (ISLAND_SIX(340.4) - 2.6, 340.4, 0.4), (HIGH_MOUND_MIDDLE(406.4) + 3.0, 406.4, HIGH_MOUND),
+                                   (HIGH_MOUND_MIDDLE(406.4) + 3.0, 406.4, HIGH_MOUND),
                                    (-3.4, 428.4, 0.0))):
         boulder(x, y, z, 0.7, 70 + k)
 
