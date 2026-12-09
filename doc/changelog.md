@@ -8,6 +8,7 @@
 
 ### Changed
 
+- the launcher's Levels tab only shows a build's or a download's output when it fails
 - sharing custom levels works again, through c1x's own level server: downloading a level needs no sign-in, and the first time you share one you pick your creator name, shown as the author of your levels
 
 ## 2026-12-07
