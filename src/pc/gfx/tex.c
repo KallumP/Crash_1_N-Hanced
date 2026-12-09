@@ -266,8 +266,8 @@ static rect2 TextureRegion(texinfo *texinfo, fvec (*uvs)[4]) {
   rect.w = max3(quad.p[0].x,quad.p[1].x,quad.p[2].x)+1;
   rect.h = max3(quad.p[0].y,quad.p[1].y,quad.p[2].y)+1;
   for (i=0;i<4;i++) {
-    (*uvs)[i].x = rect.x+quad.p[i].x;
-    (*uvs)[i].y = rect.y+quad.p[i].y;
+    (*uvs)[i].x = TextureUvOfTexel(rect.x+quad.p[i].x);
+    (*uvs)[i].y = TextureUvOfTexel(rect.y+quad.p[i].y);
   }
   return rect;
 }

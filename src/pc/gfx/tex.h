@@ -32,6 +32,21 @@ static inline uint32_t TextureRegionHash(const texinfo *texinfo) {
   corner = texinfo->color_mode<<12|texinfo->segment<<10|texinfo->offs_x<<5|texinfo->offs_y;
   return (corner ^ (texinfo->uv_idx*0x2F1)) & 0x7FFF;
 }
+/*
+ * a texture's corner uvs were its texels' own corners, so a pixel drawn right
+ * on a polygon's edge was sampled right on the line between the texture's
+ * first texel and the one before it, in the page but outside the texture, and
+ * rounding could give it that one: see-through where nothing is copied yet,
+ * which showed the sky as a thin line along a floor's edge when a pixel's
+ * middle fell on it (4.5 pixels to a unit, as at 1080 lines). a corner's uv is
+ * this far (in texels) into its texel instead, so it always gets its own; the
+ * last corner's texel is a whole one, so it stays in the texture too
+ */
+#define TEX_UV_INSET 0.0625f
+
+static inline float TextureUvOfTexel(int texel) {
+  return texel + TEX_UV_INSET;
+}
 extern int TextureLoadForOutfit(texinfo *texinfo, fvec(*uvs)[4], const crash_outfit *outfit);
 extern void TexturePageChanged(eid_t eid);
 // extern int TexturePageGlobal(tpage *tpage);

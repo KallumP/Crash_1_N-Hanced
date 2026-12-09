@@ -127,3 +127,14 @@ UTEST(tex, a_change_wholly_past_the_atlas_changes_nothing) {
 
   ASSERT_EQ(0u, area.w);
 }
+
+/* how far off a uv worked out across a polygon can be from rounding, in texels: far more than it ever is */
+#define UV_ROUNDING 0.001f
+
+UTEST(tex, a_uv_at_a_textures_first_texel_stays_in_that_texel_when_rounded_down) {
+  ASSERT_EQ(40, (int)(TextureUvOfTexel(40) - UV_ROUNDING));
+}
+
+UTEST(tex, a_uv_at_a_textures_last_texel_stays_in_that_texel_when_rounded_up) {
+  ASSERT_EQ(71, (int)(TextureUvOfTexel(71) + UV_ROUNDING));
+}
