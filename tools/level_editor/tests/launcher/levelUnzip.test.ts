@@ -159,6 +159,18 @@ describe("a zip that can't be unzipped as a level", () => {
     });
   });
 
+  test("unzips to more than the most a level may be", () => {
+    const fewBytes = 10;
+    expect(unzipLevel(root, zipOf(TIDE_RUINS), NOTE, fewBytes)).toEqual({
+      problem: "The level is too big once unzipped.",
+    });
+  });
+
+  test("too big once unzipped, writes nothing", () => {
+    unzipLevel(root, zipOf(TIDE_RUINS), NOTE, 10);
+    expect(readdirSync(root)).toEqual([]);
+  });
+
   test("isn't a zip", () => {
     expect(unzipLevel(root, new Uint8Array([1, 2, 3]), NOTE)).toEqual({
       problem: "The download isn't a zip.",
