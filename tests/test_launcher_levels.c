@@ -576,3 +576,29 @@ UTEST(launcher_levels, deleting_a_level_leaves_one_whose_name_starts_the_same) {
   DeleteCustomLevel(TEST_DELETE_REPO, "gone");
   ASSERT_TRUE(IsThere(TEST_DELETE_REPO "/build/levels/gone_too.nsf"));
 }
+
+#ifndef _WIN32
+/* gone's textures folder can't have its files removed until UnlockTextures */
+static void LockTextures(void) {
+  chmod(TEST_DELETE_REPO "/level_src/gone/textures", 0500);
+}
+
+static void UnlockTextures(void) {
+  chmod(TEST_DELETE_REPO "/level_src/gone/textures", 0700);
+}
+
+UTEST(launcher_levels, a_level_whose_source_cant_all_be_removed_keeps_its_build) {
+  MakeLevelToDelete("gone");
+  LockTextures();
+  DeleteCustomLevel(TEST_DELETE_REPO, "gone");
+  UnlockTextures();
+  ASSERT_TRUE(IsThere(TEST_DELETE_REPO "/build/levels/gone.nsf"));
+}
+
+UTEST(launcher_levels, a_level_whose_source_cant_all_be_removed_isnt_deleted) {
+  MakeLevelToDelete("gone");
+  LockTextures();
+  ASSERT_FALSE(DeleteCustomLevel(TEST_DELETE_REPO, "gone"));
+  UnlockTextures();
+}
+#endif
