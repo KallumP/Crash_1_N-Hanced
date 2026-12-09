@@ -4,7 +4,7 @@ import { errorMessage } from "./errorMessage";
 
 const EMAIL = /^[^@\s]+@[^@\s]+$/;
 const CODE = /^\d{6}$/;
-const NAME_LENGTH = { min: 2, max: 32 }; // as the profiles table checks
+export const NAME_LENGTH = { min: 2, max: 32 }; // as the profiles table checks
 
 export function emailProblem(email: string): string | null {
   if (!EMAIL.test(email.trim())) {

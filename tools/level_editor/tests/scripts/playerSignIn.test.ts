@@ -60,6 +60,26 @@ describe("the player's current sign-in", () => {
     expect(sent).toEqual([]);
   });
 
+  test("is the saved one just over a minute before it runs out", async () => {
+    saveSignIn(repo, SIGN_IN);
+    const { refresh, sent } = standInRefresh();
+    await currentSignIn(repo, SIGN_IN.expires - 61, refresh);
+    expect(sent).toEqual([]);
+  });
+
+  test("is refreshed a minute before it runs out", async () => {
+    saveSignIn(repo, SIGN_IN);
+    const { refresh, sent } = standInRefresh();
+    await currentSignIn(repo, SIGN_IN.expires - 60, refresh);
+    expect(sent).toEqual(["refresh"]);
+  });
+
+  test.each(["token", "refreshToken", "expires", "userId"])("is null when the file has no %s", async (field) => {
+    const { [field as keyof SignIn]: _left, ...rest } = SIGN_IN;
+    writeFileSync(signInFile(), JSON.stringify(rest));
+    expect(await currentSignIn(repo, NOW, standInRefresh().refresh)).toBeNull();
+  });
+
   test("is refreshed, and saved, a minute before it runs out", async () => {
     saveSignIn(repo, SIGN_IN);
     const { refresh, sent } = standInRefresh();

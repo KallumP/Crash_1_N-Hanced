@@ -165,6 +165,7 @@ describe("adding a level's next version", () => {
     await addLevelVersion(ACCOUNT, OWN_LEVEL, TITLE, ZIP, fetchUrl);
     expect(requests[0].url).toBe(storage("user-1/my_level/3.zip"));
     expect(sentHeader(requests[0].init, "Content-Type")).toBe("application/zip");
+    expect(sentHeader(requests[0].init, "x-upsert")).toBe("true");
     expect(requests[0].init?.body).toEqual(ZIP);
   });
 
@@ -282,6 +283,31 @@ describe("fetching an online level", () => {
   test("says when it isn't online", async () => {
     const { fetchUrl } = answering([]);
     expect(await fetchOnlineLevel(7, fetchUrl)).toEqual({ problem: "Level 7 isn't online." });
+  });
+});
+
+const REFUSED = { problem: "boom", status: 500 };
+const refusing = () => answering({ message: "boom" }, 500);
+
+describe("a read the level server refuses", () => {
+  test("is why, for the player's display name", async () => {
+    expect(await displayName(ACCOUNT, refusing().fetchUrl)).toEqual(REFUSED);
+  });
+
+  test("is why, for the player's own level", async () => {
+    expect(await findOwnLevel(ACCOUNT, "my_level", refusing().fetchUrl)).toEqual(REFUSED);
+  });
+
+  test("is why, for an online level", async () => {
+    expect(await fetchOnlineLevel(7, refusing().fetchUrl)).toEqual(REFUSED);
+  });
+
+  test("is why, for levels by id", async () => {
+    expect(await listOnlineLevelsById([7], refusing().fetchUrl)).toEqual(REFUSED);
+  });
+
+  test("is why, for a download's count", async () => {
+    expect(await countDownload(7, refusing().fetchUrl)).toEqual(REFUSED);
   });
 });
 

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { unzipSync } from "fflate";
 import { uploadLevel, type UploadCalls } from "../../scripts/levelUpload";
 import type { Account, NewLevel, OwnLevel } from "../../scripts/levelServer";
 
@@ -60,6 +61,12 @@ describe("uploading a level that isn't online yet", () => {
     const { server, sent } = standInServer(null);
     await uploadLevel(ACCOUNT, root, "my_level", DETAILS, server);
     expect(sent.versions.map((version) => version.level)).toEqual([NEW_LEVEL]);
+  });
+
+  test("sends the level's folder as its zip", async () => {
+    const { server, sent } = standInServer(null);
+    await uploadLevel(ACCOUNT, root, "my_level", DETAILS, server);
+    expect(Object.keys(unzipSync(sent.versions[0].zip))).toEqual(["my_level/my_level.obj"]);
   });
 
   test("is the new level at its first version, said to be new", async () => {
