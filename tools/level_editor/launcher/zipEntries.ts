@@ -14,6 +14,18 @@ export function tryUnzip(zip: Uint8Array): Unzipped | null {
   }
 }
 
+// how big the zip's files are once unzipped, as it says, without unzipping them;
+// null if it isn't a zip
+export function unzippedSize(zip: Uint8Array): number | null {
+  let size = 0;
+  try {
+    unzipSync(zip, { filter: (file) => { size += file.originalSize; return false; } });
+    return size;
+  } catch {
+    return null;
+  }
+}
+
 // the zip's files, by their paths split at each /, without folders or a mac's extras
 export function zippedFiles(unzipped: Unzipped): [string[], Uint8Array][] {
   return Object.entries(unzipped)

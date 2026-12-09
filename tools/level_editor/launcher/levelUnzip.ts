@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { isBootableName } from "../server/settings";
 import type { Answer } from "../scripts/answer";
-import { isPlainName, tryUnzip, zippedFiles } from "./zipEntries";
+import { isPlainName, tryUnzip, unzippedSize, zippedFiles } from "./zipEntries";
 import { foldersOfLevel, readLevelNote, writeLevelNote, type LevelNote } from "./levelNote";
 
 // the one folder all the files are in, or null if they aren't in one
@@ -80,13 +80,20 @@ function removeOtherCopies(root: string, name: string, levelId: number): void {
   }
 }
 
+// a level's zip is at most 50 MB, and its files compress little
+export const LEVEL_UNZIPPED_MAX = 200 * 1024 * 1024;
+
 // unzips zip into level_src/ (root) with note in its folder, replacing any
 // folder downloaded from the same online level; its folder's name
 export function unzipLevel(
   root: string,
   zip: Uint8Array,
   note: LevelNote,
+  unzippedMax = LEVEL_UNZIPPED_MAX,
 ): Answer<{ name: string }> {
+  if ((unzippedSize(zip) ?? 0) > unzippedMax) {
+    return { problem: "The level is too big once unzipped." };
+  }
   const unzippedFiles = tryUnzip(zip);
   if (!unzippedFiles) {
     return { problem: "The download isn't a zip." };
