@@ -183,6 +183,12 @@ describe("adding a level's next version", () => {
     expect(sentJson(requests[1].init)).toMatchObject({ name: "My Level" });
   });
 
+  test("sends only the row's name and version, the server keeping when it changed", async () => {
+    const { fetchUrl, requests } = versioned();
+    await addLevelVersion(ACCOUNT, OWN_LEVEL, TITLE, ZIP, fetchUrl);
+    expect(Object.keys(sentJson(requests[1].init)).sort()).toEqual(["name", "version"]);
+  });
+
   test("is the level at its new version", async () => {
     const { fetchUrl } = versioned();
     expect(await addLevelVersion(ACCOUNT, OWN_LEVEL, TITLE, ZIP, fetchUrl)).toEqual({
