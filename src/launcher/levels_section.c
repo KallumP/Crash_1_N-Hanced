@@ -110,22 +110,31 @@ static void FollowLevelDownload(const char *repo) {
   CheckLevelUpdates(repo);
 }
 
-/* once a build finishes, the levels it made are listed here and for
-   boot_level, and a level that built is the one the title screen's CUSTOM LEVEL starts */
-void UpdateLevelsSection(const char *repo) {
-  FollowLevelUpdates();
-  FollowLevelDownload(repo);
-  if (!UpdateBackgroundCommand(&build)) { return; }
-  LoadLevelsSection(repo);
-  ListSettingsLevels(repo);
-  if (build.exit_code == 0) { BootIntoLevel(repo, last_built_level); }
-  if (build.exit_code == 0 && play_after_build) { SaveAndStartGame(repo); }
-  if (build.exit_code != 0 && play_after_build) {
+static void FinishPlayAfterBuild(const char *repo) {
+  if (build.exit_code == 0) {
+    SaveAndStartGame(repo);
+  } else {
     SDL_snprintf(play_build_problem, sizeof(play_build_problem),
       "%s didn't build, so the game wasn't started: the Levels tab says why.",
       last_built_level);
   }
   play_after_build = 0;
+}
+
+/* once a build finishes, the levels it made are listed here and for boot_level,
+   a level that built goes on the title screen, and Play's build first ends here */
+static void FollowLevelBuild(const char *repo) {
+  if (!UpdateBackgroundCommand(&build)) { return; }
+  LoadLevelsSection(repo);
+  ListSettingsLevels(repo);
+  if (build.exit_code == 0) { BootIntoLevel(repo, last_built_level); }
+  if (play_after_build) { FinishPlayAfterBuild(repo); }
+}
+
+void UpdateLevelsSection(const char *repo) {
+  FollowLevelUpdates();
+  FollowLevelDownload(repo);
+  FollowLevelBuild(repo);
 }
 
 /* whether the level called name is built first, as it isn't built or is out of date */
