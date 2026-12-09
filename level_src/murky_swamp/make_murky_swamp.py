@@ -737,8 +737,8 @@ def slick_algae(image, rng):
     draw = ImageDraw.Draw(image)
     for _ in range(40):
         x = rng.randrange(128)
-        draw.line((x, 0, x + rng.randint(-3, 3), 127), fill=(rng.randint(40, 60), rng.randint(120, 150), rng.randint(105, 130)))
-    specks(image, rng, 30, (30, 75, 70), (2, 5))
+        draw.line((x, 0, x + rng.randint(-3, 3), 127), fill=(rng.randint(34, 50), rng.randint(72, 92), rng.randint(28, 40)))
+    specks(image, rng, 30, (24, 44, 22), (2, 5))
     image.paste(image.filter(ImageFilter.SMOOTH), (0, 0))
 
 def heartwood_fibres(image, rng):
@@ -779,7 +779,7 @@ MATERIALS = {
     "grass": ((70, 100, 45), 14, moss_clumps),
     "water": ((55, 68, 42), 8, swamp_water),
     "bark": ((80, 65, 50), 12, bark_lines),
-    "slick": ((35, 100, 90), 10, slick_algae),
+    "slick": ((38, 62, 30), 10, slick_algae),
     "heartwood": ((120, 82, 48), 12, heartwood_fibres),
     "cypress": ((55, 85, 40), 12, cypress_needles),
     "hanging_moss": ((130, 150, 110), 10, moss_strands),
