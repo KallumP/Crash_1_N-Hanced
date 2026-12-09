@@ -80,14 +80,34 @@ void SaveAndStartGame(const char *repo) {
   }
 }
 
+/* the level on the title screen is built first if it isn't built or is out of date */
+static void Play(const char *repo) {
+  const char *level;
+
+  level = ChosenCustomLevel();
+  if (level[0]) {
+    PlayLevel(repo, level);
+  } else {
+    SaveAndStartGame(repo);
+  }
+}
+
+static void DrawBuildingNote(void) {
+  if (IsPlayingAfterBuild()) {
+    igText("The level on the title screen is being built: the game starts once it's done.");
+  } else {
+    igText("A custom level is being built, you can play when it's done.");
+  }
+}
+
 /* Play waits while a level builds, as the game would start without it */
 static void DrawPlayButton(const char *repo) {
   int building = IsLevelBuilding();
 
   igBeginDisabled(building);
-  if (DrawBigButton("Play")) { SaveAndStartGame(repo); }
+  if (DrawBigButton("Play")) { Play(repo); }
   igEndDisabled();
-  if (building) { igText("A custom level is being built, you can play when it's done."); }
+  if (building) { DrawBuildingNote(); }
   if (play_problem[0]) { igTextColored(PROBLEM_COLOUR, "%s", play_problem); }
 }
 
