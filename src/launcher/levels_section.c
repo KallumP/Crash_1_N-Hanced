@@ -199,7 +199,7 @@ static void DrawLevelName(int index) {
   if (SDL_strcmp(levels.names[index], ChosenCustomLevel()) == 0) { DrawCustomLevelTag(); }
 }
 
-static void DrawLevelRow(const char *repo, int index, int can_build) {
+static void DrawLevelRow(const char *repo, int index, int can_build, int has_updates) {
   int level_id;
 
   level_id = UpdatableLevelId(&updates, levels.names[index]);
@@ -212,25 +212,38 @@ static void DrawLevelRow(const char *repo, int index, int can_build) {
   DrawPlayButton(repo, index);
   igTableNextColumn();
   DrawBuildButton(repo, index, can_build);
-  igTableNextColumn();
+  if (has_updates) { igTableNextColumn(); }
   if (level_id) { DrawUpdateButton(repo, index, level_id); }
   igPopID();
 }
 
-static void DrawLevelTable(const char *repo, int can_build) {
+static int HasAnyUpdate(void) {
   int i;
 
-  if (!BeginLevelList("custom_levels", 5)) { return; }
+  for (i = 0; i < levels.count; i++) {
+    if (UpdatableLevelId(&updates, levels.names[i])) { return 1; }
+  }
+  return 0;
+}
+
+/* the Update column is only there when a level has an update */
+static void DrawLevelTable(const char *repo, int can_build) {
+  int has_updates, i;
+
+  has_updates = HasAnyUpdate();
+  if (!BeginLevelList("custom_levels", has_updates ? 5 : 4)) { return; }
   igTableSetupColumn("name", ImGuiTableColumnFlags_WidthStretch, 0, 0);
   igTableSetupColumn("status", ImGuiTableColumnFlags_WidthFixed, STATUS_WIDTH, 0);
   igTableSetupColumn("play", ImGuiTableColumnFlags_WidthFixed, PLAY_WIDTH, 0);
   igTableSetupColumn("build", ImGuiTableColumnFlags_WidthFixed, BUTTON_WIDTH, 0);
-  igTableSetupColumn("update", ImGuiTableColumnFlags_WidthFixed, BUTTON_WIDTH, 0);
+  if (has_updates) {
+    igTableSetupColumn("update", ImGuiTableColumnFlags_WidthFixed, BUTTON_WIDTH, 0);
+  }
   for (i = 0; i < levels.count; i++) {
     if (StartsLevelKind(&levels, i)) {
       DrawLevelListGroup(LevelKindTitle(levels.kinds[i]));
     }
-    DrawLevelRow(repo, i, can_build);
+    DrawLevelRow(repo, i, can_build, has_updates);
   }
   EndLevelList();
 }
