@@ -162,8 +162,8 @@ static void DrawPlayButton(const char *repo, int index) {
     SaveAndStartGame(repo);
   }
   igEndDisabled();
-  DrawTooltip("Make this the Custom level and start the game: choose CUSTOM LEVEL "
-    "on the title screen to play it.");
+  DrawTooltip("Put this level on the title screen and start the game: choose "
+    "CUSTOM LEVEL there to play it.");
 }
 
 static void DrawBuildButton(const char *repo, int index, int can_build) {
@@ -187,8 +187,8 @@ static void DrawUpdateButton(const char *repo, int index, int level_id) {
 
 static void DrawCustomLevelTag(void) {
   igSameLine(0, -1);
-  DrawBadge("Custom level", CUSTOM_LEVEL_COLOUR, "CUSTOM LEVEL on the game's title screen "
-    "starts this level. Choose another in Settings, or build one.");
+  DrawBadge("On title screen", CUSTOM_LEVEL_COLOUR, "CUSTOM LEVEL on the game's title "
+    "screen starts this level. Play or build another to put it there instead.");
 }
 
 /* its title, with its folder's name after it when another level has the same
@@ -316,7 +316,7 @@ static void DrawYourLevelsIntro(const char *repo) {
   igTableNextRow(0, 0);
   igTableNextColumn();
   igTextWrapped("Levels to play from CUSTOM LEVEL on the game's title screen. "
-    "Build a level to make it the Custom level.");
+    "Playing or building one puts it there.");
   igTableNextColumn();
   DrawCheckAgainButton(repo);
   igSameLine(0, -1);
