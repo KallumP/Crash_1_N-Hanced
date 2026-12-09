@@ -27,7 +27,7 @@ type Refusals = Partial<Record<keyof UploadCalls, { problem: string }>>;
 function standInServer(own: OwnLevel | null, answers: Refusals = {}) {
   const sent = {
     newLevels: [] as NewLevel[],
-    versions: [] as { level: OwnLevel; zip: Uint8Array }[],
+    versions: [] as { level: OwnLevel; title: string; zip: Uint8Array }[],
     accounts: [] as Account[],
   };
   const server: UploadCalls = {
@@ -40,9 +40,9 @@ function standInServer(own: OwnLevel | null, answers: Refusals = {}) {
       sent.newLevels.push(level);
       return answers.addLevel ?? NEW_LEVEL;
     },
-    addLevelVersion: async (account, level, zip) => {
+    addLevelVersion: async (account, level, title, zip) => {
       sent.accounts.push(account);
-      sent.versions.push({ level, zip });
+      sent.versions.push({ level, title, zip });
       return answers.addLevelVersion ?? versionAfter(level);
     },
   };
@@ -88,6 +88,12 @@ describe("uploading a level that's already online", () => {
     const { server, sent } = standInServer(ONLINE);
     await uploadLevel(ACCOUNT, root, "my_level", DETAILS, server);
     expect(sent.versions.map((version) => version.level)).toEqual([ONLINE]);
+  });
+
+  test("sends its title with its next version", async () => {
+    const { server, sent } = standInServer(ONLINE);
+    await uploadLevel(ACCOUNT, root, "my_level", DETAILS, server);
+    expect(sent.versions.map((version) => version.title)).toEqual(["My Level"]);
   });
 
   test("is the level at its next version, not said to be new", async () => {

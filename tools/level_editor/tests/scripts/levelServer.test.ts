@@ -38,6 +38,7 @@ const rest = (path: string) => `${SUPABASE.url}/rest/v1/${path}`;
 const storage = (path: string) => `${SUPABASE.url}/storage/v1/object/levels/${path}`;
 const ZIP = new Uint8Array([4, 5, 6]);
 const OWN_LEVEL = { id: 7, folder: "my_level", version: 2 };
+const TITLE = "My Level";
 
 describe("the player's display name", () => {
   test("is asked for by their user id, signed in", async () => {
@@ -146,7 +147,7 @@ describe("adding a level's next version", () => {
 
   test("uploads its zip as the next version", async () => {
     const { fetchUrl, requests } = versioned();
-    await addLevelVersion(ACCOUNT, OWN_LEVEL, ZIP, fetchUrl);
+    await addLevelVersion(ACCOUNT, OWN_LEVEL, TITLE, ZIP, fetchUrl);
     expect(requests[0].url).toBe(storage("user-1/my_level/3.zip"));
     expect(sentHeader(requests[0].init, "Content-Type")).toBe("application/zip");
     expect(requests[0].init?.body).toEqual(ZIP);
@@ -154,15 +155,21 @@ describe("adding a level's next version", () => {
 
   test("then raises its row's version", async () => {
     const { fetchUrl, requests } = versioned();
-    await addLevelVersion(ACCOUNT, OWN_LEVEL, ZIP, fetchUrl);
+    await addLevelVersion(ACCOUNT, OWN_LEVEL, TITLE, ZIP, fetchUrl);
     expect(requests[1].url).toBe(rest("levels?id=eq.7"));
     expect(requests[1].init?.method).toBe("PATCH");
     expect(sentJson(requests[1].init)).toMatchObject({ version: 3 });
   });
 
+  test("names its row with the level's title", async () => {
+    const { fetchUrl, requests } = versioned();
+    await addLevelVersion(ACCOUNT, OWN_LEVEL, TITLE, ZIP, fetchUrl);
+    expect(sentJson(requests[1].init)).toMatchObject({ name: "My Level" });
+  });
+
   test("is the level at its new version", async () => {
     const { fetchUrl } = versioned();
-    expect(await addLevelVersion(ACCOUNT, OWN_LEVEL, ZIP, fetchUrl)).toEqual({
+    expect(await addLevelVersion(ACCOUNT, OWN_LEVEL, TITLE, ZIP, fetchUrl)).toEqual({
       ...OWN_LEVEL,
       version: 3,
     });
@@ -170,7 +177,7 @@ describe("adding a level's next version", () => {
 
   test("leaves the version when the zip's refused", async () => {
     const { fetchUrl, requests } = answering({ message: "Payload too large" }, 413);
-    expect(await addLevelVersion(ACCOUNT, OWN_LEVEL, ZIP, fetchUrl)).toEqual({
+    expect(await addLevelVersion(ACCOUNT, OWN_LEVEL, TITLE, ZIP, fetchUrl)).toEqual({
       problem: "Payload too large",
       status: 413,
     });
