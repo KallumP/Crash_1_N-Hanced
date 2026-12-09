@@ -768,7 +768,6 @@ static void SwFillWorldPrimitive(
     prim->uvs[i] = uvs[i];
   }
   prim->texid = texid;
-  prim->type = 1;
 }
 
 /*
@@ -787,6 +786,7 @@ static void SwLinkWorldPrimitive(
   if (z_idx < *min_z_idx) { *min_z_idx = z_idx; }
   else { z_idx = *min_z_idx; }
   prim->next = ((poly3i**)ot)[z_idx];
+  prim->type = 1; /* kept in next's low bits, so set after it */
   ((poly3i**)ot)[z_idx] = prim;
 }
 
