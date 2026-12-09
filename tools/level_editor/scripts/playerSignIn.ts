@@ -48,6 +48,8 @@ function savedSignIn(repo: string): SignIn | null {
 // the clock, as a sign-in's expiry is: seconds since 1970
 export const nowInSeconds = () => Date.now() / 1000;
 
+const isStillFresh = (signIn: SignIn, now: number) => signIn.expires - REFRESH_EARLY_SECONDS > now;
+
 type Refresh = (refreshToken: string) => Promise<Answer<SignIn>>;
 
 // the player's sign-in at now, refreshed if its token has run out; null if they
@@ -58,7 +60,7 @@ export async function currentSignIn(
   refresh: Refresh = refreshSignIn,
 ): Promise<Answer<SignIn | null>> {
   const saved = savedSignIn(repo);
-  if (!saved || saved.expires - REFRESH_EARLY_SECONDS > now) {
+  if (!saved || isStillFresh(saved, now)) {
     return saved;
   }
   const refreshed = await refresh(saved.refreshToken);

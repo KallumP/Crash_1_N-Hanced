@@ -68,9 +68,10 @@ revoke execute on function public.count_download(bigint) from public;
 grant execute on function public.count_download(bigint) to anon, authenticated;
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('levels', 'levels', true, 52428800, array['application/zip']);
+values ('levels', 'levels', true, 52428800, array['application/zip']); -- 50 MB a zip
 
--- uploads replace a zip that's there (a retried upload), which needs all three
+-- uploads replace a zip that's there (a retried upload), which needs reading,
+-- uploading and replacing
 create policy "a user reads their own level files" on storage.objects
   for select to authenticated using (
     bucket_id = 'levels' and (storage.foldername(name))[1] = (select auth.uid())::text

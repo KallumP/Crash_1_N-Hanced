@@ -61,8 +61,14 @@ export function useOnlineAccount() {
   };
 
   const sendCode = async () => {
-    const send = (typed: string) => submitSignInCode(email.trim(), typed);
-    await runStep(async () => await trySendCode(code, send) ?? attempt(loadAccount));
+    const send = (cleanCode: string) => submitSignInCode(email.trim(), cleanCode);
+    await runStep(async () => {
+      const problem = await trySendCode(code, send);
+      if (problem) {
+        return problem;
+      }
+      return attempt(loadAccount);
+    });
   };
 
   const sendCreatorName = async () => {
