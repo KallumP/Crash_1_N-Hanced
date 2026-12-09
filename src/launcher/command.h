@@ -15,6 +15,8 @@ extern int StartBackgroundCommand(background_command *c, const char *folder,
 extern int IsBackgroundCommandRunning(const background_command *c);
 extern int UpdateBackgroundCommand(background_command *c);
 extern void StopBackgroundCommand(background_command *c);
+/* whether it has finished with a nonzero exit code */
+extern int DidBackgroundCommandFail(const background_command *c);
 
 /* what a tools command (tools.h) that couldn't be made says: the only reason is a
    quote in the project folder's path */
