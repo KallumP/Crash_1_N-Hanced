@@ -120,9 +120,11 @@ static const char *const LEVEL_KIND_TITLES[] = {
   "Your own",
 };
 
+/* 0 is the id of a level that wasn't downloaded, so it finds none */
 int FindDownloadedLevel(const custom_levels *levels, int id) {
   int i;
 
+  if (id <= 0) { return -1; }
   for (i = 0; i < levels->count; i++) {
     if (levels->online_ids[i] == id) { return i; }
   }
