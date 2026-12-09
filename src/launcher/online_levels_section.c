@@ -19,6 +19,7 @@
 #define AUTHOR_WIDTH 140.0f
 #define SEARCH_WIDTH 200.0f
 #define COMMAND_MAX (PATH_MAX_LEN + 64)
+#define DOWNLOADING "Downloading..."
 
 static background_command level_list;
 static online_levels found;
@@ -60,6 +61,11 @@ void StopOnlineLevelsSection(void) {
   StopBackgroundCommand(&level_list);
 }
 
+/* wide enough to say it's downloading */
+static float DownloadButtonWidth(void) {
+  return SDL_max(BUTTON_WIDTH, ButtonWidth(DOWNLOADING));
+}
+
 static void DrawOnlineLevelRow(const char *repo, int index, int can_download) {
   BeginLevelListRow();
   igText("%s", found.names[index]);
@@ -68,7 +74,8 @@ static void DrawOnlineLevelRow(const char *repo, int index, int can_download) {
   igTableNextColumn();
   igPushID_Int(index);
   igBeginDisabled(!can_download);
-  if (igButton("Download", (ImVec2){BUTTON_WIDTH, 0})) {
+  if (igButton(IsDownloadingLevel(found.ids[index]) ? DOWNLOADING : "Download",
+    (ImVec2){DownloadButtonWidth(), 0})) {
     StartLevelDownload(repo, found.ids[index], found.names[index]);
   }
   igEndDisabled();
@@ -96,7 +103,7 @@ static void DrawOnlineLevelTable(const char *repo) {
   if (!BeginLevelList("online_levels", 3)) { return; }
   igTableSetupColumn("name", ImGuiTableColumnFlags_WidthStretch, 0, 0);
   igTableSetupColumn("author", ImGuiTableColumnFlags_WidthFixed, AUTHOR_WIDTH, 0);
-  igTableSetupColumn("download", ImGuiTableColumnFlags_WidthFixed, BUTTON_WIDTH, 0);
+  igTableSetupColumn("download", ImGuiTableColumnFlags_WidthFixed, DownloadButtonWidth(), 0);
   DrawListedLevelsTitle();
   for (i = 0; i < found.count; i++) { DrawOnlineLevelRow(repo, i, can_download); }
   EndLevelList();

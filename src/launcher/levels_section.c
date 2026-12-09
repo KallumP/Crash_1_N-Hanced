@@ -110,11 +110,20 @@ static int NeedsBuilding(int index) {
   return !levels.built[index] || levels.out_of_date[index];
 }
 
-static void DrawStatus(int index) {
+static int IsBuilding(int index) {
+  return IsBackgroundCommandRunning(&build) && SDL_strcmp(building, levels.names[index]) == 0;
+}
+
+/* whether it's built, or what's being done to it */
+static void DrawStatus(int index, int level_id) {
   const char *status;
 
   status = CustomLevelStatus(&levels, index);
-  if (!levels.built[index]) {
+  if (IsBuilding(index)) {
+    igText("building...");
+  } else if (level_id && IsDownloadingLevel(level_id)) {
+    igText("updating...");
+  } else if (!levels.built[index]) {
     igTextDisabled("%s", status);
   } else {
     igTextColored(levels.out_of_date[index] ? OUT_OF_DATE_COLOUR : BUILT_COLOUR, "%s", status);
@@ -166,7 +175,7 @@ static void DrawLevelRow(const char *repo, int index, int can_build) {
   BeginLevelListRow();
   DrawLevelName(index);
   igTableNextColumn();
-  DrawStatus(index);
+  DrawStatus(index, level_id);
   igTableNextColumn();
   igPushID_Int(index);
   DrawBuildButton(repo, index, can_build);
@@ -201,16 +210,24 @@ static void DrawOpenLevelsFolderButton(const char *repo) {
   SDL_OpenURL(url);
 }
 
-/* how the last build went, in a line */
-void DrawLevelBuildStatus(void) {
+/* how the last build went, once it's finished, in a line */
+static void DrawLevelBuildResult(void) {
   if (problem[0]) {
     igTextColored(PROBLEM_COLOUR, "%s", problem);
   } else if (IsBackgroundCommandRunning(&build)) {
-    igText("Building %s...", building);
+    return;
   } else if (build.output[0] && build.exit_code != 0) {
     igTextColored(PROBLEM_COLOUR, "%s didn't build; the Levels tab's output says why.", building);
   } else if (build.output[0]) {
     igText("Built %s, and set it as the boot level.", building);
+  }
+}
+
+void DrawLevelBuildStatus(void) {
+  if (IsBackgroundCommandRunning(&build)) {
+    igText("Building %s...", building);
+  } else {
+    DrawLevelBuildResult();
   }
 }
 
@@ -246,7 +263,7 @@ void DrawLevelsSection(const char *repo) {
   igSameLine(0, -1);
   DrawOpenLevelsFolderButton(repo);
   igSpacing();
-  DrawLevelBuildStatus();
+  DrawLevelBuildResult();
   if (DidBackgroundCommandFail(&build)) { DrawCommandOutput("build_output", &build); }
   DrawLevelDownloadStatus();
   igSpacing();

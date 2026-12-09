@@ -15,10 +15,15 @@
 
 static background_command level_download;
 static char download_name[ONLINE_LEVEL_TEXT_MAX];
+static int download_id;
 static char problem[DOWNLOAD_COMMAND_MAX + 32]; /* why it couldn't start, or "" */
 
 int IsLevelDownloading(void) {
   return IsBackgroundCommandRunning(&level_download);
+}
+
+int IsDownloadingLevel(int id) {
+  return IsLevelDownloading() && download_id == id;
 }
 
 void StartLevelDownload(const char *repo, int id, const char *name) {
@@ -29,6 +34,7 @@ void StartLevelDownload(const char *repo, int id, const char *name) {
   if (!StartToolsCommand(&level_download, repo, has_command, command, problem,
     sizeof(problem))) { return; }
   SDL_strlcpy(download_name, name, sizeof(download_name));
+  download_id = id;
 }
 
 int UpdateLevelDownload(void) {
@@ -52,10 +58,8 @@ static void DrawDownloadProblem(void) {
 
 void DrawLevelDownloadStatus(void) {
   if (problem[0]) { igTextColored(PROBLEM_COLOUR, "%s", problem); }
-  if (!level_download.output[0]) { return; }
-  if (IsLevelDownloading()) {
-    igText("Downloading %s...", download_name);
-  } else if (DidBackgroundCommandFail(&level_download)) {
+  if (!level_download.output[0] || IsLevelDownloading()) { return; }
+  if (DidBackgroundCommandFail(&level_download)) {
     DrawDownloadProblem();
     DrawCommandOutput("download_output", &level_download);
   } else {
