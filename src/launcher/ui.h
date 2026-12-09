@@ -23,6 +23,10 @@ extern int DrawToggle(const char *label, int on, const char *tooltip);
 extern void DrawGroupTitle(const char *title);
 extern void EndFieldRows(void);
 extern void DrawCommandOutput(const char *id, const background_command *c);
+extern int BeginLevelList(const char *id, int columns);
+extern void DrawLevelListGroup(const char *title);
+extern void BeginLevelListRow(void);
+extern void EndLevelList(void);
 
 /* a box the player types into, with a button beside it */
 typedef struct {

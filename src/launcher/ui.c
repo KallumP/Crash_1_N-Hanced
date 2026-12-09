@@ -15,6 +15,7 @@
 #define FIELD_GROUP_GAP 6.0f /* space above a group's title */
 #define OUTPUT_HEIGHT 160
 #define BIG_BUTTON_SIZE ((ImVec2){240, 48})
+#define LEVEL_LIST_CELL_PADDING ((ImVec2){10, 5})
 
 static ImFont *heading_font; /* 0 to use the body font */
 
@@ -219,4 +220,36 @@ int DrawTypedField(const typed_field *field, char *text, size_t size) {
   DrawTooltip(field->button_tooltip);
   igEndDisabled();
   return clicked && (!field->needs_text || text[0]);
+}
+
+/* a striped list of levels, a row each, under group titles; returns 0 if there's
+   nothing to draw, else end it with EndLevelList */
+int BeginLevelList(const char *id, int columns) {
+  ImGuiTableFlags flags;
+
+  flags = ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerH;
+  igPushStyleVar_Vec2(ImGuiStyleVar_CellPadding, LEVEL_LIST_CELL_PADDING);
+  if (igBeginTable(id, columns, flags, (ImVec2){0, 0}, 0)) { return 1; }
+  igPopStyleVar(1);
+  return 0;
+}
+
+/* a shaded row titling the level rows under it */
+void DrawLevelListGroup(const char *title) {
+  igTableNextRow(0, 0);
+  igTableSetBgColor(ImGuiTableBgTarget_RowBg0, igGetColorU32_Col(ImGuiCol_TableHeaderBg, 1.0f), -1);
+  igTableNextColumn();
+  igText("%s", title);
+}
+
+/* a level's row, its first cell next, its text lined up with its buttons */
+void BeginLevelListRow(void) {
+  igTableNextRow(0, 0);
+  igTableNextColumn();
+  igAlignTextToFramePadding();
+}
+
+void EndLevelList(void) {
+  igEndTable();
+  igPopStyleVar(1);
 }
