@@ -881,13 +881,13 @@ export function makeMap(level: Level, text: string, options: MapOptions = {}): L
   const map = fitMap(text, scale, turn, route);
   const { fitted, spans } = map;
   const spawn = objects.find((object) => object.kind === "spawn");
-  const end = objects.find((object) => object.kind === "end");
+  const ends = objects.filter((object) => object.kind === "end");
   const boxes = objects.filter((object) => object.kind === "box");
   const enemies = objects.filter((object) => object.kind === "enemy");
   const obstacles = objects.filter((object) => object.kind === "obstacle");
   const stones = obstacles.filter((obstacle) => obstacle.obstacle === "rolling_stone");
   const donorLevels = objectDonorLevels([...enemies, ...obstacles], readOtherLevel);
-  const entityCount = Number(end !== undefined) + boxCount(boxes) + enemies.reduce((sum, enemy) => sum + entitiesFor(enemy), 0)
+  const entityCount = ends.length + boxCount(boxes) + enemies.reduce((sum, enemy) => sum + entitiesFor(enemy), 0)
     + obstacles.reduce((sum, obstacle) => sum + entitiesForObstacle(obstacle), 0);
   const placer = new ObjectPlacer(map, templates, scale, turn, entityCount);
   const track = stones.length ? withLongerSkirts(stoneTrack(level), STONE_TRACK_LIFT) : null;
@@ -938,11 +938,12 @@ export function makeMap(level: Level, text: string, options: MapOptions = {}): L
   stones.forEach((stone) => placer.placeStone(stone, track!));
   enemies.filter(hasPath).forEach((enemy) => placer.placeOnPath(enemy, enemyExample(enemy.enemy!)));
   let withBase = track ? withStoneTracks(textured, stones, track, placer, zoneWorlds, template) : textured;
-  if (end) {
+  for (const end of ends) {
     const position = placer.positionOf(end);
     const pad = placer.placeWarpPad(position);
     const padBase = warpPadBase(level);
-    withBase = addMapPiece(withBase, padBase, pad.at, template, meshesInZone(zoneWorlds, pad.zone), "the warp pad's base");
+    const padMeshes = meshesInZone(zoneWorlds, pad.zone);
+    withBase = addMapPiece(withBase, padBase, pad.at, template, padMeshes, "the warp pad's base");
     addWarpPadFloor(cells, padBase, position, fitted.size);
   }
 
