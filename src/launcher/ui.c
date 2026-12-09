@@ -268,11 +268,31 @@ void DrawLevelListNote(const char *text) {
   igPopClipRect();
 }
 
+static int is_row_hovered; /* whether the mouse is over the level row begun last */
+
+/* whether the mouse is over the row whose first cell the cursor is at */
+static int IsMouseOverRow(void) {
+  ImVec2 at, window;
+  float top, bottom;
+
+  igGetCursorScreenPos(&at);
+  igGetWindowPos(&window);
+  top = at.y - LEVEL_LIST_CELL_PADDING.y;
+  bottom = at.y + igGetFrameHeight() + LEVEL_LIST_CELL_PADDING.y;
+  return igIsWindowHovered(0) && igIsMouseHoveringRect((ImVec2){window.x, top},
+    (ImVec2){window.x + igGetWindowWidth(), bottom}, true);
+}
+
 /* a level's row, its first cell next, its text lined up with its buttons */
 void BeginLevelListRow(void) {
   igTableNextRow(0, 0);
   igTableNextColumn();
+  is_row_hovered = IsMouseOverRow();
   igAlignTextToFramePadding();
+}
+
+int IsLevelListRowHovered(void) {
+  return is_row_hovered;
 }
 
 void EndLevelList(void) {

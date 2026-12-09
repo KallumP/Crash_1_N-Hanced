@@ -25,6 +25,7 @@ extern void DrawCommandOutput(const char *id, const background_command *c);
 extern int BeginLevelList(const char *id, int columns);
 extern void DrawLevelListGroup(const char *title);
 extern void BeginLevelListRow(void);
+extern int IsLevelListRowHovered(void);
 extern void DrawLevelListNote(const char *text);
 extern void EndLevelList(void);
 

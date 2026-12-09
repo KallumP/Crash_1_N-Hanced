@@ -208,19 +208,21 @@ static void DrawLevelName(int index) {
   if (SDL_strcmp(levels.names[index], ChosenCustomLevel()) == 0) { DrawCustomLevelTag(); }
 }
 
+/* Play and Rebuild show on the row under the mouse; Update always shows */
 static void DrawLevelRow(const char *repo, int index, int can_build, int has_updates) {
-  int level_id;
+  int level_id, is_hovered;
 
   level_id = UpdatableLevelId(&updates, levels.names[index]);
   BeginLevelListRow();
+  is_hovered = IsLevelListRowHovered();
   DrawLevelName(index);
   igTableNextColumn();
   DrawStatus(index, level_id);
   igTableNextColumn();
   igPushID_Int(index);
-  DrawPlayButton(repo, index);
+  if (is_hovered) { DrawPlayButton(repo, index); }
   igTableNextColumn();
-  DrawBuildButton(repo, index, can_build);
+  if (is_hovered) { DrawBuildButton(repo, index, can_build); }
   if (has_updates) { igTableNextColumn(); }
   if (level_id) { DrawUpdateButton(repo, index, level_id); }
   igPopID();
