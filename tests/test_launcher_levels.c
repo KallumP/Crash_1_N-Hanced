@@ -560,3 +560,19 @@ UTEST(launcher_levels, deleting_a_level_leaves_the_others) {
   ASSERT_TRUE(IsThere(TEST_DELETE_REPO "/level_src/kept/textures/floor.png"));
   ASSERT_TRUE(IsThere(TEST_DELETE_REPO "/build/levels/kept.nsf"));
 }
+
+UTEST(launcher_levels, deleting_a_level_removes_its_song_and_its_volume) {
+  MakeLevelToDelete("gone");
+  MakeEmptyFile(TEST_DELETE_REPO "/build/levels", "gone.ogg");
+  MakeEmptyFile(TEST_DELETE_REPO "/build/levels", "gone.volume");
+  DeleteCustomLevel(TEST_DELETE_REPO, "gone");
+  ASSERT_FALSE(IsThere(TEST_DELETE_REPO "/build/levels/gone.ogg"));
+  ASSERT_FALSE(IsThere(TEST_DELETE_REPO "/build/levels/gone.volume"));
+}
+
+UTEST(launcher_levels, deleting_a_level_leaves_one_whose_name_starts_the_same) {
+  MakeLevelToDelete("gone");
+  MakeLevelToDelete("gone_too");
+  DeleteCustomLevel(TEST_DELETE_REPO, "gone");
+  ASSERT_TRUE(IsThere(TEST_DELETE_REPO "/build/levels/gone_too.nsf"));
+}
