@@ -156,6 +156,8 @@ static int IncludedRank(const char *included, const char *name) {
   return NOT_INCLUDED;
 }
 
+/* levelNote.ts writes the note, and a test checks the two are the same */
+#define LEVEL_NOTE ".online_level.json"
 #define LEVEL_NOTE_ID_KEY "\"levelId\":"
 
 /* whether the level source called name was downloaded: its .online_level.json
@@ -165,7 +167,7 @@ static int WasDownloaded(const char *repo, const char *name) {
   char *note;
   int downloaded;
 
-  SDL_snprintf(file, sizeof(file), "level_src/%s/.online_level.json", name);
+  SDL_snprintf(file, sizeof(file), "level_src/%s/" LEVEL_NOTE, name);
   JoinPath(path, sizeof(path), repo, file);
   note = ReadWholeFileOrEmpty(path);
   downloaded = SDL_strstr(note, LEVEL_NOTE_ID_KEY) != 0;

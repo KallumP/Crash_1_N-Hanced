@@ -2,7 +2,8 @@
 import { readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const LEVEL_NOTE = ".online_level.json";
+// levels.c reads the same file, and a test checks the two are the same
+export const LEVEL_NOTE = ".online_level.json";
 
 export interface LevelNote {
   levelId: number;
