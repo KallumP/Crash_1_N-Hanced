@@ -401,14 +401,16 @@ UTEST(launcher_levels, levels_not_included_are_in_order_of_their_titles) {
 }
 
 /* repo's level source called name, downloaded: it notes its online level */
-static void NoteDownloaded(const char *repo, const char *name) {
-  char folder[256];
+static void NoteDownloaded(const char *repo, const char *name, int id) {
+  char folder[256], note[64];
 
   snprintf(folder, sizeof(folder), "%s/level_src/%s", repo, name);
-  MakeFileSaying(folder, ".online_level.json", "{\"levelId\":1,\"version\":1}");
+  snprintf(note, sizeof(note), "{\"levelId\":%d,\"version\":1}", id);
+  MakeFileSaying(folder, ".online_level.json", note);
 }
 
 #define TEST_KINDS_REPO "build/test_launcher_levels_kinds"
+#define ZZ_DOWNLOAD_ID 1
 
 /* the levels in TEST_KINDS_REPO: 1_tide_ruins comes with c1x, zz_download was
    downloaded, and aardvark is the player's own */
@@ -416,7 +418,7 @@ static void ListLevelsOfEachKind(custom_levels *levels) {
   const char *names[] = { "aardvark", "zz_download", "1_tide_ruins", 0 };
 
   MakeOrderedLevels(TEST_KINDS_REPO, names, 0, "1_tide_ruins\n");
-  NoteDownloaded(TEST_KINDS_REPO, "zz_download");
+  NoteDownloaded(TEST_KINDS_REPO, "zz_download", ZZ_DOWNLOAD_ID);
   ListCustomLevels(TEST_KINDS_REPO, levels);
 }
 
@@ -438,14 +440,35 @@ UTEST(launcher_levels, a_downloaded_level_is_found_by_its_online_id) {
   static custom_levels levels;
 
   ListLevelsOfEachKind(&levels);
-  ASSERT_EQ(FindCustomLevel(&levels, "zz_download"), FindDownloadedLevel(&levels, 1));
+  ASSERT_EQ(FindCustomLevel(&levels, "zz_download"), FindDownloadedLevel(&levels, ZZ_DOWNLOAD_ID));
 }
 
 UTEST(launcher_levels, no_level_is_found_for_an_online_level_you_dont_have) {
   static custom_levels levels;
 
   ListLevelsOfEachKind(&levels);
-  ASSERT_EQ(-1, FindDownloadedLevel(&levels, 2));
+  ASSERT_EQ(-1, FindDownloadedLevel(&levels, ZZ_DOWNLOAD_ID + 1));
+}
+
+#define TEST_SORTED_IDS_REPO "build/test_launcher_levels_sorted_ids"
+
+/* two downloaded levels, a_level titled Zebra and b_level titled Apple, so
+   listing them by title turns their folders' order round */
+static void ListTwoDownloadedLevels(custom_levels *levels) {
+  const char *names[] = { "a_level", "b_level", 0 };
+  const char *titles[] = { "Zebra", "Apple", 0 };
+
+  MakeOrderedLevels(TEST_SORTED_IDS_REPO, names, titles, 0);
+  NoteDownloaded(TEST_SORTED_IDS_REPO, "a_level", 7);
+  NoteDownloaded(TEST_SORTED_IDS_REPO, "b_level", 9);
+  ListCustomLevels(TEST_SORTED_IDS_REPO, levels);
+}
+
+UTEST(launcher_levels, downloaded_levels_keep_their_own_online_ids_once_listed) {
+  static custom_levels levels;
+
+  ListTwoDownloadedLevels(&levels);
+  ASSERT_EQ(FindCustomLevel(&levels, "a_level"), FindDownloadedLevel(&levels, 7));
 }
 
 UTEST(launcher_levels, any_other_level_is_the_players_own) {
@@ -516,7 +539,7 @@ UTEST(launcher_levels, an_included_level_that_was_downloaded_comes_with_c1x) {
   const char *names[] = { "1_tide_ruins", 0 };
 
   MakeOrderedLevels("build/test_launcher_levels_both", names, 0, "1_tide_ruins\n");
-  NoteDownloaded("build/test_launcher_levels_both", "1_tide_ruins");
+  NoteDownloaded("build/test_launcher_levels_both", "1_tide_ruins", 1);
   ListCustomLevels("build/test_launcher_levels_both", &levels);
   ASSERT_EQ(LEVEL_COMES_WITH_C1X, levels.kinds[0]);
 }
