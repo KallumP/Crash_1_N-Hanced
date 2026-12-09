@@ -23,7 +23,7 @@
 #include "ui.h"
 
 #define STATUS_WIDTH 100.0f
-#define PLAY_WIDTH 70.0f
+#define ROW_BUTTON_MARGIN 12.0f
 #define CHECK_AGAIN "Check again"
 #define OPEN_LEVELS_FOLDER "Open levels folder"
 #define BUILT_COLOUR       ((ImVec4){0.45f, 0.8f, 0.5f, 1.0f})
@@ -149,10 +149,19 @@ static void DrawStatus(int index, int level_id) {
   }
 }
 
+/* a row's buttons are as wide as their labels, with room either side, so its name has room */
+static float RowButtonWidth(const char *label) {
+  return ButtonWidth(label) + 2 * ROW_BUTTON_MARGIN;
+}
+
+static float PlayWidth(void) { return RowButtonWidth("Play"); }
+static float BuildWidth(void) { return RowButtonWidth("Rebuild"); }
+static float UpdateWidth(void) { return RowButtonWidth("Update"); }
+
 /* makes the level the Custom level, then starts the game */
 static void DrawPlayButton(const char *repo, int index) {
   igBeginDisabled(!levels.built[index] || !CanStartGame(repo));
-  if (igButton("Play", (ImVec2){PLAY_WIDTH, 0})) {
+  if (igButton("Play", (ImVec2){PlayWidth(), 0})) {
     BootIntoLevel(repo, levels.names[index]);
     SaveAndStartGame(repo);
   }
@@ -164,7 +173,7 @@ static void DrawPlayButton(const char *repo, int index) {
 /* lit when the level needs building, so the ones to build stand out */
 static void DrawBuildButton(const char *repo, int index, int can_build) {
   igBeginDisabled(!can_build);
-  if (DrawLitButton(BuildButtonLabel(&levels, index), NeedsBuilding(index), BUTTON_WIDTH)) {
+  if (DrawLitButton(BuildButtonLabel(&levels, index), NeedsBuilding(index), BuildWidth())) {
     StartLevelBuild(repo, levels.names[index]);
   }
   igEndDisabled();
@@ -173,7 +182,7 @@ static void DrawBuildButton(const char *repo, int index, int can_build) {
 /* while the check runs, its levels may be out of date: one just updated is still listed */
 static void DrawUpdateButton(const char *repo, int index, int level_id) {
   igBeginDisabled(!CanBuildLevels(repo) || IsCheckingLevelUpdates());
-  if (igButton("Update", (ImVec2){BUTTON_WIDTH, 0})) {
+  if (igButton("Update", (ImVec2){UpdateWidth(), 0})) {
     StartLevelDownload(repo, level_id, levels.titles[index]);
   }
   igEndDisabled();
@@ -234,10 +243,10 @@ static void DrawLevelTable(const char *repo, int can_build) {
   if (!BeginLevelList("custom_levels", has_updates ? 5 : 4)) { return; }
   igTableSetupColumn("name", ImGuiTableColumnFlags_WidthStretch, 0, 0);
   igTableSetupColumn("status", ImGuiTableColumnFlags_WidthFixed, STATUS_WIDTH, 0);
-  igTableSetupColumn("play", ImGuiTableColumnFlags_WidthFixed, PLAY_WIDTH, 0);
-  igTableSetupColumn("build", ImGuiTableColumnFlags_WidthFixed, BUTTON_WIDTH, 0);
+  igTableSetupColumn("play", ImGuiTableColumnFlags_WidthFixed, PlayWidth(), 0);
+  igTableSetupColumn("build", ImGuiTableColumnFlags_WidthFixed, BuildWidth(), 0);
   if (has_updates) {
-    igTableSetupColumn("update", ImGuiTableColumnFlags_WidthFixed, BUTTON_WIDTH, 0);
+    igTableSetupColumn("update", ImGuiTableColumnFlags_WidthFixed, UpdateWidth(), 0);
   }
   for (i = 0; i < levels.count; i++) {
     if (StartsLevelKind(&levels, i)) {
