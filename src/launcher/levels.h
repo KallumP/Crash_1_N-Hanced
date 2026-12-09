@@ -45,6 +45,9 @@ extern const char *CustomLevelStatus(const custom_levels *levels, int index);
 /* "Build", or "Rebuild" for a level that's built, for its button */
 extern const char *BuildButtonLabel(const custom_levels *levels, int index);
 
+/* whether another level has the same title as the one at index */
+extern int SharesTitle(const custom_levels *levels, int index);
+
 /* level_src/ as a file:// url, for opening it in the file browser */
 extern void LevelSourcesFolderUrl(const char *repo, char *url, size_t size);
 
