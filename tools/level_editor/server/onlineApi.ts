@@ -74,6 +74,15 @@ function answered<T>(
   return json(toBody(answer));
 }
 
+// whether the level server refused the player's token, forgetting it if so
+function forgotRefusedSignIn<T>(repo: string, answer: Answer<T>): boolean {
+  if (isProblem(answer) && answer.signedOut) {
+    forgetSignIn(repo);
+    return true;
+  }
+  return false;
+}
+
 // the level server's answer to a request signed in as the player, as answered
 // gives it, or signed out, the sign-in forgotten, when it refused their token
 function answeredSignedIn<T>(
@@ -81,8 +90,7 @@ function answeredSignedIn<T>(
   answer: Answer<T>,
   toBody?: (value: T) => unknown,
 ): ApiResponse {
-  if (isProblem(answer) && answer.signedOut) {
-    forgetSignIn(repo);
+  if (forgotRefusedSignIn(repo, answer)) {
     return NOT_SIGNED_IN;
   }
   return answered(answer, toBody);
@@ -119,8 +127,7 @@ async function accountStatus(repo: string, calls: OnlineCalls): Promise<ApiRespo
     return account;
   }
   const name = await calls.creatorName(account);
-  if (isProblem(name) && name.signedOut) {
-    forgetSignIn(repo);
+  if (forgotRefusedSignIn(repo, name)) {
     return json(SIGNED_OUT_ACCOUNT);
   }
   return answered(name, (saved) => ({ signedIn: true, creatorName: saved }));

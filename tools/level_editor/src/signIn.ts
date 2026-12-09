@@ -5,6 +5,7 @@ import { errorMessage } from "./errorMessage";
 const EMAIL = /^[^@\s]+@[^@\s]+$/;
 const CODE = /^\d{6}$/;
 export const NAME_LENGTH = { min: 2, max: 32 }; // as the profiles table checks
+export const NAME_LENGTH_PROBLEM = `A name is ${NAME_LENGTH.min} to ${NAME_LENGTH.max} characters long.`;
 
 export function emailProblem(email: string): string | null {
   if (!EMAIL.test(email.trim())) {
@@ -33,7 +34,7 @@ export function codeSentText(email: string, codeResent: boolean): string {
 export function creatorNameProblem(name: string): string | null {
   const { length } = name.trim();
   if (length < NAME_LENGTH.min || length > NAME_LENGTH.max) {
-    return `A name is ${NAME_LENGTH.min} to ${NAME_LENGTH.max} characters long.`;
+    return NAME_LENGTH_PROBLEM;
   }
   return null;
 }

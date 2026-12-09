@@ -88,9 +88,13 @@ export async function askSupabase<T>(
   }
 }
 
-export const postJson = (body: unknown): RequestInit => ({
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
+export const jsonRequest = (
+  body: unknown,
+  method = "POST",
+  headers: Record<string, string> = {},
+): RequestInit => ({
+  method,
+  headers: { "Content-Type": "application/json", ...headers },
   body: JSON.stringify(body),
 });
 
@@ -98,7 +102,7 @@ export async function emailSignInCode(
   email: string,
   fetchUrl: Fetch = fetch,
 ): Promise<Answer<object>> {
-  const sent = await askSupabase(fetchUrl, "/auth/v1/otp", postJson({ email, create_user: true }));
+  const sent = await askSupabase(fetchUrl, "/auth/v1/otp", jsonRequest({ email, create_user: true }));
   if (isProblem(sent)) {
     return sent;
   }
@@ -129,7 +133,7 @@ export async function signInWithCode(
   code: string,
   fetchUrl: Fetch = fetch,
 ): Promise<Answer<SignIn>> {
-  const request = postJson({ type: "email", email, token: code });
+  const request = jsonRequest({ type: "email", email, token: code });
   return signInOf(await askSupabase<SessionAnswer>(fetchUrl, "/auth/v1/verify", request));
 }
 
@@ -142,7 +146,7 @@ export async function refreshSignIn(
   fetchUrl: Fetch = fetch,
 ): Promise<Answer<SignIn>> {
   const path = "/auth/v1/token?grant_type=refresh_token";
-  const answer = await askSupabase<SessionAnswer>(fetchUrl, path, postJson({ refresh_token: refreshToken }));
+  const answer = await askSupabase<SessionAnswer>(fetchUrl, path, jsonRequest({ refresh_token: refreshToken }));
   if (isProblem(answer) && isRefusedToken(answer.status)) {
     return { ...answer, signedOut: true };
   }

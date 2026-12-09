@@ -3,16 +3,12 @@
 // its picture and each version's zip in the levels bucket
 import { isProblem, type Answer } from "./answer";
 import type { Fetch } from "./fetch";
-import { askSupabase, postJson, SUPABASE, UPLOAD_TIMEOUT_MS } from "./supabase";
+import { NAME_LENGTH_PROBLEM } from "../src/signIn";
+import { askSupabase, jsonRequest, SUPABASE, UPLOAD_TIMEOUT_MS, type SignIn } from "./supabase";
 
-// who the player is signed in as: a SignIn is one
-export interface Account {
-  token: string;
-  userId: string;
-}
+export type Account = Pick<SignIn, "token" | "userId">;
 
 const NAME_TAKEN_PROBLEM = "Someone already has that name: pick another.";
-const NAME_LENGTH_PROBLEM = "A name is 2 to 32 characters long.";
 // postgres's codes for a value its unique index already has, and one its check refuses
 const UNIQUE_VIOLATION = "23505";
 const CHECK_VIOLATION = "23514";
@@ -34,9 +30,8 @@ export async function setCreatorName(
   name: string,
   fetchUrl: Fetch = fetch,
 ): Promise<Answer<object>> {
-  const request = postJson({ id: account.userId, name });
-  const headers = { ...request.headers, Prefer: "resolution=merge-duplicates" };
-  const set = await askSupabase(fetchUrl, "/rest/v1/profiles", { ...request, headers }, account.token);
+  const request = jsonRequest({ id: account.userId, name }, "POST", { Prefer: "resolution=merge-duplicates" });
+  const set = await askSupabase(fetchUrl, "/rest/v1/profiles", request, account.token);
   if (!isProblem(set)) {
     return {};
   }
@@ -63,6 +58,8 @@ export interface NewLevel {
 
 const OWN_LEVEL_COLUMNS = "id,folder,version";
 
+const zipPath = (owner: string, folder: string, version: number) => `${owner}/${folder}/${version}.zip`;
+
 // a level's row is added before its first zip, which can fail to upload
 export const isUploaded = (level: OwnLevel) => level.version > 0;
 
@@ -74,7 +71,7 @@ async function uploadZip(
   zip: Uint8Array,
   fetchUrl: Fetch,
 ): Promise<Answer<object>> {
-  const path = `${account.userId}/${folder}/${version}.zip`;
+  const path = zipPath(account.userId, folder, version);
   const request = {
     method: "POST",
     headers: { "Content-Type": "application/zip", "x-upsert": "true" },
@@ -104,10 +101,9 @@ export async function addLevel(
   { name, folder }: NewLevel,
   fetchUrl: Fetch = fetch,
 ): Promise<Answer<OwnLevel>> {
-  const request = postJson({ folder, name });
-  const headers = { ...request.headers, Prefer: "return=representation" };
+  const request = jsonRequest({ folder, name }, "POST", { Prefer: "return=representation" });
   const path = `/rest/v1/levels?select=${OWN_LEVEL_COLUMNS}`;
-  const added = await askSupabase<OwnLevel[]>(fetchUrl, path, { ...request, headers }, account.token);
+  const added = await askSupabase<OwnLevel[]>(fetchUrl, path, request, account.token);
   if (isProblem(added)) {
     return added;
   }
@@ -127,11 +123,7 @@ export async function addLevelVersion(
   if (isProblem(uploaded)) {
     return uploaded;
   }
-  const request = {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name: title, version }),
-  };
+  const request = jsonRequest({ name: title, version }, "PATCH");
   const raised = await askSupabase(fetchUrl, `/rest/v1/levels?id=eq.${level.id}`, request, account.token);
   if (isProblem(raised)) {
     return raised;
@@ -159,7 +151,7 @@ export const PAGE_MAX = 100; // the most ids asked for in one request
 const LISTED = "/rest/v1/online_levels?select=id,name,author,owner,folder,version";
 
 function onlineLevelOf({ id, name, author, version, owner, folder }: OnlineLevelRow): OnlineLevel {
-  const zipUrl = `${SUPABASE.url}/storage/v1/object/public/levels/${owner}/${folder}/${version}.zip`;
+  const zipUrl = `${SUPABASE.url}/storage/v1/object/public/levels/${zipPath(owner, folder, version)}`;
   return { id, name, author, version, zipUrl };
 }
 
@@ -222,7 +214,7 @@ export async function countDownload(
   id: number,
   fetchUrl: Fetch = fetch,
 ): Promise<Answer<object>> {
-  const counted = await askSupabase(fetchUrl, "/rest/v1/rpc/count_download", postJson({ level_id: id }));
+  const counted = await askSupabase(fetchUrl, "/rest/v1/rpc/count_download", jsonRequest({ level_id: id }));
   if (isProblem(counted)) {
     return counted;
   }

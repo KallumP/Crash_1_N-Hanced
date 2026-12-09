@@ -10,7 +10,7 @@ import {
   uploadButtonText,
   uploadedText,
 } from "../levelSharing";
-import { codeSentText } from "../signIn";
+import { codeSentText, NAME_LENGTH } from "../signIn";
 import RenameDialog from "./RenameDialog";
 import "./ShareDialog.css";
 
@@ -69,7 +69,7 @@ export default function ShareDialog({ level, title, save, onClose }: {
       </p>
       <input
         placeholder="Your creator name"
-        maxLength={32}
+        maxLength={NAME_LENGTH.max}
         value={account.typedName}
         onChange={(event) => account.setTypedName(event.target.value)}
         autoFocus
