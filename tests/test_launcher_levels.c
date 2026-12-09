@@ -417,6 +417,20 @@ UTEST(launcher_levels, a_level_noting_its_online_level_was_downloaded) {
   ASSERT_EQ(LEVEL_DOWNLOADED, levels.kinds[FindCustomLevel(&levels, "zz_download")]);
 }
 
+UTEST(launcher_levels, a_downloaded_level_is_found_by_its_online_id) {
+  static custom_levels levels;
+
+  ListLevelsOfEachKind(&levels);
+  ASSERT_EQ(FindCustomLevel(&levels, "zz_download"), FindDownloadedLevel(&levels, 1));
+}
+
+UTEST(launcher_levels, no_level_is_found_for_an_online_level_you_dont_have) {
+  static custom_levels levels;
+
+  ListLevelsOfEachKind(&levels);
+  ASSERT_EQ(-1, FindDownloadedLevel(&levels, 2));
+}
+
 UTEST(launcher_levels, any_other_level_is_the_players_own) {
   static custom_levels levels;
 

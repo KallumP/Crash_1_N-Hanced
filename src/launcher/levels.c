@@ -114,6 +114,10 @@ static const char *const LEVEL_KIND_TITLES[] = {
   "Your own",
 };
 
+int FindDownloadedLevel(const custom_levels *levels, int id) {
+  return -1;
+}
+
 const char *LevelKindTitle(level_kind kind) {
   return LEVEL_KIND_TITLES[kind];
 }

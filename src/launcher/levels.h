@@ -32,6 +32,8 @@ typedef struct {
    then the player's own, each by title */
 extern void ListCustomLevels(const char *repo, custom_levels *levels);
 extern int FindCustomLevel(const custom_levels *levels, const char *name);
+/* the index of the level downloaded from the online level id, or -1 if there's none */
+extern int FindDownloadedLevel(const custom_levels *levels, int id);
 
 /* the title of the section the launcher lists levels of kind under */
 extern const char *LevelKindTitle(level_kind kind);
