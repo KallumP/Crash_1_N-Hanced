@@ -11,7 +11,9 @@ export const SUPABASE = {
   anonKey: "sb_publishable_J1xVXHRFK_siAbxZ3qw0pA_F3aM9V2V",
 };
 
-const TIMEOUT_MS = 60000; // uploads can be big
+const REQUEST_TIMEOUT_MS = 60 * 1000;
+// a level can be 50 MB, which takes minutes on a slow connection
+export const UPLOAD_TIMEOUT_MS = 10 * 60 * 1000;
 
 export interface SignIn {
   token: string;        // signs requests in as the player, for an hour
@@ -66,10 +68,11 @@ export async function askSupabase<T>(
   path: string,
   init: RequestInit,
   token?: string,
+  timeoutMs = REQUEST_TIMEOUT_MS,
 ): Promise<Answer<T>> {
   try {
     const request = { ...init, headers: headersFor(token, init) };
-    const response = await fetchWithTimeout(fetchUrl, `${SUPABASE.url}${path}`, TIMEOUT_MS, request);
+    const response = await fetchWithTimeout(fetchUrl, `${SUPABASE.url}${path}`, timeoutMs, request);
     const answer = await response.json().catch(() => null);
     if (!response.ok) {
       return refusal(answer, response.status, token);

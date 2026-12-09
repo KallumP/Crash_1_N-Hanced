@@ -3,7 +3,7 @@
 // its picture and each version's zip in the levels bucket
 import { isProblem, type Answer } from "./answer";
 import type { Fetch } from "./fetch";
-import { askSupabase, postJson, SUPABASE } from "./supabase";
+import { askSupabase, postJson, SUPABASE, UPLOAD_TIMEOUT_MS } from "./supabase";
 
 // who the player is signed in as: a SignIn is one
 export interface Account {
@@ -81,7 +81,8 @@ async function uploadZip(
     headers: { "Content-Type": "application/zip", "x-upsert": "true" },
     body: zip,
   };
-  return askSupabase(fetchUrl, `/storage/v1/object/levels/${path}`, request, account.token);
+  const url = `/storage/v1/object/levels/${path}`;
+  return askSupabase(fetchUrl, url, request, account.token, UPLOAD_TIMEOUT_MS);
 }
 
 export async function findOwnLevel(
