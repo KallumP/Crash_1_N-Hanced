@@ -62,11 +62,6 @@ static int IsFileThere(const char *path) {
   return 1;
 }
 
-const char *FirstFileThere(const char **paths, int count) {
-  int i;
-
-  for (i = 0; i < count; i++) {
-    if (IsFileThere(paths[i])) { return paths[i]; }
-  }
+int FirstFileThere(const char **paths, int count) {
   return 0;
 }

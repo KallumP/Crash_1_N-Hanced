@@ -40,11 +40,11 @@ static const char *HEADING_FONTS[] = {
 };
 
 static ImFont *AddFirstFontThere(const char **paths, int count, float size) {
-  const char *path;
+  int at;
 
-  path = FirstFileThere(paths, count);
-  if (!path) { return 0; }
-  return ImFontAtlas_AddFontFromFileTTF(igGetIO()->Fonts, path, size, 0, 0);
+  at = FirstFileThere(paths, count);
+  if (at < 0) { return 0; }
+  return ImFontAtlas_AddFontFromFileTTF(igGetIO()->Fonts, paths[at], size, 0, 0);
 }
 
 /* the system's font, or imgui's own if it's missing; call before the first frame */
