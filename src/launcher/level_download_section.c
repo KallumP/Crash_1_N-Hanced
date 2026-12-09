@@ -39,10 +39,6 @@ void StopLevelDownload(void) {
   StopBackgroundCommand(&level_download);
 }
 
-static int DidDownloadWork(void) {
-  return !IsLevelDownloading() && level_download.exit_code == 0;
-}
-
 /* why the last download failed: before or after its level downloaded */
 static void DrawDownloadProblem(void) {
   if (DidLevelDownload(level_download.output)) {
@@ -57,14 +53,12 @@ static void DrawDownloadProblem(void) {
 void DrawLevelDownloadStatus(void) {
   if (problem[0]) { igTextColored(PROBLEM_COLOUR, "%s", problem); }
   if (!level_download.output[0]) { return; }
-  if (DidDownloadWork()) {
-    igText("Downloaded and built %s.", download_name);
-    return;
-  }
   if (IsLevelDownloading()) {
     igText("Downloading %s...", download_name);
-  } else {
+  } else if (DidBackgroundCommandFail(&level_download)) {
     DrawDownloadProblem();
+    DrawCommandOutput("download_output", &level_download);
+  } else {
+    igText("Downloaded and built %s.", download_name);
   }
-  DrawCommandOutput("download_output", &level_download);
 }
