@@ -1,10 +1,11 @@
 // a level downloaded from the level server, unzipped into level_src/: the zip
 // holds the level's folder (doc/custom_levels.md), which keeps a note of the
 // online level and version it's from
-import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { isBootableName } from "../server/settings";
 import type { Answer } from "../scripts/answer";
+import { errorMessage } from "../src/errorMessage";
 import { isPlainName, tryUnzip, unzippedSize, zippedFiles } from "./zipEntries";
 import { foldersOfLevel, readLevelNote, writeLevelNote, type LevelNote } from "./levelNote";
 
@@ -58,17 +59,34 @@ function unzipProblem(
     ?? existingFolderProblem(root, name, levelId);
 }
 
-function writeLevel(
-  folder: string,
-  files: Map<string, Uint8Array>,
-  note: LevelNote,
-): void {
-  rmSync(folder, { recursive: true, force: true });
+function writeFiles(folder: string, files: Map<string, Uint8Array>, note: LevelNote): void {
   mkdirSync(folder, { recursive: true });
   for (const [file, data] of files) {
     writeFileSync(join(folder, file), data);
   }
   writeLevelNote(folder, note);
+}
+
+// written beside the level's folder first, so one that fails to write leaves the
+// version already there; why it couldn't be written, or null
+function writeLevel(
+  root: string,
+  name: string,
+  files: Map<string, Uint8Array>,
+  note: LevelNote,
+): string | null {
+  const writing = join(root, `.${name}.downloading`);
+  rmSync(writing, { recursive: true, force: true });
+  try {
+    writeFiles(writing, files, note);
+  } catch (error) {
+    rmSync(writing, { recursive: true, force: true });
+    return `The level couldn't be written (${errorMessage(error)}).`;
+  }
+  const folder = join(root, name);
+  rmSync(folder, { recursive: true, force: true });
+  renameSync(writing, folder);
+  return null;
 }
 
 // a copy renamed by the player, or under the folder name the maker used before
@@ -108,7 +126,10 @@ export function unzipLevel(
   if (problem) {
     return { problem };
   }
-  writeLevel(join(root, name), files, note);
+  const notWritten = writeLevel(root, name, files, note);
+  if (notWritten) {
+    return { problem: notWritten };
+  }
   removeOtherCopies(root, name, note.levelId);
   return { name };
 }
