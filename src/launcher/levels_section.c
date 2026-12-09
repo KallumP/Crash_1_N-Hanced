@@ -155,6 +155,15 @@ void PlayLevel(const char *repo, const char *name) {
   SaveAndStartGame(repo);
 }
 
+/* a level that needs building can't be played without the tools to build it */
+int CanPlayLevel(const char *repo, const char *name) {
+  int index;
+
+  if (!CanStartGame(repo)) { return 0; }
+  index = FindCustomLevel(&levels, name);
+  return index < 0 || !NeedsBuildBeforePlay(&levels, index) || AreToolsBuilt(repo);
+}
+
 const char *PlayBuildProblem(void) {
   return play_build_problem;
 }
@@ -211,7 +220,7 @@ static void DrawPlayButton(const char *repo, int index) {
   int needs_build;
 
   needs_build = NeedsBuildBeforePlay(&levels, index);
-  igBeginDisabled(!CanStartGame(repo) || (needs_build && !CanBuildLevels(repo)));
+  igBeginDisabled(!CanPlayLevel(repo, levels.names[index]));
   if (igButton("Play", (ImVec2){PlayWidth(), 0})) { PlayLevel(repo, levels.names[index]); }
   igEndDisabled();
   if (needs_build) {

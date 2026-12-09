@@ -19,6 +19,7 @@ extern void DrawLevelBuildStatus(void);
 /* puts the level called name on the title screen and starts the game, building
    it first if it isn't built or is out of date */
 extern void PlayLevel(const char *repo, const char *name);
+extern int CanPlayLevel(const char *repo, const char *name);
 /* whether the game starts once the level building now is built */
 extern int IsPlayingAfterBuild(void);
 /* why the build Play started didn't start the game, or "" */

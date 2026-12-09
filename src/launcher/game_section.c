@@ -100,14 +100,30 @@ static void DrawBuildingNote(void) {
   }
 }
 
+static int CanPlay(const char *repo) {
+  const char *level;
+
+  level = ChosenCustomLevel();
+  return level[0] ? CanPlayLevel(repo, level) : CanStartGame(repo);
+}
+
+static void DrawCantPlayNote(void) {
+  if (IsLevelBuilding()) {
+    DrawBuildingNote();
+  } else {
+    igText("The level on the title screen needs building, and the level tools aren't built "
+      "(see doc/building.md).");
+  }
+}
+
 /* Play waits while a level builds, as the game would start without it */
 static void DrawPlayButton(const char *repo) {
-  int building = IsLevelBuilding();
+  int can_play = CanPlay(repo);
 
-  igBeginDisabled(building);
+  igBeginDisabled(!can_play);
   if (DrawBigButton("Play")) { Play(repo); }
   igEndDisabled();
-  if (building) { DrawBuildingNote(); }
+  if (!can_play) { DrawCantPlayNote(); }
   if (play_problem[0]) { igTextColored(PROBLEM_COLOUR, "%s", play_problem); }
   if (PlayBuildProblem()[0]) { igTextColored(PROBLEM_COLOUR, "%s", PlayBuildProblem()); }
 }
