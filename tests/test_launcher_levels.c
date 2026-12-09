@@ -410,7 +410,7 @@ static void NoteDownloaded(const char *repo, const char *name, int id) {
 }
 
 #define TEST_KINDS_REPO "build/test_launcher_levels_kinds"
-#define ZZ_DOWNLOAD_ID 1
+#define ZZ_DOWNLOAD_ID 42 /* two digits, so it takes the whole id to find it */
 
 /* the levels in TEST_KINDS_REPO: 1_tide_ruins comes with c1x, zz_download was
    downloaded, and aardvark is the player's own */
