@@ -186,7 +186,6 @@ static void ListTopLevelsOnce(const char *repo) {
 
 void DrawOnlineLevelsSection(const char *repo) {
   ListTopLevelsOnce(repo);
-  DrawHeading("Online levels");
   igTextWrapped("Levels other players have shared. "
     "Browse the top levels or search for one below.");
   DrawSearch(repo);

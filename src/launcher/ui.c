@@ -73,31 +73,12 @@ void SetLauncherStyle(void) {
   style->PopupRounding = 4;
 }
 
-/* a section's title; what's drawn next goes beside it, until EndHeading */
-void BeginHeading(const char *text) {
+/* a section's title, with a line under it */
+void DrawHeading(const char *text) {
   if (heading_font) { igPushFont(heading_font); }
   igText("%s", text);
   if (heading_font) { igPopFont(); }
-}
-
-/* the line under a heading */
-void EndHeading(void) {
   igSeparator();
-}
-
-/* a section's title, with a line under it */
-void DrawHeading(const char *text) {
-  BeginHeading(text);
-  EndHeading();
-}
-
-/* the next item goes on this line, against its right edge, for one width wide */
-void SameLineAtRight(float width) {
-  ImVec2 room;
-
-  igSameLine(0, -1);
-  igGetContentRegionAvail(&room);
-  igSetCursorPosX(igGetCursorPosX() + room.x - width);
 }
 
 /* a button for the main thing to do, in the heading font */

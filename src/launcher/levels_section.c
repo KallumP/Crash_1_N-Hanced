@@ -255,8 +255,8 @@ static void DrawLevelTable(const char *repo, int can_build) {
     DrawLevelRow(repo, i, can_build, has_updates);
   }
   if (levels.count == 0) {
-    DrawLevelListNote("No levels yet: download one below, make one in the Level editor, "
-      "or drop one into the levels folder.");
+    DrawLevelListNote("No levels yet: download one from Online levels, make one in the "
+      "Level editor, or drop one into the levels folder.");
   }
   EndLevelList();
 }
@@ -309,31 +309,57 @@ static void DrawCheckAgainButton(const char *repo) {
     "and newer versions of downloaded levels.");
 }
 
-/* Your levels, with Check again and Open levels folder on its right */
-static void DrawLevelsHeading(const char *repo) {
-  BeginHeading("Your levels");
-  SameLineAtRight(ButtonWidth(CHECK_AGAIN) + igGetStyle()->ItemSpacing.x
-    + ButtonWidth(OPEN_LEVELS_FOLDER));
+/* what the levels are for, with Check again and Open levels folder on its right */
+static void DrawYourLevelsIntro(const char *repo) {
+  float buttons;
+
+  buttons = ButtonWidth(CHECK_AGAIN) + igGetStyle()->ItemSpacing.x + ButtonWidth(OPEN_LEVELS_FOLDER);
+  if (!igBeginTable("your_levels_intro", 2, 0, (ImVec2){0, 0}, 0)) { return; }
+  igTableSetupColumn("intro", ImGuiTableColumnFlags_WidthStretch, 0, 0);
+  igTableSetupColumn("buttons", ImGuiTableColumnFlags_WidthFixed, buttons, 0);
+  igTableNextRow(0, 0);
+  igTableNextColumn();
+  igTextWrapped("Levels to play from CUSTOM LEVEL on the game's title screen. "
+    "Build a level to make it the Custom level.");
+  igTableNextColumn();
   DrawCheckAgainButton(repo);
   igSameLine(0, -1);
   DrawOpenLevelsFolderButton(repo);
-  EndHeading();
+  igEndTable();
 }
 
-void DrawLevelsSection(const char *repo) {
-  int has_tools = AreToolsBuilt(repo);
-
-  CheckUpdatesOnce(repo);
-  DrawLevelsHeading(repo);
-  igTextWrapped("Levels to play from CUSTOM LEVEL on the game's title screen. "
-    "Build a level to make it the Custom level.");
-  if (!has_tools) { DrawToolsMissing(repo); }
-  igSpacing();
-  DrawLevelTable(repo, CanBuildLevels(repo));
+/* how the last build or download went, under whichever list is open */
+static void DrawLevelResults(void) {
   DrawLevelBuildResult();
   if (DidBackgroundCommandFail(&build)) { DrawCommandOutput("build_output", &build); }
   DrawLevelDownloadStatus();
+}
+
+static void DrawYourLevels(const char *repo) {
+  DrawYourLevelsIntro(repo);
+  if (!AreToolsBuilt(repo)) { DrawToolsMissing(repo); }
   igSpacing();
-  igSpacing();
+  DrawLevelTable(repo, CanBuildLevels(repo));
+  DrawLevelResults();
+}
+
+static void DrawOnlineLevels(const char *repo) {
   DrawOnlineLevelsSection(repo);
+  DrawLevelResults();
+}
+
+static void DrawLevelsTab(const char *name, void (*draw)(const char *repo), const char *repo) {
+  if (!igBeginTabItem(name, 0, 0)) { return; }
+  igSpacing();
+  draw(repo);
+  igEndTabItem();
+}
+
+/* a tab each for your levels and those online */
+void DrawLevelsSection(const char *repo) {
+  CheckUpdatesOnce(repo);
+  if (!igBeginTabBar("levels_tabs", 0)) { return; }
+  DrawLevelsTab("Your levels", DrawYourLevels, repo);
+  DrawLevelsTab("Online levels", DrawOnlineLevels, repo);
+  igEndTabBar();
 }

@@ -9,10 +9,7 @@
 
 extern void LoadLauncherFonts(void);
 extern void SetLauncherStyle(void);
-extern void BeginHeading(const char *text);
-extern void EndHeading(void);
 extern void DrawHeading(const char *text);
-extern void SameLineAtRight(float width);
 extern int DrawBigButton(const char *label);
 extern float ButtonWidth(const char *text);
 extern void DrawTooltip(const char *text);
