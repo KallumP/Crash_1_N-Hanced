@@ -390,12 +390,29 @@ static int RemoveTree(const char *path) {
   return RemoveFolderContents(path) && rmdir(path) == 0;
 }
 
-static int RemoveBuiltFile(const char *repo, const char *name, const char *extension) {
-  char path[PATH_MAX_LEN], file[SETTINGS_BOOT_LEVEL_MAX+32];
+/* <name>.<anything>: its .nsd and .nsf, and the song and .volume a build copies beside them */
+static int IsBuiltFileOf(const char *file, const char *name) {
+  size_t len = SDL_strlen(name);
 
-  SDL_snprintf(file, sizeof(file), "build/levels/%s%s", name, extension);
-  JoinPath(path, sizeof(path), repo, file);
-  return RemoveTree(path);
+  return SDL_strncmp(file, name, len) == 0 && file[len] == '.';
+}
+
+static int RemoveBuiltFiles(const char *repo, const char *name) {
+  char folder[PATH_MAX_LEN], path[PATH_MAX_LEN];
+  struct dirent *entry;
+  DIR *dir;
+  int removed = 1;
+
+  JoinPath(folder, sizeof(folder), repo, "build/levels");
+  dir = opendir(folder);
+  if (!dir) { return 1; }
+  while ((entry = readdir(dir))) {
+    if (!IsBuiltFileOf(entry->d_name, name)) { continue; }
+    JoinPath(path, sizeof(path), folder, entry->d_name);
+    removed = RemoveTree(path) && removed;
+  }
+  closedir(dir);
+  return removed;
 }
 
 /* only a name boot_level takes, so never one reaching out of level_src/ */
@@ -407,8 +424,7 @@ int DeleteCustomLevel(const char *repo, const char *name) {
   SDL_snprintf(folder, sizeof(folder), "level_src/%s", name);
   JoinPath(path, sizeof(path), repo, folder);
   removed = RemoveTree(path);
-  removed = RemoveBuiltFile(repo, name, ".nsd") && removed;
-  return RemoveBuiltFile(repo, name, ".nsf") && removed;
+  return RemoveBuiltFiles(repo, name) && removed;
 }
 
 int SharesTitle(const custom_levels *levels, int index) {
