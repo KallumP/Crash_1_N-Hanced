@@ -80,7 +80,7 @@ static void DrawDownloadTooltip(int id) {
     DrawTooltip("You have this level, and a newer version is online: download and build it. "
       "Changes you've made to it are lost.");
   } else if (HasOnlineLevel(id)) {
-    DrawTooltip("You have this level: it's under Downloaded in Your levels.");
+    DrawTooltip("You have this level already: it's in Your levels.");
   }
 }
 
