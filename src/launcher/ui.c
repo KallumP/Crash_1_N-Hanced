@@ -304,11 +304,15 @@ static int IsMouseOverRow(void) {
     (ImVec2){window.x + igGetWindowWidth(), bottom}, true);
 }
 
-/* a level's row, its first cell next, its text lined up with its buttons */
+/* a level's row, its first cell next, its text lined up with its buttons, lit
+   while the mouse is over it */
 void BeginLevelListRow(void) {
   igTableNextRow(0, 0);
   igTableNextColumn();
   is_row_hovered = IsMouseOverRow();
+  if (is_row_hovered) {
+    igTableSetBgColor(ImGuiTableBgTarget_RowBg1, igGetColorU32_Col(ImGuiCol_HeaderHovered, 0.35f), -1);
+  }
   igAlignTextToFramePadding();
 }
 
