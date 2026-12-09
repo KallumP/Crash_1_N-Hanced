@@ -126,6 +126,8 @@ Levels are shared online through c1x, each as a zip of its folder of up to 50 MB
 
 Once it's up, **Update level** in **Share** uploads your changes. Its title is the one under **Level** in the editor's side panel, and an update sends any new title too.
 
+To change your creator name, click **Change name** beside **Signed in as** in **Share**. Every level you've shared shows the new name.
+
 **Play someone else's from the launcher:**
 
 1. Open the **Levels** tab: **Online levels** lists the most downloaded. To search for one, type part of its name and click **Find levels**.
