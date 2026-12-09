@@ -399,11 +399,12 @@ int DeleteCustomLevel(const char *repo, const char *name) {
   return RemoveFileTree(path) && RemoveBuiltFiles(repo, name);
 }
 
+/* capitals aside, as titles that differ only in those look alike in a list */
 int SharesTitle(const custom_levels *levels, int index) {
   int i;
 
   for (i = 0; i < levels->count; i++) {
-    if (i != index && SDL_strcmp(levels->titles[i], levels->titles[index]) == 0) { return 1; }
+    if (i != index && SDL_strcasecmp(levels->titles[i], levels->titles[index]) == 0) { return 1; }
   }
   return 0;
 }
