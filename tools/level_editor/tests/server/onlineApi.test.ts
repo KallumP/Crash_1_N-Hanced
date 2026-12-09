@@ -214,6 +214,14 @@ describe("a level online", () => {
     });
   });
 
+  test("GET /levels/<name> is none when its first upload didn't finish", async () => {
+    signIn();
+    const { calls } = standInCalls({ own: { ...ONLINE, version: 0 } });
+    expect(json((await request("GET", "/levels/1_tide_ruins", {}, calls)).body)).toEqual({
+      online: null,
+    });
+  });
+
   test("POST /levels/<name>/upload uploads it as the player, titled by its folder's name", async () => {
     signIn();
     const { calls, sent } = standInCalls();

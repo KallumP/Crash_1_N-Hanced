@@ -77,6 +77,23 @@ describe("uploading a level that isn't online yet", () => {
   });
 });
 
+describe("uploading a level whose first upload didn't finish", () => {
+  const UNFINISHED: OwnLevel = { ...NEW_LEVEL, version: 0 };
+
+  test("adds its zip to the level it has", async () => {
+    const { server, sent } = standInServer(UNFINISHED);
+    await uploadLevel(ACCOUNT, root, "my_level", DETAILS, server);
+    expect(sent.newLevels).toEqual([]);
+  });
+
+  test("is said to be new", async () => {
+    const { server } = standInServer(UNFINISHED);
+    expect(await uploadLevel(ACCOUNT, root, "my_level", DETAILS, server)).toMatchObject({
+      isNew: true,
+    });
+  });
+});
+
 describe("uploading a level that's already online", () => {
   test("adds no new level", async () => {
     const { server, sent } = standInServer(ONLINE);
