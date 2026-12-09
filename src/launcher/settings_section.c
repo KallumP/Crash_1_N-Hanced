@@ -69,19 +69,9 @@ void BootIntoLevel(const char *repo, const char *level) {
   SaveSettingsSection(repo);
 }
 
-/* settings.cfg's other settings stay as they were saved, changes not yet saved
-   here included */
 void TakeLevelOffTitleScreen(const char *repo, const char *level) {
-  char path[PATH_MAX_LEN], example_path[PATH_MAX_LEN];
-  pc_settings without;
-
   if (SDL_strcmp(settings.boot_level, level) == 0) { settings.boot_level[0] = 0; }
-  if (SDL_strcmp(saved.boot_level, level) != 0) { return; }
-  without = saved;
-  without.boot_level[0] = 0;
-  SettingsPath(repo, path, sizeof(path));
-  JoinPath(example_path, sizeof(example_path), repo, "settings.example.cfg");
-  if (SaveSettingsFile(path, example_path, &without)) { saved = without; }
+  if (!AreSettingsEqual(&settings, &saved)) { SaveSettingsSection(repo); }
 }
 
 /* write the settings to settings.cfg; returns 0 (saying why) if it can't */
