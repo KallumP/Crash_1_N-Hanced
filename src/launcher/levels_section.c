@@ -212,7 +212,7 @@ void DrawLevelsSection(const char *repo) {
   DrawOpenLevelsFolderButton(repo);
   igSpacing();
   DrawLevelBuildStatus();
-  DrawCommandOutput("build_output", &build);
+  if (DidBackgroundCommandFail(&build)) { DrawCommandOutput("build_output", &build); }
   DrawLevelDownloadStatus();
   igSpacing();
   DrawOnlineLevelsSection(repo);

@@ -63,8 +63,8 @@ void DrawLevelDownloadStatus(void) {
   }
   if (IsLevelDownloading()) {
     igText("Downloading %s...", download_name);
-  } else {
-    DrawDownloadProblem();
+    return;
   }
+  DrawDownloadProblem();
   DrawCommandOutput("download_output", &level_download);
 }
