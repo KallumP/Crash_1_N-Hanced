@@ -36,6 +36,7 @@ static background_command update_check;
 static level_updates updates;
 static int has_checked_updates;
 static char building[SETTINGS_BOOT_LEVEL_MAX+1]; /* the level last built */
+static int play_after_build; /* whether the game starts once the build works */
 static char problem[PATH_MAX_LEN + 64];          /* why it couldn't start, or "" */
 
 void LoadLevelsSection(const char *repo) {
@@ -47,6 +48,7 @@ void StartLevelBuild(const char *repo, const char *level) {
   int has_command;
 
   SDL_strlcpy(building, level, sizeof(building));
+  play_after_build = 0;
   has_command = BuildLevelCommand(repo, level, command, sizeof(command));
   StartToolsCommand(&build, repo, has_command, command, problem, sizeof(problem));
 }
@@ -110,6 +112,30 @@ void UpdateLevelsSection(const char *repo) {
   LoadLevelsSection(repo);
   ListSettingsLevels(repo);
   if (build.exit_code == 0) { BootIntoLevel(repo, building); }
+  if (build.exit_code == 0 && play_after_build) { SaveAndStartGame(repo); }
+  play_after_build = 0;
+}
+
+/* whether the level called name is built first, as it isn't built or is out of date */
+static int IsBuiltBeforePlay(const char *repo, const char *name) {
+  int index;
+
+  index = FindCustomLevel(&levels, name);
+  return index >= 0 && NeedsBuildBeforePlay(&levels, index) && AreToolsBuilt(repo);
+}
+
+void PlayLevel(const char *repo, const char *name) {
+  if (IsBuiltBeforePlay(repo, name)) {
+    StartLevelBuild(repo, name);
+    play_after_build = IsBackgroundCommandRunning(&build);
+    return;
+  }
+  BootIntoLevel(repo, name);
+  SaveAndStartGame(repo);
+}
+
+int IsPlayingAfterBuild(void) {
+  return play_after_build;
 }
 
 void StopLevelsSection(void) {
@@ -156,14 +182,19 @@ static float UpdateWidth(void) { return RowButtonWidth("Update"); }
 
 /* puts the level on the title screen, then starts the game */
 static void DrawPlayButton(const char *repo, int index) {
-  igBeginDisabled(!levels.built[index] || !CanStartGame(repo));
-  if (igButton("Play", (ImVec2){PlayWidth(), 0})) {
-    BootIntoLevel(repo, levels.names[index]);
-    SaveAndStartGame(repo);
-  }
+  int needs_build;
+
+  needs_build = NeedsBuildBeforePlay(&levels, index);
+  igBeginDisabled(!CanStartGame(repo) || (needs_build && !CanBuildLevels(repo)));
+  if (igButton("Play", (ImVec2){PlayWidth(), 0})) { PlayLevel(repo, levels.names[index]); }
   igEndDisabled();
-  DrawTooltip("Put this level on the title screen and start the game: choose "
-    "CUSTOM LEVEL there to play it.");
+  if (needs_build) {
+    DrawTooltip("Build this level, put it on the title screen and start the game: "
+      "choose CUSTOM LEVEL there to play it.");
+  } else {
+    DrawTooltip("Put this level on the title screen and start the game: choose "
+      "CUSTOM LEVEL there to play it.");
+  }
 }
 
 static void DrawBuildButton(const char *repo, int index, int can_build) {
