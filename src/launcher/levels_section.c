@@ -125,10 +125,6 @@ static void DrawToolsMissing(const char *repo) {
   igTextWrapped("Build it with make, which needs Node.js (see doc/building.md).");
 }
 
-static int NeedsBuilding(int index) {
-  return !levels.built[index] || levels.out_of_date[index];
-}
-
 static int IsBuilding(int index) {
   return IsBackgroundCommandRunning(&build) && SDL_strcmp(building, levels.names[index]) == 0;
 }
@@ -170,10 +166,9 @@ static void DrawPlayButton(const char *repo, int index) {
     "on the title screen to play it.");
 }
 
-/* lit when the level needs building, so the ones to build stand out */
 static void DrawBuildButton(const char *repo, int index, int can_build) {
   igBeginDisabled(!can_build);
-  if (DrawLitButton(BuildButtonLabel(&levels, index), NeedsBuilding(index), BuildWidth())) {
+  if (igButton(BuildButtonLabel(&levels, index), (ImVec2){BuildWidth(), 0})) {
     StartLevelBuild(repo, levels.names[index]);
   }
   igEndDisabled();
