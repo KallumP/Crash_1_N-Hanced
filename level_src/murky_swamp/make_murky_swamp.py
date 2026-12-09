@@ -27,6 +27,9 @@ WORN = "worn"      # a strip's cap worn ragged by the water
 
 
 WORN_DEPTH = 0.8   # how far past its end a worn cap reaches, at most
+# how far along the route a wall can face before the builder leaves it out
+# (FACING in its faces.ts, 0.5), and a little over, as snapping to the grid turns a wall a little
+FAR_WALL = 0.6
 
 
 # a face's own uvs, all on its image: projected onto the plane it most faces,
@@ -230,11 +233,12 @@ def floe(cx, cy, radius, z, top="moss", side="mud", bottom=FLOOR_BOTTOM, sides=1
         (x0, y0), (x1, y1) = ring[k], ring[(k + 1) % sides]
         MESH.face("terrain", top, [(cx, cy, z), middle(x0, y0), middle(x1, y1)])
         quad("terrain", top, middle(x0, y0), (x0, y0, z), (x1, y1, z), middle(x1, y1))
-        # the sort list orders faces by their middle along the route, so a far
-        # wall ties with the top in front of it and can be drawn over it; the
-        # camera, always behind, never sees a far wall, so there's none
-        faces_away = x1 < x0
-        if not faces_away:
+        # the builder draws no wall facing well away from the camera, along the
+        # route, so there's none. one facing only a little away has to be there:
+        # off to the side of the route the camera sees round to it, and with no
+        # wall, through the hole in the water under the top to the sky
+        faces_along_the_route = (x0 - x1) / math.hypot(x1 - x0, y1 - y0)
+        if faces_along_the_route <= FAR_WALL:
             quad("terrain", side, (x0, y0, z), (x0, y0, bottom), (x1, y1, bottom), (x1, y1, z))
     return ring
 

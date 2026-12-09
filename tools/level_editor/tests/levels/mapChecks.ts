@@ -172,6 +172,33 @@ export function topCornersPartwayAlongWalls(triangles: Triangle[], waterZ: numbe
   return [...partway];
 }
 
+// the builder leaves out a wall facing further away from the camera, along the route, than this (FACING in builder/faces.ts)
+const FACING_AWAY = 0.5;
+
+const cornerName = (corner: Vec3) => corner.join();
+const edgeName = (a: Vec3, b: Vec3) => [a, b].map(cornerName).sort().join("|");
+
+// how far the outside of a top's edge faces along the route, the top's corners going anticlockwise seen from above
+const facesAlongTheRoute = ([a, b]: Vec3[]) => -(b[0] - a[0]) / Math.hypot(b[0] - a[0], b[1] - a[1]);
+
+// a top's edge over the water with nothing beside it needs a wall under it,
+// unless it faces too far away for the builder to draw one: off to the side of
+// the route the camera sees round to it, and with no wall there, through to the sky
+export function rimsWithoutAWall(triangles: Triangle[], waterZ: number): string[] {
+  const tops = flatTops(triangles).filter(([[, , z]]) => z > waterZ);
+  const edges = tops.flatMap((top) => top.map((corner, k) => [corner, top[(k + 1) % 3]]));
+  const timesUsed = new Map<string, number>();
+  edges.forEach(([a, b]) => timesUsed.set(edgeName(a, b), (timesUsed.get(edgeName(a, b)) ?? 0) + 1));
+  const others = triangles.filter((face) => !tops.includes(face));
+  const walled = new Set(others.flatMap((face) => face.map((corner, k) => edgeName(corner, face[(k + 1) % 3]))));
+  // walls meeting at a corner partway along the edge are under it too
+  const hasWallsMeetingUnderIt = (edge: Vec3[]) => others.some((face) => face.some((corner) => partwayAlong(corner, edge)));
+  return edges
+    .filter(([a, b]) => timesUsed.get(edgeName(a, b)) === 1 && !walled.has(edgeName(a, b)) && facesAlongTheRoute([a, b]) <= FACING_AWAY)
+    .filter((edge) => !hasWallsMeetingUnderIt(edge))
+    .map(([a, b]) => `${pointPlace(a)} to ${pointPlace(b)} at ${a[2]}`);
+}
+
 // the builder snaps corners to multiples of 8 units from the map's lowest:
 // one off the grid moves, opening a gap between faces
 export function cornersOffTheGrid(triangles: Triangle[]): string[] {

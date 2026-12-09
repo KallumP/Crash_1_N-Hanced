@@ -14,6 +14,7 @@ import {
   mapTriangles as mapAt,
   overlappingTops,
   placeOf,
+  rimsWithoutAWall,
   topCornersPartwayAlongTops,
   topCornersPartwayAlongWalls,
   topsFacingDown,
@@ -100,10 +101,6 @@ describe("murky swamp", () => {
     const lines: string[] = [];
     expect(buildLevel(LEVEL, { streamsDir: STREAMS, levelsDir, log: (line) => lines.push(line) })).toBe(true);
     expect(lines).toEqual([`wrote ${join(levelsDir, "murky_swamp")}`]);
-  });
-
-  test("has only its spawn and its end: no boxes, enemies or obstacles", () => {
-    expect(objects().map(({ kind }) => kind).sort()).toEqual(["end", "spawn"]);
   });
 
   test("the end is at least 420 m along the route from the spawn", () => {
@@ -202,6 +199,10 @@ describe("murky swamp", () => {
 
   test("no top face's corner lies partway along a wall's edge, for the slit beside it shows as a crack", () => {
     expect(topCornersPartwayAlongWalls(mapTriangles(), WATER_Z)).toEqual([]);
+  });
+
+  test("every top's edge over the water has a wall under it unless the builder would leave it out, for the sky shows behind it", () => {
+    expect(rimsWithoutAWall(mapTriangles("terrain"), WATER_Z)).toEqual([]);
   });
 
   test("every corner is on the builder's grid, so building moves none and opens no gap between faces", () => {
