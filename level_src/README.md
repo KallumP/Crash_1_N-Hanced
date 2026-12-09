@@ -17,7 +17,7 @@ Some level sources are included in the repository, made for c1x, listed below. `
 An object in `objects.json` has a `kind`:
 
 - `spawn`: where Crash starts (one at most)
-- `end`: the warp pad that ends the level (one at most)
+- `end`: a warp pad that ends the level (as many as you like)
 - `box`: a box, by its `type` (see [Boxes](#boxes)); `stack` makes a stack of them
 - `enemy`: an enemy, by its `type` (see [Enemies](#enemies))
 - `obstacle`: a part of the level with a mind of its own, by its `type` (see [Obstacles](#obstacles)): something Crash rides, like a lily pad, or has to get past

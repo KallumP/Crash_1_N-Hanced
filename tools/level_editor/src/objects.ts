@@ -898,7 +898,7 @@ function formatObject(object: LevelObject): string {
 
 const KIND_ORDER: Record<Kind, number> = { spawn: 0, box: 1, enemy: 2, obstacle: 3, end: 4 };
 
-// the text of an objects.json: the spawn, the boxes in their order, the enemies, the obstacles, then the end;
+// the text of an objects.json: the spawn, the boxes in their order, the enemies, the obstacles, then the ends;
 // one object a line, with a blank line between kinds
 export function formatObjects(unordered: LevelObject[]): string {
   if (unordered.length === 0) {

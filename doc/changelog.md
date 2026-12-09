@@ -6,6 +6,7 @@
 
 - change your creator name from **Change name** in the level editor's Share
 - delete a downloaded level, or one of your own, from the launcher's Levels tab
+- custom levels can have more than one end pad
 
 ### Changed
 
