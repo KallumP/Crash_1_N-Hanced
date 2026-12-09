@@ -86,8 +86,9 @@ describe("add", () => {
 
   test("adds another end where the level has one already", () => {
     const end = newObject("end", [0, 0, 0]);
-    const state = editorReducer(withObjects([end]), { type: "add", object: newObject("end", [5, 5, 0]) });
-    expect(state.objects).toEqual([end, newObject("end", [5, 5, 0])]);
+    const another = newObject("end", [5, 5, 0]);
+    const state = editorReducer(withObjects([end]), { type: "add", object: another });
+    expect(state.objects).toEqual([end, another]);
   });
 });
 

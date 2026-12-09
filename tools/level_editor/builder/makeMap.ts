@@ -887,8 +887,9 @@ export function makeMap(level: Level, text: string, options: MapOptions = {}): L
   const obstacles = objects.filter((object) => object.kind === "obstacle");
   const stones = obstacles.filter((obstacle) => obstacle.obstacle === "rolling_stone");
   const donorLevels = objectDonorLevels([...enemies, ...obstacles], readOtherLevel);
-  const entityCount = ends.length + boxCount(boxes) + enemies.reduce((sum, enemy) => sum + entitiesFor(enemy), 0)
-    + obstacles.reduce((sum, obstacle) => sum + entitiesForObstacle(obstacle), 0);
+  const enemyEntityCount = enemies.reduce((sum, enemy) => sum + entitiesFor(enemy), 0);
+  const obstacleEntityCount = obstacles.reduce((sum, obstacle) => sum + entitiesForObstacle(obstacle), 0);
+  const entityCount = ends.length + boxCount(boxes) + enemyEntityCount + obstacleEntityCount;
   const placer = new ObjectPlacer(map, templates, scale, turn, entityCount);
   const track = stones.length ? withLongerSkirts(stoneTrack(level), STONE_TRACK_LIFT) : null;
   const cells = solidCells(fitted.mesh, fitted.size, MAP_CELL, stoneTrackMeshes(stones, track, placer));
@@ -942,8 +943,8 @@ export function makeMap(level: Level, text: string, options: MapOptions = {}): L
     const position = placer.positionOf(end);
     const pad = placer.placeWarpPad(position);
     const padBase = warpPadBase(level);
-    const padMeshes = meshesInZone(zoneWorlds, pad.zone);
-    withBase = addMapPiece(withBase, padBase, pad.at, template, padMeshes, "the warp pad's base");
+    const meshes = meshesInZone(zoneWorlds, pad.zone);
+    withBase = addMapPiece(withBase, padBase, pad.at, template, meshes, "the warp pad's base");
     addWarpPadFloor(cells, padBase, position, fitted.size);
   }
 

@@ -41,7 +41,8 @@ describe("parseObjects", () => {
   });
 
   test("reads every end of a level with several", () => {
-    const objects = parseObjects('[{"kind": "end", "at": [0, 0, 0]}, {"kind": "end", "at": [1, 0, 0]}]');
+    const twoEnds = '[{"kind": "end", "at": [0, 0, 0]}, {"kind": "end", "at": [1, 0, 0]}]';
+    const objects = parseObjects(twoEnds);
     expect(objects.map((object) => object.at)).toEqual([[0, 0, 0], [1, 0, 0]]);
   });
 
