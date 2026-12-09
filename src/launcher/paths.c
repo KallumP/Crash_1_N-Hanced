@@ -53,6 +53,20 @@ int FindRepoFolder(char *repo, size_t size) {
   return 1;
 }
 
+static int IsFileThere(const char *path) {
+  SDL_RWops *file;
+
+  file = SDL_RWFromFile(path, "rb");
+  if (!file) { return 0; }
+  SDL_RWclose(file);
+  return 1;
+}
+
 const char *FirstFileThere(const char **paths, int count) {
+  int i;
+
+  for (i = 0; i < count; i++) {
+    if (IsFileThere(paths[i])) { return paths[i]; }
+  }
   return 0;
 }
