@@ -2,6 +2,7 @@
 #include <time.h>
 #include <utime.h>
 #include <sys/stat.h>
+#include <unistd.h>
 #include "utest.h"
 #include "launcher/levels.h"
 #include "test_files.h"
@@ -636,6 +637,20 @@ static void LockTextures(void) {
 
 static void UnlockTextures(void) {
   chmod(TEST_DELETE_REPO "/level_src/gone/textures", 0700);
+}
+
+/* gone's folder holds a link to the folder "linked", outside level_src */
+static void LinkOutOfGone(void) {
+  MakeFolder(TEST_DELETE_REPO "/linked");
+  MakeEmptyFile(TEST_DELETE_REPO "/linked", "keep.txt");
+  symlink("../../linked", TEST_DELETE_REPO "/level_src/gone/link");
+}
+
+UTEST(launcher_levels, deleting_a_level_leaves_what_a_link_in_it_points_to) {
+  MakeLevelToDelete("gone");
+  LinkOutOfGone();
+  DeleteCustomLevel(TEST_DELETE_REPO, "gone");
+  ASSERT_TRUE(IsThere(TEST_DELETE_REPO "/linked/keep.txt"));
 }
 
 UTEST(launcher_levels, a_level_whose_source_cant_all_be_removed_keeps_its_build) {
