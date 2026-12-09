@@ -118,9 +118,9 @@ float ButtonWidth(const char *text) {
   return text_size.x + 2 * igGetStyle()->FramePadding.x;
 }
 
-/* a tooltip for the last item, wrapped so a long one stays in the window */
+/* a tooltip for the last item, greyed out or not, wrapped so a long one stays in the window */
 void DrawTooltip(const char *text) {
-  if (!igIsItemHovered(0)) { return; }
+  if (!igIsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) { return; }
   igBeginTooltip();
   igPushTextWrapPos(TOOLTIP_WRAP_WIDTH);
   igTextUnformatted(text, 0);

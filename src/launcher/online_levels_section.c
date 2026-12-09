@@ -66,6 +66,38 @@ static float DownloadButtonWidth(void) {
   return SDL_max(BUTTON_WIDTH, ButtonWidth(DOWNLOADING));
 }
 
+/* what the level's button does: download it, update the one you have, or
+   nothing once you have the newest */
+static const char *DownloadButtonLabel(int id) {
+  if (IsDownloadingLevel(id)) { return DOWNLOADING; }
+  if (HasOnlineLevelUpdate(id)) { return "Update"; }
+  if (HasOnlineLevel(id)) { return "Downloaded"; }
+  return "Download";
+}
+
+static void DrawDownloadTooltip(int id) {
+  if (HasOnlineLevelUpdate(id)) {
+    DrawTooltip("You have this level, and a newer version is online: download and build it. "
+      "Changes you've made to it are lost.");
+  } else if (HasOnlineLevel(id)) {
+    DrawTooltip("You have this level: it's under Downloaded in Your levels.");
+  }
+}
+
+static void DrawDownloadButton(const char *repo, int index, int can_download) {
+  int id, is_newest, is_update;
+
+  id = found.ids[index];
+  is_update = HasOnlineLevelUpdate(id);
+  is_newest = HasOnlineLevel(id) && !is_update;
+  igBeginDisabled(!can_download || is_newest || (is_update && IsCheckingLevelUpdates()));
+  if (igButton(DownloadButtonLabel(id), (ImVec2){DownloadButtonWidth(), 0})) {
+    StartLevelDownload(repo, id, found.names[index]);
+  }
+  igEndDisabled();
+  DrawDownloadTooltip(id);
+}
+
 static void DrawOnlineLevelRow(const char *repo, int index, int can_download) {
   BeginLevelListRow();
   igText("%s", found.names[index]);
@@ -73,12 +105,7 @@ static void DrawOnlineLevelRow(const char *repo, int index, int can_download) {
   igTextDisabled("by %s", found.authors[index]);
   igTableNextColumn();
   igPushID_Int(index);
-  igBeginDisabled(!can_download);
-  if (igButton(IsDownloadingLevel(found.ids[index]) ? DOWNLOADING : "Download",
-    (ImVec2){DownloadButtonWidth(), 0})) {
-    StartLevelDownload(repo, found.ids[index], found.names[index]);
-  }
-  igEndDisabled();
+  DrawDownloadButton(repo, index, can_download);
   igPopID();
 }
 

@@ -54,6 +54,21 @@ int IsLevelBuilding(void) {
   return IsBackgroundCommandRunning(&build) || IsLevelDownloading();
 }
 
+int IsCheckingLevelUpdates(void) {
+  return IsBackgroundCommandRunning(&update_check);
+}
+
+int HasOnlineLevel(int id) {
+  return FindDownloadedLevel(&levels, id) >= 0;
+}
+
+int HasOnlineLevelUpdate(int id) {
+  int index;
+
+  index = FindDownloadedLevel(&levels, id);
+  return index >= 0 && UpdatableLevelId(&updates, levels.names[index]) == id;
+}
+
 int CanBuildLevels(const char *repo) {
   return AreToolsBuilt(repo) && !IsLevelBuilding();
 }
@@ -143,7 +158,7 @@ static void DrawBuildButton(const char *repo, int index, int can_build) {
 
 /* while the check runs, its levels may be out of date: one just updated is still listed */
 static void DrawUpdateButton(const char *repo, int index, int level_id) {
-  igBeginDisabled(!CanBuildLevels(repo) || IsBackgroundCommandRunning(&update_check));
+  igBeginDisabled(!CanBuildLevels(repo) || IsCheckingLevelUpdates());
   if (igButton("Update", (ImVec2){BUTTON_WIDTH, 0})) {
     StartLevelDownload(repo, level_id, levels.titles[index]);
   }
