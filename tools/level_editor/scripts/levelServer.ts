@@ -114,6 +114,7 @@ export async function addLevel(
 export async function addLevelVersion(
   account: Account,
   level: OwnLevel,
+  title: string,
   zip: Uint8Array,
   fetchUrl: Fetch = fetch,
 ): Promise<Answer<OwnLevel>> {
@@ -125,7 +126,7 @@ export async function addLevelVersion(
   const request = {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ version, updated_at: new Date().toISOString() }),
+    body: JSON.stringify({ name: title, version, updated_at: new Date().toISOString() }),
   };
   const raised = await askSupabase(fetchUrl, `/rest/v1/levels?id=eq.${level.id}`, request, account.token);
   if (isProblem(raised)) {

@@ -87,7 +87,7 @@ export async function uploadLevel(
   if (isProblem(found)) {
     return found;
   }
-  const level = await calls.addLevelVersion(account, found.level, zipLevel(root, name));
+  const level = await calls.addLevelVersion(account, found.level, details.name, zipLevel(root, name));
   if (isProblem(level)) {
     return level;
   }
