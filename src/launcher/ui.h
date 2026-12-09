@@ -9,10 +9,7 @@
 
 extern void LoadLauncherFonts(void);
 extern void SetLauncherStyle(void);
-extern void BeginHeading(const char *text);
-extern void EndHeading(void);
 extern void DrawHeading(const char *text);
-extern void SameLineAtRight(float width);
 extern int DrawBigButton(const char *label);
 extern float ButtonWidth(const char *text);
 extern void DrawTooltip(const char *text);
@@ -28,6 +25,7 @@ extern void DrawCommandOutput(const char *id, const background_command *c);
 extern int BeginLevelList(const char *id, int columns);
 extern void DrawLevelListGroup(const char *title);
 extern void BeginLevelListRow(void);
+extern void DrawLevelListNote(const char *text);
 extern void EndLevelList(void);
 
 /* a box the player types into, with a button beside it */

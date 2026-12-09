@@ -73,31 +73,12 @@ void SetLauncherStyle(void) {
   style->PopupRounding = 4;
 }
 
-/* a section's title; what's drawn next goes beside it, until EndHeading */
-void BeginHeading(const char *text) {
+/* a section's title, with a line under it */
+void DrawHeading(const char *text) {
   if (heading_font) { igPushFont(heading_font); }
   igText("%s", text);
   if (heading_font) { igPopFont(); }
-}
-
-/* the line under a heading */
-void EndHeading(void) {
   igSeparator();
-}
-
-/* a section's title, with a line under it */
-void DrawHeading(const char *text) {
-  BeginHeading(text);
-  EndHeading();
-}
-
-/* the next item goes on this line, against its right edge, for one width wide */
-void SameLineAtRight(float width) {
-  ImVec2 room;
-
-  igSameLine(0, -1);
-  igGetContentRegionAvail(&room);
-  igSetCursorPosX(igGetCursorPosX() + room.x - width);
 }
 
 /* a button for the main thing to do, in the heading font */
@@ -118,9 +99,9 @@ float ButtonWidth(const char *text) {
   return text_size.x + 2 * igGetStyle()->FramePadding.x;
 }
 
-/* a tooltip for the last item, wrapped so a long one stays in the window */
+/* a tooltip for the last item, greyed out or not, wrapped so a long one stays in the window */
 void DrawTooltip(const char *text) {
-  if (!igIsItemHovered(0)) { return; }
+  if (!igIsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) { return; }
   igBeginTooltip();
   igPushTextWrapPos(TOOLTIP_WRAP_WIDTH);
   igTextUnformatted(text, 0);
@@ -255,6 +236,16 @@ static void DrawLevelListGap(void) {
   igTableSetBgColor(ImGuiTableBgTarget_RowBg0, igGetColorU32_Col(ImGuiCol_WindowBg, 1.0f), -1);
 }
 
+/* text drawn next may run on past its cell, to the window's edge, instead of
+   being cut off at the cell's */
+static void PushRowWideClip(void) {
+  ImVec2 at, window;
+
+  igGetCursorScreenPos(&at);
+  igGetWindowPos(&window);
+  igPushClipRect(at, (ImVec2){window.x + igGetWindowWidth(), at.y + igGetFrameHeight()}, false);
+}
+
 /* a bold title on a coloured row, over the level rows under it */
 void DrawLevelListGroup(const char *title) {
   if (igTableGetRowIndex() >= 0) { DrawLevelListGap(); }
@@ -262,9 +253,19 @@ void DrawLevelListGroup(const char *title) {
   igTableSetBgColor(ImGuiTableBgTarget_RowBg0, igGetColorU32_Vec4(LEVEL_LIST_GROUP_COLOUR), -1);
   igTableNextColumn();
   igAlignTextToFramePadding();
+  PushRowWideClip();
   if (bold_font) { igPushFont(bold_font); }
   igText("%s", title);
   if (bold_font) { igPopFont(); }
+  igPopClipRect();
+}
+
+/* a greyed-out row saying something about the list, such as that it's empty */
+void DrawLevelListNote(const char *text) {
+  BeginLevelListRow();
+  PushRowWideClip();
+  igTextDisabled("%s", text);
+  igPopClipRect();
 }
 
 /* a level's row, its first cell next, its text lined up with its buttons */

@@ -66,6 +66,38 @@ static float DownloadButtonWidth(void) {
   return SDL_max(BUTTON_WIDTH, ButtonWidth(DOWNLOADING));
 }
 
+/* what the level's button does: download it, update the one you have, or
+   nothing once you have the newest */
+static const char *DownloadButtonLabel(int id) {
+  if (IsDownloadingLevel(id)) { return DOWNLOADING; }
+  if (HasOnlineLevelUpdate(id)) { return "Update"; }
+  if (HasOnlineLevel(id)) { return "Downloaded"; }
+  return "Download";
+}
+
+static void DrawDownloadTooltip(int id) {
+  if (HasOnlineLevelUpdate(id)) {
+    DrawTooltip("You have this level, and a newer version is online: download and build it. "
+      "Changes you've made to it are lost.");
+  } else if (HasOnlineLevel(id)) {
+    DrawTooltip("You have this level: it's under Downloaded in Your levels.");
+  }
+}
+
+static void DrawDownloadButton(const char *repo, int index, int can_download) {
+  int id, is_newest, is_update;
+
+  id = found.ids[index];
+  is_update = HasOnlineLevelUpdate(id);
+  is_newest = HasOnlineLevel(id) && !is_update;
+  igBeginDisabled(!can_download || is_newest || (is_update && IsCheckingLevelUpdates()));
+  if (igButton(DownloadButtonLabel(id), (ImVec2){DownloadButtonWidth(), 0})) {
+    StartLevelDownload(repo, id, found.names[index]);
+  }
+  igEndDisabled();
+  DrawDownloadTooltip(id);
+}
+
 static void DrawOnlineLevelRow(const char *repo, int index, int can_download) {
   BeginLevelListRow();
   igText("%s", found.names[index]);
@@ -73,12 +105,7 @@ static void DrawOnlineLevelRow(const char *repo, int index, int can_download) {
   igTextDisabled("by %s", found.authors[index]);
   igTableNextColumn();
   igPushID_Int(index);
-  igBeginDisabled(!can_download);
-  if (igButton(IsDownloadingLevel(found.ids[index]) ? DOWNLOADING : "Download",
-    (ImVec2){DownloadButtonWidth(), 0})) {
-    StartLevelDownload(repo, found.ids[index], found.names[index]);
-  }
-  igEndDisabled();
+  DrawDownloadButton(repo, index, can_download);
   igPopID();
 }
 
@@ -95,10 +122,27 @@ static void DrawListedLevelsTitle(void) {
   DrawLevelListGroup(title);
 }
 
+/* whether the last list worked, so its table shows, even with no levels in it */
+static int HasListed(void) {
+  return level_list.output[0] && !IsBackgroundCommandRunning(&level_list)
+    && level_list.exit_code == 0;
+}
+
+static void DrawNoLevelsFound(void) {
+  char note[ONLINE_SEARCH_MAX + 48];
+
+  if (searched[0]) {
+    SDL_snprintf(note, sizeof(note), "No levels have \"%s\" in their name.", searched);
+  } else {
+    SDL_strlcpy(note, "No levels are online yet.", sizeof(note));
+  }
+  DrawLevelListNote(note);
+}
+
 static void DrawOnlineLevelTable(const char *repo) {
   int can_download, i;
 
-  if (found.count == 0) { return; }
+  if (found.count == 0 && !HasListed()) { return; }
   can_download = !IsListingOrDownloading() && CanBuildLevels(repo);
   if (!BeginLevelList("online_levels", 3)) { return; }
   igTableSetupColumn("name", ImGuiTableColumnFlags_WidthStretch, 0, 0);
@@ -106,6 +150,7 @@ static void DrawOnlineLevelTable(const char *repo) {
   igTableSetupColumn("download", ImGuiTableColumnFlags_WidthFixed, DownloadButtonWidth(), 0);
   DrawListedLevelsTitle();
   for (i = 0; i < found.count; i++) { DrawOnlineLevelRow(repo, i, can_download); }
+  if (found.count == 0) { DrawNoLevelsFound(); }
   EndLevelList();
 }
 
@@ -116,10 +161,6 @@ static void DrawLevelListStatus(void) {
   } else if (level_list.output[0] && level_list.exit_code != 0) {
     igTextColored(PROBLEM_COLOUR, "Couldn't look for levels:");
     DrawCommandOutput("list_output", &level_list);
-  } else if (level_list.output[0] && found.count == 0 && searched[0]) {
-    igText("No levels match \"%s\".", searched);
-  } else if (level_list.output[0] && found.count == 0) {
-    igText("No levels are online yet.");
   }
 }
 
@@ -145,7 +186,6 @@ static void ListTopLevelsOnce(const char *repo) {
 
 void DrawOnlineLevelsSection(const char *repo) {
   ListTopLevelsOnce(repo);
-  DrawHeading("Online levels");
   igTextWrapped("Levels other players have shared. "
     "Browse the top levels or search for one below.");
   DrawSearch(repo);

@@ -105,6 +105,7 @@ typedef struct {
   char title[LEVEL_TITLE_MAX];
   int built;
   level_kind kind;
+  int online_id;
   int rank; /* its place among the levels that come with c1x, or NOT_INCLUDED */
 } custom_level;
 
@@ -113,6 +114,15 @@ static const char *const LEVEL_KIND_TITLES[] = {
   "Downloaded",
   "Your own",
 };
+
+int FindDownloadedLevel(const custom_levels *levels, int id) {
+  int i;
+
+  for (i = 0; i < levels->count; i++) {
+    if (levels->online_ids[i] == id) { return i; }
+  }
+  return -1;
+}
 
 const char *LevelKindTitle(level_kind kind) {
   return LEVEL_KIND_TITLES[kind];
@@ -160,19 +170,20 @@ static int IncludedRank(const char *included, const char *name) {
 #define LEVEL_NOTE ".online_level.json"
 #define LEVEL_NOTE_ID_KEY "\"levelId\":"
 
-/* whether the level source called name was downloaded: its .online_level.json
-   notes the online level it's from */
-static int WasDownloaded(const char *repo, const char *name) {
+/* the online level the level source called name was downloaded from, as its
+   .online_level.json notes, or 0 if it wasn't */
+static int OnlineLevelIdOf(const char *repo, const char *name) {
   char path[PATH_MAX_LEN], file[SETTINGS_BOOT_LEVEL_MAX+32];
-  char *note;
-  int downloaded;
+  char *note, *key;
+  int id;
 
   SDL_snprintf(file, sizeof(file), "level_src/%s/" LEVEL_NOTE, name);
   JoinPath(path, sizeof(path), repo, file);
   note = ReadWholeFileOrEmpty(path);
-  downloaded = SDL_strstr(note, LEVEL_NOTE_ID_KEY) != 0;
+  key = SDL_strstr(note, LEVEL_NOTE_ID_KEY);
+  id = key ? SDL_atoi(key + SDL_strlen(LEVEL_NOTE_ID_KEY)) : 0;
   SDL_free(note);
-  return downloaded;
+  return id;
 }
 
 static level_kind KindOfLevel(int rank, int downloaded) {
@@ -193,7 +204,8 @@ static void FindKinds(const char *repo, custom_levels *levels) {
   for (i = 0; i < levels->count; i++) {
     rank = IncludedRank(included, levels->names[i]);
     levels->included_ranks[i] = rank;
-    levels->kinds[i] = KindOfLevel(rank, WasDownloaded(repo, levels->names[i]));
+    levels->online_ids[i] = OnlineLevelIdOf(repo, levels->names[i]);
+    levels->kinds[i] = KindOfLevel(rank, levels->online_ids[i] != 0);
   }
   SDL_free(included);
 }
@@ -204,6 +216,7 @@ static void LevelToSort(const custom_levels *levels, int index, custom_level *le
   level->built = levels->built[index];
   level->rank = levels->included_ranks[index];
   level->kind = levels->kinds[index];
+  level->online_id = levels->online_ids[index];
 }
 
 static void PutSortedLevel(custom_levels *levels, int index, const custom_level *level) {
@@ -212,6 +225,7 @@ static void PutSortedLevel(custom_levels *levels, int index, const custom_level 
   levels->built[index] = level->built;
   levels->included_ranks[index] = level->rank;
   levels->kinds[index] = level->kind;
+  levels->online_ids[index] = level->online_id;
 }
 
 static void SortLevels(custom_levels *levels) {

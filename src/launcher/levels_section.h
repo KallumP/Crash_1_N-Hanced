@@ -15,4 +15,10 @@ extern int CanBuildLevels(const char *repo);
 extern void StartLevelBuild(const char *repo, const char *level);
 extern void DrawLevelBuildStatus(void);
 
+/* whether you have the online level id, downloaded; and whether a newer version of it is online */
+extern int HasOnlineLevel(int id);
+extern int HasOnlineLevelUpdate(int id);
+/* while the levels are checked for updates, those found before may be out of date */
+extern int IsCheckingLevelUpdates(void);
+
 #endif /* _LAUNCHER_LEVELS_SECTION_H_ */

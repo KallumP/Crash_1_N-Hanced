@@ -23,6 +23,7 @@ typedef struct {
   int built[CUSTOM_LEVELS_MAX];
   int out_of_date[CUSTOM_LEVELS_MAX]; /* built, but a source was saved since */
   level_kind kinds[CUSTOM_LEVELS_MAX];
+  int online_ids[CUSTOM_LEVELS_MAX]; /* the online level it was downloaded from, or 0 */
   /* its place among the levels that come with c1x, which they're listed in */
   int included_ranks[CUSTOM_LEVELS_MAX];
 } custom_levels;
@@ -32,6 +33,8 @@ typedef struct {
    then the player's own, each by title */
 extern void ListCustomLevels(const char *repo, custom_levels *levels);
 extern int FindCustomLevel(const custom_levels *levels, const char *name);
+/* the index of the level downloaded from the online level id, or -1 if there's none */
+extern int FindDownloadedLevel(const custom_levels *levels, int id);
 
 /* the title of the section the launcher lists levels of kind under */
 extern const char *LevelKindTitle(level_kind kind);
