@@ -273,14 +273,14 @@ function remove(state: EditorState, index: number): EditorState {
   return change(state, objects, selected === index ? null : selected - 1);
 }
 
-// the selected object to copy: not the spawn or the end, as a level has one of
-// each, and without a switch's number, so its copy gets the next free one
+// the selected object to copy: not the spawn, as a level has one, and without a
+// switch's number, so its copy gets the next free one
 function selectedToCopy(state: EditorState): LevelObject | null {
   if (state.selected === null) {
     return null;
   }
   const object = state.objects[state.selected];
-  if (object.kind === "spawn" || object.kind === "end") {
+  if (object.kind === "spawn") {
     return null;
   }
   const { switch: _number, ...copy } = object;
