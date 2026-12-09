@@ -8,7 +8,7 @@ import {
   creatorName,
   fetchOnlineLevel,
   findOwnLevel,
-  LEVELS_WITH_NAME,
+  NAME_SEARCH_MAX,
   listOnlineLevels,
   listOnlineLevelsById,
   PAGE_MAX,
@@ -229,14 +229,14 @@ describe("listing the online levels", () => {
     const { fetchUrl, requests } = answering([LEVEL_ROW]);
     await listOnlineLevels("", fetchUrl);
     expect(requests[0].url).toBe(rest(`${LISTED}&order=downloads.desc&limit=${TOP_LEVELS}`));
-    expect(sentHeader(requests[0].init, "Authorization")).toBe(`Bearer ${SUPABASE.anonKey}`);
+    expect(sentHeader(requests[0].init, "Authorization")).toBe(`Bearer ${SUPABASE.publishableKey}`);
   });
 
   test("with a name, asks for those with it anywhere in theirs, whatever its case", async () => {
     const { fetchUrl, requests } = answering([LEVEL_ROW]);
     await listOnlineLevels("tide ruins", fetchUrl);
     expect(requests[0].url).toBe(rest(
-      `${LISTED}&order=downloads.desc&limit=${LEVELS_WITH_NAME}&name=ilike.*tide%20ruins*`,
+      `${LISTED}&order=downloads.desc&limit=${NAME_SEARCH_MAX}&name=ilike.*tide%20ruins*`,
     ));
   });
 
@@ -244,7 +244,7 @@ describe("listing the online levels", () => {
     const { fetchUrl, requests } = answering([LEVEL_ROW]);
     await listOnlineLevels("5%_\\", fetchUrl);
     expect(requests[0].url).toBe(rest(
-      `${LISTED}&order=downloads.desc&limit=${LEVELS_WITH_NAME}&name=ilike.*5%5C%25%5C_%5C%5C*`,
+      `${LISTED}&order=downloads.desc&limit=${NAME_SEARCH_MAX}&name=ilike.*5%5C%25%5C_%5C%5C*`,
     ));
   });
 
@@ -339,6 +339,6 @@ describe("how many levels a list has", () => {
   });
 
   test("with a search, is as many as the launcher keeps", () => {
-    expect(launchersNumber("ONLINE_LEVELS_MAX")).toBe(LEVELS_WITH_NAME);
+    expect(launchersNumber("ONLINE_LEVELS_MAX")).toBe(NAME_SEARCH_MAX);
   });
 });

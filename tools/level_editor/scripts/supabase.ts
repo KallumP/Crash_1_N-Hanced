@@ -5,10 +5,10 @@ import { errorMessage } from "../src/errorMessage";
 import { isProblem, type Answer, type Problem } from "./answer";
 import { fetchWithTimeout, type Fetch } from "./fetch";
 
-// the anon key only reads what's public and signs players in, so it ships with the game
+// the publishable key only reads what's public and signs players in, so it ships with the game
 export const SUPABASE = {
   url: "https://cbyzezkhsafbeylceahd.supabase.co",
-  anonKey: "sb_publishable_J1xVXHRFK_siAbxZ3qw0pA_F3aM9V2V",
+  publishableKey: "sb_publishable_J1xVXHRFK_siAbxZ3qw0pA_F3aM9V2V",
 };
 
 const REQUEST_TIMEOUT_MS = 60 * 1000;
@@ -22,7 +22,7 @@ export interface SignIn {
   userId: string;
 }
 
-type Refusal = {
+type RefusalBody = {
   msg?: string;
   message?: string;
   error_description?: string;
@@ -31,14 +31,14 @@ type Refusal = {
 } | null;
 
 // supabase emails an address at most once a minute
-function tooSoonReason(refusal: Refusal): string {
+function tooSoonReason(refusal: RefusalBody): string {
   const seconds = /after (\d+) seconds/.exec(refusal?.msg ?? "")?.[1];
   const wait = seconds ? `${seconds} seconds` : "a minute";
   return `A code was emailed a moment ago. Check your inbox, or wait ${wait} to send another.`;
 }
 
 function refusalReason(answer: unknown, status: number): string {
-  const refusal = answer as Refusal;
+  const refusal = answer as RefusalBody;
   if (refusal?.error_code === "over_email_send_rate_limit") {
     return tooSoonReason(refusal);
   }
@@ -48,8 +48,8 @@ function refusalReason(answer: unknown, status: number): string {
 
 // a refused token means signed out (a wrong emailed code is refused too, but
 // that request isn't signed in)
-function refusal(answer: unknown, status: number, token?: string): Problem {
-  const { code } = (answer as Refusal) ?? {};
+function refusedProblem(answer: unknown, status: number, token?: string): Problem {
+  const { code } = (answer as RefusalBody) ?? {};
   const problem: Problem = { problem: refusalReason(answer, status), status };
   if (typeof code === "string") {
     problem.code = code;
@@ -61,8 +61,8 @@ function refusal(answer: unknown, status: number, token?: string): Problem {
 }
 
 const headersFor = (token: string | undefined, init: RequestInit) => ({
-  apikey: SUPABASE.anonKey,
-  Authorization: `Bearer ${token ?? SUPABASE.anonKey}`,
+  apikey: SUPABASE.publishableKey,
+  Authorization: `Bearer ${token ?? SUPABASE.publishableKey}`,
   ...(init.headers as Record<string, string> | undefined),
 });
 
@@ -80,7 +80,7 @@ export async function askSupabase<T>(
     const response = await fetchWithTimeout(fetchUrl, `${SUPABASE.url}${path}`, timeoutMs, request);
     const answer = await response.json().catch(() => null);
     if (!response.ok) {
-      return refusal(answer, response.status, token);
+      return refusedProblem(answer, response.status, token);
     }
     return answer as T;
   } catch (error) {

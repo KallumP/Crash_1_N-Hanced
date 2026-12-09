@@ -24,8 +24,8 @@ export default function ShareDialog({ level, title, save, onClose }: {
   onClose: () => void;
 }) {
   const account = useOnlineAccount();
-  const hasName = account.signedIn && account.creatorName !== null;
-  const levelUpload = useLevelUpload(level, hasName, save, account.returnToSignIn);
+  const canUpload = account.signedIn === true && account.creatorName !== null;
+  const levelUpload = useLevelUpload(level, canUpload, save, account.returnToSignIn);
   const [isRenaming, setIsRenaming] = useState(false);
 
   const renderEmailStep = () => (
@@ -44,7 +44,7 @@ export default function ShareDialog({ level, title, save, onClose }: {
 
   const renderCodeStep = () => (
     <form onSubmit={(event) => { event.preventDefault(); account.sendCode(); }}>
-      <p>{codeSentText(account.email.trim(), account.isNewCode)}</p>
+      <p>{codeSentText(account.email.trim(), account.codeResent)}</p>
       <input
         placeholder="Code"
         value={account.code}
@@ -70,8 +70,8 @@ export default function ShareDialog({ level, title, save, onClose }: {
       <input
         placeholder="Your creator name"
         maxLength={32}
-        value={account.name}
-        onChange={(event) => account.setName(event.target.value)}
+        value={account.typedName}
+        onChange={(event) => account.setTypedName(event.target.value)}
         autoFocus
       />
       <button type="submit" disabled={account.isBusy}>Save creator name</button>
@@ -155,7 +155,7 @@ export default function ShareDialog({ level, title, save, onClose }: {
   const renderShareFooter = () => (
     <footer className="share-footer">
       <button onClick={onClose}>Close</button>
-      {hasName && !level.included && renderUploadButton()}
+      {canUpload && !level.included && renderUploadButton()}
     </footer>
   );
 

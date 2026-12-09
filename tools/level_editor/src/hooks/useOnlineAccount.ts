@@ -20,8 +20,8 @@ export function useOnlineAccount() {
   const [step, setStep] = useState<SignInStep>("email");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
-  const [isNewCode, setIsNewCode] = useState(false);
-  const [name, setName] = useState("");
+  const [codeResent, setCodeResent] = useState(false);
+  const [typedName, setTypedName] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   const [isBusy, setIsBusy] = useState(false);
 
@@ -56,7 +56,7 @@ export function useOnlineAccount() {
   const sendNewCode = async () => {
     if (await runStep(() => trySendEmail(email, sendSignInEmail))) {
       setCode("");
-      setIsNewCode(true);
+      setCodeResent(true);
     }
   };
 
@@ -66,8 +66,8 @@ export function useOnlineAccount() {
   };
 
   const sendCreatorName = async () => {
-    if (await runStep(() => trySendCreatorName(name, submitCreatorName))) {
-      setCreatorName(name.trim());
+    if (await runStep(() => trySendCreatorName(typedName, submitCreatorName))) {
+      setCreatorName(typedName.trim());
     }
   };
 
@@ -77,7 +77,7 @@ export function useOnlineAccount() {
   const startAgain = () => {
     setStep("email");
     setCode("");
-    setIsNewCode(false);
+    setCodeResent(false);
     setProblem(null);
   };
 
@@ -103,9 +103,9 @@ export function useOnlineAccount() {
     setEmail,
     code,
     setCode,
-    isNewCode,
-    name,
-    setName,
+    codeResent,
+    typedName,
+    setTypedName,
     problem,
     isBusy,
     sendEmail,

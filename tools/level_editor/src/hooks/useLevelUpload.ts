@@ -12,7 +12,7 @@ import {
 // version of the one it has
 export function useLevelUpload(
   level: LevelInfo,
-  signedIn: boolean | null,
+  canUpload: boolean,
   save: () => Promise<boolean>,
   // the player's sign-in was refused, so they have to sign in again
   onSignedOut: () => void,
@@ -37,11 +37,11 @@ export function useLevelUpload(
     setOnline(undefined);
     setUploaded(null);
     setProblem(null);
-    if (!signedIn || level.included) {
+    if (!canUpload || level.included) {
       return;
     }
     fetchOwnLevel(level.name).then(setOnline, showFailure);
-  }, [level, signedIn]);
+  }, [level, canUpload]);
 
   const sendUpload = async () => {
     const send = () => uploadLevel(level.name);

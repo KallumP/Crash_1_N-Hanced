@@ -23,8 +23,8 @@ export function signInCodeProblem(code: string): string | null {
   return null;
 }
 
-export function codeSentText(email: string, isNewCode: boolean): string {
-  if (isNewCode) {
+export function codeSentText(email: string, codeResent: boolean): string {
+  if (codeResent) {
     return `We emailed a new code to ${email}.`;
   }
   return `We emailed a code to ${email}.`;

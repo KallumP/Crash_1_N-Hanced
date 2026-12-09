@@ -123,10 +123,10 @@ async function accountStatus(repo: string, calls: OnlineCalls): Promise<ApiRespo
     forgetSignIn(repo);
     return json(SIGNED_OUT_ACCOUNT);
   }
-  return answered(name, (creatorName) => ({ signedIn: true, creatorName }));
+  return answered(name, (saved) => ({ signedIn: true, creatorName: saved }));
 }
 
-async function signInWithBody(
+async function signInWithEmailedCode(
   repo: string,
   readBody: ReadBody,
   calls: OnlineCalls,
@@ -140,7 +140,7 @@ async function signInWithBody(
   return json({ signedIn: true });
 }
 
-async function saveCreatorNameWithBody(
+async function saveCreatorName(
   repo: string,
   readBody: ReadBody,
   calls: OnlineCalls,
@@ -169,10 +169,10 @@ async function accountResponse(
     return answered(await calls.emailSignInCode(email));
   }
   if (method === "POST" && step === "code") {
-    return signInWithBody(repo, readBody, calls);
+    return signInWithEmailedCode(repo, readBody, calls);
   }
   if (method === "POST" && step === "creator-name") {
-    return saveCreatorNameWithBody(repo, readBody, calls);
+    return saveCreatorName(repo, readBody, calls);
   }
   if (method === "POST" && step === "sign-out") {
     forgetSignIn(repo);

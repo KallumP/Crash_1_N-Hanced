@@ -11,8 +11,8 @@ export interface Account {
   userId: string;
 }
 
-const NAME_TAKEN = "Someone already has that name: pick another.";
-const NAME_LENGTH = "A name is 2 to 32 characters long.";
+const NAME_TAKEN_PROBLEM = "Someone already has that name: pick another.";
+const NAME_LENGTH_PROBLEM = "A name is 2 to 32 characters long.";
 // postgres's codes for a value its unique index already has, and one its check refuses
 const UNIQUE_VIOLATION = "23505";
 const CHECK_VIOLATION = "23514";
@@ -41,10 +41,10 @@ export async function setCreatorName(
     return {};
   }
   if (set.code === UNIQUE_VIOLATION) {
-    return { ...set, problem: NAME_TAKEN };
+    return { ...set, problem: NAME_TAKEN_PROBLEM };
   }
   if (set.code === CHECK_VIOLATION) {
-    return { ...set, problem: NAME_LENGTH };
+    return { ...set, problem: NAME_LENGTH_PROBLEM };
   }
   return set;
 }
@@ -150,10 +150,10 @@ export interface OnlineLevel {
 
 type OnlineLevelRow = Omit<OnlineLevel, "zipUrl"> & { owner: string; folder: string };
 
-// online_levels.h has the same numbers, TOP_LEVELS for the launcher to say and
-// ONLINE_LEVELS_MAX for as many as it keeps, and a test checks they're the same
+// online_levels.h has the same numbers: TOP_LEVELS, and ONLINE_LEVELS_MAX for
+// NAME_SEARCH_MAX, as many as the launcher keeps
 export const TOP_LEVELS = 10;
-export const LEVELS_WITH_NAME = 100;
+export const NAME_SEARCH_MAX = 100;
 export const PAGE_MAX = 100; // the most ids asked for in one request
 
 const LISTED = "/rest/v1/online_levels?select=id,name,author,owner,folder,version";
@@ -179,7 +179,7 @@ function levelListQuery(name: string): string {
   if (!name) {
     return `${sort}&limit=${TOP_LEVELS}`;
   }
-  return `${sort}&limit=${LEVELS_WITH_NAME}&name=ilike.*${encodeURIComponent(likeText(name))}*`;
+  return `${sort}&limit=${NAME_SEARCH_MAX}&name=ilike.*${encodeURIComponent(likeText(name))}*`;
 }
 
 // the most downloaded levels, or those with name in theirs

@@ -39,8 +39,8 @@ describe("asking supabase", () => {
     const { fetchUrl, requests } = standInFetch([]);
     await askSupabase(fetchUrl, "/rest/v1/online_levels", {});
     expect(requests[0].url).toBe(`${SUPABASE.url}/rest/v1/online_levels`);
-    expect(sentHeader(requests[0].init, "apikey")).toBe(SUPABASE.anonKey);
-    expect(sentHeader(requests[0].init, "Authorization")).toBe(`Bearer ${SUPABASE.anonKey}`);
+    expect(sentHeader(requests[0].init, "apikey")).toBe(SUPABASE.publishableKey);
+    expect(sentHeader(requests[0].init, "Authorization")).toBe(`Bearer ${SUPABASE.publishableKey}`);
   });
 
   test("sends the player's token as the bearer when signed in", async () => {
