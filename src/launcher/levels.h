@@ -23,6 +23,7 @@ typedef struct {
   int built[CUSTOM_LEVELS_MAX];
   int out_of_date[CUSTOM_LEVELS_MAX]; /* built, but a source was saved since */
   level_kind kinds[CUSTOM_LEVELS_MAX];
+  int online_ids[CUSTOM_LEVELS_MAX]; /* the online level it was downloaded from, or 0 */
   /* its place among the levels that come with c1x, which they're listed in */
   int included_ranks[CUSTOM_LEVELS_MAX];
 } custom_levels;
