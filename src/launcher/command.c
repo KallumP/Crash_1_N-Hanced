@@ -20,7 +20,7 @@ int IsBackgroundCommandRunning(const background_command *c) {
 }
 
 int DidBackgroundCommandFail(const background_command *c) {
-  return !IsBackgroundCommandRunning(c) && c->exit_code != 0;
+  return c->exit_code != 0; /* 0 while it runs: StartBackgroundCommand clears it */
 }
 
 /* copy its newest output; returns 1 on the update that sees it finish */
