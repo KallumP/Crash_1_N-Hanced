@@ -21,7 +21,13 @@ BANK_INNER = 11.0
 BANK_OUTER = 15.0
 LEVEL_START = -5.0
 LEVEL_END = 440.4
-MOUND = 2.0        # the first mound's top, before the stumps step back down
+MOUND = 3.2        # the first mound's top, before the stumps step back down
+MOUND_SHORE = 0.7  # its low shore, before its slope
+# the slope up the first mound, for slippery slopes: where it starts and ends
+# along the route, 10 m rising 2.5, which is 14 degrees, and how far across the
+# mound its left, middle and right are: about 3 m wide
+SLOPE = (127, 137)
+SLOPE_ACROSS = (0.35, 0.5, 0.65)
 HIGH_MOUND = 2.6   # the second's
 WORN = "worn"      # a strip's cap worn ragged by the water
 
@@ -459,7 +465,8 @@ def tussocks(spots, seed):
 # where each island's middle is across the route, at y along it
 ISLAND_TWO = lambda y: lerp(0, 2, (y - 29) / 19)
 ISLAND_THREE = lambda y: lerp(2, -1, (y - 62) / 18)
-MOUND_MIDDLE = lambda y: lerp(-2, 1, (y - 120) / 30)
+# the first mound's bends before and after its slope, which runs straight along the route
+MOUND_MIDDLE = lambda y: lerp(-2, -0.8, (y - 120) / 7) + lerp(0, 1.8, (y - 137) / 13)
 ISLAND_FOUR = lambda y: lerp(0, 3, (y - 253.4) / 21)
 ISLAND_FIVE = lambda y: lerp(-1, -3, (y - 290.4) / 20)
 HIGH_MOUND_MIDDLE = lambda y: lerp(-0.6, 2, (y - 384.4) / 26)
@@ -561,6 +568,28 @@ def hollow_log():
                          (hollow[k + 1][0], y, hollow[k + 1][1]), (bark[k + 1][0], y, bark[k + 1][1]), (0, toward, 0))
 
 
+# the first mound: a low shore, a slope up from it for slippery slopes to go on,
+# in a colour of its own, and its top. the slope is as steep as a slippery slope
+# is by default, and as wide as two side by side reach. the shore's and the top's
+# corners across are the slope's too, so they meet corner to corner
+def mound():
+    left = lambda y: MOUND_MIDDLE(y) - 5
+    right = lambda y: MOUND_MIDDLE(y) + 5
+    across = [0, 0.17, *SLOPE_ACROSS, 0.83, 1]
+    run(120, SLOPE[0], left, right, MOUND_SHORE, caps=(WORN, True), across=across)
+    foot, head = (slope_sides(left, right, y) for y in SLOPE)
+    up = lambda y: (y - SLOPE[0]) / (SLOPE[1] - SLOPE[0])
+    strip([(y, lerp(foot[0], head[0], up(y)), lerp(foot[1], head[1], up(y)), lerp(MOUND_SHORE, MOUND, up(y)))
+           for y in steps(*SLOPE, 1.0)], top="slick", caps=(False, False), across=[0, 0.5, 1])
+    run(SLOPE[1], 150, left, right, MOUND, caps=(True, WORN), across=across)
+
+
+# the slope's left and right at one of its ends, between the mound's ragged sides there; straight between the two
+def slope_sides(left, right, y):
+    l, r = ragged(left(y), y), ragged(right(y), y)
+    return l + (r - l) * SLOPE_ACROSS[0], l + (r - l) * SLOPE_ACROSS[-1]
+
+
 # the route, start to end: islands of mud and moss, a jump apart, over the water
 def route():
     narrowing = lambda y: lerp(5, 3.5, (y - 8) / 6)
@@ -571,9 +600,8 @@ def route():
     strip([(y, 1.3, 2.7, 0.2) for y in steps(49.2, 61.0, 1.0)], top="bark", side="bark")
     run(62.2, 80, lambda y: ISLAND_THREE(y) - 4.5, lambda y: ISLAND_THREE(y) + 4.5, 0.2, caps=(WORN, WORN))
     # open water from here to the mound, 40 m of it: crossed on obstacles placed in the editor
-    # a mound rising out of the swamp
-    run(120, 150, lambda y: MOUND_MIDDLE(y) - 5, lambda y: MOUND_MIDDLE(y) + 5, lambda y: lerp(0.7, MOUND, (y - 127) / 10), caps=(WORN, WORN))
-    stumps(((1.6, 152.4, 1.6), (-0.2, 155.6, 1.2), (1.4, 158.8, 0.8), (-0.4, 162.0, 0.4)), seed=30)
+    mound()
+    stumps(((1.6, 152.4, 2.6), (-0.2, 155.6, 1.9), (1.4, 158.8, 1.2), (-0.4, 162.0, 0.6)), seed=30)
     run(164.6, 176, -4, 4, LOG_FLOOR, caps=(WORN, WORN))
     tussocks(((0.0, 179.4, 0.3), (2.0, 182.6, 0.5), (0.0, 185.8, 0.3)), seed=90)
     # through a hollow log, a hop from a small island at either end
@@ -687,15 +715,13 @@ def bark_lines(image, rng):
     specks(image, rng, 12, (65, 95, 40), (3, 7))
 
 
-def wood_planks(image, rng):
+def slick_algae(image, rng):
     draw = ImageDraw.Draw(image)
-    for k in range(0, 128, 16):
-        draw.line((0, k, 127, k), fill=(55, 42, 28), width=2)
-        for _ in range(8):
-            x = rng.randrange(128)
-            draw.line((x, k + 3, x + rng.randint(8, 30), k + 3 + rng.randint(-1, 1)), fill=(105, 85, 58))
-    specks(image, rng, 15, (70, 95, 45), (2, 5))
-
+    for _ in range(40):
+        x = rng.randrange(128)
+        draw.line((x, 0, x + rng.randint(-3, 3), 127), fill=(rng.randint(40, 60), rng.randint(120, 150), rng.randint(105, 130)))
+    specks(image, rng, 30, (30, 75, 70), (2, 5))
+    image.paste(image.filter(ImageFilter.SMOOTH), (0, 0))
 
 def heartwood_fibres(image, rng):
     draw = ImageDraw.Draw(image)
@@ -735,7 +761,7 @@ MATERIALS = {
     "grass": ((70, 100, 45), 14, moss_clumps),
     "water": ((55, 68, 42), 8, swamp_water),
     "bark": ((80, 65, 50), 12, bark_lines),
-    "wood": ((88, 70, 48), 10, wood_planks),
+    "slick": ((35, 100, 90), 10, slick_algae),
     "heartwood": ((120, 82, 48), 12, heartwood_fibres),
     "cypress": ((55, 85, 40), 12, cypress_needles),
     "hanging_moss": ((130, 150, 110), 10, moss_strands),

@@ -31,6 +31,9 @@ const BANK_FOOT_LEAST = 10; // where the banks' feet come nearest the route, BAN
 const LOG = [194, 214]; // where the hollow log starts and ends, LOG in make_murky_swamp.py
 // the open waters left for obstacles to cross, each from and to where along the route, clear of its shores' worn edges
 const OPEN_WATERS = [[82, 118], [313, 382]];
+const SLOPE = [127, 137];         // where the first mound's slope starts and ends, SLOPE in make_murky_swamp.py
+const SLIPPERY_SLOPE_ANGLE = 14;  // degrees, a slippery slope's by default (level_src/README.md)
+const SLIPPERY_SLOPE_REACH = 0.8; // metres either side of its line it slides Crash on
 const ROUTE_HALF_WIDTH = 7;   // the dead stumps in the water either side stand further out
 const LONGEST_JUMP = 2; // metres across, a jump Crash makes with room to spare
 const HIGHEST_JUMP = 1; // metres up, likewise
@@ -146,6 +149,18 @@ describe("murky swamp", () => {
     const isInOpenWater = ([x, y]: Vec3) => Math.abs(x) < ROUTE_HALF_WIDTH && OPEN_WATERS.some(([from, to]) => y > from && y < to);
     const inOpenWater = floors().flat().filter((corners) => corners.every(isInOpenWater));
     expect(inOpenWater.map(placeOf)).toEqual([]);
+  });
+
+  test("the first mound's slope is as steep as a slippery slope is by default, and no wider than two side by side reach", () => {
+    const [from, to] = SLOPE;
+    const onTheSlope = floors().flat().filter((corners) => corners.every(([x, y]) => Math.abs(x) < ROUTE_HALF_WIDTH && y >= from && y <= to));
+    const steepness = onTheSlope.map((corners) => (Math.acos(unitNormal(corners)[2]) * 180) / Math.PI);
+    // each of its faces is half of it across: one slippery slope's share
+    const widths = onTheSlope.map((corners) => Math.max(...corners.map(([x]) => x)) - Math.min(...corners.map(([x]) => x)));
+    expect(onTheSlope.length).toBeGreaterThan(0);
+    expect(Math.min(...steepness)).toBeGreaterThan(SLIPPERY_SLOPE_ANGLE - 1);
+    expect(Math.max(...steepness)).toBeLessThan(SLIPPERY_SLOPE_ANGLE + 1);
+    expect(Math.max(...widths)).toBeLessThanOrEqual(2 * SLIPPERY_SLOPE_REACH + 0.1);
   });
 
   test("the hollow log's floor is 3 to 4.5 m wide and its roof 2.4 to 3.5 m above it, to walk and jump about in", () => {
