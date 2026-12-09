@@ -66,36 +66,50 @@ static float DownloadButtonWidth(void) {
   return SDL_max(BUTTON_WIDTH, ButtonWidth(DOWNLOADING));
 }
 
-/* what the level's button does: download it, update the one you have, or
-   nothing once you have the newest */
-static const char *DownloadButtonLabel(int id) {
-  if (IsDownloadingLevel(id)) { return DOWNLOADING; }
-  if (HasOnlineLevelUpdate(id)) { return "Update"; }
-  if (HasOnlineLevel(id)) { return "Downloaded"; }
-  return "Download";
+typedef enum { CAN_DOWNLOAD, IS_DOWNLOADING, HAS_LATEST, HAS_UPDATE } download_state;
+
+static download_state DownloadStateOf(int id) {
+  if (IsDownloadingLevel(id)) { return IS_DOWNLOADING; }
+  if (HasOnlineLevelUpdate(id)) { return HAS_UPDATE; }
+  if (HasOnlineLevel(id)) { return HAS_LATEST; }
+  return CAN_DOWNLOAD;
 }
 
-static void DrawDownloadTooltip(int id) {
-  if (HasOnlineLevelUpdate(id)) {
+static const char *DownloadButtonLabel(download_state state) {
+  switch (state) {
+  case IS_DOWNLOADING: return DOWNLOADING;
+  case HAS_UPDATE: return "Update";
+  case HAS_LATEST: return "Downloaded";
+  default: return "Download";
+  }
+}
+
+static void DrawDownloadTooltip(download_state state) {
+  if (state == HAS_UPDATE) {
     DrawTooltip("You have this level, and a newer version is online: download and build it. "
       "Changes you've made to it are lost.");
-  } else if (HasOnlineLevel(id)) {
+  } else if (state == HAS_LATEST) {
     DrawTooltip("You have this level already: it's in Your levels.");
   }
 }
 
+static int CanClickDownload(download_state state, int can_download) {
+  if (!can_download || state == HAS_LATEST) { return 0; }
+  return state != HAS_UPDATE || !IsCheckingLevelUpdates();
+}
+
 static void DrawDownloadButton(const char *repo, int index, int can_download) {
-  int id, has_latest, is_update;
+  int id;
+  download_state state;
 
   id = found.ids[index];
-  is_update = HasOnlineLevelUpdate(id);
-  has_latest = HasOnlineLevel(id) && !is_update;
-  igBeginDisabled(!can_download || has_latest || (is_update && IsCheckingLevelUpdates()));
-  if (igButton(DownloadButtonLabel(id), (ImVec2){DownloadButtonWidth(), 0})) {
+  state = DownloadStateOf(id);
+  igBeginDisabled(!CanClickDownload(state, can_download));
+  if (igButton(DownloadButtonLabel(state), (ImVec2){DownloadButtonWidth(), 0})) {
     StartLevelDownload(repo, id, found.names[index]);
   }
   igEndDisabled();
-  DrawDownloadTooltip(id);
+  DrawDownloadTooltip(state);
 }
 
 static void DrawOnlineLevelRow(const char *repo, int index, int can_download) {
