@@ -228,11 +228,18 @@ function withOutlinesRenumbered(objects: Objects, from: number | undefined, to: 
   return objects.map(renumbered);
 }
 
-// a level has one spawn and one end, so adding another moves it
+// the level's spawn that a spawn being added takes the place of, or -1
+function spawnToReplace(objects: LevelObject[], added: LevelObject): number {
+  if (added.kind !== "spawn") {
+    return -1;
+  }
+  return objects.findIndex((other) => other.kind === "spawn");
+}
+
+// a level has one spawn, so adding another moves it
 function add(state: EditorState, added: LevelObject): EditorState {
   const object = withSwitchSettings(added, state.objects);
-  const isOnce = object.kind === "spawn" || object.kind === "end";
-  const existing = isOnce ? state.objects.findIndex((other) => other.kind === object.kind) : -1;
+  const existing = spawnToReplace(state.objects, object);
   if (existing >= 0) {
     const objects = state.objects.map((other, index) => (index === existing ? object : other));
     return change(state, objects, existing);
