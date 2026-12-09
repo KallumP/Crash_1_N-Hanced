@@ -174,15 +174,31 @@ static int IncludedRank(const char *included, const char *name) {
 #define LEVEL_NOTE ".online_level.json"
 #define LEVEL_NOTE_ID_KEY "\"levelId\":"
 
+/* level_src/<name>, then /<inside> if inside isn't "" */
+static void LevelSourcePath(const char *repo, const char *name, const char *inside, char *path,
+  size_t size) {
+  char file[SETTINGS_BOOT_LEVEL_MAX + PATH_MAX_LEN];
+
+  SDL_snprintf(file, sizeof(file), "level_src/%s%s%s", name, inside[0] ? "/" : "", inside);
+  JoinPath(path, size, repo, file);
+}
+
+static void BuiltLevelPath(const char *repo, const char *name, const char *extension, char *path,
+  size_t size) {
+  char file[SETTINGS_BOOT_LEVEL_MAX + 32];
+
+  SDL_snprintf(file, sizeof(file), "build/levels/%s%s", name, extension);
+  JoinPath(path, size, repo, file);
+}
+
 /* the online level the level source called name was downloaded from, as its
    .online_level.json notes, or 0 if it wasn't */
 static int OnlineLevelIdOf(const char *repo, const char *name) {
-  char path[PATH_MAX_LEN], file[SETTINGS_BOOT_LEVEL_MAX+32];
+  char path[PATH_MAX_LEN];
   char *note, *key;
   int id;
 
-  SDL_snprintf(file, sizeof(file), "level_src/%s/" LEVEL_NOTE, name);
-  JoinPath(path, sizeof(path), repo, file);
+  LevelSourcePath(repo, name, LEVEL_NOTE, path, sizeof(path));
   note = ReadWholeFileOrEmpty(path);
   key = SDL_strstr(note, LEVEL_NOTE_ID_KEY);
   id = key ? SDL_atoi(key + SDL_strlen(LEVEL_NOTE_ID_KEY)) : 0;
@@ -274,14 +290,12 @@ static time_t NewestInputTime(const char *folder) {
 
 /* whether a source of the built level called name was saved after it was built */
 static int IsOutOfDate(const char *repo, const char *name) {
-  char path[PATH_MAX_LEN], file[SETTINGS_BOOT_LEVEL_MAX+16];
+  char path[PATH_MAX_LEN];
   time_t built;
 
-  SDL_snprintf(file, sizeof(file), "build/levels/%s.nsd", name);
-  JoinPath(path, sizeof(path), repo, file);
+  BuiltLevelPath(repo, name, ".nsd", path, sizeof(path));
   built = SavedTime(path);
-  SDL_snprintf(file, sizeof(file), "level_src/%s", name);
-  JoinPath(path, sizeof(path), repo, file);
+  LevelSourcePath(repo, name, "", path, sizeof(path));
   return NewestInputTime(path) > built;
 }
 
@@ -295,11 +309,10 @@ static void MarkOutOfDateLevels(const char *repo, custom_levels *levels) {
 
 /* the title of the level called name, by its source's level.cfg if it has one */
 static void ReadLevelTitle(const char *repo, const char *name, char *title, size_t size) {
-  char path[PATH_MAX_LEN], file[SETTINGS_BOOT_LEVEL_MAX+32];
+  char path[PATH_MAX_LEN];
   char *cfg;
 
-  SDL_snprintf(file, sizeof(file), "level_src/%s/level.cfg", name);
-  JoinPath(path, sizeof(path), repo, file);
+  LevelSourcePath(repo, name, "level.cfg", path, sizeof(path));
   cfg = ReadWholeFileOrEmpty(path);
   LevelTitle(name, cfg, title, size);
   SDL_free(cfg);
@@ -379,11 +392,10 @@ static int RemoveBuiltFiles(const char *repo, const char *name) {
 /* only a name boot_level takes, so never one reaching out of level_src/. the build
    stays until the source is gone, so a level that's half deleted is still listed */
 int DeleteCustomLevel(const char *repo, const char *name) {
-  char path[PATH_MAX_LEN], folder[SETTINGS_BOOT_LEVEL_MAX+16];
+  char path[PATH_MAX_LEN];
 
   if (!IsBootableName(name)) { return 0; }
-  SDL_snprintf(folder, sizeof(folder), "level_src/%s", name);
-  JoinPath(path, sizeof(path), repo, folder);
+  LevelSourcePath(repo, name, "", path, sizeof(path));
   return RemoveFileTree(path) && RemoveBuiltFiles(repo, name);
 }
 
