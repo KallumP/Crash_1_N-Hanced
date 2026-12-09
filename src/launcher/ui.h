@@ -14,7 +14,6 @@ extern int DrawBigButton(const char *label);
 extern float ButtonWidth(const char *text);
 extern void DrawTooltip(const char *text);
 extern int BeginFieldRows(const char *id);
-extern void DrawFieldGroupTitle(const char *title);
 extern void BeginFieldRow(const char *label, const char *tooltip);
 extern void BeginLabelled(const char *label, const char *tooltip);
 extern int DrawLitButton(const char *label, int lit, float width);

@@ -61,9 +61,7 @@ void StopOnlineLevelsSection(void) {
 }
 
 static void DrawOnlineLevelRow(const char *repo, int index, int can_download) {
-  igTableNextRow(0, 0);
-  igTableNextColumn();
-  igAlignTextToFramePadding();
+  BeginLevelListRow();
   igText("%s", found.names[index]);
   igTableNextColumn();
   igTextDisabled("by %s", found.authors[index]);
@@ -87,22 +85,21 @@ static void DrawListedLevelsTitle(void) {
   } else {
     SDL_snprintf(title, sizeof(title), "Top %d most downloaded", TOP_LEVELS);
   }
-  DrawFieldGroupTitle(title);
+  DrawLevelListGroup(title);
 }
 
 static void DrawOnlineLevelTable(const char *repo) {
-  ImGuiTableFlags flags;
   int can_download, i;
 
+  if (found.count == 0) { return; }
   can_download = !IsListingOrDownloading() && CanBuildLevels(repo);
-  flags = ImGuiTableFlags_SizingFixedFit;
-  if (!igBeginTable("online_levels", 3, flags, (ImVec2){0, 0}, 0)) { return; }
+  if (!BeginLevelList("online_levels", 3)) { return; }
   igTableSetupColumn("name", ImGuiTableColumnFlags_WidthStretch, 0, 0);
   igTableSetupColumn("author", ImGuiTableColumnFlags_WidthFixed, AUTHOR_WIDTH, 0);
   igTableSetupColumn("download", ImGuiTableColumnFlags_WidthFixed, BUTTON_WIDTH, 0);
-  if (found.count > 0) { DrawListedLevelsTitle(); }
+  DrawListedLevelsTitle();
   for (i = 0; i < found.count; i++) { DrawOnlineLevelRow(repo, i, can_download); }
-  igEndTable();
+  EndLevelList();
 }
 
 /* how the list went, in a line, with its output if it failed */
@@ -147,5 +144,6 @@ void DrawOnlineLevelsSection(const char *repo) {
   DrawSearch(repo);
   if (problem[0]) { igTextColored(PROBLEM_COLOUR, "%s", problem); }
   DrawLevelListStatus();
+  igSpacing();
   DrawOnlineLevelTable(repo);
 }

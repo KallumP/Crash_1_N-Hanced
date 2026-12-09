@@ -113,15 +113,6 @@ int BeginFieldRows(const char *id) {
   return 1;
 }
 
-/* a dimmed title over a group of rows, with a gap above it */
-void DrawFieldGroupTitle(const char *title) {
-  igTableNextRow(0, 0);
-  igTableNextColumn();
-  igDummy((ImVec2){0, FIELD_GROUP_GAP});
-  igTextDisabled("%s", title);
-  igTableNextColumn();
-}
-
 /* a rounded button, in the active colour while it's lit, such as the one picked of a set */
 int DrawLitButton(const char *label, int lit, float width) {
   ImGuiStyle *style;
