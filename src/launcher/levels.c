@@ -8,6 +8,9 @@
 #include <stdio.h>
 #include <unistd.h>
 #include <sys/stat.h>
+#ifdef _WIN32
+#include <windows.h>
+#endif
 #include "levels.h"
 #include "help.h"
 #include "paths.h"
@@ -349,14 +352,30 @@ int NeedsBuildBeforePlay(const custom_levels *levels, int index) {
   return !levels->built[index] || levels->out_of_date[index];
 }
 
-/* a link is removed itself, never what it points to */
-static int StatWithoutFollowing(const char *path, struct stat *info) {
+/* a link (on Windows, a junction or symlink: a reparse point) is removed itself,
+   never what it points to, which may be outside the level's folder */
 #ifdef _WIN32
-  return stat(path, info);
-#else
-  return lstat(path, info);
-#endif
+static int IsLink(const char *path) {
+  DWORD attributes = GetFileAttributesA(path);
+
+  return attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_REPARSE_POINT);
 }
+
+static int RemoveLink(const char *path) {
+  if (GetFileAttributesA(path) & FILE_ATTRIBUTE_DIRECTORY) { return RemoveDirectoryA(path) != 0; }
+  return DeleteFileA(path) != 0;
+}
+#else
+static int IsLink(const char *path) {
+  struct stat info;
+
+  return lstat(path, &info) == 0 && S_ISLNK(info.st_mode);
+}
+
+static int RemoveLink(const char *path) {
+  return remove(path) == 0;
+}
+#endif
 
 static int IsDotEntry(const char *name) {
   return SDL_strcmp(name, ".") == 0 || SDL_strcmp(name, "..") == 0;
@@ -385,7 +404,8 @@ static int RemoveFolderContents(const char *folder) {
 static int RemoveTree(const char *path) {
   struct stat info;
 
-  if (StatWithoutFollowing(path, &info) != 0) { return 1; }
+  if (IsLink(path)) { return RemoveLink(path); }
+  if (stat(path, &info) != 0) { return 1; }
   if (!S_ISDIR(info.st_mode)) { return remove(path) == 0; }
   return RemoveFolderContents(path) && rmdir(path) == 0;
 }
