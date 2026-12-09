@@ -38,6 +38,7 @@
 
 # Generic
 - how to force level structure in the zip files that are uploaded
+- the launcher's Online levels list shows more about each level, such as how many times it's been downloaded and when it was last updated (the level server needs to send these)
 - a kallump/kallum179 user only way to moderate the supabase, maybe a webpage
 - notification channel through supabase
 - `npm run tools-exe` on its own makes a build/c1x_tools that can't run on Fedora (its node is a shared libnode); ./rebuild.sh downloads a node it can use, so build with that
