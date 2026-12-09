@@ -94,7 +94,7 @@ static void Play(const char *repo) {
 
 static void DrawBuildingNote(void) {
   if (IsPlayingAfterBuild()) {
-    igText("The level on the title screen is being built: the game starts once it's done.");
+    igText("A level is being built: the game starts once it's built.");
   } else {
     igText("A custom level is being built, you can play when it's done.");
   }
