@@ -220,13 +220,23 @@ UTEST(launcher_levels, statuses_say_whether_built_and_up_to_date) {
   ASSERT_STREQ("out of date", CustomLevelStatus(&levels, 0));
 }
 
-UTEST(launcher_levels, a_built_level_is_rebuilt_and_an_unbuilt_one_built) {
+UTEST(launcher_levels, an_unbuilt_level_is_built) {
   custom_levels levels;
 
   MakeOneLevel(&levels, 0, 0);
   ASSERT_STREQ("Build", BuildButtonLabel(&levels, 0));
+}
+
+UTEST(launcher_levels, a_built_level_is_rebuilt) {
+  custom_levels levels;
+
   MakeOneLevel(&levels, 1, 0);
   ASSERT_STREQ("Rebuild", BuildButtonLabel(&levels, 0));
+}
+
+UTEST(launcher_levels, an_out_of_date_level_is_rebuilt) {
+  custom_levels levels;
+
   MakeOneLevel(&levels, 1, 1);
   ASSERT_STREQ("Rebuild", BuildButtonLabel(&levels, 0));
 }
@@ -562,18 +572,18 @@ static int IsThere(const char *path) {
 
 /* a built level source called name in TEST_DELETE_REPO, with a folder inside its own */
 static void MakeLevelToDelete(const char *name) {
-  char folder[256], file[256];
+  char folder[256], textures[256], built[256];
 
   MakeSourceIn(TEST_DELETE_REPO, name, folder, sizeof(folder));
-  snprintf(file, sizeof(file), "%s/textures", folder);
-  MakeFolder(file);
-  MakeEmptyFile(file, "floor.png");
+  snprintf(textures, sizeof(textures), "%s/textures", folder);
+  MakeFolder(textures);
+  MakeEmptyFile(textures, "floor.png");
   MakeFolder(TEST_DELETE_REPO "/build");
   MakeFolder(TEST_DELETE_REPO "/build/levels");
-  snprintf(file, sizeof(file), "%s.nsd", name);
-  MakeEmptyFile(TEST_DELETE_REPO "/build/levels", file);
-  snprintf(file, sizeof(file), "%s.nsf", name);
-  MakeEmptyFile(TEST_DELETE_REPO "/build/levels", file);
+  snprintf(built, sizeof(built), "%s.nsd", name);
+  MakeEmptyFile(TEST_DELETE_REPO "/build/levels", built);
+  snprintf(built, sizeof(built), "%s.nsf", name);
+  MakeEmptyFile(TEST_DELETE_REPO "/build/levels", built);
 }
 
 UTEST(launcher_levels, deleting_a_level_removes_its_source_and_its_build) {
