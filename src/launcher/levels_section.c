@@ -154,7 +154,7 @@ static float PlayWidth(void) { return RowButtonWidth("Play"); }
 static float BuildWidth(void) { return RowButtonWidth("Rebuild"); }
 static float UpdateWidth(void) { return RowButtonWidth("Update"); }
 
-/* makes the level the Custom level, then starts the game */
+/* puts the level on the title screen, then starts the game */
 static void DrawPlayButton(const char *repo, int index) {
   igBeginDisabled(!levels.built[index] || !CanStartGame(repo));
   if (igButton("Play", (ImVec2){PlayWidth(), 0})) {
@@ -192,7 +192,7 @@ static void DrawCustomLevelTag(void) {
 }
 
 /* its title, with its folder's name after it when another level has the same
-   title, and tagged if it's the Custom level */
+   title, and tagged if it's on the title screen */
 static void DrawLevelName(int index) {
   igText("%s", levels.titles[index]);
   if (SharesTitle(&levels, index)) {
@@ -278,7 +278,7 @@ static void DrawLevelBuildResult(void) {
   } else if (build.output[0] && build.exit_code != 0) {
     igTextColored(PROBLEM_COLOUR, "%s didn't build; the Levels tab's output says why.", building);
   } else if (build.output[0]) {
-    igText("Built %s, and set it as the boot level.", building);
+    igText("Built %s, and put it on the title screen.", building);
   }
 }
 

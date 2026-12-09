@@ -49,7 +49,7 @@ Under **Co-op**, **Player 1 customization** and **Player 2 customization** show 
   - The list on the left picks a part (fur, belly, hair, shorts or shoes), and the picker beside it sets that part's colour.
 - **Done** keeps your choices. **Cancel**, or Escape, leaves them as they were.
 
-**Custom level**, the first setting, is the custom level that **CUSTOM LEVEL** on the game's title screen starts (under **LOAD GAME**): it lists the custom levels (see [Levels](#levels)), and **none**, which leaves **CUSTOM LEVEL** off the title screen. A level that isn't built says `(not built)`; choosing it builds it, then picks it once it's built.
+**Level on title screen**, the first setting, is the custom level that **CUSTOM LEVEL** on the game's title screen starts (under **LOAD GAME**): it lists the custom levels (see [Levels](#levels)), and **none**, which leaves **CUSTOM LEVEL** off the title screen. A level that isn't built says `(not built)`; choosing it builds it, then picks it once it's built.
 
 **Save** keeps your settings. **Play** saves too, so you only need **Save** to keep them without playing.
 
@@ -68,14 +68,14 @@ The Controls tab shows each PlayStation button's keys, on its **Player 1 keyboar
 
 The Levels tab has two tabs of its own: **Your levels** and **Online levels**.
 
-**Your levels** lists the custom levels (see [Custom levels](custom_levels.md)). Each is listed by its title (its loading screen's, set under **Level** in the level editor), under **Comes with Crash 1 N-Hanced** (the levels that do), **Downloaded** and **Your own**. The **Custom level** setting lists them the same way. The level that's the **Custom level**, which **CUSTOM LEVEL** on the title screen starts, has an **On title screen** badge beside its title. When two levels have the same title, each shows its folder's name after it.
+**Your levels** lists the custom levels (see [Custom levels](custom_levels.md)). Each is listed by its title (its loading screen's, set under **Level** in the level editor), under **Comes with Crash 1 N-Hanced** (the levels that do), **Downloaded** and **Your own**. The **Level on title screen** setting lists them the same way. The level that **CUSTOM LEVEL** on the title screen starts has an **On title screen** badge beside its title. When two levels have the same title, each shows its folder's name after it.
 
 Beside each level is whether it's built: `built` in green, `out of date` in amber, `not built` greyed out. It says `out of date` when a file in its source folder was saved after it was built (its `.blend` doesn't count: export the `.obj` again).
 
 **Play** and **Build** show on the row under the mouse; **Update** always shows.
 
-- **Play** makes that level the **Custom level** and starts the game, for a level that's built.
-- **Build** builds that level, or **Rebuild** for one that's built already. While it builds, its row says `building...`, and how it went shows under the list. Once it's built, it's the **Custom level**. Only one level builds at a time.
+- **Play** puts that level on the title screen and starts the game, for a level that's built.
+- **Build** builds that level, or **Rebuild** for one that's built already. While it builds, its row says `building...`, and how it went shows under the list. Once it's built, it's the level on the title screen. Only one level builds at a time.
 - **Update** appears beside a downloaded level when its maker has uploaded a newer version. It downloads that version and builds it, with its row saying `updating...`. Any changes you made to the level are lost.
 - **Check again**, at the top, looks for level sources added, and ones saved, since the launcher opened, and for newer versions of downloaded levels.
 - **Open levels folder**, beside it, opens the folder the levels are in, to drop a level into.
