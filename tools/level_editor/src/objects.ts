@@ -4,7 +4,6 @@ import { errorMessage } from "./errorMessage";
 
 export const KINDS = ["spawn", "end", "box", "enemy", "obstacle"] as const;
 export type Kind = (typeof KINDS)[number];
-const ONCE: Kind[] = ["spawn", "end"]; // a level has at most one of these
 
 // every box the game has, by name: its subtype, which the level build places
 // it by. the base level (jungle rollers, see builder/baseLevel.ts) has all
@@ -783,6 +782,100 @@ function readBox(fields: Record<string, unknown>, objectNumber: number, earlier:
   return { box: box.box, ...readStack(fields, objectNumber), ...readSwitchNumber(fields, box, objectNumber, earlier), ...readOutline(fields, box, objectNumber), ...readDrop(fields, box, objectNumber) };
 }
 
+export const isSpawn = (object: LevelObject) => object.kind === "spawn";
+
+// an objects.json entry's fields, their values not checked
+type EntryFields = Record<string, unknown>;
+
+// an objects.json entry's fields: of a kind there is, with only that kind's settings
+function readEntryFields(entry: unknown, objectNumber: number): EntryFields {
+  if (typeof entry !== "object" || entry === null || Array.isArray(entry)) {
+    throw new Error(`object ${objectNumber} should be {"kind": ..., "at": [x, y, z]}`);
+  }
+  const fields = entry as EntryFields;
+  const kind = fields.kind;
+  if (kind === undefined) {
+    throw new Error(`object ${objectNumber} has no kind`);
+  }
+  if (!KINDS.includes(kind as Kind)) {
+    throw new Error(`object ${objectNumber}: unknown kind ${kind}`);
+  }
+  const allowedSettings = SETTINGS.concat(KIND_SETTINGS[kind as Kind] ?? []);
+  const isUnknown = (setting: string) => !allowedSettings.includes(setting);
+  const unknownSetting = Object.keys(fields).find(isUnknown);
+  if (unknownSetting !== undefined) {
+    throw new Error(`object ${objectNumber}: unknown setting ${unknownSetting}`);
+  }
+  return fields;
+}
+
+type Place = Pick<LevelObject, "at" | "raise">;
+
+function readPlace(fields: EntryFields, objectNumber: number): Place {
+  const at = fields.at;
+  if (!isPosition(at)) {
+    const expected = "at should be its position in blender, [x, y, z] in metres";
+    throw new Error(`object ${objectNumber}: ${expected}`);
+  }
+  const raise = fields.raise ?? 0;
+  if (!isNumber(raise)) {
+    const expected = "raise should be how far to raise it, in metres";
+    throw new Error(`object ${objectNumber}: ${expected}`);
+  }
+  return { at: [at[0], at[1], at[2]], raise };
+}
+
+function readNumberSettings(
+  fields: EntryFields,
+  type: EnemyType | ObstacleType,
+  objectNumber: number,
+): Partial<LevelObject> {
+  const read = (setting: (typeof NUMBER_SETTINGS)[number]) =>
+    readNumberSetting(fields, setting, type, objectNumber);
+  return Object.assign({}, ...NUMBER_SETTINGS.map(read));
+}
+
+// the settings only object's kind has, read from fields onto it; earlier are the
+// objects before it
+function addKindSettings(
+  object: LevelObject,
+  fields: EntryFields,
+  objectNumber: number,
+  earlier: LevelObject[],
+): void {
+  if (object.kind === "box") {
+    Object.assign(object, readBox(fields, objectNumber, earlier));
+  }
+  if (object.kind === "enemy") {
+    Object.assign(object, readEnemy(fields, objectNumber));
+    Object.assign(object, readPath(fields, object.enemy!, objectNumber));
+    Object.assign(object, readNumberSettings(fields, object.enemy!, objectNumber));
+    Object.assign(object, readReverse(fields, object.enemy!, objectNumber));
+  }
+  if (object.kind === "obstacle") {
+    Object.assign(object, readObstacle(fields, objectNumber));
+    Object.assign(object, readObstaclePath(fields, object.obstacle!, objectNumber));
+    Object.assign(object, readNumberSettings(fields, object.obstacle!, objectNumber));
+    Object.assign(object, readReverse(fields, object.obstacle!, objectNumber));
+  }
+}
+
+// an objects.json entry as an object; earlier are the objects before it
+function readObject(
+  entry: unknown,
+  objectNumber: number,
+  earlier: LevelObject[],
+): LevelObject {
+  const fields = readEntryFields(entry, objectNumber);
+  const kind = fields.kind as Kind;
+  if (kind === "spawn" && earlier.some(isSpawn)) {
+    throw new Error(`object ${objectNumber}: there's already a spawn (a level has one)`);
+  }
+  const object: LevelObject = { kind, ...readPlace(fields, objectNumber), stack: 1 };
+  addKindSettings(object, fields, objectNumber, earlier);
+  return object;
+}
+
 // the objects in the text of an objects.json; anything else is an Error saying which object (from 1)
 export function parseObjects(text: string): LevelObject[] {
   let entries: unknown;
@@ -797,56 +890,7 @@ export function parseObjects(text: string): LevelObject[] {
 
   const objects: LevelObject[] = [];
   entries.forEach((entry: unknown, index) => {
-    const objectNumber = index + 1;
-    if (typeof entry !== "object" || entry === null || Array.isArray(entry)) {
-      throw new Error(`object ${objectNumber} should be {"kind": ..., "at": [x, y, z]}`);
-    }
-    const fields = entry as Record<string, unknown>; // the entry's fields, not checked yet
-
-    const kind = fields.kind;
-    if (kind === undefined) {
-      throw new Error(`object ${objectNumber} has no kind`);
-    }
-    if (!KINDS.includes(kind as Kind)) {
-      throw new Error(`object ${objectNumber}: unknown kind ${kind}`);
-    }
-
-    const allowedSettings = SETTINGS.concat(KIND_SETTINGS[kind as Kind] ?? []);
-    const unknownSettings = Object.keys(fields).filter((setting) => !allowedSettings.includes(setting));
-    if (unknownSettings.length) {
-      throw new Error(`object ${objectNumber}: unknown setting ${unknownSettings[0]}`);
-    }
-    if (ONCE.includes(kind as Kind) && objects.some((earlier) => earlier.kind === kind)) {
-      throw new Error(`object ${objectNumber}: there's already a ${kind} (a level has one)`);
-    }
-
-    const at = fields.at;
-    if (!isPosition(at)) {
-      throw new Error(`object ${objectNumber}: at should be its position in blender, [x, y, z] in metres`);
-    }
-    const raise = fields.raise ?? 0;
-    if (!isNumber(raise)) {
-      throw new Error(`object ${objectNumber}: raise should be how far to raise it, in metres`);
-    }
-    const object: LevelObject = { kind: kind as Kind, at: [at[0], at[1], at[2]], raise, stack: 1 };
-
-    if (kind === "box") {
-      Object.assign(object, readBox(fields, objectNumber, objects));
-    }
-    if (kind === "enemy") {
-      Object.assign(object, readEnemy(fields, objectNumber));
-      Object.assign(object, readPath(fields, object.enemy!, objectNumber));
-      NUMBER_SETTINGS.forEach((setting) => Object.assign(object, readNumberSetting(fields, setting, object.enemy!, objectNumber)));
-      Object.assign(object, readReverse(fields, object.enemy!, objectNumber));
-    }
-    if (kind === "obstacle") {
-      Object.assign(object, readObstacle(fields, objectNumber));
-      Object.assign(object, readObstaclePath(fields, object.obstacle!, objectNumber));
-      NUMBER_SETTINGS.forEach((setting) => Object.assign(object, readNumberSetting(fields, setting, object.obstacle!, objectNumber)));
-      Object.assign(object, readReverse(fields, object.obstacle!, objectNumber));
-    }
-
-    objects.push(object);
+    objects.push(readObject(entry, index + 1, objects));
   });
   return objects;
 }
@@ -899,8 +943,8 @@ function formatObject(object: LevelObject): string {
 
 const KIND_ORDER: Record<Kind, number> = { spawn: 0, box: 1, enemy: 2, obstacle: 3, end: 4 };
 
-// the text of an objects.json: the spawn, the boxes in their order, the enemies, the obstacles, then the end;
-// one object a line, with a blank line between kinds
+// the text of an objects.json: sorted by kind (KIND_ORDER), one object a line, with a
+// blank line between kinds
 export function formatObjects(unordered: LevelObject[]): string {
   if (unordered.length === 0) {
     return "[]\n";

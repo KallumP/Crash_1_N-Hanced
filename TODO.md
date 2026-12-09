@@ -13,6 +13,7 @@
 - delete a level. need to know how to do this using the api or just request it by email to me
 - cant grab axis through a model. It just does normal drag on the model
 - zone size chooser? Should show error if a zone has too many objects
+- a platform that moves on touch vanishes under Crash once it's carried him about two zones (~80 m) from where it starts: the game ends an object when its start zone is no longer next to the camera's. Keep it alive while he rides it, or warn in the editor when a path is that long
 - invisible walls
 - death zones
 

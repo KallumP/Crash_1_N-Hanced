@@ -77,11 +77,18 @@ describe("add", () => {
     expect(state.selected).toBe(1);
   });
 
-  test("moves the spawn or end there if the level has one already", () => {
+  test("moves the spawn there if the level has one already", () => {
     const spawn = newObject("spawn", [0, 0, 0]);
     const state = editorReducer(withObjects([spawn, box(1)]), { type: "add", object: newObject("spawn", [5, 5, 0]) });
     expect(state.objects).toEqual([newObject("spawn", [5, 5, 0]), box(1)]);
     expect(state.selected).toBe(0);
+  });
+
+  test("adds another end when the level has one already", () => {
+    const end = newObject("end", [0, 0, 0]);
+    const another = newObject("end", [5, 5, 0]);
+    const state = editorReducer(withObjects([end]), { type: "add", object: another });
+    expect(state.objects).toEqual([end, another]);
   });
 });
 
@@ -355,7 +362,7 @@ describe("copying", () => {
     expect(copied(withObjects([box(1)]))).toBeNull();
   });
 
-  test("doesn't copy the spawn or the end, as a level has one of each", () => {
+  test("doesn't copy the spawn, as a level has one", () => {
     const state = editorReducer(withObjects([newObject("spawn", [0, 0, 0])]), { type: "select", index: 0 });
     expect(copied(state)).toBeNull();
   });

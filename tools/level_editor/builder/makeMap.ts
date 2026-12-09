@@ -6,6 +6,7 @@ import { batSwoop, leafDriftShares, leaderBatsFlight, leapWay, pillarSlideShares
 import { inEvenSteps, pathPositions, pathStep, pointAlongShare, spotAndNode } from "../src/enemyPaths";
 import {
   hasPath,
+  isSpawn,
   LEADER_BATS_LEADERS,
   numberSetting,
   pillarCount,
@@ -768,7 +769,7 @@ class ObjectPlacer {
     return { zone, at: inSpan(start, this.map.spans[zone], this.map.route) };
   }
 
-  // the warp pad that ends the level; where it stands in its zone, and which zone
+  // a warp pad, which ends the level; where it stands in its zone, and which zone
   placeWarpPad(position: Vec3): { zone: number; at: Vec3 } {
     const placed = this.inZone(position);
     const pad = withEntityId(this.templates.entity(WARP_PAD[0], WARP_PAD[1]), this.ids.shift()!);
@@ -818,11 +819,37 @@ function meshesInZone(zoneWorlds: WorldMesh[][], zone: number): number[] {
 
 // the worlds with jungle rollers' track under each rolling stone, in the mesh
 // kept for them at the end of the stone's zone's meshes (see zoneWorldMeshes)
-function withStoneTracks(worlds: Worlds, stones: LevelObject[], track: StoneTrack, placer: ObjectPlacer, zoneWorlds: WorldMesh[][], template: Buffer): Worlds {
+function withStoneTracks(
+  worlds: Worlds,
+  stones: LevelObject[],
+  track: StoneTrack | null,
+  placer: ObjectPlacer,
+  zoneWorlds: WorldMesh[][],
+  template: Buffer,
+): Worlds {
+  if (!track) {
+    return worlds;
+  }
   return stones.reduce((built, stone) => {
     const { zone, at } = placer.trackPlace(stone, track);
     const tracksMesh = meshesInZone(zoneWorlds, zone).at(-1)!;
     return addMapPiece(built, track, at, template, [tracksMesh], "a rolling stone's track");
+  }, worlds);
+}
+
+type PlacedPad = ReturnType<ObjectPlacer["placeWarpPad"]>;
+
+// worlds with the warp pad's base under each of pads
+function withWarpPadBases(
+  worlds: Worlds,
+  pads: PlacedPad[],
+  padBase: MapPiece,
+  zoneWorlds: WorldMesh[][],
+  template: Buffer,
+): Worlds {
+  return pads.reduce((built, { zone, at }) => {
+    const zoneMeshes = meshesInZone(zoneWorlds, zone);
+    return addMapPiece(built, padBase, at, template, zoneMeshes, "the warp pad's base");
   }, worlds);
 }
 
@@ -833,7 +860,10 @@ function stoneTrackMeshes(stones: LevelObject[], track: StoneTrack | null, place
   return track ? stones.map((stone) => pieceMesh(track, placer.trackStart(stone, track))) : [];
 }
 
-const boxCount = (boxes: LevelObject[]) => boxes.reduce((sum, box) => sum + box.stack, 0);
+const sumOf = <Item>(items: Item[], countOf: (item: Item) => number) =>
+  items.reduce((sum, item) => sum + countOf(item), 0);
+
+const boxCount = (boxes: LevelObject[]) => sumOf(boxes, (box) => box.stack);
 
 // the boxes crash can break: all but the iron and switch boxes
 const breakableBoxes = (boxes: LevelObject[]) => boxCount(boxes.filter((box) => !UNBREAKABLE_BOXES.includes(boxSubtype(box))));
@@ -869,6 +899,97 @@ function drawDistanceWarning(map: FittedMap, zone: number, reach: number, scale:
     + `so there it's drawn only ${Math.round(reach / scale)} m ahead: use fewer faces there`;
 }
 
+type DonorLevels = ReturnType<typeof objectDonorLevels>;
+
+// an enemy's entity as its own level has it: its donor level's, or jungle rollers'
+function enemyExample(
+  type: EnemyType,
+  donorLevels: DonorLevels,
+  templates: Templates,
+): Buffer {
+  const donor = donorLevels.get(type);
+  if (donor && type === "gunman") {
+    return gunmanExample(donor);
+  }
+  if (donor && type === "bat") {
+    return batRoostExample(donor);
+  }
+  if (donor) {
+    return donorEnemyEntity(donor, type);
+  }
+  return templates.entity(...ENEMY_ENTITIES[type]);
+}
+
+type PlaceEnemy = (enemy: LevelObject, example: Buffer) => void;
+
+// the enemies that don't walk a path drawn for them, each kind placed its own way
+function placeEnemiesOffPaths(
+  placer: ObjectPlacer,
+  enemies: LevelObject[],
+  donorLevels: DonorLevels,
+  templates: Templates,
+): void {
+  const exampleOf = (enemy: LevelObject) =>
+    enemyExample(enemy.enemy!, donorLevels, templates);
+  const placeEach = (types: EnemyType[], place: PlaceEnemy) =>
+    enemies.filter((enemy) => types.includes(enemy.enemy!))
+      .forEach((enemy) => place(enemy, exampleOf(enemy)));
+  placeEach(STANDING_ENEMIES, (enemy, example) => placer.placeAtSpot(enemy, example));
+  placeEach(["gunman"], (enemy, example) => placer.placeGunman(enemy, example));
+  placeEach(
+    ["lab_assistant"],
+    (enemy, example) => placer.placeLabAssistant(enemy, example),
+  );
+  placeEach(
+    OWN_PATH_ENEMIES,
+    (enemy, example) => placer.placeWithItsPath(enemy, example),
+  );
+  placeEach(["bat"], (enemy, example) => placer.placeBatRoost(enemy, example));
+  placeEach(["leader_bats"], (enemy, example) => {
+    const leader = levelEntity(donorLevels.get("leader_bats")!, ...LEADER_BAT);
+    placer.placeLeaderBats(enemy, example, leader);
+  });
+}
+
+// the obstacles, each kind placed its own way; the rolling stones on track
+function placeObstacles(
+  placer: ObjectPlacer,
+  obstacles: LevelObject[],
+  donorLevels: DonorLevels,
+  scale: number,
+  track: StoneTrack | null,
+): void {
+  const donorOf = (obstacle: LevelObject) => donorLevels.get(obstacle.obstacle!)!;
+  const exampleOf = (obstacle: LevelObject) =>
+    obstacleExample(donorOf(obstacle), obstacle.obstacle!);
+  const obstacleOf = (obstacle: LevelObject) =>
+    withLeafDrift(exampleOf(obstacle), obstacle);
+  const ofTypes = (types: ObstacleType[]) =>
+    obstacles.filter((obstacle) => types.includes(obstacle.obstacle!));
+  const placedApart: ObstacleType[] = [
+    "rolling_stone",
+    "mossy_slide",
+    "slamming_walls",
+    ...TIMED_OBSTACLES,
+  ];
+  const isMover = (obstacle: LevelObject) => !placedApart.includes(obstacle.obstacle!);
+  const movers = obstacles.filter(isMover);
+  ofTypes(["mossy_slide"]).forEach((slide) => {
+    placer.placeSlide(slide, obstacleOf(slide), slidePath(slide, scale));
+  });
+  ofTypes(TIMED_OBSTACLES)
+    .forEach((obstacle) => placer.placeTimedObstacle(obstacle, obstacleOf(obstacle)));
+  ofTypes(["slamming_walls"]).forEach((walls) => {
+    const left = slammingWallLeft(donorOf(walls));
+    placer.placeSlammingWalls(walls, obstacleOf(walls), left);
+  });
+  movers.filter((obstacle) => !onItsNodes(obstacle))
+    .forEach((obstacle) => placer.placeWithItsPath(obstacle, obstacleOf(obstacle)));
+  movers.filter(onItsNodes)
+    .forEach((obstacle) => placer.placeOnItsNodes(obstacle, obstacleOf(obstacle)));
+  ofTypes(["rolling_stone"]).forEach((stone) => placer.placeStone(stone, track!));
+}
+
 export function makeMap(level: Level, text: string, options: MapOptions = {}): Level {
   const { scale = MAP_SCALE, images = new Map(), objects = [], sky = DEFAULT_SKY, camera = DEFAULT_CAMERA, readOtherLevel } = options;
   const music = soundtrackMusic(options.music, readOtherLevel);
@@ -880,15 +1001,15 @@ export function makeMap(level: Level, text: string, options: MapOptions = {}): L
   const templates = { ...base, header }; // every zone's header is made from this one
   const map = fitMap(text, scale, turn, route);
   const { fitted, spans } = map;
-  const spawn = objects.find((object) => object.kind === "spawn");
-  const end = objects.find((object) => object.kind === "end");
+  const spawn = objects.find(isSpawn);
+  const ends = objects.filter((object) => object.kind === "end");
   const boxes = objects.filter((object) => object.kind === "box");
   const enemies = objects.filter((object) => object.kind === "enemy");
   const obstacles = objects.filter((object) => object.kind === "obstacle");
   const stones = obstacles.filter((obstacle) => obstacle.obstacle === "rolling_stone");
   const donorLevels = objectDonorLevels([...enemies, ...obstacles], readOtherLevel);
-  const entityCount = Number(end !== undefined) + boxCount(boxes) + enemies.reduce((sum, enemy) => sum + entitiesFor(enemy), 0)
-    + obstacles.reduce((sum, obstacle) => sum + entitiesForObstacle(obstacle), 0);
+  const entityCount = ends.length + boxCount(boxes) + sumOf(enemies, entitiesFor)
+    + sumOf(obstacles, entitiesForObstacle);
   const placer = new ObjectPlacer(map, templates, scale, turn, entityCount);
   const track = stones.length ? withLongerSkirts(stoneTrack(level), STONE_TRACK_LIFT) : null;
   const cells = solidCells(fitted.mesh, fitted.size, MAP_CELL, stoneTrackMeshes(stones, track, placer));
@@ -902,49 +1023,26 @@ export function makeMap(level: Level, text: string, options: MapOptions = {}): L
   boxes.forEach((box) => placer.placeBoxStack(box));
   linkSwitches(placer.entities, placer.placedBoxes);
 
-  // an enemy's entity as its own level has it: its donor level's, or jungle rollers'
-  const enemyExample = (type: EnemyType) => {
-    const donor = donorLevels.get(type);
-    if (donor && type === "gunman") {
-      return gunmanExample(donor);
-    }
-    if (donor && type === "bat") {
-      return batRoostExample(donor);
-    }
-    if (donor) {
-      return donorEnemyEntity(donor, type);
-    }
-    return templates.entity(...ENEMY_ENTITIES[type]);
-  };
-  enemies.filter((enemy) => STANDING_ENEMIES.includes(enemy.enemy!)).forEach((enemy) => placer.placeAtSpot(enemy, enemyExample(enemy.enemy!)));
-  enemies.filter((enemy) => enemy.enemy === "gunman").forEach((enemy) => placer.placeGunman(enemy, enemyExample("gunman")));
-  enemies.filter((enemy) => enemy.enemy === "lab_assistant").forEach((enemy) => placer.placeLabAssistant(enemy, enemyExample("lab_assistant")));
-  enemies.filter((enemy) => OWN_PATH_ENEMIES.includes(enemy.enemy!)).forEach((enemy) => placer.placeWithItsPath(enemy, enemyExample(enemy.enemy!)));
-  enemies.filter((enemy) => enemy.enemy === "bat").forEach((enemy) => placer.placeBatRoost(enemy, enemyExample("bat")));
-  enemies.filter((enemy) => enemy.enemy === "leader_bats")
-    .forEach((enemy) => placer.placeLeaderBats(enemy, enemyExample("leader_bats"), levelEntity(donorLevels.get("leader_bats")!, ...LEADER_BAT)));
-  const slides = obstacles.filter((obstacle) => obstacle.obstacle === "mossy_slide");
-  const timed = obstacles.filter((obstacle) => TIMED_OBSTACLES.includes(obstacle.obstacle!));
-  const placedApart: ObstacleType[] = ["rolling_stone", "mossy_slide", "slamming_walls", ...TIMED_OBSTACLES];
-  const movers = obstacles.filter((obstacle) => !placedApart.includes(obstacle.obstacle!)); // the rest, from their levels
-  const exampleOf = (obstacle: LevelObject) => obstacleExample(donorLevels.get(obstacle.obstacle!)!, obstacle.obstacle!);
-  const obstacleOf = (obstacle: LevelObject) => withLeafDrift(exampleOf(obstacle), obstacle);
-  slides.forEach((slide) => placer.placeSlide(slide, obstacleOf(slide), slidePath(slide, scale)));
-  timed.forEach((obstacle) => placer.placeTimedObstacle(obstacle, obstacleOf(obstacle)));
-  obstacles.filter((obstacle) => obstacle.obstacle === "slamming_walls")
-    .forEach((walls) => placer.placeSlammingWalls(walls, obstacleOf(walls), slammingWallLeft(donorLevels.get("slamming_walls")!)));
-  movers.filter((obstacle) => !onItsNodes(obstacle)).forEach((obstacle) => placer.placeWithItsPath(obstacle, obstacleOf(obstacle)));
-  movers.filter(onItsNodes).forEach((obstacle) => placer.placeOnItsNodes(obstacle, obstacleOf(obstacle)));
-  stones.forEach((stone) => placer.placeStone(stone, track!));
-  enemies.filter(hasPath).forEach((enemy) => placer.placeOnPath(enemy, enemyExample(enemy.enemy!)));
-  let withBase = track ? withStoneTracks(textured, stones, track, placer, zoneWorlds, template) : textured;
-  if (end) {
-    const position = placer.positionOf(end);
-    const pad = placer.placeWarpPad(position);
-    const padBase = warpPadBase(level);
-    withBase = addMapPiece(withBase, padBase, pad.at, template, meshesInZone(zoneWorlds, pad.zone), "the warp pad's base");
+  placeEnemiesOffPaths(placer, enemies, donorLevels, templates);
+  placeObstacles(placer, obstacles, donorLevels, scale, track);
+  enemies.filter(hasPath).forEach((enemy) => {
+    placer.placeOnPath(enemy, enemyExample(enemy.enemy!, donorLevels, templates));
+  });
+  const withTracks = withStoneTracks(
+    textured,
+    stones,
+    track,
+    placer,
+    zoneWorlds,
+    template,
+  );
+  const padBase = warpPadBase(level);
+  const padPositions = ends.map((end) => placer.positionOf(end));
+  const pads = padPositions.map((position) => placer.placeWarpPad(position));
+  padPositions.forEach((position) => {
     addWarpPadFloor(cells, padBase, position, fitted.size);
-  }
+  });
+  const withBase = withWarpPadBases(withTracks, pads, padBase, zoneWorlds, template);
 
   const zonePlans = (step: number): ZonePlan[] => {
     const points = cameraPath(cells, fitted.size, MAP_CELL, start, step, offsets, route);

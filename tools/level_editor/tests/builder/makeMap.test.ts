@@ -275,6 +275,17 @@ describe.skipIf(!hasBase)("making a level from a map", () => {
     expect(built.entries.has(built.level.nsd.ldat.execMap[WARP_PAD[0]])).toBe(true);
   });
 
+  test("every end object gets its own warp pad", () => {
+    const pads = warpPads(build([object("end", [-2, 4, 0]), object("end", [2, 4, 0])]));
+    expect(new Set(pads.map(({ at }) => at[0])).size).toBe(2);
+  });
+
+  test("every end object has the warp pad's base under it", () => {
+    const built = build([object("end", [-2, 4, 0.5]), object("end", [2, 4, 0.5])]);
+    const twoSided = polygonsOf(firstWorld(built)).filter((polygon) => polygon.twoSided);
+    expect(twoSided.length).toBe(2 * warpPadBase(base).polygons.length);
+  });
+
   test("raise lifts the warp pad", () => {
     const [pad] = warpPads(build([object("end", [-2, 4, 0], { raise: 0.25 })]));
     expect(pad.at[1]).toBe(128 + 64);
@@ -2122,9 +2133,14 @@ describe.skipIf(!hasBase)("making a level from a map", () => {
   });
 
   test("every object has its own id", () => {
-    const { zone } = build([box([1, 2, 0.5], 2, { stack: 2 }), box([-1, 2, 0.5], 9), object("end", [-2, 4, 0.5])]);
+    const { zone } = build([
+      box([1, 2, 0.5], 2, { stack: 2 }),
+      box([-1, 2, 0.5], 9),
+      object("end", [-2, 4, 0.5]),
+      object("end", [2, 4, 0.5]),
+    ]);
     const ids = zoneEntities(zone).map(entityId);
-    expect(ids.length).toBe(5); // crash, 3 boxes and the warp pad
+    expect(ids.length).toBe(6); // crash, 3 boxes and the 2 warp pads
     expect(new Set(ids).size).toBe(ids.length);
   });
 

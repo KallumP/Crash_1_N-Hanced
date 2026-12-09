@@ -1,7 +1,7 @@
 // where the editor's camera starts on a level: behind its spawn, looking the
 // way the spawn's arrow points (as the game's camera does at the start), from above
 import { blenderToView, cameraFacing } from "./coords";
-import type { LevelObject, Vec3 } from "./objects";
+import { isSpawn, type LevelObject, type Vec3 } from "./objects";
 
 // how far behind the spawn and above it the camera is, in game units: about one
 // and a half times as far as the game's own camera (1450 behind and 1316 above), to see round it
@@ -30,7 +30,7 @@ export function levelStartView(
   turn: number,
   scale: number,
 ): View | null {
-  const spawn = objects.find((object) => object.kind === "spawn");
+  const spawn = objects.find(isSpawn);
   if (!spawn) {
     return null;
   }

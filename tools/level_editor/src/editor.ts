@@ -3,7 +3,19 @@
 import { nodeCount, pathPositions, withNodeAt } from "./enemyPaths";
 import { BAT_ROOST_HEIGHT, DEFAULT_SCALE, LEADER_BAT_HEIGHT } from "./coords";
 import { END_PAD_LIFT } from "./endPad";
-import { BOX_TYPES, boxTypeName, ENEMY_TYPES, isSwitch, OBSTACLE_TYPES, type BoxType, type EnemyType, type LevelObject, type ObstacleType, type Vec3 } from "./objects";
+import {
+  BOX_TYPES,
+  boxTypeName,
+  ENEMY_TYPES,
+  isSpawn,
+  isSwitch,
+  OBSTACLE_TYPES,
+  type BoxType,
+  type EnemyType,
+  type LevelObject,
+  type ObstacleType,
+  type Vec3,
+} from "./objects";
 
 export type Placeable = "spawn" | "end" | BoxType | EnemyType | ObstacleType;
 
@@ -228,16 +240,27 @@ function withOutlinesRenumbered(objects: Objects, from: number | undefined, to: 
   return objects.map(renumbered);
 }
 
-// a level has one spawn and one end, so adding another moves it
+function addAtEnd(state: EditorState, object: LevelObject): EditorState {
+  return change(state, [...state.objects, object], state.objects.length);
+}
+
+// a level has one spawn, so adding another moves it
+function addSpawn(state: EditorState, spawn: LevelObject): EditorState {
+  const existing = state.objects.findIndex(isSpawn);
+  if (existing < 0) {
+    return addAtEnd(state, spawn);
+  }
+  const objects = [...state.objects];
+  objects[existing] = spawn;
+  return change(state, objects, existing);
+}
+
 function add(state: EditorState, added: LevelObject): EditorState {
   const object = withSwitchSettings(added, state.objects);
-  const isOnce = object.kind === "spawn" || object.kind === "end";
-  const existing = isOnce ? state.objects.findIndex((other) => other.kind === object.kind) : -1;
-  if (existing >= 0) {
-    const objects = state.objects.map((other, index) => (index === existing ? object : other));
-    return change(state, objects, existing);
+  if (isSpawn(object)) {
+    return addSpawn(state, object);
   }
-  return change(state, [...state.objects, object], state.objects.length);
+  return addAtEnd(state, object);
 }
 
 // record: false for the steps of a drag or a slide, which are one change from its
@@ -266,14 +289,14 @@ function remove(state: EditorState, index: number): EditorState {
   return change(state, objects, selected === index ? null : selected - 1);
 }
 
-// the selected object to copy: not the spawn or the end, as a level has one of
-// each, and without a switch's number, so its copy gets the next free one
+// the selected object to copy: not the spawn, as a level has one, and without a
+// switch's number, so its copy gets the next free one
 function selectedToCopy(state: EditorState): LevelObject | null {
   if (state.selected === null) {
     return null;
   }
   const object = state.objects[state.selected];
-  if (object.kind === "spawn" || object.kind === "end") {
+  if (isSpawn(object)) {
     return null;
   }
   const { switch: _number, ...copy } = object;
