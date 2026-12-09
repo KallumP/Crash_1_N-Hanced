@@ -163,7 +163,7 @@ describe("murky swamp", () => {
     expect(Math.max(...widths)).toBeLessThanOrEqual(SLIPPERY_SLOPE_REACH + 0.1);
   });
 
-  test("the hollow log's floor is 3 to 4.5 m wide and its roof 2.4 to 3.5 m above it, to walk and jump about in", () => {
+  test("the hollow log's floor is 3 to 4.5 m wide and its roof 3.5 to 4.5 m above it, to walk and jump about in", () => {
     const middle = (LOG[0] + LOG[1]) / 2;
     const inTheLog = mapTriangles("terrain").filter((corners) =>
       corners.every(([x, y]) => Math.abs(x) < 3 && y >= middle - 1 && y <= middle + 1),
@@ -174,8 +174,8 @@ describe("murky swamp", () => {
     const roof = inTheLog.filter((corners) => unitNormal(corners)[2] < -0.1).flat();
     expect(Math.max(...floorXs) - Math.min(...floorXs)).toBeGreaterThanOrEqual(3);
     expect(Math.max(...floorXs) - Math.min(...floorXs)).toBeLessThanOrEqual(4.5);
-    expect(Math.max(...roof.map(([, , z]) => z)) - floorZ).toBeGreaterThanOrEqual(2.4);
-    expect(Math.max(...roof.map(([, , z]) => z)) - floorZ).toBeLessThanOrEqual(3.5);
+    expect(Math.max(...roof.map(([, , z]) => z)) - floorZ).toBeGreaterThanOrEqual(3.5);
+    expect(Math.max(...roof.map(([, , z]) => z)) - floorZ).toBeLessThanOrEqual(4.5);
   });
 
   test("the hollow log is closed over its floor's middle", () => {

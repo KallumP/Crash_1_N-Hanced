@@ -481,12 +481,13 @@ ISLAND_FIVE = lambda y: lerp(-1, -3, (y - 290.4) / 20)
 HIGH_MOUND_MIDDLE = lambda y: lerp(-0.6, 2, (y - 384.4) / 26)
 
 # the hollow log lying in the water midway: where it starts and ends along the
-# route, its floor's height, its hollow's and its bark's radius, how far each
+# route, its floor's height, its hollow's and its bark's radius, its roof's stretch, how far each
 # of its ends flares out, as a funnel, and over how many metres
 LOG = (194.0, 214.0)
 LOG_FLOOR = 0.4
 LOG_HOLLOW = 2.0
 LOG_BARK = 2.5
+LOG_ROOF = 1.5  # how much taller than round its upper half is, hollow and bark: headroom, and more of a way in for the camera
 LOG_FLARE = 0.45
 LOG_FLARE_LENGTH = 4.0
 LOG_OPEN = 60  # degrees either side of its top the funnels are rotted open, so the camera sees in: the builder leaves out any face pointing further down than this
@@ -512,13 +513,18 @@ def log_outlines(y):
     angles = sorted([*LOG_ANGLES, LOG_OPEN, 360 - LOG_OPEN, floor_edge, 360 - floor_edge])
     def hollow(angle):
         a = math.radians(angle)
-        x, z = hollow_radius * math.sin(a), hollow_middle + hollow_radius * math.cos(a)
+        x, z = hollow_radius * math.sin(a), hollow_middle + hollow_radius * raised(math.cos(a))
         if z < LOG_FLOOR:
             along = (LOG_FLOOR - hollow_middle) / math.cos(a)
             x, z = along * math.sin(a), LOG_FLOOR
         return x, z
-    bark = lambda angle: (bark_radius * math.sin(math.radians(angle)), bark_middle + bark_radius * math.cos(math.radians(angle)))
+    bark = lambda angle: (bark_radius * math.sin(math.radians(angle)), bark_middle + bark_radius * raised(math.cos(math.radians(angle))))
     return angles, [hollow(angle) for angle in angles], [bark(angle) for angle in angles], hollow_middle, bark_middle
+
+
+# how far up from the log's middle a corner is, for its share of the radius there: its upper half is stretched
+def raised(up):
+    return up * LOG_ROOF if up > 0 else up
 
 
 # a face's corners in the order that faces it towards direction
