@@ -218,6 +218,43 @@ UTEST(launcher_levels, statuses_say_whether_built_and_up_to_date) {
   ASSERT_STREQ("out of date", CustomLevelStatus(&levels, 0));
 }
 
+UTEST(launcher_levels, a_built_level_is_rebuilt_and_an_unbuilt_one_built) {
+  custom_levels levels;
+
+  MakeOneLevel(&levels, 0, 0);
+  ASSERT_STREQ("Build", BuildButtonLabel(&levels, 0));
+  MakeOneLevel(&levels, 1, 0);
+  ASSERT_STREQ("Rebuild", BuildButtonLabel(&levels, 0));
+  MakeOneLevel(&levels, 1, 1);
+  ASSERT_STREQ("Rebuild", BuildButtonLabel(&levels, 0));
+}
+
+/* three levels: two titled Murky Swamp, one Tide Ruins */
+static void MakeThreeLevels(custom_levels *levels) {
+  levels->count = 3;
+  strcpy(levels->names[0], "murky_swamp");
+  strcpy(levels->titles[0], "Murky Swamp");
+  strcpy(levels->names[1], "murky_swamp_copy");
+  strcpy(levels->titles[1], "Murky Swamp");
+  strcpy(levels->names[2], "tide_ruins");
+  strcpy(levels->titles[2], "Tide Ruins");
+}
+
+UTEST(launcher_levels, a_level_titled_as_another_shares_its_title) {
+  custom_levels levels;
+
+  MakeThreeLevels(&levels);
+  ASSERT_TRUE(SharesTitle(&levels, 0));
+  ASSERT_TRUE(SharesTitle(&levels, 1));
+}
+
+UTEST(launcher_levels, a_level_with_its_own_title_shares_none) {
+  custom_levels levels;
+
+  MakeThreeLevels(&levels);
+  ASSERT_FALSE(SharesTitle(&levels, 2));
+}
+
 UTEST(launcher_levels, a_built_levels_label_is_its_title) {
   custom_levels levels;
   char label[64];

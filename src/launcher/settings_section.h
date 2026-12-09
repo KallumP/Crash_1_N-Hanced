@@ -12,4 +12,7 @@ extern void ListSettingsLevels(const char *repo);
 /* make level the boot level, saving settings.cfg, as once it's built */
 extern void BootIntoLevel(const char *repo, const char *level);
 
+/* the custom level the Settings tab has chosen, saved or not, or "" for none */
+extern const char *ChosenCustomLevel(void);
+
 #endif /* _LAUNCHER_SETTINGS_SECTION_H_ */

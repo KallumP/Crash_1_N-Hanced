@@ -22,8 +22,11 @@
 #include "ui.h"
 
 #define STATUS_WIDTH 100.0f
+#define CHECK_AGAIN "Check again"
+#define OPEN_LEVELS_FOLDER "Open levels folder"
 #define BUILT_COLOUR       ((ImVec4){0.45f, 0.8f, 0.5f, 1.0f})
 #define OUT_OF_DATE_COLOUR ((ImVec4){0.95f, 0.75f, 0.35f, 1.0f})
+#define CUSTOM_LEVEL_COLOUR ((ImVec4){0.45f, 0.7f, 1.0f, 1.0f})
 
 static custom_levels levels;
 static background_command build;
@@ -109,11 +112,20 @@ static int NeedsBuilding(int index) {
   return !levels.built[index] || levels.out_of_date[index];
 }
 
-static void DrawStatus(int index) {
+static int IsBuilding(int index) {
+  return IsBackgroundCommandRunning(&build) && SDL_strcmp(building, levels.names[index]) == 0;
+}
+
+/* whether it's built, or what's being done to it */
+static void DrawStatus(int index, int level_id) {
   const char *status;
 
   status = CustomLevelStatus(&levels, index);
-  if (!levels.built[index]) {
+  if (IsBuilding(index)) {
+    igText("building...");
+  } else if (level_id && IsDownloadingLevel(level_id)) {
+    igText("updating...");
+  } else if (!levels.built[index]) {
     igTextDisabled("%s", status);
   } else {
     igTextColored(levels.out_of_date[index] ? OUT_OF_DATE_COLOUR : BUILT_COLOUR, "%s", status);
@@ -123,7 +135,7 @@ static void DrawStatus(int index) {
 /* lit when the level needs building, so the ones to build stand out */
 static void DrawBuildButton(const char *repo, int index, int can_build) {
   igBeginDisabled(!can_build);
-  if (DrawLitButton("Build", NeedsBuilding(index), BUTTON_WIDTH)) {
+  if (DrawLitButton(BuildButtonLabel(&levels, index), NeedsBuilding(index), BUTTON_WIDTH)) {
     StartLevelBuild(repo, levels.names[index]);
   }
   igEndDisabled();
@@ -140,14 +152,32 @@ static void DrawUpdateButton(const char *repo, int index, int level_id) {
     "Changes you've made to this level are lost.");
 }
 
+static void DrawCustomLevelTag(void) {
+  igSameLine(0, -1);
+  igTextColored(CUSTOM_LEVEL_COLOUR, "Custom level");
+  DrawTooltip("CUSTOM LEVEL on the game's title screen starts this level. "
+    "Choose another in Settings, or build one.");
+}
+
+/* its title, with its folder's name after it when another level has the same
+   title, and tagged if it's the Custom level */
+static void DrawLevelName(int index) {
+  igText("%s", levels.titles[index]);
+  if (SharesTitle(&levels, index)) {
+    igSameLine(0, -1);
+    igTextDisabled("%s", levels.names[index]);
+  }
+  if (SDL_strcmp(levels.names[index], ChosenCustomLevel()) == 0) { DrawCustomLevelTag(); }
+}
+
 static void DrawLevelRow(const char *repo, int index, int can_build) {
   int level_id;
 
   level_id = UpdatableLevelId(&updates, levels.names[index]);
   BeginLevelListRow();
-  igText("%s", levels.titles[index]);
+  DrawLevelName(index);
   igTableNextColumn();
-  DrawStatus(index);
+  DrawStatus(index, level_id);
   igTableNextColumn();
   igPushID_Int(index);
   DrawBuildButton(repo, index, can_build);
@@ -177,21 +207,32 @@ static void DrawLevelTable(const char *repo, int can_build) {
 static void DrawOpenLevelsFolderButton(const char *repo) {
   char url[FILE_URL_MAX];
 
-  if (!igButton("Open levels folder", (ImVec2){0, 0})) { return; }
-  LevelSourcesFolderUrl(repo, url, sizeof(url));
-  SDL_OpenURL(url);
+  if (igButton(OPEN_LEVELS_FOLDER, (ImVec2){0, 0})) {
+    LevelSourcesFolderUrl(repo, url, sizeof(url));
+    SDL_OpenURL(url);
+  }
+  DrawTooltip("Each level is a folder in level_src/, with its map. Drop a level's "
+    "folder in here to add it, then click Check again. Built levels go to build/levels/.");
 }
 
-/* how the last build went, in a line */
-void DrawLevelBuildStatus(void) {
+/* how the last build went, once it's finished, in a line */
+static void DrawLevelBuildResult(void) {
   if (problem[0]) {
     igTextColored(PROBLEM_COLOUR, "%s", problem);
   } else if (IsBackgroundCommandRunning(&build)) {
-    igText("Building %s...", building);
+    return;
   } else if (build.output[0] && build.exit_code != 0) {
     igTextColored(PROBLEM_COLOUR, "%s didn't build; the Levels tab's output says why.", building);
   } else if (build.output[0]) {
     igText("Built %s, and set it as the boot level.", building);
+  }
+}
+
+void DrawLevelBuildStatus(void) {
+  if (IsBackgroundCommandRunning(&build)) {
+    igText("Building %s...", building);
+  } else {
+    DrawLevelBuildResult();
   }
 }
 
@@ -202,7 +243,7 @@ static void CheckUpdatesOnce(const char *repo) {
 }
 
 static void DrawCheckAgainButton(const char *repo) {
-  if (igButton("Check again", (ImVec2){0, 0})) {
+  if (igButton(CHECK_AGAIN, (ImVec2){0, 0})) {
     LoadLevelsSection(repo);
     CheckLevelUpdates(repo);
   }
@@ -210,24 +251,31 @@ static void DrawCheckAgainButton(const char *repo) {
     "and newer versions of downloaded levels.");
 }
 
+/* Your levels, with Check again and Open levels folder on its right */
+static void DrawLevelsHeading(const char *repo) {
+  BeginHeading("Your levels");
+  SameLineAtRight(ButtonWidth(CHECK_AGAIN) + igGetStyle()->ItemSpacing.x
+    + ButtonWidth(OPEN_LEVELS_FOLDER));
+  DrawCheckAgainButton(repo);
+  igSameLine(0, -1);
+  DrawOpenLevelsFolderButton(repo);
+  EndHeading();
+}
+
 void DrawLevelsSection(const char *repo) {
   int has_tools = AreToolsBuilt(repo);
 
   CheckUpdatesOnce(repo);
-  DrawHeading("Your levels");
-  igTextWrapped("Custom levels: each level source in level_src/ (a folder with its map), "
-    "and the levels built from them to build/levels/.");
+  DrawLevelsHeading(repo);
+  igTextWrapped("Levels to play from CUSTOM LEVEL on the game's title screen. "
+    "Build a level to make it the Custom level.");
   if (!has_tools) { DrawToolsMissing(repo); }
   igSpacing();
   if (levels.count == 0) {
     igText("There are no level sources in level_src/.");
   }
   DrawLevelTable(repo, CanBuildLevels(repo));
-  DrawCheckAgainButton(repo);
-  igSameLine(0, -1);
-  DrawOpenLevelsFolderButton(repo);
-  igSpacing();
-  DrawLevelBuildStatus();
+  DrawLevelBuildResult();
   if (DidBackgroundCommandFail(&build)) { DrawCommandOutput("build_output", &build); }
   DrawLevelDownloadStatus();
   igSpacing();

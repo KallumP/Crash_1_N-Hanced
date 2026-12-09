@@ -325,6 +325,19 @@ const char *CustomLevelStatus(const custom_levels *levels, int index) {
   return "built";
 }
 
+const char *BuildButtonLabel(const custom_levels *levels, int index) {
+  return levels->built[index] ? "Rebuild" : "Build";
+}
+
+int SharesTitle(const custom_levels *levels, int index) {
+  int i;
+
+  for (i = 0; i < levels->count; i++) {
+    if (i != index && SDL_strcmp(levels->titles[i], levels->titles[index]) == 0) { return 1; }
+  }
+  return 0;
+}
+
 void CustomLevelLabel(const custom_levels *levels, int index, char *label, size_t size) {
   if (levels->built[index]) {
     SDL_strlcpy(label, levels->titles[index], size);
