@@ -52,3 +52,7 @@ int FindRepoFolder(char *repo, size_t size) {
   SDL_free(launcher_folder);
   return 1;
 }
+
+const char *FirstFileThere(const char **paths, int count) {
+  return 0;
+}

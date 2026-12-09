@@ -61,3 +61,18 @@ UTEST(launcher_paths, the_launchers_build_time_is_its_files_modified_time) {
 UTEST(launcher_paths, a_launcher_that_isnt_there_has_no_build_time) {
   ASSERT_EQ((time_t)0, LauncherBuiltTime("build/no_such_repo"));
 }
+
+UTEST(launcher_paths, the_first_file_there_is_picked) {
+  const char *paths[] = { "build/test_launcher_no_such_font.ttf", "build/test_launcher_font_a.ttf",
+    "build/test_launcher_font_b.ttf" };
+
+  WriteWholeFile("build/test_launcher_font_a.ttf", "a");
+  WriteWholeFile("build/test_launcher_font_b.ttf", "b");
+  ASSERT_STREQ("build/test_launcher_font_a.ttf", FirstFileThere(paths, 3));
+}
+
+UTEST(launcher_paths, no_file_is_picked_when_none_are_there) {
+  const char *paths[] = { "build/test_launcher_no_such_font.ttf" };
+
+  ASSERT_EQ(0, FirstFileThere(paths, 1));
+}
