@@ -123,7 +123,7 @@ static void DrawStatus(int index) {
 /* lit when the level needs building, so the ones to build stand out */
 static void DrawBuildButton(const char *repo, int index, int can_build) {
   igBeginDisabled(!can_build);
-  if (DrawLitButton("Build", NeedsBuilding(index), BUTTON_WIDTH)) {
+  if (DrawLitButton(BuildButtonLabel(&levels, index), NeedsBuilding(index), BUTTON_WIDTH)) {
     StartLevelBuild(repo, levels.names[index]);
   }
   igEndDisabled();
