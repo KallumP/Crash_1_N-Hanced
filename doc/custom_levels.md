@@ -89,7 +89,7 @@ See [Objects](../level_src/README.md#objects) for how each box, enemy and obstac
 
 **Set it up (once):** add the game's files (see [Running](running.md)). The launcher and the level editor build levels themselves, so there's nothing else to install.
 
-**From the launcher** (no editor needed, as for a level someone sent you: put its folder in `level_src/`): in the **Levels** tab, click **Build** beside the level, or choose it as the **Level on title screen**, where a level that isn't built yet says `(not built)` and builds when chosen. Once it builds, it's the level the title screen's **CUSTOM LEVEL** starts. Click **Play**, then choose **CUSTOM LEVEL** (under **LOAD GAME**).
+**From the launcher** (no editor needed, as for a level someone sent you: put its folder in `level_src/`): in the **Levels** tab, hover over the level and click **Play**, which builds it if it needs building and starts the game, or **Build** to just build it. Or choose it as the **Level on title screen**, where a level that isn't built yet says `(not built)` and builds when chosen. Once it builds, it's the level the title screen's **CUSTOM LEVEL** starts. Click **Play**, then choose **CUSTOM LEVEL** (under **LOAD GAME**).
 
 **From the level editor:**
 
@@ -130,9 +130,9 @@ To change your creator name, click **Change name** beside **Signed in as** in **
 
 **Play someone else's from the launcher:**
 
-1. Open the **Levels** tab: **Online levels** lists the most downloaded. To search for one, type part of its name and click **Find levels**.
-2. Click **Download** beside the one you want. It goes in `level_src/` and builds.
-3. Choose it as the **Level on title screen**.
+1. Open the **Levels** tab, then its **Online levels** tab, which lists the most downloaded. To search for one, type part of its name and click **Find levels**.
+2. Click **Download** beside the one you want. It goes in `level_src/` and builds. A level you have already says **Downloaded**.
+3. Find it under **Downloaded** in **Your levels**, hover over it and click **Play**, or choose it as the **Level on title screen**. Hovering over it shows **Delete** too, which deletes it once you've said yes.
 
 When the maker uploads a newer version, an **Update** button appears beside the level in the launcher's **Levels** tab. Click it to download and build the new version. Any changes you made to the level are lost, even if you renamed its folder.
 
