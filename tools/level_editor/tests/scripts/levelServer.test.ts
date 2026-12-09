@@ -117,6 +117,12 @@ describe("finding the player's own level", () => {
     const { fetchUrl } = answering([]);
     expect(await findOwnLevel(ACCOUNT, "my_level", fetchUrl)).toBeNull();
   });
+
+  test("asks for a folder with & or # in its name as it's named", async () => {
+    const { fetchUrl, requests } = answering([]);
+    await findOwnLevel(ACCOUNT, "a&b#c", fetchUrl);
+    expect(requests[0].url).toBe(rest("levels?select=id,folder,version&owner=eq.user-1&folder=eq.a%26b%23c"));
+  });
 });
 
 describe("adding a level", () => {
@@ -224,6 +230,14 @@ describe("listing the online levels", () => {
     await listOnlineLevels("tide ruins", fetchUrl);
     expect(requests[0].url).toBe(rest(
       `${LISTED}&order=downloads.desc&limit=${LEVELS_WITH_NAME}&name=ilike.*tide%20ruins*`,
+    ));
+  });
+
+  test("with a name, matches %, _ and \\ in it as themselves", async () => {
+    const { fetchUrl, requests } = answering([LEVEL_ROW]);
+    await listOnlineLevels("5%_\\", fetchUrl);
+    expect(requests[0].url).toBe(rest(
+      `${LISTED}&order=downloads.desc&limit=${LEVELS_WITH_NAME}&name=ilike.*5%5C%25%5C_%5C%5C*`,
     ));
   });
 
