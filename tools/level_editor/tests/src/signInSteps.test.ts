@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { trySendCode, trySendDisplayName, trySendEmail } from "../../src/signIn";
+import { trySendCode, trySendDisplayName, trySendEmail, trySendRename } from "../../src/signIn";
 
 // a stand-in for sending to the editor server: what it was sent, failing with
 // refusal if there's one
@@ -72,5 +72,30 @@ describe("sending the display name", () => {
     expect(await trySendDisplayName("crash", send)).toBe(
       "Someone already has that name: pick another.",
     );
+  });
+});
+
+describe("sending a new display name", () => {
+  test("sends it without the spaces around it, with nothing wrong", async () => {
+    const { send, sent } = standInSend();
+    expect(await trySendRename(" coco ", "crash", send)).toBeNull();
+    expect(sent).toEqual(["coco"]);
+  });
+
+  test("sends nothing when it's the name the player has, saying so", async () => {
+    const { send, sent } = standInSend();
+    expect(await trySendRename(" crash ", "crash", send)).toBe("That's your name already.");
+    expect(sent).toEqual([]);
+  });
+
+  test("sends nothing when it's too long, saying so", async () => {
+    const { send, sent } = standInSend();
+    expect(await trySendRename("c".repeat(33), "crash", send)).toBe("A name is 2 to 32 characters long.");
+    expect(sent).toEqual([]);
+  });
+
+  test("is why the server refused it", async () => {
+    const { send } = standInSend("Someone already has that name: pick another.");
+    expect(await trySendRename("coco", "crash", send)).toBe("Someone already has that name: pick another.");
   });
 });
