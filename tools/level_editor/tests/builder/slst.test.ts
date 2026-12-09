@@ -19,7 +19,13 @@ const range = (start: number, end: number, step = 1) => {
 // a world mesh of one triangle with these corners, not offset
 function triangleMesh(corners: Vec3[]): { vertices: WorldVertex[]; polygons: BuiltPolygon[]; zOffset: number } {
   const vertices = corners.map((at): WorldVertex => ({ at, colour: [0, 0, 0] }));
-  return { vertices, polygons: [{ corners: [0, 1, 2], texinfo: 0, page: 0 }], zOffset: 0 };
+  const polygon: BuiltPolygon = {
+    corners: [0, 1, 2],
+    texinfo: 0,
+    page: 0,
+    twoSided: false,
+  };
+  return { vertices, polygons: [polygon], zOffset: 0 };
 }
 
 describe("sort lists", () => {

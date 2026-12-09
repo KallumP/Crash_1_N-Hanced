@@ -3,7 +3,15 @@ import { ByteWriter } from "../../builder/bytes";
 import { stringToEid } from "../../builder/entryIds";
 import { pathBytes, type PathLink, type PathPoint } from "../../builder/paths";
 import {
-  readWorldHeader, readWorldPolygon, readWorldVertex, TEXINFOS_AT, WGEO_PAGES, worldHeaderBytes, worldPolygonBytes, worldVertexBytes,
+  readWorldHeader,
+  readWorldPolygon,
+  readWorldVertex,
+  TEXINFOS_AT,
+  WGEO_PAGES,
+  worldHeaderBytes,
+  worldPolygonBytes,
+  worldVertexBytes,
+  type BuiltPolygon,
 } from "../../builder/worldGeometry";
 import { readCameraPath } from "./zoneReaders";
 
@@ -36,18 +44,23 @@ describe("world mesh geometry", () => {
   });
 
   test("a polygon round trips", () => {
-    const data = worldPolygonBytes({ corners: [1, 2, 4095], texinfo: 593, page: 3 });
-    expect(readWorldPolygon(data)).toEqual({ corners: [1, 2, 4095], texinfo: 593, page: 3 });
+    const polygon: BuiltPolygon = {
+      corners: [1, 2, 4095],
+      texinfo: 593,
+      page: 3,
+      twoSided: false,
+    };
+    expect(readWorldPolygon(worldPolygonBytes(polygon))).toEqual(polygon);
   });
 
-  test("a two sided polygon has its two sided bit set", () => {
-    const data = worldPolygonBytes({ corners: [1, 2, 3], texinfo: 0, page: 0, twoSided: true });
-    expect(data.readUInt32LE(4) & 1).toBe(1);
-  });
-
-  test("a polygon not said to be two sided has its two sided bit clear", () => {
-    const data = worldPolygonBytes({ corners: [1, 2, 3], texinfo: 0, page: 0 });
-    expect(data.readUInt32LE(4) & 1).toBe(0);
+  test("a two sided polygon is read back two sided", () => {
+    const polygon: BuiltPolygon = {
+      corners: [1, 2, 3],
+      texinfo: 0,
+      page: 0,
+      twoSided: true,
+    };
+    expect(readWorldPolygon(worldPolygonBytes(polygon)).twoSided).toBe(true);
   });
 
   test("a header keeps the template's textures", () => {

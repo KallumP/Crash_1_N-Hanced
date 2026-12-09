@@ -20,7 +20,12 @@ import { LID_TEST, makeMap, type MapOptions } from "../../builder/makeMap";
 import { FOLLOW_CAM_MODE } from "../../builder/paths";
 import { CAM_LEAD, CAM_OFFSET, SIDE_CAMERA_DROP } from "../../builder/route";
 import { colour5551 } from "../../builder/tpage";
-import { levelEntity, STONE_TRACK_LIFT, stoneTrack } from "../../builder/templates";
+import {
+  levelEntity,
+  STONE_TRACK_LIFT,
+  stoneTrack,
+  warpPadBase,
+} from "../../builder/templates";
 import { readWorldHeader, readWorldPolygon, readWorldVertex, TEXINFOS_AT } from "../../builder/worldGeometry";
 import { zoneEntities, zoneOrigin, zoneWorldEids } from "../../builder/zones";
 
@@ -150,6 +155,11 @@ describe.skipIf(!hasBase)("making a level from a map", () => {
     .map((item) => ({ subtype: entityType(item)[1], id: entityId(item), at: entityPosition(item) }));
   const texturePages = (level: Level) => level.pages.filter((page) => page.type === PAGE_TEXTURE);
   const firstWorld = ({ entries, zone }: Built) => entries.get(zoneWorldEids(zone)[0])!;
+  const polygonsOf = (world: Entry) => {
+    const count = readWorldHeader(world.items[0]).polygonCount;
+    const bytesAt = (index: number) => world.items[1].subarray(8 * index, 8 * index + 8);
+    return Array.from({ length: count }, (_, index) => readWorldPolygon(bytesAt(index)));
+  };
 
   const isOfType = (item: Buffer, type: readonly number[]) => entityType(item).join() === type.join();
   const enemies = (zone: Entry) => zoneEntities(zone)
@@ -283,20 +293,15 @@ describe.skipIf(!hasBase)("making a level from a map", () => {
     expect(texturePages(built.level).map(({ eid }) => eid)).toContain(basePage);
   });
 
-  // how many of a built level's first world mesh's polygons are marked two sided (see wgeo.h)
-  function twoSidedPolygonCount(built: ReturnType<typeof build>): number {
-    const world = firstWorld(built);
-    const polygons = world.items[1];
-    const count = readWorldHeader(world.items[0]).polygonCount;
-    return Array.from({ length: count }, (_, index) => polygons.readUInt32LE(8 * index + 4) & 1).filter((bit) => bit === 1).length;
-  }
-
-  test("the warp pad's base is drawn from both sides, as the base level winds its polygons either way", () => {
-    expect(twoSidedPolygonCount(build([object("end", [-2, 4, 0.5])]))).toBeGreaterThan(20);
+  test("the warp pad's base is drawn from both sides", () => {
+    const built = build([object("end", [-2, 4, 0.5])]);
+    const twoSided = polygonsOf(firstWorld(built)).filter((polygon) => polygon.twoSided);
+    expect(twoSided.length).toBe(warpPadBase(base).polygons.length);
   });
 
   test("the map's own polygons are drawn from their front only", () => {
-    expect(twoSidedPolygonCount(build())).toBe(0);
+    const polygons = polygonsOf(firstWorld(build()));
+    expect(polygons.filter((polygon) => polygon.twoSided)).toEqual([]);
   });
 
   test("a box goes where it is", () => {
@@ -2189,7 +2194,7 @@ describe.skipIf(!hasBase)("making a level from a map", () => {
     const world = firstWorld(built);
     const header = readWorldHeader(world.items[0]);
     const page = texturePages(built.level).find(({ eid }) => eid === header.pages[header.pageCount - 1])!;
-    const polygons = Array.from({ length: header.polygonCount }, (_, index) => readWorldPolygon(world.items[1].subarray(8 * index, 8 * index + 8)));
+    const polygons = polygonsOf(world);
     const onPage = polygons.filter((polygon) => header.pages[polygon.page] === page.eid);
     expect(onPage.length).toBeGreaterThan(0);
     for (const { texinfo } of onPage) {

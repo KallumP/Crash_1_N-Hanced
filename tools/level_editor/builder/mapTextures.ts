@@ -61,7 +61,7 @@ function textureWorld(world: WorldMesh, placeOf: Map<string, TilePlace>, firstTe
   const nextTexinfo = () => firstTexinfoWord + 2 * texinfos.length; // 2 words each
   const polygons = world.polygons.map(({ corners, texture }): BuiltPolygon => {
     if (!isTileRegion(texture)) {
-      return { corners, texinfo: texture.texinfo, page: texture.page };
+      return { corners, texinfo: texture.texinfo, page: texture.page, twoSided: false };
     }
     const { slot, place } = placeOf.get(texture.material)!;
     const key = regionKey(texture);
@@ -69,7 +69,7 @@ function textureWorld(world: WorldMesh, placeOf: Map<string, TilePlace>, firstTe
       texinfoIndex.set(key, nextTexinfo());
       texinfos.push(texinfoBytes(place, texture.layout, texture));
     }
-    return { corners, texinfo: texinfoIndex.get(key)!, page: slot };
+    return { corners, texinfo: texinfoIndex.get(key)!, page: slot, twoSided: false };
   });
   if (nextTexinfo() > TEXINFO_WORDS_MAX) {
     const regionsMax = Math.floor((TEXINFO_WORDS_MAX - firstTexinfoWord) / 2);
@@ -129,8 +129,9 @@ function withPieceTexinfos(own: Buffer, piece: MapPiece, template: Buffer, name:
   return { texinfos, wordOf };
 }
 
-// the mesh with the piece's vertices (moved by at, on the 8 unit grid vertices are kept on) and polygons added,
-// two sided: the original levels wind theirs either way, and the game doesn't draw a custom level's from behind
+// the mesh with the piece's vertices (moved by at, on the 8 unit grid vertices are kept
+// on) and polygons added, two sided: the original levels wind theirs either way, and
+// the game doesn't draw a custom level's from behind
 function withPieceGeometry(world: BuiltWorld, piece: MapPiece, at: Vec3, wordOf: Map<number, number>, slots: number[]): BuiltWorld {
   const [dx, dy, dz] = at.map((coordinate) => Math.floor(Math.trunc(coordinate) / 8) * 8);
   const moved = piece.vertices.map(({ at: [x, y, z], colour }) => ({ at: [x + dx, y + dy, z + dz] as Vec3, colour }));

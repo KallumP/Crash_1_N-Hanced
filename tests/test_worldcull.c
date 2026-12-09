@@ -19,38 +19,33 @@ UTEST(worldcull, a_custom_levels_polygon_seen_from_the_front_is_drawn) {
   vec v[3];
 
   front(v);
-  ASSERT_FALSE(WorldPolygonCulled(v, 1));
+  ASSERT_FALSE(WorldPolygonCulled(v, 1, 0));
 }
 
 UTEST(worldcull, a_custom_levels_polygon_seen_from_behind_is_not_drawn) {
   vec v[3];
 
   back(v);
-  ASSERT_TRUE(WorldPolygonCulled(v, 1));
+  ASSERT_TRUE(WorldPolygonCulled(v, 1, 0));
 }
 
 UTEST(worldcull, a_custom_levels_polygon_seen_edge_on_is_not_drawn) {
   vec v[3];
 
   set(&v[0], 0, 0); set(&v[1], 50, 50); set(&v[2], 100, 100);
-  ASSERT_TRUE(WorldPolygonCulled(v, 1));
+  ASSERT_TRUE(WorldPolygonCulled(v, 1, 0));
 }
 
-UTEST(worldcull, a_custom_levels_polygon_is_one_sided) {
-  ASSERT_TRUE(WorldPolygonIsOneSided(1, 0));
-}
+UTEST(worldcull, a_custom_levels_two_sided_polygon_seen_from_behind_is_drawn) {
+  vec v[3];
 
-UTEST(worldcull, a_custom_levels_polygon_marked_two_sided_is_not_one_sided) {
-  ASSERT_FALSE(WorldPolygonIsOneSided(1, 1));
-}
-
-UTEST(worldcull, an_original_levels_polygon_is_not_one_sided) {
-  ASSERT_FALSE(WorldPolygonIsOneSided(0, 0));
+  back(v);
+  ASSERT_FALSE(WorldPolygonCulled(v, 1, 1));
 }
 
 UTEST(worldcull, an_original_levels_polygon_seen_from_behind_is_drawn) {
   vec v[3];
 
   back(v);
-  ASSERT_FALSE(WorldPolygonCulled(v, 0));
+  ASSERT_FALSE(WorldPolygonCulled(v, 0, 0));
 }

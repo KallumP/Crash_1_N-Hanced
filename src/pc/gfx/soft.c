@@ -675,6 +675,121 @@ static inline wgeo_vertex *SwWorldVertex(vert_id vert_id) {
   return vert;
 }
 
+/* a world polygon's corner (vert) on screen and its colour, through the shaders */
+static void SwTransformWorldCorner(
+  vert_id vert_id,
+  wgeo_vertex *vert,
+  zone_world *world,
+  sw_transform_struct *params,
+  sw_shader_t pre_shader,
+  sw_shader_t post_shader,
+  vec *r_vert,
+  rgb8 *color) {
+  vec u_vert;
+
+  u_vert.x = (int16_t)(vert->x*8);
+  u_vert.y = (int16_t)(vert->y*8);
+  u_vert.z = (int16_t)((vert->z8+(vert->z2<<8)+(vert->z3<<10))*8);
+  color->r = vert->r;
+  color->g = vert->g;
+  color->b = vert->b;
+  if (pre_shader) { pre_shader(vert_id, &u_vert, color, params); }
+  SwRotTrans(&u_vert, r_vert, &world->trans, &params->m_rot);
+#ifdef CFLAGS_GFX_SW_PERSP
+  /* as the gte, so a corner beside or behind the camera goes to the
+     edge of its range instead of being mirrored across the screen */
+  GtePerspectiveAt(r_vert->x, r_vert->y, r_vert->z,
+    params->screen_proj, params->screen.x, params->screen.y,
+    &r_vert->x, &r_vert->y, &r_vert->z);
+#endif
+  if (post_shader) { post_shader(vert_id, r_vert, color, params); }
+}
+
+/* a world polygon's 3 corners on screen (r_verts) and their colours */
+static void SwTransformWorldPolygon(
+  poly_id poly_id,
+  zone_world *world,
+  sw_transform_struct *params,
+  sw_shader_t pre_shader,
+  sw_shader_t post_shader,
+  vec *r_verts,
+  rgb8 *colors) {
+  wgeo_polygon *poly;
+  wgeo_vertex *verts[3];
+  vert_id vert_id;
+  int i;
+
+  poly = &world->polygons[poly_id.poly_idx];
+  verts[0] = &world->vertices[poly->a_idx];
+  verts[1] = &world->vertices[poly->b_idx];
+  verts[2] = &world->vertices[poly->c_idx];
+  vert_id.world_idx = poly_id.world_idx;
+  vert_id.poly_idx = poly_id.poly_idx;
+  for (i=0;i<3;i++) {
+    vert_id.vert_idx = i;
+    SwTransformWorldCorner(vert_id, verts[i], world, params,
+      pre_shader, post_shader, &r_verts[i], &colors[i]);
+  }
+}
+
+/*
+ * the texture a world polygon is drawn with at anim_counter (-1 if it has
+ * none), with its uvs, and its texinfo as a generic one
+ */
+static int SwWorldPolygonTexture(
+  zone_world *world,
+  wgeo_polygon *poly,
+  int anim_counter,
+  texinfo *info,
+  fvec (*uvs)[4]) {
+  wgeo_texinfo *wgeo_info;
+  int frame;
+
+  wgeo_info = (wgeo_texinfo*)(&((uint32_t*)world->texinfos)[poly->tinf_idx]);
+  info->colinfo = wgeo_info->colinfo;
+  if (info->type != 1) { return -1; }
+  if (poly->anim_mask) {
+    frame = anim_counter >> poly->anim_period;
+    frame = (poly->anim_phase+frame) & ((poly->anim_mask<<1)|1);
+    info->rgninfo = wgeo_info->rgninfos[frame];
+  }
+  else { info->rgninfo = wgeo_info->rgninfo; }
+  info->tpage = world->header->tpags[poly->tpag_idx];
+  return TextureLoad(info, uvs);
+}
+
+static void SwFillWorldPrimitive(
+  poly3i *prim, vec *r_verts, rgb8 *colors, fvec *uvs, int texid) {
+  int i;
+
+  for (i=0;i<3;i++) {
+    prim->verts[i] = r_verts[i];
+    prim->colors[i] = Rgb8ToA32(colors[i]);
+    prim->uvs[i] = uvs[i];
+  }
+  prim->texid = texid;
+  prim->type = 1;
+}
+
+/*
+ * puts a world polygon's primitive in the ordering table at its depth's
+ * index, or at the lowest index of those before it (*min_z_idx) if that's
+ * lower
+ */
+static void SwLinkWorldPrimitive(
+  poly3i *prim, void *ot, int32_t far, int *min_z_idx) {
+  int32_t z_sum;
+  int z_idx;
+
+  z_sum = prim->verts[0].z+prim->verts[1].z+prim->verts[2].z;
+  z_idx = far - (z_sum/32);
+  z_idx = limit(z_idx, 0, 0x7FF);
+  if (z_idx < *min_z_idx) { *min_z_idx = z_idx; }
+  else { z_idx = *min_z_idx; }
+  prim->next = ((poly3i**)ot)[z_idx];
+  ((poly3i**)ot)[z_idx] = prim;
+}
+
 static void SwTransformAndShadeWorlds(
   poly_id_list *poly_id_list,
   void *ot,
@@ -684,116 +799,42 @@ static void SwTransformAndShadeWorlds(
   sw_transform_struct *params,
   sw_shader_t pre_shader,
   sw_shader_t post_shader) {
-  zone_header *header;
-  zone_world *worlds, *world;
-  poly_id *poly_ids;
+  zone_world *world;
   poly_id poly_id;
-  vert_id vert_id;
-  wgeo_polygon *polys, *poly;
-  wgeo_vertex *verts, *vert, *poly_verts[3];
-  wgeo_texinfo *texinfos, *wgeo_info;
+  wgeo_polygon *poly;
   texinfo info;
-  eid_t *tpags, tpag;
-  vec trans, u_verts[3], r_verts[3], v_verts[3];
+  vec r_verts[3];
   rgb8 colors[3];
   fvec uvs[4]; /* only first 3 are used */
-  poly3i *prim, *next;
-  int32_t z_sum;
-  int texid, z_idx, min_z_idx, offs;
-  int i, ii, world_idx, poly_idx, info_idx, custom_level, one_sided;
+  poly3i *prim;
+  int i, texid, min_z_idx, custom_level, is_backdrop;
 
-  worlds = params->worlds;
   custom_level = ns.ldat && ns.ldat->lid == LID_TEST;
-  poly_ids = poly_id_list->ids;
   min_z_idx = 0x7FF;
   for (i=poly_id_list->len-1;i>=0;i--) {
-    poly_id = poly_ids[i];
-    world_idx = poly_id.world_idx;
-    world = &worlds[world_idx];
-    polys = world->polygons;
-    verts = world->vertices;
-    texinfos = world->texinfos;
-    tpags = world->header->tpags;
-    trans = world->trans;
-    poly_idx = poly_id.poly_idx;
-    poly = &world->polygons[poly_idx];
-    poly_verts[0] = &verts[poly->a_idx];
-    poly_verts[1] = &verts[poly->b_idx];
-    poly_verts[2] = &verts[poly->c_idx];
-    for (ii=0;ii<3;ii++) {
-      vert = poly_verts[ii];
-      u_verts[ii].x = (int16_t)(vert->x*8);
-      u_verts[ii].y = (int16_t)(vert->y*8);
-      u_verts[ii].z = (int16_t)((vert->z8+(vert->z2<<8)+(vert->z3<<10))*8);
-      colors[ii].r = vert->r;
-      colors[ii].g = vert->g;
-      colors[ii].b = vert->b;
-      if (pre_shader) {
-        vert_id.world_idx = world_idx;
-        vert_id.poly_idx = poly_idx;
-        vert_id.vert_idx = ii;
-        pre_shader(vert_id, &u_verts[ii], &colors[ii], params);
-      }
-      SwRotTrans(&u_verts[ii], &r_verts[ii], &world->trans, &params->m_rot);
-#ifdef CFLAGS_GFX_SW_PERSP
-      /* as the gte, so a corner beside or behind the camera goes to the
-         edge of its range instead of being mirrored across the screen */
-      GtePerspectiveAt(r_verts[ii].x, r_verts[ii].y, r_verts[ii].z,
-        params->screen_proj, params->screen.x, params->screen.y,
-        &r_verts[ii].x, &r_verts[ii].y, &r_verts[ii].z);
-#endif
-      if (post_shader) {
-        vert_id.world_idx = world_idx;
-        vert_id.poly_idx = poly_idx;
-        vert_id.vert_idx = ii;
-        post_shader(vert_id, &r_verts[ii], &colors[ii], params);
-      }
-    }
+    poly_id = poly_id_list->ids[i];
+    world = &params->worlds[poly_id.world_idx];
+    poly = &world->polygons[poly_id.poly_idx];
+    is_backdrop = world->header->is_backdrop;
+    SwTransformWorldPolygon(poly_id, world, params,
+      pre_shader, post_shader, r_verts, colors);
 #ifdef CFLAGS_GFX_SW_PERSP
     if (!GpuPolygonFits(r_verts)) { continue; } /* as the gpu */
 #endif
-    one_sided = WorldPolygonIsOneSided(custom_level, poly->two_sided);
-    if (!world->header->is_backdrop && WorldPolygonCulled(r_verts, one_sided)) { continue; }
-    if (!world->header->is_backdrop)
+    if (!is_backdrop) {
+      if (WorldPolygonCulled(r_verts, custom_level, poly->two_sided)) {
+        continue;
+      }
       terrain_reach = ReachWithPolygon(terrain_reach, r_verts);
-    info_idx = poly->tinf_idx;
-    tpag = tpags[poly->tpag_idx];
-    wgeo_info = (wgeo_texinfo*)(&((uint32_t*)texinfos)[info_idx]);
-    info.colinfo = wgeo_info->colinfo; /* convert to generic texinfo */
-    if (info.type == 1) {
-       if (poly->anim_mask) {
-         info_idx = anim_counter >> poly->anim_period;
-         info_idx = (poly->anim_phase+info_idx) & ((poly->anim_mask<<1)|1);
-         info.rgninfo = wgeo_info->rgninfos[info_idx];
-       }
-       else
-         info.rgninfo = wgeo_info->rgninfo;
-       info.tpage = tpag;
-       texid = TextureLoad(&info, &uvs);
     }
-    else { texid = -1; }
+    texid = SwWorldPolygonTexture(world, poly, anim_counter, &info, &uvs);
     prim = (poly3i*)*prims_tail;
-    for (ii=0;ii<3;ii++) {
-      prim->verts[ii] = r_verts[ii];
-      prim->colors[ii] = Rgb8ToA32(colors[ii]);
-      prim->uvs[ii] = uvs[ii];
-    }
-    prim->texid = texid;
+    SwFillWorldPrimitive(prim, r_verts, colors, uvs, texid);
     prim->flags = info.semi_trans;
-    if (!world->header->is_backdrop
+    if (!is_backdrop
       && GLLevelTriHasDepth(r_verts[0].z, r_verts[1].z, r_verts[2].z, params->screen_proj))
       prim->flags |= GL_PRIM_LEVEL; /* can write depth (custom levels) */
-    z_sum = prim->verts[0].z+prim->verts[1].z+prim->verts[2].z;
-    z_idx = far - (z_sum/32);
-    z_idx = limit(z_idx, 0, 0x7FF);
-    if (z_idx < min_z_idx)
-      min_z_idx = z_idx;
-    else
-      z_idx = min_z_idx;
-    next = ((poly3i**)ot)[z_idx];
-    prim->next = next;
-    prim->type = 1;
-    ((poly3i**)ot)[z_idx] = prim;
+    SwLinkWorldPrimitive(prim, ot, far, &min_z_idx);
     *prims_tail += sizeof(poly3i);
   }
 }
