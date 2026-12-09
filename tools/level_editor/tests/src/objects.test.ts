@@ -40,13 +40,18 @@ describe("parseObjects", () => {
     expect(objects.map((object) => object.box)).toEqual(["tnt", "iron_arrow", 15, 0]);
   });
 
+  test("reads every end of a level with several", () => {
+    const objects = parseObjects('[{"kind": "end", "at": [0, 0, 0]}, {"kind": "end", "at": [1, 0, 0]}]');
+    expect(objects.map((object) => object.at)).toEqual([[0, 0, 0], [1, 0, 0]]);
+  });
+
   test.each([
     ["{", "isn't valid JSON"],
     ["{}", "should be a list of objects"],
     ["[1]", "object 1 should be"],
     ['[{"at": [0, 0, 0]}]', "object 1 has no kind"],
     ['[{"kind": "tnt", "at": [0, 0, 0]}]', /^object 1: unknown kind tnt$/],
-    ['[{"kind": "end", "at": [0, 0, 0]}, {"kind": "end", "at": [1, 0, 0]}]', "object 2: there's already a end"],
+    ['[{"kind": "spawn", "at": [0, 0, 0]}, {"kind": "spawn", "at": [1, 0, 0]}]', "object 2: there's already a spawn"],
     ['[{"kind": "spawn", "at": [0, 0]}]', "object 1: at should be"],
     ['[{"kind": "spawn", "at": [0, 0, 0], "raise": "up"}]', "object 1: raise should be"],
     ['[{"kind": "box", "at": [0, 0, 0]}]', /^object 1: a box needs a type or a subtype number, not both$/],
