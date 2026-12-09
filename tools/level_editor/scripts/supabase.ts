@@ -27,6 +27,7 @@ type Refusal = {
   message?: string;
   error_description?: string;
   error_code?: string;
+  code?: unknown; // postgrest's error code, such as 23505 for a unique value taken
 } | null;
 
 // supabase emails an address at most once a minute
@@ -48,7 +49,11 @@ function refusalReason(answer: unknown, status: number): string {
 // a refused token means signed out (a wrong emailed code is refused too, but
 // that request isn't signed in)
 function refusal(answer: unknown, status: number, token?: string): Problem {
-  const problem = { problem: refusalReason(answer, status), status };
+  const { code } = (answer as Refusal) ?? {};
+  const problem: Problem = { problem: refusalReason(answer, status), status };
+  if (typeof code === "string") {
+    problem.code = code;
+  }
   if (status === 401 && token) {
     return { ...problem, signedOut: true };
   }

@@ -13,8 +13,9 @@ export interface Account {
 
 const NAME_TAKEN = "Someone already has that name: pick another.";
 const NAME_LENGTH = "A name is 2 to 32 characters long.";
-const CONFLICT = 409;
-const BAD_REQUEST = 400;
+// postgres's codes for a value its unique index already has, and one its check refuses
+const UNIQUE_VIOLATION = "23505";
+const CHECK_VIOLATION = "23514";
 
 export async function displayName(
   account: Account,
@@ -28,8 +29,6 @@ export async function displayName(
   return profiles[0]?.name ?? null;
 }
 
-// the name taken (a unique name) or too short or long (a check) is refused as a
-// conflict or a bad request
 export async function setDisplayName(
   account: Account,
   name: string,
@@ -41,10 +40,10 @@ export async function setDisplayName(
   if (!isProblem(set)) {
     return {};
   }
-  if (set.status === CONFLICT) {
+  if (set.code === UNIQUE_VIOLATION) {
     return { ...set, problem: NAME_TAKEN };
   }
-  if (set.status === BAD_REQUEST) {
+  if (set.code === CHECK_VIOLATION) {
     return { ...set, problem: NAME_LENGTH };
   }
   return set;
