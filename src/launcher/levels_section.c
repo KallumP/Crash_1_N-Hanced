@@ -254,6 +254,10 @@ static void DrawLevelTable(const char *repo, int can_build) {
     }
     DrawLevelRow(repo, i, can_build, has_updates);
   }
+  if (levels.count == 0) {
+    DrawLevelListNote("No levels yet: download one below, make one in the Level editor, "
+      "or drop one into the levels folder.");
+  }
   EndLevelList();
 }
 
@@ -325,9 +329,6 @@ void DrawLevelsSection(const char *repo) {
     "Build a level to make it the Custom level.");
   if (!has_tools) { DrawToolsMissing(repo); }
   igSpacing();
-  if (levels.count == 0) {
-    igText("There are no level sources in level_src/.");
-  }
   DrawLevelTable(repo, CanBuildLevels(repo));
   DrawLevelBuildResult();
   if (DidBackgroundCommandFail(&build)) { DrawCommandOutput("build_output", &build); }

@@ -279,6 +279,14 @@ void DrawLevelListGroup(const char *title) {
   igPopClipRect();
 }
 
+/* a greyed-out row saying something about the list, such as that it's empty */
+void DrawLevelListNote(const char *text) {
+  BeginLevelListRow();
+  PushRowWideClip();
+  igTextDisabled("%s", text);
+  igPopClipRect();
+}
+
 /* a level's row, its first cell next, its text lined up with its buttons */
 void BeginLevelListRow(void) {
   igTableNextRow(0, 0);

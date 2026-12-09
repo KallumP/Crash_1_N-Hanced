@@ -122,10 +122,27 @@ static void DrawListedLevelsTitle(void) {
   DrawLevelListGroup(title);
 }
 
+/* whether the last list worked, so its table shows, even with no levels in it */
+static int HasListed(void) {
+  return level_list.output[0] && !IsBackgroundCommandRunning(&level_list)
+    && level_list.exit_code == 0;
+}
+
+static void DrawNoLevelsFound(void) {
+  char note[ONLINE_SEARCH_MAX + 48];
+
+  if (searched[0]) {
+    SDL_snprintf(note, sizeof(note), "No levels have \"%s\" in their name.", searched);
+  } else {
+    SDL_strlcpy(note, "No levels are online yet.", sizeof(note));
+  }
+  DrawLevelListNote(note);
+}
+
 static void DrawOnlineLevelTable(const char *repo) {
   int can_download, i;
 
-  if (found.count == 0) { return; }
+  if (found.count == 0 && !HasListed()) { return; }
   can_download = !IsListingOrDownloading() && CanBuildLevels(repo);
   if (!BeginLevelList("online_levels", 3)) { return; }
   igTableSetupColumn("name", ImGuiTableColumnFlags_WidthStretch, 0, 0);
@@ -133,6 +150,7 @@ static void DrawOnlineLevelTable(const char *repo) {
   igTableSetupColumn("download", ImGuiTableColumnFlags_WidthFixed, DownloadButtonWidth(), 0);
   DrawListedLevelsTitle();
   for (i = 0; i < found.count; i++) { DrawOnlineLevelRow(repo, i, can_download); }
+  if (found.count == 0) { DrawNoLevelsFound(); }
   EndLevelList();
 }
 
@@ -143,10 +161,6 @@ static void DrawLevelListStatus(void) {
   } else if (level_list.output[0] && level_list.exit_code != 0) {
     igTextColored(PROBLEM_COLOUR, "Couldn't look for levels:");
     DrawCommandOutput("list_output", &level_list);
-  } else if (level_list.output[0] && found.count == 0 && searched[0]) {
-    igText("No levels match \"%s\".", searched);
-  } else if (level_list.output[0] && found.count == 0) {
-    igText("No levels are online yet.");
   }
 }
 
