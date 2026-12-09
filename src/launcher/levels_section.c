@@ -28,7 +28,7 @@
 #define OPEN_LEVELS_FOLDER "Open levels folder"
 #define BUILT_COLOUR       ((ImVec4){0.45f, 0.8f, 0.5f, 1.0f})
 #define OUT_OF_DATE_COLOUR ((ImVec4){0.95f, 0.75f, 0.35f, 1.0f})
-#define CUSTOM_LEVEL_COLOUR ((ImVec4){0.45f, 0.7f, 1.0f, 1.0f})
+#define CUSTOM_LEVEL_COLOUR ((ImVec4){0.2f, 0.42f, 0.7f, 1.0f})
 
 static custom_levels levels;
 static background_command build;
@@ -125,10 +125,6 @@ static void DrawToolsMissing(const char *repo) {
   igTextWrapped("Build it with make, which needs Node.js (see doc/building.md).");
 }
 
-static int NeedsBuilding(int index) {
-  return !levels.built[index] || levels.out_of_date[index];
-}
-
 static int IsBuilding(int index) {
   return IsBackgroundCommandRunning(&build) && SDL_strcmp(building, levels.names[index]) == 0;
 }
@@ -166,14 +162,13 @@ static void DrawPlayButton(const char *repo, int index) {
     SaveAndStartGame(repo);
   }
   igEndDisabled();
-  DrawTooltip("Make this the Custom level and start the game: choose CUSTOM LEVEL "
-    "on the title screen to play it.");
+  DrawTooltip("Put this level on the title screen and start the game: choose "
+    "CUSTOM LEVEL there to play it.");
 }
 
-/* lit when the level needs building, so the ones to build stand out */
 static void DrawBuildButton(const char *repo, int index, int can_build) {
   igBeginDisabled(!can_build);
-  if (DrawLitButton(BuildButtonLabel(&levels, index), NeedsBuilding(index), BuildWidth())) {
+  if (igButton(BuildButtonLabel(&levels, index), (ImVec2){BuildWidth(), 0})) {
     StartLevelBuild(repo, levels.names[index]);
   }
   igEndDisabled();
@@ -192,9 +187,8 @@ static void DrawUpdateButton(const char *repo, int index, int level_id) {
 
 static void DrawCustomLevelTag(void) {
   igSameLine(0, -1);
-  igTextColored(CUSTOM_LEVEL_COLOUR, "Custom level");
-  DrawTooltip("CUSTOM LEVEL on the game's title screen starts this level. "
-    "Choose another in Settings, or build one.");
+  DrawBadge("On title screen", CUSTOM_LEVEL_COLOUR, "CUSTOM LEVEL on the game's title "
+    "screen starts this level. Play or build another to put it there instead.");
 }
 
 /* its title, with its folder's name after it when another level has the same
@@ -208,19 +202,21 @@ static void DrawLevelName(int index) {
   if (SDL_strcmp(levels.names[index], ChosenCustomLevel()) == 0) { DrawCustomLevelTag(); }
 }
 
+/* Play and Rebuild show on the row under the mouse; Update always shows */
 static void DrawLevelRow(const char *repo, int index, int can_build, int has_updates) {
-  int level_id;
+  int level_id, is_hovered;
 
   level_id = UpdatableLevelId(&updates, levels.names[index]);
   BeginLevelListRow();
+  is_hovered = IsLevelListRowHovered();
   DrawLevelName(index);
   igTableNextColumn();
   DrawStatus(index, level_id);
   igTableNextColumn();
   igPushID_Int(index);
-  DrawPlayButton(repo, index);
+  if (is_hovered) { DrawPlayButton(repo, index); }
   igTableNextColumn();
-  DrawBuildButton(repo, index, can_build);
+  if (is_hovered) { DrawBuildButton(repo, index, can_build); }
   if (has_updates) { igTableNextColumn(); }
   if (level_id) { DrawUpdateButton(repo, index, level_id); }
   igPopID();
@@ -320,7 +316,7 @@ static void DrawYourLevelsIntro(const char *repo) {
   igTableNextRow(0, 0);
   igTableNextColumn();
   igTextWrapped("Levels to play from CUSTOM LEVEL on the game's title screen. "
-    "Build a level to make it the Custom level.");
+    "Playing or building one puts it there.");
   igTableNextColumn();
   DrawCheckAgainButton(repo);
   igSameLine(0, -1);
