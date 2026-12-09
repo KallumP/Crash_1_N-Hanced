@@ -1,6 +1,6 @@
 // changing the player's creator name, in a popup over the Share dialog
 import { useState } from "react";
-import { submitDisplayName } from "../onlineApi";
+import { submitCreatorName } from "../onlineApi";
 import { NAME_LENGTH, trySendRename } from "../signIn";
 import "./ShareDialog.css";
 
@@ -15,7 +15,7 @@ export default function RenameDialog({ currentName, onRenamed, onClose }: {
 
   const save = async () => {
     setIsBusy(true);
-    const failure = await trySendRename(typed, currentName, submitDisplayName);
+    const failure = await trySendRename(typed, currentName, submitCreatorName);
     setIsBusy(false);
     if (failure) {
       setProblem(failure);

@@ -1,11 +1,11 @@
 // the level editor's online levels api, for sharing a level from the editor.
 // paths are after /api/online:
 //   GET  /account               whether the player is signed in, and their display
-//                               name, null until they pick one ({ signedIn, displayName })
+//                               name, null until they pick one ({ signedIn, creatorName })
 //   POST /email                 has the level server email the player a code ({ email })
 //   POST /code                  signs in with it ({ email, code }), keeping the sign-in
 //                               in online_sign_in.json
-//   POST /display-name          sets the player's display name ({ name })
+//   POST /creator-name          sets the player's creator name ({ name })
 //   POST /sign-out              forgets the sign-in
 //   GET  /levels/<name>         the player's level for it, if they have one ({ online })
 //   POST /levels/<name>/upload  uploads it, as an Uploaded
@@ -15,10 +15,10 @@ import { repoFolders } from "../builder/repoFolders";
 import { uploadLevel } from "../scripts/levelUpload";
 import { isProblem, type Answer } from "../scripts/answer";
 import {
-  displayName,
+  creatorName,
   findOwnLevel,
   isUploaded,
-  setDisplayName,
+  setCreatorName,
   type Account,
 } from "../scripts/levelServer";
 import { emailSignInCode, refreshSignIn, signInWithCode } from "../scripts/supabase";
@@ -37,8 +37,8 @@ export interface OnlineCalls {
   emailSignInCode: typeof emailSignInCode;
   signInWithCode: typeof signInWithCode;
   refreshSignIn: typeof refreshSignIn;
-  displayName: typeof displayName;
-  setDisplayName: typeof setDisplayName;
+  creatorName: typeof creatorName;
+  setCreatorName: typeof setCreatorName;
   findOwnLevel: typeof findOwnLevel;
   uploadLevel: typeof uploadLevel;
   now: () => number; // seconds since 1970
@@ -48,8 +48,8 @@ const ONLINE_CALLS: OnlineCalls = {
   emailSignInCode,
   signInWithCode,
   refreshSignIn,
-  displayName,
-  setDisplayName,
+  creatorName,
+  setCreatorName,
   findOwnLevel,
   uploadLevel,
   now: nowInSeconds,
@@ -61,7 +61,7 @@ const NOT_SIGNED_IN: ApiResponse = {
   body: "Sign in first.",
 };
 
-const SIGNED_OUT_ACCOUNT = { signedIn: false, displayName: null };
+const SIGNED_OUT_ACCOUNT = { signedIn: false, creatorName: null };
 
 // the level server's answer as json, or a 400 saying why it refused
 function answered<T>(
@@ -118,12 +118,12 @@ async function accountStatus(repo: string, calls: OnlineCalls): Promise<ApiRespo
   if (!isAccount(account)) {
     return account;
   }
-  const name = await calls.displayName(account);
+  const name = await calls.creatorName(account);
   if (isProblem(name) && name.signedOut) {
     forgetSignIn(repo);
     return json(SIGNED_OUT_ACCOUNT);
   }
-  return answered(name, (displayName) => ({ signedIn: true, displayName }));
+  return answered(name, (creatorName) => ({ signedIn: true, creatorName }));
 }
 
 async function signInWithBody(
@@ -140,7 +140,7 @@ async function signInWithBody(
   return json({ signedIn: true });
 }
 
-async function displayNameWithBody(
+async function saveCreatorNameWithBody(
   repo: string,
   readBody: ReadBody,
   calls: OnlineCalls,
@@ -150,8 +150,8 @@ async function displayNameWithBody(
     return account;
   }
   const name = (await bodyFields(readBody, "name")).name.trim();
-  const set = await calls.setDisplayName(account, name);
-  return answeredSignedIn(repo, set, () => ({ displayName: name }));
+  const set = await calls.setCreatorName(account, name);
+  return answeredSignedIn(repo, set, () => ({ creatorName: name }));
 }
 
 async function accountResponse(
@@ -171,8 +171,8 @@ async function accountResponse(
   if (method === "POST" && step === "code") {
     return signInWithBody(repo, readBody, calls);
   }
-  if (method === "POST" && step === "display-name") {
-    return displayNameWithBody(repo, readBody, calls);
+  if (method === "POST" && step === "creator-name") {
+    return saveCreatorNameWithBody(repo, readBody, calls);
   }
   if (method === "POST" && step === "sign-out") {
     forgetSignIn(repo);

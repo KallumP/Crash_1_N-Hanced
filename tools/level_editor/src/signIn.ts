@@ -1,5 +1,5 @@
 // checking and sending what the player types to sign in: their email, then the
-// code the level server emails them, then the first time, a display name
+// code the level server emails them, then the first time, a creator name
 import { errorMessage } from "./errorMessage";
 
 const EMAIL = /^[^@\s]+@[^@\s]+$/;
@@ -30,7 +30,7 @@ export function codeSentText(email: string, isNewCode: boolean): string {
   return `We emailed a code to ${email}.`;
 }
 
-export function displayNameProblem(name: string): string | null {
+export function creatorNameProblem(name: string): string | null {
   const { length } = name.trim();
   if (length < NAME_LENGTH.min || length > NAME_LENGTH.max) {
     return `A name is ${NAME_LENGTH.min} to ${NAME_LENGTH.max} characters long.`;
@@ -67,16 +67,16 @@ export async function trySendCode(typed: string, send: Send): Promise<string | n
 
 // sends the name typed, without the spaces around it; why it wasn't sent (it's
 // too short or long, or the server refused it), or null if it was
-export async function trySendDisplayName(typed: string, send: Send): Promise<string | null> {
+export async function trySendCreatorName(typed: string, send: Send): Promise<string | null> {
   const name = typed.trim();
-  return displayNameProblem(name) ?? attempt(() => send(name));
+  return creatorNameProblem(name) ?? attempt(() => send(name));
 }
 
-// sends a new name for the player called current, as trySendDisplayName does;
+// sends a new name for the player called current, as trySendCreatorName does;
 // it isn't sent when it's the name they have
 export async function trySendRename(typed: string, current: string, send: Send): Promise<string | null> {
   if (typed.trim() === current) {
     return "That's your name already.";
   }
-  return trySendDisplayName(typed, send);
+  return trySendCreatorName(typed, send);
 }

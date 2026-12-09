@@ -5,14 +5,14 @@ import {
   addLevel,
   addLevelVersion,
   countDownload,
-  displayName,
+  creatorName,
   fetchOnlineLevel,
   findOwnLevel,
   LEVELS_WITH_NAME,
   listOnlineLevels,
   listOnlineLevelsById,
   PAGE_MAX,
-  setDisplayName,
+  setCreatorName,
   TOP_LEVELS,
 } from "../../scripts/levelServer";
 import { SUPABASE } from "../../scripts/supabase";
@@ -40,29 +40,29 @@ const ZIP = new Uint8Array([4, 5, 6]);
 const OWN_LEVEL = { id: 7, folder: "my_level", version: 2 };
 const TITLE = "My Level";
 
-describe("the player's display name", () => {
+describe("the player's creator name", () => {
   test("is asked for by their user id, signed in", async () => {
     const { fetchUrl, requests } = answering([{ name: "crash" }]);
-    await displayName(ACCOUNT, fetchUrl);
+    await creatorName(ACCOUNT, fetchUrl);
     expect(requests[0].url).toBe(rest("profiles?select=name&id=eq.user-1"));
     expect(sentHeader(requests[0].init, "Authorization")).toBe("Bearer access");
   });
 
   test("is the name they picked", async () => {
     const { fetchUrl } = answering([{ name: "crash" }]);
-    expect(await displayName(ACCOUNT, fetchUrl)).toBe("crash");
+    expect(await creatorName(ACCOUNT, fetchUrl)).toBe("crash");
   });
 
   test("is null before they've picked one", async () => {
     const { fetchUrl } = answering([]);
-    expect(await displayName(ACCOUNT, fetchUrl)).toBeNull();
+    expect(await creatorName(ACCOUNT, fetchUrl)).toBeNull();
   });
 });
 
-describe("setting the player's display name", () => {
+describe("setting the player's creator name", () => {
   test("adds or replaces their profile with it", async () => {
     const { fetchUrl, requests } = answering(undefined, 201);
-    await setDisplayName(ACCOUNT, "crash", fetchUrl);
+    await setCreatorName(ACCOUNT, "crash", fetchUrl);
     expect(requests[0].url).toBe(rest("profiles"));
     expect(requests[0].init?.method).toBe("POST");
     expect(sentHeader(requests[0].init, "Prefer")).toBe("resolution=merge-duplicates");
@@ -71,12 +71,12 @@ describe("setting the player's display name", () => {
 
   test("is nothing once it's set", async () => {
     const { fetchUrl } = answering(undefined, 201);
-    expect(await setDisplayName(ACCOUNT, "crash", fetchUrl)).toEqual({});
+    expect(await setCreatorName(ACCOUNT, "crash", fetchUrl)).toEqual({});
   });
 
   test("says when someone else has the name", async () => {
     const { fetchUrl } = answering({ code: "23505", message: "duplicate key value" }, 409);
-    expect(await setDisplayName(ACCOUNT, "crash", fetchUrl)).toEqual({
+    expect(await setCreatorName(ACCOUNT, "crash", fetchUrl)).toEqual({
       problem: "Someone already has that name: pick another.",
       status: 409,
       code: "23505",
@@ -85,7 +85,7 @@ describe("setting the player's display name", () => {
 
   test("says when the name's too short or too long", async () => {
     const { fetchUrl } = answering({ code: "23514", message: "violates check constraint" }, 400);
-    expect(await setDisplayName(ACCOUNT, "c", fetchUrl)).toEqual({
+    expect(await setCreatorName(ACCOUNT, "c", fetchUrl)).toEqual({
       problem: "A name is 2 to 32 characters long.",
       status: 400,
       code: "23514",
@@ -94,7 +94,7 @@ describe("setting the player's display name", () => {
 
   test("is the server's reason for any other refusal", async () => {
     const { fetchUrl } = answering({ code: "PGRST102", message: "Empty or invalid json" }, 400);
-    expect(await setDisplayName(ACCOUNT, "crash", fetchUrl)).toMatchObject({
+    expect(await setCreatorName(ACCOUNT, "crash", fetchUrl)).toMatchObject({
       problem: "Empty or invalid json",
     });
   });
@@ -296,8 +296,8 @@ const REFUSED = { problem: "boom", status: 500 };
 const refusing = () => answering({ message: "boom" }, 500);
 
 describe("a read the level server refuses", () => {
-  test("is why, for the player's display name", async () => {
-    expect(await displayName(ACCOUNT, refusing().fetchUrl)).toEqual(REFUSED);
+  test("is why, for the player's creator name", async () => {
+    expect(await creatorName(ACCOUNT, refusing().fetchUrl)).toEqual(REFUSED);
   });
 
   test("is why, for the player's own level", async () => {

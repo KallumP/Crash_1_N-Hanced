@@ -3,20 +3,20 @@ import {
   fetchAccount,
   sendSignInEmail,
   signOut as signOutOnline,
-  submitDisplayName,
+  submitCreatorName,
   submitSignInCode,
 } from "../onlineApi";
-import { attempt, trySendCode, trySendDisplayName, trySendEmail } from "../signIn";
+import { attempt, trySendCode, trySendCreatorName, trySendEmail } from "../signIn";
 import { errorMessage } from "../errorMessage";
 
 type SignInStep = "email" | "code";
 
 // signing in to share levels: the player's email, then the code the level server
-// emails them, then the first time, the display name their levels go by
+// emails them, then the first time, the creator name their levels go by
 export function useOnlineAccount() {
   // null until the server says
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
-  const [displayName, setDisplayName] = useState<string | null>(null);
+  const [creatorName, setCreatorName] = useState<string | null>(null);
   const [step, setStep] = useState<SignInStep>("email");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -27,7 +27,7 @@ export function useOnlineAccount() {
 
   const loadAccount = async () => {
     const account = await fetchAccount();
-    setDisplayName(account.displayName);
+    setCreatorName(account.creatorName);
     setSignedIn(account.signedIn);
   };
 
@@ -65,13 +65,13 @@ export function useOnlineAccount() {
     await runStep(async () => await trySendCode(code, send) ?? attempt(loadAccount));
   };
 
-  const sendDisplayName = async () => {
-    if (await runStep(() => trySendDisplayName(name, submitDisplayName))) {
-      setDisplayName(name.trim());
+  const sendCreatorName = async () => {
+    if (await runStep(() => trySendCreatorName(name, submitCreatorName))) {
+      setCreatorName(name.trim());
     }
   };
 
-  const renamed = (newName: string) => setDisplayName(newName);
+  const renamed = (newName: string) => setCreatorName(newName);
 
   // back to typing the email, to send another code
   const startAgain = () => {
@@ -85,7 +85,7 @@ export function useOnlineAccount() {
   // refused
   const returnToSignIn = () => {
     setSignedIn(false);
-    setDisplayName(null);
+    setCreatorName(null);
     startAgain();
   };
 
@@ -97,7 +97,7 @@ export function useOnlineAccount() {
 
   return {
     signedIn,
-    displayName,
+    creatorName,
     step,
     email,
     setEmail,
@@ -111,7 +111,7 @@ export function useOnlineAccount() {
     sendEmail,
     sendNewCode,
     sendCode,
-    sendDisplayName,
+    sendCreatorName,
     renamed,
     startAgain,
     signOut,

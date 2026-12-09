@@ -34,10 +34,10 @@ const post = (fetchUrl: Fetch, url: string, body: unknown = {}) =>
 
 // each takes fetch, or a test's stand-in for it
 
-// whether the player's signed in, and their display name, null until they pick one
+// whether the player's signed in, and their creator name, null until they pick one
 export interface OnlineAccount {
   signedIn: boolean;
-  displayName: string | null;
+  creatorName: string | null;
 }
 
 export async function fetchAccount(fetchUrl: Fetch = fetch): Promise<OnlineAccount> {
@@ -60,11 +60,11 @@ export async function submitSignInCode(
   await answer(await post(fetchUrl, "/api/online/code", { email, code }));
 }
 
-export async function submitDisplayName(
+export async function submitCreatorName(
   name: string,
   fetchUrl: Fetch = fetch,
 ): Promise<void> {
-  await answer(await post(fetchUrl, "/api/online/display-name", { name }));
+  await answer(await post(fetchUrl, "/api/online/creator-name", { name }));
 }
 
 export async function signOut(fetchUrl: Fetch = fetch): Promise<void> {

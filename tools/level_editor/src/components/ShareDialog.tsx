@@ -1,4 +1,4 @@
-// sharing the open level online: signing in, picking a display name the first
+// sharing the open level online: signing in, picking a creator name the first
 // time, whether it's online already, and uploading it
 import { useState } from "react";
 import type { LevelInfo } from "../api";
@@ -24,7 +24,7 @@ export default function ShareDialog({ level, title, save, onClose }: {
   onClose: () => void;
 }) {
   const account = useOnlineAccount();
-  const hasName = account.signedIn && account.displayName !== null;
+  const hasName = account.signedIn && account.creatorName !== null;
   const levelUpload = useLevelUpload(level, hasName, save, account.returnToSignIn);
   const [isRenaming, setIsRenaming] = useState(false);
 
@@ -62,7 +62,7 @@ export default function ShareDialog({ level, title, save, onClose }: {
   );
 
   const renderNameStep = () => (
-    <form onSubmit={(event) => { event.preventDefault(); account.sendDisplayName(); }}>
+    <form onSubmit={(event) => { event.preventDefault(); account.sendCreatorName(); }}>
       <p>
         Pick your creator name. It's your name, not the level's: players see it as
         the author of every level you share. You can change it later from Share.
@@ -121,7 +121,7 @@ export default function ShareDialog({ level, title, save, onClose }: {
   // that the player's signed in, under the title, with a way out
   const renderAccountLine = () => (
     <div className="share-account">
-      <span>Signed in as {account.displayName}</span>
+      <span>Signed in as {account.creatorName}</span>
       <button disabled={account.isBusy} onClick={() => setIsRenaming(true)}>Change name</button>
       <button disabled={account.isBusy} onClick={account.signOut}>Sign out</button>
     </div>
@@ -146,7 +146,7 @@ export default function ShareDialog({ level, title, save, onClose }: {
     if (!account.signedIn) {
       return renderSignIn();
     }
-    if (account.displayName === null) {
+    if (account.creatorName === null) {
       return renderNameStep();
     }
     return renderSignedIn();
@@ -172,9 +172,9 @@ export default function ShareDialog({ level, title, save, onClose }: {
         {account.problem && <p className="error">{account.problem}</p>}
         {renderShareFooter()}
       </section>
-      {isRenaming && account.displayName !== null && (
+      {isRenaming && account.creatorName !== null && (
         <RenameDialog
-          currentName={account.displayName}
+          currentName={account.creatorName}
           onRenamed={(name) => { account.renamed(name); setIsRenaming(false); }}
           onClose={() => setIsRenaming(false)}
         />

@@ -57,7 +57,7 @@ describe("the editor server", () => {
     const { address } = await started();
     expect(await (await fetch(`${address}api/online/account`)).json()).toEqual({
       signedIn: false,
-      displayName: null,
+      creatorName: null,
     });
   });
 

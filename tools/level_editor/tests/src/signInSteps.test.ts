@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { trySendCode, trySendDisplayName, trySendEmail, trySendRename } from "../../src/signIn";
+import { trySendCode, trySendCreatorName, trySendEmail, trySendRename } from "../../src/signIn";
 
 // a stand-in for sending to the editor server: what it was sent, failing with
 // refusal if there's one
@@ -54,28 +54,28 @@ describe("sending the emailed code", () => {
   });
 });
 
-describe("sending the display name", () => {
+describe("sending the creator name", () => {
   test("sends it without the spaces around it, with nothing wrong", async () => {
     const { send, sent } = standInSend();
-    expect(await trySendDisplayName(" crash ", send)).toBeNull();
+    expect(await trySendCreatorName(" crash ", send)).toBeNull();
     expect(sent).toEqual(["crash"]);
   });
 
   test("sends nothing when it's too short, saying so", async () => {
     const { send, sent } = standInSend();
-    expect(await trySendDisplayName("c", send)).toBe("A name is 2 to 32 characters long.");
+    expect(await trySendCreatorName("c", send)).toBe("A name is 2 to 32 characters long.");
     expect(sent).toEqual([]);
   });
 
   test("is why the server refused it", async () => {
     const { send } = standInSend("Someone already has that name: pick another.");
-    expect(await trySendDisplayName("crash", send)).toBe(
+    expect(await trySendCreatorName("crash", send)).toBe(
       "Someone already has that name: pick another.",
     );
   });
 });
 
-describe("sending a new display name", () => {
+describe("sending a new creator name", () => {
   test("sends it without the spaces around it, with nothing wrong", async () => {
     const { send, sent } = standInSend();
     expect(await trySendRename(" coco ", "crash", send)).toBeNull();

@@ -1,5 +1,5 @@
 // the shared levels in c1x's Supabase project (supabase/migrations/): a row in
-// levels for each, listed with its author's display name in online_levels, and
+// levels for each, listed with its author's creator name in online_levels, and
 // its picture and each version's zip in the levels bucket
 import { isProblem, type Answer } from "./answer";
 import type { Fetch } from "./fetch";
@@ -17,7 +17,7 @@ const NAME_LENGTH = "A name is 2 to 32 characters long.";
 const UNIQUE_VIOLATION = "23505";
 const CHECK_VIOLATION = "23514";
 
-export async function displayName(
+export async function creatorName(
   account: Account,
   fetchUrl: Fetch = fetch,
 ): Promise<Answer<string | null>> {
@@ -29,7 +29,7 @@ export async function displayName(
   return profiles[0]?.name ?? null;
 }
 
-export async function setDisplayName(
+export async function setCreatorName(
   account: Account,
   name: string,
   fetchUrl: Fetch = fetch,
@@ -143,7 +143,7 @@ export async function addLevelVersion(
 export interface OnlineLevel {
   id: number;
   name: string;
-  author: string;   // its uploader's display name
+  author: string;   // its uploader's creator name
   version: number;
   zipUrl: string;   // its newest version's zip
 }

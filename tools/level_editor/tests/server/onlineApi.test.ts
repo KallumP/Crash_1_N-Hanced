@@ -64,10 +64,10 @@ function standInCalls(answers: StandInAnswers = {}) {
       sent.refreshed.push(refreshToken);
       return answer("refreshSignIn", NEW_SIGN_IN);
     },
-    displayName: async () => answer("displayName", answers.name === undefined ? "crash" : answers.name),
-    setDisplayName: async (account, name) => {
+    creatorName: async () => answer("creatorName", answers.name === undefined ? "crash" : answers.name),
+    setCreatorName: async (account, name) => {
       sent.names.push({ account, name });
-      return answer("setDisplayName", {});
+      return answer("setCreatorName", {});
     },
     findOwnLevel: async () => answer("findOwnLevel", answers.own ?? null),
     uploadLevel: async (account, _root, name, details) => {
@@ -94,24 +94,24 @@ describe("the editor's account on the level server", () => {
   test("isn't signed in without a sign-in", async () => {
     expect(json((await request("GET", "/account")).body)).toEqual({
       signedIn: false,
-      displayName: null,
+      creatorName: null,
     });
   });
 
-  test("is signed in with a sign-in, with the player's display name", async () => {
+  test("is signed in with a sign-in, with the player's creator name", async () => {
     signIn();
     expect(json((await request("GET", "/account")).body)).toEqual({
       signedIn: true,
-      displayName: "crash",
+      creatorName: "crash",
     });
   });
 
-  test("has no display name before the player picks one", async () => {
+  test("has no creator name before the player picks one", async () => {
     signIn();
     const { calls } = standInCalls({ name: null });
     expect(json((await request("GET", "/account", {}, calls)).body)).toEqual({
       signedIn: true,
-      displayName: null,
+      creatorName: null,
     });
   });
 
@@ -130,7 +130,7 @@ describe("the editor's account on the level server", () => {
     });
     expect(json((await request("GET", "/account", {}, calls)).body)).toEqual({
       signedIn: false,
-      displayName: null,
+      creatorName: null,
     });
   });
 
@@ -154,16 +154,16 @@ describe("the editor's account on the level server", () => {
     expect(json(readFileSync(signInPath()))).toEqual(NEW_SIGN_IN);
   });
 
-  test("POST /display-name sets the player's display name, signed in", async () => {
+  test("POST /creator-name sets the player's creator name, signed in", async () => {
     signIn();
     const { calls, sent } = standInCalls();
-    const response = await request("POST", "/display-name", { name: "crash" }, calls);
-    expect(json(response.body)).toEqual({ displayName: "crash" });
+    const response = await request("POST", "/creator-name", { name: "crash" }, calls);
+    expect(json(response.body)).toEqual({ creatorName: "crash" });
     expect(sent.names).toEqual([{ account: SIGN_IN, name: "crash" }]);
   });
 
-  test("POST /display-name needs the player signed in", async () => {
-    expect((await request("POST", "/display-name", { name: "crash" })).status).toBe(401);
+  test("POST /creator-name needs the player signed in", async () => {
+    expect((await request("POST", "/creator-name", { name: "crash" })).status).toBe(401);
   });
 
   test("POST /sign-out forgets the sign-in", async () => {
@@ -278,16 +278,16 @@ describe("a request the api can't read", () => {
   test.each([
     ["/email", {}],
     ["/code", { email: "crash@example.com" }],
-    ["/display-name", {}],
+    ["/creator-name", {}],
   ])("POST %s without the field it needs is refused", async (path, body) => {
     signIn();
     expect((await request("POST", path, body)).status).toBe(400);
   });
 
-  test("POST /display-name without a name sets none", async () => {
+  test("POST /creator-name without a name sets none", async () => {
     signIn();
     const { calls, sent } = standInCalls();
-    await request("POST", "/display-name", {}, calls);
+    await request("POST", "/creator-name", {}, calls);
     expect(sent.names).toEqual([]);
   });
 
@@ -299,13 +299,13 @@ describe("a request the api can't read", () => {
 describe("a refused or unreachable sign-in", () => {
   test("GET /account isn't signed in once the player's token is refused", async () => {
     signIn();
-    const { calls } = standInCalls({ refused: { displayName: JWT_EXPIRED } });
+    const { calls } = standInCalls({ refused: { creatorName: JWT_EXPIRED } });
     expect(json((await request("GET", "/account", {}, calls)).body)).toMatchObject({ signedIn: false });
   });
 
   test("GET /account forgets a token that's refused", async () => {
     signIn();
-    const { calls } = standInCalls({ refused: { displayName: JWT_EXPIRED } });
+    const { calls } = standInCalls({ refused: { creatorName: JWT_EXPIRED } });
     await request("GET", "/account", {}, calls);
     expect(existsSync(signInPath())).toBe(false);
   });
@@ -317,10 +317,10 @@ describe("a refused or unreachable sign-in", () => {
     expect((await request("GET", "/account", {}, calls)).status).toBe(400);
   });
 
-  test("POST /display-name forgets a token that's refused, answering 401", async () => {
+  test("POST /creator-name forgets a token that's refused, answering 401", async () => {
     signIn();
-    const { calls } = standInCalls({ refused: { setDisplayName: JWT_EXPIRED } });
-    expect((await request("POST", "/display-name", { name: "crash" }, calls)).status).toBe(401);
+    const { calls } = standInCalls({ refused: { setCreatorName: JWT_EXPIRED } });
+    expect((await request("POST", "/creator-name", { name: "crash" }, calls)).status).toBe(401);
     expect(existsSync(signInPath())).toBe(false);
   });
 
@@ -332,11 +332,11 @@ describe("a refused or unreachable sign-in", () => {
   });
 });
 
-describe("a display name sent with spaces around it", () => {
+describe("a creator name sent with spaces around it", () => {
   test("is set without them", async () => {
     signIn();
     const { calls, sent } = standInCalls();
-    await request("POST", "/display-name", { name: " crash " }, calls);
+    await request("POST", "/creator-name", { name: " crash " }, calls);
     expect(sent.names.map(({ name }) => name)).toEqual(["crash"]);
   });
 });
