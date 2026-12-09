@@ -255,6 +255,16 @@ static void DrawLevelListGap(void) {
   igTableSetBgColor(ImGuiTableBgTarget_RowBg0, igGetColorU32_Col(ImGuiCol_WindowBg, 1.0f), -1);
 }
 
+/* text drawn next may run on past its cell, to the window's edge, instead of
+   being cut off at the cell's */
+static void PushRowWideClip(void) {
+  ImVec2 at, window;
+
+  igGetCursorScreenPos(&at);
+  igGetWindowPos(&window);
+  igPushClipRect(at, (ImVec2){window.x + igGetWindowWidth(), at.y + igGetFrameHeight()}, false);
+}
+
 /* a bold title on a coloured row, over the level rows under it */
 void DrawLevelListGroup(const char *title) {
   if (igTableGetRowIndex() >= 0) { DrawLevelListGap(); }
@@ -262,9 +272,11 @@ void DrawLevelListGroup(const char *title) {
   igTableSetBgColor(ImGuiTableBgTarget_RowBg0, igGetColorU32_Vec4(LEVEL_LIST_GROUP_COLOUR), -1);
   igTableNextColumn();
   igAlignTextToFramePadding();
+  PushRowWideClip();
   if (bold_font) { igPushFont(bold_font); }
   igText("%s", title);
   if (bold_font) { igPopFont(); }
+  igPopClipRect();
 }
 
 /* a level's row, its first cell next, its text lined up with its buttons */
