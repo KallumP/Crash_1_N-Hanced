@@ -636,7 +636,7 @@ def route():
     tussocks(((-1.0, 227.2, 0.3), (1.0, 236.8, 0.6)), seed=95)
     stumps(((-1.0, 244.0, 0.6),), seed=80)
     run(253.0, 274.4, lambda y: ISLAND_FOUR(y) - 4.5, lambda y: ISLAND_FOUR(y) + 4.5, 0.0, caps=(WORN, WORN))
-    stumps(((2.0, 277.6, 0.2), (-2.4, 284.0, 0.3), (-0.4, 287.2, 0.6)), seed=40)
+    # open water to the fifth island, crossed on obstacles placed in the editor
     run(289.8, 310.4, lambda y: ISLAND_FIVE(y) - 4, lambda y: ISLAND_FIVE(y) + 4, 0.3, caps=(WORN, WORN))
     # open water from here to the high mound, 74 m of it: crossed on obstacles placed in the editor
     run(384.4, 410.4, lambda y: HIGH_MOUND_MIDDLE(y) - 5, lambda y: HIGH_MOUND_MIDDLE(y) + 5,

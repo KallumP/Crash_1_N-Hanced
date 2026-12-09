@@ -30,7 +30,7 @@ const WATER_Z = -1.2; // WATER_Z in make_murky_swamp.py
 const BANK_FOOT_LEAST = 10; // where the banks' feet come nearest the route, BANK_INNER less its wave in make_murky_swamp.py
 const LOG = [194, 214]; // where the hollow log starts and ends, LOG in make_murky_swamp.py
 // the open waters left for obstacles to cross, each from and to where along the route, clear of its shores' worn edges
-const OPEN_WATERS = [[82, 118], [313, 382]];
+const OPEN_WATERS = [[82, 118], [276, 288], [313, 382]];
 // where each row of the first mound's slopes starts and ends along the route: slope_start() in make_murky_swamp.py
 const SLOPE_ROWS = [[125, 130], [131.2, 136.2], [137.4, 142.4]];
 const SLIPPERY_SLOPE_ANGLE = 14;  // degrees, a slippery slope's by default (level_src/README.md)
@@ -49,9 +49,7 @@ const END: Vec3 = [0, 435, 0];
 const STRETCHES: { name: string; from: Vec3; to: Vec3 }[] = [
   { name: "from the start to the first open water", from: START, to: [-0.5, 76, 0] },
   { name: "from the first open water to the tussock after the hollow log", from: [-1.5, 124, 0], to: [-1, 227.2, 0.3] },
-  { name: "from the fourth island to the stump after it", from: [0, 256, 0], to: [2, 277.6, 0.2] },
-  { name: "from the fifth island's stumps to the second open water", from: [-2.4, 284, 0.3], to: [-2.5, 306, 0] },
-  { name: "from the second open water to the end", from: [0, 388, 0], to: END },
+  { name: "from the last open water to the end", from: [0, 388, 0], to: END },
 ];
 
 const key = (point: Vec3) => point.join();
