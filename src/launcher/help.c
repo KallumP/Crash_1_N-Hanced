@@ -50,14 +50,6 @@ void FileUrl(const char *path, char *url, size_t size) {
   }
 }
 
-static int IsFileThere(const char *path) {
-  SDL_RWops *file = SDL_RWFromFile(path, "rb");
-
-  if (!file) { return 0; }
-  SDL_RWclose(file);
-  return 1;
-}
-
 void HelpPageAddress(const char *repo, const help_page *page, char *url, size_t size) {
   char path[PATH_MAX_LEN];
 

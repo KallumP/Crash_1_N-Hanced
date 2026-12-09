@@ -84,7 +84,7 @@ void SaveAndStartGame(const char *repo) {
 static void Play(const char *repo) {
   const char *level;
 
-  level = ChosenCustomLevel();
+  level = TitleScreenLevel();
   if (level[0]) {
     PlayLevel(repo, level);
   } else {
@@ -94,21 +94,38 @@ static void Play(const char *repo) {
 
 static void DrawBuildingNote(void) {
   if (IsPlayingAfterBuild()) {
-    igText("The level on the title screen is being built: the game starts once it's done.");
+    igText("A level is being built: the game starts once it's built.");
   } else {
     igText("A custom level is being built, you can play when it's done.");
   }
 }
 
+static int CanPlay(const char *repo) {
+  const char *level;
+
+  level = TitleScreenLevel();
+  return level[0] ? CanPlayLevel(repo, level) : CanStartGame(repo);
+}
+
+static void DrawCantPlayNote(void) {
+  if (IsLevelBuilding()) {
+    DrawBuildingNote();
+  } else {
+    igText("The level on the title screen needs building, and the level tools aren't built "
+      "(see doc/building.md).");
+  }
+}
+
 /* Play waits while a level builds, as the game would start without it */
 static void DrawPlayButton(const char *repo) {
-  int building = IsLevelBuilding();
+  int can_play = CanPlay(repo);
 
-  igBeginDisabled(building);
+  igBeginDisabled(!can_play);
   if (DrawBigButton("Play")) { Play(repo); }
   igEndDisabled();
-  if (building) { DrawBuildingNote(); }
+  if (!can_play) { DrawCantPlayNote(); }
   if (play_problem[0]) { igTextColored(PROBLEM_COLOUR, "%s", play_problem); }
+  if (PlayBuildProblem()[0]) { igTextColored(PROBLEM_COLOUR, "%s", PlayBuildProblem()); }
 }
 
 void DrawGameSection(const char *repo) {

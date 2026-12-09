@@ -37,6 +37,12 @@ void StartLevelDownload(const char *repo, int id, const char *name) {
   download_id = id;
 }
 
+void ForgetLevelDownload(int id) {
+  if (id == 0 || id != download_id || IsLevelDownloading()) { return; }
+  level_download.output[0] = 0;
+  problem[0] = 0;
+}
+
 int UpdateLevelDownload(void) {
   return UpdateBackgroundCommand(&level_download);
 }

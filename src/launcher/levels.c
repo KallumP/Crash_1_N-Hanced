@@ -117,9 +117,11 @@ static const char *const LEVEL_KIND_TITLES[] = {
   "Your own",
 };
 
+/* 0 is the id of a level that wasn't downloaded, so it finds none */
 int FindDownloadedLevel(const custom_levels *levels, int id) {
   int i;
 
+  if (id <= 0) { return -1; }
   for (i = 0; i < levels->count; i++) {
     if (levels->online_ids[i] == id) { return i; }
   }
@@ -172,15 +174,31 @@ static int IncludedRank(const char *included, const char *name) {
 #define LEVEL_NOTE ".online_level.json"
 #define LEVEL_NOTE_ID_KEY "\"levelId\":"
 
+/* level_src/<name>, then /<inside> if inside isn't "" */
+static void LevelSourcePath(const char *repo, const char *name, const char *inside, char *path,
+  size_t size) {
+  char file[SETTINGS_BOOT_LEVEL_MAX + PATH_MAX_LEN];
+
+  SDL_snprintf(file, sizeof(file), "level_src/%s%s%s", name, inside[0] ? "/" : "", inside);
+  JoinPath(path, size, repo, file);
+}
+
+static void BuiltLevelPath(const char *repo, const char *name, const char *extension, char *path,
+  size_t size) {
+  char file[SETTINGS_BOOT_LEVEL_MAX + 32];
+
+  SDL_snprintf(file, sizeof(file), "build/levels/%s%s", name, extension);
+  JoinPath(path, size, repo, file);
+}
+
 /* the online level the level source called name was downloaded from, as its
    .online_level.json notes, or 0 if it wasn't */
 static int OnlineLevelIdOf(const char *repo, const char *name) {
-  char path[PATH_MAX_LEN], file[SETTINGS_BOOT_LEVEL_MAX+32];
+  char path[PATH_MAX_LEN];
   char *note, *key;
   int id;
 
-  SDL_snprintf(file, sizeof(file), "level_src/%s/" LEVEL_NOTE, name);
-  JoinPath(path, sizeof(path), repo, file);
+  LevelSourcePath(repo, name, LEVEL_NOTE, path, sizeof(path));
   note = ReadWholeFileOrEmpty(path);
   key = SDL_strstr(note, LEVEL_NOTE_ID_KEY);
   id = key ? SDL_atoi(key + SDL_strlen(LEVEL_NOTE_ID_KEY)) : 0;
@@ -272,14 +290,12 @@ static time_t NewestInputTime(const char *folder) {
 
 /* whether a source of the built level called name was saved after it was built */
 static int IsOutOfDate(const char *repo, const char *name) {
-  char path[PATH_MAX_LEN], file[SETTINGS_BOOT_LEVEL_MAX+16];
+  char path[PATH_MAX_LEN];
   time_t built;
 
-  SDL_snprintf(file, sizeof(file), "build/levels/%s.nsd", name);
-  JoinPath(path, sizeof(path), repo, file);
+  BuiltLevelPath(repo, name, ".nsd", path, sizeof(path));
   built = SavedTime(path);
-  SDL_snprintf(file, sizeof(file), "level_src/%s", name);
-  JoinPath(path, sizeof(path), repo, file);
+  LevelSourcePath(repo, name, "", path, sizeof(path));
   return NewestInputTime(path) > built;
 }
 
@@ -293,11 +309,10 @@ static void MarkOutOfDateLevels(const char *repo, custom_levels *levels) {
 
 /* the title of the level called name, by its source's level.cfg if it has one */
 static void ReadLevelTitle(const char *repo, const char *name, char *title, size_t size) {
-  char path[PATH_MAX_LEN], file[SETTINGS_BOOT_LEVEL_MAX+32];
+  char path[PATH_MAX_LEN];
   char *cfg;
 
-  SDL_snprintf(file, sizeof(file), "level_src/%s/level.cfg", name);
-  JoinPath(path, sizeof(path), repo, file);
+  LevelSourcePath(repo, name, "level.cfg", path, sizeof(path));
   cfg = ReadWholeFileOrEmpty(path);
   LevelTitle(name, cfg, title, size);
   SDL_free(cfg);
@@ -349,73 +364,47 @@ int NeedsBuildBeforePlay(const custom_levels *levels, int index) {
   return !levels->built[index] || levels->out_of_date[index];
 }
 
-/* a link is removed itself, never what it points to */
-static int StatWithoutFollowing(const char *path, struct stat *info) {
-#ifdef _WIN32
-  return stat(path, info);
-#else
-  return lstat(path, info);
-#endif
+/* <name>.<anything>: its .nsd and .nsf, and the song and .volume a build copies beside them */
+static int IsBuiltFileOf(const char *file, const char *name) {
+  size_t len = SDL_strlen(name);
+
+  return SDL_strncmp(file, name, len) == 0 && file[len] == '.';
 }
 
-static int IsDotEntry(const char *name) {
-  return SDL_strcmp(name, ".") == 0 || SDL_strcmp(name, "..") == 0;
-}
-
-static int RemoveTree(const char *path);
-
-static int RemoveFolderContents(const char *folder) {
-  char path[PATH_MAX_LEN];
+static int RemoveBuiltFiles(const char *repo, const char *name) {
+  char folder[PATH_MAX_LEN], path[PATH_MAX_LEN];
   struct dirent *entry;
   DIR *dir;
   int removed = 1;
 
+  JoinPath(folder, sizeof(folder), repo, "build/levels");
   dir = opendir(folder);
-  if (!dir) { return 0; }
+  if (!dir) { return 1; }
   while ((entry = readdir(dir))) {
-    if (IsDotEntry(entry->d_name)) { continue; }
+    if (!IsBuiltFileOf(entry->d_name, name)) { continue; }
     JoinPath(path, sizeof(path), folder, entry->d_name);
-    removed = RemoveTree(path) && removed;
+    removed = RemoveFileTree(path) && removed; /* in this order, so it tries every file */
   }
   closedir(dir);
   return removed;
 }
 
-/* removes the file or folder at path, with everything in it; one that isn't there is gone already */
-static int RemoveTree(const char *path) {
-  struct stat info;
-
-  if (StatWithoutFollowing(path, &info) != 0) { return 1; }
-  if (!S_ISDIR(info.st_mode)) { return remove(path) == 0; }
-  return RemoveFolderContents(path) && rmdir(path) == 0;
-}
-
-static int RemoveBuiltFile(const char *repo, const char *name, const char *extension) {
-  char path[PATH_MAX_LEN], file[SETTINGS_BOOT_LEVEL_MAX+32];
-
-  SDL_snprintf(file, sizeof(file), "build/levels/%s%s", name, extension);
-  JoinPath(path, sizeof(path), repo, file);
-  return RemoveTree(path);
-}
-
-/* only a name boot_level takes, so never one reaching out of level_src/ */
+/* only a name boot_level takes, so never one reaching out of level_src/. the build
+   stays until the source is gone, so a level that's half deleted is still listed */
 int DeleteCustomLevel(const char *repo, const char *name) {
-  char path[PATH_MAX_LEN], folder[SETTINGS_BOOT_LEVEL_MAX+16];
-  int removed;
+  char path[PATH_MAX_LEN];
 
   if (!IsBootableName(name)) { return 0; }
-  SDL_snprintf(folder, sizeof(folder), "level_src/%s", name);
-  JoinPath(path, sizeof(path), repo, folder);
-  removed = RemoveTree(path);
-  removed = RemoveBuiltFile(repo, name, ".nsd") && removed;
-  return RemoveBuiltFile(repo, name, ".nsf") && removed;
+  LevelSourcePath(repo, name, "", path, sizeof(path));
+  return RemoveFileTree(path) && RemoveBuiltFiles(repo, name);
 }
 
+/* capitals aside, as titles that differ only in those look alike in a list */
 int SharesTitle(const custom_levels *levels, int index) {
   int i;
 
   for (i = 0; i < levels->count; i++) {
-    if (i != index && SDL_strcmp(levels->titles[i], levels->titles[index]) == 0) { return 1; }
+    if (i != index && SDL_strcasecmp(levels->titles[i], levels->titles[index]) == 0) { return 1; }
   }
   return 0;
 }

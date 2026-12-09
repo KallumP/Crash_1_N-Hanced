@@ -13,13 +13,9 @@ void GamePath(const char *repo, char *path, size_t size) {
 
 int IsGameBuilt(const char *repo) {
   char path[PATH_MAX_LEN];
-  SDL_RWops *file;
 
   GamePath(repo, path, sizeof(path));
-  file = SDL_RWFromFile(path, "rb");
-  if (!file) { return 0; }
-  SDL_RWclose(file);
-  return 1;
+  return IsFileThere(path);
 }
 
 /* start the game from repo (where it finds streams/ and settings.cfg); returns 0 if it can't */

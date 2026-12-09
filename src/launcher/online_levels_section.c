@@ -1,6 +1,6 @@
 /*
  * the levels tab's levels shared online: the most downloaded, listed by c1x's
- * tools when the tab first opens, or those with the search box's name in theirs
+ * tools when the Online levels tab first opens, or those with the search box's name in theirs
  * when asked (c1x_tools list-online-levels, in the background), each with a
  * Download button (level_download_section.h)
  */
@@ -46,7 +46,6 @@ static void StartLevelList(const char *repo, const char *name) {
   }
 }
 
-/* the levels the list has found so far */
 void UpdateOnlineLevelsSection(void) {
   int was_listing;
 
@@ -66,36 +65,50 @@ static float DownloadButtonWidth(void) {
   return SDL_max(BUTTON_WIDTH, ButtonWidth(DOWNLOADING));
 }
 
-/* what the level's button does: download it, update the one you have, or
-   nothing once you have the newest */
-static const char *DownloadButtonLabel(int id) {
-  if (IsDownloadingLevel(id)) { return DOWNLOADING; }
-  if (HasOnlineLevelUpdate(id)) { return "Update"; }
-  if (HasOnlineLevel(id)) { return "Downloaded"; }
-  return "Download";
+typedef enum { CAN_DOWNLOAD, IS_DOWNLOADING, HAS_LATEST, HAS_UPDATE } download_state;
+
+static download_state DownloadStateOf(int id) {
+  if (IsDownloadingLevel(id)) { return IS_DOWNLOADING; }
+  if (HasOnlineLevelUpdate(id)) { return HAS_UPDATE; }
+  if (HasOnlineLevel(id)) { return HAS_LATEST; }
+  return CAN_DOWNLOAD;
 }
 
-static void DrawDownloadTooltip(int id) {
-  if (HasOnlineLevelUpdate(id)) {
+static const char *DownloadButtonLabel(download_state state) {
+  switch (state) {
+  case IS_DOWNLOADING: return DOWNLOADING;
+  case HAS_UPDATE: return "Update";
+  case HAS_LATEST: return "Downloaded";
+  default: return "Download";
+  }
+}
+
+static void DrawDownloadTooltip(download_state state) {
+  if (state == HAS_UPDATE) {
     DrawTooltip("You have this level, and a newer version is online: download and build it. "
       "Changes you've made to it are lost.");
-  } else if (HasOnlineLevel(id)) {
-    DrawTooltip("You have this level: it's under Downloaded in Your levels.");
+  } else if (state == HAS_LATEST) {
+    DrawTooltip("You have this level already: it's in Your levels.");
   }
+}
+
+static int CanClickDownload(download_state state, int can_download) {
+  if (!can_download || state == HAS_LATEST) { return 0; }
+  return state != HAS_UPDATE || !IsCheckingLevelUpdates();
 }
 
 static void DrawDownloadButton(const char *repo, int index, int can_download) {
-  int id, is_newest, is_update;
+  int id;
+  download_state state;
 
   id = found.ids[index];
-  is_update = HasOnlineLevelUpdate(id);
-  is_newest = HasOnlineLevel(id) && !is_update;
-  igBeginDisabled(!can_download || is_newest || (is_update && IsCheckingLevelUpdates()));
-  if (igButton(DownloadButtonLabel(id), (ImVec2){DownloadButtonWidth(), 0})) {
+  state = DownloadStateOf(id);
+  igBeginDisabled(!CanClickDownload(state, can_download));
+  if (igButton(DownloadButtonLabel(state), (ImVec2){DownloadButtonWidth(), 0})) {
     StartLevelDownload(repo, id, found.names[index]);
   }
   igEndDisabled();
-  DrawDownloadTooltip(id);
+  DrawDownloadTooltip(state);
 }
 
 static void DrawOnlineLevelRow(const char *repo, int index, int can_download) {

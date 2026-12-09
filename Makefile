@@ -191,6 +191,7 @@ LAUNCHER_SRC = src/launcher/main.c \
 	src/launcher/levels_section.c \
 	src/launcher/online_levels_section.c \
 	src/launcher/level_download_section.c \
+	src/launcher/level_delete_section.c \
 	src/launcher/editor_section.c \
 	src/launcher/newer_release.c \
 	src/launcher/release_download.c \

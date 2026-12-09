@@ -10,7 +10,6 @@
 
 #define BODY_FONT_SIZE    18.0f
 #define HEADING_FONT_SIZE 22.0f
-#define LABEL_WIDTH 260.0f
 #define TOOLTIP_WRAP_WIDTH 420.0f /* tooltip lines wrap at this width */
 #define FIELD_GROUP_GAP 6.0f /* space above a group's title */
 #define OUTPUT_HEIGHT 160
@@ -19,15 +18,22 @@
 #define LEVEL_LIST_GROUP_COLOUR ((ImVec4){0.16f, 0.29f, 0.48f, 1.0f})
 #define BADGE_PADDING 9.0f /* between a badge's text and its sides */
 #define LEVEL_LIST_GROUP_GAP 10.0f /* space above every group's title but the first */
+#define DANGER_COLOUR         ((ImVec4){0.6f, 0.22f, 0.2f, 1.0f})
+#define DANGER_HOVERED_COLOUR ((ImVec4){0.75f, 0.28f, 0.25f, 1.0f})
+#define DANGER_ACTIVE_COLOUR  ((ImVec4){0.85f, 0.32f, 0.28f, 1.0f})
 
 static ImFont *heading_font; /* 0 to use the body font */
 static ImFont *bold_font;    /* the heading's at the body's size, or 0 */
 
-/* where Windows, Debian and Ubuntu, Fedora, and Arch keep a sans font */
+/* a sans font family on Windows, Debian and Ubuntu, Fedora, Fedora's variable Noto,
+   Arch's Noto, then Fedora's and Arch's DejaVu: a heading is in the same family as
+   the body, in its bold where there is one */
 static const char *BODY_FONTS[] = {
   "C:/Windows/Fonts/segoeui.ttf",
   "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
   "/usr/share/fonts/google-noto/NotoSans-Regular.ttf",
+  "/usr/share/fonts/google-noto-vf/NotoSans[wght].ttf",
+  "/usr/share/fonts/noto/NotoSans-Regular.ttf",
   "/usr/share/fonts/dejavu-sans-fonts/DejaVuSans.ttf",
   "/usr/share/fonts/TTF/DejaVuSans.ttf",
 };
@@ -35,26 +41,34 @@ static const char *HEADING_FONTS[] = {
   "C:/Windows/Fonts/segoeuib.ttf",
   "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
   "/usr/share/fonts/google-noto/NotoSans-Bold.ttf",
+  "/usr/share/fonts/google-noto-vf/NotoSans[wght].ttf",
+  "/usr/share/fonts/noto/NotoSans-Bold.ttf",
   "/usr/share/fonts/dejavu-sans-fonts/DejaVuSans-Bold.ttf",
   "/usr/share/fonts/TTF/DejaVuSans-Bold.ttf",
 };
 
-static ImFont *AddFirstFontThere(const char **paths, int count, float size) {
-  const char *path;
-
-  path = FirstFileThere(paths, count);
-  if (!path) { return 0; }
+static ImFont *AddFont(const char *path, float size) {
   return ImFontAtlas_AddFontFromFileTTF(igGetIO()->Fonts, path, size, 0, 0);
+}
+
+static const char *HeadingFontFor(int family) {
+  const char *choices[2];
+
+  choices[0] = HEADING_FONTS[family];
+  choices[1] = BODY_FONTS[family];
+  return choices[FirstFileThere(choices, 2) == 0 ? 0 : 1];
 }
 
 /* the system's font, or imgui's own if it's missing; call before the first frame */
 void LoadLauncherFonts(void) {
-  if (!AddFirstFontThere(BODY_FONTS, SDL_arraysize(BODY_FONTS), BODY_FONT_SIZE)) {
-    return; /* the first font is the body's */
-  }
-  heading_font = AddFirstFontThere(HEADING_FONTS, SDL_arraysize(HEADING_FONTS),
-    HEADING_FONT_SIZE);
-  bold_font = AddFirstFontThere(HEADING_FONTS, SDL_arraysize(HEADING_FONTS), BODY_FONT_SIZE);
+  int family;
+  const char *heading;
+
+  family = FirstFileThere(BODY_FONTS, SDL_arraysize(BODY_FONTS));
+  if (family < 0 || !AddFont(BODY_FONTS[family], BODY_FONT_SIZE)) { return; }
+  heading = HeadingFontFor(family);
+  heading_font = AddFont(heading, HEADING_FONT_SIZE);
+  bold_font = AddFont(heading, BODY_FONT_SIZE);
 }
 
 void SetLauncherStyle(void) {
@@ -110,14 +124,6 @@ void DrawTooltip(const char *text) {
   igEndTooltip();
 }
 
-/* rows of a label, then its field; returns 0 if there's nothing to draw */
-int BeginFieldRows(const char *id) {
-  if (!igBeginTable(id, 2, ImGuiTableFlags_SizingFixedFit, (ImVec2){0, 0}, 0)) { return 0; }
-  igTableSetupColumn("label", ImGuiTableColumnFlags_WidthFixed, LABEL_WIDTH, 0);
-  igTableSetupColumn("field", ImGuiTableColumnFlags_WidthStretch, 0, 0);
-  return 1;
-}
-
 /* a rounded button, in the active colour while it's lit, such as the one picked of a set */
 int DrawLitButton(const char *label, int lit, float width) {
   ImGuiStyle *style;
@@ -167,20 +173,6 @@ void BeginLabelled(const char *label, const char *tooltip) {
   igText("%s", label);
   DrawTooltip(tooltip);
   igSameLine(0, -1);
-}
-
-/* a row's label (hover it for tooltip); the field drawn next goes beside it */
-void BeginFieldRow(const char *label, const char *tooltip) {
-  igTableNextRow(0, 0);
-  igTableNextColumn();
-  igAlignTextToFramePadding();
-  igText("%s", label);
-  DrawTooltip(tooltip);
-  igTableNextColumn();
-}
-
-void EndFieldRows(void) {
-  igEndTable();
 }
 
 /* a box of c's output, if it has any, kept scrolled to the end while it runs */
@@ -237,14 +229,22 @@ static void DrawLevelListGap(void) {
   igTableSetBgColor(ImGuiTableBgTarget_RowBg0, igGetColorU32_Col(ImGuiCol_WindowBg, 1.0f), -1);
 }
 
-/* text drawn next may run on past its cell, to the window's edge, instead of
+/* the screen x the list's rows end at: the content's edge, short of any scrollbar */
+static float RowRightEdge(void) {
+  ImVec2 window, content_max;
+
+  igGetWindowPos(&window);
+  igGetWindowContentRegionMax(&content_max);
+  return window.x + content_max.x;
+}
+
+/* text drawn next may run on past its cell, to the row's end, instead of
    being cut off at the cell's */
 static void PushRowWideClip(void) {
-  ImVec2 at, window;
+  ImVec2 at;
 
   igGetCursorScreenPos(&at);
-  igGetWindowPos(&window);
-  igPushClipRect(at, (ImVec2){window.x + igGetWindowWidth(), at.y + igGetFrameHeight()}, false);
+  igPushClipRect(at, (ImVec2){RowRightEdge(), at.y + igGetFrameHeight()}, false);
 }
 
 /* a bold title on a coloured row, over the level rows under it */
@@ -259,6 +259,18 @@ void DrawLevelListGroup(const char *title) {
   igText("%s", title);
   if (bold_font) { igPopFont(); }
   igPopClipRect();
+}
+
+/* a red button, for something that can't be undone; whether it was clicked */
+int DrawDangerButton(const char *label, float width) {
+  int clicked;
+
+  igPushStyleColor_Vec4(ImGuiCol_Button, DANGER_COLOUR);
+  igPushStyleColor_Vec4(ImGuiCol_ButtonHovered, DANGER_HOVERED_COLOUR);
+  igPushStyleColor_Vec4(ImGuiCol_ButtonActive, DANGER_ACTIVE_COLOUR);
+  clicked = igButton(label, (ImVec2){width, 0});
+  igPopStyleColor(3);
+  return clicked;
 }
 
 /* a small rounded label, such as one marking a level as special, on the line
@@ -289,8 +301,6 @@ void DrawLevelListNote(const char *text) {
   igPopClipRect();
 }
 
-static int is_row_hovered; /* whether the mouse is over the level row begun last */
-
 /* whether the mouse is over the row whose first cell the cursor is at */
 static int IsMouseOverRow(void) {
   ImVec2 at, window;
@@ -300,27 +310,26 @@ static int IsMouseOverRow(void) {
   igGetWindowPos(&window);
   top = at.y - LEVEL_LIST_CELL_PADDING.y;
   bottom = at.y + igGetFrameHeight() + LEVEL_LIST_CELL_PADDING.y;
-  /* unclipped: the clip is the first cell's, which would leave out the row's buttons.
-     and still over it while one of them is held down, or it'd vanish before the click */
+  /* unclipped, as the clip is only the first cell's; and still hovered while one of the
+     row's buttons is held, or the button would vanish before the click lands */
   return igIsWindowHovered(ImGuiHoveredFlags_AllowWhenBlockedByActiveItem)
-    && igIsMouseHoveringRect((ImVec2){window.x, top},
-      (ImVec2){window.x + igGetWindowWidth(), bottom}, false);
+    && igIsMouseHoveringRect((ImVec2){window.x, top}, (ImVec2){RowRightEdge(), bottom}, false);
 }
 
 /* a level's row, its first cell next, its text lined up with its buttons, lit
-   while the mouse is over it */
-void BeginLevelListRow(void) {
+   while the mouse is over it; whether it is */
+int BeginLevelListRow(void) {
+  int is_hovered;
+
   igTableNextRow(0, 0);
   igTableNextColumn();
-  is_row_hovered = IsMouseOverRow();
-  if (is_row_hovered) {
-    igTableSetBgColor(ImGuiTableBgTarget_RowBg1, igGetColorU32_Col(ImGuiCol_HeaderHovered, 0.35f), -1);
+  is_hovered = IsMouseOverRow();
+  if (is_hovered) {
+    igTableSetBgColor(ImGuiTableBgTarget_RowBg1,
+      igGetColorU32_Col(ImGuiCol_HeaderHovered, 0.35f), -1);
   }
   igAlignTextToFramePadding();
-}
-
-int IsLevelListRowHovered(void) {
-  return is_row_hovered;
+  return is_hovered;
 }
 
 void EndLevelList(void) {

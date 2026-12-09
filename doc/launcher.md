@@ -10,7 +10,7 @@ The launcher's version is in the top right corner of its window, for example `v1
 
 When it opens, it asks the update server once whether c1x has a newer release. If it does, a button naming that release appears beside the version, for example **Version 1.4 is out**. Click it to install that release next to your c1x folder, as `c1x-1.4` beside `c1x-1.3`, then **Open v1.4** to switch to it.
 
-- Your settings, controls, game files, memory card and custom levels are copied in. Custom levels build again when you choose them.
+- Your settings, controls, game files, memory card and custom levels are copied in. Custom levels build again when you choose or play them.
 - Your old folder isn't changed: delete it once you're happy with the new one.
 - If it can't install, the button opens the release's download page instead.
 
@@ -25,7 +25,11 @@ If you're offline, or the update server doesn't answer, it can't check, so the u
 
 Besides this check, the launcher only goes online:
 
-- for online levels: when you open the Levels tab, to check your downloaded levels for newer versions, when you open its **Online levels** tab, to list them, when you click **Check again**, and when you search for or download one
+- for online levels:
+  - when you open the Levels tab, to check your downloaded levels for newer versions
+  - when you open its **Online levels** tab, to list them
+  - when you click **Check again**
+  - when you search for or download one
 - when you install a release
 
 ## Game
@@ -68,7 +72,9 @@ The Controls tab shows each PlayStation button's keys, on its **Player 1 keyboar
 
 The Levels tab has two tabs of its own: **Your levels** and **Online levels**.
 
-**Your levels** lists the custom levels (see [Custom levels](custom_levels.md)). Each is listed by its title (its loading screen's, set under **Level** in the level editor), under **Comes with Crash 1 N-Hanced** (the levels that do), **Downloaded** and **Your own**. The **Level on title screen** setting lists them the same way. The level that **CUSTOM LEVEL** on the title screen starts has an **On title screen** badge beside its title. When two levels have the same title, each shows its folder's name after it.
+**Your levels** lists the custom levels (see [Custom levels](custom_levels.md)) under **Comes with Crash 1 N-Hanced** (the levels that do), **Downloaded** and **Your own**. The **Level on title screen** setting lists them the same way.
+
+Each is listed by its title, its loading screen's, set under **Level** in the level editor. When two levels have the same title, each shows its folder's name after it. The level that **CUSTOM LEVEL** on the title screen starts has an **On title screen** badge beside its title.
 
 Beside each level is whether it's built: `built` in green, `out of date` in amber, `not built` greyed out. It says `out of date` when a file in its source folder was saved after it was built (its `.blend` doesn't count: export the `.obj` again).
 
@@ -81,7 +87,12 @@ Beside each level is whether it's built: `built` in green, `out of date` in ambe
 - **Check again**, at the top, looks for level sources added, and ones saved, since the launcher opened, and for newer versions of downloaded levels.
 - **Open levels folder**, beside it, opens the folder the levels are in, to drop a level into.
 
-**Online levels** lists the 10 most downloaded levels players have shared (see [Sharing levels](custom_levels.md#sharing-levels)) when you open it. Type part of a name in the box and click **Find levels** to list the levels with that in their name. **Download** adds a level and builds it, saying **Downloading...** until it's done. A level you have already says **Downloaded**, or **Update** when a newer version is online. Downloading needs no sign-in.
+**Online levels** lists the 10 most downloaded levels players have shared (see [Sharing levels](custom_levels.md#sharing-levels)) when you open it. Type part of a name in the box and click **Find levels** to list the levels with that in their name. Downloading needs no sign-in. Beside each level is:
+
+- **Download**, which adds the level and builds it
+- **Downloading...** while it does
+- **Downloaded**, greyed out, for a level you have already
+- **Update**, for a level you have when a newer version is online
 
 ## Level editor
 

@@ -2,6 +2,7 @@
 #include <time.h>
 #include <utime.h>
 #include <sys/stat.h>
+#include <unistd.h>
 #include "utest.h"
 #include "launcher/levels.h"
 #include "test_files.h"
@@ -219,13 +220,23 @@ UTEST(launcher_levels, statuses_say_whether_built_and_up_to_date) {
   ASSERT_STREQ("out of date", CustomLevelStatus(&levels, 0));
 }
 
-UTEST(launcher_levels, a_built_level_is_rebuilt_and_an_unbuilt_one_built) {
+UTEST(launcher_levels, an_unbuilt_level_is_built) {
   custom_levels levels;
 
   MakeOneLevel(&levels, 0, 0);
   ASSERT_STREQ("Build", BuildButtonLabel(&levels, 0));
+}
+
+UTEST(launcher_levels, a_built_level_is_rebuilt) {
+  custom_levels levels;
+
   MakeOneLevel(&levels, 1, 0);
   ASSERT_STREQ("Rebuild", BuildButtonLabel(&levels, 0));
+}
+
+UTEST(launcher_levels, an_out_of_date_level_is_rebuilt) {
+  custom_levels levels;
+
   MakeOneLevel(&levels, 1, 1);
   ASSERT_STREQ("Rebuild", BuildButtonLabel(&levels, 0));
 }
@@ -247,6 +258,14 @@ UTEST(launcher_levels, a_level_titled_as_another_shares_its_title) {
   MakeThreeLevels(&levels);
   ASSERT_TRUE(SharesTitle(&levels, 0));
   ASSERT_TRUE(SharesTitle(&levels, 1));
+}
+
+UTEST(launcher_levels, titles_in_different_capitals_are_shared) {
+  custom_levels levels;
+
+  MakeThreeLevels(&levels);
+  strcpy(levels.titles[1], "murky SWAMP");
+  ASSERT_TRUE(SharesTitle(&levels, 0));
 }
 
 UTEST(launcher_levels, a_level_with_its_own_title_shares_none) {
@@ -401,14 +420,16 @@ UTEST(launcher_levels, levels_not_included_are_in_order_of_their_titles) {
 }
 
 /* repo's level source called name, downloaded: it notes its online level */
-static void NoteDownloaded(const char *repo, const char *name) {
-  char folder[256];
+static void NoteDownloaded(const char *repo, const char *name, int id) {
+  char folder[256], note[64];
 
   snprintf(folder, sizeof(folder), "%s/level_src/%s", repo, name);
-  MakeFileSaying(folder, ".online_level.json", "{\"levelId\":1,\"version\":1}");
+  snprintf(note, sizeof(note), "{\"levelId\":%d,\"version\":1}", id);
+  MakeFileSaying(folder, ".online_level.json", note);
 }
 
 #define TEST_KINDS_REPO "build/test_launcher_levels_kinds"
+#define ZZ_DOWNLOAD_ID 42 /* two digits, so it takes the whole id to find it */
 
 /* the levels in TEST_KINDS_REPO: 1_tide_ruins comes with c1x, zz_download was
    downloaded, and aardvark is the player's own */
@@ -416,7 +437,7 @@ static void ListLevelsOfEachKind(custom_levels *levels) {
   const char *names[] = { "aardvark", "zz_download", "1_tide_ruins", 0 };
 
   MakeOrderedLevels(TEST_KINDS_REPO, names, 0, "1_tide_ruins\n");
-  NoteDownloaded(TEST_KINDS_REPO, "zz_download");
+  NoteDownloaded(TEST_KINDS_REPO, "zz_download", ZZ_DOWNLOAD_ID);
   ListCustomLevels(TEST_KINDS_REPO, levels);
 }
 
@@ -438,14 +459,42 @@ UTEST(launcher_levels, a_downloaded_level_is_found_by_its_online_id) {
   static custom_levels levels;
 
   ListLevelsOfEachKind(&levels);
-  ASSERT_EQ(FindCustomLevel(&levels, "zz_download"), FindDownloadedLevel(&levels, 1));
+  ASSERT_EQ(FindCustomLevel(&levels, "zz_download"), FindDownloadedLevel(&levels, ZZ_DOWNLOAD_ID));
 }
 
 UTEST(launcher_levels, no_level_is_found_for_an_online_level_you_dont_have) {
   static custom_levels levels;
 
   ListLevelsOfEachKind(&levels);
-  ASSERT_EQ(-1, FindDownloadedLevel(&levels, 2));
+  ASSERT_EQ(-1, FindDownloadedLevel(&levels, ZZ_DOWNLOAD_ID + 1));
+}
+
+UTEST(launcher_levels, no_level_is_found_for_online_id_0) {
+  static custom_levels levels;
+
+  ListLevelsOfEachKind(&levels);
+  ASSERT_EQ(-1, FindDownloadedLevel(&levels, 0));
+}
+
+#define TEST_SORTED_IDS_REPO "build/test_launcher_levels_sorted_ids"
+
+/* two downloaded levels, a_level titled Zebra and b_level titled Apple, so
+   listing them by title turns their folders' order round */
+static void ListTwoDownloadedLevels(custom_levels *levels) {
+  const char *names[] = { "a_level", "b_level", 0 };
+  const char *titles[] = { "Zebra", "Apple", 0 };
+
+  MakeOrderedLevels(TEST_SORTED_IDS_REPO, names, titles, 0);
+  NoteDownloaded(TEST_SORTED_IDS_REPO, "a_level", 7);
+  NoteDownloaded(TEST_SORTED_IDS_REPO, "b_level", 9);
+  ListCustomLevels(TEST_SORTED_IDS_REPO, levels);
+}
+
+UTEST(launcher_levels, downloaded_levels_keep_their_own_online_ids_once_listed) {
+  static custom_levels levels;
+
+  ListTwoDownloadedLevels(&levels);
+  ASSERT_EQ(FindCustomLevel(&levels, "a_level"), FindDownloadedLevel(&levels, 7));
 }
 
 UTEST(launcher_levels, any_other_level_is_the_players_own) {
@@ -516,7 +565,7 @@ UTEST(launcher_levels, an_included_level_that_was_downloaded_comes_with_c1x) {
   const char *names[] = { "1_tide_ruins", 0 };
 
   MakeOrderedLevels("build/test_launcher_levels_both", names, 0, "1_tide_ruins\n");
-  NoteDownloaded("build/test_launcher_levels_both", "1_tide_ruins");
+  NoteDownloaded("build/test_launcher_levels_both", "1_tide_ruins", 1);
   ListCustomLevels("build/test_launcher_levels_both", &levels);
   ASSERT_EQ(LEVEL_COMES_WITH_C1X, levels.kinds[0]);
 }
@@ -531,18 +580,18 @@ static int IsThere(const char *path) {
 
 /* a built level source called name in TEST_DELETE_REPO, with a folder inside its own */
 static void MakeLevelToDelete(const char *name) {
-  char folder[256], file[256];
+  char folder[256], textures[256], built[256];
 
   MakeSourceIn(TEST_DELETE_REPO, name, folder, sizeof(folder));
-  snprintf(file, sizeof(file), "%s/textures", folder);
-  MakeFolder(file);
-  MakeEmptyFile(file, "floor.png");
+  snprintf(textures, sizeof(textures), "%s/textures", folder);
+  MakeFolder(textures);
+  MakeEmptyFile(textures, "floor.png");
   MakeFolder(TEST_DELETE_REPO "/build");
   MakeFolder(TEST_DELETE_REPO "/build/levels");
-  snprintf(file, sizeof(file), "%s.nsd", name);
-  MakeEmptyFile(TEST_DELETE_REPO "/build/levels", file);
-  snprintf(file, sizeof(file), "%s.nsf", name);
-  MakeEmptyFile(TEST_DELETE_REPO "/build/levels", file);
+  snprintf(built, sizeof(built), "%s.nsd", name);
+  MakeEmptyFile(TEST_DELETE_REPO "/build/levels", built);
+  snprintf(built, sizeof(built), "%s.nsf", name);
+  MakeEmptyFile(TEST_DELETE_REPO "/build/levels", built);
 }
 
 UTEST(launcher_levels, deleting_a_level_removes_its_source_and_its_build) {
@@ -560,3 +609,87 @@ UTEST(launcher_levels, deleting_a_level_leaves_the_others) {
   ASSERT_TRUE(IsThere(TEST_DELETE_REPO "/level_src/kept/textures/floor.png"));
   ASSERT_TRUE(IsThere(TEST_DELETE_REPO "/build/levels/kept.nsf"));
 }
+
+UTEST(launcher_levels, deleting_a_level_removes_its_song_and_its_volume) {
+  MakeLevelToDelete("gone");
+  MakeEmptyFile(TEST_DELETE_REPO "/build/levels", "gone.ogg");
+  MakeEmptyFile(TEST_DELETE_REPO "/build/levels", "gone.volume");
+  DeleteCustomLevel(TEST_DELETE_REPO, "gone");
+  ASSERT_FALSE(IsThere(TEST_DELETE_REPO "/build/levels/gone.ogg"));
+  ASSERT_FALSE(IsThere(TEST_DELETE_REPO "/build/levels/gone.volume"));
+}
+
+UTEST(launcher_levels, deleting_a_level_leaves_one_whose_name_starts_the_same) {
+  MakeLevelToDelete("gone");
+  MakeLevelToDelete("gone_too");
+  DeleteCustomLevel(TEST_DELETE_REPO, "gone");
+  ASSERT_TRUE(IsThere(TEST_DELETE_REPO "/build/levels/gone_too.nsf"));
+}
+
+UTEST(launcher_levels, a_built_level_with_no_source_is_deleted) {
+  MakeFolder(TEST_DELETE_REPO);
+  MakeFolder(TEST_DELETE_REPO "/build");
+  MakeFolder(TEST_DELETE_REPO "/build/levels");
+  MakeEmptyFile(TEST_DELETE_REPO "/build/levels", "sourceless.nsf");
+  ASSERT_TRUE(DeleteCustomLevel(TEST_DELETE_REPO, "sourceless"));
+}
+
+UTEST(launcher_levels, a_source_never_built_is_deleted) {
+  char folder[256];
+
+  MakeSourceIn(TEST_DELETE_REPO, "unbuilt", folder, sizeof(folder));
+  ASSERT_TRUE(DeleteCustomLevel(TEST_DELETE_REPO, "unbuilt"));
+}
+
+UTEST(launcher_levels, a_level_with_no_name_isnt_deleted) {
+  MakeLevelToDelete("kept");
+  ASSERT_FALSE(DeleteCustomLevel(TEST_DELETE_REPO, ""));
+  ASSERT_TRUE(IsThere(TEST_DELETE_REPO "/level_src/kept/map.obj"));
+}
+
+UTEST(launcher_levels, a_name_reaching_out_of_level_src_isnt_deleted) {
+  MakeFolder(TEST_DELETE_REPO "/outside");
+  MakeEmptyFile(TEST_DELETE_REPO "/outside", "keep.txt");
+  ASSERT_FALSE(DeleteCustomLevel(TEST_DELETE_REPO, "../outside"));
+  ASSERT_TRUE(IsThere(TEST_DELETE_REPO "/outside/keep.txt"));
+}
+
+#ifndef _WIN32
+/* gone's textures folder can't have its files removed until UnlockTextures */
+static void LockTextures(void) {
+  chmod(TEST_DELETE_REPO "/level_src/gone/textures", 0500);
+}
+
+static void UnlockTextures(void) {
+  chmod(TEST_DELETE_REPO "/level_src/gone/textures", 0700);
+}
+
+/* gone's folder holds a link to the folder "linked", outside level_src */
+static void LinkOutOfGone(void) {
+  MakeFolder(TEST_DELETE_REPO "/linked");
+  MakeEmptyFile(TEST_DELETE_REPO "/linked", "keep.txt");
+  symlink("../../linked", TEST_DELETE_REPO "/level_src/gone/link");
+}
+
+UTEST(launcher_levels, deleting_a_level_leaves_what_a_link_in_it_points_to) {
+  MakeLevelToDelete("gone");
+  LinkOutOfGone();
+  DeleteCustomLevel(TEST_DELETE_REPO, "gone");
+  ASSERT_TRUE(IsThere(TEST_DELETE_REPO "/linked/keep.txt"));
+}
+
+UTEST(launcher_levels, a_level_whose_source_cant_all_be_removed_keeps_its_build) {
+  MakeLevelToDelete("gone");
+  LockTextures();
+  DeleteCustomLevel(TEST_DELETE_REPO, "gone");
+  UnlockTextures();
+  ASSERT_TRUE(IsThere(TEST_DELETE_REPO "/build/levels/gone.nsf"));
+}
+
+UTEST(launcher_levels, a_level_whose_source_cant_all_be_removed_isnt_deleted) {
+  MakeLevelToDelete("gone");
+  LockTextures();
+  ASSERT_FALSE(DeleteCustomLevel(TEST_DELETE_REPO, "gone"));
+  UnlockTextures();
+}
+#endif

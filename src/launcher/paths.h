@@ -19,7 +19,11 @@ extern int FindRepoFolder(char *repo, size_t size);
 /* when the launcher in repo was built: its file's modified time, or 0 if it can't tell */
 extern time_t LauncherBuiltTime(const char *repo);
 
-/* the first of paths (count long) that's a file there, or 0 if none are */
-extern const char *FirstFileThere(const char **paths, int count);
+/* the place in paths of the first that's a file there, or -1 if none are */
+extern int FirstFileThere(const char **paths, int count);
+extern int IsFileThere(const char *path);
+/* removes the file or folder at path, with everything in it; one that isn't there is
+   gone already. a link is removed itself, never what it points to */
+extern int RemoveFileTree(const char *path);
 
 #endif /* _LAUNCHER_PATHS_H_ */

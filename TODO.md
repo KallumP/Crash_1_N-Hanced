@@ -37,6 +37,7 @@
 - Show the relic list somewhere?
 
 # Generic
+- downloading your own level (if the user ids match) should show up in your own level header
 - how to force level structure in the zip files that are uploaded
 - the launcher's Online levels list shows more about each level, such as how many times it's been downloaded and when it was last updated (the level server needs to send these)
 - a kallump/kallum179 user only way to moderate the supabase, maybe a webpage
