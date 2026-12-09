@@ -18,13 +18,9 @@ void ToolsPath(const char *repo, char *path, size_t size) {
 
 int AreToolsBuilt(const char *repo) {
   char path[PATH_MAX_LEN];
-  SDL_RWops *file;
 
   ToolsPath(repo, path, sizeof(path));
-  file = SDL_RWFromFile(path, "rb");
-  if (!file) { return 0; }
-  SDL_RWclose(file);
-  return 1;
+  return IsFileThere(path);
 }
 
 int ToolsCommand(const char *repo, const char *args, char *command, size_t size) {

@@ -8,9 +8,6 @@
 #include <stdio.h>
 #include <unistd.h>
 #include <sys/stat.h>
-#ifdef _WIN32
-#include <windows.h>
-#endif
 #include "levels.h"
 #include "help.h"
 #include "paths.h"
@@ -354,64 +351,6 @@ int NeedsBuildBeforePlay(const custom_levels *levels, int index) {
   return !levels->built[index] || levels->out_of_date[index];
 }
 
-/* a link (on Windows, a junction or symlink: a reparse point) is removed itself,
-   never what it points to, which may be outside the level's folder */
-#ifdef _WIN32
-static int IsLink(const char *path) {
-  DWORD attributes = GetFileAttributesA(path);
-
-  return attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_REPARSE_POINT);
-}
-
-static int RemoveLink(const char *path) {
-  if (GetFileAttributesA(path) & FILE_ATTRIBUTE_DIRECTORY) { return RemoveDirectoryA(path) != 0; }
-  return DeleteFileA(path) != 0;
-}
-#else
-static int IsLink(const char *path) {
-  struct stat info;
-
-  return lstat(path, &info) == 0 && S_ISLNK(info.st_mode);
-}
-
-static int RemoveLink(const char *path) {
-  return remove(path) == 0;
-}
-#endif
-
-static int IsDotEntry(const char *name) {
-  return SDL_strcmp(name, ".") == 0 || SDL_strcmp(name, "..") == 0;
-}
-
-static int RemoveTree(const char *path);
-
-static int RemoveFolderContents(const char *folder) {
-  char path[PATH_MAX_LEN];
-  struct dirent *entry;
-  DIR *dir;
-  int removed = 1;
-
-  dir = opendir(folder);
-  if (!dir) { return 0; }
-  while ((entry = readdir(dir))) {
-    if (IsDotEntry(entry->d_name)) { continue; }
-    JoinPath(path, sizeof(path), folder, entry->d_name);
-    removed = RemoveTree(path) && removed;
-  }
-  closedir(dir);
-  return removed;
-}
-
-/* removes the file or folder at path, with everything in it; one that isn't there is gone already */
-static int RemoveTree(const char *path) {
-  struct stat info;
-
-  if (IsLink(path)) { return RemoveLink(path); }
-  if (stat(path, &info) != 0) { return 1; }
-  if (!S_ISDIR(info.st_mode)) { return remove(path) == 0; }
-  return RemoveFolderContents(path) && rmdir(path) == 0;
-}
-
 /* <name>.<anything>: its .nsd and .nsf, and the song and .volume a build copies beside them */
 static int IsBuiltFileOf(const char *file, const char *name) {
   size_t len = SDL_strlen(name);
@@ -431,7 +370,7 @@ static int RemoveBuiltFiles(const char *repo, const char *name) {
   while ((entry = readdir(dir))) {
     if (!IsBuiltFileOf(entry->d_name, name)) { continue; }
     JoinPath(path, sizeof(path), folder, entry->d_name);
-    removed = RemoveTree(path) && removed;
+    removed = RemoveFileTree(path) && removed;
   }
   closedir(dir);
   return removed;
@@ -445,7 +384,7 @@ int DeleteCustomLevel(const char *repo, const char *name) {
   if (!IsBootableName(name)) { return 0; }
   SDL_snprintf(folder, sizeof(folder), "level_src/%s", name);
   JoinPath(path, sizeof(path), repo, folder);
-  return RemoveTree(path) && RemoveBuiltFiles(repo, name);
+  return RemoveFileTree(path) && RemoveBuiltFiles(repo, name);
 }
 
 int SharesTitle(const custom_levels *levels, int index) {

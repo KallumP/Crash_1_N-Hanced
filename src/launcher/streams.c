@@ -31,14 +31,10 @@ void StreamFileName(int level_id, const char *extension, char *name, size_t size
 static int IsStreamFileThere(const char *repo, const char *name) {
   char folder[PATH_MAX_LEN];
   char path[PATH_MAX_LEN];
-  SDL_RWops *file;
 
   JoinPath(folder, sizeof(folder), repo, "streams");
   JoinPath(path, sizeof(path), folder, name);
-  file = SDL_RWFromFile(path, "rb");
-  if (!file) { return 0; }
-  SDL_RWclose(file);
-  return 1;
+  return IsFileThere(path);
 }
 
 static void AddIfMissing(const char *repo, int level_id, const char *extension,
