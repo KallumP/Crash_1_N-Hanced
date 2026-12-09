@@ -31,7 +31,8 @@ const BANK_FOOT_LEAST = 10; // where the banks' feet come nearest the route, BAN
 const LOG = [194, 214]; // where the hollow log starts and ends, LOG in make_murky_swamp.py
 // the open waters left for obstacles to cross, each from and to where along the route, clear of its shores' worn edges
 const OPEN_WATERS = [[82, 118], [313, 382]];
-const SLOPE = [127, 137];         // where the first mound's slope starts and ends, SLOPE in make_murky_swamp.py
+// where each row of the first mound's slopes starts and ends along the route: slope_start() in make_murky_swamp.py
+const SLOPE_ROWS = [[125, 130], [131.2, 136.2], [137.4, 142.4]];
 const SLIPPERY_SLOPE_ANGLE = 14;  // degrees, a slippery slope's by default (level_src/README.md)
 const SLIPPERY_SLOPE_REACH = 0.8; // metres either side of its line it slides Crash on
 const ROUTE_HALF_WIDTH = 7;   // the dead stumps in the water either side stand further out
@@ -151,16 +152,15 @@ describe("murky swamp", () => {
     expect(inOpenWater.map(placeOf)).toEqual([]);
   });
 
-  test("the first mound's slope is as steep as a slippery slope is by default, and no wider than two side by side reach", () => {
-    const [from, to] = SLOPE;
-    const onTheSlope = floors().flat().filter((corners) => corners.every(([x, y]) => Math.abs(x) < ROUTE_HALF_WIDTH && y >= from && y <= to));
-    const steepness = onTheSlope.map((corners) => (Math.acos(unitNormal(corners)[2]) * 180) / Math.PI);
-    // each of its faces is half of it across: one slippery slope's share
-    const widths = onTheSlope.map((corners) => Math.max(...corners.map(([x]) => x)) - Math.min(...corners.map(([x]) => x)));
-    expect(onTheSlope.length).toBeGreaterThan(0);
+  test.each(SLOPE_ROWS)("the first mound's slopes from %d to %d m along are as steep as a slippery slope is by default, and no wider than one reaches", (from, to) => {
+    const onASlope = floors().flat().filter((corners) => corners.every(([x, y]) => Math.abs(x) < ROUTE_HALF_WIDTH && y >= from && y <= to));
+    const steepness = onASlope.map((corners) => (Math.acos(unitNormal(corners)[2]) * 180) / Math.PI);
+    // each face is half of its slope across
+    const widths = onASlope.map((corners) => Math.max(...corners.map(([x]) => x)) - Math.min(...corners.map(([x]) => x)));
+    expect(onASlope.length).toBeGreaterThan(0);
     expect(Math.min(...steepness)).toBeGreaterThan(SLIPPERY_SLOPE_ANGLE - 1);
     expect(Math.max(...steepness)).toBeLessThan(SLIPPERY_SLOPE_ANGLE + 1);
-    expect(Math.max(...widths)).toBeLessThanOrEqual(2 * SLIPPERY_SLOPE_REACH + 0.1);
+    expect(Math.max(...widths)).toBeLessThanOrEqual(SLIPPERY_SLOPE_REACH + 0.1);
   });
 
   test("the hollow log's floor is 3 to 4.5 m wide and its roof 2.4 to 3.5 m above it, to walk and jump about in", () => {

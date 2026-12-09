@@ -21,13 +21,22 @@ BANK_INNER = 11.0
 BANK_OUTER = 15.0
 LEVEL_START = -5.0
 LEVEL_END = 440.4
-MOUND = 3.2        # the first mound's top, before the stumps step back down
-MOUND_SHORE = 0.7  # its low shore, before its slope
-# the slope up the first mound, for slippery slopes: where it starts and ends
-# along the route, 10 m rising 2.5, which is 14 degrees, and how far across the
-# mound its left, middle and right are: about 3 m wide
-SLOPE = (127, 137)
-SLOPE_ACROSS = (0.35, 0.5, 0.65)
+MOUND_SHORE = 0.7  # the first mound's low shore, before its slopes
+# the slopes up the first mound, for slippery slopes, one on each: how long each
+# is along the route and how far it rises (14 degrees, a slippery slope's by
+# default), half its width (as far as a slippery slope reaches either side of its
+# line), the gap to jump from one to the next, where the first starts, their
+# middle across the route, and how far either side of it the last two are
+SLOPE_LENGTH = 5.0
+SLOPE_RISE = 1.24
+SLOPE_HALF = 0.8
+SLOPE_GAP = 1.2
+SLOPES_START = 125.0
+SLOPES_MIDDLE = -0.8
+SIDE_SLOPES = 2.3
+SLOPE_ROWS = 3
+MOUND = MOUND_SHORE + SLOPE_ROWS * SLOPE_RISE  # the first mound's top: the platform after its slopes
+SHORE_SLOPE_ACROSS = (0.42, 0.5, 0.58)        # how far across the shore the first slope's left, middle and right are
 HIGH_MOUND = 2.6   # the second's
 WORN = "worn"      # a strip's cap worn ragged by the water
 
@@ -465,8 +474,8 @@ def tussocks(spots, seed):
 # where each island's middle is across the route, at y along it
 ISLAND_TWO = lambda y: lerp(0, 2, (y - 29) / 19)
 ISLAND_THREE = lambda y: lerp(2, -1, (y - 62) / 18)
-# the first mound's bends before and after its slope, which runs straight along the route
-MOUND_MIDDLE = lambda y: lerp(-2, -0.8, (y - 120) / 7) + lerp(0, 1.8, (y - 137) / 13)
+# the first mound's shore bends across to where its slopes start, which run straight along the route
+MOUND_MIDDLE = lambda y: lerp(-2, SLOPES_MIDDLE, (y - 120) / (SLOPES_START - 120))
 ISLAND_FOUR = lambda y: lerp(0, 3, (y - 253.4) / 21)
 ISLAND_FIVE = lambda y: lerp(-1, -3, (y - 290.4) / 20)
 HIGH_MOUND_MIDDLE = lambda y: lerp(-0.6, 2, (y - 384.4) / 26)
@@ -568,27 +577,36 @@ def hollow_log():
                          (hollow[k + 1][0], y, hollow[k + 1][1]), (bark[k + 1][0], y, bark[k + 1][1]), (0, toward, 0))
 
 
-# the first mound: a low shore, a slope up from it for slippery slopes to go on,
-# in a colour of its own, and its top. the slope is as steep as a slippery slope
-# is by default, and as wide as two side by side reach. the shore's and the top's
-# corners across are the slope's too, so they meet corner to corner
+# the first mound: a low shore, then slopes for slippery slopes to go on, in a
+# colour of their own, a jump apart: one up from the shore, one after it, then
+# one either side, and past them a platform to stand on, its top
 def mound():
     left = lambda y: MOUND_MIDDLE(y) - 5
     right = lambda y: MOUND_MIDDLE(y) + 5
-    across = [0, 0.17, *SLOPE_ACROSS, 0.83, 1]
-    run(120, SLOPE[0], left, right, MOUND_SHORE, caps=(WORN, True), across=across)
-    foot, head = (slope_sides(left, right, y) for y in SLOPE)
-    up = lambda y: (y - SLOPE[0]) / (SLOPE[1] - SLOPE[0])
-    strip([(y, lerp(foot[0], head[0], up(y)), lerp(foot[1], head[1], up(y)), lerp(MOUND_SHORE, MOUND, up(y)))
-           for y in steps(*SLOPE, 1.0)], top="slick", caps=(False, False), across=[0, 0.5, 1])
-    run(SLOPE[1], 150, left, right, MOUND, caps=(True, WORN), across=across)
+    run(120, SLOPES_START, left, right, MOUND_SHORE, caps=(WORN, True), across=[0, 0.21, *SHORE_SLOPE_ACROSS, 0.79, 1])
+    l, r = ragged(left(SLOPES_START), SLOPES_START), ragged(right(SLOPES_START), SLOPES_START)
+    shore_corners = (l + (r - l) * SHORE_SLOPE_ACROSS[0], l + (r - l) * SHORE_SLOPE_ACROSS[-1])
+    slope(0, SLOPES_MIDDLE, foot=shore_corners, caps=(False, True))
+    slope(1, SLOPES_MIDDLE)
+    slope(2, SLOPES_MIDDLE - SIDE_SLOPES)
+    slope(2, SLOPES_MIDDLE + SIDE_SLOPES)
+    run(slope_start(SLOPE_ROWS), 150, SLOPES_MIDDLE - 4, SLOPES_MIDDLE + 4, MOUND, caps=(True, WORN))
 
 
-# the slope's left and right at one of its ends, between the mound's ragged sides there; straight between the two
-def slope_sides(left, right, y):
-    l, r = ragged(left(y), y), ragged(right(y), y)
-    return l + (r - l) * SLOPE_ACROSS[0], l + (r - l) * SLOPE_ACROSS[-1]
+# where along the route a row of the mound's slopes starts, the first row 0
+def slope_start(row):
+    return SLOPES_START + row * (SLOPE_LENGTH + SLOPE_GAP)
 
+
+# one of the mound's slopes, in its row, its middle across the route at middle:
+# straight along the route, but for the first, whose foot is the shore's corners
+def slope(row, middle, foot=None, caps=(True, True)):
+    y0 = slope_start(row)
+    foot = foot or (middle - SLOPE_HALF, middle + SLOPE_HALF)
+    up = lambda y: (y - y0) / SLOPE_LENGTH
+    strip([(y, lerp(foot[0], middle - SLOPE_HALF, up(y)), lerp(foot[1], middle + SLOPE_HALF, up(y)),
+            MOUND_SHORE + (row + up(y)) * SLOPE_RISE) for y in steps(y0, y0 + SLOPE_LENGTH, 1.0)],
+          top="slick", caps=caps, across=[0, 0.5, 1])
 
 # the route, start to end: islands of mud and moss, a jump apart, over the water
 def route():
@@ -601,7 +619,7 @@ def route():
     run(62.2, 80, lambda y: ISLAND_THREE(y) - 4.5, lambda y: ISLAND_THREE(y) + 4.5, 0.2, caps=(WORN, WORN))
     # open water from here to the mound, 40 m of it: crossed on obstacles placed in the editor
     mound()
-    stumps(((1.6, 152.4, 2.6), (-0.2, 155.6, 1.9), (1.4, 158.8, 1.2), (-0.4, 162.0, 0.6)), seed=30)
+    stumps(((1.6, 152.4, 3.6), (-0.2, 155.6, 2.6), (1.4, 158.8, 1.6), (-0.4, 162.0, 0.8)), seed=30)
     run(164.6, 176, -4, 4, LOG_FLOOR, caps=(WORN, WORN))
     tussocks(((0.0, 179.4, 0.3), (2.0, 182.6, 0.5), (0.0, 185.8, 0.3)), seed=90)
     # through a hollow log, a hop from a small island at either end
@@ -624,13 +642,13 @@ def route():
 # trees and mossy stones on the islands, clear of the way across them
 def island_scenery():
     for k, (x, y, z) in enumerate(((-3.0, 4, 0.0), (ISLAND_TWO(40) + 2.6, 40, 0.0), (ISLAND_THREE(70) - 3.0, 70, 0.2),
-                                   (MOUND_MIDDLE(142) - 3.2, 142, MOUND), (2.6, 170, LOG_FLOOR), (-2.4, 220, LOG_FLOOR),
+                                   (SLOPES_MIDDLE - 3.0, 147, MOUND), (2.6, 170, LOG_FLOOR), (-2.4, 220, LOG_FLOOR),
                                    (ISLAND_FOUR(264.4) + 2.6, 264.4, 0.0), (ISLAND_FIVE(300.4) - 2.6, 300.4, 0.3),
                                    (HIGH_MOUND_MIDDLE(400.4) - 3.2, 400.4, HIGH_MOUND),
                                    (3.6, 432.4, 0.0))):
         cypress(x, y, z, 6.5 + k % 3, 50 + k)
     for k, (x, y, z) in enumerate(((2.6, 7, 0.0), (ISLAND_TWO(34) - 2.4, 34, 0.0), (ISLAND_THREE(76) + 2.8, 76, 0.2),
-                                   (MOUND_MIDDLE(146) + 3.0, 146, MOUND), (-2.6, 167, LOG_FLOOR),
+                                   (SLOPES_MIDDLE + 3.0, 148, MOUND), (-2.6, 167, LOG_FLOOR),
                                    (ISLAND_FOUR(258.4) - 2.4, 258.4, 0.0), (ISLAND_FIVE(294.4) + 2.4, 294.4, 0.3),
                                    (HIGH_MOUND_MIDDLE(406.4) + 3.0, 406.4, HIGH_MOUND),
                                    (-3.4, 428.4, 0.0))):
