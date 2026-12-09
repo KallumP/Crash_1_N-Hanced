@@ -92,6 +92,13 @@ describe("downloading a level", () => {
     expect(asked.counted).toEqual([7]);
   });
 
+  test("doesn't count an update of a level already downloaded", async () => {
+    const { calls, asked } = standInCalls();
+    await download(calls);
+    await download(calls);
+    expect(asked.counted).toEqual([7]);
+  });
+
   test("still builds it when the download can't be counted", async () => {
     const { calls, asked } = standInCalls({ count: { problem: "offline" } });
     expect((await download(calls)).exitCode).toBe(0);
