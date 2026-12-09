@@ -88,6 +88,28 @@ describe("unzipping a level", () => {
   });
 });
 
+describe("a new version that can't be written", () => {
+  const unwritable = `1_tide_ruins/${"x".repeat(300)}.png`; // longer than a file name may be
+
+  test("says why", () => {
+    unzipLevel(root, zipOf(TIDE_RUINS), NOTE);
+    const result = unzipLevel(root, zipOf([...TIDE_RUINS, unwritable]), { ...NOTE, version: 4 });
+    expect(result).toMatchObject({ problem: expect.stringContaining("The level couldn't be written") });
+  });
+
+  test("keeps the version already downloaded", () => {
+    unzipLevel(root, zipOf(TIDE_RUINS), NOTE);
+    unzipLevel(root, zipOf([...TIDE_RUINS, unwritable]), { ...NOTE, version: 4 });
+    expect(JSON.parse(readFileSync(join(root, "1_tide_ruins", ".online_level.json"), "utf8"))).toEqual(NOTE);
+  });
+
+  test("leaves nothing else in level_src", () => {
+    unzipLevel(root, zipOf(TIDE_RUINS), NOTE);
+    unzipLevel(root, zipOf([...TIDE_RUINS, unwritable]), { ...NOTE, version: 4 });
+    expect(readdirSync(root)).toEqual(["1_tide_ruins"]);
+  });
+});
+
 describe("other folders downloaded from the same online level", () => {
   test("are replaced, as one renamed is the same level", () => {
     unzipLevel(root, zipOf(TIDE_RUINS), NOTE);
