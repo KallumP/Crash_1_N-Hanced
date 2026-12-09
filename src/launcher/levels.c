@@ -344,7 +344,7 @@ const char *BuildButtonLabel(const custom_levels *levels, int index) {
 }
 
 int NeedsBuildBeforePlay(const custom_levels *levels, int index) {
-  return 0;
+  return !levels->built[index] || levels->out_of_date[index];
 }
 
 int SharesTitle(const custom_levels *levels, int index) {
