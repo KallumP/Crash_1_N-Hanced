@@ -51,8 +51,8 @@ void LoadSettingsSection(const char *repo) {
   char path[PATH_MAX_LEN];
 
   SettingsPath(repo, path, sizeof(path));
-  if (!ReadSettingsFile(path, &settings)) { SaveSettingsSection(repo); } /* the defaults */
-  saved = last_failed = settings;
+  if (ReadSettingsFile(path, &settings)) { saved = last_failed = settings; }
+  else { SaveSettingsSection(repo); } /* the defaults */
   ListSettingsLevels(repo);
 }
 
@@ -569,7 +569,7 @@ static void DrawFields(const char *repo) {
 
 void DrawSettingsSection(const char *repo) {
   DrawFields(repo);
-  if (!save_problem[0]) { return; }
+  if (!save_problem[0] || !HasUnsavedChanges()) { return; }
   igSpacing();
   igTextColored(PROBLEM_COLOUR, "%s", save_problem);
 }
