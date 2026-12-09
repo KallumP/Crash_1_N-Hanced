@@ -16,8 +16,11 @@
 #define OUTPUT_HEIGHT 160
 #define BIG_BUTTON_SIZE ((ImVec2){240, 48})
 #define LEVEL_LIST_CELL_PADDING ((ImVec2){10, 5})
+#define LEVEL_LIST_GROUP_COLOUR ((ImVec4){0.16f, 0.29f, 0.48f, 1.0f})
+#define LEVEL_LIST_GROUP_GAP 10.0f /* space above every group's title but the first */
 
 static ImFont *heading_font; /* 0 to use the body font */
+static ImFont *bold_font;    /* the heading's at the body's size, or 0 */
 
 /* where Windows, Debian and Ubuntu, Fedora, and Arch keep a sans font */
 static const char *BODY_FONTS[] = {
@@ -50,6 +53,7 @@ void LoadLauncherFonts(void) {
   }
   heading_font = AddFirstFontThere(HEADING_FONTS, SDL_arraysize(HEADING_FONTS),
     HEADING_FONT_SIZE);
+  bold_font = AddFirstFontThere(HEADING_FONTS, SDL_arraysize(HEADING_FONTS), BODY_FONT_SIZE);
 }
 
 void SetLauncherStyle(void) {
@@ -218,19 +222,30 @@ int DrawTypedField(const typed_field *field, char *text, size_t size) {
 int BeginLevelList(const char *id, int columns) {
   ImGuiTableFlags flags;
 
-  flags = ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerH;
+  flags = ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerH
+    | ImGuiTableFlags_PadOuterX;
   igPushStyleVar_Vec2(ImGuiStyleVar_CellPadding, LEVEL_LIST_CELL_PADDING);
   if (igBeginTable(id, columns, flags, (ImVec2){0, 0}, 0)) { return 1; }
   igPopStyleVar(1);
   return 0;
 }
 
-/* a shaded row titling the level rows under it */
+/* an empty, unstriped row, to space one group from the one above */
+static void DrawLevelListGap(void) {
+  igTableNextRow(0, LEVEL_LIST_GROUP_GAP);
+  igTableSetBgColor(ImGuiTableBgTarget_RowBg0, igGetColorU32_Col(ImGuiCol_WindowBg, 1.0f), -1);
+}
+
+/* a bold title on a coloured row, over the level rows under it */
 void DrawLevelListGroup(const char *title) {
+  if (igTableGetRowIndex() >= 0) { DrawLevelListGap(); }
   igTableNextRow(0, 0);
-  igTableSetBgColor(ImGuiTableBgTarget_RowBg0, igGetColorU32_Col(ImGuiCol_TableHeaderBg, 1.0f), -1);
+  igTableSetBgColor(ImGuiTableBgTarget_RowBg0, igGetColorU32_Vec4(LEVEL_LIST_GROUP_COLOUR), -1);
   igTableNextColumn();
+  igAlignTextToFramePadding();
+  if (bold_font) { igPushFont(bold_font); }
   igText("%s", title);
+  if (bold_font) { igPopFont(); }
 }
 
 /* a level's row, its first cell next, its text lined up with its buttons */
@@ -243,4 +258,5 @@ void BeginLevelListRow(void) {
 void EndLevelList(void) {
   igEndTable();
   igPopStyleVar(1);
+  igSpacing();
 }
