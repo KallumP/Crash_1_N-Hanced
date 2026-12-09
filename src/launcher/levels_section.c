@@ -1,9 +1,10 @@
 /*
- * the launcher's levels tab: every custom level, built or not, each with a
- * Build button running build-level in the background, so a level source
- * dropped into level_src/ builds without node or the level editor. a downloaded
- * level with a newer version online (c1x_tools check-level-updates, run when the
- * tab first opens) gets an Update button too
+ * the launcher's levels tab, with a tab each for your levels and those online.
+ * your levels lists every custom level, built or not; hovering one shows Play,
+ * Build (build-level, in the background, so a level source dropped into level_src/
+ * builds without node or the level editor) and, for a downloaded level or your own,
+ * Delete. a downloaded level with a newer version online (c1x_tools
+ * check-level-updates, run when the tab first opens) gets an Update button too
  */
 #include <SDL2/SDL.h>
 #define CIMGUI_DEFINE_ENUMS_AND_STRUCTS
@@ -222,7 +223,6 @@ static float BuildWidth(void) { return RowButtonWidth(REBUILD); }
 static float UpdateWidth(void) { return RowButtonWidth(UPDATE); }
 static float DeleteWidth(void) { return RowButtonWidth(DELETE); }
 
-/* puts the level on the title screen, then starts the game */
 static void DrawPlayButton(const char *repo, int index) {
   int needs_build;
 
@@ -287,7 +287,7 @@ static void DrawLevelName(int index) {
   if (SDL_strcmp(levels.names[index], TitleScreenLevel()) == 0) { DrawTitleScreenBadge(); }
 }
 
-/* Play and Rebuild show on the row under the mouse; Update always shows */
+/* Play, Rebuild and Delete show on the row under the mouse; Update always shows */
 static void DrawLevelRow(const char *repo, int index, int can_build, int has_updates) {
   int update_id, is_hovered;
 
@@ -391,7 +391,7 @@ static void DrawCheckAgainButton(const char *repo) {
     "and newer versions of downloaded levels.");
 }
 
-/* what the levels are for, with Check again and Open levels folder on its right */
+/* how to use the list, with Check again and Open levels folder on its right */
 static void DrawYourLevelsIntro(const char *repo) {
   float buttons;
 
@@ -461,7 +461,6 @@ static void DrawLevelsTab(const char *name, void (*draw)(const char *repo), cons
   igEndTabItem();
 }
 
-/* a tab each for your levels and those online */
 void DrawLevelsSection(const char *repo) {
   CheckUpdatesOnce(repo);
   if (!igBeginTabBar("levels_tabs", 0)) { return; }

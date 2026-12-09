@@ -117,7 +117,7 @@ static int RemoveFolderContents(const char *folder) {
   while ((entry = readdir(dir))) {
     if (IsDotEntry(entry->d_name)) { continue; }
     JoinPath(path, sizeof(path), folder, entry->d_name);
-    removed = RemoveFileTree(path) && removed;
+    removed = RemoveFileTree(path) && removed; /* in this order, so it tries every file */
   }
   closedir(dir);
   return removed;

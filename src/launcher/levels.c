@@ -383,7 +383,7 @@ static int RemoveBuiltFiles(const char *repo, const char *name) {
   while ((entry = readdir(dir))) {
     if (!IsBuiltFileOf(entry->d_name, name)) { continue; }
     JoinPath(path, sizeof(path), folder, entry->d_name);
-    removed = RemoveFileTree(path) && removed;
+    removed = RemoveFileTree(path) && removed; /* in this order, so it tries every file */
   }
   closedir(dir);
   return removed;

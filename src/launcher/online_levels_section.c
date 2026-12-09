@@ -1,6 +1,6 @@
 /*
  * the levels tab's levels shared online: the most downloaded, listed by c1x's
- * tools when the tab first opens, or those with the search box's name in theirs
+ * tools when the Online levels tab first opens, or those with the search box's name in theirs
  * when asked (c1x_tools list-online-levels, in the background), each with a
  * Download button (level_download_section.h)
  */
@@ -46,7 +46,6 @@ static void StartLevelList(const char *repo, const char *name) {
   }
 }
 
-/* the levels the list has found so far */
 void UpdateOnlineLevelsSection(void) {
   int was_listing;
 
