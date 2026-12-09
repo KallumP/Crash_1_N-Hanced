@@ -632,10 +632,11 @@ def route():
     run(188.4, LOG[0] - 1, -4, 4, LOG_FLOOR, caps=(WORN, WORN))
     hollow_log()
     run(LOG[1] + 1, 224, -4, 4, LOG_FLOOR, caps=(WORN, WORN))
-    tussocks(((-1.0, 227.2, 0.3), (1.0, 230.4, 0.5), (-0.6, 233.6, 0.4), (1.0, 236.8, 0.6)), seed=95)
-    stumps(((1.0, 240.8, 0.8), (-1.0, 244.0, 0.6), (0.8, 247.2, 0.4), (-0.8, 250.4, 0.2)), seed=80)
+    # too far apart to jump between: the gaps are crossed on obstacles placed in the editor
+    tussocks(((-1.0, 227.2, 0.3), (1.0, 236.8, 0.6)), seed=95)
+    stumps(((-1.0, 244.0, 0.6),), seed=80)
     run(253.0, 274.4, lambda y: ISLAND_FOUR(y) - 4.5, lambda y: ISLAND_FOUR(y) + 4.5, 0.0, caps=(WORN, WORN))
-    stumps(((2.0, 277.6, 0.2), (-0.2, 280.8, 0.5), (-2.4, 284.0, 0.3), (-0.4, 287.2, 0.6)), seed=40)
+    stumps(((2.0, 277.6, 0.2), (-2.4, 284.0, 0.3), (-0.4, 287.2, 0.6)), seed=40)
     run(289.8, 310.4, lambda y: ISLAND_FIVE(y) - 4, lambda y: ISLAND_FIVE(y) + 4, 0.3, caps=(WORN, WORN))
     # open water from here to the high mound, 74 m of it: crossed on obstacles placed in the editor
     run(384.4, 410.4, lambda y: HIGH_MOUND_MIDDLE(y) - 5, lambda y: HIGH_MOUND_MIDDLE(y) + 5,

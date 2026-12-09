@@ -45,10 +45,12 @@ const mapTriangles = (...objects: string[]) => mapAt(join(LEVEL, "murky_swamp.ob
 const START: Vec3 = [0, 1, 0];
 const END: Vec3 = [0, 435, 0];
 
-// the stretches between the open waters: a spot on each one's first floor and one on its last
+// the stretches between the waters crossed on obstacles: a spot on each one's first floor and one on its last
 const STRETCHES: { name: string; from: Vec3; to: Vec3 }[] = [
   { name: "from the start to the first open water", from: START, to: [-0.5, 76, 0] },
-  { name: "from the first open water to the second", from: [-1.5, 124, 0], to: [-2.5, 306, 0] },
+  { name: "from the first open water to the tussock after the hollow log", from: [-1.5, 124, 0], to: [-1, 227.2, 0.3] },
+  { name: "from the fourth island to the stump after it", from: [0, 256, 0], to: [2, 277.6, 0.2] },
+  { name: "from the fifth island's stumps to the second open water", from: [-2.4, 284, 0.3], to: [-2.5, 306, 0] },
   { name: "from the second open water to the end", from: [0, 388, 0], to: END },
 ];
 
