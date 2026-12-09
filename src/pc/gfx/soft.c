@@ -700,7 +700,7 @@ static void SwTransformAndShadeWorlds(
   poly3i *prim, *next;
   int32_t z_sum;
   int texid, z_idx, min_z_idx, offs;
-  int i, ii, world_idx, poly_idx, info_idx, custom_level;
+  int i, ii, world_idx, poly_idx, info_idx, custom_level, one_sided;
 
   worlds = params->worlds;
   custom_level = ns.ldat && ns.ldat->lid == LID_TEST;
@@ -752,7 +752,8 @@ static void SwTransformAndShadeWorlds(
 #ifdef CFLAGS_GFX_SW_PERSP
     if (!GpuPolygonFits(r_verts)) { continue; } /* as the gpu */
 #endif
-    if (!world->header->is_backdrop && WorldPolygonCulled(r_verts, custom_level)) { continue; }
+    one_sided = WorldPolygonIsOneSided(custom_level, poly->two_sided);
+    if (!world->header->is_backdrop && WorldPolygonCulled(r_verts, one_sided)) { continue; }
     if (!world->header->is_backdrop)
       terrain_reach = ReachWithPolygon(terrain_reach, r_verts);
     info_idx = poly->tinf_idx;

@@ -14,6 +14,7 @@ export interface BuiltPolygon {
   corners: [number, number, number];
   texinfo: number;
   page: number;
+  twoSided?: boolean; // drawn from behind too: a piece of an original level's map, wound either way
 }
 
 export interface WorldHeader {
@@ -71,9 +72,9 @@ export function readWorldVertex(data: Buffer): WorldVertex {
 }
 
 // a triangle of vertex indices with a texinfo on a texture page slot, not animated
-export function worldPolygonBytes({ corners: [a, b, c], texinfo, page }: BuiltPolygon): Buffer {
+export function worldPolygonBytes({ corners: [a, b, c], texinfo, page, twoSided }: BuiltPolygon): Buffer {
   const word0 = ((c << 20) | (texinfo << 8) | (page << 5)) >>> 0; // c, tinf, tpag, anim_phase
-  const word1 = ((a << 20) | (b << 8)) >>> 0;                     // a, b, anim_period, anim_mask
+  const word1 = ((a << 20) | (b << 8) | Number(Boolean(twoSided))) >>> 0; // a, b, anim_period, anim_mask, two_sided
   return new ByteWriter().u32(word0).u32(word1).toBuffer();
 }
 

@@ -129,7 +129,8 @@ function withPieceTexinfos(own: Buffer, piece: MapPiece, template: Buffer, name:
   return { texinfos, wordOf };
 }
 
-// the mesh with the piece's vertices (moved by at, on the 8 unit grid vertices are kept on) and polygons added
+// the mesh with the piece's vertices (moved by at, on the 8 unit grid vertices are kept on) and polygons added,
+// two sided: the original levels wind theirs either way, and the game doesn't draw a custom level's from behind
 function withPieceGeometry(world: BuiltWorld, piece: MapPiece, at: Vec3, wordOf: Map<number, number>, slots: number[]): BuiltWorld {
   const [dx, dy, dz] = at.map((coordinate) => Math.floor(Math.trunc(coordinate) / 8) * 8);
   const moved = piece.vertices.map(({ at: [x, y, z], colour }) => ({ at: [x + dx, y + dy, z + dz] as Vec3, colour }));
@@ -137,6 +138,7 @@ function withPieceGeometry(world: BuiltWorld, piece: MapPiece, at: Vec3, wordOf:
     corners: corners.map((corner) => corner + world.vertices.length) as [number, number, number],
     texinfo: wordOf.get(texinfo)!,
     page: slots.indexOf(page),
+    twoSided: true,
   }));
   return { vertices: [...world.vertices, ...moved], polygons: [...world.polygons, ...polygons] };
 }

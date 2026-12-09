@@ -40,6 +40,16 @@ describe("world mesh geometry", () => {
     expect(readWorldPolygon(data)).toEqual({ corners: [1, 2, 4095], texinfo: 593, page: 3 });
   });
 
+  test("a two sided polygon has its two sided bit set", () => {
+    const data = worldPolygonBytes({ corners: [1, 2, 3], texinfo: 0, page: 0, twoSided: true });
+    expect(data.readUInt32LE(4) & 1).toBe(1);
+  });
+
+  test("a polygon not said to be two sided has its two sided bit clear", () => {
+    const data = worldPolygonBytes({ corners: [1, 2, 3], texinfo: 0, page: 0 });
+    expect(data.readUInt32LE(4) & 1).toBe(0);
+  });
+
   test("a header keeps the template's textures", () => {
     const template = headerTemplate([stringToEid("Ju89T")], Buffer.from("TEX!TEX?", "latin1"));
     const header = worldHeaderBytes(template, [10, 20, 30], 4, 5);

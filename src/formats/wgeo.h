@@ -26,7 +26,7 @@ BITFIELDS_09(
   uint32_t b_idx:12,
   uint32_t anim_period:3,
   uint32_t anim_mask:4,
-  uint32_t :1,
+  uint32_t two_sided:1, /* custom levels: drawn from behind too (unused in the original levels) */
   uint32_t c_idx:12,
   uint32_t tinf_idx:12,
   uint32_t tpag_idx:3,

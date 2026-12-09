@@ -283,6 +283,22 @@ describe.skipIf(!hasBase)("making a level from a map", () => {
     expect(texturePages(built.level).map(({ eid }) => eid)).toContain(basePage);
   });
 
+  // how many of a built level's first world mesh's polygons are marked two sided (see wgeo.h)
+  function twoSidedPolygonCount(built: ReturnType<typeof build>): number {
+    const world = firstWorld(built);
+    const polygons = world.items[1];
+    const count = readWorldHeader(world.items[0]).polygonCount;
+    return Array.from({ length: count }, (_, index) => polygons.readUInt32LE(8 * index + 4) & 1).filter((bit) => bit === 1).length;
+  }
+
+  test("the warp pad's base is drawn from both sides, as the base level winds its polygons either way", () => {
+    expect(twoSidedPolygonCount(build([object("end", [-2, 4, 0.5])]))).toBeGreaterThan(20);
+  });
+
+  test("the map's own polygons are drawn from their front only", () => {
+    expect(twoSidedPolygonCount(build())).toBe(0);
+  });
+
   test("a box goes where it is", () => {
     // blender (1, 2, 0) is the .obj's (1, 0, -2); the game draws a box half a box along +x and +z
     // from where it's kept, so it's kept that far back for its middle to be at at
