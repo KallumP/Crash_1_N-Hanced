@@ -24,13 +24,13 @@ The launcher's **Help** tab opens this guide, and the others.
 
 ### Play the new levels
 
-c1x comes with four new levels.
+c1x comes with new levels of its own, listed under **Comes with Crash 1 N-Hanced**.
 
 1. In the launcher, open the **Levels** tab.
-2. Click **Build** next to a level.
-3. Click **Play**, then choose **CUSTOM LEVEL** on the title screen (under **LOAD GAME**).
+2. Hover over a level and click **Play**. It builds the level first if it needs it, then starts the game.
+3. Choose **CUSTOM LEVEL** on the title screen (under **LOAD GAME**).
 
-The normal game is still there: choose **START** instead. To take **CUSTOM LEVEL** off the title screen, open **Settings** and set **Custom level** to **none**.
+The normal game is still there: choose **START** instead. To take **CUSTOM LEVEL** off the title screen, open **Settings** and set **Level on title screen** to **none**.
 
 ### Make your own
 
