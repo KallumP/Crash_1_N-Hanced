@@ -15,7 +15,6 @@ class RefusedError extends Error {
   }
 }
 
-// whether what a request threw says the player isn't signed in any more
 export const isSignedOutError = (error: unknown) =>
   error instanceof RefusedError && error.status === NOT_SIGNED_IN;
 
@@ -32,12 +31,11 @@ async function answer<T>(response: Response): Promise<T> {
 const post = (fetchUrl: Fetch, url: string, body: unknown = {}) =>
   fetchUrl(url, { method: "POST", body: JSON.stringify(body) });
 
-// each takes fetch, or a test's stand-in for it
 
-// whether the player's signed in, and their display name, null until they pick one
+// whether the player's signed in, and their creator name, null until they pick one
 export interface OnlineAccount {
   signedIn: boolean;
-  displayName: string | null;
+  creatorName: string | null;
 }
 
 export async function fetchAccount(fetchUrl: Fetch = fetch): Promise<OnlineAccount> {
@@ -60,18 +58,17 @@ export async function submitSignInCode(
   await answer(await post(fetchUrl, "/api/online/code", { email, code }));
 }
 
-export async function submitDisplayName(
+export async function submitCreatorName(
   name: string,
   fetchUrl: Fetch = fetch,
 ): Promise<void> {
-  await answer(await post(fetchUrl, "/api/online/display-name", { name }));
+  await answer(await post(fetchUrl, "/api/online/creator-name", { name }));
 }
 
 export async function signOut(fetchUrl: Fetch = fetch): Promise<void> {
   await answer(await post(fetchUrl, "/api/online/sign-out"));
 }
 
-// the player's level for the level source, or null if it isn't online
 export async function fetchOwnLevel(
   name: string,
   fetchUrl: Fetch = fetch,

@@ -1,8 +1,9 @@
 // the note in a downloaded level's folder of the online level and version it's from
-import { readFileSync, rmSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const LEVEL_NOTE = ".online_level.json";
+// levels.c reads the same file, and a test checks the two are the same
+export const LEVEL_NOTE = ".online_level.json";
 
 export interface LevelNote {
   levelId: number;
@@ -36,4 +37,9 @@ export function writeLevelNote(folder: string, note: LevelNote): void {
 
 export function removeLevelNote(folder: string): void {
   rmSync(join(folder, LEVEL_NOTE), { force: true });
+}
+
+// the folders in level_src/ (root) downloaded from the online level levelId
+export function foldersOfLevel(root: string, levelId: number): string[] {
+  return readdirSync(root).filter((folder) => readLevelNote(join(root, folder))?.levelId === levelId);
 }

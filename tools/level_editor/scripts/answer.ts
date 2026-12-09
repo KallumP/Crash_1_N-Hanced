@@ -3,8 +3,8 @@
 
 export type Answer<T> = T | Problem;
 // signedOut when the level server refused the player's sign-in; status, the http status of
-// a request that was refused
-export type Problem = { problem: string; signedOut?: true; status?: number };
+// a request that was refused, and code, the level server's error code for it
+export type Problem = { problem: string; signedOut?: true; status?: number; code?: string };
 
 export const isProblem = <T>(answer: Answer<T>): answer is Problem =>
   typeof answer === "object" && answer !== null && "problem" in answer;

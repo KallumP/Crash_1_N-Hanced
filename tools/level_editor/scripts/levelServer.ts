@@ -1,22 +1,17 @@
-// the shared levels in c1x's Supabase project (supabase/migrations/): a row in
-// levels for each, listed with its author's display name in online_levels, and
-// its picture and each version's zip in the levels bucket
+// the shared levels in c1x's Supabase project (see supabase/README.md)
 import { isProblem, type Answer } from "./answer";
 import type { Fetch } from "./fetch";
-import { askSupabase, postJson, SUPABASE } from "./supabase";
+import { NAME_LENGTH_PROBLEM } from "../src/signIn";
+import { askSupabase, jsonRequest, SUPABASE, UPLOAD_TIMEOUT_MS, type SignIn } from "./supabase";
 
-// who the player is signed in as: a SignIn is one
-export interface Account {
-  token: string;
-  userId: string;
-}
+export type Account = Pick<SignIn, "token" | "userId">;
 
-const NAME_TAKEN = "Someone already has that name: pick another.";
-const NAME_LENGTH = "A name is 2 to 32 characters long.";
-const CONFLICT = 409;
-const BAD_REQUEST = 400;
+const NAME_TAKEN_PROBLEM = "Someone already has that name: pick another.";
+// postgres's codes for a value its unique index already has, and one its check refuses
+const UNIQUE_VIOLATION = "23505";
+const CHECK_VIOLATION = "23514";
 
-export async function displayName(
+export async function creatorName(
   account: Account,
   fetchUrl: Fetch = fetch,
 ): Promise<Answer<string | null>> {
@@ -28,24 +23,21 @@ export async function displayName(
   return profiles[0]?.name ?? null;
 }
 
-// the name taken (a unique name) or too short or long (a check) is refused as a
-// conflict or a bad request
-export async function setDisplayName(
+export async function setCreatorName(
   account: Account,
   name: string,
   fetchUrl: Fetch = fetch,
 ): Promise<Answer<object>> {
-  const request = postJson({ id: account.userId, name });
-  const headers = { ...request.headers, Prefer: "resolution=merge-duplicates" };
-  const set = await askSupabase(fetchUrl, "/rest/v1/profiles", { ...request, headers }, account.token);
+  const request = jsonRequest({ id: account.userId, name }, "POST", { Prefer: "resolution=merge-duplicates" });
+  const set = await askSupabase(fetchUrl, "/rest/v1/profiles", request, account.token);
   if (!isProblem(set)) {
     return {};
   }
-  if (set.status === CONFLICT) {
-    return { ...set, problem: NAME_TAKEN };
+  if (set.code === UNIQUE_VIOLATION) {
+    return { ...set, problem: NAME_TAKEN_PROBLEM };
   }
-  if (set.status === BAD_REQUEST) {
-    return { ...set, problem: NAME_LENGTH };
+  if (set.code === CHECK_VIOLATION) {
+    return { ...set, problem: NAME_LENGTH_PROBLEM };
   }
   return set;
 }
@@ -64,7 +56,11 @@ export interface NewLevel {
 
 const OWN_LEVEL_COLUMNS = "id,folder,version";
 
-// puts a version's zip in the levels bucket, replacing one that's there (a retried upload)
+const zipPath = (owner: string, folder: string, version: number) => `${owner}/${folder}/${version}.zip`;
+
+// a level's row is added before its first zip, which can fail to upload
+export const isUploaded = (level: OwnLevel) => level.version > 0;
+
 async function uploadZip(
   account: Account,
   { folder }: OwnLevel,
@@ -72,13 +68,14 @@ async function uploadZip(
   zip: Uint8Array,
   fetchUrl: Fetch,
 ): Promise<Answer<object>> {
-  const path = `${account.userId}/${folder}/${version}.zip`;
+  const path = zipPath(account.userId, folder, version);
   const request = {
     method: "POST",
     headers: { "Content-Type": "application/zip", "x-upsert": "true" },
     body: zip,
   };
-  return askSupabase(fetchUrl, `/storage/v1/object/levels/${path}`, request, account.token);
+  const url = `/storage/v1/object/levels/${path}`;
+  return askSupabase(fetchUrl, url, request, account.token, UPLOAD_TIMEOUT_MS);
 }
 
 export async function findOwnLevel(
@@ -86,7 +83,8 @@ export async function findOwnLevel(
   folder: string,
   fetchUrl: Fetch = fetch,
 ): Promise<Answer<OwnLevel | null>> {
-  const query = `select=${OWN_LEVEL_COLUMNS}&owner=eq.${account.userId}&folder=eq.${folder}`;
+  const owned = `owner=eq.${account.userId}&folder=eq.${encodeURIComponent(folder)}`;
+  const query = `select=${OWN_LEVEL_COLUMNS}&${owned}`;
   const levels = await askSupabase<OwnLevel[]>(fetchUrl, `/rest/v1/levels?${query}`, {}, account.token);
   if (isProblem(levels)) {
     return levels;
@@ -94,16 +92,14 @@ export async function findOwnLevel(
   return levels[0] ?? null;
 }
 
-// its row; it's listed once addLevelVersion adds its first zip
 export async function addLevel(
   account: Account,
   { name, folder }: NewLevel,
   fetchUrl: Fetch = fetch,
 ): Promise<Answer<OwnLevel>> {
-  const request = postJson({ folder, name });
-  const headers = { ...request.headers, Prefer: "return=representation" };
+  const request = jsonRequest({ folder, name }, "POST", { Prefer: "return=representation" });
   const path = `/rest/v1/levels?select=${OWN_LEVEL_COLUMNS}`;
-  const added = await askSupabase<OwnLevel[]>(fetchUrl, path, { ...request, headers }, account.token);
+  const added = await askSupabase<OwnLevel[]>(fetchUrl, path, request, account.token);
   if (isProblem(added)) {
     return added;
   }
@@ -114,6 +110,7 @@ export async function addLevel(
 export async function addLevelVersion(
   account: Account,
   level: OwnLevel,
+  title: string,
   zip: Uint8Array,
   fetchUrl: Fetch = fetch,
 ): Promise<Answer<OwnLevel>> {
@@ -122,11 +119,7 @@ export async function addLevelVersion(
   if (isProblem(uploaded)) {
     return uploaded;
   }
-  const request = {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ version, updated_at: new Date().toISOString() }),
-  };
+  const request = jsonRequest({ name: title, version }, "PATCH");
   const raised = await askSupabase(fetchUrl, `/rest/v1/levels?id=eq.${level.id}`, request, account.token);
   if (isProblem(raised)) {
     return raised;
@@ -134,27 +127,26 @@ export async function addLevelVersion(
   return { ...level, version };
 }
 
-// a level players can download
 export interface OnlineLevel {
   id: number;
   name: string;
-  author: string;   // its uploader's display name
+  author: string;   // its uploader's creator name
   version: number;
   zipUrl: string;   // its newest version's zip
 }
 
 type OnlineLevelRow = Omit<OnlineLevel, "zipUrl"> & { owner: string; folder: string };
 
-// online_levels.h has the same numbers, TOP_LEVELS for the launcher to say and
-// ONLINE_LEVELS_MAX for as many as it keeps, and a test checks they're the same
+// online_levels.h has the same numbers: TOP_LEVELS, and ONLINE_LEVELS_MAX for
+// NAME_SEARCH_MAX, as many as the launcher keeps
 export const TOP_LEVELS = 10;
-export const LEVELS_WITH_NAME = 100;
+export const NAME_SEARCH_MAX = 100;
 export const PAGE_MAX = 100; // the most ids asked for in one request
 
 const LISTED = "/rest/v1/online_levels?select=id,name,author,owner,folder,version";
 
 function onlineLevelOf({ id, name, author, version, owner, folder }: OnlineLevelRow): OnlineLevel {
-  const zipUrl = `${SUPABASE.url}/storage/v1/object/public/levels/${owner}/${folder}/${version}.zip`;
+  const zipUrl = `${SUPABASE.url}/storage/v1/object/public/levels/${zipPath(owner, folder, version)}`;
   return { id, name, author, version, zipUrl };
 }
 
@@ -166,15 +158,17 @@ async function levelsWhere(query: string, fetchUrl: Fetch): Promise<Answer<Onlin
   return rows.map(onlineLevelOf);
 }
 
+// like's wildcards, and its escape, matched as themselves
+const likeText = (text: string) => text.replace(/[\\%_]/g, (wildcard) => `\\${wildcard}`);
+
 function levelListQuery(name: string): string {
   const sort = "order=downloads.desc";
   if (!name) {
     return `${sort}&limit=${TOP_LEVELS}`;
   }
-  return `${sort}&limit=${LEVELS_WITH_NAME}&name=ilike.*${encodeURIComponent(name)}*`;
+  return `${sort}&limit=${NAME_SEARCH_MAX}&name=ilike.*${encodeURIComponent(likeText(name))}*`;
 }
 
-// the most downloaded levels, or those with name in theirs
 export async function listOnlineLevels(
   name: string,
   fetchUrl: Fetch = fetch,
@@ -182,7 +176,6 @@ export async function listOnlineLevels(
   return levelsWhere(levelListQuery(name), fetchUrl);
 }
 
-// the levels online among those with ids, a page of ids at a time
 export async function listOnlineLevelsById(
   ids: number[],
   fetchUrl: Fetch = fetch,
@@ -214,7 +207,7 @@ export async function countDownload(
   id: number,
   fetchUrl: Fetch = fetch,
 ): Promise<Answer<object>> {
-  const counted = await askSupabase(fetchUrl, "/rest/v1/rpc/count_download", postJson({ level_id: id }));
+  const counted = await askSupabase(fetchUrl, "/rest/v1/rpc/count_download", jsonRequest({ level_id: id }));
   if (isProblem(counted)) {
     return counted;
   }

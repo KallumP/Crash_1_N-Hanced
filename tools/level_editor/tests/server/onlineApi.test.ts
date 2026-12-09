@@ -10,9 +10,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { onlineApi, type OnlineCalls } from "../../server/onlineApi";
-import type { LevelDetails } from "../../scripts/levelUpload";
 import type { Account, OwnLevel } from "../../scripts/levelServer";
 import type { SignIn } from "../../scripts/supabase";
+import type { Problem } from "../../scripts/answer";
 
 let repo: string;
 
@@ -24,18 +24,19 @@ beforeEach(() => {
 });
 afterEach(() => { rmSync(repo, { recursive: true, force: true }); });
 
-const NOW = 1700000000; // seconds since 1970
+const NOW = 1700000000;
 const SIGN_IN: SignIn = { token: "token", refreshToken: "refresh", expires: NOW + 3600, userId: "user-1" };
 const NEW_SIGN_IN: SignIn = { ...SIGN_IN, token: "new token", refreshToken: "new refresh" };
 const ONLINE: OwnLevel = { id: 7, folder: "1_tide_ruins", version: 2 };
+const JWT_EXPIRED: Problem = { problem: "JWT expired", signedOut: true };
 const signInPath = () => join(repo, "online_sign_in.json");
 const signIn = (expires = SIGN_IN.expires) =>
   writeFileSync(signInPath(), JSON.stringify({ ...SIGN_IN, expires }));
 
-// stand-ins for the level server, answering as given, and what they were sent
+// stand-ins for the level server, answering as given (each call refused if it's in
+// refused), and what they were sent
 type StandInAnswers = Partial<{
-  problem: string;
-  signedOut: true;
+  refused: Partial<Record<keyof OnlineCalls, Problem>>;
   own: OwnLevel | null;
   name: string | null;
 }>;
@@ -46,36 +47,31 @@ function standInCalls(answers: StandInAnswers = {}) {
     codes: [] as { email: string; code: string }[],
     names: [] as { account: Account; name: string }[],
     refreshed: [] as string[],
-    uploads: [] as { account: Account; name: string; details: LevelDetails }[],
+    uploads: [] as { account: Account; name: string; title: string }[],
   };
-  const answer = <T>(value: T) => {
-    if (answers.problem) {
-      return { problem: answers.problem, signedOut: answers.signedOut };
-    }
-    return value;
-  };
+  const answer = <T>(call: keyof OnlineCalls, value: T) => answers.refused?.[call] ?? value;
   const calls: OnlineCalls = {
     emailSignInCode: async (email) => {
       sent.emails.push(email);
-      return answer({});
+      return answer("emailSignInCode", {});
     },
     signInWithCode: async (email, code) => {
       sent.codes.push({ email, code });
-      return answer(NEW_SIGN_IN);
+      return answer("signInWithCode", NEW_SIGN_IN);
     },
     refreshSignIn: async (refreshToken) => {
       sent.refreshed.push(refreshToken);
-      return answer(NEW_SIGN_IN);
+      return answer("refreshSignIn", NEW_SIGN_IN);
     },
-    displayName: async () => answer(answers.name === undefined ? "crash" : answers.name),
-    setDisplayName: async (account, name) => {
+    creatorName: async () => answer("creatorName", answers.name === undefined ? "crash" : answers.name),
+    setCreatorName: async (account, name) => {
       sent.names.push({ account, name });
-      return answer({});
+      return answer("setCreatorName", {});
     },
-    findOwnLevel: async () => answer(answers.own ?? null),
-    uploadLevel: async (account, _root, name, details) => {
-      sent.uploads.push({ account, name, details });
-      return answer({ level: ONLINE, isNew: true });
+    findOwnLevel: async () => answer("findOwnLevel", answers.own ?? null),
+    uploadLevel: async (account, _root, name, title) => {
+      sent.uploads.push({ account, name, title });
+      return answer("uploadLevel", { level: ONLINE, isNew: true });
     },
     now: () => NOW,
   };
@@ -97,24 +93,24 @@ describe("the editor's account on the level server", () => {
   test("isn't signed in without a sign-in", async () => {
     expect(json((await request("GET", "/account")).body)).toEqual({
       signedIn: false,
-      displayName: null,
+      creatorName: null,
     });
   });
 
-  test("is signed in with a sign-in, with the player's display name", async () => {
+  test("is signed in with a sign-in, with the player's creator name", async () => {
     signIn();
     expect(json((await request("GET", "/account")).body)).toEqual({
       signedIn: true,
-      displayName: "crash",
+      creatorName: "crash",
     });
   });
 
-  test("has no display name before the player picks one", async () => {
+  test("has no creator name before the player picks one", async () => {
     signIn();
     const { calls } = standInCalls({ name: null });
     expect(json((await request("GET", "/account", {}, calls)).body)).toEqual({
       signedIn: true,
-      displayName: null,
+      creatorName: null,
     });
   });
 
@@ -123,15 +119,22 @@ describe("the editor's account on the level server", () => {
     const { calls, sent } = standInCalls();
     await request("GET", "/account", {}, calls);
     expect(sent.refreshed).toEqual(["refresh"]);
+  });
+
+  test("keeps the refreshed sign-in", async () => {
+    signIn(NOW);
+    await request("GET", "/account");
     expect(json(readFileSync(signInPath()))).toEqual(NEW_SIGN_IN);
   });
 
   test("isn't signed in once the refresh is refused", async () => {
     signIn(NOW);
-    const { calls } = standInCalls({ problem: "Invalid Refresh Token", signedOut: true });
+    const { calls } = standInCalls({
+      refused: { refreshSignIn: { problem: "Invalid Refresh Token", signedOut: true } },
+    });
     expect(json((await request("GET", "/account", {}, calls)).body)).toEqual({
       signedIn: false,
-      displayName: null,
+      creatorName: null,
     });
   });
 
@@ -155,16 +158,16 @@ describe("the editor's account on the level server", () => {
     expect(json(readFileSync(signInPath()))).toEqual(NEW_SIGN_IN);
   });
 
-  test("POST /display-name sets the player's display name, signed in", async () => {
+  test("POST /creator-name sets the player's creator name, signed in", async () => {
     signIn();
     const { calls, sent } = standInCalls();
-    const response = await request("POST", "/display-name", { name: "crash" }, calls);
-    expect(json(response.body)).toEqual({ displayName: "crash" });
+    const response = await request("POST", "/creator-name", { name: "crash" }, calls);
+    expect(json(response.body)).toEqual({ creatorName: "crash" });
     expect(sent.names).toEqual([{ account: SIGN_IN, name: "crash" }]);
   });
 
-  test("POST /display-name needs the player signed in", async () => {
-    expect((await request("POST", "/display-name", { name: "crash" })).status).toBe(401);
+  test("POST /creator-name needs the player signed in", async () => {
+    expect((await request("POST", "/creator-name", { name: "crash" })).status).toBe(401);
   });
 
   test("POST /sign-out forgets the sign-in", async () => {
@@ -174,7 +177,9 @@ describe("the editor's account on the level server", () => {
   });
 
   test("the level server's refusal of the code is a 400 saying why", async () => {
-    const { calls } = standInCalls({ problem: "Token has expired or is invalid" });
+    const { calls } = standInCalls({
+      refused: { signInWithCode: { problem: "Token has expired or is invalid" } },
+    });
     const response = await request("POST", "/code", { email: "me@example.com", code: "000000" }, calls);
     expect([response.status, response.body.toString()]).toEqual([
       400,
@@ -214,6 +219,14 @@ describe("a level online", () => {
     });
   });
 
+  test("GET /levels/<name> is none when its first upload didn't finish", async () => {
+    signIn();
+    const { calls } = standInCalls({ own: { ...ONLINE, version: 0 } });
+    expect(json((await request("GET", "/levels/1_tide_ruins", {}, calls)).body)).toEqual({
+      online: null,
+    });
+  });
+
   test("POST /levels/<name>/upload uploads it as the player, titled by its folder's name", async () => {
     signIn();
     const { calls, sent } = standInCalls();
@@ -221,7 +234,7 @@ describe("a level online", () => {
     expect(sent.uploads).toEqual([{
       account: SIGN_IN,
       name: "1_tide_ruins",
-      details: { name: "Tide Ruins" },
+      title: "Tide Ruins",
     }]);
   });
 
@@ -230,7 +243,7 @@ describe("a level online", () => {
     writeFileSync(join(repo, "level_src", "1_tide_ruins", "level.cfg"), "title = Sunken Steps\n");
     const { calls, sent } = standInCalls();
     await request("POST", "/levels/1_tide_ruins/upload", {}, calls);
-    expect(sent.uploads[0].details.name).toBe("Sunken Steps");
+    expect(sent.uploads[0].title).toBe("Sunken Steps");
   });
 
   test("POST /levels/<name>/upload is the uploaded level", async () => {
@@ -246,14 +259,14 @@ describe("a level online", () => {
 
   test("GET /levels/<name> is the level server's refusal, a 400 saying why", async () => {
     signIn();
-    const { calls } = standInCalls({ problem: "Too many requests." });
+    const { calls } = standInCalls({ refused: { findOwnLevel: { problem: "Too many requests." } } });
     const response = await request("GET", "/levels/1_tide_ruins", {}, calls);
     expect([response.status, response.body.toString()]).toEqual([400, "Too many requests."]);
   });
 
   test("the level server refusing the player's token signs them out, forgetting it", async () => {
     signIn();
-    const { calls } = standInCalls({ problem: "JWT expired", signedOut: true });
+    const { calls } = standInCalls({ refused: { uploadLevel: JWT_EXPIRED } });
     const response = await request("POST", "/levels/1_tide_ruins/upload", {}, calls);
     expect([response.status, response.body.toString()]).toEqual([401, "Sign in first."]);
     expect(existsSync(signInPath())).toBe(false);
@@ -262,5 +275,72 @@ describe("a level online", () => {
   test("a level that isn't in level_src is not found", async () => {
     signIn();
     expect((await request("GET", "/levels/nope")).status).toBe(404);
+  });
+});
+
+describe("a request the api can't read", () => {
+  test.each([
+    ["/email", {}],
+    ["/code", { email: "crash@example.com" }],
+    ["/creator-name", {}],
+  ])("POST %s without the field it needs is refused", async (path, body) => {
+    signIn();
+    expect((await request("POST", path, body)).status).toBe(400);
+  });
+
+  test("POST /creator-name without a name sets none", async () => {
+    signIn();
+    const { calls, sent } = standInCalls();
+    await request("POST", "/creator-name", {}, calls);
+    expect(sent.names).toEqual([]);
+  });
+
+  test("a path that isn't url encoding is refused", async () => {
+    expect((await request("GET", "/levels/%")).status).toBe(400);
+  });
+});
+
+describe("a refused or unreachable sign-in", () => {
+  test("GET /account isn't signed in once the player's token is refused", async () => {
+    signIn();
+    const { calls } = standInCalls({ refused: { creatorName: JWT_EXPIRED } });
+    expect(json((await request("GET", "/account", {}, calls)).body)).toMatchObject({ signedIn: false });
+  });
+
+  test("GET /account forgets a token that's refused", async () => {
+    signIn();
+    const { calls } = standInCalls({ refused: { creatorName: JWT_EXPIRED } });
+    await request("GET", "/account", {}, calls);
+    expect(existsSync(signInPath())).toBe(false);
+  });
+
+  test("GET /account is a 400 when a refresh can't reach the level server", async () => {
+    signIn(NOW);
+    const offline = { problem: "the level server couldn't be reached (offline)" };
+    const { calls } = standInCalls({ refused: { refreshSignIn: offline } });
+    expect((await request("GET", "/account", {}, calls)).status).toBe(400);
+  });
+
+  test("POST /creator-name forgets a token that's refused, answering 401", async () => {
+    signIn();
+    const { calls } = standInCalls({ refused: { setCreatorName: JWT_EXPIRED } });
+    expect((await request("POST", "/creator-name", { name: "crash" }, calls)).status).toBe(401);
+    expect(existsSync(signInPath())).toBe(false);
+  });
+
+  test("GET /levels/<name> forgets a token that's refused, answering 401", async () => {
+    signIn();
+    const { calls } = standInCalls({ refused: { findOwnLevel: JWT_EXPIRED } });
+    expect((await request("GET", "/levels/1_tide_ruins", {}, calls)).status).toBe(401);
+    expect(existsSync(signInPath())).toBe(false);
+  });
+});
+
+describe("a creator name sent with spaces around it", () => {
+  test("is set without them", async () => {
+    signIn();
+    const { calls, sent } = standInCalls();
+    await request("POST", "/creator-name", { name: " crash " }, calls);
+    expect(sent.names.map(({ name }) => name)).toEqual(["crash"]);
   });
 });

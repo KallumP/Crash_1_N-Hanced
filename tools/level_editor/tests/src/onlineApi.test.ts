@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import {
   fetchOwnLevel,
   isSignedOutError,
-  submitDisplayName,
+  submitCreatorName,
   submitSignInCode,
   uploadLevel,
 } from "../../src/onlineApi";
@@ -44,7 +44,6 @@ describe("a request the editor server refuses", () => {
   });
 });
 
-// a stand-in for fetch answering every request with answer, and the requests it was sent
 function serverAnswerWith(answer: unknown) {
   const requests: { url: string; init?: RequestInit }[] = [];
   const fetchUrl = async (url: string, init?: RequestInit) => {
@@ -65,10 +64,10 @@ describe("signing in through the editor server", () => {
     });
   });
 
-  test("sends the display name the player picked", async () => {
-    const { fetchUrl, requests } = serverAnswerWith({ displayName: "crash" });
-    await submitDisplayName("crash", fetchUrl);
-    expect(requests[0].url).toBe("/api/online/display-name");
+  test("sends the creator name the player picked", async () => {
+    const { fetchUrl, requests } = serverAnswerWith({ creatorName: "crash" });
+    await submitCreatorName("crash", fetchUrl);
+    expect(requests[0].url).toBe("/api/online/creator-name");
     expect(JSON.parse(String(requests[0].init?.body))).toEqual({ name: "crash" });
   });
 });

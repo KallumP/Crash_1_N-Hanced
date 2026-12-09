@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { unzipSync } from "fflate";
 import { uploadLevel, type UploadCalls } from "../../scripts/levelUpload";
 import type { Account, NewLevel, OwnLevel } from "../../scripts/levelServer";
 
@@ -15,7 +16,7 @@ beforeEach(() => {
 afterEach(() => { rmSync(root, { recursive: true, force: true }); });
 
 const ACCOUNT: Account = { token: "token", userId: "user-1" };
-const DETAILS = { name: "My Level" };
+const TITLE = "My Level";
 const ONLINE: OwnLevel = { id: 7, folder: "my_level", version: 2 };
 const NEW_LEVEL: OwnLevel = { id: 8, folder: "my_level", version: 0 };
 const versionAfter = (level: OwnLevel) => ({ ...level, version: level.version + 1 });
@@ -27,7 +28,7 @@ type Refusals = Partial<Record<keyof UploadCalls, { problem: string }>>;
 function standInServer(own: OwnLevel | null, answers: Refusals = {}) {
   const sent = {
     newLevels: [] as NewLevel[],
-    versions: [] as { level: OwnLevel; zip: Uint8Array }[],
+    versions: [] as { level: OwnLevel; title: string; zip: Uint8Array }[],
     accounts: [] as Account[],
   };
   const server: UploadCalls = {
@@ -40,9 +41,9 @@ function standInServer(own: OwnLevel | null, answers: Refusals = {}) {
       sent.newLevels.push(level);
       return answers.addLevel ?? NEW_LEVEL;
     },
-    addLevelVersion: async (account, level, zip) => {
+    addLevelVersion: async (account, level, title, zip) => {
       sent.accounts.push(account);
-      sent.versions.push({ level, zip });
+      sent.versions.push({ level, title, zip });
       return answers.addLevelVersion ?? versionAfter(level);
     },
   };
@@ -52,19 +53,25 @@ function standInServer(own: OwnLevel | null, answers: Refusals = {}) {
 describe("uploading a level that isn't online yet", () => {
   test("adds it as a new level, with its name and folder name", async () => {
     const { server, sent } = standInServer(null);
-    await uploadLevel(ACCOUNT, root, "my_level", DETAILS, server);
-    expect(sent.newLevels).toMatchObject([{ ...DETAILS, folder: "my_level" }]);
+    await uploadLevel(ACCOUNT, root, "my_level", TITLE, server);
+    expect(sent.newLevels).toEqual([{ name: TITLE, folder: "my_level" }]);
   });
 
   test("adds its zip as the new level's first version", async () => {
     const { server, sent } = standInServer(null);
-    await uploadLevel(ACCOUNT, root, "my_level", DETAILS, server);
+    await uploadLevel(ACCOUNT, root, "my_level", TITLE, server);
     expect(sent.versions.map((version) => version.level)).toEqual([NEW_LEVEL]);
+  });
+
+  test("sends the level's folder as its zip", async () => {
+    const { server, sent } = standInServer(null);
+    await uploadLevel(ACCOUNT, root, "my_level", TITLE, server);
+    expect(Object.keys(unzipSync(sent.versions[0].zip))).toEqual(["my_level/my_level.obj"]);
   });
 
   test("is the new level at its first version, said to be new", async () => {
     const { server } = standInServer(null);
-    expect(await uploadLevel(ACCOUNT, root, "my_level", DETAILS, server)).toEqual({
+    expect(await uploadLevel(ACCOUNT, root, "my_level", TITLE, server)).toEqual({
       level: versionAfter(NEW_LEVEL),
       isNew: true,
     });
@@ -72,27 +79,50 @@ describe("uploading a level that isn't online yet", () => {
 
   test("signs each call in as the player", async () => {
     const { server, sent } = standInServer(null);
-    await uploadLevel(ACCOUNT, root, "my_level", DETAILS, server);
+    await uploadLevel(ACCOUNT, root, "my_level", TITLE, server);
     expect(sent.accounts).toEqual([ACCOUNT, ACCOUNT, ACCOUNT]);
+  });
+});
+
+describe("uploading a level whose first upload didn't finish", () => {
+  const UNFINISHED: OwnLevel = { ...NEW_LEVEL, version: 0 };
+
+  test("adds its zip to the level it has", async () => {
+    const { server, sent } = standInServer(UNFINISHED);
+    await uploadLevel(ACCOUNT, root, "my_level", TITLE, server);
+    expect(sent.newLevels).toEqual([]);
+  });
+
+  test("is said to be new", async () => {
+    const { server } = standInServer(UNFINISHED);
+    expect(await uploadLevel(ACCOUNT, root, "my_level", TITLE, server)).toMatchObject({
+      isNew: true,
+    });
   });
 });
 
 describe("uploading a level that's already online", () => {
   test("adds no new level", async () => {
     const { server, sent } = standInServer(ONLINE);
-    await uploadLevel(ACCOUNT, root, "my_level", DETAILS, server);
+    await uploadLevel(ACCOUNT, root, "my_level", TITLE, server);
     expect(sent.newLevels).toEqual([]);
   });
 
   test("adds its zip as the next version of the level it has", async () => {
     const { server, sent } = standInServer(ONLINE);
-    await uploadLevel(ACCOUNT, root, "my_level", DETAILS, server);
+    await uploadLevel(ACCOUNT, root, "my_level", TITLE, server);
     expect(sent.versions.map((version) => version.level)).toEqual([ONLINE]);
+  });
+
+  test("sends its title with its next version", async () => {
+    const { server, sent } = standInServer(ONLINE);
+    await uploadLevel(ACCOUNT, root, "my_level", TITLE, server);
+    expect(sent.versions.map((version) => version.title)).toEqual(["My Level"]);
   });
 
   test("is the level at its next version, not said to be new", async () => {
     const { server } = standInServer(ONLINE);
-    expect(await uploadLevel(ACCOUNT, root, "my_level", DETAILS, server)).toEqual({
+    expect(await uploadLevel(ACCOUNT, root, "my_level", TITLE, server)).toEqual({
       level: versionAfter(ONLINE),
       isNew: false,
     });
@@ -107,7 +137,7 @@ describe("uploading a level whose folder the game can't boot", () => {
 
   test("says to rename its folder", async () => {
     const { server } = standInServer(null);
-    expect(await uploadLevel(ACCOUNT, root, "my level", DETAILS, server)).toEqual({
+    expect(await uploadLevel(ACCOUNT, root, "my level", TITLE, server)).toEqual({
       problem: "Rename the level's folder, my level, to only letters, digits, _ and - "
         + "first: otherwise players can't download it.",
     });
@@ -115,7 +145,7 @@ describe("uploading a level whose folder the game can't boot", () => {
 
   test("asks the level server nothing", async () => {
     const { server, sent } = standInServer(null);
-    await uploadLevel(ACCOUNT, root, "my level", DETAILS, server);
+    await uploadLevel(ACCOUNT, root, "my level", TITLE, server);
     expect(sent.accounts).toEqual([]);
   });
 });
@@ -127,14 +157,14 @@ describe("uploading a level that comes with c1x", () => {
 
   test("says it can't be uploaded", async () => {
     const { server } = standInServer(null);
-    expect(await uploadLevel(ACCOUNT, root, "my_level", DETAILS, server)).toEqual({
+    expect(await uploadLevel(ACCOUNT, root, "my_level", TITLE, server)).toEqual({
       problem: "This level comes with c1x, so it can't be uploaded.",
     });
   });
 
   test("asks the level server nothing", async () => {
     const { server, sent } = standInServer(null);
-    await uploadLevel(ACCOUNT, root, "my_level", DETAILS, server);
+    await uploadLevel(ACCOUNT, root, "my_level", TITLE, server);
     expect(sent.accounts).toEqual([]);
   });
 });
@@ -145,7 +175,7 @@ describe("uploading a level the level server refuses", () => {
       null,
       { findOwnLevel: { problem: "expired" } },
     );
-    expect(await uploadLevel(ACCOUNT, root, "my_level", DETAILS, server)).toEqual({
+    expect(await uploadLevel(ACCOUNT, root, "my_level", TITLE, server)).toEqual({
       problem: "expired",
     });
     expect(sent.versions).toEqual([]);
@@ -156,7 +186,7 @@ describe("uploading a level the level server refuses", () => {
       null,
       { addLevel: { problem: "duplicate key value" } },
     );
-    expect(await uploadLevel(ACCOUNT, root, "my_level", DETAILS, server)).toEqual({
+    expect(await uploadLevel(ACCOUNT, root, "my_level", TITLE, server)).toEqual({
       problem: "duplicate key value",
     });
     expect(sent.versions).toEqual([]);
@@ -164,7 +194,7 @@ describe("uploading a level the level server refuses", () => {
 
   test("is why the server didn't add its version", async () => {
     const { server } = standInServer(ONLINE, { addLevelVersion: { problem: "zip too big" } });
-    expect(await uploadLevel(ACCOUNT, root, "my_level", DETAILS, server)).toEqual({
+    expect(await uploadLevel(ACCOUNT, root, "my_level", TITLE, server)).toEqual({
       problem: "zip too big",
     });
   });
@@ -178,13 +208,13 @@ describe("uploading a downloaded level", () => {
 
   test("makes it the player's own: its download note goes", async () => {
     const { server } = standInServer(null);
-    await uploadLevel(ACCOUNT, root, "my_level", DETAILS, server);
+    await uploadLevel(ACCOUNT, root, "my_level", TITLE, server);
     expect(existsSync(join(root, NOTE))).toBe(false);
   });
 
   test("keeps its download note when the server refuses it", async () => {
     const { server } = standInServer(null, { addLevelVersion: { problem: "zip too big" } });
-    await uploadLevel(ACCOUNT, root, "my_level", DETAILS, server);
+    await uploadLevel(ACCOUNT, root, "my_level", TITLE, server);
     expect(existsSync(join(root, NOTE))).toBe(true);
   });
 });

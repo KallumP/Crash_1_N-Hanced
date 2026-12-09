@@ -1,5 +1,6 @@
-// sharing the open level online: signing in, picking a display name the first
+// sharing the open level online: signing in, picking a creator name the first
 // time, whether it's online already, and uploading it
+import { useState } from "react";
 import type { LevelInfo } from "../api";
 import { useLevelUpload } from "../hooks/useLevelUpload";
 import { useOnlineAccount } from "../hooks/useOnlineAccount";
@@ -9,7 +10,8 @@ import {
   uploadButtonText,
   uploadedText,
 } from "../levelSharing";
-import { codeSentText } from "../signIn";
+import { codeSentText, NAME_LENGTH } from "../signIn";
+import RenameDialog from "./RenameDialog";
 import "./ShareDialog.css";
 
 const INCLUDED_LEVEL_TEXT = "This level comes with c1x, so it can't be shared.";
@@ -22,8 +24,9 @@ export default function ShareDialog({ level, title, save, onClose }: {
   onClose: () => void;
 }) {
   const account = useOnlineAccount();
-  const hasName = account.signedIn && account.displayName !== null;
-  const levelUpload = useLevelUpload(level, hasName, save, account.returnToSignIn);
+  const canUpload = account.signedIn === true && account.creatorName !== null;
+  const levelUpload = useLevelUpload(level, canUpload, save, account.returnToSignIn);
+  const [isRenaming, setIsRenaming] = useState(false);
 
   const renderEmailStep = () => (
     <form onSubmit={(event) => { event.preventDefault(); account.sendEmail(); }}>
@@ -41,7 +44,7 @@ export default function ShareDialog({ level, title, save, onClose }: {
 
   const renderCodeStep = () => (
     <form onSubmit={(event) => { event.preventDefault(); account.sendCode(); }}>
-      <p>{codeSentText(account.email.trim(), account.isNewCode)}</p>
+      <p>{codeSentText(account.email.trim(), account.codeResent)}</p>
       <input
         placeholder="Code"
         value={account.code}
@@ -59,16 +62,16 @@ export default function ShareDialog({ level, title, save, onClose }: {
   );
 
   const renderNameStep = () => (
-    <form onSubmit={(event) => { event.preventDefault(); account.sendDisplayName(); }}>
+    <form onSubmit={(event) => { event.preventDefault(); account.sendCreatorName(); }}>
       <p>
         Pick your creator name. It's your name, not the level's: players see it as
-        the author of every level you share. You only pick it once.
+        the author of every level you share. You can change it later from Share.
       </p>
       <input
         placeholder="Your creator name"
-        maxLength={32}
-        value={account.name}
-        onChange={(event) => account.setName(event.target.value)}
+        maxLength={NAME_LENGTH.max}
+        value={account.typedName}
+        onChange={(event) => account.setTypedName(event.target.value)}
         autoFocus
       />
       <button type="submit" disabled={account.isBusy}>Save creator name</button>
@@ -118,7 +121,8 @@ export default function ShareDialog({ level, title, save, onClose }: {
   // that the player's signed in, under the title, with a way out
   const renderAccountLine = () => (
     <div className="share-account">
-      <span>Signed in as {account.displayName}</span>
+      <span>Signed in as {account.creatorName}</span>
+      <button disabled={account.isBusy} onClick={() => setIsRenaming(true)}>Change name</button>
       <button disabled={account.isBusy} onClick={account.signOut}>Sign out</button>
     </div>
   );
@@ -142,7 +146,7 @@ export default function ShareDialog({ level, title, save, onClose }: {
     if (!account.signedIn) {
       return renderSignIn();
     }
-    if (account.displayName === null) {
+    if (account.creatorName === null) {
       return renderNameStep();
     }
     return renderSignedIn();
@@ -151,7 +155,7 @@ export default function ShareDialog({ level, title, save, onClose }: {
   const renderShareFooter = () => (
     <footer className="share-footer">
       <button onClick={onClose}>Close</button>
-      {hasName && !level.included && renderUploadButton()}
+      {canUpload && !level.included && renderUploadButton()}
     </footer>
   );
 
@@ -168,6 +172,13 @@ export default function ShareDialog({ level, title, save, onClose }: {
         {account.problem && <p className="error">{account.problem}</p>}
         {renderShareFooter()}
       </section>
+      {isRenaming && account.creatorName !== null && (
+        <RenameDialog
+          currentName={account.creatorName}
+          onRenamed={(name) => { account.renamed(name); setIsRenaming(false); }}
+          onClose={() => setIsRenaming(false)}
+        />
+      )}
     </div>
   );
 }

@@ -120,10 +120,13 @@ Levels are shared online through c1x, each as a zip of its folder of up to 50 MB
 
 1. Open the level.
 2. Click **Share** in the top left corner.
-3. Sign in with your email: you're emailed a code to sign in with. Once you're in, pick your creator name: the author name shown on every level you share.
-4. Click **Upload**.
+3. Sign in with your email: you're emailed a code to sign in with.
+4. The first time, pick your creator name: the author name shown on every level you share.
+5. Click **Upload**.
 
-Once it's up, **Update level** in **Share** uploads your changes.
+Once it's up, **Update level** in **Share** uploads your changes. Its title is the one under **Level** in the editor's side panel, and an update sends any new title too.
+
+To change your creator name, click **Change name** beside **Signed in as** in **Share**. Every level you've shared shows the new name.
 
 **Play someone else's from the launcher:**
 

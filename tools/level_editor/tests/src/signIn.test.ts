@@ -1,8 +1,11 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
 import {
   codeSentText,
-  displayNameProblem,
+  creatorNameProblem,
   emailProblem,
+  NAME_LENGTH,
   signInCodeProblem,
   typedSignInCode,
 } from "../../src/signIn";
@@ -31,13 +34,13 @@ describe("the emailed code", () => {
   });
 });
 
-describe("the display name", () => {
+describe("the creator name", () => {
   test.each(["cr", "Crash Bandicoot", "a".repeat(32)])("is fine at 2 to 32 characters: %j", (name) => {
-    expect(displayNameProblem(name)).toBeNull();
+    expect(creatorNameProblem(name)).toBeNull();
   });
 
   test.each(["", "c", "  c  ", "a".repeat(33)])("needs 2 to 32 characters: %j", (name) => {
-    expect(displayNameProblem(name)).toBe("A name is 2 to 32 characters long.");
+    expect(creatorNameProblem(name)).toBe("A name is 2 to 32 characters long.");
   });
 });
 
@@ -48,5 +51,15 @@ describe("what the code step says", () => {
 
   test("says a new code was sent", () => {
     expect(codeSentText("me@example.com", true)).toBe("We emailed a new code to me@example.com.");
+  });
+});
+
+describe("a creator name's length", () => {
+  test("is the one the level server's profiles table checks", () => {
+    const migration = readFileSync(
+      fileURLToPath(new URL("../../../../supabase/migrations/20261207120000_online_levels.sql", import.meta.url)),
+      "utf8",
+    );
+    expect(migration).toContain(`between ${NAME_LENGTH.min} and ${NAME_LENGTH.max}`);
   });
 });

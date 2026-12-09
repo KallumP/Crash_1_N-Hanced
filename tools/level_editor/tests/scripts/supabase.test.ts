@@ -7,7 +7,6 @@ import {
   SUPABASE,
 } from "../../scripts/supabase";
 
-// a stand-in for fetch answering every request with answer, and the requests it was sent
 function standInFetch(answer: unknown, status = 200) {
   const requests: { url: string; init?: RequestInit }[] = [];
   const fetchUrl = async (url: string, init?: RequestInit) => {
@@ -39,8 +38,8 @@ describe("asking supabase", () => {
     const { fetchUrl, requests } = standInFetch([]);
     await askSupabase(fetchUrl, "/rest/v1/online_levels", {});
     expect(requests[0].url).toBe(`${SUPABASE.url}/rest/v1/online_levels`);
-    expect(sentHeader(requests[0].init, "apikey")).toBe(SUPABASE.anonKey);
-    expect(sentHeader(requests[0].init, "Authorization")).toBe(`Bearer ${SUPABASE.anonKey}`);
+    expect(sentHeader(requests[0].init, "apikey")).toBe(SUPABASE.publishableKey);
+    expect(sentHeader(requests[0].init, "Authorization")).toBe(`Bearer ${SUPABASE.publishableKey}`);
   });
 
   test("sends the player's token as the bearer when signed in", async () => {
@@ -169,6 +168,11 @@ describe("refreshing a sign-in", () => {
       status: 400,
       signedOut: true,
     });
+  });
+
+  test.each([429, 500, 503])("a refresh refused by a busy or failing server (%i) isn't signed out", async (status) => {
+    const { fetchUrl } = standInFetch({ message: "try later" }, status);
+    expect(await refreshSignIn("refresh", fetchUrl)).toEqual({ problem: "try later", status });
   });
 
   test("a refresh that can't reach supabase isn't signed out", async () => {

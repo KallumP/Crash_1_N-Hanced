@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import {
   currentSignIn,
   forgetSignIn,
-  hasSavedSignIn,
   saveSignIn,
 } from "../../scripts/playerSignIn";
 import type { SignIn } from "../../scripts/supabase";
@@ -17,6 +16,8 @@ afterEach(() => { rmSync(repo, { recursive: true, force: true }); });
 const NOW = 1700000000;
 const SIGN_IN: SignIn = { token: "access", refreshToken: "refresh", expires: NOW + 3600, userId: "user-1" };
 const REFRESHED: SignIn = { ...SIGN_IN, token: "new access", refreshToken: "new refresh", expires: NOW + 7200 };
+const REFRESH_REFUSED = { problem: "Invalid Refresh Token", signedOut: true as const };
+const OFFLINE = { problem: "the level server couldn't be reached (offline)" };
 const signInFile = () => join(repo, "online_sign_in.json");
 
 // a stand-in for refreshing, answering as given, and the refresh tokens it was sent
@@ -35,16 +36,10 @@ describe("keeping the player's sign-in", () => {
     expect(JSON.parse(readFileSync(signInFile(), "utf8"))).toEqual(SIGN_IN);
   });
 
-  test("is there once saved, and not once forgotten", () => {
+  test("is gone once forgotten", () => {
     saveSignIn(repo, SIGN_IN);
-    expect(hasSavedSignIn(repo)).toBe(true);
     forgetSignIn(repo);
-    expect(hasSavedSignIn(repo)).toBe(false);
-  });
-
-  test("a file without a refresh token isn't a sign-in", () => {
-    writeFileSync(signInFile(), JSON.stringify({ token: "access", expires: NOW + 3600 }));
-    expect(hasSavedSignIn(repo)).toBe(false);
+    expect(existsSync(signInFile())).toBe(false);
   });
 });
 
@@ -60,27 +55,56 @@ describe("the player's current sign-in", () => {
     expect(sent).toEqual([]);
   });
 
-  test("is refreshed, and saved, a minute before it runs out", async () => {
+  test("is the saved one just over a minute before it runs out", async () => {
     saveSignIn(repo, SIGN_IN);
     const { refresh, sent } = standInRefresh();
-    expect(await currentSignIn(repo, SIGN_IN.expires - 30, refresh)).toEqual(REFRESHED);
+    await currentSignIn(repo, SIGN_IN.expires - 61, refresh);
+    expect(sent).toEqual([]);
+  });
+
+  test("is refreshed a minute before it runs out", async () => {
+    saveSignIn(repo, SIGN_IN);
+    const { refresh, sent } = standInRefresh();
+    await currentSignIn(repo, SIGN_IN.expires - 60, refresh);
     expect(sent).toEqual(["refresh"]);
+  });
+
+  test.each(["token", "refreshToken", "expires", "userId"])("is null when the file has no %s", async (field) => {
+    const { [field as keyof SignIn]: _left, ...rest } = SIGN_IN;
+    writeFileSync(signInFile(), JSON.stringify(rest));
+    expect(await currentSignIn(repo, NOW, standInRefresh().refresh)).toBeNull();
+  });
+
+  test("is the refreshed one once it's run out", async () => {
+    saveSignIn(repo, SIGN_IN);
+    expect(await currentSignIn(repo, SIGN_IN.expires, standInRefresh().refresh)).toEqual(REFRESHED);
+  });
+
+  test("saves the refreshed one", async () => {
+    saveSignIn(repo, SIGN_IN);
+    await currentSignIn(repo, SIGN_IN.expires, standInRefresh().refresh);
     expect(JSON.parse(readFileSync(signInFile(), "utf8"))).toEqual(REFRESHED);
   });
 
-  test("is null, and forgotten, when the refresh is refused", async () => {
+  test("is null when the refresh is refused", async () => {
     saveSignIn(repo, SIGN_IN);
-    const { refresh } = standInRefresh({ problem: "Invalid Refresh Token", signedOut: true });
-    expect(await currentSignIn(repo, SIGN_IN.expires, refresh)).toBeNull();
+    expect(await currentSignIn(repo, SIGN_IN.expires, standInRefresh(REFRESH_REFUSED).refresh)).toBeNull();
+  });
+
+  test("is forgotten when the refresh is refused", async () => {
+    saveSignIn(repo, SIGN_IN);
+    await currentSignIn(repo, SIGN_IN.expires, standInRefresh(REFRESH_REFUSED).refresh);
     expect(existsSync(signInFile())).toBe(false);
   });
 
-  test("is why, and kept, when the refresh can't be made", async () => {
+  test("is why when the refresh can't be made", async () => {
     saveSignIn(repo, SIGN_IN);
-    const { refresh } = standInRefresh({ problem: "the level server couldn't be reached (offline)" });
-    expect(await currentSignIn(repo, SIGN_IN.expires, refresh)).toEqual({
-      problem: "the level server couldn't be reached (offline)",
-    });
-    expect(hasSavedSignIn(repo)).toBe(true);
+    expect(await currentSignIn(repo, SIGN_IN.expires, standInRefresh(OFFLINE).refresh)).toEqual(OFFLINE);
+  });
+
+  test("is kept when the refresh can't be made", async () => {
+    saveSignIn(repo, SIGN_IN);
+    await currentSignIn(repo, SIGN_IN.expires, standInRefresh(OFFLINE).refresh);
+    expect(existsSync(signInFile())).toBe(true);
   });
 });

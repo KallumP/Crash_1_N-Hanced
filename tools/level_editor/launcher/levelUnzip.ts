@@ -1,12 +1,13 @@
 // a level downloaded from the level server, unzipped into level_src/: the zip
 // holds the level's folder (doc/custom_levels.md), which keeps a note of the
 // online level and version it's from
-import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { isBootableName } from "../server/settings";
 import type { Answer } from "../scripts/answer";
-import { isPlainName, tryUnzip, zippedFiles } from "./zipEntries";
-import { readLevelNote, writeLevelNote, type LevelNote } from "./levelNote";
+import { errorMessage } from "../src/errorMessage";
+import { isPlainName, tryUnzip, unzippedSize, zippedFiles } from "./zipEntries";
+import { foldersOfLevel, readLevelNote, writeLevelNote, type LevelNote } from "./levelNote";
 
 // the one folder all the files are in, or null if they aren't in one
 function levelFolderName(files: [string[], Uint8Array][]): string | null {
@@ -58,12 +59,7 @@ function unzipProblem(
     ?? existingFolderProblem(root, name, levelId);
 }
 
-function writeLevel(
-  folder: string,
-  files: Map<string, Uint8Array>,
-  note: LevelNote,
-): void {
-  rmSync(folder, { recursive: true, force: true });
+function writeFiles(folder: string, files: Map<string, Uint8Array>, note: LevelNote): void {
   mkdirSync(folder, { recursive: true });
   for (const [file, data] of files) {
     writeFileSync(join(folder, file), data);
@@ -71,15 +67,39 @@ function writeLevel(
   writeLevelNote(folder, note);
 }
 
+// written beside the level's folder first, so one that fails to write leaves the
+// version already there; why it couldn't be written, or null
+function writeLevel(
+  root: string,
+  name: string,
+  files: Map<string, Uint8Array>,
+  note: LevelNote,
+): string | null {
+  const writing = join(root, `.${name}.downloading`);
+  rmSync(writing, { recursive: true, force: true });
+  try {
+    writeFiles(writing, files, note);
+  } catch (error) {
+    rmSync(writing, { recursive: true, force: true });
+    return `The level couldn't be written (${errorMessage(error)}).`;
+  }
+  const folder = join(root, name);
+  rmSync(folder, { recursive: true, force: true });
+  renameSync(writing, folder);
+  return null;
+}
+
 // a copy renamed by the player, or under the folder name the maker used before
 function removeOtherCopies(root: string, name: string, levelId: number): void {
-  for (const other of readdirSync(root)) {
-    const folder = join(root, other);
-    if (other !== name && readLevelNote(folder)?.levelId === levelId) {
-      rmSync(folder, { recursive: true, force: true });
+  for (const other of foldersOfLevel(root, levelId)) {
+    if (other !== name) {
+      rmSync(join(root, other), { recursive: true, force: true });
     }
   }
 }
+
+// a level's zip is at most 50 MB, and its files compress little
+export const LEVEL_UNZIPPED_MAX = 200 * 1024 * 1024;
 
 // unzips zip into level_src/ (root) with note in its folder, replacing any
 // folder downloaded from the same online level; its folder's name
@@ -87,7 +107,11 @@ export function unzipLevel(
   root: string,
   zip: Uint8Array,
   note: LevelNote,
+  unzippedMax = LEVEL_UNZIPPED_MAX,
 ): Answer<{ name: string }> {
+  if ((unzippedSize(zip) ?? 0) > unzippedMax) {
+    return { problem: "The level is too big once unzipped." };
+  }
   const unzippedFiles = tryUnzip(zip);
   if (!unzippedFiles) {
     return { problem: "The download isn't a zip." };
@@ -102,7 +126,10 @@ export function unzipLevel(
   if (problem) {
     return { problem };
   }
-  writeLevel(join(root, name), files, note);
+  const notWritten = writeLevel(root, name, files, note);
+  if (notWritten) {
+    return { problem: notWritten };
+  }
   removeOtherCopies(root, name, note.levelId);
   return { name };
 }

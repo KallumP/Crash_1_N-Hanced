@@ -5,14 +5,14 @@ import {
   addLevel,
   addLevelVersion,
   countDownload,
-  displayName,
+  creatorName,
   fetchOnlineLevel,
   findOwnLevel,
-  LEVELS_WITH_NAME,
+  NAME_SEARCH_MAX,
   listOnlineLevels,
   listOnlineLevelsById,
   PAGE_MAX,
-  setDisplayName,
+  setCreatorName,
   TOP_LEVELS,
 } from "../../scripts/levelServer";
 import { SUPABASE } from "../../scripts/supabase";
@@ -38,30 +38,31 @@ const rest = (path: string) => `${SUPABASE.url}/rest/v1/${path}`;
 const storage = (path: string) => `${SUPABASE.url}/storage/v1/object/levels/${path}`;
 const ZIP = new Uint8Array([4, 5, 6]);
 const OWN_LEVEL = { id: 7, folder: "my_level", version: 2 };
+const TITLE = "My Level";
 
-describe("the player's display name", () => {
+describe("the player's creator name", () => {
   test("is asked for by their user id, signed in", async () => {
     const { fetchUrl, requests } = answering([{ name: "crash" }]);
-    await displayName(ACCOUNT, fetchUrl);
+    await creatorName(ACCOUNT, fetchUrl);
     expect(requests[0].url).toBe(rest("profiles?select=name&id=eq.user-1"));
     expect(sentHeader(requests[0].init, "Authorization")).toBe("Bearer access");
   });
 
   test("is the name they picked", async () => {
     const { fetchUrl } = answering([{ name: "crash" }]);
-    expect(await displayName(ACCOUNT, fetchUrl)).toBe("crash");
+    expect(await creatorName(ACCOUNT, fetchUrl)).toBe("crash");
   });
 
   test("is null before they've picked one", async () => {
     const { fetchUrl } = answering([]);
-    expect(await displayName(ACCOUNT, fetchUrl)).toBeNull();
+    expect(await creatorName(ACCOUNT, fetchUrl)).toBeNull();
   });
 });
 
-describe("setting the player's display name", () => {
+describe("setting the player's creator name", () => {
   test("adds or replaces their profile with it", async () => {
     const { fetchUrl, requests } = answering(undefined, 201);
-    await setDisplayName(ACCOUNT, "crash", fetchUrl);
+    await setCreatorName(ACCOUNT, "crash", fetchUrl);
     expect(requests[0].url).toBe(rest("profiles"));
     expect(requests[0].init?.method).toBe("POST");
     expect(sentHeader(requests[0].init, "Prefer")).toBe("resolution=merge-duplicates");
@@ -70,22 +71,31 @@ describe("setting the player's display name", () => {
 
   test("is nothing once it's set", async () => {
     const { fetchUrl } = answering(undefined, 201);
-    expect(await setDisplayName(ACCOUNT, "crash", fetchUrl)).toEqual({});
+    expect(await setCreatorName(ACCOUNT, "crash", fetchUrl)).toEqual({});
   });
 
   test("says when someone else has the name", async () => {
     const { fetchUrl } = answering({ code: "23505", message: "duplicate key value" }, 409);
-    expect(await setDisplayName(ACCOUNT, "crash", fetchUrl)).toEqual({
+    expect(await setCreatorName(ACCOUNT, "crash", fetchUrl)).toEqual({
       problem: "Someone already has that name: pick another.",
       status: 409,
+      code: "23505",
     });
   });
 
   test("says when the name's too short or too long", async () => {
     const { fetchUrl } = answering({ code: "23514", message: "violates check constraint" }, 400);
-    expect(await setDisplayName(ACCOUNT, "c", fetchUrl)).toEqual({
+    expect(await setCreatorName(ACCOUNT, "c", fetchUrl)).toEqual({
       problem: "A name is 2 to 32 characters long.",
       status: 400,
+      code: "23514",
+    });
+  });
+
+  test("is the server's reason for any other refusal", async () => {
+    const { fetchUrl } = answering({ code: "PGRST102", message: "Empty or invalid json" }, 400);
+    expect(await setCreatorName(ACCOUNT, "crash", fetchUrl)).toMatchObject({
+      problem: "Empty or invalid json",
     });
   });
 });
@@ -107,16 +117,22 @@ describe("finding the player's own level", () => {
     const { fetchUrl } = answering([]);
     expect(await findOwnLevel(ACCOUNT, "my_level", fetchUrl)).toBeNull();
   });
+
+  test("asks for a folder with & or # in its name as it's named", async () => {
+    const { fetchUrl, requests } = answering([]);
+    await findOwnLevel(ACCOUNT, "a&b#c", fetchUrl);
+    expect(requests[0].url).toBe(rest("levels?select=id,folder,version&owner=eq.user-1&folder=eq.a%26b%23c"));
+  });
 });
 
 describe("adding a level", () => {
   const NEW_LEVEL = { name: "My Level", folder: "my_level" };
   const added = () => answering([{ id: 7, folder: "my_level", version: 0 }], 201);
 
-  test("adds only its row, with its folder and name, signed in", async () => {
+  test("posts its folder and name, signed in", async () => {
     const { fetchUrl, requests } = added();
     await addLevel(ACCOUNT, NEW_LEVEL, fetchUrl);
-    expect(requests.map((request) => request.url)).toEqual([rest("levels?select=id,folder,version")]);
+    expect(requests[0].url).toBe(rest("levels?select=id,folder,version"));
     expect(requests[0].init?.method).toBe("POST");
     expect(sentHeader(requests[0].init, "Prefer")).toBe("return=representation");
     expect(sentHeader(requests[0].init, "Authorization")).toBe("Bearer access");
@@ -146,23 +162,36 @@ describe("adding a level's next version", () => {
 
   test("uploads its zip as the next version", async () => {
     const { fetchUrl, requests } = versioned();
-    await addLevelVersion(ACCOUNT, OWN_LEVEL, ZIP, fetchUrl);
+    await addLevelVersion(ACCOUNT, OWN_LEVEL, TITLE, ZIP, fetchUrl);
     expect(requests[0].url).toBe(storage("user-1/my_level/3.zip"));
     expect(sentHeader(requests[0].init, "Content-Type")).toBe("application/zip");
+    expect(sentHeader(requests[0].init, "x-upsert")).toBe("true");
     expect(requests[0].init?.body).toEqual(ZIP);
   });
 
   test("then raises its row's version", async () => {
     const { fetchUrl, requests } = versioned();
-    await addLevelVersion(ACCOUNT, OWN_LEVEL, ZIP, fetchUrl);
+    await addLevelVersion(ACCOUNT, OWN_LEVEL, TITLE, ZIP, fetchUrl);
     expect(requests[1].url).toBe(rest("levels?id=eq.7"));
     expect(requests[1].init?.method).toBe("PATCH");
     expect(sentJson(requests[1].init)).toMatchObject({ version: 3 });
   });
 
+  test("names its row with the level's title", async () => {
+    const { fetchUrl, requests } = versioned();
+    await addLevelVersion(ACCOUNT, OWN_LEVEL, TITLE, ZIP, fetchUrl);
+    expect(sentJson(requests[1].init)).toMatchObject({ name: "My Level" });
+  });
+
+  test("sends only the row's name and version, the server keeping when it changed", async () => {
+    const { fetchUrl, requests } = versioned();
+    await addLevelVersion(ACCOUNT, OWN_LEVEL, TITLE, ZIP, fetchUrl);
+    expect(Object.keys(sentJson(requests[1].init)).sort()).toEqual(["name", "version"]);
+  });
+
   test("is the level at its new version", async () => {
     const { fetchUrl } = versioned();
-    expect(await addLevelVersion(ACCOUNT, OWN_LEVEL, ZIP, fetchUrl)).toEqual({
+    expect(await addLevelVersion(ACCOUNT, OWN_LEVEL, TITLE, ZIP, fetchUrl)).toEqual({
       ...OWN_LEVEL,
       version: 3,
     });
@@ -170,7 +199,7 @@ describe("adding a level's next version", () => {
 
   test("leaves the version when the zip's refused", async () => {
     const { fetchUrl, requests } = answering({ message: "Payload too large" }, 413);
-    expect(await addLevelVersion(ACCOUNT, OWN_LEVEL, ZIP, fetchUrl)).toEqual({
+    expect(await addLevelVersion(ACCOUNT, OWN_LEVEL, TITLE, ZIP, fetchUrl)).toEqual({
       problem: "Payload too large",
       status: 413,
     });
@@ -200,14 +229,22 @@ describe("listing the online levels", () => {
     const { fetchUrl, requests } = answering([LEVEL_ROW]);
     await listOnlineLevels("", fetchUrl);
     expect(requests[0].url).toBe(rest(`${LISTED}&order=downloads.desc&limit=${TOP_LEVELS}`));
-    expect(sentHeader(requests[0].init, "Authorization")).toBe(`Bearer ${SUPABASE.anonKey}`);
+    expect(sentHeader(requests[0].init, "Authorization")).toBe(`Bearer ${SUPABASE.publishableKey}`);
   });
 
   test("with a name, asks for those with it anywhere in theirs, whatever its case", async () => {
     const { fetchUrl, requests } = answering([LEVEL_ROW]);
     await listOnlineLevels("tide ruins", fetchUrl);
     expect(requests[0].url).toBe(rest(
-      `${LISTED}&order=downloads.desc&limit=${LEVELS_WITH_NAME}&name=ilike.*tide%20ruins*`,
+      `${LISTED}&order=downloads.desc&limit=${NAME_SEARCH_MAX}&name=ilike.*tide%20ruins*`,
+    ));
+  });
+
+  test("with a name, matches %, _ and \\ in it as themselves", async () => {
+    const { fetchUrl, requests } = answering([LEVEL_ROW]);
+    await listOnlineLevels("5%_\\", fetchUrl);
+    expect(requests[0].url).toBe(rest(
+      `${LISTED}&order=downloads.desc&limit=${NAME_SEARCH_MAX}&name=ilike.*5%5C%25%5C_%5C%5C*`,
     ));
   });
 
@@ -255,6 +292,31 @@ describe("fetching an online level", () => {
   });
 });
 
+const REFUSED = { problem: "boom", status: 500 };
+const refusing = () => answering({ message: "boom" }, 500);
+
+describe("a read the level server refuses", () => {
+  test("is why, for the player's creator name", async () => {
+    expect(await creatorName(ACCOUNT, refusing().fetchUrl)).toEqual(REFUSED);
+  });
+
+  test("is why, for the player's own level", async () => {
+    expect(await findOwnLevel(ACCOUNT, "my_level", refusing().fetchUrl)).toEqual(REFUSED);
+  });
+
+  test("is why, for an online level", async () => {
+    expect(await fetchOnlineLevel(7, refusing().fetchUrl)).toEqual(REFUSED);
+  });
+
+  test("is why, for levels by id", async () => {
+    expect(await listOnlineLevelsById([7], refusing().fetchUrl)).toEqual(REFUSED);
+  });
+
+  test("is why, for a download's count", async () => {
+    expect(await countDownload(7, refusing().fetchUrl)).toEqual(REFUSED);
+  });
+});
+
 describe("counting a download", () => {
   test("calls the download count for the level", async () => {
     const { fetchUrl, requests } = answering(undefined, 204);
@@ -277,6 +339,6 @@ describe("how many levels a list has", () => {
   });
 
   test("with a search, is as many as the launcher keeps", () => {
-    expect(launchersNumber("ONLINE_LEVELS_MAX")).toBe(LEVELS_WITH_NAME);
+    expect(launchersNumber("ONLINE_LEVELS_MAX")).toBe(NAME_SEARCH_MAX);
   });
 });
