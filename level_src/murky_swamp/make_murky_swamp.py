@@ -662,7 +662,13 @@ def island_scenery():
         boulder(x, y, z, 0.7, 70 + k)
 
 
-# dead stumps standing in the water either side of the route
+# along the route, the stretch of the last open water with no dead stumps at its sides: obstacles
+# placed in the editor go there
+NO_SNAGS = (337, 373)
+
+
+# dead stumps standing in the water either side of the route. one left out still takes its
+# numbers from rng, so the others stay as they are
 def snags():
     rng = random.Random(5)
     for k, y in enumerate(range(8, int(LEVEL_END) - 8, 9)):
@@ -670,9 +676,15 @@ def snags():
             continue
         side = -1 if k % 2 else 1
         x = side * rng.uniform(8.0, 9.2)
-        snag(x, y + rng.uniform(-2, 2), rng.uniform(0.6, 3.0), rng.uniform(0.4, 0.7), 200 + k)
-        if rng.random() < 0.5:
-            reeds(x - side * 0.9, y + rng.uniform(-1, 1), 300 + k)
+        snag_y, height, radius = y + rng.uniform(-2, 2), rng.uniform(0.6, 3.0), rng.uniform(0.4, 0.7)
+        has_reeds = rng.random() < 0.5
+        if has_reeds:
+            reeds_y = y + rng.uniform(-1, 1)
+        if NO_SNAGS[0] < y < NO_SNAGS[1]:
+            continue
+        snag(x, snag_y, height, radius, 200 + k)
+        if has_reeds:
+            reeds(x - side * 0.9, reeds_y, 300 + k)
 
 
 def texture(name, base, noise, seed, extra=None):
