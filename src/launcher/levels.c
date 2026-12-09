@@ -415,16 +415,15 @@ static int RemoveBuiltFiles(const char *repo, const char *name) {
   return removed;
 }
 
-/* only a name boot_level takes, so never one reaching out of level_src/ */
+/* only a name boot_level takes, so never one reaching out of level_src/. the build
+   stays until the source is gone, so a level that's half deleted is still listed */
 int DeleteCustomLevel(const char *repo, const char *name) {
   char path[PATH_MAX_LEN], folder[SETTINGS_BOOT_LEVEL_MAX+16];
-  int removed;
 
   if (!IsBootableName(name)) { return 0; }
   SDL_snprintf(folder, sizeof(folder), "level_src/%s", name);
   JoinPath(path, sizeof(path), repo, folder);
-  removed = RemoveTree(path);
-  return RemoveBuiltFiles(repo, name) && removed;
+  return RemoveTree(path) && RemoveBuiltFiles(repo, name);
 }
 
 int SharesTitle(const custom_levels *levels, int index) {
