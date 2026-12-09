@@ -109,7 +109,7 @@ typedef struct {
 } custom_level;
 
 static const char *const LEVEL_KIND_TITLES[] = {
-  "Comes with c1x",
+  "Comes with Crash 1 N-Hanced",
   "Downloaded",
   "Your own",
 };

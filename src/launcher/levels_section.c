@@ -21,7 +21,9 @@
 #include "settings_section.h"
 #include "ui.h"
 
-#define STATUS_WIDTH 90.0f
+#define STATUS_WIDTH 100.0f
+#define BUILT_COLOUR       ((ImVec4){0.45f, 0.8f, 0.5f, 1.0f})
+#define OUT_OF_DATE_COLOUR ((ImVec4){0.95f, 0.75f, 0.35f, 1.0f})
 
 static custom_levels levels;
 static background_command build;
@@ -103,9 +105,25 @@ static void DrawToolsMissing(const char *repo) {
   igTextWrapped("Build it with make, which needs Node.js (see doc/building.md).");
 }
 
+static int NeedsBuilding(int index) {
+  return !levels.built[index] || levels.out_of_date[index];
+}
+
+static void DrawStatus(int index) {
+  const char *status;
+
+  status = CustomLevelStatus(&levels, index);
+  if (!levels.built[index]) {
+    igTextDisabled("%s", status);
+  } else {
+    igTextColored(levels.out_of_date[index] ? OUT_OF_DATE_COLOUR : BUILT_COLOUR, "%s", status);
+  }
+}
+
+/* lit when the level needs building, so the ones to build stand out */
 static void DrawBuildButton(const char *repo, int index, int can_build) {
   igBeginDisabled(!can_build);
-  if (igButton("Build", (ImVec2){BUTTON_WIDTH, 0})) {
+  if (DrawLitButton("Build", NeedsBuilding(index), BUTTON_WIDTH)) {
     StartLevelBuild(repo, levels.names[index]);
   }
   igEndDisabled();
@@ -126,12 +144,10 @@ static void DrawLevelRow(const char *repo, int index, int can_build) {
   int level_id;
 
   level_id = UpdatableLevelId(&updates, levels.names[index]);
-  igTableNextRow(0, 0);
-  igTableNextColumn();
-  igAlignTextToFramePadding();
+  BeginLevelListRow();
   igText("%s", levels.titles[index]);
   igTableNextColumn();
-  igText("%s", CustomLevelStatus(&levels, index));
+  DrawStatus(index);
   igTableNextColumn();
   igPushID_Int(index);
   DrawBuildButton(repo, index, can_build);
@@ -141,22 +157,20 @@ static void DrawLevelRow(const char *repo, int index, int can_build) {
 }
 
 static void DrawLevelTable(const char *repo, int can_build) {
-  ImGuiTableFlags flags;
   int i;
 
-  flags = ImGuiTableFlags_SizingFixedFit;
-  if (!igBeginTable("custom_levels", 4, flags, (ImVec2){0, 0}, 0)) { return; }
+  if (!BeginLevelList("custom_levels", 4)) { return; }
   igTableSetupColumn("name", ImGuiTableColumnFlags_WidthStretch, 0, 0);
   igTableSetupColumn("status", ImGuiTableColumnFlags_WidthFixed, STATUS_WIDTH, 0);
   igTableSetupColumn("build", ImGuiTableColumnFlags_WidthFixed, BUTTON_WIDTH, 0);
   igTableSetupColumn("update", ImGuiTableColumnFlags_WidthFixed, BUTTON_WIDTH, 0);
   for (i = 0; i < levels.count; i++) {
     if (StartsLevelKind(&levels, i)) {
-      DrawFieldGroupTitle(LevelKindTitle(levels.kinds[i]));
+      DrawLevelListGroup(LevelKindTitle(levels.kinds[i]));
     }
     DrawLevelRow(repo, i, can_build);
   }
-  igEndTable();
+  EndLevelList();
 }
 
 /* opens level_src/ in the file browser, to drop a downloaded level into */
@@ -200,9 +214,11 @@ void DrawLevelsSection(const char *repo) {
   int has_tools = AreToolsBuilt(repo);
 
   CheckUpdatesOnce(repo);
+  DrawHeading("Your levels");
   igTextWrapped("Custom levels: each level source in level_src/ (a folder with its map), "
     "and the levels built from them to build/levels/.");
   if (!has_tools) { DrawToolsMissing(repo); }
+  igSpacing();
   if (levels.count == 0) {
     igText("There are no level sources in level_src/.");
   }
@@ -214,6 +230,7 @@ void DrawLevelsSection(const char *repo) {
   DrawLevelBuildStatus();
   if (DidBackgroundCommandFail(&build)) { DrawCommandOutput("build_output", &build); }
   DrawLevelDownloadStatus();
+  igSpacing();
   igSpacing();
   DrawOnlineLevelsSection(repo);
 }

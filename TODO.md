@@ -38,7 +38,6 @@
 
 # Generic
 - how to force level structure in the zip files that are uploaded
-- revamp the levels tab. Its very blocky, hard to read
 - a kallump/kallum179 user only way to moderate the supabase, maybe a webpage
 - notification channel through supabase
 - `npm run tools-exe` on its own makes a build/c1x_tools that can't run on Fedora (its node is a shared libnode); ./rebuild.sh downloads a node it can use, so build with that

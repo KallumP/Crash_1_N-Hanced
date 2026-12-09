@@ -6,14 +6,8 @@
 #define CIMGUI_DEFINE_ENUMS_AND_STRUCTS
 #include "cimgui.h"
 #include "ui.h"
+#include "paths.h"
 
-#ifdef _WIN32
-#define BODY_FONT    "C:/Windows/Fonts/segoeui.ttf"
-#define HEADING_FONT "C:/Windows/Fonts/segoeuib.ttf"
-#else
-#define BODY_FONT    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-#define HEADING_FONT "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-#endif
 #define BODY_FONT_SIZE    18.0f
 #define HEADING_FONT_SIZE 22.0f
 #define LABEL_WIDTH 260.0f
@@ -21,27 +15,45 @@
 #define FIELD_GROUP_GAP 6.0f /* space above a group's title */
 #define OUTPUT_HEIGHT 160
 #define BIG_BUTTON_SIZE ((ImVec2){240, 48})
+#define LEVEL_LIST_CELL_PADDING ((ImVec2){10, 5})
+#define LEVEL_LIST_GROUP_COLOUR ((ImVec4){0.16f, 0.29f, 0.48f, 1.0f})
+#define LEVEL_LIST_GROUP_GAP 10.0f /* space above every group's title but the first */
 
 static ImFont *heading_font; /* 0 to use the body font */
+static ImFont *bold_font;    /* the heading's at the body's size, or 0 */
 
-static int IsFileThere(const char *path) {
-  SDL_RWops *file;
+/* where Windows, Debian and Ubuntu, Fedora, and Arch keep a sans font */
+static const char *BODY_FONTS[] = {
+  "C:/Windows/Fonts/segoeui.ttf",
+  "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+  "/usr/share/fonts/google-noto/NotoSans-Regular.ttf",
+  "/usr/share/fonts/dejavu-sans-fonts/DejaVuSans.ttf",
+  "/usr/share/fonts/TTF/DejaVuSans.ttf",
+};
+static const char *HEADING_FONTS[] = {
+  "C:/Windows/Fonts/segoeuib.ttf",
+  "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+  "/usr/share/fonts/google-noto/NotoSans-Bold.ttf",
+  "/usr/share/fonts/dejavu-sans-fonts/DejaVuSans-Bold.ttf",
+  "/usr/share/fonts/TTF/DejaVuSans-Bold.ttf",
+};
 
-  file = SDL_RWFromFile(path, "rb");
-  if (!file) { return 0; }
-  SDL_RWclose(file);
-  return 1;
-}
+static ImFont *AddFirstFontThere(const char **paths, int count, float size) {
+  const char *path;
 
-static ImFont *AddFontIfThere(const char *path, float size) {
-  if (!IsFileThere(path)) { return 0; }
+  path = FirstFileThere(paths, count);
+  if (!path) { return 0; }
   return ImFontAtlas_AddFontFromFileTTF(igGetIO()->Fonts, path, size, 0, 0);
 }
 
 /* the system's font, or imgui's own if it's missing; call before the first frame */
 void LoadLauncherFonts(void) {
-  if (!AddFontIfThere(BODY_FONT, BODY_FONT_SIZE)) { return; } /* the first font is the body's */
-  heading_font = AddFontIfThere(HEADING_FONT, HEADING_FONT_SIZE);
+  if (!AddFirstFontThere(BODY_FONTS, SDL_arraysize(BODY_FONTS), BODY_FONT_SIZE)) {
+    return; /* the first font is the body's */
+  }
+  heading_font = AddFirstFontThere(HEADING_FONTS, SDL_arraysize(HEADING_FONTS),
+    HEADING_FONT_SIZE);
+  bold_font = AddFirstFontThere(HEADING_FONTS, SDL_arraysize(HEADING_FONTS), BODY_FONT_SIZE);
 }
 
 void SetLauncherStyle(void) {
@@ -103,15 +115,6 @@ int BeginFieldRows(const char *id) {
   igTableSetupColumn("label", ImGuiTableColumnFlags_WidthFixed, LABEL_WIDTH, 0);
   igTableSetupColumn("field", ImGuiTableColumnFlags_WidthStretch, 0, 0);
   return 1;
-}
-
-/* a dimmed title over a group of rows, with a gap above it */
-void DrawFieldGroupTitle(const char *title) {
-  igTableNextRow(0, 0);
-  igTableNextColumn();
-  igDummy((ImVec2){0, FIELD_GROUP_GAP});
-  igTextDisabled("%s", title);
-  igTableNextColumn();
 }
 
 /* a rounded button, in the active colour while it's lit, such as the one picked of a set */
@@ -212,4 +215,48 @@ int DrawTypedField(const typed_field *field, char *text, size_t size) {
   DrawTooltip(field->button_tooltip);
   igEndDisabled();
   return clicked && (!field->needs_text || text[0]);
+}
+
+/* a striped list of levels, a row each, under group titles; returns 0 if there's
+   nothing to draw, else end it with EndLevelList */
+int BeginLevelList(const char *id, int columns) {
+  ImGuiTableFlags flags;
+
+  flags = ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerH
+    | ImGuiTableFlags_PadOuterX;
+  igPushStyleVar_Vec2(ImGuiStyleVar_CellPadding, LEVEL_LIST_CELL_PADDING);
+  if (igBeginTable(id, columns, flags, (ImVec2){0, 0}, 0)) { return 1; }
+  igPopStyleVar(1);
+  return 0;
+}
+
+/* an empty, unstriped row, to space one group from the one above */
+static void DrawLevelListGap(void) {
+  igTableNextRow(0, LEVEL_LIST_GROUP_GAP);
+  igTableSetBgColor(ImGuiTableBgTarget_RowBg0, igGetColorU32_Col(ImGuiCol_WindowBg, 1.0f), -1);
+}
+
+/* a bold title on a coloured row, over the level rows under it */
+void DrawLevelListGroup(const char *title) {
+  if (igTableGetRowIndex() >= 0) { DrawLevelListGap(); }
+  igTableNextRow(0, 0);
+  igTableSetBgColor(ImGuiTableBgTarget_RowBg0, igGetColorU32_Vec4(LEVEL_LIST_GROUP_COLOUR), -1);
+  igTableNextColumn();
+  igAlignTextToFramePadding();
+  if (bold_font) { igPushFont(bold_font); }
+  igText("%s", title);
+  if (bold_font) { igPopFont(); }
+}
+
+/* a level's row, its first cell next, its text lined up with its buttons */
+void BeginLevelListRow(void) {
+  igTableNextRow(0, 0);
+  igTableNextColumn();
+  igAlignTextToFramePadding();
+}
+
+void EndLevelList(void) {
+  igEndTable();
+  igPopStyleVar(1);
+  igSpacing();
 }
