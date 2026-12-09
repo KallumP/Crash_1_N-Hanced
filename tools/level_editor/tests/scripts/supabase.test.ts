@@ -171,6 +171,11 @@ describe("refreshing a sign-in", () => {
     });
   });
 
+  test.each([429, 500, 503])("a refresh refused by a busy or failing server (%i) isn't signed out", async (status) => {
+    const { fetchUrl } = standInFetch({ message: "try later" }, status);
+    expect(await refreshSignIn("refresh", fetchUrl)).toEqual({ problem: "try later", status });
+  });
+
   test("a refresh that can't reach supabase isn't signed out", async () => {
     const fetchUrl = async () => { throw new Error("offline"); };
     expect(await refreshSignIn("refresh", fetchUrl)).toEqual({
