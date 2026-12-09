@@ -398,3 +398,13 @@ UTEST(launcher_settings, settings_that_just_failed_to_save_dont_need_saving_unti
   now.fps_display = !now.fps_display;
   ASSERT_TRUE(SettingsNeedSaving(&now, &saved, &failed));
 }
+
+UTEST(launcher_settings, saved_settings_dont_need_saving_after_other_settings_failed_to) {
+  pc_settings now, saved, failed;
+
+  SettingsReset(&saved);
+  now = saved;
+  failed = saved;
+  failed.mute = !saved.mute;
+  ASSERT_FALSE(SettingsNeedSaving(&now, &saved, &failed));
+}
