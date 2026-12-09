@@ -249,14 +249,22 @@ static void DrawLevelListGap(void) {
   igTableSetBgColor(ImGuiTableBgTarget_RowBg0, igGetColorU32_Col(ImGuiCol_WindowBg, 1.0f), -1);
 }
 
-/* text drawn next may run on past its cell, to the window's edge, instead of
+/* the screen x the list's rows end at: the content's edge, short of any scrollbar */
+static float RowRightEdge(void) {
+  ImVec2 window, content_max;
+
+  igGetWindowPos(&window);
+  igGetWindowContentRegionMax(&content_max);
+  return window.x + content_max.x;
+}
+
+/* text drawn next may run on past its cell, to the row's end, instead of
    being cut off at the cell's */
 static void PushRowWideClip(void) {
-  ImVec2 at, window;
+  ImVec2 at;
 
   igGetCursorScreenPos(&at);
-  igGetWindowPos(&window);
-  igPushClipRect(at, (ImVec2){window.x + igGetWindowWidth(), at.y + igGetFrameHeight()}, false);
+  igPushClipRect(at, (ImVec2){RowRightEdge(), at.y + igGetFrameHeight()}, false);
 }
 
 /* a bold title on a coloured row, over the level rows under it */
@@ -315,8 +323,7 @@ static int IsMouseOverRow(void) {
   /* unclipped: the clip is the first cell's, which would leave out the row's buttons.
      and still over it while one of them is held down, or it'd vanish before the click */
   return igIsWindowHovered(ImGuiHoveredFlags_AllowWhenBlockedByActiveItem)
-    && igIsMouseHoveringRect((ImVec2){window.x, top},
-      (ImVec2){window.x + igGetWindowWidth(), bottom}, false);
+    && igIsMouseHoveringRect((ImVec2){window.x, top}, (ImVec2){RowRightEdge(), bottom}, false);
 }
 
 /* a level's row, its first cell next, its text lined up with its buttons, lit
