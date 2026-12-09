@@ -33,7 +33,7 @@ static pc_settings settings;
 static pc_settings saved;     /* what settings.cfg had when last loaded or saved */
 static Uint32 last_change_check;
 static custom_levels levels;
-static pc_settings unsaveable; /* what last couldn't be saved */
+static pc_settings last_failed; /* what last couldn't be saved; the loaded settings until a save fails */
 static char save_problem[PATH_MAX_LEN + 64]; /* why the last save failed, or "" */
 static outfit_edit popup_edit;
 static int popup_just_opened; /* so it opens on the tab of the player's model */
@@ -52,7 +52,7 @@ void LoadSettingsSection(const char *repo) {
 
   SettingsPath(repo, path, sizeof(path));
   if (!ReadSettingsFile(path, &settings)) { SaveSettingsSection(repo); } /* the defaults */
-  saved = unsaveable = settings;
+  saved = last_failed = settings;
   ListSettingsLevels(repo);
 }
 
@@ -91,7 +91,7 @@ int SaveSettingsSection(const char *repo) {
   SettingsPath(repo, path, sizeof(path));
   JoinPath(example_path, sizeof(example_path), repo, "settings.example.cfg");
   if (!SaveSettingsFile(path, example_path, &settings)) {
-    unsaveable = settings;
+    last_failed = settings;
     SDL_snprintf(save_problem, sizeof(save_problem), "Couldn't save %s.", path);
     return 0;
   }
@@ -560,7 +560,7 @@ static void DrawFields(const char *repo) {
 /* not while a field is being dragged or typed in, so it saves once that ends */
 static void SaveChangedSettings(const char *repo) {
   if (igIsAnyItemActive()) { return; }
-  if (SettingsNeedSaving(&settings, &saved, &unsaveable)) { SaveSettingsSection(repo); }
+  if (SettingsNeedSaving(&settings, &saved, &last_failed)) { SaveSettingsSection(repo); }
 }
 
 void DrawSettingsSection(const char *repo) {

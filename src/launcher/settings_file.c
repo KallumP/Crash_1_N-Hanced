@@ -207,8 +207,8 @@ int AreSettingsEqual(const pc_settings *a, const pc_settings *b) {
     && SDL_strcmp(a->boot_level, b->boot_level) == 0;
 }
 
-/* failed is what last couldn't be saved, so a failing save isn't tried every frame */
+/* settings that failed to save aren't tried again until they change */
 int SettingsNeedSaving(const pc_settings *now, const pc_settings *saved,
-  const pc_settings *failed) {
-  return !AreSettingsEqual(now, saved) && !AreSettingsEqual(now, failed);
+  const pc_settings *last_failed) {
+  return !AreSettingsEqual(now, saved) && !AreSettingsEqual(now, last_failed);
 }
