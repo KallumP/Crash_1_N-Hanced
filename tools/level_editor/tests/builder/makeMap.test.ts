@@ -2133,9 +2133,14 @@ describe.skipIf(!hasBase)("making a level from a map", () => {
   });
 
   test("every object has its own id", () => {
-    const { zone } = build([box([1, 2, 0.5], 2, { stack: 2 }), box([-1, 2, 0.5], 9), object("end", [-2, 4, 0.5])]);
+    const { zone } = build([
+      box([1, 2, 0.5], 2, { stack: 2 }),
+      box([-1, 2, 0.5], 9),
+      object("end", [-2, 4, 0.5]),
+      object("end", [2, 4, 0.5]),
+    ]);
     const ids = zoneEntities(zone).map(entityId);
-    expect(ids.length).toBe(5); // crash, 3 boxes and the warp pad
+    expect(ids.length).toBe(6); // crash, 3 boxes and the 2 warp pads
     expect(new Set(ids).size).toBe(ids.length);
   });
 

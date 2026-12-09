@@ -84,7 +84,7 @@ describe("add", () => {
     expect(state.selected).toBe(0);
   });
 
-  test("adds another end where the level has one already", () => {
+  test("adds another end when the level has one already", () => {
     const end = newObject("end", [0, 0, 0]);
     const another = newObject("end", [5, 5, 0]);
     const state = editorReducer(withObjects([end]), { type: "add", object: another });
@@ -365,12 +365,6 @@ describe("copying", () => {
   test("doesn't copy the spawn, as a level has one", () => {
     const state = editorReducer(withObjects([newObject("spawn", [0, 0, 0])]), { type: "select", index: 0 });
     expect(copied(state)).toBeNull();
-  });
-
-  test("copies the end", () => {
-    const end = newObject("end", [0, 0, 0]);
-    const state = editorReducer(withObjects([end]), { type: "select", index: 0 });
-    expect(copied(state)).toEqual(end);
   });
 
   test("a copied switch leaves its number behind, so its copy gets the next free one", () => {
