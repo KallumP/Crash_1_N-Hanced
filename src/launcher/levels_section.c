@@ -140,12 +140,20 @@ static void DrawUpdateButton(const char *repo, int index, int level_id) {
     "Changes you've made to this level are lost.");
 }
 
+/* its title, with its folder's name after it when another level has the same title */
+static void DrawLevelName(int index) {
+  igText("%s", levels.titles[index]);
+  if (!SharesTitle(&levels, index)) { return; }
+  igSameLine(0, -1);
+  igTextDisabled("%s", levels.names[index]);
+}
+
 static void DrawLevelRow(const char *repo, int index, int can_build) {
   int level_id;
 
   level_id = UpdatableLevelId(&updates, levels.names[index]);
   BeginLevelListRow();
-  igText("%s", levels.titles[index]);
+  DrawLevelName(index);
   igTableNextColumn();
   DrawStatus(index);
   igTableNextColumn();
