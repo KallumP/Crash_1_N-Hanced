@@ -1,5 +1,6 @@
 // sharing the open level online: signing in, picking a display name the first
 // time, whether it's online already, and uploading it
+import { useState } from "react";
 import type { LevelInfo } from "../api";
 import { useLevelUpload } from "../hooks/useLevelUpload";
 import { useOnlineAccount } from "../hooks/useOnlineAccount";
@@ -10,6 +11,7 @@ import {
   uploadedText,
 } from "../levelSharing";
 import { codeSentText } from "../signIn";
+import RenameDialog from "./RenameDialog";
 import "./ShareDialog.css";
 
 const INCLUDED_LEVEL_TEXT = "This level comes with c1x, so it can't be shared.";
@@ -24,6 +26,7 @@ export default function ShareDialog({ level, title, save, onClose }: {
   const account = useOnlineAccount();
   const hasName = account.signedIn && account.displayName !== null;
   const levelUpload = useLevelUpload(level, hasName, save, account.returnToSignIn);
+  const [isRenaming, setIsRenaming] = useState(false);
 
   const renderEmailStep = () => (
     <form onSubmit={(event) => { event.preventDefault(); account.sendEmail(); }}>
@@ -119,6 +122,7 @@ export default function ShareDialog({ level, title, save, onClose }: {
   const renderAccountLine = () => (
     <div className="share-account">
       <span>Signed in as {account.displayName}</span>
+      <button disabled={account.isBusy} onClick={() => setIsRenaming(true)}>Change name</button>
       <button disabled={account.isBusy} onClick={account.signOut}>Sign out</button>
     </div>
   );
@@ -168,6 +172,13 @@ export default function ShareDialog({ level, title, save, onClose }: {
         {account.problem && <p className="error">{account.problem}</p>}
         {renderShareFooter()}
       </section>
+      {isRenaming && account.displayName !== null && (
+        <RenameDialog
+          currentName={account.displayName}
+          onRenamed={(name) => { account.renamed(name); setIsRenaming(false); }}
+          onClose={() => setIsRenaming(false)}
+        />
+      )}
     </div>
   );
 }

@@ -71,6 +71,8 @@ export function useOnlineAccount() {
     }
   };
 
+  const renamed = (newName: string) => setDisplayName(newName);
+
   // back to typing the email, to send another code
   const startAgain = () => {
     setStep("email");
@@ -110,6 +112,7 @@ export function useOnlineAccount() {
     sendNewCode,
     sendCode,
     sendDisplayName,
+    renamed,
     startAgain,
     signOut,
     returnToSignIn,

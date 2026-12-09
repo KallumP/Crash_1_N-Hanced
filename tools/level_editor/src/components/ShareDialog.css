@@ -88,3 +88,8 @@
   border-color: #4a7fe0;
   color: #fff;
 }
+
+/* changing the creator name, over the Share dialog */
+.rename-backdrop {
+  z-index: 11;
+}
