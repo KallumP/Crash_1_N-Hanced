@@ -104,12 +104,22 @@ static int HasUnsavedChanges(void) {
   return !AreSettingsEqual(&settings, &saved);
 }
 
-/* reload settings.cfg if something else changed it, unless that would lose
-   changes made here that aren't saved yet */
+static void SaveChangedSettings(const char *repo) {
+  if (SettingsNeedSaving(&settings, &saved, &last_failed)) { SaveSettingsSection(repo); }
+}
+
+void CloseSettingsSection(const char *repo) {
+  SaveChangedSettings(repo);
+}
+
+/* save what's changed, unless a field is still being dragged or typed in, so it
+   saves once that ends; and reload settings.cfg if something else changed it,
+   unless that would lose changes made here that aren't saved yet */
 void UpdateSettingsSection(const char *repo) {
   char path[PATH_MAX_LEN];
   pc_settings on_disk;
 
+  if (!igIsAnyItemActive()) { SaveChangedSettings(repo); }
   if (SDL_GetTicks() - last_change_check < CHANGE_CHECK_MS) { return; }
   last_change_check = SDL_GetTicks();
   if (HasUnsavedChanges()) { return; }
@@ -557,15 +567,8 @@ static void DrawFields(const char *repo) {
   DrawReplayFields();
 }
 
-/* not while a field is being dragged or typed in, so it saves once that ends */
-static void SaveChangedSettings(const char *repo) {
-  if (igIsAnyItemActive()) { return; }
-  if (SettingsNeedSaving(&settings, &saved, &last_failed)) { SaveSettingsSection(repo); }
-}
-
 void DrawSettingsSection(const char *repo) {
   DrawFields(repo);
-  SaveChangedSettings(repo);
   if (!save_problem[0]) { return; }
   igSpacing();
   igTextColored(PROBLEM_COLOUR, "%s", save_problem);

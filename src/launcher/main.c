@@ -180,6 +180,7 @@ int main(int argc, char *argv[]) {
   while (HandleEvents()) {
     DrawFrame();
   }
+  CloseSettingsSection(repo);
   CloseEditorSection();
   StopNewerRelease();
   StopLevelsSection();
