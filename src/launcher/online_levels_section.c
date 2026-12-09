@@ -85,12 +85,12 @@ static void DrawDownloadTooltip(int id) {
 }
 
 static void DrawDownloadButton(const char *repo, int index, int can_download) {
-  int id, is_newest, is_update;
+  int id, has_latest, is_update;
 
   id = found.ids[index];
   is_update = HasOnlineLevelUpdate(id);
-  is_newest = HasOnlineLevel(id) && !is_update;
-  igBeginDisabled(!can_download || is_newest || (is_update && IsCheckingLevelUpdates()));
+  has_latest = HasOnlineLevel(id) && !is_update;
+  igBeginDisabled(!can_download || has_latest || (is_update && IsCheckingLevelUpdates()));
   if (igButton(DownloadButtonLabel(id), (ImVec2){DownloadButtonWidth(), 0})) {
     StartLevelDownload(repo, id, found.names[index]);
   }

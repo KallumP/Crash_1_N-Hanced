@@ -19,6 +19,9 @@
 #define LEVEL_LIST_GROUP_COLOUR ((ImVec4){0.16f, 0.29f, 0.48f, 1.0f})
 #define BADGE_PADDING 9.0f /* between a badge's text and its sides */
 #define LEVEL_LIST_GROUP_GAP 10.0f /* space above every group's title but the first */
+#define DANGER_COLOUR         ((ImVec4){0.6f, 0.22f, 0.2f, 1.0f})
+#define DANGER_HOVERED_COLOUR ((ImVec4){0.75f, 0.28f, 0.25f, 1.0f})
+#define DANGER_ACTIVE_COLOUR  ((ImVec4){0.85f, 0.32f, 0.28f, 1.0f})
 
 static ImFont *heading_font; /* 0 to use the body font */
 static ImFont *bold_font;    /* the heading's at the body's size, or 0 */
@@ -279,6 +282,18 @@ void DrawLevelListGroup(const char *title) {
   igText("%s", title);
   if (bold_font) { igPopFont(); }
   igPopClipRect();
+}
+
+/* a red button, for something that can't be undone; whether it was clicked */
+int DrawDangerButton(const char *label, float width) {
+  int clicked;
+
+  igPushStyleColor_Vec4(ImGuiCol_Button, DANGER_COLOUR);
+  igPushStyleColor_Vec4(ImGuiCol_ButtonHovered, DANGER_HOVERED_COLOUR);
+  igPushStyleColor_Vec4(ImGuiCol_ButtonActive, DANGER_ACTIVE_COLOUR);
+  clicked = igButton(label, (ImVec2){width, 0});
+  igPopStyleColor(3);
+  return clicked;
 }
 
 /* a small rounded label, such as one marking a level as special, on the line
