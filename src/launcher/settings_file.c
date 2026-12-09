@@ -206,3 +206,9 @@ int AreSettingsEqual(const pc_settings *a, const pc_settings *b) {
     && StandInModelsEqual(&a->models[1], &b->models[1])
     && SDL_strcmp(a->boot_level, b->boot_level) == 0;
 }
+
+/* settings that failed to save aren't tried again until they change */
+int SettingsNeedSaving(const pc_settings *now, const pc_settings *saved,
+  const pc_settings *last_failed) {
+  return !AreSettingsEqual(now, saved) && !AreSettingsEqual(now, last_failed);
+}

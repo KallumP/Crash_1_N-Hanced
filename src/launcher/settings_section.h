@@ -5,11 +5,12 @@ extern void LoadSettingsSection(const char *repo);
 extern int SaveSettingsSection(const char *repo);
 extern void UpdateSettingsSection(const char *repo);
 extern void DrawSettingsSection(const char *repo);
+extern void CloseSettingsSection(const char *repo);
 
 /* list the custom levels again for the boot level dropdown, as after a build */
 extern void ListSettingsLevels(const char *repo);
 
-/* if level is the boot level, saved or not, there's none, in settings.cfg too */
+/* if level is the boot level, there's none, in settings.cfg too */
 extern void TakeLevelOffTitleScreen(const char *repo, const char *level);
 
 /* make level the boot level, saving settings.cfg, as once it's built */

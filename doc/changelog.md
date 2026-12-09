@@ -9,6 +9,7 @@
 
 ### Changed
 
+- the launcher's Settings tab keeps a setting as soon as you change it, so it has no **Save** or **Reload** buttons
 - the launcher's Levels tab only shows a build's or a download's output when it fails
 - the launcher's Levels tab is overhauled
 - the launcher's **Play** builds a level that's out of date, or not built, before starting the game

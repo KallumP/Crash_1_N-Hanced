@@ -55,9 +55,9 @@ Under **Co-op**, **Player 1 customization** and **Player 2 customization** show 
 
 **Level on title screen**, the first setting, is the custom level that **CUSTOM LEVEL** on the game's title screen starts (under **LOAD GAME**): it lists the custom levels (see [Levels](#levels)), and **none**, which leaves **CUSTOM LEVEL** off the title screen. A level that isn't built says `(not built)`; choosing it builds it, then picks it once it's built.
 
-**Save** keeps your settings. **Play** saves too, so you only need **Save** to keep them without playing.
+Your settings are kept as soon as you change them.
 
-When the level editor's **Build + boot** picks a level, the launcher shows it, unless you've changed settings without saving. **Reload** drops changes you haven't saved, and looks for newly built levels.
+When the level editor's **Build + boot** picks a level, the launcher shows it.
 
 ## Controls
 
