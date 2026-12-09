@@ -52,14 +52,14 @@ void LoadLevelsSection(const char *repo) {
   ListCustomLevels(repo, &levels);
 }
 
-void StartLevelBuild(const char *repo, const char *level) {
+int StartLevelBuild(const char *repo, const char *level) {
   char command[PATH_MAX_LEN + 64];
   int has_command;
 
   SDL_strlcpy(building, level, sizeof(building));
   play_after_build = 0;
   has_command = BuildLevelCommand(repo, level, command, sizeof(command));
-  StartToolsCommand(&build, repo, has_command, command, problem, sizeof(problem));
+  return StartToolsCommand(&build, repo, has_command, command, problem, sizeof(problem));
 }
 
 /* a download builds its level too, so it counts */
@@ -141,8 +141,7 @@ void PlayLevel(const char *repo, const char *name) {
   SDL_strlcpy(level, name, sizeof(level));
   LoadLevelsSection(repo);
   if (IsBuiltBeforePlay(repo, level)) {
-    StartLevelBuild(repo, level);
-    play_after_build = IsBackgroundCommandRunning(&build);
+    play_after_build = StartLevelBuild(repo, level);
     return;
   }
   BootIntoLevel(repo, level);

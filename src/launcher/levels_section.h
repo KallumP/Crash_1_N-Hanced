@@ -12,7 +12,8 @@ extern void CheckLevelUpdates(const char *repo);
 /* building a level, as the boot level dropdown does for one that isn't built */
 extern int IsLevelBuilding(void);
 extern int CanBuildLevels(const char *repo);
-extern void StartLevelBuild(const char *repo, const char *level);
+/* whether it started */
+extern int StartLevelBuild(const char *repo, const char *level);
 extern void DrawLevelBuildStatus(void);
 
 /* puts the level called name on the title screen and starts the game, building
