@@ -79,6 +79,7 @@ describe("setting the player's display name", () => {
     expect(await setDisplayName(ACCOUNT, "crash", fetchUrl)).toEqual({
       problem: "Someone already has that name: pick another.",
       status: 409,
+      code: "23505",
     });
   });
 
@@ -87,6 +88,14 @@ describe("setting the player's display name", () => {
     expect(await setDisplayName(ACCOUNT, "c", fetchUrl)).toEqual({
       problem: "A name is 2 to 32 characters long.",
       status: 400,
+      code: "23514",
+    });
+  });
+
+  test("is the server's reason for any other refusal", async () => {
+    const { fetchUrl } = answering({ code: "PGRST102", message: "Empty or invalid json" }, 400);
+    expect(await setDisplayName(ACCOUNT, "crash", fetchUrl)).toMatchObject({
+      problem: "Empty or invalid json",
     });
   });
 });
