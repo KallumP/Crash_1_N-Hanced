@@ -6,14 +6,8 @@
 #define CIMGUI_DEFINE_ENUMS_AND_STRUCTS
 #include "cimgui.h"
 #include "ui.h"
+#include "paths.h"
 
-#ifdef _WIN32
-#define BODY_FONT    "C:/Windows/Fonts/segoeui.ttf"
-#define HEADING_FONT "C:/Windows/Fonts/segoeuib.ttf"
-#else
-#define BODY_FONT    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-#define HEADING_FONT "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-#endif
 #define BODY_FONT_SIZE    18.0f
 #define HEADING_FONT_SIZE 22.0f
 #define LABEL_WIDTH 260.0f
@@ -24,24 +18,37 @@
 
 static ImFont *heading_font; /* 0 to use the body font */
 
-static int IsFileThere(const char *path) {
-  SDL_RWops *file;
+/* where Windows, Debian and Ubuntu, Fedora, and Arch keep a sans font */
+static const char *BODY_FONTS[] = {
+  "C:/Windows/Fonts/segoeui.ttf",
+  "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+  "/usr/share/fonts/google-noto/NotoSans-Regular.ttf",
+  "/usr/share/fonts/dejavu-sans-fonts/DejaVuSans.ttf",
+  "/usr/share/fonts/TTF/DejaVuSans.ttf",
+};
+static const char *HEADING_FONTS[] = {
+  "C:/Windows/Fonts/segoeuib.ttf",
+  "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+  "/usr/share/fonts/google-noto/NotoSans-Bold.ttf",
+  "/usr/share/fonts/dejavu-sans-fonts/DejaVuSans-Bold.ttf",
+  "/usr/share/fonts/TTF/DejaVuSans-Bold.ttf",
+};
 
-  file = SDL_RWFromFile(path, "rb");
-  if (!file) { return 0; }
-  SDL_RWclose(file);
-  return 1;
-}
+static ImFont *AddFirstFontThere(const char **paths, int count, float size) {
+  const char *path;
 
-static ImFont *AddFontIfThere(const char *path, float size) {
-  if (!IsFileThere(path)) { return 0; }
+  path = FirstFileThere(paths, count);
+  if (!path) { return 0; }
   return ImFontAtlas_AddFontFromFileTTF(igGetIO()->Fonts, path, size, 0, 0);
 }
 
 /* the system's font, or imgui's own if it's missing; call before the first frame */
 void LoadLauncherFonts(void) {
-  if (!AddFontIfThere(BODY_FONT, BODY_FONT_SIZE)) { return; } /* the first font is the body's */
-  heading_font = AddFontIfThere(HEADING_FONT, HEADING_FONT_SIZE);
+  if (!AddFirstFontThere(BODY_FONTS, SDL_arraysize(BODY_FONTS), BODY_FONT_SIZE)) {
+    return; /* the first font is the body's */
+  }
+  heading_font = AddFirstFontThere(HEADING_FONTS, SDL_arraysize(HEADING_FONTS),
+    HEADING_FONT_SIZE);
 }
 
 void SetLauncherStyle(void) {
