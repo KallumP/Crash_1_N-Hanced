@@ -368,3 +368,33 @@ UTEST(launcher_settings, settings_that_differ_only_in_player_twos_shorts_arent_e
   b.outfits[1].shorts = 0x00FF00;
   ASSERT_FALSE(AreSettingsEqual(&a, &b));
 }
+
+UTEST(launcher_settings, settings_as_they_were_saved_dont_need_saving) {
+  pc_settings now, saved, failed;
+
+  SettingsReset(&now);
+  saved = failed = now;
+  ASSERT_FALSE(SettingsNeedSaving(&now, &saved, &failed));
+}
+
+UTEST(launcher_settings, a_changed_setting_needs_saving) {
+  pc_settings now, saved, failed;
+
+  SettingsReset(&saved);
+  failed = saved;
+  now = saved;
+  now.mute = !saved.mute;
+  ASSERT_TRUE(SettingsNeedSaving(&now, &saved, &failed));
+}
+
+UTEST(launcher_settings, settings_that_just_failed_to_save_dont_need_saving_until_they_change) {
+  pc_settings now, saved, failed;
+
+  SettingsReset(&saved);
+  now = saved;
+  now.mute = !saved.mute;
+  failed = now;
+  ASSERT_FALSE(SettingsNeedSaving(&now, &saved, &failed));
+  now.fps_display = !now.fps_display;
+  ASSERT_TRUE(SettingsNeedSaving(&now, &saved, &failed));
+}

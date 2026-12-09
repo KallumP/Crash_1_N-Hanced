@@ -8,5 +8,7 @@ extern char *SetSettingLine(const char *text, const char *name, const char *valu
 extern char *CommentOutSettingLine(const char *text, const char *name);
 extern int SaveSettingsFile(const char *path, const char *example_path, const pc_settings *s);
 extern int AreSettingsEqual(const pc_settings *a, const pc_settings *b);
+extern int SettingsNeedSaving(const pc_settings *now, const pc_settings *saved,
+  const pc_settings *failed);
 
 #endif /* _LAUNCHER_SETTINGS_FILE_H_ */
