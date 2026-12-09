@@ -374,12 +374,12 @@ static void DrawOpenLevelsFolderButton(const char *repo) {
     "folder in here to add it, then click Check again. Built levels go to build/levels/.");
 }
 
-/* how the last build went, once it's finished, in a line */
+/* how the last build went, or why it didn't start, in a line; while one is
+   running, the level's row says so, so nothing does here */
 static void DrawLevelBuildResult(void) {
+  if (IsBackgroundCommandRunning(&build)) { return; }
   if (problem[0]) {
     igTextColored(PROBLEM_COLOUR, "%s", problem);
-  } else if (IsBackgroundCommandRunning(&build)) {
-    return;
   } else if (build.output[0] && build.exit_code != 0) {
     igTextColored(PROBLEM_COLOUR, "%s didn't build; the Levels tab's output says why.",
       last_built_level);
@@ -389,11 +389,8 @@ static void DrawLevelBuildResult(void) {
 }
 
 void DrawLevelBuildStatus(void) {
-  if (IsBackgroundCommandRunning(&build)) {
-    igText("Building %s...", last_built_level);
-  } else {
-    DrawLevelBuildResult();
-  }
+  if (IsBackgroundCommandRunning(&build)) { igText("Building %s...", last_built_level); }
+  DrawLevelBuildResult();
 }
 
 static void CheckUpdatesOnce(const char *repo) {
