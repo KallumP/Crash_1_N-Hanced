@@ -128,14 +128,17 @@ export async function signInWithCode(
   return signInOf(await askSupabase<SessionAnswer>(fetchUrl, "/auth/v1/verify", request));
 }
 
-// a refresh token supabase refuses is one the player has to sign in again for
+// a refresh token supabase refuses is one the player has to sign in again for;
+// a busy or failing server (429, 5xx) or none at all leaves the sign-in to try again
+const isRefusedToken = (status?: number) => status === 400 || status === 401;
+
 export async function refreshSignIn(
   refreshToken: string,
   fetchUrl: Fetch = fetch,
 ): Promise<Answer<SignIn>> {
   const path = "/auth/v1/token?grant_type=refresh_token";
   const answer = await askSupabase<SessionAnswer>(fetchUrl, path, postJson({ refresh_token: refreshToken }));
-  if (isProblem(answer) && answer.status !== undefined) {
+  if (isProblem(answer) && isRefusedToken(answer.status)) {
     return { ...answer, signedOut: true };
   }
   return signInOf(answer);
