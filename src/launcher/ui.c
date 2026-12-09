@@ -300,9 +300,11 @@ static int IsMouseOverRow(void) {
   igGetWindowPos(&window);
   top = at.y - LEVEL_LIST_CELL_PADDING.y;
   bottom = at.y + igGetFrameHeight() + LEVEL_LIST_CELL_PADDING.y;
-  /* unclipped: the clip is the first cell's, which would leave out the row's buttons */
-  return igIsWindowHovered(0) && igIsMouseHoveringRect((ImVec2){window.x, top},
-    (ImVec2){window.x + igGetWindowWidth(), bottom}, false);
+  /* unclipped: the clip is the first cell's, which would leave out the row's buttons.
+     and still over it while one of them is held down, or it'd vanish before the click */
+  return igIsWindowHovered(ImGuiHoveredFlags_AllowWhenBlockedByActiveItem)
+    && igIsMouseHoveringRect((ImVec2){window.x, top},
+      (ImVec2){window.x + igGetWindowWidth(), bottom}, false);
 }
 
 /* a level's row, its first cell next, its text lined up with its buttons, lit
