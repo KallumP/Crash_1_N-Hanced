@@ -61,7 +61,7 @@ void ListSettingsLevels(const char *repo) {
   ListCustomLevels(repo, &levels);
 }
 
-const char *ChosenCustomLevel(void) {
+const char *TitleScreenLevel(void) {
   return settings.boot_level;
 }
 

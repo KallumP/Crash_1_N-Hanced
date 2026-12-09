@@ -33,7 +33,7 @@
 #define OPEN_LEVELS_FOLDER "Open levels folder"
 #define BUILT_COLOUR       ((ImVec4){0.45f, 0.8f, 0.5f, 1.0f})
 #define OUT_OF_DATE_COLOUR ((ImVec4){0.95f, 0.75f, 0.35f, 1.0f})
-#define CUSTOM_LEVEL_COLOUR ((ImVec4){0.2f, 0.42f, 0.7f, 1.0f})
+#define TITLE_SCREEN_BADGE_COLOUR ((ImVec4){0.2f, 0.42f, 0.7f, 1.0f})
 
 static custom_levels levels;
 static background_command build;
@@ -291,9 +291,9 @@ static void DrawUpdateButton(const char *repo, int index, int level_id) {
     "Changes you've made to this level are lost.");
 }
 
-static void DrawCustomLevelTag(void) {
+static void DrawTitleScreenBadge(void) {
   igSameLine(0, -1);
-  DrawBadge("On title screen", CUSTOM_LEVEL_COLOUR, "CUSTOM LEVEL on the game's title "
+  DrawBadge("On title screen", TITLE_SCREEN_BADGE_COLOUR, "CUSTOM LEVEL on the game's title "
     "screen starts this level. Play or build another to put it there instead.");
 }
 
@@ -305,7 +305,7 @@ static void DrawLevelName(int index) {
     igSameLine(0, -1);
     igTextDisabled("%s", levels.names[index]);
   }
-  if (SDL_strcmp(levels.names[index], ChosenCustomLevel()) == 0) { DrawCustomLevelTag(); }
+  if (SDL_strcmp(levels.names[index], TitleScreenLevel()) == 0) { DrawTitleScreenBadge(); }
 }
 
 /* Play and Rebuild show on the row under the mouse; Update always shows */

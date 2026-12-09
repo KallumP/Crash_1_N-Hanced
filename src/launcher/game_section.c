@@ -84,7 +84,7 @@ void SaveAndStartGame(const char *repo) {
 static void Play(const char *repo) {
   const char *level;
 
-  level = ChosenCustomLevel();
+  level = TitleScreenLevel();
   if (level[0]) {
     PlayLevel(repo, level);
   } else {
@@ -103,7 +103,7 @@ static void DrawBuildingNote(void) {
 static int CanPlay(const char *repo) {
   const char *level;
 
-  level = ChosenCustomLevel();
+  level = TitleScreenLevel();
   return level[0] ? CanPlayLevel(repo, level) : CanStartGame(repo);
 }
 
