@@ -272,3 +272,25 @@ describe("a level online", () => {
     expect((await request("GET", "/levels/nope")).status).toBe(404);
   });
 });
+
+describe("a request the api can't read", () => {
+  test.each([
+    ["/email", {}],
+    ["/code", { email: "crash@example.com" }],
+    ["/display-name", {}],
+  ])("POST %s without the field it needs is refused", async (path, body) => {
+    signIn();
+    expect((await request("POST", path, body)).status).toBe(400);
+  });
+
+  test("POST /display-name without a name sets none", async () => {
+    signIn();
+    const { calls, sent } = standInCalls();
+    await request("POST", "/display-name", {}, calls);
+    expect(sent.names).toEqual([]);
+  });
+
+  test("a path that isn't url encoding is refused", async () => {
+    expect((await request("GET", "/levels/%")).status).toBe(400);
+  });
+});
