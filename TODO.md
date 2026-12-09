@@ -37,8 +37,9 @@
 - Show the relic list somewhere?
 
 # Generic
+- check if profiles username is unique
 - notification channel through supabase
-- the Linux build of build/c1x_tools doesn't hold the tools script (Fedora's node is a shared libnode), so every c1x_tools command fails there; the Windows .exe is fine
+- `npm run tools-exe` on its own makes a build/c1x_tools that can't run on Fedora (its node is a shared libnode); ./rebuild.sh downloads a node it can use, so build with that
 - while replay input is on, press a number key to set that speed
 - two player camera needs to bind to the closest player better. Things like jumping triggers it, it should be closest to the point on the floor if possible on front on levels
 - how to make other models work for the hog ride. We already have two crash models working
