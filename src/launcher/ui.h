@@ -27,6 +27,7 @@ extern void DrawLevelListGroup(const char *title);
 extern void BeginLevelListRow(void);
 extern int IsLevelListRowHovered(void);
 extern void DrawLevelListNote(const char *text);
+extern void DrawBadge(const char *text, ImVec4 colour, const char *tooltip);
 extern void EndLevelList(void);
 
 /* a box the player types into, with a button beside it */

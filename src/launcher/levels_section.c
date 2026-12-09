@@ -28,7 +28,7 @@
 #define OPEN_LEVELS_FOLDER "Open levels folder"
 #define BUILT_COLOUR       ((ImVec4){0.45f, 0.8f, 0.5f, 1.0f})
 #define OUT_OF_DATE_COLOUR ((ImVec4){0.95f, 0.75f, 0.35f, 1.0f})
-#define CUSTOM_LEVEL_COLOUR ((ImVec4){0.45f, 0.7f, 1.0f, 1.0f})
+#define CUSTOM_LEVEL_COLOUR ((ImVec4){0.2f, 0.42f, 0.7f, 1.0f})
 
 static custom_levels levels;
 static background_command build;
@@ -187,9 +187,8 @@ static void DrawUpdateButton(const char *repo, int index, int level_id) {
 
 static void DrawCustomLevelTag(void) {
   igSameLine(0, -1);
-  igTextColored(CUSTOM_LEVEL_COLOUR, "Custom level");
-  DrawTooltip("CUSTOM LEVEL on the game's title screen starts this level. "
-    "Choose another in Settings, or build one.");
+  DrawBadge("Custom level", CUSTOM_LEVEL_COLOUR, "CUSTOM LEVEL on the game's title screen "
+    "starts this level. Choose another in Settings, or build one.");
 }
 
 /* its title, with its folder's name after it when another level has the same

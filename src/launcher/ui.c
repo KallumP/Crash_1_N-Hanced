@@ -17,6 +17,7 @@
 #define BIG_BUTTON_SIZE ((ImVec2){240, 48})
 #define LEVEL_LIST_CELL_PADDING ((ImVec2){10, 5})
 #define LEVEL_LIST_GROUP_COLOUR ((ImVec4){0.16f, 0.29f, 0.48f, 1.0f})
+#define BADGE_PADDING 9.0f /* between a badge's text and its sides */
 #define LEVEL_LIST_GROUP_GAP 10.0f /* space above every group's title but the first */
 
 static ImFont *heading_font; /* 0 to use the body font */
@@ -258,6 +259,26 @@ void DrawLevelListGroup(const char *title) {
   igText("%s", title);
   if (bold_font) { igPopFont(); }
   igPopClipRect();
+}
+
+/* a small rounded label, such as one marking a level as special, on the line
+   the cursor's on, lined up with framed text; hover it for tooltip */
+void DrawBadge(const char *text, ImVec4 colour, const char *tooltip) {
+  ImVec2 at, text_size, size;
+  float inset;
+
+  igGetCursorScreenPos(&at);
+  igCalcTextSize(&text_size, text, 0, false, -1);
+  inset = igGetStyle()->FramePadding.y / 2;
+  size = (ImVec2){text_size.x + 2 * BADGE_PADDING, igGetFrameHeight()};
+  ImDrawList_AddRectFilled(igGetWindowDrawList(), (ImVec2){at.x, at.y + inset},
+    (ImVec2){at.x + size.x, at.y + size.y - inset}, igGetColorU32_Vec4(colour),
+    size.y / 2, 0);
+  ImDrawList_AddText_Vec2(igGetWindowDrawList(),
+    (ImVec2){at.x + BADGE_PADDING, at.y + igGetStyle()->FramePadding.y},
+    igGetColorU32_Col(ImGuiCol_Text, 1.0f), text, 0);
+  igDummy(size);
+  DrawTooltip(tooltip);
 }
 
 /* a greyed-out row saying something about the list, such as that it's empty */
