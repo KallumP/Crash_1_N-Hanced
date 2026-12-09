@@ -407,6 +407,7 @@ static void CheckUpdatesOnce(const char *repo) {
 
 static void DrawCheckAgainButton(const char *repo) {
   if (igButton(CHECK_AGAIN, (ImVec2){0, 0})) {
+    delete_problem[0] = 0;
     LoadLevelsSection(repo);
     CheckLevelUpdates(repo);
   }
@@ -440,8 +441,20 @@ static void DrawLevelResults(void) {
   DrawLevelDownloadStatus();
 }
 
+/* so nothing under the lists says the deleted level was built or downloaded */
+static void ForgetResultsOf(const char *name) {
+  int index;
+
+  index = FindCustomLevel(&levels, name);
+  if (index >= 0) { ForgetLevelDownload(levels.online_ids[index]); }
+  if (IsBackgroundCommandRunning(&build) || SDL_strcmp(building, name) != 0) { return; }
+  build.output[0] = 0;
+  problem[0] = 0;
+}
+
 static void DeleteLevel(const char *repo) {
   delete_problem[0] = 0;
+  ForgetResultsOf(to_delete);
   if (!DeleteCustomLevel(repo, to_delete)) {
     SDL_snprintf(delete_problem, sizeof(delete_problem), "Couldn't delete all of %s: "
       "a file in its folder may be open in another program.", to_delete_title);

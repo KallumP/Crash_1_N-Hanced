@@ -16,6 +16,8 @@ extern int IsDownloadingLevel(int id);
 /* whether a download has just finished, so its level can be listed */
 extern int UpdateLevelDownload(void);
 extern void StopLevelDownload(void);
+/* how the last download of the online level id went is no longer shown, as once its level's deleted */
+extern void ForgetLevelDownload(int id);
 /* how the last download went, once it's finished: that it worked, or why it
    failed, with its output */
 extern void DrawLevelDownloadStatus(void);
