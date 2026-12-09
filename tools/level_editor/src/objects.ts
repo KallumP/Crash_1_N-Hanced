@@ -4,7 +4,6 @@ import { errorMessage } from "./errorMessage";
 
 export const KINDS = ["spawn", "end", "box", "enemy", "obstacle"] as const;
 export type Kind = (typeof KINDS)[number];
-const ONCE: Kind[] = ["spawn", "end"]; // a level has at most one of these
 
 // every box the game has, by name: its subtype, which the level build places
 // it by. the base level (jungle rollers, see builder/baseLevel.ts) has all
@@ -816,8 +815,8 @@ export function parseObjects(text: string): LevelObject[] {
     if (unknownSettings.length) {
       throw new Error(`object ${objectNumber}: unknown setting ${unknownSettings[0]}`);
     }
-    if (ONCE.includes(kind as Kind) && objects.some((earlier) => earlier.kind === kind)) {
-      throw new Error(`object ${objectNumber}: there's already a ${kind} (a level has one)`);
+    if (kind === "spawn" && objects.some((earlier) => earlier.kind === "spawn")) {
+      throw new Error(`object ${objectNumber}: there's already a spawn (a level has one)`);
     }
 
     const at = fields.at;
