@@ -26,7 +26,9 @@
 #define ROW_BUTTON_MARGIN 12.0f
 #define DELETE_POPUP "Delete level?"
 #define DELETE_POPUP_WRAP 420.0f
-#define DELETE_COLOUR ((ImVec4){0.6f, 0.22f, 0.2f, 1.0f})
+#define DELETE_COLOUR         ((ImVec4){0.6f, 0.22f, 0.2f, 1.0f})
+#define DELETE_HOVERED_COLOUR ((ImVec4){0.75f, 0.28f, 0.25f, 1.0f})
+#define DELETE_ACTIVE_COLOUR  ((ImVec4){0.85f, 0.32f, 0.28f, 1.0f})
 #define CHECK_AGAIN "Check again"
 #define OPEN_LEVELS_FOLDER "Open levels folder"
 #define BUILT_COLOUR       ((ImVec4){0.45f, 0.8f, 0.5f, 1.0f})
@@ -213,6 +215,18 @@ static void DrawBuildButton(const char *repo, int index, int can_build) {
   igEndDisabled();
 }
 
+/* a red button, for deleting; whether it was clicked */
+static int DrawDeleteColouredButton(float width) {
+  int clicked;
+
+  igPushStyleColor_Vec4(ImGuiCol_Button, DELETE_COLOUR);
+  igPushStyleColor_Vec4(ImGuiCol_ButtonHovered, DELETE_HOVERED_COLOUR);
+  igPushStyleColor_Vec4(ImGuiCol_ButtonActive, DELETE_ACTIVE_COLOUR);
+  clicked = igButton("Delete", (ImVec2){width, 0});
+  igPopStyleColor(3);
+  return clicked;
+}
+
 /* a level that comes with the game stays */
 static int CanDelete(int index) {
   return levels.kinds[index] != LEVEL_COMES_WITH_C1X;
@@ -232,7 +246,7 @@ static void DeleteTitle(int index) {
 /* asks before deleting, in a popup DrawDeletePopup opens */
 static void DrawDeleteButton(int index) {
   igBeginDisabled(IsLevelBuilding());
-  if (igButton("Delete", (ImVec2){DeleteWidth(), 0})) {
+  if (DrawDeleteColouredButton(DeleteWidth())) {
     SDL_strlcpy(to_delete, levels.names[index], sizeof(to_delete));
     DeleteTitle(index);
     is_delete_asked = 1;
@@ -414,12 +428,10 @@ static void DeleteLevel(const char *repo) {
 }
 
 static void DrawDeletePopupButtons(const char *repo) {
-  igPushStyleColor_Vec4(ImGuiCol_Button, DELETE_COLOUR);
-  if (igButton("Delete", (ImVec2){BUTTON_WIDTH, 0})) {
+  if (DrawDeleteColouredButton(BUTTON_WIDTH)) {
     DeleteLevel(repo);
     igCloseCurrentPopup();
   }
-  igPopStyleColor(1);
   igSameLine(0, -1);
   if (igButton("Cancel", (ImVec2){BUTTON_WIDTH, 0})) { igCloseCurrentPopup(); }
 }
