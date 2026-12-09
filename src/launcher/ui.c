@@ -10,7 +10,6 @@
 
 #define BODY_FONT_SIZE    18.0f
 #define HEADING_FONT_SIZE 22.0f
-#define LABEL_WIDTH 260.0f
 #define TOOLTIP_WRAP_WIDTH 420.0f /* tooltip lines wrap at this width */
 #define FIELD_GROUP_GAP 6.0f /* space above a group's title */
 #define OUTPUT_HEIGHT 160
@@ -125,14 +124,6 @@ void DrawTooltip(const char *text) {
   igEndTooltip();
 }
 
-/* rows of a label, then its field; returns 0 if there's nothing to draw */
-int BeginFieldRows(const char *id) {
-  if (!igBeginTable(id, 2, ImGuiTableFlags_SizingFixedFit, (ImVec2){0, 0}, 0)) { return 0; }
-  igTableSetupColumn("label", ImGuiTableColumnFlags_WidthFixed, LABEL_WIDTH, 0);
-  igTableSetupColumn("field", ImGuiTableColumnFlags_WidthStretch, 0, 0);
-  return 1;
-}
-
 /* a rounded button, in the active colour while it's lit, such as the one picked of a set */
 int DrawLitButton(const char *label, int lit, float width) {
   ImGuiStyle *style;
@@ -182,20 +173,6 @@ void BeginLabelled(const char *label, const char *tooltip) {
   igText("%s", label);
   DrawTooltip(tooltip);
   igSameLine(0, -1);
-}
-
-/* a row's label (hover it for tooltip); the field drawn next goes beside it */
-void BeginFieldRow(const char *label, const char *tooltip) {
-  igTableNextRow(0, 0);
-  igTableNextColumn();
-  igAlignTextToFramePadding();
-  igText("%s", label);
-  DrawTooltip(tooltip);
-  igTableNextColumn();
-}
-
-void EndFieldRows(void) {
-  igEndTable();
 }
 
 /* a box of c's output, if it has any, kept scrolled to the end while it runs */
