@@ -361,9 +361,15 @@ describe("copying", () => {
     expect(copied(withObjects([box(1)]))).toBeNull();
   });
 
-  test("doesn't copy the spawn or the end, as a level has one of each", () => {
+  test("doesn't copy the spawn, as a level has one", () => {
     const state = editorReducer(withObjects([newObject("spawn", [0, 0, 0])]), { type: "select", index: 0 });
     expect(copied(state)).toBeNull();
+  });
+
+  test("copies the end", () => {
+    const end = newObject("end", [0, 0, 0]);
+    const state = editorReducer(withObjects([end]), { type: "select", index: 0 });
+    expect(copied(state)).toEqual(end);
   });
 
   test("a copied switch leaves its number behind, so its copy gets the next free one", () => {
