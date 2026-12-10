@@ -6,6 +6,7 @@
 #define CIMGUI_DEFINE_ENUMS_AND_STRUCTS
 #include "cimgui.h"
 #include "level_download_section.h"
+#include "levels_section.h"
 #include "command.h"
 #include "online_levels.h"
 #include "paths.h"
@@ -33,6 +34,7 @@ void StartLevelDownload(const char *repo, int id, const char *name) {
   char command[DOWNLOAD_COMMAND_MAX];
   int has_command;
 
+  ForgetLevelBuildResult();
   has_command = DownloadLevelCommand(repo, id, command, sizeof(command));
   if (!StartToolsCommand(&level_download, repo, has_command, command, problem,
     sizeof(problem))) { return; }
@@ -41,10 +43,15 @@ void StartLevelDownload(const char *repo, int id, const char *name) {
   can_build = CanLevelsBeBuilt(repo);
 }
 
-void ForgetLevelDownload(int id) {
-  if (id == 0 || id != download_id || IsLevelDownloading()) { return; }
+void ForgetLevelDownloadResult(void) {
+  if (IsLevelDownloading()) { return; }
   level_download.output[0] = 0;
   problem[0] = 0;
+}
+
+void ForgetLevelDownload(int id) {
+  if (id == 0 || id != download_id) { return; }
+  ForgetLevelDownloadResult();
 }
 
 int UpdateLevelDownload(void) {

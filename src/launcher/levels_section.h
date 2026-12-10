@@ -14,6 +14,8 @@ extern int IsLevelBuilding(void);
 extern int CanBuildLevels(const char *repo);
 /* whether it started */
 extern int StartLevelBuild(const char *repo, const char *level);
+/* how the last build went is no longer shown, as once a download starts after it */
+extern void ForgetLevelBuildResult(void);
 extern void DrawLevelBuildStatus(void);
 
 /* puts the level called name on the title screen and starts the game, building

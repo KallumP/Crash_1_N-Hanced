@@ -54,10 +54,17 @@ void LoadLevelsSection(const char *repo) {
   ListCustomLevels(repo, &levels);
 }
 
+void ForgetLevelBuildResult(void) {
+  if (IsBackgroundCommandRunning(&build)) { return; }
+  build.output[0] = 0;
+  problem[0] = 0;
+}
+
 int StartLevelBuild(const char *repo, const char *level) {
   char command[PATH_MAX_LEN + 64];
   int has_command;
 
+  ForgetLevelDownloadResult();
   SDL_strlcpy(last_built_level, level, sizeof(last_built_level));
   play_after_build = 0;
   can_build = CanLevelsBeBuilt(repo);
@@ -433,9 +440,7 @@ static void ForgetResultsOf(const char *name) {
 
   index = FindCustomLevel(&levels, name);
   if (index >= 0) { ForgetLevelDownload(levels.online_ids[index]); }
-  if (IsBackgroundCommandRunning(&build) || SDL_strcmp(last_built_level, name) != 0) { return; }
-  build.output[0] = 0;
-  problem[0] = 0;
+  if (SDL_strcmp(last_built_level, name) == 0) { ForgetLevelBuildResult(); }
 }
 
 static void DeleteLevelSaidYesTo(const char *repo) {
