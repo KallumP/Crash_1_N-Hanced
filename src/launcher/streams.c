@@ -58,7 +58,7 @@ void ListMissingStreamFiles(const char *repo, stream_files *missing) {
   }
 }
 
-int CanLevelsBeBuilt(const char *repo) {
+int IsBaseLevelThere(const char *repo) {
   char name[STREAM_FILE_NAME_MAX];
 
   StreamFileName(LID_JUNGLEROLLERS, "nsd", name, sizeof(name));

@@ -46,7 +46,7 @@ static level_updates updates;
 static int has_checked_updates;
 static char last_built_level[SETTINGS_BOOT_LEVEL_MAX+1]; /* or the one building now */
 static int play_after_build; /* whether the game starts once the build works */
-static int can_build; /* whether the game's files were there for the last build */
+static int had_game_files;
 static char problem[PATH_MAX_LEN + 64];          /* why it couldn't start, or "" */
 static char play_build_problem[PATH_MAX_LEN + 64];     /* why Play's build didn't start the game, or "" */
 
@@ -67,7 +67,7 @@ int StartLevelBuild(const char *repo, const char *level) {
   ForgetLevelDownloadResult();
   SDL_strlcpy(last_built_level, level, sizeof(last_built_level));
   play_after_build = 0;
-  can_build = CanLevelsBeBuilt(repo);
+  had_game_files = IsBaseLevelThere(repo);
   has_command = BuildLevelCommand(repo, level, command, sizeof(command));
   return StartToolsCommand(&build, repo, has_command, command, problem, sizeof(problem));
 }
@@ -377,7 +377,7 @@ static void DrawLevelBuildResult(void) {
   if (problem[0]) {
     igTextColored(PROBLEM_COLOUR, "%s", problem);
   } else if (build.output[0] && build.exit_code != 0) {
-    LevelBuildFailure(last_built_level, can_build, failure, sizeof(failure));
+    LevelBuildFailure(last_built_level, had_game_files, failure, sizeof(failure));
     igTextColored(PROBLEM_COLOUR, "%s", failure);
   } else if (build.output[0]) {
     igText("Built %s, and put it on the title screen.", last_built_level);
@@ -428,7 +428,7 @@ static void DrawYourLevelsIntro(const char *repo) {
 static void DrawLevelResults(void) {
   DrawLevelBuildResult();
   /* without the game's files the output only says what the line over it does */
-  if (DidBackgroundCommandFail(&build) && can_build) {
+  if (DidBackgroundCommandFail(&build) && had_game_files) {
     DrawCommandOutput("build_output", &build);
   }
   DrawLevelDownloadStatus();

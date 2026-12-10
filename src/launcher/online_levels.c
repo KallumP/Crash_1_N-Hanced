@@ -108,11 +108,11 @@ int DidLevelDownload(const char *output) {
     || SDL_strstr(output, "\n" DOWNLOADED) != 0;
 }
 
-void LevelDownloadFailure(const char *output, const char *name, int can_build,
-  char *text, size_t size) {
+void LevelDownloadFailure(const char *output, const char *name,
+  int has_game_files, char *text, size_t size) {
   if (!DidLevelDownload(output)) {
     SDL_snprintf(text, size, "%s didn't download; the output says why.", name);
-  } else if (!can_build) {
+  } else if (!has_game_files) {
     SDL_snprintf(text, size, "%s downloaded, but " NEEDS_GAME_FILES, name);
   } else {
     SDL_snprintf(text, size, "%s downloaded, but didn't build; the output says why.", name);

@@ -19,7 +19,7 @@
 static background_command level_download;
 static char download_name[ONLINE_LEVEL_TEXT_MAX];
 static int download_id;
-static int can_build; /* whether the game's files were there to build it from */
+static int had_game_files;
 static char problem[DOWNLOAD_COMMAND_MAX + 32]; /* why it couldn't start, or "" */
 
 int IsLevelDownloading(void) {
@@ -40,7 +40,7 @@ void StartLevelDownload(const char *repo, int id, const char *name) {
     sizeof(problem))) { return; }
   SDL_strlcpy(download_name, name, sizeof(download_name));
   download_id = id;
-  can_build = CanLevelsBeBuilt(repo);
+  had_game_files = IsBaseLevelThere(repo);
 }
 
 void ForgetLevelDownloadResult(void) {
@@ -65,13 +65,13 @@ void StopLevelDownload(void) {
 /* a level that downloaded without the game's files to build it from has nothing
    in its output that the line over it doesn't say */
 static int IsOutputWorthShowing(void) {
-  return can_build || !DidLevelDownload(level_download.output);
+  return had_game_files || !DidLevelDownload(level_download.output);
 }
 
 static void DrawDownloadProblem(void) {
   char failure[FAILURE_MAX];
 
-  LevelDownloadFailure(level_download.output, download_name, can_build, failure,
+  LevelDownloadFailure(level_download.output, download_name, had_game_files, failure,
     sizeof(failure));
   igTextColored(PROBLEM_COLOUR, "%s", failure);
   if (IsOutputWorthShowing()) { DrawCommandOutput("download_output", &level_download); }

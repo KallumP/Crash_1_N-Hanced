@@ -53,8 +53,8 @@ extern int DidLevelDownload(const char *output);
 
 /* why the download of the level called name failed, in a line, from its output:
    it didn't download, or it did and didn't build, which it can't without the
-   game's files (can_build 0) */
-extern void LevelDownloadFailure(const char *output, const char *name, int can_build,
-  char *text, size_t size);
+   game's files */
+extern void LevelDownloadFailure(const char *output, const char *name,
+  int has_game_files, char *text, size_t size);
 
 #endif /* _LAUNCHER_ONLINE_LEVELS_H_ */
