@@ -66,3 +66,14 @@ UTEST(launcher_streams, lists_just_the_files_that_are_missing) {
   ASSERT_EQ(1, missing.count);
   ASSERT_STREQ("s0000019.nsf", missing.names[0]);
 }
+
+UTEST(launcher_streams, the_base_level_is_there_with_every_file_there) {
+  MakeEveryStreamFile();
+  ASSERT_TRUE(IsBaseLevelThere(TEST_STREAMS_REPO));
+}
+
+UTEST(launcher_streams, the_base_level_isnt_there_without_jungle_rollers) {
+  MakeEveryStreamFile();
+  remove(TEST_STREAMS_REPO "/streams/s000000c.nsd");
+  ASSERT_FALSE(IsBaseLevelThere(TEST_STREAMS_REPO));
+}

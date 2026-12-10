@@ -4,6 +4,7 @@
  */
 #include <SDL2/SDL.h>
 #include "online_levels.h"
+#include "level_build.h"
 #include "tool_output.h"
 #include "tools.h"
 
@@ -105,4 +106,20 @@ void FindOnlineLevels(const char *output, online_levels *levels) {
 int DidLevelDownload(const char *output) {
   return SDL_strncmp(output, DOWNLOADED, SDL_strlen(DOWNLOADED)) == 0
     || SDL_strstr(output, "\n" DOWNLOADED) != 0;
+}
+
+void LevelDownloadFailure(const char *output, const char *name,
+  int has_game_files, char *text, size_t size) {
+  if (!DidLevelDownload(output)) {
+    SDL_snprintf(text, size, "%s didn't download; the output says why.", name);
+  } else if (!has_game_files) {
+    SDL_snprintf(text, size, "%s downloaded, but " NEEDS_GAME_FILES, name);
+  } else {
+    SDL_snprintf(text, size, "%s downloaded, but didn't build; the output says why.",
+      name);
+  }
+}
+
+int IsDownloadOutputWorthShowing(const char *output, int has_game_files) {
+  return has_game_files || !DidLevelDownload(output);
 }

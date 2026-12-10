@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-10
+
+### Changed
+
+- building or downloading a level before the game's files are added says to add them
+
 ## 2026-12-09
 
 ### Added

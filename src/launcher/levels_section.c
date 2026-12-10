@@ -22,6 +22,7 @@
 #include "paths.h"
 #include "settings_section.h"
 #include "game_section.h"
+#include "streams.h"
 #include "ui.h"
 
 #define STATUS_WIDTH 100.0f
@@ -43,6 +44,7 @@ static level_updates updates;
 static int has_checked_updates;
 static char last_built_level[SETTINGS_BOOT_LEVEL_MAX+1]; /* or the one building now */
 static int play_after_build; /* whether the game starts once the build works */
+static int had_game_files;
 static char problem[PATH_MAX_LEN + 64];          /* why it couldn't start, or "" */
 static char play_build_problem[PATH_MAX_LEN + 64];     /* why Play's build didn't start the game, or "" */
 
@@ -50,12 +52,20 @@ void LoadLevelsSection(const char *repo) {
   ListCustomLevels(repo, &levels);
 }
 
+void ForgetLevelBuildResult(void) {
+  if (IsBackgroundCommandRunning(&build)) { return; }
+  build.output[0] = 0;
+  problem[0] = 0;
+}
+
 int StartLevelBuild(const char *repo, const char *level) {
   char command[PATH_MAX_LEN + 64];
   int has_command;
 
+  ForgetLevelDownloadResult();
   SDL_strlcpy(last_built_level, level, sizeof(last_built_level));
   play_after_build = 0;
+  had_game_files = IsBaseLevelThere(repo);
   has_command = BuildLevelCommand(repo, level, command, sizeof(command));
   return StartToolsCommand(&build, repo, has_command, command, problem, sizeof(problem));
 }
@@ -359,12 +369,14 @@ static void DrawOpenLevelsFolderButton(const char *repo) {
 /* how the last build went, or why it didn't start, in a line; while one is
    running, the level's row says so, so nothing does here */
 static void DrawLevelBuildResult(void) {
+  char failure[LEVEL_FAILURE_TEXT_MAX];
+
   if (IsBackgroundCommandRunning(&build)) { return; }
   if (problem[0]) {
     igTextColored(PROBLEM_COLOUR, "%s", problem);
   } else if (build.output[0] && build.exit_code != 0) {
-    igTextColored(PROBLEM_COLOUR, "%s didn't build; the Levels tab's output says why.",
-      last_built_level);
+    LevelBuildFailure(last_built_level, had_game_files, failure, sizeof(failure));
+    igTextColored(PROBLEM_COLOUR, "%s", failure);
   } else if (build.output[0]) {
     igText("Built %s, and put it on the title screen.", last_built_level);
   }
@@ -410,10 +422,15 @@ static void DrawYourLevelsIntro(const char *repo) {
   igEndTable();
 }
 
+/* a build that failed with no game's files to build from only says that again */
+static int IsBuildOutputWorthShowing(void) {
+  return DidBackgroundCommandFail(&build) && had_game_files;
+}
+
 /* how the last build or download went, under whichever list is open */
 static void DrawLevelResults(void) {
   DrawLevelBuildResult();
-  if (DidBackgroundCommandFail(&build)) { DrawCommandOutput("build_output", &build); }
+  if (IsBuildOutputWorthShowing()) { DrawCommandOutput("build_output", &build); }
   DrawLevelDownloadStatus();
 }
 
@@ -423,9 +440,7 @@ static void ForgetResultsOf(const char *name) {
 
   index = FindCustomLevel(&levels, name);
   if (index >= 0) { ForgetLevelDownload(levels.online_ids[index]); }
-  if (IsBackgroundCommandRunning(&build) || SDL_strcmp(last_built_level, name) != 0) { return; }
-  build.output[0] = 0;
-  problem[0] = 0;
+  if (SDL_strcmp(last_built_level, name) == 0) { ForgetLevelBuildResult(); }
 }
 
 static void DeleteLevelSaidYesTo(const char *repo) {

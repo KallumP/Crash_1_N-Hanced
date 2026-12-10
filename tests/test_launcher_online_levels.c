@@ -156,7 +156,7 @@ UTEST(launcher_online_levels, an_id_of_0_isnt_a_level) {
 
 UTEST(launcher_online_levels, a_download_that_got_its_level_says_it_downloaded) {
   ASSERT_TRUE(DidLevelDownload("downloaded Frosted Fork into level_src/frosted_fork\n"
-    "Jungle Rollers (s000000c.nsd) isn't in streams\n"));
+    "level.cfg, line 1: scale has to be a whole number\n"));
 }
 
 UTEST(launcher_online_levels, a_download_that_couldnt_get_its_level_didnt_download) {
@@ -168,4 +168,46 @@ UTEST(launcher_online_levels, a_download_that_couldnt_get_its_level_didnt_downlo
 UTEST(launcher_online_levels, a_download_says_it_downloaded_after_other_lines) {
   ASSERT_TRUE(DidLevelDownload("(node:1) a warning\n"
     "downloaded Frosted Fork into level_src/frosted_fork\n"));
+}
+
+#define HAS_GAME_FILES 1
+#define NO_GAME_FILES 0
+#define DOWNLOADED_SWAMP "downloaded Murky Swamp into level_src/murky_swamp\n"
+
+UTEST(launcher_online_levels, a_failed_download_that_didnt_get_its_level_says_so) {
+  char text[256];
+
+  LevelDownloadFailure("couldn't download level 3: no answer\n", "Murky Swamp",
+    HAS_GAME_FILES, text, sizeof(text));
+  ASSERT_STREQ("Murky Swamp didn't download; the output says why.", text);
+}
+
+UTEST(launcher_online_levels, a_downloaded_level_that_didnt_build_says_so) {
+  char text[256];
+
+  LevelDownloadFailure(DOWNLOADED_SWAMP, "Murky Swamp", HAS_GAME_FILES, text,
+    sizeof(text));
+  ASSERT_STREQ("Murky Swamp downloaded, but didn't build; the output says why.", text);
+}
+
+UTEST(launcher_online_levels, a_download_without_the_games_files_says_to_add_them) {
+  char text[256];
+
+  LevelDownloadFailure(DOWNLOADED_SWAMP, "Murky Swamp", NO_GAME_FILES, text,
+    sizeof(text));
+  ASSERT_STREQ("Murky Swamp downloaded, but can't be built until the game's files "
+    "are added: see the top of the launcher.", text);
+}
+
+UTEST(launcher_online_levels, a_download_that_didnt_get_its_level_shows_its_output) {
+  ASSERT_TRUE(IsDownloadOutputWorthShowing("couldn't download level 3: no answer\n",
+    NO_GAME_FILES));
+}
+
+UTEST(launcher_online_levels, a_downloaded_level_that_didnt_build_shows_its_output) {
+  ASSERT_TRUE(IsDownloadOutputWorthShowing(DOWNLOADED_SWAMP, HAS_GAME_FILES));
+}
+
+UTEST(launcher_online_levels, a_download_without_the_games_files_hides_its_output) {
+  ASSERT_FALSE(IsDownloadOutputWorthShowing(DOWNLOADED_SWAMP, NO_GAME_FILES));
 }

@@ -16,3 +16,12 @@ int BuildLevelCommand(const char *repo, const char *level, char *command,
   SDL_snprintf(args, sizeof(args), "build-level %s", level);
   return ToolsCommand(repo, args, command, size);
 }
+
+void LevelBuildFailure(const char *level, int has_game_files, char *text,
+  size_t size) {
+  if (has_game_files) {
+    SDL_snprintf(text, size, "%s didn't build; the Levels tab's output says why.", level);
+  } else {
+    SDL_snprintf(text, size, "%s " NEEDS_GAME_FILES, level);
+  }
+}

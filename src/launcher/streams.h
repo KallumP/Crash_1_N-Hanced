@@ -15,4 +15,9 @@ typedef struct {
 extern void StreamFileName(int level_id, const char *extension, char *name, size_t size);
 extern void ListMissingStreamFiles(const char *repo, stream_files *missing);
 
+/* whether streams/ has Jungle Rollers' .nsd, which every custom level is built
+   from (the level build stops without it: buildLevel.ts). baseLevel.ts names the
+   same level, and one of the tools' tests checks the two are the same */
+extern int IsBaseLevelThere(const char *repo);
+
 #endif /* _LAUNCHER_STREAMS_H_ */
