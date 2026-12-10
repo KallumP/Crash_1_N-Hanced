@@ -441,6 +441,38 @@ describe("lab assistants' code from stormy ascent", () => {
   });
 });
 
+describe("rotating pillars' code from temple ruins", () => {
+  const RUINS = stringToEid("RuiOC");
+  const RUINS_SLOT = 42;
+  const COUNT_PICK = 0x10; // where its hub starts picking how many go round from its presets, by init flag c
+  const PICK_BY_PRESET = [0x04800e19, 0x8227c002]; // CEQ 0, obj[0xc4]; BEQZ self[0xdc], 2
+  const COUNT_FROM_FLAG = [
+    0x11e19e4b, // MOVE obj[0xc4], obj[0x18c]: as many as flag c says
+    0x82094059, // BRA to 0x6b, past its presets
+  ];
+  // where it spawns its pieces of its own type, each re-pointed at its moved slot
+  const OWN_CHILDREN: [number, number][] = [
+    [0x08a, 0x8a72a081], [0x18b, 0x8a82a401], [0x190, 0x8a82a401], [0x195, 0x8a82a401],
+    [0x19b, 0x8a82a281], [0x1a0, 0x8a82a281], [0x1a5, 0x8a82a281], [0x2c9, 0x8a02a481], [0x3c4, 0x8a22a2c1],
+  ];
+
+  // the ruins objects' code as temple ruins': other instructions (1s), with its count's pick and its spawns at their places
+  function ruinsLevel(): Level {
+    const code = Array<number>(0x3d0).fill(1);
+    code.splice(COUNT_PICK, PICK_BY_PRESET.length, ...PICK_BY_PRESET);
+    OWN_CHILDREN.forEach(([at, spawn]) => (code[at] = spawn));
+    const execMap: number[] = [];
+    execMap[RUINS_SLOT] = RUINS;
+    const pages = [entryPage([entry(RUINS, 11, [words(RUINS_SLOT, 0x300), words(...code)])])];
+    return { nsd: readNsd(nsdData([], 0x1c, ZONE, execMap)), pages };
+  }
+
+  test("rotating pillars' hub has as many go round as its init flag c says", () => {
+    const code = codeOf(objectDonorObjects(new Map([["rotating_pillars", ruinsLevel()]])), stringToEid("RuiWC"));
+    expect(code.slice(COUNT_PICK, COUNT_PICK + COUNT_FROM_FLAG.length)).toEqual(COUNT_FROM_FLAG);
+  });
+});
+
 describe("the cobra's code from temple ruins", () => {
   const COBRA = stringToEid("PlanC"); // temple ruins' cobra, the same name as jungle rollers' plant
   const COBRA_SLOT = 25;              // and the same exec slot
