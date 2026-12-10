@@ -8,11 +8,11 @@ Some level sources are included in the repository, made for c1x, listed below. `
 |---|---|
 | `1_tide_ruins/` | A short first level. |
 | `2_mossy_creek/` | A creek between cliffs, with sandy shores and grassy ledges. |
-| `3_sunset_canyon/` | A long, winding desert canyon at sunset, about twice Mossy Creek's length, with boxes laid out as in the game's own levels. |
-| `4_acid_cave/` | The acid cave from the original game, with its own models, textures, lighting and boxes, the acid killing Crash, and fixed pads in place of its platforms over the acid. Past where the original ends it goes on in the same style: a drop into a crystal geode, a fungal grotto of giant mushrooms over an acid marsh, a river gorge crossed on a rock arch and boulders, then a collapsed temple swallowed by the rock (a tiki hall between acid channels, a crystal cavern of stepping stones, and acid falls down to a round end chamber). |
-| `5_grave_switchback/` | A spooky side-on level. |
-| `6_frosted_fork/` | Snowy shores and ice floes over icy water, about N. Sanity Beach's length, made for two players, who start on a snowy pillar each and jump to the shore. Midway it forks into two lanes either side of a channel too wide to jump, and the lanes take turns: each lane's switches fill in the boxes the other lane needs to get past its next gap or up its step. One player alone can't get past the fork. |
-| `murky_swamp/` | Shared online rather than coming with c1x. A long swamp of murky water between muddy banks of cypresses: mud islands, mossy stumps and a fallen log to hop across, a hollow log to walk and jump through, mossy slopes up a mound, and stretches of open water to cross. |
+| `3_sunset_canyon/` | A long, winding desert canyon at sunset, about twice Mossy Creek's length. |
+| `4_acid_cave/` | The acid cave from the original game, re-imagined and extended featuring: a drop into a crystal geode, a fungal grotto of giant mushrooms over an acid marsh, a acid gorge, finishing with a bridge demanding bridge section. Expect to die many times trying to get the gem! |
+| `5_grave_switchback/` | A spooky side-on level. You can see the ending from the start, but you have to loop all the way round to get to it. |
+| `6_frosted_fork/` | Snowy shores and icebergs over deep cold water, made specifically for two players. The midpoint of the level has a fork into two lanes. One player alone will struggle to get past the fork, and two players are required for the gem (just make sure you share the gem once you two get it) |
+| `murky_swamp/` | Shared online rather than coming with c1x. A long swamp of murky water between muddy banks. There are two endings for this one, a tough gauntlet gets you to the second ending and is required for the gem. |
 
 ## Objects
 
