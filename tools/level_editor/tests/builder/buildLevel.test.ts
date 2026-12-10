@@ -232,6 +232,15 @@ describe("building a level", () => {
     expect(quietBuild(crabLevel(), STREAMS)).toEqual({ ok: true, output: expect.stringMatching(/^wrote /) });
   });
 
+  test("without the game's files it stops, saying they haven't been added yet", () => {
+    const streams = newFolder("streams");
+    const added = "the game's files haven't been added yet";
+    expect(quietBuild(crabLevel(), streams)).toEqual({
+      ok: false,
+      output: expect.stringContaining(added),
+    });
+  });
+
   test.skipIf(!hasStreams)("a level whose enemy's donor level is missing stops with a message saying so", () => {
     // a crab, without n. sanity beach in the streams folder
     const streams = newFolder("streams");
