@@ -5,6 +5,7 @@
 ### Changed
 
 - building or downloading a level before the game's files are added says to add them
+- the launcher has no **Check again** button for the game's files: reopen it once you've added them by hand
 
 ## 2026-12-09
 

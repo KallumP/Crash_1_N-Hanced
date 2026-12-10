@@ -48,16 +48,16 @@ static void DrawStreamsMissing(const char *repo) {
 
   JoinPath(folder, sizeof(folder), repo, "streams");
   if (missing_streams.count == STREAM_FILE_COUNT) {
-    igTextColored(PROBLEM_COLOUR, "The game's files aren't in %s.", folder);
+    igTextColored(PROBLEM_COLOUR, "The game's files are missing, you must provide them.");
   }
   else {
     igTextColored(PROBLEM_COLOUR, "%d of the game's %d files are missing from %s:",
       missing_streams.count, STREAM_FILE_COUNT, folder);
     DrawMissingFileNames();
   }
-  igTextWrapped("Copy them from your game disc (see doc/running.md) and click Check again, "
-    "or extract them from a disc image of your own copy.");
-  if (igButton("Check again", (ImVec2){0, 0})) { LoadGameSection(repo); }
+  igTextWrapped("Choose a disc image (.bin or .iso) from your own copy of the game below "
+    "and extract them.");
+  igTextWrapped("To add them by hand instead, see doc/running.md.");
   igSpacing();
   if (DrawExtractStreams(repo)) { LoadGameSection(repo); }
 }
