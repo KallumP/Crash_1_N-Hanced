@@ -134,38 +134,48 @@ function failureMessage(error: unknown, source: string, scale: number): string {
   return `${source}: ${errorMessage(error)}`;
 }
 
+function writeBuiltLevel(level: LevelSource, { streamsDir, levelsDir, log }: BuildOptions): void {
+  const { objPath, name, options, objects } = level;
+  const folder = dirname(objPath);
+  const text = readFileSync(objPath, "utf8");
+  writeGameTextures(folder, streamsDir);
+  const images = mapImages(objPath, text, log);
+  const readOtherLevel = (lid: number) => readLevel(streamsDir, lid);
+  const base = readLevel(streamsDir, BASE_LEVEL.lid);
+  const built = makeMap(base, text, { ...options, images, objects, readOtherLevel, warn: log });
+  setLoadingImage(built, loadingImageFor(folder, options.title, streamsDir));
+  writeLevel(built, levelsDir, name);
+  copyAudioSong(folder, levelsDir, name, options.music);
+  writeAudioSongVolume(levelsDir, name, options.music, options.musicVolume);
+}
+
+function logGameFilesMissing({ streamsDir, log }: BuildOptions): void {
+  log("the game's files haven't been added yet, and custom levels are built from them: "
+    + `put them in ${streamsDir} (the top of the launcher, or doc/running.md, says how)`);
+}
+
 // builds the level source at source (a folder or a .obj) into levelsDir; whether it did.
 // the game's files are looked for first, as the launcher takes a build that failed
 // without them to have failed for that
-export function buildLevel(source: string, { streamsDir, levelsDir, log }: BuildOptions): boolean {
-  if (!existsSync(join(streamsDir, `${BASE_LEVEL.file}.nsd`))) {
-    log(`the game's files haven't been added yet, and custom levels are built from them: `
-      + `put them in ${streamsDir} (the top of the launcher, or doc/running.md, says how)`);
+export function buildLevel(source: string, build: BuildOptions): boolean {
+  if (!existsSync(join(build.streamsDir, `${BASE_LEVEL.file}.nsd`))) {
+    logGameFilesMissing(build);
     return false;
   }
   let level: LevelSource;
   try {
     level = readLevelSource(source);
   } catch (error) {
-    log(errorMessage(error));
+    build.log(errorMessage(error));
     return false;
   }
-  const { objPath, name, options, objects } = level;
-  duplicateWarnings(objects).forEach((warning) => log(warning));
+  duplicateWarnings(level.objects).forEach((warning) => build.log(warning));
   try {
-    const text = readFileSync(objPath, "utf8");
-    writeGameTextures(dirname(objPath), streamsDir);
-    const images = mapImages(objPath, text, log);
-    const readOtherLevel = (lid: number) => readLevel(streamsDir, lid);
-    const built = makeMap(readLevel(streamsDir, BASE_LEVEL.lid), text, { ...options, images, objects, readOtherLevel, warn: log });
-    setLoadingImage(built, loadingImageFor(dirname(objPath), options.title, streamsDir));
-    writeLevel(built, levelsDir, name);
-    copyAudioSong(dirname(objPath), levelsDir, name, options.music);
-    writeAudioSongVolume(levelsDir, name, options.music, options.musicVolume);
+    writeBuiltLevel(level, build);
   } catch (error) {
-    log(failureMessage(error, source, options.scale));
+    build.log(failureMessage(error, source, level.options.scale));
     return false;
   }
-  log(`wrote ${join(levelsDir, name)}`);
+  build.log(`wrote ${join(build.levelsDir, level.name)}`);
   return true;
 }
