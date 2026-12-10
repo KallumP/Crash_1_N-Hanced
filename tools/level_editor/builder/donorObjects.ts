@@ -581,7 +581,17 @@ const RUINS_OWN_CHILDREN: [number, number][] = [
   [0x08a, 0x8a72a081], [0x18b, 0x8a82a401], [0x190, 0x8a82a401], [0x195, 0x8a82a401],
   [0x19b, 0x8a82a281], [0x1a0, 0x8a82a281], [0x1a5, 0x8a82a281], [0x2c9, 0x8a02a481], [0x3c4, 0x8a22a2c1],
 ];
-const SLAMMING_WALL_CODE_PATCHES: CodePatch[] = RUINS_OWN_CHILDREN.map(([at, was]) => childSpawnedAs(at, was, objectEntity("slamming_walls")[0]));
+// its rotating pillars' hub (s0) picked how many go round from its code's 12
+// presets by flag c; now flag c is how many (0x100 each, as the hub counts
+// them), spread evenly by its spawn loop, none wobbling as some presets' did
+const PILLAR_COUNT_PATCHES: CodePatch[] = [
+  { at: 0x10, was: 0x04800e19, now: 0x11e19e4b }, // MOVE obj[0xc4], obj[0x18c]: flag c, its count
+  { at: 0x11, was: 0x8227c002, now: 0x82094059 }, // BRA to 0x6b, past its presets
+];
+const RUINS_WALLS_CODE_PATCHES: CodePatch[] = [
+  ...RUINS_OWN_CHILDREN.map(([at, was]) => childSpawnedAs(at, was, objectEntity("slamming_walls")[0])),
+  ...PILLAR_COUNT_PATCHES,
+];
 
 // road to nowhere's planks' code's spawn of its own kind (its s7's), by its
 // slot there (23), which moves (see MOVED_ENEMY_CODE)
@@ -725,12 +735,12 @@ const ENEMY_CODE_PATCHES: Partial<Record<ObjectType, CodePatch[]>> = {
   rising_spiked_log: GATE_OBJECTS_CODE_PATCHES,
   falling_spiked_log: GATE_OBJECTS_CODE_PATCHES,
   fire_pit: GATE_OBJECTS_CODE_PATCHES,
-  slamming_walls: SLAMMING_WALL_CODE_PATCHES,
+  slamming_walls: RUINS_WALLS_CODE_PATCHES,
   bat: SUNSET_RUINS_CODE_PATCHES, // every object that brings sunset vista's RuiOC changes it the same
   leader_bats: SUNSET_RUINS_CODE_PATCHES,
   floor_fire: SUNSET_RUINS_CODE_PATCHES,
   steady_fire: SUNSET_RUINS_CODE_PATCHES,
-  rotating_pillars: SLAMMING_WALL_CODE_PATCHES, // their code, moved the same
+  rotating_pillars: RUINS_WALLS_CODE_PATCHES, // their code, moved the same
   timed_plank: PLANK_CODE_PATCHES, // the same for every plank, as they share the code
   breaking_plank: PLANK_CODE_PATCHES,
 };
