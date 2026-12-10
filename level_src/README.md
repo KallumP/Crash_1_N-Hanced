@@ -6,13 +6,13 @@ Some level sources are included in the repository, made for c1x, listed below. `
 
 | Source | What's in it |
 |---|---|
-| `1_tide_ruins/` | A short first level: lily pads over the water and mossy slides, with plants, a snake, a crab, a turtle, fish and bats. |
-| `2_mossy_creek/` | A creek between cliffs, its sandy shores and grassy ledges curved rather than straight, with leaves drifting on the water, crabs, badgers, plants, fish and bats. |
-| `3_sunset_canyon/` | A long, winding desert canyon at sunset, about twice Mossy Creek's length, with boxes laid out as in the game's own levels, a rolling stone, fire pits, rising spiked logs, lizards, turtles and plants. |
+| `1_tide_ruins/` | A short first level. |
+| `2_mossy_creek/` | A creek between cliffs, its sandy shores and grassy ledges curved rather than straight. |
+| `3_sunset_canyon/` | A long, winding desert canyon at sunset, about twice Mossy Creek's length, with boxes laid out as in the game's own levels. |
 | `4_acid_cave/` | The acid cave from the original game, with its own models, textures, lighting and boxes, the acid killing Crash, and fixed pads in place of its platforms over the acid. Past where the original ends it goes on in the same style: a drop into a crystal geode, a fungal grotto of giant mushrooms over an acid marsh, a river gorge crossed on a rock arch and boulders, then a collapsed temple swallowed by the rock (a tiki hall between acid channels, a crystal cavern of stepping stones, and acid falls down to a round end chamber). |
-| `5_grave_switchback/` | A spooky side-on level of pushing, moving, falling and dropping platforms, with rotating pots, a fire pit, lab assistants, a spider and bats. |
+| `5_grave_switchback/` | A spooky side-on level. |
 | `6_frosted_fork/` | Snowy shores and ice floes over icy water, about N. Sanity Beach's length, made for two players, who start on a snowy pillar each and jump to the shore. Midway it forks into two lanes either side of a channel too wide to jump, and the lanes take turns: each lane's switches fill in the boxes the other lane needs to get past its next gap or up its step. One player alone can't get past the fork. |
-| `murky_swamp/` | Shared online rather than coming with c1x. A long swamp of murky water between muddy banks of cypresses: mud islands, mossy stumps and a fallen log to hop across, a hollow log to walk and jump through, slippery mossy slopes up a mound, and open water crossed on lily pads, drifting leaves and dropping, sliding and rotating pillars. |
+| `murky_swamp/` | Shared online rather than coming with c1x. A long swamp of murky water between muddy banks of cypresses: mud islands, mossy stumps and a fallen log to hop across, a hollow log to walk and jump through, mossy slopes up a mound, and stretches of open water to cross. |
 
 ## Objects
 
