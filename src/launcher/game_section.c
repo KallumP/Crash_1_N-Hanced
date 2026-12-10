@@ -56,7 +56,7 @@ static void DrawStreamsMissing(const char *repo) {
     DrawMissingFileNames();
   }
   igTextWrapped("Choose a disc image of your own copy below and extract them.");
-  igTextWrapped("To add them by hand instead, see doc/running.md, then reopen the launcher.");
+  igTextWrapped("To add them by hand instead, see doc/running.md.");
   igSpacing();
   if (DrawExtractStreams(repo)) { LoadGameSection(repo); }
 }
