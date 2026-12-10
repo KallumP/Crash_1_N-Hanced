@@ -48,7 +48,7 @@ static void DrawStreamsMissing(const char *repo) {
 
   JoinPath(folder, sizeof(folder), repo, "streams");
   if (missing_streams.count == STREAM_FILE_COUNT) {
-    igTextColored(PROBLEM_COLOUR, "The game's files aren't in %s.", folder);
+    igTextColored(PROBLEM_COLOUR, "The game's files are missing, you must provide them.");
   }
   else {
     igTextColored(PROBLEM_COLOUR, "%d of the game's %d files are missing from %s:",
