@@ -34,3 +34,18 @@ UTEST(launcher_level_build, no_command_for_a_repo_that_cant_be_quoted) {
   ASSERT_FALSE(BuildLevelCommand("c1'x", "tide_ruins", command, sizeof(command)));
 #endif
 }
+
+UTEST(launcher_level_build, a_level_that_didnt_build_points_at_the_output) {
+  char text[256];
+
+  LevelBuildFailure("tide_ruins", 1, text, sizeof(text));
+  ASSERT_STREQ("tide_ruins didn't build; the Levels tab's output says why.", text);
+}
+
+UTEST(launcher_level_build, a_level_without_the_games_files_says_to_add_them) {
+  char text[256];
+
+  LevelBuildFailure("tide_ruins", 0, text, sizeof(text));
+  ASSERT_STREQ("tide_ruins can't be built until the game's files are added: "
+    "see the top of the launcher.", text);
+}
