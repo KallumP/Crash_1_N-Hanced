@@ -156,7 +156,7 @@ UTEST(launcher_online_levels, an_id_of_0_isnt_a_level) {
 
 UTEST(launcher_online_levels, a_download_that_got_its_level_says_it_downloaded) {
   ASSERT_TRUE(DidLevelDownload("downloaded Frosted Fork into level_src/frosted_fork\n"
-    "Jungle Rollers (s000000c.nsd) isn't in streams\n"));
+    "level.cfg, line 1: scale has to be a whole number\n"));
 }
 
 UTEST(launcher_online_levels, a_download_that_couldnt_get_its_level_didnt_download) {
