@@ -4,13 +4,15 @@ The sources that [custom levels](../doc/custom_levels.md) are built from in the 
 
 Some level sources are included in the repository, made for c1x, listed below. `included_levels.txt` lists the ones that come with c1x, in the order the launcher shows them, above any others; only those go in the release, and any other level has to be shared from the level editor before other players can download it. Open one in the level editor, click **Build + boot** (or press F5), then choose **CUSTOM LEVEL** on the game's title screen. The rest of `level_src/` is ignored by git, so sources you add stay local. None of them come with a song of their own; they play the game's music.
 
-| Source | Origin |
+| Source | What's in it |
 |---|---|
-| `1_tide_ruins/` | Made for c1x, with procedural textures. |
-| `2_mossy_creek/` | Made for c1x, with procedural textures: a more organic map, its shores and ledges curves rather than straight lines. |
-| `3_sunset_canyon/` | Made for c1x in Blender (its `.blend` is included), with procedural textures: a long, winding desert canyon at sunset, about twice mossy creek's length, with boxes laid out as in the game's own levels. |
-| `4_acid_cave/` | The acid cave cut from the original game (its files are in `streams/s0000004`), exported with `npm run export-cut-level` (in `tools/level_editor`) through Blender (its `.blend` is included): its own models, textures and lighting (its textures, and the rope bridge's from Road to Nowhere, are made from your `streams/` when it's built or opened in the level editor, as its `game_textures.json` lists them), its boxes, the acid killing Crash, and fixed pads in place of its platforms over the acid. Past where the cut level ends, it goes on, reimagined in its style by `scripts/blender/extend_acid_cave.py`: a drop into a crystal geode, a fungal grotto of giant mushrooms over an acid marsh, and a river gorge crossed on a rock arch and boulders, then a collapsed temple swallowed by the rock (a tiki hall between acid channels, a crystal cavern of stepping stones, and acid falls down to a round end chamber). |
-| `6_frosted_fork/` | Made for c1x by `make_frosted_fork.py` (run it with Python and Pillow to make its `.obj`, `.mtl` and textures again), with procedural textures: snowy shores and ice floes over icy water, about N. Sanity Beach's length, made for two players, who start on a snowy pillar each and jump to the shore. Midway it forks into two lanes either side of a channel too wide to jump, and the lanes take turns: each lane's switches fill in the boxes the other lane needs to get past its next gap or up its step, iron over the first gap and basic crates, which break behind you, after it. One player alone can't get past the fork. |
+| `1_tide_ruins/` | A short first level. |
+| `2_mossy_creek/` | A creek between cliffs, with sandy shores and grassy ledges. |
+| `3_sunset_canyon/` | A long, winding desert canyon at sunset, about twice Mossy Creek's length. |
+| `4_acid_cave/` | The acid cave from the original game, re-imagined and extended featuring: a drop into a crystal geode, a fungal grotto of giant mushrooms over an acid marsh, a acid gorge, finishing with a bridge demanding bridge section. Expect to die many times trying to get the gem! |
+| `5_grave_switchback/` | A spooky side-on level. You can see the ending from the start, but you have to loop all the way round to get to it. |
+| `6_frosted_fork/` | Snowy shores and icebergs over deep cold water, made specifically for two players. The midpoint of the level has a fork into two lanes. One player alone will struggle to get past the fork, and two players are required for the gem (just make sure you share the gem once you two get it) |
+| `murky_swamp/` | Shared online rather than coming with c1x. A long swamp of murky water between muddy banks. There are two endings for this one, a tough gauntlet gets you to the second ending and is required for the gem. |
 
 ## Objects
 

@@ -1,0 +1,66 @@
+newmtl moss
+Kd 1.000000 1.000000 1.000000
+d 1.000000
+illum 1
+map_Kd moss.png
+
+newmtl mud
+Kd 1.000000 1.000000 1.000000
+d 1.000000
+illum 1
+map_Kd mud.png
+
+newmtl bank
+Kd 1.000000 1.000000 1.000000
+d 1.000000
+illum 1
+map_Kd bank.png
+
+newmtl grass
+Kd 1.000000 1.000000 1.000000
+d 1.000000
+illum 1
+map_Kd grass.png
+
+newmtl water
+Kd 1.000000 1.000000 1.000000
+d 1.000000
+illum 1
+map_Kd water.png
+
+newmtl bark
+Kd 1.000000 1.000000 1.000000
+d 1.000000
+illum 1
+map_Kd bark.png
+
+newmtl slick
+Kd 1.000000 1.000000 1.000000
+d 1.000000
+illum 1
+map_Kd slick.png
+
+newmtl heartwood
+Kd 1.000000 1.000000 1.000000
+d 1.000000
+illum 1
+map_Kd heartwood.png
+
+newmtl cypress
+Kd 1.000000 1.000000 1.000000
+d 1.000000
+illum 1
+map_Kd cypress.png
+
+newmtl hanging_moss
+Kd 1.000000 1.000000 1.000000
+d 1.000000
+illum 1
+map_Kd hanging_moss.png
+
+newmtl reed
+Kd 1.000000 1.000000 1.000000
+d 1.000000
+illum 1
+map_Kd reed.png
+
