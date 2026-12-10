@@ -68,7 +68,10 @@ describe("the level editor's api", () => {
     // without the game's files in streams/ there's nothing to build from
     const response = await request("POST", "/cave/build");
     expect(response.status).toBe(200);
-    expect(JSON.parse(text(response.body))).toMatchObject({ ok: false, output: expect.stringMatching(/isn't in/) });
+    expect(JSON.parse(text(response.body))).toMatchObject({
+      ok: false,
+      output: expect.stringMatching(/haven't been added yet/),
+    });
   });
 
   test("a level source that isn't there is refused", async () => {

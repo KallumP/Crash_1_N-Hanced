@@ -144,7 +144,8 @@ export function buildLevel(source: string, { streamsDir, levelsDir, log }: Build
     return false;
   }
   if (!existsSync(join(streamsDir, `${BASE_LEVEL.file}.nsd`))) {
-    log(`${BASE_LEVEL.name} (${BASE_LEVEL.file}.nsd) isn't in ${streamsDir}, so there's nothing to build the level from (see doc/running.md)`);
+    log(`the game's files haven't been added yet, and custom levels are built from them: `
+      + `put them in ${streamsDir} (the top of the launcher, or doc/running.md, says how)`);
     return false;
   }
   const { objPath, name, options, objects } = level;

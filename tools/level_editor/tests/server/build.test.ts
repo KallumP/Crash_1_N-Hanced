@@ -48,10 +48,10 @@ describe("buildLevel", () => {
     expect(result.output).toMatch(/level\.cfg, line 1: scale has to be a whole number/);
   });
 
-  test("says which base level is missing from the repo's streams", async () => {
+  test("without the game's files in the repo's streams, says they haven't been added", async () => {
     const result = await buildLevel(repo, "lvl");
     expect(result.ok).toBe(false);
-    expect(result.output).toMatch(/Jungle Rollers \(s000000c\.nsd\)/);
+    expect(result.output).toMatch(/the game's files haven't been added yet/);
   });
 
   test("refuses a level that isn't a level source", async () => {
