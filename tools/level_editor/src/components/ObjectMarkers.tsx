@@ -40,7 +40,6 @@ import {
   isPathEnemy,
   isPathObstacle,
   numberSetting,
-  pillarCount,
   PATH_ENEMIES,
   PATH_OBSTACLES,
   ROTATING_OBSTACLES,
@@ -565,14 +564,6 @@ export default function ObjectMarkers({ objects, scale, turn, selected, selected
     return [across, rising()];
   };
 
-  // how many go round: pillars as many as the game's code can (see pillarCount)
-  const rotatingCount = (object: LevelObject) => {
-    if (object.obstacle === "rotating_pillars") {
-      return pillarCount(object);
-    }
-    return numberSetting(object, "platforms");
-  };
-
   // rotating pots, platforms or pillars: as many as go round, spread round the
   // circle they go round (as far out as set), and the circle with an arrow the way they go round
   const renderRotating = (object: LevelObject, index: number) => {
@@ -582,7 +573,7 @@ export default function ObjectMarkers({ objects, scale, turn, selected, selected
     const radius = numberSetting(object, "radius");
     const axes = rotatingCircleAxes(object);
     const pointAt = (angle: number) => circlePoint(middle, radius, axes, angle);
-    const count = rotatingCount(object);
+    const count = numberSetting(object, "platforms");
     const angles = Array.from({ length: count }, (_, platform) => (2 * Math.PI * platform) / count);
     const circle = Array.from({ length: CIRCLE_POINTS + 1 }, (_, point) => blenderToView(pointAt((2 * Math.PI * point) / CIRCLE_POINTS)));
     const colour = pathColour(index, OBSTACLE_COLOURS[type]);

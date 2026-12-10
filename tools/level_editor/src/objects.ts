@@ -279,16 +279,9 @@ export const ROTATING_PLATFORMS_MAX = 7;
 export const ROTATING_RADIUS = 3.5;
 export const PILLAR_RADIUS = 4; // metres: temple ruins' first, 1600 units at scale 400
 
-// how many rotating pillars can go round (temple ruins' code's presets), and how many without a platforms
-export const PILLAR_COUNTS = [4, 5, 8, 9];
+// the most rotating pillars that can go round (temple ruins' most), and how many without a platforms
+export const PILLAR_COUNT_MAX = 9;
 export const PILLAR_COUNT = 5;
-
-// how many of a rotating pillars' go round: its platforms, or the nearest the code has (the fewer of two as near)
-export function pillarCount(pillars: LevelObject): number {
-  const asked = numberSetting(pillars, "platforms");
-  const distance = (count: number) => Math.abs(count - asked);
-  return PILLAR_COUNTS.reduce((nearest, count) => (distance(count) < distance(nearest) ? count : nearest));
-}
 
 // how far out rotating pots, platforms or pillars go round without a radius
 function radiusFallback(type: ObjectType | undefined): number {
@@ -437,7 +430,7 @@ export const NUMBER_SETTING_RULES: Record<NumberSetting, NumberSettingRule> = {
     whole: true,
     fallback: platformsFallback,
     meaning: "how many go round",
-    maxFor: { rotating_pillars: PILLAR_COUNTS.at(-1)! },
+    maxFor: { rotating_pillars: PILLAR_COUNT_MAX },
   },
   radius: {
     types: [...ROTATING_OBSTACLES, "rotating_pillars"],

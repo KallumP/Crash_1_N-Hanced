@@ -110,7 +110,7 @@ Each one's name in the level editor's palette is in brackets.
 - `slamming_walls` ("Walls (slamming)"; Temple Ruins): its two halves (about 3 m across and 2.6 m tall each) stand either side of `at` and meet there; put them across Crash's way. `every` 3 by default.
 - `rising_pillar` ("Pillar (rises)"; Temple Ruins; one texture page): `at` is its top at its lowest; it rises about 4 m, so put `at` level with the floor for it to rise out of it. `every` (a rise and fall) 4 by default.
 - `carrying_platform` ("Platform (moves on touch)"; Temple Ruins): `at` is its top. Default path 6 m straight across the map; `speed` 1.5 m/s by default. It carries Crash through walls, so keep its path clear.
-- `rotating_pillars` ("Pillars (rotating)"; Temple Ruins): go round a level circle about `at`, their tops raised by `raise`. `"radius"` 1 to 10 m (4 by default, to the nearest 400 game units), `"platforms"` 4, 5, 8 or 9 (5 by default; others go to the nearest of those, as the game has no more), `every` 20 by default a turn, and `reverse` the other way round.
+- `rotating_pillars` ("Pillars (rotating)"; Temple Ruins): go round a level circle about `at`, their tops raised by `raise`. `"radius"` 1 to 10 m (4 by default, to the nearest 400 game units), `"platforms"` 1 to 9 (5 by default), `every` 20 by default a turn, and `reverse` the other way round.
 - `bounce_pad` ("Bounce pad"; Castle Machinery): stands on `at`.
 - `steam_vent` ("Steam vent"; Castle Machinery): no pipe of its own (Castle Machinery's are its map's), so put it on something that looks like one. `every` 3 by default.
 - `moving_platform` ("Platform (moves along a path)"; Slippery Climb): `at` is its top. Default path 4 m straight across the map; `speed` 2 m/s by default.

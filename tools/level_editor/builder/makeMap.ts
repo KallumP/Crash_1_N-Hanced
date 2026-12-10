@@ -9,7 +9,6 @@ import {
   isSpawn,
   LEADER_BATS_LEADERS,
   numberSetting,
-  pillarCount,
   GATES,
   ROTATING_OBSTACLES,
   TIMED_OBSTACLES,
@@ -379,13 +378,12 @@ function withBreakDelay(entity: Buffer, object: LevelObject): Buffer {
 
 // rotating pillars' init flags (temple ruins' code): A their radius in 400s of
 // game units, B their turn in degrees a second (less than 0 the way temple
-// ruins' first goes), C its preset for how many go round
+// ruins' first goes), C how many go round (its preset, before PILLAR_COUNT_PATCHES in donorObjects.ts)
 const PILLAR_RADIUS_UNIT = 400;
-const PILLAR_PRESETS: Record<number, number> = { 4: 10, 5: 0, 8: 11, 9: 1 };
 function pillarFlags(pillars: LevelObject, scale: number): [number, number, number] {
   const radius = Math.max(1, Math.round((numberSetting(pillars, "radius") * scale) / PILLAR_RADIUS_UNIT));
   const turn = Math.round(360 / numberSetting(pillars, "every"));
-  return [radius, pillars.reverse ? turn : -turn, PILLAR_PRESETS[pillarCount(pillars)]];
+  return [radius, pillars.reverse ? turn : -turn, numberSetting(pillars, "platforms")];
 }
 
 // entity with rotating pillars' flags, not turned by them; any other obstacle's as it is
