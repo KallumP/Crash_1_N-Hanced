@@ -9,13 +9,16 @@
 #include "command.h"
 #include "online_levels.h"
 #include "paths.h"
+#include "streams.h"
 #include "ui.h"
 
 #define DOWNLOAD_COMMAND_MAX (PATH_MAX_LEN + 64)
+#define FAILURE_MAX (ONLINE_LEVEL_TEXT_MAX + 128)
 
 static background_command level_download;
 static char download_name[ONLINE_LEVEL_TEXT_MAX];
 static int download_id;
+static int can_build; /* whether the game's files were there to build it from */
 static char problem[DOWNLOAD_COMMAND_MAX + 32]; /* why it couldn't start, or "" */
 
 int IsLevelDownloading(void) {
@@ -35,6 +38,7 @@ void StartLevelDownload(const char *repo, int id, const char *name) {
     sizeof(problem))) { return; }
   SDL_strlcpy(download_name, name, sizeof(download_name));
   download_id = id;
+  can_build = CanLevelsBeBuilt(repo);
 }
 
 void ForgetLevelDownload(int id) {
@@ -51,15 +55,19 @@ void StopLevelDownload(void) {
   StopBackgroundCommand(&level_download);
 }
 
-/* why the last download failed: before or after its level downloaded */
+/* a level that downloaded without the game's files to build it from has nothing
+   in its output that the line over it doesn't say */
+static int IsOutputWorthShowing(void) {
+  return can_build || !DidLevelDownload(level_download.output);
+}
+
 static void DrawDownloadProblem(void) {
-  if (DidLevelDownload(level_download.output)) {
-    igTextColored(PROBLEM_COLOUR, "%s downloaded, but didn't build; the output says why.",
-      download_name);
-  } else {
-    igTextColored(PROBLEM_COLOUR, "%s didn't download; the output says why.",
-      download_name);
-  }
+  char failure[FAILURE_MAX];
+
+  LevelDownloadFailure(level_download.output, download_name, can_build, failure,
+    sizeof(failure));
+  igTextColored(PROBLEM_COLOUR, "%s", failure);
+  if (IsOutputWorthShowing()) { DrawCommandOutput("download_output", &level_download); }
 }
 
 void DrawLevelDownloadStatus(void) {
@@ -67,7 +75,6 @@ void DrawLevelDownloadStatus(void) {
   if (!level_download.output[0] || IsLevelDownloading()) { return; }
   if (DidBackgroundCommandFail(&level_download)) {
     DrawDownloadProblem();
-    DrawCommandOutput("download_output", &level_download);
   } else {
     igText("Downloaded and built %s.", download_name);
   }

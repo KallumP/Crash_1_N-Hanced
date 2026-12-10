@@ -57,3 +57,10 @@ void ListMissingStreamFiles(const char *repo, stream_files *missing) {
     AddIfMissing(repo, game_level_ids[i], "nsf", missing);
   }
 }
+
+int CanLevelsBeBuilt(const char *repo) {
+  char name[STREAM_FILE_NAME_MAX];
+
+  StreamFileName(LID_JUNGLEROLLERS, "nsd", name, sizeof(name));
+  return IsStreamFileThere(repo, name);
+}
