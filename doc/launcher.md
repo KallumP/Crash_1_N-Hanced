@@ -36,7 +36,7 @@ Besides this check, the launcher only goes online:
 
 **Play** saves the settings and controls (see below), then starts the game. If the level on the title screen isn't built, or is out of date, it's built first, and the game starts once it's built. The launcher stays open, and the game keeps running if you close it. While a level is building, **Play** is greyed out until it's built.
 
-If any of the game's files are missing, the launcher lists them instead of showing **Play**, with **Check again** and a way to extract them from a disc image. See [Running](running.md) for getting them.
+If any of the game's files are missing, the launcher lists them instead of showing **Play**, with a way to extract them from a disc image. See [Running](running.md) for adding them by hand; reopen the launcher once they're in place.
 
 ## Settings
 
