@@ -134,7 +134,8 @@ function failureMessage(error: unknown, source: string, scale: number): string {
   return `${source}: ${errorMessage(error)}`;
 }
 
-function writeBuiltLevel(level: LevelSource, { streamsDir, levelsDir, log }: BuildOptions): void {
+function writeBuiltLevel(level: LevelSource, build: BuildOptions): void {
+  const { streamsDir, levelsDir, log } = build;
   const { objPath, name, options, objects } = level;
   const folder = dirname(objPath);
   const text = readFileSync(objPath, "utf8");
@@ -142,7 +143,8 @@ function writeBuiltLevel(level: LevelSource, { streamsDir, levelsDir, log }: Bui
   const images = mapImages(objPath, text, log);
   const readOtherLevel = (lid: number) => readLevel(streamsDir, lid);
   const base = readLevel(streamsDir, BASE_LEVEL.lid);
-  const built = makeMap(base, text, { ...options, images, objects, readOtherLevel, warn: log });
+  const settings = { ...options, images, objects, readOtherLevel, warn: log };
+  const built = makeMap(base, text, settings);
   setLoadingImage(built, loadingImageFor(folder, options.title, streamsDir));
   writeLevel(built, levelsDir, name);
   copyAudioSong(folder, levelsDir, name, options.music);
