@@ -172,6 +172,7 @@ UTEST(launcher_online_levels, a_download_says_it_downloaded_after_other_lines) {
 
 #define HAS_GAME_FILES 1
 #define NO_GAME_FILES 0
+#define DOWNLOADED_SWAMP "downloaded Murky Swamp into level_src/murky_swamp\n"
 
 UTEST(launcher_online_levels, a_failed_download_that_didnt_get_its_level_says_so) {
   char text[256];
@@ -184,16 +185,16 @@ UTEST(launcher_online_levels, a_failed_download_that_didnt_get_its_level_says_so
 UTEST(launcher_online_levels, a_downloaded_level_that_didnt_build_says_so) {
   char text[256];
 
-  LevelDownloadFailure("downloaded Murky Swamp into level_src/murky_swamp\n", "Murky Swamp",
-    HAS_GAME_FILES, text, sizeof(text));
+  LevelDownloadFailure(DOWNLOADED_SWAMP, "Murky Swamp", HAS_GAME_FILES, text,
+    sizeof(text));
   ASSERT_STREQ("Murky Swamp downloaded, but didn't build; the output says why.", text);
 }
 
-UTEST(launcher_online_levels, a_downloaded_level_without_the_games_files_says_to_add_them) {
+UTEST(launcher_online_levels, a_download_without_the_games_files_says_to_add_them) {
   char text[256];
 
-  LevelDownloadFailure("downloaded Murky Swamp into level_src/murky_swamp\n", "Murky Swamp",
-    NO_GAME_FILES, text, sizeof(text));
-  ASSERT_STREQ("Murky Swamp downloaded, but can't be built until the game's files are added: "
-    "see the top of the launcher.", text);
+  LevelDownloadFailure(DOWNLOADED_SWAMP, "Murky Swamp", NO_GAME_FILES, text,
+    sizeof(text));
+  ASSERT_STREQ("Murky Swamp downloaded, but can't be built until the game's files "
+    "are added: see the top of the launcher.", text);
 }

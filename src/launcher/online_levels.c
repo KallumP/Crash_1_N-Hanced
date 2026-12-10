@@ -115,6 +115,7 @@ void LevelDownloadFailure(const char *output, const char *name,
   } else if (!has_game_files) {
     SDL_snprintf(text, size, "%s downloaded, but " NEEDS_GAME_FILES, name);
   } else {
-    SDL_snprintf(text, size, "%s downloaded, but didn't build; the output says why.", name);
+    SDL_snprintf(text, size, "%s downloaded, but didn't build; the output says why.",
+      name);
   }
 }

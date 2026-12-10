@@ -51,7 +51,7 @@ describe("buildLevel", () => {
     expect(result.output).toMatch(/level\.cfg, line 1: scale has to be a whole number/);
   });
 
-  test("without the game's files in the repo's streams, says they haven't been added", async () => {
+  test("without the game's files, says they haven't been added", async () => {
     const result = await buildLevel(repo, "lvl");
     expect(result.ok).toBe(false);
     expect(result.output).toMatch(/the game's files haven't been added yet/);
