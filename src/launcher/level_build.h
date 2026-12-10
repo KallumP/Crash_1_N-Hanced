@@ -12,6 +12,9 @@
 #define NEEDS_GAME_FILES \
   "can't be built until the game's files are added: see the top of the launcher."
 
+/* room for a line saying why a level's build or download failed */
+#define LEVEL_FAILURE_TEXT_MAX 256
+
 /* the command building level (run in repo); 0 for no level, or a path that
    can't be quoted */
 extern int BuildLevelCommand(const char *repo, const char *level, char *command,

@@ -8,13 +8,13 @@
 #include "level_download_section.h"
 #include "levels_section.h"
 #include "command.h"
+#include "level_build.h"
 #include "online_levels.h"
 #include "paths.h"
 #include "streams.h"
 #include "ui.h"
 
 #define DOWNLOAD_COMMAND_MAX (PATH_MAX_LEN + 64)
-#define FAILURE_MAX (ONLINE_LEVEL_TEXT_MAX + 128)
 
 static background_command level_download;
 static char download_name[ONLINE_LEVEL_TEXT_MAX];
@@ -69,7 +69,7 @@ static int IsOutputWorthShowing(void) {
 }
 
 static void DrawDownloadProblem(void) {
-  char failure[FAILURE_MAX];
+  char failure[LEVEL_FAILURE_TEXT_MAX];
 
   LevelDownloadFailure(level_download.output, download_name, had_game_files, failure,
     sizeof(failure));

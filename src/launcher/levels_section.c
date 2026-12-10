@@ -25,8 +25,6 @@
 #include "streams.h"
 #include "ui.h"
 
-#define BUILD_FAILURE_MAX (SETTINGS_BOOT_LEVEL_MAX + 128)
-
 #define STATUS_WIDTH 100.0f
 #define ROW_BUTTON_MARGIN 12.0f
 #define PLAY "Play"
@@ -371,7 +369,7 @@ static void DrawOpenLevelsFolderButton(const char *repo) {
 /* how the last build went, or why it didn't start, in a line; while one is
    running, the level's row says so, so nothing does here */
 static void DrawLevelBuildResult(void) {
-  char failure[BUILD_FAILURE_MAX];
+  char failure[LEVEL_FAILURE_TEXT_MAX];
 
   if (IsBackgroundCommandRunning(&build)) { return; }
   if (problem[0]) {
