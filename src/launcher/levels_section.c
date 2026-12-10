@@ -422,13 +422,15 @@ static void DrawYourLevelsIntro(const char *repo) {
   igEndTable();
 }
 
+/* a build that failed with no game's files to build from only says that again */
+static int IsBuildOutputWorthShowing(void) {
+  return DidBackgroundCommandFail(&build) && had_game_files;
+}
+
 /* how the last build or download went, under whichever list is open */
 static void DrawLevelResults(void) {
   DrawLevelBuildResult();
-  /* without the game's files the output only says what the line over it does */
-  if (DidBackgroundCommandFail(&build) && had_game_files) {
-    DrawCommandOutput("build_output", &build);
-  }
+  if (IsBuildOutputWorthShowing()) { DrawCommandOutput("build_output", &build); }
   DrawLevelDownloadStatus();
 }
 
