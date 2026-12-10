@@ -101,8 +101,8 @@ class Obj:
 MESH = Obj()
 
 
-def quad(obj, material, a, b, c, d):
-    MESH.face(obj, material, [a, b, c, d])
+def quad(obj, material, a, b, c, d, tiled=False):
+    MESH.face(obj, material, [a, b, c, d], tiled)
 
 
 def steps(start, end, most):
@@ -134,13 +134,14 @@ def strip(sections, top="moss", side="mud", bottom=FLOOR_BOTTOM, obj="terrain", 
 
 # an upright wall across the route at y, from z down to bottom, facing outward
 # along it (-1 back, 1 on), with a corner at each of xs, so whatever meets it
-# meets it corner to corner
-def wall(xs, y, z, bottom, outward, material, obj="terrain"):
+# meets it corner to corner. tiled for a wall too big for one image: its texture
+# repeats across it
+def wall(xs, y, z, bottom, outward, material, obj="terrain", tiled=False):
     for x0, x1 in zip(xs, xs[1:]):
         if outward < 0:
-            quad(obj, material, (x0, y, z), (x0, y, bottom), (x1, y, bottom), (x1, y, z))
+            quad(obj, material, (x0, y, z), (x0, y, bottom), (x1, y, bottom), (x1, y, z), tiled)
         else:
-            quad(obj, material, (x1, y, z), (x1, y, bottom), (x0, y, bottom), (x0, y, z))
+            quad(obj, material, (x1, y, z), (x1, y, bottom), (x0, y, bottom), (x0, y, z), tiled)
 
 
 # a strip's end worn ragged: past the row of corners xs at y, outward along the
@@ -361,10 +362,11 @@ def banks():
                 reeds(inner[j] - sign * rng.uniform(0.5, 1.2), ys[j] + 1, j * 7 + int(seed))
 
 
-# the walls closing the start and the end
+# the walls closing the start and the end, from bank to bank: far wider than the bank's image
 def end_walls():
     for y, outward in ((LEVEL_START, 1), (LEVEL_END, -1)):
-        wall([-BANK_OUTER, bank_foot(-1, y), bank_foot(1, y), BANK_OUTER], y, 7.0, FLOOR_BOTTOM, outward, "bank")
+        xs = [-BANK_OUTER, bank_foot(-1, y), bank_foot(1, y), BANK_OUTER]
+        wall(xs, y, 7.0, FLOOR_BOTTOM, outward, "bank", tiled=True)
 
 
 # the water from bank to bank, its edges on the banks' feet: none hidden under
