@@ -7,7 +7,7 @@ Some level sources are included in the repository, made for c1x, listed below. `
 | Source | What's in it |
 |---|---|
 | `1_tide_ruins/` | A short first level. |
-| `2_mossy_creek/` | A creek between cliffs, its sandy shores and grassy ledges curved rather than straight. |
+| `2_mossy_creek/` | A creek between cliffs, with sandy shores and grassy ledges. |
 | `3_sunset_canyon/` | A long, winding desert canyon at sunset, about twice Mossy Creek's length, with boxes laid out as in the game's own levels. |
 | `4_acid_cave/` | The acid cave from the original game, with its own models, textures, lighting and boxes, the acid killing Crash, and fixed pads in place of its platforms over the acid. Past where the original ends it goes on in the same style: a drop into a crystal geode, a fungal grotto of giant mushrooms over an acid marsh, a river gorge crossed on a rock arch and boulders, then a collapsed temple swallowed by the rock (a tiki hall between acid channels, a crystal cavern of stepping stones, and acid falls down to a round end chamber). |
 | `5_grave_switchback/` | A spooky side-on level. |
