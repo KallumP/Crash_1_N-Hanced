@@ -641,7 +641,7 @@ def route():
     # open water from here to the high mound, 74 m of it: crossed on obstacles placed in the editor
     run(384.4, 410.4, lambda y: HIGH_MOUND_MIDDLE(y) - 5, lambda y: HIGH_MOUND_MIDDLE(y) + 5,
         lambda y: lerp(0.9, HIGH_MOUND, (y - 390.4) / 10), caps=(WORN, WORN))
-    stumps(((2.6, 412.8, 2.1), (0.6, 416.0, 1.6), (2.2, 419.2, 1.1), (0.4, 422.4, 0.6)), seed=70)
+    # open water to the end island, crossed on obstacles placed in the editor
     # the end island, against the end wall
     run(425.0, LEVEL_END, -5.5, 5.5, 0.0, caps=(WORN, False))
 
