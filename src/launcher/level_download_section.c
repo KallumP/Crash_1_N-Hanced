@@ -62,19 +62,15 @@ void StopLevelDownload(void) {
   StopBackgroundCommand(&level_download);
 }
 
-/* a level that downloaded without the game's files to build it from has nothing
-   in its output that the line over it doesn't say */
-static int IsOutputWorthShowing(void) {
-  return had_game_files || !DidLevelDownload(level_download.output);
-}
-
 static void DrawDownloadProblem(void) {
   char failure[LEVEL_FAILURE_TEXT_MAX];
 
   LevelDownloadFailure(level_download.output, download_name, had_game_files, failure,
     sizeof(failure));
   igTextColored(PROBLEM_COLOUR, "%s", failure);
-  if (IsOutputWorthShowing()) { DrawCommandOutput("download_output", &level_download); }
+  if (IsDownloadOutputWorthShowing(level_download.output, had_game_files)) {
+    DrawCommandOutput("download_output", &level_download);
+  }
 }
 
 void DrawLevelDownloadStatus(void) {

@@ -198,3 +198,16 @@ UTEST(launcher_online_levels, a_download_without_the_games_files_says_to_add_the
   ASSERT_STREQ("Murky Swamp downloaded, but can't be built until the game's files "
     "are added: see the top of the launcher.", text);
 }
+
+UTEST(launcher_online_levels, a_download_that_didnt_get_its_level_shows_its_output) {
+  ASSERT_TRUE(IsDownloadOutputWorthShowing("couldn't download level 3: no answer\n",
+    NO_GAME_FILES));
+}
+
+UTEST(launcher_online_levels, a_downloaded_level_that_didnt_build_shows_its_output) {
+  ASSERT_TRUE(IsDownloadOutputWorthShowing(DOWNLOADED_SWAMP, HAS_GAME_FILES));
+}
+
+UTEST(launcher_online_levels, a_download_without_the_games_files_hides_its_output) {
+  ASSERT_FALSE(IsDownloadOutputWorthShowing(DOWNLOADED_SWAMP, NO_GAME_FILES));
+}

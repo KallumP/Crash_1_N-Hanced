@@ -119,3 +119,7 @@ void LevelDownloadFailure(const char *output, const char *name,
       name);
   }
 }
+
+int IsDownloadOutputWorthShowing(const char *output, int has_game_files) {
+  return has_game_files || !DidLevelDownload(output);
+}

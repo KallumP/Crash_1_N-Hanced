@@ -57,4 +57,8 @@ extern int DidLevelDownload(const char *output);
 extern void LevelDownloadFailure(const char *output, const char *name,
   int has_game_files, char *text, size_t size);
 
+/* whether a failed download's output says more than its failure's line: a level
+   that downloaded with no game's files to build it from only says that again */
+extern int IsDownloadOutputWorthShowing(const char *output, int has_game_files);
+
 #endif /* _LAUNCHER_ONLINE_LEVELS_H_ */
