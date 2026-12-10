@@ -22,7 +22,10 @@
 #include "paths.h"
 #include "settings_section.h"
 #include "game_section.h"
+#include "streams.h"
 #include "ui.h"
+
+#define BUILD_FAILURE_MAX (SETTINGS_BOOT_LEVEL_MAX + 128)
 
 #define STATUS_WIDTH 100.0f
 #define ROW_BUTTON_MARGIN 12.0f
@@ -43,6 +46,7 @@ static level_updates updates;
 static int has_checked_updates;
 static char last_built_level[SETTINGS_BOOT_LEVEL_MAX+1]; /* or the one building now */
 static int play_after_build; /* whether the game starts once the build works */
+static int can_build; /* whether the game's files were there for the last build */
 static char problem[PATH_MAX_LEN + 64];          /* why it couldn't start, or "" */
 static char play_build_problem[PATH_MAX_LEN + 64];     /* why Play's build didn't start the game, or "" */
 
@@ -56,6 +60,7 @@ int StartLevelBuild(const char *repo, const char *level) {
 
   SDL_strlcpy(last_built_level, level, sizeof(last_built_level));
   play_after_build = 0;
+  can_build = CanLevelsBeBuilt(repo);
   has_command = BuildLevelCommand(repo, level, command, sizeof(command));
   return StartToolsCommand(&build, repo, has_command, command, problem, sizeof(problem));
 }
@@ -359,12 +364,14 @@ static void DrawOpenLevelsFolderButton(const char *repo) {
 /* how the last build went, or why it didn't start, in a line; while one is
    running, the level's row says so, so nothing does here */
 static void DrawLevelBuildResult(void) {
+  char failure[BUILD_FAILURE_MAX];
+
   if (IsBackgroundCommandRunning(&build)) { return; }
   if (problem[0]) {
     igTextColored(PROBLEM_COLOUR, "%s", problem);
   } else if (build.output[0] && build.exit_code != 0) {
-    igTextColored(PROBLEM_COLOUR, "%s didn't build; the Levels tab's output says why.",
-      last_built_level);
+    LevelBuildFailure(last_built_level, can_build, failure, sizeof(failure));
+    igTextColored(PROBLEM_COLOUR, "%s", failure);
   } else if (build.output[0]) {
     igText("Built %s, and put it on the title screen.", last_built_level);
   }
@@ -413,7 +420,10 @@ static void DrawYourLevelsIntro(const char *repo) {
 /* how the last build or download went, under whichever list is open */
 static void DrawLevelResults(void) {
   DrawLevelBuildResult();
-  if (DidBackgroundCommandFail(&build)) { DrawCommandOutput("build_output", &build); }
+  /* without the game's files the output only says what the line over it does */
+  if (DidBackgroundCommandFail(&build) && can_build) {
+    DrawCommandOutput("build_output", &build);
+  }
   DrawLevelDownloadStatus();
 }
 

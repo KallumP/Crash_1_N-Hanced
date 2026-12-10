@@ -17,4 +17,8 @@
 extern int BuildLevelCommand(const char *repo, const char *level, char *command,
   size_t size);
 
+/* why level's build failed, in a line: the game's files weren't there to build
+   it from (can_build 0), or its output says */
+extern void LevelBuildFailure(const char *level, int can_build, char *text, size_t size);
+
 #endif /* _LAUNCHER_LEVEL_BUILD_H_ */
