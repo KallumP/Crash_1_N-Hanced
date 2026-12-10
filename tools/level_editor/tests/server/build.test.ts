@@ -42,6 +42,9 @@ describe("buildLevel", () => {
   });
 
   test("isn't ok when it fails, saying why", async () => {
+    // a stand-in for the base level, so the build gets to the level's source
+    mkdirSync(join(repo, "streams"));
+    writeFileSync(join(repo, "streams", `${BASE_LEVEL.file}.nsd`), "");
     writeFileSync(join(repo, "level_src", "lvl", "level.cfg"), "scale = big\n");
     const result = await buildLevel(repo, "lvl");
     expect(result.ok).toBe(false);

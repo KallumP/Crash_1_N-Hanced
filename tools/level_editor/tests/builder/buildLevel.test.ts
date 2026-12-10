@@ -4,6 +4,7 @@ import { join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PNG } from "pngjs";
 import { describe, expect, test } from "vitest";
+import { BASE_LEVEL } from "../../builder/baseLevel";
 import { buildLevel, fittingScale, levelSource, levelSourcePath, mapImages } from "../../builder/buildLevel";
 import { eidToString } from "../../builder/entryIds";
 import { fit, TooBig } from "../../builder/fit";
@@ -21,6 +22,13 @@ const newFolder = (name: string) => {
 };
 
 const range = (start: number, end: number) => Array.from({ length: end - start }, (_, index) => start + index);
+
+// a streams folder with a stand-in for the base level, so a build gets to its source
+function streamsWithBaseLevel(): string {
+  const streams = newFolder("streams");
+  writeFileSync(join(streams, `${BASE_LEVEL.file}.nsd`), "");
+  return streams;
+}
 
 // the error a function throws
 function errorThrownBy(run: () => unknown): unknown {
@@ -148,7 +156,8 @@ describe("building a level", () => {
   ])("$problem stops the build with its message", ({ files, message }) => {
     const folder = newFolder("bad_source");
     Object.entries(files).forEach(([file, text]) => writeFileSync(join(folder, file), text));
-    expect(quietBuild(folder)).toEqual({ ok: false, output: expect.stringMatching(message) });
+    const result = quietBuild(folder, streamsWithBaseLevel());
+    expect(result).toEqual({ ok: false, output: expect.stringMatching(message) });
   });
 
   const STREAMS = fileURLToPath(new URL("../../../../streams", import.meta.url));

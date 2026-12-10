@@ -134,18 +134,20 @@ function failureMessage(error: unknown, source: string, scale: number): string {
   return `${source}: ${errorMessage(error)}`;
 }
 
-// builds the level source at source (a folder or a .obj) into levelsDir; whether it did
+// builds the level source at source (a folder or a .obj) into levelsDir; whether it did.
+// the game's files are looked for first, as the launcher takes a build that failed
+// without them to have failed for that
 export function buildLevel(source: string, { streamsDir, levelsDir, log }: BuildOptions): boolean {
+  if (!existsSync(join(streamsDir, `${BASE_LEVEL.file}.nsd`))) {
+    log(`the game's files haven't been added yet, and custom levels are built from them: `
+      + `put them in ${streamsDir} (the top of the launcher, or doc/running.md, says how)`);
+    return false;
+  }
   let level: LevelSource;
   try {
     level = readLevelSource(source);
   } catch (error) {
     log(errorMessage(error));
-    return false;
-  }
-  if (!existsSync(join(streamsDir, `${BASE_LEVEL.file}.nsd`))) {
-    log(`the game's files haven't been added yet, and custom levels are built from them: `
-      + `put them in ${streamsDir} (the top of the launcher, or doc/running.md, says how)`);
     return false;
   }
   const { objPath, name, options, objects } = level;
