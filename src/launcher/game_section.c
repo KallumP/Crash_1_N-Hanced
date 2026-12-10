@@ -55,7 +55,8 @@ static void DrawStreamsMissing(const char *repo) {
       missing_streams.count, STREAM_FILE_COUNT, folder);
     DrawMissingFileNames();
   }
-  igTextWrapped("Choose a disc image (.bin or .iso) of your own copy below and extract them.");
+  igTextWrapped("Choose a disc image (.bin or .iso) from your own copy of the game below "
+    "and extract them.");
   igTextWrapped("To add them by hand instead, see doc/running.md.");
   igSpacing();
   if (DrawExtractStreams(repo)) { LoadGameSection(repo); }
