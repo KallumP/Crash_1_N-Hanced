@@ -4,7 +4,7 @@
 
 ### Changed
 
-- downloading or building a level before the game's files are added says to add them, instead of pointing at the build's output
+- building or downloading a level before the game's files are added says to add them
 
 ## 2026-12-09
 
