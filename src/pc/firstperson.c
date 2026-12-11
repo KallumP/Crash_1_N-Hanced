@@ -41,6 +41,18 @@ void FirstPersonTurn(first_person_look *look, int32_t yaw_turn, int32_t pitch_tu
   look->pitch = limit(pitch, -FIRST_PERSON_PITCH_MAX, FIRST_PERSON_PITCH_MAX);
 }
 
+first_person_look FirstPersonShaken(const first_person_look *look, int spinning, uint32_t frame) {
+  first_person_look shaken;
+  int32_t turn;
+
+  shaken = *look;
+  if (!spinning) { return shaken; }
+  turn = FIRST_PERSON_SPIN_SHAKE;
+  if (frame % 2) { turn = -turn; }
+  FirstPersonTurn(&shaken, turn, turn/2);
+  return shaken;
+}
+
 ang FirstPersonViewRot(const first_person_look *look) {
   ang rot;
 

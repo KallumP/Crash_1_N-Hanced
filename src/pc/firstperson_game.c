@@ -111,11 +111,25 @@ static int PlayerWasPlaced(void) {
   return TweenJumpedFurther(&last_trans, &crash->trans, TWEEN_JUMP);
 }
 
+static int PlayerSpins(void) {
+  gool_anim *anim;
+  entry *shown;
+
+  anim = (gool_anim*)crash->anim_seq;
+  if (!anim || anim->type != GOOL_ANIM_TYPE_VTX) { return 0; }
+  shown = NSLookup(&anim->v.eid);
+  if (ISERRORCODE(shown)) { return 0; }
+  return StandInCrashMove(NSEIDToString(shown->eid)) == STANDIN_MOVE_SPIN;
+}
+
 static void LookThroughEye(void) {
+  first_person_look shaken;
+
   games_own.cam = cam;
   games_own.screen_proj = GfxGetScreenProj();
+  shaken = FirstPersonShaken(&look, PlayerSpins(), frames_elapsed);
   cam.trans = FirstPersonEye(&crash->trans);
-  cam.rot = FirstPersonViewRot(&look);
+  cam.rot = FirstPersonViewRot(&shaken);
   GfxSetScreenProj(FIRST_PERSON_SCREEN_PROJ);
   params.near_clip = FIRST_PERSON_NEAR;
   eye_is_camera = 1;
