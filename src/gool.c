@@ -1397,9 +1397,14 @@ void GoolDrawObjectsTweened(int32_t alpha) {
   StandInDrawPart(STANDIN_PART_ONE);
 }
 
-/* how far a sprite's corners are to each side of its middle: 200 * 2^(scale/27279) */
+/* how many times a sprite's size is halved for its scale */
+static int GoolSpriteShrink(gool_object *obj) {
+  return abs(obj->scale.x) / 27279;
+}
+
+/* how far a sprite's corners are to each side of its middle */
 int GoolSpriteSize(gool_object *obj) {
-  return 200 << (abs(obj->scale.x) / 27279);
+  return 200 << GoolSpriteShrink(obj);
 }
 
 uint32_t GoolSpriteFar(gool_object *obj) {
@@ -1420,7 +1425,7 @@ int GoolSpriteTransform(
   int flag, far, shrink, res;
 
   status_b = obj->status_b;
-  shrink = abs(obj->scale.x) / 27279;
+  shrink = GoolSpriteShrink(obj);
   obj_vectors = &obj->vectors;
   if (status_b & GOOL_FLAG_CAMERA_PLANE) {
     cam_vectors = (gool_vectors*)&cam_trans;
