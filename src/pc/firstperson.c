@@ -22,8 +22,8 @@ vec FirstPersonEye(const vec *player_trans) {
   return eye;
 }
 
-/* level, the way the game's own camera is turned: the way the level goes, which a player may spawn facing away from */
-first_person_look FirstPersonLookAsCamera(const ang *camera_rot) {
+/* the game's own camera is turned the way the level goes, which a player may spawn facing away from */
+first_person_look FirstPersonLevelLookAlong(const ang *camera_rot) {
   first_person_look look;
 
   look.yaw = angle12(camera_rot->x);

@@ -135,7 +135,7 @@ static replay_recorder recorder = { 0 };
 
 static FILE *replay_file = 0;   /* recording being replayed, or 0 */
 static uint32_t replay_held[PAD_PLAYER_COUNT] = { 0 };
-static replay_look replay_looked = { 0 };
+static replay_look replayed_look = { 0 };
 static replay_look look_to_record = { 0 };
 static int replay_desynced = 0;
 
@@ -207,7 +207,7 @@ void ReplayUpdate() {
       replay_desynced = 1;
     }
     memcpy(replay_held, frame.held, sizeof(replay_held));
-    replay_looked = frame.look;
+    replayed_look = frame.look;
     return;
   }
   for (i=0;i<PAD_PLAYER_COUNT;i++)
@@ -232,7 +232,7 @@ void ReplaySetLook(replay_look look) {
 /* the look the replay's last update read; 0 when not replaying */
 int ReplayLook(replay_look *look) {
   if (!replay_file) { return 0; }
-  *look = replay_looked;
+  *look = replayed_look;
   return 1;
 }
 

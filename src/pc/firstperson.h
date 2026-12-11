@@ -51,7 +51,7 @@ typedef struct {
 
 extern int FirstPersonApplies(const first_person_scene *scene);
 extern vec FirstPersonEye(const vec *player_trans);
-extern first_person_look FirstPersonLookAsCamera(const ang *camera_rot);
+extern first_person_look FirstPersonLevelLookAlong(const ang *camera_rot);
 extern void FirstPersonTurn(
   first_person_look *look,
   int32_t yaw_turn,
@@ -107,7 +107,7 @@ extern int FirstPersonGlows(int through_eye, int is_wumpa_fruit, int on_screens_
 extern void FirstPersonGameUpdate(void);
 extern void FirstPersonGameLookAround(void);
 extern void FirstPersonGameGiveCameraBack(void);
-extern const cam_state *FirstPersonGamesOwnCamera(void);
+extern const cam_state *FirstPersonGameOwnCamera(void);
 extern int FirstPersonGameSeesThroughEye(void);
 extern int FirstPersonGameHidesPlayer(gool_object *obj);
 extern int FirstPersonGameDrawsOnlyMount(gool_object *obj);

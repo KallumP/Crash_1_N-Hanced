@@ -254,8 +254,8 @@ void GfxUpdateMatrices() {
   y_offs = screen_shake >> 8;
   screen_shake = (y_offs ? y_offs < 0 ? ~y_offs : 1-y_offs : 0) << 8;
   /* what the level's objects are told is the game's own camera, wherever the frame is drawn from */
-  cam_trans_ro = FirstPersonGamesOwnCamera()->trans; /* 80061920 */
-  cam_rot_ro = FirstPersonGamesOwnCamera()->rot;     /* 8006192C */
+  cam_trans_ro = FirstPersonGameOwnCamera()->trans; /* 80061920 */
+  cam_rot_ro = FirstPersonGameOwnCamera()->rot;     /* 8006192C */
   if (header->flags & 0x1000)
     cam_rot_xz = 0;
   else {

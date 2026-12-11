@@ -131,7 +131,7 @@ void FirstPersonGameUpdate(void) {
   if (!applies) { return; }
   LookAsReplayed();
   if (!applied || PlayerWasPlaced())
-    look = FirstPersonLookAsCamera(&cam.rot);
+    look = FirstPersonLevelLookAlong(&cam.rot);
   last_trans = crash->trans;
   LookThroughEye();
 }
@@ -145,7 +145,7 @@ void FirstPersonGameGiveCameraBack(void) {
   eye_is_camera = 0;
 }
 
-const cam_state *FirstPersonGamesOwnCamera(void) {
+const cam_state *FirstPersonGameOwnCamera(void) {
   if (eye_is_camera) { return &games_own.cam; }
   return &cam;
 }
