@@ -48,3 +48,22 @@ UTEST(levelahead, a_pass_draws_as_many_worlds_as_a_zone_has_room_for) {
 UTEST(levelahead, the_last_pass_draws_the_worlds_that_are_left) {
   ASSERT_EQ(3, LevelAheadPassSize(19, 16));
 }
+
+#define FIRST_PERSON_OFF 0
+#define FIRST_PERSON_ON  1
+
+UTEST(levelahead, objects_are_made_from_further_off_in_first_person_on_boulders) {
+  ASSERT_TRUE(LevelAheadMakesObjectsFurther(FIRST_PERSON_ON, LID_BOULDERS));
+}
+
+UTEST(levelahead, objects_are_made_from_further_off_in_first_person_on_boulder_dash) {
+  ASSERT_TRUE(LevelAheadMakesObjectsFurther(FIRST_PERSON_ON, LID_BOULDERDASH));
+}
+
+UTEST(levelahead, objects_arent_made_from_further_off_on_another_level) {
+  ASSERT_FALSE(LevelAheadMakesObjectsFurther(FIRST_PERSON_ON, LID_JUNGLEROLLERS));
+}
+
+UTEST(levelahead, objects_arent_made_from_further_off_out_of_first_person) {
+  ASSERT_FALSE(LevelAheadMakesObjectsFurther(FIRST_PERSON_OFF, LID_BOULDERS));
+}
