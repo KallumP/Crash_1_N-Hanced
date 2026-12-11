@@ -97,8 +97,9 @@ extern const cam_state *FirstPersonGamesOwnCamera(void);
 extern int FirstPersonGameSeesThroughEye(void);
 extern int FirstPersonGameSeesThroughPlayer(gool_object *obj);
 extern int FirstPersonGameHidesObject(gool_object *obj);
-extern int FirstPersonGameDrawsBackOf(gool_object *obj);
-extern int FirstPersonGameGlows(gool_object *obj);
+extern void FirstPersonGameDrawBackOf(svtx_frame *frame, void *ot, gool_object *obj);
+/* round the sprite GoolSpriteTransform has just drawn */
+extern void FirstPersonGameDrawGlow(gool_object *obj, void *ot);
 extern int32_t FirstPersonGameControlYaw(gool_object *obj, int32_t camera_yaw);
 
 #endif /* _PC_FIRSTPERSON_H_ */

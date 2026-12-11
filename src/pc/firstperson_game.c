@@ -15,6 +15,8 @@
 #include "level.h"
 #include "ns.h"
 #include "gfx/soft.h"
+#include "gfx/gl.h"
+#include "gfx/halo.h"
 #include "standin.h"
 
 extern ns_struct ns;
@@ -22,6 +24,7 @@ extern zone_path *cur_path;
 extern gool_object *crash;
 extern int paused;
 extern sw_transform_struct params;
+extern uint32_t frames_elapsed;
 
 static first_person_look look;
 static first_person_mouse mouse;
@@ -158,11 +161,21 @@ int FirstPersonGameHidesObject(gool_object *obj) {
   return FirstPersonHidesPlayer(eye_is_camera, CoopPlayerIndex(obj), model_has_hog);
 }
 
-int FirstPersonGameDrawsBackOf(gool_object *obj) {
+static int DrawsBackOf(gool_object *obj) {
   gool_header *header;
 
   header = (gool_header*)obj->global->items[0];
   return FirstPersonDrawsBackOf(eye_is_camera, header->type);
+}
+
+void FirstPersonGameDrawBackOf(svtx_frame *frame, void *ot, gool_object *obj) {
+  ang rot;
+
+  if (!DrawsBackOf(obj)) { return; }
+  rot = obj->rot;
+  obj->rot = FirstPersonTurnedRound(&rot);
+  GfxTransformSvtx(frame, ot, obj);
+  obj->rot = rot;
 }
 
 #define WUMPA_FRUIT_CODE   "FruiC" /* the fruit's, lives' and tokens' */
@@ -173,12 +186,27 @@ static int IsWumpaFruit(gool_object *obj) {
   return &obj->anim_seq->s == StandInCodeSprite(obj->global, WUMPA_FRUIT_SPRITE);
 }
 
-int FirstPersonGameGlows(gool_object *obj) {
+static int Glows(gool_object *obj) {
   int on_screens_plane;
 
   on_screens_plane = (obj->status_b & GOOL_FLAGS_SCREEN_PLANE) != 0;
   return FirstPersonGlows(eye_is_camera, IsWumpaFruit(obj), on_screens_plane);
 }
+
+#define WUMPA_HALO_SIZES 2 /* how far the halo reaches, in the fruit's own size */
+static const rgb8 WUMPA_HALO_COLOR = { 255, 150, 40 };
+
+/* params is still where the sprite just drawn is */
+void FirstPersonGameDrawGlow(gool_object *obj, void *ot) {
+  int size;
+  rgb8 color;
+
+  if (!Glows(obj)) { return; }
+  size = GoolSpriteSize(obj) * WUMPA_HALO_SIZES;
+  color = HaloPulsedColor(WUMPA_HALO_COLOR, frames_elapsed);
+  SwTransformHalo(ot, size, color, GoolSpriteFar(obj), GLGetPrimsTail(), &params);
+}
+
 int32_t FirstPersonGameControlYaw(gool_object *obj, int32_t camera_yaw) {
   return FirstPersonControlYaw(eye_is_camera, CoopPlayerIndex(obj), &look, camera_yaw);
 }

@@ -347,7 +347,13 @@ extern int GoolInitAllocTable();
 extern int GoolKillAllocTable();
 extern int GoolInitLid();
 extern void GoolInitLevelSpawns(lid_t);
-extern int GoolSpriteTransform(gool_object *obj, gool_sprite_anim *anim, int frame_idx, void *ot);
+extern int GoolSpriteSize(gool_object *obj);
+extern uint32_t GoolSpriteFar(gool_object *obj);
+extern int GoolSpriteTransform(
+  gool_object *obj,
+  gool_sprite_anim *anim,
+  int frame_idx,
+  void *ot);
 extern int GoolObjectHandleTraverseTreePostorder(
   gool_object*,
   int (*func)(gool_object*,int),
