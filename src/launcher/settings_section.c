@@ -268,7 +268,8 @@ static void DrawFirstPersonFields(void) {
   DrawGroupTitle("First person");
   BeginToggles();
   DrawOnOff("First person", &settings.first_person,
-    "See levels from Crash's eyes. The mouse or right stick looks around, and Crash moves the way you're looking.");
+    "See levels from Crash's eyes. The mouse or right stick looks around, "
+    "and Crash moves the way you're looking.");
   DrawSliderRow("Look sensitivity", &settings.look_sensitivity,
     SETTINGS_LOOK_SENSITIVITY_MIN, SETTINGS_LOOK_SENSITIVITY_MAX,
     "How fast the mouse or right stick turns the view.");

@@ -558,6 +558,16 @@ void SwTransformCvtx(
   }
 }
 
+/* 0 if it's off the screen */
+static int SwSpritePoint(vec *point, vec *r_point, sw_transform_struct *params) {
+#ifdef CFLAGS_GFX_SW_PERSP
+  return SwRotTransPers(point, r_point, &params->trans, &params->m_rot,
+    &params->screen, params->screen_proj);
+#else
+  return SwRotTrans(point, r_point, &params->trans, &params->m_rot);
+#endif
+}
+
 void SwTransformSprite(
   void *ot,
   texinfo2 *info2,
@@ -578,14 +588,8 @@ void SwTransformSprite(
   verts[1].x= size;verts[1].y= size;verts[1].z=0;
   verts[2].x=-size;verts[2].y=-size;verts[2].z=0;
   verts[3].x= size;verts[3].y=-size;verts[3].z=0;
-  for (i=0;i<4;i++) {
-#ifdef CFLAGS_GFX_SW_PERSP
-    res = SwRotTransPers(&verts[i], &r_verts[i], &params->trans, &params->m_rot,
-      &params->screen, params->screen_proj);
-#else
-    res = SwRotTrans(&verts[i], &r_verts[i], &params->trans, &params->m_rot);
-#endif
-  }
+  for (i=0;i<4;i++)
+    res = SwSpritePoint(&verts[i], &r_verts[i], params);
   if (!res) { return; } /* return on fail */
   prim=(poly4i*)*prims_tail;
   info.colinfo = info2->colinfo;
@@ -609,35 +613,44 @@ void SwTransformSprite(
   *prims_tail+=sizeof(poly4i);
 }
 
-/* a point of a sprite on screen; 0 if it's off it */
-static int SwSpritePoint(vec *point, vec *r_point, sw_transform_struct *params) {
-#ifdef CFLAGS_GFX_SW_PERSP
-  return SwRotTransPers(point, r_point, &params->trans, &params->m_rot,
-    &params->screen, params->screen_proj);
-#else
-  return SwRotTrans(point, r_point, &params->trans, &params->m_rot);
-#endif
-}
-
-#define SW_HALO_BLEND 1 /* added over what's behind it */
-
-static void SwAddHaloPrim(void *ot, int z_idx, halo_triangle *triangle, void **prims_tail) {
-  const fvec no_uv = { 0 };
+static void SwAddTriPrim(
+  void *ot,
+  void **prims_tail,
+  int z_idx,
+  vec *verts,
+  rgb8 *colors,
+  fvec *uvs,
+  int texid,
+  int flags) {
   poly3i *prim;
   int i;
 
   prim = (poly3i*)*prims_tail;
   for (i=0;i<3;i++) {
-    prim->verts[i] = triangle->verts[i];
-    prim->colors[i] = Rgb8ToA32(triangle->colors[i]);
-    prim->uvs[i] = no_uv;
+    prim->verts[i] = verts[i];
+    prim->colors[i] = Rgb8ToA32(colors[i]);
+    prim->uvs[i] = uvs[i];
   }
-  prim->texid = -1;
-  prim->flags = SW_HALO_BLEND;
+  prim->texid = texid;
+  prim->flags = flags;
   prim->next = ((poly3i**)ot)[z_idx];
   prim->type = 1; /* kept in next's low bits, so set after it */
   ((poly3i**)ot)[z_idx] = prim;
   *prims_tail += sizeof(poly3i);
+}
+
+#define SW_HALO_BLEND 1 /* added over what's behind it */
+#define SW_UNTEXTURED -1
+
+static void SwAddHaloPrim(
+  void *ot,
+  int z_idx,
+  halo_triangle *triangle,
+  void **prims_tail) {
+  fvec no_uvs[3] = { 0 };
+
+  SwAddTriPrim(ot, prims_tail, z_idx, triangle->verts, triangle->colors, no_uvs,
+    SW_UNTEXTURED, SW_HALO_BLEND);
 }
 
 /*
@@ -847,32 +860,19 @@ static int SwWorldOtIndexInListOrder(sw_world_prims *prims, vec *verts) {
   return prims->min_z_idx;
 }
 
-static void SwAddWorldPrim(sw_world_prims *prims, vec *verts, rgb8 *colors, fvec *uvs,
-  int texid, int flags, int z_idx) {
-  poly3i *prim;
-  int ii;
-
-  prim = (poly3i*)*prims->prims_tail;
-  for (ii=0;ii<3;ii++) {
-    prim->verts[ii] = verts[ii];
-    prim->colors[ii] = Rgb8ToA32(colors[ii]);
-    prim->uvs[ii] = uvs[ii];
-  }
-  prim->texid = texid;
-  prim->flags = flags;
-  prim->next = ((poly3i**)prims->ot)[z_idx];
-  prim->type = 1;
-  ((poly3i**)prims->ot)[z_idx] = prim;
-  *prims->prims_tail += sizeof(poly3i);
-}
-
 static int SwWhollyNearer(vec *verts, int32_t near) {
   return verts[0].z < near && verts[1].z < near && verts[2].z < near;
 }
 
 /* the triangle of a fan's first corner and its ones at i and after */
-static void SwAddWorldFanPrim(sw_world_prims *prims, near_clip_vertex *fan, vec *seen, int i,
-  int texid, int flags, int z_idx) {
+static void SwAddWorldFanPrim(
+  sw_world_prims *prims,
+  near_clip_vertex *fan,
+  vec *seen,
+  int i,
+  int texid,
+  int flags,
+  int z_idx) {
   const int corners[3] = { 0, i, i+1 };
   vec verts[3];
   rgb8 colors[3];
@@ -884,25 +884,23 @@ static void SwAddWorldFanPrim(sw_world_prims *prims, near_clip_vertex *fan, vec 
     colors[ii] = fan[corners[ii]].color;
     uvs[ii] = fan[corners[ii]].uv;
   }
-  SwAddWorldPrim(prims, verts, colors, uvs, texid, flags, z_idx);
+  SwAddTriPrim(prims->ot, prims->prims_tail, z_idx, verts, colors, uvs, texid, flags);
 }
 
 /*
- * a world polygon seen from a player's eyes (see nearclip.h): the part of
- * it past the near plane, projected as it is, with its depth and at its own
- * place in the ot, as a sort list's order is the game's own camera's. a
- * backdrop has no depth, so it goes behind everything
+ * the part of a world polygon past the near plane (nearclip.h): its corners
+ * as they're kept, and where each is seen on screen; returns how many
  */
-static void SwAddWorldPolygonFromEye(sw_world_prims *prims, zone_world *world, wgeo_polygon *poly,
-  vec *v_verts, rgb8 *colors, int anim_counter, sw_transform_struct *params) {
-  near_clip_vertex corners[3], kept[NEAR_CLIP_VERTICES_MAX];
-  vec seen[NEAR_CLIP_VERTICES_MAX];
-  texinfo info;
-  fvec uvs[4] = { 0 };
-  int i, count, texid, flags, is_terrain, z_idx;
+static int SwClipWorldPolygon(
+  vec *v_verts,
+  rgb8 *colors,
+  fvec *uvs,
+  sw_transform_struct *params,
+  near_clip_vertex *kept,
+  vec *seen) {
+  near_clip_vertex corners[3];
+  int i, count;
 
-  if (SwWhollyNearer(v_verts, params->near_clip)) { return; }
-  texid = SwWorldPolygonTexture(world, poly, anim_counter, &info, &uvs);
   for (i=0;i<3;i++) {
     corners[i].pos = v_verts[i];
     corners[i].color = colors[i];
@@ -911,11 +909,38 @@ static void SwAddWorldPolygonFromEye(sw_world_prims *prims, zone_world *world, w
   count = NearClipTriangle(corners, params->near_clip, kept);
   for (i=0;i<count;i++)
     seen[i] = NearClipProject(&kept[i].pos, params->screen_proj, &params->screen);
-  is_terrain = !world->header->is_backdrop;
-  if (is_terrain && WorldPolygonCulled(seen, prims->custom_level, poly->two_sided)) { return; }
+  return count;
+}
+
+#define SW_OT_BACK 0 /* the ot index behind everything */
+
+/*
+ * a world polygon seen from a player's eyes: the part of it past the near
+ * plane, with its depth and at its own place in the ot, as a sort list's
+ * order is the game's own camera's. a backdrop has no depth, so it goes
+ * behind everything
+ */
+static void SwAddWorldPolygonFromEye(
+  sw_world_prims *prims,
+  zone_world *world,
+  wgeo_polygon *poly,
+  vec *v_verts,
+  rgb8 *colors,
+  int anim_counter,
+  sw_transform_struct *params) {
+  near_clip_vertex kept[NEAR_CLIP_VERTICES_MAX];
+  vec seen[NEAR_CLIP_VERTICES_MAX];
+  texinfo info;
+  fvec uvs[4] = { 0 };
+  int i, count, texid, flags, z_idx;
+
+  if (SwWhollyNearer(v_verts, params->near_clip)) { return; }
+  texid = SwWorldPolygonTexture(world, poly, anim_counter, &info, &uvs);
+  count = SwClipWorldPolygon(v_verts, colors, uvs, params, kept, seen);
   flags = info.semi_trans;
-  z_idx = 0;
-  if (is_terrain) {
+  z_idx = SW_OT_BACK;
+  if (!world->header->is_backdrop) {
+    if (WorldPolygonCulled(seen, prims->custom_level, poly->two_sided)) { return; }
     terrain_reach = ReachWithPolygon(terrain_reach, seen);
     flags |= GL_PRIM_LEVEL;
     z_idx = SwWorldOtIndex(prims, v_verts);
@@ -937,6 +962,47 @@ static int SwEveryWorldPolygonIds(zone_world *worlds, poly_id *ids) {
   return EveryPolygonIds(poly_counts, header->world_count, ids);
 }
 
+/* the polygons to draw, at *ids: the sort list's, or from the eye every one there is; returns how many */
+static int SwWorldPolygonsToDraw(
+  poly_id_list *sort_list, sw_transform_struct *params, poly_id **ids) {
+  if (SwSeenFromEye(params)) {
+    *ids = every_polygon_ids;
+    return SwEveryWorldPolygonIds(params->worlds, every_polygon_ids);
+  }
+  *ids = sort_list->ids;
+  return sort_list->len;
+}
+
+/* a world polygon as the game's own camera sees it, at its place in the sort list's order */
+static void SwAddWorldPolygonInListOrder(
+  sw_world_prims *prims,
+  zone_world *world,
+  wgeo_polygon *poly,
+  vec *r_verts,
+  rgb8 *colors,
+  int anim_counter,
+  sw_transform_struct *params) {
+  texinfo info;
+  fvec uvs[4]; /* only first 3 are used */
+  int texid, flags, is_backdrop, z_idx;
+
+#ifdef CFLAGS_GFX_SW_PERSP
+  if (!GpuPolygonFits(r_verts)) { return; } /* as the gpu */
+#endif
+  is_backdrop = world->header->is_backdrop;
+  if (!is_backdrop) {
+    if (WorldPolygonCulled(r_verts, prims->custom_level, poly->two_sided)) { return; }
+    terrain_reach = ReachWithPolygon(terrain_reach, r_verts);
+  }
+  texid = SwWorldPolygonTexture(world, poly, anim_counter, &info, &uvs);
+  flags = info.semi_trans;
+  if (!is_backdrop
+    && GLLevelTriHasDepth(r_verts[0].z, r_verts[1].z, r_verts[2].z, params->screen_proj))
+    flags |= GL_PRIM_LEVEL; /* can write depth (custom levels) */
+  z_idx = SwWorldOtIndexInListOrder(prims, r_verts);
+  SwAddTriPrim(prims->ot, prims->prims_tail, z_idx, r_verts, colors, uvs, texid, flags);
+}
+
 static void SwTransformAndShadeWorlds(
   poly_id_list *poly_id_list,
   void *ot,
@@ -947,54 +1013,33 @@ static void SwTransformAndShadeWorlds(
   sw_shader_t pre_shader,
   sw_shader_t post_shader) {
   zone_world *world;
-  poly_id *poly_ids; /* before poly_id, which hides its type */
-  poly_id poly_id;
+  poly_id *poly_ids, id;
   wgeo_polygon *poly;
-  texinfo info;
   vec r_verts[3], v_verts[3];
   rgb8 colors[3];
-  fvec uvs[4]; /* only first 3 are used */
   sw_world_prims prims;
-  int i, texid, flags, is_backdrop, poly_count;
+  int i, poly_count;
 
-  poly_ids = poly_id_list->ids;
-  poly_count = poly_id_list->len;
-  if (params->near_clip) {
-    poly_ids = every_polygon_ids;
-    poly_count = SwEveryWorldPolygonIds(params->worlds, every_polygon_ids);
-  }
+  poly_count = SwWorldPolygonsToDraw(poly_id_list, params, &poly_ids);
   prims.ot = ot;
   prims.prims_tail = prims_tail;
   prims.far = far;
   prims.min_z_idx = 0x7FF;
   prims.custom_level = ns.ldat && ns.ldat->lid == LID_TEST;
   for (i=poly_count-1;i>=0;i--) {
-    poly_id = poly_ids[i];
-    world = &params->worlds[poly_id.world_idx];
-    poly = &world->polygons[poly_id.poly_idx];
-    is_backdrop = world->header->is_backdrop;
-    SwTransformWorldPolygon(poly_id, world, params,
+    id = poly_ids[i];
+    world = &params->worlds[id.world_idx];
+    poly = &world->polygons[id.poly_idx];
+    SwTransformWorldPolygon(id, world, params,
       pre_shader, post_shader, r_verts, v_verts, colors);
-    if (params->near_clip) {
-      SwAddWorldPolygonFromEye(&prims, world, poly, v_verts, colors, anim_counter, params);
-      continue;
+    if (SwSeenFromEye(params)) {
+      SwAddWorldPolygonFromEye(
+        &prims, world, poly, v_verts, colors, anim_counter, params);
     }
-#ifdef CFLAGS_GFX_SW_PERSP
-    if (!GpuPolygonFits(r_verts)) { continue; } /* as the gpu */
-#endif
-    if (!is_backdrop) {
-      if (WorldPolygonCulled(r_verts, prims.custom_level, poly->two_sided)) {
-        continue;
-      }
-      terrain_reach = ReachWithPolygon(terrain_reach, r_verts);
+    else {
+      SwAddWorldPolygonInListOrder(
+        &prims, world, poly, r_verts, colors, anim_counter, params);
     }
-    texid = SwWorldPolygonTexture(world, poly, anim_counter, &info, &uvs);
-    flags = info.semi_trans;
-    if (!is_backdrop
-      && GLLevelTriHasDepth(r_verts[0].z, r_verts[1].z, r_verts[2].z, params->screen_proj))
-      flags |= GL_PRIM_LEVEL; /* can write depth (custom levels) */
-    SwAddWorldPrim(&prims, r_verts, colors, uvs, texid, flags,
-      SwWorldOtIndexInListOrder(&prims, r_verts));
   }
 }
 

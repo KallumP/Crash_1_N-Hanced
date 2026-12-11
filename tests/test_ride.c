@@ -135,6 +135,12 @@ UTEST(ride, a_model_too_big_to_copy_has_no_rider) {
   ASSERT_FALSE(RideRiderFrame(in, in, polys, 2, RIDE_SEATED, out));
 }
 
+UTEST(ride, a_model_too_big_to_copy_has_no_hog_alone) {
+  HogUnderRider();
+  in->length = RIDE_MAX_VERTICES + 1;
+  ASSERT_FALSE(RideHogFrame(in, in, polys, 2, out));
+}
+
 #define HOG_FRAMES 11
 #define RUN_FRAMES 10
 

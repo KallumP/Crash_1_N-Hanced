@@ -495,7 +495,8 @@ typedef struct {
   int lines;    /* polygon mode: lines (1), filled (0), or not set yet (-1) */
   int blend;    /* GLPrimBlendMode */
   int texid;    /* bound texture, or -1 for untextured */
-  int depth_write; /* tris write their depth as they're drawn, where a texel isn't see through */
+  /* tris write their depth as they're drawn, where a texel isn't see through */
+  int depth_write;
 } gl_tri_state;
 
 static void GLSetPolygonMode(gl_tri_state *state, int lines) {
@@ -607,18 +608,26 @@ static void GLWriteTriDepths(gl_tri_state *state) {
   depth_len = 0;
 }
 
-static int GLTriDepthTested(poly3i *poly, int custom_level, int models_have_depth, int through_eye) {
+static int GLTriDepthTested(
+  poly3i *poly,
+  int level_has_depth,
+  int models_have_depth,
+  int through_eye) {
   if (poly->type != 1) { return 0; }
-  if (GLPrimModelDepthTested(poly->flags, models_have_depth, custom_level))
+  if (GLPrimModelDepthTested(poly->flags, models_have_depth, level_has_depth))
     return 1;
   return GLPrimLevelDepthTested(poly->flags, through_eye);
 }
 
 /* whether the tri's depth is written after it is drawn */
-static int GLTriWritesDepth(poly3i *poly, int depth, int custom_level, int models_have_depth) {
-  if (depth && models_have_depth && GLPrimWritesDepth(poly->flags))
+static int GLTriWritesDepth(
+  poly3i *poly,
+  int depth_tested,
+  int level_has_depth,
+  int models_have_depth) {
+  if (depth_tested && models_have_depth && GLPrimWritesDepth(poly->flags))
     return 1;
-  return poly->type == 1 && GLPrimLevelWritesDepth(poly->flags, custom_level);
+  return poly->type == 1 && GLPrimLevelWritesDepth(poly->flags, level_has_depth);
 }
 
 static int GLTriWritesDepthAsDrawn(poly3i *poly, int through_eye) {

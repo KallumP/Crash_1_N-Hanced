@@ -39,9 +39,14 @@ static inline int GLPrimWritesDepth(int flags) {
  */
 #define GL_PRIM_LEVEL 8
 
-static inline int GLPrimLevelWritesDepth(int flags, int custom_level) {
-  return custom_level && (flags & GL_PRIM_LEVEL) != 0
+/* a marked level tri, unless it's an additive (1) or subtractive (2) effect */
+static inline int GLPrimLevelCanWriteDepth(int flags) {
+  return (flags & GL_PRIM_LEVEL) != 0
     && GLPrimBlendMode(flags) != 1 && GLPrimBlendMode(flags) != 2;
+}
+
+static inline int GLPrimLevelWritesDepth(int flags, int level_has_depth) {
+  return level_has_depth && GLPrimLevelCanWriteDepth(flags);
 }
 
 /*
@@ -65,7 +70,7 @@ static inline int GLPrimLevelDepthTested(int flags, int through_eye) {
  * still draws over it
  */
 static inline int GLPrimLevelWritesDepthAsDrawn(int flags, int through_eye) {
-  return GLPrimLevelDepthTested(flags, through_eye) && GLPrimLevelWritesDepth(flags, 1);
+  return GLPrimLevelDepthTested(flags, through_eye) && GLPrimLevelCanWriteDepth(flags);
 }
 
 /*
@@ -77,9 +82,12 @@ static inline int GLModelsHaveDepth(int fix_model_draw_order, int through_eye) {
   return fix_model_draw_order || through_eye;
 }
 
-/* model tris are depth tested with fix_model_draw_order (against each other), and in custom levels (against the level) */
-static inline int GLPrimModelDepthTested(int flags, int fix_model_draw_order, int custom_level) {
-  return GLPrimDepthTested(flags) && (fix_model_draw_order || custom_level);
+/* against each other where models have depth, and against the level where it has */
+static inline int GLPrimModelDepthTested(
+  int flags,
+  int models_have_depth,
+  int level_has_depth) {
+  return GLPrimDepthTested(flags) && (models_have_depth || level_has_depth);
 }
 
 /*

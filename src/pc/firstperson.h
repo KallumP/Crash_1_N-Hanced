@@ -5,14 +5,18 @@
 #include "geom.h"
 #include "gfx.h"
 #include "gool.h"
+#include "gfx/gldepth.h"
+#include "settings.h"
 
 /*
  * first person (pc): with the first_person setting on, a level is drawn from
  * player one's eyes. the game keeps its own camera for everything else: which
  * part of the level is loaded and drawn, and what its objects do
  */
-#define FIRST_PERSON_EYE_HEIGHT 0x34800 /* above his feet: 2.1 boxes, just over his head fur */
-#define FIRST_PERSON_PITCH_MAX  0x380   /* how far up or down he looks: 79 degrees, short of straight up */
+/* above his feet: 2.1 boxes, just over his head fur */
+#define FIRST_PERSON_EYE_HEIGHT 0x34800
+/* how far up or down he looks: 79 degrees, short of straight up */
+#define FIRST_PERSON_PITCH_MAX  0x380
 
 /* which way the eye looks, in 12 bit angles as a camera's rot: yaw its x, pitch its y (up is positive) */
 typedef struct {
@@ -20,8 +24,8 @@ typedef struct {
   int32_t pitch;
 } first_person_look;
 
-/* a pixel of mouse movement turns the look sensitivity/5 angle units: 0.09 degrees at the default, 5 */
-#define FIRST_PERSON_MOUSE_PIXELS_PER_UNIT 5
+/* the sensitivity a pixel of mouse movement turns the look one angle unit at: 0.09 degrees */
+#define FIRST_PERSON_MOUSE_SENSITIVITY SETTINGS_LOOK_SENSITIVITY_DEFAULT
 
 /* mouse movement not yet turned into look: under a whole angle unit each way */
 typedef struct {
@@ -32,8 +36,9 @@ typedef struct {
 /* a stick's axis runs -32768 to 32767 */
 #define FIRST_PERSON_STICK_REST 8000  /* a stick this near its centre is at rest */
 #define FIRST_PERSON_STICK_FULL 32767
-#define FIRST_PERSON_STICK_TURN 68    /* angle units a game frame pushed all the way, at sensitivity 5: 180 degrees a second */
-#define FIRST_PERSON_STICK_SENSITIVITY 5 /* the sensitivity that turn is at */
+/* angle units a game frame pushed all the way, at the default sensitivity: 180 degrees a second */
+#define FIRST_PERSON_STICK_TURN 68
+#define FIRST_PERSON_STICK_SENSITIVITY SETTINGS_LOOK_SENSITIVITY_DEFAULT
 
 /* what the game is showing, as far as first person goes */
 typedef struct {
@@ -46,14 +51,20 @@ typedef struct {
 
 extern int FirstPersonApplies(const first_person_scene *scene);
 extern vec FirstPersonEye(const vec *player_trans);
-extern first_person_look FirstPersonLookAsCamera(const ang *camera_rot);
-extern void FirstPersonTurn(first_person_look *look, int32_t yaw_turn, int32_t pitch_turn);
+extern first_person_look FirstPersonLevelLookAlong(const ang *camera_rot);
+extern void FirstPersonTurn(
+  first_person_look *look,
+  int32_t yaw_turn,
+  int32_t pitch_turn);
 extern ang FirstPersonViewRot(const first_person_look *look);
 extern void FirstPersonMouseLook(first_person_look *look, first_person_mouse *mouse,
   int32_t moved_x, int32_t moved_y, uint32_t sensitivity);
-extern void FirstPersonStickLook(first_person_look *look, int32_t stick_x, int32_t stick_y,
+extern void FirstPersonStickLook(
+  first_person_look *look,
+  int32_t stick_x,
+  int32_t stick_y,
   uint32_t sensitivity);
-extern int FirstPersonSeesThroughPlayer(int through_eye, int player_idx);
+extern int FirstPersonEyeIsIn(int through_eye, int player_idx);
 /* on the hog levels crash and his hog are one model: it's drawn, as his hog alone (ride.h) */
 extern int FirstPersonHidesPlayer(int through_eye, int player_idx, int model_has_hog);
 
@@ -65,14 +76,25 @@ extern int FirstPersonHidesPlayer(int through_eye, int player_idx, int model_has
 #define FIRST_PERSON_CRATE_TYPE 0x22 /* the gool type of every kind of crate */
 extern int FirstPersonDrawsBackOf(int through_eye, int gool_type);
 extern ang FirstPersonTurnedRound(const ang *rot);
-extern int32_t FirstPersonControlYaw(int through_eye, int player_idx, const first_person_look *look,
+extern int32_t FirstPersonControlYaw(
+  int through_eye,
+  int player_idx,
+  const first_person_look *look,
   int32_t camera_yaw);
 
 /*
  * seen through the eye a wumpa fruit in the level glows (gfx/halo.h), so it's
  * easy to find. one on the screen's plane is the hud's, or on its way there
  */
-extern int FirstPersonGlows(int through_eye, int is_wumpa_fruit, int on_screens_plane);
+#define FIRST_PERSON_WUMPA_CODE "FruiC" /* the fruit's, lives' and tokens' */
+
+typedef struct {
+  const char *code;  /* its gool code's name */
+  int shows_fruit;   /* of that code's sprites, it's the fruit's */
+  uint32_t status_b;
+} first_person_sprite;
+
+extern int FirstPersonGlows(int through_eye, const first_person_sprite *sprite);
 
 /*
  * how far the screen is from the eye, in the units a level's fov gives it
@@ -81,8 +103,8 @@ extern int FirstPersonGlows(int through_eye, int is_wumpa_fruit, int on_screens_
  */
 #define FIRST_PERSON_SCREEN_PROJ 320
 
-/* nothing nearer the eye than this is drawn: a sixth of a box, and where the depth buffer starts (GL_DEPTH_NEAR) */
-#define FIRST_PERSON_NEAR 64
+/* nothing nearer the eye than where the depth buffer starts is drawn: a sixth of a box */
+#define FIRST_PERSON_NEAR GL_DEPTH_NEAR
 
 /*
  * in the game (firstperson_game.c). while it applies, the eye stands in for
@@ -93,12 +115,13 @@ extern int FirstPersonGlows(int through_eye, int is_wumpa_fruit, int on_screens_
 extern void FirstPersonGameUpdate(void);
 extern void FirstPersonGameLookAround(void);
 extern void FirstPersonGameGiveCameraBack(void);
-extern const cam_state *FirstPersonGamesOwnCamera(void);
+extern const cam_state *FirstPersonGameOwnCamera(void);
 extern int FirstPersonGameSeesThroughEye(void);
-extern int FirstPersonGameSeesThroughPlayer(gool_object *obj);
-extern int FirstPersonGameHidesObject(gool_object *obj);
-extern int FirstPersonGameDrawsBackOf(gool_object *obj);
-extern int FirstPersonGameGlows(gool_object *obj);
+extern int FirstPersonGameHidesPlayer(gool_object *obj);
+extern int FirstPersonGameDrawsOnlyMount(gool_object *obj);
+extern void FirstPersonGameDrawBackOf(svtx_frame *frame, void *ot, gool_object *obj);
+/* round the sprite GoolSpriteTransform has just drawn */
+extern void FirstPersonGameDrawGlow(gool_object *obj, void *ot);
 extern int32_t FirstPersonGameControlYaw(gool_object *obj, int32_t camera_yaw);
 
 #endif /* _PC_FIRSTPERSON_H_ */

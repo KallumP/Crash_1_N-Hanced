@@ -140,8 +140,7 @@ inline static int GfxScreenProj(int fov) {
 int GfxInitMatrices() {
   GfxResetCam(&cam_trans);
   GfxFillMatrix(&mn_color, 512);
-  screen_proj = GfxScreenProj(ns.ldat->fov);
-  params.screen_proj=screen_proj;
+  GfxSetScreenProj(GfxScreenProj(ns.ldat->fov));
   params.screen.x = 0;
   params.screen.y = 0;
   params.far_color.r = 0;
@@ -255,8 +254,8 @@ void GfxUpdateMatrices() {
   y_offs = screen_shake >> 8;
   screen_shake = (y_offs ? y_offs < 0 ? ~y_offs : 1-y_offs : 0) << 8;
   /* what the level's objects are told is the game's own camera, wherever the frame is drawn from */
-  cam_trans_ro = FirstPersonGamesOwnCamera()->trans; /* 80061920 */
-  cam_rot_ro = FirstPersonGamesOwnCamera()->rot;     /* 8006192C */
+  cam_trans_ro = FirstPersonGameOwnCamera()->trans; /* 80061920 */
+  cam_rot_ro = FirstPersonGameOwnCamera()->rot;     /* 8006192C */
   if (header->flags & 0x1000)
     cam_rot_xz = 0;
   else {
@@ -379,9 +378,9 @@ static inline int GfxCalcObjectZoneMatrices(
   return 1;
 }
 
-/* an object no deeper than this in front of the camera isn't drawn: seen from a player's eyes, things are nearer */
+/* seen from a player's eyes, things are nearer than the game's own camera has them */
 static int32_t GfxNearestObjectDepth() {
-  if (params.near_clip) { return params.near_clip; }
+  if (SwSeenFromEye(&params)) { return params.near_clip; }
   return screen_proj;
 }
 

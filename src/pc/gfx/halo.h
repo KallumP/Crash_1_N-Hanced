@@ -15,7 +15,9 @@ typedef struct {
   rgb8 colors[3];
 } halo_triangle;
 
-/* the way from the middle to each of the rim's corners, round the circle: 4096 is its radius */
+#define HALO_RIM_RADIUS 4096
+
+/* the way from the middle to each of the rim's corners, round a circle of that radius */
 static const int16_t HALO_RIM[HALO_TRIANGLES][2] = {
   {  4096,     0 }, {  3547,  2048 }, {  2048,  3547 },
   {     0,  4096 }, { -2048,  3547 }, { -3547,  2048 },
@@ -29,13 +31,17 @@ static inline vec HaloRimCorner(const vec *middle, int32_t radius, int idx) {
   vec corner;
 
   way = HALO_RIM[idx % HALO_TRIANGLES];
-  corner.x = middle->x + (way[0] * radius) / 4096;
-  corner.y = middle->y + (way[1] * radius) / 4096;
+  corner.x = middle->x + (way[0] * radius) / HALO_RIM_RADIUS;
+  corner.y = middle->y + (way[1] * radius) / HALO_RIM_RADIUS;
   corner.z = middle->z;
   return corner;
 }
 
-static inline void HaloTriangles(const vec *middle, int32_t radius, rgb8 color, halo_triangle *triangles) {
+static inline void HaloTriangles(
+  const vec *middle,
+  int32_t radius,
+  rgb8 color,
+  halo_triangle *triangles) {
   const rgb8 black = { 0 };
   halo_triangle *triangle;
   int i;
@@ -60,7 +66,9 @@ static inline uint32_t HaloPulsePercent(uint32_t frame) {
 
   into_pulse = frame % HALO_PULSE_FRAMES;
   from_dimmest = into_pulse;
-  if (into_pulse > HALO_PULSE_FRAMES / 2) { from_dimmest = HALO_PULSE_FRAMES - into_pulse; }
+  if (into_pulse > HALO_PULSE_FRAMES / 2) {
+    from_dimmest = HALO_PULSE_FRAMES - into_pulse;
+  }
   return HALO_DIMMEST_PERCENT
     + (100 - HALO_DIMMEST_PERCENT) * from_dimmest / (HALO_PULSE_FRAMES / 2);
 }

@@ -8,7 +8,6 @@
 #include "midi.h"
 #include "pc/gfx/soft.h"
 #include "pc/gfx/uvmap.h"
-#include "pc/gfx/halo.h"
 #include "pc/shadow_outline.h"
 #include "pc/firstperson.h"
 #include "pc/gfx/gte.h"
@@ -1107,15 +1106,6 @@ static void GoolRecordObjectPoses() {
     GoolRecordObjectPose(&objects[i]);
 }
 
-static void GoolDrawModelTurnedRound(svtx_frame *frame, void *ot, gool_object *obj) {
-  ang rot;
-
-  rot = obj->rot;
-  obj->rot = FirstPersonTurnedRound(&rot);
-  GfxTransformSvtx(frame, ot, obj);
-  obj->rot = rot;
-}
-
 //----- (8001D5EC) --------------------------------------------------------
 void GoolUpdateObjects(int flag) {
   gool_handle *handle;
@@ -1407,17 +1397,26 @@ void GoolDrawObjectsTweened(int32_t alpha) {
   StandInDrawPart(STANDIN_PART_ONE);
 }
 
-/* how far a sprite's corners are to each side of its middle: 200 * 2^(scale/27279) */
-static int GoolSpriteSize(gool_object *obj) {
-  return 200 << (abs(obj->scale.x) / 27279);
+/* how many times a sprite's size is halved for its scale */
+static int GoolSpriteShrink(gool_object *obj) {
+  return abs(obj->scale.x) / 27279;
 }
 
-static uint32_t GoolSpriteFar(gool_object *obj) {
+/* how far a sprite's corners are to each side of its middle */
+int GoolSpriteSize(gool_object *obj) {
+  return 200 << GoolSpriteShrink(obj);
+}
+
+uint32_t GoolSpriteFar(gool_object *obj) {
   return obj->size + 0x800-(screen_proj/2);
 }
 
 /* a frame of a sprite animation, drawn at the object facing the camera; 0 if it's out of sight */
-int GoolSpriteTransform(gool_object *obj, gool_sprite_anim *anim, int frame_idx, void *ot) {
+int GoolSpriteTransform(
+  gool_object *obj,
+  gool_sprite_anim *anim,
+  int frame_idx,
+  void *ot) {
   zone_header *header;
   gool_vectors *obj_vectors, *cam_vectors;
   mat16 *m_rot;
@@ -1426,7 +1425,7 @@ int GoolSpriteTransform(gool_object *obj, gool_sprite_anim *anim, int frame_idx,
   int flag, far, shrink, res;
 
   status_b = obj->status_b;
-  shrink = abs(obj->scale.x) / 27279;
+  shrink = GoolSpriteShrink(obj);
   obj_vectors = &obj->vectors;
   if (status_b & GOOL_FLAG_CAMERA_PLANE) {
     cam_vectors = (gool_vectors*)&cam_trans;
@@ -1447,16 +1446,6 @@ int GoolSpriteTransform(gool_object *obj, gool_sprite_anim *anim, int frame_idx,
   return 1;
 }
 
-#define WUMPA_HALO_SIZES 2 /* how far a wumpa fruit's halo reaches, in the fruit's own size */
-static const rgb8 WUMPA_HALO_COLOR = { 255, 150, 40 };
-
-/* round the sprite GoolSpriteTransform has just drawn: params is still where it is */
-static void GoolDrawWumpaHalo(gool_object *obj, void *ot) {
-  SwTransformHalo(ot, GoolSpriteSize(obj) * WUMPA_HALO_SIZES,
-    HaloPulsedColor(WUMPA_HALO_COLOR, frames_elapsed),
-    GoolSpriteFar(obj), GLGetPrimsTail(), &params);
-}
-
 //----- (8001DE78) --------------------------------------------------------
 void GoolObjectTransform(gool_object *obj) {
   gool_anim *anim; // $s0
@@ -1475,7 +1464,7 @@ void GoolObjectTransform(gool_object *obj) {
   void *ot, **prims_tail;
   char *eid_str;
 
-  if (FirstPersonGameHidesObject(obj)) { return; }
+  if (FirstPersonGameHidesPlayer(obj)) { return; }
   status_b = obj->status_b;
   anim = (gool_anim*)obj->anim_seq;
   frame_idx = obj->anim_frame >> 8;
@@ -1484,15 +1473,14 @@ void GoolObjectTransform(gool_object *obj) {
   case GOOL_ANIM_TYPE_VTX:
     en = NSLookup(&anim->v.eid);
     if (ISERRORCODE(en)) { return; }
-    if (FirstPersonGameSeesThroughPlayer(obj)) { /* on the hog levels, where he isn't hidden whole */
+    if (FirstPersonGameDrawsOnlyMount(obj)) {
       if (en->type != 20) { RideDrawMountAlone(en, frame_idx, ot, obj); }
     }
     else if (en->type != 20) {
       svtx = NSLookup(&anim->v.eid);
       if (!RideDraw(svtx, frame_idx, ot, obj) && !StandInDraw(svtx, frame_idx, ot, obj)) {
         GfxTransformSvtx((svtx_frame*)svtx->items[frame_idx], ot, obj);
-        if (FirstPersonGameDrawsBackOf(obj))
-          GoolDrawModelTurnedRound((svtx_frame*)svtx->items[frame_idx], ot, obj);
+        FirstPersonGameDrawBackOf((svtx_frame*)svtx->items[frame_idx], ot, obj);
         ShadowOutlineDraw(svtx, frame_idx, ot, obj);
       }
     }
@@ -1507,8 +1495,8 @@ void GoolObjectTransform(gool_object *obj) {
     }
     break;
   case GOOL_ANIM_TYPE_SPRITE:
-    if (GoolSpriteTransform(obj, &anim->s, frame_idx, ot) && FirstPersonGameGlows(obj))
-      GoolDrawWumpaHalo(obj, ot);
+    if (GoolSpriteTransform(obj, &anim->s, frame_idx, ot))
+      FirstPersonGameDrawGlow(obj, ot);
     break;
   case GOOL_ANIM_TYPE_FONT:
     break;

@@ -2,6 +2,14 @@
 #include "pc/firstperson.h"
 #include "pc/coop.h"
 
+/* who sees the level */
+#define GAMES_CAMERA    0
+#define THROUGH_THE_EYE 1
+
+/* whether the player's model is the one with his hog in it */
+#define MODEL_WITHOUT_HOG 0
+#define MODEL_WITH_HOG    1
+
 UTEST(firstperson, the_eye_is_above_the_players_feet_at_his_head) {
   vec feet = { .x = 1000, .y = 2000, .z = 3000 };
   vec eye;
@@ -16,7 +24,7 @@ UTEST(firstperson, a_look_starts_level_the_way_the_games_camera_is_turned) {
   first_person_look look;
   ang camera_rot = { .x = 0x1200, .y = -0x90, .z = 0x10 };
 
-  look = FirstPersonLookAsCamera(&camera_rot);
+  look = FirstPersonLevelLookAlong(&camera_rot);
   ASSERT_EQ(0x200, look.yaw);
   ASSERT_EQ(0, look.pitch);
 }
@@ -89,6 +97,27 @@ UTEST(firstperson, doesnt_apply_while_the_camera_moves_itself_along_its_path) {
   ASSERT_FALSE(FirstPersonApplies(&scene));
 }
 
+UTEST(firstperson, doesnt_apply_on_a_cutscenes_other_kind_of_path) {
+  first_person_scene scene = playing_a_level;
+
+  scene.cam_mode = 3;
+  ASSERT_FALSE(FirstPersonApplies(&scene));
+}
+
+UTEST(firstperson, doesnt_apply_on_the_maps_path) {
+  first_person_scene scene = playing_a_level;
+
+  scene.cam_mode = 7;
+  ASSERT_FALSE(FirstPersonApplies(&scene));
+}
+
+UTEST(firstperson, doesnt_apply_on_the_maps_other_kind_of_path) {
+  first_person_scene scene = playing_a_level;
+
+  scene.cam_mode = 8;
+  ASSERT_FALSE(FirstPersonApplies(&scene));
+}
+
 UTEST(firstperson, doesnt_apply_while_the_camera_circles_a_dying_player) {
   first_person_scene scene = playing_a_level;
 
@@ -136,20 +165,41 @@ UTEST(firstperson, a_mouse_move_too_small_to_turn_the_look_adds_to_the_next) {
   ASSERT_EQ(0x100 - 1, look.yaw);
 }
 
-#define STICK_FULL 32767
+UTEST(firstperson, a_leftward_mouse_move_too_small_to_turn_the_look_adds_to_the_next) {
+  first_person_look look = { .yaw = 0x100, .pitch = 0 };
+  first_person_mouse mouse = { 0 };
+
+  FirstPersonMouseLook(&look, &mouse, -3, 0, 1);
+  FirstPersonMouseLook(&look, &mouse, -2, 0, 1);
+  ASSERT_EQ(0x100 + 1, look.yaw);
+}
 
 UTEST(firstperson, the_stick_pushed_right_turns_the_look_right) {
   first_person_look look = { .yaw = 0x400, .pitch = 0 };
 
-  FirstPersonStickLook(&look, STICK_FULL, 0, 5);
+  FirstPersonStickLook(&look, FIRST_PERSON_STICK_FULL, 0, 5);
   ASSERT_EQ(0x400 - FIRST_PERSON_STICK_TURN, look.yaw);
 }
 
 UTEST(firstperson, the_stick_pushed_down_looks_down) {
   first_person_look look = { .yaw = 0, .pitch = 0 };
 
-  FirstPersonStickLook(&look, 0, STICK_FULL, 5);
+  FirstPersonStickLook(&look, 0, FIRST_PERSON_STICK_FULL, 5);
   ASSERT_EQ(-FIRST_PERSON_STICK_TURN, look.pitch);
+}
+
+UTEST(firstperson, the_stick_pushed_left_turns_the_look_left) {
+  first_person_look look = { .yaw = 0x400, .pitch = 0 };
+
+  FirstPersonStickLook(&look, -FIRST_PERSON_STICK_FULL, 0, 5);
+  ASSERT_EQ(0x400 + FIRST_PERSON_STICK_TURN, look.yaw);
+}
+
+UTEST(firstperson, the_stick_pushed_up_looks_up) {
+  first_person_look look = { .yaw = 0, .pitch = 0 };
+
+  FirstPersonStickLook(&look, 0, -FIRST_PERSON_STICK_FULL, 5);
+  ASSERT_EQ(FIRST_PERSON_STICK_TURN, look.pitch);
 }
 
 UTEST(firstperson, a_stick_resting_just_off_centre_doesnt_turn_the_look) {
@@ -164,7 +214,7 @@ UTEST(firstperson, the_stick_turns_the_look_slower_pushed_part_way) {
   first_person_look look = { .yaw = 0x400, .pitch = 0 };
   int32_t half_way;
 
-  half_way = FIRST_PERSON_STICK_REST + (STICK_FULL - FIRST_PERSON_STICK_REST) / 2;
+  half_way = FIRST_PERSON_STICK_REST + (FIRST_PERSON_STICK_FULL - FIRST_PERSON_STICK_REST) / 2;
   FirstPersonStickLook(&look, half_way, 0, 5);
   ASSERT_EQ(0x400 - FIRST_PERSON_STICK_TURN / 2, look.yaw);
 }
@@ -172,58 +222,58 @@ UTEST(firstperson, the_stick_turns_the_look_slower_pushed_part_way) {
 UTEST(firstperson, the_stick_turns_the_look_further_at_a_higher_sensitivity) {
   first_person_look look = { .yaw = 0x400, .pitch = 0 };
 
-  FirstPersonStickLook(&look, STICK_FULL, 0, 10);
+  FirstPersonStickLook(&look, FIRST_PERSON_STICK_FULL, 0, 10);
   ASSERT_EQ(0x400 - 2 * FIRST_PERSON_STICK_TURN, look.yaw);
 }
 
 UTEST(firstperson, the_player_seen_through_isnt_drawn) {
-  ASSERT_TRUE(FirstPersonHidesPlayer(1, COOP_PLAYER_ONE, 0));
+  ASSERT_TRUE(FirstPersonHidesPlayer(THROUGH_THE_EYE, COOP_PLAYER_ONE, MODEL_WITHOUT_HOG));
 }
 
 UTEST(firstperson, the_player_seen_through_is_drawn_when_his_model_has_his_hog_in_it) {
-  ASSERT_FALSE(FirstPersonHidesPlayer(1, COOP_PLAYER_ONE, 1));
+  ASSERT_FALSE(FirstPersonHidesPlayer(THROUGH_THE_EYE, COOP_PLAYER_ONE, MODEL_WITH_HOG));
 }
 
 UTEST(firstperson, the_other_player_is_drawn) {
-  ASSERT_FALSE(FirstPersonHidesPlayer(1, COOP_PLAYER_TWO, 0));
+  ASSERT_FALSE(FirstPersonHidesPlayer(THROUGH_THE_EYE, COOP_PLAYER_TWO, MODEL_WITHOUT_HOG));
 }
 
 UTEST(firstperson, an_object_that_isnt_a_player_is_drawn) {
-  ASSERT_FALSE(FirstPersonHidesPlayer(1, COOP_NOT_A_PLAYER, 0));
+  ASSERT_FALSE(FirstPersonHidesPlayer(THROUGH_THE_EYE, COOP_NOT_A_PLAYER, MODEL_WITHOUT_HOG));
 }
 
 UTEST(firstperson, player_one_is_drawn_when_the_view_isnt_through_his_eyes) {
-  ASSERT_FALSE(FirstPersonHidesPlayer(0, COOP_PLAYER_ONE, 0));
+  ASSERT_FALSE(FirstPersonHidesPlayer(GAMES_CAMERA, COOP_PLAYER_ONE, MODEL_WITHOUT_HOG));
 }
 
 UTEST(firstperson, the_player_seen_through_moves_the_way_he_looks) {
   first_person_look look = { .yaw = 0x300, .pitch = 0x40 };
 
-  ASSERT_EQ(0x300, FirstPersonControlYaw(1, COOP_PLAYER_ONE, &look, 0x100));
+  ASSERT_EQ(0x300, FirstPersonControlYaw(THROUGH_THE_EYE, COOP_PLAYER_ONE, &look, 0x100));
 }
 
 UTEST(firstperson, the_other_player_moves_by_the_games_camera) {
   first_person_look look = { .yaw = 0x300, .pitch = 0 };
 
-  ASSERT_EQ(0x100, FirstPersonControlYaw(1, COOP_PLAYER_TWO, &look, 0x100));
+  ASSERT_EQ(0x100, FirstPersonControlYaw(THROUGH_THE_EYE, COOP_PLAYER_TWO, &look, 0x100));
 }
 
-UTEST(firstperson, player_one_moves_by_the_games_camera_when_the_view_isnt_through_his_eyes) {
+UTEST(firstperson, player_one_moves_by_the_games_camera_when_the_view_is_its_own) {
   first_person_look look = { .yaw = 0x300, .pitch = 0 };
 
-  ASSERT_EQ(0x100, FirstPersonControlYaw(0, COOP_PLAYER_ONE, &look, 0x100));
+  ASSERT_EQ(0x100, FirstPersonControlYaw(GAMES_CAMERA, COOP_PLAYER_ONE, &look, 0x100));
 }
 
 UTEST(firstperson, a_crate_seen_through_the_eye_is_drawn_again_for_its_back) {
-  ASSERT_TRUE(FirstPersonDrawsBackOf(1, FIRST_PERSON_CRATE_TYPE));
+  ASSERT_TRUE(FirstPersonDrawsBackOf(THROUGH_THE_EYE, FIRST_PERSON_CRATE_TYPE));
 }
 
 UTEST(firstperson, a_crate_seen_by_the_games_camera_is_drawn_once) {
-  ASSERT_FALSE(FirstPersonDrawsBackOf(0, FIRST_PERSON_CRATE_TYPE));
+  ASSERT_FALSE(FirstPersonDrawsBackOf(GAMES_CAMERA, FIRST_PERSON_CRATE_TYPE));
 }
 
 UTEST(firstperson, an_object_that_isnt_a_crate_is_drawn_once) {
-  ASSERT_FALSE(FirstPersonDrawsBackOf(1, FIRST_PERSON_CRATE_TYPE + 1));
+  ASSERT_FALSE(FirstPersonDrawsBackOf(THROUGH_THE_EYE, FIRST_PERSON_CRATE_TYPE + 1));
 }
 
 UTEST(firstperson, turned_round_faces_the_opposite_way) {
@@ -238,18 +288,42 @@ UTEST(firstperson, turned_round_keeps_its_tilt) {
   ASSERT_EQ(0x10, FirstPersonTurnedRound(&rot).y);
 }
 
+static const first_person_sprite wumpa_in_the_level = {
+  .code = FIRST_PERSON_WUMPA_CODE, .shows_fruit = 1, .status_b = 0,
+};
+
 UTEST(firstperson, a_wumpa_fruit_in_the_level_seen_through_the_eye_glows) {
-  ASSERT_TRUE(FirstPersonGlows(1, 1, 0));
+  ASSERT_TRUE(FirstPersonGlows(THROUGH_THE_EYE, &wumpa_in_the_level));
 }
 
 UTEST(firstperson, a_wumpa_fruit_seen_by_the_games_camera_doesnt_glow) {
-  ASSERT_FALSE(FirstPersonGlows(0, 1, 0));
+  ASSERT_FALSE(FirstPersonGlows(GAMES_CAMERA, &wumpa_in_the_level));
 }
 
-UTEST(firstperson, an_object_that_isnt_a_wumpa_fruit_doesnt_glow) {
-  ASSERT_FALSE(FirstPersonGlows(1, 0, 0));
+UTEST(firstperson, a_life_which_shares_the_wumpa_fruits_code_doesnt_glow) {
+  first_person_sprite life = wumpa_in_the_level;
+
+  life.shows_fruit = 0;
+  ASSERT_FALSE(FirstPersonGlows(THROUGH_THE_EYE, &life));
 }
 
-UTEST(firstperson, a_wumpa_fruit_on_the_screens_plane_doesnt_glow) {
-  ASSERT_FALSE(FirstPersonGlows(1, 1, 1));
+UTEST(firstperson, a_sprite_of_another_code_doesnt_glow) {
+  first_person_sprite other = wumpa_in_the_level;
+
+  other.code = "BoxsC";
+  ASSERT_FALSE(FirstPersonGlows(THROUGH_THE_EYE, &other));
+}
+
+UTEST(firstperson, the_huds_wumpa_fruit_doesnt_glow) {
+  first_person_sprite on_the_hud = wumpa_in_the_level;
+
+  on_the_hud.status_b = GOOL_FLAG_CAMERA_PLANE;
+  ASSERT_FALSE(FirstPersonGlows(THROUGH_THE_EYE, &on_the_hud));
+}
+
+UTEST(firstperson, a_wumpa_fruit_flying_to_the_hud_doesnt_glow) {
+  first_person_sprite collected = wumpa_in_the_level;
+
+  collected.status_b = GOOL_FLAG_2D;
+  ASSERT_FALSE(FirstPersonGlows(THROUGH_THE_EYE, &collected));
 }

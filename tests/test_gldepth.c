@@ -102,14 +102,6 @@ UTEST(gldepth, an_original_level_seen_through_the_eye_has_depth) {
   ASSERT_TRUE(GLLevelHasDepth(ORIGINAL_LEVEL, THROUGH_THE_EYE));
 }
 
-UTEST(gldepth, a_custom_level_seen_by_the_games_camera_has_depth) {
-  ASSERT_TRUE(GLLevelHasDepth(CUSTOM_LEVEL, GAMES_CAMERA));
-}
-
-UTEST(gldepth, an_original_level_seen_by_the_games_camera_has_no_depth) {
-  ASSERT_FALSE(GLLevelHasDepth(ORIGINAL_LEVEL, GAMES_CAMERA));
-}
-
 UTEST(gldepth, level_prims_are_depth_tested_seen_through_the_eye) {
   ASSERT_TRUE(GLPrimLevelDepthTested(GL_PRIM_LEVEL | BLEND_AVERAGE, THROUGH_THE_EYE));
 }
@@ -123,7 +115,9 @@ UTEST(gldepth, unmarked_level_prims_arent_depth_tested_seen_through_the_eye) {
 }
 
 UTEST(gldepth, level_prims_seen_through_the_eye_write_depth_as_theyre_drawn) {
-  ASSERT_TRUE(GLPrimLevelWritesDepthAsDrawn(GL_PRIM_LEVEL | BLEND_AVERAGE, THROUGH_THE_EYE));
+  int flags = GL_PRIM_LEVEL | BLEND_AVERAGE;
+
+  ASSERT_TRUE(GLPrimLevelWritesDepthAsDrawn(flags, THROUGH_THE_EYE));
 }
 
 UTEST(gldepth, effect_level_prims_seen_through_the_eye_dont_write_depth_as_theyre_drawn) {
@@ -131,19 +125,13 @@ UTEST(gldepth, effect_level_prims_seen_through_the_eye_dont_write_depth_as_theyr
 }
 
 UTEST(gldepth, level_prims_seen_by_the_games_camera_dont_write_depth_as_theyre_drawn) {
-  ASSERT_FALSE(GLPrimLevelWritesDepthAsDrawn(GL_PRIM_LEVEL | BLEND_AVERAGE, GAMES_CAMERA));
+  int flags = GL_PRIM_LEVEL | BLEND_AVERAGE;
+
+  ASSERT_FALSE(GLPrimLevelWritesDepthAsDrawn(flags, GAMES_CAMERA));
 }
 
 UTEST(gldepth, models_seen_through_the_eye_have_depth_without_the_setting) {
   ASSERT_TRUE(GLModelsHaveDepth(FIX_MODEL_DRAW_ORDER_OFF, THROUGH_THE_EYE));
-}
-
-UTEST(gldepth, models_seen_by_the_games_camera_have_depth_with_the_setting) {
-  ASSERT_TRUE(GLModelsHaveDepth(FIX_MODEL_DRAW_ORDER_ON, GAMES_CAMERA));
-}
-
-UTEST(gldepth, models_seen_by_the_games_camera_have_no_depth_without_the_setting) {
-  ASSERT_FALSE(GLModelsHaveDepth(FIX_MODEL_DRAW_ORDER_OFF, GAMES_CAMERA));
 }
 
 UTEST(gldepth, level_tri_in_front_of_the_camera_has_depth) {

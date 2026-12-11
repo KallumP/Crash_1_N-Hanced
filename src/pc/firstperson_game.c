@@ -15,6 +15,8 @@
 #include "level.h"
 #include "ns.h"
 #include "gfx/soft.h"
+#include "gfx/gl.h"
+#include "gfx/halo.h"
 #include "standin.h"
 
 extern ns_struct ns;
@@ -22,6 +24,7 @@ extern zone_path *cur_path;
 extern gool_object *crash;
 extern int paused;
 extern sw_transform_struct params;
+extern uint32_t frames_elapsed;
 
 static first_person_look look;
 static first_person_mouse mouse;
@@ -71,6 +74,10 @@ static void LookWithStick(void) {
   FirstPersonStickLook(&look, stick_x, stick_y, game_settings.look_sensitivity);
 }
 
+static int PlayerTurnsLook(void) {
+  return applies && !paused && !ReplayIsPlaying();
+}
+
 static replay_look LookToRecord(void) {
   replay_look recorded;
 
@@ -93,7 +100,7 @@ static void LookAsReplayed(void) {
  * the next's, and it's recorded with them. a replay's look is its recording's
  */
 void FirstPersonGameLookAround(void) {
-  if (!applies || paused || ReplayIsPlaying()) { return; }
+  if (!PlayerTurnsLook()) { return; }
   LookWithMouse();
   LookWithStick();
   ReplaySetLook(LookToRecord());
@@ -120,11 +127,12 @@ void FirstPersonGameUpdate(void) {
 
   applied = applies;
   applies = FirstPersonGameApplies();
-  CaptureMouse(applies && !paused && !ReplayIsPlaying());
+  CaptureMouse(PlayerTurnsLook());
   if (!applies) { return; }
   LookAsReplayed();
-  if (!applied || PlayerWasPlaced())
-    look = FirstPersonLookAsCamera(&cam.rot);
+  if (!applied || PlayerWasPlaced()) {
+    look = FirstPersonLevelLookAlong(&cam.rot);
+  }
   last_trans = crash->trans;
   LookThroughEye();
 }
@@ -138,7 +146,7 @@ void FirstPersonGameGiveCameraBack(void) {
   eye_is_camera = 0;
 }
 
-const cam_state *FirstPersonGamesOwnCamera(void) {
+const cam_state *FirstPersonGameOwnCamera(void) {
   if (eye_is_camera) { return &games_own.cam; }
   return &cam;
 }
@@ -147,38 +155,66 @@ int FirstPersonGameSeesThroughEye(void) {
   return eye_is_camera;
 }
 
-int FirstPersonGameSeesThroughPlayer(gool_object *obj) {
-  return FirstPersonSeesThroughPlayer(eye_is_camera, CoopPlayerIndex(obj));
+/* on the hog levels */
+static int PlayersModelHasHog(void) {
+  return !StandInLevelShowsModels(ns.ldat->lid);
 }
 
-int FirstPersonGameHidesObject(gool_object *obj) {
-  int model_has_hog;
+int FirstPersonGameHidesPlayer(gool_object *obj) {
+  int player_idx;
 
-  model_has_hog = !StandInLevelShowsModels(ns.ldat->lid);
-  return FirstPersonHidesPlayer(eye_is_camera, CoopPlayerIndex(obj), model_has_hog);
+  player_idx = CoopPlayerIndex(obj);
+  return FirstPersonHidesPlayer(eye_is_camera, player_idx, PlayersModelHasHog());
 }
 
-int FirstPersonGameDrawsBackOf(gool_object *obj) {
+int FirstPersonGameDrawsOnlyMount(gool_object *obj) {
+  return FirstPersonEyeIsIn(eye_is_camera, CoopPlayerIndex(obj)) && PlayersModelHasHog();
+}
+
+static int DrawsBackOf(gool_object *obj) {
   gool_header *header;
 
   header = (gool_header*)obj->global->items[0];
   return FirstPersonDrawsBackOf(eye_is_camera, header->type);
 }
 
-#define WUMPA_FRUIT_CODE   "FruiC" /* the fruit's, lives' and tokens' */
-#define WUMPA_FRUIT_SPRITE 0       /* which of that code's sprites the fruit is */
+void FirstPersonGameDrawBackOf(svtx_frame *frame, void *ot, gool_object *obj) {
+  ang rot;
 
-static int IsWumpaFruit(gool_object *obj) {
-  if (strcmp(NSEIDToString(obj->global->eid), WUMPA_FRUIT_CODE)) { return 0; }
-  return &obj->anim_seq->s == StandInCodeSprite(obj->global, WUMPA_FRUIT_SPRITE);
+  if (!DrawsBackOf(obj)) { return; }
+  rot = obj->rot;
+  obj->rot = FirstPersonTurnedRound(&rot);
+  GfxTransformSvtx(frame, ot, obj);
+  obj->rot = rot;
 }
 
-int FirstPersonGameGlows(gool_object *obj) {
-  int on_screens_plane;
+#define WUMPA_FRUIT_SPRITE 0 /* which of the wumpa code's sprites the fruit is */
 
-  on_screens_plane = (obj->status_b & GOOL_FLAGS_SCREEN_PLANE) != 0;
-  return FirstPersonGlows(eye_is_camera, IsWumpaFruit(obj), on_screens_plane);
+static int Glows(gool_object *obj) {
+  first_person_sprite sprite;
+  gool_sprite_anim *fruit;
+
+  fruit = StandInCodeSprite(obj->global, WUMPA_FRUIT_SPRITE);
+  sprite.code = NSEIDToString(obj->global->eid);
+  sprite.shows_fruit = &obj->anim_seq->s == fruit;
+  sprite.status_b = obj->status_b;
+  return FirstPersonGlows(eye_is_camera, &sprite);
 }
+
+#define WUMPA_HALO_SIZES 2 /* how far the halo reaches, in the fruit's own size */
+static const rgb8 WUMPA_HALO_COLOR = { 255, 150, 40 };
+
+/* params is still where the sprite just drawn is */
+void FirstPersonGameDrawGlow(gool_object *obj, void *ot) {
+  int size;
+  rgb8 color;
+
+  if (!Glows(obj)) { return; }
+  size = GoolSpriteSize(obj) * WUMPA_HALO_SIZES;
+  color = HaloPulsedColor(WUMPA_HALO_COLOR, frames_elapsed);
+  SwTransformHalo(ot, size, color, GoolSpriteFar(obj), GLGetPrimsTail(), &params);
+}
+
 int32_t FirstPersonGameControlYaw(gool_object *obj, int32_t camera_yaw) {
   return FirstPersonControlYaw(eye_is_camera, CoopPlayerIndex(obj), &look, camera_yaw);
 }
