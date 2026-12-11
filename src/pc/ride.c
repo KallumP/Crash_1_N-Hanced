@@ -59,46 +59,63 @@ static void CopyFrame(const svtx_frame *from, svtx_frame *to) {
   memcpy(to, from, sizeof(svtx_frame) + from->length*sizeof(svtx_vertex));
 }
 
-static int CanSplit(const svtx_frame *ridden, const svtx_frame *first, uint32_t poly_count) {
-  return ridden->length <= RIDE_MAX_VERTICES && first->length == ridden->length && poly_count;
+static int CanSplitRiderFromHog(
+  const svtx_frame *ridden,
+  const svtx_frame *first,
+  uint32_t poly_count) {
+  if (ridden->length > RIDE_MAX_VERTICES) { return 0; }
+  return first->length == ridden->length && poly_count;
 }
 
-/* the hog's feet are the model's lowest point in its animation's first frame (crash dips below
-   them in a few later ones); its polygons, folded to one point, draw nothing */
-int RideRiderFrame(const svtx_frame *ridden, const svtx_frame *first,
-  const tgeo_polygon *polys, uint32_t poly_count, uint32_t seat_share, svtx_frame *rider) {
-  static pieces p;
-  int idx, hog, fold_to;
+#define FOLD_HOG   1
+#define FOLD_RIDER 0 /* crash and his shoes */
 
-  if (!CanSplit(ridden, first, poly_count)) { return 0; }
-  CopyFrame(ridden, rider);
+/*
+ * the ridden frame with its hog, or its rider, folded to the vertex at
+ * fold_to: polygons folded to one point draw nothing. the hog's feet are the
+ * model's lowest point in its animation's first frame (crash dips below them
+ * in a few later ones)
+ */
+static void FoldAway(
+  int fold_hog,
+  int fold_to,
+  const svtx_frame *ridden,
+  const svtx_frame *first,
+  const tgeo_polygon *polys,
+  uint32_t poly_count,
+  svtx_frame *folded) {
+  static pieces p;
+  int idx, hog, is_hogs;
+
+  CopyFrame(ridden, folded);
   FindPieces(&p, polys, poly_count, ridden->length);
   hog = Root(&p, LowestVertex(first, polys, poly_count));
-  fold_to = LowestVertex(ridden, polys, poly_count);
   for (idx=0;idx<(int)ridden->length;idx++) {
-    if (Root(&p, idx) == hog)
-      rider->vertices[idx] = ridden->vertices[fold_to];
+    is_hogs = Root(&p, idx) == hog;
+    if (is_hogs == fold_hog)
+      folded->vertices[idx] = ridden->vertices[fold_to];
   }
+}
+
+int RideRiderFrame(const svtx_frame *ridden, const svtx_frame *first,
+  const tgeo_polygon *polys, uint32_t poly_count, uint32_t seat_share, svtx_frame *rider) {
+  int lowest;
+
+  if (!CanSplitRiderFromHog(ridden, first, poly_count)) { return 0; }
+  lowest = LowestVertex(ridden, polys, poly_count);
+  FoldAway(FOLD_HOG, lowest, ridden, first, polys, poly_count, rider);
   rider->y += (RIDE_SEAT_Y * (int32_t)seat_share) / RIDE_SEATED;
   rider->z += (RIDE_SEAT_Z * (int32_t)seat_share) / RIDE_SEATED;
   return 1;
 }
 
-/* the other way round: crash and his shoes fold to one of the hog's feet, and the hog stays as it is */
 int RideHogFrame(const svtx_frame *ridden, const svtx_frame *first,
   const tgeo_polygon *polys, uint32_t poly_count, svtx_frame *hog_alone) {
-  static pieces p;
-  int idx, foot, hog;
+  int foot;
 
-  if (!CanSplit(ridden, first, poly_count)) { return 0; }
-  CopyFrame(ridden, hog_alone);
-  FindPieces(&p, polys, poly_count, ridden->length);
+  if (!CanSplitRiderFromHog(ridden, first, poly_count)) { return 0; }
   foot = LowestVertex(first, polys, poly_count);
-  hog = Root(&p, foot);
-  for (idx=0;idx<(int)ridden->length;idx++) {
-    if (Root(&p, idx) != hog)
-      hog_alone->vertices[idx] = ridden->vertices[foot];
-  }
+  FoldAway(FOLD_RIDER, foot, ridden, first, polys, poly_count, hog_alone);
   return 1;
 }
 
