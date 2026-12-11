@@ -55,18 +55,67 @@ static int WorldsInMemory(zone_header *header, eid_t *worlds) {
   return count;
 }
 
-static void ListWorldsAhead(zone_header *own, level_ahead_list *ahead) {
-  eid_t own_worlds[LEVEL_AHEAD_PASS_WORLDS], theirs[LEVEL_AHEAD_PASS_WORLDS];
-  entry *neighbor;
+static entry *EntryNamedInMemory(eid_t name) {
+  entry_ref ref;
+  nsd_pte *pte;
+
+  ref.eid = name;
+  pte = EntryInMemory(&ref);
+  if (!pte) { return 0; }
+  return pte->entry;
+}
+
+#define ZONE_NEIGHBORS_MAX 8
+
+/* the names of a zone's neighbours that are in memory; returns how many */
+static int NeighborsInMemory(zone_header *header, eid_t *names) {
+  nsd_pte *neighbor;
   uint32_t i;
-  int own_count, their_count;
+  int count;
+
+  count = 0;
+  for (i=0;i<header->neighbor_count;i++) {
+    neighbor = EntryInMemory((entry_ref*)&header->neighbors[i]);
+    if (neighbor) { names[count++] = neighbor->eid; }
+  }
+  return count;
+}
+
+static void AddNeighborsOf(eid_t name, level_ahead_list *zones) {
+  eid_t theirs[ZONE_NEIGHBORS_MAX];
+  entry *zone;
+  int their_count;
+
+  zone = EntryNamedInMemory(name);
+  their_count = NeighborsInMemory((zone_header*)zone->items[0], theirs);
+  LevelAheadAddNew(zones, 0, 0, theirs, their_count);
+}
+
+/* the zones in memory within that many steps of this one, itself first, each once */
+static void ListZonesWithin(entry *zone, int steps, level_ahead_list *zones) {
+  int step, i, reached;
+
+  zones->names[0] = zone->eid;
+  zones->count = 1;
+  for (step=0;step<steps;step++) {
+    reached = zones->count;
+    for (i=0;i<reached;i++)
+      AddNeighborsOf(zones->names[i], zones);
+  }
+}
+
+static void ListWorldsAhead(entry *own_zone, level_ahead_list *ahead) {
+  static level_ahead_list zones;
+  eid_t own_worlds[LEVEL_AHEAD_PASS_WORLDS], theirs[LEVEL_AHEAD_PASS_WORLDS];
+  entry *zone;
+  int i, own_count, their_count;
 
   ahead->count = 0;
-  own_count = WorldsInMemory(own, own_worlds);
-  for (i=0;i<own->neighbor_count;i++) {
-    neighbor = NSLookup(&own->neighbors[i]);
-    if (ISERRORCODE(neighbor)) { continue; }
-    their_count = WorldsInMemory((zone_header*)neighbor->items[0], theirs);
+  own_count = WorldsInMemory((zone_header*)own_zone->items[0], own_worlds);
+  ListZonesWithin(own_zone, LevelAheadWorldSteps(ns.ldat->lid), &zones);
+  for (i=0;i<zones.count;i++) {
+    zone = EntryNamedInMemory(zones.names[i]);
+    their_count = WorldsInMemory((zone_header*)zone->items[0], theirs);
     LevelAheadAddNew(ahead, own_worlds, own_count, theirs, their_count);
   }
 }
@@ -99,7 +148,7 @@ void LevelAheadDraw(void (*draw_zones_worlds)(void *ot), void *ot) {
   if (!FirstPersonGameSeesThroughEye()) { return; }
   own_zone = cur_zone;
   own = (zone_header*)own_zone->items[0];
-  ListWorldsAhead(own, &ahead);
+  ListWorldsAhead(own_zone, &ahead);
   for (first=0;first<ahead.count;first+=LEVEL_AHEAD_PASS_WORLDS) {
     count = LevelAheadPassSize(ahead.count, first);
     DrawPass(own, &ahead.names[first], count, draw_zones_worlds, ot);
@@ -107,44 +156,7 @@ void LevelAheadDraw(void (*draw_zones_worlds)(void *ot), void *ot) {
   cur_zone = own_zone;
 }
 
-static entry *EntryNamedInMemory(eid_t name) {
-  entry_ref ref;
-  nsd_pte *pte;
-
-  ref.eid = name;
-  pte = EntryInMemory(&ref);
-  if (!pte) { return 0; }
-  return pte->entry;
-}
-
-/* the names of a zone's neighbours that are in memory; returns how many */
-static int NeighborsInMemory(zone_header *header, eid_t *names) {
-  nsd_pte *neighbor;
-  uint32_t i;
-  int count;
-
-  count = 0;
-  for (i=0;i<header->neighbor_count;i++) {
-    neighbor = EntryInMemory((entry_ref*)&header->neighbors[i]);
-    if (neighbor) { names[count++] = neighbor->eid; }
-  }
-  return count;
-}
-
-/* near is the current zone's neighbours, itself among them */
-static void ListZonesTwoStepsAway(const eid_t *near, int near_count, level_ahead_list *far) {
-  eid_t theirs[LEVEL_AHEAD_PASS_WORLDS];
-  entry *zone;
-  int i, their_count;
-
-  for (i=0;i<near_count;i++) {
-    zone = EntryNamedInMemory(near[i]);
-    their_count = NeighborsInMemory((zone_header*)zone->items[0], theirs);
-    LevelAheadAddNew(far, near, near_count, theirs, their_count);
-  }
-}
-
-/* the zones two steps away whose objects were made */
+/* the zones further off than the game's own whose objects were made */
 static level_ahead_list made_for;
 
 static void EndZonesObjects(eid_t name) {
@@ -175,18 +187,19 @@ void LevelAheadEndObjects(void) {
   made_for.count = 0;
 }
 
+#define NEXT_ZONES 1 /* steps to the zones whose objects the game makes itself */
+
 void LevelAheadMakeObjects(void) {
-  static level_ahead_list far;
-  eid_t near[LEVEL_AHEAD_PASS_WORLDS];
-  int i, near_count;
+  static level_ahead_list near, reach, far;
+  int i, steps;
 
   if (!cur_zone) { return; }
-  near_count = NeighborsInMemory((zone_header*)cur_zone->items[0], near);
+  steps = LevelAheadObjectSteps(FirstPersonGameIsOn(), ns.ldat->lid);
+  ListZonesWithin(cur_zone, NEXT_ZONES, &near);
+  ListZonesWithin(cur_zone, steps, &reach);
   far.count = 0;
-  if (LevelAheadMakesObjectsFurther(FirstPersonGameIsOn(), ns.ldat->lid)) {
-    ListZonesTwoStepsAway(near, near_count, &far);
-  }
-  EndObjectsLeftBehind(&far, near, near_count);
+  LevelAheadAddNew(&far, near.names, near.count, reach.names, reach.count);
+  EndObjectsLeftBehind(&far, near.names, near.count);
   for (i=0;i<far.count;i++)
     LevelSpawnZoneObjects(EntryNamedInMemory(far.names[i]));
   made_for = far;
