@@ -1,11 +1,5 @@
 # Changelog
 
-## 2026-12-11
-
-### Changed
-
-- the level editor's turn and scale have their own 3D model section, leaving Level with just the title
-
 ## 2026-12-10
 
 ### Changed
