@@ -37,7 +37,7 @@
 - Show the relic list somewhere?
 
 # Generic
-- 
+- mouse inputs supported (left click for spin)
 - see crash' nose in first person
 - shake screen on spin in first person
 - pit and static pillars in boulder levels render badly. Should be able to generate this terain on load when in first person.
