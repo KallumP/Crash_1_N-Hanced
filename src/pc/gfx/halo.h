@@ -15,7 +15,9 @@ typedef struct {
   rgb8 colors[3];
 } halo_triangle;
 
-/* the way from the middle to each of the rim's corners, round the circle: 4096 is its radius */
+#define HALO_RIM_RADIUS 4096
+
+/* the way from the middle to each of the rim's corners, round a circle of that radius */
 static const int16_t HALO_RIM[HALO_TRIANGLES][2] = {
   {  4096,     0 }, {  3547,  2048 }, {  2048,  3547 },
   {     0,  4096 }, { -2048,  3547 }, { -3547,  2048 },
@@ -29,8 +31,8 @@ static inline vec HaloRimCorner(const vec *middle, int32_t radius, int idx) {
   vec corner;
 
   way = HALO_RIM[idx % HALO_TRIANGLES];
-  corner.x = middle->x + (way[0] * radius) / 4096;
-  corner.y = middle->y + (way[1] * radius) / 4096;
+  corner.x = middle->x + (way[0] * radius) / HALO_RIM_RADIUS;
+  corner.y = middle->y + (way[1] * radius) / HALO_RIM_RADIUS;
   corner.z = middle->z;
   return corner;
 }
