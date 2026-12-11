@@ -86,7 +86,15 @@ extern int32_t FirstPersonControlYaw(
  * seen through the eye a wumpa fruit in the level glows (gfx/halo.h), so it's
  * easy to find. one on the screen's plane is the hud's, or on its way there
  */
-extern int FirstPersonGlows(int through_eye, int is_wumpa_fruit, int on_screens_plane);
+#define FIRST_PERSON_WUMPA_CODE "FruiC" /* the fruit's, lives' and tokens' */
+
+typedef struct {
+  const char *code;  /* its gool code's name */
+  int shows_fruit;   /* of that code's sprites, it's the fruit's */
+  uint32_t status_b;
+} first_person_sprite;
+
+extern int FirstPersonGlows(int through_eye, const first_person_sprite *sprite);
 
 /*
  * how far the screen is from the eye, in the units a level's fov gives it

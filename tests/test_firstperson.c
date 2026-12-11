@@ -2,6 +2,10 @@
 #include "pc/firstperson.h"
 #include "pc/coop.h"
 
+/* who sees the level */
+#define GAMES_CAMERA    0
+#define THROUGH_THE_EYE 1
+
 UTEST(firstperson, the_eye_is_above_the_players_feet_at_his_head) {
   vec feet = { .x = 1000, .y = 2000, .z = 3000 };
   vec eye;
@@ -238,18 +242,42 @@ UTEST(firstperson, turned_round_keeps_its_tilt) {
   ASSERT_EQ(0x10, FirstPersonTurnedRound(&rot).y);
 }
 
+static const first_person_sprite wumpa_in_the_level = {
+  .code = FIRST_PERSON_WUMPA_CODE, .shows_fruit = 1, .status_b = 0,
+};
+
 UTEST(firstperson, a_wumpa_fruit_in_the_level_seen_through_the_eye_glows) {
-  ASSERT_TRUE(FirstPersonGlows(1, 1, 0));
+  ASSERT_TRUE(FirstPersonGlows(THROUGH_THE_EYE, &wumpa_in_the_level));
 }
 
 UTEST(firstperson, a_wumpa_fruit_seen_by_the_games_camera_doesnt_glow) {
-  ASSERT_FALSE(FirstPersonGlows(0, 1, 0));
+  ASSERT_FALSE(FirstPersonGlows(GAMES_CAMERA, &wumpa_in_the_level));
 }
 
-UTEST(firstperson, an_object_that_isnt_a_wumpa_fruit_doesnt_glow) {
-  ASSERT_FALSE(FirstPersonGlows(1, 0, 0));
+UTEST(firstperson, a_life_which_shares_the_wumpa_fruits_code_doesnt_glow) {
+  first_person_sprite life = wumpa_in_the_level;
+
+  life.shows_fruit = 0;
+  ASSERT_FALSE(FirstPersonGlows(THROUGH_THE_EYE, &life));
 }
 
-UTEST(firstperson, a_wumpa_fruit_on_the_screens_plane_doesnt_glow) {
-  ASSERT_FALSE(FirstPersonGlows(1, 1, 1));
+UTEST(firstperson, a_sprite_of_another_code_doesnt_glow) {
+  first_person_sprite other = wumpa_in_the_level;
+
+  other.code = "BoxsC";
+  ASSERT_FALSE(FirstPersonGlows(THROUGH_THE_EYE, &other));
+}
+
+UTEST(firstperson, the_huds_wumpa_fruit_doesnt_glow) {
+  first_person_sprite on_the_hud = wumpa_in_the_level;
+
+  on_the_hud.status_b = GOOL_FLAG_CAMERA_PLANE;
+  ASSERT_FALSE(FirstPersonGlows(THROUGH_THE_EYE, &on_the_hud));
+}
+
+UTEST(firstperson, a_wumpa_fruit_flying_to_the_hud_doesnt_glow) {
+  first_person_sprite collected = wumpa_in_the_level;
+
+  collected.status_b = GOOL_FLAG_2D;
+  ASSERT_FALSE(FirstPersonGlows(THROUGH_THE_EYE, &collected));
 }

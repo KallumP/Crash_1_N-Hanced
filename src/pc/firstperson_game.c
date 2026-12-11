@@ -187,19 +187,17 @@ void FirstPersonGameDrawBackOf(svtx_frame *frame, void *ot, gool_object *obj) {
   obj->rot = rot;
 }
 
-#define WUMPA_FRUIT_CODE   "FruiC" /* the fruit's, lives' and tokens' */
-#define WUMPA_FRUIT_SPRITE 0       /* which of that code's sprites the fruit is */
-
-static int IsWumpaFruit(gool_object *obj) {
-  if (strcmp(NSEIDToString(obj->global->eid), WUMPA_FRUIT_CODE)) { return 0; }
-  return &obj->anim_seq->s == StandInCodeSprite(obj->global, WUMPA_FRUIT_SPRITE);
-}
+#define WUMPA_FRUIT_SPRITE 0 /* which of the wumpa code's sprites the fruit is */
 
 static int Glows(gool_object *obj) {
-  int on_screens_plane;
+  first_person_sprite sprite;
+  gool_sprite_anim *fruit;
 
-  on_screens_plane = (obj->status_b & GOOL_FLAGS_SCREEN_PLANE) != 0;
-  return FirstPersonGlows(eye_is_camera, IsWumpaFruit(obj), on_screens_plane);
+  fruit = StandInCodeSprite(obj->global, WUMPA_FRUIT_SPRITE);
+  sprite.code = NSEIDToString(obj->global->eid);
+  sprite.shows_fruit = &obj->anim_seq->s == fruit;
+  sprite.status_b = obj->status_b;
+  return FirstPersonGlows(eye_is_camera, &sprite);
 }
 
 #define WUMPA_HALO_SIZES 2 /* how far the halo reaches, in the fruit's own size */

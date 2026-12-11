@@ -1,6 +1,7 @@
 /*
  * the first person view. see firstperson.h
  */
+#include <string.h>
 #include "firstperson.h"
 #include "coop.h"
 
@@ -101,8 +102,13 @@ int FirstPersonDrawsBackOf(int through_eye, int gool_type) {
   return through_eye && gool_type == FIRST_PERSON_CRATE_TYPE;
 }
 
-int FirstPersonGlows(int through_eye, int is_wumpa_fruit, int on_screens_plane) {
-  return through_eye && is_wumpa_fruit && !on_screens_plane;
+static int IsWumpaFruit(const first_person_sprite *sprite) {
+  return sprite->shows_fruit && !strcmp(sprite->code, FIRST_PERSON_WUMPA_CODE);
+}
+
+int FirstPersonGlows(int through_eye, const first_person_sprite *sprite) {
+  if (!through_eye || !IsWumpaFruit(sprite)) { return 0; }
+  return !GoolIsOnScreenPlane(sprite->status_b);
 }
 
 ang FirstPersonTurnedRound(const ang *rot) {
