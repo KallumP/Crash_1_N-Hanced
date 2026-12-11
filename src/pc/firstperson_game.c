@@ -74,6 +74,10 @@ static void LookWithStick(void) {
   FirstPersonStickLook(&look, stick_x, stick_y, game_settings.look_sensitivity);
 }
 
+static int PlayerTurnsLook(void) {
+  return applies && !paused && !ReplayIsPlaying();
+}
+
 static replay_look LookToRecord(void) {
   replay_look recorded;
 
@@ -96,7 +100,7 @@ static void LookAsReplayed(void) {
  * the next's, and it's recorded with them. a replay's look is its recording's
  */
 void FirstPersonGameLookAround(void) {
-  if (!applies || paused || ReplayIsPlaying()) { return; }
+  if (!PlayerTurnsLook()) { return; }
   LookWithMouse();
   LookWithStick();
   ReplaySetLook(LookToRecord());
@@ -123,7 +127,7 @@ void FirstPersonGameUpdate(void) {
 
   applied = applies;
   applies = FirstPersonGameApplies();
-  CaptureMouse(applies && !paused && !ReplayIsPlaying());
+  CaptureMouse(PlayerTurnsLook());
   if (!applies) { return; }
   LookAsReplayed();
   if (!applied || PlayerWasPlaced())
