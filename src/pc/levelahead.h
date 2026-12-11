@@ -45,6 +45,52 @@ static inline void LevelAheadAddNew(
   }
 }
 
+#define LEVEL_AHEAD_NEIGHBORS_MAX 8
+
+/* fills names with a zone's neighbours, itself among them; returns how many */
+typedef int (*level_ahead_neighbors)(eid_t zone, eid_t *names);
+
+/* the zones within that many steps of start, itself first, each once */
+static inline void LevelAheadListWithin(
+  level_ahead_list *zones,
+  eid_t start,
+  int steps,
+  level_ahead_neighbors neighbors_of) {
+  eid_t theirs[LEVEL_AHEAD_NEIGHBORS_MAX];
+  int step, i, reached, their_count;
+
+  zones->names[0] = start;
+  zones->count = 1;
+  for (step=0;step<steps;step++) {
+    reached = zones->count;
+    for (i=0;i<reached;i++) {
+      their_count = neighbors_of(zones->names[i], theirs);
+      LevelAheadAddNew(zones, 0, 0, theirs, their_count);
+    }
+  }
+}
+
+/*
+ * of the zones objects were made for, those whose objects are to end: no
+ * longer far off, and not near the current zone, as the game ends those itself
+ */
+static inline void LevelAheadListLeftBehind(
+  level_ahead_list *left,
+  const level_ahead_list *made,
+  const level_ahead_list *far,
+  const level_ahead_list *near) {
+  eid_t name;
+  int i;
+
+  left->count = 0;
+  for (i=0;i<made->count;i++) {
+    name = made->names[i];
+    if (LevelAheadHasName(far->names, far->count, name)) { continue; }
+    if (LevelAheadHasName(near->names, near->count, name)) { continue; }
+    left->names[left->count++] = name;
+  }
+}
+
 /* how many of count worlds the pass starting at the one at first draws */
 static inline int LevelAheadPassSize(int count, int first) {
   if (count - first > LEVEL_AHEAD_PASS_WORLDS) { return LEVEL_AHEAD_PASS_WORLDS; }

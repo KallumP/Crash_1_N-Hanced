@@ -65,8 +65,6 @@ static entry *EntryNamedInMemory(eid_t name) {
   return pte->entry;
 }
 
-#define ZONE_NEIGHBORS_MAX 8
-
 /* the names of a zone's neighbours that are in memory; returns how many */
 static int NeighborsInMemory(zone_header *header, eid_t *names) {
   nsd_pte *neighbor;
@@ -81,27 +79,16 @@ static int NeighborsInMemory(zone_header *header, eid_t *names) {
   return count;
 }
 
-static void AddNeighborsOf(eid_t name, level_ahead_list *zones) {
-  eid_t theirs[ZONE_NEIGHBORS_MAX];
+static int NeighborsInMemoryOf(eid_t name, eid_t *names) {
   entry *zone;
-  int their_count;
 
   zone = EntryNamedInMemory(name);
-  their_count = NeighborsInMemory((zone_header*)zone->items[0], theirs);
-  LevelAheadAddNew(zones, 0, 0, theirs, their_count);
+  return NeighborsInMemory((zone_header*)zone->items[0], names);
 }
 
-/* the zones in memory within that many steps of this one, itself first, each once */
+/* only those in memory */
 static void ListZonesWithin(entry *zone, int steps, level_ahead_list *zones) {
-  int step, i, reached;
-
-  zones->names[0] = zone->eid;
-  zones->count = 1;
-  for (step=0;step<steps;step++) {
-    reached = zones->count;
-    for (i=0;i<reached;i++)
-      AddNeighborsOf(zones->names[i], zones);
-  }
+  LevelAheadListWithin(zones, zone->eid, steps, NeighborsInMemoryOf);
 }
 
 static void ListWorldsAhead(entry *own_zone, level_ahead_list *ahead) {
@@ -166,17 +153,13 @@ static void EndZonesObjects(eid_t name) {
   if (zone) { GoolZoneObjectsTerminate(zone); }
 }
 
-/* a zone that's a neighbour now is the game's own: it ends that zone's objects itself */
-static void EndObjectsLeftBehind(const level_ahead_list *far, const eid_t *near, int near_count) {
-  eid_t name;
+static void EndObjectsLeftBehind(const level_ahead_list *far, const level_ahead_list *near) {
+  level_ahead_list left;
   int i;
 
-  for (i=0;i<made_for.count;i++) {
-    name = made_for.names[i];
-    if (LevelAheadHasName(far->names, far->count, name)) { continue; }
-    if (LevelAheadHasName(near, near_count, name)) { continue; }
-    EndZonesObjects(name);
-  }
+  LevelAheadListLeftBehind(&left, &made_for, far, near);
+  for (i=0;i<left.count;i++)
+    EndZonesObjects(left.names[i]);
 }
 
 void LevelAheadEndObjects(void) {
@@ -199,7 +182,7 @@ void LevelAheadMakeObjects(void) {
   ListZonesWithin(cur_zone, steps, &reach);
   far.count = 0;
   LevelAheadAddNew(&far, near.names, near.count, reach.names, reach.count);
-  EndObjectsLeftBehind(&far, near.names, near.count);
+  EndObjectsLeftBehind(&far, &near);
   for (i=0;i<far.count;i++)
     LevelSpawnZoneObjects(EntryNamedInMemory(far.names[i]));
   made_for = far;
