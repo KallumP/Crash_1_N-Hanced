@@ -33,6 +33,7 @@ typedef struct {
   int shadow_outline;             /* a player's shadow outlined in yellow while he's in the air */
   int first_person;               /* the level is seen from player one's eyes */
   uint32_t look_sensitivity;      /* how fast the first person view turns */
+  int show_snout;                 /* the tip of crash's nose is in the first person view */
   int replay_inputs;              /* replay the newest recording instead of recording */
   uint32_t replay_speed;          /* times normal speed, 0 = as fast as possible */
   uint32_t frame_rate;            /* frames drawn a second; the game itself runs at the ps1's 29.97 */
