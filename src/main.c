@@ -128,7 +128,7 @@ static void CoreDrawCurZoneWorlds(void *ot) {
     GfxTransformWorlds(ot);
 }
 
-/* draw the current zone's worlds (the terrain), split out of CoreLoop (pc) */
+/* draw the terrain: the current zone's worlds and, through a player's eyes, those ahead. split out of CoreLoop (pc) */
 static void CoreDrawWorlds(void *ot) {
   zone_header *header;
 
