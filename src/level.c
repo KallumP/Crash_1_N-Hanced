@@ -53,6 +53,7 @@ extern uint32_t screen_proj;
 #include "pc/follow.h"
 #include "pc/rebound.h"
 #include "pc/coop.h"
+#include "pc/levelahead.h"
 extern sw_transform_struct params;
 
 //----- (800253A0) --------------------------------------------------------
@@ -506,6 +507,7 @@ void LevelRestart(level_state *state) {
     return;
   }
   GoolSendToColliders(0, GOOL_EVENT_RESPAWN, 0, 0, 0);
+  LevelAheadEndObjects();
   if (cur_zone) {
     header = (zone_header*)cur_zone->items[0];
     obj_zone = (entry*)-1;

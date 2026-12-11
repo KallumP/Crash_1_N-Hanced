@@ -144,6 +144,37 @@ static void ListZonesTwoStepsAway(const eid_t *near, int near_count, level_ahead
   }
 }
 
+/* the zones two steps away whose objects were made */
+static level_ahead_list made_for;
+
+static void EndZonesObjects(eid_t name) {
+  entry *zone;
+
+  zone = EntryNamedInMemory(name);
+  if (zone) { GoolZoneObjectsTerminate(zone); }
+}
+
+/* a zone that's a neighbour now is the game's own: it ends that zone's objects itself */
+static void EndObjectsLeftBehind(const level_ahead_list *far, const eid_t *near, int near_count) {
+  eid_t name;
+  int i;
+
+  for (i=0;i<made_for.count;i++) {
+    name = made_for.names[i];
+    if (LevelAheadHasName(far->names, far->count, name)) { continue; }
+    if (LevelAheadHasName(near, near_count, name)) { continue; }
+    EndZonesObjects(name);
+  }
+}
+
+void LevelAheadEndObjects(void) {
+  int i;
+
+  for (i=0;i<made_for.count;i++)
+    EndZonesObjects(made_for.names[i]);
+  made_for.count = 0;
+}
+
 void LevelAheadMakeObjects(void) {
   static level_ahead_list far;
   eid_t near[LEVEL_AHEAD_PASS_WORLDS];
@@ -155,6 +186,8 @@ void LevelAheadMakeObjects(void) {
   if (LevelAheadMakesObjectsFurther(FirstPersonGameIsOn(), ns.ldat->lid)) {
     ListZonesTwoStepsAway(near, near_count, &far);
   }
+  EndObjectsLeftBehind(&far, near, near_count);
   for (i=0;i<far.count;i++)
     LevelSpawnZoneObjects(EntryNamedInMemory(far.names[i]));
+  made_for = far;
 }
