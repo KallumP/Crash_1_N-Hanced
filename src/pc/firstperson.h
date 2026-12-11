@@ -59,7 +59,7 @@ extern void FirstPersonTurn(
 extern ang FirstPersonViewRot(const first_person_look *look);
 /* how far a spin turns the view each way, in angle units: about a degree */
 #define FIRST_PERSON_SPIN_SHAKE 12
-/* the look on a frame of a spin: turned one way, then the other. only the view's, not the way he moves */
+/* shakes only the view: he still moves by the look itself */
 extern first_person_look FirstPersonShaken(
   const first_person_look *look,
   int spinning,
