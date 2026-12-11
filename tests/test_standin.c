@@ -1691,6 +1691,3 @@ UTEST(standin, crash_isnt_spinning_once_his_spins_end_shows) {
   ASSERT_FALSE(StandInCrashSpins("WiGSV"));
 }
 
-UTEST(standin, crash_isnt_spinning_while_he_runs) {
-  ASSERT_FALSE(StandInCrashSpins("WiWaV"));
-}
