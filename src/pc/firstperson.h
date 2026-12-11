@@ -5,6 +5,7 @@
 #include "geom.h"
 #include "gfx.h"
 #include "gool.h"
+#include "gfx/gldepth.h"
 
 /*
  * first person (pc): with the first_person setting on, a level is drawn from
@@ -81,8 +82,8 @@ extern int FirstPersonGlows(int through_eye, int is_wumpa_fruit, int on_screens_
  */
 #define FIRST_PERSON_SCREEN_PROJ 320
 
-/* nothing nearer the eye than this is drawn: a sixth of a box, and where the depth buffer starts (GL_DEPTH_NEAR) */
-#define FIRST_PERSON_NEAR 64
+/* nothing nearer the eye than where the depth buffer starts is drawn: a sixth of a box */
+#define FIRST_PERSON_NEAR GL_DEPTH_NEAR
 
 /*
  * in the game (firstperson_game.c). while it applies, the eye stands in for
