@@ -186,6 +186,58 @@ int FirstPersonGameHidesPlayer(gool_object *obj) {
   return FirstPersonHidesPlayer(eye_is_camera, player_idx, PlayersModelHasHog());
 }
 
+#define CRASH_STANDING_ANIM "WiS1V"
+
+/* 0 in a level without it */
+static svtx_frame *CrashStandingFrame(void) {
+  eid_t eid;
+  entry *anim;
+
+  eid = NSStringToEID(CRASH_STANDING_ANIM);
+  anim = NSLookup(&eid);
+  if (ISERRORCODE(anim)) { return 0; }
+  return (svtx_frame*)anim->items[0];
+}
+
+/* another character's model has its own face */
+static int ShowsSnout(void) {
+  return game_settings.show_snout && StandInIsCrash(&game_settings.models[COOP_PLAYER_ONE]);
+}
+
+static ang ViewTippedForward(void) {
+  ang tipped;
+
+  tipped = cam.rot;
+  tipped.y += FIRST_PERSON_SNOUT_TILT;
+  return tipped;
+}
+
+static void DrawSnoutOf(svtx_frame *standing, void *ot, gool_object *obj) {
+  params.draws_poly = FirstPersonPolyIsOfSnout;
+  GfxTransformSvtx(standing, ot, obj);
+  params.draws_poly = 0;
+}
+
+void FirstPersonGameDrawSnout(gool_object *obj, void *ot) {
+  svtx_frame *standing;
+  tween_pose own, at_eye;
+  ang view_rot;
+  uint32_t status_b;
+
+  if (!ShowsSnout()) { return; }
+  standing = CrashStandingFrame();
+  if (!standing) { return; }
+  GoolObjectPose(obj, &own);
+  status_b = obj->status_b;
+  view_rot = ViewTippedForward();
+  at_eye = FirstPersonSnoutModelPose(&cam.trans, &view_rot);
+  GoolSetObjectPose(obj, &at_eye);
+  obj->status_b |= GOOL_FLAG_DRAWN_HOWEVER_NEAR; /* his feet, which he's placed by, are behind the eye */
+  DrawSnoutOf(standing, ot, obj);
+  obj->status_b = status_b;
+  GoolSetObjectPose(obj, &own);
+}
+
 int FirstPersonGameDrawsOnlyMount(gool_object *obj) {
   return FirstPersonEyeIsIn(eye_is_camera, CoopPlayerIndex(obj)) && PlayersModelHasHog();
 }

@@ -371,6 +371,7 @@ void SwTransformSvtx(
   texinfos = header->texinfos;
   for (i=0;i<header->poly_count;i++) {
     poly=&polys[i];
+    if (params->draws_poly && !params->draws_poly(frame, poly)) { continue; }
     info=*(tgeo_texinfo*)&((uint32_t*)texinfos)[poly->texinfo_idx];
     SwOutfitColor(&info, params->outfit);
     poly_verts[0]=(svtx_vertex*)((uint8_t*)verts+poly->a_idx);

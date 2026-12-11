@@ -6,6 +6,7 @@
 #include "coop.h"
 #include "levelahead.h"
 #include "math.h"
+#include "standin_frame.h"
 
 /* a path the camera moves itself along (a cutscene's 1 and 3, the map's 7 and 8) shows what the game wants seen */
 static int CameraMovesItself(int cam_mode) {
@@ -150,6 +151,17 @@ int FirstPersonHidesPlayer(int through_eye, int player_idx, int model_has_hog) {
   return FirstPersonEyeIsIn(through_eye, player_idx) && !model_has_hog;
 }
 
+int FirstPersonPolyIsOfSnout(const svtx_frame *standing, const tgeo_polygon *poly) {
+  int32_t at[3];
+  int corner;
+
+  for (corner=0;corner<3;corner++) {
+    StandInAbsolute(standing, StandInCorner(poly, corner), at);
+    if (at[2] >= FIRST_PERSON_SNOUT_FROM) { return 1; }
+  }
+  return 0;
+}
+
 /* from his model's origin to the eye in his face, as the model stands when the view looks level along yaw 0 */
 static vec OriginToFace(void) {
   vec face;
@@ -186,7 +198,7 @@ static ang FacingWithView(const ang *view_rot) {
   return rot;
 }
 
-tween_pose FirstPersonNoseModelPose(const vec *eye, const ang *view_rot) {
+tween_pose FirstPersonSnoutModelPose(const vec *eye, const ang *view_rot) {
   tween_pose model;
   vec level_face, face;
 

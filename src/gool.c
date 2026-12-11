@@ -1082,7 +1082,7 @@ void GoolObjectPose(gool_object *obj, tween_pose *pose) {
 }
 
 /* move the object to pose, to draw it there */
-static void GoolSetObjectPose(gool_object *obj, tween_pose *pose) {
+void GoolSetObjectPose(gool_object *obj, tween_pose *pose) {
   obj->trans = pose->trans;
   obj->rot = pose->rot;
   obj->scale = pose->scale;
@@ -1464,7 +1464,10 @@ void GoolObjectTransform(gool_object *obj) {
   void *ot, **prims_tail;
   char *eid_str;
 
-  if (FirstPersonGameHidesPlayer(obj)) { return; }
+  if (FirstPersonGameHidesPlayer(obj)) {
+    FirstPersonGameDrawSnout(obj, context.ot);
+    return;
+  }
   status_b = obj->status_b;
   anim = (gool_anim*)obj->anim_seq;
   frame_idx = obj->anim_frame >> 8;
