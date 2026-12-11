@@ -558,6 +558,16 @@ void SwTransformCvtx(
   }
 }
 
+/* 0 if it's off the screen */
+static int SwSpritePoint(vec *point, vec *r_point, sw_transform_struct *params) {
+#ifdef CFLAGS_GFX_SW_PERSP
+  return SwRotTransPers(point, r_point, &params->trans, &params->m_rot,
+    &params->screen, params->screen_proj);
+#else
+  return SwRotTrans(point, r_point, &params->trans, &params->m_rot);
+#endif
+}
+
 void SwTransformSprite(
   void *ot,
   texinfo2 *info2,
@@ -578,14 +588,8 @@ void SwTransformSprite(
   verts[1].x= size;verts[1].y= size;verts[1].z=0;
   verts[2].x=-size;verts[2].y=-size;verts[2].z=0;
   verts[3].x= size;verts[3].y=-size;verts[3].z=0;
-  for (i=0;i<4;i++) {
-#ifdef CFLAGS_GFX_SW_PERSP
-    res = SwRotTransPers(&verts[i], &r_verts[i], &params->trans, &params->m_rot,
-      &params->screen, params->screen_proj);
-#else
-    res = SwRotTrans(&verts[i], &r_verts[i], &params->trans, &params->m_rot);
-#endif
-  }
+  for (i=0;i<4;i++)
+    res = SwSpritePoint(&verts[i], &r_verts[i], params);
   if (!res) { return; } /* return on fail */
   prim=(poly4i*)*prims_tail;
   info.colinfo = info2->colinfo;
@@ -607,16 +611,6 @@ void SwTransformSprite(
   prim->type=2;
   ((poly4i**)ot)[z_idx] = prim;
   *prims_tail+=sizeof(poly4i);
-}
-
-/* a point of a sprite on screen; 0 if it's off it */
-static int SwSpritePoint(vec *point, vec *r_point, sw_transform_struct *params) {
-#ifdef CFLAGS_GFX_SW_PERSP
-  return SwRotTransPers(point, r_point, &params->trans, &params->m_rot,
-    &params->screen, params->screen_proj);
-#else
-  return SwRotTrans(point, r_point, &params->trans, &params->m_rot);
-#endif
 }
 
 static void SwAddTriPrim(
