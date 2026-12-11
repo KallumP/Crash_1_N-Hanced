@@ -50,8 +50,8 @@ static int32_t MouseTurn(int32_t moved, uint32_t sensitivity, int32_t *carried) 
   int32_t total;
 
   total = moved * (int32_t)sensitivity + *carried;
-  *carried = total % FIRST_PERSON_MOUSE_PIXELS_PER_UNIT;
-  return total / FIRST_PERSON_MOUSE_PIXELS_PER_UNIT;
+  *carried = total % FIRST_PERSON_MOUSE_SENSITIVITY;
+  return total / FIRST_PERSON_MOUSE_SENSITIVITY;
 }
 
 /* the mouse moved right (x) and down (y): a camera turns right as its yaw falls */

@@ -48,7 +48,7 @@ void SettingsReset(pc_settings *s) {
   s->spin_ledge_jump = 1;
   s->shadow_outline = 1;
   s->first_person = 0;
-  s->look_sensitivity = 5;
+  s->look_sensitivity = SETTINGS_LOOK_SENSITIVITY_DEFAULT;
   s->replay_inputs = 0;
   s->replay_speed = 1;
   s->frame_rate = 60;

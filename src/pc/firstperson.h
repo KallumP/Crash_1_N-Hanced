@@ -6,6 +6,7 @@
 #include "gfx.h"
 #include "gool.h"
 #include "gfx/gldepth.h"
+#include "settings.h"
 
 /*
  * first person (pc): with the first_person setting on, a level is drawn from
@@ -21,8 +22,8 @@ typedef struct {
   int32_t pitch;
 } first_person_look;
 
-/* a pixel of mouse movement turns the look sensitivity/5 angle units: 0.09 degrees at the default, 5 */
-#define FIRST_PERSON_MOUSE_PIXELS_PER_UNIT 5
+/* the sensitivity a pixel of mouse movement turns the look one angle unit at: 0.09 degrees */
+#define FIRST_PERSON_MOUSE_SENSITIVITY SETTINGS_LOOK_SENSITIVITY_DEFAULT
 
 /* mouse movement not yet turned into look: under a whole angle unit each way */
 typedef struct {
@@ -33,8 +34,9 @@ typedef struct {
 /* a stick's axis runs -32768 to 32767 */
 #define FIRST_PERSON_STICK_REST 8000  /* a stick this near its centre is at rest */
 #define FIRST_PERSON_STICK_FULL 32767
-#define FIRST_PERSON_STICK_TURN 68    /* angle units a game frame pushed all the way, at sensitivity 5: 180 degrees a second */
-#define FIRST_PERSON_STICK_SENSITIVITY 5 /* the sensitivity that turn is at */
+/* angle units a game frame pushed all the way, at the default sensitivity: 180 degrees a second */
+#define FIRST_PERSON_STICK_TURN 68
+#define FIRST_PERSON_STICK_SENSITIVITY SETTINGS_LOOK_SENSITIVITY_DEFAULT
 
 /* what the game is showing, as far as first person goes */
 typedef struct {
