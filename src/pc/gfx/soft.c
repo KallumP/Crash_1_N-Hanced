@@ -10,6 +10,7 @@
 #include "gpu.h"
 #include "worldcull.h"
 #include "nearclip.h"
+#include "halo.h"
 #include "everypoly.h"
 #include "ns.h"
 #include "pc/reach.h"
@@ -606,6 +607,64 @@ void SwTransformSprite(
   prim->type=2;
   ((poly4i**)ot)[z_idx] = prim;
   *prims_tail+=sizeof(poly4i);
+}
+
+/* a point of a sprite on screen; 0 if it's off it */
+static int SwSpritePoint(vec *point, vec *r_point, sw_transform_struct *params) {
+#ifdef CFLAGS_GFX_SW_PERSP
+  return SwRotTransPers(point, r_point, &params->trans, &params->m_rot,
+    &params->screen, params->screen_proj);
+#else
+  return SwRotTrans(point, r_point, &params->trans, &params->m_rot);
+#endif
+}
+
+#define SW_HALO_BLEND 1 /* added over what's behind it */
+
+static void SwAddHaloPrim(void *ot, int z_idx, halo_triangle *triangle, void **prims_tail) {
+  const fvec no_uv = { 0 };
+  poly3i *prim;
+  int i;
+
+  prim = (poly3i*)*prims_tail;
+  for (i=0;i<3;i++) {
+    prim->verts[i] = triangle->verts[i];
+    prim->colors[i] = Rgb8ToA32(triangle->colors[i]);
+    prim->uvs[i] = no_uv;
+  }
+  prim->texid = -1;
+  prim->flags = SW_HALO_BLEND;
+  prim->next = ((poly3i**)ot)[z_idx];
+  prim->type = 1; /* kept in next's low bits, so set after it */
+  ((poly3i**)ot)[z_idx] = prim;
+  *prims_tail += sizeof(poly3i);
+}
+
+/*
+ * a halo (halo.h) about a sprite's middle, reaching size to each side of it
+ * as a sprite's corners do, at the sprite's own place in the ot
+ */
+void SwTransformHalo(
+  void *ot,
+  int size,
+  rgb8 color,
+  uint32_t far,
+  void **prims_tail,
+  sw_transform_struct *params) {
+  vec middle = { 0 }, side = { 0 };
+  vec r_middle, r_side;
+  halo_triangle triangles[HALO_TRIANGLES];
+  int32_t radius;
+  int i, z_idx;
+
+  side.x = size;
+  if (!SwSpritePoint(&middle, &r_middle, params)) { return; }
+  if (!SwSpritePoint(&side, &r_side, params)) { return; }
+  radius = abs(r_side.x - r_middle.x) + abs(r_side.y - r_middle.y);
+  HaloTriangles(&r_middle, radius, color, triangles);
+  z_idx = limit(far - ((r_middle.z*3)/32), 0, 0x7FF);
+  for (i=0;i<HALO_TRIANGLES;i++)
+    SwAddHaloPrim(ot, z_idx, &triangles[i], prims_tail);
 }
 
 extern mat16 ms_rot;
