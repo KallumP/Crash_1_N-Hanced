@@ -79,3 +79,69 @@ UTEST(levelahead, on_another_level_only_the_next_zones_objects_are_made) {
 UTEST(levelahead, out_of_first_person_only_the_next_zones_objects_are_made) {
   ASSERT_EQ(1, LevelAheadObjectSteps(FIRST_PERSON_OFF, LID_BOULDERS));
 }
+
+#define CHAIN_FIRST 1
+#define CHAIN_LAST  5
+
+/* five zones in a row, named 1 to 5: each lists itself and the ones beside it */
+static int chain_neighbors(eid_t zone, eid_t *names) {
+  int count = 0;
+
+  if (zone > CHAIN_FIRST) { names[count++] = zone - 1; }
+  names[count++] = zone;
+  if (zone < CHAIN_LAST) { names[count++] = zone + 1; }
+  return count;
+}
+
+UTEST(levelahead, within_no_steps_of_a_zone_is_only_itself) {
+  level_ahead_list zones;
+
+  LevelAheadListWithin(&zones, 3, 0, chain_neighbors);
+  ASSERT_EQ(1, zones.count);
+  ASSERT_EQ(3u, zones.names[0]);
+}
+
+UTEST(levelahead, within_a_step_of_a_zone_are_its_neighbours_each_once) {
+  level_ahead_list zones;
+
+  LevelAheadListWithin(&zones, 3, 1, chain_neighbors);
+  ASSERT_EQ(3, zones.count);
+  ASSERT_TRUE(LevelAheadHasName(zones.names, zones.count, 2));
+  ASSERT_TRUE(LevelAheadHasName(zones.names, zones.count, 4));
+}
+
+UTEST(levelahead, within_two_steps_of_a_zone_are_its_neighbours_neighbours) {
+  level_ahead_list zones;
+
+  LevelAheadListWithin(&zones, 3, 2, chain_neighbors);
+  ASSERT_EQ(5, zones.count);
+  ASSERT_TRUE(LevelAheadHasName(zones.names, zones.count, 1));
+  ASSERT_TRUE(LevelAheadHasName(zones.names, zones.count, 5));
+}
+
+static const level_ahead_list made = { { 31 }, 1 };
+static const level_ahead_list none = { { 0 }, 0 };
+
+UTEST(levelahead, a_zone_still_far_off_keeps_its_objects) {
+  const level_ahead_list far = { { 31 }, 1 };
+  level_ahead_list left;
+
+  LevelAheadListLeftBehind(&left, &made, &far, &none);
+  ASSERT_EQ(0, left.count);
+}
+
+UTEST(levelahead, a_zone_next_to_the_current_one_now_is_left_to_the_game) {
+  const level_ahead_list near = { { 31 }, 1 };
+  level_ahead_list left;
+
+  LevelAheadListLeftBehind(&left, &made, &none, &near);
+  ASSERT_EQ(0, left.count);
+}
+
+UTEST(levelahead, a_zone_no_longer_far_off_or_near_has_its_objects_ended) {
+  level_ahead_list left;
+
+  LevelAheadListLeftBehind(&left, &made, &none, &none);
+  ASSERT_EQ(1, left.count);
+  ASSERT_EQ(31u, left.names[0]);
+}
