@@ -107,12 +107,7 @@ static void ListWorldsAhead(entry *own_zone, level_ahead_list *ahead) {
   }
 }
 
-static void DrawPass(
-  zone_header *own,
-  const eid_t *worlds,
-  int count,
-  void (*draw_cur_zone_worlds)(void *ot),
-  void *ot) {
+static void DrawPass(zone_header *own, const eid_t *worlds, int count, void *ot) {
   int i;
 
   pass_header = *own;
@@ -123,10 +118,10 @@ static void DrawPass(
   pass_zone->item_count = 1;
   pass_zone->items[0] = (uint8_t*)&pass_header;
   cur_zone = pass_zone;
-  draw_cur_zone_worlds(ot);
+  GfxTransformCurZoneWorlds(ot);
 }
 
-void LevelAheadDraw(void (*draw_cur_zone_worlds)(void *ot), void *ot) {
+void LevelAheadDraw(void *ot) {
   static level_ahead_list ahead;
   entry *own_zone;
   zone_header *own;
@@ -138,7 +133,7 @@ void LevelAheadDraw(void (*draw_cur_zone_worlds)(void *ot), void *ot) {
   ListWorldsAhead(own_zone, &ahead);
   for (first=0;first<ahead.count;first+=LEVEL_AHEAD_PASS_WORLDS) {
     count = LevelAheadPassSize(ahead.count, first);
-    DrawPass(own, &ahead.names[first], count, draw_cur_zone_worlds, ot);
+    DrawPass(own, &ahead.names[first], count, ot);
   }
   cur_zone = own_zone;
 }

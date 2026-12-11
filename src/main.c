@@ -110,23 +110,6 @@ void CoreObjectsCreate() {
   LevelInitMisc(1);
 }
 
-static void CoreDrawCurZoneWorlds(void *ot) {
-  zone_header *header;
-
-  header = (zone_header*)cur_zone->items[0];
-  if (header->flags & ZONE_FLAG_DARK2)
-    GfxTransformWorldsDark2(ot);
-  else if ((header->flags & ZONE_FLAG_FOG_LIGHTNING) == ZONE_FLAG_FOG_LIGHTNING)
-    GfxTransformWorldsDark(ot);
-  else if (header->flags & ZONE_FLAG_FOG)
-    GfxTransformWorldsFog(ot);
-  else if (header->flags & ZONE_FLAG_RIPPLE)
-    GfxTransformWorldsRipple(ot);
-  else if (header->flags & ZONE_FLAG_LIGHTNING)
-    GfxTransformWorldsLightning(ot);
-  else
-    GfxTransformWorlds(ot);
-}
 
 /* draw the terrain: the current zone's worlds and, through a player's eyes, those ahead. split out of CoreLoop (pc) */
 static void CoreDrawWorlds(void *ot) {
@@ -136,8 +119,8 @@ static void CoreDrawWorlds(void *ot) {
   terrain_reach = REACH_UNKNOWN; /* until the terrain is drawn, below */
   if (!(cur_display_flags & GOOL_FLAG_DISPLAY_WORLDS) || !header->world_count || wgeom_disabled)
     return;
-  CoreDrawCurZoneWorlds(ot);
-  LevelAheadDraw(CoreDrawCurZoneWorlds, ot);
+  GfxTransformCurZoneWorlds(ot);
+  LevelAheadDraw(ot);
 }
 
 static void CoreSetCamera(tween_pose *pose) {
