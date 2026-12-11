@@ -45,7 +45,7 @@
 - a kallump/kallum179 user only way to moderate the supabase, maybe a webpage
 - notification channel through supabase
 - `npm run tools-exe` on its own makes a build/c1x_tools that can't run on Fedora (its node is a shared libnode); ./rebuild.sh downloads a node it can use, so build with that
-- first person: the level is drawn as far as the zones next to the eye's own; looking further than that it still ends. needs more of the level loaded around the eye
+- first person: looking far ahead or behind, the level stops and you see black. it should carry on further (the boulder levels already go a bit further than the rest)
 - while replay input is on, press a number key to set that speed
 - two player camera needs to bind to the closest player better. Things like jumping triggers it, it should be closest to the point on the floor if possible on front on levels
 - how to make other models work for the hog ride. We already have two crash models working
