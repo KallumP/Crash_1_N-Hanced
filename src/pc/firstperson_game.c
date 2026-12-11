@@ -1,6 +1,7 @@
 /*
  * first person in the game: the look, kept each game frame. see firstperson.h
  */
+#include <string.h>
 #include <SDL2/SDL.h>
 #include "firstperson.h"
 #include "coop.h"
@@ -14,6 +15,7 @@
 #include "level.h"
 #include "ns.h"
 #include "gfx/soft.h"
+#include "standin.h"
 
 extern ns_struct ns;
 extern zone_path *cur_path;
@@ -156,6 +158,20 @@ int FirstPersonGameDrawsBackOf(gool_object *obj) {
   return FirstPersonDrawsBackOf(eye_is_camera, header->type);
 }
 
+#define WUMPA_FRUIT_CODE   "FruiC" /* the fruit's, lives' and tokens' */
+#define WUMPA_FRUIT_SPRITE 0       /* which of that code's sprites the fruit is */
+
+static int IsWumpaFruit(gool_object *obj) {
+  if (strcmp(NSEIDToString(obj->global->eid), WUMPA_FRUIT_CODE)) { return 0; }
+  return &obj->anim_seq->s == StandInCodeSprite(obj->global, WUMPA_FRUIT_SPRITE);
+}
+
+int FirstPersonGameGlows(gool_object *obj) {
+  int on_screens_plane;
+
+  on_screens_plane = (obj->status_b & GOOL_FLAGS_SCREEN_PLANE) != 0;
+  return FirstPersonGlows(eye_is_camera, IsWumpaFruit(obj), on_screens_plane);
+}
 int32_t FirstPersonGameControlYaw(gool_object *obj, int32_t camera_yaw) {
   return FirstPersonControlYaw(eye_is_camera, CoopPlayerIndex(obj), &look, camera_yaw);
 }

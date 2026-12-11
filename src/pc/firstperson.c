@@ -91,6 +91,10 @@ int FirstPersonDrawsBackOf(int through_eye, int gool_type) {
   return through_eye && gool_type == FIRST_PERSON_CRATE_TYPE;
 }
 
+int FirstPersonGlows(int through_eye, int is_wumpa_fruit, int on_screens_plane) {
+  return through_eye && is_wumpa_fruit && !on_screens_plane;
+}
+
 ang FirstPersonTurnedRound(const ang *rot) {
   ang turned;
 

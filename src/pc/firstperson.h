@@ -67,6 +67,12 @@ extern int32_t FirstPersonControlYaw(int through_eye, int player_idx, const firs
   int32_t camera_yaw);
 
 /*
+ * seen through the eye a wumpa fruit in the level glows (gfx/halo.h), so it's
+ * easy to find. one on the screen's plane is the hud's, or on its way there
+ */
+extern int FirstPersonGlows(int through_eye, int is_wumpa_fruit, int on_screens_plane);
+
+/*
  * how far the screen is from the eye, in the units a level's fov gives it
  * (288, its widest, to 960): 77 degrees across, where a level made to be seen
  * from far off can be as narrow as 30
@@ -89,6 +95,7 @@ extern const cam_state *FirstPersonGamesOwnCamera(void);
 extern int FirstPersonGameSeesThroughEye(void);
 extern int FirstPersonGameHidesObject(gool_object *obj);
 extern int FirstPersonGameDrawsBackOf(gool_object *obj);
+extern int FirstPersonGameGlows(gool_object *obj);
 extern int32_t FirstPersonGameControlYaw(gool_object *obj, int32_t camera_yaw);
 
 #endif /* _PC_FIRSTPERSON_H_ */
