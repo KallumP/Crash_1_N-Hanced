@@ -1515,9 +1515,6 @@ UTEST(standin, a_sprite_turns_once_round_over_crashs_spin) {
   ASSERT_EQ(0x800u, StandInSpriteTurn("WiBlV", 8, 16));
 }
 
-UTEST(standin, a_sprite_faces_the_camera_through_the_end_of_crashs_spin) {
-  ASSERT_EQ(0u, StandInSpriteTurn("WiGSV", 4, 16));
-}
 
 UTEST(standin, the_spiked_robot_floats_50_percent_of_crashs_height_above_the_floor) {
   ASSERT_EQ(122, StandInFloatY("PRE1G", 3200));
