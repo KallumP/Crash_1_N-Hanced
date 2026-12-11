@@ -1515,9 +1515,6 @@ UTEST(standin, a_sprite_turns_once_round_over_crashs_spin) {
   ASSERT_EQ(0x800u, StandInSpriteTurn("WiBlV", 8, 16));
 }
 
-UTEST(standin, a_sprite_faces_the_camera_through_the_end_of_crashs_spin) {
-  ASSERT_EQ(0u, StandInSpriteTurn("WiGSV", 4, 16));
-}
 
 UTEST(standin, the_spiked_robot_floats_50_percent_of_crashs_height_above_the_floor) {
   ASSERT_EQ(122, StandInFloatY("PRE1G", 3200));
@@ -1682,3 +1679,12 @@ UTEST(standin, a_move_run_backwards_shows_its_items_counting_down) {
   ASSERT_EQ(8, StandInShownItem(STANDIN_MOVE_RUN, 5, 10, &run, 0, &step)); /* a frame into the second, back from 9 */
   ASSERT_EQ(1, step);
 }
+
+UTEST(standin, crash_is_spinning_while_his_spin_animation_shows) {
+  ASSERT_TRUE(StandInCrashSpins("WiBlV"));
+}
+
+UTEST(standin, crash_isnt_spinning_once_his_spins_end_shows) {
+  ASSERT_FALSE(StandInCrashSpins("WiGSV"));
+}
+

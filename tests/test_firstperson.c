@@ -68,6 +68,34 @@ UTEST(firstperson, the_view_turns_and_tilts_with_the_look_and_never_rolls) {
   ASSERT_EQ(0, rot.z);
 }
 
+#define SPINNING     1
+#define NOT_SPINNING 0
+#define EVEN_FRAME   10
+#define ODD_FRAME    11
+
+static const first_person_look steady_look = { .yaw = 0x300, .pitch = -0x80 };
+
+UTEST(firstperson, the_view_is_steady_when_the_player_isnt_spinning) {
+  first_person_look shaken = FirstPersonShaken(&steady_look, NOT_SPINNING, EVEN_FRAME);
+
+  ASSERT_EQ(steady_look.yaw, shaken.yaw);
+  ASSERT_EQ(steady_look.pitch, shaken.pitch);
+}
+
+UTEST(firstperson, a_spin_turns_the_view_a_little_and_tilts_it_half_as_much) {
+  first_person_look shaken = FirstPersonShaken(&steady_look, SPINNING, EVEN_FRAME);
+
+  ASSERT_EQ(steady_look.yaw + FIRST_PERSON_SPIN_SHAKE, shaken.yaw);
+  ASSERT_EQ(steady_look.pitch + FIRST_PERSON_SPIN_SHAKE/2, shaken.pitch);
+}
+
+UTEST(firstperson, a_spins_next_frame_turns_the_view_the_other_way) {
+  first_person_look shaken = FirstPersonShaken(&steady_look, SPINNING, ODD_FRAME);
+
+  ASSERT_EQ(steady_look.yaw - FIRST_PERSON_SPIN_SHAKE, shaken.yaw);
+}
+
+
 static const first_person_scene playing_a_level = {
   .setting_on = 1, .in_level = 1, .cam_mode = 5, .death_cam = 0, .in_demo = 0,
 };

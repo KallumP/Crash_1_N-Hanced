@@ -30,14 +30,11 @@ Some names appear in both `src/` and `src/pc/`. They aren't copies: the `src/` f
 - no increase of nesting level at case statements
 
 ## Variables
-- variable declarations at beginnings of function definitions
-- no initializers in declarations (excluding value initialized globals)
 - concise but clear naming preferred (i.e. abbreviations)
 - underscore to delimit multi-word names (`int the_var;` instead of `int theVar;` (camelCase))
 
 ## Functions
 - `UpperCamelCase` for function names
-- precede function definition with address of original implementation (functions ported from the game, in `src/`)
 
 ## Types
 - use plain `int` for:
