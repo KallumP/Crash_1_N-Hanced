@@ -398,13 +398,19 @@ export default function PropertiesPanel({ state, warnings, pathWarnings, outline
     />
   );
 
-  // the title, scale and turn the level is built with; saved to its level.cfg with the objects
-  const renderLevelFields = (cfg: LevelCfg) => {
+  const renderLevelFields = (cfg: LevelCfg) => (
+    <>
+      <h3>Level</h3>
+      {renderTitleField(cfg.title)}
+    </>
+  );
+
+  // the turn and scale the level's map is built with; saved to its level.cfg with the rest
+  const renderModelFields = (cfg: LevelCfg) => {
     const turn = String(cfg.turn) as (typeof TURNS)[number];
     return (
       <>
-        <h3>Level</h3>
-        {renderTitleField(cfg.title)}
+        <h3>3D model</h3>
         <ChoiceField
           label="turn"
           hint="Turns the level in the game, so its route runs the way Crash faces."
@@ -541,6 +547,7 @@ export default function PropertiesPanel({ state, warnings, pathWarnings, outline
       ) : (
         <>
           {levelCfg && renderLevelFields(levelCfg)}
+          {levelCfg && renderModelFields(levelCfg)}
           {levelCfg && renderCameraFields(levelCfg.camera)}
           {levelCfg && renderSkyFields(levelCfg.sky)}
           {levelCfg && renderMusicFields(levelCfg.music, levelCfg.musicVolume)}

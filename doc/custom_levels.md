@@ -73,7 +73,7 @@ The arrow on the spawn object shows which way the camera faces at the start, and
 
 - **title** is the name the level's loading screen shows under the game's "LOADING" sign, in the game's own letters, so it can have only letters, spaces and full stops, up to 20 characters. Left empty, it's the folder's name (`1_tide_ruins` shows "Tide Ruins").
 - **Your own loading screen:** put a `loading.png` in the level's folder to show it instead of the sign. It's shown at 432 by 144, so a picture that shape fits best; another shape is cut at its edges to fill it. It goes with the level if you share it.
-- **turn** and **scale** line the map up with the game (see [If something looks wrong](#if-something-looks-wrong)).
+- **3D model** has **turn** and **scale**, which line the map up with the game (see [If something looks wrong](#if-something-looks-wrong)).
 - **Camera** sets how far the camera is from Crash (**distance**, times its usual distance) and how far above him it looks down from (**angle**, in degrees; 42 is usual). **view** is **behind** Crash, or **side** for a side-on level: the camera stays level with him left and right and follows him up and down, but never moves in or out. In a side-on level the spawn's arrow, and enemies' paths you haven't set, turn with the camera; drag an enemy's nodes to send it where you want.
 - **Sky** sets a top colour down to **split** and a bottom colour below it.
 - **Music** picks the song the level plays, from the game's own levels. A song starred has no aku aku song, so his invincibility keeps the level's song playing.
