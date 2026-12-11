@@ -937,6 +937,47 @@ static int SwEveryWorldPolygonIds(zone_world *worlds, poly_id *ids) {
   return EveryPolygonIds(poly_counts, header->world_count, ids);
 }
 
+/* the polygons to draw, at *ids: the sort list's, or from the eye every one there is; returns how many */
+static int SwWorldPolygonsToDraw(
+  poly_id_list *sort_list, sw_transform_struct *params, poly_id **ids) {
+  if (!params->near_clip) {
+    *ids = sort_list->ids;
+    return sort_list->len;
+  }
+  *ids = every_polygon_ids;
+  return SwEveryWorldPolygonIds(params->worlds, every_polygon_ids);
+}
+
+/* a world polygon as the game's own camera sees it, at its place in the sort list's order */
+static void SwAddWorldPolygonInListOrder(
+  sw_world_prims *prims,
+  zone_world *world,
+  wgeo_polygon *poly,
+  vec *r_verts,
+  rgb8 *colors,
+  int anim_counter,
+  sw_transform_struct *params) {
+  texinfo info;
+  fvec uvs[4]; /* only first 3 are used */
+  int texid, flags, is_backdrop;
+
+#ifdef CFLAGS_GFX_SW_PERSP
+  if (!GpuPolygonFits(r_verts)) { return; } /* as the gpu */
+#endif
+  is_backdrop = world->header->is_backdrop;
+  if (!is_backdrop) {
+    if (WorldPolygonCulled(r_verts, prims->custom_level, poly->two_sided)) { return; }
+    terrain_reach = ReachWithPolygon(terrain_reach, r_verts);
+  }
+  texid = SwWorldPolygonTexture(world, poly, anim_counter, &info, &uvs);
+  flags = info.semi_trans;
+  if (!is_backdrop
+    && GLLevelTriHasDepth(r_verts[0].z, r_verts[1].z, r_verts[2].z, params->screen_proj))
+    flags |= GL_PRIM_LEVEL; /* can write depth (custom levels) */
+  SwAddWorldPrim(prims, r_verts, colors, uvs, texid, flags,
+    SwWorldOtIndexInListOrder(prims, r_verts));
+}
+
 static void SwTransformAndShadeWorlds(
   poly_id_list *poly_id_list,
   void *ot,
@@ -950,19 +991,12 @@ static void SwTransformAndShadeWorlds(
   poly_id *poly_ids; /* before poly_id, which hides its type */
   poly_id poly_id;
   wgeo_polygon *poly;
-  texinfo info;
   vec r_verts[3], v_verts[3];
   rgb8 colors[3];
-  fvec uvs[4]; /* only first 3 are used */
   sw_world_prims prims;
-  int i, texid, flags, is_backdrop, poly_count;
+  int i, poly_count;
 
-  poly_ids = poly_id_list->ids;
-  poly_count = poly_id_list->len;
-  if (params->near_clip) {
-    poly_ids = every_polygon_ids;
-    poly_count = SwEveryWorldPolygonIds(params->worlds, every_polygon_ids);
-  }
+  poly_count = SwWorldPolygonsToDraw(poly_id_list, params, &poly_ids);
   prims.ot = ot;
   prims.prims_tail = prims_tail;
   prims.far = far;
@@ -972,29 +1006,12 @@ static void SwTransformAndShadeWorlds(
     poly_id = poly_ids[i];
     world = &params->worlds[poly_id.world_idx];
     poly = &world->polygons[poly_id.poly_idx];
-    is_backdrop = world->header->is_backdrop;
     SwTransformWorldPolygon(poly_id, world, params,
       pre_shader, post_shader, r_verts, v_verts, colors);
-    if (params->near_clip) {
+    if (params->near_clip)
       SwAddWorldPolygonFromEye(&prims, world, poly, v_verts, colors, anim_counter, params);
-      continue;
-    }
-#ifdef CFLAGS_GFX_SW_PERSP
-    if (!GpuPolygonFits(r_verts)) { continue; } /* as the gpu */
-#endif
-    if (!is_backdrop) {
-      if (WorldPolygonCulled(r_verts, prims.custom_level, poly->two_sided)) {
-        continue;
-      }
-      terrain_reach = ReachWithPolygon(terrain_reach, r_verts);
-    }
-    texid = SwWorldPolygonTexture(world, poly, anim_counter, &info, &uvs);
-    flags = info.semi_trans;
-    if (!is_backdrop
-      && GLLevelTriHasDepth(r_verts[0].z, r_verts[1].z, r_verts[2].z, params->screen_proj))
-      flags |= GL_PRIM_LEVEL; /* can write depth (custom levels) */
-    SwAddWorldPrim(&prims, r_verts, colors, uvs, texid, flags,
-      SwWorldOtIndexInListOrder(&prims, r_verts));
+    else
+      SwAddWorldPolygonInListOrder(&prims, world, poly, r_verts, colors, anim_counter, params);
   }
 }
 
