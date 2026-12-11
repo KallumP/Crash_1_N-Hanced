@@ -1459,7 +1459,7 @@ void GoolObjectTransform(gool_object *obj) {
   void *ot, **prims_tail;
   char *eid_str;
 
-  if (FirstPersonGameHidesObject(obj)) { return; }
+  if (FirstPersonGameHidesPlayer(obj)) { return; }
   status_b = obj->status_b;
   anim = (gool_anim*)obj->anim_seq;
   frame_idx = obj->anim_frame >> 8;
@@ -1468,7 +1468,7 @@ void GoolObjectTransform(gool_object *obj) {
   case GOOL_ANIM_TYPE_VTX:
     en = NSLookup(&anim->v.eid);
     if (ISERRORCODE(en)) { return; }
-    if (FirstPersonGameSeesThroughPlayer(obj)) { /* on the hog levels, where he isn't hidden whole */
+    if (FirstPersonGameDrawsOnlyMount(obj)) {
       if (en->type != 20) { RideDrawMountAlone(en, frame_idx, ot, obj); }
     }
     else if (en->type != 20) {

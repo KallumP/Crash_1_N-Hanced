@@ -150,15 +150,17 @@ int FirstPersonGameSeesThroughEye(void) {
   return eye_is_camera;
 }
 
-int FirstPersonGameSeesThroughPlayer(gool_object *obj) {
-  return FirstPersonSeesThroughPlayer(eye_is_camera, CoopPlayerIndex(obj));
+/* on the hog levels */
+static int PlayersModelHasHog(void) {
+  return !StandInLevelShowsModels(ns.ldat->lid);
 }
 
-int FirstPersonGameHidesObject(gool_object *obj) {
-  int model_has_hog;
+int FirstPersonGameHidesPlayer(gool_object *obj) {
+  return FirstPersonHidesPlayer(eye_is_camera, CoopPlayerIndex(obj), PlayersModelHasHog());
+}
 
-  model_has_hog = !StandInLevelShowsModels(ns.ldat->lid);
-  return FirstPersonHidesPlayer(eye_is_camera, CoopPlayerIndex(obj), model_has_hog);
+int FirstPersonGameDrawsOnlyMount(gool_object *obj) {
+  return FirstPersonEyeIsIn(eye_is_camera, CoopPlayerIndex(obj)) && PlayersModelHasHog();
 }
 
 static int DrawsBackOf(gool_object *obj) {
