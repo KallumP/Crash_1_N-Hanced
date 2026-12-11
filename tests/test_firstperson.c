@@ -73,31 +73,31 @@ UTEST(firstperson, the_view_turns_and_tilts_with_the_look_and_never_rolls) {
 #define EVEN_FRAME   10
 #define ODD_FRAME    11
 
-static const first_person_look level_look = { .yaw = 0x300, .pitch = -0x80 };
+static const first_person_look steady_look = { .yaw = 0x300, .pitch = -0x80 };
 
 UTEST(firstperson, the_view_is_steady_when_the_player_isnt_spinning) {
-  first_person_look shaken = FirstPersonShaken(&level_look, NOT_SPINNING, EVEN_FRAME);
+  first_person_look shaken = FirstPersonShaken(&steady_look, NOT_SPINNING, EVEN_FRAME);
 
-  ASSERT_EQ(level_look.yaw, shaken.yaw);
-  ASSERT_EQ(level_look.pitch, shaken.pitch);
+  ASSERT_EQ(steady_look.yaw, shaken.yaw);
+  ASSERT_EQ(steady_look.pitch, shaken.pitch);
 }
 
 UTEST(firstperson, a_spin_turns_the_view_a_little_one_way) {
-  first_person_look shaken = FirstPersonShaken(&level_look, SPINNING, EVEN_FRAME);
+  first_person_look shaken = FirstPersonShaken(&steady_look, SPINNING, EVEN_FRAME);
 
-  ASSERT_EQ(level_look.yaw + FIRST_PERSON_SPIN_SHAKE, shaken.yaw);
+  ASSERT_EQ(steady_look.yaw + FIRST_PERSON_SPIN_SHAKE, shaken.yaw);
 }
 
 UTEST(firstperson, a_spins_next_frame_turns_the_view_the_other_way) {
-  first_person_look shaken = FirstPersonShaken(&level_look, SPINNING, ODD_FRAME);
+  first_person_look shaken = FirstPersonShaken(&steady_look, SPINNING, ODD_FRAME);
 
-  ASSERT_EQ(level_look.yaw - FIRST_PERSON_SPIN_SHAKE, shaken.yaw);
+  ASSERT_EQ(steady_look.yaw - FIRST_PERSON_SPIN_SHAKE, shaken.yaw);
 }
 
 UTEST(firstperson, a_spin_tilts_the_view_half_as_much_as_it_turns_it) {
-  first_person_look shaken = FirstPersonShaken(&level_look, SPINNING, EVEN_FRAME);
+  first_person_look shaken = FirstPersonShaken(&steady_look, SPINNING, EVEN_FRAME);
 
-  ASSERT_EQ(level_look.pitch + FIRST_PERSON_SPIN_SHAKE/2, shaken.pitch);
+  ASSERT_EQ(steady_look.pitch + FIRST_PERSON_SPIN_SHAKE/2, shaken.pitch);
 }
 
 static const first_person_scene playing_a_level = {
