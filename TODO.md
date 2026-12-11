@@ -5,7 +5,6 @@
 - How do animated textures work? Stream levels have animated looking water
 
 # Editor
-- pillars rotating doesnt show 3 pillars or less properly in editor
 - new map option in the level editor?
 - custom background optionn
 - jaws of darkness horizontal spike trap obstacle
