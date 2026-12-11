@@ -392,3 +392,25 @@ UTEST(firstperson, a_wumpa_fruit_flying_to_the_hud_doesnt_glow) {
   collected.status_b = GOOL_FLAG_2D;
   ASSERT_FALSE(FirstPersonGlows(THROUGH_THE_EYE, &collected));
 }
+
+UTEST(firstperson, his_standing_model_is_put_so_the_eye_is_in_his_face) {
+  vec eye = { .x = 500000, .y = 600000, .z = 700000 };
+  ang looking_level = { 0 };
+  tween_pose model;
+
+  model = FirstPersonNoseModelPose(&eye, &looking_level);
+  ASSERT_EQ(500000 + FIRST_PERSON_FACE_ACROSS * FIRST_PERSON_MODEL_UNIT, model.trans.x);
+  ASSERT_EQ(600000 - FIRST_PERSON_FACE_UP * FIRST_PERSON_MODEL_UNIT, model.trans.y);
+  ASSERT_EQ(700000 + FIRST_PERSON_FACE_FORWARD * FIRST_PERSON_MODEL_UNIT, model.trans.z);
+}
+
+UTEST(firstperson, his_standing_model_is_its_own_size) {
+  vec eye = { 0 };
+  ang looking_level = { 0 };
+  tween_pose model;
+
+  model = FirstPersonNoseModelPose(&eye, &looking_level);
+  ASSERT_EQ(FIRST_PERSON_MODEL_SCALE, model.scale.x);
+  ASSERT_EQ(FIRST_PERSON_MODEL_SCALE, model.scale.y);
+  ASSERT_EQ(FIRST_PERSON_MODEL_SCALE, model.scale.z);
+}
