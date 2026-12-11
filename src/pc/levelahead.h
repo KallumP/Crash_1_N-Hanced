@@ -63,5 +63,7 @@ static inline int LevelAheadMakesObjectsFurther(int first_person_on, lid_t lid) 
 
 /* in the game (levelahead_game.c): once the eye's own zone's worlds are drawn, with what drew them */
 extern void LevelAheadDraw(void (*draw_zones_worlds)(void *ot), void *ot);
+/* once a game frame, after the game makes its own zones' objects */
+extern void LevelAheadMakeObjects(void);
 
 #endif /* _PC_LEVELAHEAD_H_ */

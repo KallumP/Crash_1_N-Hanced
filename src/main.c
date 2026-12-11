@@ -264,6 +264,7 @@ void CoreLoop(lid_t lid) {
       bonus_return = 0;
     }
     LevelSpawnObjects();
+    LevelAheadMakeObjects();
     if (!paused) {
       header = (zone_header*)cur_zone->items[0];
       if (header->flags & (ZONE_FLAG_DARK2 | ZONE_FLAG_LIGHTNING))

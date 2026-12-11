@@ -151,6 +151,11 @@ const cam_state *FirstPersonGameOwnCamera(void) {
   return &cam;
 }
 
+/* this game frame, whether or not the eye is the camera just now */
+int FirstPersonGameIsOn(void) {
+  return applies;
+}
+
 int FirstPersonGameSeesThroughEye(void) {
   return eye_is_camera;
 }

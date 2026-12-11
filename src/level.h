@@ -80,6 +80,7 @@ extern int ZdatOnLoad(entry*);
 extern int MdatOnLoad(entry*);
 
 extern void LevelSpawnObjects();
+extern void LevelSpawnZoneObjects(entry *zone);
 extern void LevelUpdate(entry*,zone_path*,int32_t,uint32_t);
 extern void LevelUpdateMisc(zone_gfx*,uint32_t);
 extern void LevelInitGlobals();

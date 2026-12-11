@@ -4,9 +4,11 @@
 #include "levelahead.h"
 #include "firstperson.h"
 #include "gfx.h"
+#include "level.h"
 #include "formats/zdat.h"
 #include "formats/wgeo.h"
 
+extern ns_struct ns;
 extern entry *cur_zone;
 
 /*
@@ -103,4 +105,56 @@ void LevelAheadDraw(void (*draw_zones_worlds)(void *ot), void *ot) {
     DrawPass(own, &ahead.names[first], count, draw_zones_worlds, ot);
   }
   cur_zone = own_zone;
+}
+
+static entry *EntryNamedInMemory(eid_t name) {
+  entry_ref ref;
+  nsd_pte *pte;
+
+  ref.eid = name;
+  pte = EntryInMemory(&ref);
+  if (!pte) { return 0; }
+  return pte->entry;
+}
+
+/* the names of a zone's neighbours that are in memory; returns how many */
+static int NeighborsInMemory(zone_header *header, eid_t *names) {
+  nsd_pte *neighbor;
+  uint32_t i;
+  int count;
+
+  count = 0;
+  for (i=0;i<header->neighbor_count;i++) {
+    neighbor = EntryInMemory((entry_ref*)&header->neighbors[i]);
+    if (neighbor) { names[count++] = neighbor->eid; }
+  }
+  return count;
+}
+
+/* near is the current zone's neighbours, itself among them */
+static void ListZonesTwoStepsAway(const eid_t *near, int near_count, level_ahead_list *far) {
+  eid_t theirs[LEVEL_AHEAD_PASS_WORLDS];
+  entry *zone;
+  int i, their_count;
+
+  for (i=0;i<near_count;i++) {
+    zone = EntryNamedInMemory(near[i]);
+    their_count = NeighborsInMemory((zone_header*)zone->items[0], theirs);
+    LevelAheadAddNew(far, near, near_count, theirs, their_count);
+  }
+}
+
+void LevelAheadMakeObjects(void) {
+  static level_ahead_list far;
+  eid_t near[LEVEL_AHEAD_PASS_WORLDS];
+  int i, near_count;
+
+  if (!cur_zone) { return; }
+  near_count = NeighborsInMemory((zone_header*)cur_zone->items[0], near);
+  far.count = 0;
+  if (LevelAheadMakesObjectsFurther(FirstPersonGameIsOn(), ns.ldat->lid)) {
+    ListZonesTwoStepsAway(near, near_count, &far);
+  }
+  for (i=0;i<far.count;i++)
+    LevelSpawnZoneObjects(EntryNamedInMemory(far.names[i]));
 }
