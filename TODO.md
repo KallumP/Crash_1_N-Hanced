@@ -37,6 +37,7 @@
 - Show the relic list somewhere?
 
 # Generic
+- pit and static pillars in boulder levels render badly. Should be able to generate this terain on load when in first person.
 - bonus rounds don't work in two player
 - downloading your own level (if the user ids match) should show up in your own level header
 - how to force level structure in the zip files that are uploaded
