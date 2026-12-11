@@ -111,7 +111,7 @@ static void DrawPass(
   zone_header *own,
   const eid_t *worlds,
   int count,
-  void (*draw_zones_worlds)(void *ot),
+  void (*draw_cur_zone_worlds)(void *ot),
   void *ot) {
   int i;
 
@@ -123,10 +123,10 @@ static void DrawPass(
   pass_zone->item_count = 1;
   pass_zone->items[0] = (uint8_t*)&pass_header;
   cur_zone = pass_zone;
-  draw_zones_worlds(ot);
+  draw_cur_zone_worlds(ot);
 }
 
-void LevelAheadDraw(void (*draw_zones_worlds)(void *ot), void *ot) {
+void LevelAheadDraw(void (*draw_cur_zone_worlds)(void *ot), void *ot) {
   static level_ahead_list ahead;
   entry *own_zone;
   zone_header *own;
@@ -138,7 +138,7 @@ void LevelAheadDraw(void (*draw_zones_worlds)(void *ot), void *ot) {
   ListWorldsAhead(own_zone, &ahead);
   for (first=0;first<ahead.count;first+=LEVEL_AHEAD_PASS_WORLDS) {
     count = LevelAheadPassSize(ahead.count, first);
-    DrawPass(own, &ahead.names[first], count, draw_zones_worlds, ot);
+    DrawPass(own, &ahead.names[first], count, draw_cur_zone_worlds, ot);
   }
   cur_zone = own_zone;
 }
@@ -146,7 +146,7 @@ void LevelAheadDraw(void (*draw_zones_worlds)(void *ot), void *ot) {
 /* the zones further off than the game's own whose objects were made */
 static level_ahead_list made_for;
 
-static void EndZonesObjects(eid_t name) {
+static void EndZoneObjects(eid_t name) {
   entry *zone;
 
   zone = EntryNamedInMemory(name);
@@ -159,14 +159,14 @@ static void EndObjectsLeftBehind(const level_ahead_list *far, const level_ahead_
 
   LevelAheadListLeftBehind(&left, &made_for, far, near);
   for (i=0;i<left.count;i++)
-    EndZonesObjects(left.names[i]);
+    EndZoneObjects(left.names[i]);
 }
 
 void LevelAheadEndObjects(void) {
   int i;
 
   for (i=0;i<made_for.count;i++)
-    EndZonesObjects(made_for.names[i]);
+    EndZoneObjects(made_for.names[i]);
   made_for.count = 0;
 }
 

@@ -110,7 +110,7 @@ void CoreObjectsCreate() {
   LevelInitMisc(1);
 }
 
-static void CoreDrawZonesWorlds(void *ot) {
+static void CoreDrawCurZoneWorlds(void *ot) {
   zone_header *header;
 
   header = (zone_header*)cur_zone->items[0];
@@ -136,8 +136,8 @@ static void CoreDrawWorlds(void *ot) {
   terrain_reach = REACH_UNKNOWN; /* until the terrain is drawn, below */
   if (!(cur_display_flags & GOOL_FLAG_DISPLAY_WORLDS) || !header->world_count || wgeom_disabled)
     return;
-  CoreDrawZonesWorlds(ot);
-  LevelAheadDraw(CoreDrawZonesWorlds, ot);
+  CoreDrawCurZoneWorlds(ot);
+  LevelAheadDraw(CoreDrawCurZoneWorlds, ot);
 }
 
 static void CoreSetCamera(tween_pose *pose) {
