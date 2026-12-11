@@ -44,6 +44,39 @@ static inline int GLPrimLevelWritesDepth(int flags, int custom_level) {
     && GLPrimBlendMode(flags) != 1 && GLPrimBlendMode(flags) != 2;
 }
 
+/*
+ * seen through a player's eyes (firstperson.h) any level is as a custom one:
+ * its sort lists are made for the game's camera. its own triangles are depth
+ * tested against each other too, as from the eye those lists order them wrong
+ */
+static inline int GLLevelHasDepth(int custom_level, int through_eye) {
+  return custom_level || through_eye;
+}
+
+static inline int GLPrimLevelDepthTested(int flags, int through_eye) {
+  return through_eye && (flags & GL_PRIM_LEVEL) != 0;
+}
+
+/*
+ * seen through the eye every polygon of the level is drawn (everypoly.h), too
+ * many to write each one's depth after it as a model's is (GLWriteTriDepths):
+ * a level triangle's is written as it's drawn, GL_DEPTH_TOLERANCE behind where
+ * it is, so the level is that far back as a whole and a model just behind it
+ * still draws over it
+ */
+static inline int GLPrimLevelWritesDepthAsDrawn(int flags, int through_eye) {
+  return GLPrimLevelDepthTested(flags, through_eye) && GLPrimLevelWritesDepth(flags, 1);
+}
+
+/*
+ * seen through the eye the level's triangles are drawn by how far each is,
+ * and a big one reaching behind a model can come after it: so models write
+ * their depth there as they do with fix_model_draw_order, or it'd draw over them
+ */
+static inline int GLModelsHaveDepth(int fix_model_draw_order, int through_eye) {
+  return fix_model_draw_order || through_eye;
+}
+
 /* model tris are depth tested with fix_model_draw_order (against each other), and in custom levels (against the level) */
 static inline int GLPrimModelDepthTested(int flags, int fix_model_draw_order, int custom_level) {
   return GLPrimDepthTested(flags) && (fix_model_draw_order || custom_level);

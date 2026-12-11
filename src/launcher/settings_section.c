@@ -264,6 +264,16 @@ static void DrawGameAdjustmentFields(void) {
     "Minimum loading screen time: keep the loading screen up for at least this long. 0 shows it only while loading.");
 }
 
+static void DrawFirstPersonFields(void) {
+  DrawGroupTitle("First person");
+  BeginToggles();
+  DrawOnOff("First person", &settings.first_person,
+    "See levels from Crash's eyes. The mouse or right stick looks around, and Crash moves the way you're looking.");
+  DrawSliderRow("Look sensitivity", &settings.look_sensitivity,
+    SETTINGS_LOOK_SENSITIVITY_MIN, SETTINGS_LOOK_SENSITIVITY_MAX,
+    "How fast the mouse or right stick turns the view.");
+}
+
 static ImVec4 ColorToVec4(uint32_t color) {
   float rgb[3];
 
@@ -552,6 +562,7 @@ static void DrawFields(const char *repo) {
   DrawBootLevel(repo);
   DrawGeneralFields();
   DrawGameAdjustmentFields();
+  DrawFirstPersonFields();
   DrawCoopFields(repo);
   DrawSavingFields();
   DrawReplayFields();

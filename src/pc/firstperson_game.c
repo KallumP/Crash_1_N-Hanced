@@ -1,0 +1,184 @@
+/*
+ * first person in the game: the look, kept each game frame. see firstperson.h
+ */
+#include <string.h>
+#include <SDL2/SDL.h>
+#include "firstperson.h"
+#include "coop.h"
+#include "tween.h"
+#include "gamepad.h"
+#include "replay.h"
+#include "pad.h"
+#include "settings.h"
+#include "globals.h"
+#include "gool.h"
+#include "level.h"
+#include "ns.h"
+#include "gfx/soft.h"
+#include "standin.h"
+
+extern ns_struct ns;
+extern zone_path *cur_path;
+extern gool_object *crash;
+extern int paused;
+extern sw_transform_struct params;
+
+static first_person_look look;
+static first_person_mouse mouse;
+static int applies; /* this game frame */
+static int mouse_captured;
+static vec last_trans; /* player one's, the game frame before */
+static int eye_is_camera;
+
+/* what the eye took the place of */
+static struct {
+  cam_state cam;
+  uint32_t screen_proj;
+} games_own;
+
+static int FirstPersonGameApplies(void) {
+  first_person_scene scene;
+
+  if (!crash || !cur_path) { return 0; }
+  scene.setting_on = game_settings.first_person;
+  scene.in_level = CoopLevelShowsOutfits(ns.ldat->lid);
+  scene.cam_mode = cur_path->cam_mode;
+  scene.death_cam = (cur_display_flags & GOOL_FLAG_SPIN_DEATH) != 0;
+  scene.in_demo = pbak_state != 0;
+  return FirstPersonApplies(&scene);
+}
+
+/* captured, the mouse has no pointer and reports only how far it moved */
+static void CaptureMouse(int capture) {
+  if (capture == mouse_captured) { return; }
+  SDL_SetRelativeMouseMode(capture);
+  SDL_GetRelativeMouseState(0, 0); /* what it moved before now isn't a look */
+  mouse_captured = capture;
+}
+
+static void LookWithMouse(void) {
+  int moved_x, moved_y;
+
+  SDL_GetRelativeMouseState(&moved_x, &moved_y);
+  FirstPersonMouseLook(&look, &mouse, moved_x, moved_y, game_settings.look_sensitivity);
+}
+
+static void LookWithStick(void) {
+  int stick_x, stick_y;
+
+  stick_x = GamepadAxis(PAD_PLAYER_ONE, SDL_CONTROLLER_AXIS_RIGHTX);
+  stick_y = GamepadAxis(PAD_PLAYER_ONE, SDL_CONTROLLER_AXIS_RIGHTY);
+  FirstPersonStickLook(&look, stick_x, stick_y, game_settings.look_sensitivity);
+}
+
+static replay_look LookToRecord(void) {
+  replay_look recorded;
+
+  recorded.yaw = look.yaw;
+  recorded.pitch = look.pitch;
+  return recorded;
+}
+
+static void LookAsReplayed(void) {
+  replay_look recorded;
+
+  if (!ReplayLook(&recorded)) { return; }
+  look.yaw = recorded.yaw;
+  look.pitch = recorded.pitch;
+}
+
+/*
+ * once a game frame, just before its inputs are recorded: the mouse and
+ * stick turn the look for the next game frame, as the buttons read then are
+ * the next's, and it's recorded with them. a replay's look is its recording's
+ */
+void FirstPersonGameLookAround(void) {
+  if (!applies || paused || ReplayIsPlaying()) { return; }
+  LookWithMouse();
+  LookWithStick();
+  ReplaySetLook(LookToRecord());
+}
+
+/* put somewhere (a spawn, a checkpoint, a warp), not walked there */
+static int PlayerWasPlaced(void) {
+  return TweenJumpedFurther(&last_trans, &crash->trans, TWEEN_JUMP);
+}
+
+static void LookThroughEye(void) {
+  games_own.cam = cam;
+  games_own.screen_proj = GfxGetScreenProj();
+  cam.trans = FirstPersonEye(&crash->trans);
+  cam.rot = FirstPersonViewRot(&look);
+  GfxSetScreenProj(FIRST_PERSON_SCREEN_PROJ);
+  params.near_clip = FIRST_PERSON_NEAR;
+  eye_is_camera = 1;
+}
+
+/* once a game frame, after the camera's own update */
+void FirstPersonGameUpdate(void) {
+  int applied;
+
+  applied = applies;
+  applies = FirstPersonGameApplies();
+  CaptureMouse(applies && !paused && !ReplayIsPlaying());
+  if (!applies) { return; }
+  LookAsReplayed();
+  if (!applied || PlayerWasPlaced())
+    look = FirstPersonLookAsCamera(&cam.rot);
+  last_trans = crash->trans;
+  LookThroughEye();
+}
+
+/* once a game frame, when it and the frames between it and the next are drawn */
+void FirstPersonGameGiveCameraBack(void) {
+  if (!eye_is_camera) { return; }
+  cam = games_own.cam;
+  GfxSetScreenProj(games_own.screen_proj);
+  params.near_clip = 0;
+  eye_is_camera = 0;
+}
+
+const cam_state *FirstPersonGamesOwnCamera(void) {
+  if (eye_is_camera) { return &games_own.cam; }
+  return &cam;
+}
+
+int FirstPersonGameSeesThroughEye(void) {
+  return eye_is_camera;
+}
+
+int FirstPersonGameSeesThroughPlayer(gool_object *obj) {
+  return FirstPersonSeesThroughPlayer(eye_is_camera, CoopPlayerIndex(obj));
+}
+
+int FirstPersonGameHidesObject(gool_object *obj) {
+  int model_has_hog;
+
+  model_has_hog = !StandInLevelShowsModels(ns.ldat->lid);
+  return FirstPersonHidesPlayer(eye_is_camera, CoopPlayerIndex(obj), model_has_hog);
+}
+
+int FirstPersonGameDrawsBackOf(gool_object *obj) {
+  gool_header *header;
+
+  header = (gool_header*)obj->global->items[0];
+  return FirstPersonDrawsBackOf(eye_is_camera, header->type);
+}
+
+#define WUMPA_FRUIT_CODE   "FruiC" /* the fruit's, lives' and tokens' */
+#define WUMPA_FRUIT_SPRITE 0       /* which of that code's sprites the fruit is */
+
+static int IsWumpaFruit(gool_object *obj) {
+  if (strcmp(NSEIDToString(obj->global->eid), WUMPA_FRUIT_CODE)) { return 0; }
+  return &obj->anim_seq->s == StandInCodeSprite(obj->global, WUMPA_FRUIT_SPRITE);
+}
+
+int FirstPersonGameGlows(gool_object *obj) {
+  int on_screens_plane;
+
+  on_screens_plane = (obj->status_b & GOOL_FLAGS_SCREEN_PLANE) != 0;
+  return FirstPersonGlows(eye_is_camera, IsWumpaFruit(obj), on_screens_plane);
+}
+int32_t FirstPersonGameControlYaw(gool_object *obj, int32_t camera_yaw) {
+  return FirstPersonControlYaw(eye_is_camera, CoopPlayerIndex(obj), &look, camera_yaw);
+}

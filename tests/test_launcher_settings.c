@@ -125,6 +125,8 @@ UTEST(launcher_settings, saved_settings_read_back_the_same) {
   s.mute = 1;
   s.spin_ledge_jump = 0;
   s.shadow_outline = 1;
+  s.first_person = 1;
+  s.look_sensitivity = 8;
   s.two_players = 1;
   StandInParseModel("PinSV@08", &s.models[1]);
   strcpy(s.boot_level, "tide_ruins");
@@ -268,6 +270,24 @@ UTEST(launcher_settings, settings_differing_in_shadow_outline_arent_equal) {
   SettingsReset(&a);
   SettingsReset(&b);
   b.shadow_outline = !a.shadow_outline;
+  ASSERT_FALSE(AreSettingsEqual(&a, &b));
+}
+
+UTEST(launcher_settings, settings_differing_in_first_person_arent_equal) {
+  pc_settings a, b;
+
+  SettingsReset(&a);
+  SettingsReset(&b);
+  b.first_person = !a.first_person;
+  ASSERT_FALSE(AreSettingsEqual(&a, &b));
+}
+
+UTEST(launcher_settings, settings_differing_in_look_sensitivity_arent_equal) {
+  pc_settings a, b;
+
+  SettingsReset(&a);
+  SettingsReset(&b);
+  b.look_sensitivity = 9;
   ASSERT_FALSE(AreSettingsEqual(&a, &b));
 }
 

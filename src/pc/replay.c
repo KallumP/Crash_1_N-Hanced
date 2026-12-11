@@ -20,12 +20,13 @@ int ReplayRecordStart(replay_recorder *r, const char *path,
 
 /* record one frame */
 void ReplayRecordFrame(replay_recorder *r, int32_t ticks,
-  const uint32_t held[PAD_PLAYER_COUNT]) {
+  const uint32_t held[PAD_PLAYER_COUNT], replay_look look) {
   replay_frame frame;
 
   if (!r->file) { return; }
   frame.ticks = ticks;
   memcpy(frame.held, held, sizeof(frame.held));
+  frame.look = look;
   fwrite(&frame, sizeof(replay_frame), 1, r->file);
 }
 
@@ -134,6 +135,8 @@ static replay_recorder recorder = { 0 };
 
 static FILE *replay_file = 0;   /* recording being replayed, or 0 */
 static uint32_t replay_held[PAD_PLAYER_COUNT] = { 0 };
+static replay_look replay_looked = { 0 };
+static replay_look look_to_record = { 0 };
 static int replay_desynced = 0;
 
 /*
@@ -204,11 +207,12 @@ void ReplayUpdate() {
       replay_desynced = 1;
     }
     memcpy(replay_held, frame.held, sizeof(replay_held));
+    replay_looked = frame.look;
     return;
   }
   for (i=0;i<PAD_PLAYER_COUNT;i++)
     held[i] = SwPadRead(i);
-  ReplayRecordFrame(&recorder, GetTicksElapsed(), held);
+  ReplayRecordFrame(&recorder, GetTicksElapsed(), held, look_to_record);
   if (recorder.file)
     fflush(recorder.file); /* keep what's recorded if the game crashes */
 }
@@ -217,6 +221,18 @@ void ReplayUpdate() {
 int ReplayHeld(int idx, uint32_t *held) {
   if (!replay_file || idx < 0 || idx >= PAD_PLAYER_COUNT) { return 0; }
   *held = replay_held[idx];
+  return 1;
+}
+
+/* the look the next update records, with the buttons */
+void ReplaySetLook(replay_look look) {
+  look_to_record = look;
+}
+
+/* the look the replay's last update read; 0 when not replaying */
+int ReplayLook(replay_look *look) {
+  if (!replay_file) { return 0; }
+  *look = replay_looked;
   return 1;
 }
 

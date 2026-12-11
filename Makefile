@@ -49,6 +49,8 @@ SRC =	src/ns.c \
 	src/pc/slst_wide_game.c \
 	src/pc/shadow_outline.c \
 	src/pc/shadow_outline_game.c \
+	src/pc/firstperson.c \
+	src/pc/firstperson_game.c \
 	src/pc/levelend.c \
 	src/pc/audiosong.c \
 	src/pc/boxhud.c \
@@ -85,6 +87,7 @@ TEST_SRC = $(wildcard tests/*.c) \
 	src/pc/gfx/sheet.c \
 	src/pc/slst_wide.c \
 	src/pc/shadow_outline.c \
+	src/pc/firstperson.c \
 	src/pc/preview.c \
 	src/pc/gfx/uvmap.c \
 	src/pc/gfx/texcopy.c \

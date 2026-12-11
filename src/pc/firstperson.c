@@ -1,0 +1,120 @@
+/*
+ * the first person view. see firstperson.h
+ */
+#include "firstperson.h"
+#include "coop.h"
+
+/* a path the camera moves itself along (a cutscene's 1 and 3, the map's 7 and 8) shows what the game wants seen */
+static int CameraMovesItself(int cam_mode) {
+  return cam_mode == 1 || cam_mode == 3 || cam_mode == 7 || cam_mode == 8;
+}
+
+int FirstPersonApplies(const first_person_scene *scene) {
+  return scene->setting_on && scene->in_level && !scene->in_demo
+    && !scene->death_cam && !CameraMovesItself(scene->cam_mode);
+}
+
+vec FirstPersonEye(const vec *player_trans) {
+  vec eye;
+
+  eye = *player_trans;
+  eye.y += FIRST_PERSON_EYE_HEIGHT;
+  return eye;
+}
+
+/* level, the way the game's own camera is turned: the way the level goes, which a player may spawn facing away from */
+first_person_look FirstPersonLookAsCamera(const ang *camera_rot) {
+  first_person_look look;
+
+  look.yaw = angle12(camera_rot->x);
+  look.pitch = 0;
+  return look;
+}
+
+void FirstPersonTurn(first_person_look *look, int32_t yaw_turn, int32_t pitch_turn) {
+  look->yaw = angle12(look->yaw + yaw_turn);
+  look->pitch = limit(look->pitch + pitch_turn, -FIRST_PERSON_PITCH_MAX, FIRST_PERSON_PITCH_MAX);
+}
+
+ang FirstPersonViewRot(const first_person_look *look) {
+  ang rot;
+
+  rot.x = look->yaw;
+  rot.y = look->pitch;
+  rot.z = 0;
+  return rot;
+}
+
+/* the whole angle units in moved pixels and what was carried; the rest is carried on */
+static int32_t MouseTurn(int32_t moved, uint32_t sensitivity, int32_t *carried) {
+  int32_t total;
+
+  total = moved * (int32_t)sensitivity + *carried;
+  *carried = total % FIRST_PERSON_MOUSE_PIXELS_PER_UNIT;
+  return total / FIRST_PERSON_MOUSE_PIXELS_PER_UNIT;
+}
+
+/* the mouse moved right (x) and down (y): a camera turns right as its yaw falls */
+void FirstPersonMouseLook(first_person_look *look, first_person_mouse *mouse,
+  int32_t moved_x, int32_t moved_y, uint32_t sensitivity) {
+  int32_t right, down;
+
+  right = MouseTurn(moved_x, sensitivity, &mouse->carried_x);
+  down = MouseTurn(moved_y, sensitivity, &mouse->carried_y);
+  FirstPersonTurn(look, -right, -down);
+}
+
+/* how far an axis is pushed past rest, towards its positive end */
+static int32_t StickPushed(int32_t axis) {
+  if (axis > FIRST_PERSON_STICK_REST) { return axis - FIRST_PERSON_STICK_REST; }
+  if (axis < -FIRST_PERSON_STICK_REST) { return axis + FIRST_PERSON_STICK_REST; }
+  return 0;
+}
+
+/* a game frame's turn, to the nearest angle unit */
+static int32_t StickTurn(int32_t axis, uint32_t sensitivity) {
+  int64_t turn, full;
+
+  turn = (int64_t)StickPushed(axis) * (int32_t)sensitivity * FIRST_PERSON_STICK_TURN;
+  full = (int64_t)(FIRST_PERSON_STICK_FULL - FIRST_PERSON_STICK_REST) * FIRST_PERSON_STICK_SENSITIVITY;
+  if (turn < 0) { return (int32_t)((turn - full / 2) / full); }
+  return (int32_t)((turn + full / 2) / full);
+}
+
+/* a stick's x runs left to right and its y up to down, as the mouse's */
+void FirstPersonStickLook(first_person_look *look, int32_t stick_x, int32_t stick_y,
+  uint32_t sensitivity) {
+  FirstPersonTurn(look, -StickTurn(stick_x, sensitivity), -StickTurn(stick_y, sensitivity));
+}
+
+int FirstPersonDrawsBackOf(int through_eye, int gool_type) {
+  return through_eye && gool_type == FIRST_PERSON_CRATE_TYPE;
+}
+
+int FirstPersonGlows(int through_eye, int is_wumpa_fruit, int on_screens_plane) {
+  return through_eye && is_wumpa_fruit && !on_screens_plane;
+}
+
+ang FirstPersonTurnedRound(const ang *rot) {
+  ang turned;
+
+  turned = *rot;
+  turned.x = angle12(rot->x + 0x800);
+  return turned;
+}
+
+/* the eye is in his head, so his own model would only get in its way */
+int FirstPersonSeesThroughPlayer(int through_eye, int player_idx) {
+  return through_eye && player_idx == COOP_PLAYER_ONE;
+}
+
+int FirstPersonHidesPlayer(int through_eye, int player_idx, int model_has_hog) {
+  return FirstPersonSeesThroughPlayer(through_eye, player_idx) && !model_has_hog;
+}
+
+/* the yaw his pad's directions are from: up is the way he looks, where it was the way the game's camera does */
+int32_t FirstPersonControlYaw(int through_eye, int player_idx, const first_person_look *look,
+  int32_t camera_yaw) {
+  if (FirstPersonSeesThroughPlayer(through_eye, player_idx)) { return look->yaw; }
+  return camera_yaw;
+}

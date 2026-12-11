@@ -42,6 +42,7 @@
 ### Added
 
 - the launcher lets you sign in to download shared levels, when a download asks you to
+- first person mode added
 
 ### Fixed
 

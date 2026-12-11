@@ -62,6 +62,27 @@ UTEST(ride, the_rider_keeps_his_shape) {
   ASSERT_TRUE(SameSpot(&in->vertices[5], &out->vertices[5]));
 }
 
+UTEST(ride, the_hog_alone_has_its_rider_folded_away_to_a_point) {
+  HogUnderRider();
+  ASSERT_TRUE(RideHogFrame(in, in, polys, 2, out));
+  ASSERT_TRUE(SameSpot(&out->vertices[3], &out->vertices[4]));
+  ASSERT_TRUE(SameSpot(&out->vertices[3], &out->vertices[5]));
+}
+
+UTEST(ride, the_hog_alone_keeps_its_shape) {
+  HogUnderRider();
+  RideHogFrame(in, in, polys, 2, out);
+  ASSERT_TRUE(SameSpot(&in->vertices[0], &out->vertices[0]));
+  ASSERT_TRUE(SameSpot(&in->vertices[1], &out->vertices[1]));
+  ASSERT_TRUE(SameSpot(&in->vertices[2], &out->vertices[2]));
+}
+
+UTEST(ride, the_hog_alone_stays_on_the_ground) {
+  HogUnderRider();
+  RideHogFrame(in, in, polys, 2, out);
+  ASSERT_EQ(in->y, out->y);
+}
+
 UTEST(ride, the_rider_sits_up_on_the_mounts_shoulders) {
   HogUnderRider();
   RideRiderFrame(in, in, polys, 2, RIDE_SEATED, out);

@@ -11,6 +11,8 @@
 #define SETTINGS_BOOT_LEVEL_MAX        31
 #define SETTINGS_FRAME_RATE_MIN        30 /* the game's own frame rate: nothing drawn between game frames */
 #define SETTINGS_FRAME_RATE_MAX        240
+#define SETTINGS_LOOK_SENSITIVITY_MIN  1
+#define SETTINGS_LOOK_SENSITIVITY_MAX  10
 #define SETTINGS_PLAYER_COUNT          2
 #define SETTINGS_COLOR_DIGITS          6
 #define SETTINGS_COLOR_COUNT           (SETTINGS_PLAYER_COUNT * 5) /* fur, belly, hair, shorts, shoes */
@@ -28,6 +30,8 @@ typedef struct {
   int fix_model_draw_order;       /* depth test 3d models against each other */
   int spin_ledge_jump;            /* crash can jump just after a spin carries him off a ledge */
   int shadow_outline;             /* a player's shadow outlined in yellow while he's in the air */
+  int first_person;               /* the level is seen from player one's eyes */
+  uint32_t look_sensitivity;      /* how fast the mouse or right stick turns the first person view */
   int replay_inputs;              /* replay the newest recording instead of recording */
   uint32_t replay_speed;          /* times normal speed, 0 = as fast as possible */
   uint32_t frame_rate;            /* frames drawn a second; the game itself runs at the ps1's 29.97 */

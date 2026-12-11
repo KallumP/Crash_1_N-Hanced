@@ -37,6 +37,8 @@ extern int TgeoOnLoad(entry *tgeo);
 
 extern int GfxInitMatrices();
 extern void GfxUpdateMatrices();
+extern void GfxSetScreenProj(uint32_t proj);
+extern uint32_t GfxGetScreenProj();
 extern int GfxResetCam(vec *trans);
 extern int GfxCalcObjectMatrices(svtx_frame *frame, tgeo_header *t_header,
   gool_object *obj, int flag, int32_t *zdist);

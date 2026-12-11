@@ -7,7 +7,7 @@
 #include "pad.h"
 
 #define REPLAY_DIR   "recorded_inputs" /* next to the executable; one file per run, named by start time */
-#define REPLAY_MAGIC 0x32434552 /* "REC2" */
+#define REPLAY_MAGIC 0x33434552 /* "REC3" */
 
 /* state needed to start a level the same way again */
 typedef struct {
@@ -17,10 +17,17 @@ typedef struct {
   int32_t start_ticks;  /* tick count at the start */
 } replay_header;
 
+/* which way player one looks in first person, in 12 bit angles (see firstperson.h); nothing else reads it */
+typedef struct {
+  int16_t yaw;
+  int16_t pitch;
+} replay_look;
+
 /* one frame of input */
 typedef struct {
   int32_t ticks;        /* tick count when the frame was drawn */
   uint32_t held[PAD_PLAYER_COUNT]; /* as SwPadRead returns them: pad 1's in the upper 16 bits */
+  replay_look look;
 } replay_frame;
 
 typedef struct {
@@ -30,7 +37,7 @@ typedef struct {
 extern int ReplayRecordStart(replay_recorder *r, const char *path,
   replay_header *header);
 extern void ReplayRecordFrame(replay_recorder *r, int32_t ticks,
-  const uint32_t held[PAD_PLAYER_COUNT]);
+  const uint32_t held[PAD_PLAYER_COUNT], replay_look look);
 extern void ReplayRecordStop(replay_recorder *r);
 
 /* recording files */
@@ -50,6 +57,8 @@ extern int ReplayStart(const char *path, int mode, uint32_t lid,
   uint32_t seed);
 extern void ReplayUpdate();
 extern int ReplayHeld(int idx, uint32_t *held);
+extern void ReplaySetLook(replay_look look);
+extern int ReplayLook(replay_look *look);
 extern int ReplayIsPlaying();
 extern void ReplayStop();
 

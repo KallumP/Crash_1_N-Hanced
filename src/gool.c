@@ -8,7 +8,9 @@
 #include "midi.h"
 #include "pc/gfx/soft.h"
 #include "pc/gfx/uvmap.h"
+#include "pc/gfx/halo.h"
 #include "pc/shadow_outline.h"
+#include "pc/firstperson.h"
 #include "pc/gfx/gte.h"
 #include "pc/levelend.h"
 #include "pc/fling.h"
@@ -1105,6 +1107,15 @@ static void GoolRecordObjectPoses() {
     GoolRecordObjectPose(&objects[i]);
 }
 
+static void GoolDrawModelTurnedRound(svtx_frame *frame, void *ot, gool_object *obj) {
+  ang rot;
+
+  rot = obj->rot;
+  obj->rot = FirstPersonTurnedRound(&rot);
+  GfxTransformSvtx(frame, ot, obj);
+  obj->rot = rot;
+}
+
 //----- (8001D5EC) --------------------------------------------------------
 void GoolUpdateObjects(int flag) {
   gool_handle *handle;
@@ -1396,8 +1407,17 @@ void GoolDrawObjectsTweened(int32_t alpha) {
   StandInDrawPart(STANDIN_PART_ONE);
 }
 
-/* a frame of a sprite animation, drawn at the object facing the camera; 200 * 2^(scale/27279) across */
-void GoolSpriteTransform(gool_object *obj, gool_sprite_anim *anim, int frame_idx, void *ot) {
+/* how far a sprite's corners are to each side of its middle: 200 * 2^(scale/27279) */
+static int GoolSpriteSize(gool_object *obj) {
+  return 200 << (abs(obj->scale.x) / 27279);
+}
+
+static uint32_t GoolSpriteFar(gool_object *obj) {
+  return obj->size + 0x800-(screen_proj/2);
+}
+
+/* a frame of a sprite animation, drawn at the object facing the camera; 0 if it's out of sight */
+int GoolSpriteTransform(gool_object *obj, gool_sprite_anim *anim, int frame_idx, void *ot) {
   zone_header *header;
   gool_vectors *obj_vectors, *cam_vectors;
   mat16 *m_rot;
@@ -1420,10 +1440,21 @@ void GoolSpriteTransform(gool_object *obj, gool_sprite_anim *anim, int frame_idx
   header = (zone_header*)cur_zone->items[0];
   far = header->visibility_depth >> 8;
   res = SwCalcSpriteRotMatrix(obj_vectors, cam_vectors, flag, shrink, m_rot, screen_proj, far, &params);
-  if (!res) { return; }
+  if (!res) { return 0; }
   prims_tail = GLGetPrimsTail();
-  SwTransformSprite(ot, &anim->texinfos[frame_idx], anim->tpage, 200 << shrink,
-    obj->size + 0x800-(screen_proj/2), prims_tail, (rect28*)uv_map, &params);
+  SwTransformSprite(ot, &anim->texinfos[frame_idx], anim->tpage, GoolSpriteSize(obj),
+    GoolSpriteFar(obj), prims_tail, (rect28*)uv_map, &params);
+  return 1;
+}
+
+#define WUMPA_HALO_SIZES 2 /* how far a wumpa fruit's halo reaches, in the fruit's own size */
+static const rgb8 WUMPA_HALO_COLOR = { 255, 150, 40 };
+
+/* round the sprite GoolSpriteTransform has just drawn: params is still where it is */
+static void GoolDrawWumpaHalo(gool_object *obj, void *ot) {
+  SwTransformHalo(ot, GoolSpriteSize(obj) * WUMPA_HALO_SIZES,
+    HaloPulsedColor(WUMPA_HALO_COLOR, frames_elapsed),
+    GoolSpriteFar(obj), GLGetPrimsTail(), &params);
 }
 
 //----- (8001DE78) --------------------------------------------------------
@@ -1444,6 +1475,7 @@ void GoolObjectTransform(gool_object *obj) {
   void *ot, **prims_tail;
   char *eid_str;
 
+  if (FirstPersonGameHidesObject(obj)) { return; }
   status_b = obj->status_b;
   anim = (gool_anim*)obj->anim_seq;
   frame_idx = obj->anim_frame >> 8;
@@ -1452,10 +1484,15 @@ void GoolObjectTransform(gool_object *obj) {
   case GOOL_ANIM_TYPE_VTX:
     en = NSLookup(&anim->v.eid);
     if (ISERRORCODE(en)) { return; }
-    if (en->type != 20) {
+    if (FirstPersonGameSeesThroughPlayer(obj)) { /* on the hog levels, where he isn't hidden whole */
+      if (en->type != 20) { RideDrawMountAlone(en, frame_idx, ot, obj); }
+    }
+    else if (en->type != 20) {
       svtx = NSLookup(&anim->v.eid);
       if (!RideDraw(svtx, frame_idx, ot, obj) && !StandInDraw(svtx, frame_idx, ot, obj)) {
         GfxTransformSvtx((svtx_frame*)svtx->items[frame_idx], ot, obj);
+        if (FirstPersonGameDrawsBackOf(obj))
+          GoolDrawModelTurnedRound((svtx_frame*)svtx->items[frame_idx], ot, obj);
         ShadowOutlineDraw(svtx, frame_idx, ot, obj);
       }
     }
@@ -1470,7 +1507,8 @@ void GoolObjectTransform(gool_object *obj) {
     }
     break;
   case GOOL_ANIM_TYPE_SPRITE:
-    GoolSpriteTransform(obj, &anim->s, frame_idx, ot);
+    if (GoolSpriteTransform(obj, &anim->s, frame_idx, ot) && FirstPersonGameGlows(obj))
+      GoolDrawWumpaHalo(obj, ot);
     break;
   case GOOL_ANIM_TYPE_FONT:
     break;
@@ -1926,7 +1964,7 @@ static inline int32_t GoolObjectControlDir(gool_object *obj, int scale) {
   }
   /* else a valid combination of directional buttons */
   cur_ang_xz = obj->target_rot.x;
-  tgt_ang_xz = angle12(move_state->angle + cam_rot_xz);
+  tgt_ang_xz = angle12(move_state->angle + FirstPersonGameControlYaw(obj, cam_rot_xz));
   delta = abs(tgt_ang_xz - cur_ang_xz);
   if (delta > 0x800)
     delta = 0x1000 - delta;

@@ -1,0 +1,104 @@
+#ifndef _PC_FIRSTPERSON_H_
+#define _PC_FIRSTPERSON_H_
+
+#include "common.h"
+#include "geom.h"
+#include "gfx.h"
+#include "gool.h"
+
+/*
+ * first person (pc): with the first_person setting on, a level is drawn from
+ * player one's eyes. the game keeps its own camera for everything else: which
+ * part of the level is loaded and drawn, and what its objects do
+ */
+#define FIRST_PERSON_EYE_HEIGHT 0x34800 /* above his feet: 2.1 boxes, just over his head fur */
+#define FIRST_PERSON_PITCH_MAX  0x380   /* how far up or down he looks: 79 degrees, short of straight up */
+
+/* which way the eye looks, in 12 bit angles as a camera's rot: yaw its x, pitch its y (up is positive) */
+typedef struct {
+  int32_t yaw;
+  int32_t pitch;
+} first_person_look;
+
+/* a pixel of mouse movement turns the look sensitivity/5 angle units: 0.09 degrees at the default, 5 */
+#define FIRST_PERSON_MOUSE_PIXELS_PER_UNIT 5
+
+/* mouse movement not yet turned into look: under a whole angle unit each way */
+typedef struct {
+  int32_t carried_x;
+  int32_t carried_y;
+} first_person_mouse;
+
+/* a stick's axis runs -32768 to 32767 */
+#define FIRST_PERSON_STICK_REST 8000  /* a stick this near its centre is at rest */
+#define FIRST_PERSON_STICK_FULL 32767
+#define FIRST_PERSON_STICK_TURN 68    /* angle units a game frame pushed all the way, at sensitivity 5: 180 degrees a second */
+#define FIRST_PERSON_STICK_SENSITIVITY 5 /* the sensitivity that turn is at */
+
+/* what the game is showing, as far as first person goes */
+typedef struct {
+  int setting_on;
+  int in_level;  /* not the title, its map, the intro or a level's end screen */
+  int cam_mode;  /* the camera path's */
+  int death_cam; /* the camera circles a player who was spun to death */
+  int in_demo;
+} first_person_scene;
+
+extern int FirstPersonApplies(const first_person_scene *scene);
+extern vec FirstPersonEye(const vec *player_trans);
+extern first_person_look FirstPersonLookAsCamera(const ang *camera_rot);
+extern void FirstPersonTurn(first_person_look *look, int32_t yaw_turn, int32_t pitch_turn);
+extern ang FirstPersonViewRot(const first_person_look *look);
+extern void FirstPersonMouseLook(first_person_look *look, first_person_mouse *mouse,
+  int32_t moved_x, int32_t moved_y, uint32_t sensitivity);
+extern void FirstPersonStickLook(first_person_look *look, int32_t stick_x, int32_t stick_y,
+  uint32_t sensitivity);
+extern int FirstPersonSeesThroughPlayer(int through_eye, int player_idx);
+/* on the hog levels crash and his hog are one model: it's drawn, as his hog alone (ride.h) */
+extern int FirstPersonHidesPlayer(int through_eye, int player_idx, int model_has_hog);
+
+/*
+ * a crate's model has no back: the game's camera never sees it. seen through
+ * the eye a crate is drawn a second time turned half way round, so its front
+ * is its back too
+ */
+#define FIRST_PERSON_CRATE_TYPE 0x22 /* the gool type of every kind of crate */
+extern int FirstPersonDrawsBackOf(int through_eye, int gool_type);
+extern ang FirstPersonTurnedRound(const ang *rot);
+extern int32_t FirstPersonControlYaw(int through_eye, int player_idx, const first_person_look *look,
+  int32_t camera_yaw);
+
+/*
+ * seen through the eye a wumpa fruit in the level glows (gfx/halo.h), so it's
+ * easy to find. one on the screen's plane is the hud's, or on its way there
+ */
+extern int FirstPersonGlows(int through_eye, int is_wumpa_fruit, int on_screens_plane);
+
+/*
+ * how far the screen is from the eye, in the units a level's fov gives it
+ * (288, its widest, to 960): 77 degrees across, where a level made to be seen
+ * from far off can be as narrow as 30
+ */
+#define FIRST_PERSON_SCREEN_PROJ 320
+
+/* nothing nearer the eye than this is drawn: a sixth of a box, and where the depth buffer starts (GL_DEPTH_NEAR) */
+#define FIRST_PERSON_NEAR 64
+
+/*
+ * in the game (firstperson_game.c). while it applies, the eye stands in for
+ * the camera from the game frame's FirstPersonGameUpdate until
+ * FirstPersonGameGiveCameraBack, so the frame, and the frames between, are
+ * drawn from it; the game's own camera moves on from where it was
+ */
+extern void FirstPersonGameUpdate(void);
+extern void FirstPersonGameLookAround(void);
+extern void FirstPersonGameGiveCameraBack(void);
+extern const cam_state *FirstPersonGamesOwnCamera(void);
+extern int FirstPersonGameSeesThroughEye(void);
+extern int FirstPersonGameSeesThroughPlayer(gool_object *obj);
+extern int FirstPersonGameHidesObject(gool_object *obj);
+extern int FirstPersonGameDrawsBackOf(gool_object *obj);
+extern int FirstPersonGameGlows(gool_object *obj);
+extern int32_t FirstPersonGameControlYaw(gool_object *obj, int32_t camera_yaw);
+
+#endif /* _PC_FIRSTPERSON_H_ */

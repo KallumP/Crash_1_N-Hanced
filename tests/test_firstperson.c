@@ -1,0 +1,255 @@
+#include "utest.h"
+#include "pc/firstperson.h"
+#include "pc/coop.h"
+
+UTEST(firstperson, the_eye_is_above_the_players_feet_at_his_head) {
+  vec feet = { .x = 1000, .y = 2000, .z = 3000 };
+  vec eye;
+
+  eye = FirstPersonEye(&feet);
+  ASSERT_EQ(1000, eye.x);
+  ASSERT_EQ(2000 + FIRST_PERSON_EYE_HEIGHT, eye.y);
+  ASSERT_EQ(3000, eye.z);
+}
+
+UTEST(firstperson, a_look_starts_level_the_way_the_games_camera_is_turned) {
+  first_person_look look;
+  ang camera_rot = { .x = 0x1200, .y = -0x90, .z = 0x10 };
+
+  look = FirstPersonLookAsCamera(&camera_rot);
+  ASSERT_EQ(0x200, look.yaw);
+  ASSERT_EQ(0, look.pitch);
+}
+
+UTEST(firstperson, turning_adds_to_the_look) {
+  first_person_look look = { .yaw = 0x100, .pitch = 0x40 };
+
+  FirstPersonTurn(&look, 0x80, -0x60);
+  ASSERT_EQ(0x180, look.yaw);
+  ASSERT_EQ(-0x20, look.pitch);
+}
+
+UTEST(firstperson, a_turn_past_a_full_circle_comes_back_round) {
+  first_person_look look = { .yaw = 0xF80, .pitch = 0 };
+
+  FirstPersonTurn(&look, 0x100, 0);
+  ASSERT_EQ(0x080, look.yaw);
+}
+
+UTEST(firstperson, a_look_stops_short_of_straight_up) {
+  first_person_look look = { .yaw = 0, .pitch = FIRST_PERSON_PITCH_MAX - 0x10 };
+
+  FirstPersonTurn(&look, 0, 0x200);
+  ASSERT_EQ(FIRST_PERSON_PITCH_MAX, look.pitch);
+}
+
+UTEST(firstperson, a_look_stops_short_of_straight_down) {
+  first_person_look look = { .yaw = 0, .pitch = -FIRST_PERSON_PITCH_MAX + 0x10 };
+
+  FirstPersonTurn(&look, 0, -0x200);
+  ASSERT_EQ(-FIRST_PERSON_PITCH_MAX, look.pitch);
+}
+
+UTEST(firstperson, the_view_turns_and_tilts_with_the_look_and_never_rolls) {
+  first_person_look look = { .yaw = 0x300, .pitch = -0x80 };
+  ang rot;
+
+  rot = FirstPersonViewRot(&look);
+  ASSERT_EQ(0x300, rot.x);
+  ASSERT_EQ(-0x80, rot.y);
+  ASSERT_EQ(0, rot.z);
+}
+
+static const first_person_scene playing_a_level = {
+  .setting_on = 1, .in_level = 1, .cam_mode = 5, .death_cam = 0, .in_demo = 0,
+};
+
+UTEST(firstperson, applies_while_playing_a_level_with_the_setting_on) {
+  ASSERT_TRUE(FirstPersonApplies(&playing_a_level));
+}
+
+UTEST(firstperson, doesnt_apply_with_the_setting_off) {
+  first_person_scene scene = playing_a_level;
+
+  scene.setting_on = 0;
+  ASSERT_FALSE(FirstPersonApplies(&scene));
+}
+
+UTEST(firstperson, doesnt_apply_outside_a_level) {
+  first_person_scene scene = playing_a_level;
+
+  scene.in_level = 0;
+  ASSERT_FALSE(FirstPersonApplies(&scene));
+}
+
+UTEST(firstperson, doesnt_apply_while_the_camera_moves_itself_along_its_path) {
+  first_person_scene scene = playing_a_level;
+
+  scene.cam_mode = 1;
+  ASSERT_FALSE(FirstPersonApplies(&scene));
+}
+
+UTEST(firstperson, doesnt_apply_while_the_camera_circles_a_dying_player) {
+  first_person_scene scene = playing_a_level;
+
+  scene.death_cam = 1;
+  ASSERT_FALSE(FirstPersonApplies(&scene));
+}
+
+UTEST(firstperson, doesnt_apply_in_a_demo) {
+  first_person_scene scene = playing_a_level;
+
+  scene.in_demo = 1;
+  ASSERT_FALSE(FirstPersonApplies(&scene));
+}
+
+UTEST(firstperson, moving_the_mouse_right_turns_the_look_right) {
+  first_person_look look = { .yaw = 0x100, .pitch = 0 };
+  first_person_mouse mouse = { 0 };
+
+  FirstPersonMouseLook(&look, &mouse, 10, 0, 5);
+  ASSERT_EQ(0x100 - 10, look.yaw);
+}
+
+UTEST(firstperson, moving_the_mouse_down_looks_down) {
+  first_person_look look = { .yaw = 0, .pitch = 0 };
+  first_person_mouse mouse = { 0 };
+
+  FirstPersonMouseLook(&look, &mouse, 0, 10, 5);
+  ASSERT_EQ(-10, look.pitch);
+}
+
+UTEST(firstperson, the_mouse_turns_the_look_further_at_a_higher_sensitivity) {
+  first_person_look look = { .yaw = 0x100, .pitch = 0 };
+  first_person_mouse mouse = { 0 };
+
+  FirstPersonMouseLook(&look, &mouse, 10, 0, 10);
+  ASSERT_EQ(0x100 - 20, look.yaw);
+}
+
+UTEST(firstperson, a_mouse_move_too_small_to_turn_the_look_adds_to_the_next) {
+  first_person_look look = { .yaw = 0x100, .pitch = 0 };
+  first_person_mouse mouse = { 0 };
+
+  FirstPersonMouseLook(&look, &mouse, 3, 0, 1);
+  FirstPersonMouseLook(&look, &mouse, 2, 0, 1);
+  ASSERT_EQ(0x100 - 1, look.yaw);
+}
+
+#define STICK_FULL 32767
+
+UTEST(firstperson, the_stick_pushed_right_turns_the_look_right) {
+  first_person_look look = { .yaw = 0x400, .pitch = 0 };
+
+  FirstPersonStickLook(&look, STICK_FULL, 0, 5);
+  ASSERT_EQ(0x400 - FIRST_PERSON_STICK_TURN, look.yaw);
+}
+
+UTEST(firstperson, the_stick_pushed_down_looks_down) {
+  first_person_look look = { .yaw = 0, .pitch = 0 };
+
+  FirstPersonStickLook(&look, 0, STICK_FULL, 5);
+  ASSERT_EQ(-FIRST_PERSON_STICK_TURN, look.pitch);
+}
+
+UTEST(firstperson, a_stick_resting_just_off_centre_doesnt_turn_the_look) {
+  first_person_look look = { .yaw = 0x400, .pitch = 0x10 };
+
+  FirstPersonStickLook(&look, FIRST_PERSON_STICK_REST, -FIRST_PERSON_STICK_REST, 5);
+  ASSERT_EQ(0x400, look.yaw);
+  ASSERT_EQ(0x10, look.pitch);
+}
+
+UTEST(firstperson, the_stick_turns_the_look_slower_pushed_part_way) {
+  first_person_look look = { .yaw = 0x400, .pitch = 0 };
+  int32_t half_way;
+
+  half_way = FIRST_PERSON_STICK_REST + (STICK_FULL - FIRST_PERSON_STICK_REST) / 2;
+  FirstPersonStickLook(&look, half_way, 0, 5);
+  ASSERT_EQ(0x400 - FIRST_PERSON_STICK_TURN / 2, look.yaw);
+}
+
+UTEST(firstperson, the_stick_turns_the_look_further_at_a_higher_sensitivity) {
+  first_person_look look = { .yaw = 0x400, .pitch = 0 };
+
+  FirstPersonStickLook(&look, STICK_FULL, 0, 10);
+  ASSERT_EQ(0x400 - 2 * FIRST_PERSON_STICK_TURN, look.yaw);
+}
+
+UTEST(firstperson, the_player_seen_through_isnt_drawn) {
+  ASSERT_TRUE(FirstPersonHidesPlayer(1, COOP_PLAYER_ONE, 0));
+}
+
+UTEST(firstperson, the_player_seen_through_is_drawn_when_his_model_has_his_hog_in_it) {
+  ASSERT_FALSE(FirstPersonHidesPlayer(1, COOP_PLAYER_ONE, 1));
+}
+
+UTEST(firstperson, the_other_player_is_drawn) {
+  ASSERT_FALSE(FirstPersonHidesPlayer(1, COOP_PLAYER_TWO, 0));
+}
+
+UTEST(firstperson, an_object_that_isnt_a_player_is_drawn) {
+  ASSERT_FALSE(FirstPersonHidesPlayer(1, COOP_NOT_A_PLAYER, 0));
+}
+
+UTEST(firstperson, player_one_is_drawn_when_the_view_isnt_through_his_eyes) {
+  ASSERT_FALSE(FirstPersonHidesPlayer(0, COOP_PLAYER_ONE, 0));
+}
+
+UTEST(firstperson, the_player_seen_through_moves_the_way_he_looks) {
+  first_person_look look = { .yaw = 0x300, .pitch = 0x40 };
+
+  ASSERT_EQ(0x300, FirstPersonControlYaw(1, COOP_PLAYER_ONE, &look, 0x100));
+}
+
+UTEST(firstperson, the_other_player_moves_by_the_games_camera) {
+  first_person_look look = { .yaw = 0x300, .pitch = 0 };
+
+  ASSERT_EQ(0x100, FirstPersonControlYaw(1, COOP_PLAYER_TWO, &look, 0x100));
+}
+
+UTEST(firstperson, player_one_moves_by_the_games_camera_when_the_view_isnt_through_his_eyes) {
+  first_person_look look = { .yaw = 0x300, .pitch = 0 };
+
+  ASSERT_EQ(0x100, FirstPersonControlYaw(0, COOP_PLAYER_ONE, &look, 0x100));
+}
+
+UTEST(firstperson, a_crate_seen_through_the_eye_is_drawn_again_for_its_back) {
+  ASSERT_TRUE(FirstPersonDrawsBackOf(1, FIRST_PERSON_CRATE_TYPE));
+}
+
+UTEST(firstperson, a_crate_seen_by_the_games_camera_is_drawn_once) {
+  ASSERT_FALSE(FirstPersonDrawsBackOf(0, FIRST_PERSON_CRATE_TYPE));
+}
+
+UTEST(firstperson, an_object_that_isnt_a_crate_is_drawn_once) {
+  ASSERT_FALSE(FirstPersonDrawsBackOf(1, FIRST_PERSON_CRATE_TYPE + 1));
+}
+
+UTEST(firstperson, turned_round_faces_the_opposite_way) {
+  ang rot = { .y = 0x10, .x = 0x300, .z = 0x20 };
+
+  ASSERT_EQ(0xB00, FirstPersonTurnedRound(&rot).x);
+}
+
+UTEST(firstperson, turned_round_keeps_its_tilt) {
+  ang rot = { .y = 0x10, .x = 0x300, .z = 0x20 };
+
+  ASSERT_EQ(0x10, FirstPersonTurnedRound(&rot).y);
+}
+
+UTEST(firstperson, a_wumpa_fruit_in_the_level_seen_through_the_eye_glows) {
+  ASSERT_TRUE(FirstPersonGlows(1, 1, 0));
+}
+
+UTEST(firstperson, a_wumpa_fruit_seen_by_the_games_camera_doesnt_glow) {
+  ASSERT_FALSE(FirstPersonGlows(0, 1, 0));
+}
+
+UTEST(firstperson, an_object_that_isnt_a_wumpa_fruit_doesnt_glow) {
+  ASSERT_FALSE(FirstPersonGlows(1, 0, 0));
+}
+
+UTEST(firstperson, a_wumpa_fruit_on_the_screens_plane_doesnt_glow) {
+  ASSERT_FALSE(FirstPersonGlows(1, 1, 1));
+}

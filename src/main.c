@@ -18,6 +18,7 @@
 #include "pc/time.h"
 #include "pc/tween.h"
 #include "pc/boxhud.h"
+#include "pc/firstperson.h"
 #include "pc/card_game.h"
 #include "pc/standin.h"
 #include "pc/gfx/gl.h"
@@ -264,6 +265,7 @@ void CoreLoop(lid_t lid) {
       /* if (!globals->paused) ???*/
       CamUpdate();
     }
+    FirstPersonGameUpdate();
     GfxUpdateMatrices();
     TweenRecordCamera((tween_pose*)&cam); /* drawn at, to tween from next game frame */
     ot = context.ot;
@@ -275,6 +277,7 @@ void CoreLoop(lid_t lid) {
     if (ns.ldat->lid == LID_TITLE)
       TitleUpdate(ot);
     GLUpdate();
+    FirstPersonGameGiveCameraBack();
   } while (!done);
   cur_display_flags = 0;
   NSKill(&ns);

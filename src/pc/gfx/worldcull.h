@@ -14,12 +14,15 @@
  * it takes from the original levels' maps (the end pad's base, a rolling
  * stone's track), which are wound either way: those are drawn from behind too
  */
+static inline int64_t WorldCullCross(const vec *a, const vec *b) {
+  return (int64_t)a->x*b->y - (int64_t)b->x*a->y;
+}
+
 static inline int WorldPolygonCulled(vec *v, int custom_level, int two_sided) {
-  int32_t ndot;
+  int64_t ndot; /* seen from a player's eyes (nearclip.h) corners are far off the screen: past 32 bits */
 
   if (!custom_level || two_sided) { return 0; }
-  ndot = (v[0].x*v[1].y) + (v[1].x*v[2].y) + (v[2].x*v[0].y)
-       - (v[0].x*v[2].y) - (v[1].x*v[0].y) - (v[2].x*v[1].y);
+  ndot = WorldCullCross(&v[0], &v[1]) + WorldCullCross(&v[1], &v[2]) + WorldCullCross(&v[2], &v[0]);
   return ndot >= 0;
 }
 

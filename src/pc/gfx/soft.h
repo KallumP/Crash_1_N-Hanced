@@ -40,6 +40,7 @@ typedef struct {
   uint32_t amb_fx0;
   uint32_t amb_fx1;
   const crash_outfit *outfit; /* 0 to draw the model as it is */
+  int32_t near_clip; /* seen from a player's eyes, the worlds are cut off this near them (nearclip.h); else 0 */
 } sw_transform_struct;
 
 extern int SwRot(vec *in, vec *out, mat16 *m_rot);
@@ -69,6 +70,8 @@ extern void SwTransformCvtx(cvtx_frame *frame, void *ot,
 extern void SwTransformSprite(void *ot, texinfo2 *info, eid_t tpag,
   int size, uint32_t far, void **prims_tail, rect28 *regions,
   sw_transform_struct *params);
+extern void SwTransformHalo(void *ot, int size, rgb8 color, uint32_t far,
+  void **prims_tail, sw_transform_struct *params);
 extern void SwProjectBound(bound *lbound, vec *col,
   vec *trans, vec *_cam_trans, bound2 *extents);
 extern void SwTransformWorlds(poly_id_list *poly_id_list, void *ot,
