@@ -97,14 +97,16 @@ static inline int LevelAheadPassSize(int count, int first) {
   return count - first;
 }
 
-/*
- * the boulder levels' zones are short and their own camera looks back at the
- * player: through the eye, looking ahead, the level would end and crates
- * appear a few steps away. so there both reach further than on other levels
- */
 static inline int LevelAheadIsBoulderLevel(lid_t lid) {
   return lid == LID_BOULDERS || lid == LID_BOULDERDASH;
 }
+
+/*
+ * how far the worlds and the objects reach, below. the boulder levels' zones
+ * are short and their own camera looks back at the player: through the eye,
+ * looking ahead, the level would end and crates appear a few steps away. so
+ * there both reach further than on other levels
+ */
 
 /* how many zones away from the eye's the worlds drawn through it reach */
 static inline int LevelAheadWorldSteps(lid_t lid) {
