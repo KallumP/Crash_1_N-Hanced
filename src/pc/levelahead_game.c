@@ -94,7 +94,7 @@ static void ListZonesWithin(entry *zone, int steps, level_ahead_list *zones) {
 }
 
 static void ListWorldsAhead(entry *own_zone, level_ahead_list *ahead) {
-  static level_ahead_list zones;
+  level_ahead_list zones;
   eid_t own_worlds[LEVEL_AHEAD_PASS_WORLDS], theirs[LEVEL_AHEAD_PASS_WORLDS];
   entry *zone;
   int i, own_count, their_count;
@@ -124,7 +124,7 @@ static void DrawPass(zone_header *own, const eid_t *worlds, int count, void *ot)
 }
 
 void LevelAheadDraw(void *ot) {
-  static level_ahead_list ahead;
+  level_ahead_list ahead;
   entry *own_zone;
   zone_header *own;
   int first, count;
@@ -170,7 +170,7 @@ void LevelAheadEndObjects(void) {
 }
 
 void LevelAheadMakeObjects(void) {
-  static level_ahead_list near, reach, far;
+  level_ahead_list near, reach, far;
   int i, steps;
 
   if (!cur_zone) { return; }
