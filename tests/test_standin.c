@@ -1682,3 +1682,15 @@ UTEST(standin, a_move_run_backwards_shows_its_items_counting_down) {
   ASSERT_EQ(8, StandInShownItem(STANDIN_MOVE_RUN, 5, 10, &run, 0, &step)); /* a frame into the second, back from 9 */
   ASSERT_EQ(1, step);
 }
+
+UTEST(standin, crash_is_spinning_while_his_spin_animation_shows) {
+  ASSERT_TRUE(StandInCrashSpins("WiBlV"));
+}
+
+UTEST(standin, crash_isnt_spinning_once_his_spins_end_shows) {
+  ASSERT_FALSE(StandInCrashSpins("WiGSV"));
+}
+
+UTEST(standin, crash_isnt_spinning_while_he_runs) {
+  ASSERT_FALSE(StandInCrashSpins("WiWaV"));
+}
