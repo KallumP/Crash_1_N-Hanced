@@ -176,11 +176,18 @@ int FirstPersonGameDrawsOnlyMount(gool_object *obj) {
   return FirstPersonEyeIsIn(eye_is_camera, CoopPlayerIndex(obj)) && PlayersModelHasHog();
 }
 
+static int DrawsBackOfPillar(gool_object *obj) {
+  const char *code;
+
+  code = NSEIDToString(obj->global->eid);
+  return FirstPersonDrawsBackOfPillar(eye_is_camera, ns.ldat->lid, code);
+}
+
 static int DrawsBackOf(gool_object *obj) {
   gool_header *header;
 
   header = (gool_header*)obj->global->items[0];
-  return FirstPersonDrawsBackOf(eye_is_camera, header->type);
+  return FirstPersonDrawsBackOf(eye_is_camera, header->type) || DrawsBackOfPillar(obj);
 }
 
 void FirstPersonGameDrawBackOf(svtx_frame *frame, void *ot, gool_object *obj) {
@@ -192,6 +199,7 @@ void FirstPersonGameDrawBackOf(svtx_frame *frame, void *ot, gool_object *obj) {
   GfxTransformSvtx(frame, ot, obj);
   obj->rot = rot;
 }
+
 
 #define WUMPA_FRUIT_SPRITE 0 /* which of the wumpa code's sprites the fruit is */
 
