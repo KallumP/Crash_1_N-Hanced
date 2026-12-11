@@ -39,7 +39,7 @@ static struct {
   uint32_t screen_proj;
 } games_own;
 
-static int FirstPersonGameApplies(void) {
+static int AppliesThisFrame(void) {
   first_person_scene scene;
 
   if (!crash || !cur_path) { return 0; }
@@ -126,7 +126,7 @@ void FirstPersonGameUpdate(void) {
   int applied;
 
   applied = applies;
-  applies = FirstPersonGameApplies();
+  applies = AppliesThisFrame();
   CaptureMouse(PlayerTurnsLook());
   if (!applies) { return; }
   LookAsReplayed();
@@ -152,7 +152,7 @@ const cam_state *FirstPersonGameOwnCamera(void) {
 }
 
 /* this game frame, whether or not the eye is the camera just now */
-int FirstPersonGameIsOn(void) {
+int FirstPersonGameApplies(void) {
   return applies;
 }
 

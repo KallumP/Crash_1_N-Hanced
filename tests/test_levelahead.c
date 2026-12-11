@@ -49,8 +49,8 @@ UTEST(levelahead, the_last_pass_draws_the_worlds_that_are_left) {
   ASSERT_EQ(3, LevelAheadPassSize(19, 16));
 }
 
-#define FIRST_PERSON_OFF 0
-#define FIRST_PERSON_ON  1
+#define FIRST_PERSON_DOESNT_APPLY 0
+#define FIRST_PERSON_APPLIES  1
 
 UTEST(levelahead, boulders_is_a_boulder_level) {
   ASSERT_TRUE(LevelAheadIsBoulderLevel(LID_BOULDERS));
@@ -74,16 +74,16 @@ UTEST(levelahead, on_another_level_only_the_next_zones_worlds_are_drawn) {
 }
 
 UTEST(levelahead, in_first_person_on_boulders_objects_three_zones_away_are_made) {
-  ASSERT_EQ(3, LevelAheadObjectSteps(FIRST_PERSON_ON, LID_BOULDERS));
+  ASSERT_EQ(3, LevelAheadObjectSteps(FIRST_PERSON_APPLIES, LID_BOULDERS));
 }
 
 
 UTEST(levelahead, on_another_level_only_the_next_zones_objects_are_made) {
-  ASSERT_EQ(1, LevelAheadObjectSteps(FIRST_PERSON_ON, LID_JUNGLEROLLERS));
+  ASSERT_EQ(1, LevelAheadObjectSteps(FIRST_PERSON_APPLIES, LID_JUNGLEROLLERS));
 }
 
 UTEST(levelahead, out_of_first_person_only_the_next_zones_objects_are_made) {
-  ASSERT_EQ(1, LevelAheadObjectSteps(FIRST_PERSON_OFF, LID_BOULDERS));
+  ASSERT_EQ(1, LevelAheadObjectSteps(FIRST_PERSON_DOESNT_APPLY, LID_BOULDERS));
 }
 
 #define CHAIN_FIRST 1

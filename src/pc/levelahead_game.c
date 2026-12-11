@@ -174,7 +174,7 @@ void LevelAheadMakeObjects(void) {
   int i, steps;
 
   if (!cur_zone) { return; }
-  steps = LevelAheadObjectSteps(FirstPersonGameIsOn(), ns.ldat->lid);
+  steps = LevelAheadObjectSteps(FirstPersonGameApplies(), ns.ldat->lid);
   ListZonesWithin(cur_zone, NEXT_ZONES, &near);
   ListZonesWithin(cur_zone, steps, &reach);
   far.count = 0;

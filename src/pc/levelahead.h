@@ -113,8 +113,8 @@ static inline int LevelAheadWorldSteps(lid_t lid) {
 }
 
 /* how many zones away from the current one objects are made: the game itself makes the next ones' */
-static inline int LevelAheadObjectSteps(int first_person_on, lid_t lid) {
-  if (first_person_on && LevelAheadIsBoulderLevel(lid)) { return 3; }
+static inline int LevelAheadObjectSteps(int first_person_applies, lid_t lid) {
+  if (first_person_applies && LevelAheadIsBoulderLevel(lid)) { return 3; }
   return 1;
 }
 

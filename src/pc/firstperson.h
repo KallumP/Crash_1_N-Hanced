@@ -122,7 +122,7 @@ extern void FirstPersonGameUpdate(void);
 extern void FirstPersonGameLookAround(void);
 extern void FirstPersonGameGiveCameraBack(void);
 extern const cam_state *FirstPersonGameOwnCamera(void);
-extern int FirstPersonGameIsOn(void);
+extern int FirstPersonGameApplies(void);
 extern int FirstPersonGameSeesThroughEye(void);
 extern int FirstPersonGameHidesPlayer(gool_object *obj);
 extern int FirstPersonGameDrawsOnlyMount(gool_object *obj);
