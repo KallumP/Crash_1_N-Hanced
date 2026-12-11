@@ -51,6 +51,16 @@ static inline int LevelAheadPassSize(int count, int first) {
   return count - first;
 }
 
+/*
+ * the game makes a zone's objects once the zone is next to the current one.
+ * the boulder levels' zones are short and their own camera looks back at the
+ * player: through the eye, looking ahead, crates would appear a few steps
+ * away. so there the objects of the zones two steps away are made too
+ */
+static inline int LevelAheadMakesObjectsFurther(int first_person_on, lid_t lid) {
+  return first_person_on && (lid == LID_BOULDERS || lid == LID_BOULDERDASH);
+}
+
 /* in the game (levelahead_game.c): once the eye's own zone's worlds are drawn, with what drew them */
 extern void LevelAheadDraw(void (*draw_zones_worlds)(void *ot), void *ot);
 
