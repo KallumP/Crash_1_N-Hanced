@@ -86,3 +86,30 @@ UTEST(halo, every_corner_is_at_the_middles_depth) {
     ASSERT_EQ(MIDDLE.z, triangles[i].verts[2].z);
   }
 }
+
+UTEST(halo, a_pulse_starts_at_its_dimmest) {
+  ASSERT_EQ(ORANGE.r * HALO_DIMMEST_PERCENT / 100, HaloPulsedColor(ORANGE, 0).r);
+}
+
+UTEST(halo, half_way_through_a_pulse_its_colour_is_full) {
+  ASSERT_EQ(ORANGE.r, HaloPulsedColor(ORANGE, HALO_PULSE_FRAMES / 2).r);
+}
+
+UTEST(halo, a_pulse_brightens_on_its_way_to_full) {
+  rgb8 quarter_way;
+
+  quarter_way = HaloPulsedColor(ORANGE, HALO_PULSE_FRAMES / 4);
+  ASSERT_GT(quarter_way.g, HaloPulsedColor(ORANGE, 0).g);
+  ASSERT_LT(quarter_way.g, ORANGE.g);
+}
+
+UTEST(halo, a_pulse_dims_again_after_full) {
+  rgb8 three_quarters;
+
+  three_quarters = HaloPulsedColor(ORANGE, HALO_PULSE_FRAMES * 3 / 4);
+  ASSERT_EQ(HaloPulsedColor(ORANGE, HALO_PULSE_FRAMES / 4).g, three_quarters.g);
+}
+
+UTEST(halo, the_pulse_comes_round_again) {
+  ASSERT_EQ(HaloPulsedColor(ORANGE, 7).b, HaloPulsedColor(ORANGE, 7 + HALO_PULSE_FRAMES).b);
+}
