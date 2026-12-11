@@ -97,6 +97,27 @@ UTEST(firstperson, doesnt_apply_while_the_camera_moves_itself_along_its_path) {
   ASSERT_FALSE(FirstPersonApplies(&scene));
 }
 
+UTEST(firstperson, doesnt_apply_on_a_cutscenes_other_kind_of_path) {
+  first_person_scene scene = playing_a_level;
+
+  scene.cam_mode = 3;
+  ASSERT_FALSE(FirstPersonApplies(&scene));
+}
+
+UTEST(firstperson, doesnt_apply_on_the_maps_path) {
+  first_person_scene scene = playing_a_level;
+
+  scene.cam_mode = 7;
+  ASSERT_FALSE(FirstPersonApplies(&scene));
+}
+
+UTEST(firstperson, doesnt_apply_on_the_maps_other_kind_of_path) {
+  first_person_scene scene = playing_a_level;
+
+  scene.cam_mode = 8;
+  ASSERT_FALSE(FirstPersonApplies(&scene));
+}
+
 UTEST(firstperson, doesnt_apply_while_the_camera_circles_a_dying_player) {
   first_person_scene scene = playing_a_level;
 
@@ -144,6 +165,15 @@ UTEST(firstperson, a_mouse_move_too_small_to_turn_the_look_adds_to_the_next) {
   ASSERT_EQ(0x100 - 1, look.yaw);
 }
 
+UTEST(firstperson, a_leftward_mouse_move_too_small_to_turn_the_look_adds_to_the_next) {
+  first_person_look look = { .yaw = 0x100, .pitch = 0 };
+  first_person_mouse mouse = { 0 };
+
+  FirstPersonMouseLook(&look, &mouse, -3, 0, 1);
+  FirstPersonMouseLook(&look, &mouse, -2, 0, 1);
+  ASSERT_EQ(0x100 + 1, look.yaw);
+}
+
 UTEST(firstperson, the_stick_pushed_right_turns_the_look_right) {
   first_person_look look = { .yaw = 0x400, .pitch = 0 };
 
@@ -156,6 +186,20 @@ UTEST(firstperson, the_stick_pushed_down_looks_down) {
 
   FirstPersonStickLook(&look, 0, FIRST_PERSON_STICK_FULL, 5);
   ASSERT_EQ(-FIRST_PERSON_STICK_TURN, look.pitch);
+}
+
+UTEST(firstperson, the_stick_pushed_left_turns_the_look_left) {
+  first_person_look look = { .yaw = 0x400, .pitch = 0 };
+
+  FirstPersonStickLook(&look, -FIRST_PERSON_STICK_FULL, 0, 5);
+  ASSERT_EQ(0x400 + FIRST_PERSON_STICK_TURN, look.yaw);
+}
+
+UTEST(firstperson, the_stick_pushed_up_looks_up) {
+  first_person_look look = { .yaw = 0, .pitch = 0 };
+
+  FirstPersonStickLook(&look, 0, -FIRST_PERSON_STICK_FULL, 5);
+  ASSERT_EQ(FIRST_PERSON_STICK_TURN, look.pitch);
 }
 
 UTEST(firstperson, a_stick_resting_just_off_centre_doesnt_turn_the_look) {
