@@ -43,7 +43,6 @@
 - a kallump/kallum179 user only way to moderate the supabase, maybe a webpage
 - notification channel through supabase
 - `npm run tools-exe` on its own makes a build/c1x_tools that can't run on Fedora (its node is a shared libnode); ./rebuild.sh downloads a node it can use, so build with that
-- no save and replay buttons in the launcher, it should just save as you click
 - first person: only the part of the level loaded for where the game's own camera is gets drawn, so looking a long way back or off to the side the level ends early. needs more of the level loaded around the eye
 - while replay input is on, press a number key to set that speed
 - two player camera needs to bind to the closest player better. Things like jumping triggers it, it should be closest to the point on the floor if possible on front on levels
