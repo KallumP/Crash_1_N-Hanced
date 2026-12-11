@@ -21,9 +21,11 @@ static entry *pass_zone = (entry*)pass_zone_words;
 static zone_header pass_header;
 
 /* 0 unless it's in memory: looking it up would load it */
-static nsd_pte *EntryInMemory(entry_ref *ref) {
+static nsd_pte *EntryInMemory(void *en_ref) {
+  entry_ref *ref;
   nsd_pte *pte;
 
+  ref = (entry_ref*)en_ref;
   pte = ref->pte;
   if (ref->is_eid) { pte = NSProbeSafe(ref->eid); }
   if (ISERRORCODE(pte) || (pte->pgid & 1)) { return 0; }
@@ -36,7 +38,7 @@ static int TexturesInMemory(nsd_pte *world) {
 
   header = (wgeo_header*)world->entry->items[0];
   for (i=0;i<header->tpag_count;i++) {
-    if (!EntryInMemory((entry_ref*)&header->tpags[i])) { return 0; }
+    if (!EntryInMemory(&header->tpags[i])) { return 0; }
   }
   return 1;
 }
@@ -49,7 +51,7 @@ static int ListWorldsInMemory(zone_header *header, eid_t *worlds) {
 
   count = 0;
   for (i=0;i<header->world_count;i++) {
-    world = EntryInMemory((entry_ref*)&header->worlds[i].eid);
+    world = EntryInMemory(&header->worlds[i].eid);
     if (world && TexturesInMemory(world)) { worlds[count++] = world->eid; }
   }
   return count;
@@ -73,7 +75,7 @@ static int ListNeighborsInMemory(zone_header *header, eid_t *names) {
 
   count = 0;
   for (i=0;i<header->neighbor_count;i++) {
-    neighbor = EntryInMemory((entry_ref*)&header->neighbors[i]);
+    neighbor = EntryInMemory(&header->neighbors[i]);
     if (neighbor) { names[count++] = neighbor->eid; }
   }
   return count;
