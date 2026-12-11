@@ -233,3 +233,19 @@ UTEST(firstperson, turned_round_keeps_its_tilt) {
 
   ASSERT_EQ(0x10, FirstPersonTurnedRound(&rot).y);
 }
+
+UTEST(firstperson, a_wumpa_fruit_in_the_level_seen_through_the_eye_glows) {
+  ASSERT_TRUE(FirstPersonGlows(1, 1, 0));
+}
+
+UTEST(firstperson, a_wumpa_fruit_seen_by_the_games_camera_doesnt_glow) {
+  ASSERT_FALSE(FirstPersonGlows(0, 1, 0));
+}
+
+UTEST(firstperson, an_object_that_isnt_a_wumpa_fruit_doesnt_glow) {
+  ASSERT_FALSE(FirstPersonGlows(1, 0, 0));
+}
+
+UTEST(firstperson, a_wumpa_fruit_on_the_screens_plane_doesnt_glow) {
+  ASSERT_FALSE(FirstPersonGlows(1, 1, 1));
+}
