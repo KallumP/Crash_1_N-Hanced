@@ -166,3 +166,41 @@ int RideDraw(entry *svtx, int frame_idx, void *ot, gool_object *obj) {
   GfxTransformSvtxInOutfit(mount, ot, obj, CoopOutfitOf(COOP_PLAYER_TWO));
   return 1;
 }
+
+static void DrawHogAlone(entry *svtx, svtx_frame *frame, entry *tgeo, void *ot, gool_object *obj) {
+  svtx_frame *hog_alone;
+  tgeo_header *header;
+  tgeo_polygon *polys;
+
+  hog_alone = (svtx_frame*)mount_words;
+  header = (tgeo_header*)tgeo->items[0];
+  polys = (tgeo_polygon*)tgeo->items[1];
+  if (RideHogFrame(frame, (svtx_frame*)svtx->items[0], polys, header->poly_count, hog_alone))
+    GfxTransformSvtx(hog_alone, ot, obj);
+}
+
+static void DrawCarrierAlone(entry *svtx, int frame_idx, void *ot, gool_object *obj) {
+  svtx_frame *mount;
+
+  mount = (svtx_frame*)mount_words;
+  if (Mount(Stage(svtx), frame_idx, svtx->item_count, mount))
+    GfxTransformSvtxInOutfit(mount, ot, obj, CoopOutfitOf(COOP_PLAYER_TWO));
+}
+
+/*
+ * what player one rides on the hog levels, without him: all there is of him
+ * to draw when the level is seen through his eyes (firstperson.h). his hog,
+ * or in co-op player two; nothing while his model isn't the one with the hog
+ */
+void RideDrawMountAlone(entry *svtx, int frame_idx, void *ot, gool_object *obj) {
+  svtx_frame *frame;
+  entry *tgeo;
+
+  frame = (svtx_frame*)svtx->items[frame_idx];
+  tgeo = NSLookup(&frame->tgeo);
+  if (ISERRORCODE(tgeo) || !IsHogModel(tgeo)) { return; }
+  if (CoopIsCarried(obj))
+    DrawCarrierAlone(svtx, frame_idx, ot, obj);
+  else
+    DrawHogAlone(svtx, frame, tgeo, ot, obj);
+}

@@ -147,8 +147,15 @@ int FirstPersonGameSeesThroughEye(void) {
   return eye_is_camera;
 }
 
+int FirstPersonGameSeesThroughPlayer(gool_object *obj) {
+  return FirstPersonSeesThroughPlayer(eye_is_camera, CoopPlayerIndex(obj));
+}
+
 int FirstPersonGameHidesObject(gool_object *obj) {
-  return FirstPersonHidesPlayer(eye_is_camera, CoopPlayerIndex(obj));
+  int model_has_hog;
+
+  model_has_hog = !StandInLevelShowsModels(ns.ldat->lid);
+  return FirstPersonHidesPlayer(eye_is_camera, CoopPlayerIndex(obj), model_has_hog);
 }
 
 int FirstPersonGameDrawsBackOf(gool_object *obj) {

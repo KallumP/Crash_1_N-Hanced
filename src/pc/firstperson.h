@@ -53,7 +53,9 @@ extern void FirstPersonMouseLook(first_person_look *look, first_person_mouse *mo
   int32_t moved_x, int32_t moved_y, uint32_t sensitivity);
 extern void FirstPersonStickLook(first_person_look *look, int32_t stick_x, int32_t stick_y,
   uint32_t sensitivity);
-extern int FirstPersonHidesPlayer(int through_eye, int player_idx);
+extern int FirstPersonSeesThroughPlayer(int through_eye, int player_idx);
+/* on the hog levels crash and his hog are one model: it's drawn, as his hog alone (ride.h) */
+extern int FirstPersonHidesPlayer(int through_eye, int player_idx, int model_has_hog);
 
 /*
  * a crate's model has no back: the game's camera never sees it. seen through
@@ -93,6 +95,7 @@ extern void FirstPersonGameLookAround(void);
 extern void FirstPersonGameGiveCameraBack(void);
 extern const cam_state *FirstPersonGamesOwnCamera(void);
 extern int FirstPersonGameSeesThroughEye(void);
+extern int FirstPersonGameSeesThroughPlayer(gool_object *obj);
 extern int FirstPersonGameHidesObject(gool_object *obj);
 extern int FirstPersonGameDrawsBackOf(gool_object *obj);
 extern int FirstPersonGameGlows(gool_object *obj);

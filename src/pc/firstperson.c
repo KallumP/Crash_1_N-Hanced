@@ -104,13 +104,17 @@ ang FirstPersonTurnedRound(const ang *rot) {
 }
 
 /* the eye is in his head, so his own model would only get in its way */
-int FirstPersonHidesPlayer(int through_eye, int player_idx) {
+int FirstPersonSeesThroughPlayer(int through_eye, int player_idx) {
   return through_eye && player_idx == COOP_PLAYER_ONE;
+}
+
+int FirstPersonHidesPlayer(int through_eye, int player_idx, int model_has_hog) {
+  return FirstPersonSeesThroughPlayer(through_eye, player_idx) && !model_has_hog;
 }
 
 /* the yaw his pad's directions are from: up is the way he looks, where it was the way the game's camera does */
 int32_t FirstPersonControlYaw(int through_eye, int player_idx, const first_person_look *look,
   int32_t camera_yaw) {
-  if (FirstPersonHidesPlayer(through_eye, player_idx)) { return look->yaw; }
+  if (FirstPersonSeesThroughPlayer(through_eye, player_idx)) { return look->yaw; }
   return camera_yaw;
 }

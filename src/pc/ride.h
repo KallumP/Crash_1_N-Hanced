@@ -24,6 +24,9 @@
 extern int RideRiderFrame(const svtx_frame *ridden, const svtx_frame *first,
   const tgeo_polygon *polys, uint32_t poly_count, uint32_t seat_share, svtx_frame *rider);
 
+extern int RideHogFrame(const svtx_frame *ridden, const svtx_frame *first,
+  const tgeo_polygon *polys, uint32_t poly_count, svtx_frame *hog_alone);
+
 /* where he is at the start of the level: the hog animation he's in */
 #define RIDE_STANDING_BY  0 /* standing by the hog (WH5hV, WH6hV) */
 #define RIDE_CLIMBING_ON  1 /* jumping on (WH7hV) */
@@ -34,5 +37,6 @@ extern int RideTurn(const svtx_frame *from, uint32_t angle, svtx_frame *to);
 extern int RideRunFrame(int hog_frame_idx, int hog_frame_count, int run_frame_count);
 
 extern int RideDraw(entry *svtx, int frame_idx, void *ot, gool_object *obj);
+extern void RideDrawMountAlone(entry *svtx, int frame_idx, void *ot, gool_object *obj);
 
 #endif /* _PC_RIDE_H_ */

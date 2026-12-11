@@ -1484,7 +1484,10 @@ void GoolObjectTransform(gool_object *obj) {
   case GOOL_ANIM_TYPE_VTX:
     en = NSLookup(&anim->v.eid);
     if (ISERRORCODE(en)) { return; }
-    if (en->type != 20) {
+    if (FirstPersonGameSeesThroughPlayer(obj)) { /* on the hog levels, where he isn't hidden whole */
+      if (en->type != 20) { RideDrawMountAlone(en, frame_idx, ot, obj); }
+    }
+    else if (en->type != 20) {
       svtx = NSLookup(&anim->v.eid);
       if (!RideDraw(svtx, frame_idx, ot, obj) && !StandInDraw(svtx, frame_idx, ot, obj)) {
         GfxTransformSvtx((svtx_frame*)svtx->items[frame_idx], ot, obj);
