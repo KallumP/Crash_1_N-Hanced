@@ -104,7 +104,8 @@ int FirstPersonDrawsBackOf(int through_eye, int gool_type) {
 }
 
 int FirstPersonDrawsBackOfPillar(int through_eye, lid_t lid, const char *code) {
-  return through_eye && LevelAheadIsBoulderLevel(lid) && !strcmp(code, FIRST_PERSON_PILLAR_CODE);
+  if (!through_eye || !LevelAheadIsBoulderLevel(lid)) { return 0; }
+  return !strcmp(code, FIRST_PERSON_PILLAR_CODE);
 }
 
 static int IsWumpaFruit(const first_person_sprite *sprite) {

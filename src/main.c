@@ -117,8 +117,8 @@ static void CoreDrawWorlds(void *ot) {
 
   header = (zone_header*)cur_zone->items[0];
   terrain_reach = REACH_UNKNOWN; /* until the terrain is drawn, below */
-  if (!(cur_display_flags & GOOL_FLAG_DISPLAY_WORLDS) || !header->world_count || wgeom_disabled)
-    return;
+  if (!(cur_display_flags & GOOL_FLAG_DISPLAY_WORLDS)) { return; }
+  if (!header->world_count || wgeom_disabled) { return; }
   GfxTransformCurZoneWorlds(ot);
   LevelAheadDraw(ot);
 }
