@@ -414,3 +414,36 @@ UTEST(firstperson, his_standing_model_is_its_own_size) {
   ASSERT_EQ(FIRST_PERSON_MODEL_SCALE, model.scale.y);
   ASSERT_EQ(FIRST_PERSON_MODEL_SCALE, model.scale.z);
 }
+
+UTEST(firstperson, his_standing_model_swings_round_the_eye_as_the_view_turns) {
+  vec eye = { .x = 500000, .y = 600000, .z = 700000 };
+  ang a_quarter_turn = { .x = 0x400 };
+  tween_pose model;
+
+  model = FirstPersonNoseModelPose(&eye, &a_quarter_turn);
+  ASSERT_EQ(500000 + FIRST_PERSON_FACE_FORWARD * FIRST_PERSON_MODEL_UNIT, model.trans.x);
+  ASSERT_EQ(600000 - FIRST_PERSON_FACE_UP * FIRST_PERSON_MODEL_UNIT, model.trans.y);
+  ASSERT_EQ(700000 - FIRST_PERSON_FACE_ACROSS * FIRST_PERSON_MODEL_UNIT, model.trans.z);
+}
+
+UTEST(firstperson, his_standing_model_swings_over_the_eye_as_the_view_tilts) {
+  vec eye = { .x = 500000, .y = 600000, .z = 700000 };
+  ang straight_up = { .y = 0x400 };
+  tween_pose model;
+
+  model = FirstPersonNoseModelPose(&eye, &straight_up);
+  ASSERT_EQ(500000 + FIRST_PERSON_FACE_ACROSS * FIRST_PERSON_MODEL_UNIT, model.trans.x);
+  ASSERT_EQ(600000 - FIRST_PERSON_FACE_FORWARD * FIRST_PERSON_MODEL_UNIT, model.trans.y);
+  ASSERT_EQ(700000 - FIRST_PERSON_FACE_UP * FIRST_PERSON_MODEL_UNIT, model.trans.z);
+}
+
+UTEST(firstperson, his_standing_model_faces_the_way_the_view_looks) {
+  vec eye = { 0 };
+  ang view_rot = { .x = 0x300, .y = 0x40 };
+  tween_pose model;
+
+  model = FirstPersonNoseModelPose(&eye, &view_rot);
+  ASSERT_EQ(0xB00, model.rot.x);
+  ASSERT_EQ(0x40, model.rot.y);
+  ASSERT_EQ(0x300, model.rot.z);
+}
