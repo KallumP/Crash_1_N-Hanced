@@ -119,7 +119,7 @@ static int PlayerSpins(void) {
   if (!anim || anim->type != GOOL_ANIM_TYPE_VTX) { return 0; }
   shown = NSLookup(&anim->v.eid);
   if (ISERRORCODE(shown)) { return 0; }
-  return StandInCrashMove(NSEIDToString(shown->eid)) == STANDIN_MOVE_SPIN;
+  return StandInCrashSpins(NSEIDToString(shown->eid));
 }
 
 static void LookThroughEye(void) {
