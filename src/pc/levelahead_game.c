@@ -109,7 +109,7 @@ static void ListWorldsAhead(entry *own_zone, level_ahead_list *ahead) {
   }
 }
 
-static void DrawPass(zone_header *own, const eid_t *worlds, int count, void *ot) {
+static void SetPassWorlds(zone_header *own, const eid_t *worlds, int count) {
   int i;
 
   pass_header = *own;
@@ -117,26 +117,29 @@ static void DrawPass(zone_header *own, const eid_t *worlds, int count, void *ot)
   for (i=0;i<count;i++)
     pass_header.worlds[i].eid = worlds[i];
   GfxLoadWorlds(&pass_header); /* places them by the camera, the eye */
-  pass_zone->item_count = 1;
-  pass_zone->items[0] = (uint8_t*)&pass_header;
-  cur_zone = pass_zone;
-  GfxTransformCurZoneWorlds(ot);
+}
+
+static void DrawAhead(zone_header *own, const level_ahead_list *ahead, void *ot) {
+  int first, count;
+
+  for (first=0;first<ahead->count;first+=LEVEL_AHEAD_PASS_WORLDS) {
+    count = LevelAheadPassSize(ahead->count, first);
+    SetPassWorlds(own, &ahead->names[first], count);
+    GfxTransformCurZoneWorlds(ot);
+  }
 }
 
 void LevelAheadDraw(void *ot) {
   level_ahead_list ahead;
   entry *own_zone;
-  zone_header *own;
-  int first, count;
 
   if (!FirstPersonGameSeesThroughEye()) { return; }
   own_zone = cur_zone;
-  own = (zone_header*)own_zone->items[0];
   ListWorldsAhead(own_zone, &ahead);
-  for (first=0;first<ahead.count;first+=LEVEL_AHEAD_PASS_WORLDS) {
-    count = LevelAheadPassSize(ahead.count, first);
-    DrawPass(own, &ahead.names[first], count, ot);
-  }
+  pass_zone->item_count = 1;
+  pass_zone->items[0] = (uint8_t*)&pass_header;
+  cur_zone = pass_zone;
+  DrawAhead((zone_header*)own_zone->items[0], &ahead, ot);
   cur_zone = own_zone;
 }
 
