@@ -67,19 +67,18 @@ void FirstPersonMouseLook(first_person_look *look, first_person_mouse *mouse,
   FirstPersonTurn(look, -right, -down);
 }
 
-/* how far an axis is pushed past rest, towards its positive end */
-static int32_t StickPushed(int32_t axis) {
+static int32_t StickPushedPastRest(int32_t axis) {
   if (axis > FIRST_PERSON_STICK_REST) { return axis - FIRST_PERSON_STICK_REST; }
   if (axis < -FIRST_PERSON_STICK_REST) { return axis + FIRST_PERSON_STICK_REST; }
   return 0;
 }
 
-/* a game frame's turn, to the nearest angle unit */
+/* to the nearest angle unit */
 static int32_t StickTurn(int32_t axis, uint32_t sensitivity) {
   int64_t turn, full, furthest;
 
   furthest = FIRST_PERSON_STICK_FULL - FIRST_PERSON_STICK_REST;
-  turn = (int64_t)StickPushed(axis) * (int32_t)sensitivity * FIRST_PERSON_STICK_TURN;
+  turn = (int64_t)StickPushedPastRest(axis) * (int32_t)sensitivity * FIRST_PERSON_STICK_TURN;
   full = furthest * FIRST_PERSON_STICK_SENSITIVITY;
   if (turn < 0) { return (int32_t)((turn - full / 2) / full); }
   return (int32_t)((turn + full / 2) / full);
