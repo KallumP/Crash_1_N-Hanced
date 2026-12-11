@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-11
+
+### Added
+
+- first person shows Crash's snout, with a Show snout switch in the launcher's settings
+
 ## 2026-12-10
 
 ### Changed
