@@ -40,8 +40,13 @@ typedef struct {
   uint32_t amb_fx0;
   uint32_t amb_fx1;
   const crash_outfit *outfit; /* 0 to draw the model as it is */
-  int32_t near_clip; /* seen from a player's eyes, the worlds are cut off this near them (nearclip.h); else 0 */
+  /* seen from a player's eyes, the worlds are cut off this near them (nearclip.h); else 0 */
+  int32_t near_clip;
 } sw_transform_struct;
+
+static inline int SwSeenFromEye(const sw_transform_struct *params) {
+  return params->near_clip != 0;
+}
 
 extern int SwRot(vec *in, vec *out, mat16 *m_rot);
 extern int SwRotTrans(vec *in, vec *out, vec *trans, mat16 *m_rot);

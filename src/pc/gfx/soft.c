@@ -965,12 +965,12 @@ static int SwEveryWorldPolygonIds(zone_world *worlds, poly_id *ids) {
 /* the polygons to draw, at *ids: the sort list's, or from the eye every one there is; returns how many */
 static int SwWorldPolygonsToDraw(
   poly_id_list *sort_list, sw_transform_struct *params, poly_id **ids) {
-  if (!params->near_clip) {
-    *ids = sort_list->ids;
-    return sort_list->len;
+  if (SwSeenFromEye(params)) {
+    *ids = every_polygon_ids;
+    return SwEveryWorldPolygonIds(params->worlds, every_polygon_ids);
   }
-  *ids = every_polygon_ids;
-  return SwEveryWorldPolygonIds(params->worlds, every_polygon_ids);
+  *ids = sort_list->ids;
+  return sort_list->len;
 }
 
 /* a world polygon as the game's own camera sees it, at its place in the sort list's order */
@@ -1033,7 +1033,7 @@ static void SwTransformAndShadeWorlds(
     poly = &world->polygons[poly_id.poly_idx];
     SwTransformWorldPolygon(poly_id, world, params,
       pre_shader, post_shader, r_verts, v_verts, colors);
-    if (params->near_clip)
+    if (SwSeenFromEye(params))
       SwAddWorldPolygonFromEye(&prims, world, poly, v_verts, colors, anim_counter, params);
     else
       SwAddWorldPolygonInListOrder(&prims, world, poly, r_verts, colors, anim_counter, params);

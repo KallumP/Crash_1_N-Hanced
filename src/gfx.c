@@ -379,9 +379,9 @@ static inline int GfxCalcObjectZoneMatrices(
   return 1;
 }
 
-/* an object no deeper than this in front of the camera isn't drawn: seen from a player's eyes, things are nearer */
+/* seen from a player's eyes, things are nearer than the game's own camera has them */
 static int32_t GfxNearestObjectDepth() {
-  if (params.near_clip) { return params.near_clip; }
+  if (SwSeenFromEye(&params)) { return params.near_clip; }
   return screen_proj;
 }
 
