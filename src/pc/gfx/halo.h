@@ -51,4 +51,29 @@ static inline void HaloTriangles(const vec *middle, int32_t radius, rgb8 color, 
   }
 }
 
+#define HALO_PULSE_FRAMES    60 /* game frames from dimmest to full and back: 2 seconds */
+#define HALO_DIMMEST_PERCENT 50 /* of its colour */
+
+/* how much of its colour a halo has frame game frames on: up from its dimmest to all of it, and back down */
+static inline uint32_t HaloPulsePercent(uint32_t frame) {
+  uint32_t into_pulse, from_dimmest;
+
+  into_pulse = frame % HALO_PULSE_FRAMES;
+  from_dimmest = into_pulse;
+  if (into_pulse > HALO_PULSE_FRAMES / 2) { from_dimmest = HALO_PULSE_FRAMES - into_pulse; }
+  return HALO_DIMMEST_PERCENT
+    + (100 - HALO_DIMMEST_PERCENT) * from_dimmest / (HALO_PULSE_FRAMES / 2);
+}
+
+static inline rgb8 HaloPulsedColor(rgb8 color, uint32_t frame) {
+  uint32_t percent;
+  rgb8 pulsed;
+
+  percent = HaloPulsePercent(frame);
+  pulsed.r = color.r * percent / 100;
+  pulsed.g = color.g * percent / 100;
+  pulsed.b = color.b * percent / 100;
+  return pulsed;
+}
+
 #endif /* _PC_GFX_HALO_H_ */
