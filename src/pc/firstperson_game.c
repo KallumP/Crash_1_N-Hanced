@@ -115,7 +115,7 @@ static int PlayerSpins(void) {
   gool_anim *anim;
   entry *shown;
 
-  anim = (gool_anim*)crash->anim_seq;
+  anim = crash->anim_seq;
   if (!anim || anim->type != GOOL_ANIM_TYPE_VTX) { return 0; }
   shown = NSLookup(&anim->v.eid);
   if (ISERRORCODE(shown)) { return 0; }
