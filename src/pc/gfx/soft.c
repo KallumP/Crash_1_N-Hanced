@@ -888,21 +888,19 @@ static void SwAddWorldFanPrim(sw_world_prims *prims, near_clip_vertex *fan, vec 
 }
 
 /*
- * a world polygon seen from a player's eyes (see nearclip.h): the part of
- * it past the near plane, projected as it is, with its depth and at its own
- * place in the ot, as a sort list's order is the game's own camera's. a
- * backdrop has no depth, so it goes behind everything
+ * the part of a world polygon past the near plane (nearclip.h): its corners
+ * as they're kept, and where each is seen on screen; returns how many
  */
-static void SwAddWorldPolygonFromEye(sw_world_prims *prims, zone_world *world, wgeo_polygon *poly,
-  vec *v_verts, rgb8 *colors, int anim_counter, sw_transform_struct *params) {
-  near_clip_vertex corners[3], kept[NEAR_CLIP_VERTICES_MAX];
-  vec seen[NEAR_CLIP_VERTICES_MAX];
-  texinfo info;
-  fvec uvs[4] = { 0 };
-  int i, count, texid, flags, is_terrain, z_idx;
+static int SwClipWorldPolygon(
+  vec *v_verts,
+  rgb8 *colors,
+  fvec *uvs,
+  sw_transform_struct *params,
+  near_clip_vertex *kept,
+  vec *seen) {
+  near_clip_vertex corners[3];
+  int i, count;
 
-  if (SwWhollyNearer(v_verts, params->near_clip)) { return; }
-  texid = SwWorldPolygonTexture(world, poly, anim_counter, &info, &uvs);
   for (i=0;i<3;i++) {
     corners[i].pos = v_verts[i];
     corners[i].color = colors[i];
@@ -911,11 +909,38 @@ static void SwAddWorldPolygonFromEye(sw_world_prims *prims, zone_world *world, w
   count = NearClipTriangle(corners, params->near_clip, kept);
   for (i=0;i<count;i++)
     seen[i] = NearClipProject(&kept[i].pos, params->screen_proj, &params->screen);
-  is_terrain = !world->header->is_backdrop;
-  if (is_terrain && WorldPolygonCulled(seen, prims->custom_level, poly->two_sided)) { return; }
+  return count;
+}
+
+#define SW_OT_BACK 0 /* the ot index behind everything */
+
+/*
+ * a world polygon seen from a player's eyes: the part of it past the near
+ * plane, with its depth and at its own place in the ot, as a sort list's
+ * order is the game's own camera's. a backdrop has no depth, so it goes
+ * behind everything
+ */
+static void SwAddWorldPolygonFromEye(
+  sw_world_prims *prims,
+  zone_world *world,
+  wgeo_polygon *poly,
+  vec *v_verts,
+  rgb8 *colors,
+  int anim_counter,
+  sw_transform_struct *params) {
+  near_clip_vertex kept[NEAR_CLIP_VERTICES_MAX];
+  vec seen[NEAR_CLIP_VERTICES_MAX];
+  texinfo info;
+  fvec uvs[4] = { 0 };
+  int i, count, texid, flags, z_idx;
+
+  if (SwWhollyNearer(v_verts, params->near_clip)) { return; }
+  texid = SwWorldPolygonTexture(world, poly, anim_counter, &info, &uvs);
+  count = SwClipWorldPolygon(v_verts, colors, uvs, params, kept, seen);
   flags = info.semi_trans;
-  z_idx = 0;
-  if (is_terrain) {
+  z_idx = SW_OT_BACK;
+  if (!world->header->is_backdrop) {
+    if (WorldPolygonCulled(seen, prims->custom_level, poly->two_sided)) { return; }
     terrain_reach = ReachWithPolygon(terrain_reach, seen);
     flags |= GL_PRIM_LEVEL;
     z_idx = SwWorldOtIndex(prims, v_verts);
