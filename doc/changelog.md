@@ -42,7 +42,7 @@
 ### Added
 
 - the launcher lets you sign in to download shared levels, when a download asks you to
-- first person: a setting to play levels through Crash's eyes, looking around with the mouse or the right stick
+- first person: a setting to play levels through Crash's eyes, looking around with the mouse or the right stick; wumpa fruit glow, so they're easy to spot
 
 ### Fixed
 
