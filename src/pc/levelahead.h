@@ -112,10 +112,12 @@ static inline int LevelAheadWorldSteps(lid_t lid) {
   return 1;
 }
 
-/* how many zones away from the current one objects are made: the game itself makes the next ones' */
+#define LEVEL_AHEAD_GAMES_OWN_STEPS 1 /* the game itself makes the objects of the zones next to the current one */
+
+/* how many zones away from the current one objects are made */
 static inline int LevelAheadObjectSteps(int first_person_applies, lid_t lid) {
   if (first_person_applies && LevelAheadIsBoulderLevel(lid)) { return 3; }
-  return 1;
+  return LEVEL_AHEAD_GAMES_OWN_STEPS;
 }
 
 /* in the game (levelahead_game.c): once the eye's own zone's worlds are drawn */

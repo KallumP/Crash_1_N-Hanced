@@ -169,15 +169,13 @@ void LevelAheadEndObjects(void) {
   made_for.count = 0;
 }
 
-#define NEXT_ZONES 1 /* steps to the zones whose objects the game makes itself */
-
 void LevelAheadMakeObjects(void) {
   static level_ahead_list near, reach, far;
   int i, steps;
 
   if (!cur_zone) { return; }
   steps = LevelAheadObjectSteps(FirstPersonGameApplies(), ns.ldat->lid);
-  ListZonesWithin(cur_zone, NEXT_ZONES, &near);
+  ListZonesWithin(cur_zone, LEVEL_AHEAD_GAMES_OWN_STEPS, &near);
   ListZonesWithin(cur_zone, steps, &reach);
   far.count = 0;
   LevelAheadAddNew(&far, near.names, near.count, reach.names, reach.count);

@@ -79,11 +79,11 @@ UTEST(levelahead, in_first_person_on_boulders_objects_three_zones_away_are_made)
 
 
 UTEST(levelahead, on_another_level_only_the_next_zones_objects_are_made) {
-  ASSERT_EQ(1, LevelAheadObjectSteps(FIRST_PERSON_APPLIES, LID_JUNGLEROLLERS));
+  ASSERT_EQ(LEVEL_AHEAD_GAMES_OWN_STEPS, LevelAheadObjectSteps(FIRST_PERSON_APPLIES, LID_JUNGLEROLLERS));
 }
 
 UTEST(levelahead, out_of_first_person_only_the_next_zones_objects_are_made) {
-  ASSERT_EQ(1, LevelAheadObjectSteps(FIRST_PERSON_DOESNT_APPLY, LID_BOULDERS));
+  ASSERT_EQ(LEVEL_AHEAD_GAMES_OWN_STEPS, LevelAheadObjectSteps(FIRST_PERSON_DOESNT_APPLY, LID_BOULDERS));
 }
 
 #define CHAIN_FIRST 1
