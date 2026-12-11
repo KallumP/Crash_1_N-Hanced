@@ -200,7 +200,6 @@ void FirstPersonGameDrawBackOf(svtx_frame *frame, void *ot, gool_object *obj) {
   obj->rot = rot;
 }
 
-
 #define WUMPA_FRUIT_SPRITE 0 /* which of the wumpa code's sprites the fruit is */
 
 static int Glows(gool_object *obj) {
