@@ -75,6 +75,12 @@ extern int FirstPersonHidesPlayer(int through_eye, int player_idx, int model_has
  */
 #define FIRST_PERSON_CRATE_TYPE 0x22 /* the gool type of every kind of crate */
 extern int FirstPersonDrawsBackOf(int through_eye, int gool_type);
+/*
+ * the boulder levels' pillars have only the side their own camera, looking
+ * back at the player, sees: through the eye, looking ahead, it's the other
+ */
+#define FIRST_PERSON_PILLAR_CODE "PoPlC"
+extern int FirstPersonDrawsBackOfPillar(int through_eye, lid_t lid, const char *code);
 extern ang FirstPersonTurnedRound(const ang *rot);
 extern int32_t FirstPersonControlYaw(
   int through_eye,
@@ -116,6 +122,7 @@ extern void FirstPersonGameUpdate(void);
 extern void FirstPersonGameLookAround(void);
 extern void FirstPersonGameGiveCameraBack(void);
 extern const cam_state *FirstPersonGameOwnCamera(void);
+extern int FirstPersonGameApplies(void);
 extern int FirstPersonGameSeesThroughEye(void);
 extern int FirstPersonGameHidesPlayer(gool_object *obj);
 extern int FirstPersonGameDrawsOnlyMount(gool_object *obj);

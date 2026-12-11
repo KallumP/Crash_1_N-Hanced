@@ -986,3 +986,21 @@ void GfxAnimMapPaths(uint32_t flags_a, uint32_t flags_b) {
   }
 }
 
+/* with the effect the current zone has; split out of CoreLoop (pc) */
+void GfxTransformCurZoneWorlds(void *ot) {
+  zone_header *header;
+
+  header = (zone_header*)cur_zone->items[0];
+  if (header->flags & ZONE_FLAG_DARK2)
+    GfxTransformWorldsDark2(ot);
+  else if ((header->flags & ZONE_FLAG_FOG_LIGHTNING) == ZONE_FLAG_FOG_LIGHTNING)
+    GfxTransformWorldsDark(ot);
+  else if (header->flags & ZONE_FLAG_FOG)
+    GfxTransformWorldsFog(ot);
+  else if (header->flags & ZONE_FLAG_RIPPLE)
+    GfxTransformWorldsRipple(ot);
+  else if (header->flags & ZONE_FLAG_LIGHTNING)
+    GfxTransformWorldsLightning(ot);
+  else
+    GfxTransformWorlds(ot);
+}

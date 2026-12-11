@@ -39,7 +39,7 @@ static struct {
   uint32_t screen_proj;
 } games_own;
 
-static int FirstPersonGameApplies(void) {
+static int AppliesThisFrame(void) {
   first_person_scene scene;
 
   if (!crash || !cur_path) { return 0; }
@@ -126,7 +126,7 @@ void FirstPersonGameUpdate(void) {
   int applied;
 
   applied = applies;
-  applies = FirstPersonGameApplies();
+  applies = AppliesThisFrame();
   CaptureMouse(PlayerTurnsLook());
   if (!applies) { return; }
   LookAsReplayed();
@@ -151,6 +151,11 @@ const cam_state *FirstPersonGameOwnCamera(void) {
   return &cam;
 }
 
+/* this game frame, whether or not the eye is the camera just now */
+int FirstPersonGameApplies(void) {
+  return applies;
+}
+
 int FirstPersonGameSeesThroughEye(void) {
   return eye_is_camera;
 }
@@ -171,11 +176,18 @@ int FirstPersonGameDrawsOnlyMount(gool_object *obj) {
   return FirstPersonEyeIsIn(eye_is_camera, CoopPlayerIndex(obj)) && PlayersModelHasHog();
 }
 
+static int DrawsBackOfPillar(gool_object *obj) {
+  const char *code;
+
+  code = NSEIDToString(obj->global->eid);
+  return FirstPersonDrawsBackOfPillar(eye_is_camera, ns.ldat->lid, code);
+}
+
 static int DrawsBackOf(gool_object *obj) {
   gool_header *header;
 
   header = (gool_header*)obj->global->items[0];
-  return FirstPersonDrawsBackOf(eye_is_camera, header->type);
+  return FirstPersonDrawsBackOf(eye_is_camera, header->type) || DrawsBackOfPillar(obj);
 }
 
 void FirstPersonGameDrawBackOf(svtx_frame *frame, void *ot, gool_object *obj) {

@@ -4,6 +4,7 @@
 #include <string.h>
 #include "firstperson.h"
 #include "coop.h"
+#include "levelahead.h"
 
 /* a path the camera moves itself along (a cutscene's 1 and 3, the map's 7 and 8) shows what the game wants seen */
 static int CameraMovesItself(int cam_mode) {
@@ -100,6 +101,11 @@ void FirstPersonStickLook(
 
 int FirstPersonDrawsBackOf(int through_eye, int gool_type) {
   return through_eye && gool_type == FIRST_PERSON_CRATE_TYPE;
+}
+
+int FirstPersonDrawsBackOfPillar(int through_eye, lid_t lid, const char *code) {
+  if (!through_eye || !LevelAheadIsBoulderLevel(lid)) { return 0; }
+  return !strcmp(code, FIRST_PERSON_PILLAR_CODE);
 }
 
 static int IsWumpaFruit(const first_person_sprite *sprite) {

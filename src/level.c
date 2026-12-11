@@ -53,6 +53,7 @@ extern uint32_t screen_proj;
 #include "pc/follow.h"
 #include "pc/rebound.h"
 #include "pc/coop.h"
+#include "pc/levelahead.h"
 extern sw_transform_struct params;
 
 //----- (800253A0) --------------------------------------------------------
@@ -150,8 +151,7 @@ int MdatOnLoad(entry *mdat) {
 void LevelSpawnObjects() {
   entry *neighbor;
   zone_header *header, *n_header;
-  zone_entity *entity;
-  int i, ii, idx;
+  int i;
 
   if (!cur_zone) { return; }
   header = (zone_header*)cur_zone->items[0];
@@ -159,12 +159,22 @@ void LevelSpawnObjects() {
     neighbor = NSLookup(&header->neighbors[i]);
     n_header = (zone_header*)neighbor->items[0];
     if (!(n_header->display_flags & 2)) { continue; }
-    for (ii=0;ii<n_header->entity_count;ii++) {
-      idx = n_header->paths_idx + n_header->path_count + ii;
-      entity = (zone_entity*)neighbor->items[idx];
-      if (entity->group == 3)
-        GoolObjectSpawn(neighbor, ii);
-    }
+    LevelSpawnZoneObjects(neighbor);
+  }
+}
+
+/* split out of LevelSpawnObjects (pc) */
+void LevelSpawnZoneObjects(entry *zone) {
+  zone_header *header;
+  zone_entity *entity;
+  int i, idx;
+
+  header = (zone_header*)zone->items[0];
+  for (i=0;i<header->entity_count;i++) {
+    idx = header->paths_idx + header->path_count + i;
+    entity = (zone_entity*)zone->items[idx];
+    if (entity->group == 3)
+      GoolObjectSpawn(zone, i);
   }
 }
 
@@ -497,6 +507,7 @@ void LevelRestart(level_state *state) {
     return;
   }
   GoolSendToColliders(0, GOOL_EVENT_RESPAWN, 0, 0, 0);
+  LevelAheadEndObjects();
   if (cur_zone) {
     header = (zone_header*)cur_zone->items[0];
     obj_zone = (entry*)-1;
