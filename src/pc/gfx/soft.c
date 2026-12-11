@@ -1003,8 +1003,7 @@ static void SwTransformAndShadeWorlds(
   sw_shader_t pre_shader,
   sw_shader_t post_shader) {
   zone_world *world;
-  poly_id *poly_ids; /* before poly_id, which hides its type */
-  poly_id poly_id;
+  poly_id *poly_ids, id;
   wgeo_polygon *poly;
   vec r_verts[3], v_verts[3];
   rgb8 colors[3];
@@ -1018,10 +1017,10 @@ static void SwTransformAndShadeWorlds(
   prims.min_z_idx = 0x7FF;
   prims.custom_level = ns.ldat && ns.ldat->lid == LID_TEST;
   for (i=poly_count-1;i>=0;i--) {
-    poly_id = poly_ids[i];
-    world = &params->worlds[poly_id.world_idx];
-    poly = &world->polygons[poly_id.poly_idx];
-    SwTransformWorldPolygon(poly_id, world, params,
+    id = poly_ids[i];
+    world = &params->worlds[id.world_idx];
+    poly = &world->polygons[id.poly_idx];
+    SwTransformWorldPolygon(id, world, params,
       pre_shader, post_shader, r_verts, v_verts, colors);
     if (SwSeenFromEye(params))
       SwAddWorldPolygonFromEye(&prims, world, poly, v_verts, colors, anim_counter, params);
