@@ -619,25 +619,40 @@ static int SwSpritePoint(vec *point, vec *r_point, sw_transform_struct *params) 
 #endif
 }
 
-#define SW_HALO_BLEND 1 /* added over what's behind it */
-
-static void SwAddHaloPrim(void *ot, int z_idx, halo_triangle *triangle, void **prims_tail) {
-  const fvec no_uv = { 0 };
+static void SwAddTriPrim(
+  void *ot,
+  void **prims_tail,
+  int z_idx,
+  vec *verts,
+  rgb8 *colors,
+  fvec *uvs,
+  int texid,
+  int flags) {
   poly3i *prim;
   int i;
 
   prim = (poly3i*)*prims_tail;
   for (i=0;i<3;i++) {
-    prim->verts[i] = triangle->verts[i];
-    prim->colors[i] = Rgb8ToA32(triangle->colors[i]);
-    prim->uvs[i] = no_uv;
+    prim->verts[i] = verts[i];
+    prim->colors[i] = Rgb8ToA32(colors[i]);
+    prim->uvs[i] = uvs[i];
   }
-  prim->texid = -1;
-  prim->flags = SW_HALO_BLEND;
+  prim->texid = texid;
+  prim->flags = flags;
   prim->next = ((poly3i**)ot)[z_idx];
   prim->type = 1; /* kept in next's low bits, so set after it */
   ((poly3i**)ot)[z_idx] = prim;
   *prims_tail += sizeof(poly3i);
+}
+
+#define SW_HALO_BLEND 1 /* added over what's behind it */
+#define SW_UNTEXTURED -1
+
+static void SwAddHaloPrim(void *ot, int z_idx, halo_triangle *triangle, void **prims_tail) {
+  fvec no_uvs[3] = { 0 };
+
+  SwAddTriPrim(ot, prims_tail, z_idx, triangle->verts, triangle->colors, no_uvs,
+    SW_UNTEXTURED, SW_HALO_BLEND);
 }
 
 /*
@@ -847,25 +862,6 @@ static int SwWorldOtIndexInListOrder(sw_world_prims *prims, vec *verts) {
   return prims->min_z_idx;
 }
 
-static void SwAddWorldPrim(sw_world_prims *prims, vec *verts, rgb8 *colors, fvec *uvs,
-  int texid, int flags, int z_idx) {
-  poly3i *prim;
-  int ii;
-
-  prim = (poly3i*)*prims->prims_tail;
-  for (ii=0;ii<3;ii++) {
-    prim->verts[ii] = verts[ii];
-    prim->colors[ii] = Rgb8ToA32(colors[ii]);
-    prim->uvs[ii] = uvs[ii];
-  }
-  prim->texid = texid;
-  prim->flags = flags;
-  prim->next = ((poly3i**)prims->ot)[z_idx];
-  prim->type = 1;
-  ((poly3i**)prims->ot)[z_idx] = prim;
-  *prims->prims_tail += sizeof(poly3i);
-}
-
 static int SwWhollyNearer(vec *verts, int32_t near) {
   return verts[0].z < near && verts[1].z < near && verts[2].z < near;
 }
@@ -884,7 +880,7 @@ static void SwAddWorldFanPrim(sw_world_prims *prims, near_clip_vertex *fan, vec 
     colors[ii] = fan[corners[ii]].color;
     uvs[ii] = fan[corners[ii]].uv;
   }
-  SwAddWorldPrim(prims, verts, colors, uvs, texid, flags, z_idx);
+  SwAddTriPrim(prims->ot, prims->prims_tail, z_idx, verts, colors, uvs, texid, flags);
 }
 
 /*
@@ -984,7 +980,7 @@ static void SwAddWorldPolygonInListOrder(
   sw_transform_struct *params) {
   texinfo info;
   fvec uvs[4]; /* only first 3 are used */
-  int texid, flags, is_backdrop;
+  int texid, flags, is_backdrop, z_idx;
 
 #ifdef CFLAGS_GFX_SW_PERSP
   if (!GpuPolygonFits(r_verts)) { return; } /* as the gpu */
@@ -999,8 +995,8 @@ static void SwAddWorldPolygonInListOrder(
   if (!is_backdrop
     && GLLevelTriHasDepth(r_verts[0].z, r_verts[1].z, r_verts[2].z, params->screen_proj))
     flags |= GL_PRIM_LEVEL; /* can write depth (custom levels) */
-  SwAddWorldPrim(prims, r_verts, colors, uvs, texid, flags,
-    SwWorldOtIndexInListOrder(prims, r_verts));
+  z_idx = SwWorldOtIndexInListOrder(prims, r_verts);
+  SwAddTriPrim(prims->ot, prims->prims_tail, z_idx, r_verts, colors, uvs, texid, flags);
 }
 
 static void SwTransformAndShadeWorlds(
