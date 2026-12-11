@@ -83,7 +83,10 @@ static inline int GLModelsHaveDepth(int fix_model_draw_order, int through_eye) {
 }
 
 /* against each other where models have depth, and against the level where it has */
-static inline int GLPrimModelDepthTested(int flags, int models_have_depth, int level_has_depth) {
+static inline int GLPrimModelDepthTested(
+  int flags,
+  int models_have_depth,
+  int level_has_depth) {
   return GLPrimDepthTested(flags) && (models_have_depth || level_has_depth);
 }
 

@@ -97,8 +97,13 @@ static void FoldAway(
   }
 }
 
-int RideRiderFrame(const svtx_frame *ridden, const svtx_frame *first,
-  const tgeo_polygon *polys, uint32_t poly_count, uint32_t seat_share, svtx_frame *rider) {
+int RideRiderFrame(
+  const svtx_frame *ridden,
+  const svtx_frame *first,
+  const tgeo_polygon *polys,
+  uint32_t poly_count,
+  uint32_t seat_share,
+  svtx_frame *rider) {
   int lowest;
 
   if (!CanSplitRiderFromHog(ridden, first, poly_count)) { return 0; }
@@ -109,8 +114,12 @@ int RideRiderFrame(const svtx_frame *ridden, const svtx_frame *first,
   return 1;
 }
 
-int RideHogFrame(const svtx_frame *ridden, const svtx_frame *first,
-  const tgeo_polygon *polys, uint32_t poly_count, svtx_frame *hog_alone) {
+int RideHogFrame(
+  const svtx_frame *ridden,
+  const svtx_frame *first,
+  const tgeo_polygon *polys,
+  uint32_t poly_count,
+  svtx_frame *hog_alone) {
   int foot;
 
   if (!CanSplitRiderFromHog(ridden, first, poly_count)) { return 0; }

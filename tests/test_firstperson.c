@@ -208,7 +208,7 @@ UTEST(firstperson, the_other_player_moves_by_the_games_camera) {
   ASSERT_EQ(0x100, FirstPersonControlYaw(1, COOP_PLAYER_TWO, &look, 0x100));
 }
 
-UTEST(firstperson, player_one_moves_by_the_games_camera_when_the_view_isnt_through_his_eyes) {
+UTEST(firstperson, player_one_moves_by_the_games_camera_when_the_view_is_its_own) {
   first_person_look look = { .yaw = 0x300, .pitch = 0 };
 
   ASSERT_EQ(0x100, FirstPersonControlYaw(0, COOP_PLAYER_ONE, &look, 0x100));

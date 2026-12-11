@@ -29,7 +29,9 @@ static inline int32_t NearClipLerp(int32_t a, int32_t b, float t) {
 }
 
 /* where the edge from a to b crosses the near plane */
-static inline near_clip_vertex NearClipCrossing(const near_clip_vertex *a, const near_clip_vertex *b,
+static inline near_clip_vertex NearClipCrossing(
+  const near_clip_vertex *a,
+  const near_clip_vertex *b,
   int32_t near) {
   near_clip_vertex crossing;
   float t;
@@ -50,7 +52,10 @@ static inline near_clip_vertex NearClipCrossing(const near_clip_vertex *a, const
  * into out (room for NEAR_CLIP_VERTICES_MAX). returns how many: 0 with
  * none of it left, else 3 or 4, a fan from the first
  */
-static inline int NearClipTriangle(const near_clip_vertex *in, int32_t near, near_clip_vertex *out) {
+static inline int NearClipTriangle(
+  const near_clip_vertex *in,
+  int32_t near,
+  near_clip_vertex *out) {
   const near_clip_vertex *corner, *next;
   int i, count;
 

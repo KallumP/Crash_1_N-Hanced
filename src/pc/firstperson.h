@@ -13,8 +13,10 @@
  * player one's eyes. the game keeps its own camera for everything else: which
  * part of the level is loaded and drawn, and what its objects do
  */
-#define FIRST_PERSON_EYE_HEIGHT 0x34800 /* above his feet: 2.1 boxes, just over his head fur */
-#define FIRST_PERSON_PITCH_MAX  0x380   /* how far up or down he looks: 79 degrees, short of straight up */
+/* above his feet: 2.1 boxes, just over his head fur */
+#define FIRST_PERSON_EYE_HEIGHT 0x34800
+/* how far up or down he looks: 79 degrees, short of straight up */
+#define FIRST_PERSON_PITCH_MAX  0x380
 
 /* which way the eye looks, in 12 bit angles as a camera's rot: yaw its x, pitch its y (up is positive) */
 typedef struct {
@@ -50,11 +52,17 @@ typedef struct {
 extern int FirstPersonApplies(const first_person_scene *scene);
 extern vec FirstPersonEye(const vec *player_trans);
 extern first_person_look FirstPersonLookAsCamera(const ang *camera_rot);
-extern void FirstPersonTurn(first_person_look *look, int32_t yaw_turn, int32_t pitch_turn);
+extern void FirstPersonTurn(
+  first_person_look *look,
+  int32_t yaw_turn,
+  int32_t pitch_turn);
 extern ang FirstPersonViewRot(const first_person_look *look);
 extern void FirstPersonMouseLook(first_person_look *look, first_person_mouse *mouse,
   int32_t moved_x, int32_t moved_y, uint32_t sensitivity);
-extern void FirstPersonStickLook(first_person_look *look, int32_t stick_x, int32_t stick_y,
+extern void FirstPersonStickLook(
+  first_person_look *look,
+  int32_t stick_x,
+  int32_t stick_y,
   uint32_t sensitivity);
 extern int FirstPersonEyeIsIn(int through_eye, int player_idx);
 /* on the hog levels crash and his hog are one model: it's drawn, as his hog alone (ride.h) */
@@ -68,7 +76,10 @@ extern int FirstPersonHidesPlayer(int through_eye, int player_idx, int model_has
 #define FIRST_PERSON_CRATE_TYPE 0x22 /* the gool type of every kind of crate */
 extern int FirstPersonDrawsBackOf(int through_eye, int gool_type);
 extern ang FirstPersonTurnedRound(const ang *rot);
-extern int32_t FirstPersonControlYaw(int through_eye, int player_idx, const first_person_look *look,
+extern int32_t FirstPersonControlYaw(
+  int through_eye,
+  int player_idx,
+  const first_person_look *look,
   int32_t camera_yaw);
 
 /*

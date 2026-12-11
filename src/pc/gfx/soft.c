@@ -642,7 +642,11 @@ static void SwAddTriPrim(
 #define SW_HALO_BLEND 1 /* added over what's behind it */
 #define SW_UNTEXTURED -1
 
-static void SwAddHaloPrim(void *ot, int z_idx, halo_triangle *triangle, void **prims_tail) {
+static void SwAddHaloPrim(
+  void *ot,
+  int z_idx,
+  halo_triangle *triangle,
+  void **prims_tail) {
   fvec no_uvs[3] = { 0 };
 
   SwAddTriPrim(ot, prims_tail, z_idx, triangle->verts, triangle->colors, no_uvs,
@@ -861,8 +865,14 @@ static int SwWhollyNearer(vec *verts, int32_t near) {
 }
 
 /* the triangle of a fan's first corner and its ones at i and after */
-static void SwAddWorldFanPrim(sw_world_prims *prims, near_clip_vertex *fan, vec *seen, int i,
-  int texid, int flags, int z_idx) {
+static void SwAddWorldFanPrim(
+  sw_world_prims *prims,
+  near_clip_vertex *fan,
+  vec *seen,
+  int i,
+  int texid,
+  int flags,
+  int z_idx) {
   const int corners[3] = { 0, i, i+1 };
   vec verts[3];
   rgb8 colors[3];
@@ -1022,10 +1032,14 @@ static void SwTransformAndShadeWorlds(
     poly = &world->polygons[id.poly_idx];
     SwTransformWorldPolygon(id, world, params,
       pre_shader, post_shader, r_verts, v_verts, colors);
-    if (SwSeenFromEye(params))
-      SwAddWorldPolygonFromEye(&prims, world, poly, v_verts, colors, anim_counter, params);
-    else
-      SwAddWorldPolygonInListOrder(&prims, world, poly, r_verts, colors, anim_counter, params);
+    if (SwSeenFromEye(params)) {
+      SwAddWorldPolygonFromEye(
+        &prims, world, poly, v_verts, colors, anim_counter, params);
+    }
+    else {
+      SwAddWorldPolygonInListOrder(
+        &prims, world, poly, r_verts, colors, anim_counter, params);
+    }
   }
 }
 

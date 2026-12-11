@@ -167,15 +167,21 @@ int RideDraw(entry *svtx, int frame_idx, void *ot, gool_object *obj) {
   return 1;
 }
 
-static void DrawHogAlone(entry *svtx, svtx_frame *frame, entry *tgeo, void *ot, gool_object *obj) {
-  svtx_frame *hog_alone;
+static void DrawHogAlone(
+  entry *svtx,
+  svtx_frame *frame,
+  entry *tgeo,
+  void *ot,
+  gool_object *obj) {
+  svtx_frame *hog_alone, *first;
   tgeo_header *header;
   tgeo_polygon *polys;
 
   hog_alone = (svtx_frame*)mount_words;
+  first = (svtx_frame*)svtx->items[0];
   header = (tgeo_header*)tgeo->items[0];
   polys = (tgeo_polygon*)tgeo->items[1];
-  if (RideHogFrame(frame, (svtx_frame*)svtx->items[0], polys, header->poly_count, hog_alone))
+  if (RideHogFrame(frame, first, polys, header->poly_count, hog_alone))
     GfxTransformSvtx(hog_alone, ot, obj);
 }
 

@@ -10,10 +10,14 @@
  * so all of them are drawn instead, hidden by depth and not by their order
  */
 #define EVERY_POLYGON_WORLDS_MAX 8
-#define EVERY_POLYGON_IDS_MAX (EVERY_POLYGON_WORLDS_MAX * 4096) /* a poly_id's poly_idx is 12 bits */
+/* a poly_id's poly_idx is 12 bits */
+#define EVERY_POLYGON_IDS_MAX (EVERY_POLYGON_WORLDS_MAX * 4096)
 
 /* the ids of each world's polygons into ids (room for EVERY_POLYGON_IDS_MAX); returns how many */
-static inline int EveryPolygonIds(const uint32_t *poly_counts, int world_count, poly_id *ids) {
+static inline int EveryPolygonIds(
+  const uint32_t *poly_counts,
+  int world_count,
+  poly_id *ids) {
   uint32_t poly_idx;
   int world_idx, count;
 

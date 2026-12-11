@@ -35,7 +35,11 @@ static inline vec HaloRimCorner(const vec *middle, int32_t radius, int idx) {
   return corner;
 }
 
-static inline void HaloTriangles(const vec *middle, int32_t radius, rgb8 color, halo_triangle *triangles) {
+static inline void HaloTriangles(
+  const vec *middle,
+  int32_t radius,
+  rgb8 color,
+  halo_triangle *triangles) {
   const rgb8 black = { 0 };
   halo_triangle *triangle;
   int i;
@@ -60,7 +64,9 @@ static inline uint32_t HaloPulsePercent(uint32_t frame) {
 
   into_pulse = frame % HALO_PULSE_FRAMES;
   from_dimmest = into_pulse;
-  if (into_pulse > HALO_PULSE_FRAMES / 2) { from_dimmest = HALO_PULSE_FRAMES - into_pulse; }
+  if (into_pulse > HALO_PULSE_FRAMES / 2) {
+    from_dimmest = HALO_PULSE_FRAMES - into_pulse;
+  }
   return HALO_DIMMEST_PERCENT
     + (100 - HALO_DIMMEST_PERCENT) * from_dimmest / (HALO_PULSE_FRAMES / 2);
 }

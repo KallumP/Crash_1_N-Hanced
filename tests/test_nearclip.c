@@ -69,7 +69,7 @@ UTEST(nearclip, a_corner_on_the_near_plane_has_the_colour_part_way_along_its_edg
   ASSERT_EQ(150, out[1].color.r);
 }
 
-UTEST(nearclip, a_corner_on_the_near_plane_has_the_texture_place_part_way_along_its_edge) {
+UTEST(nearclip, a_corner_on_the_near_plane_has_its_edges_texture_place_there) {
   near_clip_vertex in[3] = { Corner(0, 0, 200), Corner(100, 0, 0), Corner(0, 100, 0) };
   near_clip_vertex out[NEAR_CLIP_VERTICES_MAX];
 

@@ -160,7 +160,10 @@ static int PlayersModelHasHog(void) {
 }
 
 int FirstPersonGameHidesPlayer(gool_object *obj) {
-  return FirstPersonHidesPlayer(eye_is_camera, CoopPlayerIndex(obj), PlayersModelHasHog());
+  int player_idx;
+
+  player_idx = CoopPlayerIndex(obj);
+  return FirstPersonHidesPlayer(eye_is_camera, player_idx, PlayersModelHasHog());
 }
 
 int FirstPersonGameDrawsOnlyMount(gool_object *obj) {

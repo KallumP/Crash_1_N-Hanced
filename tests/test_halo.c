@@ -42,15 +42,23 @@ UTEST(halo, the_middle_is_the_halos_colour) {
   }
 }
 
+static int OffTheRim(const vec *corner) {
+  return abs(SquaredDistanceFromMiddle(corner) - RADIUS*RADIUS);
+}
+
 UTEST(halo, the_rim_is_the_radius_from_the_middle) {
   halo_triangle triangles[HALO_TRIANGLES];
   int i;
 
   Halo(triangles);
   for (i=0;i<HALO_TRIANGLES;i++) {
-    ASSERT_LE(abs(SquaredDistanceFromMiddle(&triangles[i].verts[1]) - RADIUS*RADIUS), 2*RADIUS);
-    ASSERT_LE(abs(SquaredDistanceFromMiddle(&triangles[i].verts[2]) - RADIUS*RADIUS), 2*RADIUS);
+    ASSERT_LE(OffTheRim(&triangles[i].verts[1]), 2*RADIUS);
+    ASSERT_LE(OffTheRim(&triangles[i].verts[2]), 2*RADIUS);
   }
+}
+
+static int Brightness(rgb8 color) {
+  return color.r + color.g + color.b;
 }
 
 UTEST(halo, the_rim_is_black_so_it_adds_nothing) {
@@ -59,8 +67,8 @@ UTEST(halo, the_rim_is_black_so_it_adds_nothing) {
 
   Halo(triangles);
   for (i=0;i<HALO_TRIANGLES;i++) {
-    ASSERT_EQ(0, triangles[i].colors[1].r + triangles[i].colors[1].g + triangles[i].colors[1].b);
-    ASSERT_EQ(0, triangles[i].colors[2].r + triangles[i].colors[2].g + triangles[i].colors[2].b);
+    ASSERT_EQ(0, Brightness(triangles[i].colors[1]));
+    ASSERT_EQ(0, Brightness(triangles[i].colors[2]));
   }
 }
 
@@ -111,5 +119,9 @@ UTEST(halo, a_pulse_dims_again_after_full) {
 }
 
 UTEST(halo, the_pulse_comes_round_again) {
-  ASSERT_EQ(HaloPulsedColor(ORANGE, 7).b, HaloPulsedColor(ORANGE, 7 + HALO_PULSE_FRAMES).b);
+  rgb8 now, a_pulse_on;
+
+  now = HaloPulsedColor(ORANGE, 7);
+  a_pulse_on = HaloPulsedColor(ORANGE, 7 + HALO_PULSE_FRAMES);
+  ASSERT_EQ(now.b, a_pulse_on.b);
 }

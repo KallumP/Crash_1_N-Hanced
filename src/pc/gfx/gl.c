@@ -495,7 +495,8 @@ typedef struct {
   int lines;    /* polygon mode: lines (1), filled (0), or not set yet (-1) */
   int blend;    /* GLPrimBlendMode */
   int texid;    /* bound texture, or -1 for untextured */
-  int depth_write; /* tris write their depth as they're drawn, where a texel isn't see through */
+  /* tris write their depth as they're drawn, where a texel isn't see through */
+  int depth_write;
 } gl_tri_state;
 
 static void GLSetPolygonMode(gl_tri_state *state, int lines) {

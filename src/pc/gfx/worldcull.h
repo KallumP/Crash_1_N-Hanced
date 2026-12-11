@@ -19,10 +19,13 @@ static inline int64_t WorldCullCross(const vec *a, const vec *b) {
 }
 
 static inline int WorldPolygonCulled(vec *v, int custom_level, int two_sided) {
-  int64_t ndot; /* seen from a player's eyes (nearclip.h) corners are far off the screen: past 32 bits */
+  /* seen from a player's eyes (nearclip.h) corners are far off the screen: past 32 bits */
+  int64_t ndot;
 
   if (!custom_level || two_sided) { return 0; }
-  ndot = WorldCullCross(&v[0], &v[1]) + WorldCullCross(&v[1], &v[2]) + WorldCullCross(&v[2], &v[0]);
+  ndot = WorldCullCross(&v[0], &v[1])
+    + WorldCullCross(&v[1], &v[2])
+    + WorldCullCross(&v[2], &v[0]);
   return ndot >= 0;
 }
 

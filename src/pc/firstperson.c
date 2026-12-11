@@ -32,8 +32,11 @@ first_person_look FirstPersonLookAsCamera(const ang *camera_rot) {
 }
 
 void FirstPersonTurn(first_person_look *look, int32_t yaw_turn, int32_t pitch_turn) {
+  int32_t pitch;
+
+  pitch = look->pitch + pitch_turn;
   look->yaw = angle12(look->yaw + yaw_turn);
-  look->pitch = limit(look->pitch + pitch_turn, -FIRST_PERSON_PITCH_MAX, FIRST_PERSON_PITCH_MAX);
+  look->pitch = limit(pitch, -FIRST_PERSON_PITCH_MAX, FIRST_PERSON_PITCH_MAX);
 }
 
 ang FirstPersonViewRot(const first_person_look *look) {
@@ -73,18 +76,26 @@ static int32_t StickPushed(int32_t axis) {
 
 /* a game frame's turn, to the nearest angle unit */
 static int32_t StickTurn(int32_t axis, uint32_t sensitivity) {
-  int64_t turn, full;
+  int64_t turn, full, furthest;
 
+  furthest = FIRST_PERSON_STICK_FULL - FIRST_PERSON_STICK_REST;
   turn = (int64_t)StickPushed(axis) * (int32_t)sensitivity * FIRST_PERSON_STICK_TURN;
-  full = (int64_t)(FIRST_PERSON_STICK_FULL - FIRST_PERSON_STICK_REST) * FIRST_PERSON_STICK_SENSITIVITY;
+  full = furthest * FIRST_PERSON_STICK_SENSITIVITY;
   if (turn < 0) { return (int32_t)((turn - full / 2) / full); }
   return (int32_t)((turn + full / 2) / full);
 }
 
 /* a stick's x runs left to right and its y up to down, as the mouse's */
-void FirstPersonStickLook(first_person_look *look, int32_t stick_x, int32_t stick_y,
+void FirstPersonStickLook(
+  first_person_look *look,
+  int32_t stick_x,
+  int32_t stick_y,
   uint32_t sensitivity) {
-  FirstPersonTurn(look, -StickTurn(stick_x, sensitivity), -StickTurn(stick_y, sensitivity));
+  int32_t right, down;
+
+  right = StickTurn(stick_x, sensitivity);
+  down = StickTurn(stick_y, sensitivity);
+  FirstPersonTurn(look, -right, -down);
 }
 
 int FirstPersonDrawsBackOf(int through_eye, int gool_type) {
@@ -113,7 +124,10 @@ int FirstPersonHidesPlayer(int through_eye, int player_idx, int model_has_hog) {
 }
 
 /* the yaw his pad's directions are from: up is the way he looks, where it was the way the game's camera does */
-int32_t FirstPersonControlYaw(int through_eye, int player_idx, const first_person_look *look,
+int32_t FirstPersonControlYaw(
+  int through_eye,
+  int player_idx,
+  const first_person_look *look,
   int32_t camera_yaw) {
   if (FirstPersonEyeIsIn(through_eye, player_idx)) { return look->yaw; }
   return camera_yaw;
