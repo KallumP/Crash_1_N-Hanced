@@ -42,7 +42,7 @@ static int TexturesInMemory(nsd_pte *world) {
 }
 
 /* the names of a zone's worlds that can be drawn as they are; returns how many */
-static int WorldsInMemory(zone_header *header, eid_t *worlds) {
+static int ListWorldsInMemory(zone_header *header, eid_t *worlds) {
   nsd_pte *world;
   uint32_t i;
   int count;
@@ -66,7 +66,7 @@ static entry *EntryNamedInMemory(eid_t name) {
 }
 
 /* the names of a zone's neighbours that are in memory; returns how many */
-static int NeighborsInMemory(zone_header *header, eid_t *names) {
+static int ListNeighborsInMemory(zone_header *header, eid_t *names) {
   nsd_pte *neighbor;
   uint32_t i;
   int count;
@@ -79,16 +79,16 @@ static int NeighborsInMemory(zone_header *header, eid_t *names) {
   return count;
 }
 
-static int NeighborsInMemoryOf(eid_t name, eid_t *names) {
+static int ListNeighborsInMemoryOf(eid_t name, eid_t *names) {
   entry *zone;
 
   zone = EntryNamedInMemory(name);
-  return NeighborsInMemory((zone_header*)zone->items[0], names);
+  return ListNeighborsInMemory((zone_header*)zone->items[0], names);
 }
 
 /* only those in memory */
 static void ListZonesWithin(entry *zone, int steps, level_ahead_list *zones) {
-  LevelAheadListWithin(zones, zone->eid, steps, NeighborsInMemoryOf);
+  LevelAheadListWithin(zones, zone->eid, steps, ListNeighborsInMemoryOf);
 }
 
 static void ListWorldsAhead(entry *own_zone, level_ahead_list *ahead) {
@@ -98,11 +98,11 @@ static void ListWorldsAhead(entry *own_zone, level_ahead_list *ahead) {
   int i, own_count, their_count;
 
   ahead->count = 0;
-  own_count = WorldsInMemory((zone_header*)own_zone->items[0], own_worlds);
+  own_count = ListWorldsInMemory((zone_header*)own_zone->items[0], own_worlds);
   ListZonesWithin(own_zone, LevelAheadWorldSteps(ns.ldat->lid), &zones);
   for (i=0;i<zones.count;i++) {
     zone = EntryNamedInMemory(zones.names[i]);
-    their_count = WorldsInMemory((zone_header*)zone->items[0], theirs);
+    their_count = ListWorldsInMemory((zone_header*)zone->items[0], theirs);
     LevelAheadAddNew(ahead, own_worlds, own_count, theirs, their_count);
   }
 }
