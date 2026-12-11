@@ -19,6 +19,7 @@
 #include "pc/tween.h"
 #include "pc/boxhud.h"
 #include "pc/firstperson.h"
+#include "pc/levelahead.h"
 #include "pc/card_game.h"
 #include "pc/standin.h"
 #include "pc/gfx/gl.h"
@@ -109,14 +110,10 @@ void CoreObjectsCreate() {
   LevelInitMisc(1);
 }
 
-/* draw the current zone's worlds (the terrain), split out of CoreLoop (pc) */
-static void CoreDrawWorlds(void *ot) {
+static void CoreDrawZonesWorlds(void *ot) {
   zone_header *header;
 
   header = (zone_header*)cur_zone->items[0];
-  terrain_reach = REACH_UNKNOWN; /* until the terrain is drawn, below */
-  if (!(cur_display_flags & GOOL_FLAG_DISPLAY_WORLDS) || !header->world_count || wgeom_disabled)
-    return;
   if (header->flags & ZONE_FLAG_DARK2)
     GfxTransformWorldsDark2(ot);
   else if ((header->flags & ZONE_FLAG_FOG_LIGHTNING) == ZONE_FLAG_FOG_LIGHTNING)
@@ -129,6 +126,18 @@ static void CoreDrawWorlds(void *ot) {
     GfxTransformWorldsLightning(ot);
   else
     GfxTransformWorlds(ot);
+}
+
+/* draw the current zone's worlds (the terrain), split out of CoreLoop (pc) */
+static void CoreDrawWorlds(void *ot) {
+  zone_header *header;
+
+  header = (zone_header*)cur_zone->items[0];
+  terrain_reach = REACH_UNKNOWN; /* until the terrain is drawn, below */
+  if (!(cur_display_flags & GOOL_FLAG_DISPLAY_WORLDS) || !header->world_count || wgeom_disabled)
+    return;
+  CoreDrawZonesWorlds(ot);
+  LevelAheadDraw(CoreDrawZonesWorlds, ot);
 }
 
 static void CoreSetCamera(tween_pose *pose) {
