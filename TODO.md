@@ -7,8 +7,6 @@
 # Editor
 - pillars rotating doesnt show 3 pillars or less properly in editor
 - new map option in the level editor?
-- level section in editor right panel needs to just show title
-- 3d model section should be for turn and scale
 - custom background optionn
 - jaws of darkness horizontal spike trap obstacle
 - allow spacees in the level name folder
