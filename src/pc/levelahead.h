@@ -10,37 +10,38 @@
  * looking another way, the level stops where those do. so the worlds of the
  * zones next to the eye's are drawn too
  */
-#define LEVEL_AHEAD_WORLDS_MAX  64 /* 8 neighbouring zones of 8 worlds */
+#define LEVEL_AHEAD_NAMES_MAX   64 /* 8 neighbouring zones of 8 worlds, or of 8 neighbours */
 #define LEVEL_AHEAD_PASS_WORLDS 8  /* a polygon's id has 3 bits for its world */
 
+/* the names of worlds, or of zones */
 typedef struct {
-  eid_t worlds[LEVEL_AHEAD_WORLDS_MAX];
+  eid_t names[LEVEL_AHEAD_NAMES_MAX];
   int count;
-} level_ahead_worlds;
+} level_ahead_list;
 
-static inline int LevelAheadHasWorld(const eid_t *worlds, int count, eid_t world) {
+static inline int LevelAheadHasName(const eid_t *names, int count, eid_t name) {
   int i;
 
   for (i=0;i<count;i++) {
-    if (worlds[i] == world) { return 1; }
+    if (names[i] == name) { return 1; }
   }
   return 0;
 }
 
-/* adds a neighbouring zone's worlds that the eye's own zone hasn't got, each once */
-static inline void LevelAheadAddZone(
-  level_ahead_worlds *ahead,
-  const eid_t *own,
-  int own_count,
+/* adds a neighbouring zone's names (theirs) that aren't already known, each once */
+static inline void LevelAheadAddNew(
+  level_ahead_list *ahead,
+  const eid_t *known,
+  int known_count,
   const eid_t *theirs,
   int their_count) {
   int i;
 
   for (i=0;i<their_count;i++) {
-    if (ahead->count == LEVEL_AHEAD_WORLDS_MAX) { return; }
-    if (LevelAheadHasWorld(own, own_count, theirs[i])) { continue; }
-    if (LevelAheadHasWorld(ahead->worlds, ahead->count, theirs[i])) { continue; }
-    ahead->worlds[ahead->count++] = theirs[i];
+    if (ahead->count == LEVEL_AHEAD_NAMES_MAX) { return; }
+    if (LevelAheadHasName(known, known_count, theirs[i])) { continue; }
+    if (LevelAheadHasName(ahead->names, ahead->count, theirs[i])) { continue; }
+    ahead->names[ahead->count++] = theirs[i];
   }
 }
 

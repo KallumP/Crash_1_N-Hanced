@@ -53,7 +53,7 @@ static int WorldsInMemory(zone_header *header, eid_t *worlds) {
   return count;
 }
 
-static void ListWorldsAhead(zone_header *own, level_ahead_worlds *ahead) {
+static void ListWorldsAhead(zone_header *own, level_ahead_list *ahead) {
   eid_t own_worlds[LEVEL_AHEAD_PASS_WORLDS], theirs[LEVEL_AHEAD_PASS_WORLDS];
   entry *neighbor;
   uint32_t i;
@@ -65,7 +65,7 @@ static void ListWorldsAhead(zone_header *own, level_ahead_worlds *ahead) {
     neighbor = NSLookup(&own->neighbors[i]);
     if (ISERRORCODE(neighbor)) { continue; }
     their_count = WorldsInMemory((zone_header*)neighbor->items[0], theirs);
-    LevelAheadAddZone(ahead, own_worlds, own_count, theirs, their_count);
+    LevelAheadAddNew(ahead, own_worlds, own_count, theirs, their_count);
   }
 }
 
@@ -89,7 +89,7 @@ static void DrawPass(
 }
 
 void LevelAheadDraw(void (*draw_zones_worlds)(void *ot), void *ot) {
-  static level_ahead_worlds ahead;
+  static level_ahead_list ahead;
   entry *own_zone;
   zone_header *own;
   int first, count;
@@ -100,7 +100,7 @@ void LevelAheadDraw(void (*draw_zones_worlds)(void *ot), void *ot) {
   ListWorldsAhead(own, &ahead);
   for (first=0;first<ahead.count;first+=LEVEL_AHEAD_PASS_WORLDS) {
     count = LevelAheadPassSize(ahead.count, first);
-    DrawPass(own, &ahead.worlds[first], count, draw_zones_worlds, ot);
+    DrawPass(own, &ahead.names[first], count, draw_zones_worlds, ot);
   }
   cur_zone = own_zone;
 }
