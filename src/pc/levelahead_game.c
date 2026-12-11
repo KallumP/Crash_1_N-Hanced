@@ -148,7 +148,9 @@ static void EndZoneObjects(eid_t name) {
   if (zone) { GoolZoneObjectsTerminate(zone); }
 }
 
-static void EndObjectsLeftBehind(const level_ahead_list *far, const level_ahead_list *near) {
+static void EndObjectsLeftBehind(
+  const level_ahead_list *far,
+  const level_ahead_list *near) {
   level_ahead_list left;
   int i;
 

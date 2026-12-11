@@ -277,26 +277,38 @@ UTEST(firstperson, an_object_that_isnt_a_crate_is_drawn_once) {
 }
 
 UTEST(firstperson, a_boulder_dash_pillar_seen_through_the_eye_is_drawn_again_for_its_back) {
-  int drawn = FirstPersonDrawsBackOfPillar(THROUGH_THE_EYE, LID_BOULDERDASH, FIRST_PERSON_PILLAR_CODE);
+  int drawn = FirstPersonDrawsBackOfPillar(
+    THROUGH_THE_EYE,
+    LID_BOULDERDASH,
+    FIRST_PERSON_PILLAR_CODE);
 
   ASSERT_TRUE(drawn);
 }
 
 
 UTEST(firstperson, a_pillar_seen_by_the_games_camera_is_drawn_once) {
-  int drawn = FirstPersonDrawsBackOfPillar(GAMES_CAMERA, LID_BOULDERDASH, FIRST_PERSON_PILLAR_CODE);
+  int drawn = FirstPersonDrawsBackOfPillar(
+    GAMES_CAMERA,
+    LID_BOULDERDASH,
+    FIRST_PERSON_PILLAR_CODE);
 
   ASSERT_FALSE(drawn);
 }
 
 UTEST(firstperson, a_pillar_on_another_level_is_drawn_once) {
-  int drawn = FirstPersonDrawsBackOfPillar(THROUGH_THE_EYE, LID_TEMPLERUINS, FIRST_PERSON_PILLAR_CODE);
+  int drawn = FirstPersonDrawsBackOfPillar(
+    THROUGH_THE_EYE,
+    LID_TEMPLERUINS,
+    FIRST_PERSON_PILLAR_CODE);
 
   ASSERT_FALSE(drawn);
 }
 
 UTEST(firstperson, a_boulder_level_object_that_isnt_a_pillar_is_drawn_once) {
-  int drawn = FirstPersonDrawsBackOfPillar(THROUGH_THE_EYE, LID_BOULDERDASH, FIRST_PERSON_WUMPA_CODE);
+  int drawn = FirstPersonDrawsBackOfPillar(
+    THROUGH_THE_EYE,
+    LID_BOULDERDASH,
+    FIRST_PERSON_WUMPA_CODE);
 
   ASSERT_FALSE(drawn);
 }
