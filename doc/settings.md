@@ -31,6 +31,7 @@ Change the settings in the [launcher](launcher.md#settings). They're kept in `se
 |---|---|---|
 | `first_person` | `off` | See levels from Crash's eyes. The mouse or a controller's right stick looks around, and Crash moves the way you're looking. The game only draws the part of a level its own camera would see, so parts of the level can be missing when you look away from the way the level goes. The title screen, map and cutscenes keep the game's own camera. |
 | `look_sensitivity` | `5` | How fast the mouse or right stick turns the first person view, from `1` to `10`. |
+| `show_snout` | `on` | In first person, the tip of Crash's nose shows at the bottom of the view. Not when playing as another character, or on the hog levels. |
 
 ### Co-op
 

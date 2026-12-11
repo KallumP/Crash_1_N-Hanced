@@ -7,6 +7,7 @@
 #include "gool.h"
 #include "gfx/gldepth.h"
 #include "settings.h"
+#include "tween.h"
 
 /*
  * first person (pc): with the first_person setting on, a level is drawn from
@@ -76,6 +77,23 @@ extern int FirstPersonEyeIsIn(int through_eye, int player_idx);
 extern int FirstPersonHidesPlayer(int through_eye, int player_idx, int model_has_hog);
 
 /*
+ * his snout: in place of his model, the snout of his standing one is drawn
+ * from behind and above, low in the view
+ */
+/* where the eye is in his standing model, in its units from between his feet: his nose's tip is 116 up, 58 forward */
+#define FIRST_PERSON_FACE_ACROSS  -4
+#define FIRST_PERSON_FACE_UP      146
+#define FIRST_PERSON_FACE_FORWARD 6
+/* his face is 22 forward: a polygon with a corner this far forward is his snout's */
+#define FIRST_PERSON_SNOUT_FROM   30
+/* how far his model is tipped back from the view, bringing his snout up into it: 19 degrees */
+#define FIRST_PERSON_SNOUT_TILT   220
+extern int FirstPersonPolyIsOfSnout(const svtx_frame *standing, const tgeo_polygon *poly);
+#define FIRST_PERSON_MODEL_UNIT   1200   /* one of his model's units, in the level's */
+#define FIRST_PERSON_MODEL_SCALE  0x1000 /* an object's scale at its model's own size */
+extern tween_pose FirstPersonSnoutModelPose(const vec *eye, const ang *view_rot);
+
+/*
  * a crate's model has no back: the game's camera never sees it. seen through
  * the eye a crate is drawn a second time turned half way round, so its front
  * is its back too
@@ -132,6 +150,8 @@ extern const cam_state *FirstPersonGameOwnCamera(void);
 extern int FirstPersonGameApplies(void);
 extern int FirstPersonGameSeesThroughEye(void);
 extern int FirstPersonGameHidesPlayer(gool_object *obj);
+/* in the hidden player's place */
+extern void FirstPersonGameDrawSnout(gool_object *obj, void *ot);
 extern int FirstPersonGameDrawsOnlyMount(gool_object *obj);
 extern void FirstPersonGameDrawBackOf(svtx_frame *frame, void *ot, gool_object *obj);
 /* round the sprite GoolSpriteTransform has just drawn */

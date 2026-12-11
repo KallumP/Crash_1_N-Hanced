@@ -5,6 +5,8 @@
 #include "firstperson.h"
 #include "coop.h"
 #include "levelahead.h"
+#include "math.h"
+#include "standin_frame.h"
 
 /* a path the camera moves itself along (a cutscene's 1 and 3, the map's 7 and 8) shows what the game wants seen */
 static int CameraMovesItself(int cam_mode) {
@@ -147,6 +149,69 @@ int FirstPersonEyeIsIn(int through_eye, int player_idx) {
 /* the eye is in his head, so his own model would only get in its way */
 int FirstPersonHidesPlayer(int through_eye, int player_idx, int model_has_hog) {
   return FirstPersonEyeIsIn(through_eye, player_idx) && !model_has_hog;
+}
+
+int FirstPersonPolyIsOfSnout(const svtx_frame *standing, const tgeo_polygon *poly) {
+  int32_t at[3];
+  int corner;
+
+  for (corner=0;corner<3;corner++) {
+    StandInAbsolute(standing, StandInCorner(poly, corner), at);
+    if (at[2] >= FIRST_PERSON_SNOUT_FROM) { return 1; }
+  }
+  return 0;
+}
+
+/* from his model's origin to the eye in his face, as the model stands when the view looks level along yaw 0 */
+static vec OriginToFace(void) {
+  vec face;
+
+  face.x = -FIRST_PERSON_FACE_ACROSS * FIRST_PERSON_MODEL_UNIT;
+  face.y = FIRST_PERSON_FACE_UP * FIRST_PERSON_MODEL_UNIT;
+  face.z = -FIRST_PERSON_FACE_FORWARD * FIRST_PERSON_MODEL_UNIT;
+  return face;
+}
+
+/* tilted by the view's pitch, then turned by its yaw */
+static vec TurnedWithView(const vec *v, const ang *view_rot) {
+  vec turned;
+  int64_t sx, cx, sy, cy, tilted_z;
+
+  sx = msin(view_rot->x);
+  cx = mcos(view_rot->x);
+  sy = msin(view_rot->y);
+  cy = mcos(view_rot->y);
+  tilted_z = (sy*v->y + cy*v->z) >> 12;
+  turned.x = (int32_t)((cx*v->x + sx*tilted_z) >> 12);
+  turned.y = (int32_t)((cy*v->y - sy*v->z) >> 12);
+  turned.z = (int32_t)((cx*tilted_z - sx*v->x) >> 12);
+  return turned;
+}
+
+/* an object is turned by its rot's x less its z, tilted by its y, then turned by its z: so he faces away first */
+static ang FacingWithView(const ang *view_rot) {
+  ang rot;
+
+  rot.x = angle12(view_rot->x + 0x800);
+  rot.y = view_rot->y;
+  rot.z = view_rot->x;
+  return rot;
+}
+
+tween_pose FirstPersonSnoutModelPose(const vec *eye, const ang *view_rot) {
+  tween_pose model;
+  vec level_face, face;
+
+  level_face = OriginToFace();
+  face = TurnedWithView(&level_face, view_rot);
+  model.trans.x = eye->x - face.x;
+  model.trans.y = eye->y - face.y;
+  model.trans.z = eye->z - face.z;
+  model.rot = FacingWithView(view_rot);
+  model.scale.x = FIRST_PERSON_MODEL_SCALE;
+  model.scale.y = FIRST_PERSON_MODEL_SCALE;
+  model.scale.z = FIRST_PERSON_MODEL_SCALE;
+  return model;
 }
 
 /* the yaw his pad's directions are from: up is the way he looks, where it was the way the game's camera does */

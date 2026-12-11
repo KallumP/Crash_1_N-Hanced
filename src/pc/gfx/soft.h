@@ -42,6 +42,8 @@ typedef struct {
   const crash_outfit *outfit; /* 0 to draw the model as it is */
   /* seen from a player's eyes, the worlds are cut off this near them (nearclip.h); else 0 */
   int32_t near_clip;
+  /* which of a model's polygons SwTransformSvtx draws; 0 for all of them */
+  int (*draws_poly)(const svtx_frame *frame, const tgeo_polygon *poly);
 } sw_transform_struct;
 
 static inline int SwSeenFromEye(const sw_transform_struct *params) {

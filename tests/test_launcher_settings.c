@@ -282,6 +282,29 @@ UTEST(launcher_settings, settings_differing_in_first_person_arent_equal) {
   ASSERT_FALSE(AreSettingsEqual(&a, &b));
 }
 
+UTEST(launcher_settings, settings_differing_in_show_snout_arent_equal) {
+  pc_settings a, b;
+
+  SettingsReset(&a);
+  SettingsReset(&b);
+  b.show_snout = !a.show_snout;
+  ASSERT_FALSE(AreSettingsEqual(&a, &b));
+}
+
+UTEST(launcher_settings, show_snout_is_saved_as_its_setting) {
+  pc_settings s;
+  char *text;
+
+  WriteWholeFile(LAUNCHER_SETTINGS_PATH, "show_snout = on\n");
+  ReadSettingsFile(LAUNCHER_SETTINGS_PATH, &s);
+  s.show_snout = 0;
+  ASSERT_EQ(1, SaveSettingsFile(LAUNCHER_SETTINGS_PATH, "no_such_example.cfg", &s));
+  text = ReadWholeFile(LAUNCHER_SETTINGS_PATH);
+  ASSERT_TRUE(text != 0);
+  ASSERT_TRUE(strstr(text, "show_snout = off\n") != 0);
+  SDL_free(text);
+}
+
 UTEST(launcher_settings, settings_differing_in_look_sensitivity_arent_equal) {
   pc_settings a, b;
 
