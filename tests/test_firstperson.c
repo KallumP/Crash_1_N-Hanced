@@ -177,19 +177,23 @@ UTEST(firstperson, the_stick_turns_the_look_further_at_a_higher_sensitivity) {
 }
 
 UTEST(firstperson, the_player_seen_through_isnt_drawn) {
-  ASSERT_TRUE(FirstPersonHidesPlayer(1, COOP_PLAYER_ONE));
+  ASSERT_TRUE(FirstPersonHidesPlayer(1, COOP_PLAYER_ONE, 0));
+}
+
+UTEST(firstperson, the_player_seen_through_is_drawn_when_his_model_has_his_hog_in_it) {
+  ASSERT_FALSE(FirstPersonHidesPlayer(1, COOP_PLAYER_ONE, 1));
 }
 
 UTEST(firstperson, the_other_player_is_drawn) {
-  ASSERT_FALSE(FirstPersonHidesPlayer(1, COOP_PLAYER_TWO));
+  ASSERT_FALSE(FirstPersonHidesPlayer(1, COOP_PLAYER_TWO, 0));
 }
 
 UTEST(firstperson, an_object_that_isnt_a_player_is_drawn) {
-  ASSERT_FALSE(FirstPersonHidesPlayer(1, COOP_NOT_A_PLAYER));
+  ASSERT_FALSE(FirstPersonHidesPlayer(1, COOP_NOT_A_PLAYER, 0));
 }
 
 UTEST(firstperson, player_one_is_drawn_when_the_view_isnt_through_his_eyes) {
-  ASSERT_FALSE(FirstPersonHidesPlayer(0, COOP_PLAYER_ONE));
+  ASSERT_FALSE(FirstPersonHidesPlayer(0, COOP_PLAYER_ONE, 0));
 }
 
 UTEST(firstperson, the_player_seen_through_moves_the_way_he_looks) {
