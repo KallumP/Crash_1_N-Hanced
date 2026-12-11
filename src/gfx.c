@@ -140,8 +140,7 @@ inline static int GfxScreenProj(int fov) {
 int GfxInitMatrices() {
   GfxResetCam(&cam_trans);
   GfxFillMatrix(&mn_color, 512);
-  screen_proj = GfxScreenProj(ns.ldat->fov);
-  params.screen_proj=screen_proj;
+  GfxSetScreenProj(GfxScreenProj(ns.ldat->fov));
   params.screen.x = 0;
   params.screen.y = 0;
   params.far_color.r = 0;
