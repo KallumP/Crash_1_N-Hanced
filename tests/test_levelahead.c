@@ -52,18 +52,30 @@ UTEST(levelahead, the_last_pass_draws_the_worlds_that_are_left) {
 #define FIRST_PERSON_OFF 0
 #define FIRST_PERSON_ON  1
 
-UTEST(levelahead, objects_are_made_from_further_off_in_first_person_on_boulders) {
-  ASSERT_TRUE(LevelAheadMakesObjectsFurther(FIRST_PERSON_ON, LID_BOULDERS));
+UTEST(levelahead, on_boulders_the_worlds_two_zones_away_are_drawn) {
+  ASSERT_EQ(2, LevelAheadWorldSteps(LID_BOULDERS));
 }
 
-UTEST(levelahead, objects_are_made_from_further_off_in_first_person_on_boulder_dash) {
-  ASSERT_TRUE(LevelAheadMakesObjectsFurther(FIRST_PERSON_ON, LID_BOULDERDASH));
+UTEST(levelahead, on_boulder_dash_the_worlds_two_zones_away_are_drawn) {
+  ASSERT_EQ(2, LevelAheadWorldSteps(LID_BOULDERDASH));
 }
 
-UTEST(levelahead, objects_arent_made_from_further_off_on_another_level) {
-  ASSERT_FALSE(LevelAheadMakesObjectsFurther(FIRST_PERSON_ON, LID_JUNGLEROLLERS));
+UTEST(levelahead, on_another_level_only_the_next_zones_worlds_are_drawn) {
+  ASSERT_EQ(1, LevelAheadWorldSteps(LID_JUNGLEROLLERS));
 }
 
-UTEST(levelahead, objects_arent_made_from_further_off_out_of_first_person) {
-  ASSERT_FALSE(LevelAheadMakesObjectsFurther(FIRST_PERSON_OFF, LID_BOULDERS));
+UTEST(levelahead, in_first_person_on_boulders_objects_three_zones_away_are_made) {
+  ASSERT_EQ(3, LevelAheadObjectSteps(FIRST_PERSON_ON, LID_BOULDERS));
+}
+
+UTEST(levelahead, in_first_person_on_boulder_dash_objects_three_zones_away_are_made) {
+  ASSERT_EQ(3, LevelAheadObjectSteps(FIRST_PERSON_ON, LID_BOULDERDASH));
+}
+
+UTEST(levelahead, on_another_level_only_the_next_zones_objects_are_made) {
+  ASSERT_EQ(1, LevelAheadObjectSteps(FIRST_PERSON_ON, LID_JUNGLEROLLERS));
+}
+
+UTEST(levelahead, out_of_first_person_only_the_next_zones_objects_are_made) {
+  ASSERT_EQ(1, LevelAheadObjectSteps(FIRST_PERSON_OFF, LID_BOULDERS));
 }
