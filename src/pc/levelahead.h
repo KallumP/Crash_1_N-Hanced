@@ -28,20 +28,20 @@ static inline int LevelAheadHasName(const eid_t *names, int count, eid_t name) {
   return 0;
 }
 
-/* adds a neighbouring zone's names (theirs) that aren't already known, each once */
+/* adds the names that aren't already known or listed, each once */
 static inline void LevelAheadAddNew(
-  level_ahead_list *ahead,
+  level_ahead_list *list,
   const eid_t *known,
   int known_count,
-  const eid_t *theirs,
-  int their_count) {
+  const eid_t *names,
+  int count) {
   int i;
 
-  for (i=0;i<their_count;i++) {
-    if (ahead->count == LEVEL_AHEAD_NAMES_MAX) { return; }
-    if (LevelAheadHasName(known, known_count, theirs[i])) { continue; }
-    if (LevelAheadHasName(ahead->names, ahead->count, theirs[i])) { continue; }
-    ahead->names[ahead->count++] = theirs[i];
+  for (i=0;i<count;i++) {
+    if (list->count == LEVEL_AHEAD_NAMES_MAX) { return; }
+    if (LevelAheadHasName(known, known_count, names[i])) { continue; }
+    if (LevelAheadHasName(list->names, list->count, names[i])) { continue; }
+    list->names[list->count++] = names[i];
   }
 }
 
