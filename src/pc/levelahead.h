@@ -114,7 +114,8 @@ static inline int LevelAheadWorldSteps(lid_t lid) {
   return 1;
 }
 
-#define LEVEL_AHEAD_GAMES_OWN_STEPS 1 /* the game itself makes the objects of the zones next to the current one */
+/* the game itself makes the objects of the zones next to the current one */
+#define LEVEL_AHEAD_GAMES_OWN_STEPS 1
 
 /* how many zones away from the current one objects are made */
 static inline int LevelAheadObjectSteps(int first_person_applies, lid_t lid) {
