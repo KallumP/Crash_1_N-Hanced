@@ -7,6 +7,7 @@
 #include "gool.h"
 #include "gfx/gldepth.h"
 #include "settings.h"
+#include "tween.h"
 
 /*
  * first person (pc): with the first_person setting on, a level is drawn from
@@ -74,6 +75,19 @@ extern void FirstPersonStickLook(
 extern int FirstPersonEyeIsIn(int through_eye, int player_idx);
 /* on the hog levels crash and his hog are one model: it's drawn, as his hog alone (ride.h) */
 extern int FirstPersonHidesPlayer(int through_eye, int player_idx, int model_has_hog);
+
+/*
+ * his snout: in place of his model his standing one is drawn with the eye
+ * just inside his face, so only the tip of his nose is in front of it, low in
+ * the view
+ */
+/* where the eye is in his standing model, in its units from between his feet: his nose's tip is 116 up, 58 forward */
+#define FIRST_PERSON_FACE_ACROSS  -4
+#define FIRST_PERSON_FACE_UP      132
+#define FIRST_PERSON_FACE_FORWARD 18
+#define FIRST_PERSON_MODEL_UNIT   1200   /* one of his model's units, in the level's */
+#define FIRST_PERSON_MODEL_SCALE  0x1000 /* an object's scale at its model's own size */
+extern tween_pose FirstPersonNoseModelPose(const vec *eye, const ang *view_rot);
 
 /*
  * a crate's model has no back: the game's camera never sees it. seen through

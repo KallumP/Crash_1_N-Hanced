@@ -149,6 +149,31 @@ int FirstPersonHidesPlayer(int through_eye, int player_idx, int model_has_hog) {
   return FirstPersonEyeIsIn(through_eye, player_idx) && !model_has_hog;
 }
 
+/* from his model's origin to the eye in his face, as the model stands when the view looks level along yaw 0 */
+static vec OriginToFace(void) {
+  vec face;
+
+  face.x = -FIRST_PERSON_FACE_ACROSS * FIRST_PERSON_MODEL_UNIT;
+  face.y = FIRST_PERSON_FACE_UP * FIRST_PERSON_MODEL_UNIT;
+  face.z = -FIRST_PERSON_FACE_FORWARD * FIRST_PERSON_MODEL_UNIT;
+  return face;
+}
+
+tween_pose FirstPersonNoseModelPose(const vec *eye, const ang *view_rot) {
+  tween_pose model;
+  vec face;
+
+  face = OriginToFace();
+  model.trans.x = eye->x - face.x;
+  model.trans.y = eye->y - face.y;
+  model.trans.z = eye->z - face.z;
+  model.rot = *view_rot;
+  model.scale.x = FIRST_PERSON_MODEL_SCALE;
+  model.scale.y = FIRST_PERSON_MODEL_SCALE;
+  model.scale.z = FIRST_PERSON_MODEL_SCALE;
+  return model;
+}
+
 /* the yaw his pad's directions are from: up is the way he looks, where it was the way the game's camera does */
 int32_t FirstPersonControlYaw(
   int through_eye,
