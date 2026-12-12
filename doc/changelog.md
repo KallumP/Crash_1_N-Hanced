@@ -10,7 +10,7 @@
 ### Fixed
 
 - in co-op, an end pad takes both players out of a level or bonus round
-- a player who looks like a floating, bobbing or spinning model or sprite floats at the right height when Crash is drawn smaller
+- a player's look floats at the right height when Crash is drawn smaller
 
 ### Changed
 
