@@ -21,6 +21,7 @@ const TIDE_RUINS: OnlineLevel = {
   id: 7,
   name: "Tide Ruins",
   author: "kallum",
+  folder: "1_tide_ruins",
   version: 3,
   zipUrl: "https://example.supabase.co/storage/v1/object/public/levels/u/1_tide_ruins/3.zip",
 };
