@@ -3066,7 +3066,7 @@ void GoolOpMisc(gool_object *obj, uint32_t instruction) {
       }
     }
     if (query.event == GOOL_EVENT_FLING) {
-      other_player = CoopFlungTarget(&spun_by, GoolObjectPoolSlot(link), link, query.dist);
+      other_player = CoopFlungTarget(game_settings.friendly_fire, &spun_by, GoolObjectPoolSlot(link), link, query.dist);
       if (other_player) { query.nearest_obj = other_player; }
     }
     GoolObjectPush(obj, (uint32_t)query.nearest_obj); /* is this correct? */
