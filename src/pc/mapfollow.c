@@ -1,4 +1,5 @@
 #include "mapfollow.h"
+#include "../math.h"
 
 void MapTrailReset(map_trail *trail) {
   trail->newest = 0;
@@ -22,6 +23,19 @@ void MapTrailRecord(map_trail *trail, vec *trans, ang *rot) {
   spot->rot = *rot;
 }
 
+static int Before(int idx) {
+  return (idx + MAP_TRAIL_LENGTH - 1) % MAP_TRAIL_LENGTH;
+}
+
 map_trail_spot *MapTrailBehind(map_trail *trail, uint32_t distance) {
-  return &trail->spots[trail->newest];
+  uint32_t walked;
+  int idx, back;
+
+  walked = 0;
+  idx = trail->newest;
+  for (back=1;back<trail->count && walked<distance;back++) {
+    walked += ApxDist(&trail->spots[idx].trans, &trail->spots[Before(idx)].trans);
+    idx = Before(idx);
+  }
+  return &trail->spots[idx];
 }
