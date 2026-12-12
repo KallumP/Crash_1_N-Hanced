@@ -5,6 +5,7 @@
 #include "globals.h"
 #include "ns.h"
 #include "pc/settings.h"
+#include "pc/coop.h"
 
 extern ns_struct ns;
 extern gool_object *crash;
@@ -13,7 +14,7 @@ extern gool_handle handles[8];
 #define PLAYER_HANDLE 6
 
 static map_trail trail;
-static gool_object *follower; /* 0 while there's none */
+static gool_object *follower;
 
 /* it goes with the object pool, and with each map screen's objects */
 void MapFollowerForget(gool_object *obj) {
@@ -22,7 +23,11 @@ void MapFollowerForget(gool_object *obj) {
 }
 
 static int OnTheMap() {
-  return ns.ldat && ns.ldat->lid == LID_TITLE && title_state == 15;
+  return ns.ldat && ns.ldat->lid == LID_TITLE && title_state == COOP_MAP_TITLE_STATE;
+}
+
+gool_object *MapFollower() {
+  return follower;
 }
 
 static void MapFollowerJoin() {

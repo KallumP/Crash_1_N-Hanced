@@ -32,5 +32,6 @@ extern void MapFollowerPose(gool_object *follower, gool_object *leader, map_trai
 /* mapfollow_game.c */
 extern void MapFollowerForget(gool_object *obj); /* 0: whatever it is */
 extern int MapFollowerPoses(gool_object *obj);
+extern gool_object *MapFollower(); /* 0 while there's none */
 
 #endif /* _PC_MAPFOLLOW_H_ */

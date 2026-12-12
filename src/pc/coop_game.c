@@ -2,6 +2,7 @@
  * coop in the game: what it has to ask the loaded level. see coop.h
  */
 #include "coop.h"
+#include "mapfollow.h"
 #include "level.h"
 #include "solid.h"
 #include "ns.h"
@@ -114,14 +115,14 @@ vec CoopSpawnTwoBeside(vec one) {
 const crash_outfit *CoopOutfitOf(int player_idx) {
   const crash_outfit *outfit;
 
-  if (player_idx == COOP_NOT_A_PLAYER || !CoopLevelShowsOutfits(ns.ldat->lid)) { return 0; }
+  if (player_idx == COOP_NOT_A_PLAYER || !CoopScreenShowsOutfits(ns.ldat->lid, title_state)) { return 0; }
   outfit = &game_settings.outfits[player_idx];
   if (OutfitIsCrashsOwn(outfit)) { return 0; }
   return outfit;
 }
 
 const crash_outfit *CoopPlayerOutfit(gool_object *obj) {
-  return CoopOutfitOf(CoopPlayerIndex(obj));
+  return CoopOutfitOf(CoopDrawnPlayer(obj, MapFollower()));
 }
 
 /* player one on the hog levels, riding on player two's shoulders */
