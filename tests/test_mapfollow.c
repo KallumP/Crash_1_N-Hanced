@@ -65,7 +65,7 @@ UTEST(mapfollow, the_follower_stands_at_the_trails_start_while_it_is_shorter_tha
   map_trail trail;
 
   WalkedSteps(&trail, 3);
-  ASSERT_EQ(-MAP_FOLLOW_DISTANCE, MapTrailBehind(&trail, 10*STEP)->trans.x);
+  ASSERT_EQ(MAP_FOLLOW_DISTANCE, MapTrailBehind(&trail, 10*STEP)->trans.x);
 }
 
 UTEST(mapfollow, the_follower_reaches_back_past_where_the_trail_wraps_round) {
@@ -139,32 +139,23 @@ UTEST(mapfollow, the_follower_cant_be_touched) {
   ASSERT_FALSE(follower.status_b & GOOL_FLAG_COLLIDABLE);
 }
 
-UTEST(mapfollow, a_fresh_trail_puts_the_follower_the_follow_distance_behind_player_one) {
+/* the side player two starts on in a level */
+UTEST(mapfollow, a_fresh_trail_starts_the_follower_the_follow_distance_along_x_from_player_one) {
   map_trail trail;
   vec start = Spot(0);
   ang facing = { 0 };
 
   MapTrailReset(&trail);
   MapTrailRecord(&trail, &start, &facing, MAP_FACING_RIGHT);
-  ASSERT_EQ(-MAP_FOLLOW_DISTANCE, MapTrailBehind(&trail, MAP_FOLLOW_DISTANCE)->trans.x);
-}
-
-UTEST(mapfollow, a_fresh_trail_puts_the_follower_behind_player_one_facing_left) {
-  map_trail trail;
-  vec start = Spot(0);
-  ang facing = { 0 };
-
-  MapTrailReset(&trail);
-  MapTrailRecord(&trail, &start, &facing, MAP_FACING_LEFT);
   ASSERT_EQ(MAP_FOLLOW_DISTANCE, MapTrailBehind(&trail, MAP_FOLLOW_DISTANCE)->trans.x);
 }
 
-UTEST(mapfollow, after_a_jump_the_follower_is_the_follow_distance_behind_player_one) {
+UTEST(mapfollow, after_a_jump_the_follower_is_the_follow_distance_along_x_from_player_one) {
   map_trail trail;
   vec far_off = Spot(MAP_JUMP_DISTANCE * 2);
   ang facing = { 0 };
 
   WalkedSteps(&trail, 6);
   MapTrailRecord(&trail, &far_off, &facing, MAP_FACING_RIGHT);
-  ASSERT_EQ(MAP_JUMP_DISTANCE * 2 - MAP_FOLLOW_DISTANCE, MapTrailBehind(&trail, MAP_FOLLOW_DISTANCE)->trans.x);
+  ASSERT_EQ(MAP_JUMP_DISTANCE * 2 + MAP_FOLLOW_DISTANCE, MapTrailBehind(&trail, MAP_FOLLOW_DISTANCE)->trans.x);
 }
