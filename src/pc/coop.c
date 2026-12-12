@@ -267,8 +267,9 @@ int CoopLevelShowsOutfits(int lid) {
   return lid != LID_TITLE && lid != LID_LEVELEND && lid != LID_INTRO && lid != LID_GAMEWIN;
 }
 
+/* the map is the one title screen where player one's slot is crash */
 int CoopScreenShowsOutfits(int lid, int title_screen) {
-  return 0;
+  return CoopLevelShowsOutfits(lid) || (lid == LID_TITLE && title_screen == COOP_MAP_TITLE_STATE);
 }
 
 /* on the hog levels player two takes the hog's place, with player one on his shoulders (see ride.h) */
