@@ -10,6 +10,7 @@
 ### Fixed
 
 - in co-op, an end pad takes both players out of a level or bonus round
+- a player who looks like a sprite is drawn at the right size and height when Crash is drawn smaller
 
 ### Changed
 
