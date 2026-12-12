@@ -5,5 +5,19 @@ void MapTrailReset(map_trail *trail) {
   trail->count = 0;
 }
 
+static int SameSpot(vec *a, vec *b) {
+  return a->x == b->x && a->y == b->y && a->z == b->z;
+}
+
 void MapTrailRecord(map_trail *trail, vec *trans, ang *rot) {
+  map_trail_spot *spot;
+
+  if (trail->count && SameSpot(&trail->spots[trail->newest].trans, trans)) { return; }
+  if (trail->count)
+    trail->newest = (trail->newest + 1) % MAP_TRAIL_LENGTH;
+  if (trail->count < MAP_TRAIL_LENGTH)
+    trail->count++;
+  spot = &trail->spots[trail->newest];
+  spot->trans = *trans;
+  spot->rot = *rot;
 }
