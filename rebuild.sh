@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Rebuild c1x on Linux: the game (build/Crash_1_N-Hanced_game), the launcher (Crash_1_N-Hanced) and
-# the tools (build/c1x_tools and the level editor's page; see doc/building.md).
+# Rebuild Crash 1 N-Hanced on Linux: the game (build/Crash_1_N-Hanced_game),
+# the launcher (Crash_1_N-Hanced) and the tools (build/c1x_tools and the level
+# editor's page; see doc/building.md).
 #
 #   ./rebuild.sh          build everything
 #   ./rebuild.sh clean    remove all build output first, then build everything
