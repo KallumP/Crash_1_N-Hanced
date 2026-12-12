@@ -743,6 +743,15 @@ UTEST(coop, one_dies_while_another_plays_when_one_players_state_is_a_dying_one) 
   ASSERT_TRUE(CoopOneDiesWhileAnotherPlays());
 }
 
+UTEST(coop, no_one_dies_while_one_rides_an_end_pad_and_another_plays) {
+  gool_object slots[GOOL_PLAYER_COUNT];
+
+  BothPlaying(slots);
+  slots[COOP_PLAYER_TWO].state = COOP_END_PAD_STATE;
+  slots[COOP_PLAYER_TWO].state_flags = COOP_DYING_STATE_FLAG;
+  ASSERT_FALSE(CoopOneDiesWhileAnotherPlays());
+}
+
 UTEST(coop, no_one_dies_while_both_play) {
   gool_object slots[GOOL_PLAYER_COUNT];
 
