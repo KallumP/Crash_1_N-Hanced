@@ -398,7 +398,7 @@ int CoopPlayerTakesHit(gool_object *player) {
   return !(player->status_c & 2);
 }
 
-/* the other player, if friendly fire is on, he's nearer the enemy flung from slot than what it found and he'd take its hit; or 0 */
+/* the other player, if nearer the enemy flung from slot than what it found and he'd take its hit; or 0 */
 gool_object *CoopFlungTarget(int friendly_fire, const coop_spinners *spinners, int slot, gool_object *flung,
   int32_t found_dist) {
   gool_object *other;
