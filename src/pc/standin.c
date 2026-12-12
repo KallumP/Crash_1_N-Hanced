@@ -458,6 +458,10 @@ int32_t StandInMiddleY(const svtx_frame *pose) {
   return (low + high) / 2;
 }
 
+int32_t StandInHeightY(const svtx_frame *pose, int32_t model_scale) {
+  return 0;
+}
+
 /* how far a spinning model, turning about its middle, is lifted when drawn, in world units: clear of the floor by
    half its height (half_height of its units at model_scale), and floating 30% of crash's height above it */
 int32_t StandInSpinLiftY(int32_t half_height, int32_t model_scale) {

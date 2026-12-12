@@ -1632,6 +1632,11 @@ UTEST(standin, a_spinning_model_is_lifted_half_its_height_and_30_percent_of_cras
   ASSERT_EQ(35*2400/STANDIN_WORLD_UNIT + 58680, StandInSpinLiftY(35, 2400)); /* 163 * 4800 * 30% / 4 world units */
 }
 
+UTEST(standin, a_models_height_is_its_standing_poses_in_world_units) {
+  TwoVertexFrame(stand_in_frame, 128, 10, 90);
+  ASSERT_EQ(80*2400/STANDIN_WORLD_UNIT, StandInHeightY(stand_in_frame, 2400));
+}
+
 UTEST(standin, the_hog_levels_show_crash_whatever_a_player_is) {
   ASSERT_FALSE(StandInLevelShowsModels(LID_HOGWILD));
   ASSERT_FALSE(StandInLevelShowsModels(LID_WHOLEHOG));
