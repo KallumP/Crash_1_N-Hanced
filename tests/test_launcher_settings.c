@@ -128,6 +128,7 @@ UTEST(launcher_settings, saved_settings_read_back_the_same) {
   s.first_person = 1;
   s.look_sensitivity = 8;
   s.two_players = 1;
+  s.friendly_fire = 0;
   StandInParseModel("PinSV@08", &s.models[1]);
   strcpy(s.boot_level, "tide_ruins");
   ASSERT_EQ(1, SaveSettingsFile(LAUNCHER_SETTINGS_PATH, "no_such_example.cfg", &s));
@@ -143,6 +144,7 @@ UTEST(launcher_settings, saved_settings_read_back_the_same) {
   ASSERT_EQ(0, read.spin_ledge_jump);
   ASSERT_EQ(1, read.shadow_outline);
   ASSERT_EQ(1, read.two_players);
+  ASSERT_EQ(0, read.friendly_fire);
   ASSERT_TRUE(StandInIsCrash(&read.models[0]));
   ASSERT_STREQ("PinSV", read.models[1].anim);
   ASSERT_EQ(0x8u, read.models[1].lid);
@@ -270,6 +272,15 @@ UTEST(launcher_settings, settings_differing_in_shadow_outline_arent_equal) {
   SettingsReset(&a);
   SettingsReset(&b);
   b.shadow_outline = !a.shadow_outline;
+  ASSERT_FALSE(AreSettingsEqual(&a, &b));
+}
+
+UTEST(launcher_settings, settings_differing_in_friendly_fire_arent_equal) {
+  pc_settings a, b;
+
+  SettingsReset(&a);
+  SettingsReset(&b);
+  b.friendly_fire = !a.friendly_fire;
   ASSERT_FALSE(AreSettingsEqual(&a, &b));
 }
 
