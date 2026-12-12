@@ -146,6 +146,7 @@ static char *SettingsTextWith(char *text, const pc_settings *s) {
   text = ReplaceOnOffLine(text, "first_person", s->first_person);
   text = ReplaceNumberLine(text, "look_sensitivity", s->look_sensitivity);
   text = ReplaceOnOffLine(text, "two_players", s->two_players);
+  text = ReplaceOnOffLine(text, "friendly_fire", s->friendly_fire);
   text = ReplaceOnOffLine(text, "replay_inputs", s->replay_inputs);
   text = ReplaceNumberLine(text, "replay_speed", s->replay_speed);
   text = ReplaceNumberLine(text, "frame_rate", s->frame_rate);
@@ -198,6 +199,7 @@ int AreSettingsEqual(const pc_settings *a, const pc_settings *b) {
     && a->first_person == b->first_person
     && a->look_sensitivity == b->look_sensitivity
     && a->two_players == b->two_players
+    && a->friendly_fire == b->friendly_fire
     && a->replay_inputs == b->replay_inputs
     && a->replay_speed == b->replay_speed
     && a->frame_rate == b->frame_rate
