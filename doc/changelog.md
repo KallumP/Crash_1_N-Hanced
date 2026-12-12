@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-12
+
+### Added
+
+- a friendly fire setting for co-op
+
 ## 2026-12-10
 
 ### Changed

@@ -916,6 +916,7 @@ UTEST(coop, a_hit_proof_player_takes_no_hit) {
 }
 
 #define BOX_WIDTH 0x19000
+#define FRIENDLY_FIRE 1
 
 /* both playing, player one at the enemy's spot and player two a box along x; enemy spun by player one */
 static void FlungFromPlayerOne(gool_object *slots, coop_spinners *spinners, gool_object *enemy) {
@@ -931,7 +932,15 @@ UTEST(coop, a_flung_enemy_goes_for_the_other_player_nearer_than_what_it_found) {
   coop_spinners spinners;
 
   FlungFromPlayerOne(slots, &spinners, &enemy);
-  ASSERT_EQ(&slots[COOP_PLAYER_TWO], CoopFlungTarget(&spinners, ENEMY_SLOT, &enemy, 2*BOX_WIDTH));
+  ASSERT_EQ(&slots[COOP_PLAYER_TWO], CoopFlungTarget(FRIENDLY_FIRE, &spinners, ENEMY_SLOT, &enemy, 2*BOX_WIDTH));
+}
+
+UTEST(coop, a_flung_enemy_goes_for_no_player_without_friendly_fire) {
+  gool_object slots[GOOL_PLAYER_COUNT], enemy;
+  coop_spinners spinners;
+
+  FlungFromPlayerOne(slots, &spinners, &enemy);
+  ASSERT_TRUE(CoopFlungTarget(!FRIENDLY_FIRE, &spinners, ENEMY_SLOT, &enemy, 2*BOX_WIDTH) == 0);
 }
 
 UTEST(coop, a_flung_enemy_keeps_what_it_found_as_near_as_the_other_player) {
@@ -939,7 +948,7 @@ UTEST(coop, a_flung_enemy_keeps_what_it_found_as_near_as_the_other_player) {
   coop_spinners spinners;
 
   FlungFromPlayerOne(slots, &spinners, &enemy);
-  ASSERT_TRUE(CoopFlungTarget(&spinners, ENEMY_SLOT, &enemy, BOX_WIDTH) == 0);
+  ASSERT_TRUE(CoopFlungTarget(FRIENDLY_FIRE, &spinners, ENEMY_SLOT, &enemy, BOX_WIDTH) == 0);
 }
 
 UTEST(coop, a_flung_enemy_never_goes_for_its_spinner) {
@@ -948,7 +957,7 @@ UTEST(coop, a_flung_enemy_never_goes_for_its_spinner) {
 
   FlungFromPlayerOne(slots, &spinners, &enemy);
   slots[COOP_PLAYER_TWO].trans.x = 5*BOX_WIDTH;
-  ASSERT_TRUE(CoopFlungTarget(&spinners, ENEMY_SLOT, &enemy, 2*BOX_WIDTH) == 0);
+  ASSERT_TRUE(CoopFlungTarget(FRIENDLY_FIRE, &spinners, ENEMY_SLOT, &enemy, 2*BOX_WIDTH) == 0);
 }
 
 UTEST(coop, a_flung_enemy_doesnt_go_for_another_player_who_wouldnt_take_the_hit) {
@@ -957,7 +966,7 @@ UTEST(coop, a_flung_enemy_doesnt_go_for_another_player_who_wouldnt_take_the_hit)
 
   FlungFromPlayerOne(slots, &spinners, &enemy);
   slots[COOP_PLAYER_TWO].state_flags = COOP_DYING_STATE_FLAG;
-  ASSERT_TRUE(CoopFlungTarget(&spinners, ENEMY_SLOT, &enemy, 2*BOX_WIDTH) == 0);
+  ASSERT_TRUE(CoopFlungTarget(FRIENDLY_FIRE, &spinners, ENEMY_SLOT, &enemy, 2*BOX_WIDTH) == 0);
 }
 
 UTEST(coop, a_flung_enemy_doesnt_go_for_another_player_out_of_play) {
@@ -966,7 +975,7 @@ UTEST(coop, a_flung_enemy_doesnt_go_for_another_player_out_of_play) {
 
   FlungFromPlayerOne(slots, &spinners, &enemy);
   slots[COOP_PLAYER_TWO].handle.type = 0;
-  ASSERT_TRUE(CoopFlungTarget(&spinners, ENEMY_SLOT, &enemy, 2*BOX_WIDTH) == 0);
+  ASSERT_TRUE(CoopFlungTarget(FRIENDLY_FIRE, &spinners, ENEMY_SLOT, &enemy, 2*BOX_WIDTH) == 0);
 }
 
 UTEST(coop, an_enemy_no_one_spun_goes_for_no_player) {
@@ -975,7 +984,7 @@ UTEST(coop, an_enemy_no_one_spun_goes_for_no_player) {
 
   FlungFromPlayerOne(slots, &spinners, &enemy);
   CoopForgetSpinner(&spinners, ENEMY_SLOT);
-  ASSERT_TRUE(CoopFlungTarget(&spinners, ENEMY_SLOT, &enemy, 2*BOX_WIDTH) == 0);
+  ASSERT_TRUE(CoopFlungTarget(FRIENDLY_FIRE, &spinners, ENEMY_SLOT, &enemy, 2*BOX_WIDTH) == 0);
 }
 
 UTEST(coop, a_flung_enemys_fling_into_a_player_hits_him) {

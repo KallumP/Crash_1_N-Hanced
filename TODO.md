@@ -5,6 +5,10 @@
 - How do animated textures work? Stream levels have animated looking water
 
 # Editor
+- downloading your own level (if the user ids match) should show up in your own level header
+- how to force level structure in the zip files that are uploaded
+- the launcher's Online levels list shows more about each level, such as how many times it's been downloaded and when it was last updated (the level server needs to send these)
+- a kallump/kallum179 user only way to moderate the supabase, maybe a webpage
 - new map option in the level editor?
 - custom background optionn
 - jaws of darkness horizontal spike trap obstacle
@@ -36,15 +40,15 @@
 - The end should show what relic was gotten (i define the time bands, bronze, gold plat)
 - Show the relic list somewhere?
 
+# co-op
+- show both players in the map
+- bonus rounds don't work in two player
+
 # Generic
 - mouse inputs supported (left click for spin)
 - see crash' nose in first person
 - pit and static pillars in boulder levels render badly. Should be able to generate this terain on load when in first person.
-- bonus rounds don't work in two player
-- downloading your own level (if the user ids match) should show up in your own level header
-- how to force level structure in the zip files that are uploaded
-- the launcher's Online levels list shows more about each level, such as how many times it's been downloaded and when it was last updated (the level server needs to send these)
-- a kallump/kallum179 user only way to moderate the supabase, maybe a webpage
+
 - notification channel through supabase
 - `npm run tools-exe` on its own makes a build/c1x_tools that can't run on Fedora (its node is a shared libnode); ./rebuild.sh downloads a node it can use, so build with that
 - first person: looking far ahead or behind, the level stops and you see black. it should carry on further (the boulder levels already go a bit further than the rest)

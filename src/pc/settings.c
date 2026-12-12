@@ -56,6 +56,7 @@ void SettingsReset(pc_settings *s) {
   s->memory_card = 0;
   s->mute = 0;
   s->two_players = 0;
+  s->friendly_fire = 1;
   SettingsResetPlayers(s);
   s->boot_level[0] = 0;
 }
@@ -201,6 +202,8 @@ static int SettingsApply(const char *name, const char *value, pc_settings *s) {
     return AppliedOrInvalid(SettingsParseOnOff(value, &s->mute));
   if (SDL_strcasecmp(name, "two_players") == 0)
     return AppliedOrInvalid(SettingsParseOnOff(value, &s->two_players));
+  if (SDL_strcasecmp(name, "friendly_fire") == 0)
+    return AppliedOrInvalid(SettingsParseOnOff(value, &s->friendly_fire));
   if (SDL_strcasecmp(name, "boot_level") == 0)
     return AppliedOrInvalid(SettingsParseLevelName(value, s->boot_level));
   if (SDL_strcasecmp(name, "p1_model") == 0)
