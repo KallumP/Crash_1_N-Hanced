@@ -326,6 +326,11 @@ vec CoopSpawnTwo(const coop_spawn_spot *spots, int count, int lid, vec one, int 
   return one;
 }
 
+static int IsDying(gool_object *player) {
+  if (player->state == COOP_END_PAD_STATE) { return 0; }
+  return (player->state_flags & COOP_DYING_STATE_FLAG) != 0;
+}
+
 int CoopOneDiesWhileAnotherPlays(void) {
   int idx, dying, playing;
 
@@ -333,7 +338,7 @@ int CoopOneDiesWhileAnotherPlays(void) {
   playing = 0;
   for (idx=0;idx<GOOL_PLAYER_COUNT;idx++) {
     if (!CoopPlayerInPlay(idx)) { continue; }
-    if (players[idx]->state_flags & COOP_DYING_STATE_FLAG && players[idx]->state != COOP_END_PAD_STATE)
+    if (IsDying(players[idx]))
       dying = 1;
     else
       playing = 1;
