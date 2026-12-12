@@ -138,6 +138,7 @@ typedef struct {
 extern int StandInShownItem(int move, int crash_frame, int crash_count, const standin_run *run, uint32_t frames,
   int *step);
 extern void StandInForgetLevel(void);
+extern void StandInForgetScreen(void);
 extern int StandInIsAnim(const entry *en);
 extern void StandInDrawPart(int32_t part);
 

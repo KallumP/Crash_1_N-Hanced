@@ -643,6 +643,15 @@ void StandInForgetLevel(void) {
   }
 }
 
+/* the title's screens each load their own pages: slots borrowed on one would crowd out the next one's */
+void StandInForgetScreen(void) {
+  int i;
+
+  StandInForgetLevel();
+  for (i=0;i<SETTINGS_PLAYER_COUNT;i++)
+    GiveBackSlots(&stand_ins[i]);
+}
+
 /* its texture page, the level's own or borrowed into it */
 static int SpriteReady(stand_in *s) {
   if (!s->sprite_ready)
