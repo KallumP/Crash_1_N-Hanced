@@ -966,6 +966,7 @@ UTEST(coop, a_hit_proof_player_takes_no_hit) {
 
 #define BOX_WIDTH 0x19000
 #define FRIENDLY_FIRE 1
+#define NO_FRIENDLY_FIRE 0
 
 /* both playing, player one at the enemy's spot and player two a box along x; enemy spun by player one */
 static void FlungFromPlayerOne(gool_object *slots, coop_spinners *spinners, gool_object *enemy) {
@@ -989,7 +990,7 @@ UTEST(coop, a_flung_enemy_goes_for_no_player_without_friendly_fire) {
   coop_spinners spinners;
 
   FlungFromPlayerOne(slots, &spinners, &enemy);
-  ASSERT_TRUE(CoopFlungTarget(!FRIENDLY_FIRE, &spinners, ENEMY_SLOT, &enemy, 2*BOX_WIDTH) == 0);
+  ASSERT_TRUE(CoopFlungTarget(NO_FRIENDLY_FIRE, &spinners, ENEMY_SLOT, &enemy, 2*BOX_WIDTH) == 0);
 }
 
 UTEST(coop, a_flung_enemy_keeps_what_it_found_as_near_as_the_other_player) {
