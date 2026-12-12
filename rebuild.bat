@@ -50,7 +50,7 @@ popd
 
 echo.
 if "%RESULT%"=="0" (
-  if "%TARGET%"=="test" (echo Tests passed.) else (echo Build succeeded: Crash1N-Hanced.exe and build\Crash1N-Hanced-game.exe)
+  if "%TARGET%"=="test" (echo Tests passed.) else (echo Build succeeded: Crash_1_N-Hanced.exe and build\Crash_1_N-Hanced_game.exe)
 ) else (
   echo Failed with exit code %RESULT%.
 )
@@ -63,7 +63,7 @@ exit /b %RESULT%
 :close_this_folders_game_launcher_and_tools
 set "C1X_FOLDER=%~dp0"
 powershell -NoProfile -Command ^
-  "Get-Process Crash1N-Hanced-game, Crash1N-Hanced, c1x_tools -ErrorAction SilentlyContinue" ^
+  "Get-Process Crash_1_N-Hanced_game, Crash_1_N-Hanced, c1x_tools -ErrorAction SilentlyContinue" ^
   "| Where-Object { $_.Path -and" ^
   "$_.Path.StartsWith($env:C1X_FOLDER, 'OrdinalIgnoreCase') }" ^
   "| ForEach-Object { 'Closing {0}, which was running.' -f $_.Name;" ^

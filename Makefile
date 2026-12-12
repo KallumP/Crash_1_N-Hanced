@@ -225,10 +225,10 @@ LAUNCHER_SRC = src/launcher/main.c \
 	src/pc/gfx/texcopy.c
 
 OBJ = $(SRC:.c=.o)
-OUT = build/Crash1N-Hanced-game
+OUT = build/Crash_1_N-Hanced_game
 TEST_OUT = build/tests
 # the launcher, in the top folder: the first thing a player opens
-LAUNCHER_OUT = Crash1N-Hanced
+LAUNCHER_OUT = Crash_1_N-Hanced
 # c1x's tools with node built in, for the launcher: the level build, the level
 # editor and the check for a newer release (see doc/building.md)
 TOOLS_OUT = build/c1x_tools
@@ -244,9 +244,9 @@ TEST_CFLAGS = -g -fplan9-extensions -m32 -std=gnu17
 TEST_LDLIBS = -lSDL2 -lsndfile -lm -lstdc++
 ifeq ($(OS),Windows_NT)
 LDLIBS = -lmingw32 -lSDL2main -lSDL2 -lopengl32 -lfluidsynth-3 -lsndfile -lm -lstdc++
-OUT = build/Crash1N-Hanced-game.exe
+OUT = build/Crash_1_N-Hanced_game.exe
 TEST_OUT = build/tests.exe
-LAUNCHER_OUT = Crash1N-Hanced.exe
+LAUNCHER_OUT = Crash_1_N-Hanced.exe
 TOOLS_OUT = build/c1x_tools.exe
 # linked statically, so the launcher needs no dlls beside it in the top folder
 LAUNCHER_LDLIBS = -static -lmingw32 -lSDL2main -lSDL2 -lopengl32 -lws2_32 -lcomdlg32 -lm -lstdc++ -mwindows \

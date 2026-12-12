@@ -1,8 +1,8 @@
 # compile output
 *.o
 *.d
-/Crash1N-Hanced
-/Crash1N-Hanced.exe
+/Crash_1_N-Hanced
+/Crash_1_N-Hanced.exe
 build/
 __pycache__/
 # release.bat's releases
