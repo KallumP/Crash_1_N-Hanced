@@ -33,6 +33,7 @@ SRC =	src/ns.c \
 	src/pc/spin.c \
 	src/pc/jumpgrace.c \
 	src/pc/islandcam.c \
+	src/pc/mapfollow.c \
 	src/pc/coop.c \
 	src/pc/ride.c \
 	src/pc/borrow.c \
@@ -42,6 +43,8 @@ SRC =	src/ns.c \
 	src/pc/standin_retarget.c \
 	src/pc/standin_walk.c \
 	src/pc/coop_game.c \
+	src/pc/mapfollow_game.c \
+	src/pc/titlestate_game.c \
 	src/pc/ride_game.c \
 	src/pc/borrow_game.c \
 	src/pc/standin_game.c \
@@ -112,6 +115,7 @@ TEST_SRC = $(wildcard tests/*.c) \
 	src/pc/spin.c \
 	src/pc/jumpgrace.c \
 	src/pc/islandcam.c \
+	src/pc/mapfollow.c \
 	src/pc/coop.c \
 	src/pc/ride.c \
 	src/pc/borrow.c \

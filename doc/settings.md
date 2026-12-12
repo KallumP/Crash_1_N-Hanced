@@ -34,11 +34,11 @@ Change the settings in the [launcher](launcher.md#settings). They're kept in `se
 
 ### Co-op
 
-Each colour is six hex digits: red, green, blue. Player 1's colours apply with one player too. A colour left at Crash's own (player 1's defaults) leaves that part exactly as the original draws it. The colours show in levels, not on the title screen's map, game over or level-end screens.
+Each colour is six hex digits: red, green, blue. Player 1's colours apply with one player too. A colour left at Crash's own (player 1's defaults) leaves that part exactly as the original draws it. The colours show in levels and on the island map, not on the title screen's menus, game over or level-end screens.
 
 | Setting | Default | What it does |
 |---|---|---|
-| `two_players` | `off` | Two Crashes play together: player 2 on the arrow keys and number pad, or a second controller (see [Controls](controls.md#two-players)). The camera follows whoever is nearest it, and the other can walk out of view; in a custom level seen from behind, it sits between the two, left and right, as far as it can keep the one it follows well on screen. If either Crash dies, both go back to the last checkpoint. If either reaches an end pad, both leave the level. The title screen shows CO-OP MODE under the logo. |
+| `two_players` | `off` | Two Crashes play together: player 2 on the arrow keys and number pad, or a second controller (see [Controls](controls.md#two-players)). The camera follows whoever is nearest it, and the other can walk out of view; in a custom level seen from behind, it sits between the two, left and right, as far as it can keep the one it follows well on screen. If either Crash dies, both go back to the last checkpoint. If either reaches an end pad, both leave the level. On the island map, player 2 follows player 1, who picks the level. The title screen shows CO-OP MODE under the logo. |
 | `friendly_fire` | `on` | In co-op, a spun enemy can hurt the other player. |
 | `p1_fur_color` | `ff3100` | The colour of player 1's fur. |
 | `p1_belly_color` | `ff7600` | The colour of player 1's belly and the patch on his back. His muzzle is a paler shade of it. |
@@ -50,7 +50,7 @@ Each colour is six hex digits: red, green, blue. Player 1's colours apply with o
 | `p2_hair_color` | `f0f0f0` | Player 2's hair. |
 | `p2_shorts_color` | `7a3e9d` | Player 2's shorts. |
 | `p2_shoes_color` | `2d2d2d` | Player 2's shoes and gloves. |
-| `p1_model` | `crash` | What player 1 looks like, picked in the launcher's customization popup: `crash`, or another model from the game, given as its animation's name and the number of the level it's from, in hex, like `BD10V@03`, or a sprite, given as its object's name, which of its animations and the level, like `FruiC#0@09`. He still plays as Crash, and many models play their own animations for what Crash is doing. On Hog Wild and Whole Hog, and in a level with no room left for the model's textures, he's drawn as Crash. The colour settings above apply to Crash only. |
+| `p1_model` | `crash` | What player 1 looks like, picked in the launcher's customization popup: `crash`, or another model from the game, given as its animation's name and the number of the level it's from, in hex, like `BD10V@03`, or a sprite, given as its object's name, which of its animations and the level, like `FruiC#0@09`. He still plays as Crash, and many models play their own animations for what Crash is doing. He shows as his model on the island map too. On Hog Wild and Whole Hog, and in a level with no room left for the model's textures, he's drawn as Crash. The colour settings above apply to Crash only. |
 | `p2_model` | `crash` | What player 2 looks like, as `p1_model`. |
 
 ### Start

@@ -25,6 +25,7 @@
 #include "pc/jumpgrace.h"
 #include "pc/settings.h"
 #include "pc/coop.h"
+#include "pc/mapfollow.h"
 #include "pc/card_game.h" /* CardControl, the memory card as save files */
 
 /* forward declarations for unexported funcs */
@@ -251,6 +252,7 @@ int GoolInitAllocTable() {
   }
   CoopSpinnersClear(&spun_by); /* no object in a new pool has been spun */
   BoxHudForgetCounter();
+  MapFollowerClear();
   return SUCCESS;
 }
 
@@ -822,6 +824,23 @@ static void GoolPlayerCreate(int player_idx) {
   GoolObjectMoveToLastChild((gool_object*)&handles[6], obj);
 }
 
+/* an object running the program of's entity spawned it with, under the player handle (pc); never ends another
+   object for room */
+gool_object *GoolTwinCreate(gool_object *of) {
+  gool_object *obj;
+  int res;
+
+  if (!of->entity) { return (gool_object*)ERROR; }
+  obj = GoolObjectAlloc(0);
+  if (ISERRORCODE(obj)) { return obj; }
+  res = GoolObjectSetUp(obj, (gool_object*)&handles[6], of->entity->type, of->entity->subtype, 0, 0);
+  if (ISERRORCODE(res)) {
+    GoolObjectFree(obj);
+    return (gool_object*)res;
+  }
+  return obj;
+}
+
 void GoolObjectStop(gool_object *obj) {
   obj->velocity.x = 0;
   obj->velocity.y = 0;
@@ -956,6 +975,7 @@ int GoolObjectKill(gool_object *obj, int sig) {
   if (!obj || (obj == crash && ns.ldat->lid != LID_TITLE))
     return SUCCESS;
   CoopForgetSpinner(&spun_by, GoolObjectPoolSlot(obj)); /* the next object in its slot wasn't spun */
+  MapFollowerForget(obj);
   if (sig)
     GoolSendEvent(0, obj, GOOL_EVENT_TERMINATE, 0, 0);
   child = GoolObjectGetChildren(obj);
@@ -1250,7 +1270,7 @@ int GoolObjectUpdate(gool_object *obj, int flag) {
   gool_state_ref response;
   uint32_t status_b, category, flags;
   uint32_t top, timestamp, wait;
-  int animate;
+  int animate, posed;
   int elapsed_since;
   int res;
 
@@ -1265,9 +1285,10 @@ int GoolObjectUpdate(gool_object *obj, int flag) {
     CrashJumpGrace(obj);
   else if (!CoopObjectIsOnHud(obj)) /* a hud whose player changes starts its count again */
     CoopAimAtNearestPlayer(obj);
+  posed = MapFollowerPosed(obj); /* the map's follower runs no code, and is drawn as posed */
   cur_obj = obj;
   status_b = obj->status_b;
-  if ((cur_display_flags & GOOL_FLAG_ANIMATE) == 0)
+  if (posed || (cur_display_flags & GOOL_FLAG_ANIMATE) == 0)
     animate = 0;
   else if (((status_b & GOOL_FLAG_FORCE_UPDATE) ||
     (obj->state_flags & GOOL_FLAG_MENUTEXT_STATE))
@@ -1324,6 +1345,8 @@ int GoolObjectUpdate(gool_object *obj, int flag) {
       obj->status_a &= ~GOOL_FLAG_FIRST_FRAME; /* clear first frame flag */
     }
   }
+  if (obj == crash)
+    MapFollowerTrack(); /* where his code has put him this frame */
   if (GoolObjectIsDisplayed(obj, status_b))
     GoolObjectTransform(obj);
   cur_obj = 0; /* indicate that there is no 'current object' to display */

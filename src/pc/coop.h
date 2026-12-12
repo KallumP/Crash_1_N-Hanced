@@ -98,6 +98,8 @@ extern vec CoopCameraAim(coop_camera *camera, vec *camera_trans);
 extern int32_t CoopFramedX(vec *aim, vec *camera_trans);
 extern int CoopPlayerTwoJoins(int two_players, int on_title, int in_demo);
 extern int CoopLevelShowsOutfits(int lid);
+extern int CoopScreenShowsOutfits(int lid, int map_is_up);
+extern int CoopDrawnAsPlayer(gool_object *obj, gool_object *map_follower);
 extern int CoopPlayerTwoCarries(int two_players, int lid, int in_demo);
 extern pad CoopRidePad(pad rider, pad carrier);
 extern vec CoopSpawnBeside(vec one, int (*has_floor)(vec *trans));
@@ -106,6 +108,7 @@ extern vec CoopSpawnTwo(const coop_spawn_spot *spots, int count, int lid, vec on
 extern int CoopFloorBelow(vec *trans);
 extern vec CoopSpawnTwoBeside(vec one);
 extern const crash_outfit *CoopOutfitOf(int player_idx);
+extern int CoopShownPlayer(gool_object *obj);
 extern const crash_outfit *CoopPlayerOutfit(gool_object *obj);
 extern int CoopIsCarried(gool_object *obj);
 extern pad CoopPlayerPad(gool_object *obj);

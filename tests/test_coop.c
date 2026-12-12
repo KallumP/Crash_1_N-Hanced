@@ -114,6 +114,46 @@ UTEST(coop, the_ending_doesnt_show_the_players_colours) {
   ASSERT_FALSE(CoopLevelShowsOutfits(LID_GAMEWIN));
 }
 
+UTEST(coop, a_level_screen_shows_the_players_looks) {
+  ASSERT_TRUE(CoopScreenShowsOutfits(LID_BOULDERS, 0));
+}
+
+UTEST(coop, the_island_map_shows_the_players_looks) {
+  ASSERT_TRUE(CoopScreenShowsOutfits(LID_TITLE, 1));
+}
+
+UTEST(coop, the_title_menus_dont_show_the_players_looks) {
+  ASSERT_FALSE(CoopScreenShowsOutfits(LID_TITLE, 0));
+}
+
+UTEST(coop, player_one_is_drawn_as_himself) {
+  gool_object slots[GOOL_PLAYER_COUNT], follower;
+
+  UsePlayerSlots(slots);
+  ASSERT_EQ(COOP_PLAYER_ONE, CoopDrawnAsPlayer(&slots[COOP_PLAYER_ONE], &follower));
+}
+
+UTEST(coop, player_two_is_drawn_as_himself) {
+  gool_object slots[GOOL_PLAYER_COUNT], follower;
+
+  UsePlayerSlots(slots);
+  ASSERT_EQ(COOP_PLAYER_TWO, CoopDrawnAsPlayer(&slots[COOP_PLAYER_TWO], &follower));
+}
+
+UTEST(coop, the_maps_follower_is_drawn_as_player_two) {
+  gool_object slots[GOOL_PLAYER_COUNT], follower;
+
+  UsePlayerSlots(slots);
+  ASSERT_EQ(COOP_PLAYER_TWO, CoopDrawnAsPlayer(&follower, &follower));
+}
+
+UTEST(coop, another_object_is_drawn_as_no_player) {
+  gool_object slots[GOOL_PLAYER_COUNT], other;
+
+  UsePlayerSlots(slots);
+  ASSERT_EQ(COOP_NOT_A_PLAYER, CoopDrawnAsPlayer(&other, 0));
+}
+
 static vec one_spot = { 0x10000, 0x20000, 0x30000 }; /* where player one stands */
 static int32_t floor_ends_x; /* FloorUpTo's floor reaches this far along x */
 static int floor_checks;     /* how many spots NoFloor was asked about */

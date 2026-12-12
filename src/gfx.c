@@ -31,6 +31,7 @@ static inline void GfxCopyMatrix(mat16 *m_s, mat16 *m_d) {
 #include "pc/gfx/uvmap.h"
 #include "pc/slash.h"
 #include "pc/coop.h"
+#include "pc/titlestate.h"
 extern sw_transform_struct params;
 
 static rgb Rgb8To32(rgb8 c) {
@@ -721,7 +722,7 @@ void GfxLoadWorlds(zone_header *header) {
       tpag=NSLookup(&w_header->tpags[ii]);
     }
   }
-  if (ns.ldat->lid == LID_TITLE && title_state == 15) /* map? */
+  if (ns.ldat->lid == LID_TITLE && title_state == TITLE_STATE_MAP)
     GfxAnimMapPaths(map_level_links, map_key_links); /* animate path */
 }
 
