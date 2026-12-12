@@ -12,6 +12,8 @@
  */
 #define MAP_TRAIL_LENGTH    128     /* spots kept; enough to reach back the follow distance */
 #define MAP_FOLLOW_DISTANCE 0x6000  /* how far behind player one his follower walks: just over the map crash's shoulders */
+#define MAP_FACING_RIGHT    1       /* facing_x: he faces along x */
+#define MAP_FACING_LEFT     -1      /* facing_x: he faces back along x */
 #define MAP_JUMP_DISTANCE   0x18000 /* a move further than this in a frame is the game placing him, not a walk */
 
 typedef struct {
@@ -26,7 +28,7 @@ typedef struct {
 } map_trail;
 
 extern void MapTrailReset(map_trail *trail);
-extern void MapTrailRecord(map_trail *trail, vec *trans, ang *rot);
+extern void MapTrailRecord(map_trail *trail, vec *trans, ang *rot, int32_t facing_x);
 extern map_trail_spot *MapTrailBehind(map_trail *trail, uint32_t distance);
 extern void MapFollowerPose(gool_object *follower, gool_object *leader, map_trail_spot *spot);
 

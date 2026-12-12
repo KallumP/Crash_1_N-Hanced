@@ -43,7 +43,7 @@ static void MapFollowerJoin() {
 int MapFollowerPoses(gool_object *obj) {
   if (obj == crash && game_settings.two_players && OnTheMap()) {
     if (!follower) { MapFollowerJoin(); }
-    MapTrailRecord(&trail, &crash->trans, &crash->rot);
+    MapTrailRecord(&trail, &crash->trans, &crash->rot, MAP_FACING_RIGHT);
     return 0;
   }
   if (!follower || obj != follower) { return 0; }

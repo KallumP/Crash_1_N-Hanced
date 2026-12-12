@@ -10,7 +10,7 @@ static int SameSpot(vec *a, vec *b) {
   return a->x == b->x && a->y == b->y && a->z == b->z;
 }
 
-void MapTrailRecord(map_trail *trail, vec *trans, ang *rot) {
+void MapTrailRecord(map_trail *trail, vec *trans, ang *rot, int32_t facing_x) {
   map_trail_spot *spot;
 
   if (trail->count && SameSpot(&trail->spots[trail->newest].trans, trans)) { return; }
