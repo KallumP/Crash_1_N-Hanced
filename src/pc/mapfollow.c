@@ -93,6 +93,9 @@ map_trail_spot MapFollowerSpotBeside(vec *trans, ang *rot) {
 }
 
 vec TitlePairShownAt(vec trans) {
+  trans.x += TITLE_PAIR_RIGHT;
+  trans.y -= TITLE_PAIR_DOWN;
+  trans.z -= TITLE_PAIR_BACK;
   return trans;
 }
 
