@@ -443,23 +443,33 @@ standin_spin StandInSpin(const char *model, uint32_t frame, int32_t part) {
   return spin;
 }
 
-int32_t StandInMiddleY(const svtx_frame *pose) {
-  int32_t at[3], low, high;
+static void LowestAndHighest(const svtx_frame *pose, int32_t *low, int32_t *high) {
+  int32_t at[3];
   int v;
 
-  if (!pose->length) { return pose->y; }
-  low = INT32_MAX;
-  high = INT32_MIN;
+  *low = INT32_MAX;
+  *high = INT32_MIN;
   for (v=0;v<(int)pose->length;v++) {
     StandInAbsolute(pose, v, at);
-    low = SDL_min(low, at[1]);
-    high = SDL_max(high, at[1]);
+    *low = SDL_min(*low, at[1]);
+    *high = SDL_max(*high, at[1]);
   }
+}
+
+int32_t StandInMiddleY(const svtx_frame *pose) {
+  int32_t low, high;
+
+  if (!pose->length) { return pose->y; }
+  LowestAndHighest(pose, &low, &high);
   return (low + high) / 2;
 }
 
 int32_t StandInHeightY(const svtx_frame *pose, int32_t model_scale) {
-  return 0;
+  int32_t low, high;
+
+  if (!pose->length) { return 0; }
+  LowestAndHighest(pose, &low, &high);
+  return (high - low) * model_scale / STANDIN_WORLD_UNIT;
 }
 
 /* how far a spinning model, turning about its middle, is lifted when drawn, in world units: clear of the floor by
