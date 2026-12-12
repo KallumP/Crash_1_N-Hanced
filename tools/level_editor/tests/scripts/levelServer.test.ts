@@ -219,6 +219,7 @@ const ONLINE_LEVEL = {
   id: 7,
   name: "My Level",
   author: "crash",
+  folder: "my_level",
   version: 3,
   zipUrl: `${SUPABASE.url}/storage/v1/object/public/levels/user-1/my_level/3.zip`,
 };
