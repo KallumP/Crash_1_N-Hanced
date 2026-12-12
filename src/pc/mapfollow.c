@@ -39,3 +39,6 @@ map_trail_spot *MapTrailBehind(map_trail *trail, uint32_t distance) {
   }
   return &trail->spots[idx];
 }
+
+void MapFollowerPose(gool_object *follower, gool_object *leader, map_trail_spot *spot) {
+}

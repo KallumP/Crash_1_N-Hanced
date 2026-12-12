@@ -1,3 +1,4 @@
+#include <string.h>
 #include "utest.h"
 #include "pc/mapfollow.h"
 
@@ -62,4 +63,68 @@ UTEST(mapfollow, the_follower_reaches_back_past_where_the_trail_wraps_round) {
 
   WalkedSteps(&trail, MAP_TRAIL_LENGTH + 3);
   ASSERT_EQ((MAP_TRAIL_LENGTH - 4)*STEP, MapTrailBehind(&trail, 5*STEP + STEP/2)->trans.x);
+}
+
+#define WALK_FRAME 7
+
+/* player one mid-walk, collidable, and a follower placed under its own parent */
+static void LeaderAndFollower(gool_object *leader, gool_object *follower, gool_object *parent) {
+  memset(leader, 0, sizeof(gool_object));
+  memset(follower, 0, sizeof(gool_object));
+  leader->anim_frame = WALK_FRAME;
+  leader->trans = Spot(5*STEP);
+  leader->status_b = GOOL_FLAG_COLLIDABLE;
+  follower->parent = parent;
+}
+
+static map_trail_spot TrailSpot(int32_t x, int32_t turn) {
+  map_trail_spot spot = { .trans = Spot(x) };
+
+  spot.rot.y = turn;
+  return spot;
+}
+
+UTEST(mapfollow, the_follower_is_in_player_ones_pose) {
+  gool_object leader, follower, parent;
+  map_trail_spot spot = TrailSpot(2*STEP, 0);
+
+  LeaderAndFollower(&leader, &follower, &parent);
+  MapFollowerPose(&follower, &leader, &spot);
+  ASSERT_EQ((uint32_t)WALK_FRAME, follower.anim_frame);
+}
+
+UTEST(mapfollow, the_follower_stands_on_its_trail_spot) {
+  gool_object leader, follower, parent;
+  map_trail_spot spot = TrailSpot(2*STEP, 0);
+
+  LeaderAndFollower(&leader, &follower, &parent);
+  MapFollowerPose(&follower, &leader, &spot);
+  ASSERT_EQ(2*STEP, follower.trans.x);
+}
+
+UTEST(mapfollow, the_follower_faces_the_way_player_one_walked_from_its_spot) {
+  gool_object leader, follower, parent;
+  map_trail_spot spot = TrailSpot(2*STEP, 0x400);
+
+  LeaderAndFollower(&leader, &follower, &parent);
+  MapFollowerPose(&follower, &leader, &spot);
+  ASSERT_EQ(0x400, follower.rot.y);
+}
+
+UTEST(mapfollow, the_follower_keeps_its_own_parent) {
+  gool_object leader, follower, parent;
+  map_trail_spot spot = TrailSpot(2*STEP, 0);
+
+  LeaderAndFollower(&leader, &follower, &parent);
+  MapFollowerPose(&follower, &leader, &spot);
+  ASSERT_TRUE(follower.parent == &parent);
+}
+
+UTEST(mapfollow, the_follower_cant_be_touched) {
+  gool_object leader, follower, parent;
+  map_trail_spot spot = TrailSpot(2*STEP, 0);
+
+  LeaderAndFollower(&leader, &follower, &parent);
+  MapFollowerPose(&follower, &leader, &spot);
+  ASSERT_FALSE(follower.status_b & GOOL_FLAG_COLLIDABLE);
 }

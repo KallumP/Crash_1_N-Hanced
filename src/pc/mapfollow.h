@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "geom.h"
+#include "gool.h"
 
 /*
  * co-op on the island map (pc): player two's crash trails player one along the
@@ -26,5 +27,6 @@ typedef struct {
 extern void MapTrailReset(map_trail *trail);
 extern void MapTrailRecord(map_trail *trail, vec *trans, ang *rot);
 extern map_trail_spot *MapTrailBehind(map_trail *trail, uint32_t distance);
+extern void MapFollowerPose(gool_object *follower, gool_object *leader, map_trail_spot *spot);
 
 #endif /* _PC_MAPFOLLOW_H_ */
