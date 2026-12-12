@@ -83,7 +83,7 @@ async function runEditor(repo: string): Promise<boolean> {
     return false;
   }
   const { address } = await startEditorServer({ repo, pageDir: editorPageDir, firstPort: EDITOR_PORT });
-  console.log("c1x level editor");
+  console.log("Crash 1 N-Hanced level editor");
   console.log(addressLine(address));
   return true;
 }
