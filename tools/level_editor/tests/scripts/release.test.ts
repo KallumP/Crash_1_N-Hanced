@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
 import {
   checkLauncherVersion,
@@ -13,6 +14,17 @@ import {
   zipCommand,
   zipFolder,
 } from "../../scripts/release";
+
+const MAKEFILE = readFileSync(fileURLToPath(new URL("../../../../Makefile", import.meta.url)), "utf8");
+
+// what the Makefile builds on Windows, where releases are made
+function windowsBuildName(variable: string): string {
+  const line = new RegExp(`^${variable} = (\\S+\\.exe)$`, "m").exec(MAKEFILE);
+  if (!line) {
+    throw new Error(`the Makefile has no ${variable} for Windows`);
+  }
+  return line[1];
+}
 
 // a repo with a few files in it, and an empty folder to release into
 function repoAndRelease() {
@@ -133,6 +145,17 @@ describe("the release zip's files", () => {
     expect(() => files(["c1x_tools.exe"])).toThrow("build/Crash_1_N-Hanced_game.exe isn't built: run make first");
     expect(() => files(["Crash_1_N-Hanced_game.exe"])).toThrow("build/c1x_tools.exe isn't built: run make first");
     expect(() => files(BUILD_FILES, ["assets/index-abc.js"])).toThrow("build/editor/index.html isn't built: run make first");
+  });
+});
+
+describe("the release's names for what make builds", () => {
+  test("the launcher is the Makefile's", () => {
+    expect(destinations()).toContain(windowsBuildName("LAUNCHER_OUT"));
+  });
+
+  test("the game is the Makefile's", () => {
+    const game = windowsBuildName("OUT");
+    expect(files([game.replace(/^build\//, ""), "c1x_tools.exe"]).map((file) => file.to)).toContain(game);
   });
 });
 
