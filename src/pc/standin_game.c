@@ -748,7 +748,7 @@ static void DrawShown(stand_in *s, entry *crash_anim, int crash_frame, void *ot,
   }
   anim = ShownAnim(s, crash_anim, crash_frame, &frame);
   at = DrawnFrame(&part);
-  up = StandInBobY(NSEIDToString(s->model->eid), at, part) + s->lift;
+  up = StandInAtScale(StandInBobY(NSEIDToString(s->model->eid), at, part) + s->lift, obj->scale.y);
   spin = StandInSpin(NSEIDToString(s->model->eid), at, part);
   obj->trans.y += up;
   obj->rot.x += spin.round;
