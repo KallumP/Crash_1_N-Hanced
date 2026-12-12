@@ -47,7 +47,7 @@ typedef struct {
   other_model others[OTHER_MODELS_MAX];
   int other_count;
   int32_t lift;          /* a spinning model's, turning about its middle, in world units (StandInSpinLiftY) */
-  int32_t height;        /* its standing pose's, in world units */
+  int32_t top;           /* its standing pose's highest point above the floor, in world units (StandInTopY) */
 } stand_in;
 
 static stand_in stand_ins[SETTINGS_PLAYER_COUNT];
@@ -513,11 +513,12 @@ static void Read(stand_in *s, const player_model *model) {
     Turn(s);
     BuildWalks(s);
     Centre(s);
-    s->height = StandInHeightY(StandingPose(s), ModelScale(s));
     if (StandInSpins(NSEIDToString(s->model->eid)))
       SpinAboutMiddle(s);
     else
       SetOnFloor(s);
+    s->top = StandInTopY(StandInHeightY(StandingPose(s), ModelScale(s)),
+      StandInFloatHeightY(NSEIDToString(s->model->eid)), s->lift);
   }
 }
 
@@ -734,13 +735,9 @@ static void DrawSprite(stand_in *s, entry *crash_anim, int crash_frame, void *ot
   obj->rot.x = facing;
 }
 
-static int32_t TopY(stand_in *s) {
-  return StandInTopY(s->height, StandInFloatHeightY(NSEIDToString(s->model->eid)), s->lift);
-}
-
 /* the title's pair is framed waist up: a short model is lifted into view */
 static int32_t TitleLiftY(stand_in *s) {
-  return TitlePairIsUp() ? StandInHeadHeightLiftY(TopY(s)) : 0;
+  return TitlePairIsUp() ? StandInHeadHeightLiftY(s->top) : 0;
 }
 
 static void DrawShown(stand_in *s, entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
