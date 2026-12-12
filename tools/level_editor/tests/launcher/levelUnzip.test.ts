@@ -145,13 +145,13 @@ describe("other folders downloaded from the same online level", () => {
 describe("a zip that can't be unzipped as a level", () => {
   test("has its files outside a folder", () => {
     expect(unzipLevel(root, "1_tide_ruins", zipOf(["tide_ruins.obj"]), NOTE)).toEqual({
-      problem: "The zip doesn't hold the level's folder, 1_tide_ruins.",
+      problem: "The zip must hold only the level's folder, 1_tide_ruins.",
     });
   });
 
   test("holds another folder beside the level's", () => {
     expect(unzipLevel(root, "1_tide_ruins", zipOf([...TIDE_RUINS, "cave/cave.obj"]), NOTE)).toEqual({
-      problem: "The zip doesn't hold the level's folder, 1_tide_ruins.",
+      problem: "The zip must hold only the level's folder, 1_tide_ruins.",
     });
   });
 
