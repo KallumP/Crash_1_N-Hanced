@@ -84,8 +84,11 @@ map_trail_spot MapTrailSpotBehind(map_trail *trail, uint32_t distance) {
 }
 
 map_trail_spot MapFollowerSpotBeside(vec *trans, ang *rot) {
-  map_trail_spot spot = { 0 };
+  map_trail_spot spot;
 
+  spot.trans = *trans;
+  spot.trans.x -= TITLE_PAIR_GAP;
+  spot.rot = *rot;
   return spot;
 }
 
