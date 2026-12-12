@@ -1632,15 +1632,17 @@ UTEST(standin, a_spinning_model_is_lifted_half_its_height_and_30_percent_of_cras
   ASSERT_EQ(35*2400/STANDIN_WORLD_UNIT + 58680, StandInSpinLiftY(35, 2400)); /* 163 * 4800 * 30% / 4 world units */
 }
 
-UTEST(standin, a_models_height_is_its_standing_poses_in_world_units) {
+#define HALF_CRASHS_SCALE 2400
+
+UTEST(standin, a_poses_height_is_its_lowest_to_highest_point_at_its_scale_in_world_units) {
   TwoVertexFrame(stand_in_frame, 128, 10, 90);
-  ASSERT_EQ(80*2400/STANDIN_WORLD_UNIT, StandInHeightY(stand_in_frame, 2400));
+  ASSERT_EQ((90 - 10)*HALF_CRASHS_SCALE/STANDIN_WORLD_UNIT, StandInHeightY(stand_in_frame, HALF_CRASHS_SCALE));
 }
 
 UTEST(standin, a_pose_with_no_vertices_has_no_height) {
   TwoVertexFrame(stand_in_frame, 128, 10, 90);
   stand_in_frame->length = 0;
-  ASSERT_EQ(0, StandInHeightY(stand_in_frame, 2400));
+  ASSERT_EQ(0, StandInHeightY(stand_in_frame, HALF_CRASHS_SCALE));
 }
 
 #define NO_FLOAT 0
@@ -1650,15 +1652,15 @@ UTEST(standin, a_pose_with_no_vertices_has_no_height) {
 #define SPIN_LIFT    3000
 
 UTEST(standin, a_standing_models_top_is_its_height_above_the_floor) {
-  ASSERT_EQ(STANDIN_CRASH_HEIGHT_Y/2, StandInTopY(STANDIN_CRASH_HEIGHT_Y/2, NO_FLOAT, NO_SPIN_LIFT));
+  ASSERT_EQ(MODEL_HEIGHT, StandInTopY(MODEL_HEIGHT, NO_FLOAT, NO_SPIN_LIFT));
 }
 
 UTEST(standin, a_spinning_models_top_is_its_lift_and_half_its_height) {
-  ASSERT_EQ(3000 + 500, StandInTopY(1000, NO_FLOAT, 3000));
+  ASSERT_EQ(SPIN_LIFT + MODEL_HEIGHT/2, StandInTopY(MODEL_HEIGHT, NO_FLOAT, SPIN_LIFT));
 }
 
 UTEST(standin, a_floating_models_top_is_its_float_and_its_height) {
-  ASSERT_EQ(2000 + 1000, StandInTopY(1000, 2000, NO_SPIN_LIFT));
+  ASSERT_EQ(MODEL_FLOAT + MODEL_HEIGHT, StandInTopY(MODEL_HEIGHT, MODEL_FLOAT, NO_SPIN_LIFT));
 }
 
 UTEST(standin, a_spinning_models_top_ignores_its_float) {

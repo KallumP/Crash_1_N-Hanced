@@ -114,16 +114,19 @@ UTEST(coop, the_ending_doesnt_show_the_players_colours) {
   ASSERT_FALSE(CoopLevelShowsOutfits(LID_GAMEWIN));
 }
 
+#define TITLE_SHOWS_PLAYERS 1
+#define TITLE_SHOWS_NO_PLAYERS 0
+
 UTEST(coop, a_level_screen_shows_the_players_looks) {
-  ASSERT_TRUE(CoopScreenShowsOutfits(LID_BOULDERS, 0));
+  ASSERT_TRUE(CoopScreenShowsOutfits(LID_BOULDERS, TITLE_SHOWS_NO_PLAYERS));
 }
 
 UTEST(coop, a_title_screen_showing_the_players_shows_their_looks) {
-  ASSERT_TRUE(CoopScreenShowsOutfits(LID_TITLE, 1));
+  ASSERT_TRUE(CoopScreenShowsOutfits(LID_TITLE, TITLE_SHOWS_PLAYERS));
 }
 
 UTEST(coop, a_title_screen_not_showing_the_players_doesnt_show_their_looks) {
-  ASSERT_FALSE(CoopScreenShowsOutfits(LID_TITLE, 0));
+  ASSERT_FALSE(CoopScreenShowsOutfits(LID_TITLE, TITLE_SHOWS_NO_PLAYERS));
 }
 
 UTEST(coop, player_one_is_drawn_as_himself) {
