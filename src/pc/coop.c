@@ -267,12 +267,12 @@ int CoopLevelShowsOutfits(int lid) {
   return lid != LID_TITLE && lid != LID_LEVELEND && lid != LID_INTRO && lid != LID_GAMEWIN;
 }
 
-int CoopDrawnAsPlayer(gool_object *obj, gool_object *map_follower) {
-  if (map_follower && obj == map_follower) { return COOP_PLAYER_TWO; }
+int CoopDrawnAsPlayer(gool_object *obj, gool_object *title_follower) {
+  if (title_follower && obj == title_follower) { return COOP_PLAYER_TWO; }
   return CoopPlayerIndex(obj);
 }
 
-/* the title's other screens show crash as the game's mascot, not as a player */
+/* the title's screens show crash as the game's mascot, but for those showing the players */
 int CoopScreenShowsOutfits(int lid, int title_shows_players) {
   return CoopLevelShowsOutfits(lid) || title_shows_players;
 }

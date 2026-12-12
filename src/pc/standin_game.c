@@ -436,7 +436,6 @@ static void Centre(stand_in *s) {
     ShiftFramesAcross(s->anims[i], dx, dz);
 }
 
-/* its height scale, with its listed size */
 static int32_t ModelScale(stand_in *s) {
   tgeo_header *header;
 

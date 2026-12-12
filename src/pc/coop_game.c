@@ -114,7 +114,7 @@ vec CoopSpawnTwoBeside(vec one) {
     ns.ldat->lid, one, CoopFloorBelow);
 }
 
-/* the island map, and the main menu in co-op */
+/* the island map shows player one playing alone too */
 static int TitleShowsPlayers() {
   return TitleMapIsUp() || TitlePairIsUp();
 }
