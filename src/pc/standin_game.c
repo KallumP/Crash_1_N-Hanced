@@ -9,7 +9,6 @@
 #include "ride.h"
 #include "borrow.h"
 #include "coop.h"
-#include "mapfollow.h"
 #include "gfx.h"
 #include "settings.h"
 #include "formats/svtx.h"
@@ -735,11 +734,6 @@ static void DrawSprite(stand_in *s, entry *crash_anim, int crash_frame, void *ot
   obj->rot.x = facing;
 }
 
-/* the title's pair is framed waist up: a short model is lifted into view */
-static int32_t TitleLiftY(stand_in *s) {
-  return TitlePairIsUp() ? StandInHeadHeightLiftY(s->top) : 0;
-}
-
 static void DrawShown(stand_in *s, entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
   svtx_frame *frame;
   entry *anim;
@@ -753,7 +747,7 @@ static void DrawShown(stand_in *s, entry *crash_anim, int crash_frame, void *ot,
   }
   anim = ShownAnim(s, crash_anim, crash_frame, &frame);
   at = DrawnFrame(&part);
-  up = StandInBobY(NSEIDToString(s->model->eid), at, part) + s->lift + TitleLiftY(s);
+  up = StandInBobY(NSEIDToString(s->model->eid), at, part) + s->lift;
   spin = StandInSpin(NSEIDToString(s->model->eid), at, part);
   obj->trans.y += up;
   obj->rot.x += spin.round;
@@ -767,6 +761,16 @@ static void DrawShown(stand_in *s, entry *crash_anim, int crash_frame, void *ot,
   obj->rot.y -= spin.over;
   obj->rot.x -= spin.round;
   obj->trans.y -= up;
+}
+
+/* how far player_idx's model is lifted to put its top at crash's head; 0 for crash, or a sprite */
+int32_t StandInLiftToHeadY(int player_idx) {
+  stand_in *s;
+
+  if (player_idx == COOP_NOT_A_PLAYER) { return 0; }
+  s = Ready(player_idx);
+  if (!s || s->sprite) { return 0; }
+  return StandInHeadHeightLiftY(s->top);
 }
 
 /* the player drawn as his model, where crash would be, doing what crash is if it can; 0 if he's crash, or it can't

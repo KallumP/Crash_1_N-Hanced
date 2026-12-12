@@ -26,6 +26,7 @@
 #include "pc/settings.h"
 #include "pc/coop.h"
 #include "pc/mapfollow.h"
+#include "pc/titlepair.h"
 #include "pc/card_game.h" /* CardControl, the memory card as save files */
 
 /* forward declarations for unexported funcs */
@@ -1265,16 +1266,6 @@ static void CrashJumpGrace(gool_object *obj) {
     obj->status_a |= JUMP_GRACE_FLOOR;
 }
 
-/* drawn where it's shown, which for the title's pair of players isn't where its code puts it (pc) */
-static void GoolObjectTransformShown(gool_object *obj) {
-  vec placed;
-
-  placed = obj->trans;
-  obj->trans = TitlePairShownTrans(obj);
-  GoolObjectTransform(obj);
-  obj->trans = placed;
-}
-
 //----- (8001DA0C) --------------------------------------------------------
 int GoolObjectUpdate(gool_object *obj, int flag) {
   gool_header *header;
@@ -1359,7 +1350,7 @@ int GoolObjectUpdate(gool_object *obj, int flag) {
   if (obj == crash)
     MapFollowerTrack(); /* where his code has put him this frame */
   if (GoolObjectIsDisplayed(obj, status_b))
-    GoolObjectTransformShown(obj);
+    TitlePairTransform(obj);
   cur_obj = 0; /* indicate that there is no 'current object' to display */
   return SUCCESS;
 }
@@ -1410,7 +1401,7 @@ static int GoolObjectDrawTweened(gool_object *obj, int alpha) {
   GoolObjectTweenedPose(obj, &now, alpha, &drawn);
   GoolSetObjectPose(obj, &drawn);
   cur_obj = obj;
-  GoolObjectTransformShown(obj);
+  TitlePairTransform(obj);
   cur_obj = 0;
   GoolSetObjectPose(obj, &now);
   return SUCCESS;

@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "geom.h"
+#include "gool.h"
 #include "mapfollow.h"
 
 /*
@@ -18,5 +19,8 @@
 
 extern map_trail_spot TitlePairSpotBeside(vec trans, ang rot);
 extern vec TitlePairShownAt(vec trans);
+
+extern int TitlePairIsUp();
+extern void TitlePairTransform(gool_object *obj);
 
 #endif /* _PC_TITLEPAIR_H_ */

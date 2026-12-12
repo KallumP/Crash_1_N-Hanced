@@ -3,6 +3,7 @@
  */
 #include "coop.h"
 #include "mapfollow.h"
+#include "titlepair.h"
 #include "titlestate.h"
 #include "level.h"
 #include "solid.h"

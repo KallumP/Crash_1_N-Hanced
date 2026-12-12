@@ -35,10 +35,6 @@ static void MapFollowerJoin() {
   MapTrailReset(&trail);
 }
 
-int TitlePairIsUp() {
-  return game_settings.two_players && TitleMainMenuIsUp();
-}
-
 static int FollowerIsUp() {
   return game_settings.two_players && (TitleMapIsUp() || TitleMainMenuIsUp());
 }
@@ -56,9 +52,4 @@ int MapFollowerPosed(gool_object *obj) {
   else
     MapFollowerCopyPose(follower, crash, MapTrailSpotBehind(&trail, MAP_FOLLOW_DISTANCE));
   return 1;
-}
-
-vec TitlePairShownTrans(gool_object *obj) {
-  if (!TitlePairIsUp() || (obj != crash && obj != follower)) { return obj->trans; }
-  return TitlePairShownAt(obj->trans);
 }

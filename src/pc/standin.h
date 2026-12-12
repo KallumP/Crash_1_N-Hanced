@@ -126,6 +126,7 @@ extern int StandInMoveFrame(int move, int crash_frame, int crash_count, const in
 
 struct _gool_object;
 extern int StandInDraw(entry *crash_anim, int crash_frame, void *ot, struct _gool_object *obj);
+extern int32_t StandInLiftToHeadY(int player_idx);
 /* a move's run of animations: each one's frames played, the first, and each step on (1) or back (-1) */
 typedef struct {
   int length;
