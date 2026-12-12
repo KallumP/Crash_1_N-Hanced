@@ -119,11 +119,11 @@ UTEST(coop, a_level_screen_shows_the_players_looks) {
 }
 
 UTEST(coop, the_island_map_shows_the_players_looks) {
-  ASSERT_TRUE(CoopScreenShowsOutfits(LID_TITLE, COOP_MAP_TITLE_STATE));
+  ASSERT_TRUE(CoopScreenShowsOutfits(LID_TITLE, 1));
 }
 
 UTEST(coop, the_title_menus_dont_show_the_players_looks) {
-  ASSERT_FALSE(CoopScreenShowsOutfits(LID_TITLE, 5));
+  ASSERT_FALSE(CoopScreenShowsOutfits(LID_TITLE, 0));
 }
 
 UTEST(coop, a_player_is_drawn_as_himself) {
