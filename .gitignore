@@ -1,8 +1,8 @@
 # compile output
 *.o
 *.d
-/c1x_launcher
-/c1x_launcher.exe
+/Crash1N-Hanced
+/Crash1N-Hanced.exe
 build/
 __pycache__/
 # release.bat's releases
