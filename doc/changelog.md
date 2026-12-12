@@ -4,7 +4,7 @@
 
 ### Added
 
-- **Friendly fire** in the launcher's co-op settings: turn it off and an enemy one Crash spins can't hurt the other
+- a friendly fire setting for co-op
 
 ## 2026-12-10
 
