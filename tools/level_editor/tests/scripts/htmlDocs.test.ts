@@ -41,7 +41,7 @@ describe("a doc's page", () => {
 
   test("is a whole html page, titled by its first heading", () => {
     expect(page).toMatch(/^<!doctype html>/);
-    expect(page).toContain("<title>c1x: Running</title>");
+    expect(page).toContain("<title>Crash 1 N-Hanced: Running</title>");
     expect(page).toContain('<meta charset="utf-8">');
   });
 
@@ -67,7 +67,7 @@ describe("a doc's page", () => {
   });
 
   test("its text is escaped", () => {
-    expect(htmlDocPage("# A & B\n")).toContain("<title>c1x: A &amp; B</title>");
+    expect(htmlDocPage("# A & B\n")).toContain("<title>Crash 1 N-Hanced: A &amp; B</title>");
   });
 });
 
