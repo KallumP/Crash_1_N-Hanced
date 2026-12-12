@@ -22,7 +22,7 @@ static void Push(map_trail *trail, vec *trans, ang *rot) {
   spot->rot = *rot;
 }
 
-/* the side player two starts on in a level */
+/* +x, as CoopSpawnBeside puts player two in a level: the follower starts beside player one, not inside him */
 static void PushStartSpot(map_trail *trail, vec *trans, ang *rot) {
   vec beside;
 
@@ -31,10 +31,14 @@ static void PushStartSpot(map_trail *trail, vec *trans, ang *rot) {
   Push(trail, &beside, rot);
 }
 
+static vec *NewestTrans(map_trail *trail) {
+  return &trail->spots[trail->newest].trans;
+}
+
 void MapTrailRecord(map_trail *trail, vec *trans, ang *rot) {
-  if (trail->count && SameSpot(&trail->spots[trail->newest].trans, trans)) { return; }
-  if (trail->count && ApxDist(&trail->spots[trail->newest].trans, trans) > MAP_JUMP_DISTANCE)
-    MapTrailReset(trail); /* the game placed him there: the follower goes with him */
+  if (trail->count && SameSpot(NewestTrans(trail), trans)) { return; }
+  if (trail->count && ApxDist(NewestTrans(trail), trans) > MAP_JUMP_DISTANCE)
+    MapTrailReset(trail); /* the follower goes with player one */
   if (!trail->count)
     PushStartSpot(trail, trans, rot);
   Push(trail, trans, rot);
