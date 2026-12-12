@@ -116,6 +116,8 @@ See [Objects](../level_src/README.md#objects) for how each box, enemy and obstac
 
 Levels are shared online through Crash 1 N-Hanced, each as a zip of its folder of up to 50 MB.
 
+Only a level's own files are shared: its map and materials, images, songs, `level.cfg` and `.json` files. Anything else in its folder, such as a Blender file, a script or a folder inside it, stays on your computer.
+
 **Share yours from the level editor:**
 
 1. Open the level.
