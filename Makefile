@@ -43,6 +43,7 @@ SRC =	src/ns.c \
 	src/pc/standin_retarget.c \
 	src/pc/standin_walk.c \
 	src/pc/coop_game.c \
+	src/pc/mapfollow_game.c \
 	src/pc/ride_game.c \
 	src/pc/borrow_game.c \
 	src/pc/standin_game.c \

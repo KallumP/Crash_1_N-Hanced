@@ -25,6 +25,7 @@
 #include "pc/jumpgrace.h"
 #include "pc/settings.h"
 #include "pc/coop.h"
+#include "pc/mapfollow.h"
 #include "pc/card_game.h" /* CardControl, the memory card as save files */
 
 /* forward declarations for unexported funcs */
@@ -251,6 +252,7 @@ int GoolInitAllocTable() {
   }
   CoopSpinnersClear(&spun_by); /* no object in a new pool has been spun */
   BoxHudForgetCounter();
+  MapFollowerForget(0);
   return SUCCESS;
 }
 
@@ -822,6 +824,16 @@ static void GoolPlayerCreate(int player_idx) {
   GoolObjectMoveToLastChild((gool_object*)&handles[6], obj);
 }
 
+/* an object running the crash program that isn't in a player slot (pc): the map's follower */
+gool_object *GoolCrashLikeCreate(void *parent) {
+  gool_object *obj;
+
+  obj = GoolObjectAlloc(1);
+  if (ISERRORCODE(obj)) { return obj; }
+  GoolObjectSetUp(obj, (gool_object*)parent, 0, 0, 0, 0);
+  return obj;
+}
+
 void GoolObjectStop(gool_object *obj) {
   obj->velocity.x = 0;
   obj->velocity.y = 0;
@@ -956,6 +968,7 @@ int GoolObjectKill(gool_object *obj, int sig) {
   if (!obj || (obj == crash && ns.ldat->lid != LID_TITLE))
     return SUCCESS;
   CoopForgetSpinner(&spun_by, GoolObjectPoolSlot(obj)); /* the next object in its slot wasn't spun */
+  MapFollowerForget(obj);
   if (sig)
     GoolSendEvent(0, obj, GOOL_EVENT_TERMINATE, 0, 0);
   child = GoolObjectGetChildren(obj);
@@ -1250,7 +1263,7 @@ int GoolObjectUpdate(gool_object *obj, int flag) {
   gool_state_ref response;
   uint32_t status_b, category, flags;
   uint32_t top, timestamp, wait;
-  int animate;
+  int animate, posed;
   int elapsed_since;
   int res;
 
@@ -1265,6 +1278,7 @@ int GoolObjectUpdate(gool_object *obj, int flag) {
     CrashJumpGrace(obj);
   else if (!CoopObjectIsOnHud(obj)) /* a hud whose player changes starts its count again */
     CoopAimAtNearestPlayer(obj);
+  posed = MapFollowerPoses(obj);
   cur_obj = obj;
   status_b = obj->status_b;
   if ((cur_display_flags & GOOL_FLAG_ANIMATE) == 0)
@@ -1292,6 +1306,7 @@ int GoolObjectUpdate(gool_object *obj, int flag) {
       break;
     }
   }
+  if (posed) { animate = 0; } /* the map's follower runs no code of its own */
   if (animate && flag) {
     if ((status_b & GOOL_FLAG_STALL) && (obj->anim_counter != 0)) {
       obj->anim_counter--; /* decrement while stall flag is set */
