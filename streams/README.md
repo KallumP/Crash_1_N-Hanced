@@ -1,6 +1,6 @@
 The game's files go in this folder, from a copy of Crash Bandicoot you own. None are included with Crash 1 N-Hanced.
 
-With a disc image (`.bin` or `.iso`) of the game, the launcher (`Crash1N-Hanced.exe`, in the folder above this one) puts them here for you: open it, click **Browse...** in its missing files message, choose the image, and click **Extract**.
+With a disc image (`.bin` or `.iso`) of the game, the launcher (`Crash_1_N-Hanced.exe`, in the folder above this one) puts them here for you: open it, click **Browse...** in its missing files message, choose the image, and click **Extract**.
 
 From the disc itself, copy every file in its `S0` to `S3` folders into this folder, and rename each to lowercase (`S0000003.NSD` becomes `s0000003.nsd`).
 

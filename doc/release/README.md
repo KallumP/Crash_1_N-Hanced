@@ -6,7 +6,7 @@ Crash 1 N-Hanced is a fan-made PC version of *Crash Bandicoot*, with extra optio
 
 ## Playing
 
-1. Open `Crash1N-Hanced.exe`.
+1. Open `Crash_1_N-Hanced.exe`.
 2. The first time, it says the game's files are missing. Click **Browse...**, choose your disc image, then click **Extract**. You only need to do this once.
    - Using the disc instead? See [getting the game's files](streams/README.md).
 3. Click **Play**.
@@ -44,7 +44,7 @@ The full guide is in [Custom levels](doc/custom_levels.md).
 
 | | |
 |---|---|
-| `Crash1N-Hanced.exe` | Open this to play |
+| `Crash_1_N-Hanced.exe` | Open this to play |
 | `build` | The game, the level editor, and the levels you've built |
 | `streams` | The game's files, once you've added them |
 | `level_src` | The custom levels, and the ones you make |
