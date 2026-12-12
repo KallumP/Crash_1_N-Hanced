@@ -44,7 +44,7 @@ static int Before(int idx) {
   return (idx + MAP_TRAIL_LENGTH - 1) % MAP_TRAIL_LENGTH;
 }
 
-map_trail_spot *MapTrailBehind(map_trail *trail, uint32_t distance) {
+map_trail_spot MapTrailSpotBehind(map_trail *trail, uint32_t distance) {
   uint32_t walked;
   int idx, back;
 
@@ -54,10 +54,10 @@ map_trail_spot *MapTrailBehind(map_trail *trail, uint32_t distance) {
     walked += ApxDist(&trail->spots[idx].trans, &trail->spots[Before(idx)].trans);
     idx = Before(idx);
   }
-  return &trail->spots[idx];
+  return trail->spots[idx];
 }
 
-void MapFollowerPose(gool_object *follower, gool_object *leader, map_trail_spot *spot) {
+void MapFollowerPose(gool_object *follower, gool_object *leader, map_trail_spot spot) {
   follower->global = leader->global;
   follower->zone = leader->zone;
   follower->colors = leader->colors;
@@ -66,6 +66,6 @@ void MapFollowerPose(gool_object *follower, gool_object *leader, map_trail_spot 
   follower->anim_seq = leader->anim_seq;
   follower->anim_frame = leader->anim_frame;
   follower->anim_stamp = leader->anim_stamp;
-  follower->trans = spot->trans;
-  follower->rot = spot->rot;
+  follower->trans = spot.trans;
+  follower->rot = spot.rot;
 }

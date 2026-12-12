@@ -47,6 +47,6 @@ int MapFollowerPoses(gool_object *obj) {
     return 0;
   }
   if (!follower || obj != follower) { return 0; }
-  MapFollowerPose(follower, crash, MapTrailBehind(&trail, MAP_FOLLOW_DISTANCE));
+  MapFollowerPose(follower, crash, MapTrailSpotBehind(&trail, MAP_FOLLOW_DISTANCE));
   return 1;
 }

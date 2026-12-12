@@ -54,25 +54,35 @@ static void WalkedSteps(map_trail *trail, int steps) {
   }
 }
 
-UTEST(mapfollow, the_follower_stands_the_follow_distance_back_along_the_trail) {
+UTEST(mapfollow, the_follower_stands_the_distance_back_along_the_trail) {
   map_trail trail;
+  int32_t newest = 5*STEP, distance = 2*STEP + STEP/2;
 
   WalkedSteps(&trail, 6);
-  ASSERT_EQ(2*STEP, MapTrailBehind(&trail, 2*STEP + STEP/2)->trans.x);
+  ASSERT_EQ(newest - distance, MapTrailSpotBehind(&trail, distance).trans.x);
+}
+
+UTEST(mapfollow, the_follower_walks_off_its_start_spot_as_player_one_walks) {
+  map_trail trail;
+
+  WalkedSteps(&trail, 2);
+  ASSERT_EQ(MAP_FOLLOW_DISTANCE - STEP, MapTrailSpotBehind(&trail, MAP_FOLLOW_DISTANCE).trans.x);
 }
 
 UTEST(mapfollow, the_follower_stands_at_the_trails_start_while_it_is_shorter_than_the_follow_distance) {
   map_trail trail;
 
   WalkedSteps(&trail, 3);
-  ASSERT_EQ(MAP_FOLLOW_DISTANCE, MapTrailBehind(&trail, 10*STEP)->trans.x);
+  ASSERT_EQ(MAP_FOLLOW_DISTANCE, MapTrailSpotBehind(&trail, 10*STEP).trans.x);
 }
 
 UTEST(mapfollow, the_follower_reaches_back_past_where_the_trail_wraps_round) {
   map_trail trail;
 
+  int32_t newest = (MAP_TRAIL_LENGTH + 2)*STEP, distance = 5*STEP + STEP/2;
+
   WalkedSteps(&trail, MAP_TRAIL_LENGTH + 3);
-  ASSERT_EQ((MAP_TRAIL_LENGTH - 4)*STEP, MapTrailBehind(&trail, 5*STEP + STEP/2)->trans.x);
+  ASSERT_EQ(newest - distance, MapTrailSpotBehind(&trail, distance).trans.x);
 }
 
 #define WALK_FRAME 7
@@ -99,7 +109,7 @@ UTEST(mapfollow, the_follower_is_in_player_ones_pose) {
   map_trail_spot spot = TrailSpot(2*STEP, 0);
 
   LeaderAndFollower(&leader, &follower, &parent);
-  MapFollowerPose(&follower, &leader, &spot);
+  MapFollowerPose(&follower, &leader, spot);
   ASSERT_EQ((uint32_t)WALK_FRAME, follower.anim_frame);
 }
 
@@ -108,7 +118,7 @@ UTEST(mapfollow, the_follower_stands_on_its_trail_spot) {
   map_trail_spot spot = TrailSpot(2*STEP, 0);
 
   LeaderAndFollower(&leader, &follower, &parent);
-  MapFollowerPose(&follower, &leader, &spot);
+  MapFollowerPose(&follower, &leader, spot);
   ASSERT_EQ(2*STEP, follower.trans.x);
 }
 
@@ -117,7 +127,7 @@ UTEST(mapfollow, the_follower_faces_the_way_player_one_walked_from_its_spot) {
   map_trail_spot spot = TrailSpot(2*STEP, 0x400);
 
   LeaderAndFollower(&leader, &follower, &parent);
-  MapFollowerPose(&follower, &leader, &spot);
+  MapFollowerPose(&follower, &leader, spot);
   ASSERT_EQ(0x400, follower.rot.y);
 }
 
@@ -126,7 +136,7 @@ UTEST(mapfollow, the_follower_keeps_its_own_parent) {
   map_trail_spot spot = TrailSpot(2*STEP, 0);
 
   LeaderAndFollower(&leader, &follower, &parent);
-  MapFollowerPose(&follower, &leader, &spot);
+  MapFollowerPose(&follower, &leader, spot);
   ASSERT_TRUE(follower.parent == &parent);
 }
 
@@ -135,7 +145,7 @@ UTEST(mapfollow, the_follower_cant_be_touched) {
   map_trail_spot spot = TrailSpot(2*STEP, 0);
 
   LeaderAndFollower(&leader, &follower, &parent);
-  MapFollowerPose(&follower, &leader, &spot);
+  MapFollowerPose(&follower, &leader, spot);
   ASSERT_FALSE(follower.status_b & GOOL_FLAG_COLLIDABLE);
 }
 
@@ -146,7 +156,7 @@ UTEST(mapfollow, a_fresh_trail_starts_the_follower_the_follow_distance_along_x_f
 
   MapTrailReset(&trail);
   MapTrailRecord(&trail, &start, &facing);
-  ASSERT_EQ(MAP_FOLLOW_DISTANCE, MapTrailBehind(&trail, MAP_FOLLOW_DISTANCE)->trans.x);
+  ASSERT_EQ(MAP_FOLLOW_DISTANCE, MapTrailSpotBehind(&trail, MAP_FOLLOW_DISTANCE).trans.x);
 }
 
 UTEST(mapfollow, after_a_jump_the_follower_is_the_follow_distance_along_x_from_player_one) {
@@ -156,5 +166,5 @@ UTEST(mapfollow, after_a_jump_the_follower_is_the_follow_distance_along_x_from_p
 
   WalkedSteps(&trail, 6);
   MapTrailRecord(&trail, &far_off, &facing);
-  ASSERT_EQ(MAP_JUMP_DISTANCE * 2 + MAP_FOLLOW_DISTANCE, MapTrailBehind(&trail, MAP_FOLLOW_DISTANCE)->trans.x);
+  ASSERT_EQ(MAP_JUMP_DISTANCE * 2 + MAP_FOLLOW_DISTANCE, MapTrailSpotBehind(&trail, MAP_FOLLOW_DISTANCE).trans.x);
 }

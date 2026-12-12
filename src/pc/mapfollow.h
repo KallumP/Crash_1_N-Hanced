@@ -27,8 +27,8 @@ typedef struct {
 
 extern void MapTrailReset(map_trail *trail);
 extern void MapTrailRecord(map_trail *trail, vec *trans, ang *rot);
-extern map_trail_spot *MapTrailBehind(map_trail *trail, uint32_t distance);
-extern void MapFollowerPose(gool_object *follower, gool_object *leader, map_trail_spot *spot);
+extern map_trail_spot MapTrailSpotBehind(map_trail *trail, uint32_t distance);
+extern void MapFollowerPose(gool_object *follower, gool_object *leader, map_trail_spot spot);
 
 /* mapfollow_game.c */
 extern void MapFollowerForget(gool_object *obj); /* 0: whatever it is */
