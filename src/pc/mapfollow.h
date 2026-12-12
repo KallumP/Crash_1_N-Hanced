@@ -43,5 +43,7 @@ extern void MapFollowerForget(gool_object *obj);
 extern void MapFollowerTrack();
 extern int MapFollowerPosed(gool_object *obj);
 extern gool_object *MapFollower();
+extern int TitlePairIsUp();
+extern vec TitlePairShownTrans(gool_object *obj);
 
 #endif /* _PC_MAPFOLLOW_H_ */

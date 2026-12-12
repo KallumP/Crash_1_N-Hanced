@@ -1,5 +1,5 @@
 /*
- * player two's follower on the island map, in the game (pc). see mapfollow.h
+ * player two's follower on the title level, in the game (pc). see mapfollow.h
  */
 #include "mapfollow.h"
 #include "ns.h"
@@ -34,14 +34,30 @@ static void MapFollowerJoin() {
   MapTrailReset(&trail);
 }
 
+int TitlePairIsUp() {
+  return game_settings.two_players && TitleMainMenuIsUp();
+}
+
+static int FollowerIsUp() {
+  return game_settings.two_players && (TitleMapIsUp() || TitleMainMenuIsUp());
+}
+
 void MapFollowerTrack() {
-  if (!game_settings.two_players || !TitleMapIsUp()) { return; }
+  if (!FollowerIsUp()) { return; }
   if (!follower) { MapFollowerJoin(); }
   MapTrailRecord(&trail, &crash->trans, &crash->rot);
 }
 
 int MapFollowerPosed(gool_object *obj) {
   if (obj != follower) { return 0; }
-  MapFollowerCopyPose(follower, crash, MapTrailSpotBehind(&trail, MAP_FOLLOW_DISTANCE));
+  if (TitlePairIsUp())
+    MapFollowerCopyPose(follower, crash, MapFollowerSpotBeside(&crash->trans, &crash->rot));
+  else
+    MapFollowerCopyPose(follower, crash, MapTrailSpotBehind(&trail, MAP_FOLLOW_DISTANCE));
   return 1;
+}
+
+vec TitlePairShownTrans(gool_object *obj) {
+  if (!TitlePairIsUp() || (obj != crash && obj != follower)) { return obj->trans; }
+  return TitlePairShownAt(obj->trans);
 }

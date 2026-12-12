@@ -1264,6 +1264,16 @@ static void CrashJumpGrace(gool_object *obj) {
     obj->status_a |= JUMP_GRACE_FLOOR;
 }
 
+/* drawn where it's shown, which for the title's pair of players isn't where its code puts it (pc) */
+static void GoolObjectTransformShown(gool_object *obj) {
+  vec placed;
+
+  placed = obj->trans;
+  obj->trans = TitlePairShownTrans(obj);
+  GoolObjectTransform(obj);
+  obj->trans = placed;
+}
+
 //----- (8001DA0C) --------------------------------------------------------
 int GoolObjectUpdate(gool_object *obj, int flag) {
   gool_header *header;
@@ -1285,7 +1295,7 @@ int GoolObjectUpdate(gool_object *obj, int flag) {
     CrashJumpGrace(obj);
   else if (!CoopObjectIsOnHud(obj)) /* a hud whose player changes starts its count again */
     CoopAimAtNearestPlayer(obj);
-  posed = MapFollowerPosed(obj); /* the map's follower runs no code, and is drawn as posed */
+  posed = MapFollowerPosed(obj); /* the title's follower runs no code, and is drawn as posed */
   cur_obj = obj;
   status_b = obj->status_b;
   if (posed || (cur_display_flags & GOOL_FLAG_ANIMATE) == 0)
@@ -1348,7 +1358,7 @@ int GoolObjectUpdate(gool_object *obj, int flag) {
   if (obj == crash)
     MapFollowerTrack(); /* where his code has put him this frame */
   if (GoolObjectIsDisplayed(obj, status_b))
-    GoolObjectTransform(obj);
+    GoolObjectTransformShown(obj);
   cur_obj = 0; /* indicate that there is no 'current object' to display */
   return SUCCESS;
 }
@@ -1399,7 +1409,7 @@ static int GoolObjectDrawTweened(gool_object *obj, int alpha) {
   GoolObjectTweenedPose(obj, &now, alpha, &drawn);
   GoolSetObjectPose(obj, &drawn);
   cur_obj = obj;
-  GoolObjectTransform(obj);
+  GoolObjectTransformShown(obj);
   cur_obj = 0;
   GoolSetObjectPose(obj, &now);
   return SUCCESS;
