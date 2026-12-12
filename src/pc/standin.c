@@ -399,13 +399,12 @@ static int HasFlag(const char *model, int flag) {
   return profile && (profile->flags & flag);
 }
 
-/* how far a sprite floats above the floor, in world units */
-int32_t StandInSpriteFloatY(const char *code) {
+/* how far a model or sprite floats above the floor, in world units */
+int32_t StandInFloatHeightY(const char *model) {
   const model_profile *profile;
 
-  if (!(profile = Profile(code))) { return 0; }
-  return (int32_t)RoundedDiv((int64_t)STANDIN_CRASH_HEIGHT * STANDIN_CRASH_SCALE * profile->float_percent,
-    100LL * STANDIN_WORLD_UNIT);
+  if (!(profile = Profile(model))) { return 0; }
+  return (int32_t)RoundedDiv((int64_t)STANDIN_CRASH_HEIGHT_Y * profile->float_percent, 100);
 }
 
 #define CRASH_SPIN_ANIM "WiBlV" /* his spin, without its end */
@@ -473,13 +472,6 @@ int32_t StandInHeightY(const svtx_frame *pose, int32_t model_scale) {
 }
 
 /* a spinning model turns about its middle, lifted spin_lift above the floor */
-int32_t StandInFloatHeightY(const char *model) {
-  const model_profile *profile;
-
-  if (!(profile = Profile(model))) { return 0; }
-  return STANDIN_CRASH_HEIGHT_Y * profile->float_percent / 100;
-}
-
 int32_t StandInTopY(int32_t height, int32_t float_y, int32_t spin_lift) {
   if (!spin_lift) { return float_y + height; }
   return spin_lift + height/2;
@@ -493,7 +485,7 @@ int32_t StandInHeadHeightLiftY(int32_t top) {
    half its height (half_height of its units at model_scale), and floating 30% of crash's height above it */
 int32_t StandInSpinLiftY(int32_t half_height, int32_t model_scale) {
   return half_height * model_scale / STANDIN_WORLD_UNIT
-    + STANDIN_CRASH_HEIGHT * STANDIN_CRASH_SCALE * STANDIN_SPIN_FLOAT_PERCENT / (100 * STANDIN_WORLD_UNIT);
+    + STANDIN_CRASH_HEIGHT_Y * STANDIN_SPIN_FLOAT_PERCENT / 100;
 }
 
 /* how far a model is bobbed up (or down) frame frames in, in world units */

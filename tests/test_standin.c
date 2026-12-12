@@ -1496,11 +1496,11 @@ UTEST(standin, the_gems_and_key_float_40_percent_of_crashs_height_above_the_floo
 }
 
 UTEST(standin, the_fruit_and_tokens_float_60_percent_of_crashs_height_above_the_floor) {
-  ASSERT_EQ(117360, StandInSpriteFloatY("FruiC")); /* 163 * 4800 * 60% / 4 world units */
+  ASSERT_EQ(117360, StandInFloatHeightY("FruiC")); /* 163 * 4800 * 60% / 4 world units */
 }
 
 UTEST(standin, a_sprite_on_the_floor_doesnt_float) {
-  ASSERT_EQ(0, StandInSpriteFloatY("BoxsC"));
+  ASSERT_EQ(0, StandInFloatHeightY("BoxsC"));
 }
 
 UTEST(standin, a_sprite_faces_the_camera_whichever_way_crash_faces) {

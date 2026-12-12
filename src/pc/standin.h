@@ -28,13 +28,14 @@ extern entry *StandInClosedModel(entry *model, const svtx_frame *frame);
 #define STANDIN_CRASH_SCALE  4800
 #define STANDIN_CRASH_HEIGHT 163 /* his standing height, in his model's units */
 #define STANDIN_WORLD_UNIT   4   /* a model unit at scale 1, in world units */
+#define STANDIN_CRASH_HEIGHT_Y (STANDIN_CRASH_HEIGHT * STANDIN_CRASH_SCALE / STANDIN_WORLD_UNIT) /* in world units */
 
 extern int32_t StandInFloorY(const svtx_frame *model, int32_t model_scale);
 extern int32_t StandInAboveFloorY(const svtx_frame *frame, const svtx_frame *standing);
 extern int StandInKeptAboveFloor(const char *model);
 extern int StandInCentreShift(const char *model, const svtx_frame *pose, int32_t *dx, int32_t *dz);
 extern int32_t StandInFloatY(const char *model, int32_t model_scale);
-extern int32_t StandInSpriteFloatY(const char *code);
+extern int32_t StandInFloatHeightY(const char *model);
 extern uint32_t StandInSpriteTurn(const char *crash_anim, int crash_frame, int crash_frames);
 #define STANDIN_BOB_FRAMES 64 /* a bob up and down, in frames */
 #define STANDIN_SPIN_FLOAT_PERCENT 30 /* of crash's height, a spinning model floats clear of the floor */
@@ -56,8 +57,6 @@ extern standin_spin StandInSpin(const char *model, uint32_t frame, int32_t part)
 extern int32_t StandInMiddleY(const svtx_frame *pose);
 extern int32_t StandInSpinLiftY(int32_t half_height, int32_t model_scale);
 extern int32_t StandInHeightY(const svtx_frame *pose, int32_t model_scale);
-#define STANDIN_CRASH_HEIGHT_Y (STANDIN_CRASH_HEIGHT * STANDIN_CRASH_SCALE / STANDIN_WORLD_UNIT) /* in world units */
-extern int32_t StandInFloatHeightY(const char *model);
 extern int32_t StandInTopY(int32_t height, int32_t float_y, int32_t spin_lift);
 extern int32_t StandInHeadHeightLiftY(int32_t top);
 extern gool_sprite_anim *StandInSpriteAnim(uint8_t *anims, size_t size, int idx);
