@@ -1280,7 +1280,6 @@ int GoolObjectUpdate(gool_object *obj, int flag) {
   if (obj == crash) {
     PadUpdate();
     CustomMenuReadPad(); /* before the title's menu reads it */
-    MapFollowerTrack();
   }
   if (CoopIsPlayer(obj))
     CrashJumpGrace(obj);
@@ -1346,6 +1345,8 @@ int GoolObjectUpdate(gool_object *obj, int flag) {
       obj->status_a &= ~GOOL_FLAG_FIRST_FRAME; /* clear first frame flag */
     }
   }
+  if (obj == crash)
+    MapFollowerTrack(); /* where his code has put him this frame */
   if (GoolObjectIsDisplayed(obj, status_b))
     GoolObjectTransform(obj);
   cur_obj = 0; /* indicate that there is no 'current object' to display */
