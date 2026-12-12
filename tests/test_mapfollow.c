@@ -7,41 +7,33 @@ static vec Spot(int32_t x) {
   return spot;
 }
 
-static int32_t NewestX(map_trail *trail) {
-  return trail->spots[trail->newest].trans.x;
-}
-
-static int32_t BeforeNewestX(map_trail *trail) {
-  return trail->spots[(trail->newest + MAP_TRAIL_LENGTH - 1) % MAP_TRAIL_LENGTH].trans.x;
-}
+#define STEP 0x1000
 
 UTEST(mapfollow, a_trail_keeps_each_spot_player_one_moves_to) {
   map_trail trail;
-  vec start = Spot(0), along = Spot(0x1000);
+  vec start = Spot(0), along = Spot(STEP);
   ang facing = { 0 };
 
   MapTrailReset(&trail);
   MapTrailRecord(&trail, &start, &facing);
   MapTrailRecord(&trail, &along, &facing);
-  ASSERT_EQ(0x1000, NewestX(&trail));
-  ASSERT_EQ(0, BeforeNewestX(&trail));
+  ASSERT_EQ(0, MapTrailSpotBehind(&trail, STEP).trans.x);
 }
 
 UTEST(mapfollow, a_trail_keeps_no_spot_while_player_one_stands) {
   map_trail trail;
-  vec start = Spot(0), along = Spot(0x1000);
+  vec start = Spot(0), along = Spot(STEP);
   ang facing = { 0 };
+  int i;
 
   MapTrailReset(&trail);
   MapTrailRecord(&trail, &start, &facing);
   MapTrailRecord(&trail, &along, &facing);
-  MapTrailRecord(&trail, &along, &facing);
-  ASSERT_EQ(0, BeforeNewestX(&trail));
+  for (i=0;i<MAP_TRAIL_LENGTH;i++)
+    MapTrailRecord(&trail, &along, &facing);
+  ASSERT_EQ(0, MapTrailSpotBehind(&trail, STEP).trans.x);
 }
 
-#define STEP 0x1000
-
-/* player one walked along x a step at a time: spots 0 to (steps-1)*STEP */
 static void WalkedSteps(map_trail *trail, int steps) {
   ang facing = { 0 };
   vec spot;
@@ -69,16 +61,16 @@ UTEST(mapfollow, the_follower_walks_off_its_start_spot_as_player_one_walks) {
   ASSERT_EQ(MAP_FOLLOW_DISTANCE - STEP, MapTrailSpotBehind(&trail, MAP_FOLLOW_DISTANCE).trans.x);
 }
 
-UTEST(mapfollow, the_follower_stands_at_the_trails_start_while_it_is_shorter_than_the_follow_distance) {
+UTEST(mapfollow, the_follower_stays_on_its_start_spot_while_the_trail_is_shorter_than_the_distance) {
   map_trail trail;
+  int32_t beyond_the_walk = 10*STEP;
 
   WalkedSteps(&trail, 3);
-  ASSERT_EQ(MAP_FOLLOW_DISTANCE, MapTrailSpotBehind(&trail, 10*STEP).trans.x);
+  ASSERT_EQ(MAP_FOLLOW_DISTANCE, MapTrailSpotBehind(&trail, beyond_the_walk).trans.x);
 }
 
 UTEST(mapfollow, the_follower_reaches_back_past_where_the_trail_wraps_round) {
   map_trail trail;
-
   int32_t newest = (MAP_TRAIL_LENGTH + 2)*STEP, distance = 5*STEP + STEP/2;
 
   WalkedSteps(&trail, MAP_TRAIL_LENGTH + 3);
@@ -131,7 +123,6 @@ UTEST(mapfollow, a_trail_keeps_which_way_player_one_faced) {
 
 #define WALK_FRAME 7
 
-/* player one mid-walk, collidable, and a follower placed under its own parent */
 static void LeaderAndFollower(gool_object *leader, gool_object *follower, gool_object *parent) {
   memset(leader, 0, sizeof(gool_object));
   memset(follower, 0, sizeof(gool_object));
@@ -166,7 +157,7 @@ UTEST(mapfollow, the_follower_stands_on_its_trail_spot) {
   ASSERT_EQ(2*STEP, follower.trans.x);
 }
 
-UTEST(mapfollow, the_follower_faces_the_way_player_one_walked_from_its_spot) {
+UTEST(mapfollow, the_follower_faces_the_way_its_spot_faces) {
   gool_object leader, follower, parent;
   map_trail_spot spot = TrailSpot(2*STEP, 0x400);
 
