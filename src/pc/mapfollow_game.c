@@ -2,6 +2,7 @@
  * player two's follower on the title level, in the game (pc). see mapfollow.h
  */
 #include "mapfollow.h"
+#include "titlepair.h"
 #include "ns.h"
 #include "pc/settings.h"
 #include "pc/titlestate.h"
@@ -51,7 +52,7 @@ void MapFollowerTrack() {
 int MapFollowerPosed(gool_object *obj) {
   if (obj != follower) { return 0; }
   if (TitlePairIsUp())
-    MapFollowerCopyPose(follower, crash, MapFollowerSpotBeside(&crash->trans, &crash->rot));
+    MapFollowerCopyPose(follower, crash, TitlePairSpotBeside(crash->trans, crash->rot));
   else
     MapFollowerCopyPose(follower, crash, MapTrailSpotBehind(&trail, MAP_FOLLOW_DISTANCE));
   return 1;

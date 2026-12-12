@@ -259,36 +259,3 @@ UTEST(mapfollow, a_move_of_exactly_the_jump_distance_is_a_walk) {
   MapTrailRecord(&trail, &far, &facing);
   ASSERT_EQ(MAP_JUMP_DISTANCE - MAP_FOLLOW_DISTANCE, MapTrailSpotBehind(&trail, MAP_FOLLOW_DISTANCE).trans.x);
 }
-
-UTEST(mapfollow, on_the_main_menu_the_follower_stands_the_title_gap_to_player_ones_left) {
-  vec one = Spot(5*STEP);
-  ang facing = { 0 };
-
-  ASSERT_EQ(5*STEP - TITLE_PAIR_GAP, MapFollowerSpotBeside(&one, &facing).trans.x);
-}
-
-UTEST(mapfollow, on_the_main_menu_the_follower_stands_level_with_player_one) {
-  vec one = { .x = 0, .y = 2*STEP, .z = 3*STEP };
-  ang facing = { 0 };
-  map_trail_spot beside;
-
-  beside = MapFollowerSpotBeside(&one, &facing);
-  ASSERT_EQ(2*STEP, beside.trans.y);
-  ASSERT_EQ(3*STEP, beside.trans.z);
-}
-
-UTEST(mapfollow, on_the_main_menu_the_follower_faces_as_player_one) {
-  vec one = Spot(0);
-  ang turned = { .y = 0x400 };
-
-  ASSERT_EQ(0x400, MapFollowerSpotBeside(&one, &turned).rot.y);
-}
-
-UTEST(mapfollow, the_title_pair_is_shown_right_down_and_back_from_where_its_code_puts_it) {
-  vec placed = { .x = STEP, .y = 2*STEP, .z = 3*STEP }, shown;
-
-  shown = TitlePairShownAt(placed);
-  ASSERT_EQ(STEP + TITLE_PAIR_RIGHT, shown.x);
-  ASSERT_EQ(2*STEP - TITLE_PAIR_DOWN, shown.y);
-  ASSERT_EQ(3*STEP - TITLE_PAIR_BACK, shown.z);
-}

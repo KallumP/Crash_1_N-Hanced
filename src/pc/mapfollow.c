@@ -83,22 +83,6 @@ map_trail_spot MapTrailSpotBehind(map_trail *trail, uint32_t distance) {
   return trail->spots[idx];
 }
 
-map_trail_spot MapFollowerSpotBeside(vec *trans, ang *rot) {
-  map_trail_spot spot;
-
-  spot.trans = *trans;
-  spot.trans.x -= TITLE_PAIR_GAP;
-  spot.rot = *rot;
-  return spot;
-}
-
-vec TitlePairShownAt(vec trans) {
-  trans.x += TITLE_PAIR_RIGHT;
-  trans.y -= TITLE_PAIR_DOWN;
-  trans.z -= TITLE_PAIR_BACK;
-  return trans;
-}
-
 void MapFollowerCopyPose(gool_object *follower, gool_object *leader, map_trail_spot spot) {
   follower->global = leader->global;
   follower->zone = leader->zone;

@@ -34,6 +34,7 @@ SRC =	src/ns.c \
 	src/pc/jumpgrace.c \
 	src/pc/islandcam.c \
 	src/pc/mapfollow.c \
+	src/pc/titlepair.c \
 	src/pc/coop.c \
 	src/pc/ride.c \
 	src/pc/borrow.c \
@@ -116,6 +117,7 @@ TEST_SRC = $(wildcard tests/*.c) \
 	src/pc/jumpgrace.c \
 	src/pc/islandcam.c \
 	src/pc/mapfollow.c \
+	src/pc/titlepair.c \
 	src/pc/coop.c \
 	src/pc/ride.c \
 	src/pc/borrow.c \
