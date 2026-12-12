@@ -1,0 +1,29 @@
+#ifndef _PC_MAPFOLLOW_H_
+#define _PC_MAPFOLLOW_H_
+
+#include "common.h"
+#include "geom.h"
+
+/*
+ * co-op on the island map (pc): player two's crash trails player one along the
+ * spots he walked, a follow distance behind him, looking as he does; only
+ * player one controls the map
+ */
+#define MAP_TRAIL_LENGTH    128     /* spots kept; enough to reach back the follow distance */
+#define MAP_FOLLOW_DISTANCE 0x18000 /* how far behind player one his follower walks */
+
+typedef struct {
+  vec trans;
+  ang rot;
+} map_trail_spot;
+
+typedef struct {
+  map_trail_spot spots[MAP_TRAIL_LENGTH];
+  int newest; /* index of the newest spot */
+  int count;
+} map_trail;
+
+extern void MapTrailReset(map_trail *trail);
+extern void MapTrailRecord(map_trail *trail, vec *trans, ang *rot);
+
+#endif /* _PC_MAPFOLLOW_H_ */
