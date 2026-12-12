@@ -474,11 +474,14 @@ int32_t StandInHeightY(const svtx_frame *pose, int32_t model_scale) {
 
 /* a spinning model turns about its middle, lifted spin_lift above the floor */
 int32_t StandInFloatHeightY(const char *model) {
-  return 0;
+  const model_profile *profile;
+
+  if (!(profile = Profile(model))) { return 0; }
+  return STANDIN_CRASH_HEIGHT_Y * profile->float_percent / 100;
 }
 
 int32_t StandInTopY(int32_t height, int32_t float_y, int32_t spin_lift) {
-  if (!spin_lift) { return height; }
+  if (!spin_lift) { return float_y + height; }
   return spin_lift + height/2;
 }
 
