@@ -55,6 +55,9 @@ typedef struct {
  * restarts. in co-op the other plays on, so the level stays in view
  */
 #define COOP_DYING_STATE_FLAG 0x20 /* state_flags of a player's dying states */
+/* crash's state riding an end pad (a level's or a bonus round's) out of the level: it has
+   the dying flag, but waits for the level to go from view, so both players leave */
+#define COOP_END_PAD_STATE    32
 
 typedef struct {
   uint32_t before_death; /* the display flags while no one was dying */
