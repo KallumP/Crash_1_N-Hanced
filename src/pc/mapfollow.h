@@ -30,9 +30,10 @@ extern void MapTrailRecord(map_trail *trail, vec *trans, ang *rot);
 extern map_trail_spot MapTrailSpotBehind(map_trail *trail, uint32_t distance);
 extern void MapFollowerCopyPose(gool_object *follower, gool_object *leader, map_trail_spot spot);
 
-/* mapfollow_game.c */
-extern void MapFollowerForget(gool_object *obj); /* 0: whatever it is */
-extern int MapFollowerPoses(gool_object *obj);
+extern void MapFollowerClear();
+extern void MapFollowerForget(gool_object *obj);
+extern void MapFollowerTrack();
+extern int MapFollowerPosed(gool_object *obj);
 extern gool_object *MapFollower(); /* 0 while there's none */
 
 #endif /* _PC_MAPFOLLOW_H_ */

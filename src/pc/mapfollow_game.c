@@ -13,9 +13,12 @@ extern gool_object *crash;
 static map_trail trail;
 static gool_object *follower;
 
-/* it goes with the object pool, and with each map screen's objects */
+void MapFollowerClear() {
+  follower = 0;
+}
+
 void MapFollowerForget(gool_object *obj) {
-  if (!obj || obj == follower)
+  if (obj == follower)
     follower = 0;
 }
 
@@ -36,14 +39,14 @@ static void MapFollowerJoin() {
   MapTrailReset(&trail);
 }
 
-/* the follower is posed instead of running its own code: returns whether obj is it */
-int MapFollowerPoses(gool_object *obj) {
-  if (obj == crash && game_settings.two_players && OnTheMap()) {
-    if (!follower) { MapFollowerJoin(); }
-    MapTrailRecord(&trail, &crash->trans, &crash->rot);
-    return 0;
-  }
-  if (!follower || obj != follower) { return 0; }
+void MapFollowerTrack() {
+  if (!game_settings.two_players || !OnTheMap()) { return; }
+  if (!follower) { MapFollowerJoin(); }
+  MapTrailRecord(&trail, &crash->trans, &crash->rot);
+}
+
+int MapFollowerPosed(gool_object *obj) {
+  if (obj != follower) { return 0; }
   MapFollowerCopyPose(follower, crash, MapTrailSpotBehind(&trail, MAP_FOLLOW_DISTANCE));
   return 1;
 }

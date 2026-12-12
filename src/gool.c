@@ -252,7 +252,7 @@ int GoolInitAllocTable() {
   }
   CoopSpinnersClear(&spun_by); /* no object in a new pool has been spun */
   BoxHudForgetCounter();
-  MapFollowerForget(0);
+  MapFollowerClear();
   return SUCCESS;
 }
 
@@ -1278,15 +1278,16 @@ int GoolObjectUpdate(gool_object *obj, int flag) {
   if (obj == crash) {
     PadUpdate();
     CustomMenuReadPad(); /* before the title's menu reads it */
+    MapFollowerTrack();
   }
   if (CoopIsPlayer(obj))
     CrashJumpGrace(obj);
   else if (!CoopObjectIsOnHud(obj)) /* a hud whose player changes starts its count again */
     CoopAimAtNearestPlayer(obj);
-  posed = MapFollowerPoses(obj);
+  posed = MapFollowerPosed(obj); /* the map's follower runs no code, and is drawn as posed */
   cur_obj = obj;
   status_b = obj->status_b;
-  if ((cur_display_flags & GOOL_FLAG_ANIMATE) == 0)
+  if (posed || (cur_display_flags & GOOL_FLAG_ANIMATE) == 0)
     animate = 0;
   else if (((status_b & GOOL_FLAG_FORCE_UPDATE) ||
     (obj->state_flags & GOOL_FLAG_MENUTEXT_STATE))
@@ -1311,7 +1312,6 @@ int GoolObjectUpdate(gool_object *obj, int flag) {
       break;
     }
   }
-  if (posed) { animate = 0; } /* the map's follower runs no code of its own */
   if (animate && flag) {
     if ((status_b & GOOL_FLAG_STALL) && (obj->anim_counter != 0)) {
       obj->anim_counter--; /* decrement while stall flag is set */
