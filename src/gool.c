@@ -824,14 +824,16 @@ static void GoolPlayerCreate(int player_idx) {
   GoolObjectMoveToLastChild((gool_object*)&handles[6], obj);
 }
 
-/* the crash program (exec 0, subtype 0) outside the player slots (pc); never ends another object for room */
-gool_object *GoolCrashProgramCreate() {
+/* an object running the program of's entity spawned it with, under the player handle (pc); never ends another
+   object for room */
+gool_object *GoolTwinCreate(gool_object *of) {
   gool_object *obj;
   int res;
 
+  if (!of->entity) { return (gool_object*)ERROR; }
   obj = GoolObjectAlloc(0);
   if (ISERRORCODE(obj)) { return obj; }
-  res = GoolObjectSetUp(obj, (gool_object*)&handles[6], 0, 0, 0, 0);
+  res = GoolObjectSetUp(obj, (gool_object*)&handles[6], of->entity->type, of->entity->subtype, 0, 0);
   if (ISERRORCODE(res)) {
     GoolObjectFree(obj);
     return (gool_object*)res;

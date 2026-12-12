@@ -28,7 +28,7 @@ gool_object *MapFollower() {
 static void MapFollowerJoin() {
   gool_object *joined;
 
-  joined = GoolCrashProgramCreate();
+  joined = GoolTwinCreate(crash);
   if (ISERRORCODE(joined)) { return; }
   follower = joined;
   MapTrailReset(&trail);
