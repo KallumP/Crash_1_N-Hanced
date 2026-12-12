@@ -21,3 +21,7 @@ void MapTrailRecord(map_trail *trail, vec *trans, ang *rot) {
   spot->trans = *trans;
   spot->rot = *rot;
 }
+
+map_trail_spot *MapTrailBehind(map_trail *trail, uint32_t distance) {
+  return &trail->spots[trail->newest];
+}

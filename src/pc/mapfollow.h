@@ -25,5 +25,6 @@ typedef struct {
 
 extern void MapTrailReset(map_trail *trail);
 extern void MapTrailRecord(map_trail *trail, vec *trans, ang *rot);
+extern map_trail_spot *MapTrailBehind(map_trail *trail, uint32_t distance);
 
 #endif /* _PC_MAPFOLLOW_H_ */
