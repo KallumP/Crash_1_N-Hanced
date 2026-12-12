@@ -824,8 +824,8 @@ static void GoolPlayerCreate(int player_idx) {
   GoolObjectMoveToLastChild((gool_object*)&handles[6], obj);
 }
 
-/* an object running the program of's entity spawned it with, under the player handle (pc); never ends another
-   object for room */
+/* an object running the program of's entity spawned it with, under the player handle after of, so it can copy
+   what of does this frame (pc); never ends another object for room */
 gool_object *GoolTwinCreate(gool_object *of) {
   gool_object *obj;
   int res;
@@ -838,6 +838,7 @@ gool_object *GoolTwinCreate(gool_object *of) {
     GoolObjectFree(obj);
     return (gool_object*)res;
   }
+  GoolObjectMoveToLastChild((gool_object*)&handles[6], obj);
   return obj;
 }
 
