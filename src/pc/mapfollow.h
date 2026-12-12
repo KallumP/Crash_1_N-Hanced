@@ -6,12 +6,14 @@
 #include "gool.h"
 
 /*
- * co-op on the island map (pc): a second crash, drawn as player two, walks
- * player one's path in his pose; only player one controls the map
+ * co-op on the title level (pc): a second crash, drawn as player two, in player
+ * one's pose. on the island map he walks player one's path, and only player one
+ * controls the map; on the main menu he stands beside him
  */
 #define MAP_TRAIL_LENGTH    128     /* spots kept: at the map crash's walking pace, many follow distances */
 #define MAP_FOLLOW_DISTANCE 0x6000  /* the follower's gap from player one: just over the map crash's shoulders */
 #define MAP_JUMP_DISTANCE   0x18000 /* a move further than this in a frame is the game placing him, not a walk */
+#define TITLE_PAIR_GAP      0x1A000 /* player two's gap to player one's left on the main menu: shoulder to shoulder */
 
 typedef struct {
   vec trans;
@@ -27,6 +29,7 @@ typedef struct {
 extern void MapTrailReset(map_trail *trail);
 extern void MapTrailRecord(map_trail *trail, vec *trans, ang *rot);
 extern map_trail_spot MapTrailSpotBehind(map_trail *trail, uint32_t distance);
+extern map_trail_spot MapFollowerSpotBeside(vec *trans, ang *rot);
 extern void MapFollowerCopyPose(gool_object *follower, gool_object *leader, map_trail_spot spot);
 
 extern void MapFollowerClear();
