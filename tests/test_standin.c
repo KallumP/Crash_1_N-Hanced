@@ -1645,12 +1645,14 @@ UTEST(standin, a_lift_at_an_objects_own_size_is_as_it_is) {
   ASSERT_EQ(STANDIN_CRASH_HEIGHT_Y, StandInAtScale(STANDIN_CRASH_HEIGHT_Y, STANDIN_OBJECT_SCALE));
 }
 
-UTEST(standin, a_lift_shrinks_with_a_smaller_object) {
-  ASSERT_EQ(0x1000 * MAP_CRASH_SCALE / STANDIN_OBJECT_SCALE, StandInAtScale(0x1000, MAP_CRASH_SCALE));
+#define CRASHS_HEIGHT_AT_MAP_SCALE 58641
+
+UTEST(standin, a_lift_shrinks_with_a_smaller_object_rounding_down) {
+  ASSERT_EQ(CRASHS_HEIGHT_AT_MAP_SCALE, StandInAtScale(STANDIN_CRASH_HEIGHT_Y, MAP_CRASH_SCALE));
 }
 
 UTEST(standin, a_flipped_objects_lift_goes_by_its_size) {
-  ASSERT_EQ(0x1000 * MAP_CRASH_SCALE / STANDIN_OBJECT_SCALE, StandInAtScale(0x1000, -MAP_CRASH_SCALE));
+  ASSERT_EQ(CRASHS_HEIGHT_AT_MAP_SCALE, StandInAtScale(STANDIN_CRASH_HEIGHT_Y, -MAP_CRASH_SCALE));
 }
 
 UTEST(standin, a_pose_with_no_vertices_has_no_height) {
