@@ -7,9 +7,9 @@
 #define PATH_MAX_LEN 1024
 
 #ifdef _WIN32
-#define LAUNCHER_FILE_NAME "c1x_launcher.exe"
+#define LAUNCHER_FILE_NAME "Crash_1_N-Hanced.exe"
 #else
-#define LAUNCHER_FILE_NAME "c1x_launcher"
+#define LAUNCHER_FILE_NAME "Crash_1_N-Hanced"
 #endif
 
 extern void RepoFolderFromLauncherFolder(const char *launcher_folder, char *repo, size_t size);

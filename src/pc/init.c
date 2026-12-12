@@ -185,7 +185,7 @@ void SDLInput(gl_input *input) {
 
 /*
  * change to the directory containing streams/, so the game also works
- * when the executable is launched from elsewhere (e.g. build/c1x.exe).
+ * when the executable is launched from elsewhere (e.g. build/Crash_1_N-Hanced_game.exe).
  * checks the working directory, the executable's directory, then its parent.
  */
 static void FindDataDir() {

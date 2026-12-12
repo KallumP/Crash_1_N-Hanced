@@ -17,6 +17,7 @@
 - the launcher's **Friendly fire** toggle is greyed out while **Couch co-op** is off
 - the settings and running guides speak in the launcher's words, with the settings file's names at the end
 - the game, the launcher, the level editor and the guides say Crash 1 N-Hanced instead of c1x
+- the launcher is `Crash_1_N-Hanced.exe`, not `c1x_launcher.exe`. Updating from an older version opens the new version's folder instead of its launcher: open `Crash_1_N-Hanced.exe` there
 
 ## 2026-12-10
 

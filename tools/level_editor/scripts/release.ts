@@ -16,14 +16,14 @@ type Command = { program: string; args: string[] };
 const ONLINE_DOCS = "https://github.com/KallumP/c1x/blob/master";
 // at the top of the release, as they are in the repo
 const LICENSE = "LICENSE";
-const LAUNCHER = "c1x_launcher.exe";
+const LAUNCHER = "Crash_1_N-Hanced.exe";
 const LAUNCHER_TIMEOUT_MS = 10000; // how long it has to say its version
 const TOP_FILES = [LAUNCHER, LICENSE, "settings.example.cfg", "controls.example.cfg", "streams/README.md"];
 const PLAYER_README = "doc/release/README.md";
 // the docs for players; the rest are for building and working on c1x
 const PLAYER_DOCS = ["running", "launcher", "controls", "settings", "custom_levels", "changelog"].map((name) => `doc/${name}.md`);
 // built by make, and needed in the release: the game, and the tools (tools.ts)
-const BUILT_FILES = ["c1x.exe", "c1x_tools.exe"];
+const BUILT_FILES = ["Crash_1_N-Hanced_game.exe", "c1x_tools.exe"];
 // the level editor's page, built by make, which the tools serve
 const EDITOR_PAGE_DIR = "build/editor";
 const EDITOR_PAGE_INDEX = "index.html";
