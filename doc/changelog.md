@@ -12,6 +12,10 @@
 
 - in co-op, an end pad takes both players out of a level or bonus round
 
+### Changed
+
+- the launcher's **Friendly fire** toggle is greyed out while **Couch co-op** is off
+
 ## 2026-12-10
 
 ### Changed
