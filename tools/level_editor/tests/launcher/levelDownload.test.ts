@@ -142,6 +142,15 @@ describe("a level that can't be downloaded", () => {
     });
   });
 
+  test("says its zip holds another folder than the level's", async () => {
+    const { calls } = standInCalls();
+    calls.fetchOnlineLevel = async () => ({ ...TIDE_RUINS, folder: "cave" });
+    expect(await download(calls)).toEqual({
+      exitCode: 1,
+      said: ["couldn't download level 7: The zip doesn't hold the level's folder, cave."],
+    });
+  });
+
   test("fails when it can't be unzipped", async () => {
     const { calls } = standInCalls();
     calls.downloadFile = async () => new Uint8Array([1, 2, 3]);
