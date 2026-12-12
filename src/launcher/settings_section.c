@@ -537,6 +537,8 @@ static void DrawCoopFields(const char *repo) {
   BeginToggles();
   DrawOnOff("Couch co-op", &settings.two_players,
     "A second Crash plays beside the first, on the Player 2 keyboard keys or a second controller.");
+  DrawOnOff("Friendly fire", &settings.friendly_fire,
+    "An enemy one Crash spins hurts the other if it flies into him.");
   open = DrawOutfit(repo, "Player 1 customization", 0);
   open = DrawOutfit(repo, "Player 2 customization", 1) || open;
   if (!open) { ForgetModelPreview(); } /* read again when a popup next opens: the game's files may be there by then */
