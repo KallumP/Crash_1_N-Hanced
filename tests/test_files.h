@@ -11,4 +11,7 @@
 /* make a folder; fine if it already exists */
 extern void MakeFolder(const char *path);
 
+/* whether the project's Makefile has this whole line */
+extern int MakefileHasLine(const char *line);
+
 #endif /* _TEST_FILES_H_ */

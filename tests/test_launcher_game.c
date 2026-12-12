@@ -13,6 +13,10 @@ UTEST(launcher_game, game_is_in_the_build_folder) {
 #endif
 }
 
+UTEST(launcher_game, the_makefile_builds_the_game_where_the_launcher_looks) {
+  ASSERT_TRUE(MakefileHasLine("OUT = build/" GAME_FILE_NAME));
+}
+
 UTEST(launcher_game, a_repo_with_the_game_built_has_it) {
   MakeFolder("build/test_launcher_game");
   MakeFolder("build/test_launcher_game/build");
