@@ -129,9 +129,9 @@ UTEST(mapfollow, the_follower_cant_be_touched) {
   ASSERT_FALSE(follower.status_b & GOOL_FLAG_COLLIDABLE);
 }
 
-UTEST(mapfollow, a_jump_further_than_the_follow_distance_starts_the_trail_afresh) {
+UTEST(mapfollow, a_jump_further_than_the_jump_distance_starts_the_trail_afresh) {
   map_trail trail;
-  vec far_off = Spot(MAP_FOLLOW_DISTANCE * 3);
+  vec far_off = Spot(MAP_JUMP_DISTANCE * 2);
   ang facing = { 0 };
 
   WalkedSteps(&trail, 6);

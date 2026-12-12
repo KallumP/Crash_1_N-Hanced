@@ -11,7 +11,8 @@
  * player one controls the map
  */
 #define MAP_TRAIL_LENGTH    128     /* spots kept; enough to reach back the follow distance */
-#define MAP_FOLLOW_DISTANCE 0x18000 /* how far behind player one his follower walks */
+#define MAP_FOLLOW_DISTANCE 0x6000  /* how far behind player one his follower walks: just over the map crash's shoulders */
+#define MAP_JUMP_DISTANCE   0x18000 /* a move further than this in a frame is the game placing him, not a walk */
 
 typedef struct {
   vec trans;

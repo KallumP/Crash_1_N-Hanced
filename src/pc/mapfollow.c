@@ -14,7 +14,7 @@ void MapTrailRecord(map_trail *trail, vec *trans, ang *rot) {
   map_trail_spot *spot;
 
   if (trail->count && SameSpot(&trail->spots[trail->newest].trans, trans)) { return; }
-  if (trail->count && ApxDist(&trail->spots[trail->newest].trans, trans) > MAP_FOLLOW_DISTANCE)
+  if (trail->count && ApxDist(&trail->spots[trail->newest].trans, trans) > MAP_JUMP_DISTANCE)
     MapTrailReset(trail); /* the game placed him there: the follower goes with him */
   if (trail->count)
     trail->newest = (trail->newest + 1) % MAP_TRAIL_LENGTH;
