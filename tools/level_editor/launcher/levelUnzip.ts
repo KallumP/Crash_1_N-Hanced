@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { isBootableName } from "../server/settings";
 import type { Answer } from "../scripts/answer";
 import { errorMessage } from "../src/errorMessage";
+import { isLevelsKindOfFile } from "../scripts/levelFileKind";
 import { isPlainName, tryUnzip, unzippedSize, zippedFiles } from "./zipEntries";
 import { foldersOfLevel, readLevelNote, writeLevelNote, type LevelNote } from "./levelNote";
 
@@ -18,9 +19,11 @@ function levelFolderName(files: [string[], Uint8Array][]): string | null {
   return [...folders][0];
 }
 
-// the files right inside the level's folder, by name; deeper folders are skipped
+// the level's kinds of files right inside its folder, by name; deeper folders are skipped
 function levelFiles(files: [string[], Uint8Array][]): Map<string, Uint8Array> {
-  const direct = files.filter(([parts]) => parts.length === 2 && isPlainName(parts[1]));
+  const direct = files.filter(
+    ([parts]) => parts.length === 2 && isPlainName(parts[1]) && isLevelsKindOfFile(parts[1]),
+  );
   return new Map(direct.map(([parts, data]) => [parts[1], data]));
 }
 
