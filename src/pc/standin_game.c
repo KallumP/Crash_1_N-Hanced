@@ -724,7 +724,7 @@ static entry *ShownAnim(stand_in *s, entry *crash_anim, int crash_frame, svtx_fr
 static void DrawSprite(stand_in *s, entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
   int32_t up, facing;
 
-  up = StandInFloatHeightY(NSEIDToString(s->code->eid));
+  up = StandInAtScale(StandInFloatHeightY(NSEIDToString(s->code->eid)), obj->scale.y);
   facing = obj->rot.x;
   obj->rot.x = StandInSpriteTurn(NSEIDToString(crash_anim->eid), crash_frame, crash_anim->item_count);
   obj->trans.y += up;
@@ -746,7 +746,7 @@ static void DrawShown(stand_in *s, entry *crash_anim, int crash_frame, void *ot,
   }
   anim = ShownAnim(s, crash_anim, crash_frame, &frame);
   at = DrawnFrame(&part);
-  up = StandInBobY(NSEIDToString(s->model->eid), at, part) + s->lift;
+  up = StandInAtScale(StandInBobY(NSEIDToString(s->model->eid), at, part) + s->lift, obj->scale.y);
   spin = StandInSpin(NSEIDToString(s->model->eid), at, part);
   obj->trans.y += up;
   obj->rot.x += spin.round;

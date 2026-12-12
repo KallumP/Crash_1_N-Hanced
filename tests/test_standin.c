@@ -1639,6 +1639,22 @@ UTEST(standin, a_poses_height_is_its_lowest_to_highest_point_at_its_scale_in_wor
   ASSERT_EQ((90 - 10)*HALF_CRASHS_SCALE/STANDIN_WORLD_UNIT, StandInHeightY(stand_in_frame, HALF_CRASHS_SCALE));
 }
 
+#define MAP_CRASH_SCALE 0x4CC
+
+UTEST(standin, a_lift_at_an_objects_own_size_is_as_it_is) {
+  ASSERT_EQ(STANDIN_CRASH_HEIGHT_Y, StandInAtScale(STANDIN_CRASH_HEIGHT_Y, STANDIN_OBJECT_SCALE));
+}
+
+#define CRASHS_HEIGHT_AT_MAP_SCALE 58641
+
+UTEST(standin, a_lift_shrinks_with_a_smaller_object_rounding_down) {
+  ASSERT_EQ(CRASHS_HEIGHT_AT_MAP_SCALE, StandInAtScale(STANDIN_CRASH_HEIGHT_Y, MAP_CRASH_SCALE));
+}
+
+UTEST(standin, a_flipped_objects_lift_goes_by_its_size) {
+  ASSERT_EQ(CRASHS_HEIGHT_AT_MAP_SCALE, StandInAtScale(STANDIN_CRASH_HEIGHT_Y, -MAP_CRASH_SCALE));
+}
+
 UTEST(standin, a_pose_with_no_vertices_has_no_height) {
   TwoVertexFrame(stand_in_frame, 128, 10, 90);
   stand_in_frame->length = 0;
