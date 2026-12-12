@@ -44,14 +44,36 @@ static int Before(int idx) {
   return (idx + MAP_TRAIL_LENGTH - 1) % MAP_TRAIL_LENGTH;
 }
 
+static int32_t Along(int32_t from, int32_t to, uint32_t part, uint32_t whole) {
+  return from + (int32_t)((int64_t)(to - from) * part / whole);
+}
+
+/* part of the way from one spot to the next, facing as the nearer one */
+static map_trail_spot Between(map_trail_spot *nearer, map_trail_spot *further, uint32_t part, uint32_t whole) {
+  map_trail_spot spot;
+
+  spot = *nearer;
+  if (!whole) { return spot; }
+  spot.trans.x = Along(nearer->trans.x, further->trans.x, part, whole);
+  spot.trans.y = Along(nearer->trans.y, further->trans.y, part, whole);
+  spot.trans.z = Along(nearer->trans.z, further->trans.z, part, whole);
+  return spot;
+}
+
 map_trail_spot MapTrailSpotBehind(map_trail *trail, uint32_t distance) {
-  uint32_t walked;
+  map_trail_spot *nearer, *further;
+  uint32_t walked, length;
   int idx, back;
 
   walked = 0;
   idx = trail->newest;
-  for (back=1;back<trail->count && walked<distance;back++) {
-    walked += ApxDist(&trail->spots[idx].trans, &trail->spots[Before(idx)].trans);
+  for (back=1;back<trail->count;back++) {
+    nearer = &trail->spots[idx];
+    further = &trail->spots[Before(idx)];
+    length = ApxDist(&nearer->trans, &further->trans);
+    if (walked + length >= distance)
+      return Between(nearer, further, distance - walked, length);
+    walked += length;
     idx = Before(idx);
   }
   return trail->spots[idx];
