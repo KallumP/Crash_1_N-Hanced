@@ -77,6 +77,18 @@ describe("unzipping a level", () => {
     },
   );
 
+  test.each(["1_tide_ruins/make_level.py", "1_tide_ruins/setup.exe", "1_tide_ruins/.hidden.png"])(
+    "skips a file that isn't a level's: %j",
+    (path) => {
+      unzipLevel(root, zipOf([...TIDE_RUINS, path]), NOTE);
+      expect(filesIn("1_tide_ruins")).toEqual([
+        ".online_level.json",
+        "level.cfg",
+        "tide_ruins.obj",
+      ]);
+    },
+  );
+
   test("replaces the level downloaded from the same online level before", () => {
     unzipLevel(root, zipOf([...TIDE_RUINS, "1_tide_ruins/old.png"]), NOTE);
     unzipLevel(root, zipOf(TIDE_RUINS), NOTE);
