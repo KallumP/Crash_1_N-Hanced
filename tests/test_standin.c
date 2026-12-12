@@ -1637,6 +1637,18 @@ UTEST(standin, a_models_height_is_its_standing_poses_in_world_units) {
   ASSERT_EQ(80*2400/STANDIN_WORLD_UNIT, StandInHeightY(stand_in_frame, 2400));
 }
 
+UTEST(standin, a_model_shorter_than_crash_is_lifted_to_put_its_top_at_his_head) {
+  ASSERT_EQ(STANDIN_CRASH_HEIGHT_Y/4, StandInHeadHeightLiftY(STANDIN_CRASH_HEIGHT_Y*3/4));
+}
+
+UTEST(standin, a_model_as_tall_as_crash_isnt_lifted) {
+  ASSERT_EQ(0, StandInHeadHeightLiftY(STANDIN_CRASH_HEIGHT_Y));
+}
+
+UTEST(standin, a_model_taller_than_crash_isnt_lowered) {
+  ASSERT_EQ(0, StandInHeadHeightLiftY(STANDIN_CRASH_HEIGHT_Y*2));
+}
+
 UTEST(standin, the_hog_levels_show_crash_whatever_a_player_is) {
   ASSERT_FALSE(StandInLevelShowsModels(LID_HOGWILD));
   ASSERT_FALSE(StandInLevelShowsModels(LID_WHOLEHOG));
