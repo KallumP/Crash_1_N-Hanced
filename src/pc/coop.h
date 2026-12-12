@@ -100,7 +100,7 @@ extern int32_t CoopFramedX(vec *aim, vec *camera_trans);
 extern int CoopPlayerTwoJoins(int two_players, int on_title, int in_demo);
 extern int CoopLevelShowsOutfits(int lid);
 extern int CoopScreenShowsOutfits(int lid, int title_screen);
-extern int CoopDrawnPlayer(gool_object *obj, gool_object *map_follower);
+extern int CoopDrawnAsPlayer(gool_object *obj, gool_object *map_follower);
 extern int CoopPlayerTwoCarries(int two_players, int lid, int in_demo);
 extern pad CoopRidePad(pad rider, pad carrier);
 extern vec CoopSpawnBeside(vec one, int (*has_floor)(vec *trans));

@@ -825,7 +825,7 @@ static void GoolPlayerCreate(int player_idx) {
 }
 
 /* an object running the crash program that isn't in a player slot (pc): the map's follower */
-gool_object *GoolCrashLikeCreate(void *parent) {
+gool_object *GoolCrashProgramCreate(void *parent) {
   gool_object *obj;
 
   obj = GoolObjectAlloc(1);

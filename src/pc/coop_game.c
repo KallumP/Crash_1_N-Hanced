@@ -122,7 +122,7 @@ const crash_outfit *CoopOutfitOf(int player_idx) {
 }
 
 const crash_outfit *CoopPlayerOutfit(gool_object *obj) {
-  return CoopOutfitOf(CoopDrawnPlayer(obj, MapFollower()));
+  return CoopOutfitOf(CoopDrawnAsPlayer(obj, MapFollower()));
 }
 
 /* player one on the hog levels, riding on player two's shoulders */

@@ -33,7 +33,7 @@ gool_object *MapFollower() {
 static void MapFollowerJoin() {
   gool_object *joined;
 
-  joined = GoolCrashLikeCreate(&handles[PLAYER_HANDLE]);
+  joined = GoolCrashProgramCreate(&handles[PLAYER_HANDLE]);
   if (ISERRORCODE(joined)) { return; }
   follower = joined;
   MapTrailReset(&trail);
@@ -47,6 +47,6 @@ int MapFollowerPoses(gool_object *obj) {
     return 0;
   }
   if (!follower || obj != follower) { return 0; }
-  MapFollowerPose(follower, crash, MapTrailSpotBehind(&trail, MAP_FOLLOW_DISTANCE));
+  MapFollowerCopyPose(follower, crash, MapTrailSpotBehind(&trail, MAP_FOLLOW_DISTANCE));
   return 1;
 }

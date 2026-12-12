@@ -23,7 +23,7 @@ static void Push(map_trail *trail, vec *trans, ang *rot) {
 }
 
 /* the side player two starts on in a level */
-static void PushBeside(map_trail *trail, vec *trans, ang *rot) {
+static void PushStartSpot(map_trail *trail, vec *trans, ang *rot) {
   vec beside;
 
   beside = *trans;
@@ -36,7 +36,7 @@ void MapTrailRecord(map_trail *trail, vec *trans, ang *rot) {
   if (trail->count && ApxDist(&trail->spots[trail->newest].trans, trans) > MAP_JUMP_DISTANCE)
     MapTrailReset(trail); /* the game placed him there: the follower goes with him */
   if (!trail->count)
-    PushBeside(trail, trans, rot);
+    PushStartSpot(trail, trans, rot);
   Push(trail, trans, rot);
 }
 
@@ -79,7 +79,7 @@ map_trail_spot MapTrailSpotBehind(map_trail *trail, uint32_t distance) {
   return trail->spots[idx];
 }
 
-void MapFollowerPose(gool_object *follower, gool_object *leader, map_trail_spot spot) {
+void MapFollowerCopyPose(gool_object *follower, gool_object *leader, map_trail_spot spot) {
   follower->global = leader->global;
   follower->zone = leader->zone;
   follower->colors = leader->colors;

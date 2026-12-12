@@ -130,21 +130,21 @@ UTEST(coop, a_player_is_drawn_as_himself) {
   gool_object slots[GOOL_PLAYER_COUNT], follower;
 
   UsePlayerSlots(slots);
-  ASSERT_EQ(COOP_PLAYER_TWO, CoopDrawnPlayer(&slots[COOP_PLAYER_TWO], &follower));
+  ASSERT_EQ(COOP_PLAYER_TWO, CoopDrawnAsPlayer(&slots[COOP_PLAYER_TWO], &follower));
 }
 
 UTEST(coop, the_maps_follower_is_drawn_as_player_two) {
   gool_object slots[GOOL_PLAYER_COUNT], follower;
 
   UsePlayerSlots(slots);
-  ASSERT_EQ(COOP_PLAYER_TWO, CoopDrawnPlayer(&follower, &follower));
+  ASSERT_EQ(COOP_PLAYER_TWO, CoopDrawnAsPlayer(&follower, &follower));
 }
 
 UTEST(coop, another_object_is_drawn_as_no_player) {
   gool_object slots[GOOL_PLAYER_COUNT], other;
 
   UsePlayerSlots(slots);
-  ASSERT_EQ(COOP_NOT_A_PLAYER, CoopDrawnPlayer(&other, 0));
+  ASSERT_EQ(COOP_NOT_A_PLAYER, CoopDrawnAsPlayer(&other, 0));
 }
 
 static vec one_spot = { 0x10000, 0x20000, 0x30000 }; /* where player one stands */

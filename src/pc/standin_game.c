@@ -756,7 +756,7 @@ int StandInDraw(entry *crash_anim, int crash_frame, void *ot, gool_object *obj) 
   int32_t scale_x;
   int player_idx;
 
-  player_idx = CoopDrawnPlayer(obj, MapFollower());
+  player_idx = CoopDrawnAsPlayer(obj, MapFollower());
   if (player_idx == COOP_NOT_A_PLAYER || !CoopScreenShowsOutfits(ns.ldat->lid, title_state)) { return 0; }
   if (!StandInLevelShowsModels(ns.ldat->lid)) { return 0; }
   s = Ready(player_idx);
