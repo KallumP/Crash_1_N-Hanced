@@ -41,4 +41,14 @@ map_trail_spot *MapTrailBehind(map_trail *trail, uint32_t distance) {
 }
 
 void MapFollowerPose(gool_object *follower, gool_object *leader, map_trail_spot *spot) {
+  follower->global = leader->global;
+  follower->zone = leader->zone;
+  follower->colors = leader->colors;
+  follower->scale = leader->scale;
+  follower->status_b = leader->status_b & ~GOOL_FLAG_COLLIDABLE;
+  follower->anim_seq = leader->anim_seq;
+  follower->anim_frame = leader->anim_frame;
+  follower->anim_stamp = leader->anim_stamp;
+  follower->trans = spot->trans;
+  follower->rot = spot->rot;
 }
