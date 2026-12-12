@@ -14,7 +14,7 @@ import { codeSentText, NAME_LENGTH } from "../signIn";
 import RenameDialog from "./RenameDialog";
 import "./ShareDialog.css";
 
-const INCLUDED_LEVEL_TEXT = "This level comes with c1x, so it can't be shared.";
+const INCLUDED_LEVEL_TEXT = "This level comes with Crash 1 N-Hanced, so it can't be shared.";
 
 export default function ShareDialog({ level, title, save, onClose }: {
   level: LevelInfo;

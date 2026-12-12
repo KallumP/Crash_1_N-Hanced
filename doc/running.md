@@ -1,11 +1,25 @@
 # Running
 
-To run c1x, open the [launcher](launcher.md) (`c1x_launcher.exe`) and click **Play**.
+To run Crash 1 N-Hanced, open the [launcher](launcher.md) (`c1x_launcher.exe`) and click **Play**.
 
-The game needs the `.nsd`/`.nsf` files from your Crash Bandicoot disc in `streams/`. The launcher checks for these files when it opens, and if any are missing it tells you which ones instead of showing **Play**.
+## The game's files
 
-With a disc image (`.bin` or `.iso`) made from a copy of the game you own, the launcher can extract the files for you: in its missing files message, choose the image with **Browse...** (or type its path) and click **Extract**. It says how it went below, and **Play** appears once the files are all there. It needs nothing else installed.
+Crash 1 N-Hanced needs the files from your own copy of Crash Bandicoot. The first time the launcher opens, it says they're missing instead of showing **Play**.
 
-To add them by hand instead, copy every file in the disc's `S0` to `S3` folders into `streams/`, renamed to lowercase, then reopen the launcher.
+**From a disc image** (`.bin` or `.iso`) made from a copy of the game you own:
 
-The game boots into the title screen. With a level chosen as the launcher's **Level on title screen**, its main menu has **CUSTOM LEVEL** under **LOAD GAME**, which starts that level.
+1. In the launcher's missing files message, click **Browse...** and choose the image.
+2. Click **Extract**. It says how it went below, and **Play** appears once the files are all there.
+
+You only need to do this once, and nothing else needs installing.
+
+**From the disc itself:**
+
+1. Open the disc's `S0`, `S1`, `S2` and `S3` folders.
+2. Copy every file in them into Crash 1 N-Hanced's `streams` folder.
+3. Rename each copied file to lowercase, such as `S0000003.NSD` to `s0000003.nsd`.
+4. Reopen the launcher.
+
+## Starting a level
+
+The game boots into the title screen. **START** plays the game as normal. With a level chosen as the launcher's **Level on title screen**, the main menu also has **CUSTOM LEVEL** under **LOAD GAME**, which starts that level.

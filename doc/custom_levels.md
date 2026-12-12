@@ -114,7 +114,7 @@ See [Objects](../level_src/README.md#objects) for how each box, enemy and obstac
 
 ## Sharing levels
 
-Levels are shared online through c1x, each as a zip of its folder of up to 50 MB.
+Levels are shared online through Crash 1 N-Hanced, each as a zip of its folder of up to 50 MB.
 
 **Share yours from the level editor:**
 

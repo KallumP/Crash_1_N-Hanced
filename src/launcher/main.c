@@ -33,7 +33,7 @@ static char repo[PATH_MAX_LEN]; /* the repo folder, above the launcher's build f
 static int OpenLauncherWindow() {
   if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER) != 0) { return 0; }
   SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24); /* for the model picker's preview */
-  window = SDL_CreateWindow("c1x launcher",
+  window = SDL_CreateWindow("Crash 1 N-Hanced launcher",
     SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
     WINDOW_WIDTH, WINDOW_HEIGHT,
     SDL_WINDOW_OPENGL | SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE);

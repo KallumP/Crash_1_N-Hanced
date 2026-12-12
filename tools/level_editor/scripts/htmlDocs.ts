@@ -108,9 +108,9 @@ function firstHeading(markdown: string): string {
 function pageTitle(markdown: string): string {
   const heading = firstHeading(markdown);
   if (!heading) {
-    return "c1x";
+    return "Crash 1 N-Hanced";
   }
-  return `c1x: ${heading}`;
+  return `Crash 1 N-Hanced: ${heading}`;
 }
 
 // a doc's markdown as a whole html page; linkFor says where each link goes

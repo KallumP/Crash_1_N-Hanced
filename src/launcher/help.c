@@ -9,7 +9,7 @@
 
 const help_page help_pages[HELP_PAGE_COUNT] = {
   { "Getting started", "README.html", "doc/release/README.md",
-    "Getting the game's files, playing, and what's in c1x's folder." },
+    "Getting the game's files, playing, and what's in Crash 1 N-Hanced's folder." },
   { "Controls", "doc/controls.html", "doc/controls.md",
     "The keys to start with, and changing them." },
   { "Settings", "doc/settings.html", "doc/settings.md",

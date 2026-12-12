@@ -67,7 +67,7 @@ What isn't in it:
 
 - The game's files (`streams/`) and built levels (`build/levels/`): custom levels are built from the game's own files, so a built level holds them too. Players build the custom levels themselves, in the launcher.
 - The acid cave's textures from the game: they're made from the player's own `streams/` when it's built (see its `game_textures.json`).
-- The source code, the level editor's included (it's built, in `build/editor/` and `c1x_tools.exe`), the tests and the docs for working on c1x.
+- The source code, the level editor's included (it's built, in `build/editor/` and `c1x_tools.exe`), the tests and the docs for working on Crash 1 N-Hanced.
 - Anything of yours in `build/`, `level_src/` or the settings: only the files listed above go in.
 
 The list is in `tools/level_editor/scripts/release.ts`, and the pages are made by `scripts/htmlDocs.ts`.

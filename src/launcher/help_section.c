@@ -29,7 +29,7 @@ static void DrawHelpPageRow(const char *repo, const help_page *page) {
 void DrawHelpSection(const char *repo) {
   int i;
 
-  igTextWrapped("c1x's guide opens in your web browser.");
+  igTextWrapped("Crash 1 N-Hanced's guide opens in your web browser.");
   igSpacing();
   for (i = 0; i < HELP_PAGE_COUNT; i++) { DrawHelpPageRow(repo, &help_pages[i]); }
 }

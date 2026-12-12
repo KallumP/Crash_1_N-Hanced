@@ -1,6 +1,6 @@
 # The level server
 
-Custom levels are shared through c1x's own [Supabase](https://supabase.com) project. The tools call its HTTP API directly (`tools/level_editor/scripts/supabase.ts`):
+Custom levels are shared through Crash 1 N-Hanced's own [Supabase](https://supabase.com) project. The tools call its HTTP API directly (`tools/level_editor/scripts/supabase.ts`):
 
 - **Auth** signs players in with an emailed code.
 - **The database** has a row for each level and each player's creator name.

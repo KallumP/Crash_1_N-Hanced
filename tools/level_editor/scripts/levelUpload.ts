@@ -49,7 +49,7 @@ function folderNameProblem(name: string): { problem: string } | null {
   };
 }
 
-const INCLUDED_LEVEL = { problem: "This level comes with c1x, so it can't be uploaded." };
+const INCLUDED_LEVEL = { problem: "This level comes with Crash 1 N-Hanced, so it can't be uploaded." };
 
 function uploadProblem(root: string, name: string): { problem: string } | null {
   if (includedLevels(root).includes(name)) {

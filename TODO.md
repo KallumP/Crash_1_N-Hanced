@@ -46,7 +46,6 @@
 - one player reaching an end pad ends the level even while the other is dying (now the death wins and both go back to the checkpoint)
 
 # Generic
-- clean up docs. The docs shouldnt be too technical where the user has an option to use the launcher
 - mouse inputs supported (left click for spin)
 - see crash' nose in first person
 - pit and static pillars in boulder levels render badly. Should be able to generate this terain on load when in first person.
