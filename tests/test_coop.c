@@ -126,6 +126,27 @@ UTEST(coop, the_title_menus_dont_show_the_players_looks) {
   ASSERT_FALSE(CoopScreenShowsOutfits(LID_TITLE, 5));
 }
 
+UTEST(coop, a_player_is_drawn_as_himself) {
+  gool_object slots[GOOL_PLAYER_COUNT], follower;
+
+  UsePlayerSlots(slots);
+  ASSERT_EQ(COOP_PLAYER_TWO, CoopDrawnPlayer(&slots[COOP_PLAYER_TWO], &follower));
+}
+
+UTEST(coop, the_maps_follower_is_drawn_as_player_two) {
+  gool_object slots[GOOL_PLAYER_COUNT], follower;
+
+  UsePlayerSlots(slots);
+  ASSERT_EQ(COOP_PLAYER_TWO, CoopDrawnPlayer(&follower, &follower));
+}
+
+UTEST(coop, another_object_is_drawn_as_no_player) {
+  gool_object slots[GOOL_PLAYER_COUNT], other;
+
+  UsePlayerSlots(slots);
+  ASSERT_EQ(COOP_NOT_A_PLAYER, CoopDrawnPlayer(&other, 0));
+}
+
 static vec one_spot = { 0x10000, 0x20000, 0x30000 }; /* where player one stands */
 static int32_t floor_ends_x; /* FloorUpTo's floor reaches this far along x */
 static int floor_checks;     /* how many spots NoFloor was asked about */

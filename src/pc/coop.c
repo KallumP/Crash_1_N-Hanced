@@ -267,6 +267,10 @@ int CoopLevelShowsOutfits(int lid) {
   return lid != LID_TITLE && lid != LID_LEVELEND && lid != LID_INTRO && lid != LID_GAMEWIN;
 }
 
+int CoopDrawnPlayer(gool_object *obj, gool_object *map_follower) {
+  return CoopPlayerIndex(obj);
+}
+
 /* the map is the one title screen where player one's slot is crash */
 int CoopScreenShowsOutfits(int lid, int title_screen) {
   return CoopLevelShowsOutfits(lid) || (lid == LID_TITLE && title_screen == COOP_MAP_TITLE_STATE);
