@@ -720,15 +720,17 @@ static entry *ShownAnim(stand_in *s, entry *crash_anim, int crash_frame, svtx_fr
   return s->anim;
 }
 
-/* a sprite is flat, so it faces the camera rather than the way crash does, or it'd be edge on in a side-scroll level */
+/* a sprite is flat, so it faces the camera rather than the way crash does, or it'd be edge on in a side-scroll level;
+   the game only sizes a sprite by its object's scale over six times its own size, so it's sized here to shrink too */
 static void DrawSprite(stand_in *s, entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
-  int32_t up, facing;
+  int32_t up, size, facing;
 
-  up = StandInFloatHeightY(NSEIDToString(s->code->eid));
+  up = StandInAtScale(StandInFloatHeightY(NSEIDToString(s->code->eid)), obj->scale.y);
+  size = StandInAtScale(GoolSpriteSize(obj), obj->scale.y);
   facing = obj->rot.x;
   obj->rot.x = StandInSpriteTurn(NSEIDToString(crash_anim->eid), crash_frame, crash_anim->item_count);
   obj->trans.y += up;
-  GoolSpriteTransform(obj, s->sprite, frames_elapsed % s->sprite->length, ot);
+  GoolSpriteTransformSized(obj, s->sprite, frames_elapsed % s->sprite->length, ot, size);
   obj->trans.y -= up;
   obj->rot.x = facing;
 }
