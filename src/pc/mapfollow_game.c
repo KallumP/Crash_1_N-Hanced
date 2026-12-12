@@ -2,10 +2,9 @@
  * player two's follower on the island map, in the game (pc). see mapfollow.h
  */
 #include "mapfollow.h"
-#include "globals.h"
 #include "ns.h"
 #include "pc/settings.h"
-#include "pc/coop.h"
+#include "pc/titlestate.h"
 
 extern ns_struct ns;
 extern gool_object *crash;
@@ -22,10 +21,6 @@ void MapFollowerForget(gool_object *obj) {
     follower = 0;
 }
 
-static int OnTheMap() {
-  return ns.ldat && ns.ldat->lid == LID_TITLE && title_state == COOP_MAP_TITLE_STATE;
-}
-
 gool_object *MapFollower() {
   return follower;
 }
@@ -40,7 +35,7 @@ static void MapFollowerJoin() {
 }
 
 void MapFollowerTrack() {
-  if (!game_settings.two_players || !OnTheMap()) { return; }
+  if (!game_settings.two_players || !TitleMapIsUp()) { return; }
   if (!follower) { MapFollowerJoin(); }
   MapTrailRecord(&trail, &crash->trans, &crash->rot);
 }

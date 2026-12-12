@@ -1,0 +1,15 @@
+/*
+ * the title level's screens, in the game (pc). see titlestate.h
+ */
+#include "titlestate.h"
+#include "common.h"
+#include "ns.h"
+#include "title.h"
+
+extern ns_struct ns;
+extern title_struct *title;
+
+/* the screen showing: title_state changes as soon as a screen asks for the next, before it fades out */
+int TitleMapIsUp() {
+  return ns.ldat && ns.ldat->lid == LID_TITLE && title && title->state == TITLE_STATE_MAP;
+}
