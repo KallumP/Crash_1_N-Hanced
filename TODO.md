@@ -41,7 +41,9 @@
 - Show the relic list somewhere?
 
 # co-op
-- show both players in the map
+- show both players in the end screens
+- show both players in the title?
+
 - bonus rounds don't work in two player
 - one player reaching an end pad ends the level even while the other is dying (now the death wins and both go back to the checkpoint)
 
