@@ -8,7 +8,7 @@ The launcher is a small window for starting the game, changing its settings and 
 
 The launcher's version is in the top right corner of its window, for example `v1.3`.
 
-When it opens, it asks the update server once whether c1x has a newer release. If it does, a button naming that release appears beside the version, for example **Version 1.4 is out**. Click it to install that release next to your c1x folder, as `c1x-1.4` beside `c1x-1.3`, then **Open v1.4** to switch to it.
+When it opens, it asks the update server once whether Crash 1 N-Hanced has a newer release. If it does, a button naming that release appears beside the version, for example **Version 1.4 is out**. Click it to install that release next to your Crash 1 N-Hanced folder, as `c1x-1.4` beside `c1x-1.3`, then **Open v1.4** to switch to it.
 
 - Your settings, controls, game files, memory card and custom levels are copied in. Custom levels build again when you choose or play them.
 - Your old folder isn't changed: delete it once you're happy with the new one.
@@ -104,4 +104,4 @@ The level editor (see [Custom levels](custom_levels.md)) needs nothing installed
 
 ## Help
 
-The Help tab has a button for each page of c1x's guide (getting started, controls, settings, custom levels and what's new), which opens it in your browser.
+The Help tab has a button for each page of Crash 1 N-Hanced's guide (getting started, controls, settings, custom levels and what's new), which opens it in your browser.

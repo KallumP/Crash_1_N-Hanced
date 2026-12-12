@@ -4,7 +4,7 @@ Compilation has only been tested on Fedora Linux and on Windows (MSYS2 MinGW32).
 
 Note that only 32-bit target executables are currently supported. If you are not already running a 32-bit OS, you will need multilib versions of gcc and g++ and 32-bit versions of the dependencies.
 
-To compile c1x, install the dependencies listed below, then run `rebuild.bat` on Windows or `./rebuild.sh` on Linux, from the main project directory. The rebuild script runs `make` for you (see [Dependencies](#dependencies) for what else each one does). This builds:
+To compile Crash 1 N-Hanced, install the dependencies listed below, then run `rebuild.bat` on Windows or `./rebuild.sh` on Linux, from the main project directory. The rebuild script runs `make` for you (see [Dependencies](#dependencies) for what else each one does). This builds:
 
 - the game, in `build/`
 - the [launcher](launcher.md), a window for starting the game and adjusting all the settings: `c1x_launcher.exe` in the project directory (`c1x_launcher` on Linux)
@@ -16,7 +16,7 @@ The game and launcher are built optimised (`-O2`). For an unoptimised build, eas
 
 ## The level build and editor without Node
 
-`c1x_tools.exe` is c1x's tools bundled into one file with Node.js built in (a [single executable application](https://nodejs.org/api/single-executable-applications.html)): the level build (`tools/level_editor/builder/`), the level editor's server (`server/`) and the launcher's commands (`launcher/`: the check for a newer release, the levels shared online, and downloading a level or a new release).
+`c1x_tools.exe` is Crash 1 N-Hanced's tools bundled into one file with Node.js built in (a [single executable application](https://nodejs.org/api/single-executable-applications.html)): the level build (`tools/level_editor/builder/`), the level editor's server (`server/`) and the launcher's commands (`launcher/`: the check for a newer release, the levels shared online, and downloading a level or a new release).
 
 So players with the final build can make [custom levels](custom_levels.md) and use the level editor from the launcher without installing anything extra.
 
@@ -88,7 +88,7 @@ To run the game on another machine, copy:
 - `level_src`, next to `streams` too, to build custom levels there
 
 ### psx
-As of 30 October 2026, c1x no longer supports building for the PS1, and the `PSX` flag and PS1-specific code have been removed (the last version with them is tagged `psx-last`). See [PS1 build](psx-build.md) for why.
+As of 30 October 2026, Crash 1 N-Hanced no longer supports building for the PS1, and the `PSX` flag and PS1-specific code have been removed (the last version with them is tagged `psx-last`). See [PS1 build](psx-build.md) for why.
 
 ## Tests
 

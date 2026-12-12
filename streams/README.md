@@ -1,4 +1,4 @@
-The game's files go in this folder, from a copy of Crash Bandicoot you own. None are included with c1x.
+The game's files go in this folder, from a copy of Crash Bandicoot you own. None are included with Crash 1 N-Hanced.
 
 With a disc image (`.bin` or `.iso`) of the game, the launcher (`c1x_launcher.exe`, in the folder above this one) puts them here for you: open it, click **Browse...** in its missing files message, choose the image, and click **Extract**.
 
