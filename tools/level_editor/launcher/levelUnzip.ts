@@ -10,14 +10,9 @@ import { isLevelsKindOfFile } from "../scripts/levelFileKind";
 import { isPlainName, tryUnzip, unzippedSize, zippedFiles } from "./zipEntries";
 import { foldersOfLevel, readLevelNote, writeLevelNote, type LevelNote } from "./levelNote";
 
-// the one folder all the files are in, or null if they aren't in one
-function levelFolderName(files: [string[], Uint8Array][]): string | null {
-  const folders = new Set(files.map(([parts]) => parts[0]));
-  if (folders.size !== 1 || files.some(([parts]) => parts.length < 2)) {
-    return null;
-  }
-  return [...folders][0];
-}
+// whether every file is in the level's folder
+const allInFolder = (files: [string[], Uint8Array][], folder: string): boolean =>
+  files.every(([parts]) => parts.length >= 2 && parts[0] === folder);
 
 // the level's kinds of files right inside its folder, by name; deeper folders are skipped
 function levelFiles(files: [string[], Uint8Array][]): Map<string, Uint8Array> {
@@ -104,10 +99,11 @@ function removeOtherCopies(root: string, name: string, levelId: number): void {
 // a level's zip is at most 50 MB, and its files compress little
 export const LEVEL_UNZIPPED_MAX = 200 * 1024 * 1024;
 
-// unzips zip into level_src/ (root) with note in its folder, replacing any
-// folder downloaded from the same online level; its folder's name
+// unzips zip, which must hold only the online level's folder, into level_src/
+// (root) with note in it, replacing any folder downloaded from the same online level
 export function unzipLevel(
   root: string,
+  folder: string,
   zip: Uint8Array,
   note: LevelNote,
   unzippedMax = LEVEL_UNZIPPED_MAX,
@@ -120,19 +116,18 @@ export function unzipLevel(
     return { problem: "The download isn't a zip." };
   }
   const entries = zippedFiles(unzippedFiles);
-  const name = levelFolderName(entries);
-  if (name === null) {
-    return { problem: "The zip doesn't hold one level's folder." };
+  if (!allInFolder(entries, folder)) {
+    return { problem: `The zip doesn't hold the level's folder, ${folder}.` };
   }
   const files = levelFiles(entries);
-  const problem = unzipProblem(root, name, files, note.levelId);
+  const problem = unzipProblem(root, folder, files, note.levelId);
   if (problem) {
     return { problem };
   }
-  const notWritten = writeLevel(root, name, files, note);
+  const notWritten = writeLevel(root, folder, files, note);
   if (notWritten) {
     return { problem: notWritten };
   }
-  removeOtherCopies(root, name, note.levelId);
-  return { name };
+  removeOtherCopies(root, folder, note.levelId);
+  return { name: folder };
 }
