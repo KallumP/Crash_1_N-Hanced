@@ -32,10 +32,8 @@ const TIDE_RUINS = ["1_tide_ruins/tide_ruins.obj", "1_tide_ruins/level.cfg"];
 const filesIn = (name: string) => readdirSync(join(root, name)).sort();
 
 describe("unzipping a level", () => {
-  test("puts its folder in level_src, and says its name", () => {
-    expect(unzipLevel(root, "1_tide_ruins", zipOf(TIDE_RUINS), NOTE)).toEqual({
-      name: "1_tide_ruins",
-    });
+  test("puts its folder in level_src, succeeding", () => {
+    expect(unzipLevel(root, "1_tide_ruins", zipOf(TIDE_RUINS), NOTE)).toEqual({});
     expect(readFileSync(join(root, "1_tide_ruins", "tide_ruins.obj"), "utf8")).toBe(
       "1_tide_ruins/tide_ruins.obj",
     );
