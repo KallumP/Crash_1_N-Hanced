@@ -26,6 +26,7 @@
 #include "pc/settings.h"
 #include "pc/coop.h"
 #include "pc/mapfollow.h"
+#include "pc/titlepair.h"
 #include "pc/card_game.h" /* CardControl, the memory card as save files */
 
 /* forward declarations for unexported funcs */
@@ -824,8 +825,8 @@ static void GoolPlayerCreate(int player_idx) {
   GoolObjectMoveToLastChild((gool_object*)&handles[6], obj);
 }
 
-/* an object running the program of's entity spawned it with, under the player handle (pc); never ends another
-   object for room */
+/* an object running the program of's entity spawned it with, under the player handle after of, so it can copy
+   what of does this frame (pc); never ends another object for room */
 gool_object *GoolTwinCreate(gool_object *of) {
   gool_object *obj;
   int res;
@@ -838,6 +839,7 @@ gool_object *GoolTwinCreate(gool_object *of) {
     GoolObjectFree(obj);
     return (gool_object*)res;
   }
+  GoolObjectMoveToLastChild((gool_object*)&handles[6], obj);
   return obj;
 }
 
@@ -1285,7 +1287,7 @@ int GoolObjectUpdate(gool_object *obj, int flag) {
     CrashJumpGrace(obj);
   else if (!CoopObjectIsOnHud(obj)) /* a hud whose player changes starts its count again */
     CoopAimAtNearestPlayer(obj);
-  posed = MapFollowerPosed(obj); /* the map's follower runs no code, and is drawn as posed */
+  posed = MapFollowerPosed(obj); /* the title's follower runs no code, and is drawn as posed */
   cur_obj = obj;
   status_b = obj->status_b;
   if (posed || (cur_display_flags & GOOL_FLAG_ANIMATE) == 0)
@@ -1348,7 +1350,7 @@ int GoolObjectUpdate(gool_object *obj, int flag) {
   if (obj == crash)
     MapFollowerTrack(); /* where his code has put him this frame */
   if (GoolObjectIsDisplayed(obj, status_b))
-    GoolObjectTransform(obj);
+    TitlePairTransform(obj);
   cur_obj = 0; /* indicate that there is no 'current object' to display */
   return SUCCESS;
 }
@@ -1399,7 +1401,7 @@ static int GoolObjectDrawTweened(gool_object *obj, int alpha) {
   GoolObjectTweenedPose(obj, &now, alpha, &drawn);
   GoolSetObjectPose(obj, &drawn);
   cur_obj = obj;
-  GoolObjectTransform(obj);
+  TitlePairTransform(obj);
   cur_obj = 0;
   GoolSetObjectPose(obj, &now);
   return SUCCESS;

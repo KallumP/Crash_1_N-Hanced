@@ -267,14 +267,14 @@ int CoopLevelShowsOutfits(int lid) {
   return lid != LID_TITLE && lid != LID_LEVELEND && lid != LID_INTRO && lid != LID_GAMEWIN;
 }
 
-int CoopDrawnAsPlayer(gool_object *obj, gool_object *map_follower) {
-  if (map_follower && obj == map_follower) { return COOP_PLAYER_TWO; }
+int CoopDrawnAsPlayer(gool_object *obj, gool_object *title_follower) {
+  if (title_follower && obj == title_follower) { return COOP_PLAYER_TWO; }
   return CoopPlayerIndex(obj);
 }
 
-/* the map is the one title screen whose crash is player one, so the one where his looks apply */
-int CoopScreenShowsOutfits(int lid, int map_is_up) {
-  return CoopLevelShowsOutfits(lid) || map_is_up;
+/* the title's screens show crash as the game's mascot, but for those showing the players */
+int CoopScreenShowsOutfits(int lid, int title_shows_players) {
+  return CoopLevelShowsOutfits(lid) || title_shows_players;
 }
 
 /* on the hog levels player two takes the hog's place, with player one on his shoulders (see ride.h) */

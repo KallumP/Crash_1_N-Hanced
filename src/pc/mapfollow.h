@@ -6,8 +6,9 @@
 #include "gool.h"
 
 /*
- * co-op on the island map (pc): a second crash, drawn as player two, walks
- * player one's path in his pose; only player one controls the map
+ * co-op on the title level (pc): a second crash, drawn as player two, in player
+ * one's pose. on the island map he walks player one's path, and only player one
+ * controls the map; on the main menu he stands beside him (see titlepair.h)
  */
 #define MAP_TRAIL_LENGTH    128     /* spots kept: at the map crash's walking pace, many follow distances */
 #define MAP_FOLLOW_DISTANCE 0x6000  /* the follower's gap from player one: just over the map crash's shoulders */
