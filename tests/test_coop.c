@@ -114,6 +114,18 @@ UTEST(coop, the_ending_doesnt_show_the_players_colours) {
   ASSERT_FALSE(CoopLevelShowsOutfits(LID_GAMEWIN));
 }
 
+UTEST(coop, a_level_screen_shows_the_players_looks) {
+  ASSERT_TRUE(CoopScreenShowsOutfits(LID_BOULDERS, 0));
+}
+
+UTEST(coop, the_island_map_shows_the_players_looks) {
+  ASSERT_TRUE(CoopScreenShowsOutfits(LID_TITLE, COOP_MAP_TITLE_STATE));
+}
+
+UTEST(coop, the_title_menus_dont_show_the_players_looks) {
+  ASSERT_FALSE(CoopScreenShowsOutfits(LID_TITLE, 5));
+}
+
 static vec one_spot = { 0x10000, 0x20000, 0x30000 }; /* where player one stands */
 static int32_t floor_ends_x; /* FloorUpTo's floor reaches this far along x */
 static int floor_checks;     /* how many spots NoFloor was asked about */
