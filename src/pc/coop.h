@@ -108,6 +108,7 @@ extern vec CoopSpawnTwo(const coop_spawn_spot *spots, int count, int lid, vec on
 extern int CoopFloorBelow(vec *trans);
 extern vec CoopSpawnTwoBeside(vec one);
 extern const crash_outfit *CoopOutfitOf(int player_idx);
+extern int CoopShownPlayer(gool_object *obj);
 extern const crash_outfit *CoopPlayerOutfit(gool_object *obj);
 extern int CoopIsCarried(gool_object *obj);
 extern pad CoopPlayerPad(gool_object *obj);

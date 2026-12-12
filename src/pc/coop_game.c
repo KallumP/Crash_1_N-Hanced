@@ -122,8 +122,13 @@ const crash_outfit *CoopOutfitOf(int player_idx) {
   return outfit;
 }
 
+int CoopShownPlayer(gool_object *obj) {
+  if (!CoopScreenShowsOutfits(ns.ldat->lid, TitleMapIsUp())) { return COOP_NOT_A_PLAYER; }
+  return CoopDrawnAsPlayer(obj, MapFollower());
+}
+
 const crash_outfit *CoopPlayerOutfit(gool_object *obj) {
-  return CoopOutfitOf(CoopDrawnAsPlayer(obj, MapFollower()));
+  return CoopOutfitOf(CoopShownPlayer(obj));
 }
 
 /* player one on the hog levels, riding on player two's shoulders */

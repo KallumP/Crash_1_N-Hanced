@@ -9,8 +9,6 @@
 #include "ride.h"
 #include "borrow.h"
 #include "coop.h"
-#include "mapfollow.h"
-#include "titlestate.h"
 #include "gfx.h"
 #include "settings.h"
 #include "formats/svtx.h"
@@ -756,8 +754,8 @@ int StandInDraw(entry *crash_anim, int crash_frame, void *ot, gool_object *obj) 
   int32_t scale_x;
   int player_idx;
 
-  player_idx = CoopDrawnAsPlayer(obj, MapFollower());
-  if (player_idx == COOP_NOT_A_PLAYER || !CoopScreenShowsOutfits(ns.ldat->lid, TitleMapIsUp())) { return 0; }
+  player_idx = CoopShownPlayer(obj);
+  if (player_idx == COOP_NOT_A_PLAYER) { return 0; }
   if (!StandInLevelShowsModels(ns.ldat->lid)) { return 0; }
   s = Ready(player_idx);
   if (!s) { return 0; }
