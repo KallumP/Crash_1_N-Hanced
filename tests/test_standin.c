@@ -1637,15 +1637,25 @@ UTEST(standin, a_models_height_is_its_standing_poses_in_world_units) {
   ASSERT_EQ(80*2400/STANDIN_WORLD_UNIT, StandInHeightY(stand_in_frame, 2400));
 }
 
-UTEST(standin, a_model_shorter_than_crash_is_lifted_to_put_its_top_at_his_head) {
+#define NO_SPIN_LIFT 0
+
+UTEST(standin, a_standing_models_top_is_its_height_above_the_floor) {
+  ASSERT_EQ(STANDIN_CRASH_HEIGHT_Y/2, StandInTopY(STANDIN_CRASH_HEIGHT_Y/2, NO_SPIN_LIFT));
+}
+
+UTEST(standin, a_spinning_models_top_is_its_lift_and_half_its_height) {
+  ASSERT_EQ(3000 + 500, StandInTopY(1000, 3000));
+}
+
+UTEST(standin, a_model_topping_out_below_crashs_head_is_lifted_to_it) {
   ASSERT_EQ(STANDIN_CRASH_HEIGHT_Y/4, StandInHeadHeightLiftY(STANDIN_CRASH_HEIGHT_Y*3/4));
 }
 
-UTEST(standin, a_model_as_tall_as_crash_isnt_lifted) {
+UTEST(standin, a_model_topping_out_at_crashs_head_isnt_lifted) {
   ASSERT_EQ(0, StandInHeadHeightLiftY(STANDIN_CRASH_HEIGHT_Y));
 }
 
-UTEST(standin, a_model_taller_than_crash_isnt_lowered) {
+UTEST(standin, a_model_topping_out_above_crashs_head_isnt_lowered) {
   ASSERT_EQ(0, StandInHeadHeightLiftY(STANDIN_CRASH_HEIGHT_Y*2));
 }
 

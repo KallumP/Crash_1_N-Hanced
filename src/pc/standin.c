@@ -472,8 +472,12 @@ int32_t StandInHeightY(const svtx_frame *pose, int32_t model_scale) {
   return (high - low) * model_scale / STANDIN_WORLD_UNIT;
 }
 
-int32_t StandInHeadHeightLiftY(int32_t height) {
-  return SDL_max(0, STANDIN_CRASH_HEIGHT_Y - height);
+int32_t StandInTopY(int32_t height, int32_t spin_lift) {
+  return 0;
+}
+
+int32_t StandInHeadHeightLiftY(int32_t top) {
+  return SDL_max(0, STANDIN_CRASH_HEIGHT_Y - top);
 }
 
 /* how far a spinning model, turning about its middle, is lifted when drawn, in world units: clear of the floor by

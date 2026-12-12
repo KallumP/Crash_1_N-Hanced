@@ -57,7 +57,8 @@ extern int32_t StandInMiddleY(const svtx_frame *pose);
 extern int32_t StandInSpinLiftY(int32_t half_height, int32_t model_scale);
 extern int32_t StandInHeightY(const svtx_frame *pose, int32_t model_scale);
 #define STANDIN_CRASH_HEIGHT_Y (STANDIN_CRASH_HEIGHT * STANDIN_CRASH_SCALE / STANDIN_WORLD_UNIT) /* in world units */
-extern int32_t StandInHeadHeightLiftY(int32_t height);
+extern int32_t StandInTopY(int32_t height, int32_t spin_lift);
+extern int32_t StandInHeadHeightLiftY(int32_t top);
 extern gool_sprite_anim *StandInSpriteAnim(uint8_t *anims, size_t size, int idx);
 extern gool_sprite_anim *StandInCodeSprite(entry *code, int idx);
 extern int StandInModelAnims(uint8_t *pages, size_t size, eid_t model, eid_t *anims, int most);
