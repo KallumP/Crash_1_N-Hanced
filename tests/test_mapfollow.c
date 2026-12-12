@@ -21,8 +21,8 @@ UTEST(mapfollow, a_trail_keeps_each_spot_player_one_moves_to) {
   ang facing = { 0 };
 
   MapTrailReset(&trail);
-  MapTrailRecord(&trail, &start, &facing, MAP_FACING_RIGHT);
-  MapTrailRecord(&trail, &along, &facing, MAP_FACING_RIGHT);
+  MapTrailRecord(&trail, &start, &facing);
+  MapTrailRecord(&trail, &along, &facing);
   ASSERT_EQ(0x1000, NewestX(&trail));
   ASSERT_EQ(0, BeforeNewestX(&trail));
 }
@@ -33,9 +33,9 @@ UTEST(mapfollow, a_trail_keeps_no_spot_while_player_one_stands) {
   ang facing = { 0 };
 
   MapTrailReset(&trail);
-  MapTrailRecord(&trail, &start, &facing, MAP_FACING_RIGHT);
-  MapTrailRecord(&trail, &along, &facing, MAP_FACING_RIGHT);
-  MapTrailRecord(&trail, &along, &facing, MAP_FACING_RIGHT);
+  MapTrailRecord(&trail, &start, &facing);
+  MapTrailRecord(&trail, &along, &facing);
+  MapTrailRecord(&trail, &along, &facing);
   ASSERT_EQ(0, BeforeNewestX(&trail));
 }
 
@@ -50,7 +50,7 @@ static void WalkedSteps(map_trail *trail, int steps) {
   MapTrailReset(trail);
   for (i=0;i<steps;i++) {
     spot = Spot(i*STEP);
-    MapTrailRecord(trail, &spot, &facing, MAP_FACING_RIGHT);
+    MapTrailRecord(trail, &spot, &facing);
   }
 }
 
@@ -139,14 +139,13 @@ UTEST(mapfollow, the_follower_cant_be_touched) {
   ASSERT_FALSE(follower.status_b & GOOL_FLAG_COLLIDABLE);
 }
 
-/* the side player two starts on in a level */
 UTEST(mapfollow, a_fresh_trail_starts_the_follower_the_follow_distance_along_x_from_player_one) {
   map_trail trail;
   vec start = Spot(0);
   ang facing = { 0 };
 
   MapTrailReset(&trail);
-  MapTrailRecord(&trail, &start, &facing, MAP_FACING_RIGHT);
+  MapTrailRecord(&trail, &start, &facing);
   ASSERT_EQ(MAP_FOLLOW_DISTANCE, MapTrailBehind(&trail, MAP_FOLLOW_DISTANCE)->trans.x);
 }
 
@@ -156,6 +155,6 @@ UTEST(mapfollow, after_a_jump_the_follower_is_the_follow_distance_along_x_from_p
   ang facing = { 0 };
 
   WalkedSteps(&trail, 6);
-  MapTrailRecord(&trail, &far_off, &facing, MAP_FACING_RIGHT);
+  MapTrailRecord(&trail, &far_off, &facing);
   ASSERT_EQ(MAP_JUMP_DISTANCE * 2 + MAP_FOLLOW_DISTANCE, MapTrailBehind(&trail, MAP_FOLLOW_DISTANCE)->trans.x);
 }

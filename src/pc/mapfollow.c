@@ -22,20 +22,21 @@ static void Push(map_trail *trail, vec *trans, ang *rot) {
   spot->rot = *rot;
 }
 
-static void PushBehind(map_trail *trail, vec *trans, ang *rot, int32_t facing_x) {
-  vec behind;
+/* the side player two starts on in a level */
+static void PushBeside(map_trail *trail, vec *trans, ang *rot) {
+  vec beside;
 
-  behind = *trans;
-  behind.x -= facing_x * MAP_FOLLOW_DISTANCE;
-  Push(trail, &behind, rot);
+  beside = *trans;
+  beside.x += MAP_FOLLOW_DISTANCE;
+  Push(trail, &beside, rot);
 }
 
-void MapTrailRecord(map_trail *trail, vec *trans, ang *rot, int32_t facing_x) {
+void MapTrailRecord(map_trail *trail, vec *trans, ang *rot) {
   if (trail->count && SameSpot(&trail->spots[trail->newest].trans, trans)) { return; }
   if (trail->count && ApxDist(&trail->spots[trail->newest].trans, trans) > MAP_JUMP_DISTANCE)
     MapTrailReset(trail); /* the game placed him there: the follower goes with him */
   if (!trail->count)
-    PushBehind(trail, trans, rot, facing_x);
+    PushBeside(trail, trans, rot);
   Push(trail, trans, rot);
 }
 
