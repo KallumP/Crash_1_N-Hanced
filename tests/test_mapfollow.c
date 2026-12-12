@@ -65,7 +65,7 @@ UTEST(mapfollow, the_follower_stands_at_the_trails_start_while_it_is_shorter_tha
   map_trail trail;
 
   WalkedSteps(&trail, 3);
-  ASSERT_EQ(0, MapTrailBehind(&trail, 10*STEP)->trans.x);
+  ASSERT_EQ(-MAP_FOLLOW_DISTANCE, MapTrailBehind(&trail, 10*STEP)->trans.x);
 }
 
 UTEST(mapfollow, the_follower_reaches_back_past_where_the_trail_wraps_round) {

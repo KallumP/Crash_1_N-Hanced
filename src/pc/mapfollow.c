@@ -10,12 +10,9 @@ static int SameSpot(vec *a, vec *b) {
   return a->x == b->x && a->y == b->y && a->z == b->z;
 }
 
-void MapTrailRecord(map_trail *trail, vec *trans, ang *rot, int32_t facing_x) {
+static void Push(map_trail *trail, vec *trans, ang *rot) {
   map_trail_spot *spot;
 
-  if (trail->count && SameSpot(&trail->spots[trail->newest].trans, trans)) { return; }
-  if (trail->count && ApxDist(&trail->spots[trail->newest].trans, trans) > MAP_JUMP_DISTANCE)
-    MapTrailReset(trail); /* the game placed him there: the follower goes with him */
   if (trail->count)
     trail->newest = (trail->newest + 1) % MAP_TRAIL_LENGTH;
   if (trail->count < MAP_TRAIL_LENGTH)
@@ -23,6 +20,23 @@ void MapTrailRecord(map_trail *trail, vec *trans, ang *rot, int32_t facing_x) {
   spot = &trail->spots[trail->newest];
   spot->trans = *trans;
   spot->rot = *rot;
+}
+
+static void PushBehind(map_trail *trail, vec *trans, ang *rot, int32_t facing_x) {
+  vec behind;
+
+  behind = *trans;
+  behind.x -= facing_x * MAP_FOLLOW_DISTANCE;
+  Push(trail, &behind, rot);
+}
+
+void MapTrailRecord(map_trail *trail, vec *trans, ang *rot, int32_t facing_x) {
+  if (trail->count && SameSpot(&trail->spots[trail->newest].trans, trans)) { return; }
+  if (trail->count && ApxDist(&trail->spots[trail->newest].trans, trans) > MAP_JUMP_DISTANCE)
+    MapTrailReset(trail); /* the game placed him there: the follower goes with him */
+  if (!trail->count)
+    PushBehind(trail, trans, rot, facing_x);
+  Push(trail, trans, rot);
 }
 
 static int Before(int idx) {
