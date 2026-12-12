@@ -13,8 +13,8 @@ UTEST(everypoly, an_id_is_its_polygons_place_in_its_world) {
   poly_id ids[EVERY_POLYGON_IDS_MAX];
 
   EveryPolygonIds(poly_counts, 2, ids);
-  ASSERT_EQ(1, ids[4].world_idx);
-  ASSERT_EQ(2, ids[4].poly_idx);
+  ASSERT_EQ(1, (int)ids[4].world_idx);
+  ASSERT_EQ(2, (int)ids[4].poly_idx);
 }
 
 UTEST(everypoly, a_world_with_no_polygons_adds_none) {
@@ -22,5 +22,5 @@ UTEST(everypoly, a_world_with_no_polygons_adds_none) {
   poly_id ids[EVERY_POLYGON_IDS_MAX];
 
   EveryPolygonIds(poly_counts, 3, ids);
-  ASSERT_EQ(2, ids[2].world_idx);
+  ASSERT_EQ(2, (int)ids[2].world_idx);
 }
