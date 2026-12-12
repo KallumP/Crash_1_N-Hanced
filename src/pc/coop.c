@@ -268,6 +268,7 @@ int CoopLevelShowsOutfits(int lid) {
 }
 
 int CoopDrawnPlayer(gool_object *obj, gool_object *map_follower) {
+  if (map_follower && obj == map_follower) { return COOP_PLAYER_TWO; }
   return CoopPlayerIndex(obj);
 }
 
