@@ -26,12 +26,16 @@ function windowsBuildName(variable: string): string {
   return line[1];
 }
 
+const LAUNCHER = windowsBuildName("LAUNCHER_OUT");
+const GAME = windowsBuildName("OUT");
+const GAME_FILE = GAME.replace(/^build\//, "");
+
 // a repo with a few files in it, and an empty folder to release into
 function repoAndRelease() {
   const repo = mkdtempSync(join(tmpdir(), "release-repo-"));
   mkdirSync(join(repo, "build"));
-  writeFileSync(join(repo, "Crash_1_N-Hanced.exe"), "launcher");
-  writeFileSync(join(repo, "build", "Crash_1_N-Hanced_game.exe"), "game");
+  writeFileSync(join(repo, LAUNCHER), "launcher");
+  writeFileSync(join(repo, GAME), "game");
   return { repo, release: join(mkdtempSync(join(tmpdir(), "release-out-")), "c1x-1.0.0") };
 }
 
@@ -49,7 +53,7 @@ const GIT_FILES = [
   "doc/building.md",
   "doc/controls.md",
 ];
-const BUILD_FILES = ["Crash_1_N-Hanced_game.exe", "c1x_tools.exe", "SDL2.dll", "libgcc_s_dw2-1.DLL", "tests.exe", "event_log.txt", "test_config.cfg"];
+const BUILD_FILES = [GAME_FILE, "c1x_tools.exe", "SDL2.dll", "libgcc_s_dw2-1.DLL", "tests.exe", "event_log.txt", "test_config.cfg"];
 const EDITOR_PAGE_FILES = ["index.html", "assets/index-abc.js", "assets/index-abc.css"];
 const INCLUDED_LEVELS = ["1_tide_ruins"];
 
@@ -60,7 +64,7 @@ const sourceOf = (to: string) => files().find((file) => file.to === to)?.from;
 
 describe("the release zip's files", () => {
   test("the launcher is at the top, with the licence and the example cfgs", () => {
-    expect(destinations()).toEqual(expect.arrayContaining(["Crash_1_N-Hanced.exe", "LICENSE.txt", "settings.example.cfg", "controls.example.cfg"]));
+    expect(destinations()).toEqual(expect.arrayContaining([LAUNCHER, "LICENSE.txt", "settings.example.cfg", "controls.example.cfg"]));
   });
 
   test("the licence is a text file, which a browser shows", () => {
@@ -73,7 +77,7 @@ describe("the release zip's files", () => {
   });
 
   test("the game, the tools and the game's dlls are in build/", () => {
-    expect(destinations()).toEqual(expect.arrayContaining(["build/Crash_1_N-Hanced_game.exe", "build/c1x_tools.exe", "build/SDL2.dll", "build/libgcc_s_dw2-1.DLL"]));
+    expect(destinations()).toEqual(expect.arrayContaining([GAME, "build/c1x_tools.exe", "build/SDL2.dll", "build/libgcc_s_dw2-1.DLL"]));
   });
 
   test("the level editor's built page is in build/editor/, for the tools to serve", () => {
@@ -83,7 +87,7 @@ describe("the release zip's files", () => {
 
   test("nothing else in build/ goes in: no tests, logs or test files", () => {
     const build = destinations().filter((to) => to.startsWith("build/") && !to.startsWith("build/editor/"));
-    expect(build.sort()).toEqual(["build/Crash_1_N-Hanced_game.exe", "build/SDL2.dll", "build/c1x_tools.exe", "build/libgcc_s_dw2-1.DLL"]);
+    expect(build.sort()).toEqual([GAME, "build/SDL2.dll", "build/c1x_tools.exe", "build/libgcc_s_dw2-1.DLL"].sort());
   });
 
   test("the game's own pictures in assets/ go in, for the game to show", () => {
@@ -142,20 +146,19 @@ describe("the release zip's files", () => {
   );
 
   test("a build without the game, the tools or the editor's page is an error", () => {
-    expect(() => files(["c1x_tools.exe"])).toThrow("build/Crash_1_N-Hanced_game.exe isn't built: run make first");
-    expect(() => files(["Crash_1_N-Hanced_game.exe"])).toThrow("build/c1x_tools.exe isn't built: run make first");
+    expect(() => files(["c1x_tools.exe"])).toThrow(`${GAME} isn't built: run make first`);
+    expect(() => files([GAME_FILE])).toThrow("build/c1x_tools.exe isn't built: run make first");
     expect(() => files(BUILD_FILES, ["assets/index-abc.js"])).toThrow("build/editor/index.html isn't built: run make first");
   });
 });
 
 describe("the release's names for what make builds", () => {
   test("the launcher is the Makefile's", () => {
-    expect(destinations()).toContain(windowsBuildName("LAUNCHER_OUT"));
+    expect(destinations()).toContain(LAUNCHER);
   });
 
   test("the game is the Makefile's", () => {
-    const game = windowsBuildName("OUT");
-    expect(files([game.replace(/^build\//, ""), "c1x_tools.exe"]).map((file) => file.to)).toContain(game);
+    expect(files([GAME_FILE, "c1x_tools.exe"]).map((file) => file.to)).toContain(GAME);
   });
 });
 
@@ -173,16 +176,16 @@ describe("the release folder", () => {
 
   test("has each file copied to its place in it", () => {
     const { repo, release } = repoAndRelease();
-    copyReleaseFiles(repo, [{ from: "Crash_1_N-Hanced.exe", to: "Crash_1_N-Hanced.exe" }, { from: "build/Crash_1_N-Hanced_game.exe", to: "build/Crash_1_N-Hanced_game.exe" }], release);
-    expect(readFileSync(join(release, "Crash_1_N-Hanced.exe"), "utf8")).toBe("launcher");
-    expect(readFileSync(join(release, "build", "Crash_1_N-Hanced_game.exe"), "utf8")).toBe("game");
+    copyReleaseFiles(repo, [{ from: LAUNCHER, to: LAUNCHER }, { from: GAME, to: GAME }], release);
+    expect(readFileSync(join(release, LAUNCHER), "utf8")).toBe("launcher");
+    expect(readFileSync(join(release, GAME), "utf8")).toBe("game");
   });
 
   test("an earlier release's folder is emptied first", () => {
     const { repo, release } = repoAndRelease();
     mkdirSync(release);
     writeFileSync(join(release, "old.txt"), "old");
-    copyReleaseFiles(repo, [{ from: "Crash_1_N-Hanced.exe", to: "Crash_1_N-Hanced.exe" }], release);
+    copyReleaseFiles(repo, [{ from: LAUNCHER, to: LAUNCHER }], release);
     expect(existsSync(join(release, "old.txt"))).toBe(false);
   });
 
@@ -211,14 +214,14 @@ describe("the launcher's version, for a release", () => {
 
   test("can't be another release's", () => {
     expect(() => checkLauncherVersion("1.2\n", "1.3")).toThrow(
-      `Crash_1_N-Hanced.exe is built as version 1.2, not 1.3: ${BUILD_IT}`,
+      `${LAUNCHER} is built as version 1.2, not 1.3: ${BUILD_IT}`,
     );
   });
 
   test.each(["\n", ""])(
     "can't be missing, as a build that isn't a release's is: %j",
     (said) => {
-      expect(() => checkLauncherVersion(said, "1.3")).toThrow(`Crash_1_N-Hanced.exe isn't built as version 1.3: ${BUILD_IT}`);
+      expect(() => checkLauncherVersion(said, "1.3")).toThrow(`${LAUNCHER} isn't built as version 1.3: ${BUILD_IT}`);
     },
   );
 });
@@ -226,13 +229,13 @@ describe("the launcher's version, for a release", () => {
 describe("making a release", () => {
   test("asks the launcher its version, and copies nothing when it's another's", () => {
     const { repo } = repoAndRelease();
-    expect(() => makeRelease(repo, "1.3", () => "1.2\n")).toThrow("Crash_1_N-Hanced.exe is built as version 1.2, not 1.3");
+    expect(() => makeRelease(repo, "1.3", () => "1.2\n")).toThrow(`${LAUNCHER} is built as version 1.2, not 1.3`);
     expect(existsSync(releaseFolder(repo, "1.3"))).toBe(false);
   });
 
   test("says the launcher isn't built when it isn't there", () => {
     const repo = mkdtempSync(join(tmpdir(), "release-repo-"));
-    expect(() => makeRelease(repo, "1.3")).toThrow("Crash_1_N-Hanced.exe isn't built: run make first");
+    expect(() => makeRelease(repo, "1.3")).toThrow(`${LAUNCHER} isn't built: run make first`);
   });
 });
 
@@ -254,11 +257,11 @@ describe("the release zip", () => {
 
   test.runIf(process.platform === "win32")("holds the release folder, next to it", () => {
     const { repo, release } = repoAndRelease();
-    copyReleaseFiles(repo, [{ from: "build/Crash_1_N-Hanced_game.exe", to: "build/Crash_1_N-Hanced_game.exe" }], release);
+    copyReleaseFiles(repo, [{ from: GAME, to: GAME }], release);
     const zip = zipFolder(release);
     expect(zip).toBe(`${release}.zip`);
     const listing = execFileSync(join(process.env.SystemRoot ?? "C:\\Windows", "System32", "tar.exe"), ["-t", "-f", zip], { encoding: "utf8" });
-    expect(listing).toContain("c1x-1.0.0/build/Crash_1_N-Hanced_game.exe");
+    expect(listing).toContain(`c1x-1.0.0/${GAME}`);
   });
 });
 
