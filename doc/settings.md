@@ -34,7 +34,7 @@ Change the settings in the [launcher](launcher.md#settings). They're kept in `se
 
 ### Co-op
 
-Each colour is six hex digits: red, green, blue. Player 1's colours apply with one player too. A colour left at Crash's own (player 1's defaults) leaves that part exactly as the original draws it.
+Each colour is six hex digits, two each for red, green and blue, like `ff3100`. Player 1's colours are used when playing alone too. Player 1's defaults are Crash's own colours, and any part left at Crash's own colour looks exactly as it does in the original game.
 
 | Setting | Default | What it does |
 |---|---|---|
