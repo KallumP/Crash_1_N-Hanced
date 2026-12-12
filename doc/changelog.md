@@ -7,6 +7,7 @@
 - a friendly fire setting for co-op
 - in co-op, player 2 follows player 1 on the island map
 - the players' colours and models show on the island map
+- in co-op, both players show on the title screen's main menu, in their colours and models
 
 ### Fixed
 
