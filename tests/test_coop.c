@@ -126,7 +126,14 @@ UTEST(coop, the_title_menus_dont_show_the_players_looks) {
   ASSERT_FALSE(CoopScreenShowsOutfits(LID_TITLE, 0));
 }
 
-UTEST(coop, a_player_is_drawn_as_himself) {
+UTEST(coop, player_one_is_drawn_as_himself) {
+  gool_object slots[GOOL_PLAYER_COUNT], follower;
+
+  UsePlayerSlots(slots);
+  ASSERT_EQ(COOP_PLAYER_ONE, CoopDrawnAsPlayer(&slots[COOP_PLAYER_ONE], &follower));
+}
+
+UTEST(coop, player_two_is_drawn_as_himself) {
   gool_object slots[GOOL_PLAYER_COUNT], follower;
 
   UsePlayerSlots(slots);
