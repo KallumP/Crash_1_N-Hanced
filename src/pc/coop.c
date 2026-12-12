@@ -272,9 +272,9 @@ int CoopDrawnAsPlayer(gool_object *obj, gool_object *map_follower) {
   return CoopPlayerIndex(obj);
 }
 
-/* the map is the one title screen where player one's slot is crash */
-int CoopScreenShowsOutfits(int lid, int title_screen) {
-  return CoopLevelShowsOutfits(lid) || (lid == LID_TITLE && title_screen == COOP_MAP_TITLE_STATE);
+/* the map is the one title screen whose crash is player one, so the one where his looks apply */
+int CoopScreenShowsOutfits(int lid, int map_is_up) {
+  return CoopLevelShowsOutfits(lid) || map_is_up;
 }
 
 /* on the hog levels player two takes the hog's place, with player one on his shoulders (see ride.h) */

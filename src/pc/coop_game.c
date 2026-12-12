@@ -115,7 +115,7 @@ vec CoopSpawnTwoBeside(vec one) {
 const crash_outfit *CoopOutfitOf(int player_idx) {
   const crash_outfit *outfit;
 
-  if (player_idx == COOP_NOT_A_PLAYER || !CoopScreenShowsOutfits(ns.ldat->lid, title_state)) { return 0; }
+  if (player_idx == COOP_NOT_A_PLAYER || !CoopScreenShowsOutfits(ns.ldat->lid, ns.ldat->lid == LID_TITLE && title_state == COOP_MAP_TITLE_STATE)) { return 0; }
   outfit = &game_settings.outfits[player_idx];
   if (OutfitIsCrashsOwn(outfit)) { return 0; }
   return outfit;
