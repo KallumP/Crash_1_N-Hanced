@@ -354,6 +354,12 @@ extern int GoolSpriteTransform(
   gool_sprite_anim *anim,
   int frame_idx,
   void *ot);
+extern int GoolSpriteTransformSized(
+  gool_object *obj,
+  gool_sprite_anim *anim,
+  int frame_idx,
+  void *ot,
+  int size);
 extern int GoolObjectHandleTraverseTreePostorder(
   gool_object*,
   int (*func)(gool_object*,int),

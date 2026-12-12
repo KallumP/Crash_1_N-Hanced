@@ -1436,12 +1436,14 @@ uint32_t GoolSpriteFar(gool_object *obj) {
   return obj->size + 0x800-(screen_proj/2);
 }
 
-/* a frame of a sprite animation, drawn at the object facing the camera; 0 if it's out of sight */
-int GoolSpriteTransform(
+/* a frame of a sprite animation, drawn at the object facing the camera, size to each side of its middle (pc); 0 if
+   it's out of sight */
+int GoolSpriteTransformSized(
   gool_object *obj,
   gool_sprite_anim *anim,
   int frame_idx,
-  void *ot) {
+  void *ot,
+  int size) {
   zone_header *header;
   gool_vectors *obj_vectors, *cam_vectors;
   mat16 *m_rot;
@@ -1466,9 +1468,18 @@ int GoolSpriteTransform(
   res = SwCalcSpriteRotMatrix(obj_vectors, cam_vectors, flag, shrink, m_rot, screen_proj, far, &params);
   if (!res) { return 0; }
   prims_tail = GLGetPrimsTail();
-  SwTransformSprite(ot, &anim->texinfos[frame_idx], anim->tpage, GoolSpriteSize(obj),
+  SwTransformSprite(ot, &anim->texinfos[frame_idx], anim->tpage, size,
     GoolSpriteFar(obj), prims_tail, (rect28*)uv_map, &params);
   return 1;
+}
+
+/* a frame of a sprite animation, drawn at the object facing the camera; 0 if it's out of sight */
+int GoolSpriteTransform(
+  gool_object *obj,
+  gool_sprite_anim *anim,
+  int frame_idx,
+  void *ot) {
+  return GoolSpriteTransformSized(obj, anim, frame_idx, ot, GoolSpriteSize(obj));
 }
 
 //----- (8001DE78) --------------------------------------------------------
