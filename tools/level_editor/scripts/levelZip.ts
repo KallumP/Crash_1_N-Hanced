@@ -4,12 +4,11 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { zipSync, type Zippable } from "fflate";
 import { readGameTextures } from "../builder/gameTextures";
-import { isLevelsKindOfFile } from "./levelFileKind";
+import { isShareableFile } from "./shareableFile";
 
-// whether a file in the level's folder is shared: a level's kind of file, and not
-// one of the game's own images, which each player's build makes
+// the game's own images are left out, as each player's build makes them
 function isShared(file: string, gameImages: Set<string>): boolean {
-  return isLevelsKindOfFile(file) && !gameImages.has(file);
+  return isShareableFile(file) && !gameImages.has(file);
 }
 
 // the files in level_src/<name> that go in its zip, folders inside it left out

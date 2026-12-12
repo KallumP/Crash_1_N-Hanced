@@ -6,18 +6,17 @@ import { join } from "node:path";
 import { isBootableName } from "../server/settings";
 import type { Answer } from "../scripts/answer";
 import { errorMessage } from "../src/errorMessage";
-import { isLevelsKindOfFile } from "../scripts/levelFileKind";
+import { isShareableFile } from "../scripts/shareableFile";
 import { isPlainName, tryUnzip, unzippedSize, zippedFiles } from "./zipEntries";
 import { foldersOfLevel, readLevelNote, writeLevelNote, type LevelNote } from "./levelNote";
 
-// whether every file is in the level's folder
 const allInFolder = (files: [string[], Uint8Array][], folder: string): boolean =>
   files.every(([parts]) => parts.length >= 2 && parts[0] === folder);
 
-// the level's kinds of files right inside its folder, by name; deeper folders are skipped
+// the shareable files right inside the level's folder, by name; deeper folders are skipped
 function levelFiles(files: [string[], Uint8Array][]): Map<string, Uint8Array> {
   const direct = files.filter(
-    ([parts]) => parts.length === 2 && isPlainName(parts[1]) && isLevelsKindOfFile(parts[1]),
+    ([parts]) => parts.length === 2 && isPlainName(parts[1]) && isShareableFile(parts[1]),
   );
   return new Map(direct.map(([parts, data]) => [parts[1], data]));
 }
