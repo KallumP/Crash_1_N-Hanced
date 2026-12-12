@@ -15,6 +15,7 @@
 ### Changed
 
 - the launcher's **Friendly fire** toggle is greyed out while **Couch co-op** is off
+- the settings and running guides speak in the launcher's words, with the settings file's names at the end
 
 ## 2026-12-10
 
