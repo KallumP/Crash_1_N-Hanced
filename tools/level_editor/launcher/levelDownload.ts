@@ -35,7 +35,7 @@ async function downloadedLevel(
   if (isProblem(unzipped)) {
     return unzipped;
   }
-  return { folder: unzipped.name, name: level.name };
+  return { folder: level.folder, name: level.name };
 }
 
 // returns the exit code, 1 if it didn't build. a download that can't be counted

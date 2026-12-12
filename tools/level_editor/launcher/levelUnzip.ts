@@ -107,7 +107,7 @@ export function unzipLevel(
   zip: Uint8Array,
   note: LevelNote,
   unzippedMax = LEVEL_UNZIPPED_MAX,
-): Answer<{ name: string }> {
+): Answer<object> {
   if ((unzippedSize(zip) ?? 0) > unzippedMax) {
     return { problem: "The level is too big once unzipped." };
   }
@@ -129,5 +129,5 @@ export function unzipLevel(
     return { problem: notWritten };
   }
   removeOtherCopies(root, folder, note.levelId);
-  return { name: folder };
+  return {};
 }
