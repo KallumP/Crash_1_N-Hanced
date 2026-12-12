@@ -116,7 +116,7 @@ export function unzipLevel(
   }
   const entries = zippedFiles(unzippedFiles);
   if (!allInFolder(entries, folder)) {
-    return { problem: `The zip doesn't hold the level's folder, ${folder}.` };
+    return { problem: `The zip must hold only the level's folder, ${folder}.` };
   }
   const files = levelFiles(entries);
   const problem = unzipProblem(root, folder, files, note.levelId);
