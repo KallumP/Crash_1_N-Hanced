@@ -283,3 +283,12 @@ UTEST(mapfollow, on_the_main_menu_the_follower_faces_as_player_one) {
 
   ASSERT_EQ(0x400, MapFollowerSpotBeside(&one, &turned).rot.y);
 }
+
+UTEST(mapfollow, the_title_pair_is_shown_right_down_and_back_from_where_its_code_puts_it) {
+  vec placed = { .x = STEP, .y = 2*STEP, .z = 3*STEP }, shown;
+
+  shown = TitlePairShownAt(placed);
+  ASSERT_EQ(STEP + TITLE_PAIR_RIGHT, shown.x);
+  ASSERT_EQ(2*STEP - TITLE_PAIR_DOWN, shown.y);
+  ASSERT_EQ(3*STEP - TITLE_PAIR_BACK, shown.z);
+}

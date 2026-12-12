@@ -92,6 +92,10 @@ map_trail_spot MapFollowerSpotBeside(vec *trans, ang *rot) {
   return spot;
 }
 
+vec TitlePairShownAt(vec trans) {
+  return trans;
+}
+
 void MapFollowerCopyPose(gool_object *follower, gool_object *leader, map_trail_spot spot) {
   follower->global = leader->global;
   follower->zone = leader->zone;
