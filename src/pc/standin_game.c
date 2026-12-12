@@ -9,6 +9,7 @@
 #include "ride.h"
 #include "borrow.h"
 #include "coop.h"
+#include "mapfollow.h"
 #include "gfx.h"
 #include "settings.h"
 #include "formats/svtx.h"
@@ -46,6 +47,7 @@ typedef struct {
   other_model others[OTHER_MODELS_MAX];
   int other_count;
   int32_t lift;          /* a spinning model's, turning about its middle, in world units (StandInSpinLiftY) */
+  int32_t height;        /* its standing pose's, in world units */
 } stand_in;
 
 static stand_in stand_ins[SETTINGS_PLAYER_COUNT];
@@ -435,16 +437,22 @@ static void Centre(stand_in *s) {
     ShiftFramesAcross(s->anims[i], dx, dz);
 }
 
+/* its height scale, with its listed size */
+static int32_t ModelScale(stand_in *s) {
+  tgeo_header *header;
+
+  header = (tgeo_header*)((uint8_t*)s->model + s->model->item_offsets[0]);
+  return header->scale_y * StandInModelSize(NSEIDToString(s->model->eid)) / 100;
+}
+
 /* a spinning model, every frame moved to turn about its standing pose's middle, lifted back above the floor when it's
    drawn: stood on the floor, it turned about crash's feet and swung round them */
 static void SpinAboutMiddle(stand_in *s) {
-  tgeo_header *header;
   svtx_frame *pose;
   int32_t scale, middle, lowest;
   int i, v;
 
-  header = (tgeo_header*)((uint8_t*)s->model + s->model->item_offsets[0]);
-  scale = header->scale_y * StandInModelSize(NSEIDToString(s->model->eid)) / 100;
+  scale = ModelScale(s);
   pose = StandingPose(s);
   middle = StandInMiddleY(pose);
   for (lowest=INT32_MAX, v=0;v<(int)pose->length;v++)
@@ -458,13 +466,11 @@ static void SpinAboutMiddle(stand_in *s) {
 /* every frame moved up or down the same, by its standing pose, so each keeps its own rise and fall: each frame's
    lowest point can be a swinging arm (koala kong's run) */
 static void SetOnFloor(stand_in *s) {
-  tgeo_header *header;
   svtx_frame *pose;
   int32_t scale, up;
   int i;
 
-  header = (tgeo_header*)((uint8_t*)s->model + s->model->item_offsets[0]);
-  scale = header->scale_y * StandInModelSize(NSEIDToString(s->model->eid)) / 100;
+  scale = ModelScale(s);
   pose = StandingPose(s);
   up = StandInFloorY(pose, scale) - pose->y + StandInFloatY(NSEIDToString(s->model->eid), scale);
   ShiftFrames(s->anim, up);
@@ -507,6 +513,7 @@ static void Read(stand_in *s, const player_model *model) {
     Turn(s);
     BuildWalks(s);
     Centre(s);
+    s->height = StandInHeightY(StandingPose(s), ModelScale(s));
     if (StandInSpins(NSEIDToString(s->model->eid)))
       SpinAboutMiddle(s);
     else
@@ -718,6 +725,15 @@ static void DrawSprite(stand_in *s, entry *crash_anim, int crash_frame, void *ot
   obj->rot.x = facing;
 }
 
+static int32_t TopY(stand_in *s) {
+  return StandInTopY(s->height, StandInFloatHeightY(NSEIDToString(s->model->eid)), s->lift);
+}
+
+/* the title's pair is framed waist up: a short model is lifted into view */
+static int32_t TitleLiftY(stand_in *s) {
+  return TitlePairIsUp() ? StandInHeadHeightLiftY(TopY(s)) : 0;
+}
+
 static void DrawShown(stand_in *s, entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
   svtx_frame *frame;
   entry *anim;
@@ -731,7 +747,7 @@ static void DrawShown(stand_in *s, entry *crash_anim, int crash_frame, void *ot,
   }
   anim = ShownAnim(s, crash_anim, crash_frame, &frame);
   at = DrawnFrame(&part);
-  up = StandInBobY(NSEIDToString(s->model->eid), at, part) + s->lift;
+  up = StandInBobY(NSEIDToString(s->model->eid), at, part) + s->lift + TitleLiftY(s);
   spin = StandInSpin(NSEIDToString(s->model->eid), at, part);
   obj->trans.y += up;
   obj->rot.x += spin.round;
