@@ -43,6 +43,7 @@
 # co-op
 - show both players in the map
 - bonus rounds don't work in two player
+- one player reaching an end pad ends the level even while the other is dying (now the death wins and both go back to the checkpoint)
 
 # Generic
 - mouse inputs supported (left click for spin)
