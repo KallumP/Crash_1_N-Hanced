@@ -9,9 +9,6 @@
 
 extern ns_struct ns;
 extern gool_object *crash;
-extern gool_handle handles[8];
-
-#define PLAYER_HANDLE 6
 
 static map_trail trail;
 static gool_object *follower;
@@ -33,7 +30,7 @@ gool_object *MapFollower() {
 static void MapFollowerJoin() {
   gool_object *joined;
 
-  joined = GoolCrashProgramCreate(&handles[PLAYER_HANDLE]);
+  joined = GoolCrashProgramCreate();
   if (ISERRORCODE(joined)) { return; }
   follower = joined;
   MapTrailReset(&trail);

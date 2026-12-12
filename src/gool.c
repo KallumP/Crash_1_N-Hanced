@@ -824,13 +824,18 @@ static void GoolPlayerCreate(int player_idx) {
   GoolObjectMoveToLastChild((gool_object*)&handles[6], obj);
 }
 
-/* an object running the crash program that isn't in a player slot (pc): the map's follower */
-gool_object *GoolCrashProgramCreate(void *parent) {
+/* the crash program (exec 0, subtype 0) outside the player slots (pc); never ends another object for room */
+gool_object *GoolCrashProgramCreate() {
   gool_object *obj;
+  int res;
 
-  obj = GoolObjectAlloc(1);
+  obj = GoolObjectAlloc(0);
   if (ISERRORCODE(obj)) { return obj; }
-  GoolObjectSetUp(obj, (gool_object*)parent, 0, 0, 0, 0);
+  res = GoolObjectSetUp(obj, (gool_object*)&handles[6], 0, 0, 0, 0);
+  if (ISERRORCODE(res)) {
+    GoolObjectFree(obj);
+    return (gool_object*)res;
+  }
   return obj;
 }
 
