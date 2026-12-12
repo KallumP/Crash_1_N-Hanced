@@ -333,7 +333,7 @@ int CoopOneDiesWhileAnotherPlays(void) {
   playing = 0;
   for (idx=0;idx<GOOL_PLAYER_COUNT;idx++) {
     if (!CoopPlayerInPlay(idx)) { continue; }
-    if (players[idx]->state_flags & COOP_DYING_STATE_FLAG)
+    if (players[idx]->state_flags & COOP_DYING_STATE_FLAG && players[idx]->state != COOP_END_PAD_STATE)
       dying = 1;
     else
       playing = 1;
