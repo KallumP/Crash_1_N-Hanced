@@ -45,17 +45,6 @@ UTEST(launcher_release_download, finds_nothing_while_the_line_isnt_all_there) {
   ASSERT_FALSE(FindInstalledRelease(output, folder, sizeof(folder)));
 }
 
-UTEST(launcher_release_download, the_new_launcher_is_found_under_this_launchers_name_when_neither_is_there) {
-  char path[256];
-
-  InstalledLauncherPath("C:/Games/c1x-1.5", path, sizeof(path));
-#ifdef _WIN32
-  ASSERT_STREQ("C:/Games/c1x-1.5/c1x_launcher.exe", path);
-#else
-  ASSERT_STREQ("C:/Games/c1x-1.5/c1x_launcher", path);
-#endif
-}
-
 static void EmptyNewFolder() {
   char path[256];
 
@@ -71,6 +60,14 @@ static void PutLauncher(const char *name) {
 
   JoinPath(path, sizeof(path), NEW_FOLDER, name);
   WriteWholeFile(path, "launcher");
+}
+
+UTEST(launcher_release_download, the_new_launcher_is_found_under_this_launchers_name_when_neither_is_there) {
+  char path[256];
+
+  EmptyNewFolder();
+  InstalledLauncherPath(NEW_FOLDER, path, sizeof(path));
+  ASSERT_STREQ(NEW_FOLDER "/" LAUNCHER_FILE_NAME, path);
 }
 
 UTEST(launcher_release_download, the_new_launcher_is_found_under_its_later_name) {
