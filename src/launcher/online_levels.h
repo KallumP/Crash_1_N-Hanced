@@ -13,6 +13,8 @@
 #define TOP_LEVELS 10
 /* an author's or name's text, with room for its terminating 0; longer is cut short */
 #define ONLINE_LEVEL_TEXT_MAX 64
+/* the day a level was last updated, as YYYY-MM-DD, with room for its terminating 0 */
+#define ONLINE_LEVEL_DAY_MAX 11
 /* a search's text, with room for its terminating 0 */
 #define ONLINE_SEARCH_MAX ONLINE_LEVEL_TEXT_MAX
 
@@ -21,6 +23,8 @@ typedef struct {
   int ids[ONLINE_LEVELS_MAX]; /* each level's online id */
   char authors[ONLINE_LEVELS_MAX][ONLINE_LEVEL_TEXT_MAX];
   char names[ONLINE_LEVELS_MAX][ONLINE_LEVEL_TEXT_MAX];
+  int downloads[ONLINE_LEVELS_MAX];
+  char updated[ONLINE_LEVELS_MAX][ONLINE_LEVEL_DAY_MAX];
 } online_levels;
 
 /* whether c can be in a search: a letter, number, space, - or _. the search goes
@@ -43,7 +47,7 @@ extern int ListOnlineLevelsCommand(const char *repo, const char *name, char *com
 extern int DownloadLevelCommand(const char *repo, int id, char *command, size_t size);
 
 /* the levels in the list's output, which has a line for each:
-     online level: <id>\t<author>\t<name>
+     online level: <id>\t<author>\t<name>\t<downloads>\t<YYYY-MM-DD>
    a line not all there yet (the output is read while the list runs) is left out */
 extern void FindOnlineLevels(const char *output, online_levels *levels);
 
