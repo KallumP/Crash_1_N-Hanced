@@ -21,3 +21,7 @@ UTEST(replay_speed, the_9_key_is_9_times_normal_speed) {
 UTEST(replay_speed, the_5_key_is_5_times_normal_speed) {
   ExpectSpeed(utest_result, SDL_SCANCODE_5, 5);
 }
+
+UTEST(replay_speed, the_0_key_is_as_fast_as_possible) {
+  ExpectSpeed(utest_result, SDL_SCANCODE_0, 0);
+}
