@@ -5,10 +5,10 @@
 #include "common.h"
 #include "outfit.h"
 #include "standin_model.h"
+#include "boot_level.h"
 
 #define SETTINGS_LOADING_SCREEN_MAX_MS 60000
 #define SETTINGS_REPLAY_SPEED_MAX      16
-#define SETTINGS_BOOT_LEVEL_MAX        31
 #define SETTINGS_FRAME_RATE_MIN        30 /* the game's own frame rate: nothing drawn between game frames */
 #define SETTINGS_FRAME_RATE_MAX        240
 #define SETTINGS_LOOK_SENSITIVITY_MIN  1

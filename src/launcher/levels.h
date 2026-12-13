@@ -1,7 +1,7 @@
 #ifndef _LAUNCHER_LEVELS_H_
 #define _LAUNCHER_LEVELS_H_
 
-#include "pc/settings.h"
+#include "pc/boot_level.h"
 #include "level_title.h"
 
 #define CUSTOM_LEVELS_MAX 128
