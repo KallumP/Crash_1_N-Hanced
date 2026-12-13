@@ -36,7 +36,7 @@ To move one:
 
 The game's headers read the same from C++ as from C:
 - C embeds a struct with `-fplan9-extensions` (a member that's just a type, such as `colinfo;`), which C++ has nothing like. So the embedded struct's fields are in a `colinfo_FIELDS` macro, and `EMBED(colinfo)` puts them in: the type itself in C, an anonymous struct of the same fields in C++. `EMBED_UNION` is for a union, and `EMBED_NESTED` for an embed inside fields that are embedded themselves.
-- A new embedded struct gets the same, and the struct it goes in is added to `tests/embed_layout.h`, whose tests check C++ lays it out as C does.
+- A new embedded struct gets the same, and the struct it goes in pins its layout with `LAYOUT_SIZE` and `LAYOUT_AT`.
 - C can name an embedded struct by its type, as `bound->bound` for a `gool_bound`'s; C++ can't, so a C++ file uses the fields themselves.
 - `min`, `max` and `swap` are functions in C++, macros in C.
 - No field has its type's name, which C++ rejects: `entry_ptr`, `page_ptr`, `nsd_ptr`, `dims`, `bounds`.
@@ -65,7 +65,7 @@ g++ finds `src/`'s headers with `-iquote`, so `#include "pc/boot_level.h"` works
 | Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 85 | 59 | 15 | 11 |
 
 ### Tests to move
-The tests in `tests/` move the same way. A test file has to be C++ before the `extern "C"` blocks come off the headers it tests. `embed_layout_c.c` stays C: it's the C side of the layout tests.
+The tests in `tests/` move the same way. A test file has to be C++ before the `extern "C"` blocks come off the headers it tests.
 
 | Files | C++ | Still C | Done | As is | Small fixes | Blocked |
 |---|---|---|---|---|---|---|
