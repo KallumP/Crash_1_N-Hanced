@@ -106,13 +106,14 @@ static void DisconnectController(SDL_JoystickID instance_id) {
   GamepadDisconnect(instance_id);
 }
 
-/* whether the key set a playing replay's speed, which isn't the game's to see */
-static int SetReplaySpeed(SDL_KeyboardEvent *key) {
+/* whether the key was a playing replay's, which isn't the game's to see */
+static int TakeReplayKey(SDL_KeyboardEvent *key) {
   uint32_t speed;
+  replay_key taken;
 
-  if (!ReplayIsPlaying() || !ReplaySpeedKey(key->keysym.scancode, &speed)) { return 0; }
-  if (!key->repeat) { TimeSetSpeed(speed); }
-  return 1;
+  taken = ReplayKeyPress(ReplayIsPlaying(), key->keysym.scancode, key->repeat, &speed);
+  if (taken == REPLAY_KEY_SETS_SPEED) { TimeSetSpeed(speed); }
+  return taken != REPLAY_KEY_FOR_GAME;
 }
 
 /* a key going down; a fullscreen toggle (alt+enter, f11) isn't the game's, so enter doesn't press start */
@@ -121,7 +122,7 @@ static void PressKey(SDL_KeyboardEvent *key) {
     if (!key->repeat) { ToggleFullscreen(); }
     return;
   }
-  if (SetReplaySpeed(key)) { return; }
+  if (TakeReplayKey(key)) { return; }
   keys[key->keysym.scancode] = 1;
 }
 
