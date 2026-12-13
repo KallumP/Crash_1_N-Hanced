@@ -13,9 +13,9 @@ Some names appear in both `src/` and `src/pc/`. They aren't copies: the `src/` f
 `src/` and `src/pc/` were split this way so the shared code could build for both the PS1 and the PC, with `src/psx/` holding the PS1 side. The PS1 build has been removed (see [PS1 build](psx-build.md)), so the split is now between the original game and what Crash 1 N-Hanced adds. For a new feature, put its code in `src/pc/` and keep its changes to the original game's files to a call or a check, so they stay close to the original.
 
 ## Moving a file to C++
-The launcher is moving to C++ a file at a time; a file stays C until its turn. To move one:
+The code is moving to C++ a file at a time; a file stays C until its turn. To move one:
 
-1. Rename it from `.c` to `.cpp`, here and in the Makefile's `LAUNCHER_SRC`, and `TEST_SRC` if the tests build it. The Makefile builds a `.cpp` with g++ and links it with the C.
+1. Rename it from `.c` to `.cpp`, here and in each of the Makefile's source lists that has it: `SRC` (the game), `LAUNCHER_SRC` and `TEST_SRC`. The Makefile builds a `.cpp` with g++ and links it with the C.
 2. Wrap its header, and each C header it calls into, in `extern "C"`, so the C and C++ files link to each other. The block opens after the header's includes and closes before its include guard's `#endif`:
     ```
     #ifdef __cplusplus
@@ -33,18 +33,28 @@ A file can't move while it includes the game's headers (`common.h`, `geom.h`, `g
 
 g++ finds `src/`'s headers with `-iquote`, so `#include "pc/boot_level.h"` works but `src/math.h` isn't taken for the system's `<math.h>`.
 
+### Progress
+As of 13 Dec 2026. A commit that moves a file updates these numbers.
+
+| Part | Files | C++ | Still C | Done |
+|---|---|---|---|---|
+| Launcher (`src/launcher/`) | 40 | 3 | 37 | 8% |
+| Game (`src/`, `src/pc/`, `src/ext/gui.c`) | 87 | 0 | 87 | 0% |
+
 ### What's left to move
-As of 13 Dec 2026, 124 source files are still C. "As is" means g++ takes the file unchanged; "small fixes" means a cast or two; "blocked" means it includes the game's headers.
+"As is" means g++ takes the file unchanged; "small fixes" means a cast or two; "blocked" means it includes the game's headers.
 
 | Part | Still C | As is | Small fixes | Blocked |
 |---|---|---|---|---|
 | Launcher (`src/launcher/`) | 37 | 21 | 9 | 7 |
 | Game (`src/`, `src/pc/`, `src/ext/gui.c`) | 87 | 16 | 5 | 66 |
 
-Three launcher files are C++ so far. The Makefile's game source list (`SRC`) takes only `.c` files, so a game file can't move until it takes `.cpp` too.
-
 ### Tests to move
-The tests in `tests/` move the same way. 102 are still C: 56 as is, 1 with small fixes and 45 blocked by the game's headers. A test file has to be C++ before the `extern "C"` blocks come off the headers it tests.
+The tests in `tests/` move the same way. A test file has to be C++ before the `extern "C"` blocks come off the headers it tests.
+
+| Files | C++ | Still C | Done | As is | Small fixes | Blocked |
+|---|---|---|---|---|---|---|
+| 102 | 0 | 102 | 0% | 56 | 1 | 45 |
 
 ## Formatting
 - 2 space tab size

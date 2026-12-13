@@ -44,7 +44,7 @@ To work on the editor itself:
 - SDL 2
 - FluidSynth
 - Dear ImGui / cimgui (embedded in project)
-- g++ / libstdc++ (for ImGui compilation)
+- g++ / libstdc++ (for ImGui and the C++ source files)
 
 Fedora (64-bit): `sudo dnf install make gcc gcc-c++ glibc-devel.i686 libstdc++-devel.i686 mesa-libGL-devel.i686 sdl2-compat-devel.i686 fluidsynth-devel.i686`
 
