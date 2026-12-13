@@ -13,10 +13,15 @@ Some names appear in both `src/` and `src/pc/`. They aren't copies: the `src/` f
 `src/` and `src/pc/` were split this way so the shared code could build for both the PS1 and the PC, with `src/psx/` holding the PS1 side. The PS1 build has been removed (see [PS1 build](psx-build.md)), so the split is now between the original game and what Crash 1 N-Hanced adds. For a new feature, put its code in `src/pc/` and keep its changes to the original game's files to a call or a check, so they stay close to the original.
 
 ## Moving a file to C++
-The code is moving to C++ a file at a time; a file stays C until its turn, and a new file starts as C++. To move one:
+The code is moving to C++ a file at a time. A new file starts as C++, and a C file moves when a feature touches it:
+- Finish the feature first, in whichever language its files are in.
+- Once it works and its tests pass, try moving each C file it touched, each in its own commit.
+- A file that's blocked (see below) stays C for now.
+
+To move one:
 
 1. Rename it from `.c` to `.cpp`, here and in each of the Makefile's source lists that has it: `SRC` (the game), `LAUNCHER_SRC` and `TEST_SRC`. The Makefile builds a `.cpp` with g++ and links it with the C.
-2. Wrap its header, and each C header it calls into, in `extern "C"`, so the C and C++ files link to each other. The block opens after the header's includes and closes before its include guard's `#endif`:
+2. Wrap each C header it calls into in `extern "C"`, so its calls link to the C. Its own header needs the block only while a C file still calls into it; a header that only C++ files use has none. The block opens after the header's includes and closes before its include guard's `#endif`:
     ```
     #ifdef __cplusplus
     extern "C" {
@@ -27,7 +32,7 @@ The code is moving to C++ a file at a time; a file stays C until its turn, and a
     #endif
     ```
 3. Fix what g++ won't take, such as a field with its type's name (`process *process`), a `void *` used as another pointer without a cast, or designated initialisers out of order.
-4. Take the `extern "C"` block off a header once every file that includes it is C++: its own source, the files that call it, and its test in `tests/`. A header one of the game's C files includes, such as a `src/pc/` file the launcher builds, keeps it while the game is C.
+4. Take the `extern "C"` block off a header once every file that calls into it is C++: its own source, its callers, and its test in `tests/`. If a C caller was missed, the link fails and names it. A header one of the game's C files includes, such as a `src/pc/` file the launcher builds, keeps it while the game is C.
 
 The game's headers read the same from C++ as from C:
 - C embeds a struct with `-fplan9-extensions` (a member that's just a type, such as `colinfo;`), which C++ has nothing like. So the embedded struct's fields are in a `colinfo_FIELDS` macro, and `EMBED(colinfo)` puts them in: the type itself in C, an anonymous struct of the same fields in C++. `EMBED_UNION` is for a union, and `EMBED_NESTED` for an embed inside fields that are embedded themselves.
