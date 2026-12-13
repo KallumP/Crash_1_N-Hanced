@@ -8,5 +8,9 @@ int ReplaySpeedKey(SDL_Scancode key, uint32_t *speed) {
     *speed = key - SDL_SCANCODE_1 + 1;
     return 1;
   }
+  if (key == SDL_SCANCODE_0) {
+    *speed = 0;
+    return 1;
+  }
   return 0;
 }
