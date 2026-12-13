@@ -2328,13 +2328,13 @@ static uint32_t GoolReadGlobal(gool_object *obj, int idx) {
 }
 
 /* in easy mode a box adds to the count once: after a respawn, the checkpoint counts itself each time it respawns */
-static int GoolBoxCounts(gool_object *obj, uint32_t value) {
+static int GoolCountBoxOnce(gool_object *obj, uint32_t value) {
   if (value <= (uint32_t)box_count) { return 1; }
-  return EasyModeCounts(EasyModeOn(), &easy_counts, &easy_boxes, ns.ldat->lid, obj->pid_flags >> 8);
+  return EasyModeCountOnce(EasyModeOn(), &easy_counts, &easy_boxes, ns.ldat->lid, obj->pid_flags >> 8);
 }
 
 static void GoolWriteGlobal(gool_object *obj, int idx, uint32_t value) {
-  if (idx == GoolGlobalIndex(&box_count) && !GoolBoxCounts(obj, value)) { return; }
+  if (idx == GoolGlobalIndex(&box_count) && !GoolCountBoxOnce(obj, value)) { return; }
   if (idx == GoolGlobalIndex(&light_src_obj) && CoopKeepsLight(light_src_obj, obj, value)) { return; }
   ((uint32_t*)&globals)[idx] = value;
 }

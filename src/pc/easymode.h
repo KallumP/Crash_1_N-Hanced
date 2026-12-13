@@ -49,20 +49,17 @@ extern void EasyModeSeeEntity(easy_mode_boxes *boxes, uint32_t lid, uint32_t id,
 
 /* in easy mode, each box a respawn cleared is as the respawn point saved it: broken, or filled in */
 extern void EasyModeKeepBoxes(int easy, const easy_mode_boxes *boxes, uint32_t lid,
-  uint32_t *spawns, const uint32_t *saved_spawns, int count);
-
-/* the boxes broken as crash respawns: in easy mode, the respawn point's */
-extern int EasyModeRespawnBoxes(int easy, int boxes, int saved_boxes);
+  uint32_t *spawns, const uint32_t *saved_spawns);
 
 /* forget the boxes counted, as level lid loads */
 extern void EasyModeForgetCounts(easy_mode_counts *counts, uint32_t lid);
 
 /* note the boxes the respawn point had counted: the boxes broken, and the checkpoints hit */
-extern void EasyModeCountFrom(easy_mode_counts *counts, const easy_mode_boxes *boxes, uint32_t lid,
-  const uint32_t *saved_spawns, int count);
+extern void EasyModeRestartCounts(easy_mode_counts *counts, const easy_mode_boxes *boxes, uint32_t lid,
+  const uint32_t *saved_spawns);
 
 /* whether spawn id adds to the count as it breaks: in easy mode, a box only once */
-extern int EasyModeCounts(int easy, easy_mode_counts *counts, const easy_mode_boxes *boxes, uint32_t lid,
+extern int EasyModeCountOnce(int easy, easy_mode_counts *counts, const easy_mode_boxes *boxes, uint32_t lid,
   uint32_t id);
 
 #ifdef __cplusplus

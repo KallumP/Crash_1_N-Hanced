@@ -21,18 +21,14 @@ void EasyModeSeeEntity(easy_mode_boxes *boxes, uint32_t lid, uint32_t id, uint32
 }
 
 void EasyModeKeepBoxes(int easy, const easy_mode_boxes *boxes, uint32_t lid,
-  uint32_t *spawns, const uint32_t *saved_spawns, int count) {
+  uint32_t *spawns, const uint32_t *saved_spawns) {
   int id;
 
   if (!easy || lid >= EASY_MODE_LID_COUNT) { return; }
-  for (id=0;id<count && id<EASY_MODE_SPAWN_COUNT;id++) {
+  for (id=0;id<EASY_MODE_SPAWN_COUNT;id++) {
     if (boxes->kind[lid][id])
       spawns[id] |= saved_spawns[id] & (EASY_MODE_BROKEN_BIT | EASY_MODE_FILL_BIT);
   }
-}
-
-int EasyModeRespawnBoxes(int easy, int boxes, int saved_boxes) {
-  return easy ? saved_boxes : boxes;
 }
 
 void EasyModeForgetCounts(easy_mode_counts *counts, uint32_t lid) {
@@ -47,17 +43,17 @@ static int WasCounted(uint8_t kind, uint32_t saved_spawn) {
   return kind == EASY_MODE_CHECKPOINT && (saved_spawn & EASY_MODE_HIT_BIT);
 }
 
-void EasyModeCountFrom(easy_mode_counts *counts, const easy_mode_boxes *boxes, uint32_t lid,
-  const uint32_t *saved_spawns, int count) {
+void EasyModeRestartCounts(easy_mode_counts *counts, const easy_mode_boxes *boxes, uint32_t lid,
+  const uint32_t *saved_spawns) {
   int id;
 
   EasyModeForgetCounts(counts, lid);
   if (lid >= EASY_MODE_LID_COUNT) { return; }
-  for (id=0;id<count && id<EASY_MODE_SPAWN_COUNT;id++)
+  for (id=0;id<EASY_MODE_SPAWN_COUNT;id++)
     counts->counted[id] = WasCounted(boxes->kind[lid][id], saved_spawns[id]);
 }
 
-int EasyModeCounts(int easy, easy_mode_counts *counts, const easy_mode_boxes *boxes, uint32_t lid,
+int EasyModeCountOnce(int easy, easy_mode_counts *counts, const easy_mode_boxes *boxes, uint32_t lid,
   uint32_t id) {
   if (!easy || lid != counts->lid || lid >= EASY_MODE_LID_COUNT || id >= EASY_MODE_SPAWN_COUNT) { return 1; }
   if (!boxes->kind[lid][id]) { return 1; }

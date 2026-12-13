@@ -77,7 +77,7 @@ int LdatInit() {
     next_display_flags = GOOL_FLAG_DISPLAY_WORLDS | GOOL_FLAG_DISPANIM_OBJECTS | GOOL_FLAG_CAM_UPDATE;
     memset((void*)&spawns, 0, sizeof(spawns)); /* clear spawn list */
     GoolInitLevelSpawns(ns.lid); /* reset spawn list */
-    EasyModeForgetCounts(&easy_counts, ns.lid);
+    EasyModeForgetCounts(&easy_counts, ldat->lid);
     progress_spawn = 0;
     ref_inc = 2;
     if (cur_lid == LID_HOGWILD && cur_lid == LID_WHOLEHOG)
@@ -546,8 +546,8 @@ void LevelRestart(level_state *state) {
   path = (zone_path*)zone->items[idx];
   LevelUpdate(zone, path, state->progress, first_spawn==0);
   if (!first_spawn)
-    EasyModeKeepBoxes(EasyModeOn(), &easy_boxes, ns.ldat->lid, spawns, state->spawns, GOOL_SPAWN_COUNT);
-  EasyModeCountFrom(&easy_counts, &easy_boxes, ns.ldat->lid, state->spawns, GOOL_SPAWN_COUNT);
+    EasyModeKeepBoxes(EasyModeOn(), &easy_boxes, ns.ldat->lid, spawns, state->spawns);
+  EasyModeRestartCounts(&easy_counts, &easy_boxes, ns.ldat->lid, state->spawns);
   NSClose(&zone_eid, 1);
   if (!crash) {
     GoolObjectCreate(&handles[6], 0, 0, 0, 0, 1);
@@ -582,8 +582,8 @@ void LevelRestart(level_state *state) {
     if (checkpoint_id != -1 && !EasyModeOn()) /* easy mode doesn't count the checkpoint again */
       box_count -= 0x100;
   }
-  else
-    box_count = EasyModeRespawnBoxes(EasyModeOn(), box_count, state->_box_count);
+  else if (EasyModeOn())
+    box_count = state->_box_count;
 }
 
 //----- (80026A40) --------------------------------------------------------
