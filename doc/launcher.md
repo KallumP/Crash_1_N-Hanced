@@ -87,7 +87,7 @@ Beside each level is whether it's built: `built` in green, `out of date` in ambe
 - **Check again**, at the top, looks for level sources added, and ones saved, since the launcher opened, and for newer versions of downloaded levels.
 - **Open levels folder**, beside it, opens the folder the levels are in, to drop a level into.
 
-**Online levels** lists the 10 most downloaded levels players have shared (see [Sharing levels](custom_levels.md#sharing-levels)) when you open it. Type part of a name in the box and click **Find levels** to list the levels with that in their name. Downloading needs no sign-in. Beside each level is:
+**Online levels** lists the 10 most downloaded levels players have shared (see [Sharing levels](custom_levels.md#sharing-levels)) when you open it. Type part of a name in the box and click **Find levels** to list the levels with that in their name. Each level shows who made it, how many times it's been downloaded and the day it was last updated. Downloading needs no sign-in. Beside each level is:
 
 - **Download**, which adds the level and builds it
 - **Downloading...** while it does
