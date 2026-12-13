@@ -34,8 +34,6 @@ A file can't move while it includes the game's headers (`common.h`, `geom.h`, `g
 g++ finds `src/`'s headers with `-iquote`, so `#include "pc/boot_level.h"` works but `src/math.h` isn't taken for the system's `<math.h>`.
 
 ### Progress
-As of 13 Dec 2026. A branch that adds, removes or moves a file updates these numbers before it's pushed.
-
 | Part | Files | C++ | Still C | Done |
 |---|---|---|---|---|
 | Launcher (`src/launcher/`) | 40 | 3 | 37 | 8% |
