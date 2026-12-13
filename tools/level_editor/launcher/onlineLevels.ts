@@ -11,9 +11,10 @@ export const ONLINE_LEVEL_PREFIX = "online level: ";
 // text with its tabs and line ends made spaces, so it fits between a line's tabs
 const oneLine = (text: string) => text.replace(/[\t\r\n]/g, " ");
 
-// the prefix, then the level's id, author and name, with tabs between
-export function onlineLevelLine({ id, author, name }: OnlineLevel): string {
-  const fields = [id, oneLine(author), oneLine(name)];
+// the prefix, then the level's id, author, name, downloads and the day it was
+// last updated, with tabs between
+export function onlineLevelLine({ id, author, name, downloads, updated }: OnlineLevel): string {
+  const fields = [id, oneLine(author), oneLine(name), downloads, updated];
   return `${ONLINE_LEVEL_PREFIX}${fields.join("\t")}`;
 }
 
