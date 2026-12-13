@@ -33,3 +33,23 @@ UTEST(replay_speed, the_number_pads_7_key_is_7_times_normal_speed) {
 UTEST(replay_speed, the_number_pads_0_key_is_as_fast_as_possible) {
   ExpectSpeed(utest_result, SDL_SCANCODE_KP_0, 0);
 }
+
+UTEST(replay_speed, a_letter_key_isnt_a_speed) {
+  uint32_t speed;
+
+  speed = 3;
+  ASSERT_FALSE(ReplaySpeedKey(SDL_SCANCODE_W, &speed));
+  ASSERT_EQ(3u, speed);
+}
+
+UTEST(replay_speed, the_minus_key_beside_0_isnt_a_speed) {
+  uint32_t speed;
+
+  ASSERT_FALSE(ReplaySpeedKey(SDL_SCANCODE_MINUS, &speed));
+}
+
+UTEST(replay_speed, the_number_pads_period_beside_its_0_isnt_a_speed) {
+  uint32_t speed;
+
+  ASSERT_FALSE(ReplaySpeedKey(SDL_SCANCODE_KP_PERIOD, &speed));
+}
