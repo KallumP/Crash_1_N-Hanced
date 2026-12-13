@@ -54,13 +54,24 @@
   a09; a08; a07; a06; a05; a04; a03; a02; a01;
 
 /* misc */
+#ifdef __cplusplus
+/* functions, not macros, so they don't break std::min and std::max;
+   the unary + gives the type C's ?: would, not a reference to a parameter */
+template <typename A, typename B>
+inline auto min(A a, B b) -> decltype(+(a < b ? a : b)) { return a < b ? a : b; }
+template <typename A, typename B>
+inline auto max(A a, B b) -> decltype(+(a > b ? a : b)) { return a > b ? a : b; }
+template <typename T>
+inline void swap(T &a, T &b) { T tmp = a; a = b; b = tmp; }
+#else
 #define min(a,b) ((a)<(b)?(a):(b))
 #define max(a,b) ((a)>(b)?(a):(b))
+#define swap(a,b) tmp=a;a=b;b=tmp;
+#endif
 #define min3(a,b,c)   min(min(a,b),c)
 #define min4(a,b,c,d) min(min3(a,b,c),d)
 #define max3(a,b,c)   max(max(a,b),c)
 #define max4(a,b,c,d) max(max3(a,b,c),d)
-#define swap(a,b) tmp=a;a=b;b=tmp;
 #define sign(v) ((v)>0?1:(v)<0?-1:0)
 #define limit(v,a,b) max(min(v,b),a)
 #define shr_floor(v,a) (((v)+((v)<0?((1<<(a))-1):0))>>(a))
