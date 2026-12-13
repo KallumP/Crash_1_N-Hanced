@@ -262,6 +262,7 @@ CFLAGS += $(LDLIBS) $(DEFS)
 
 # compiler/make
 CC = gcc
+CXX = g++
 MAKE = make
 
 # [c]imgui
@@ -276,7 +277,17 @@ CIMGUI_OBJ = $(CIMGUI_PATH)/imgui/backends/imgui_impl_opengl2.o \
 INCLUDE += -I$(CIMGUI_PATH) -I$(CIMGUI_PATH)/imgui
 OBJ = $(CIMGUI_OBJ)
 OBJ += $(SRC:.c=.o)
-LAUNCHER_OBJ = $(CIMGUI_OBJ) $(LAUNCHER_SRC:.c=.o)
+# a source's object, whether it's C or C++
+objects = $(addsuffix .o,$(basename $(1)))
+LAUNCHER_OBJ = $(CIMGUI_OBJ) $(call objects,$(LAUNCHER_SRC))
+
+# C++ sources build with g++, and -iquote rather than -I for src/, so its math.h
+# doesn't stand in for the system's <math.h>, which C++ headers include
+CXX_INCLUDE = -iquote ./src/ -I$(CIMGUI_PATH) -I$(CIMGUI_PATH)/imgui
+CXXFLAGS = -g $(OPT) -m32 -std=gnu++17 $(DEFS)
+# the tests build their C sources in one go; their C++ sources are linked in as objects
+TEST_OBJ = $(call objects,$(filter %.cpp,$(TEST_SRC)))
+TEST_C_SRC = $(filter-out %.cpp,$(TEST_SRC))
 
 # the tools' sources: the level build, the editor's server, the editor's code
 # they share, the scripts, and the launcher's commands (downloads and sign-in)
@@ -299,7 +310,8 @@ all: $(SRC) $(OUT) $(LAUNCHER_OUT) tools
 
 clean:
 	rm -r $(OBJ) $(OUT)
-	rm -f $(TEST_OUT) $(LAUNCHER_OUT) $(LAUNCHER_SRC:.c=.o) $(SRC:.c=.d) $(LAUNCHER_SRC:.c=.d)
+	rm -f $(TEST_OUT) $(LAUNCHER_OUT) $(call objects,$(LAUNCHER_SRC)) $(SRC:.c=.d) \
+		$(addsuffix .d,$(basename $(LAUNCHER_SRC)))
 ifeq ($(OS),Windows_NT)
 	rm -rf $(dir $(OUT))
 endif
@@ -323,7 +335,10 @@ $(CIMGUI_OBJ):
 .c.o:
 	$(CC) $(INCLUDE) -MMD -MP -c $< -o $@ $(CFLAGS)
 
--include $(wildcard $(SRC:.c=.d) $(LAUNCHER_SRC:.c=.d))
+%.o: %.cpp
+	$(CXX) $(CXX_INCLUDE) -MMD -MP -c $< -o $@ $(CXXFLAGS)
+
+-include $(wildcard $(SRC:.c=.d) $(addsuffix .d,$(basename $(LAUNCHER_SRC))))
 
 # the launcher's version, for a release (see doc/releasing.md). C1X_VERSION comes
 # from the environment, which make reads as its own variables: release.bat sets
@@ -391,6 +406,6 @@ test: $(TEST_OUT)
 # the tests build from the sources in one go, so they're rebuilt when any header changes too
 TEST_HEADERS = $(wildcard src/*.h src/*/*.h src/*/*/*.h tests/*.h)
 
-$(TEST_OUT): $(TEST_SRC) $(TEST_HEADERS)
+$(TEST_OUT): $(TEST_C_SRC) $(TEST_OBJ) $(TEST_HEADERS)
 	@mkdir -p $(dir $(TEST_OUT))
-	$(CC) $(INCLUDE) $(TEST_SRC) -o $(TEST_OUT) $(TEST_CFLAGS) $(TEST_LDLIBS)
+	$(CC) $(INCLUDE) $(TEST_C_SRC) $(TEST_OBJ) -o $(TEST_OUT) $(TEST_CFLAGS) $(TEST_LDLIBS)
