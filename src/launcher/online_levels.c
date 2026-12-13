@@ -70,11 +70,16 @@ static const char *FieldAfter(const char *field, size_t length) {
   return field + length + 1;
 }
 
+/* whether the field (length long) is all digits */
+static int IsCount(const char *field, size_t length) {
+  return length > 0 && DigitCount(field) == length;
+}
+
 /* a level's line, after its prefix, as the next of levels; a line that isn't
    one is skipped */
 static void ReadLevelLine(const char *line, online_levels *levels) {
-  size_t id_length, author_length, name_length;
-  const char *author, *name;
+  size_t id_length, author_length, name_length, downloads_length;
+  const char *author, *name, *downloads, *updated;
   int id, at;
 
   id = ReadIdAndTab(line, &id_length);
@@ -83,11 +88,18 @@ static void ReadLevelLine(const char *line, online_levels *levels) {
   author_length = FieldLength(author);
   name = FieldAfter(author, author_length);
   if (!name) { return; }
-  name_length = LineLength(name);
+  name_length = FieldLength(name);
+  downloads = FieldAfter(name, name_length);
+  if (!downloads) { return; }
+  downloads_length = FieldLength(downloads);
+  updated = FieldAfter(downloads, downloads_length);
+  if (!updated || !IsCount(downloads, downloads_length)) { return; }
   at = levels->count;
   levels->ids[at] = id;
   CopyCutShort(levels->authors[at], ONLINE_LEVEL_TEXT_MAX, author, author_length);
   CopyCutShort(levels->names[at], ONLINE_LEVEL_TEXT_MAX, name, name_length);
+  levels->downloads[at] = SDL_atoi(downloads);
+  CopyCutShort(levels->updated[at], ONLINE_LEVEL_DAY_MAX, updated, LineLength(updated));
   levels->count++;
 }
 
