@@ -227,3 +227,29 @@ UTEST(launcher_online_levels, a_downloaded_level_that_didnt_build_shows_its_outp
 UTEST(launcher_online_levels, a_download_without_the_games_files_hides_its_output) {
   ASSERT_FALSE(IsDownloadOutputWorthShowing(DOWNLOADED_SWAMP, NO_GAME_FILES));
 }
+
+static void ExpectReadableDay(int *utest_result, const char *day, const char *expected) {
+  char text[ONLINE_READABLE_DAY_MAX];
+
+  ReadableDay(day, text, sizeof(text));
+  EXPECT_STREQ(expected, text);
+}
+
+UTEST(launcher_online_levels, a_day_reads_as_its_day_month_and_year) {
+  ExpectReadableDay(utest_result, "2025-12-05", "5th Dec, 2025");
+}
+
+UTEST(launcher_online_levels, a_days_ordinal_ends_as_it_is_said) {
+  ExpectReadableDay(utest_result, "2026-01-01", "1st Jan, 2026");
+  ExpectReadableDay(utest_result, "2026-02-22", "22nd Feb, 2026");
+  ExpectReadableDay(utest_result, "2026-03-23", "23rd Mar, 2026");
+  ExpectReadableDay(utest_result, "2026-04-11", "11th Apr, 2026");
+  ExpectReadableDay(utest_result, "2026-05-12", "12th May, 2026");
+  ExpectReadableDay(utest_result, "2026-06-13", "13th Jun, 2026");
+  ExpectReadableDay(utest_result, "2026-07-31", "31st Jul, 2026");
+}
+
+UTEST(launcher_online_levels, a_day_that_isnt_one_is_left_as_it_is) {
+  ExpectReadableDay(utest_result, "2026-13-05", "2026-13-05");
+  ExpectReadableDay(utest_result, "soon", "soon");
+}

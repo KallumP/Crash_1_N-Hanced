@@ -135,3 +135,7 @@ void LevelDownloadFailure(const char *output, const char *name,
 int IsDownloadOutputWorthShowing(const char *output, int has_game_files) {
   return has_game_files || !DidLevelDownload(output);
 }
+
+void ReadableDay(const char *day, char *text, size_t size) {
+  SDL_strlcpy(text, day, size);
+}

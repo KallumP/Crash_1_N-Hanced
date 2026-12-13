@@ -15,6 +15,8 @@
 #define ONLINE_LEVEL_TEXT_MAX 64
 /* the day a level was last updated, as YYYY-MM-DD, with room for its terminating 0 */
 #define ONLINE_LEVEL_DAY_MAX 11
+/* a day as players read it, like 25th Dec, 2026, with room for its terminating 0 */
+#define ONLINE_READABLE_DAY_MAX 16
 /* a search's text, with room for its terminating 0 */
 #define ONLINE_SEARCH_MAX ONLINE_LEVEL_TEXT_MAX
 
@@ -64,5 +66,9 @@ extern void LevelDownloadFailure(const char *output, const char *name,
 /* whether a failed download's output says more than its failure's line: a level
    that downloaded with no game's files to build it from only says that again */
 extern int IsDownloadOutputWorthShowing(const char *output, int has_game_files);
+
+/* the day a level was last updated (YYYY-MM-DD) as players read it, like
+   5th Dec, 2025, into text (size long); a day it can't read is left as it is */
+extern void ReadableDay(const char *day, char *text, size_t size);
 
 #endif /* _LAUNCHER_ONLINE_LEVELS_H_ */
