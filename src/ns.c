@@ -379,7 +379,7 @@ static void NSPageUpdateEntries(int idx) {
     return/* ps->tail->page_count*/;
   }
   ps->state = 20;
-  return/* ps->page*/;
+  return/* ps->page_ptr*/;
 }
 
 
@@ -849,13 +849,13 @@ static inline void NSInitAudioPages(ns_struct *nss, uint32_t lid) {
         entry *entry;
         page_struct *ps;
         ps = ns.page_map[pte->pgid>>1];
-        page = ps->page;
+        page = ps->page_ptr;
         entry = 0;
         for (j=0;j<page->entry_count;j++) {
           entry = page->entries[i];
           if (pte->eid == entry->eid) { break; }
         }
-        pte->entry = entry;
+        pte->entry_ptr = entry;
 #endif*/
       }
       else

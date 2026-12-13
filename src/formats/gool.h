@@ -108,7 +108,6 @@ typedef union {
   gool_frag_anim r;
 } gool_anim;
 
-/* used by zdat.h */
 #define gool_colors_FIELDS \
   struct { \
     union { \
