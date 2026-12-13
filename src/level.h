@@ -51,12 +51,12 @@ typedef struct {
   zone_query_result r[];
 } zone_query_results;
 
-typedef struct {
-  int32_t ceil;
-  int32_t solid_nodes_y;
-  int32_t floor_nodes_y;
+#define zone_query_summary_FIELDS \
+  int32_t ceil; \
+  int32_t solid_nodes_y; \
+  int32_t floor_nodes_y; \
   int32_t solid_objs_y;
-} zone_query_summary;
+typedef struct { zone_query_summary_FIELDS } zone_query_summary;
 
 typedef struct _zone_query {
   union {
@@ -69,7 +69,7 @@ typedef struct _zone_query {
   bound collider_bound; /* bound with which to test query results against, usually a subbound of nodes_bound */
   int32_t floor;
   union {
-    zone_query_summary;
+    EMBED(zone_query_summary);
     zone_query_summary summary_results;
   };
   int i;

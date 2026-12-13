@@ -63,7 +63,17 @@ template <typename A, typename B>
 inline auto max(A a, B b) -> decltype(+(a > b ? a : b)) { return a > b ? a : b; }
 template <typename T>
 inline void swap(T &a, T &b) { T tmp = a; a = b; b = tmp; }
+/* C embeds a struct's fields with -fplan9-extensions, which C++ lacks;
+   C++ gets the same fields as an anonymous struct or union */
+#define EMBED(type) struct { type##_FIELDS }
+#define EMBED_UNION(type) union { type##_FIELDS }
+/* for an EMBED inside fields that are themselves EMBEDded,
+   since a macro isn't expanded again inside its own expansion */
+#define EMBED_NESTED(type) struct { type##_FIELDS }
 #else
+#define EMBED(type) type
+#define EMBED_UNION(type) type
+#define EMBED_NESTED(type) type
 #define min(a,b) ((a)<(b)?(a):(b))
 #define max(a,b) ((a)>(b)?(a):(b))
 #define swap(a,b) tmp=a;a=b;b=tmp;

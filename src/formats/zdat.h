@@ -43,27 +43,27 @@ typedef struct {
   entry *tpages[8];
 } zone_world;
 
-typedef struct {
-  uint32_t vram_fill_height;
-  uint32_t unknown_a;
-  uint32_t visibility_depth;
-  uint32_t unknown_b;
-  uint32_t unknown_c;
-  uint32_t unknown_d;
-  uint32_t unknown_e;
-  uint32_t flags;
-  int32_t water_y;
-  eid_t midi;
-  uint32_t unknown_g;
-  rgb8 unknown_h;
-  uint8_t unused_a;
-  rgb8 vram_fill;
-  uint8_t unused_b;
-  rgb8 far_color;
-  uint8_t unused_c;
-  gool_colors object_colors;
+#define zone_gfx_FIELDS \
+  uint32_t vram_fill_height; \
+  uint32_t unknown_a; \
+  uint32_t visibility_depth; \
+  uint32_t unknown_b; \
+  uint32_t unknown_c; \
+  uint32_t unknown_d; \
+  uint32_t unknown_e; \
+  uint32_t flags; \
+  int32_t water_y; \
+  eid_t midi; \
+  uint32_t unknown_g; \
+  rgb8 unknown_h; \
+  uint8_t unused_a; \
+  rgb8 vram_fill; \
+  uint8_t unused_b; \
+  rgb8 far_color; \
+  uint8_t unused_c; \
+  gool_colors object_colors; \
   gool_colors player_colors;
-} zone_gfx;
+typedef struct { zone_gfx_FIELDS } zone_gfx;
 
 typedef struct {
   uint32_t world_count;
@@ -76,7 +76,7 @@ typedef struct {
   ns_loadlist loadlist;
   uint32_t display_flags;
   union {
-    zone_gfx;
+    EMBED(zone_gfx);
     zone_gfx gfx;
   };
 } zone_header;

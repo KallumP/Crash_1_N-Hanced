@@ -13,18 +13,18 @@ prim->next = n; \
 prim->type = type; \
 }
 
-typedef struct {
-  union {
-    void *next;
-    struct {
-      unsigned int type:2;
-      unsigned int :30;
-    };
+#define prim_struct_FIELDS \
+  union { \
+    void *next; \
+    struct { \
+      unsigned int type:2; \
+      unsigned int :30; \
+    }; \
   };
-} prim_struct;
+typedef struct { prim_struct_FIELDS } prim_struct;
 
 typedef struct {
-  prim_struct;
+  EMBED(prim_struct);
   vec verts[3];
   rgba colors[3];
   fvec uvs[3];
@@ -33,7 +33,7 @@ typedef struct {
 } poly3i;
 
 typedef struct {
-  prim_struct;
+  EMBED(prim_struct);
   vec verts[4];
   rgba colors[4];
   fvec uvs[4];
