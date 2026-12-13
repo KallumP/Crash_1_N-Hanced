@@ -19,3 +19,7 @@ int ReplaySpeedKey(SDL_Scancode key, uint32_t *speed) {
   *speed = digit;
   return 1;
 }
+
+replay_key ReplayKeyPress(int replaying, SDL_Scancode key, int repeat, uint32_t *speed) {
+  return REPLAY_KEY_FOR_GAME;
+}

@@ -67,3 +67,29 @@ UTEST(replay_speed, the_number_pads_period_beside_its_0_isnt_a_speed) {
 
   ASSERT_FALSE(ReplaySpeedKey(SDL_SCANCODE_KP_PERIOD, &speed));
 }
+
+UTEST(replay_speed, without_a_replay_a_number_key_is_the_games) {
+  uint32_t speed;
+
+  ASSERT_EQ(REPLAY_KEY_FOR_GAME, ReplayKeyPress(0, SDL_SCANCODE_4, 0, &speed));
+}
+
+UTEST(replay_speed, while_a_replay_plays_a_number_key_sets_its_speed) {
+  uint32_t speed;
+
+  speed = 99;
+  ASSERT_EQ(REPLAY_KEY_SETS_SPEED, ReplayKeyPress(1, SDL_SCANCODE_4, 0, &speed));
+  ASSERT_EQ(4u, speed);
+}
+
+UTEST(replay_speed, while_a_replay_plays_a_held_number_key_sets_nothing_again) {
+  uint32_t speed;
+
+  ASSERT_EQ(REPLAY_KEY_HELD, ReplayKeyPress(1, SDL_SCANCODE_4, 1, &speed));
+}
+
+UTEST(replay_speed, while_a_replay_plays_a_letter_key_is_the_games) {
+  uint32_t speed;
+
+  ASSERT_EQ(REPLAY_KEY_FOR_GAME, ReplayKeyPress(1, SDL_SCANCODE_W, 0, &speed));
+}
