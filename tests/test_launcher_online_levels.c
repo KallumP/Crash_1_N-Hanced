@@ -124,6 +124,13 @@ UTEST(launcher_online_levels, a_line_without_downloads_and_an_update_day_isnt_a_
   ASSERT_EQ(0, levels.count);
 }
 
+UTEST(launcher_online_levels, a_line_without_an_update_day_isnt_a_level) {
+  online_levels levels;
+
+  FindOnlineLevels("online level: 1\ta\tOne\t42\n", &levels);
+  ASSERT_EQ(0, levels.count);
+}
+
 UTEST(launcher_online_levels, a_line_without_a_number_for_downloads_isnt_a_level) {
   online_levels levels;
 
