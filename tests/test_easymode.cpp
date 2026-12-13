@@ -22,7 +22,7 @@ static easy_mode_boxes *BoxSeven() {
   easy_mode_boxes *boxes;
 
   boxes = NoBoxes();
-  EasyModeSeeEntity(boxes, LEVEL, 7, EASY_MODE_BOX_TYPE, 0);
+  EasyModeSeeEntity(boxes, LEVEL, 7, GOOL_BOX_TYPE, 0);
   return boxes;
 }
 
@@ -61,7 +61,7 @@ static easy_mode_boxes *CheckpointSeven() {
   easy_mode_boxes *boxes;
 
   boxes = NoBoxes();
-  EasyModeSeeEntity(boxes, LEVEL, 7, EASY_MODE_BOX_TYPE, EASY_MODE_CHECKPOINT_SUBTYPE);
+  EasyModeSeeEntity(boxes, LEVEL, 7, GOOL_BOX_TYPE, EASY_MODE_CHECKPOINT_SUBTYPE);
   return boxes;
 }
 
@@ -85,7 +85,7 @@ UTEST(easymode, the_last_spawn_id_is_noted) {
   easy_mode_boxes *boxes;
 
   boxes = NoBoxes();
-  EasyModeSeeEntity(boxes, LEVEL, EASY_MODE_SPAWN_COUNT - 1, EASY_MODE_BOX_TYPE, 0);
+  EasyModeSeeEntity(boxes, LEVEL, EASY_MODE_SPAWN_COUNT - 1, GOOL_BOX_TYPE, 0);
   ASSERT_EQ(EASY_MODE_BOX, boxes->kind[LEVEL][EASY_MODE_SPAWN_COUNT - 1]);
 }
 
@@ -93,12 +93,12 @@ UTEST(easymode, a_spawn_id_past_the_count_isnt_noted) {
   easy_mode_boxes *boxes;
 
   boxes = NoBoxes();
-  EasyModeSeeEntity(boxes, LEVEL, EASY_MODE_SPAWN_COUNT, EASY_MODE_BOX_TYPE, 0);
+  EasyModeSeeEntity(boxes, LEVEL, EASY_MODE_SPAWN_COUNT, GOOL_BOX_TYPE, 0);
   ASSERT_EQ(EASY_MODE_NOT_A_BOX, boxes->kind[LEVEL + 1][0]);
 }
 
 UTEST(easymode, a_level_past_the_count_isnt_noted) {
-  EasyModeSeeEntity(NoBoxes(), EASY_MODE_LID_COUNT, 7, EASY_MODE_BOX_TYPE, 0);
+  EasyModeSeeEntity(NoBoxes(), EASY_MODE_LID_COUNT, 7, GOOL_BOX_TYPE, 0);
   ASSERT_EQ(0, noted.after[7]);
 }
 
@@ -195,7 +195,7 @@ UTEST(easymode, a_box_of_another_level_than_the_counts_counts_every_time) {
   easy_mode_boxes *boxes;
 
   boxes = NoBoxes();
-  EasyModeSeeEntity(boxes, LEVEL + 1, 7, EASY_MODE_BOX_TYPE, 0);
+  EasyModeSeeEntity(boxes, LEVEL + 1, 7, GOOL_BOX_TYPE, 0);
   EasyModeCountOnce(1, NoCounts(), boxes, LEVEL + 1, 7);
   ASSERT_EQ(1, EasyModeCountOnce(1, &counts, boxes, LEVEL + 1, 7));
 }
@@ -204,7 +204,7 @@ UTEST(easymode, a_spawn_id_past_the_count_counts_every_time) {
   easy_mode_boxes *boxes;
 
   boxes = BoxSeven();
-  EasyModeSeeEntity(boxes, LEVEL + 1, 0, EASY_MODE_BOX_TYPE, 0);
+  EasyModeSeeEntity(boxes, LEVEL + 1, 0, GOOL_BOX_TYPE, 0);
   EasyModeCountOnce(1, NoCounts(), boxes, LEVEL, EASY_MODE_SPAWN_COUNT);
   ASSERT_EQ(1, EasyModeCountOnce(1, &counts, boxes, LEVEL, EASY_MODE_SPAWN_COUNT));
 }
@@ -213,7 +213,7 @@ UTEST(easymode, a_new_level_forgets_the_boxes_counted) {
   easy_mode_boxes *boxes;
 
   boxes = BoxSeven();
-  EasyModeSeeEntity(boxes, LEVEL + 1, 7, EASY_MODE_BOX_TYPE, 0);
+  EasyModeSeeEntity(boxes, LEVEL + 1, 7, GOOL_BOX_TYPE, 0);
   EasyModeCountOnce(1, NoCounts(), boxes, LEVEL, 7);
   EasyModeForgetCounts(&counts, LEVEL + 1);
   ASSERT_EQ(1, EasyModeCountOnce(1, &counts, boxes, LEVEL + 1, 7));
@@ -253,7 +253,7 @@ UTEST(easymode, a_box_of_the_last_level_counts_once_in_easy_mode) {
   easy_mode_boxes *boxes;
 
   boxes = NoBoxes();
-  EasyModeSeeEntity(boxes, EASY_MODE_LID_COUNT - 1, 7, EASY_MODE_BOX_TYPE, 0);
+  EasyModeSeeEntity(boxes, EASY_MODE_LID_COUNT - 1, 7, GOOL_BOX_TYPE, 0);
   EasyModeForgetCounts(&counts, EASY_MODE_LID_COUNT - 1);
   EasyModeCountOnce(1, &counts, boxes, EASY_MODE_LID_COUNT - 1, 7);
   ASSERT_EQ(0, EasyModeCountOnce(1, &counts, boxes, EASY_MODE_LID_COUNT - 1, 7));
@@ -271,7 +271,7 @@ UTEST(easymode, a_box_broken_at_the_last_levels_respawn_point_doesnt_count_again
   easy_mode_boxes *boxes;
 
   boxes = NoBoxes();
-  EasyModeSeeEntity(boxes, EASY_MODE_LID_COUNT - 1, 7, EASY_MODE_BOX_TYPE, 0);
+  EasyModeSeeEntity(boxes, EASY_MODE_LID_COUNT - 1, 7, GOOL_BOX_TYPE, 0);
   RestartFromSeven(boxes, EASY_MODE_LID_COUNT - 1, EASY_MODE_BROKEN_BIT);
   ASSERT_EQ(0, EasyModeCountOnce(1, &counts, boxes, EASY_MODE_LID_COUNT - 1, 7));
 }

@@ -2,6 +2,7 @@
 #define _PC_EASYMODE_H_
 
 #include <stdint.h>
+#include "common.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -18,7 +19,6 @@ extern "C" {
  * mode a box adds to the count only once
  */
 #define EASY_MODE_GEM_EXEC_EID 0x7492aacd /* WillC: decides at the end pad whether the box gem appears */
-#define EASY_MODE_BOX_TYPE     0x22       /* a box entity's type, switches, outlines and checkpoints too */
 #define EASY_MODE_BROKEN_BIT   2          /* a spawn's bit 2: a box that's broken */
 #define EASY_MODE_FILL_BIT     4          /* a spawn's bit 3: a switch that's hit, or a box it filled in */
 #define EASY_MODE_HIT_BIT      8          /* a spawn's bit 4: a checkpoint that's hit */

@@ -12,7 +12,7 @@ uint32_t EasyModeDeathsRead(int easy, uint32_t reader_eid, uint32_t deaths) {
 void EasyModeSeeEntity(easy_mode_boxes *boxes, uint32_t lid, uint32_t id, uint32_t type,
   uint32_t subtype) {
   if (lid >= EASY_MODE_LID_COUNT || id >= EASY_MODE_SPAWN_COUNT) { return; }
-  if (type != EASY_MODE_BOX_TYPE)
+  if (type != GOOL_BOX_TYPE)
     boxes->kind[lid][id] = EASY_MODE_NOT_A_BOX;
   else if (subtype == EASY_MODE_CHECKPOINT_SUBTYPE)
     boxes->kind[lid][id] = EASY_MODE_CHECKPOINT;
