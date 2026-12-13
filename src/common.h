@@ -149,4 +149,7 @@ using std::swap;
 #define LID_INTRO             0x38
 #define LID_GAMEWIN           0x39
 
+/* the gool type of every kind of box: switches, outlines and checkpoints too */
+#define GOOL_BOX_TYPE 0x22
+
 #endif /* _COMMON_H_ */

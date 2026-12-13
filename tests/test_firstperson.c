@@ -293,15 +293,15 @@ UTEST(firstperson, player_one_moves_by_the_games_camera_when_the_view_is_its_own
 }
 
 UTEST(firstperson, a_crate_seen_through_the_eye_is_drawn_again_for_its_back) {
-  ASSERT_TRUE(FirstPersonDrawsBackOf(THROUGH_THE_EYE, FIRST_PERSON_CRATE_TYPE));
+  ASSERT_TRUE(FirstPersonDrawsBackOf(THROUGH_THE_EYE, GOOL_BOX_TYPE));
 }
 
 UTEST(firstperson, a_crate_seen_by_the_games_camera_is_drawn_once) {
-  ASSERT_FALSE(FirstPersonDrawsBackOf(GAMES_CAMERA, FIRST_PERSON_CRATE_TYPE));
+  ASSERT_FALSE(FirstPersonDrawsBackOf(GAMES_CAMERA, GOOL_BOX_TYPE));
 }
 
 UTEST(firstperson, an_object_that_isnt_a_crate_is_drawn_once) {
-  ASSERT_FALSE(FirstPersonDrawsBackOf(THROUGH_THE_EYE, FIRST_PERSON_CRATE_TYPE + 1));
+  ASSERT_FALSE(FirstPersonDrawsBackOf(THROUGH_THE_EYE, GOOL_BOX_TYPE + 1));
 }
 
 UTEST(firstperson, a_boulder_dash_pillar_seen_through_the_eye_is_drawn_again_for_its_back) {

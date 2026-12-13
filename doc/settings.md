@@ -27,6 +27,7 @@ The custom level that **CUSTOM LEVEL** on the title screen starts (under **LOAD 
 | **Fix spinning + jumping off a ledge** | on | Let Crash jump for a moment after a spin carries him off a ledge (such as one he landed on mid-spin), as he can after walking off one. Off keeps the original game, where he can't jump until the spin ends. |
 | **Speed display** | off | Show how fast Crash is moving in the top right corner. |
 | **Spin display** | off | Show how many spins Crash has left in the top right corner, and the seconds until the next comes back. He holds up to 5, and each comes back 2 seconds after it's used. |
+| **Easy mode** | off | Dying doesn't cost the box gem. The boxes Crash broke and the switches he hit before the last checkpoint stay that way, and the box counter keeps counting them. Boxes broken after it come back, to break again. |
 | **Loading screen time (ms)** | 1000 | Keep the loading screen up for at least this many milliseconds (1000 is a second), as levels load much faster than from the PS1's CD. 0 shows it only while loading. |
 
 ### First person
@@ -93,6 +94,7 @@ The launcher keeps the settings in `settings.cfg`, which you can also edit by ha
 | Fix spinning + jumping off a ledge | `spin_ledge_jump` |
 | Speed display | `speed_display` |
 | Spin display | `spin_display` |
+| Easy mode | `easy_mode` |
 | Loading screen time (ms) | `loading_screen_min_ms`, up to `60000` |
 | First person | `first_person` |
 | Look sensitivity | `look_sensitivity` |

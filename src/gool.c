@@ -25,6 +25,7 @@
 #include "pc/jumpgrace.h"
 #include "pc/settings.h"
 #include "pc/coop.h"
+#include "pc/easymode_game.h"
 #include "pc/mapfollow.h"
 #include "pc/titlepair.h"
 #include "pc/card_game.h" /* CardControl, the memory card as save files */
@@ -703,6 +704,7 @@ gool_object *GoolObjectSpawn(entry *zone, int entity_idx) {
     prev_box_entity = entity; /* set for next call */
   }
   id = entity->id;
+  EasyModeSeeEntity(&easy_boxes, ns.ldat->lid, id, entity->type, entity->subtype);
   spawn = spawns[id];
   if ((spawn & 1) || (spawn & 2)) { /* already spawned? */
     if (entity->type == 0x22)
@@ -2320,10 +2322,19 @@ static int GoolGlobalIndex(void *global) {
 static uint32_t GoolReadGlobal(gool_object *obj, int idx) {
   if (idx == GoolGlobalIndex(&doctor))
     return (uint32_t)CoopPlayersOwn(obj, doctor);
+  if (idx == GoolGlobalIndex(&death_count))
+    return EasyModeDeathsRead(EasyModeOn(), obj->global ? obj->global->eid : 0, death_count);
   return ((uint32_t*)&globals)[idx];
 }
 
+/* in easy mode a box adds to the count once: after a respawn, the checkpoint counts itself each time it respawns */
+static int GoolCountBoxOnce(gool_object *obj, uint32_t value) {
+  if (value <= (uint32_t)box_count) { return 1; }
+  return EasyModeCountOnce(EasyModeOn(), &easy_counts, &easy_boxes, ns.ldat->lid, obj->pid_flags >> 8);
+}
+
 static void GoolWriteGlobal(gool_object *obj, int idx, uint32_t value) {
+  if (idx == GoolGlobalIndex(&box_count) && !GoolCountBoxOnce(obj, value)) { return; }
   if (idx == GoolGlobalIndex(&light_src_obj) && CoopKeepsLight(light_src_obj, obj, value)) { return; }
   ((uint32_t*)&globals)[idx] = value;
 }

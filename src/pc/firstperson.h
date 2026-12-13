@@ -80,7 +80,6 @@ extern int FirstPersonHidesPlayer(int through_eye, int player_idx, int model_has
  * the eye a crate is drawn a second time turned half way round, so its front
  * is its back too
  */
-#define FIRST_PERSON_CRATE_TYPE 0x22 /* the gool type of every kind of crate */
 extern int FirstPersonDrawsBackOf(int through_eye, int gool_type);
 /*
  * the boulder levels' pillars have only the side their own camera, looking

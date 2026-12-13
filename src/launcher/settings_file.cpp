@@ -138,6 +138,7 @@ static char *SettingsTextWith(char *text, const pc_settings *s) {
   text = ReplaceOnOffLine(text, "speed_display", s->speed_display);
   text = ReplaceOnOffLine(text, "fps_display", s->fps_display);
   text = ReplaceOnOffLine(text, "spin_display", s->spin_display);
+  text = ReplaceOnOffLine(text, "easy_mode", s->easy_mode);
   text = ReplaceOnOffLine(text, "box_display", s->box_display);
   text = ReplaceOnOffLine(text, "skip_splash_screens", s->skip_splash_screens);
   text = ReplaceOnOffLine(text, "fix_model_draw_order", s->fix_model_draw_order);
@@ -200,6 +201,7 @@ int AreSettingsEqual(const pc_settings *a, const pc_settings *b) {
     && a->look_sensitivity == b->look_sensitivity
     && a->two_players == b->two_players
     && a->friendly_fire == b->friendly_fire
+    && a->easy_mode == b->easy_mode
     && a->replay_inputs == b->replay_inputs
     && a->replay_speed == b->replay_speed
     && a->frame_rate == b->frame_rate

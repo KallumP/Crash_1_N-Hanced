@@ -46,9 +46,9 @@
 - one player reaching an end pad ends the level even while the other is dying (now the death wins and both go back to the checkpoint)
 
 # Generic
+- option to make crash ride an na miata instead of a hog
 - options page doesnt work on main menu. This could hold game settings, to change on the fly
 - koala kong music didnt play correctly
-- easy mode (allow gem even with death, (make sure that switch crates are remembered))
 - mouse click support (left click for spin)
 - see crash' nose in first person
 - pit and static pillars in boulder levels render badly. Should be able to generate this terain on load when in first person.

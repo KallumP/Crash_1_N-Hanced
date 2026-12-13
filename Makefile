@@ -22,7 +22,7 @@ SRC =	src/ns.c \
 	src/pc/controls.c \
 	src/pc/gamepad.c \
 	src/pc/config.c \
-	src/pc/settings.c \
+	src/pc/settings.cpp \
 	src/pc/speed.c \
 	src/pc/loading.c \
 	src/pc/time.c \
@@ -71,6 +71,8 @@ SRC =	src/ns.c \
 	src/pc/screen_fit.c \
 	src/pc/fullscreen.c \
 	src/pc/replay_speed.cpp \
+	src/pc/easymode.cpp \
+	src/pc/easymode_game.cpp \
 	src/pc/boxhud_game.c \
 	src/pc/enhancedtitle_game.c \
 	src/pc/custommenu_game.c \
@@ -107,7 +109,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/controls.c \
 	src/pc/gamepad.c \
 	src/pc/config.c \
-	src/pc/settings.c \
+	src/pc/settings.cpp \
 	src/pc/speed.c \
 	src/pc/loading.c \
 	src/pc/time.c \
@@ -141,6 +143,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/screen_fit.c \
 	src/pc/fullscreen.c \
 	src/pc/replay_speed.cpp \
+	src/pc/easymode.cpp \
 	src/pc/sound/audio.c \
 	src/pc/sound/mix.c \
 	src/pc/sound/stream.c \
@@ -148,7 +151,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/launcher/process.c \
 	src/launcher/paths.c \
 	src/launcher/game.c \
-	src/launcher/settings_file.c \
+	src/launcher/settings_file.cpp \
 	src/launcher/outfit_edit.c \
 	src/launcher/model_list.c \
 	src/launcher/text_file.c \
@@ -180,7 +183,7 @@ LAUNCHER_SRC = src/launcher/main.c \
 	src/launcher/game_section.c \
 	src/launcher/help.c \
 	src/launcher/help_section.c \
-	src/launcher/settings_file.c \
+	src/launcher/settings_file.cpp \
 	src/launcher/outfit_edit.c \
 	src/launcher/model_list.c \
 	src/launcher/model_preview.c \
@@ -212,7 +215,7 @@ LAUNCHER_SRC = src/launcher/main.c \
 	src/launcher/level_updates.c \
 	src/launcher/tool_output.c \
 	src/launcher/version_corner.c \
-	src/pc/settings.c \
+	src/pc/settings.cpp \
 	src/pc/outfit.c \
 	src/pc/standin.c \
 	src/pc/standin_model.c \

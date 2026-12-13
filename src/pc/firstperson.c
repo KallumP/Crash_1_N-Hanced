@@ -115,7 +115,7 @@ void FirstPersonStickLook(
 }
 
 int FirstPersonDrawsBackOf(int through_eye, int gool_type) {
-  return through_eye && gool_type == FIRST_PERSON_CRATE_TYPE;
+  return through_eye && gool_type == GOOL_BOX_TYPE;
 }
 
 int FirstPersonDrawsBackOfPillar(int through_eye, lid_t lid, const char *code) {
