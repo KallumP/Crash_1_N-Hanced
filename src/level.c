@@ -493,7 +493,7 @@ void LevelSaveState(gool_object *obj, level_state *state, int flag) {
     state->spawns[i] = spawns[i];
 }
 
-_Static_assert(EASY_MODE_SPAWN_COUNT == GOOL_SPAWN_COUNT, "easy mode notes each spawn id");
+STATIC_CHECK(EASY_MODE_SPAWN_COUNT == GOOL_SPAWN_COUNT, "easy mode notes each spawn id");
 
 
 

@@ -17,7 +17,6 @@ static easy_mode_boxes *NoBoxes() {
   return &noted.boxes;
 }
 
-/* boxes with spawn id 7 of LEVEL a box */
 static easy_mode_boxes *BoxSeven() {
   easy_mode_boxes *boxes;
 
@@ -56,7 +55,6 @@ UTEST(easymode, a_box_entity_is_noted_as_a_box) {
   ASSERT_EQ(EASY_MODE_BOX, BoxSeven()->kind[LEVEL][7]);
 }
 
-/* boxes with spawn id 7 of LEVEL a checkpoint */
 static easy_mode_boxes *CheckpointSeven() {
   easy_mode_boxes *boxes;
 
@@ -142,14 +140,12 @@ UTEST(easymode, a_level_past_the_count_keeps_no_boxes) {
 
 static easy_mode_counts counts;
 
-/* counts for LEVEL, none counted */
 static easy_mode_counts *NoCounts() {
   memset(&counts, 0xff, sizeof(counts));
   EasyModeForgetCounts(&counts, LEVEL);
   return &counts;
 }
 
-/* counts for lid restarted from a respawn point that saved spawn id 7 as saved */
 static easy_mode_counts *RestartFromSeven(easy_mode_boxes *boxes, uint32_t lid, uint32_t saved) {
   uint32_t saved_spawns[EASY_MODE_SPAWN_COUNT] = { 0 };
 

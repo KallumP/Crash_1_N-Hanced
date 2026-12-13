@@ -1,6 +1,3 @@
-/*
- * easy mode: a death doesn't cost the box gem
- */
 #include <string.h>
 #include "easymode.h"
 
