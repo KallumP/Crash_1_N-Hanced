@@ -9,7 +9,7 @@
 
 #include "ns.h"
 #include "pc/audiosong.h"
-#include "math.h"
+#include "../math.h"
 #include "pad.h"
 #include "pc/gamepad.h"
 #include "pc/gfx/gl.h"
