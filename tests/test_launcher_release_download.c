@@ -45,7 +45,7 @@ UTEST(launcher_release_download, finds_nothing_while_the_line_isnt_all_there) {
   ASSERT_FALSE(FindInstalledRelease(output, folder, sizeof(folder)));
 }
 
-UTEST(launcher_release_download, a_new_folder_with_neither_name_starts_this_launchers_name) {
+UTEST(launcher_release_download, the_new_launcher_is_found_under_this_launchers_name_when_neither_is_there) {
   char path[256];
 
   InstalledLauncherPath("C:/Games/c1x-1.5", path, sizeof(path));
@@ -88,7 +88,7 @@ UTEST(launcher_release_download, the_new_launcher_is_found_under_this_launchers_
   ASSERT_STREQ(NEW_FOLDER "/" LAUNCHER_FILE_NAME, path);
 }
 
-UTEST(launcher_release_download, a_new_folder_with_both_names_starts_the_later_one) {
+UTEST(launcher_release_download, the_new_launcher_is_found_under_its_later_name_when_both_are_there) {
   char path[256];
 
   NewFolderWith(LAUNCHER_FILE_NAME, LAUNCHER_NEXT_FILE_NAME);
