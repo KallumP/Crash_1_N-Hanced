@@ -62,7 +62,7 @@ static void PutLauncher(const char *name) {
   WriteWholeFile(path, "launcher");
 }
 
-UTEST(launcher_release_download, the_new_launcher_is_found_under_this_launchers_name_when_neither_is_there) {
+UTEST(launcher_release_download, the_new_launcher_path_falls_back_to_this_launchers_name) {
   char path[256];
 
   EmptyNewFolder();
