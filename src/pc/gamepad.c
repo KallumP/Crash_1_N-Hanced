@@ -1,6 +1,6 @@
 /*
  * game controllers: which buttons are held and where the sticks and triggers
- * are on each, from SDL's controller events (see pc/init.c). controllers are
+ * are on each, from SDL's controller events (see pc/init.cpp). controllers are
  * numbered in the order they're plugged in: controller 1 (0) plays pad 1,
  * controller 2 (1) pad 2
  */

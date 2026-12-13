@@ -3,7 +3,7 @@
 - `src/` - the original game's logic, ported from the PS1 game function by function (`gool.c`, `level.c`, `ns.c`, `cam.c` and so on). [Outline](outline.md) follows the game through these files.
 - `src/formats/` - the layouts of the game's file entries
 - `src/pc/` - everything the PS1 doesn't do for us, and Crash 1 N-Hanced's own features:
-  - stand-ins for the PS1's hardware and libraries: `gfx/` for the GPU and GTE, `sound/` for the SPU, `pad.c` for the controller, `math.c` for the sine tables, `init.c` and `time.c`
+  - stand-ins for the PS1's hardware and libraries: `gfx/` for the GPU and GTE, `sound/` for the SPU, `pad.c` for the controller, `math.c` for the sine tables, `init.cpp` and `time.c`
   - Crash 1 N-Hanced's features, such as replays, settings and controls, the box HUD and the loading screen
 - `src/ext/` - the in-game GUI, and the libraries it uses
 - `src/launcher/` - the launcher
@@ -29,30 +29,42 @@ The code is moving to C++ a file at a time; a file stays C until its turn, and a
 3. Fix what g++ won't take, such as a field with its type's name (`process *process`), a `void *` used as another pointer without a cast, or designated initialisers out of order.
 4. Take the `extern "C"` block off a header once every file that includes it is C++: its own source, the files that call it, and its test in `tests/`. A header one of the game's C files includes, such as a `src/pc/` file the launcher builds, keeps it while the game is C.
 
-A file can't move while it includes the game's headers (`common.h`, `geom.h`, `gool.h` and the headers they include): they use `-fplan9-extensions`, which C++ has nothing like. Include only the header with what's needed instead, as `levels.h` takes `SETTINGS_BOOT_LEVEL_MAX` from `pc/boot_level.h` rather than all of `pc/settings.h`.
+The game's headers read the same from C++ as from C:
+- C embeds a struct with `-fplan9-extensions` (a member that's just a type, such as `colinfo;`), which C++ has nothing like. So the embedded struct's fields are in a `colinfo_FIELDS` macro, and `EMBED(colinfo)` puts them in: the type itself in C, an anonymous struct of the same fields in C++. `EMBED_UNION` is for a union, and `EMBED_NESTED` for an embed inside fields that are embedded themselves.
+- A new embedded struct gets the same, and the struct it goes in is added to `tests/embed_layout.h`, whose tests check C++ lays it out as C does.
+- C can name an embedded struct by its type, as `bound->bound` for a `gool_bound`'s; C++ can't, so a C++ file uses the fields themselves.
+- `min`, `max` and `swap` are functions in C++, macros in C.
+- No field has its type's name, which C++ rejects: `entry_ptr`, `page_ptr`, `nsd_ptr`, `dims`, `bounds`.
+
+What still blocks a file is in a game header it includes:
+- `src/math.h` defines `sin`, `cos`, `atan2` and `sqrt` as macros, which break `<cmath>`.
+- `pc/gfx/tex.h` names a parameter `delete`.
+- `pc/gfx/pcgfx.h` uses a `void *` as another pointer without a cast.
+- `formats/gool.h` defines a type inside `sizeof`.
+- `ns.h` has a `const` member that C++ wants set.
 
 g++ finds `src/`'s headers with `-iquote`, so `#include "pc/boot_level.h"` works but `src/math.h` isn't taken for the system's `<math.h>`.
 
 ### Progress
 | Part | Files | C++ | Still C | Done |
 |---|---|---|---|---|
-| Launcher (`src/launcher/`) | 40 | 3 | 37 | 8% |
-| Game (`src/`, `src/pc/`, `src/ext/gui.c`) | 88 | 1 | 87 | 1% |
+| Launcher (`src/launcher/`) | 40 | 4 | 36 | 10% |
+| Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 88 | 3 | 85 | 3% |
 
 ### What's left to move
-"As is" means g++ takes the file unchanged; "small fixes" means a cast or two; "blocked" means it includes the game's headers.
+"As is" means g++ takes the file unchanged; "small fixes" means fixes in the file itself; "blocked" means a game header it includes needs fixing first.
 
 | Part | Still C | As is | Small fixes | Blocked |
 |---|---|---|---|---|
-| Launcher (`src/launcher/`) | 37 | 21 | 9 | 7 |
-| Game (`src/`, `src/pc/`, `src/ext/gui.c`) | 87 | 16 | 5 | 66 |
+| Launcher (`src/launcher/`) | 36 | 26 | 10 | 0 |
+| Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 85 | 59 | 15 | 11 |
 
 ### Tests to move
-The tests in `tests/` move the same way. A test file has to be C++ before the `extern "C"` blocks come off the headers it tests.
+The tests in `tests/` move the same way. A test file has to be C++ before the `extern "C"` blocks come off the headers it tests. `embed_layout_c.c` stays C: it's the C side of the layout tests.
 
 | Files | C++ | Still C | Done | As is | Small fixes | Blocked |
 |---|---|---|---|---|---|---|
-| 103 | 1 | 102 | 1% | 56 | 1 | 45 |
+| 105 | 2 | 103 | 2% | 94 | 6 | 3 |
 
 ## Formatting
 - 2 space tab size
