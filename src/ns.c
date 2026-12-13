@@ -329,7 +329,7 @@ static void NSPageUpdateEntries(int idx) {
       entry = page->entries[i];
       while ((pte++)->eid != entry->eid);
       --pte;
-      pte->entry = entry;
+      pte->entry_ptr = entry;
       ps->ref_count++;
       type = entry->type;
       if (subsys[type].on_load)
@@ -350,7 +350,7 @@ static void NSPageUpdateEntries(int idx) {
       tps->eid = tpg->eid;
       tps->pte = pte;
       tps->page = page;
-      pte->entry = (struct _entry*)page;
+      pte->entry_ptr = (struct _entry*)page;
     }
     ps->state = 1; /* free the original page */
     tps = &texture_pages[idx];
@@ -368,7 +368,7 @@ static void NSPageUpdateEntries(int idx) {
         eid = page->type == 4 ? pte->eid : EID_NONE;
         insts[ps->tail->idx%8] = eid;
       }
-      pte->entry = entry;
+      pte->entry_ptr = entry;
       type = entry->type;
       if (subsys[type].on_load)
         (*subsys[type].on_load)(entry);
@@ -558,7 +558,7 @@ page_struct *NSPageStruct(void *en_ref) {
   if (pte->pgid & 1)
     ps = ns.page_map[pte->pgid>>1];
   else {
-    ps = NSEntryPageStruct(pte->entry);
+    ps = NSEntryPageStruct(pte->entry_ptr);
     if (ps == 0)
       return (page_struct*)SUCCESS;
   }
@@ -588,7 +588,7 @@ entry *NSOpen(void *en_ref, int flag, int count) {
       return 0;
   }
   else if (count && !(pte->value & 2)) {
-    entry = pte->entry;
+    entry = pte->entry_ptr;
     ps = NSEntryPageStruct(entry);
     if (ps) {
       pgid = ps->pgid;
@@ -596,7 +596,7 @@ entry *NSOpen(void *en_ref, int flag, int count) {
       NSPageOpen(pgid, flag, count, eid);
     }
   }
-  return pte->entry;
+  return pte->entry_ptr;
 }
 
 //----- (80015458) --------------------------------------------------------
@@ -619,7 +619,7 @@ int NSClose(void *en_ref, int count) {
   else if (pte->value & 2)
     return 0;
   else {
-    ps = NSEntryPageStruct(pte->entry);
+    ps = NSEntryPageStruct(pte->entry_ptr);
     if (!ps || ISERRORCODE(ps)) { return 0; }
     if ((int)ps == SUCCESS) { return 1; }
     pgid = ps->pgid;
@@ -678,7 +678,7 @@ int NSCountAvailablePages2(void *list, int len) {
         count++;
     }
     else {
-      ps = NSEntryPageStruct(pte->entry);
+      ps = NSEntryPageStruct(pte->entry_ptr);
       if (ps && (ps->type == 1 || !ps->ref_count))
         count++;
     }
@@ -718,7 +718,7 @@ static inline entry *NSResolve(nsd_pte *pte) {
     NSPagePhysical(pte->pgid, pte->eid);
     if (pte->pgid & 1) { return (entry*)ERROR_INVALID_REF; }
   }
-  return pte->entry;
+  return pte->entry_ptr;
 }
 
 //----- (80015A98) --------------------------------------------------------

@@ -595,7 +595,7 @@ static entry *Linked(stand_in *s, entry *model) {
 }
 
 static void FindBy(nsd_pte *pte, entry *linked) {
-  pte->entry = linked;
+  pte->entry_ptr = linked;
   pte->eid = linked->eid;
 }
 

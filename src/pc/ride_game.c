@@ -92,7 +92,7 @@ static entry *SpinModel() {
   TgeoOnLoad(model);
   spin_model.model = model;
   spin_model.level = ns.nsd;
-  spin_model.pte.entry = model;
+  spin_model.pte.entry_ptr = model;
   spin_model.pte.eid = model->eid;
   return model;
 }

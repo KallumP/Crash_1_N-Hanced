@@ -89,7 +89,7 @@ int BorrowTextureSlot(page_struct *slots, int count, tpage *tp, nsd_pte *pte) {
 
   idx = LowestFreeSlot(slots, count);
   if (idx < 0) { return -1; }
-  pte->entry = (entry*)tp;
+  pte->entry_ptr = (entry*)tp;
   pte->eid = tp->eid;
   slots[idx].state = BORROW_TEXTURE_SLOT_STATE;
   slots[idx].eid = tp->eid;

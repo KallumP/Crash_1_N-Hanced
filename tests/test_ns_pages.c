@@ -105,7 +105,7 @@ static void set_lookup_table() {
   int i;
 
   for (i=0;i<4;i++) {
-    lookup_table[i].entry = &lookup_entries[i];
+    lookup_table[i].entry_ptr = &lookup_entries[i];
     lookup_table[i].eid = 0x21 + 2*i;
   }
   probe_nsd.page_table_size = 3;

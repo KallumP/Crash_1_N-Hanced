@@ -103,7 +103,7 @@ typedef struct {
 typedef struct {
   union {
     pgid_t pgid;
-    entry *entry;
+    entry *entry_ptr;
     uint32_t value;
   };
   union {
