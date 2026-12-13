@@ -40,7 +40,7 @@ void PbakStart() {
   seed = cur_pbak_header->seed;
   sranda(seed);
   context.draw_stamp = cur_pbak_header->draw_stamp;
-  crash->bound = cur_pbak_header->crash_bound;
+  crash->bounds = cur_pbak_header->crash_bound;
   checkpoint_id = -1;
   LevelRestart(&cur_pbak_header->savestate);
   /* after the restart, which zeroes it; objects (jungle rollers' rollers)

@@ -159,7 +159,7 @@ else               { OBJECT(obj)->children = c; }
 (o)->p2.y = (b)->p2.y + (t)->y; \
 (o)->p2.z = (b)->p2.z + (t)->z
 #define GoolObjectCalcBound(o,b) \
-GoolCalcBound(&(o)->bound, &(o)->trans, (b))
+GoolCalcBound(&(o)->bounds, &(o)->trans, (b))
 
 /* object structure definitions */
 #define gool_links_FIELDS \
@@ -268,7 +268,7 @@ typedef struct {
 
 typedef struct _gool_object {
   gool_handle handle;
-  bound bound;
+  bound bounds;
   entry *global;
   entry *external;
   entry *zone;

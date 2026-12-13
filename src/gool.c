@@ -1069,20 +1069,20 @@ void GoolObjectLocalBound(gool_object *obj, vec *scale) {
       bnd.p2.y += frame->col_y;
       bnd.p2.z += frame->col_z;
     }
-    obj->bound.p1.x = ((bnd.p1.x >> 8) * scale_abs.x) >> 4;
-    obj->bound.p1.y = ((bnd.p1.y >> 8) * scale_abs.y) >> 4;
-    obj->bound.p1.z = ((bnd.p1.z >> 8) * scale_abs.z) >> 4;
-    obj->bound.p2.x = ((bnd.p2.x >> 8) * scale_abs.x) >> 4;
-    obj->bound.p2.y = ((bnd.p2.y >> 8) * scale_abs.y) >> 4;
-    obj->bound.p2.z = ((bnd.p2.z >> 8) * scale_abs.z) >> 4;
+    obj->bounds.p1.x = ((bnd.p1.x >> 8) * scale_abs.x) >> 4;
+    obj->bounds.p1.y = ((bnd.p1.y >> 8) * scale_abs.y) >> 4;
+    obj->bounds.p1.z = ((bnd.p1.z >> 8) * scale_abs.z) >> 4;
+    obj->bounds.p2.x = ((bnd.p2.x >> 8) * scale_abs.x) >> 4;
+    obj->bounds.p2.y = ((bnd.p2.y >> 8) * scale_abs.y) >> 4;
+    obj->bounds.p2.z = ((bnd.p2.z >> 8) * scale_abs.z) >> 4;
   }
   else { /* bounding box is a 25x25x25 box */
-    obj->bound.p1.x = -((scale_abs.x * 200) >> 4);
-    obj->bound.p1.y = -((scale_abs.y * 200) >> 4);
-    obj->bound.p1.z = -((scale_abs.z * 200) >> 4);
-    obj->bound.p2.x = (scale_abs.x * 200) >> 4;
-    obj->bound.p2.y = (scale_abs.y * 200) >> 4;
-    obj->bound.p2.z = (scale_abs.z * 200) >> 4;
+    obj->bounds.p1.x = -((scale_abs.x * 200) >> 4);
+    obj->bounds.p1.y = -((scale_abs.y * 200) >> 4);
+    obj->bounds.p1.z = -((scale_abs.z * 200) >> 4);
+    obj->bounds.p2.x = (scale_abs.x * 200) >> 4;
+    obj->bounds.p2.y = (scale_abs.y * 200) >> 4;
+    obj->bounds.p2.z = (scale_abs.z * 200) >> 4;
   }
   obj->scale = *scale;
 }
@@ -1840,12 +1840,12 @@ int GoolObjectColors(gool_object *obj) {
 
 /* obj's bound in the world, at its position */
 static void GoolObjectWorldBound(gool_object *obj, bound *world_bound) {
-  world_bound->p1.x = obj->trans.x + obj->bound.p1.x;
-  world_bound->p1.y = obj->trans.y + obj->bound.p1.y;
-  world_bound->p1.z = obj->trans.z + obj->bound.p1.z;
-  world_bound->p2.x = obj->trans.x + obj->bound.p2.x;
-  world_bound->p2.y = obj->trans.y + obj->bound.p2.y;
-  world_bound->p2.z = obj->trans.z + obj->bound.p2.z;
+  world_bound->p1.x = obj->trans.x + obj->bounds.p1.x;
+  world_bound->p1.y = obj->trans.y + obj->bounds.p1.y;
+  world_bound->p1.z = obj->trans.z + obj->bounds.p1.z;
+  world_bound->p2.x = obj->trans.x + obj->bounds.p2.x;
+  world_bound->p2.y = obj->trans.y + obj->bounds.p2.y;
+  world_bound->p2.z = obj->trans.z + obj->bounds.p2.z;
 }
 
 /* signal obj and each player its bound touches (GoolCollide keeps the nearest as obj's
@@ -1903,36 +1903,36 @@ int GoolObjectBound(gool_object *obj) {
         &trans);
     }
     if ((uint32_t)(rot_x-0x200) > 0xC00) { /* between 0 and 0x200 or 0xE00 and 0xFFF */
-      bound->p1.x = trans.x + obj->bound.p1.x; /* i.e. 0 and 45 or 315 and 360 */
-      bound->p1.y = trans.y + obj->bound.p1.y;
-      bound->p1.z = trans.z + obj->bound.p1.z;
-      bound->p2.x = trans.x + obj->bound.p2.x;
-      bound->p2.y = trans.y + obj->bound.p2.y;
-      bound->p2.z = trans.z + obj->bound.p2.z;
+      bound->p1.x = trans.x + obj->bounds.p1.x; /* i.e. 0 and 45 or 315 and 360 */
+      bound->p1.y = trans.y + obj->bounds.p1.y;
+      bound->p1.z = trans.z + obj->bounds.p1.z;
+      bound->p2.x = trans.x + obj->bounds.p2.x;
+      bound->p2.y = trans.y + obj->bounds.p2.y;
+      bound->p2.z = trans.z + obj->bounds.p2.z;
     }
     else if (rot_x < 0x600) { /* between 0x200 and 0x600 */
-      bound->p1.x = trans.x + obj->bound.p1.z; /* i.e. 45 and 135 */
-      bound->p1.y = trans.y + obj->bound.p1.y;
-      bound->p1.z = trans.z - obj->bound.p2.x;
-      bound->p2.x = trans.x + obj->bound.p2.z;
-      bound->p2.y = trans.y + obj->bound.p2.y;
-      bound->p2.z = trans.z - obj->bound.p1.x;
+      bound->p1.x = trans.x + obj->bounds.p1.z; /* i.e. 45 and 135 */
+      bound->p1.y = trans.y + obj->bounds.p1.y;
+      bound->p1.z = trans.z - obj->bounds.p2.x;
+      bound->p2.x = trans.x + obj->bounds.p2.z;
+      bound->p2.y = trans.y + obj->bounds.p2.y;
+      bound->p2.z = trans.z - obj->bounds.p1.x;
     }
     else if (rot_x < 0xA00) { /* between 0xA00 and 0xE00 */
-      bound->p1.x = trans.x + obj->bound.p1.x; /* i.e. 225 and 315 */
-      bound->p1.y = trans.y + obj->bound.p1.y;
-      bound->p1.z = trans.z - obj->bound.p2.z;
-      bound->p2.x = trans.x + obj->bound.p2.x;
-      bound->p2.y = trans.y + obj->bound.p2.y;
-      bound->p2.z = trans.z - obj->bound.p1.z;
+      bound->p1.x = trans.x + obj->bounds.p1.x; /* i.e. 225 and 315 */
+      bound->p1.y = trans.y + obj->bounds.p1.y;
+      bound->p1.z = trans.z - obj->bounds.p2.z;
+      bound->p2.x = trans.x + obj->bounds.p2.x;
+      bound->p2.y = trans.y + obj->bounds.p2.y;
+      bound->p2.z = trans.z - obj->bounds.p1.z;
     }
     else { /* between 0x600 and 0xA00 */
-      bound->p1.x = trans.x - obj->bound.p2.z; /* i.e. 135 and 225 */
-      bound->p1.y = trans.y + obj->bound.p1.y;
-      bound->p1.z = trans.z + obj->bound.p1.x;
-      bound->p2.x = trans.x - obj->bound.p1.z;
-      bound->p2.y = trans.y + obj->bound.p2.y;
-      bound->p2.z = trans.z + obj->bound.p2.x;
+      bound->p1.x = trans.x - obj->bounds.p2.z; /* i.e. 135 and 225 */
+      bound->p1.y = trans.y + obj->bounds.p1.y;
+      bound->p1.z = trans.z + obj->bounds.p1.x;
+      bound->p2.x = trans.x - obj->bounds.p1.z;
+      bound->p2.y = trans.y + obj->bounds.p2.y;
+      bound->p2.z = trans.z + obj->bounds.p2.x;
     }
   }
   else {
@@ -3103,12 +3103,12 @@ void GoolOpMisc(gool_object *obj, uint32_t instruction) {
     int res;
     link_idx = (instruction >> 12) & 7;
     link = obj->links[link_idx];
-    bound.p1.x = link->trans.x + link->bound.p1.x;
-    bound.p1.y = link->trans.y + link->bound.p1.y;
-    bound.p1.z = link->trans.z + link->bound.p1.z;
-    bound.p2.x = link->trans.x + link->bound.p2.x;
-    bound.p2.y = link->trans.y + link->bound.p2.y;
-    bound.p2.z = link->trans.z + link->bound.p2.z;
+    bound.p1.x = link->trans.x + link->bounds.p1.x;
+    bound.p1.y = link->trans.y + link->bounds.p1.y;
+    bound.p1.z = link->trans.z + link->bounds.p1.z;
+    bound.p2.x = link->trans.x + link->bounds.p2.x;
+    bound.p2.y = link->trans.y + link->bounds.p2.y;
+    bound.p2.z = link->trans.z + link->bounds.p2.z;
     test = (pnt*)ptr;
     res = TestPointInBound(test, &bound);
     GoolObjectPush(obj, res);
@@ -3565,7 +3565,7 @@ static inline void GoolOpReactSolidSurfaces(gool_object *obj, uint32_t instructi
   trans = obj->trans;
   switch (sop) {
   case 0:
-    trans.y += obj->bound.p2.y / 2;
+    trans.y += obj->bounds.p2.y / 2;
     obj->misc_flag = ZoneReboundVector(&trans, &cv_in);
     if (G_OPB(instruction) != 0xBE0)
       *v_out1 = cv_in;
