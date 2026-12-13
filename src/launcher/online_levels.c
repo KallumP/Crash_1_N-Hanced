@@ -136,6 +136,47 @@ int IsDownloadOutputWorthShowing(const char *output, int has_game_files) {
   return has_game_files || !DidLevelDownload(output);
 }
 
+static const char *const MONTHS[] = {
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+};
+
+/* 1st, 2nd, 3rd, 21st...; 11th to 13th, like the rest, end th */
+static const char *OrdinalEnding(int day_of_month) {
+  if (day_of_month / 10 == 1) { return "th"; }
+  switch (day_of_month % 10) {
+  case 1: return "st";
+  case 2: return "nd";
+  case 3: return "rd";
+  default: return "th";
+  }
+}
+
+/* the number of digits digits long at text; -1 if they aren't all digits */
+static int ReadNumber(const char *text, size_t digits) {
+  if (DigitCount(text) < digits) { return -1; }
+  return SDL_atoi(text);
+}
+
+/* whether day is YYYY-MM-DD, with a month and day of the month there can be */
+static int IsDay(const char *day, int year, int month, int day_of_month) {
+  return year >= 0 && month >= 1 && month <= 12 && day_of_month >= 1
+    && day_of_month <= 31 && day[4] == '-' && day[7] == '-';
+}
+
 void ReadableDay(const char *day, char *text, size_t size) {
-  SDL_strlcpy(text, day, size);
+  int year, month, day_of_month;
+
+  if (SDL_strlen(day) != SDL_strlen("YYYY-MM-DD")) {
+    SDL_strlcpy(text, day, size);
+    return;
+  }
+  year = ReadNumber(day, 4);
+  month = ReadNumber(day + 5, 2);
+  day_of_month = ReadNumber(day + 8, 2);
+  if (!IsDay(day, year, month, day_of_month)) {
+    SDL_strlcpy(text, day, size);
+    return;
+  }
+  SDL_snprintf(text, size, "%d%s %s, %d", day_of_month, OrdinalEnding(day_of_month),
+    MONTHS[month - 1], year);
 }
