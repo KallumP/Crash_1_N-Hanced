@@ -73,21 +73,23 @@ UTEST(launcher_online_levels, a_download_runs_from_the_tools_with_the_levels_id)
   ASSERT_STREQ(TOOLS " download-level 17302", command);
 }
 
-UTEST(launcher_online_levels, a_line_is_a_levels_id_author_and_name) {
+UTEST(launcher_online_levels, a_line_is_a_levels_id_author_name_downloads_and_update_day) {
   online_levels levels;
 
-  FindOnlineLevels("online level: 17302\tkallum\tTide Ruins\n", &levels);
+  FindOnlineLevels("online level: 17302\tkallum\tTide Ruins\t42\t2026-12-09\n", &levels);
   ASSERT_EQ(1, levels.count);
   ASSERT_EQ(17302, levels.ids[0]);
   ASSERT_STREQ("kallum", levels.authors[0]);
   ASSERT_STREQ("Tide Ruins", levels.names[0]);
+  ASSERT_EQ(42, levels.downloads[0]);
+  ASSERT_STREQ("2026-12-09", levels.updated[0]);
 }
 
 UTEST(launcher_online_levels, each_line_is_a_level_in_order) {
   online_levels levels;
 
-  FindOnlineLevels("online level: 1\ta\tOne\r\n"
-    "online level: 2\tb\tTwo\r\n", &levels);
+  FindOnlineLevels("online level: 1\ta\tOne\t0\t2026-12-09\r\n"
+    "online level: 2\tb\tTwo\t0\t2026-12-09\r\n", &levels);
   ASSERT_EQ(2, levels.count);
   ASSERT_STREQ("One", levels.names[0]);
   ASSERT_STREQ("Two", levels.names[1]);
@@ -103,7 +105,7 @@ UTEST(launcher_online_levels, other_lines_arent_levels) {
 UTEST(launcher_online_levels, a_line_not_all_there_yet_isnt_a_level) {
   online_levels levels;
 
-  FindOnlineLevels("online level: 1\ta\tOne\n"
+  FindOnlineLevels("online level: 1\ta\tOne\t0\t2026-12-09\n"
     "online level: 2\tb\tTw", &levels);
   ASSERT_EQ(1, levels.count);
 }
@@ -115,10 +117,38 @@ UTEST(launcher_online_levels, a_line_without_an_author_and_name_isnt_a_level) {
   ASSERT_EQ(0, levels.count);
 }
 
+UTEST(launcher_online_levels, a_line_without_downloads_and_an_update_day_isnt_a_level) {
+  online_levels levels;
+
+  FindOnlineLevels("online level: 1\ta\tOne\n", &levels);
+  ASSERT_EQ(0, levels.count);
+}
+
+UTEST(launcher_online_levels, a_line_without_an_update_day_isnt_a_level) {
+  online_levels levels;
+
+  FindOnlineLevels("online level: 1\ta\tOne\t42\n", &levels);
+  ASSERT_EQ(0, levels.count);
+}
+
+UTEST(launcher_online_levels, a_line_without_a_number_for_downloads_isnt_a_level) {
+  online_levels levels;
+
+  FindOnlineLevels("online level: 1\ta\tOne\tx\t2026-12-09\n", &levels);
+  ASSERT_EQ(0, levels.count);
+}
+
+UTEST(launcher_online_levels, a_line_with_more_downloads_than_fit_isnt_a_level) {
+  online_levels levels;
+
+  FindOnlineLevels("online level: 1\ta\tOne\t9999999999\t2026-12-09\n", &levels);
+  ASSERT_EQ(0, levels.count);
+}
+
 UTEST(launcher_online_levels, a_line_without_a_number_for_an_id_isnt_a_level) {
   online_levels levels;
 
-  FindOnlineLevels("online level: x\ta\tOne\n", &levels);
+  FindOnlineLevels("online level: x\ta\tOne\t0\t2026-12-09\n", &levels);
   ASSERT_EQ(0, levels.count);
 }
 
@@ -126,7 +156,7 @@ UTEST(launcher_online_levels, a_long_name_is_cut_short) {
   online_levels levels;
   char line[512];
 
-  snprintf(line, sizeof(line), "online level: 1\ta\t%0300d\n", 0);
+  snprintf(line, sizeof(line), "online level: 1\ta\t%0300d\t0\t2026-12-09\n", 0);
   FindOnlineLevels(line, &levels);
   ASSERT_EQ(1, levels.count);
   ASSERT_EQ(ONLINE_LEVEL_TEXT_MAX - 1, (int)strlen(levels.names[0]));
@@ -134,14 +164,14 @@ UTEST(launcher_online_levels, a_long_name_is_cut_short) {
 
 UTEST(launcher_online_levels, no_more_levels_are_kept_than_fit) {
   online_levels levels;
-  static char output[ONLINE_LEVELS_MAX * 40 + 100];
+  static char output[ONLINE_LEVELS_MAX * 60 + 100];
   size_t used;
   int i;
 
   output[0] = 0;
   for (i = 0; i < ONLINE_LEVELS_MAX + 2; i++) {
     used = strlen(output);
-    snprintf(output + used, sizeof(output) - used, "online level: %d\ta\tL\n", i + 1);
+    snprintf(output + used, sizeof(output) - used, "online level: %d\ta\tL\t0\t2026-12-09\n", i + 1);
   }
   FindOnlineLevels(output, &levels);
   ASSERT_EQ(ONLINE_LEVELS_MAX, levels.count);
@@ -150,7 +180,7 @@ UTEST(launcher_online_levels, no_more_levels_are_kept_than_fit) {
 UTEST(launcher_online_levels, an_id_of_0_isnt_a_level) {
   online_levels levels;
 
-  FindOnlineLevels("online level: 0\ta\tOne\n", &levels);
+  FindOnlineLevels("online level: 0\ta\tOne\t0\t2026-12-09\n", &levels);
   ASSERT_EQ(0, levels.count);
 }
 
@@ -210,4 +240,53 @@ UTEST(launcher_online_levels, a_downloaded_level_that_didnt_build_shows_its_outp
 
 UTEST(launcher_online_levels, a_download_without_the_games_files_hides_its_output) {
   ASSERT_FALSE(IsDownloadOutputWorthShowing(DOWNLOADED_SWAMP, NO_GAME_FILES));
+}
+
+static void ExpectReadableDay(int *utest_result, const char *day, const char *expected) {
+  char text[ONLINE_READABLE_DAY_MAX];
+
+  ReadableDay(day, text, sizeof(text));
+  EXPECT_STREQ(expected, text);
+}
+
+UTEST(launcher_online_levels, a_day_reads_as_its_day_month_and_year) {
+  ExpectReadableDay(utest_result, "2025-12-05", "5th Dec, 2025");
+}
+
+UTEST(launcher_online_levels, a_days_ordinal_ends_as_it_is_said) {
+  ExpectReadableDay(utest_result, "2026-01-01", "1st Jan, 2026");
+  ExpectReadableDay(utest_result, "2026-02-22", "22nd Feb, 2026");
+  ExpectReadableDay(utest_result, "2026-03-23", "23rd Mar, 2026");
+  ExpectReadableDay(utest_result, "2026-04-11", "11th Apr, 2026");
+  ExpectReadableDay(utest_result, "2026-05-12", "12th May, 2026");
+  ExpectReadableDay(utest_result, "2026-06-13", "13th Jun, 2026");
+  ExpectReadableDay(utest_result, "2026-07-31", "31st Jul, 2026");
+}
+
+UTEST(launcher_online_levels, a_day_in_month_13_is_left_as_it_is) {
+  ExpectReadableDay(utest_result, "2026-13-05", "2026-13-05");
+}
+
+UTEST(launcher_online_levels, a_day_in_month_0_is_left_as_it_is) {
+  ExpectReadableDay(utest_result, "2026-00-05", "2026-00-05");
+}
+
+UTEST(launcher_online_levels, day_0_of_a_month_is_left_as_it_is) {
+  ExpectReadableDay(utest_result, "2026-12-00", "2026-12-00");
+}
+
+UTEST(launcher_online_levels, day_32_of_a_month_is_left_as_it_is) {
+  ExpectReadableDay(utest_result, "2026-12-32", "2026-12-32");
+}
+
+UTEST(launcher_online_levels, a_day_whose_year_isnt_digits_is_left_as_it_is) {
+  ExpectReadableDay(utest_result, "20x6-12-05", "20x6-12-05");
+}
+
+UTEST(launcher_online_levels, a_day_without_dashes_is_left_as_it_is) {
+  ExpectReadableDay(utest_result, "2026/12/05", "2026/12/05");
+}
+
+UTEST(launcher_online_levels, text_that_isnt_a_day_is_left_as_it_is) {
+  ExpectReadableDay(utest_result, "soon", "soon");
 }

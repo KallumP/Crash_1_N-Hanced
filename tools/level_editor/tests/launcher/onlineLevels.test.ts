@@ -14,6 +14,8 @@ const TIDE_RUINS: OnlineLevel = {
   author: "kallum",
   folder: "1_tide_ruins",
   version: 1,
+  downloads: 42,
+  updated: "2026-12-09",
   zipUrl: "",
 };
 
@@ -31,16 +33,16 @@ async function listed(levels: OnlineLevel[] | { problem: string }, name = "") {
 }
 
 describe("an online level's line", () => {
-  test("is its id, author and name after the prefix, between tabs", () => {
+  test("is its id, author, name, downloads and the day it was last updated after the prefix, between tabs", () => {
     expect(onlineLevelLine(TIDE_RUINS)).toBe(
-      `${ONLINE_LEVEL_PREFIX}17302\tkallum\tTide Ruins`,
+      `${ONLINE_LEVEL_PREFIX}17302\tkallum\tTide Ruins\t42\t2026-12-09`,
     );
   });
 
   test("has no tabs or line ends in its name or author but those", () => {
     const level = { ...TIDE_RUINS, name: "Tide\tRuins\r\n2", author: "kal\nlum" };
     expect(onlineLevelLine(level)).toBe(
-      `${ONLINE_LEVEL_PREFIX}17302\tkal lum\tTide Ruins  2`,
+      `${ONLINE_LEVEL_PREFIX}17302\tkal lum\tTide Ruins  2\t42\t2026-12-09`,
     );
   });
 });
@@ -82,6 +84,15 @@ describe("listing the online levels", () => {
 });
 
 describe("what the launcher reads", () => {
+  test("is the line the launcher's tests read a level from", () => {
+    const launcherTests = readFileSync(
+      fileURLToPath(new URL("../../../../tests/test_launcher_online_levels.c", import.meta.url)),
+      "utf8",
+    );
+    const readLine = /FindOnlineLevels\("(online level: 17302\\t[^"]*)\\n"/.exec(launcherTests)?.[1];
+    expect(readLine?.replace(/\\t/g, "\t")).toBe(onlineLevelLine(TIDE_RUINS));
+  });
+
   test("starts as the launcher's code says it does", () => {
     const launcherCode = readFileSync(
       fileURLToPath(new URL("../../../../src/launcher/online_levels.c", import.meta.url)),

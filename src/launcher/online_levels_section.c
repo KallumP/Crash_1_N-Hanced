@@ -1,6 +1,6 @@
 /*
  * the levels tab's levels shared online: the most downloaded, listed by c1x's
- * tools when the Online levels tab first opens, or those with the search box's name in theirs
+ * tools when the Browse online levels tab first opens, or those with the search box's name in theirs
  * when asked (c1x_tools list-online-levels, in the background), each with a
  * Download button (level_download_section.h)
  */
@@ -17,6 +17,8 @@
 #include "ui.h"
 
 #define AUTHOR_WIDTH 140.0f
+#define DOWNLOADS_WIDTH 90.0f
+#define UPDATED_WIDTH 110.0f
 #define SEARCH_WIDTH 200.0f
 #define COMMAND_MAX (PATH_MAX_LEN + 64)
 #define DOWNLOADING "Downloading..."
@@ -88,7 +90,7 @@ static void DrawDownloadTooltip(download_state state) {
     DrawTooltip("You have this level, and a newer version is online: download and build it. "
       "Changes you've made to it are lost.");
   } else if (state == HAS_LATEST) {
-    DrawTooltip("You have this level already: it's in Your levels.");
+    DrawTooltip("You have this level already: it's in View local levels.");
   }
 }
 
@@ -111,11 +113,22 @@ static void DrawDownloadButton(const char *repo, int index, int can_download) {
   DrawDownloadTooltip(state);
 }
 
+static void DrawUpdatedDay(const char *day) {
+  char text[ONLINE_READABLE_DAY_MAX];
+
+  ReadableDay(day, text, sizeof(text));
+  igTextDisabled("%s", text);
+}
+
 static void DrawOnlineLevelRow(const char *repo, int index, int can_download) {
   BeginLevelListRow();
   igText("%s", found.names[index]);
   igTableNextColumn();
-  igTextDisabled("by %s", found.authors[index]);
+  igTextDisabled("%s", found.authors[index]);
+  igTableNextColumn();
+  igTextDisabled("%d", found.downloads[index]);
+  igTableNextColumn();
+  DrawUpdatedDay(found.updated[index]);
   igTableNextColumn();
   igPushID_Int(index);
   DrawDownloadButton(repo, index, can_download);
@@ -157,11 +170,14 @@ static void DrawOnlineLevelTable(const char *repo) {
 
   if (found.count == 0 && !HasListed()) { return; }
   can_download = !IsListingOrDownloading() && CanBuildLevels(repo);
-  if (!BeginLevelList("online_levels", 3)) { return; }
-  igTableSetupColumn("name", ImGuiTableColumnFlags_WidthStretch, 0, 0);
-  igTableSetupColumn("author", ImGuiTableColumnFlags_WidthFixed, AUTHOR_WIDTH, 0);
-  igTableSetupColumn("download", ImGuiTableColumnFlags_WidthFixed, DownloadButtonWidth(), 0);
+  if (!BeginLevelList("online_levels", 5)) { return; }
+  igTableSetupColumn("Level", ImGuiTableColumnFlags_WidthStretch, 0, 0);
+  igTableSetupColumn("Made by", ImGuiTableColumnFlags_WidthFixed, AUTHOR_WIDTH, 0);
+  igTableSetupColumn("Downloads", ImGuiTableColumnFlags_WidthFixed, DOWNLOADS_WIDTH, 0);
+  igTableSetupColumn("Last updated", ImGuiTableColumnFlags_WidthFixed, UPDATED_WIDTH, 0);
+  igTableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, DownloadButtonWidth(), 0);
   DrawListedLevelsTitle();
+  igTableHeadersRow();
   for (i = 0; i < found.count; i++) { DrawOnlineLevelRow(repo, i, can_download); }
   if (found.count == 0) { DrawNoLevelsFound(); }
   EndLevelList();

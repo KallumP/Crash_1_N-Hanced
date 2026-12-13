@@ -2,6 +2,10 @@
 
 ## 2026-12-13
 
+### Added
+
+- more details about each level in the launcher's online levels list
+
 ### Changed
 
 - online levels hold only a level's own files, up to 200 MB unzipped

@@ -348,7 +348,7 @@ static void DrawLevelTable(const char *repo, int can_build) {
     DrawLevelRow(repo, i, can_build, has_updates);
   }
   if (levels.count == 0) {
-    DrawLevelListNote("No levels yet: download one from Online levels, make one in the "
+    DrawLevelListNote("No levels yet: download one from Browse online levels, make one in the "
       "Level editor, or drop one into the levels folder.");
   }
   EndLevelList();
@@ -479,7 +479,7 @@ static void DrawLevelsTab(const char *name, void (*draw)(const char *repo), cons
 void DrawLevelsSection(const char *repo) {
   CheckUpdatesOnce(repo);
   if (!igBeginTabBar("levels_tabs", 0)) { return; }
-  DrawLevelsTab("Your levels", DrawYourLevels, repo);
-  DrawLevelsTab("Online levels", DrawOnlineLevels, repo);
+  DrawLevelsTab("View local levels", DrawYourLevels, repo);
+  DrawLevelsTab("Browse online levels", DrawOnlineLevels, repo);
   igEndTabBar();
 }

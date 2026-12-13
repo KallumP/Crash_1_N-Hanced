@@ -7,7 +7,6 @@
 # Editor
 - downloading your own level (if the user ids match) should show up in your own level header
 - the level server should refuse a zip at upload that doesn't hold just the level's folder of a level's kinds of files (an edge function doing the upload, with direct storage writes revoked); for now only the launcher's download checks it
-- the launcher's Online levels list shows more about each level, such as how many times it's been downloaded and when it was last updated (the level server needs to send these)
 - a kallump/kallum179 user only way to moderate the supabase, maybe a webpage
 - new map option in the level editor?
 - custom background optionn
@@ -46,7 +45,7 @@
 - one player reaching an end pad ends the level even while the other is dying (now the death wins and both go back to the checkpoint)
 
 # Generic
-- mouse inputs supported (left click for spin)
+- mouse click support (left click for spin)
 - see crash' nose in first person
 - pit and static pillars in boulder levels render badly. Should be able to generate this terain on load when in first person.
 
