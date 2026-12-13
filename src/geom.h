@@ -399,7 +399,7 @@ typedef union {
   };
   struct {
     fvec loc;
-    fdim3 dims;
+    fdim3 dim;
   };
 } frect;
 
@@ -726,6 +726,6 @@ b.p1 = r.loc; Vec2Dim2Add(b.p2,r.loc,r.dim)
 #define BoundToRect(r,b) \
 r.loc = b.p1; VecSubDim(r.dims,b.p2,b.p1)
 #define RectToBound(b,r) \
-b.p1 = r.loc; VecDimAdd(b.p2,r.loc.r.dims)
+b.p1 = r.loc; VecDimAdd(b.p2,r.loc,r.dims)
 
 #endif /* _GEOM_H_ */
