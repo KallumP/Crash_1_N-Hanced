@@ -70,9 +70,11 @@ static const char *FieldAfter(const char *field, size_t length) {
   return field + length + 1;
 }
 
-/* whether the field (length long) is all digits */
-static int IsCount(const char *field, size_t length) {
-  return length > 0 && DigitCount(field) == length;
+/* more could be too big for an int */
+#define DOWNLOADS_DIGITS_MAX 9
+
+static int IsDownloadCount(const char *field, size_t length) {
+  return length > 0 && length <= DOWNLOADS_DIGITS_MAX && DigitCount(field) == length;
 }
 
 /* a level's line, after its prefix, as the next of levels; a line that isn't
@@ -93,7 +95,7 @@ static void ReadLevelLine(const char *line, online_levels *levels) {
   if (!downloads) { return; }
   downloads_length = FieldLength(downloads);
   updated = FieldAfter(downloads, downloads_length);
-  if (!updated || !IsCount(downloads, downloads_length)) { return; }
+  if (!updated || !IsDownloadCount(downloads, downloads_length)) { return; }
   at = levels->count;
   levels->ids[at] = id;
   CopyCutShort(levels->authors[at], ONLINE_LEVEL_TEXT_MAX, author, author_length);
