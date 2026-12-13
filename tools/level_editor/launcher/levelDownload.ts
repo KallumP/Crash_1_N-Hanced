@@ -15,7 +15,7 @@ export interface DownloadCalls {
 
 // what's said before a level's name once it's downloaded, before it's built, for the
 // launcher to tell a level that didn't build from one that didn't download.
-// online_levels.c has the same text, and a test checks the two are the same
+// online_levels.cpp has the same text, and a test checks the two are the same
 export const DOWNLOADED_PREFIX = "downloaded ";
 
 async function downloadedLevel(
