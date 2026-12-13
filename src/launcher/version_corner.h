@@ -1,6 +1,10 @@
 #ifndef _LAUNCHER_VERSION_CORNER_H_
 #define _LAUNCHER_VERSION_CORNER_H_
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* runs the check for a newer release in the background (c1x_tools check-update,
    which asks github); does nothing for a dev build, or without the tools */
 extern void StartReleaseCheck(const char *repo);
@@ -14,5 +18,9 @@ extern void StopNewerRelease(void);
 /* the launcher's version, and a button installing a newer release if the check
    found one */
 extern void DrawVersionCorner(void);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _LAUNCHER_VERSION_CORNER_H_ */
