@@ -277,8 +277,9 @@ CIMGUI_OBJ = $(CIMGUI_PATH)/imgui/backends/imgui_impl_opengl2.o \
 INCLUDE += -I$(CIMGUI_PATH) -I$(CIMGUI_PATH)/imgui
 OBJ = $(CIMGUI_OBJ)
 OBJ += $(SRC:.c=.o)
-# a source's object, whether it's C or C++
+# a source's object, and the list of headers it includes, whether it's C or C++
 objects = $(addsuffix .o,$(basename $(1)))
+dependencies = $(addsuffix .d,$(basename $(1)))
 LAUNCHER_OBJ = $(CIMGUI_OBJ) $(call objects,$(LAUNCHER_SRC))
 
 # C++ sources build with g++, and -iquote rather than -I for src/, so its math.h
@@ -311,7 +312,7 @@ all: $(SRC) $(OUT) $(LAUNCHER_OUT) tools
 clean:
 	rm -r $(OBJ) $(OUT)
 	rm -f $(TEST_OUT) $(LAUNCHER_OUT) $(call objects,$(LAUNCHER_SRC)) $(SRC:.c=.d) \
-		$(addsuffix .d,$(basename $(LAUNCHER_SRC)))
+		$(call dependencies,$(LAUNCHER_SRC))
 ifeq ($(OS),Windows_NT)
 	rm -rf $(dir $(OUT))
 endif
@@ -338,7 +339,7 @@ $(CIMGUI_OBJ):
 %.o: %.cpp
 	$(CXX) $(CXX_INCLUDE) -MMD -MP -c $< -o $@ $(CXXFLAGS)
 
--include $(wildcard $(SRC:.c=.d) $(addsuffix .d,$(basename $(LAUNCHER_SRC))))
+-include $(wildcard $(SRC:.c=.d) $(call dependencies,$(LAUNCHER_SRC) $(TEST_OBJ)))
 
 # the launcher's version, for a release (see doc/releasing.md). C1X_VERSION comes
 # from the environment, which make reads as its own variables: release.bat sets
