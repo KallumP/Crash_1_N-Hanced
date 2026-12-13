@@ -12,6 +12,26 @@ Some names appear in both `src/` and `src/pc/`. They aren't copies: the `src/` f
 
 `src/` and `src/pc/` were split this way so the shared code could build for both the PS1 and the PC, with `src/psx/` holding the PS1 side. The PS1 build has been removed (see [PS1 build](psx-build.md)), so the split is now between the original game and what Crash 1 N-Hanced adds. For a new feature, put its code in `src/pc/` and keep its changes to the original game's files to a call or a check, so they stay close to the original.
 
+## Moving a file to C++
+The launcher is moving to C++ a file at a time; a file stays C until its turn. To move one:
+
+1. `git mv` its `.c` to a `.cpp`, and rename it in the Makefile's `LAUNCHER_SRC`, and `TEST_SRC` if the tests build it. The Makefile builds a `.cpp` with g++ and links it with the C.
+2. Wrap its header, and each C header it calls into, in `extern "C"`, so the C and C++ files link to each other. The block opens after the header's includes and closes before its include guard's `#endif`:
+    ```
+    #ifdef __cplusplus
+    extern "C" {
+    #endif
+    ...
+    #ifdef __cplusplus
+    }
+    #endif
+    ```
+3. Fix what g++ won't take, such as a field with its type's name (`process *process`), a `void *` used as another pointer without a cast, or designated initialisers out of order.
+
+A file can't move while it includes the game's headers (`common.h`, `geom.h`, `gool.h` and the headers they include): they use `-fplan9-extensions`, which C++ has nothing like. Include only the header with what's needed instead, as `levels.h` takes `SETTINGS_BOOT_LEVEL_MAX` from `pc/boot_level.h` rather than all of `pc/settings.h`.
+
+g++ finds `src/`'s headers with `-iquote`, so `#include "pc/boot_level.h"` works but `src/math.h` isn't taken for the system's `<math.h>`.
+
 ## Formatting
 - 2 space tab size
 - no newlines before open brackets
