@@ -16,6 +16,7 @@ Change the controls in the [launcher](launcher.md#controls)'s Controls tab. The 
 - start - <kbd>J</kbd>
 - select - <kbd>F</kbd>
 - toggle fullscreen - <kbd>Alt</kbd>+<kbd>Enter</kbd> (it doesn't press start) or <kbd>F11</kbd>
+- replay speed, while a replay plays - <kbd>1</kbd> to <kbd>9</kbd> for that many times normal speed, <kbd>0</kbd> for as fast as possible (the number pad's keys too)
 
 ## Game controllers
 

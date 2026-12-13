@@ -70,6 +70,7 @@ SRC =	src/ns.c \
 	src/pc/slash.c \
 	src/pc/screen_fit.c \
 	src/pc/fullscreen.c \
+	src/pc/replay_speed.cpp \
 	src/pc/boxhud_game.c \
 	src/pc/enhancedtitle_game.c \
 	src/pc/custommenu_game.c \
@@ -89,7 +90,7 @@ SRC =	src/ns.c \
 	src/ext/gui.c
 
 # test sources (run with utest.h), plus the game sources they test
-TEST_SRC = $(wildcard tests/*.c) \
+TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/gfx/sheet.c \
 	src/pc/slst_wide.c \
 	src/pc/shadow_outline.c \
@@ -139,6 +140,7 @@ TEST_SRC = $(wildcard tests/*.c) \
 	src/pc/slash.c \
 	src/pc/screen_fit.c \
 	src/pc/fullscreen.c \
+	src/pc/replay_speed.cpp \
 	src/pc/sound/audio.c \
 	src/pc/sound/mix.c \
 	src/pc/sound/stream.c \
@@ -338,6 +340,10 @@ $(CIMGUI_OBJ):
 
 %.o: %.cpp
 	$(CXX) $(CXX_INCLUDE) -MMD -MP -c $< -o $@ $(CXXFLAGS)
+
+# an object built before its source moved to C++ has a .d naming the old .c;
+# with nothing to make that from, make would stop instead of building the .cpp
+$(addsuffix .c,$(basename $(filter %.cpp,$(SRC) $(LAUNCHER_SRC) $(TEST_SRC)))):
 
 -include $(wildcard $(call dependencies,$(SRC) $(LAUNCHER_SRC) $(TEST_OBJ)))
 
