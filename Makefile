@@ -71,6 +71,7 @@ SRC =	src/ns.c \
 	src/pc/screen_fit.c \
 	src/pc/fullscreen.c \
 	src/pc/replay_speed.cpp \
+	src/pc/easymode.cpp \
 	src/pc/boxhud_game.c \
 	src/pc/enhancedtitle_game.c \
 	src/pc/custommenu_game.c \
@@ -141,6 +142,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/screen_fit.c \
 	src/pc/fullscreen.c \
 	src/pc/replay_speed.cpp \
+	src/pc/easymode.cpp \
 	src/pc/sound/audio.c \
 	src/pc/sound/mix.c \
 	src/pc/sound/stream.c \
