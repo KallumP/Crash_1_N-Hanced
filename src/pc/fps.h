@@ -3,6 +3,10 @@
 
 #include "common.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* frames drawn a second (pc), counted a second at a time */
 typedef struct {
   uint32_t start_ms; /* when the second being counted started */
@@ -15,5 +19,9 @@ extern void FpsCountFrame(fps_counter *c, uint32_t now_ms);
 extern uint32_t FpsGet(fps_counter *c);
 extern void FpsCountShownFrame(uint32_t now_ms);
 extern uint32_t FpsShown();
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _PC_FPS_H_ */

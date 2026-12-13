@@ -7,6 +7,7 @@
 #include "cimgui_impl.h"
 #endif
 
+#include "pc/init.h"
 #include "ns.h"
 #include "pc/audiosong.h"
 #include "../math.h"

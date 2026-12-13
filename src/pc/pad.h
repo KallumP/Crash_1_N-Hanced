@@ -5,6 +5,10 @@
 #include "common.h"
 #include "../pad.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define PAD_SELECT      0x100
 #define PAD_L3          0x200
 #define PAD_R3          0x400
@@ -32,6 +36,10 @@ uint32_t PadKeysHeld(int player_idx);
 uint32_t PadGamepadHeld(int gamepad_idx);
 int PadLoadBindings(const char *path);
 void PadResetBindings();
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _PC_PAD_H_ */
 

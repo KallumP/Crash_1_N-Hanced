@@ -6,6 +6,10 @@
 #include "common.h"
 #include "pad.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define REPLAY_DIR   "recorded_inputs" /* next to the executable; one file per run, named by start time */
 #define REPLAY_MAGIC 0x33434552 /* "REC3" */
 
@@ -61,5 +65,9 @@ extern void ReplaySetLook(replay_look look);
 extern int ReplayLook(replay_look *look);
 extern int ReplayIsPlaying();
 extern void ReplayStop();
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _PC_REPLAY_H_ */

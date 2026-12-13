@@ -16,7 +16,7 @@ SRC =	src/ns.c \
 	src/pbak.c \
 	src/title.c \
 	src/main.c \
-	src/pc/init.c \
+	src/pc/init.cpp \
 	src/pc/math.c \
 	src/pc/pad.c \
 	src/pc/controls.c \

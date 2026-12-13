@@ -3,6 +3,10 @@
 
 #include "common.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* eid */
 #define EID_NONE 0x6396347F
 #define EID_NULL EID_NONE
@@ -286,4 +290,8 @@ extern void NSInit(ns_struct *nss, uint32_t lid);
 extern int NSKill(ns_struct *nss);
 extern void NSKillPage(ns_struct *nss, int idx);
 extern uint8_t *NSFileReadRange(char *filename, int start, int end, size_t *size);
+#ifdef __cplusplus
+}
+#endif
+
 #endif /* _NS_H_ */

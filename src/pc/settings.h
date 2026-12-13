@@ -7,6 +7,10 @@
 #include "standin_model.h"
 #include "boot_level.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define SETTINGS_LOADING_SCREEN_MAX_MS 60000
 #define SETTINGS_REPLAY_SPEED_MAX      16
 #define SETTINGS_FRAME_RATE_MIN        30 /* the game's own frame rate: nothing drawn between game frames */
@@ -64,5 +68,9 @@ extern void SettingsReset(pc_settings *s);
 extern int SettingsParseLine(const char *line, pc_settings *s);
 extern int SettingsLoad(const char *path);
 extern int SettingsLoadRecorded(const char *path);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _PC_SETTINGS_H_ */
