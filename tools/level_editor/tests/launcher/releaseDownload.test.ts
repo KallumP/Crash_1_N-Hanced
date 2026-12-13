@@ -101,7 +101,7 @@ describe("downloading a release", () => {
 describe("what the launcher reads", () => {
   test("starts as the launcher's code says it does", () => {
     const codeUrl = new URL(
-      "../../../../src/launcher/release_download.c",
+      "../../../../src/launcher/release_download.cpp",
       import.meta.url,
     );
     const launcherCode = readFileSync(fileURLToPath(codeUrl), "utf8");
