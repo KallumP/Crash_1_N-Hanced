@@ -1,6 +1,6 @@
 /*
  * the levels tab's levels shared online: the most downloaded, listed by c1x's
- * tools when the Online levels tab first opens, or those with the search box's name in theirs
+ * tools when the Browse online levels tab first opens, or those with the search box's name in theirs
  * when asked (c1x_tools list-online-levels, in the background), each with a
  * Download button (level_download_section.h)
  */
@@ -90,7 +90,7 @@ static void DrawDownloadTooltip(download_state state) {
     DrawTooltip("You have this level, and a newer version is online: download and build it. "
       "Changes you've made to it are lost.");
   } else if (state == HAS_LATEST) {
-    DrawTooltip("You have this level already: it's in Your levels.");
+    DrawTooltip("You have this level already: it's in View local levels.");
   }
 }
 
