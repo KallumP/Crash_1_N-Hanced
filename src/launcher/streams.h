@@ -3,6 +3,10 @@
 
 #include <stddef.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define STREAM_FILE_COUNT 88 /* an .nsd and an .nsf for each of the game's 44 levels */
 #define STREAM_FILE_NAME_MAX 16
 
@@ -19,5 +23,9 @@ extern void ListMissingStreamFiles(const char *repo, stream_files *missing);
    from (the level build stops without it: buildLevel.ts). baseLevel.ts names the
    same level, and one of the tools' tests checks the two are the same */
 extern int IsBaseLevelThere(const char *repo);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _LAUNCHER_STREAMS_H_ */
