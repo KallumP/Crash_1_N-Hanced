@@ -79,13 +79,13 @@
 
 /* misc */
 #ifdef __cplusplus
+#include <utility>
 /* the unary + gives the type C's ?: would, not a reference to a parameter */
 template <typename A, typename B>
 inline auto min(A a, B b) -> decltype(+(a < b ? a : b)) { return a < b ? a : b; }
 template <typename A, typename B>
 inline auto max(A a, B b) -> decltype(+(a > b ? a : b)) { return a > b ? a : b; }
-template <typename T>
-inline void swap(T &a, T &b) { T tmp = a; a = b; b = tmp; }
+using std::swap;
 #else
 #define min(a,b) ((a)<(b)?(a):(b))
 #define max(a,b) ((a)>(b)?(a):(b))
