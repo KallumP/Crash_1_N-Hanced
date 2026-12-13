@@ -27,6 +27,7 @@ The launcher is moving to C++ a file at a time; a file stays C until its turn. T
     #endif
     ```
 3. Fix what g++ won't take, such as a field with its type's name (`process *process`), a `void *` used as another pointer without a cast, or designated initialisers out of order.
+4. Take the `extern "C"` block off a header once every file that includes it is C++: its own source, the files that call it, and its test in `tests/`. A header one of the game's C files includes, such as a `src/pc/` file the launcher builds, keeps it while the game is C.
 
 A file can't move while it includes the game's headers (`common.h`, `geom.h`, `gool.h` and the headers they include): they use `-fplan9-extensions`, which C++ has nothing like. Include only the header with what's needed instead, as `levels.h` takes `SETTINGS_BOOT_LEVEL_MAX` from `pc/boot_level.h` rather than all of `pc/settings.h`.
 
