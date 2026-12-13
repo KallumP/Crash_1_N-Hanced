@@ -5,7 +5,7 @@
 ### Added
 
 - more details about each level in the launcher's online levels list
-- while a replay plays, the number keys set its speed: 1 to 9 for that many times normal speed, 0 for as fast as possible
+- while a replay plays, the number keys set its speed: 1 to 9 for that many times normal speed, 0 for as fast as possible. Its label shows the speed
 
 ### Changed
 

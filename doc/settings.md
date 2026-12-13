@@ -56,7 +56,7 @@ The custom level that **CUSTOM LEVEL** on the title screen starts (under **LOAD 
 | Setting | Starts | What it does |
 |---|---|---|
 | **Replay inputs** | off | Play back the newest recording (see below) instead of recording this run. |
-| **Replay speed** | 1 | How fast a replay plays: this many times normal speed (up to 16), or 0 for as fast as possible. While it plays, <kbd>1</kbd> to <kbd>9</kbd> change it to that many times normal speed and <kbd>0</kbd> to as fast as possible, without changing the setting. |
+| **Replay speed** | 1 | How fast a replay plays: this many times normal speed (up to 16), or 0 for as fast as possible. While it plays, <kbd>1</kbd> to <kbd>9</kbd> change it to that many times normal speed and <kbd>0</kbd> to as fast as possible, without changing the setting. The **REPLAYING INPUTS** label in the corner shows the speed, such as `4x`, or `max`. |
 
 ## Memory card
 
