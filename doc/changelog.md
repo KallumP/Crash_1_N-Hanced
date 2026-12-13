@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-13
+
+### Changed
+
+- the level editor won't share a level that's more than 200 MB once unzipped, as players couldn't download it
+
 ## 2026-12-12
 
 ### Added
