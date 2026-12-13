@@ -15,7 +15,12 @@ uint32_t EasyModeDeathsRead(int easy, uint32_t reader_eid, uint32_t deaths) {
 void EasyModeSeeEntity(easy_mode_boxes *boxes, uint32_t lid, uint32_t id, uint32_t type,
   uint32_t subtype) {
   if (lid >= EASY_MODE_LID_COUNT || id >= EASY_MODE_SPAWN_COUNT) { return; }
-  boxes->kind[lid][id] = type == EASY_MODE_BOX_TYPE ? EASY_MODE_BOX : EASY_MODE_NOT_A_BOX;
+  if (type != EASY_MODE_BOX_TYPE)
+    boxes->kind[lid][id] = EASY_MODE_NOT_A_BOX;
+  else if (subtype == EASY_MODE_CHECKPOINT_SUBTYPE)
+    boxes->kind[lid][id] = EASY_MODE_CHECKPOINT;
+  else
+    boxes->kind[lid][id] = EASY_MODE_BOX;
 }
 
 void EasyModeKeepBoxes(int easy, const easy_mode_boxes *boxes, uint32_t lid,
@@ -38,6 +43,13 @@ void EasyModeForgetCounts(easy_mode_counts *counts, uint32_t lid) {
   counts->lid = lid;
 }
 
+/* the game also gives the hit bit to a box whose pickup it remembers from an earlier visit */
+static int WasCounted(uint8_t kind, uint32_t saved_spawn) {
+  if (kind == EASY_MODE_NOT_A_BOX) { return 0; }
+  if (saved_spawn & EASY_MODE_BROKEN_BIT) { return 1; }
+  return kind == EASY_MODE_CHECKPOINT && (saved_spawn & EASY_MODE_HIT_BIT);
+}
+
 void EasyModeCountFrom(easy_mode_counts *counts, const easy_mode_boxes *boxes, uint32_t lid,
   const uint32_t *saved_spawns, int count) {
   int id;
@@ -45,7 +57,7 @@ void EasyModeCountFrom(easy_mode_counts *counts, const easy_mode_boxes *boxes, u
   EasyModeForgetCounts(counts, lid);
   if (lid >= EASY_MODE_LID_COUNT) { return; }
   for (id=0;id<count && id<EASY_MODE_SPAWN_COUNT;id++)
-    counts->counted[id] = boxes->kind[lid][id] && (saved_spawns[id] & (EASY_MODE_BROKEN_BIT | EASY_MODE_HIT_BIT));
+    counts->counted[id] = WasCounted(boxes->kind[lid][id], saved_spawns[id]);
 }
 
 int EasyModeCounts(int easy, easy_mode_counts *counts, const easy_mode_boxes *boxes, uint32_t lid,
