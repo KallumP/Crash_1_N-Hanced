@@ -28,3 +28,7 @@ replay_key ReplayKeyPress(int replaying, SDL_Scancode key, int repeat, uint32_t 
   *speed = key_speed;
   return REPLAY_KEY_SETS_SPEED;
 }
+
+void ReplaySpeedText(uint32_t speed, char *text, size_t size) {
+  text[0] = 0;
+}

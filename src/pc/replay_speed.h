@@ -1,6 +1,7 @@
 #ifndef _PC_REPLAY_SPEED_H_
 #define _PC_REPLAY_SPEED_H_
 
+#include <stddef.h>
 #include <stdint.h>
 #include <SDL2/SDL.h>
 
@@ -20,6 +21,9 @@ typedef enum {
 } replay_key;
 
 extern replay_key ReplayKeyPress(int replaying, SDL_Scancode key, int repeat, uint32_t *speed);
+
+/* a replay's speed as its label shows it, like 4x, or max for as fast as possible */
+extern void ReplaySpeedText(uint32_t speed, char *text, size_t size);
 
 #ifdef __cplusplus
 }

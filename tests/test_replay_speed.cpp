@@ -93,3 +93,24 @@ UTEST(replay_speed, while_a_replay_plays_a_letter_key_is_the_games) {
 
   ASSERT_EQ(REPLAY_KEY_FOR_GAME, ReplayKeyPress(1, SDL_SCANCODE_W, 0, &speed));
 }
+
+UTEST(replay_speed, a_speed_reads_as_how_many_times_normal) {
+  char text[16];
+
+  ReplaySpeedText(4, text, sizeof(text));
+  ASSERT_STREQ("4x", text);
+}
+
+UTEST(replay_speed, the_largest_setting_reads_in_full) {
+  char text[16];
+
+  ReplaySpeedText(16, text, sizeof(text));
+  ASSERT_STREQ("16x", text);
+}
+
+UTEST(replay_speed, as_fast_as_possible_reads_as_max) {
+  char text[16];
+
+  ReplaySpeedText(0, text, sizeof(text));
+  ASSERT_STREQ("max", text);
+}
