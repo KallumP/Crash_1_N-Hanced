@@ -341,6 +341,10 @@ $(CIMGUI_OBJ):
 %.o: %.cpp
 	$(CXX) $(CXX_INCLUDE) -MMD -MP -c $< -o $@ $(CXXFLAGS)
 
+# an object built before its source moved to C++ has a .d naming the old .c;
+# with nothing to make that from, make would stop instead of building the .cpp
+$(addsuffix .c,$(basename $(filter %.cpp,$(SRC) $(LAUNCHER_SRC) $(TEST_SRC)))):
+
 -include $(wildcard $(call dependencies,$(SRC) $(LAUNCHER_SRC) $(TEST_OBJ)))
 
 # the launcher's version, for a release (see doc/releasing.md). C1X_VERSION comes
