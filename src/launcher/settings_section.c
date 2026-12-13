@@ -560,7 +560,8 @@ static void DrawReplayFields(void) {
   DrawOnOff("Replay inputs", &settings.replay_inputs,
     "Play back the newest recording in build/recorded_inputs/, with the settings it was recorded with");
   DrawNumberRow("Replay speed", &settings.replay_speed, 1, SETTINGS_REPLAY_SPEED_MAX,
-    settings.replay_inputs, "How many times normal speed replays play at, or 0 for as fast as possible.");
+    settings.replay_inputs, "How many times normal speed replays play at, or 0 for as fast as possible. "
+    "1 to 9, or 0, changes it while a replay plays.");
 }
 
 static void DrawFields(const char *repo) {
