@@ -39,7 +39,7 @@ The game's headers read the same from C++ as from C:
 - A new embedded struct gets the same, and the struct it goes in pins its layout with `LAYOUT_SIZE` and `LAYOUT_AT`.
 - C can name an embedded struct by its type, as `bound->bound` for a `gool_bound`'s; C++ can't, so a C++ file uses the fields themselves.
 - `min`, `max` and `swap` are functions in C++, macros in C.
-- No field has its type's name, which C++ rejects: `entry_ptr`, `page_ptr`, `nsd_ptr`, `dims`, `bounds`.
+- No field has its type's name, which C++ rejects: `entry_ptr`, `page_ptr`, `nsd_ptr`, `dims`, `world_bound`.
 
 What still blocks a file is in a game header it includes:
 - `src/math.h` defines `sin`, `cos`, `atan2` and `sqrt` as macros, which break `<cmath>`.

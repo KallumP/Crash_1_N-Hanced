@@ -426,7 +426,7 @@ int GfxCalcObjectMatrices(svtx_frame *frame, tgeo_header *t_header,
         /* weird code in original impl would set col to &frame->col
            for either branch of a check of a4 */
         col=(vec*)&frame->col_x;
-        SwProjectBound(&obj->bounds, col, &vectors->trans, &cam_trans_prev, &extents);
+        SwProjectBound(&obj->world_bound, col, &vectors->trans, &cam_trans_prev, &extents);
         //if (extents.p1.x < -256 && extents.p2.x < -256) { return 0; }
         //if (extents.p1.x >  256 && extents.p2.x >  256) { return 0; }
         //if (extents.p1.y < -108 && extents.p2.y < -108) { return 0; }
