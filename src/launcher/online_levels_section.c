@@ -17,8 +17,8 @@
 #include "ui.h"
 
 #define AUTHOR_WIDTH 140.0f
-#define DOWNLOADS_WIDTH 110.0f
-#define UPDATED_WIDTH 130.0f
+#define DOWNLOADS_WIDTH 90.0f
+#define UPDATED_WIDTH 110.0f
 #define SEARCH_WIDTH 200.0f
 #define COMMAND_MAX (PATH_MAX_LEN + 64)
 #define DOWNLOADING "Downloading..."
@@ -113,19 +113,15 @@ static void DrawDownloadButton(const char *repo, int index, int can_download) {
   DrawDownloadTooltip(state);
 }
 
-static void DrawDownloadCount(int downloads) {
-  igTextDisabled("%d download%s", downloads, downloads == 1 ? "" : "s");
-}
-
 static void DrawOnlineLevelRow(const char *repo, int index, int can_download) {
   BeginLevelListRow();
   igText("%s", found.names[index]);
   igTableNextColumn();
-  igTextDisabled("by %s", found.authors[index]);
+  igTextDisabled("%s", found.authors[index]);
   igTableNextColumn();
-  DrawDownloadCount(found.downloads[index]);
+  igTextDisabled("%d", found.downloads[index]);
   igTableNextColumn();
-  igTextDisabled("updated %s", found.updated[index]);
+  igTextDisabled("%s", found.updated[index]);
   igTableNextColumn();
   igPushID_Int(index);
   DrawDownloadButton(repo, index, can_download);
@@ -168,12 +164,13 @@ static void DrawOnlineLevelTable(const char *repo) {
   if (found.count == 0 && !HasListed()) { return; }
   can_download = !IsListingOrDownloading() && CanBuildLevels(repo);
   if (!BeginLevelList("online_levels", 5)) { return; }
-  igTableSetupColumn("name", ImGuiTableColumnFlags_WidthStretch, 0, 0);
-  igTableSetupColumn("author", ImGuiTableColumnFlags_WidthFixed, AUTHOR_WIDTH, 0);
-  igTableSetupColumn("downloads", ImGuiTableColumnFlags_WidthFixed, DOWNLOADS_WIDTH, 0);
-  igTableSetupColumn("updated", ImGuiTableColumnFlags_WidthFixed, UPDATED_WIDTH, 0);
-  igTableSetupColumn("download", ImGuiTableColumnFlags_WidthFixed, DownloadButtonWidth(), 0);
+  igTableSetupColumn("Level", ImGuiTableColumnFlags_WidthStretch, 0, 0);
+  igTableSetupColumn("Made by", ImGuiTableColumnFlags_WidthFixed, AUTHOR_WIDTH, 0);
+  igTableSetupColumn("Downloads", ImGuiTableColumnFlags_WidthFixed, DOWNLOADS_WIDTH, 0);
+  igTableSetupColumn("Last updated", ImGuiTableColumnFlags_WidthFixed, UPDATED_WIDTH, 0);
+  igTableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, DownloadButtonWidth(), 0);
   DrawListedLevelsTitle();
+  igTableHeadersRow();
   for (i = 0; i < found.count; i++) { DrawOnlineLevelRow(repo, i, can_download); }
   if (found.count == 0) { DrawNoLevelsFound(); }
   EndLevelList();
