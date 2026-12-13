@@ -1,6 +1,7 @@
 /*
  * easy mode: a death doesn't cost the box gem
  */
+#include <string.h>
 #include "easymode.h"
 
 easy_mode_boxes easy_boxes;
@@ -28,17 +29,29 @@ void EasyModeKeepBoxes(int easy, const easy_mode_boxes *boxes, uint32_t lid,
 }
 
 int EasyModeRespawnBoxes(int easy, int boxes, int saved_boxes) {
-  return boxes;
+  return easy ? saved_boxes : boxes;
 }
 
 void EasyModeForgetCounts(easy_mode_counts *counts, uint32_t lid) {
+  memset(counts->counted, 0, sizeof(counts->counted));
+  counts->lid = lid;
 }
 
 void EasyModeCountFrom(easy_mode_counts *counts, const easy_mode_boxes *boxes, uint32_t lid,
   const uint32_t *saved_spawns, int count) {
+  int id;
+
+  EasyModeForgetCounts(counts, lid);
+  if (lid >= EASY_MODE_LID_COUNT) { return; }
+  for (id=0;id<count && id<EASY_MODE_SPAWN_COUNT;id++)
+    counts->counted[id] = boxes->is_box[lid][id] && (saved_spawns[id] & (EASY_MODE_BROKEN_BIT | EASY_MODE_HIT_BIT));
 }
 
 int EasyModeCounts(int easy, easy_mode_counts *counts, const easy_mode_boxes *boxes, uint32_t lid,
   uint32_t id) {
+  if (!easy || lid != counts->lid || lid >= EASY_MODE_LID_COUNT || id >= EASY_MODE_SPAWN_COUNT) { return 1; }
+  if (!boxes->is_box[lid][id]) { return 1; }
+  if (counts->counted[id]) { return 0; }
+  counts->counted[id] = 1;
   return 1;
 }
