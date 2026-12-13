@@ -464,7 +464,7 @@ static int StopAtZone(gool_object *obj, vec *next_trans) {
   neighbor = CoopZoneAt(obj, next_trans);
   if (ISERRORCODE(neighbor)) { /* obj is not within the current zone or any of its neighbors? */
     rect = (zone_rect*)obj->zone->items[1];
-    if (next_trans->y + obj->world_bound.p1.y < (rect->y << 8)) { /* below the top of the zone? */
+    if (next_trans->y + obj->collision_box.p1.y < (rect->y << 8)) { /* below the top of the zone? */
       if (ns.ldat->lid == LID_RIPPERROO) { /* ripper roo? */
         arg = 0;
         GoolSendEvent(0, obj, GOOL_EVENT_DROWN, 1, &arg);
@@ -475,7 +475,7 @@ static int StopAtZone(gool_object *obj, vec *next_trans) {
         GoolSendEvent(0, obj, GOOL_EVENT_FALL_KILL, 1, &arg); /* fall into a hole and die */
       }
       else { /* zone is solid at bottom */
-        next_trans->y = (rect->y << 8) - obj->world_bound.p1.y; /* readjust to bottom of zone */
+        next_trans->y = (rect->y << 8) - obj->collision_box.p1.y; /* readjust to bottom of zone */
         obj->floor_impact_velocity = obj->velocity.y; /* record y velocity of impact */
         obj->velocity.y = 0; /* stop falling */
         obj->status_a |= GOOL_FLAG_GROUNDLAND; /* set flag for 'stopped by floor' */
@@ -649,7 +649,7 @@ static void PlotObjWalls(vec *next_trans, gool_object *obj, zone_query *query, i
   if (!object_bound_count) { return; }
   header = (zone_header*)cur_zone->items[0];
   zone_has_walls = !(header->flags & 0x100000);
-  GoolCalcBound(&obj->world_bound, next_trans, &obj_bound);
+  GoolCalcBound(&obj->collision_box, next_trans, &obj_bound);
   test_bound.p1.x = obj_bound.p1.x - (100<<8);
   test_bound.p1.y = obj_bound.p1.y;
   test_bound.p1.z = obj_bound.p1.z - (100<<8);
