@@ -45,8 +45,14 @@ UTEST(replay_speed, the_number_pads_0_key_is_as_fast_as_possible) {
 UTEST(replay_speed, a_letter_key_isnt_a_speed) {
   uint32_t speed;
 
-  speed = 3;
   ASSERT_FALSE(ReplaySpeedKey(SDL_SCANCODE_W, &speed));
+}
+
+UTEST(replay_speed, a_key_that_isnt_a_speed_leaves_the_speed_as_it_was) {
+  uint32_t speed;
+
+  speed = 3;
+  ReplaySpeedKey(SDL_SCANCODE_W, &speed);
   ASSERT_EQ(3u, speed);
 }
 
