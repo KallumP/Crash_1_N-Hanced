@@ -22,7 +22,7 @@ SRC =	src/ns.c \
 	src/pc/controls.c \
 	src/pc/gamepad.c \
 	src/pc/config.c \
-	src/pc/settings.c \
+	src/pc/settings.cpp \
 	src/pc/speed.c \
 	src/pc/loading.c \
 	src/pc/time.c \
@@ -108,7 +108,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/controls.c \
 	src/pc/gamepad.c \
 	src/pc/config.c \
-	src/pc/settings.c \
+	src/pc/settings.cpp \
 	src/pc/speed.c \
 	src/pc/loading.c \
 	src/pc/time.c \
@@ -214,7 +214,7 @@ LAUNCHER_SRC = src/launcher/main.c \
 	src/launcher/level_updates.c \
 	src/launcher/tool_output.c \
 	src/launcher/version_corner.c \
-	src/pc/settings.c \
+	src/pc/settings.cpp \
 	src/pc/outfit.c \
 	src/pc/standin.c \
 	src/pc/standin_model.c \
