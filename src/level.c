@@ -53,6 +53,8 @@ extern uint32_t screen_proj;
 #include "pc/follow.h"
 #include "pc/rebound.h"
 #include "pc/coop.h"
+#include "pc/easymode.h"
+#include "pc/settings.h"
 #include "pc/levelahead.h"
 extern sw_transform_struct params;
 
@@ -539,6 +541,8 @@ void LevelRestart(level_state *state) {
   idx = header->paths_idx + state->path_idx;
   path = (zone_path*)zone->items[idx];
   LevelUpdate(zone, path, state->progress, first_spawn==0);
+  if (!first_spawn)
+    EasyModeKeepFills(game_settings.easy_mode, spawns, state->spawns, GOOL_SPAWN_COUNT);
   NSClose(&zone_eid, 1);
   if (!crash) {
     GoolObjectCreate(&handles[6], 0, 0, 0, 0, 1);
@@ -573,6 +577,8 @@ void LevelRestart(level_state *state) {
     if (checkpoint_id != -1)
       box_count -= 0x100;
   }
+  else
+    box_count = EasyModeRespawnBoxes(game_settings.easy_mode, box_count, state->_box_count);
 }
 
 //----- (80026A40) --------------------------------------------------------

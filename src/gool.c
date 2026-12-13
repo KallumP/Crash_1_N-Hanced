@@ -25,6 +25,7 @@
 #include "pc/jumpgrace.h"
 #include "pc/settings.h"
 #include "pc/coop.h"
+#include "pc/easymode.h"
 #include "pc/mapfollow.h"
 #include "pc/titlepair.h"
 #include "pc/card_game.h" /* CardControl, the memory card as save files */
@@ -2320,6 +2321,8 @@ static int GoolGlobalIndex(void *global) {
 static uint32_t GoolReadGlobal(gool_object *obj, int idx) {
   if (idx == GoolGlobalIndex(&doctor))
     return (uint32_t)CoopPlayersOwn(obj, doctor);
+  if (idx == GoolGlobalIndex(&death_count))
+    return EasyModeDeathsRead(game_settings.easy_mode, obj->global ? obj->global->eid : 0, death_count);
   return ((uint32_t*)&globals)[idx];
 }
 
