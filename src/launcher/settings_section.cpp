@@ -260,7 +260,7 @@ static void DrawGameAdjustmentFields(void) {
   DrawOnOff("Spin display", &settings.spin_display,
     "Show how many spins Crash has left in the top right corner.");
   DrawOnOff("Easy mode", &settings.easy_mode,
-    "Dying doesn't cost the box gem: the boxes broken and switches hit before the last checkpoint stay that way.");
+    "Dying doesn't cost the box gem: the boxes Crash broke stay broken, and the switches he hit stay hit.");
   DrawNumberRow("Loading screen time (ms)", &settings.loading_screen_min_ms,
     100, SETTINGS_LOADING_SCREEN_MAX_MS, !settings.skip_loading_screen,
     "Minimum loading screen time: keep the loading screen up for at least this long. 0 shows it only while loading.");
