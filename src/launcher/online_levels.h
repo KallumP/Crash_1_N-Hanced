@@ -7,6 +7,10 @@
  */
 #include <stddef.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define ONLINE_LEVELS_MAX 100
 /* how many most downloaded levels the tools list without a search. levelServer.ts has
    the same number, and one of its tests checks the two are the same */
@@ -70,5 +74,9 @@ extern int IsDownloadOutputWorthShowing(const char *output, int has_game_files);
 /* the day a level was last updated (YYYY-MM-DD) as players read it, like
    5th Dec, 2025, into text (size long); a day it can't read is left as it is */
 extern void ReadableDay(const char *day, char *text, size_t size);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _LAUNCHER_ONLINE_LEVELS_H_ */

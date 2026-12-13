@@ -8,6 +8,10 @@
  */
 #include <stddef.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #ifdef _WIN32
 #define TOOLS_FILE_NAME "c1x_tools.exe"
 #else
@@ -28,5 +32,9 @@ extern int IsAsciiAlnum(int c);
    fits in max with its terminating 0, and is_character allows each of its
    characters (an empty text can) */
 extern int IsToolsArgument(const char *text, size_t max, int (*is_character)(int));
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _LAUNCHER_TOOLS_H_ */
