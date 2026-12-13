@@ -131,6 +131,13 @@ UTEST(launcher_online_levels, a_line_without_a_number_for_downloads_isnt_a_level
   ASSERT_EQ(0, levels.count);
 }
 
+UTEST(launcher_online_levels, a_line_with_more_downloads_than_fit_isnt_a_level) {
+  online_levels levels;
+
+  FindOnlineLevels("online level: 1\ta\tOne\t9999999999\t2026-12-09\n", &levels);
+  ASSERT_EQ(0, levels.count);
+}
+
 UTEST(launcher_online_levels, a_line_without_a_number_for_an_id_isnt_a_level) {
   online_levels levels;
 
