@@ -500,10 +500,6 @@ static int IsEasyMode() {
   return game_settings.easy_mode && !pbak_state;
 }
 
-/* a checkpoint saves (flag 0) before its box counts itself; a save after it (flag 1) has it counted */
-static int SavedAfterCheckpoint(level_state *state) {
-  return state->flag && checkpoint_id != -1;
-}
 
 //----- (80026650) --------------------------------------------------------
 void LevelRestart(level_state *state) {
@@ -590,7 +586,7 @@ void LevelRestart(level_state *state) {
       box_count -= 0x100;
   }
   else
-    box_count = EasyModeRespawnBoxes(IsEasyMode(), box_count, state->_box_count, SavedAfterCheckpoint(state));
+    box_count = EasyModeRespawnBoxes(IsEasyMode(), box_count, state->_box_count);
 }
 
 //----- (80026A40) --------------------------------------------------------

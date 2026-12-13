@@ -4,6 +4,7 @@
 #include "easymode.h"
 
 easy_mode_boxes easy_boxes;
+easy_mode_counts easy_counts;
 
 uint32_t EasyModeDeathsRead(int easy, uint32_t reader_eid, uint32_t deaths) {
   if (easy && reader_eid == EASY_MODE_GEM_EXEC_EID) { return 0; }
@@ -26,8 +27,18 @@ void EasyModeKeepBoxes(int easy, const easy_mode_boxes *boxes, uint32_t lid,
   }
 }
 
-int EasyModeRespawnBoxes(int easy, int boxes, int saved_boxes, int saved_checkpoint) {
-  if (!easy) { return boxes; }
-  if (saved_checkpoint && saved_boxes > 0) { return saved_boxes - 0x100; }
-  return saved_boxes;
+int EasyModeRespawnBoxes(int easy, int boxes, int saved_boxes) {
+  return boxes;
+}
+
+void EasyModeForgetCounts(easy_mode_counts *counts, uint32_t lid) {
+}
+
+void EasyModeCountFrom(easy_mode_counts *counts, const easy_mode_boxes *boxes, uint32_t lid,
+  const uint32_t *saved_spawns, int count) {
+}
+
+int EasyModeCounts(int easy, easy_mode_counts *counts, const easy_mode_boxes *boxes, uint32_t lid,
+  uint32_t id) {
+  return 1;
 }

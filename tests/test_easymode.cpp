@@ -135,17 +135,113 @@ UTEST(easymode, a_level_past_the_count_keeps_no_boxes) {
 }
 
 UTEST(easymode, a_respawn_keeps_the_respawn_points_boxes_in_easy_mode) {
-  ASSERT_EQ(22 << 8, EasyModeRespawnBoxes(1, 0, 22 << 8, 0));
-}
-
-UTEST(easymode, a_respawn_keeps_the_respawn_points_boxes_less_a_checkpoint_it_counted_in_easy_mode) {
-  ASSERT_EQ(22 << 8, EasyModeRespawnBoxes(1, 0, 23 << 8, 1));
-}
-
-UTEST(easymode, a_respawn_point_with_no_boxes_starts_from_none_in_easy_mode) {
-  ASSERT_EQ(0, EasyModeRespawnBoxes(1, 0, 0, 1));
+  ASSERT_EQ(22 << 8, EasyModeRespawnBoxes(1, 0, 22 << 8));
 }
 
 UTEST(easymode, a_respawn_keeps_the_games_boxes_without_easy_mode) {
-  ASSERT_EQ(0, EasyModeRespawnBoxes(0, 0, 22 << 8, 1));
+  ASSERT_EQ(0, EasyModeRespawnBoxes(0, 0, 22 << 8));
+}
+
+static easy_mode_counts counts;
+
+/* counts for LEVEL, none counted */
+static easy_mode_counts *NoCounts() {
+  memset(&counts, 0xff, sizeof(counts));
+  EasyModeForgetCounts(&counts, LEVEL);
+  return &counts;
+}
+
+/* counts for LEVEL from a respawn point that saved spawn id 7 as saved */
+static easy_mode_counts *CountsFromSeven(easy_mode_boxes *boxes, uint32_t saved) {
+  uint32_t saved_spawns[8] = { 0 };
+
+  saved_spawns[7] = saved;
+  EasyModeCountFrom(NoCounts(), boxes, LEVEL, saved_spawns, 8);
+  return &counts;
+}
+
+UTEST(easymode, a_box_counts_the_first_time_in_easy_mode) {
+  ASSERT_EQ(1, EasyModeCounts(1, NoCounts(), BoxSeven(), LEVEL, 7));
+}
+
+UTEST(easymode, a_box_doesnt_count_again_in_easy_mode) {
+  easy_mode_boxes *boxes;
+
+  boxes = BoxSeven();
+  EasyModeCounts(1, NoCounts(), boxes, LEVEL, 7);
+  ASSERT_EQ(0, EasyModeCounts(1, &counts, boxes, LEVEL, 7));
+}
+
+UTEST(easymode, a_box_counts_again_without_easy_mode) {
+  easy_mode_boxes *boxes;
+
+  boxes = BoxSeven();
+  EasyModeCounts(0, NoCounts(), boxes, LEVEL, 7);
+  ASSERT_EQ(1, EasyModeCounts(0, &counts, boxes, LEVEL, 7));
+}
+
+UTEST(easymode, an_object_that_isnt_a_box_counts_every_time_in_easy_mode) {
+  easy_mode_boxes *boxes;
+
+  boxes = NoBoxes();
+  EasyModeCounts(1, NoCounts(), boxes, LEVEL, 7);
+  ASSERT_EQ(1, EasyModeCounts(1, &counts, boxes, LEVEL, 7));
+}
+
+UTEST(easymode, a_box_of_another_level_than_the_counts_counts_every_time) {
+  easy_mode_boxes *boxes;
+
+  boxes = NoBoxes();
+  EasyModeSeeEntity(boxes, LEVEL + 1, 7, EASY_MODE_BOX_TYPE);
+  EasyModeCounts(1, NoCounts(), boxes, LEVEL + 1, 7);
+  ASSERT_EQ(1, EasyModeCounts(1, &counts, boxes, LEVEL + 1, 7));
+}
+
+UTEST(easymode, a_spawn_id_past_the_count_counts_every_time) {
+  easy_mode_boxes *boxes;
+
+  boxes = BoxSeven();
+  EasyModeCounts(1, NoCounts(), boxes, LEVEL, EASY_MODE_SPAWN_COUNT);
+  ASSERT_EQ(1, EasyModeCounts(1, &counts, boxes, LEVEL, EASY_MODE_SPAWN_COUNT));
+}
+
+UTEST(easymode, a_new_level_forgets_the_boxes_counted) {
+  easy_mode_boxes *boxes;
+
+  boxes = BoxSeven();
+  EasyModeCounts(1, NoCounts(), boxes, LEVEL, 7);
+  EasyModeForgetCounts(&counts, LEVEL);
+  ASSERT_EQ(1, EasyModeCounts(1, &counts, boxes, LEVEL, 7));
+}
+
+UTEST(easymode, a_box_broken_at_the_respawn_point_doesnt_count_again_in_easy_mode) {
+  easy_mode_boxes *boxes;
+
+  boxes = BoxSeven();
+  ASSERT_EQ(0, EasyModeCounts(1, CountsFromSeven(boxes, EASY_MODE_BROKEN_BIT), boxes, LEVEL, 7));
+}
+
+UTEST(easymode, a_checkpoint_hit_at_the_respawn_point_doesnt_count_again_in_easy_mode) {
+  easy_mode_boxes *boxes;
+
+  boxes = BoxSeven();
+  ASSERT_EQ(0, EasyModeCounts(1, CountsFromSeven(boxes, EASY_MODE_HIT_BIT), boxes, LEVEL, 7));
+}
+
+UTEST(easymode, a_box_whole_at_the_respawn_point_counts_again_in_easy_mode) {
+  easy_mode_boxes *boxes;
+
+  boxes = BoxSeven();
+  EasyModeCounts(1, NoCounts(), boxes, LEVEL, 7);
+  ASSERT_EQ(1, EasyModeCounts(1, CountsFromSeven(boxes, EASY_MODE_FILL_BIT), boxes, LEVEL, 7));
+}
+
+UTEST(easymode, the_respawn_point_notes_no_spawns_past_its_count) {
+  easy_mode_boxes *boxes;
+  uint32_t saved_spawns[8] = { 0 };
+
+  boxes = BoxSeven();
+  saved_spawns[7] = EASY_MODE_BROKEN_BIT;
+  EasyModeCountFrom(NoCounts(), boxes, LEVEL, saved_spawns, 7);
+  ASSERT_EQ(1, EasyModeCounts(1, &counts, boxes, LEVEL, 7));
 }
