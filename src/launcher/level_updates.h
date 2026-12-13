@@ -8,6 +8,10 @@
 #include <stddef.h>
 #include "levels.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct {
   int count;
   char names[CUSTOM_LEVELS_MAX][SETTINGS_BOOT_LEVEL_MAX+1]; /* each level's folder */
@@ -30,5 +34,9 @@ extern void ReadUpdateCheck(const char *output, int exit_code, level_updates *up
 
 /* the online id of the level called name if it has an update, or 0 */
 extern int UpdatableLevelId(const level_updates *updates, const char *name);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _LAUNCHER_LEVEL_UPDATES_H_ */

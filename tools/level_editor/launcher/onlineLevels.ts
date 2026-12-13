@@ -5,7 +5,7 @@ import { isProblem, type Answer } from "../scripts/answer";
 import { listOnlineLevels, type OnlineLevel } from "../scripts/levelServer";
 
 // what's said before each level's line, which the launcher looks for.
-// online_levels.c has the same text, and a test checks the two are the same
+// online_levels.cpp has the same text, and a test checks the two are the same
 export const ONLINE_LEVEL_PREFIX = "online level: ";
 
 // text with its tabs and line ends made spaces, so it fits between a line's tabs

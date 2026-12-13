@@ -95,7 +95,7 @@ describe("what the launcher reads", () => {
 
   test("starts as the launcher's code says it does", () => {
     const launcherCode = readFileSync(
-      fileURLToPath(new URL("../../../../src/launcher/online_levels.c", import.meta.url)),
+      fileURLToPath(new URL("../../../../src/launcher/online_levels.cpp", import.meta.url)),
       "utf8",
     );
     expect(/#define ONLINE_LEVEL "(.*)"/.exec(launcherCode)?.[1]).toBe(

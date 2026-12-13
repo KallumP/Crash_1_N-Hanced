@@ -170,7 +170,7 @@ describe("a level that can't be downloaded", () => {
 describe("the line saying a level downloaded", () => {
   test("starts as the launcher's code looks for", () => {
     const launcherCode = readFileSync(
-      fileURLToPath(new URL("../../../../src/launcher/online_levels.c", import.meta.url)),
+      fileURLToPath(new URL("../../../../src/launcher/online_levels.cpp", import.meta.url)),
       "utf8",
     );
     expect(launcherCode).toContain(`#define DOWNLOADED "${DOWNLOADED_PREFIX}"`);

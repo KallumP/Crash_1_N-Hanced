@@ -9,6 +9,7 @@
 #include <unistd.h>
 #include <sys/stat.h>
 #include "levels.h"
+#include "pc/settings.h"
 #include "help.h"
 #include "paths.h"
 #include "text_file.h"

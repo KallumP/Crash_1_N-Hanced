@@ -3,9 +3,13 @@
 
 #include "process.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* a command run in the background, keeping its output and exit code once it's finished */
 typedef struct {
-  process *process; /* while it runs */
+  process *running_process; /* while it runs */
   char output[PROCESS_OUTPUT_MAX];
   int exit_code;
 } background_command;
@@ -25,5 +29,9 @@ extern int DidBackgroundCommandFail(const background_command *c);
    problem if it can't, and clearing problem if it can; whether it started */
 extern int StartToolsCommand(background_command *run, const char *folder, int has_command,
   const char *command, char *problem, size_t size);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _LAUNCHER_COMMAND_H_ */

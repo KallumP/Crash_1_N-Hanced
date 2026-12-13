@@ -1,8 +1,12 @@
 #ifndef _LAUNCHER_LEVELS_H_
 #define _LAUNCHER_LEVELS_H_
 
-#include "pc/settings.h"
+#include "pc/boot_level.h"
 #include "level_title.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 #define CUSTOM_LEVELS_MAX 128
 
@@ -63,5 +67,9 @@ extern void LevelSourcesFolderUrl(const char *repo, char *url, size_t size);
 
 /* the level's title, saying if it isn't built, as the launcher lists it */
 extern void CustomLevelLabel(const custom_levels *levels, int index, char *label, size_t size);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _LAUNCHER_LEVELS_H_ */

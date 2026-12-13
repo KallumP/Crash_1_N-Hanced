@@ -7,6 +7,10 @@
  */
 #include <stddef.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* how many digits text starts with */
 extern size_t DigitCount(const char *text);
 
@@ -32,5 +36,9 @@ extern void CopyCutShort(char *to, size_t size, const char *text, size_t length)
 /* the first length characters of text into to (size long), or "" if they don't
    all fit; whether they did */
 extern int CopyWhole(char *to, size_t size, const char *text, size_t length);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _LAUNCHER_TOOL_OUTPUT_H_ */

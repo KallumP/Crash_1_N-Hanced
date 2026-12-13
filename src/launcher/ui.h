@@ -3,6 +3,10 @@
 
 #include "command.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* text saying why something can't be done */
 #define PROBLEM_COLOUR ((ImVec4){1.0f, 0.45f, 0.4f, 1.0f})
 #define BUTTON_WIDTH 120.0f
@@ -42,5 +46,9 @@ typedef struct {
 /* draws field with what's typed in text (size long); whether its button was
    clicked, or Enter pressed in the box */
 extern int DrawTypedField(const typed_field *field, char *text, size_t size);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _LAUNCHER_UI_H_ */
