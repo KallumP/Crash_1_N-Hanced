@@ -113,6 +113,13 @@ static void DrawDownloadButton(const char *repo, int index, int can_download) {
   DrawDownloadTooltip(state);
 }
 
+static void DrawUpdatedDay(const char *day) {
+  char text[ONLINE_READABLE_DAY_MAX];
+
+  ReadableDay(day, text, sizeof(text));
+  igTextDisabled("%s", text);
+}
+
 static void DrawOnlineLevelRow(const char *repo, int index, int can_download) {
   BeginLevelListRow();
   igText("%s", found.names[index]);
@@ -121,7 +128,7 @@ static void DrawOnlineLevelRow(const char *repo, int index, int can_download) {
   igTableNextColumn();
   igTextDisabled("%d", found.downloads[index]);
   igTableNextColumn();
-  igTextDisabled("%s", found.updated[index]);
+  DrawUpdatedDay(found.updated[index]);
   igTableNextColumn();
   igPushID_Int(index);
   DrawDownloadButton(repo, index, can_download);
