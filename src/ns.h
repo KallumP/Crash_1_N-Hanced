@@ -142,7 +142,7 @@ typedef struct _nsd {
 
 /* page struct */
 typedef struct _page_struct {
-  page *page;
+  page *page_ptr;
   short state;
   int16_t type;
   short idx;

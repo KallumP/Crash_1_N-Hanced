@@ -205,7 +205,7 @@ static tpage *TexturePage(entry_ref *tpag) {
   idx = TexturePageIdx((entry_ref*)&eid);
   if (idx == -1) { return 0; }
   //if (idx < cache.global_count) { return cache.global_tpages[idx]; }
-  return (tpage*)texture_pages[idx].page;
+  return (tpage*)texture_pages[idx].page_ptr;
 }
 
 /**

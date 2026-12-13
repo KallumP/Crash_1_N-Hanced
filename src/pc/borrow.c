@@ -93,7 +93,7 @@ int BorrowTextureSlot(page_struct *slots, int count, tpage *tp, nsd_pte *pte) {
   pte->eid = tp->eid;
   slots[idx].state = BORROW_TEXTURE_SLOT_STATE;
   slots[idx].eid = tp->eid;
-  slots[idx].page = (page*)tp;
+  slots[idx].page_ptr = (page*)tp;
   slots[idx].pte = pte;
   return idx;
 }

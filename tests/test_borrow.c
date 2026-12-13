@@ -225,7 +225,7 @@ UTEST(borrow, a_borrowed_texture_page_takes_a_free_slot) {
   Slots(2);
   ASSERT_EQ(2, BorrowTextureSlot(slots, SLOTS, will_page, &borrowed_pte));
   ASSERT_EQ(NSStringToEID("WillT"), slots[2].eid);
-  ASSERT_EQ((void*)will_page, (void*)slots[2].page);
+  ASSERT_EQ((void*)will_page, (void*)slots[2].page_ptr);
 }
 
 UTEST(borrow, a_borrowed_texture_page_takes_the_lowest_free_slot) {

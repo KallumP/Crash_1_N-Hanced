@@ -314,7 +314,7 @@ static void NSPageUpdateEntries(int idx) {
   ps = &ns.physical_pages[idx];
   if (ps == ns.cur_ps)
     ns.cur_ps = 0;
-  page = ps->page;
+  page = ps->page_ptr;
   ps->state = 30;
   type = page->type;
   if (type == 0) {
@@ -349,7 +349,7 @@ static void NSPageUpdateEntries(int idx) {
       tps->pgid = ps->pgid;
       tps->eid = tpg->eid;
       tps->pte = pte;
-      tps->page = page;
+      tps->page_ptr = page;
       pte->entry_ptr = (struct _entry*)page;
     }
     ps->state = 1; /* free the original page */
@@ -446,10 +446,10 @@ static page_struct* NSPageTranslate(page_struct *ps) {
   int state, type;
 
   state = ps->state;
-  type = ps->page->type;
+  type = ps->page_ptr->type;
   if (state == 3) {
     ps->state = 4;
-    NSPageTranslateOffsets(ps->page);
+    NSPageTranslateOffsets(ps->page_ptr);
     return 0;
   }
   return ps;
@@ -527,7 +527,7 @@ page_struct* NSEntryPageStruct(entry *entry) {
     return 0; /* ??????? */
   addr_entry = (uint8_t*)entry;
   for (i=0;i<ns.physical_page_count;i++) {
-    addr_page = (uint8_t*)&ns.physical_pages[i].page;
+    addr_page = (uint8_t*)&ns.physical_pages[i].page_ptr;
     if (addr_entry > addr_page && addr_entry < addr_page + 0x10000)
       return &ns.physical_pages[i];
   }
@@ -541,7 +541,7 @@ page* NSEntryPage(entry *entry) {
 
   ps = NSEntryPageStruct(entry);
   if (ps)
-    return ps->page;
+    return ps->page_ptr;
   return 0;
 }
 
@@ -927,7 +927,7 @@ void NSInit(ns_struct *nss, uint32_t lid) {
   for (i=0;i<nss->physical_page_count;i++, ps++) {
     ps->type = 1;
     ps->idx = i;
-    ps->page = &pagemem[i];
+    ps->page_ptr = &pagemem[i];
     ps->pgid = (i << 1) | 1;
     ps->ref_count = 0;
     ps->page_count = 1;

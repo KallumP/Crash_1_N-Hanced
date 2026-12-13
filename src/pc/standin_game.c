@@ -75,7 +75,7 @@ static int HoldsPageOf(page_struct *slot, stand_in *s) {
   int i;
 
   for (i=0;i<s->page_count;i++) {
-    if (slot->page == (page*)s->pages[i]) { return 1; }
+    if (slot->page_ptr == (page*)s->pages[i]) { return 1; }
   }
   return 0;
 }
