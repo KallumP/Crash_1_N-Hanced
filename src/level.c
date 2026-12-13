@@ -493,6 +493,25 @@ void LevelSaveState(gool_object *obj, level_state *state, int flag) {
     state->spawns[i] = spawns[i];
 }
 
+_Static_assert(EASY_MODE_SPAWN_COUNT == GOOL_SPAWN_COUNT, "easy mode notes each spawn id");
+static uint32_t spawns_at_death[GOOL_SPAWN_COUNT];
+static int boxes_at_death;
+
+/* easy mode, but not in a demo, which plays as it was recorded */
+static int IsEasyMode() {
+  return game_settings.easy_mode && !pbak_state;
+}
+
+/* the boxes broken and filled in as crash dies, before the respawn clears them */
+static void NoteDeath() {
+  memcpy(spawns_at_death, spawns, sizeof(spawns_at_death));
+  boxes_at_death = box_count;
+}
+
+static int CheckpointSpawnId() {
+  return checkpoint_id == -1 ? EASY_MODE_NO_CHECKPOINT : checkpoint_id >> 8;
+}
+
 //----- (80026650) --------------------------------------------------------
 void LevelRestart(level_state *state) {
   zone_header *header, *n_header;
@@ -508,6 +527,7 @@ void LevelRestart(level_state *state) {
     first_spawn = 1;
     return;
   }
+  NoteDeath();
   GoolSendToColliders(0, GOOL_EVENT_RESPAWN, 0, 0, 0);
   LevelAheadEndObjects();
   if (cur_zone) {
@@ -542,7 +562,8 @@ void LevelRestart(level_state *state) {
   path = (zone_path*)zone->items[idx];
   LevelUpdate(zone, path, state->progress, first_spawn==0);
   if (!first_spawn)
-    EasyModeKeepFills(game_settings.easy_mode, spawns, state->spawns, GOOL_SPAWN_COUNT);
+    EasyModeKeepBoxes(IsEasyMode(), &easy_boxes, ns.ldat->lid, CheckpointSpawnId(),
+      spawns, spawns_at_death, GOOL_SPAWN_COUNT);
   NSClose(&zone_eid, 1);
   if (!crash) {
     GoolObjectCreate(&handles[6], 0, 0, 0, 0, 1);
@@ -578,7 +599,7 @@ void LevelRestart(level_state *state) {
       box_count -= 0x100;
   }
   else
-    box_count = EasyModeRespawnBoxes(game_settings.easy_mode, box_count, state->_box_count);
+    box_count = EasyModeRespawnBoxes(IsEasyMode(), box_count, boxes_at_death, checkpoint_id != -1);
 }
 
 //----- (80026A40) --------------------------------------------------------
