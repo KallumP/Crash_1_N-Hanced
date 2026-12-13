@@ -16,7 +16,7 @@ SRC =	src/ns.c \
 	src/pbak.c \
 	src/title.c \
 	src/main.c \
-	src/pc/init.c \
+	src/pc/init.cpp \
 	src/pc/math.c \
 	src/pc/pad.c \
 	src/pc/controls.c \
@@ -87,7 +87,7 @@ SRC =	src/ns.c \
 	src/pc/sound/stream.c \
 	src/pc/sound/audio.c \
 	src/pc/sound/mix.c \
-	src/ext/gui.c
+	src/ext/gui.cpp
 
 # test sources (run with utest.h), plus the game sources they test
 TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
@@ -187,7 +187,7 @@ LAUNCHER_SRC = src/launcher/main.c \
 	src/launcher/text_file.c \
 	src/launcher/controls_file.c \
 	src/launcher/controls_section.c \
-	src/launcher/settings_section.c \
+	src/launcher/settings_section.cpp \
 	src/launcher/levels.c \
 	src/launcher/level_title.c \
 	src/launcher/streams.c \

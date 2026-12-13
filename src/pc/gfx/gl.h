@@ -5,6 +5,10 @@
 #include "geom.h"
 #include "pcgfx.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct {
   uint8_t keys[512];
   vec2 mouse;
@@ -32,7 +36,7 @@ typedef struct {
   vec2 draw_clip;
 } gl_context;
 
-extern int GLInit();
+extern int GLInit(gl_callbacks *callbacks);
 extern int GLKill();
 extern int GLSetupPrims();
 extern void GLResetPrims(gl_context *gc);
@@ -48,5 +52,9 @@ extern void GLSetTweenDraw(void (*draw)(int32_t alpha));
 extern int GLCreateTexture(dim2 dim, uint8_t *buf);
 extern int GLCreatePictureTexture(dim2 dim, uint8_t *buf);
 extern void GLDrawPicture(int texid, rect2 *at);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _GL_H_ */

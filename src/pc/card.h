@@ -12,6 +12,10 @@
  */
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define CARD_BLOCK_SIZE 128 /* the ps1 reads and writes a card 128 bytes at a time */
 
 /* what a save keeps of the game: one block, as the ps1 game laid it out. the game's own
@@ -132,5 +136,9 @@ extern void CardShowSlotNames(const card *c, char *texts, int screen_up);
 extern void CardReset(card *c, const char *dir, int new_device);
 extern void CardStep(card *c, const card_game *game);
 extern int CardRequest(card *c, int op, int slot_idx);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _PC_CARD_H_ */

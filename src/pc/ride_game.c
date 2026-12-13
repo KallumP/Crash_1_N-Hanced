@@ -83,7 +83,7 @@ static entry *SpinModel() {
   entry *model;
 
   if (!Borrowed()->spin_model) { return 0; }
-  if (spin_model.model && spin_model.level == ns.nsd) { return spin_model.model; }
+  if (spin_model.model && spin_model.level == ns.nsd_ptr) { return spin_model.model; }
   free(spin_model.model);
   spin_model.model = 0;
   model = BorrowCopyEntry(borrowed.spin_model);
@@ -91,8 +91,8 @@ static entry *SpinModel() {
   BorrowItemsToPointers(model);
   TgeoOnLoad(model);
   spin_model.model = model;
-  spin_model.level = ns.nsd;
-  spin_model.pte.entry = model;
+  spin_model.level = ns.nsd_ptr;
+  spin_model.pte.entry_ptr = model;
   spin_model.pte.eid = model->eid;
   return model;
 }

@@ -7,9 +7,10 @@
 #include "cimgui_impl.h"
 #endif
 
+#include "pc/init.h"
 #include "ns.h"
 #include "pc/audiosong.h"
-#include "math.h"
+#include "../math.h" /* the game's, not pc/math.h, which "math.h" would find first */
 #include "pad.h"
 #include "pc/gamepad.h"
 #include "pc/gfx/gl.h"

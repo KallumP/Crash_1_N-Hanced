@@ -86,7 +86,7 @@ static void set_probe_table() {
   }
   probe_nsd.page_table_size = 3;
   probe_buckets[0] = probe_table;
-  ns.nsd = &probe_nsd;
+  ns.nsd_ptr = &probe_nsd;
   ns.page_table = probe_table;
   ns.pte_buckets = probe_buckets;
 }
@@ -105,12 +105,12 @@ static void set_lookup_table() {
   int i;
 
   for (i=0;i<4;i++) {
-    lookup_table[i].entry = &lookup_entries[i];
+    lookup_table[i].entry_ptr = &lookup_entries[i];
     lookup_table[i].eid = 0x21 + 2*i;
   }
   probe_nsd.page_table_size = 3;
   probe_buckets[0] = lookup_table;
-  ns.nsd = &probe_nsd;
+  ns.nsd_ptr = &probe_nsd;
   ns.page_table = lookup_table;
   ns.pte_buckets = probe_buckets;
 }

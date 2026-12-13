@@ -3,6 +3,10 @@
 
 #include "common.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* eid */
 #define EID_NONE 0x6396347F
 #define EID_NULL EID_NONE
@@ -103,7 +107,7 @@ typedef struct {
 typedef struct {
   union {
     pgid_t pgid;
-    entry *entry;
+    entry *entry_ptr;
     uint32_t value;
   };
   union {
@@ -142,7 +146,7 @@ typedef struct _nsd {
 
 /* page struct */
 typedef struct _page_struct {
-  page *page;
+  page *page_ptr;
   short state;
   int16_t type;
   short idx;
@@ -176,7 +180,7 @@ typedef struct {
   nsd_pte *page_table;      /* 8005C534 */
   eid_t *ldat_eid;          /* 8005C538 */
   nsd_ldat *ldat;           /* 8005C53C */
-  nsd *nsd;                 /* 8005C540 */
+  nsd *nsd_ptr;             /* 8005C540 */
   uint32_t unk_8005C544;    /* 8005C544 */
   uint32_t nsf_loc;         /* 8005C548 */
   int draw_skip_counter;    /* 8005C54C */
@@ -286,4 +290,8 @@ extern void NSInit(ns_struct *nss, uint32_t lid);
 extern int NSKill(ns_struct *nss);
 extern void NSKillPage(ns_struct *nss, int idx);
 extern uint8_t *NSFileReadRange(char *filename, int start, int end, size_t *size);
+#ifdef __cplusplus
+}
+#endif
+
 #endif /* _NS_H_ */

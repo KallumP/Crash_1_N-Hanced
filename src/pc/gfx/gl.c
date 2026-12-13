@@ -173,7 +173,7 @@ static void GLStartTextures() {
   GLMakeSheet();
   flat_texid = GLIsSheetRegion(texid) ? texid : -1;
   if (flat_texid == -1) { return; }
-  rect.x = 0; rect.y = 0; rect.dim = texel;
+  rect.x = 0; rect.y = 0; rect.dimension = texel;
   GLUpdateSheetRegion(flat_texid, rect, (uint8_t*)&grey);
 }
 
@@ -369,10 +369,10 @@ void GLDrawImage(dim2 *dim, uint8_t *buf, pnt2 *loc) {
   int i;
 
   rect.x=0;rect.y=0;
-  rect.dim = *dim;
+  rect.dimension = *dim;
   if (image_texid)
     GLDeleteTexture(image_texid);
-  image_texid = GLCreateTexture(rect.dim, buf);
+  image_texid = GLCreateTexture(rect.dimension, buf);
   q.p[0].x =      0; q.p[0].y =      0;
   q.p[1].x = dim->w; q.p[1].y =      0;
   q.p[3].x =      0; q.p[2].y = dim->h;

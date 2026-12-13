@@ -24,10 +24,10 @@ typedef struct { /* describes a 16x16 tile, with a color mode 1 texture */
   uint32_t :18;
 } tileinfo;
 
-typedef struct {
-  uvinfo uvinfos[33*16];
+#define timginfo_FIELDS \
+  uvinfo uvinfos[33*16]; \
   tileinfo tileinfos[33*16];
-} timginfo; /* tiled image info */
+typedef struct { timginfo_FIELDS } timginfo; /* tiled image info */
 
 typedef struct {
   eid_t mdat;
@@ -38,7 +38,7 @@ typedef struct {
   uint32_t x_offs; /* x offset of display */
   uint32_t y_offs; /* y offset of display */
   union {                 /* 7 */
-    timginfo;
+    EMBED(timginfo);
     timginfo info;
   };
   uint16_t clut_ids[480]; /* C68 */
@@ -61,6 +61,9 @@ typedef struct {
   int state;              /* D74 */
   int next_state;         /* D75 */
 } title_struct;
+LAYOUT_SIZE(title_struct, 13780);
+LAYOUT_AT(title_struct, uvinfos, 28);
+LAYOUT_AT(title_struct, tileinfos, 6364);
 
 extern int TitleInit();
 extern int TitleLoadNextState();

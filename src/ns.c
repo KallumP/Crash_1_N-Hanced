@@ -273,7 +273,7 @@ int NSCountEntries(ns_struct *nss, int type) {
   nsd_pte *pte;
   int i, count;
 
-  nsd = nss->nsd;
+  nsd = nss->nsd_ptr;
   count = 0;
   for (i=0;i<nsd->page_table_size;i++) {
     pte = &nsd->page_table[i];
@@ -314,7 +314,7 @@ static void NSPageUpdateEntries(int idx) {
   ps = &ns.physical_pages[idx];
   if (ps == ns.cur_ps)
     ns.cur_ps = 0;
-  page = ps->page;
+  page = ps->page_ptr;
   ps->state = 30;
   type = page->type;
   if (type == 0) {
@@ -329,7 +329,7 @@ static void NSPageUpdateEntries(int idx) {
       entry = page->entries[i];
       while ((pte++)->eid != entry->eid);
       --pte;
-      pte->entry = entry;
+      pte->entry_ptr = entry;
       ps->ref_count++;
       type = entry->type;
       if (subsys[type].on_load)
@@ -349,8 +349,8 @@ static void NSPageUpdateEntries(int idx) {
       tps->pgid = ps->pgid;
       tps->eid = tpg->eid;
       tps->pte = pte;
-      tps->page = page;
-      pte->entry = (struct _entry*)page;
+      tps->page_ptr = page;
+      pte->entry_ptr = (struct _entry*)page;
     }
     ps->state = 1; /* free the original page */
     tps = &texture_pages[idx];
@@ -368,7 +368,7 @@ static void NSPageUpdateEntries(int idx) {
         eid = page->type == 4 ? pte->eid : EID_NONE;
         insts[ps->tail->idx%8] = eid;
       }
-      pte->entry = entry;
+      pte->entry_ptr = entry;
       type = entry->type;
       if (subsys[type].on_load)
         (*subsys[type].on_load)(entry);
@@ -379,7 +379,7 @@ static void NSPageUpdateEntries(int idx) {
     return/* ps->tail->page_count*/;
   }
   ps->state = 20;
-  return/* ps->page*/;
+  return/* ps->page_ptr*/;
 }
 
 
@@ -446,10 +446,10 @@ static page_struct* NSPageTranslate(page_struct *ps) {
   int state, type;
 
   state = ps->state;
-  type = ps->page->type;
+  type = ps->page_ptr->type;
   if (state == 3) {
     ps->state = 4;
-    NSPageTranslateOffsets(ps->page);
+    NSPageTranslateOffsets(ps->page_ptr);
     return 0;
   }
   return ps;
@@ -527,7 +527,7 @@ page_struct* NSEntryPageStruct(entry *entry) {
     return 0; /* ??????? */
   addr_entry = (uint8_t*)entry;
   for (i=0;i<ns.physical_page_count;i++) {
-    addr_page = (uint8_t*)&ns.physical_pages[i].page;
+    addr_page = (uint8_t*)&ns.physical_pages[i].page_ptr;
     if (addr_entry > addr_page && addr_entry < addr_page + 0x10000)
       return &ns.physical_pages[i];
   }
@@ -541,7 +541,7 @@ page* NSEntryPage(entry *entry) {
 
   ps = NSEntryPageStruct(entry);
   if (ps)
-    return ps->page;
+    return ps->page_ptr;
   return 0;
 }
 
@@ -558,7 +558,7 @@ page_struct *NSPageStruct(void *en_ref) {
   if (pte->pgid & 1)
     ps = ns.page_map[pte->pgid>>1];
   else {
-    ps = NSEntryPageStruct(pte->entry);
+    ps = NSEntryPageStruct(pte->entry_ptr);
     if (ps == 0)
       return (page_struct*)SUCCESS;
   }
@@ -588,7 +588,7 @@ entry *NSOpen(void *en_ref, int flag, int count) {
       return 0;
   }
   else if (count && !(pte->value & 2)) {
-    entry = pte->entry;
+    entry = pte->entry_ptr;
     ps = NSEntryPageStruct(entry);
     if (ps) {
       pgid = ps->pgid;
@@ -596,7 +596,7 @@ entry *NSOpen(void *en_ref, int flag, int count) {
       NSPageOpen(pgid, flag, count, eid);
     }
   }
-  return pte->entry;
+  return pte->entry_ptr;
 }
 
 //----- (80015458) --------------------------------------------------------
@@ -619,7 +619,7 @@ int NSClose(void *en_ref, int count) {
   else if (pte->value & 2)
     return 0;
   else {
-    ps = NSEntryPageStruct(pte->entry);
+    ps = NSEntryPageStruct(pte->entry_ptr);
     if (!ps || ISERRORCODE(ps)) { return 0; }
     if ((int)ps == SUCCESS) { return 1; }
     pgid = ps->pgid;
@@ -678,7 +678,7 @@ int NSCountAvailablePages2(void *list, int len) {
         count++;
     }
     else {
-      ps = NSEntryPageStruct(pte->entry);
+      ps = NSEntryPageStruct(pte->entry_ptr);
       if (ps && (ps->type == 1 || !ps->ref_count))
         count++;
     }
@@ -707,7 +707,7 @@ nsd_pte *NSProbeSafe(eid_t eid) {
   hash = (eid >> 15) & 0xFF;
   pte = ns.pte_buckets[hash];
   do {
-    if (pte - ns.page_table >= ns.nsd->page_table_size)
+    if (pte - ns.page_table >= ns.nsd_ptr->page_table_size)
       return (nsd_pte*)ERROR_INVALID_REF;
   } while ((pte++)->eid != eid);
   return --pte;
@@ -718,7 +718,7 @@ static inline entry *NSResolve(nsd_pte *pte) {
     NSPagePhysical(pte->pgid, pte->eid);
     if (pte->pgid & 1) { return (entry*)ERROR_INVALID_REF; }
   }
-  return pte->entry;
+  return pte->entry_ptr;
 }
 
 //----- (80015A98) --------------------------------------------------------
@@ -780,7 +780,7 @@ void NSInitTexturePages(ns_struct *nss, uint32_t lid) {
     pte = nss->pte_buckets[hash];
     while (ps->eid != pte->eid) {
       idx = (++pte - nss->page_table);
-      if (idx >= nss->nsd->page_table_size) {
+      if (idx >= nss->nsd_ptr->page_table_size) {
         pte = (nsd_pte*)-10; /* texture not in the page table for this level */
         break;
       }
@@ -805,8 +805,8 @@ static inline void NSInitAudioPages(ns_struct *nss, uint32_t lid) {
   int i, j, count, type;
 
   count=0;
-  for (i=0;i<nss->nsd->page_table_size;i++) {
-    pte = &nss->nsd->page_table[i];
+  for (i=0;i<nss->nsd_ptr->page_table_size;i++) {
+    pte = &nss->nsd_ptr->page_table[i];
     type = NSEIDType(pte);
     if (type == 14) { count++; }
   }
@@ -849,13 +849,13 @@ static inline void NSInitAudioPages(ns_struct *nss, uint32_t lid) {
         entry *entry;
         page_struct *ps;
         ps = ns.page_map[pte->pgid>>1];
-        page = ps->page;
+        page = ps->page_ptr;
         entry = 0;
         for (j=0;j<page->entry_count;j++) {
           entry = page->entries[i];
           if (pte->eid == entry->eid) { break; }
         }
-        pte->entry = entry;
+        pte->entry_ptr = entry;
 #endif*/
       }
       else
@@ -889,7 +889,7 @@ void NSInit(ns_struct *nss, uint32_t lid) {
   nsd_filename = NSGetFilename(0, lid);
   strcpy(filename, nsd_filename);
   nsd = (struct _nsd*)NSFileRead(filename, 0);
-  nss->nsd = nsd;
+  nss->nsd_ptr = nsd;
   /* record pointers to nsd data */
   nss->ldat_eid = &nsd->ldat_eid;
   nss->pte_buckets = nsd->page_table_buckets;
@@ -901,13 +901,13 @@ void NSInit(ns_struct *nss, uint32_t lid) {
   nsd_size = sizeof(nsd) + sizeof(nsd_pte)*nsd->page_table_size + sizeof(nsd_ldat);
   /* convert pte bucket relative offsets to absolute pointers */
   buckets = nss->pte_buckets;
-  offsets = nss->nsd->ptb_offsets;
+  offsets = nss->nsd_ptr->ptb_offsets;
   for (i=0;i<256;i++)
     buckets[i] = &nss->page_table[offsets[i]];
   nsf_filename = NSGetFilename(1, lid);
   strcpy(filename, nsf_filename);
   /* allocate and init the page map */
-  page_count = nss->nsd->page_count;
+  page_count = nss->nsd_ptr->page_count;
   nss->page_map = (page_struct**)malloc(page_count*sizeof(page_struct*));
   for (i=0;i<page_count;i++)
     nss->page_map[i] = (page_struct*)NULL_PAGE; /* null page struct */
@@ -927,7 +927,7 @@ void NSInit(ns_struct *nss, uint32_t lid) {
   for (i=0;i<nss->physical_page_count;i++, ps++) {
     ps->type = 1;
     ps->idx = i;
-    ps->page = &pagemem[i];
+    ps->page_ptr = &pagemem[i];
     ps->pgid = (i << 1) | 1;
     ps->ref_count = 0;
     ps->page_count = 1;
@@ -963,7 +963,7 @@ int NSKill(ns_struct *nss) {
     NSKillPage(nss, i);
   free(nss->pagemem);
   free(nss->page_map);
-  free(nss->nsd);
+  free(nss->nsd_ptr);
   nss->inited = 0;
   return SUCCESS;
 }

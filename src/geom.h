@@ -280,13 +280,13 @@ typedef union {
     float w, h, d;
   };
   float c[3];
-} fdim;
+} fdim3;
 
 /* bound types */
-typedef struct {
-  vec p1;
+#define bound_FIELDS \
+  vec p1; \
   vec p2;
-} bound;
+typedef struct { bound_FIELDS } bound;
 
 typedef struct {
   vec16 p1;
@@ -330,8 +330,8 @@ typedef union {
     uint32_t w, h, d;
   };
   struct {
-    vec loc;
-    dim dim;
+    vec location;
+    dim dimension;
   };
 } rect;
 
@@ -341,8 +341,8 @@ typedef union {
     uint16_t w, h, d;
   };
   struct {
-    vec16 loc;
-    dim16 dim;
+    vec16 location;
+    dim16 dimension;
   };
 } rect16;
 
@@ -352,8 +352,8 @@ typedef union {
     uint8_t w, h, d;
   };
   struct {
-    vec8 loc;
-    dim8 dim;
+    vec8 location;
+    dim8 dimension;
   };
 } rect8;
 
@@ -363,8 +363,8 @@ typedef union {
     uint32_t w, h;
   };
   struct {
-    vec2 loc;
-    dim2 dim;
+    vec2 location;
+    dim2 dimension;
   };
 } rect2;
 
@@ -374,8 +374,8 @@ typedef union {
     uint16_t w, h;
   };
   struct {
-    vec216 loc;
-    dim216 dim;
+    vec216 location;
+    dim216 dimension;
   };
 } rect216;
 
@@ -387,8 +387,8 @@ typedef union {
     uint8_t h;
   };
   struct {
-    vec28 loc;
-    dim28 dim;
+    vec28 location;
+    dim28 dimension;
   };
 } rect28;
 
@@ -398,8 +398,8 @@ typedef union {
     float w, h, d;
   };
   struct {
-    fvec loc;
-    fdim dim;
+    fvec location;
+    fdim3 dimension;
   };
 } frect;
 
@@ -409,8 +409,8 @@ typedef union {
     float w, h;
   };
   struct {
-    fvec2 loc;
-    fdim2 dim;
+    fvec2 location;
+    fdim2 dimension;
   };
 } frect2;
 
@@ -556,50 +556,62 @@ typedef struct { /* idx_x, idx_y, y_half stored twice to ease conversion to tpag
   uint32_t idx_y2:1;
 } tpageinfo;
 
-typedef struct { /* primitive color information; clut_y would be here,  */
-  union {        /* but it is in the texinfo to minimize structure size */
-    struct {
-      uint8_t r, g, b;
-    };
-    rgb8 rgb;
-    int8_t t[3];
-    struct {
-      int8_t t1, t2, t3;
-    };
-  };
-BITFIELDS_04(
-  uint8_t type:1,
-  uint8_t semi_trans:2,
-  uint8_t no_cull:1,
-  uint8_t clut_x:4
+/* primitive color information; clut_y would be here, but it is in the texinfo to minimize structure size */
+#define colinfo_FIELDS \
+  union { \
+    struct { \
+      uint8_t r, g, b; \
+    }; \
+    rgb8 rgb; \
+    int8_t t[3]; \
+    struct { \
+      int8_t t1, t2, t3; \
+    }; \
+  }; \
+BITFIELDS_04( \
+  uint8_t type:1, \
+  uint8_t semi_trans:2, \
+  uint8_t no_cull:1, \
+  uint8_t clut_x:4 \
 )
-} colinfo;
+typedef struct { colinfo_FIELDS } colinfo;
 
-typedef struct { /* texture region information; also clut_y */
- BITFIELDS_07(
-  uint32_t uv_idx:10,
-  uint32_t color_mode:2,
-  uint32_t segment:2,
-  uint32_t offs_x:5,
-  uint32_t clut_y:7,
-  uint32_t :1,
-  uint32_t offs_y:5
+/* texture region information; also clut_y */
+#define rgninfo_FIELDS \
+ BITFIELDS_07( \
+  uint32_t uv_idx:10, \
+  uint32_t color_mode:2, \
+  uint32_t segment:2, \
+  uint32_t offs_x:5, \
+  uint32_t clut_y:7, \
+  uint32_t :1, \
+  uint32_t offs_y:5 \
 )
-} rgninfo;
+typedef struct { rgninfo_FIELDS } rgninfo;
 
 typedef struct {
-  colinfo;
+  EMBED(colinfo);
   uint32_t tpage;
-  rgninfo;
+  EMBED(rgninfo);
 } texinfo;
+LAYOUT_SIZE(texinfo, 12);
+LAYOUT_AT(texinfo, r, 0);
+LAYOUT_AT(texinfo, g, 1);
+LAYOUT_AT(texinfo, b, 2);
+LAYOUT_AT(texinfo, tpage, 4);
 
 typedef struct {
-  colinfo;
+  EMBED(colinfo);
   union {
-    rgninfo;
+    EMBED(rgninfo);
     rgninfo rgninfos[0];
   };
 } texinfo2;
+LAYOUT_SIZE(texinfo2, 8);
+LAYOUT_AT(texinfo2, r, 0);
+LAYOUT_AT(texinfo2, g, 1);
+LAYOUT_AT(texinfo2, b, 2);
+LAYOUT_AT(texinfo2, rgninfos, 4);
 
 /* vector operations */
 
@@ -708,12 +720,12 @@ TOp(2,d,a,b,vec,int32_t,op)
 
 /* bound/rect conversion */
 #define Bound2ToRect2(r,b) \
-r.loc = b.p1; Vec2SubDim(r.dim,b.p2,b.p1)
+r.location = b.p1; Vec2SubDim(r.dimension,b.p2,b.p1)
 #define Rect2ToBound2(b,r) \
-b.p1 = r.loc; Vec2Dim2Add(b.p2,r.loc,r.dim)
+b.p1 = r.location; Vec2Dim2Add(b.p2,r.location,r.dimension)
 #define BoundToRect(r,b) \
-r.loc = b.p1; VecSubDim(r.dim,b.p2,b.p1)
+r.location = b.p1; VecSubDim(r.dimension,b.p2,b.p1)
 #define RectToBound(b,r) \
-b.p1 = r.loc; VecDimAdd(b.p2,r.loc.r.dim)
+b.p1 = r.location; VecDimAdd(b.p2,r.location,r.dimension)
 
 #endif /* _GEOM_H_ */

@@ -5,7 +5,7 @@
 #include "settings.h"
 #include "config.h"
 
-pc_settings game_settings; /* SettingsReset gives it the defaults, at startup (init.c) */
+pc_settings game_settings; /* SettingsReset gives it the defaults, at startup (init.cpp) */
 
 const settings_color settings_colors[SETTINGS_COLOR_COUNT] = {
   { "p1_fur_color",    0, offsetof(crash_outfit, fur) },

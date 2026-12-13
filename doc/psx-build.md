@@ -38,7 +38,7 @@ Crash 1 N-Hanced's data structures use members without a name in two forms:
   } vec;
   ```
 
-- **typedef names used as members** (about 17, in `geom.h`, `gool.h`, `level.h`, `title.h`, `formats/gool.h` and `formats/zdat.h`). For example, `gool_object` in `gool.h` includes `gool_process;` so that `obj->size` reaches `obj->process.size`. This is GCC's Plan 9 extension, which the PC build turns on with `-fplan9-extensions`.
+- **typedef names used as members** (about 19, in `geom.h`, `gool.h`, `level.h`, `title.h`, `formats/zdat.h` and `pc/gfx/pcgfx.h`). For example, `gool_object` in `gool.h` includes `EMBED(gool_process);`, which in C is `gool_process;`, so that `obj->size` reaches `obj->process.size`. This is GCC's Plan 9 extension, which the PC build turns on with `-fplan9-extensions`.
 
 Unnamed members became standard in C11, and the Plan 9 form only exists in GCC 4.6 and later. The 1996 compilers reject both, and almost every source file accesses the game's objects, vectors and entries through them.
 

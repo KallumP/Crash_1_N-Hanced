@@ -225,7 +225,7 @@ UTEST(borrow, a_borrowed_texture_page_takes_a_free_slot) {
   Slots(2);
   ASSERT_EQ(2, BorrowTextureSlot(slots, SLOTS, will_page, &borrowed_pte));
   ASSERT_EQ(NSStringToEID("WillT"), slots[2].eid);
-  ASSERT_EQ((void*)will_page, (void*)slots[2].page);
+  ASSERT_EQ((void*)will_page, (void*)slots[2].page_ptr);
 }
 
 UTEST(borrow, a_borrowed_texture_page_takes_the_lowest_free_slot) {
@@ -253,7 +253,7 @@ UTEST(borrow, a_borrowed_texture_page_is_found_by_its_page_table_entry) {
   Slots(0);
   BorrowTextureSlot(slots, SLOTS, will_page, &borrowed_pte);
   ASSERT_EQ(NSStringToEID("WillT"), borrowed_pte.eid);
-  ASSERT_EQ((void*)will_page, (void*)borrowed_pte.entry);
+  ASSERT_EQ((void*)will_page, (void*)borrowed_pte.entry_ptr);
   ASSERT_EQ((void*)&borrowed_pte, (void*)slots[0].pte);
 }
 

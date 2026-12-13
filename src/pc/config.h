@@ -3,6 +3,10 @@
 
 #include "common.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /*
  * handler for one "name = value" line of a config file.
  * returns 1 if the line was applied, 0 if it was skipped (having reported
@@ -16,5 +20,9 @@ extern int ConfigParseLine(const char *line, char *buf, size_t size,
 extern int ConfigLoad(const char *path, const char *what, const char *expected,
   config_line_t handle, void *data);
 extern int ConfigCopyFile(const char *from, const char *to);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _PC_CONFIG_H_ */

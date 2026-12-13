@@ -3,6 +3,10 @@
 
 #include <SDL2/SDL_gamecontroller.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /*
  * a game controller's controls: SDL's buttons, then the triggers, which SDL
  * reports as axes but play as buttons once pulled far enough
@@ -23,5 +27,9 @@ void GamepadReleaseAll();
 int GamepadIsHeld(int gamepad_idx, int control);
 int GamepadAxis(int gamepad_idx, int axis);
 int GamepadPulledTrigger(int axis, int value);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _PC_GAMEPAD_H_ */

@@ -159,104 +159,104 @@ else               { OBJECT(obj)->children = c; }
 (o)->p2.y = (b)->p2.y + (t)->y; \
 (o)->p2.z = (b)->p2.z + (t)->z
 #define GoolObjectCalcBound(o,b) \
-GoolCalcBound(&(o)->bound, &(o)->trans, (b))
+GoolCalcBound(&(o)->collision_box, &(o)->trans, (b))
 
 /* object structure definitions */
-typedef struct {
-  struct _gool_object *self;
-  struct _gool_object *parent;
-  struct _gool_object *sibling;
-  struct _gool_object *children;
-  struct _gool_object *creator;
-  struct _gool_object *player;
-  struct _gool_object *collider;
+#define gool_links_FIELDS \
+  struct _gool_object *self; \
+  struct _gool_object *parent; \
+  struct _gool_object *sibling; \
+  struct _gool_object *children; \
+  struct _gool_object *creator; \
+  struct _gool_object *player; \
+  struct _gool_object *collider; \
   struct _gool_object *interrupter;
-} gool_links;
+typedef struct { gool_links_FIELDS } gool_links;
 
 typedef struct {
   struct _gool_object *prev;
   struct _gool_object *next;
 } gool_link;
 
-typedef struct {
-  vec trans;
-  ang rot;
-  vec scale;
-  union {
-    vec velocity;
-    vec misc_a;
-    gool_link box_link;
+#define gool_vectors_FIELDS \
+  vec trans; \
+  ang rot; \
+  vec scale; \
+  union { \
+    vec velocity; \
+    vec misc_a; \
+    gool_link box_link; \
+  }; \
+  union { \
+    ang misc_b; \
+    struct { \
+      int32_t ang_velocity_x; \
+      ang2 target_rot; \
+    }; \
+  }; \
+  union { \
+    vec misc_c; \
+    struct { \
+      int32_t mode_flags_a; \
+      int32_t mode_flags_b; \
+      int32_t mode_flags_c; \
+    }; \
   };
-  union {
-    ang misc_b;
-    struct {
-      int32_t ang_velocity_x;
-      ang2 target_rot;
-    };
-  };
-  union {
-    vec misc_c;
-    struct {
-      int32_t mode_flags_a;
-      int32_t mode_flags_b;
-      int32_t mode_flags_c;
-    };
-  };
-} gool_vectors;
+typedef struct { gool_vectors_FIELDS } gool_vectors;
 
-typedef struct {
-  union { gool_links; struct _gool_object *links[8]; };
-  union {
-    gool_vectors;
-    gool_vectors vectors;
-    vec vectors_v[6];
-    ang vectors_a[6];
-  };
-  uint32_t status_a;
-  uint32_t status_b;
-  uint32_t status_c;
-  uint32_t subtype;
-  uint32_t pid_flags;
-  uint32_t *sp;
-  uint32_t *pc;
-  uint32_t *fp;
-  uint32_t *tp;
-  uint32_t *ep;
-  uint32_t *once_p;
-  union {
-    uint32_t misc_flag;
-    struct _gool_object *misc_child;
-    uint32_t misc_node;
-    entry *misc_entry;
-    uint32_t misc_memcard;
-  };
-  uint32_t ack;
-  uint32_t anim_stamp;
-  uint32_t state_stamp;
-  uint32_t anim_counter;
-  gool_anim *anim_seq;
-  uint32_t anim_frame;
-  zone_entity *entity;
-  int32_t path_progress;
-  uint32_t path_length;
-  int32_t floor_y;
-  uint32_t state_flags;
-  int32_t speed;
-  uint32_t invincibility_state;
-  uint32_t invincibility_stamp;
-  uint32_t floor_impact_stamp;
-  int32_t floor_impact_velocity;
-  uint32_t size;
-  uint32_t event;
-  int32_t cam_zoom;
-  int32_t ang_velocity_y;
-  int32_t hotspot_size;
-  uint32_t voice_id;
-  uint32_t _150;
-  int32_t _154;
-  uint32_t node;
+#define gool_process_FIELDS \
+  union { EMBED_NESTED(gool_links); struct _gool_object *links[8]; }; \
+  union { \
+    EMBED_NESTED(gool_vectors); \
+    gool_vectors vectors; \
+    vec vectors_v[6]; \
+    ang vectors_a[6]; \
+  }; \
+  uint32_t status_a; \
+  uint32_t status_b; \
+  uint32_t status_c; \
+  uint32_t subtype; \
+  uint32_t pid_flags; \
+  uint32_t *sp; \
+  uint32_t *pc; \
+  uint32_t *fp; \
+  uint32_t *tp; \
+  uint32_t *ep; \
+  uint32_t *once_p; \
+  union { \
+    uint32_t misc_flag; \
+    struct _gool_object *misc_child; \
+    uint32_t misc_node; \
+    entry *misc_entry; \
+    uint32_t misc_memcard; \
+  }; \
+  uint32_t ack; \
+  uint32_t anim_stamp; \
+  uint32_t state_stamp; \
+  uint32_t anim_counter; \
+  gool_anim *anim_seq; \
+  uint32_t anim_frame; \
+  zone_entity *entity; \
+  int32_t path_progress; \
+  uint32_t path_length; \
+  int32_t floor_y; \
+  uint32_t state_flags; \
+  int32_t speed; \
+  uint32_t invincibility_state; \
+  uint32_t invincibility_stamp; \
+  uint32_t floor_impact_stamp; \
+  int32_t floor_impact_velocity; \
+  uint32_t size; \
+  uint32_t event; \
+  int32_t cam_zoom; \
+  int32_t ang_velocity_y; \
+  int32_t hotspot_size; \
+  uint32_t voice_id; \
+  uint32_t _150; \
+  int32_t _154; \
+  uint32_t node; \
   uint32_t memory[64];
-} gool_process;
+typedef struct { gool_process_FIELDS } gool_process;
 
 typedef struct {
   int type;
@@ -268,22 +268,82 @@ typedef struct {
 
 typedef struct _gool_object {
   gool_handle handle;
-  bound bound;
+  bound collision_box;
   entry *global;
   entry *external;
   entry *zone;
   uint32_t state;
   union {
-    gool_colors;
+    EMBED_UNION(gool_colors);
     gool_colors colors;
     uint16_t colors_i[24];
   };
   union {
-    gool_process;
+    EMBED(gool_process);
     gool_process process;
     uint32_t regs[0x1FC];
   };
 } gool_object;
+LAYOUT_SIZE(gool_object, 2128);
+LAYOUT_AT(gool_object, self, 96);
+LAYOUT_AT(gool_object, parent, 100);
+LAYOUT_AT(gool_object, sibling, 104);
+LAYOUT_AT(gool_object, children, 108);
+LAYOUT_AT(gool_object, creator, 112);
+LAYOUT_AT(gool_object, player, 116);
+LAYOUT_AT(gool_object, collider, 120);
+LAYOUT_AT(gool_object, interrupter, 124);
+LAYOUT_AT(gool_object, trans, 128);
+LAYOUT_AT(gool_object, rot, 140);
+LAYOUT_AT(gool_object, scale, 152);
+LAYOUT_AT(gool_object, velocity, 164);
+LAYOUT_AT(gool_object, misc_b, 176);
+LAYOUT_AT(gool_object, target_rot, 180);
+LAYOUT_AT(gool_object, misc_c, 188);
+LAYOUT_AT(gool_object, mode_flags_b, 192);
+LAYOUT_AT(gool_object, mode_flags_c, 196);
+LAYOUT_AT(gool_object, light_mat, 48);
+LAYOUT_AT(gool_object, color, 66);
+LAYOUT_AT(gool_object, color_mat, 72);
+LAYOUT_AT(gool_object, intensity, 90);
+LAYOUT_AT(gool_object, status_a, 200);
+LAYOUT_AT(gool_object, status_b, 204);
+LAYOUT_AT(gool_object, status_c, 208);
+LAYOUT_AT(gool_object, subtype, 212);
+LAYOUT_AT(gool_object, pid_flags, 216);
+LAYOUT_AT(gool_object, sp, 220);
+LAYOUT_AT(gool_object, pc, 224);
+LAYOUT_AT(gool_object, fp, 228);
+LAYOUT_AT(gool_object, tp, 232);
+LAYOUT_AT(gool_object, ep, 236);
+LAYOUT_AT(gool_object, once_p, 240);
+LAYOUT_AT(gool_object, misc_flag, 244);
+LAYOUT_AT(gool_object, ack, 248);
+LAYOUT_AT(gool_object, anim_stamp, 252);
+LAYOUT_AT(gool_object, state_stamp, 256);
+LAYOUT_AT(gool_object, anim_counter, 260);
+LAYOUT_AT(gool_object, anim_seq, 264);
+LAYOUT_AT(gool_object, anim_frame, 268);
+LAYOUT_AT(gool_object, entity, 272);
+LAYOUT_AT(gool_object, path_progress, 276);
+LAYOUT_AT(gool_object, path_length, 280);
+LAYOUT_AT(gool_object, floor_y, 284);
+LAYOUT_AT(gool_object, state_flags, 288);
+LAYOUT_AT(gool_object, speed, 292);
+LAYOUT_AT(gool_object, invincibility_state, 296);
+LAYOUT_AT(gool_object, invincibility_stamp, 300);
+LAYOUT_AT(gool_object, floor_impact_stamp, 304);
+LAYOUT_AT(gool_object, floor_impact_velocity, 308);
+LAYOUT_AT(gool_object, size, 312);
+LAYOUT_AT(gool_object, event, 316);
+LAYOUT_AT(gool_object, cam_zoom, 320);
+LAYOUT_AT(gool_object, ang_velocity_y, 324);
+LAYOUT_AT(gool_object, hotspot_size, 328);
+LAYOUT_AT(gool_object, voice_id, 332);
+LAYOUT_AT(gool_object, _150, 336);
+LAYOUT_AT(gool_object, _154, 340);
+LAYOUT_AT(gool_object, node, 344);
+LAYOUT_AT(gool_object, memory, 348);
 
 typedef union {
   gool_object *obj;
@@ -311,9 +371,12 @@ typedef struct {
 
 /* misc structure definitions */
 typedef struct {
-  bound;
+  EMBED(bound);
   gool_object *obj;
 } gool_bound;
+LAYOUT_SIZE(gool_bound, 28);
+LAYOUT_AT(gool_bound, p1, 0);
+LAYOUT_AT(gool_bound, p2, 12);
 
 typedef struct {
   int dir;
