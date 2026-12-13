@@ -187,7 +187,7 @@ LAUNCHER_SRC = src/launcher/main.c \
 	src/launcher/text_file.c \
 	src/launcher/controls_file.c \
 	src/launcher/controls_section.c \
-	src/launcher/settings_section.c \
+	src/launcher/settings_section.cpp \
 	src/launcher/levels.c \
 	src/launcher/level_title.c \
 	src/launcher/streams.c \
