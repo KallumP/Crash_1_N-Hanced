@@ -34,15 +34,11 @@ typedef struct {
   uint8_t kind[EASY_MODE_LID_COUNT][EASY_MODE_SPAWN_COUNT];
 } easy_mode_boxes;
 
-extern easy_mode_boxes easy_boxes;
-
 /* the boxes of level lid counted since its respawn point */
 typedef struct {
   uint32_t lid;
   uint8_t counted[EASY_MODE_SPAWN_COUNT];
 } easy_mode_counts;
-
-extern easy_mode_counts easy_counts;
 
 /* the deaths reader sees as it reads death_count: none for the gem's check in easy mode */
 extern uint32_t EasyModeDeathsRead(int easy, uint32_t reader_eid, uint32_t deaths);

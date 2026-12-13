@@ -53,8 +53,7 @@ extern uint32_t screen_proj;
 #include "pc/follow.h"
 #include "pc/rebound.h"
 #include "pc/coop.h"
-#include "pc/easymode.h"
-#include "pc/settings.h"
+#include "pc/easymode_game.h"
 #include "pc/levelahead.h"
 extern sw_transform_struct params;
 
@@ -496,10 +495,6 @@ void LevelSaveState(gool_object *obj, level_state *state, int flag) {
 
 _Static_assert(EASY_MODE_SPAWN_COUNT == GOOL_SPAWN_COUNT, "easy mode notes each spawn id");
 
-/* easy mode, but not in a demo, which plays as it was recorded */
-static int IsEasyMode() {
-  return game_settings.easy_mode && !pbak_state;
-}
 
 
 //----- (80026650) --------------------------------------------------------
@@ -551,7 +546,7 @@ void LevelRestart(level_state *state) {
   path = (zone_path*)zone->items[idx];
   LevelUpdate(zone, path, state->progress, first_spawn==0);
   if (!first_spawn)
-    EasyModeKeepBoxes(IsEasyMode(), &easy_boxes, ns.ldat->lid, spawns, state->spawns, GOOL_SPAWN_COUNT);
+    EasyModeKeepBoxes(EasyModeOn(), &easy_boxes, ns.ldat->lid, spawns, state->spawns, GOOL_SPAWN_COUNT);
   EasyModeCountFrom(&easy_counts, &easy_boxes, ns.ldat->lid, state->spawns, GOOL_SPAWN_COUNT);
   NSClose(&zone_eid, 1);
   if (!crash) {
@@ -584,11 +579,11 @@ void LevelRestart(level_state *state) {
   if (first_spawn) {
     box_count = state->_box_count;
     first_spawn = 0;
-    if (checkpoint_id != -1 && !IsEasyMode()) /* easy mode doesn't count the checkpoint again */
+    if (checkpoint_id != -1 && !EasyModeOn()) /* easy mode doesn't count the checkpoint again */
       box_count -= 0x100;
   }
   else
-    box_count = EasyModeRespawnBoxes(IsEasyMode(), box_count, state->_box_count);
+    box_count = EasyModeRespawnBoxes(EasyModeOn(), box_count, state->_box_count);
 }
 
 //----- (80026A40) --------------------------------------------------------
