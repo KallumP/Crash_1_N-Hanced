@@ -4,10 +4,11 @@
 
 ### Added
 
-- the launcher's **Online levels** list shows how many times each level has been downloaded and the day it was last updated
+- the launcher's **Browse online levels** list shows how many times each level has been downloaded and the day it was last updated
 
 ### Changed
 
+- the **Levels** tab's tabs are **View local levels** and **Browse online levels**
 - online levels hold only a level's own files, up to 200 MB unzipped
 
 ## 2026-12-12
