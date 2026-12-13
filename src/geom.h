@@ -280,7 +280,7 @@ typedef union {
     float w, h, d;
   };
   float c[3];
-} fdim;
+} fdim3;
 
 /* bound types */
 typedef struct {
@@ -399,7 +399,7 @@ typedef union {
   };
   struct {
     fvec loc;
-    fdim dim;
+    fdim3 dim;
   };
 } frect;
 
