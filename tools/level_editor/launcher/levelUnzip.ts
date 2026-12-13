@@ -95,7 +95,8 @@ function removeOtherCopies(root: string, name: string, levelId: number): void {
   }
 }
 
-// a level's zip is at most 50 MB, and its files compress little
+// the most a level may be once unzipped, which an upload checks too: its map is text
+// that zips about 9 times smaller, so the 50 MB zip limit alone would let more through
 export const LEVEL_UNZIPPED_MAX = 200 * 1024 * 1024;
 
 // unzips zip, which must hold only the online level's folder, into level_src/
