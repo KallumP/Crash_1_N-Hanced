@@ -256,7 +256,30 @@ UTEST(launcher_online_levels, a_days_ordinal_ends_as_it_is_said) {
   ExpectReadableDay(utest_result, "2026-07-31", "31st Jul, 2026");
 }
 
-UTEST(launcher_online_levels, a_day_that_isnt_one_is_left_as_it_is) {
+UTEST(launcher_online_levels, a_day_in_month_13_is_left_as_it_is) {
   ExpectReadableDay(utest_result, "2026-13-05", "2026-13-05");
+}
+
+UTEST(launcher_online_levels, a_day_in_month_0_is_left_as_it_is) {
+  ExpectReadableDay(utest_result, "2026-00-05", "2026-00-05");
+}
+
+UTEST(launcher_online_levels, day_0_of_a_month_is_left_as_it_is) {
+  ExpectReadableDay(utest_result, "2026-12-00", "2026-12-00");
+}
+
+UTEST(launcher_online_levels, day_32_of_a_month_is_left_as_it_is) {
+  ExpectReadableDay(utest_result, "2026-12-32", "2026-12-32");
+}
+
+UTEST(launcher_online_levels, a_day_whose_year_isnt_digits_is_left_as_it_is) {
+  ExpectReadableDay(utest_result, "20x6-12-05", "20x6-12-05");
+}
+
+UTEST(launcher_online_levels, a_day_without_dashes_is_left_as_it_is) {
+  ExpectReadableDay(utest_result, "2026/12/05", "2026/12/05");
+}
+
+UTEST(launcher_online_levels, text_that_isnt_a_day_is_left_as_it_is) {
   ExpectReadableDay(utest_result, "soon", "soon");
 }
