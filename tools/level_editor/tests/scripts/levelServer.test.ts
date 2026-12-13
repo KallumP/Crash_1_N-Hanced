@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import {
   addLevel,
   addLevelVersion,
@@ -228,6 +228,30 @@ const ONLINE_LEVEL = {
   zipUrl: `${SUPABASE.url}/storage/v1/object/public/levels/user-1/my_level/3.zip`,
 };
 const LISTED = "online_levels?select=id,name,author,owner,folder,version,downloads,updated_at";
+
+// the player's time zone, for the days levels were last updated
+let playersZone: string | undefined;
+beforeEach(() => {
+  playersZone = process.env.TZ;
+  process.env.TZ = "UTC";
+});
+afterEach(() => {
+  process.env.TZ = playersZone;
+});
+
+describe("an online level's last updated day", () => {
+  test("is the next day for a player ahead of the server's clock", async () => {
+    process.env.TZ = "Australia/Sydney";
+    const { fetchUrl } = answering([{ ...LEVEL_ROW, updated_at: "2026-12-09T23:30:00+00:00" }]);
+    expect(await fetchOnlineLevel(7, fetchUrl)).toMatchObject({ updated: "2026-12-10" });
+  });
+
+  test("is the day before for a player behind the server's clock", async () => {
+    process.env.TZ = "America/New_York";
+    const { fetchUrl } = answering([{ ...LEVEL_ROW, updated_at: "2026-12-10T02:00:00+00:00" }]);
+    expect(await fetchOnlineLevel(7, fetchUrl)).toMatchObject({ updated: "2026-12-09" });
+  });
+});
 
 describe("listing the online levels", () => {
   test("without a name, asks for the most downloaded, not signed in", async () => {
