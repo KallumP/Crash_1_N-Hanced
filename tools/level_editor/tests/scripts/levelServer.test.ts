@@ -214,6 +214,8 @@ const LEVEL_ROW = {
   owner: "user-1",
   folder: "my_level",
   version: 3,
+  downloads: 42,
+  updated_at: "2026-12-09T18:30:00.123456+00:00",
 };
 const ONLINE_LEVEL = {
   id: 7,
@@ -221,9 +223,11 @@ const ONLINE_LEVEL = {
   author: "crash",
   folder: "my_level",
   version: 3,
+  downloads: 42,
+  updated: "2026-12-09",
   zipUrl: `${SUPABASE.url}/storage/v1/object/public/levels/user-1/my_level/3.zip`,
 };
-const LISTED = "online_levels?select=id,name,author,owner,folder,version";
+const LISTED = "online_levels?select=id,name,author,owner,folder,version,downloads,updated_at";
 
 describe("listing the online levels", () => {
   test("without a name, asks for the most downloaded, not signed in", async () => {
@@ -249,7 +253,7 @@ describe("listing the online levels", () => {
     ));
   });
 
-  test("is each level, with its newest version's zip", async () => {
+  test("is each level, with its downloads, the day it was last updated and its newest version's zip", async () => {
     const { fetchUrl } = answering([LEVEL_ROW]);
     expect(await listOnlineLevels("", fetchUrl)).toEqual([ONLINE_LEVEL]);
   });
