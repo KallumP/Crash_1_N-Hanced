@@ -581,9 +581,9 @@ static inline int TestPointInRect(rect *r, vec *v) {
   return (v->x >= r->loc.x << 8
        && v->y >= r->loc.y << 8
        && v->z >= r->loc.z << 8
-       && v->x <= (r->loc.x + (int32_t)r->dim.w) << 8
-       && v->y <= (r->loc.y + (int32_t)r->dim.h) << 8
-       && v->z <= (r->loc.z + (int32_t)r->dim.d) << 8);
+       && v->x <= (r->loc.x + (int32_t)r->dims.w) << 8
+       && v->y <= (r->loc.y + (int32_t)r->dims.h) << 8
+       && v->z <= (r->loc.z + (int32_t)r->dims.d) << 8);
 }
 
 /*
@@ -605,9 +605,9 @@ int TestRectIntersectsBound(bound *b, rect *r) {
   return ((r->loc.x << 8) < b->p2.x
        && (r->loc.y << 8) < b->p2.y
        && (r->loc.z << 8) < b->p2.z
-       && ((r->loc.x + (int32_t)r->dim.w) << 8) >= b->p1.x
-       && ((r->loc.y + (int32_t)r->dim.h) << 8) >= b->p1.y
-       && ((r->loc.z + (int32_t)r->dim.d) << 8) >= b->p1.z);
+       && ((r->loc.x + (int32_t)r->dims.w) << 8) >= b->p1.x
+       && ((r->loc.y + (int32_t)r->dims.h) << 8) >= b->p1.y
+       && ((r->loc.z + (int32_t)r->dims.d) << 8) >= b->p1.z);
 }
 
 //----- (80026CA8) --------------------------------------------------------
@@ -680,9 +680,9 @@ uint16_t ZoneFindNode(zone_rect *zone_rect, uint16_t root, rect _rect, vec *va, 
     /* point of intersection is now in -opposite- direction of B from A */
     /* get pt of intersection of N and the ray R2=(A-B)+Bt */
     /* find corner of N nearest to the pt */
-    corner.x = _rect.loc.x + (int32_t)(vb->x<0?_rect.dim.w:0);
-    corner.y = _rect.loc.y + (int32_t)(vb->y<0?_rect.dim.h:0);
-    corner.z = _rect.loc.z + (int32_t)(vb->z<0?_rect.dim.d:0);
+    corner.x = _rect.loc.x + (int32_t)(vb->x<0?_rect.dims.w:0);
+    corner.y = _rect.loc.y + (int32_t)(vb->y<0?_rect.dims.h:0);
+    corner.z = _rect.loc.z + (int32_t)(vb->z<0?_rect.dims.d:0);
     /* plug the ray eq into the plane eqs for nearest 3 faces of N */
     /* and solve for the *furthest* t (nearest in opposite direction) */
     /* i.e. C=(A-B)+Bt => tn=(Cn-(An-Bn))/Bn => t=max(ti) */
@@ -724,22 +724,22 @@ uint16_t ZoneFindNode(zone_rect *zone_rect, uint16_t root, rect _rect, vec *va, 
     child_rect = _rect;
     /* subdivide each dimension for which level is below max depth */
     if (level < tree->max_depth_x)
-      child_rect.dim.w /= 2;
+      child_rect.dims.w /= 2;
     if (level < tree->max_depth_y)
-      child_rect.dim.h /= 2;
+      child_rect.dims.h /= 2;
     if (level < tree->max_depth_z)
-      child_rect.dim.d /= 2;
+      child_rect.dims.d /= 2;
     idx=0;
     for (i=0;i<((level<tree->max_depth_x)?2:1);i++) {
       for (j=0;j<((level<tree->max_depth_y)?2:1);j++) {
         for (k=0;k<((level<tree->max_depth_z)?2:1);k++) {
-          child_rect.loc.x = _rect.loc.x + (int32_t)(i?child_rect.dim.w:0);
-          child_rect.loc.y = _rect.loc.y + (int32_t)(j?child_rect.dim.h:0);
-          child_rect.loc.z = _rect.loc.z + (int32_t)(k?child_rect.dim.d:0);
+          child_rect.loc.x = _rect.loc.x + (int32_t)(i?child_rect.dims.w:0);
+          child_rect.loc.y = _rect.loc.y + (int32_t)(j?child_rect.dims.h:0);
+          child_rect.loc.z = _rect.loc.z + (int32_t)(k?child_rect.dims.d:0);
           child_bound.p1 = child_rect.loc;
-          child_bound.p2.x = child_rect.loc.x + child_rect.dim.w;
-          child_bound.p2.y = child_rect.loc.y + child_rect.dim.h;
-          child_bound.p2.z = child_rect.loc.z + child_rect.dim.d;
+          child_bound.p2.x = child_rect.loc.x + child_rect.dims.w;
+          child_bound.p2.y = child_rect.loc.y + child_rect.dims.h;
+          child_bound.p2.z = child_rect.loc.z + child_rect.dims.d;
           child_node = child_nodes[idx++];
           if (TestPointInBound(va, &child_bound)) {
             res = ZoneFindNode(zone_rect, child_node, child_rect, va, vb, level+1);
@@ -754,9 +754,9 @@ uint16_t ZoneFindNode(zone_rect *zone_rect, uint16_t root, rect _rect, vec *va, 
     /* where N is the node rect, A is vector va and B is dir vector vb */
     /* get pt of intersection of N and the ray R=A+Bt */
     /* find the corner of N nearest to the pt */
-    corner.x = _rect.loc.x + (int32_t)(vb->x>0?_rect.dim.w:0);
-    corner.y = _rect.loc.y + (int32_t)(vb->y>0?_rect.dim.h:0);
-    corner.z = _rect.loc.z + (int32_t)(vb->z>0?_rect.dim.d:0);
+    corner.x = _rect.loc.x + (int32_t)(vb->x>0?_rect.dims.w:0);
+    corner.y = _rect.loc.y + (int32_t)(vb->y>0?_rect.dims.h:0);
+    corner.z = _rect.loc.z + (int32_t)(vb->z>0?_rect.dims.d:0);
     /* plug the ray eq into the plane eqs for nearest 3 faces of N */
     /* and solve for the nearest t */
     /* i.e. C=A+Bt => tn=(Cn-An)/Bn => t=min(ti) */
@@ -1013,9 +1013,9 @@ uint16_t ZoneFindNearestNode(zone_rect *zone_rect, uint16_t root, rect *nrect, v
     if ((node & 1) && (!(flags & 8) || type != 3)
       && type != 4 && subtype != 11) { /* node is a leaf of type != 3,4, subtype != 11, and flag 4 is clear? */
       if (flags & 1)
-        v->y = nrect->loc.y + (int32_t)nrect->dim.h;
+        v->y = nrect->loc.y + (int32_t)nrect->dims.h;
       else if (flags & 2)
-        v->z = nrect->loc.z + (int32_t)nrect->dim.d;
+        v->z = nrect->loc.z + (int32_t)nrect->dims.d;
       return node;
     }
     if (flags & 1)
@@ -1032,26 +1032,26 @@ uint16_t ZoneFindNearestNode(zone_rect *zone_rect, uint16_t root, rect *nrect, v
     fi=0;fj=0;fk=0; /* flags set when there is a subdivision */
     /* subdivide each dimension for which level is below max depth */
     if (level < tree->max_depth_x) {
-      child_rect.dim.w /= 2;
+      child_rect.dims.w /= 2;
       fi = 1;
-      if (v->x >= nrect->loc.x + (int32_t)child_rect.dim.w) { /* v is in the right half? */
-        child_rect.loc.x = nrect->loc.x + (int32_t)child_rect.dim.w; /* adjust x loc */
+      if (v->x >= nrect->loc.x + (int32_t)child_rect.dims.w) { /* v is in the right half? */
+        child_rect.loc.x = nrect->loc.x + (int32_t)child_rect.dims.w; /* adjust x loc */
         ii = 1; /* adjust x idx */
       }
     }
     if (level < tree->max_depth_y) {
-      child_rect.dim.h /= 2;
+      child_rect.dims.h /= 2;
       fj = 1;
-      if (v->y >= nrect->loc.y + (int32_t)child_rect.dim.h) { /* v is in the lower half? */
-        child_rect.loc.y = nrect->loc.y + (int32_t)child_rect.dim.h; /* adjust y loc */
+      if (v->y >= nrect->loc.y + (int32_t)child_rect.dims.h) { /* v is in the lower half? */
+        child_rect.loc.y = nrect->loc.y + (int32_t)child_rect.dims.h; /* adjust y loc */
         ij = 1; /* adjust y idx */
       }
     }
     if (level < tree->max_depth_z) {
-      child_rect.dim.d /= 2;
+      child_rect.dims.d /= 2;
       fk = 1;
-      if (v->z >= nrect->loc.z + (int32_t)child_rect.dim.d) { /* v is in the back half? */
-        child_rect.loc.z = nrect->loc.z + (int32_t)child_rect.dim.d; /* adjust z loc */
+      if (v->z >= nrect->loc.z + (int32_t)child_rect.dims.d) { /* v is in the back half? */
+        child_rect.loc.z = nrect->loc.z + (int32_t)child_rect.dims.d; /* adjust z loc */
         ik = 1; /* adjust z idx */
       }
     }
