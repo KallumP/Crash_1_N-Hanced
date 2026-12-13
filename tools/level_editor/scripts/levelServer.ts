@@ -148,8 +148,13 @@ export const PAGE_MAX = 100; // the most ids asked for in one request
 
 const LISTED = "/rest/v1/online_levels?select=id,name,author,owner,folder,version,downloads,updated_at";
 
-// a timestamp's day, which comes first in postgres's
-const dayOf = (timestamp: string) => timestamp.slice(0, "YYYY-MM-DD".length);
+const twoDigits = (number: number) => String(number).padStart(2, "0");
+
+// the server's timestamps are in UTC; a level's day is the day it was where the player is
+function dayOf(timestamp: string): string {
+  const time = new Date(timestamp);
+  return `${time.getFullYear()}-${twoDigits(time.getMonth() + 1)}-${twoDigits(time.getDate())}`;
+}
 
 function onlineLevelOf(row: OnlineLevelRow): OnlineLevel {
   const { id, name, author, version, owner, folder, downloads, updated_at } = row;
