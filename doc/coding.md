@@ -40,7 +40,7 @@ The game's headers read the same from C++ as from C:
 - C can name an embedded struct by its type, as `frag->texinfo.colinfo`; C++ can't, so a C++ file uses the fields themselves.
 - `min` and `max` are functions in C++, macros in C. C turns a bitfield into an `int`, but the function keeps its unsigned type, so a file moving to C++ writes `+` before a bitfield it passes: `min(+info.uv_idx, n)`.
 - `swap` is `std::swap` in C++, and a macro in C.
-- No field has its type's name, which C++ rejects: `entry_ptr`, `page_ptr`, `nsd_ptr`, `collision_box`, and `rect`'s `dims`.
+- No field has its type's name, which C++ rejects: `entry_ptr`, `page_ptr`, `nsd_ptr` and `collision_box`; the rect types say `location` and `dimension`.
 
 To embed a struct:
 1. Put its fields in a macro, each line but the last ending in `\`, and make the type from it:

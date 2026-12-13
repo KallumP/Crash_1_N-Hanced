@@ -772,10 +772,10 @@ static int ReplotWalls(int op, int flags, vec *next_trans, gool_object *obj) {
         ++result;
         continue;
       }
-      node_rect.loc.y = result->y << 4; /* recover original scale */
-      node_rect.dims.h = zone_dim.h >> min(level, max_depth.y);
-      node_bound.p1.y = node_rect.loc.y + query->nodes_bound.p1.y; /* local bound to bound */
-      node_bound.p2.y = node_bound.p1.y + (int32_t)node_rect.dims.h;
+      node_rect.location.y = result->y << 4; /* recover original scale */
+      node_rect.dimension.h = zone_dim.h >> min(level, max_depth.y);
+      node_bound.p1.y = node_rect.location.y + query->nodes_bound.p1.y; /* local bound to bound */
+      node_bound.p2.y = node_bound.p1.y + (int32_t)node_rect.dimension.h;
       dist.p1.y = node_bound.p1.y - next_trans->y;
       dist.p2.y = node_bound.p2.y - next_trans->y;
       plot = ((flags == 0 && dist.p1.y<=(100<<8) && dist.p2.y>=-(400<<8)))
@@ -785,14 +785,14 @@ static int ReplotWalls(int op, int flags, vec *next_trans, gool_object *obj) {
         ++result;
         continue;
       }
-      node_rect.loc.x = result->x << 4;
-      node_rect.loc.z = result->z << 4;
-      node_rect.dims.w = zone_dim.w >> min(level, max_depth.x);
-      node_rect.dims.d = zone_dim.d >> min(level, max_depth.z);
-      node_bound.p1.x = node_rect.loc.x + query->nodes_bound.p1.x;
-      node_bound.p1.z = node_rect.loc.z + query->nodes_bound.p1.z;
-      node_bound.p2.x = node_bound.p1.x + (int32_t)node_rect.dims.w;
-      node_bound.p2.z = node_bound.p1.z + (int32_t)node_rect.dims.d;
+      node_rect.location.x = result->x << 4;
+      node_rect.location.z = result->z << 4;
+      node_rect.dimension.w = zone_dim.w >> min(level, max_depth.x);
+      node_rect.dimension.d = zone_dim.d >> min(level, max_depth.z);
+      node_bound.p1.x = node_rect.location.x + query->nodes_bound.p1.x;
+      node_bound.p1.z = node_rect.location.z + query->nodes_bound.p1.z;
+      node_bound.p2.x = node_bound.p1.x + (int32_t)node_rect.dimension.w;
+      node_bound.p2.z = node_bound.p1.z + (int32_t)node_rect.dimension.d;
       dist.p1.x = node_bound.p1.x - next_trans->x;
       dist.p2.x = node_bound.p2.x - next_trans->x;
       dist.p1.z = node_bound.p1.z - next_trans->z;
@@ -940,12 +940,12 @@ static void ZoneQueryOctreeR(
   flag.x = level < max_depth->x;
   flag.y = level < max_depth->y;
   flag.z = level < max_depth->z;
-  subrect.dims.w = n_rect.w >> flag.x;
-  subrect.dims.h = n_rect.h >> flag.y;
-  subrect.dims.d = n_rect.d >> flag.z;
-  mid.x = n_rect.x + (int32_t)subrect.dims.w;
-  mid.y = n_rect.y + (int32_t)subrect.dims.h;
-  mid.z = n_rect.z + (int32_t)subrect.dims.d;
+  subrect.dimension.w = n_rect.w >> flag.x;
+  subrect.dimension.h = n_rect.h >> flag.y;
+  subrect.dimension.d = n_rect.d >> flag.z;
+  mid.x = n_rect.x + (int32_t)subrect.dimension.w;
+  mid.y = n_rect.y + (int32_t)subrect.dimension.h;
+  mid.z = n_rect.z + (int32_t)subrect.dimension.d;
   flags = ((flag.x ? (0 <= mid.x) | ((mid.x <= (int32_t)z_rect->w)<<1) : 3) << 0)
     | ((flag.y ? (0 <= mid.y) | ((mid.y <= (int32_t)z_rect->h)<<1) : 3) << 2)
     | ((flag.z ? (0 <= mid.z) | ((mid.z <= (int32_t)z_rect->d)<<1) : 3) << 4);
@@ -977,15 +977,15 @@ int ZoneQueryOctree(zone_rect *zone_rect, bound *bound, zone_query_results *resu
   max_depth.x = zone_rect->octree.max_depth_x;
   max_depth.y = zone_rect->octree.max_depth_y;
   max_depth.z = zone_rect->octree.max_depth_z;
-  n_rect.dims.w = zone_rect->w << 8;
-  n_rect.dims.h = zone_rect->h << 8;
-  n_rect.dims.d = zone_rect->d << 8;
-  n_rect.loc.x = (zone_rect->x << 8) - bound->p1.x;
-  n_rect.loc.y = (zone_rect->y << 8) - bound->p1.y;
-  n_rect.loc.z = (zone_rect->z << 8) - bound->p1.z;
-  t_rect.dims.w = bound->p2.x - bound->p1.x;
-  t_rect.dims.h = bound->p2.y - bound->p1.y;
-  t_rect.dims.d = bound->p2.z - bound->p1.z;
+  n_rect.dimension.w = zone_rect->w << 8;
+  n_rect.dimension.h = zone_rect->h << 8;
+  n_rect.dimension.d = zone_rect->d << 8;
+  n_rect.location.x = (zone_rect->x << 8) - bound->p1.x;
+  n_rect.location.y = (zone_rect->y << 8) - bound->p1.y;
+  n_rect.location.z = (zone_rect->z << 8) - bound->p1.z;
+  t_rect.dimension.w = bound->p2.x - bound->p1.x;
+  t_rect.dimension.h = bound->p2.y - bound->p1.y;
+  t_rect.dimension.d = bound->p2.z - bound->p1.z;
   results->rect.w = zone_rect->w;
   results->rect.h = zone_rect->h;
   results->rect.d = zone_rect->d;

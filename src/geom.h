@@ -330,8 +330,8 @@ typedef union {
     uint32_t w, h, d;
   };
   struct {
-    vec loc;
-    dim dims;
+    vec location;
+    dim dimension;
   };
 } rect;
 
@@ -341,8 +341,8 @@ typedef union {
     uint16_t w, h, d;
   };
   struct {
-    vec16 loc;
-    dim16 dim;
+    vec16 location;
+    dim16 dimension;
   };
 } rect16;
 
@@ -352,8 +352,8 @@ typedef union {
     uint8_t w, h, d;
   };
   struct {
-    vec8 loc;
-    dim8 dim;
+    vec8 location;
+    dim8 dimension;
   };
 } rect8;
 
@@ -363,8 +363,8 @@ typedef union {
     uint32_t w, h;
   };
   struct {
-    vec2 loc;
-    dim2 dim;
+    vec2 location;
+    dim2 dimension;
   };
 } rect2;
 
@@ -374,8 +374,8 @@ typedef union {
     uint16_t w, h;
   };
   struct {
-    vec216 loc;
-    dim216 dim;
+    vec216 location;
+    dim216 dimension;
   };
 } rect216;
 
@@ -387,8 +387,8 @@ typedef union {
     uint8_t h;
   };
   struct {
-    vec28 loc;
-    dim28 dim;
+    vec28 location;
+    dim28 dimension;
   };
 } rect28;
 
@@ -398,8 +398,8 @@ typedef union {
     float w, h, d;
   };
   struct {
-    fvec loc;
-    fdim3 dim;
+    fvec location;
+    fdim3 dimension;
   };
 } frect;
 
@@ -409,8 +409,8 @@ typedef union {
     float w, h;
   };
   struct {
-    fvec2 loc;
-    fdim2 dim;
+    fvec2 location;
+    fdim2 dimension;
   };
 } frect2;
 
@@ -720,12 +720,12 @@ TOp(2,d,a,b,vec,int32_t,op)
 
 /* bound/rect conversion */
 #define Bound2ToRect2(r,b) \
-r.loc = b.p1; Vec2SubDim(r.dim,b.p2,b.p1)
+r.location = b.p1; Vec2SubDim(r.dimension,b.p2,b.p1)
 #define Rect2ToBound2(b,r) \
-b.p1 = r.loc; Vec2Dim2Add(b.p2,r.loc,r.dim)
+b.p1 = r.location; Vec2Dim2Add(b.p2,r.location,r.dimension)
 #define BoundToRect(r,b) \
-r.loc = b.p1; VecSubDim(r.dims,b.p2,b.p1)
+r.location = b.p1; VecSubDim(r.dimension,b.p2,b.p1)
 #define RectToBound(b,r) \
-b.p1 = r.loc; VecDimAdd(b.p2,r.loc,r.dims)
+b.p1 = r.location; VecDimAdd(b.p2,r.location,r.dimension)
 
 #endif /* _GEOM_H_ */

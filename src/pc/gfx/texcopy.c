@@ -46,7 +46,7 @@ void TextureCopy(uint8_t *src, uint8_t *dst, dim2 *sdim, dim2 *ddim,
   if (!srect) {
     srect = &rect;
     srect->x = 0; srect->y = 0;
-    srect->dim = *sdim;
+    srect->dimension = *sdim;
   }
   if (!dloc) {
     dloc = &pnt;
