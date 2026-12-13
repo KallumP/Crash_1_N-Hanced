@@ -5,7 +5,7 @@
 
 /* a command run in the background, keeping its output and exit code once it's finished */
 typedef struct {
-  process *process; /* while it runs */
+  process *running_process; /* while it runs */
   char output[PROCESS_OUTPUT_MAX];
   int exit_code;
 } background_command;
