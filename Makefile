@@ -90,7 +90,7 @@ SRC =	src/ns.c \
 	src/ext/gui.c
 
 # test sources (run with utest.h), plus the game sources they test
-TEST_SRC = $(wildcard tests/*.c) \
+TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/gfx/sheet.c \
 	src/pc/slst_wide.c \
 	src/pc/shadow_outline.c \
