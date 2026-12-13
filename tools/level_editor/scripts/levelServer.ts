@@ -133,10 +133,12 @@ export interface OnlineLevel {
   author: string;   // its uploader's creator name
   folder: string;   // the folder its zip holds
   version: number;
+  downloads: number;
+  updated: string;  // the day its newest version went up, as YYYY-MM-DD
   zipUrl: string;   // its newest version's zip
 }
 
-type OnlineLevelRow = Omit<OnlineLevel, "zipUrl"> & { owner: string };
+type OnlineLevelRow = Omit<OnlineLevel, "zipUrl" | "updated"> & { owner: string; updated_at: string };
 
 // online_levels.h has the same numbers: TOP_LEVELS, and ONLINE_LEVELS_MAX for
 // NAME_SEARCH_MAX, as many as the launcher keeps
@@ -144,11 +146,15 @@ export const TOP_LEVELS = 10;
 export const NAME_SEARCH_MAX = 100;
 export const PAGE_MAX = 100; // the most ids asked for in one request
 
-const LISTED = "/rest/v1/online_levels?select=id,name,author,owner,folder,version";
+const LISTED = "/rest/v1/online_levels?select=id,name,author,owner,folder,version,downloads,updated_at";
 
-function onlineLevelOf({ id, name, author, version, owner, folder }: OnlineLevelRow): OnlineLevel {
+// a timestamp's day, which comes first in postgres's
+const dayOf = (timestamp: string) => timestamp.slice(0, "YYYY-MM-DD".length);
+
+function onlineLevelOf(row: OnlineLevelRow): OnlineLevel {
+  const { id, name, author, version, owner, folder, downloads, updated_at } = row;
   const zipUrl = `${SUPABASE.url}/storage/v1/object/public/levels/${zipPath(owner, folder, version)}`;
-  return { id, name, author, folder, version, zipUrl };
+  return { id, name, author, folder, version, downloads, updated: dayOf(updated_at), zipUrl };
 }
 
 async function levelsWhere(query: string, fetchUrl: Fetch): Promise<Answer<OnlineLevel[]>> {

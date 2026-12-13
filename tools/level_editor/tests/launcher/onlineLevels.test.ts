@@ -14,6 +14,8 @@ const TIDE_RUINS: OnlineLevel = {
   author: "kallum",
   folder: "1_tide_ruins",
   version: 1,
+  downloads: 0,
+  updated: "2026-12-09",
   zipUrl: "",
 };
 
