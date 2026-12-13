@@ -22,7 +22,7 @@ static easy_mode_boxes *BoxSeven() {
   easy_mode_boxes *boxes;
 
   boxes = NoBoxes();
-  EasyModeSeeEntity(boxes, LEVEL, 7, EASY_MODE_BOX_TYPE);
+  EasyModeSeeEntity(boxes, LEVEL, 7, EASY_MODE_BOX_TYPE, 0);
   return boxes;
 }
 
@@ -53,39 +53,52 @@ UTEST(easymode, an_object_with_no_exec_sees_the_deaths_in_easy_mode) {
 }
 
 UTEST(easymode, a_box_entity_is_noted_as_a_box) {
-  ASSERT_EQ(1, BoxSeven()->is_box[LEVEL][7]);
+  ASSERT_EQ(EASY_MODE_BOX, BoxSeven()->kind[LEVEL][7]);
+}
+
+/* boxes with spawn id 7 of LEVEL a checkpoint */
+static easy_mode_boxes *CheckpointSeven() {
+  easy_mode_boxes *boxes;
+
+  boxes = NoBoxes();
+  EasyModeSeeEntity(boxes, LEVEL, 7, EASY_MODE_BOX_TYPE, EASY_MODE_CHECKPOINT_SUBTYPE);
+  return boxes;
+}
+
+UTEST(easymode, a_checkpoint_is_noted_as_a_checkpoint) {
+  ASSERT_EQ(EASY_MODE_CHECKPOINT, CheckpointSeven()->kind[LEVEL][7]);
 }
 
 UTEST(easymode, another_entity_is_noted_as_not_a_box) {
   easy_mode_boxes *boxes;
 
   boxes = BoxSeven();
-  EasyModeSeeEntity(boxes, LEVEL, 7, OTHER_TYPE);
-  ASSERT_EQ(0, boxes->is_box[LEVEL][7]);
+  EasyModeSeeEntity(boxes, LEVEL, 7, OTHER_TYPE, 0);
+  ASSERT_EQ(EASY_MODE_NOT_A_BOX, boxes->kind[LEVEL][7]);
 }
 
 UTEST(easymode, a_box_in_one_level_isnt_noted_in_another) {
-  ASSERT_EQ(0, BoxSeven()->is_box[LEVEL + 1][7]);
+  ASSERT_EQ(EASY_MODE_NOT_A_BOX, BoxSeven()->kind[LEVEL + 1][7]);
 }
 
 UTEST(easymode, the_last_spawn_id_is_noted) {
   easy_mode_boxes *boxes;
 
   boxes = NoBoxes();
-  EasyModeSeeEntity(boxes, LEVEL, EASY_MODE_SPAWN_COUNT - 1, EASY_MODE_BOX_TYPE);
-  ASSERT_EQ(1, boxes->is_box[LEVEL][EASY_MODE_SPAWN_COUNT - 1]);
+  EasyModeSeeEntity(boxes, LEVEL, EASY_MODE_SPAWN_COUNT - 1, EASY_MODE_BOX_TYPE, 0);
+  ASSERT_EQ(EASY_MODE_BOX, boxes->kind[LEVEL][EASY_MODE_SPAWN_COUNT - 1]);
 }
 
 UTEST(easymode, a_spawn_id_past_the_count_isnt_noted) {
   easy_mode_boxes *boxes;
 
   boxes = NoBoxes();
-  EasyModeSeeEntity(boxes, LEVEL, EASY_MODE_SPAWN_COUNT, EASY_MODE_BOX_TYPE);
-  ASSERT_EQ(0, boxes->is_box[LEVEL + 1][0]);
+  EasyModeSeeEntity(boxes, LEVEL, EASY_MODE_SPAWN_COUNT, EASY_MODE_BOX_TYPE, 0);
+  ASSERT_EQ(EASY_MODE_NOT_A_BOX, boxes->kind[LEVEL + 1][0]);
 }
 
 UTEST(easymode, a_level_past_the_count_isnt_noted) {
-  EasyModeSeeEntity(NoBoxes(), EASY_MODE_LID_COUNT, 7, EASY_MODE_BOX_TYPE);
+  EasyModeSeeEntity(NoBoxes(), EASY_MODE_LID_COUNT, 7, EASY_MODE_BOX_TYPE, 0);
   ASSERT_EQ(0, noted.after[7]);
 }
 
@@ -192,7 +205,7 @@ UTEST(easymode, a_box_of_another_level_than_the_counts_counts_every_time) {
   easy_mode_boxes *boxes;
 
   boxes = NoBoxes();
-  EasyModeSeeEntity(boxes, LEVEL + 1, 7, EASY_MODE_BOX_TYPE);
+  EasyModeSeeEntity(boxes, LEVEL + 1, 7, EASY_MODE_BOX_TYPE, 0);
   EasyModeCounts(1, NoCounts(), boxes, LEVEL + 1, 7);
   ASSERT_EQ(1, EasyModeCounts(1, &counts, boxes, LEVEL + 1, 7));
 }
@@ -224,8 +237,16 @@ UTEST(easymode, a_box_broken_at_the_respawn_point_doesnt_count_again_in_easy_mod
 UTEST(easymode, a_checkpoint_hit_at_the_respawn_point_doesnt_count_again_in_easy_mode) {
   easy_mode_boxes *boxes;
 
-  boxes = BoxSeven();
+  boxes = CheckpointSeven();
   ASSERT_EQ(0, EasyModeCounts(1, CountsFromSeven(boxes, EASY_MODE_HIT_BIT), boxes, LEVEL, 7));
+}
+
+/* the game gives the hit bit to a box whose pickup it remembers from an earlier visit */
+UTEST(easymode, a_remembered_box_whole_at_the_respawn_point_counts_in_easy_mode) {
+  easy_mode_boxes *boxes;
+
+  boxes = BoxSeven();
+  ASSERT_EQ(1, EasyModeCounts(1, CountsFromSeven(boxes, EASY_MODE_HIT_BIT), boxes, LEVEL, 7));
 }
 
 UTEST(easymode, a_box_whole_at_the_respawn_point_counts_again_in_easy_mode) {

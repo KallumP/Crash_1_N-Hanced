@@ -12,9 +12,10 @@ uint32_t EasyModeDeathsRead(int easy, uint32_t reader_eid, uint32_t deaths) {
   return deaths;
 }
 
-void EasyModeSeeEntity(easy_mode_boxes *boxes, uint32_t lid, uint32_t id, uint32_t type) {
+void EasyModeSeeEntity(easy_mode_boxes *boxes, uint32_t lid, uint32_t id, uint32_t type,
+  uint32_t subtype) {
   if (lid >= EASY_MODE_LID_COUNT || id >= EASY_MODE_SPAWN_COUNT) { return; }
-  boxes->is_box[lid][id] = type == EASY_MODE_BOX_TYPE;
+  boxes->kind[lid][id] = type == EASY_MODE_BOX_TYPE ? EASY_MODE_BOX : EASY_MODE_NOT_A_BOX;
 }
 
 void EasyModeKeepBoxes(int easy, const easy_mode_boxes *boxes, uint32_t lid,
@@ -23,7 +24,7 @@ void EasyModeKeepBoxes(int easy, const easy_mode_boxes *boxes, uint32_t lid,
 
   if (!easy || lid >= EASY_MODE_LID_COUNT) { return; }
   for (id=0;id<count && id<EASY_MODE_SPAWN_COUNT;id++) {
-    if (boxes->is_box[lid][id])
+    if (boxes->kind[lid][id])
       spawns[id] |= saved_spawns[id] & (EASY_MODE_BROKEN_BIT | EASY_MODE_FILL_BIT);
   }
 }
@@ -44,13 +45,13 @@ void EasyModeCountFrom(easy_mode_counts *counts, const easy_mode_boxes *boxes, u
   EasyModeForgetCounts(counts, lid);
   if (lid >= EASY_MODE_LID_COUNT) { return; }
   for (id=0;id<count && id<EASY_MODE_SPAWN_COUNT;id++)
-    counts->counted[id] = boxes->is_box[lid][id] && (saved_spawns[id] & (EASY_MODE_BROKEN_BIT | EASY_MODE_HIT_BIT));
+    counts->counted[id] = boxes->kind[lid][id] && (saved_spawns[id] & (EASY_MODE_BROKEN_BIT | EASY_MODE_HIT_BIT));
 }
 
 int EasyModeCounts(int easy, easy_mode_counts *counts, const easy_mode_boxes *boxes, uint32_t lid,
   uint32_t id) {
   if (!easy || lid != counts->lid || lid >= EASY_MODE_LID_COUNT || id >= EASY_MODE_SPAWN_COUNT) { return 1; }
-  if (!boxes->is_box[lid][id]) { return 1; }
+  if (!boxes->kind[lid][id]) { return 1; }
   if (counts->counted[id]) { return 0; }
   counts->counted[id] = 1;
   return 1;

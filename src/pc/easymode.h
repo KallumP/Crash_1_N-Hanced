@@ -22,12 +22,16 @@ extern "C" {
 #define EASY_MODE_BROKEN_BIT   2          /* a spawn's bit 2: a box that's broken */
 #define EASY_MODE_FILL_BIT     4          /* a spawn's bit 3: a switch that's hit, or a box it filled in */
 #define EASY_MODE_HIT_BIT      8          /* a spawn's bit 4: a checkpoint that's hit */
+#define EASY_MODE_CHECKPOINT_SUBTYPE 4    /* a box's subtype as a checkpoint */
+
+/* what easy mode notes of each spawn id */
+enum { EASY_MODE_NOT_A_BOX, EASY_MODE_BOX, EASY_MODE_CHECKPOINT };
 #define EASY_MODE_LID_COUNT    64         /* level ids noted, from 0 */
 #define EASY_MODE_SPAWN_COUNT  304        /* a level's spawn ids, from 0: GOOL_SPAWN_COUNT */
 
-/* which of each level's spawn ids are boxes, noted as the game spawns them */
+/* which of each level's spawn ids are boxes, and which checkpoints, noted as the game spawns them */
 typedef struct {
-  uint8_t is_box[EASY_MODE_LID_COUNT][EASY_MODE_SPAWN_COUNT];
+  uint8_t kind[EASY_MODE_LID_COUNT][EASY_MODE_SPAWN_COUNT];
 } easy_mode_boxes;
 
 extern easy_mode_boxes easy_boxes;
@@ -43,8 +47,9 @@ extern easy_mode_counts easy_counts;
 /* the deaths reader sees as it reads death_count: none for the gem's check in easy mode */
 extern uint32_t EasyModeDeathsRead(int easy, uint32_t reader_eid, uint32_t deaths);
 
-/* note whether level lid's spawn id is a box, by its entity's type */
-extern void EasyModeSeeEntity(easy_mode_boxes *boxes, uint32_t lid, uint32_t id, uint32_t type);
+/* note whether level lid's spawn id is a box, or a checkpoint, by its entity's type and subtype */
+extern void EasyModeSeeEntity(easy_mode_boxes *boxes, uint32_t lid, uint32_t id, uint32_t type,
+  uint32_t subtype);
 
 /* in easy mode, each box a respawn cleared is as the respawn point saved it: broken, or filled in */
 extern void EasyModeKeepBoxes(int easy, const easy_mode_boxes *boxes, uint32_t lid,
