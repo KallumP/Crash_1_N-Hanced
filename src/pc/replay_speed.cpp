@@ -30,5 +30,9 @@ replay_key ReplayKeyPress(int replaying, SDL_Scancode key, int repeat, uint32_t 
 }
 
 void ReplaySpeedText(uint32_t speed, char *text, size_t size) {
-  text[0] = 0;
+  if (!speed) {
+    SDL_strlcpy(text, "max", size);
+    return;
+  }
+  SDL_snprintf(text, size, "%ux", (unsigned)speed);
 }
