@@ -33,6 +33,19 @@ A file can't move while it includes the game's headers (`common.h`, `geom.h`, `g
 
 g++ finds `src/`'s headers with `-iquote`, so `#include "pc/boot_level.h"` works but `src/math.h` isn't taken for the system's `<math.h>`.
 
+### What's left to move
+As of 13 Dec 2026, 124 source files are still C. "As is" means g++ takes the file unchanged; "small fixes" means a cast or two; "blocked" means it includes the game's headers.
+
+| Part | Still C | As is | Small fixes | Blocked |
+|---|---|---|---|---|
+| Launcher (`src/launcher/`) | 37 | 21 | 9 | 7 |
+| Game (`src/`, `src/pc/`, `src/ext/gui.c`) | 87 | 16 | 5 | 66 |
+
+Three launcher files are C++ so far. The Makefile's game source list (`SRC`) takes only `.c` files, so a game file can't move until it takes `.cpp` too.
+
+### Tests to move
+The tests in `tests/` move the same way. 102 are still C: 56 as is, 1 with small fixes and 45 blocked by the game's headers. A test file has to be C++ before the `extern "C"` blocks come off the headers it tests.
+
 ## Formatting
 - 2 space tab size
 - no newlines before open brackets
