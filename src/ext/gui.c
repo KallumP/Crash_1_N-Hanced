@@ -13,6 +13,8 @@
 #include "pc/fps.h"
 #include "pc/spin.h"
 #include "pc/replay.h"
+#include "pc/replay_speed.h"
+#include "pc/time.h"
 
 extern uint32_t frames_elapsed; /* gool.c */
 
@@ -72,7 +74,7 @@ static void GuiCornerText(const char *text) {
 }
 
 /*
- * text in the top right corner: REPLAYING INPUTS while replaying recorded inputs,
+ * text in the top right corner: REPLAYING INPUTS and how fast while replaying recorded inputs,
  * the frames drawn a second when fps_display is on in settings.cfg,
  * crash's speed when speed_display is on, and his spins left (and when the next
  * refills) when spin_display is on
@@ -81,13 +83,15 @@ static void GuiCornerOverlay() {
   static speed_tracker crash_speed;
   gool_object *obj;
   uint32_t speed;
-  char text[128];
+  char text[128], replay_speed[16];
   int len;
 
   len = 0;
   text[0] = 0;
-  if (ReplayIsPlaying())
-    len += snprintf(text, sizeof(text), "REPLAYING INPUTS");
+  if (ReplayIsPlaying()) {
+    ReplaySpeedText(TimeGetSpeed(), replay_speed, sizeof(replay_speed));
+    len += snprintf(text, sizeof(text), "REPLAYING INPUTS  %s", replay_speed);
+  }
   if (game_settings.fps_display)
     len += snprintf(&text[len], sizeof(text) - len, "%sfps   %6u", GuiLineBreak(len), FpsShown());
   if (game_settings.speed_display) {
