@@ -17,8 +17,17 @@ void EasyModeSeeEntity(easy_mode_boxes *boxes, uint32_t lid, uint32_t id, uint32
 
 void EasyModeKeepBoxes(int easy, const easy_mode_boxes *boxes, uint32_t lid,
   uint32_t *spawns, const uint32_t *saved_spawns, int count) {
+  int id;
+
+  if (!easy || lid >= EASY_MODE_LID_COUNT) { return; }
+  for (id=0;id<count && id<EASY_MODE_SPAWN_COUNT;id++) {
+    if (boxes->is_box[lid][id])
+      spawns[id] |= saved_spawns[id] & (EASY_MODE_BROKEN_BIT | EASY_MODE_FILL_BIT);
+  }
 }
 
 int EasyModeRespawnBoxes(int easy, int boxes, int saved_boxes, int saved_checkpoint) {
-  return boxes;
+  if (!easy) { return boxes; }
+  if (saved_checkpoint && saved_boxes > 0) { return saved_boxes - 0x100; }
+  return saved_boxes;
 }
