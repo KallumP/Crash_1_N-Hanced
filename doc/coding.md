@@ -15,7 +15,7 @@ Some names appear in both `src/` and `src/pc/`. They aren't copies: the `src/` f
 ## Moving a file to C++
 The launcher is moving to C++ a file at a time; a file stays C until its turn. To move one:
 
-1. `git mv` its `.c` to a `.cpp`, and rename it in the Makefile's `LAUNCHER_SRC`, and `TEST_SRC` if the tests build it. The Makefile builds a `.cpp` with g++ and links it with the C.
+1. Rename it from `.c` to `.cpp`, here and in the Makefile's `LAUNCHER_SRC`, and `TEST_SRC` if the tests build it. The Makefile builds a `.cpp` with g++ and links it with the C.
 2. Wrap its header, and each C header it calls into, in `extern "C"`, so the C and C++ files link to each other. The block opens after the header's includes and closes before its include guard's `#endif`:
     ```
     #ifdef __cplusplus
