@@ -87,7 +87,7 @@ SRC =	src/ns.c \
 	src/pc/sound/stream.c \
 	src/pc/sound/audio.c \
 	src/pc/sound/mix.c \
-	src/ext/gui.c
+	src/ext/gui.cpp
 
 # test sources (run with utest.h), plus the game sources they test
 TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
