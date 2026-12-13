@@ -4,7 +4,7 @@
 
 ### Changed
 
-- the level editor won't share a level that's more than 200 MB once unzipped, as players couldn't download it
+- online levels hold only a level's own files, up to 200 MB unzipped
 
 ## 2026-12-12
 
@@ -24,7 +24,6 @@
 - the settings and running guides speak in the launcher's words, with the settings file's names at the end
 - the game, the launcher, the level editor and the guides say Crash 1 N-Hanced instead of c1x
 - the launcher is `Crash_1_N-Hanced.exe`, not `c1x_launcher.exe`. Updating from an older version opens the new version's folder instead of its launcher: open `Crash_1_N-Hanced.exe` there
-- a downloaded online level keeps only a level's own files, and downloads only when its zip holds just that level's folder
 
 ## 2026-12-10
 
