@@ -3,14 +3,19 @@
  */
 #include "replay_speed.h"
 
+/* the digit key types, on the number row or the number pad; -1 if it isn't one */
+static int DigitOf(SDL_Scancode key) {
+  if (key >= SDL_SCANCODE_1 && key <= SDL_SCANCODE_9) { return key - SDL_SCANCODE_1 + 1; }
+  if (key >= SDL_SCANCODE_KP_1 && key <= SDL_SCANCODE_KP_9) { return key - SDL_SCANCODE_KP_1 + 1; }
+  if (key == SDL_SCANCODE_0 || key == SDL_SCANCODE_KP_0) { return 0; }
+  return -1;
+}
+
 int ReplaySpeedKey(SDL_Scancode key, uint32_t *speed) {
-  if (key >= SDL_SCANCODE_1 && key <= SDL_SCANCODE_9) {
-    *speed = key - SDL_SCANCODE_1 + 1;
-    return 1;
-  }
-  if (key == SDL_SCANCODE_0) {
-    *speed = 0;
-    return 1;
-  }
-  return 0;
+  int digit;
+
+  digit = DigitOf(key);
+  if (digit < 0) { return 0; }
+  *speed = digit;
+  return 1;
 }
