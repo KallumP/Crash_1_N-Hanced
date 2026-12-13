@@ -56,8 +56,7 @@ UTEST(launcher_release_download, the_new_launcher_is_found_under_this_launchers_
 #endif
 }
 
-/* a new version's folder holding a launcher under each of these names */
-static void NewFolderWith(const char *name, const char *other_name) {
+static void EmptyNewFolder() {
   char path[256];
 
   MakeFolder(NEW_FOLDER);
@@ -65,17 +64,20 @@ static void NewFolderWith(const char *name, const char *other_name) {
   remove(path);
   JoinPath(path, sizeof(path), NEW_FOLDER, LAUNCHER_NEXT_FILE_NAME);
   remove(path);
+}
+
+static void PutLauncher(const char *name) {
+  char path[256];
+
   JoinPath(path, sizeof(path), NEW_FOLDER, name);
-  WriteWholeFile(path, "launcher");
-  if (!other_name) { return; }
-  JoinPath(path, sizeof(path), NEW_FOLDER, other_name);
   WriteWholeFile(path, "launcher");
 }
 
 UTEST(launcher_release_download, the_new_launcher_is_found_under_its_later_name) {
   char path[256];
 
-  NewFolderWith(LAUNCHER_NEXT_FILE_NAME, 0);
+  EmptyNewFolder();
+  PutLauncher(LAUNCHER_NEXT_FILE_NAME);
   InstalledLauncherPath(NEW_FOLDER, path, sizeof(path));
   ASSERT_STREQ(NEW_FOLDER "/" LAUNCHER_NEXT_FILE_NAME, path);
 }
@@ -83,7 +85,8 @@ UTEST(launcher_release_download, the_new_launcher_is_found_under_its_later_name)
 UTEST(launcher_release_download, the_new_launcher_is_found_under_this_launchers_name) {
   char path[256];
 
-  NewFolderWith(LAUNCHER_FILE_NAME, 0);
+  EmptyNewFolder();
+  PutLauncher(LAUNCHER_FILE_NAME);
   InstalledLauncherPath(NEW_FOLDER, path, sizeof(path));
   ASSERT_STREQ(NEW_FOLDER "/" LAUNCHER_FILE_NAME, path);
 }
@@ -91,7 +94,9 @@ UTEST(launcher_release_download, the_new_launcher_is_found_under_this_launchers_
 UTEST(launcher_release_download, the_new_launcher_is_found_under_its_later_name_when_both_are_there) {
   char path[256];
 
-  NewFolderWith(LAUNCHER_FILE_NAME, LAUNCHER_NEXT_FILE_NAME);
+  EmptyNewFolder();
+  PutLauncher(LAUNCHER_FILE_NAME);
+  PutLauncher(LAUNCHER_NEXT_FILE_NAME);
   InstalledLauncherPath(NEW_FOLDER, path, sizeof(path));
   ASSERT_STREQ(NEW_FOLDER "/" LAUNCHER_NEXT_FILE_NAME, path);
 }
