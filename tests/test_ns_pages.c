@@ -86,7 +86,7 @@ static void set_probe_table() {
   }
   probe_nsd.page_table_size = 3;
   probe_buckets[0] = probe_table;
-  ns.nsd = &probe_nsd;
+  ns.nsd_ptr = &probe_nsd;
   ns.page_table = probe_table;
   ns.pte_buckets = probe_buckets;
 }
@@ -110,7 +110,7 @@ static void set_lookup_table() {
   }
   probe_nsd.page_table_size = 3;
   probe_buckets[0] = lookup_table;
-  ns.nsd = &probe_nsd;
+  ns.nsd_ptr = &probe_nsd;
   ns.page_table = lookup_table;
   ns.pte_buckets = probe_buckets;
 }

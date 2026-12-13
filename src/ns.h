@@ -176,7 +176,7 @@ typedef struct {
   nsd_pte *page_table;      /* 8005C534 */
   eid_t *ldat_eid;          /* 8005C538 */
   nsd_ldat *ldat;           /* 8005C53C */
-  nsd *nsd;                 /* 8005C540 */
+  nsd *nsd_ptr;             /* 8005C540 */
   uint32_t unk_8005C544;    /* 8005C544 */
   uint32_t nsf_loc;         /* 8005C548 */
   int draw_skip_counter;    /* 8005C54C */
