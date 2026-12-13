@@ -40,11 +40,14 @@
 - Show the relic list somewhere?
 
 # co-op
+- respawn option: both players have to die before a death. there should be a respawn delay maybe 3 seconds before the dead player spawns ontop of the alive player
 - show both players in the end screens
 - bonus rounds don't work in two player
 - one player reaching an end pad ends the level even while the other is dying (now the death wins and both go back to the checkpoint)
 
 # Generic
+- koala kong music didnt play correctly
+- easy mode (allow gem even with death, (make sure that switch crates are remembered))
 - mouse click support (left click for spin)
 - see crash' nose in first person
 - pit and static pillars in boulder levels render badly. Should be able to generate this terain on load when in first person.
