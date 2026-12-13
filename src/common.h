@@ -66,6 +66,17 @@
 #define EMBED_NESTED(type) type
 #endif
 
+/* a struct's size and field offsets, checked as each file compiles,
+   so a field that moves fails the build in C and C++ alike */
+#ifdef __cplusplus
+#define STATIC_CHECK(cond, what) static_assert(cond, what)
+#else
+#define STATIC_CHECK(cond, what) _Static_assert(cond, what)
+#endif
+#define LAYOUT_SIZE(type, size) STATIC_CHECK(sizeof(type) == (size), "sizeof(" #type ")")
+#define LAYOUT_AT(type, field, offset) \
+  STATIC_CHECK(offsetof(type, field) == (offset), "offsetof(" #type ", " #field ")")
+
 /* misc */
 #ifdef __cplusplus
 /* the unary + gives the type C's ?: would, not a reference to a parameter */

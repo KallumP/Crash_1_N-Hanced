@@ -61,6 +61,9 @@ typedef struct {
   int state;              /* D74 */
   int next_state;         /* D75 */
 } title_struct;
+LAYOUT_SIZE(title_struct, 13780);
+LAYOUT_AT(title_struct, uvinfos, 28);
+LAYOUT_AT(title_struct, tileinfos, 6364);
 
 extern int TitleInit();
 extern int TitleLoadNextState();

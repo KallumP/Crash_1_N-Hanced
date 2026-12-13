@@ -31,6 +31,8 @@ typedef struct {
   int texid;
   int flags;
 } poly3i;
+LAYOUT_SIZE(poly3i, 132);
+LAYOUT_AT(poly3i, next, 0);
 
 typedef struct {
   EMBED(prim_struct);
@@ -40,5 +42,7 @@ typedef struct {
   int texid;
   int flags;
 } poly4i;
+LAYOUT_SIZE(poly4i, 172);
+LAYOUT_AT(poly4i, next, 0);
 
 #endif /* _PC_GFX_H_ */

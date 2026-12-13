@@ -80,6 +80,26 @@ typedef struct {
     zone_gfx gfx;
   };
 } zone_header;
+LAYOUT_SIZE(zone_header, 888);
+LAYOUT_AT(zone_header, vram_fill_height, 736);
+LAYOUT_AT(zone_header, unknown_a, 740);
+LAYOUT_AT(zone_header, visibility_depth, 744);
+LAYOUT_AT(zone_header, unknown_b, 748);
+LAYOUT_AT(zone_header, unknown_c, 752);
+LAYOUT_AT(zone_header, unknown_d, 756);
+LAYOUT_AT(zone_header, unknown_e, 760);
+LAYOUT_AT(zone_header, flags, 764);
+LAYOUT_AT(zone_header, water_y, 768);
+LAYOUT_AT(zone_header, midi, 772);
+LAYOUT_AT(zone_header, unknown_g, 776);
+LAYOUT_AT(zone_header, unknown_h, 780);
+LAYOUT_AT(zone_header, unused_a, 783);
+LAYOUT_AT(zone_header, vram_fill, 784);
+LAYOUT_AT(zone_header, unused_b, 787);
+LAYOUT_AT(zone_header, far_color, 788);
+LAYOUT_AT(zone_header, unused_c, 791);
+LAYOUT_AT(zone_header, object_colors, 792);
+LAYOUT_AT(zone_header, player_colors, 840);
 
 typedef struct {
   uint16_t root;

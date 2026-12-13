@@ -74,6 +74,11 @@ typedef struct _zone_query {
   };
   int i;
 } zone_query;
+LAYOUT_SIZE(zone_query, 4176);
+LAYOUT_AT(zone_query, ceil, 4156);
+LAYOUT_AT(zone_query, solid_nodes_y, 4160);
+LAYOUT_AT(zone_query, floor_nodes_y, 4164);
+LAYOUT_AT(zone_query, solid_objs_y, 4168);
 
 extern int LdatInit();
 extern int ZdatOnLoad(entry*);

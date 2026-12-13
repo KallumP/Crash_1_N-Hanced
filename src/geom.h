@@ -594,6 +594,11 @@ typedef struct {
   uint32_t tpage;
   EMBED(rgninfo);
 } texinfo;
+LAYOUT_SIZE(texinfo, 12);
+LAYOUT_AT(texinfo, r, 0);
+LAYOUT_AT(texinfo, g, 1);
+LAYOUT_AT(texinfo, b, 2);
+LAYOUT_AT(texinfo, tpage, 4);
 
 typedef struct {
   EMBED(colinfo);
@@ -602,6 +607,11 @@ typedef struct {
     rgninfo rgninfos[0];
   };
 } texinfo2;
+LAYOUT_SIZE(texinfo2, 8);
+LAYOUT_AT(texinfo2, r, 0);
+LAYOUT_AT(texinfo2, g, 1);
+LAYOUT_AT(texinfo2, b, 2);
+LAYOUT_AT(texinfo2, rgninfos, 4);
 
 /* vector operations */
 
