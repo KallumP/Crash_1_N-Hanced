@@ -132,9 +132,9 @@ To change your creator name, click **Change name** beside **Signed in as** in **
 
 **Play someone else's from the launcher:**
 
-1. Open the **Levels** tab, then its **Online levels** tab, which lists the most downloaded. To search for one, type part of its name and click **Find levels**.
+1. Open the **Levels** tab, then its **Browse online levels** tab, which lists the most downloaded. To search for one, type part of its name and click **Find levels**.
 2. Click **Download** beside the one you want. It goes in `level_src/` and builds. A level you have already says **Downloaded**.
-3. Find it under **Downloaded** in **Your levels**, hover over it and click **Play**, or choose it as the **Level on title screen**. Hovering over it shows **Delete** too, which deletes it once you've said yes.
+3. Find it under **Downloaded** in **View local levels**, hover over it and click **Play**, or choose it as the **Level on title screen**. Hovering over it shows **Delete** too, which deletes it once you've said yes.
 
 When the maker uploads a newer version, an **Update** button appears beside the level in the launcher's **Levels** tab. Click it to download and build the new version. Any changes you made to the level are lost, even if you renamed its folder.
 
