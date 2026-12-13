@@ -46,9 +46,9 @@ UTEST(launcher_release_download, the_launcher_is_at_the_top_of_the_new_folder) {
 
   InstalledLauncherPath("C:/Games/c1x-1.5", path, sizeof(path));
 #ifdef _WIN32
-  ASSERT_STREQ("C:/Games/c1x-1.5/Crash_1_N-Hanced.exe", path);
+  ASSERT_STREQ("C:/Games/c1x-1.5/c1x_launcher.exe", path);
 #else
-  ASSERT_STREQ("C:/Games/c1x-1.5/Crash_1_N-Hanced", path);
+  ASSERT_STREQ("C:/Games/c1x-1.5/c1x_launcher", path);
 #endif
 }
 

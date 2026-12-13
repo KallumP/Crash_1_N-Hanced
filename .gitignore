@@ -1,11 +1,11 @@
 # compile output
 *.o
 *.d
-/Crash_1_N-Hanced
-/Crash_1_N-Hanced.exe
-# the launcher's old name, which an older build leaves behind
 /c1x_launcher
 /c1x_launcher.exe
+# the launcher's name for a few days, which a build from then leaves behind
+/Crash_1_N-Hanced
+/Crash_1_N-Hanced.exe
 build/
 __pycache__/
 # release.bat's releases

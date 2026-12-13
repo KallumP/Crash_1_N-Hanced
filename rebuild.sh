@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Rebuild Crash 1 N-Hanced on Linux: the game (build/Crash_1_N-Hanced_game),
-# the launcher (Crash_1_N-Hanced) and the tools (build/c1x_tools and the level
+# the launcher (c1x_launcher) and the tools (build/c1x_tools and the level
 # editor's page; see doc/building.md).
 #
 #   ./rebuild.sh          build everything
@@ -95,7 +95,7 @@ if [ "$result" -eq 0 ]; then
   if [ "$target" = "test" ]; then
     echo "Tests passed."
   else
-    echo "Build succeeded: Crash_1_N-Hanced, build/Crash_1_N-Hanced_game and $TOOLS_OUT"
+    echo "Build succeeded: c1x_launcher, build/Crash_1_N-Hanced_game and $TOOLS_OUT"
   fi
 else
   echo "Failed with exit code $result."

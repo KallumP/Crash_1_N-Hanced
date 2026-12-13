@@ -156,7 +156,7 @@ static void DrawFrame() {
 }
 
 int main(int argc, char *argv[]) {
-  /* Crash_1_N-Hanced --version prints the version it was built as, and an empty
+  /* c1x_launcher --version prints the version it was built as, and an empty
      line for a build that isn't a release. the release script reads it; on
      windows it only shows when read by a program or piped (| more), as the
      launcher has no console */
