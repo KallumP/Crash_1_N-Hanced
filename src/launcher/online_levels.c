@@ -153,29 +153,23 @@ static const char *OrdinalEnding(int day_of_month) {
   }
 }
 
-/* the number of digits digits long at text; -1 if they aren't all digits */
-static int ReadNumber(const char *text, size_t digits) {
-  if (DigitCount(text) < digits) { return -1; }
-  return SDL_atoi(text);
+static int ReadDigits(const char *text, size_t count, int *number) {
+  if (DigitCount(text) != count) { return 0; }
+  *number = SDL_atoi(text);
+  return 1;
 }
 
-/* whether day is YYYY-MM-DD, with a month and day of the month there can be */
-static int IsDay(const char *day, int year, int month, int day_of_month) {
-  return year >= 0 && month >= 1 && month <= 12 && day_of_month >= 1
-    && day_of_month <= 31 && day[4] == '-' && day[7] == '-';
+static int ParseDay(const char *day, int *year, int *month, int *day_of_month) {
+  if (SDL_strlen(day) != SDL_strlen("YYYY-MM-DD") || day[4] != '-' || day[7] != '-') { return 0; }
+  if (!ReadDigits(day, 4, year) || !ReadDigits(day + 5, 2, month)
+    || !ReadDigits(day + 8, 2, day_of_month)) { return 0; }
+  return *month >= 1 && *month <= 12 && *day_of_month >= 1 && *day_of_month <= 31;
 }
 
 void ReadableDay(const char *day, char *text, size_t size) {
   int year, month, day_of_month;
 
-  if (SDL_strlen(day) != SDL_strlen("YYYY-MM-DD")) {
-    SDL_strlcpy(text, day, size);
-    return;
-  }
-  year = ReadNumber(day, 4);
-  month = ReadNumber(day + 5, 2);
-  day_of_month = ReadNumber(day + 8, 2);
-  if (!IsDay(day, year, month, day_of_month)) {
+  if (!ParseDay(day, &year, &month, &day_of_month)) {
     SDL_strlcpy(text, day, size);
     return;
   }
