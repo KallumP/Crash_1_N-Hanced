@@ -8,7 +8,7 @@
 - downloading your own level (if the user ids match) should show up in your own level header
 - the level server should refuse a zip at upload that doesn't hold just the level's folder of a level's kinds of files (an edge function doing the upload, with direct storage writes revoked); for now only the launcher's download checks it
 - a kallump/kallum179 user only way to moderate the supabase, maybe a webpage
-- new map option in the level editor?
+- new map option in the level editor?, maybe this lets you select a blender file and does the export automatically?
 - custom background optionn
 - jaws of darkness horizontal spike trap obstacle
 - allow spacees in the level name folder
