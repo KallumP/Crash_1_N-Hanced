@@ -224,7 +224,7 @@ LAUNCHER_SRC = src/launcher/main.c \
 	src/pc/gfx/uvmap.c \
 	src/pc/gfx/texcopy.c
 
-OBJ = $(SRC:.c=.o)
+OBJ = $(call objects,$(SRC))
 OUT = build/Crash_1_N-Hanced_game
 TEST_OUT = build/tests
 # the launcher, in the top folder: the first thing a player opens
@@ -276,7 +276,7 @@ CIMGUI_OBJ = $(CIMGUI_PATH)/imgui/backends/imgui_impl_opengl2.o \
 	$(CIMGUI_PATH)/cimgui.o
 INCLUDE += -I$(CIMGUI_PATH) -I$(CIMGUI_PATH)/imgui
 OBJ = $(CIMGUI_OBJ)
-OBJ += $(SRC:.c=.o)
+OBJ += $(call objects,$(SRC))
 # a source's object, and the list of headers it includes, whether it's C or C++
 objects = $(addsuffix .o,$(basename $(1)))
 dependencies = $(addsuffix .d,$(basename $(1)))
@@ -311,8 +311,8 @@ all: $(SRC) $(OUT) $(LAUNCHER_OUT) tools
 
 clean:
 	rm -r $(OBJ) $(OUT)
-	rm -f $(TEST_OUT) $(LAUNCHER_OUT) $(call objects,$(LAUNCHER_SRC)) $(SRC:.c=.d) \
-		$(call dependencies,$(LAUNCHER_SRC))
+	rm -f $(TEST_OUT) $(LAUNCHER_OUT) $(call objects,$(LAUNCHER_SRC)) \
+		$(call dependencies,$(SRC) $(LAUNCHER_SRC))
 ifeq ($(OS),Windows_NT)
 	rm -rf $(dir $(OUT))
 endif
@@ -339,7 +339,7 @@ $(CIMGUI_OBJ):
 %.o: %.cpp
 	$(CXX) $(CXX_INCLUDE) -MMD -MP -c $< -o $@ $(CXXFLAGS)
 
--include $(wildcard $(SRC:.c=.d) $(call dependencies,$(LAUNCHER_SRC) $(TEST_OBJ)))
+-include $(wildcard $(call dependencies,$(SRC) $(LAUNCHER_SRC) $(TEST_OBJ)))
 
 # the launcher's version, for a release (see doc/releasing.md). C1X_VERSION comes
 # from the environment, which make reads as its own variables: release.bat sets
