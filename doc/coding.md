@@ -66,7 +66,7 @@ g++ finds `src/`'s headers with `-iquote`, so `#include "pc/boot_level.h"` works
 ### Progress
 | Part | Files | C++ | Still C | Done |
 |---|---|---|---|---|
-| Launcher (`src/launcher/`) | 40 | 4 | 36 | 10% |
+| Launcher (`src/launcher/`) | 40 | 5 | 35 | 13% |
 | Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 89 | 5 | 84 | 6% |
 
 ### What's left to move
@@ -74,7 +74,7 @@ g++ finds `src/`'s headers with `-iquote`, so `#include "pc/boot_level.h"` works
 
 | Part | Still C | As is | Small fixes | Blocked |
 |---|---|---|---|---|
-| Launcher (`src/launcher/`) | 36 | 26 | 10 | 0 |
+| Launcher (`src/launcher/`) | 35 | 25 | 10 | 0 |
 | Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 84 | 58 | 15 | 11 |
 
 ### Tests to move
