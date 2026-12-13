@@ -118,9 +118,12 @@ UTEST(easymode, an_object_that_isnt_a_box_comes_back_in_easy_mode) {
   ASSERT_EQ(0u, KeptSeven(1, NoBoxes(), 0, EASY_MODE_BROKEN_BIT));
 }
 
-UTEST(easymode, keeping_a_box_takes_only_its_broken_and_filled_bits_from_the_respawn_point) {
-  ASSERT_EQ(0x1u | EASY_MODE_BROKEN_BIT | EASY_MODE_FILL_BIT,
-    KeptSeven(1, BoxSeven(), 0x1, 0x8 | EASY_MODE_BROKEN_BIT | EASY_MODE_FILL_BIT));
+UTEST(easymode, keeping_a_box_leaves_its_other_bits) {
+  ASSERT_EQ(0x1u | EASY_MODE_BROKEN_BIT, KeptSeven(1, BoxSeven(), 0x1, EASY_MODE_BROKEN_BIT));
+}
+
+UTEST(easymode, keeping_a_box_takes_no_hit_bit_from_the_respawn_point) {
+  ASSERT_EQ(0u, KeptSeven(1, BoxSeven(), 0, EASY_MODE_HIT_BIT));
 }
 
 UTEST(easymode, a_box_broken_at_the_respawn_point_comes_back_without_easy_mode) {
@@ -146,13 +149,18 @@ static easy_mode_counts *NoCounts() {
   return &counts;
 }
 
-/* counts for LEVEL from a respawn point that saved spawn id 7 as saved */
-static easy_mode_counts *CountsFromSeven(easy_mode_boxes *boxes, uint32_t saved) {
+/* counts for lid restarted from a respawn point that saved spawn id 7 as saved */
+static easy_mode_counts *RestartFromSeven(easy_mode_boxes *boxes, uint32_t lid, uint32_t saved) {
   uint32_t saved_spawns[EASY_MODE_SPAWN_COUNT] = { 0 };
 
   saved_spawns[7] = saved;
-  EasyModeRestartCounts(NoCounts(), boxes, LEVEL, saved_spawns);
+  EasyModeRestartCounts(&counts, boxes, lid, saved_spawns);
   return &counts;
+}
+
+static easy_mode_counts *CountsFromSeven(easy_mode_boxes *boxes, uint32_t saved) {
+  NoCounts();
+  return RestartFromSeven(boxes, LEVEL, saved);
 }
 
 UTEST(easymode, a_box_counts_the_first_time_in_easy_mode) {
@@ -196,6 +204,7 @@ UTEST(easymode, a_spawn_id_past_the_count_counts_every_time) {
   easy_mode_boxes *boxes;
 
   boxes = BoxSeven();
+  EasyModeSeeEntity(boxes, LEVEL + 1, 0, EASY_MODE_BOX_TYPE, 0);
   EasyModeCountOnce(1, NoCounts(), boxes, LEVEL, EASY_MODE_SPAWN_COUNT);
   ASSERT_EQ(1, EasyModeCountOnce(1, &counts, boxes, LEVEL, EASY_MODE_SPAWN_COUNT));
 }
@@ -204,9 +213,10 @@ UTEST(easymode, a_new_level_forgets_the_boxes_counted) {
   easy_mode_boxes *boxes;
 
   boxes = BoxSeven();
+  EasyModeSeeEntity(boxes, LEVEL + 1, 7, EASY_MODE_BOX_TYPE, 0);
   EasyModeCountOnce(1, NoCounts(), boxes, LEVEL, 7);
-  EasyModeForgetCounts(&counts, LEVEL);
-  ASSERT_EQ(1, EasyModeCountOnce(1, &counts, boxes, LEVEL, 7));
+  EasyModeForgetCounts(&counts, LEVEL + 1);
+  ASSERT_EQ(1, EasyModeCountOnce(1, &counts, boxes, LEVEL + 1, 7));
 }
 
 UTEST(easymode, a_box_broken_at_the_respawn_point_doesnt_count_again_in_easy_mode) {
@@ -236,5 +246,39 @@ UTEST(easymode, a_box_whole_at_the_respawn_point_counts_again_in_easy_mode) {
 
   boxes = BoxSeven();
   EasyModeCountOnce(1, NoCounts(), boxes, LEVEL, 7);
-  ASSERT_EQ(1, EasyModeCountOnce(1, CountsFromSeven(boxes, EASY_MODE_FILL_BIT), boxes, LEVEL, 7));
+  ASSERT_EQ(1, EasyModeCountOnce(1, RestartFromSeven(boxes, LEVEL, EASY_MODE_FILL_BIT), boxes, LEVEL, 7));
+}
+
+UTEST(easymode, a_box_of_the_last_level_counts_once_in_easy_mode) {
+  easy_mode_boxes *boxes;
+
+  boxes = NoBoxes();
+  EasyModeSeeEntity(boxes, EASY_MODE_LID_COUNT - 1, 7, EASY_MODE_BOX_TYPE, 0);
+  EasyModeForgetCounts(&counts, EASY_MODE_LID_COUNT - 1);
+  EasyModeCountOnce(1, &counts, boxes, EASY_MODE_LID_COUNT - 1, 7);
+  ASSERT_EQ(0, EasyModeCountOnce(1, &counts, boxes, EASY_MODE_LID_COUNT - 1, 7));
+}
+
+UTEST(easymode, a_spawn_of_a_level_past_the_count_counts_every_time) {
+  NoBoxes();
+  noted.after[7] = EASY_MODE_BOX;
+  EasyModeForgetCounts(&counts, EASY_MODE_LID_COUNT);
+  EasyModeCountOnce(1, &counts, &noted.boxes, EASY_MODE_LID_COUNT, 7);
+  ASSERT_EQ(1, EasyModeCountOnce(1, &counts, &noted.boxes, EASY_MODE_LID_COUNT, 7));
+}
+
+UTEST(easymode, a_box_broken_at_the_last_levels_respawn_point_doesnt_count_again_in_easy_mode) {
+  easy_mode_boxes *boxes;
+
+  boxes = NoBoxes();
+  EasyModeSeeEntity(boxes, EASY_MODE_LID_COUNT - 1, 7, EASY_MODE_BOX_TYPE, 0);
+  RestartFromSeven(boxes, EASY_MODE_LID_COUNT - 1, EASY_MODE_BROKEN_BIT);
+  ASSERT_EQ(0, EasyModeCountOnce(1, &counts, boxes, EASY_MODE_LID_COUNT - 1, 7));
+}
+
+UTEST(easymode, a_restart_for_a_level_past_the_count_notes_no_box_counted) {
+  NoBoxes();
+  noted.after[7] = EASY_MODE_BOX;
+  RestartFromSeven(&noted.boxes, EASY_MODE_LID_COUNT, EASY_MODE_BROKEN_BIT);
+  ASSERT_EQ(0, counts.counted[7]);
 }
