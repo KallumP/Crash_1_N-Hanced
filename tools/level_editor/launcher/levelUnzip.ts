@@ -11,7 +11,7 @@ import { isPlainName, tryUnzip, unzippedSize, zippedFiles } from "./zipEntries";
 import { foldersOfLevel, readLevelNote, writeLevelNote, type LevelNote } from "./levelNote";
 
 const allInFolder = (files: [string[], Uint8Array][], folder: string): boolean =>
-  files.every(([parts]) => parts.length >= 2 && parts[0] === folder);
+  files.every(([parts]) => parts[0] === folder);
 
 // the shareable files right inside the level's folder, by name; deeper folders are skipped
 function levelFiles(files: [string[], Uint8Array][]): Map<string, Uint8Array> {
