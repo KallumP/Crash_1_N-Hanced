@@ -131,11 +131,12 @@ export interface OnlineLevel {
   id: number;
   name: string;
   author: string;   // its uploader's creator name
+  folder: string;   // the folder its zip holds
   version: number;
   zipUrl: string;   // its newest version's zip
 }
 
-type OnlineLevelRow = Omit<OnlineLevel, "zipUrl"> & { owner: string; folder: string };
+type OnlineLevelRow = Omit<OnlineLevel, "zipUrl"> & { owner: string };
 
 // online_levels.h has the same numbers: TOP_LEVELS, and ONLINE_LEVELS_MAX for
 // NAME_SEARCH_MAX, as many as the launcher keeps
@@ -147,7 +148,7 @@ const LISTED = "/rest/v1/online_levels?select=id,name,author,owner,folder,versio
 
 function onlineLevelOf({ id, name, author, version, owner, folder }: OnlineLevelRow): OnlineLevel {
   const zipUrl = `${SUPABASE.url}/storage/v1/object/public/levels/${zipPath(owner, folder, version)}`;
-  return { id, name, author, version, zipUrl };
+  return { id, name, author, folder, version, zipUrl };
 }
 
 async function levelsWhere(query: string, fetchUrl: Fetch): Promise<Answer<OnlineLevel[]>> {

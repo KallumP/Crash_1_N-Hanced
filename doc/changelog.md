@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-13
+
+### Changed
+
+- online levels hold only a level's own files, up to 200 MB unzipped
+
 ## 2026-12-12
 
 ### Added

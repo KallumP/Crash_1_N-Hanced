@@ -21,6 +21,7 @@ const TIDE_RUINS: OnlineLevel = {
   id: 7,
   name: "Tide Ruins",
   author: "kallum",
+  folder: "1_tide_ruins",
   version: 3,
   zipUrl: "https://example.supabase.co/storage/v1/object/public/levels/u/1_tide_ruins/3.zip",
 };
@@ -138,6 +139,15 @@ describe("a level that can't be downloaded", () => {
     expect(await download(calls)).toEqual({
       exitCode: 1,
       said: ["couldn't download level 7: the download answered 500"],
+    });
+  });
+
+  test("says its zip holds another folder than the level's", async () => {
+    const { calls } = standInCalls();
+    calls.fetchOnlineLevel = async () => ({ ...TIDE_RUINS, folder: "cave" });
+    expect(await download(calls)).toEqual({
+      exitCode: 1,
+      said: ["couldn't download level 7: The zip must hold only the level's folder, cave."],
     });
   });
 

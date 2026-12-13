@@ -6,21 +6,18 @@ import { join } from "node:path";
 import { isBootableName } from "../server/settings";
 import type { Answer } from "../scripts/answer";
 import { errorMessage } from "../src/errorMessage";
+import { isShareableFile } from "../scripts/shareableFile";
 import { isPlainName, tryUnzip, unzippedSize, zippedFiles } from "./zipEntries";
 import { foldersOfLevel, readLevelNote, writeLevelNote, type LevelNote } from "./levelNote";
 
-// the one folder all the files are in, or null if they aren't in one
-function levelFolderName(files: [string[], Uint8Array][]): string | null {
-  const folders = new Set(files.map(([parts]) => parts[0]));
-  if (folders.size !== 1 || files.some(([parts]) => parts.length < 2)) {
-    return null;
-  }
-  return [...folders][0];
-}
+const allInFolder = (files: [string[], Uint8Array][], folder: string): boolean =>
+  files.every(([parts]) => parts[0] === folder);
 
-// the files right inside the level's folder, by name; deeper folders are skipped
+// the shareable files right inside the level's folder, by name; deeper folders are skipped
 function levelFiles(files: [string[], Uint8Array][]): Map<string, Uint8Array> {
-  const direct = files.filter(([parts]) => parts.length === 2 && isPlainName(parts[1]));
+  const direct = files.filter(
+    ([parts]) => parts.length === 2 && isPlainName(parts[1]) && isShareableFile(parts[1]),
+  );
   return new Map(direct.map(([parts, data]) => [parts[1], data]));
 }
 
@@ -98,17 +95,19 @@ function removeOtherCopies(root: string, name: string, levelId: number): void {
   }
 }
 
-// a level's zip is at most 50 MB, and its files compress little
+// the most a level may be once unzipped, which an upload checks too: its map is text
+// that zips about 9 times smaller, so the 50 MB zip limit alone would let more through
 export const LEVEL_UNZIPPED_MAX = 200 * 1024 * 1024;
 
-// unzips zip into level_src/ (root) with note in its folder, replacing any
-// folder downloaded from the same online level; its folder's name
+// unzips zip, which must hold only the online level's folder, into level_src/
+// (root) with note in it, replacing any folder downloaded from the same online level
 export function unzipLevel(
   root: string,
+  folder: string,
   zip: Uint8Array,
   note: LevelNote,
   unzippedMax = LEVEL_UNZIPPED_MAX,
-): Answer<{ name: string }> {
+): Answer<object> {
   if ((unzippedSize(zip) ?? 0) > unzippedMax) {
     return { problem: "The level is too big once unzipped." };
   }
@@ -117,19 +116,18 @@ export function unzipLevel(
     return { problem: "The download isn't a zip." };
   }
   const entries = zippedFiles(unzippedFiles);
-  const name = levelFolderName(entries);
-  if (name === null) {
-    return { problem: "The zip doesn't hold one level's folder." };
+  if (!allInFolder(entries, folder)) {
+    return { problem: `The zip must hold only the level's folder, ${folder}.` };
   }
   const files = levelFiles(entries);
-  const problem = unzipProblem(root, name, files, note.levelId);
+  const problem = unzipProblem(root, folder, files, note.levelId);
   if (problem) {
     return { problem };
   }
-  const notWritten = writeLevel(root, name, files, note);
+  const notWritten = writeLevel(root, folder, files, note);
   if (notWritten) {
     return { problem: notWritten };
   }
-  removeOtherCopies(root, name, note.levelId);
-  return { name };
+  removeOtherCopies(root, folder, note.levelId);
+  return {};
 }

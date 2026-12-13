@@ -27,6 +27,7 @@ const onlineLevel = (id: number, version: number): OnlineLevel => ({
   id,
   name: `level ${id}`,
   author: "kallum",
+  folder: `level_${id}`,
   version,
   zipUrl: "",
 });

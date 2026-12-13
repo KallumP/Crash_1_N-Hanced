@@ -31,11 +31,11 @@ async function downloadedLevel(
   if (isProblem(zip)) {
     return zip;
   }
-  const unzipped = unzipLevel(root, zip, { levelId: id, version: level.version });
+  const unzipped = unzipLevel(root, level.folder, zip, { levelId: id, version: level.version });
   if (isProblem(unzipped)) {
     return unzipped;
   }
-  return { folder: unzipped.name, name: level.name };
+  return { folder: level.folder, name: level.name };
 }
 
 // returns the exit code, 1 if it didn't build. a download that can't be counted
