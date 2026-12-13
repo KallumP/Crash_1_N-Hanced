@@ -26,13 +26,13 @@ static easy_mode_boxes *BoxSeven() {
   return boxes;
 }
 
-/* spawn id 7's bits after a respawn that left it with before, when it had at_death at the death */
-static uint32_t KeptSeven(int easy, easy_mode_boxes *boxes, int checkpoint, uint32_t before, uint32_t at_death) {
-  uint32_t spawns[8] = { 0 }, spawns_at_death[8] = { 0 };
+/* spawn id 7's bits after a respawn that left it with before, when the respawn point saved it with saved */
+static uint32_t KeptSeven(int easy, easy_mode_boxes *boxes, uint32_t before, uint32_t saved) {
+  uint32_t spawns[8] = { 0 }, saved_spawns[8] = { 0 };
 
   spawns[7] = before;
-  spawns_at_death[7] = at_death;
-  EasyModeKeepBoxes(easy, boxes, LEVEL, checkpoint, spawns, spawns_at_death, 8);
+  saved_spawns[7] = saved;
+  EasyModeKeepBoxes(easy, boxes, LEVEL, spawns, saved_spawns, 8);
   return spawns[7];
 }
 
@@ -89,73 +89,63 @@ UTEST(easymode, a_level_past_the_count_isnt_noted) {
   ASSERT_EQ(0, noted.after[7]);
 }
 
-UTEST(easymode, a_box_broken_at_the_death_stays_broken_in_easy_mode) {
-  ASSERT_EQ((uint32_t)EASY_MODE_BROKEN_BIT,
-    KeptSeven(1, BoxSeven(), EASY_MODE_NO_CHECKPOINT, 0, EASY_MODE_BROKEN_BIT));
+UTEST(easymode, a_box_broken_at_the_respawn_point_stays_broken_in_easy_mode) {
+  ASSERT_EQ((uint32_t)EASY_MODE_BROKEN_BIT, KeptSeven(1, BoxSeven(), 0, EASY_MODE_BROKEN_BIT));
 }
 
-UTEST(easymode, a_box_filled_in_at_the_death_stays_filled_in_in_easy_mode) {
-  ASSERT_EQ((uint32_t)EASY_MODE_FILL_BIT,
-    KeptSeven(1, BoxSeven(), EASY_MODE_NO_CHECKPOINT, 0, EASY_MODE_FILL_BIT));
+UTEST(easymode, a_box_filled_in_at_the_respawn_point_stays_filled_in_in_easy_mode) {
+  ASSERT_EQ((uint32_t)EASY_MODE_FILL_BIT, KeptSeven(1, BoxSeven(), 0, EASY_MODE_FILL_BIT));
 }
 
-UTEST(easymode, a_box_whole_at_the_death_stays_whole_in_easy_mode) {
-  ASSERT_EQ(0u, KeptSeven(1, BoxSeven(), EASY_MODE_NO_CHECKPOINT, 0, 0));
-}
-
-UTEST(easymode, the_checkpoint_comes_back_to_count_itself_again_in_easy_mode) {
-  ASSERT_EQ(0u, KeptSeven(1, BoxSeven(), 7, 0, EASY_MODE_BROKEN_BIT));
-}
-
-UTEST(easymode, a_box_that_isnt_the_checkpoint_stays_broken_in_easy_mode) {
-  ASSERT_EQ((uint32_t)EASY_MODE_BROKEN_BIT, KeptSeven(1, BoxSeven(), 6, 0, EASY_MODE_BROKEN_BIT));
+UTEST(easymode, a_box_whole_at_the_respawn_point_comes_back_in_easy_mode) {
+  ASSERT_EQ(0u, KeptSeven(1, BoxSeven(), 0, 0));
 }
 
 UTEST(easymode, an_object_that_isnt_a_box_comes_back_in_easy_mode) {
-  ASSERT_EQ(0u, KeptSeven(1, NoBoxes(), EASY_MODE_NO_CHECKPOINT, 0, EASY_MODE_BROKEN_BIT));
+  ASSERT_EQ(0u, KeptSeven(1, NoBoxes(), 0, EASY_MODE_BROKEN_BIT));
 }
 
-UTEST(easymode, keeping_a_box_takes_only_its_broken_and_filled_bits_from_the_death) {
+UTEST(easymode, keeping_a_box_takes_only_its_broken_and_filled_bits_from_the_respawn_point) {
   ASSERT_EQ(0x1u | EASY_MODE_BROKEN_BIT | EASY_MODE_FILL_BIT,
-    KeptSeven(1, BoxSeven(), EASY_MODE_NO_CHECKPOINT, 0x1, 0x8 | EASY_MODE_BROKEN_BIT | EASY_MODE_FILL_BIT));
+    KeptSeven(1, BoxSeven(), 0x1, 0x8 | EASY_MODE_BROKEN_BIT | EASY_MODE_FILL_BIT));
 }
 
-UTEST(easymode, a_box_broken_at_the_death_comes_back_without_easy_mode) {
-  ASSERT_EQ(0u, KeptSeven(0, BoxSeven(), EASY_MODE_NO_CHECKPOINT, 0, EASY_MODE_BROKEN_BIT));
+UTEST(easymode, a_box_broken_at_the_respawn_point_comes_back_without_easy_mode) {
+  ASSERT_EQ(0u, KeptSeven(0, BoxSeven(), 0, EASY_MODE_BROKEN_BIT));
 }
 
 UTEST(easymode, no_spawns_are_kept_past_the_count) {
   easy_mode_boxes *boxes;
-  uint32_t spawns[8] = { 0 }, spawns_at_death[8] = { 0 };
+  uint32_t spawns[8] = { 0 }, saved_spawns[8] = { 0 };
 
   boxes = BoxSeven();
-  spawns_at_death[7] = EASY_MODE_BROKEN_BIT;
-  EasyModeKeepBoxes(1, boxes, LEVEL, EASY_MODE_NO_CHECKPOINT, spawns, spawns_at_death, 7);
+  saved_spawns[7] = EASY_MODE_BROKEN_BIT;
+  EasyModeKeepBoxes(1, boxes, LEVEL, spawns, saved_spawns, 7);
   ASSERT_EQ(0u, spawns[7]);
 }
 
 UTEST(easymode, a_level_past_the_count_keeps_no_boxes) {
-  uint32_t spawns[8] = { 0 }, spawns_at_death[8] = { 0 };
+  uint32_t spawns[8] = { 0 }, saved_spawns[8] = { 0 };
 
   NoBoxes();
   noted.after[7] = 1;
-  spawns_at_death[7] = EASY_MODE_BROKEN_BIT;
-  EasyModeKeepBoxes(1, &noted.boxes, EASY_MODE_LID_COUNT, EASY_MODE_NO_CHECKPOINT, spawns, spawns_at_death, 8);
+  saved_spawns[7] = EASY_MODE_BROKEN_BIT;
+  EasyModeKeepBoxes(1, &noted.boxes, EASY_MODE_LID_COUNT, spawns, saved_spawns, 8);
   ASSERT_EQ(0u, spawns[7]);
 }
 
-UTEST(easymode, a_respawn_keeps_the_deaths_boxes_in_easy_mode) {
-  ASSERT_EQ(48 << 8, EasyModeRespawnBoxes(1, 0, 48 << 8, 0));
+UTEST(easymode, a_respawn_keeps_the_respawn_points_boxes_in_easy_mode) {
+  ASSERT_EQ(22 << 8, EasyModeRespawnBoxes(1, 0, 22 << 8, 0));
 }
 
-UTEST(easymode, a_respawn_at_a_checkpoint_keeps_the_deaths_boxes_less_the_checkpoint_in_easy_mode) {
-  ASSERT_EQ(47 << 8, EasyModeRespawnBoxes(1, 0, 48 << 8, 1));
+UTEST(easymode, a_respawn_keeps_the_respawn_points_boxes_less_a_checkpoint_it_counted_in_easy_mode) {
+  ASSERT_EQ(22 << 8, EasyModeRespawnBoxes(1, 0, 23 << 8, 1));
 }
 
-UTEST(easymode, a_respawn_at_a_checkpoint_with_no_boxes_starts_from_none_in_easy_mode) {
+UTEST(easymode, a_respawn_point_with_no_boxes_starts_from_none_in_easy_mode) {
   ASSERT_EQ(0, EasyModeRespawnBoxes(1, 0, 0, 1));
 }
 
 UTEST(easymode, a_respawn_keeps_the_games_boxes_without_easy_mode) {
-  ASSERT_EQ(0, EasyModeRespawnBoxes(0, 0, 48 << 8, 1));
+  ASSERT_EQ(0, EasyModeRespawnBoxes(0, 0, 22 << 8, 1));
 }
