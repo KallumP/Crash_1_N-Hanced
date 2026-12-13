@@ -30,6 +30,8 @@ int FindInstalledRelease(const char *output, char *folder, size_t size) {
 }
 
 void InstalledLauncherPath(const char *folder, char *path, size_t size) {
+  JoinPath(path, size, folder, LAUNCHER_NEXT_FILE_NAME);
+  if (IsFileThere(path)) { return; }
   JoinPath(path, size, folder, LAUNCHER_FILE_NAME);
 }
 

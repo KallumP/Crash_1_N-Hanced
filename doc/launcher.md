@@ -1,6 +1,6 @@
 # Launcher
 
-The launcher is a small window for starting the game, changing its settings and controls, and opening the level editor. Open `Crash_1_N-Hanced.exe` to start it.
+The launcher is a small window for starting the game, changing its settings and controls, and opening the level editor. Open `c1x_launcher.exe` to start it.
 
 **Play** is at the top, with a tab each for Settings, Controls, Levels, the Level editor and Help below it.
 

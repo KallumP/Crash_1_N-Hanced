@@ -22,7 +22,7 @@ A release is a zip players download from the repository's GitHub **Releases** pa
 
    To make the zip without building, run `npm run release -- 1.3` in `tools/level_editor`. It makes no zip unless the launcher there was built as 1.3.
 4. Try the zip as a player would:
-   - Unzip it into an empty folder (on a PC without MSYS2, if you can) and open `Crash_1_N-Hanced.exe`.
+   - Unzip it into an empty folder (on a PC without MSYS2, if you can) and open `c1x_launcher.exe`.
    - Check the top right corner says the version, such as `v1.3`.
    - Extract a disc image, play, and build one of the custom levels.
 
@@ -42,7 +42,7 @@ A release is a zip players download from the repository's GitHub **Releases** pa
 
 A build without `C1X_VERSION` has no version, which is every build `rebuild.bat` or `rebuild.sh` makes on its own. To try a version while developing, set it yourself: `set C1X_VERSION=1.3` before `rebuild.bat`, or `C1X_VERSION=1.3 ./rebuild.sh`.
 
-`Crash_1_N-Hanced.exe --version` gives the version, which is how the release script checks the launcher it's about to zip. On Windows the launcher has no console, so typed at a prompt it shows nothing: add `| more` to see it.
+`c1x_launcher.exe --version` gives the version, which is how the release script checks the launcher it's about to zip. On Windows the launcher has no console, so typed at a prompt it shows nothing: add `| more` to see it.
 
 When a released launcher opens, it runs `c1x_tools check-update <version>`. That asks GitHub for the repository's latest release and compares its tag with the version, as numbers (so 1.10 is newer than 1.9).
 
@@ -54,7 +54,7 @@ So players hear of a release once it's published on GitHub with its `v1.3` tag, 
 
 The zip has a `c1x-<version>` folder laid out like the repository, as the launcher works on the folder it's in and finds the game in `build/`. Its docs are HTML pages, made from the `.md` files when the release is built, as players may have nothing that shows Markdown: they open in any browser, and the launcher's **Help** tab opens them. Their links to each other go to the pages, and to headings in them as on GitHub.
 
-- `Crash_1_N-Hanced.exe`, at the top
+- `c1x_launcher.exe`, at the top
 - `README.html`, from [`doc/release/README.md`](release/README.md): what a player needs to know
 - `LICENSE.txt` (`LICENSE`, as a text file a browser shows), `settings.example.cfg` and `controls.example.cfg`
 - `build/`: `Crash_1_N-Hanced_game.exe`, `c1x_tools.exe` and the game's DLLs, and `editor/`, the level editor's built page
