@@ -53,18 +53,8 @@
 #define BITFIELDS_09(a01, a02, a03, a04, a05, a06, a07, a08, a09) \
   a09; a08; a07; a06; a05; a04; a03; a02; a01;
 
-/* misc */
+/* embedded structs */
 #ifdef __cplusplus
-/* functions, not macros, so they don't break std::min and std::max;
-   the unary + gives the type C's ?: would, not a reference to a parameter */
-template <typename A, typename B>
-inline auto min(A a, B b) -> decltype(+(a < b ? a : b)) { return a < b ? a : b; }
-template <typename A, typename B>
-inline auto max(A a, B b) -> decltype(+(a > b ? a : b)) { return a > b ? a : b; }
-template <typename T>
-inline void swap(T &a, T &b) { T tmp = a; a = b; b = tmp; }
-/* C embeds a struct's fields with -fplan9-extensions, which C++ lacks;
-   C++ gets the same fields as an anonymous struct or union */
 #define EMBED(type) struct { type##_FIELDS }
 #define EMBED_UNION(type) union { type##_FIELDS }
 /* for an EMBED inside fields that are themselves EMBEDded,
@@ -74,6 +64,18 @@ inline void swap(T &a, T &b) { T tmp = a; a = b; b = tmp; }
 #define EMBED(type) type
 #define EMBED_UNION(type) type
 #define EMBED_NESTED(type) type
+#endif
+
+/* misc */
+#ifdef __cplusplus
+/* the unary + gives the type C's ?: would, not a reference to a parameter */
+template <typename A, typename B>
+inline auto min(A a, B b) -> decltype(+(a < b ? a : b)) { return a < b ? a : b; }
+template <typename A, typename B>
+inline auto max(A a, B b) -> decltype(+(a > b ? a : b)) { return a > b ? a : b; }
+template <typename T>
+inline void swap(T &a, T &b) { T tmp = a; a = b; b = tmp; }
+#else
 #define min(a,b) ((a)<(b)?(a):(b))
 #define max(a,b) ((a)>(b)?(a):(b))
 #define swap(a,b) tmp=a;a=b;b=tmp;
