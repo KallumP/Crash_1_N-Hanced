@@ -66,6 +66,13 @@ describe("what the launcher reads", () => {
     expect(/#define ANNOUNCEMENT "(.*)"/.exec(launcherCode)?.[1]).toBe(ANNOUNCEMENT_PREFIX);
   });
 
+  test("has a message as long as the launcher keeps", () => {
+    const migration = repoFile("supabase/migrations/20261214120000_announcements.sql");
+    const launcherHeader = repoFile("src/launcher/announcements.h");
+    expect(/char_length\(message\) between 1 and (\d+)/.exec(migration)?.[1])
+      .toBe(/#define ANNOUNCEMENT_CHARACTERS_MAX (\d+)/.exec(launcherHeader)?.[1]);
+  });
+
   test("is no more than the launcher keeps", () => {
     const launcherHeader = repoFile("src/launcher/announcements.h");
     expect(Number(/#define ANNOUNCEMENTS_MAX (\d+)/.exec(launcherHeader)?.[1])).toBe(ANNOUNCEMENTS_MAX);
