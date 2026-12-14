@@ -151,7 +151,7 @@ static void DrawFrame() {
   DrawLauncher();
   igRender();
   io = igGetIO();
-  glViewport(0, 0, (int)io->DisplaySize.x, (int)io->DisplaySize.y);
+  glViewport(0, 0, static_cast<int>(io->DisplaySize.x), static_cast<int>(io->DisplaySize.y));
   glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
   glClear(GL_COLOR_BUFFER_BIT);
   ImGui_ImplOpenGL2_RenderDrawData(igGetDrawData());
