@@ -18,7 +18,7 @@ This repository is a fork of [wurlyfox/c1](https://github.com/wurlyfox/c1), the 
 - [Contributing](doc/contributing.md): commit messages, pull requests and coding standards
 - [Releasing](doc/releasing.md): making the zip players download, and publishing it on GitHub
 
-Further documentation, such as the [changelog](doc/changelog.md), known [issues](doc/issues.md) and descriptions of the game's files and functions, is in the [`doc`](doc) directory.
+Further documentation, such as the [changelog](doc/changelog.md), known [issues](doc/issues.md), players' [suggestions](doc/suggestions.md) and descriptions of the game's files and functions, is in the [`doc`](doc) directory.
 
 ## Project layout
 
