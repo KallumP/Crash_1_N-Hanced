@@ -1,10 +1,12 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
 import {
   ANNOUNCEMENT_PREFIX,
   announcementLine,
   listAnnouncementsCommand,
 } from "../../launcher/announcements";
-import type { Announcement } from "../../scripts/announcementServer";
+import { ANNOUNCEMENTS_MAX, type Announcement } from "../../scripts/announcementServer";
 
 const RELEASE: Announcement = { id: 3, message: "v1.5 is out", day: "2026-12-14" };
 
@@ -46,5 +48,26 @@ describe("listing the announcements", () => {
       exitCode: 1,
       said: ["couldn't list the announcements: the level server couldn't be reached (offline)"],
     });
+  });
+});
+
+const repoFile = (path: string) =>
+  readFileSync(fileURLToPath(new URL(`../../../../${path}`, import.meta.url)), "utf8");
+
+describe("what the launcher reads", () => {
+  test("is the line the launcher's tests read an announcement from", () => {
+    const launcherTests = repoFile("tests/test_launcher_announcements.cpp");
+    const readLine = /FindAnnouncements\("(announcement: 3\\t[^"]*)\\n"/.exec(launcherTests)?.[1];
+    expect(readLine?.replace(/\\t/g, "\t")).toBe(announcementLine(RELEASE));
+  });
+
+  test("starts as the launcher's code says it does", () => {
+    const launcherCode = repoFile("src/launcher/announcements.cpp");
+    expect(/#define ANNOUNCEMENT "(.*)"/.exec(launcherCode)?.[1]).toBe(ANNOUNCEMENT_PREFIX);
+  });
+
+  test("is no more than the launcher keeps", () => {
+    const launcherHeader = repoFile("src/launcher/announcements.h");
+    expect(Number(/#define ANNOUNCEMENTS_MAX (\d+)/.exec(launcherHeader)?.[1])).toBe(ANNOUNCEMENTS_MAX);
   });
 });
