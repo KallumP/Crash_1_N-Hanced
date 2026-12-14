@@ -59,12 +59,12 @@ static void SampleNext(sampler_t *sampler, int len, int16_t *data) {
   }
   p = data;
   for (i=0;i<len;i++) {
-    idx = static_cast<int>(sampler->t);
-    t = sampler->t - idx;
+    idx = (int)sampler->t;
+    t = sampler->t - (double)idx;
     if (sample->loop_idx && idx >= sample->len) {
       /* add negative index to go back to loop start */
-      sampler->t += sample->loop_idx;
-      idx = static_cast<int>(sampler->t);
+      sampler->t += (double)sample->loop_idx;
+      idx = (int)sampler->t;
     }
     if (idx == sample->len-1) { --idx; t+=1.0; }
     else if (idx >= sample->len) { 
@@ -73,8 +73,8 @@ static void SampleNext(sampler_t *sampler, int len, int16_t *data) {
     }
     s = sample->data[idx];
     s+=t*(sample->data[idx+1]-s);
-    *(p++) = static_cast<int16_t>(s*sampler->amp[0]*m_amp);
-    *(p++) = static_cast<int16_t>(s*sampler->amp[1]*m_amp);
+    *(p++) = (int16_t)((double)s*sampler->amp[0]*m_amp);
+    *(p++) = (int16_t)((double)s*sampler->amp[1]*m_amp);
     sampler->t += sampler->freq;
   }
   for (;i<len;i++) {
@@ -105,16 +105,16 @@ static void AudioCallback(void *userdata, uint8_t *stream, int size) {
       svoice_callback_t callback;
       float amp[2], freq;
       callback = svoice->callback;
-      amp[0] = static_cast<double>(svoice->vol[0]) / SVOICE_VOL_BASE;
-      amp[1] = static_cast<double>(svoice->vol[1]) / SVOICE_VOL_BASE; 
-      freq = static_cast<double>(svoice->pitch) / SVOICE_PITCH_BASE;
+      amp[0] = (double)svoice->vol[0] / SVOICE_VOL_BASE;
+      amp[1] = (double)svoice->vol[1] / SVOICE_VOL_BASE; 
+      freq = (double)svoice->pitch / SVOICE_PITCH_BASE;
       callback(i, amp, freq, len, buf16);
     }
     p32 = buf32;
     p16 = buf16;
     for (j=0;j<len;j++) {
-      *(p32++) += static_cast<int32_t>(*(p16++))*svoice->gain;
-      *(p32++) += static_cast<int32_t>(*(p16++))*svoice->gain;
+      *(p32++) += ((int32_t)*(p16++))*svoice->gain;
+      *(p32++) += ((int32_t)*(p16++))*svoice->gain;
     }
   } 
   p32 = buf32;
@@ -167,7 +167,7 @@ void SwAudioRelease() {
 }
 
 void SwSetMVol(uint32_t vol) {
-  m_amp = static_cast<double>(vol) / 0x7F;  
+  m_amp = (double)vol / 0x7F;  
 }
 
 /* a sample of size bytes of pcm, looping from loop_offs bytes in (-1 for none) */
@@ -228,9 +228,9 @@ void SwNoteOn(int voice_idx) {
     sampler = &svoice->sampler;
     sampler->done = 0;
     sampler->t = 0;
-    sampler->amp[0] = static_cast<double>(svoice->vol[0]) / SVOICE_VOL_BASE;
-    sampler->amp[1] = static_cast<double>(svoice->vol[1]) / SVOICE_VOL_BASE; 
-    sampler->freq = static_cast<double>(svoice->pitch) / SVOICE_PITCH_BASE;
+    sampler->amp[0] = (double)svoice->vol[0] / SVOICE_VOL_BASE;
+    sampler->amp[1] = (double)svoice->vol[1] / SVOICE_VOL_BASE; 
+    sampler->freq = (double)svoice->pitch / SVOICE_PITCH_BASE;
   }
 }
 
@@ -251,8 +251,8 @@ void SwVoiceSetVolume(int voice_idx, uint32_t voll, uint32_t volr) {
   sampler = &svoice->sampler;
   svoice->vol[0] = limit(voll,0,0x3FFF);
   svoice->vol[1] = limit(volr,0,0x3FFF);
-  sampler->amp[0] = static_cast<double>(svoice->vol[0]) / SVOICE_VOL_BASE;
-  sampler->amp[1] = static_cast<double>(svoice->vol[1]) / SVOICE_VOL_BASE;
+  sampler->amp[0] = (double)svoice->vol[0] / SVOICE_VOL_BASE;
+  sampler->amp[1] = (double)svoice->vol[1] / SVOICE_VOL_BASE;
 }
 
 void SwVoiceSetPitch(int voice_idx, uint32_t pitch) {
@@ -262,7 +262,7 @@ void SwVoiceSetPitch(int voice_idx, uint32_t pitch) {
   svoice = &svoices[voice_idx];
   sampler = &svoice->sampler;
   svoice->pitch = pitch;
-  sampler->freq = static_cast<double>(svoice->pitch) / SVOICE_PITCH_BASE;
+  sampler->freq = (double)svoice->pitch / SVOICE_PITCH_BASE;
 }
 
 void SwGetAllKeysStatus(uint8_t *status) {
