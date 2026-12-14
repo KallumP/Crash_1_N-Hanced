@@ -1,8 +1,9 @@
 # Suggestions
 
-What players have suggested in the comments on the YouTube videos, grouped by what they're about. Under each suggestion are the usernames of everyone who suggested it, comma separated.
+- [Crash 1 N-Hanced v1.6: The friend slop update](https://www.youtube.com/watch?v=fFUrNKGDQag)
+- [Crash 1 N-Hanced Official Trailer](https://www.youtube.com/watch?v=v3r5xWvG6LA)
 
-From the comments on [Crash 1 N-Hanced v1.6: The friend slop update](https://www.youtube.com/watch?v=fFUrNKGDQag) and [Crash 1 N-Hanced Official Trailer](https://www.youtube.com/watch?v=v3r5xWvG6LA), as of 2026-12-14.
+What players have suggested in the comments on these two videos, as of 2026-12-14, grouped by what they're about. Under each suggestion are the usernames of everyone who suggested it, comma separated.
 
 ## Co-op
 - Split-screen mode
