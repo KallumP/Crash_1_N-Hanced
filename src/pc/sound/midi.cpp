@@ -60,19 +60,19 @@ typedef struct {
 
 static void *mem_open(const char *filename) {
   mstream_t *stream;
-  mbuf_t *buf;
+  const mbuf_t *buf;
 
-  buf = (mbuf_t*)filename;
-  stream = (mstream_t*)malloc(sizeof(mstream_t));
+  buf = reinterpret_cast<const mbuf_t*>(filename);
+  stream = static_cast<mstream_t*>(malloc(sizeof(mstream_t)));
   stream->start = buf->data;
   stream->end = buf->data + buf->size;
   stream->p = buf->data;
-  return (void*)stream;
+  return stream;
 }
 static int mem_read(void *buf, fluid_long_long_t count, void *handle) {
   mstream_t *stream;
 
-  stream = (mstream_t*)handle;
+  stream = static_cast<mstream_t*>(handle);
   memcpy(buf, stream->p, count);
   stream->p += count;
   return FLUID_OK;
@@ -80,7 +80,7 @@ static int mem_read(void *buf, fluid_long_long_t count, void *handle) {
 static int mem_seek(void *handle, fluid_long_long_t offset, int origin) {
   mstream_t *stream;
 
-  stream = (mstream_t*)handle;
+  stream = static_cast<mstream_t*>(handle);
   if (origin==SEEK_SET)
     stream->p = stream->start + offset;
   else if (origin==SEEK_CUR)
@@ -92,7 +92,7 @@ static int mem_seek(void *handle, fluid_long_long_t offset, int origin) {
 static int mem_close(void *handle) {
   mstream_t *stream;
 
-  stream = (mstream_t*)handle;
+  stream = static_cast<mstream_t*>(handle);
   free(stream);
   return FLUID_OK;
 }
@@ -100,7 +100,7 @@ static fluid_long_long_t mem_tell(void *handle) {
   mstream_t *stream;
   fluid_long_long_t offset;
 
-  stream = (mstream_t*)handle;
+  stream = static_cast<mstream_t*>(handle);
   offset = stream->p - stream->start;
   return offset;
 }
@@ -289,7 +289,7 @@ int16_t SwSepOpen(uint8_t *sep, int vab_id, int count) {
   SwOpenAudioSong();
   SwUnloadMusic(count);
   vab = vabs[vab_id];
-  sf2 = (uint8_t*)malloc(0x400000);
+  sf2 = static_cast<uint8_t*>(malloc(0x400000));
   sf2_size = VabToSf2(vab, sf2);
   strcpy(buf.dummy, "buf");
   buf.data = sf2;
@@ -297,12 +297,12 @@ int16_t SwSepOpen(uint8_t *sep, int vab_id, int count) {
   for (i=0;i<count;i++) {
     context = &midi_contexts[i];
     synth = context->synth;
-    sfid = fluid_synth_sfload(synth, (const char*)&buf, 0);
+    sfid = fluid_synth_sfload(synth, reinterpret_cast<const char*>(&buf), 0);
     context->sfid = sfid;
   }
-  midi_data = (uint8_t*)malloc(0x100000);
+  midi_data = static_cast<uint8_t*>(malloc(0x100000));
   mid = midi_data;
-  pthd = (PThd*)sep;
+  pthd = reinterpret_cast<PThd*>(sep);
   seq = pthd->data;
   for (i=0;i<count;i++) {
     mid_size = SeqToMid(seq, mid, &seq_size);

@@ -85,9 +85,9 @@ SRC =	src/ns.c \
 	src/pc/gfx/soft.c \
 	src/pc/gfx/gl.c \
 	src/pc/sound/util.c \
-	src/pc/sound/midi.c \
+	src/pc/sound/midi.cpp \
 	src/pc/sound/stream.c \
-	src/pc/sound/audio.c \
+	src/pc/sound/audio.cpp \
 	src/pc/sound/mix.c \
 	src/ext/gui.cpp
 
@@ -144,8 +144,8 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/fullscreen.c \
 	src/pc/replay_speed.cpp \
 	src/pc/easymode.cpp \
-	src/pc/sound/audio.c \
-	src/pc/sound/midi.c \
+	src/pc/sound/audio.cpp \
+	src/pc/sound/midi.cpp \
 	src/pc/sound/mix.c \
 	src/pc/sound/stream.c \
 	src/pc/sound/util.c \

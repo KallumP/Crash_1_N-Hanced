@@ -4,10 +4,14 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /*
  * a song from an audio file (pc): decoded whole by libsndfile (mp3, ogg,
  * flac, wav) into stereo 16 bit samples at the game's output rate, for
- * the music to play in place of a level's midi (sound/midi.c)
+ * the music to play in place of a level's midi (sound/midi.cpp)
  */
 #define STREAM_SONG_RATE 44100 /* the game's output rate (SwAudioInit) */
 /* how loud a song is brought to as it loads: the root mean square of its samples, of 32768.
@@ -29,5 +33,9 @@ extern void StreamSongPlay(stream_song *song);
 extern void StreamSongStop(stream_song *song);
 extern void StreamSongRead(stream_song *song, int16_t *out, int frames);
 extern float StreamSongLoudnessScale(const float *samples, size_t count, float volume);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _PC_SOUND_STREAM_H_ */

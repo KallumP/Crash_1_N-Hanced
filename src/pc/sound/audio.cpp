@@ -83,7 +83,7 @@ static void SampleNext(sampler_t *sampler, int len, int16_t *data) {
   }
 }
 
-static void AudioCallback(void *userdata, uint8_t *stream, size_t size) {
+static void AudioCallback(void *userdata, uint8_t *stream, int size) {
   svoice_t *svoice;
   sampler_t *sampler;
   int32_t *p32, buf32[2048];
@@ -118,7 +118,7 @@ static void AudioCallback(void *userdata, uint8_t *stream, size_t size) {
     }
   } 
   p32 = buf32;
-  p16 = (int16_t*)stream; 
+  p16 = reinterpret_cast<int16_t*>(stream); 
   for (i=0;i<len;i++) {
     *(p16++) = SwMixToSampleOrSilence(*(p32++), game_settings.mute);
     *(p16++) = SwMixToSampleOrSilence(*(p32++), game_settings.mute);
@@ -135,7 +135,7 @@ void SwAudioInit() {
   for (i=0;i<24;i++)
     svoices[i] = def_svoice;
   spec.freq = 44100;
-  spec.callback = (SDL_AudioCallback)AudioCallback;
+  spec.callback = AudioCallback;
   spec.format = AUDIO_S16;
   spec.samples = 64;
   spec.channels = 2;
@@ -175,7 +175,7 @@ static sample_t *NewSample(uint8_t *pcm, size_t size, int loop_offs) {
   sample_t *sample;
   int loop_idx;
 
-  sample = (sample_t*)malloc(sizeof(sample_t)+size+sizeof(int16_t));
+  sample = static_cast<sample_t*>(malloc(sizeof(sample_t)+size+sizeof(int16_t)));
   sample->len = size/sizeof(int16_t);
   sample->loop_idx = 0;
   if (loop_offs != -1) {

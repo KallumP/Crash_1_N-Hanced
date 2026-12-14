@@ -32,7 +32,7 @@ To move one:
     #endif
     ```
 3. Fix what g++ won't take, such as a field with its type's name (`process *process`), a `void *` used as another pointer without a cast, or designated initialisers out of order.
-   - Cast the C++ way (see [Types](#types)).
+   - Cast pointers the C++ way (see [Types](#types)).
 4. Take the `extern "C"` block off a header once every file that calls into it is C++: its own source, its callers, and its test in `tests/`. If a C caller was missed, the link fails and names it. A header one of the game's C files includes, such as a `src/pc/` file the launcher builds, keeps it while the game is C.
 
 The game's headers read the same from C++ as from C:
@@ -68,7 +68,7 @@ g++ finds `src/`'s headers with `-iquote`, so `#include "pc/boot_level.h"` works
 | Part | Files | C++ | Still C | Done |
 |---|---|---|---|---|
 | Launcher (`src/launcher/`) | 44 | 13 | 31 | 30% |
-| Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 90 | 6 | 84 | 7% |
+| Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 90 | 8 | 82 | 9% |
 
 ### What's left to move
 "As is" means g++ takes the file unchanged; "small fixes" means fixes in the file itself; "blocked" means a game header it includes needs fixing first.
@@ -76,7 +76,7 @@ g++ finds `src/`'s headers with `-iquote`, so `#include "pc/boot_level.h"` works
 | Part | Still C | As is | Small fixes | Blocked |
 |---|---|---|---|---|
 | Launcher (`src/launcher/`) | 31 | 22 | 9 | 0 |
-| Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 84 | 58 | 15 | 11 |
+| Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 82 | 56 | 15 | 11 |
 
 ### Tests to move
 The tests in `tests/` move the same way. A test file has to be C++ before the `extern "C"` blocks come off the headers it tests.
@@ -115,12 +115,13 @@ The tests in `tests/` move the same way. A test file has to be C++ before the `e
 - use `uint32_t`, `uint16_t`, `uint8_t` for all other unsigned types
 - use `int32_t`, `int16_t`, `int8_t` for all other signed types
 - use `void*` for pointer to polymorphic data with no base type
-- in C++, cast the C++ way, never with a C-style cast:
-  - `static_cast` for numbers and a `void *` to another pointer;
+- in C++, a cast between number types (integers, `char`, `bool`, floating point and enums) may be C-style: `(double)vol`. Between those it can only convert the number.
+- a cast to or from a pointer is a C++ cast, never a C-style one:
+  - `static_cast` for a `void *` to another pointer;
   - `const_cast` to drop `const`;
-  - `reinterpret_cast` to read memory as another type.
+  - `reinterpret_cast` to read memory as another type, or between a pointer and an integer.
 
-  A C-style cast tries each of these until one compiles, so it can quietly drop `const` or reinterpret memory where only a number conversion was meant.
+  A C-style cast tries each of these until one compiles, so on a pointer it can quietly drop `const` or reinterpret memory. Check what's being cast, not just what it's cast to: `(int)x` on a pointer is a `reinterpret_cast`.
 
 ## Style
 - minimize nesting level where possible.
