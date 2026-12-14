@@ -6,6 +6,11 @@
 
 - news in the launcher, under **Play**: each piece shows until you dismiss it
 
+### Fixed
+
+- **Browse online levels** could show no levels when the launcher was slow to draw
+- the launcher shows curly quotes, dashes and the ellipsis, such as in level names, instead of `?`
+
 ## 2026-12-13
 
 ### Added
