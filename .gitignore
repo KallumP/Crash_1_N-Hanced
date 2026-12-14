@@ -39,3 +39,5 @@ memory_card_replay/
 
 # the level editor's sign-in for sharing levels
 online_sign_in.json
+# the announcements the launcher no longer shows
+dismissed_announcements.txt
