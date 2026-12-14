@@ -9,7 +9,7 @@ import { listOnlineLevels, type OnlineLevel } from "../scripts/levelServer";
 export const ONLINE_LEVEL_PREFIX = "online level: ";
 
 // text with its tabs and line ends made spaces, so it fits between a line's tabs
-const oneLine = (text: string) => text.replace(/[\t\r\n]/g, " ");
+export const oneLine = (text: string) => text.replace(/[\t\r\n]/g, " ");
 
 // the prefix, then the level's id, author, name, downloads and the day it was
 // last updated, with tabs between
