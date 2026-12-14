@@ -60,19 +60,19 @@ typedef struct {
 
 static void *mem_open(const char *filename) {
   mstream_t *stream;
-  mbuf_t *buf;
+  const mbuf_t *buf;
 
-  buf = (mbuf_t*)filename;
-  stream = (mstream_t*)malloc(sizeof(mstream_t));
+  buf = reinterpret_cast<const mbuf_t*>(filename);
+  stream = static_cast<mstream_t*>(malloc(sizeof(mstream_t)));
   stream->start = buf->data;
   stream->end = buf->data + buf->size;
   stream->p = buf->data;
-  return (void*)stream;
+  return stream;
 }
 static int mem_read(void *buf, fluid_long_long_t count, void *handle) {
   mstream_t *stream;
 
-  stream = (mstream_t*)handle;
+  stream = static_cast<mstream_t*>(handle);
   memcpy(buf, stream->p, count);
   stream->p += count;
   return FLUID_OK;
@@ -80,7 +80,7 @@ static int mem_read(void *buf, fluid_long_long_t count, void *handle) {
 static int mem_seek(void *handle, fluid_long_long_t offset, int origin) {
   mstream_t *stream;
 
-  stream = (mstream_t*)handle;
+  stream = static_cast<mstream_t*>(handle);
   if (origin==SEEK_SET)
     stream->p = stream->start + offset;
   else if (origin==SEEK_CUR)
@@ -92,7 +92,7 @@ static int mem_seek(void *handle, fluid_long_long_t offset, int origin) {
 static int mem_close(void *handle) {
   mstream_t *stream;
 
-  stream = (mstream_t*)handle;
+  stream = static_cast<mstream_t*>(handle);
   free(stream);
   return FLUID_OK;
 }
@@ -100,7 +100,7 @@ static fluid_long_long_t mem_tell(void *handle) {
   mstream_t *stream;
   fluid_long_long_t offset;
 
-  stream = (mstream_t*)handle;
+  stream = static_cast<mstream_t*>(handle);
   offset = stream->p - stream->start;
   return offset;
 }
@@ -118,8 +118,8 @@ static void SwPlayerProcess(midi_context_t *context, int ch, float amp[2], float
   d = data;
   s = buf;
   for (i=0;i<len;i++) {
-    *(d++) = (int16_t)(*(s++)*vol[0]);
-    *(d++) = (int16_t)(*(s++)*vol[1]);
+    *(d++) = static_cast<int16_t>(*(s++)*vol[0]);
+    *(d++) = static_cast<int16_t>(*(s++)*vol[1]);
   }
 }
 
@@ -137,8 +137,8 @@ static void SwAudioSongProcess(midi_context_t *context, int i, int len, int16_t 
   StreamSongRead(&level_audio_song, data, len);
   d = data;
   for (j=0;j<len;j++) {
-    *d = (int16_t)(*d*context->vol[0]); d++;
-    *d = (int16_t)(*d*context->vol[1]); d++;
+    *d = static_cast<int16_t>(*d*context->vol[0]); d++;
+    *d = static_cast<int16_t>(*d*context->vol[1]); d++;
   }
 }
 
@@ -162,8 +162,8 @@ void SwMidiProcess(int ch, float amp[2], float freq, int len, int16_t *data) {
       fade_rate = context->fade_rate;
       ticks = GetTicksElapsed() / 34;
       ticks -= fade_start;
-      vol[0] = fade_vol[0] + ((float)ticks*fade_rate); 
-      vol[1] = fade_vol[1] + ((float)ticks*fade_rate);
+      vol[0] = fade_vol[0] + ticks*fade_rate; 
+      vol[1] = fade_vol[1] + ticks*fade_rate;
       if (ticks > fade_len)
         context->fading = 0;
     }
@@ -172,8 +172,8 @@ void SwMidiProcess(int ch, float amp[2], float freq, int len, int16_t *data) {
     p16 = buf16;
     p32 = buf32;
     for (j=0;j<len;j++) {
-      *(p32++) += (int32_t)*(p16++);
-      *(p32++) += (int32_t)*(p16++);
+      *(p32++) += static_cast<int32_t>(*(p16++));
+      *(p32++) += static_cast<int32_t>(*(p16++));
     }
   }
   p16 = data;
@@ -289,7 +289,7 @@ int16_t SwSepOpen(uint8_t *sep, int vab_id, int count) {
   SwOpenAudioSong();
   SwUnloadMusic(count);
   vab = vabs[vab_id];
-  sf2 = (uint8_t*)malloc(0x400000);
+  sf2 = static_cast<uint8_t*>(malloc(0x400000));
   sf2_size = VabToSf2(vab, sf2);
   strcpy(buf.dummy, "buf");
   buf.data = sf2;
@@ -297,12 +297,12 @@ int16_t SwSepOpen(uint8_t *sep, int vab_id, int count) {
   for (i=0;i<count;i++) {
     context = &midi_contexts[i];
     synth = context->synth;
-    sfid = fluid_synth_sfload(synth, (const char*)&buf, 0);
+    sfid = fluid_synth_sfload(synth, reinterpret_cast<const char*>(&buf), 0);
     context->sfid = sfid;
   }
-  midi_data = (uint8_t*)malloc(0x100000);
+  midi_data = static_cast<uint8_t*>(malloc(0x100000));
   mid = midi_data;
-  pthd = (PThd*)sep;
+  pthd = reinterpret_cast<PThd*>(sep);
   seq = pthd->data;
   for (i=0;i<count;i++) {
     mid_size = SeqToMid(seq, mid, &seq_size);
@@ -336,8 +336,8 @@ void SwSepSetVol(int san, int seq_num, uint32_t voll, uint32_t volr) {
   midi_context_t *context;
 
   context = &midi_contexts[seq_num];
-  context->vol[0] = (double)voll/0x7F;
-  context->vol[1] = (double)volr/0x7F;
+  context->vol[0] = static_cast<double>(voll)/0x7F;
+  context->vol[1] = static_cast<double>(volr)/0x7F;
 }
 
 void SwSepPlay(int san, int seq_num, int mode, int loops) {
@@ -393,7 +393,7 @@ void SwSepSetCrescendo(int san, int seq_num, uint32_t vol, int ticks) {
   context->fade_len = ticks;
   context->fade_vol[0] = context->vol[0];
   context->fade_vol[1] = context->vol[1];
-  context->fade_rate = ((double)vol/0x7F)/(double)ticks;
+  context->fade_rate = (static_cast<double>(vol)/0x7F)/ticks;
   context->fading = 1;
 }
 
@@ -409,6 +409,6 @@ void SwSepSetDecrescendo(int san, int seq_num, uint32_t vol, int ticks) {
   context->fade_len = ticks;
   context->fade_vol[0] = context->vol[0];
   context->fade_vol[1] = context->vol[1];
-  context->fade_rate = -((double)vol/0x7F)/(double)ticks;
+  context->fade_rate = -(static_cast<double>(vol)/0x7F)/ticks;
   context->fading = 1;
 }
