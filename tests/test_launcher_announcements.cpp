@@ -58,24 +58,43 @@ UTEST(launcher_announcements, a_line_without_a_message_is_left_out) {
   ASSERT_EQ(0, found.count);
 }
 
-UTEST(launcher_announcements, a_line_with_a_day_too_long_is_left_out) {
+UTEST(launcher_announcements, a_line_with_no_tab_after_its_id_is_left_out) {
   static announcements found;
 
-  FindAnnouncements("announcement: 3\t2026-12-14-and-more\tv1.5 is out\n", &found);
+  FindAnnouncements("announcement: 3x\t2026-12-14\tv1.5 is out\n", &found);
   ASSERT_EQ(0, found.count);
 }
 
-UTEST(launcher_announcements, a_message_too_long_is_cut_short) {
+UTEST(launcher_announcements, a_line_with_a_day_one_past_its_limit_is_left_out) {
   static announcements found;
+
+  FindAnnouncements("announcement: 3\t2026-12-14x\tv1.5 is out\n", &found);
+  ASSERT_EQ(0, found.count);
+}
+
+/* an announcement's line with a message of length a's */
+static const char *LineWithMessageOf(size_t length) {
   static char output[ANNOUNCEMENT_TEXT_MAX + 64];
   size_t start;
 
   strcpy(output, "announcement: 3\t2026-12-14\t");
   start = strlen(output);
-  memset(output + start, 'a', ANNOUNCEMENT_TEXT_MAX);
-  strcpy(output + start + ANNOUNCEMENT_TEXT_MAX, "\n");
-  FindAnnouncements(output, &found);
-  ASSERT_EQ(1, found.count);
+  memset(output + start, 'a', length);
+  strcpy(output + start + length, "\n");
+  return output;
+}
+
+UTEST(launcher_announcements, a_message_as_long_as_it_keeps_is_read_whole) {
+  static announcements found;
+
+  FindAnnouncements(LineWithMessageOf(ANNOUNCEMENT_TEXT_MAX - 1), &found);
+  ASSERT_EQ((size_t)ANNOUNCEMENT_TEXT_MAX - 1, strlen(found.messages[0]));
+}
+
+UTEST(launcher_announcements, a_message_too_long_is_cut_short) {
+  static announcements found;
+
+  FindAnnouncements(LineWithMessageOf(ANNOUNCEMENT_TEXT_MAX), &found);
   ASSERT_EQ((size_t)ANNOUNCEMENT_TEXT_MAX - 1, strlen(found.messages[0]));
 }
 
