@@ -46,6 +46,7 @@
 - one player reaching an end pad ends the level even while the other is dying (now the death wins and both go back to the checkpoint)
 
 # Generic
+- react web page on firebase for downloads and version history, should mention the combined view count of the official videos
 - announcements should be in their own tab
 - a button to show dismissed announcements
 - update the name of the zip file that gets made to crash_1_n-hanced_vx.x.zip
