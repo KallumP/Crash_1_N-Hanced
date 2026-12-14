@@ -157,10 +157,13 @@ void SwAudioKill() {
   }
 }
 
+/* keep the audio thread from mixing until released, to free what it mixes from */
 void SwAudioHold() {
+  SDL_LockAudio();
 }
 
 void SwAudioRelease() {
+  SDL_UnlockAudio();
 }
 
 void SwSetMVol(uint32_t vol) {
@@ -186,10 +189,10 @@ static sample_t *NewSample(uint8_t *pcm, size_t size, int loop_offs) {
 }
 
 static void SwapVoiceSample(int voice_idx, sample_t *sample) {
-  SDL_LockAudio(); /* the audio thread may be mixing the old sample */
+  SwAudioHold(); /* the audio thread may be mixing the old sample */
   SwUnloadSample(voice_idx);
   svoices[voice_idx].sampler.sample = sample;
-  SDL_UnlockAudio();
+  SwAudioRelease();
 }
 
 uint8_t pcm_buf[0x80000];

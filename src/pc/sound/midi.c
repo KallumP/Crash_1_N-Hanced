@@ -4,6 +4,7 @@
 #include <fluidsynth.h>
 
 #include "midi.h"
+#include "audio.h"
 #include "util.h"
 #include "formats/smf.h"
 #include "formats/psx.h"
@@ -233,9 +234,11 @@ static void SwOpenAudioSong() {
     StreamSongStop(&level_audio_song);
     return;
   }
+  SwAudioHold(); /* the audio thread may be reading the old song */
   StreamSongFree(&level_audio_song);
-  level_audio_song_path[0] = 0;
   has_audio_song = 0;
+  SwAudioRelease();
+  level_audio_song_path[0] = 0;
   if (!own) { return; }
   has_audio_song = StreamSongLoad(own->path, own->volume / 100.0f, &level_audio_song);
   if (!has_audio_song) {
@@ -243,6 +246,31 @@ static void SwOpenAudioSong() {
     return;
   }
   snprintf(level_audio_song_path, sizeof(level_audio_song_path), "%s", own->path);
+}
+
+/* the audio thread renders the players' synths, which run their players, so hold it */
+static void SwUnloadMusic(int count) {
+  midi_context_t *context;
+  fluid_synth_t *synth;
+  fluid_player_t *player;
+  int i, sfid;
+
+  SwAudioHold();
+  for (i=0;i<count;i++) {
+    context = &midi_contexts[i];
+    synth = context->synth;
+    sfid = context->sfid;
+    player = context->player;
+    if (player) {
+      fluid_player_stop(player);
+      delete_fluid_player(player);
+    }
+    if (sfid != -1)
+      fluid_synth_sfunload(synth, sfid, 1);
+    *context = def_context;
+    context->synth = synth;
+  }
+  SwAudioRelease();
 }
 
 int16_t SwSepOpen(uint8_t *sep, int vab_id, int count) {
@@ -259,20 +287,7 @@ int16_t SwSepOpen(uint8_t *sep, int vab_id, int count) {
   int i, sfid;
 
   SwOpenAudioSong();
-  for (i=0;i<count;i++) {
-    context = &midi_contexts[i];
-    synth = context->synth;
-    sfid = context->sfid;
-    player = context->player;
-    if (player) {
-      fluid_player_stop(player);
-      delete_fluid_player(player);
-    }
-    if (sfid != -1)
-      fluid_synth_sfunload(synth, sfid, 1);
-    *context = def_context;
-    context->synth = synth;
-  }
+  SwUnloadMusic(count);
   vab = vabs[vab_id];
   sf2 = (uint8_t*)malloc(0x400000);
   sf2_size = VabToSf2(vab, sf2);
@@ -314,25 +329,7 @@ int16_t SwSepOpen(uint8_t *sep, int vab_id, int count) {
 }
 
 void SwSepClose(int san) {
-  midi_context_t *context;
-  fluid_synth_t *synth;
-  fluid_player_t *player;
-  int i, sfid;
-  
-  for (i=0;i<2;i++) { 
-    context = &midi_contexts[i];
-    synth = context->synth;
-    sfid = context->sfid;
-    player = context->player;
-    if (player) {
-      fluid_player_stop(player);
-      delete_fluid_player(player);
-    }
-    if (sfid != -1)
-      fluid_synth_sfunload(synth, sfid, 1);
-    *context = def_context;
-    context->synth = synth;
-  }
+  SwUnloadMusic(2);
 }
 
 void SwSepSetVol(int san, int seq_num, uint32_t voll, uint32_t volr) {
