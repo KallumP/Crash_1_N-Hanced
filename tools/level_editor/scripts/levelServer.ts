@@ -151,7 +151,7 @@ const LISTED = "/rest/v1/online_levels?select=id,name,author,owner,folder,versio
 const twoDigits = (number: number) => String(number).padStart(2, "0");
 
 // the server's timestamps are in UTC; a level's day is the day it was where the player is
-function dayOf(timestamp: string): string {
+export function dayOf(timestamp: string): string {
   const time = new Date(timestamp);
   return `${time.getFullYear()}-${twoDigits(time.getMonth() + 1)}-${twoDigits(time.getDate())}`;
 }
