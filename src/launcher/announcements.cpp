@@ -45,3 +45,19 @@ void FindAnnouncements(const char *output, announcements *found) {
     ReadAnnouncementLine(line, found);
   }
 }
+
+void ReadDismissedAnnouncements(const char *text, dismissed_announcements *dismissed) {
+  dismissed->count = 0;
+}
+
+int IsAnnouncementDismissed(const dismissed_announcements *dismissed, int id) {
+  return 0;
+}
+
+void DismissAnnouncement(dismissed_announcements *dismissed, int id) {
+}
+
+void DismissedAnnouncementsText(const dismissed_announcements *dismissed,
+  const announcements *listed, char *text, size_t size) {
+  text[0] = 0;
+}
