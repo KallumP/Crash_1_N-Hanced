@@ -20,9 +20,9 @@ void ReadDismissedAnnouncements(const char *text, dismissed_announcements *dismi
   int id;
 
   dismissed->count = 0;
-  for (line = text; *line && dismissed->count < DISMISSED_MAX; line = next) {
+  for (line = text; *line; line = next) {
     id = DismissedIdOf(line, (size_t)(EndOfLine(line, &next) - line));
-    if (id) { dismissed->ids[dismissed->count++] = id; }
+    if (id) { DismissAnnouncement(dismissed, id); }
   }
 }
 
@@ -35,12 +35,25 @@ int IsAnnouncementDismissed(const dismissed_announcements *dismissed, int id) {
   return 0;
 }
 
+static void DropOldest(dismissed_announcements *dismissed) {
+  SDL_memmove(dismissed->ids, dismissed->ids + 1, (dismissed->count - 1) * sizeof(int));
+  dismissed->count--;
+}
+
 void DismissAnnouncement(dismissed_announcements *dismissed, int id) {
-  if (IsAnnouncementDismissed(dismissed, id) || dismissed->count >= DISMISSED_MAX) { return; }
+  if (IsAnnouncementDismissed(dismissed, id)) { return; }
+  if (dismissed->count == DISMISSED_MAX) { DropOldest(dismissed); }
   dismissed->ids[dismissed->count++] = id;
 }
 
 void DismissedAnnouncementsText(const dismissed_announcements *dismissed, char *text,
   size_t size) {
+  size_t length;
+  int i;
+
   text[0] = 0;
+  length = 0;
+  for (i = 0; i < dismissed->count && length < size; i++) {
+    length += SDL_snprintf(text + length, size - length, "%d\n", dismissed->ids[i]);
+  }
 }

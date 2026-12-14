@@ -35,14 +35,22 @@ UTEST(launcher_dismissed_announcements, skips_an_id_too_big_for_an_int) {
   ASSERT_EQ(0, dismissed.count);
 }
 
-UTEST(launcher_dismissed_announcements, reads_no_more_than_it_keeps) {
-  dismissed_announcements dismissed;
-  static char text[(DISMISSED_MAX + 1) * 3];
-  int i;
+/* the file's text with the ids 1 to one more than it keeps */
+static const char *OneMoreThanItKeeps(void) {
+  static char text[(DISMISSED_MAX + 1) * 4];
+  int id;
 
   text[0] = 0;
-  for (i = 0; i <= DISMISSED_MAX; i++) { strcat(text, "5\n"); }
-  ReadDismissedAnnouncements(text, &dismissed);
+  for (id = 1; id <= DISMISSED_MAX + 1; id++) {
+    SDL_snprintf(text + strlen(text), sizeof(text) - strlen(text), "%d\n", id);
+  }
+  return text;
+}
+
+UTEST(launcher_dismissed_announcements, reads_no_more_than_it_keeps) {
+  dismissed_announcements dismissed;
+
+  ReadDismissedAnnouncements(OneMoreThanItKeeps(), &dismissed);
   ASSERT_EQ(DISMISSED_MAX, dismissed.count);
 }
 
@@ -103,14 +111,8 @@ UTEST(launcher_dismissed_announcements, dismissing_one_when_full_keeps_it) {
 
 UTEST(launcher_dismissed_announcements, reading_more_than_it_keeps_drops_the_oldest) {
   dismissed_announcements dismissed;
-  static char text[(DISMISSED_MAX + 1) * 4];
-  int id;
 
-  text[0] = 0;
-  for (id = 1; id <= DISMISSED_MAX + 1; id++) {
-    SDL_snprintf(text + strlen(text), sizeof(text) - strlen(text), "%d\n", id);
-  }
-  ReadDismissedAnnouncements(text, &dismissed);
+  ReadDismissedAnnouncements(OneMoreThanItKeeps(), &dismissed);
   ASSERT_FALSE(IsAnnouncementDismissed(&dismissed, 1));
 }
 
