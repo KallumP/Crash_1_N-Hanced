@@ -2,7 +2,7 @@
 // launcher to show when it opens
 import { isProblem, type Answer } from "../scripts/answer";
 import { listAnnouncements, type Announcement } from "../scripts/announcementServer";
-import { oneLine } from "./onlineLevels";
+import { oneLine } from "./toolLine";
 
 // what's said before each announcement's line, which the launcher looks for.
 // announcements.cpp has the same text, and a test checks the two are the same

@@ -3,13 +3,11 @@
 
 import { isProblem, type Answer } from "../scripts/answer";
 import { listOnlineLevels, type OnlineLevel } from "../scripts/levelServer";
+import { oneLine } from "./toolLine";
 
 // what's said before each level's line, which the launcher looks for.
 // online_levels.cpp has the same text, and a test checks the two are the same
 export const ONLINE_LEVEL_PREFIX = "online level: ";
-
-// text with its tabs and line ends made spaces, so it fits between a line's tabs
-export const oneLine = (text: string) => text.replace(/[\t\r\n]/g, " ");
 
 // the prefix, then the level's id, author, name, downloads and the day it was
 // last updated, with tabs between
