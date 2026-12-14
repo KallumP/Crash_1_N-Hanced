@@ -192,7 +192,7 @@ void DrawCommandOutput(const char *id, const background_command *c) {
 
 /* imgui drops a typed character when this returns nonzero */
 static int FilterTypedCharacter(ImGuiInputTextCallbackData *data) {
-  const typed_field *field = (const typed_field *)data->UserData;
+  const typed_field *field = static_cast<const typed_field *>(data->UserData);
 
   return !field->is_character(data->EventChar);
 }
@@ -204,7 +204,7 @@ int DrawTypedField(const typed_field *field, char *text, size_t size) {
   flags = ImGuiInputTextFlags_CallbackCharFilter | ImGuiInputTextFlags_EnterReturnsTrue;
   igSetNextItemWidth(field->width);
   entered = igInputTextWithHint(field->id, field->hint, text, size, flags,
-    FilterTypedCharacter, (void *)field);
+    FilterTypedCharacter, const_cast<typed_field *>(field)); /* the filter only reads it */
   if (field->box_tooltip) { DrawTooltip(field->box_tooltip); }
   igSameLine(0, -1);
   igBeginDisabled(field->needs_text && !text[0]);
