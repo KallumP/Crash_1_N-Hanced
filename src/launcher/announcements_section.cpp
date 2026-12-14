@@ -7,6 +7,7 @@
 #include "cimgui.h"
 #include "announcements_section.h"
 #include "announcements.h"
+#include "dismissed_announcements.h"
 #include "command.h"
 #include "online_levels.h"
 #include "paths.h"

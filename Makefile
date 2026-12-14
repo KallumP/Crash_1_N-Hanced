@@ -170,6 +170,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/launcher/release_download.cpp \
 	src/launcher/online_levels.cpp \
 	src/launcher/announcements.cpp \
+	src/launcher/dismissed_announcements.cpp \
 	src/launcher/level_updates.c \
 	src/launcher/tool_output.c \
 	src/launcher/version.c \
@@ -214,6 +215,7 @@ LAUNCHER_SRC = src/launcher/main.cpp \
 	src/launcher/release_download.cpp \
 	src/launcher/online_levels.cpp \
 	src/launcher/announcements.cpp \
+	src/launcher/dismissed_announcements.cpp \
 	src/launcher/announcements_section.cpp \
 	src/launcher/level_updates.c \
 	src/launcher/tool_output.c \
