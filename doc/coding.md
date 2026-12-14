@@ -32,6 +32,12 @@ To move one:
     #endif
     ```
 3. Fix what g++ won't take, such as a field with its type's name (`process *process`), a `void *` used as another pointer without a cast, or designated initialisers out of order.
+   - Cast the C++ way, never with a C-style cast:
+     - `static_cast` for numbers and a `void *` to another pointer;
+     - `const_cast` to drop `const`;
+     - `reinterpret_cast` to read memory as another type.
+
+     A C-style cast tries each of these until one compiles, so it can quietly drop `const` or reinterpret memory where only a number conversion was meant.
 4. Take the `extern "C"` block off a header once every file that calls into it is C++: its own source, its callers, and its test in `tests/`. If a C caller was missed, the link fails and names it. A header one of the game's C files includes, such as a `src/pc/` file the launcher builds, keeps it while the game is C.
 
 The game's headers read the same from C++ as from C:
