@@ -10,7 +10,7 @@ When it opens, the launcher looks for news about Crash 1 N-Hanced, such as a new
 
 Click **Dismiss** beside one to stop it showing. Dismissed news stays dismissed when you install a newer release through the launcher.
 
-If there's no news, or you're offline, there's no **News**.
+If there's no news, or you're offline, the **News** section doesn't show.
 
 ## Version
 
