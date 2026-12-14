@@ -31,8 +31,13 @@ Everything else is quick to set up again in the launcher.
 
 If you're offline, or the update server doesn't answer, it can't check, so the update button won't show. It checks again the next time the launcher opens.
 
-Besides this check and the news, the launcher only goes online:
+## Going online
 
+The launcher only goes online:
+
+- when it opens:
+  - to check for a newer release (see [Version](#version))
+  - to look for news (see [News](#news))
 - for online levels:
   - when you open the Levels tab, to check your downloaded levels for newer versions
   - when you open its **Browse online levels** tab, to list them
