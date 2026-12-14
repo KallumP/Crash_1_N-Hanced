@@ -43,7 +43,7 @@ The launcher only goes online:
   - when you open its **Browse online levels** tab, to list them
   - when you click **Check again**
   - when you search for or download one
-- when you install a release
+- when you install a new version through the launcher
 
 ## Game
 
