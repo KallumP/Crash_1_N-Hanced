@@ -40,16 +40,7 @@ void DismissAnnouncement(dismissed_announcements *dismissed, int id) {
   dismissed->ids[dismissed->count++] = id;
 }
 
-void DismissedAnnouncementsText(const dismissed_announcements *dismissed,
-  const announcements *listed, char *text, size_t size) {
-  size_t length;
-  int i;
-
+void DismissedAnnouncementsText(const dismissed_announcements *dismissed, char *text,
+  size_t size) {
   text[0] = 0;
-  length = 0;
-  for (i = 0; i < listed->count; i++) {
-    if (!IsAnnouncementDismissed(dismissed, listed->ids[i])) { continue; }
-    length += SDL_snprintf(text + length, size - length, "%d\n", listed->ids[i]);
-    if (length >= size) { return; }
-  }
 }

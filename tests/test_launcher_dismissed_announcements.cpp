@@ -1,4 +1,5 @@
 #include <string.h>
+#include <SDL2/SDL.h>
 #include "utest.h"
 #include "launcher/dismissed_announcements.h"
 
@@ -76,52 +77,74 @@ UTEST(launcher_dismissed_announcements, dismissing_one_twice_keeps_it_once) {
   ASSERT_EQ(1, dismissed.count);
 }
 
-UTEST(launcher_dismissed_announcements, dismissing_one_when_full_keeps_what_it_has) {
+/* dismissed, full with the ids 1 to DISMISSED_MAX */
+static void FillDismissed(dismissed_announcements *dismissed) {
+  int id;
+
+  dismissed->count = 0;
+  for (id = 1; id <= DISMISSED_MAX; id++) { DismissAnnouncement(dismissed, id); }
+}
+
+UTEST(launcher_dismissed_announcements, dismissing_one_when_full_drops_the_oldest) {
   dismissed_announcements dismissed;
-  int i;
+
+  FillDismissed(&dismissed);
+  DismissAnnouncement(&dismissed, DISMISSED_MAX + 1);
+  ASSERT_FALSE(IsAnnouncementDismissed(&dismissed, 1));
+}
+
+UTEST(launcher_dismissed_announcements, dismissing_one_when_full_keeps_it) {
+  dismissed_announcements dismissed;
+
+  FillDismissed(&dismissed);
+  DismissAnnouncement(&dismissed, DISMISSED_MAX + 1);
+  ASSERT_TRUE(IsAnnouncementDismissed(&dismissed, DISMISSED_MAX + 1));
+}
+
+UTEST(launcher_dismissed_announcements, reading_more_than_it_keeps_drops_the_oldest) {
+  dismissed_announcements dismissed;
+  static char text[(DISMISSED_MAX + 1) * 4];
+  int id;
+
+  text[0] = 0;
+  for (id = 1; id <= DISMISSED_MAX + 1; id++) {
+    SDL_snprintf(text + strlen(text), sizeof(text) - strlen(text), "%d\n", id);
+  }
+  ReadDismissedAnnouncements(text, &dismissed);
+  ASSERT_FALSE(IsAnnouncementDismissed(&dismissed, 1));
+}
+
+UTEST(launcher_dismissed_announcements, its_file_holds_each_dismissed_id_a_line_oldest_first) {
+  dismissed_announcements dismissed;
+  char text[DISMISSED_TEXT_MAX];
 
   dismissed.count = 0;
-  for (i = 1; i <= DISMISSED_MAX; i++) { DismissAnnouncement(&dismissed, i); }
-  DismissAnnouncement(&dismissed, DISMISSED_MAX + 1);
-  ASSERT_EQ(DISMISSED_MAX, dismissed.count);
-  ASSERT_FALSE(IsAnnouncementDismissed(&dismissed, DISMISSED_MAX + 1));
+  DismissAnnouncement(&dismissed, 7);
+  DismissAnnouncement(&dismissed, 3);
+  DismissedAnnouncementsText(&dismissed, text, sizeof(text));
+  ASSERT_STREQ("7\n3\n", text);
 }
 
-UTEST(launcher_dismissed_announcements, its_file_keeps_the_listed_ones_dismissed) {
+UTEST(launcher_dismissed_announcements, its_file_is_empty_with_none_dismissed) {
   dismissed_announcements dismissed;
-  static announcements listed;
   char text[DISMISSED_TEXT_MAX];
 
-  FindAnnouncements("announcement: 3\t2026-12-14\tnew\nannouncement: 2\t2026-12-01\told\n",
-    &listed);
-  ReadDismissedAnnouncements("1\n2\n3\n", &dismissed);
-  DismissedAnnouncementsText(&dismissed, &listed, text, sizeof(text));
-  ASSERT_STREQ("3\n2\n", text);
-}
-
-UTEST(launcher_dismissed_announcements, its_file_is_empty_with_none_listed_dismissed) {
-  dismissed_announcements dismissed;
-  static announcements listed;
-  char text[DISMISSED_TEXT_MAX];
-
-  FindAnnouncements("announcement: 3\t2026-12-14\tnew\n", &listed);
-  ReadDismissedAnnouncements("1\n", &dismissed);
-  DismissedAnnouncementsText(&dismissed, &listed, text, sizeof(text));
+  dismissed.count = 0;
+  DismissedAnnouncementsText(&dismissed, text, sizeof(text));
   ASSERT_STREQ("", text);
 }
 
-UTEST(launcher_dismissed_announcements, its_file_fits_every_listed_id_at_its_longest) {
+/* the biggest id ReadId reads, ID_DIGITS_MAX nines */
+#define BIGGEST_ID 999999999
+
+UTEST(launcher_dismissed_announcements, its_file_holds_the_last_id_whole_when_every_id_is_longest) {
   dismissed_announcements dismissed;
-  static announcements listed;
-  char text[DISMISSED_TEXT_MAX];
+  static char text[DISMISSED_TEXT_MAX];
   int i;
 
-  listed.count = ANNOUNCEMENTS_MAX;
   dismissed.count = 0;
-  for (i = 0; i < ANNOUNCEMENTS_MAX; i++) {
-    listed.ids[i] = 999999990 + i;
-    DismissAnnouncement(&dismissed, listed.ids[i]);
-  }
-  DismissedAnnouncementsText(&dismissed, &listed, text, sizeof(text));
-  ASSERT_EQ((size_t)DISMISSED_TEXT_MAX - 1, strlen(text));
+  for (i = DISMISSED_MAX - 1; i >= 0; i--) { DismissAnnouncement(&dismissed, BIGGEST_ID - i); }
+  DismissedAnnouncementsText(&dismissed, text, sizeof(text));
+  ASSERT_GE(strlen(text), sizeof("\n999999999\n") - 1);
+  ASSERT_STREQ("\n999999999\n", text + strlen(text) - (sizeof("\n999999999\n") - 1));
 }

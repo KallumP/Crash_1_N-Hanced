@@ -59,7 +59,7 @@ static void Dismiss(int id) {
   char text[DISMISSED_TEXT_MAX];
 
   DismissAnnouncement(&dismissed, id);
-  DismissedAnnouncementsText(&dismissed, &listed, text, sizeof(text));
+  DismissedAnnouncementsText(&dismissed, text, sizeof(text));
   WriteWholeFile(dismissed_path, text);
 }
 

@@ -25,8 +25,8 @@ int IsAnnouncementDismissed(const dismissed_announcements *dismissed, int id);
 /* adds id to those dismissed, if it isn't already and there's room */
 void DismissAnnouncement(dismissed_announcements *dismissed, int id);
 
-/* the dismissed file's text: the ids dismissed that are listed, an id a line */
-void DismissedAnnouncementsText(const dismissed_announcements *dismissed,
-  const announcements *listed, char *text, size_t size);
+/* the dismissed file's text: an id a line, oldest first */
+void DismissedAnnouncementsText(const dismissed_announcements *dismissed, char *text,
+  size_t size);
 
 #endif /* _LAUNCHER_DISMISSED_ANNOUNCEMENTS_H_ */
