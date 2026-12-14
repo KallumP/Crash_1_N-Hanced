@@ -23,9 +23,9 @@ Further documentation, such as the [changelog](doc/changelog.md), known [issues]
 ## Project layout
 
 - `src/`: the game, in C (the original port, and Crash 1 N-Hanced's additions in `src/pc/`; see [where code goes](doc/coding.md#where-code-goes)), and the launcher, in `src/launcher/`
-- `tools/level_editor/`: the level editor, the level build and the check for a newer release, in TypeScript, which `make` packs into `build/c1x_tools.exe`
+- `tools/level_editor/`: the level editor, the level build, the check for a newer release and the launcher's news, in TypeScript, which `make` packs into `build/c1x_tools.exe`
 - `tests/`: the game's and the launcher's unit tests (`make test`); the level editor's are in `tools/level_editor/tests/`
-- `supabase/`: the level server custom levels are shared through (see [`supabase/README.md`](supabase/README.md))
+- `supabase/`: the level server custom levels are shared through, and where the launcher's news is posted (see [`supabase/README.md`](supabase/README.md))
 - `level_src/`: custom level sources, a folder each; the ones made for Crash 1 N-Hanced are listed in [`level_src/README.md`](level_src/README.md)
 - `streams/`: the game's files, from your own copy (not in the repository)
 - `build/`: what `make` builds: the game, the tools and the custom levels (not in the repository)

@@ -4,8 +4,6 @@
 #include <SDL2/SDL.h>
 #include "tool_output.h"
 
-#define ID_DIGITS_MAX 9
-
 static int IsLineEnd(char c) {
   return c == 0 || c == '\r' || c == '\n';
 }
@@ -22,6 +20,21 @@ int ReadId(const char *text, size_t *digits) {
   *digits = DigitCount(text);
   if (*digits == 0 || *digits > ID_DIGITS_MAX) { return 0; }
   return SDL_atoi(text);
+}
+
+int ReadIdAndTab(const char *line, size_t *length) {
+  size_t digits;
+  int id;
+
+  id = ReadId(line, &digits);
+  if (!id || line[digits] != '\t') { return 0; }
+  *length = digits + 1;
+  return id;
+}
+
+const char *FieldAfter(const char *field, size_t length) {
+  if (field[length] != '\t') { return 0; }
+  return field + length + 1;
 }
 
 size_t LineLength(const char *text) {

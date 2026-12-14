@@ -16,7 +16,7 @@ The game and launcher are built optimised (`-O2`). For an unoptimised build, eas
 
 ## The level build and editor without Node
 
-`c1x_tools.exe` is Crash 1 N-Hanced's tools bundled into one file with Node.js built in (a [single executable application](https://nodejs.org/api/single-executable-applications.html)): the level build (`tools/level_editor/builder/`), the level editor's server (`server/`) and the launcher's commands (`launcher/`: the check for a newer release, the levels shared online, and downloading a level or a new release).
+`c1x_tools.exe` is Crash 1 N-Hanced's tools bundled into one file with Node.js built in (a [single executable application](https://nodejs.org/api/single-executable-applications.html)): the level build (`tools/level_editor/builder/`), the level editor's server (`server/`) and the launcher's commands (`launcher/`: the check for a newer release, the news, the levels shared online, and downloading a level or a new release).
 
 So players with the final build can make [custom levels](custom_levels.md) and use the level editor from the launcher without installing anything extra.
 
@@ -25,6 +25,7 @@ Its commands:
 - `c1x_tools build-level <name>` builds a level.
 - `c1x_tools editor` serves the editor's page, built by Vite into `build/editor/`, and says where it's running.
 - `c1x_tools check-update <version>` says if GitHub has a release newer than that version, which the launcher asks when it opens (see [Releasing](releasing.md#the-launchers-version)).
+- `c1x_tools list-announcements` says the newest announcements, which the launcher shows as its news when it opens (see [Posting an announcement](../supabase/README.md#posting-an-announcement)).
 
 Making the tools needs [Node.js](https://nodejs.org/) 18 or later. `make` runs `npm install` in `tools/level_editor/` if it's never been run, then `npm run tools-exe` and `npm run build`, each only when its sources have changed (so `rebuild.bat` keeps them up to date too). The exe is about 85 MB.
 

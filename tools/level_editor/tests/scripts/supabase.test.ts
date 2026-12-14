@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { answering, sentHeader } from "../helpers";
 import {
   askSupabase,
   emailSignInCode,
@@ -7,17 +8,6 @@ import {
   SUPABASE,
 } from "../../scripts/supabase";
 
-function standInFetch(answer: unknown, status = 200) {
-  const requests: { url: string; init?: RequestInit }[] = [];
-  const fetchUrl = async (url: string, init?: RequestInit) => {
-    requests.push({ url, init });
-    return new Response(JSON.stringify(answer), { status });
-  };
-  return { fetchUrl, requests };
-}
-
-const sentHeader = (init: RequestInit | undefined, name: string) =>
-  new Headers(init?.headers).get(name);
 const sentJson = (init?: RequestInit) => JSON.parse(String(init?.body));
 
 const SESSION_ANSWER = {
@@ -35,7 +25,7 @@ const SIGN_IN = {
 
 describe("asking supabase", () => {
   test("sends the anon key, as the key and the bearer, when not signed in", async () => {
-    const { fetchUrl, requests } = standInFetch([]);
+    const { fetchUrl, requests } = answering([]);
     await askSupabase(fetchUrl, "/rest/v1/online_levels", {});
     expect(requests[0].url).toBe(`${SUPABASE.url}/rest/v1/online_levels`);
     expect(sentHeader(requests[0].init, "apikey")).toBe(SUPABASE.publishableKey);
@@ -43,13 +33,13 @@ describe("asking supabase", () => {
   });
 
   test("sends the player's token as the bearer when signed in", async () => {
-    const { fetchUrl, requests } = standInFetch([]);
+    const { fetchUrl, requests } = answering([]);
     await askSupabase(fetchUrl, "/rest/v1/levels", {}, "access");
     expect(sentHeader(requests[0].init, "Authorization")).toBe("Bearer access");
   });
 
   test("is the answer's json", async () => {
-    const { fetchUrl } = standInFetch([{ id: 1 }]);
+    const { fetchUrl } = answering([{ id: 1 }]);
     expect(await askSupabase(fetchUrl, "/rest/v1/levels", {})).toEqual([{ id: 1 }]);
   });
 
@@ -59,7 +49,7 @@ describe("asking supabase", () => {
     [{ error_description: "Invalid Refresh Token" }, "Invalid Refresh Token"],
     [null, "the level server answered 500"],
   ])("a refusal %j is its message", async (answer, problem) => {
-    const { fetchUrl } = standInFetch(answer, 500);
+    const { fetchUrl } = answering(answer, 500);
     expect(await askSupabase(fetchUrl, "/rest/v1/levels", {})).toEqual({
       problem,
       status: 500,
@@ -67,7 +57,7 @@ describe("asking supabase", () => {
   });
 
   test("a signed-in request refused as unauthorised is signed out", async () => {
-    const { fetchUrl } = standInFetch({ message: "JWT expired" }, 401);
+    const { fetchUrl } = answering({ message: "JWT expired" }, 401);
     expect(await askSupabase(fetchUrl, "/rest/v1/levels", {}, "access")).toEqual({
       problem: "JWT expired",
       status: 401,
@@ -85,7 +75,7 @@ describe("asking supabase", () => {
 
 describe("emailing a sign-in code", () => {
   test("posts the email to the one-time code sign-in, making an account if it's new", async () => {
-    const { fetchUrl, requests } = standInFetch({});
+    const { fetchUrl, requests } = answering({});
     await emailSignInCode("crash@example.com", fetchUrl);
     expect(requests[0].url).toBe(`${SUPABASE.url}/auth/v1/otp`);
     expect(requests[0].init?.method).toBe("POST");
@@ -96,7 +86,7 @@ describe("emailing a sign-in code", () => {
   });
 
   test("is nothing once it's sent", async () => {
-    const { fetchUrl } = standInFetch({});
+    const { fetchUrl } = answering({});
     expect(await emailSignInCode("crash@example.com", fetchUrl)).toEqual({});
   });
 
@@ -106,7 +96,7 @@ describe("emailing a sign-in code", () => {
       error_code: "over_email_send_rate_limit",
       msg: "For security purposes, you can only request this after 35 seconds.",
     };
-    const { fetchUrl } = standInFetch(tooSoon, 429);
+    const { fetchUrl } = answering(tooSoon, 429);
     expect(await emailSignInCode("crash@example.com", fetchUrl)).toEqual({
       problem: "A code was emailed a moment ago. Check your inbox, or wait 35 seconds to send another.",
       status: 429,
@@ -114,7 +104,7 @@ describe("emailing a sign-in code", () => {
   });
 
   test("asked for again too soon with no wait given, says to wait a minute", async () => {
-    const { fetchUrl } = standInFetch({ error_code: "over_email_send_rate_limit" }, 429);
+    const { fetchUrl } = answering({ error_code: "over_email_send_rate_limit" }, 429);
     expect(await emailSignInCode("crash@example.com", fetchUrl)).toEqual({
       problem: "A code was emailed a moment ago. Check your inbox, or wait a minute to send another.",
       status: 429,
@@ -124,7 +114,7 @@ describe("emailing a sign-in code", () => {
 
 describe("signing in with the emailed code", () => {
   test("posts the email and code to be checked", async () => {
-    const { fetchUrl, requests } = standInFetch(SESSION_ANSWER);
+    const { fetchUrl, requests } = answering(SESSION_ANSWER);
     await signInWithCode("crash@example.com", "123456", fetchUrl);
     expect(requests[0].url).toBe(`${SUPABASE.url}/auth/v1/verify`);
     expect(sentJson(requests[0].init)).toEqual({
@@ -135,12 +125,12 @@ describe("signing in with the emailed code", () => {
   });
 
   test("is the sign-in: its tokens, when it runs out and whose it is", async () => {
-    const { fetchUrl } = standInFetch(SESSION_ANSWER);
+    const { fetchUrl } = answering(SESSION_ANSWER);
     expect(await signInWithCode("crash@example.com", "123456", fetchUrl)).toEqual(SIGN_IN);
   });
 
   test("a wrong code is the refusal, not signed out", async () => {
-    const { fetchUrl } = standInFetch({ msg: "Token has expired or is invalid" }, 403);
+    const { fetchUrl } = answering({ msg: "Token has expired or is invalid" }, 403);
     expect(await signInWithCode("crash@example.com", "000000", fetchUrl)).toEqual({
       problem: "Token has expired or is invalid",
       status: 403,
@@ -150,19 +140,19 @@ describe("signing in with the emailed code", () => {
 
 describe("refreshing a sign-in", () => {
   test("posts the refresh token", async () => {
-    const { fetchUrl, requests } = standInFetch(SESSION_ANSWER);
+    const { fetchUrl, requests } = answering(SESSION_ANSWER);
     await refreshSignIn("refresh", fetchUrl);
     expect(requests[0].url).toBe(`${SUPABASE.url}/auth/v1/token?grant_type=refresh_token`);
     expect(sentJson(requests[0].init)).toEqual({ refresh_token: "refresh" });
   });
 
   test("is the new sign-in", async () => {
-    const { fetchUrl } = standInFetch(SESSION_ANSWER);
+    const { fetchUrl } = answering(SESSION_ANSWER);
     expect(await refreshSignIn("refresh", fetchUrl)).toEqual(SIGN_IN);
   });
 
   test("a refused refresh token is signed out", async () => {
-    const { fetchUrl } = standInFetch({ error_description: "Invalid Refresh Token" }, 400);
+    const { fetchUrl } = answering({ error_description: "Invalid Refresh Token" }, 400);
     expect(await refreshSignIn("refresh", fetchUrl)).toEqual({
       problem: "Invalid Refresh Token",
       status: 400,
@@ -171,7 +161,7 @@ describe("refreshing a sign-in", () => {
   });
 
   test.each([429, 500, 503])("a refresh refused by a busy or failing server (%i) isn't signed out", async (status) => {
-    const { fetchUrl } = standInFetch({ message: "try later" }, status);
+    const { fetchUrl } = answering({ message: "try later" }, status);
     expect(await refreshSignIn("refresh", fetchUrl)).toEqual({ problem: "try later", status });
   });
 

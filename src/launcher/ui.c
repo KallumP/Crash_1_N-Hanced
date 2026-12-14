@@ -47,8 +47,12 @@ static const char *HEADING_FONTS[] = {
   "/usr/share/fonts/TTF/DejaVuSans-Bold.ttf",
 };
 
+/* imgui's default Latin-1, and General Punctuation for the curly quotes, dashes
+   and ellipsis news is written with; imgui keeps the pointer, so it's static */
+static const ImWchar FONT_CHARACTERS[] = { 0x0020, 0x00FF, 0x2000, 0x206F, 0 };
+
 static ImFont *AddFont(const char *path, float size) {
-  return ImFontAtlas_AddFontFromFileTTF(igGetIO()->Fonts, path, size, 0, 0);
+  return ImFontAtlas_AddFontFromFileTTF(igGetIO()->Fonts, path, size, 0, FONT_CHARACTERS);
 }
 
 static const char *HeadingFontFor(int family) {

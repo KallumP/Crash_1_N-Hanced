@@ -12,6 +12,7 @@
 #include "level_download_section.h"
 #include "levels_section.h"
 #include "online_levels.h"
+#include "days.h"
 #include "paths.h"
 #include "tools.h"
 #include "ui.h"
@@ -49,11 +50,11 @@ static void StartLevelList(const char *repo, const char *name) {
 }
 
 void UpdateOnlineLevelsSection(void) {
-  int was_listing;
+  int was_listing, finished;
 
   was_listing = IsBackgroundCommandRunning(&level_list);
-  UpdateBackgroundCommand(&level_list);
-  if (was_listing) {
+  finished = UpdateBackgroundCommand(&level_list);
+  if (was_listing || finished) {
     FindOnlineLevels(level_list.output, &found);
   }
 }
@@ -114,7 +115,7 @@ static void DrawDownloadButton(const char *repo, int index, int can_download) {
 }
 
 static void DrawUpdatedDay(const char *day) {
-  char text[ONLINE_READABLE_DAY_MAX];
+  char text[READABLE_DAY_MAX];
 
   ReadableDay(day, text, sizeof(text));
   igTextDisabled("%s", text);

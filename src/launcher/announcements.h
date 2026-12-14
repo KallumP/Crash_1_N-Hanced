@@ -1,0 +1,36 @@
+#ifndef _LAUNCHER_ANNOUNCEMENTS_H_
+#define _LAUNCHER_ANNOUNCEMENTS_H_
+
+/*
+ * the newest announcements, listed by c1x's tools (tools.h: c1x_tools
+ * list-announcements) when the launcher opens
+ */
+#include <stddef.h>
+#include "days.h"
+
+/* announcementServer.ts has the same number, and one of announcements.test.ts's
+   tests checks the two are the same */
+#define ANNOUNCEMENTS_MAX 5
+/* the level server's migration has the same number, and one of
+   announcements.test.ts's tests checks the two are the same */
+#define ANNOUNCEMENT_CHARACTERS_MAX 250
+/* up to 4 bytes a character, and the terminating 0 */
+#define ANNOUNCEMENT_TEXT_MAX (ANNOUNCEMENT_CHARACTERS_MAX * 4 + 1)
+
+struct announcements {
+  int count;
+  int ids[ANNOUNCEMENTS_MAX];
+  char days[ANNOUNCEMENTS_MAX][DAY_TEXT_MAX];
+  char messages[ANNOUNCEMENTS_MAX][ANNOUNCEMENT_TEXT_MAX];
+};
+
+/* the command listing the newest announcements (run in repo); 0 if the tools'
+   path can't be quoted */
+int ListAnnouncementsCommand(const char *repo, char *command, size_t size);
+
+/* the announcements in the list's output, which has a line for each:
+     announcement: <id>\t<YYYY-MM-DD>\t<message>
+   a line not all there yet (the output is read while the list runs) is left out */
+void FindAnnouncements(const char *output, announcements *found);
+
+#endif /* _LAUNCHER_ANNOUNCEMENTS_H_ */

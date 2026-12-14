@@ -2,6 +2,7 @@
 import { isProblem, type Answer } from "./answer";
 import type { Fetch } from "./fetch";
 import { NAME_LENGTH_PROBLEM } from "../src/signIn";
+import { dayOf } from "./days";
 import { askSupabase, jsonRequest, SUPABASE, UPLOAD_TIMEOUT_MS, type SignIn } from "./supabase";
 
 export type Account = Pick<SignIn, "token" | "userId">;
@@ -147,14 +148,6 @@ export const NAME_SEARCH_MAX = 100;
 export const PAGE_MAX = 100; // the most ids asked for in one request
 
 const LISTED = "/rest/v1/online_levels?select=id,name,author,owner,folder,version,downloads,updated_at";
-
-const twoDigits = (number: number) => String(number).padStart(2, "0");
-
-// the server's timestamps are in UTC; a level's day is the day it was where the player is
-function dayOf(timestamp: string): string {
-  const time = new Date(timestamp);
-  return `${time.getFullYear()}-${twoDigits(time.getMonth() + 1)}-${twoDigits(time.getDate())}`;
-}
 
 function onlineLevelOf(row: OnlineLevelRow): OnlineLevel {
   const { id, name, author, version, owner, folder, downloads, updated_at } = row;
