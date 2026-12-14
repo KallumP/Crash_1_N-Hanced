@@ -192,7 +192,7 @@ void DrawCommandOutput(const char *id, const background_command *c) {
 
 /* imgui drops a typed character when this returns nonzero */
 static int FilterTypedCharacter(ImGuiInputTextCallbackData *data) {
-  const typed_field *field = data->UserData;
+  const typed_field *field = (const typed_field *)data->UserData;
 
   return !field->is_character(data->EventChar);
 }

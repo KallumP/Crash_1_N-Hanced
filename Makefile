@@ -203,7 +203,7 @@ LAUNCHER_SRC = src/launcher/main.cpp \
 	src/launcher/extract_section.c \
 	src/launcher/file_dialog.c \
 	src/launcher/command.c \
-	src/launcher/ui.c \
+	src/launcher/ui.cpp \
 	src/launcher/level_editor.c \
 	src/launcher/tools.c \
 	src/launcher/level_build.c \
