@@ -336,6 +336,7 @@ static void StartRecording(const char *path) {
   KeepCardWithRecording(path);
 }
 
+/* SDL's check returns an SDL_bool; gl.h calls its callback as one returning int */
 static int IsGlExtensionSupported(const char *name) {
   return SDL_GL_ExtensionSupported(name);
 }
