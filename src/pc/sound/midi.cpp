@@ -118,8 +118,8 @@ static void SwPlayerProcess(midi_context_t *context, int ch, float amp[2], float
   d = data;
   s = buf;
   for (i=0;i<len;i++) {
-    *(d++) = static_cast<int16_t>(*(s++)*vol[0]);
-    *(d++) = static_cast<int16_t>(*(s++)*vol[1]);
+    *(d++) = (int16_t)(*(s++)*vol[0]);
+    *(d++) = (int16_t)(*(s++)*vol[1]);
   }
 }
 
@@ -137,8 +137,8 @@ static void SwAudioSongProcess(midi_context_t *context, int i, int len, int16_t 
   StreamSongRead(&level_audio_song, data, len);
   d = data;
   for (j=0;j<len;j++) {
-    *d = static_cast<int16_t>(*d*context->vol[0]); d++;
-    *d = static_cast<int16_t>(*d*context->vol[1]); d++;
+    *d = (int16_t)(*d*context->vol[0]); d++;
+    *d = (int16_t)(*d*context->vol[1]); d++;
   }
 }
 
@@ -162,8 +162,8 @@ void SwMidiProcess(int ch, float amp[2], float freq, int len, int16_t *data) {
       fade_rate = context->fade_rate;
       ticks = GetTicksElapsed() / 34;
       ticks -= fade_start;
-      vol[0] = fade_vol[0] + ticks*fade_rate; 
-      vol[1] = fade_vol[1] + ticks*fade_rate;
+      vol[0] = fade_vol[0] + ((float)ticks*fade_rate); 
+      vol[1] = fade_vol[1] + ((float)ticks*fade_rate);
       if (ticks > fade_len)
         context->fading = 0;
     }
@@ -172,8 +172,8 @@ void SwMidiProcess(int ch, float amp[2], float freq, int len, int16_t *data) {
     p16 = buf16;
     p32 = buf32;
     for (j=0;j<len;j++) {
-      *(p32++) += static_cast<int32_t>(*(p16++));
-      *(p32++) += static_cast<int32_t>(*(p16++));
+      *(p32++) += (int32_t)*(p16++);
+      *(p32++) += (int32_t)*(p16++);
     }
   }
   p16 = data;
@@ -336,8 +336,8 @@ void SwSepSetVol(int san, int seq_num, uint32_t voll, uint32_t volr) {
   midi_context_t *context;
 
   context = &midi_contexts[seq_num];
-  context->vol[0] = static_cast<double>(voll)/0x7F;
-  context->vol[1] = static_cast<double>(volr)/0x7F;
+  context->vol[0] = (double)voll/0x7F;
+  context->vol[1] = (double)volr/0x7F;
 }
 
 void SwSepPlay(int san, int seq_num, int mode, int loops) {
@@ -393,7 +393,7 @@ void SwSepSetCrescendo(int san, int seq_num, uint32_t vol, int ticks) {
   context->fade_len = ticks;
   context->fade_vol[0] = context->vol[0];
   context->fade_vol[1] = context->vol[1];
-  context->fade_rate = (static_cast<double>(vol)/0x7F)/ticks;
+  context->fade_rate = ((double)vol/0x7F)/(double)ticks;
   context->fading = 1;
 }
 
@@ -409,6 +409,6 @@ void SwSepSetDecrescendo(int san, int seq_num, uint32_t vol, int ticks) {
   context->fade_len = ticks;
   context->fade_vol[0] = context->vol[0];
   context->fade_vol[1] = context->vol[1];
-  context->fade_rate = -(static_cast<double>(vol)/0x7F)/ticks;
+  context->fade_rate = -((double)vol/0x7F)/(double)ticks;
   context->fading = 1;
 }
