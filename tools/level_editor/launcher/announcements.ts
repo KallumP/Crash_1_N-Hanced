@@ -8,13 +8,11 @@ import { oneLine } from "./toolLine";
 // announcements.cpp has the same text, and a test checks the two are the same
 export const ANNOUNCEMENT_PREFIX = "announcement: ";
 
-// the prefix, then the announcement's id, day and message, with tabs between
 export function announcementLine({ id, day, message }: Announcement): string {
   return `${ANNOUNCEMENT_PREFIX}${[id, day, oneLine(message)].join("\t")}`;
 }
 
-// says each announcement's line, or that there are none, or why it can't tell;
-// returns the exit code, 1 when it can't tell. list is a test's stand-in
+// list is a test's stand-in
 export async function listAnnouncementsCommand(
   say: (line: string) => void,
   list: () => Promise<Answer<Announcement[]>> = listAnnouncements,

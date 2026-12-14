@@ -1,5 +1,5 @@
 -- announcements the launcher shows when it opens (see supabase/README.md).
--- they're added in the dashboard's Table Editor, which nothing else can write to
+-- added by hand in the dashboard's Table Editor; the launcher and tools only read them
 
 create table public.announcements (
   id bigint generated always as identity primary key,

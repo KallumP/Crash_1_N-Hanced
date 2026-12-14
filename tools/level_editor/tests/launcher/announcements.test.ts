@@ -10,9 +10,7 @@ import { ANNOUNCEMENTS_MAX, type Announcement } from "../../scripts/announcement
 
 const RELEASE: Announcement = { id: 3, message: "v1.5 is out", day: "2026-12-14" };
 
-// runs the command with stand-in announcements (or why there are none); its exit
-// code and what it said
-async function listed(announcements: Announcement[] | { problem: string }) {
+async function runList(announcements: Announcement[] | { problem: string }) {
   const said: string[] = [];
   const exitCode = await listAnnouncementsCommand((line) => said.push(line), async () => announcements);
   return { exitCode, said };
@@ -32,31 +30,31 @@ describe("an announcement's line", () => {
 describe("listing the announcements", () => {
   test("says each announcement's line", async () => {
     const older = { ...RELEASE, id: 2, message: "server down tonight" };
-    expect((await listed([RELEASE, older])).said).toEqual([announcementLine(RELEASE), announcementLine(older)]);
+    expect((await runList([RELEASE, older])).said).toEqual([announcementLine(RELEASE), announcementLine(older)]);
   });
 
   test("works when it lists them", async () => {
-    expect((await listed([RELEASE])).exitCode).toBe(0);
+    expect((await runList([RELEASE])).exitCode).toBe(0);
   });
 
   test("says when there are none", async () => {
-    expect((await listed([])).said).toEqual(["no announcements"]);
+    expect((await runList([])).said).toEqual(["no announcements"]);
   });
 
   test("works when there are none", async () => {
-    expect((await listed([])).exitCode).toBe(0);
+    expect((await runList([])).exitCode).toBe(0);
   });
 
   const OFFLINE = { problem: "the level server couldn't be reached (offline)" };
 
   test("says why it couldn't list them", async () => {
-    expect((await listed(OFFLINE)).said).toEqual([
+    expect((await runList(OFFLINE)).said).toEqual([
       "couldn't list the announcements: the level server couldn't be reached (offline)",
     ]);
   });
 
   test("fails when it can't list them", async () => {
-    expect((await listed(OFFLINE)).exitCode).toBe(1);
+    expect((await runList(OFFLINE)).exitCode).toBe(1);
   });
 });
 

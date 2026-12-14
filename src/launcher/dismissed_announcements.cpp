@@ -1,13 +1,9 @@
-/*
- * the announcements a player has dismissed, kept in a file of their ids
- */
 #include <SDL2/SDL.h>
 #include "dismissed_announcements.h"
 #include "text_file.h"
 #include "tool_output.h"
 
-/* the id a line of the dismissed file is (length long); 0 if it isn't one */
-static int DismissedIdOf(const char *line, size_t length) {
+static int WholeLineId(const char *line, size_t length) {
   size_t digits;
   int id;
 
@@ -21,7 +17,7 @@ void ReadDismissedAnnouncements(const char *text, dismissed_announcements *dismi
 
   dismissed->count = 0;
   for (line = text; *line; line = next) {
-    id = DismissedIdOf(line, (size_t)(EndOfLine(line, &next) - line));
+    id = WholeLineId(line, (size_t)(EndOfLine(line, &next) - line));
     if (id) { DismissAnnouncement(dismissed, id); }
   }
 }

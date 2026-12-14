@@ -1,6 +1,7 @@
 /*
- * the announcements above the launcher's tabs, each with a Dismiss button that
- * keeps it from showing again (announcements.h)
+ * the newest announcements the player hasn't dismissed, above the launcher's
+ * tabs, listed by c1x's tools in the background when it opens (c1x_tools
+ * list-announcements), each with a Dismiss button
  */
 #include <SDL2/SDL.h>
 #define CIMGUI_DEFINE_ENUMS_AND_STRUCTS
@@ -76,7 +77,6 @@ static int IsAnyShown(void) {
   return 0;
 }
 
-/* its day, a Dismiss button on the right of that line, then its message */
 static void DrawAnnouncement(int index) {
   char day[READABLE_DAY_MAX];
   ImVec2 available;

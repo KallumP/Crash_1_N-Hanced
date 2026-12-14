@@ -8,11 +8,11 @@
 #include <stddef.h>
 #include "days.h"
 
-/* how many the tools list. announcementServer.ts has the same number, and one
-   of its tests checks the two are the same */
+/* announcementServer.ts has the same number, and one of announcements.test.ts's
+   tests checks the two are the same */
 #define ANNOUNCEMENTS_MAX 5
-/* the most characters the level server takes in a message. its migration has
-   the same number, and one of announcements.test.ts's tests checks the two are the same */
+/* the level server's migration has the same number, and one of
+   announcements.test.ts's tests checks the two are the same */
 #define ANNOUNCEMENT_CHARACTERS_MAX 250
 /* up to 4 bytes a character, and the terminating 0 */
 #define ANNOUNCEMENT_TEXT_MAX (ANNOUNCEMENT_CHARACTERS_MAX * 4 + 1)

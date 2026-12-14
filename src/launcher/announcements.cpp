@@ -1,6 +1,3 @@
-/*
- * listing the newest announcements with c1x's tools (c1x_tools list-announcements)
- */
 #include <SDL2/SDL.h>
 #include "announcements.h"
 #include "tool_output.h"
@@ -14,9 +11,7 @@ int ListAnnouncementsCommand(const char *repo, char *command, size_t size) {
   return ToolsCommand(repo, "list-announcements", command, size);
 }
 
-/* an announcement's line, after its prefix, as the next of found; a line that
-   isn't one is skipped */
-static void ReadAnnouncementLine(const char *line, announcements *found) {
+static void AddAnnouncementFromLine(const char *line, announcements *found) {
   size_t id_length, day_length;
   const char *day, *message;
   int id, at;
@@ -42,6 +37,6 @@ void FindAnnouncements(const char *output, announcements *found) {
   found->count = 0;
   while (found->count < ANNOUNCEMENTS_MAX
     && (line = CompleteLineAfter(line, ANNOUNCEMENT, &length))) {
-    ReadAnnouncementLine(line, found);
+    AddAnnouncementFromLine(line, found);
   }
 }
