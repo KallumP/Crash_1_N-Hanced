@@ -5,13 +5,13 @@
  * the announcements a player has dismissed, kept in a file of their ids
  */
 #include <stddef.h>
+#include "announcements.h"
 #include "tool_output.h"
 
 /* in the project's folder */
 #define DISMISSED_ANNOUNCEMENTS_FILE "dismissed_announcements.txt"
-/* far more than are ever listed, so one taken down for a while is still
-   dismissed when it's back */
-#define DISMISSED_MAX 64
+/* 20 lists' worth, so one taken down for a while is still dismissed when it's back */
+#define DISMISSED_MAX (ANNOUNCEMENTS_MAX * 20)
 /* an id and a line end each, and the terminating 0 */
 #define DISMISSED_TEXT_MAX (DISMISSED_MAX * (ID_DIGITS_MAX + 1) + 1)
 
