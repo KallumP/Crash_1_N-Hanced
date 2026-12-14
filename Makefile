@@ -145,6 +145,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/replay_speed.cpp \
 	src/pc/easymode.cpp \
 	src/pc/sound/audio.c \
+	src/pc/sound/midi.c \
 	src/pc/sound/mix.c \
 	src/pc/sound/stream.c \
 	src/pc/sound/util.c \
