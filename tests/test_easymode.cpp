@@ -101,11 +101,11 @@ UTEST(easymode, a_level_past_the_count_isnt_noted) {
 }
 
 UTEST(easymode, a_box_broken_at_the_respawn_point_stays_broken_in_easy_mode) {
-  ASSERT_EQ((uint32_t)EASY_MODE_BROKEN_BIT, KeptSeven(1, BoxSeven(), 0, EASY_MODE_BROKEN_BIT));
+  ASSERT_EQ(static_cast<uint32_t>(EASY_MODE_BROKEN_BIT), KeptSeven(1, BoxSeven(), 0, EASY_MODE_BROKEN_BIT));
 }
 
 UTEST(easymode, a_box_filled_in_at_the_respawn_point_stays_filled_in_in_easy_mode) {
-  ASSERT_EQ((uint32_t)EASY_MODE_FILL_BIT, KeptSeven(1, BoxSeven(), 0, EASY_MODE_FILL_BIT));
+  ASSERT_EQ(static_cast<uint32_t>(EASY_MODE_FILL_BIT), KeptSeven(1, BoxSeven(), 0, EASY_MODE_FILL_BIT));
 }
 
 UTEST(easymode, a_box_whole_at_the_respawn_point_comes_back_in_easy_mode) {

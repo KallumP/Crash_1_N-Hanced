@@ -32,6 +32,7 @@ To move one:
     #endif
     ```
 3. Fix what g++ won't take, such as a field with its type's name (`process *process`), a `void *` used as another pointer without a cast, or designated initialisers out of order.
+   - Cast the C++ way (see [Types](#types)).
 4. Take the `extern "C"` block off a header once every file that calls into it is C++: its own source, its callers, and its test in `tests/`. If a C caller was missed, the link fails and names it. A header one of the game's C files includes, such as a `src/pc/` file the launcher builds, keeps it while the game is C.
 
 The game's headers read the same from C++ as from C:
@@ -66,7 +67,7 @@ g++ finds `src/`'s headers with `-iquote`, so `#include "pc/boot_level.h"` works
 ### Progress
 | Part | Files | C++ | Still C | Done |
 |---|---|---|---|---|
-| Launcher (`src/launcher/`) | 44 | 11 | 33 | 25% |
+| Launcher (`src/launcher/`) | 44 | 13 | 31 | 30% |
 | Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 90 | 6 | 84 | 7% |
 
 ### What's left to move
@@ -74,7 +75,7 @@ g++ finds `src/`'s headers with `-iquote`, so `#include "pc/boot_level.h"` works
 
 | Part | Still C | As is | Small fixes | Blocked |
 |---|---|---|---|---|
-| Launcher (`src/launcher/`) | 33 | 23 | 10 | 0 |
+| Launcher (`src/launcher/`) | 31 | 22 | 9 | 0 |
 | Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 84 | 58 | 15 | 11 |
 
 ### Tests to move
@@ -82,7 +83,7 @@ The tests in `tests/` move the same way. A test file has to be C++ before the `e
 
 | Files | C++ | Still C | Done | As is | Small fixes | Blocked |
 |---|---|---|---|---|---|---|
-| 109 | 8 | 101 | 7% | 92 | 6 | 3 |
+| 109 | 9 | 100 | 8% | 91 | 6 | 3 |
 
 ## Formatting
 - 2 space tab size
@@ -114,6 +115,12 @@ The tests in `tests/` move the same way. A test file has to be C++ before the `e
 - use `uint32_t`, `uint16_t`, `uint8_t` for all other unsigned types
 - use `int32_t`, `int16_t`, `int8_t` for all other signed types
 - use `void*` for pointer to polymorphic data with no base type
+- in C++, cast the C++ way, never with a C-style cast:
+  - `static_cast` for numbers and a `void *` to another pointer;
+  - `const_cast` to drop `const`;
+  - `reinterpret_cast` to read memory as another type.
+
+  A C-style cast tries each of these until one compiles, so it can quietly drop `const` or reinterpret memory where only a number conversion was meant.
 
 ## Style
 - minimize nesting level where possible.

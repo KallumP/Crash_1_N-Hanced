@@ -10,12 +10,12 @@
 
 static uint32_t RgninfoWord(const texinfo &info) {
   uint32_t word;
-  memcpy(&word, (const char *)&info + 8, sizeof(word));
+  memcpy(&word, reinterpret_cast<const char *>(&info) + 8, sizeof(word));
   return word;
 }
 
 static uint8_t ColinfoBits(const texinfo &info) {
-  return ((const uint8_t *)&info)[3];
+  return reinterpret_cast<const uint8_t *>(&info)[3];
 }
 
 static uint32_t PrimWord(const poly3i &poly) {

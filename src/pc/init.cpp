@@ -336,6 +336,11 @@ static void StartRecording(const char *path) {
   KeepCardWithRecording(path);
 }
 
+/* SDL's check returns an SDL_bool; gl.h calls its callback as one returning int */
+static int IsGlExtensionSupported(const char *name) {
+  return SDL_GL_ExtensionSupported(name);
+}
+
 int init() {
   gl_callbacks callbacks;
   char recording_path[1024];
@@ -356,7 +361,7 @@ int init() {
   SDLInit();
   callbacks.pre_update = SDLUpdate;
   callbacks.post_update = SDLSwap;
-  callbacks.ext_supported = (int (*)(const char*))SDL_GL_ExtensionSupported;
+  callbacks.ext_supported = IsGlExtensionSupported;
   callbacks.proc_addr = SDL_GL_GetProcAddress;
   callbacks.input = SDLInput;
   callbacks.drawable_size = SDLDrawableSize;

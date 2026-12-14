@@ -17,7 +17,7 @@ void ReadDismissedAnnouncements(const char *text, dismissed_announcements *dismi
 
   dismissed->count = 0;
   for (line = text; *line; line = next) {
-    id = WholeLineId(line, (size_t)(EndOfLine(line, &next) - line));
+    id = WholeLineId(line, static_cast<size_t>(EndOfLine(line, &next) - line));
     if (id) { DismissAnnouncement(dismissed, id); }
   }
 }

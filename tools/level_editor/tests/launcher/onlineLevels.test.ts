@@ -86,7 +86,7 @@ describe("listing the online levels", () => {
 describe("what the launcher reads", () => {
   test("is the line the launcher's tests read a level from", () => {
     const launcherTests = readFileSync(
-      fileURLToPath(new URL("../../../../tests/test_launcher_online_levels.c", import.meta.url)),
+      fileURLToPath(new URL("../../../../tests/test_launcher_online_levels.cpp", import.meta.url)),
       "utf8",
     );
     const readLine = /FindOnlineLevels\("(online level: 17302\\t[^"]*)\\n"/.exec(launcherTests)?.[1];

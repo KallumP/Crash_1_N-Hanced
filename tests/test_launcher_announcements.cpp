@@ -93,14 +93,14 @@ UTEST(launcher_announcements, a_message_as_long_as_it_keeps_is_read_whole) {
   static announcements found;
 
   FindAnnouncements(LineWithMessageOf(ANNOUNCEMENT_TEXT_MAX - 1), &found);
-  ASSERT_EQ((size_t)ANNOUNCEMENT_TEXT_MAX - 1, strlen(found.messages[0]));
+  ASSERT_EQ(static_cast<size_t>(ANNOUNCEMENT_TEXT_MAX - 1), strlen(found.messages[0]));
 }
 
 UTEST(launcher_announcements, a_message_too_long_is_cut_short) {
   static announcements found;
 
   FindAnnouncements(LineWithMessageOf(ANNOUNCEMENT_TEXT_MAX), &found);
-  ASSERT_EQ((size_t)ANNOUNCEMENT_TEXT_MAX - 1, strlen(found.messages[0]));
+  ASSERT_EQ(static_cast<size_t>(ANNOUNCEMENT_TEXT_MAX - 1), strlen(found.messages[0]));
 }
 
 UTEST(launcher_announcements, reads_no_more_than_it_keeps) {

@@ -34,5 +34,5 @@ void ReplaySpeedText(uint32_t speed, char *text, size_t size) {
     SDL_strlcpy(text, "max", size);
     return;
   }
-  SDL_snprintf(text, size, "%ux", (unsigned)speed);
+  SDL_snprintf(text, size, "%ux", static_cast<unsigned>(speed));
 }
