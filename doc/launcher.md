@@ -4,6 +4,14 @@ The launcher is a small window for starting the game, changing its settings and 
 
 **Play** is at the top, with a tab each for Settings, Controls, Levels, the Level editor and Help below it.
 
+## News
+
+When it opens, the launcher looks for news about Crash 1 N-Hanced, such as a new release or the online levels being down for a while. The newest news shows under **News**, between **Play** and the tabs, each with the day it was posted.
+
+Click **Dismiss** beside one to stop it showing. Dismissed news stays dismissed when you install a newer release through the launcher.
+
+If there's no news, or you're offline, there's no **News**.
+
 ## Version
 
 The launcher's version is in the top right corner of its window, for example `v1.3`.
@@ -23,7 +31,7 @@ Everything else is quick to set up again in the launcher.
 
 If you're offline, or the update server doesn't answer, it can't check, so the update button won't show. It checks again the next time the launcher opens.
 
-Besides this check, the launcher only goes online:
+Besides this check and the news, the launcher only goes online:
 
 - for online levels:
   - when you open the Levels tab, to check your downloaded levels for newer versions

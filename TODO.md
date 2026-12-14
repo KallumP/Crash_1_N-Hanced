@@ -53,7 +53,6 @@
 - see crash' nose in first person
 - pit and static pillars in boulder levels render badly. Should be able to generate this terain on load when in first person.
 
-- notification channel through supabase
 - `npm run tools-exe` on its own makes a build/c1x_tools that can't run on Fedora (its node is a shared libnode); ./rebuild.sh downloads a node it can use, so build with that
 - first person: looking far ahead or behind, the level stops and you see black. it should carry on further (the boulder levels already go a bit further than the rest)
 - two player camera needs to bind to the closest player better. Things like jumping triggers it, it should be closest to the point on the floor if possible on front on levels

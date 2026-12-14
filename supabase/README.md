@@ -3,7 +3,7 @@
 Custom levels are shared through Crash 1 N-Hanced's own [Supabase](https://supabase.com) project. The tools call its HTTP API directly (`tools/level_editor/scripts/supabase.ts`):
 
 - **Auth** signs players in with an emailed code.
-- **The database** has a row for each level and each player's creator name.
+- **The database** has a row for each level, each player's creator name, and each announcement the launcher shows.
 - **Storage** holds each version of a level as a zip. The launcher only unzips one that holds just the level's own folder, and keeps only a level's kinds of files from it (`tools/level_editor/launcher/levelUnzip.ts`).
 
 `migrations/` sets all of this up, and `templates/` holds the sign-in email.
@@ -22,6 +22,12 @@ Custom levels are shared through Crash 1 N-Hanced's own [Supabase](https://supab
    - **Magic Link**: every sign-in after that.
 
    Styles are written on each tag, as most mail apps ignore `<style>` blocks.
+
+## Posting an announcement
+
+In the Table Editor, open **announcements** and insert a row with its `message`, up to 250 characters. Every launcher shows the newest 5 when it opens, until the player dismisses them. Line breaks in a message show as spaces.
+
+To take one down, set its `hidden` to true.
 
 ## Taking a level down
 
