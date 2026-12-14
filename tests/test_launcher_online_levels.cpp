@@ -159,7 +159,7 @@ UTEST(launcher_online_levels, a_long_name_is_cut_short) {
   snprintf(line, sizeof(line), "online level: 1\ta\t%0300d\t0\t2026-12-09\n", 0);
   FindOnlineLevels(line, &levels);
   ASSERT_EQ(1, levels.count);
-  ASSERT_EQ(ONLINE_LEVEL_TEXT_MAX - 1, (int)strlen(levels.names[0]));
+  ASSERT_EQ(ONLINE_LEVEL_TEXT_MAX - 1, static_cast<int>(strlen(levels.names[0])));
 }
 
 UTEST(launcher_online_levels, no_more_levels_are_kept_than_fit) {

@@ -48,7 +48,7 @@
 # Generic
 - announcements should be in their own tab
 - a button to show dismissed announcements
-
+- update the name of the zip file that gets made to crash_1_n-hanced_vx.x.zip
 - option to make crash ride an na miata instead of a hog
 - options page doesnt work on main menu. This could hold game settings, to change on the fly
 - koala kong music didnt play correctly
