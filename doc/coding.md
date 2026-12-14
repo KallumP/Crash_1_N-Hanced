@@ -66,7 +66,7 @@ g++ finds `src/`'s headers with `-iquote`, so `#include "pc/boot_level.h"` works
 ### Progress
 | Part | Files | C++ | Still C | Done |
 |---|---|---|---|---|
-| Launcher (`src/launcher/`) | 44 | 11 | 33 | 25% |
+| Launcher (`src/launcher/`) | 44 | 13 | 31 | 30% |
 | Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 90 | 6 | 84 | 7% |
 
 ### What's left to move
@@ -74,7 +74,7 @@ g++ finds `src/`'s headers with `-iquote`, so `#include "pc/boot_level.h"` works
 
 | Part | Still C | As is | Small fixes | Blocked |
 |---|---|---|---|---|
-| Launcher (`src/launcher/`) | 33 | 23 | 10 | 0 |
+| Launcher (`src/launcher/`) | 31 | 22 | 9 | 0 |
 | Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 84 | 58 | 15 | 11 |
 
 ### Tests to move
@@ -82,7 +82,7 @@ The tests in `tests/` move the same way. A test file has to be C++ before the `e
 
 | Files | C++ | Still C | Done | As is | Small fixes | Blocked |
 |---|---|---|---|---|---|---|
-| 109 | 8 | 101 | 7% | 92 | 6 | 3 |
+| 109 | 9 | 100 | 8% | 91 | 6 | 3 |
 
 ## Formatting
 - 2 space tab size
