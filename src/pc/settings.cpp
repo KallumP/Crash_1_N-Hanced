@@ -133,14 +133,15 @@ uint32_t *SettingsColor(pc_settings *s, int color_idx) {
   const settings_color *color;
 
   color = &settings_colors[color_idx];
-  return (uint32_t*)((char*)&s->outfits[color->player_idx] + color->offset);
+  return reinterpret_cast<uint32_t *>(reinterpret_cast<char *>(&s->outfits[color->player_idx]) + color->offset);
 }
 
 uint32_t SettingsColorValue(const pc_settings *s, int color_idx) {
   const settings_color *color;
 
   color = &settings_colors[color_idx];
-  return *(const uint32_t*)((const char*)&s->outfits[color->player_idx] + color->offset);
+  return *reinterpret_cast<const uint32_t *>(
+    reinterpret_cast<const char *>(&s->outfits[color->player_idx]) + color->offset);
 }
 
 static uint32_t *SettingsColorNamed(const char *name, pc_settings *s) {
