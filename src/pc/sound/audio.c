@@ -157,6 +157,12 @@ void SwAudioKill() {
   }
 }
 
+void SwAudioHold() {
+}
+
+void SwAudioRelease() {
+}
+
 void SwSetMVol(uint32_t vol) {
   m_amp = (double)vol / 0x7F;  
 }
