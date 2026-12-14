@@ -31,7 +31,7 @@ static void ReadDismissedFile(void) {
   SDL_free(text);
 }
 
-void StartAnnouncements(const char *repo) {
+void StartAnnouncementsSection(const char *repo) {
   char command[COMMAND_MAX];
 
   JoinPath(dismissed_path, sizeof(dismissed_path), repo, DISMISSED_ANNOUNCEMENTS_FILE);
@@ -63,27 +63,32 @@ static void Dismiss(int id) {
   WriteWholeFile(dismissed_path, text);
 }
 
-static int ShownCount(void) {
-  int i, count;
+static int IsShown(int index) {
+  return !IsAnnouncementDismissed(&dismissed, listed.ids[index]);
+}
 
-  count = 0;
+static int IsAnyShown(void) {
+  int i;
+
   for (i = 0; i < listed.count; i++) {
-    if (!IsAnnouncementDismissed(&dismissed, listed.ids[i])) { count++; }
+    if (IsShown(i)) { return 1; }
   }
-  return count;
+  return 0;
 }
 
 /* its day, a Dismiss button on the right of that line, then its message */
 static void DrawAnnouncement(int index) {
   char day[READABLE_DAY_MAX];
   ImVec2 available;
+  float indent;
 
   ReadableDay(listed.days[index], day, sizeof(day));
   igAlignTextToFramePadding();
   igTextDisabled("%s", day);
   igSameLine(0, -1);
   igGetContentRegionAvail(&available);
-  igSetCursorPosX(igGetCursorPosX() + SDL_max(0.0f, available.x - ButtonWidth(DISMISS)));
+  indent = SDL_max(0.0f, available.x - ButtonWidth(DISMISS)); /* beside the day in a window too narrow for it */
+  igSetCursorPosX(igGetCursorPosX() + indent);
   igPushID_Int(listed.ids[index]);
   if (igSmallButton(DISMISS)) { Dismiss(listed.ids[index]); }
   igPopID();
@@ -94,10 +99,10 @@ static void DrawAnnouncement(int index) {
 void DrawAnnouncementsSection(void) {
   int i;
 
-  if (ShownCount() == 0) { return; }
+  if (!IsAnyShown()) { return; }
   DrawHeading("News");
   for (i = 0; i < listed.count; i++) {
-    if (IsAnnouncementDismissed(&dismissed, listed.ids[i])) { continue; }
+    if (!IsShown(i)) { continue; }
     DrawAnnouncement(i);
     igSpacing();
   }

@@ -179,7 +179,7 @@ int main(int argc, char *argv[]) {
     return 1;
   }
   StartReleaseCheck(repo);
-  StartAnnouncements(repo);
+  StartAnnouncementsSection(repo);
   ReadLauncherBuiltTime(repo);
   while (HandleEvents()) {
     DrawFrame();
