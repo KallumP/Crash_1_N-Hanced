@@ -236,9 +236,9 @@ static void SwOpenAudioSong() {
   }
   SwAudioHold(); /* the audio thread may be reading the old song */
   StreamSongFree(&level_audio_song);
+  level_audio_song_path[0] = 0;
   has_audio_song = 0;
   SwAudioRelease();
-  level_audio_song_path[0] = 0;
   if (!own) { return; }
   has_audio_song = StreamSongLoad(own->path, own->volume / 100.0f, &level_audio_song);
   if (!has_audio_song) {
