@@ -1,7 +1,7 @@
 // the announcements in c1x's Supabase project (see supabase/README.md)
 import { isProblem, type Answer } from "./answer";
 import type { Fetch } from "./fetch";
-import { dayOf } from "./levelServer";
+import { dayOf } from "./days";
 import { askSupabase } from "./supabase";
 
 export interface Announcement {

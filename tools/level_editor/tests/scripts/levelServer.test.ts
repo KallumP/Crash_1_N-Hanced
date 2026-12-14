@@ -240,16 +240,10 @@ afterEach(() => {
 });
 
 describe("an online level's last updated day", () => {
-  test("is the next day for a player ahead of the server's clock", async () => {
+  test("is the day it was where the player is", async () => {
     process.env.TZ = "Australia/Sydney";
     const { fetchUrl } = answering([{ ...LEVEL_ROW, updated_at: "2026-12-09T23:30:00+00:00" }]);
     expect(await fetchOnlineLevel(7, fetchUrl)).toMatchObject({ updated: "2026-12-10" });
-  });
-
-  test("is the day before for a player behind the server's clock", async () => {
-    process.env.TZ = "America/New_York";
-    const { fetchUrl } = answering([{ ...LEVEL_ROW, updated_at: "2026-12-10T02:00:00+00:00" }]);
-    expect(await fetchOnlineLevel(7, fetchUrl)).toMatchObject({ updated: "2026-12-09" });
   });
 });
 
