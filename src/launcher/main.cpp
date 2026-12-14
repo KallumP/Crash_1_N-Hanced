@@ -1,7 +1,7 @@
 /*
  * the launcher: sets up settings.cfg, checks the game's files, starts the
  * game, the level editor and the level builder, and says when a newer release
- * is out (see doc/launcher.md)
+ * is out and what's new (see doc/launcher.md)
  */
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_opengl.h>
@@ -18,6 +18,7 @@
 #include "online_levels_section.h"
 #include "controls_section.h"
 #include "help_section.h"
+#include "announcements_section.h"
 #include "version_corner.h"
 #include "ui.h"
 #include "version.h"
@@ -130,6 +131,7 @@ static void DrawLauncher() {
   DrawGameSection(repo);
   igSpacing();
   igSpacing();
+  DrawAnnouncementsSection();
   DrawTabs();
   igEnd();
 }
@@ -145,6 +147,7 @@ static void DrawFrame() {
   UpdateLevelsSection(repo);
   UpdateOnlineLevelsSection();
   FollowNewerRelease();
+  UpdateAnnouncementsSection();
   DrawLauncher();
   igRender();
   io = igGetIO();
@@ -176,6 +179,7 @@ int main(int argc, char *argv[]) {
     return 1;
   }
   StartReleaseCheck(repo);
+  StartAnnouncements(repo);
   ReadLauncherBuiltTime(repo);
   while (HandleEvents()) {
     DrawFrame();
@@ -185,6 +189,7 @@ int main(int argc, char *argv[]) {
   StopNewerRelease();
   StopLevelsSection();
   StopOnlineLevelsSection();
+  StopAnnouncementsSection();
   CloseLauncherWindow();
   return 0;
 }
