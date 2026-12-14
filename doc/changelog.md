@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-14
+
+### Added
+
+- news in the launcher, under **Play**: each piece shows until you dismiss it
+
 ## 2026-12-13
 
 ### Added
