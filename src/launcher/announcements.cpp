@@ -22,12 +22,12 @@ static void ReadAnnouncementLine(const char *line, announcements *found) {
   const char *day, *message;
   int id, at;
 
-  id = ReadId(line, &id_length);
-  if (!id || line[id_length] != '\t') { return; }
-  day = line + id_length + 1;
+  id = ReadIdAndTab(line, &id_length);
+  if (!id) { return; }
+  day = line + id_length;
   day_length = FieldLength(day);
-  if (day[day_length] != '\t') { return; }
-  message = day + day_length + 1;
+  message = FieldAfter(day, day_length);
+  if (!message) { return; }
   at = found->count;
   if (!CopyWhole(found->days[at], ANNOUNCEMENT_DAY_MAX, day, day_length)) { return; }
   CopyCutShort(found->messages[at], ANNOUNCEMENT_TEXT_MAX, message, LineLength(message));

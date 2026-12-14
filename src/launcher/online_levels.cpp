@@ -53,23 +53,6 @@ int DownloadLevelCommand(const char *repo, int id, char *command, size_t size) {
   return ToolsCommand(repo, args, command, size);
 }
 
-/* the id at the start of a level's line, then the tab after it; 0 if there isn't one */
-static int ReadIdAndTab(const char *line, size_t *length) {
-  size_t digits;
-  int id;
-
-  id = ReadId(line, &digits);
-  if (!id || line[digits] != '\t') { return 0; }
-  *length = digits + 1;
-  return id;
-}
-
-/* the field after field (length long), past the tab between them; 0 if there's no tab */
-static const char *FieldAfter(const char *field, size_t length) {
-  if (field[length] != '\t') { return 0; }
-  return field + length + 1;
-}
-
 /* more could be too big for an int */
 #define DOWNLOADS_DIGITS_MAX 9
 
