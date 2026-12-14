@@ -10,6 +10,7 @@
 
 - **Browse online levels** could show no levels when the launcher was slow to draw
 - the launcher shows curly quotes, dashes and the ellipsis, such as in level names, instead of `?`
+- the game could crash when the music changed, such as moving into a new part of a level
 
 ## 2026-12-13
 
