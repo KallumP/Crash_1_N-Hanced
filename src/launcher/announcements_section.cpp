@@ -41,11 +41,11 @@ void StartAnnouncements(const char *repo) {
 }
 
 void UpdateAnnouncementsSection(void) {
-  int was_listing;
+  int was_listing, finished;
 
   was_listing = IsBackgroundCommandRunning(&announcement_list);
-  UpdateBackgroundCommand(&announcement_list);
-  if (was_listing) {
+  finished = UpdateBackgroundCommand(&announcement_list);
+  if (was_listing || finished) {
     FindAnnouncements(announcement_list.output, &listed);
   }
 }

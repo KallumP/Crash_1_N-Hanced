@@ -49,11 +49,11 @@ static void StartLevelList(const char *repo, const char *name) {
 }
 
 void UpdateOnlineLevelsSection(void) {
-  int was_listing;
+  int was_listing, finished;
 
   was_listing = IsBackgroundCommandRunning(&level_list);
-  UpdateBackgroundCommand(&level_list);
-  if (was_listing) {
+  finished = UpdateBackgroundCommand(&level_list);
+  if (was_listing || finished) {
     FindOnlineLevels(level_list.output, &found);
   }
 }
