@@ -129,19 +129,22 @@ static int SettingsParseColor(const char *value, uint32_t *color) {
   return 1;
 }
 
-uint32_t *SettingsColor(pc_settings *s, int color_idx) {
+/* a colour is a field at a byte offset in its player's outfit */
+static const uint32_t *OutfitColor(const pc_settings *s, int color_idx) {
   const settings_color *color;
+  const char *outfit;
 
   color = &settings_colors[color_idx];
-  return reinterpret_cast<uint32_t *>(reinterpret_cast<char *>(&s->outfits[color->player_idx]) + color->offset);
+  outfit = reinterpret_cast<const char *>(&s->outfits[color->player_idx]);
+  return reinterpret_cast<const uint32_t *>(outfit + color->offset);
+}
+
+uint32_t *SettingsColor(pc_settings *s, int color_idx) {
+  return const_cast<uint32_t *>(OutfitColor(s, color_idx)); /* s isn't const, so its colour can be set */
 }
 
 uint32_t SettingsColorValue(const pc_settings *s, int color_idx) {
-  const settings_color *color;
-
-  color = &settings_colors[color_idx];
-  return *reinterpret_cast<const uint32_t *>(
-    reinterpret_cast<const char *>(&s->outfits[color->player_idx]) + color->offset);
+  return *OutfitColor(s, color_idx);
 }
 
 static uint32_t *SettingsColorNamed(const char *name, pc_settings *s) {
