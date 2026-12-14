@@ -1,6 +1,7 @@
 // c1x's tools for players, packed with node as build/c1x_tools.exe (toolsExe.ts)
 // so they need nothing installed: the level build, the level editor, the
-// launcher's check for a newer release, and the levels players share online
+// launcher's check for a newer release and its announcements, and the levels
+// players share online
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { buildLevel, levelSourcePath } from "../builder/buildLevel";
@@ -20,6 +21,7 @@ export type ToolsCommand =
   | { kind: "editor" }
   | { kind: "check-update"; version: string }
   | { kind: "list-online-levels"; name: string }
+  | { kind: "list-announcements" }
   | { kind: "check-level-updates" }
   | { kind: "download-level"; levelId: number }
   | { kind: "download-release"; version: string }
@@ -29,6 +31,7 @@ export const USAGE = `usage: c1x_tools build-level <level>
        c1x_tools editor
        c1x_tools check-update <version>
        c1x_tools list-online-levels [name]
+       c1x_tools list-announcements
        c1x_tools check-level-updates
        c1x_tools download-level <id>
        c1x_tools download-release <version>
@@ -45,6 +48,9 @@ export const USAGE = `usage: c1x_tools build-level <level>
   list-online-levels
                lists the 10 most downloaded levels shared online, or those
                with name in theirs, one a line: its id, author and name
+  list-announcements
+               lists the newest announcements, one a line: its id, the day
+               it went up and its message
   check-level-updates
                lists the downloaded levels in level_src that have a newer
                version online, one a line: its folder and id
@@ -180,6 +186,10 @@ const COMMANDS = new Map<string, CommandEntry>([
   ["list-online-levels", entry(
     (args) => ({ kind: "list-online-levels", name: args.join(" ") }),
     ({ name }, handlers) => handlers.listOnlineLevels(name),
+  )],
+  ["list-announcements", entry(
+    noArguments({ kind: "list-announcements" }),
+    (_command, handlers) => handlers.listAnnouncements(),
   )],
   ["check-level-updates", entry(
     noArguments({ kind: "check-level-updates" }),
