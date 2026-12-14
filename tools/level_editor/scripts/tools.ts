@@ -11,6 +11,7 @@ import { downloadReleaseCommand } from "../launcher/releaseDownload";
 import { downloadFile } from "../launcher/download";
 import { countDownload, fetchOnlineLevel } from "./levelServer";
 import { listOnlineLevelsCommand } from "../launcher/onlineLevels";
+import { listAnnouncementsCommand } from "../launcher/announcements";
 import { checkLevelUpdatesCommand } from "../launcher/levelUpdates";
 import { checkUpdate } from "../launcher/updateCheck";
 
@@ -94,6 +95,7 @@ export type ToolsHandlers = {
   editor: () => Promise<boolean>;
   checkUpdate: (version: string) => Promise<number>;
   listOnlineLevels: (name: string) => Promise<number>;
+  listAnnouncements: () => Promise<number>;
   checkLevelUpdates: () => Promise<number>;
   downloadLevel: (levelId: number) => Promise<number>;
   downloadRelease: (version: string) => Promise<number>;
@@ -106,6 +108,7 @@ export function toolsHandlers(repo: string): ToolsHandlers {
     editor: () => runEditor(repo),
     checkUpdate: (version) => checkUpdate(version, console.log),
     listOnlineLevels: (name) => listOnlineLevelsCommand(name, console.log),
+    listAnnouncements: () => listAnnouncementsCommand(console.log),
     checkLevelUpdates: () =>
       checkLevelUpdatesCommand(repoFolders(repo).sourcesDir, console.log),
     downloadLevel: (levelId) => runDownloadLevel(repo, levelId),
