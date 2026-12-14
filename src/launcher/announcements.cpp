@@ -28,7 +28,7 @@ static void ReadAnnouncementLine(const char *line, announcements *found) {
   message = FieldAfter(day, day_length);
   if (!message) { return; }
   at = found->count;
-  if (!CopyWhole(found->days[at], ANNOUNCEMENT_DAY_MAX, day, day_length)) { return; }
+  if (!CopyWhole(found->days[at], DAY_TEXT_MAX, day, day_length)) { return; }
   CopyCutShort(found->messages[at], ANNOUNCEMENT_TEXT_MAX, message, LineLength(message));
   found->ids[at] = id;
   found->count++;

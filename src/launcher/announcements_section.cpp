@@ -9,7 +9,7 @@
 #include "announcements.h"
 #include "dismissed_announcements.h"
 #include "command.h"
-#include "online_levels.h"
+#include "days.h"
 #include "paths.h"
 #include "text_file.h"
 #include "tools.h"
@@ -75,7 +75,7 @@ static int ShownCount(void) {
 
 /* its day, a Dismiss button on the right of that line, then its message */
 static void DrawAnnouncement(int index) {
-  char day[ONLINE_READABLE_DAY_MAX];
+  char day[READABLE_DAY_MAX];
   ImVec2 available;
 
   ReadableDay(listed.days[index], day, sizeof(day));

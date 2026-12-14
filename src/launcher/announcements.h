@@ -6,6 +6,7 @@
  * list-announcements) when the launcher opens
  */
 #include <stddef.h>
+#include "days.h"
 
 /* how many the tools list. announcementServer.ts has the same number, and one
    of its tests checks the two are the same */
@@ -15,13 +16,11 @@
 #define ANNOUNCEMENT_CHARACTERS_MAX 250
 /* up to 4 bytes a character, and the terminating 0 */
 #define ANNOUNCEMENT_TEXT_MAX (ANNOUNCEMENT_CHARACTERS_MAX * 4 + 1)
-/* the day one went up, as YYYY-MM-DD, with its terminating 0 */
-#define ANNOUNCEMENT_DAY_MAX 11
 
 struct announcements {
   int count;
   int ids[ANNOUNCEMENTS_MAX];
-  char days[ANNOUNCEMENTS_MAX][ANNOUNCEMENT_DAY_MAX];
+  char days[ANNOUNCEMENTS_MAX][DAY_TEXT_MAX];
   char messages[ANNOUNCEMENTS_MAX][ANNOUNCEMENT_TEXT_MAX];
 };
 
