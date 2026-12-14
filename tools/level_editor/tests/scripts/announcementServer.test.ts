@@ -8,13 +8,18 @@ const ROW = { id: 3, message: "v1.5 is out", created_at: "2026-12-14T12:00:00+00
 inTimeZone("UTC");
 
 describe("listing the announcements", () => {
-  test("asks for the newest few, not signed in", async () => {
+  test("asks for the newest few", async () => {
     const { fetchUrl, requests } = answering([ROW]);
     await listAnnouncements(fetchUrl);
     expect(requests[0].url).toBe(
       `${SUPABASE.url}/rest/v1/announcements?select=id,message,created_at`
         + `&order=id.desc&limit=${ANNOUNCEMENTS_MAX}`,
     );
+  });
+
+  test("asks without signing in", async () => {
+    const { fetchUrl, requests } = answering([ROW]);
+    await listAnnouncements(fetchUrl);
     expect(sentHeader(requests[0].init, "Authorization")).toBe(`Bearer ${SUPABASE.publishableKey}`);
   });
 
@@ -31,7 +36,7 @@ describe("listing the announcements", () => {
     expect(await listAnnouncements(fetchUrl)).toMatchObject([{ day: "2026-12-15" }]);
   });
 
-  test("is why, when they can't be listed", async () => {
+  test("is the level server's reason and status when it refuses", async () => {
     const { fetchUrl } = answering({ message: "boom" }, 500);
     expect(await listAnnouncements(fetchUrl)).toEqual({ problem: "boom", status: 500 });
   });

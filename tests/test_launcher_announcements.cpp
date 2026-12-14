@@ -23,11 +23,16 @@ UTEST(launcher_announcements, reads_an_announcements_id_day_and_message) {
 UTEST(launcher_announcements, reads_each_line_in_order) {
   static announcements found;
 
-  FindAnnouncements("announcement: 3\t2026-12-14\tnew\r\nannouncement: 2\t2026-12-01\told\r\n",
-    &found);
+  FindAnnouncements("announcement: 3\t2026-12-14\tnew\nannouncement: 2\t2026-12-01\told\n", &found);
   ASSERT_EQ(2, found.count);
   ASSERT_EQ(2, found.ids[1]);
-  ASSERT_STREQ("old", found.messages[1]);
+}
+
+UTEST(launcher_announcements, a_message_ending_in_crlf_is_read_without_it) {
+  static announcements found;
+
+  FindAnnouncements("announcement: 3\t2026-12-14\tnew\r\n", &found);
+  ASSERT_STREQ("new", found.messages[0]);
 }
 
 UTEST(launcher_announcements, none_are_read_from_output_saying_there_are_none) {

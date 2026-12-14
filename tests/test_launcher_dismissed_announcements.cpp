@@ -6,11 +6,24 @@
 UTEST(launcher_dismissed_announcements, reads_an_id_a_line) {
   dismissed_announcements dismissed;
 
-  ReadDismissedAnnouncements("3\r\n7\n12", &dismissed);
-  ASSERT_EQ(3, dismissed.count);
+  ReadDismissedAnnouncements("3\n7\n", &dismissed);
+  ASSERT_EQ(2, dismissed.count);
   ASSERT_EQ(3, dismissed.ids[0]);
   ASSERT_EQ(7, dismissed.ids[1]);
-  ASSERT_EQ(12, dismissed.ids[2]);
+}
+
+UTEST(launcher_dismissed_announcements, reads_an_id_on_a_crlf_line) {
+  dismissed_announcements dismissed;
+
+  ReadDismissedAnnouncements("3\r\n", &dismissed);
+  ASSERT_TRUE(IsAnnouncementDismissed(&dismissed, 3));
+}
+
+UTEST(launcher_dismissed_announcements, reads_a_last_id_with_no_line_end) {
+  dismissed_announcements dismissed;
+
+  ReadDismissedAnnouncements("3\n12", &dismissed);
+  ASSERT_TRUE(IsAnnouncementDismissed(&dismissed, 12));
 }
 
 UTEST(launcher_dismissed_announcements, reads_none_from_an_empty_file) {

@@ -30,24 +30,33 @@ describe("an announcement's line", () => {
 });
 
 describe("listing the announcements", () => {
-  test("says each announcement's line, and works", async () => {
+  test("says each announcement's line", async () => {
     const older = { ...RELEASE, id: 2, message: "server down tonight" };
-    expect(await listed([RELEASE, older])).toEqual({
-      exitCode: 0,
-      said: [announcementLine(RELEASE), announcementLine(older)],
-    });
+    expect((await listed([RELEASE, older])).said).toEqual([announcementLine(RELEASE), announcementLine(older)]);
+  });
+
+  test("works when it lists them", async () => {
+    expect((await listed([RELEASE])).exitCode).toBe(0);
   });
 
   test("says when there are none", async () => {
-    expect(await listed([])).toEqual({ exitCode: 0, said: ["no announcements"] });
+    expect((await listed([])).said).toEqual(["no announcements"]);
   });
 
-  test("says why it couldn't list them, and fails", async () => {
-    const offline = { problem: "the level server couldn't be reached (offline)" };
-    expect(await listed(offline)).toEqual({
-      exitCode: 1,
-      said: ["couldn't list the announcements: the level server couldn't be reached (offline)"],
-    });
+  test("works when there are none", async () => {
+    expect((await listed([])).exitCode).toBe(0);
+  });
+
+  const OFFLINE = { problem: "the level server couldn't be reached (offline)" };
+
+  test("says why it couldn't list them", async () => {
+    expect((await listed(OFFLINE)).said).toEqual([
+      "couldn't list the announcements: the level server couldn't be reached (offline)",
+    ]);
+  });
+
+  test("fails when it can't list them", async () => {
+    expect((await listed(OFFLINE)).exitCode).toBe(1);
   });
 });
 
@@ -73,7 +82,7 @@ describe("what the launcher reads", () => {
       .toBe(/#define ANNOUNCEMENT_CHARACTERS_MAX (\d+)/.exec(launcherHeader)?.[1]);
   });
 
-  test("is no more than the launcher keeps", () => {
+  test("is as many as the launcher keeps", () => {
     const launcherHeader = repoFile("src/launcher/announcements.h");
     expect(Number(/#define ANNOUNCEMENTS_MAX (\d+)/.exec(launcherHeader)?.[1])).toBe(ANNOUNCEMENTS_MAX);
   });
