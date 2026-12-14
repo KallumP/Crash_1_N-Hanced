@@ -1,17 +1,11 @@
-import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import { dayOf } from "../../scripts/days";
+import { inTimeZone } from "../helpers";
 
-let playersZone: string | undefined;
-beforeEach(() => {
-  playersZone = process.env.TZ;
-});
-afterEach(() => {
-  process.env.TZ = playersZone;
-});
+inTimeZone("UTC");
 
 describe("the day of a server's timestamp", () => {
   test("is its UTC day for a player in UTC", () => {
-    process.env.TZ = "UTC";
     expect(dayOf("2026-12-09T18:30:00.123456+00:00")).toBe("2026-12-09");
   });
 

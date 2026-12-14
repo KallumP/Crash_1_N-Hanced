@@ -1,28 +1,11 @@
-import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
+import { answering, inTimeZone, sentHeader } from "../helpers";
 import { ANNOUNCEMENTS_MAX, listAnnouncements } from "../../scripts/announcementServer";
 import { SUPABASE } from "../../scripts/supabase";
 
-// a stand-in for fetch answering body with status, and the requests it was sent
-function answering(body: unknown, status = 200) {
-  const requests: { url: string; init?: RequestInit }[] = [];
-  const fetchUrl = async (url: string, init?: RequestInit) => {
-    requests.push({ url, init });
-    return new Response(JSON.stringify(body), { status });
-  };
-  return { fetchUrl, requests };
-}
-
 const ROW = { id: 3, message: "v1.5 is out", created_at: "2026-12-14T12:00:00+00:00" };
 
-// the player's time zone, for the day each announcement went up
-let playersZone: string | undefined;
-beforeEach(() => {
-  playersZone = process.env.TZ;
-  process.env.TZ = "UTC";
-});
-afterEach(() => {
-  process.env.TZ = playersZone;
-});
+inTimeZone("UTC");
 
 describe("listing the announcements", () => {
   test("asks for the newest few, not signed in", async () => {
@@ -32,8 +15,7 @@ describe("listing the announcements", () => {
       `${SUPABASE.url}/rest/v1/announcements?select=id,message,created_at`
         + `&order=id.desc&limit=${ANNOUNCEMENTS_MAX}`,
     );
-    expect(new Headers(requests[0].init?.headers).get("Authorization"))
-      .toBe(`Bearer ${SUPABASE.publishableKey}`);
+    expect(sentHeader(requests[0].init, "Authorization")).toBe(`Bearer ${SUPABASE.publishableKey}`);
   });
 
   test("is each one's id, message and the day it went up", async () => {
