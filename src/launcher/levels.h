@@ -25,6 +25,7 @@ typedef struct {
   char names[CUSTOM_LEVELS_MAX][SETTINGS_BOOT_LEVEL_MAX+1];
   char titles[CUSTOM_LEVELS_MAX][LEVEL_TITLE_MAX]; /* what the launcher shows it as */
   int built[CUSTOM_LEVELS_MAX];
+  int has_source[CUSTOM_LEVELS_MAX]; /* a folder in level_src/ with a map */
   int out_of_date[CUSTOM_LEVELS_MAX]; /* built, but a source was saved since */
   level_kind kinds[CUSTOM_LEVELS_MAX];
   int online_ids[CUSTOM_LEVELS_MAX]; /* the online level it was downloaded from, or 0 */
