@@ -54,8 +54,9 @@ extern int ListOnlineLevelsCommand(const char *repo, const char *name, char *com
 extern int DownloadLevelCommand(const char *repo, int id, char *command, size_t size);
 
 /* the levels in the list's output, which has a line for each:
-     online level: <id>\t<author>\t<name>\t<downloads>\t<YYYY-MM-DD>
-   a line not all there yet (the output is read while the list runs) is left out */
+     online level: <id>\t<author>\t<name>\t<downloads>\t<YYYY-MM-DD>[\t<folder>]
+   the folder only for a level the signed-in player uploaded. a line not all there
+   yet (the output is read while the list runs) is left out */
 extern void FindOnlineLevels(const char *output, online_levels *levels);
 
 /* when the player's sign-in (for sharing levels) was saved, or 0 if they're signed out */

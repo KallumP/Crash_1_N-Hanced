@@ -43,7 +43,7 @@ function savedSignIn(repo: string): SignIn | null {
   }
 }
 
-// the saved sign-in's, without refreshing it: a token that's run out still says who
+// read without refreshing the sign-in: one whose token has run out still says who
 export function savedUserId(repo: string): string | null {
   return savedSignIn(repo)?.userId ?? null;
 }

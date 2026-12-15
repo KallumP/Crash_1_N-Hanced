@@ -68,8 +68,7 @@ static int IsDownloadCount(const char *field, size_t length) {
   return length > 0 && length <= DOWNLOADS_DIGITS_MAX && DigitCount(field) == length;
 }
 
-/* the folder after a level line's update day, if the level's yours; one too long
-   to be a level's name can't be one of the player's own, so is left "" */
+/* the folder after a level line's update day, if the level's yours, or "" if it's too long */
 static void ReadOwnFolder(const char *updated, size_t updated_length, char *folder) {
   const char *field;
 

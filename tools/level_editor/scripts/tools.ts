@@ -48,7 +48,9 @@ export const USAGE = `usage: c1x_tools build-level <level>
                than version (two numbers, like 1.3), or why it can't tell
   list-online-levels
                lists the 10 most downloaded levels shared online, or those
-               with name in theirs, one a line: its id, author and name
+               with name in theirs, one a line: its id, author, name,
+               downloads and the day it was last updated, then its folder
+               if the signed-in player uploaded it
   list-announcements
                lists the newest announcements, one a line: its id, the day
                it went up and its message
@@ -57,7 +59,8 @@ export const USAGE = `usage: c1x_tools build-level <level>
                version online, one a line: its folder and id
   download-level
                downloads the online level with that id into level_src,
-               then builds it
+               then builds it; one the signed-in player uploaded comes
+               back as their own
   download-release
                downloads that release of c1x (two numbers, like 1.5), unzips
                it beside this c1x's folder with the player's things copied in,
