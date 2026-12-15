@@ -2,8 +2,7 @@
  * the newest announcements the player hasn't dismissed, in the launcher's News
  * tab, listed by c1x's tools in the background when it opens (c1x_tools
  * list-announcements), each a card with a Dismiss button, and the dismissed
- * ones, each with a Restore button, in a Dismissed group under them after its
- * Show is clicked
+ * ones, each with a Restore button, under them after Show dismissed is clicked
  */
 #include <SDL2/SDL.h>
 #define CIMGUI_DEFINE_ENUMS_AND_STRUCTS
@@ -165,21 +164,19 @@ static void DrawAnnouncementsWhere(int is_dismissed) {
 }
 
 static const char *ShowDismissedButtonLabel(void) {
-  if (showing_dismissed) { return "Hide"; }
-  return "Show";
+  if (showing_dismissed) { return "Hide dismissed"; }
+  return "Show dismissed";
 }
 
 static void DrawShowDismissedButton(void) {
-  const char *label;
-
-  label = ShowDismissedButtonLabel();
-  MoveToRightEdge(ButtonWidth(label));
-  if (igSmallButton(label)) { showing_dismissed = !showing_dismissed; }
+  igSpacing();
+  if (igSmallButton(ShowDismissedButtonLabel())) {
+    showing_dismissed = !showing_dismissed;
+  }
 }
 
 static void DrawDismissedGroup(void) {
   if (CountDismissedAnnouncements(&listed, &dismissed) == 0) { return; }
-  DrawGroupTitle("Dismissed");
   DrawShowDismissedButton();
   if (showing_dismissed) { DrawAnnouncementsWhere(1); }
 }
