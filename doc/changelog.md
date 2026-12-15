@@ -8,7 +8,8 @@
 
 ### Changed
 
-- the launcher's news is in a News tab of its own, which is amber while there's news you haven't dismissed, each piece in a box
+- the launcher's news is in a News tab of its own, which is amber while there's news you haven't dismissed
+- each piece of the launcher's news is in a box of its own
 - downloading a level you shared, while signed in, gets it back as one of your own, without counting the download, and its online **Download** button says **Downloaded** while you have it
 
 ## 2026-12-14
