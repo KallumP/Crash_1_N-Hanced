@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -66,13 +66,14 @@ function standInCalls(answers: StandInAnswers = {}) {
   return { calls, asked };
 }
 
-async function download(calls: DownloadCalls) {
+async function download(calls: DownloadCalls, userId: string | null = null) {
   const said: string[] = [];
   const exitCode = await downloadLevelCommand(
     root,
     7,
     (line) => said.push(line),
     calls,
+    userId,
   );
   return { exitCode, said };
 }
@@ -124,6 +125,47 @@ describe("downloading a level", () => {
 
   test("fails when it doesn't build", async () => {
     expect((await download(standInCalls({ builds: false }).calls)).exitCode).toBe(1);
+  });
+});
+
+describe("downloading a level the signed-in player uploaded", () => {
+  const noteOf = () => join(root, "1_tide_ruins", ".online_level.json");
+
+  test("notes nothing, so it's one of their own", async () => {
+    await download(standInCalls().calls, "user-1");
+    expect(existsSync(noteOf())).toBe(false);
+  });
+
+  test("doesn't count the download", async () => {
+    const { calls, asked } = standInCalls();
+    await download(calls, "user-1");
+    expect(asked.counted).toEqual([]);
+  });
+
+  test("replaces a copy downloaded while signed out with one noting nothing", async () => {
+    await download(standInCalls().calls);
+    await download(standInCalls().calls, "user-1");
+    expect(existsSync(noteOf())).toBe(false);
+  });
+
+  test("builds it", async () => {
+    const { calls, asked } = standInCalls();
+    await download(calls, "user-1");
+    expect(asked.built).toEqual(["1_tide_ruins"]);
+  });
+});
+
+describe("downloading a level another player uploaded, signed in", () => {
+  test("notes which online level and version it is", async () => {
+    await download(standInCalls().calls, "user-2");
+    const note = readFileSync(join(root, "1_tide_ruins", ".online_level.json"), "utf8");
+    expect(JSON.parse(note)).toEqual({ levelId: 7, version: 3 });
+  });
+
+  test("counts the download", async () => {
+    const { calls, asked } = standInCalls();
+    await download(calls, "user-2");
+    expect(asked.counted).toEqual([7]);
   });
 });
 

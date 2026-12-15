@@ -79,7 +79,7 @@ function runDownloadLevel(repo: string, levelId: number): Promise<number> {
     countDownload,
     buildLevel: (name: string) => runBuildLevel(repo, name),
   };
-  return downloadLevelCommand(repoFolders(repo).sourcesDir, levelId, console.log, calls);
+  return downloadLevelCommand(repoFolders(repo).sourcesDir, levelId, console.log, calls, null);
 }
 
 // starts the editor, which runs until the process is stopped; whether it started

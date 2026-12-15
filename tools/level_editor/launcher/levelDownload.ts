@@ -45,6 +45,7 @@ export async function downloadLevelCommand(
   id: number,
   say: (line: string) => void,
   calls: DownloadCalls,
+  userId: string | null,
 ): Promise<number> {
   const isUpdate = foldersOfLevel(root, id).length > 0;
   const downloaded = await downloadedLevel(root, id, calls);
