@@ -90,20 +90,20 @@ static void DrawDismissButton(int id) {
   DrawTooltip("Don't show this again.");
 }
 
-static void DrawDayAndMessage(int index) {
+static void DrawDay(int index) {
   char day[READABLE_DAY_MAX];
 
   ReadableDay(listed.days[index], day, sizeof(day));
   igAlignTextToFramePadding();
   igTextDisabled("%s", day);
-  if (!IsDismissed(index)) { DrawDismissButton(listed.ids[index]); }
-  igTextWrapped("%s", listed.messages[index]);
 }
 
 /* a dismissed one is dimmed */
 static void DrawAnnouncement(int index) {
   igBeginDisabled(IsDismissed(index));
-  DrawDayAndMessage(index);
+  DrawDay(index);
+  if (!IsDismissed(index)) { DrawDismissButton(listed.ids[index]); }
+  igTextWrapped("%s", listed.messages[index]);
   igEndDisabled();
 }
 
