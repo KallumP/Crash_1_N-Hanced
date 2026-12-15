@@ -120,8 +120,12 @@ static void DrawNoNews(void) {
 }
 
 static int IsAnyShown(void) {
-  if (showing_dismissed) { return listed.count > 0; }
-  return IsNewsWaiting();
+  int i;
+
+  for (i = 0; i < listed.count; i++) {
+    if (IsShown(i)) { return 1; }
+  }
+  return 0;
 }
 
 static void DrawShownAnnouncements(void) {
