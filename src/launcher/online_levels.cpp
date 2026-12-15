@@ -60,10 +60,20 @@ static int IsDownloadCount(const char *field, size_t length) {
   return length > 0 && length <= DOWNLOADS_DIGITS_MAX && DigitCount(field) == length;
 }
 
+/* the folder after a level line's update day, if the level's yours; one too long
+   to be a level's name can't be one of the player's own, so is left "" */
+static void ReadOwnFolder(const char *updated, size_t updated_length, char *folder) {
+  const char *field;
+
+  folder[0] = 0;
+  field = FieldAfter(updated, updated_length);
+  if (field) { CopyWhole(folder, SETTINGS_BOOT_LEVEL_MAX + 1, field, LineLength(field)); }
+}
+
 /* a level's line, after its prefix, as the next of levels; a line that isn't
    one is skipped */
 static void ReadLevelLine(const char *line, online_levels *levels) {
-  size_t id_length, author_length, name_length, downloads_length;
+  size_t id_length, author_length, name_length, downloads_length, updated_length;
   const char *author, *name, *downloads, *updated;
   int id, at;
 
@@ -84,8 +94,9 @@ static void ReadLevelLine(const char *line, online_levels *levels) {
   CopyCutShort(levels->authors[at], ONLINE_LEVEL_TEXT_MAX, author, author_length);
   CopyCutShort(levels->names[at], ONLINE_LEVEL_TEXT_MAX, name, name_length);
   levels->downloads[at] = SDL_atoi(downloads);
-  CopyCutShort(levels->updated[at], DAY_TEXT_MAX, updated, LineLength(updated));
-  levels->own_folders[at][0] = 0;
+  updated_length = FieldLength(updated);
+  CopyCutShort(levels->updated[at], DAY_TEXT_MAX, updated, updated_length);
+  ReadOwnFolder(updated, updated_length, levels->own_folders[at]);
   levels->count++;
 }
 
