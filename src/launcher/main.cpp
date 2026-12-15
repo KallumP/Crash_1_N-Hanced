@@ -104,6 +104,13 @@ static void DrawTab(const char *name, void (*draw)(const char *repo)) {
   igEndTabItem();
 }
 
+static void DrawNewsTab() {
+  if (!igBeginTabItem(NewsTabLabel(), 0, 0)) { return; }
+  igSpacing();
+  DrawAnnouncementsSection();
+  igEndTabItem();
+}
+
 /* the sections beside the game's, a tab each */
 static void DrawTabs() {
   if (!igBeginTabBar("sections", 0)) { return; }
@@ -111,6 +118,7 @@ static void DrawTabs() {
   DrawTab("Controls", DrawControlsSection);
   DrawTab("Levels", DrawLevelsSection);
   DrawTab("Level editor", DrawEditorSection);
+  DrawNewsTab();
   DrawTab("Help", DrawHelpSection);
   igEndTabBar();
 }
@@ -131,7 +139,6 @@ static void DrawLauncher() {
   DrawGameSection(repo);
   igSpacing();
   igSpacing();
-  DrawAnnouncementsSection();
   DrawTabs();
   igEnd();
 }

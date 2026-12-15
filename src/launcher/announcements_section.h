@@ -4,6 +4,8 @@
 /* nothing shows without the tools or the level server */
 void StartAnnouncementsSection(const char *repo);
 void UpdateAnnouncementsSection(void);
+/* News, and how many there are while any aren't dismissed */
+const char *NewsTabLabel(void);
 void DrawAnnouncementsSection(void);
 void StopAnnouncementsSection(void);
 
