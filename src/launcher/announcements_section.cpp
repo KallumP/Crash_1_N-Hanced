@@ -148,11 +148,19 @@ static void DrawNoNews(void) {
   }
 }
 
-static void DrawAnnouncementsWhere(int is_dismissed) {
+static void DrawNewAnnouncements(void) {
   int i;
 
   for (i = 0; i < listed.count; i++) {
-    if (IsDismissed(i) == is_dismissed) { DrawAnnouncement(i); }
+    if (!IsDismissed(i)) { DrawAnnouncement(i); }
+  }
+}
+
+static void DrawDismissedAnnouncements(void) {
+  int i;
+
+  for (i = 0; i < listed.count; i++) {
+    if (IsDismissed(i)) { DrawAnnouncement(i); }
   }
 }
 
@@ -171,12 +179,12 @@ static void DrawShowDismissedButton(void) {
 static void DrawDismissedGroup(void) {
   if (CountDismissedAnnouncements(&listed, &dismissed) == 0) { return; }
   DrawShowDismissedButton();
-  if (showing_dismissed) { DrawAnnouncementsWhere(1); }
+  if (showing_dismissed) { DrawDismissedAnnouncements(); }
 }
 
 void DrawAnnouncementsSection(void) {
   if (IsNewsWaiting()) {
-    DrawAnnouncementsWhere(0);
+    DrawNewAnnouncements();
   } else {
     DrawNoNews();
   }
