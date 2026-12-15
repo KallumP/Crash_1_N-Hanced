@@ -99,7 +99,6 @@ static void DrawDay(int index) {
   igTextDisabled("%s", day);
 }
 
-/* a dismissed one is dimmed */
 static void DrawAnnouncement(int index) {
   igBeginDisabled(IsDismissed(index));
   DrawDay(index);
