@@ -1,7 +1,8 @@
 /*
  * the newest announcements the player hasn't dismissed, in the launcher's News
  * tab, listed by c1x's tools in the background when it opens (c1x_tools
- * list-announcements), each with a Dismiss button
+ * list-announcements), each with a Dismiss button, and the dismissed ones too
+ * after Show dismissed is clicked
  */
 #include <SDL2/SDL.h>
 #define CIMGUI_DEFINE_ENUMS_AND_STRUCTS
@@ -18,11 +19,14 @@
 
 #define COMMAND_MAX (PATH_MAX_LEN + 64)
 #define DISMISS "Dismiss"
+#define SHOW_DISMISSED "Show dismissed"
+#define HIDE_DISMISSED "Hide dismissed"
 
 static background_command announcement_list;
 static announcements listed;
 static dismissed_announcements dismissed;
 static char dismissed_path[PATH_MAX_LEN];
+static int showing_dismissed;
 
 static void ReadDismissedFile(void) {
   char *text;
@@ -64,27 +68,43 @@ static void Dismiss(int id) {
   WriteWholeFile(dismissed_path, text);
 }
 
-static int IsShown(int index) {
-  return !IsAnnouncementDismissed(&dismissed, listed.ids[index]);
+static int IsDismissed(int index) {
+  return IsAnnouncementDismissed(&dismissed, listed.ids[index]);
 }
 
-static void DrawAnnouncement(int index) {
-  char day[READABLE_DAY_MAX];
+static int IsShown(int index) {
+  return showing_dismissed || !IsDismissed(index);
+}
+
+static void DrawDismissButton(int id) {
   ImVec2 available;
   float indent;
 
-  ReadableDay(listed.days[index], day, sizeof(day));
-  igAlignTextToFramePadding();
-  igTextDisabled("%s", day);
   igSameLine(0, -1);
   igGetContentRegionAvail(&available);
   indent = SDL_max(0.0f, available.x - ButtonWidth(DISMISS)); /* beside the day in a window too narrow for it */
   igSetCursorPosX(igGetCursorPosX() + indent);
-  igPushID_Int(listed.ids[index]);
-  if (igSmallButton(DISMISS)) { Dismiss(listed.ids[index]); }
+  igPushID_Int(id);
+  if (igSmallButton(DISMISS)) { Dismiss(id); }
   igPopID();
   DrawTooltip("Don't show this again.");
+}
+
+static void DrawDayAndMessage(int index) {
+  char day[READABLE_DAY_MAX];
+
+  ReadableDay(listed.days[index], day, sizeof(day));
+  igAlignTextToFramePadding();
+  igTextDisabled("%s", day);
+  if (!IsDismissed(index)) { DrawDismissButton(listed.ids[index]); }
   igTextWrapped("%s", listed.messages[index]);
+}
+
+/* a dismissed one is dimmed */
+static void DrawAnnouncement(int index) {
+  igBeginDisabled(IsDismissed(index));
+  DrawDayAndMessage(index);
+  igEndDisabled();
 }
 
 int IsNewsWaiting(void) {
@@ -99,16 +119,37 @@ static void DrawNoNews(void) {
   }
 }
 
-void DrawAnnouncementsSection(void) {
+static int IsAnyShown(void) {
+  if (showing_dismissed) { return listed.count > 0; }
+  return IsNewsWaiting();
+}
+
+static void DrawShownAnnouncements(void) {
   int i;
 
-  if (!IsNewsWaiting()) {
-    DrawNoNews();
-    return;
-  }
   for (i = 0; i < listed.count; i++) {
     if (!IsShown(i)) { continue; }
     DrawAnnouncement(i);
     igSpacing();
   }
+}
+
+static const char *DismissedButtonLabel(void) {
+  if (showing_dismissed) { return HIDE_DISMISSED; }
+  return SHOW_DISMISSED;
+}
+
+static void DrawDismissedButton(void) {
+  if (CountDismissedAnnouncements(&listed, &dismissed) == 0) { return; }
+  igSpacing();
+  if (igSmallButton(DismissedButtonLabel())) { showing_dismissed = !showing_dismissed; }
+}
+
+void DrawAnnouncementsSection(void) {
+  if (IsAnyShown()) {
+    DrawShownAnnouncements();
+  } else {
+    DrawNoNews();
+  }
+  DrawDismissedButton();
 }
