@@ -504,23 +504,32 @@ UTEST(launcher_levels, a_folder_with_no_level_isnt_your_own) {
   ASSERT_FALSE(IsOwnLevel(&levels, "no_such_level"));
 }
 
+#define TEST_OWN_REPO "build/test_launcher_levels_own"
+
+/* a level built from a source still in level_src, and one whose source is gone */
+static void ListOwnBuiltLevels(custom_levels *levels) {
+  const char *names[] = { "with_source", 0 };
+
+  MakeOrderedLevels(TEST_OWN_REPO, names, 0, 0);
+  MakeFolder(TEST_OWN_REPO "/build");
+  MakeFolder(TEST_OWN_REPO "/build/levels");
+  MakeEmptyFile(TEST_OWN_REPO "/build/levels", "with_source.nsd");
+  MakeEmptyFile(TEST_OWN_REPO "/build/levels", "only_built.nsd");
+  ListCustomLevels(TEST_OWN_REPO, levels);
+}
+
 UTEST(launcher_levels, a_level_only_built_isnt_your_own) {
   static custom_levels levels;
 
-  MakeLevelsRepo();
-  MakeBuiltLevel("only_built");
-  ListCustomLevels(TEST_LEVELS_REPO, &levels);
+  ListOwnBuiltLevels(&levels);
   ASSERT_FALSE(IsOwnLevel(&levels, "only_built"));
 }
 
 UTEST(launcher_levels, a_built_level_with_its_source_is_your_own) {
   static custom_levels levels;
 
-  MakeLevelsRepo();
-  MakeLevelSource("built_with_source", 1);
-  MakeBuiltLevel("built_with_source");
-  ListCustomLevels(TEST_LEVELS_REPO, &levels);
-  ASSERT_TRUE(IsOwnLevel(&levels, "built_with_source"));
+  ListOwnBuiltLevels(&levels);
+  ASSERT_TRUE(IsOwnLevel(&levels, "with_source"));
 }
 
 UTEST(launcher_levels, no_folder_isnt_your_own) {
