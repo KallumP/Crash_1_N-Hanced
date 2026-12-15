@@ -6,6 +6,7 @@ import {
   currentSignIn,
   forgetSignIn,
   saveSignIn,
+  savedUserId,
 } from "../../scripts/playerSignIn";
 import type { SignIn } from "../../scripts/supabase";
 
@@ -40,6 +41,27 @@ describe("keeping the player's sign-in", () => {
     saveSignIn(repo, SIGN_IN);
     forgetSignIn(repo);
     expect(existsSync(signInFile())).toBe(false);
+  });
+});
+
+describe("the signed-in player's user id", () => {
+  test("is the saved sign-in's", () => {
+    saveSignIn(repo, SIGN_IN);
+    expect(savedUserId(repo)).toBe("user-1");
+  });
+
+  test("is the saved sign-in's once its token has run out", () => {
+    saveSignIn(repo, { ...SIGN_IN, expires: NOW - 3600 });
+    expect(savedUserId(repo)).toBe("user-1");
+  });
+
+  test("is null when signed out", () => {
+    expect(savedUserId(repo)).toBeNull();
+  });
+
+  test("is null when the saved sign-in can't be read", () => {
+    writeFileSync(signInFile(), "{");
+    expect(savedUserId(repo)).toBeNull();
   });
 });
 

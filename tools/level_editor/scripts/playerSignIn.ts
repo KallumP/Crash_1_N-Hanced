@@ -42,6 +42,10 @@ function savedSignIn(repo: string): SignIn | null {
   }
 }
 
+export function savedUserId(repo: string): string | null {
+  return null;
+}
+
 export const nowInSeconds = () => Date.now() / 1000;
 
 const isStillFresh = (signIn: SignIn, now: number) => signIn.expires - REFRESH_EARLY_SECONDS > now;
