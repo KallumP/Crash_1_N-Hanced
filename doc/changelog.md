@@ -4,7 +4,7 @@
 
 ### Changed
 
-- the launcher's news is in a News tab of its own, which says how many there are that you haven't dismissed
+- the launcher's news is in a News tab of its own, with a red dot on it while there's news you haven't dismissed
 
 ## 2026-12-14
 

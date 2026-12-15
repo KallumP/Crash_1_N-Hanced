@@ -109,11 +109,11 @@ The level editor (see [Custom levels](custom_levels.md)) needs nothing installed
 
 ## News
 
-When it opens, the launcher looks for news about Crash 1 N-Hanced, such as a new release or the online levels being down for a while. The newest news shows in the News tab, each with the day it was posted. While there's news you haven't dismissed, the tab says how many, for example **News (2)**.
+When it opens, the launcher looks for news about Crash 1 N-Hanced, such as a new release or the online levels being down for a while. The newest news shows in the News tab, each with the day it was posted. While there's news you haven't dismissed, the tab has a red dot on it.
 
 Click **Dismiss** beside one to stop it showing. Dismissed news stays dismissed when you install a newer release through the launcher.
 
-If there's no news, or you're offline, the tab says there's no news right now.
+While it's looking, the tab says so. If there's no news, or you're offline, it says there's no news right now.
 
 ## Help
 
