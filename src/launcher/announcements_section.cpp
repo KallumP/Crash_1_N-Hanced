@@ -58,10 +58,10 @@ void StopAnnouncementsSection(void) {
   StopBackgroundCommand(&announcement_list);
 }
 
-static void Dismiss(int id) {
+static void Dismiss(int index) {
   char text[DISMISSED_TEXT_MAX];
 
-  DismissAnnouncement(&dismissed, id);
+  DismissAnnouncement(&dismissed, listed.ids[index]);
   DismissedAnnouncementsText(&dismissed, text, sizeof(text));
   WriteWholeFile(dismissed_path, text);
 }
@@ -74,7 +74,7 @@ static int IsShown(int index) {
   return showing_dismissed || !IsDismissed(index);
 }
 
-static void DrawDismissButton(int id) {
+static void DrawDismissButton(int index) {
   ImVec2 available;
   float indent;
 
@@ -83,8 +83,8 @@ static void DrawDismissButton(int id) {
   /* beside the day in a window too narrow for it */
   indent = SDL_max(0.0f, available.x - ButtonWidth(DISMISS));
   igSetCursorPosX(igGetCursorPosX() + indent);
-  igPushID_Int(id);
-  if (igSmallButton(DISMISS)) { Dismiss(id); }
+  igPushID_Int(listed.ids[index]);
+  if (igSmallButton(DISMISS)) { Dismiss(index); }
   igPopID();
   DrawTooltip("Don't show this again.");
 }
@@ -100,7 +100,7 @@ static void DrawDay(int index) {
 static void DrawAnnouncement(int index) {
   igBeginDisabled(IsDismissed(index));
   DrawDay(index);
-  if (!IsDismissed(index)) { DrawDismissButton(listed.ids[index]); }
+  if (!IsDismissed(index)) { DrawDismissButton(index); }
   igTextWrapped("%s", listed.messages[index]);
   igEndDisabled();
 }
