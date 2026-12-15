@@ -1,8 +1,8 @@
 /*
  * the newest announcements the player hasn't dismissed, in the launcher's News
  * tab, listed by c1x's tools in the background when it opens (c1x_tools
- * list-announcements), each a card with a Dismiss button, and the dismissed ones too
- * after Show dismissed is clicked
+ * list-announcements), each a card with a Dismiss button, and the dismissed ones in
+ * a Dismissed group under them after its Show is clicked
  */
 #include <SDL2/SDL.h>
 #define CIMGUI_DEFINE_ENUMS_AND_STRUCTS
@@ -70,19 +70,20 @@ static int IsDismissed(int index) {
   return IsAnnouncementDismissed(&dismissed, listed.ids[index]);
 }
 
-static int IsShown(int index) {
-  return showing_dismissed || !IsDismissed(index);
-}
-
-static void DrawDismissButton(int index) {
+/* for a button width wide, on the line just drawn on */
+static void MoveToRightEdge(float width) {
   ImVec2 available;
   float indent;
 
   igSameLine(0, -1);
   igGetContentRegionAvail(&available);
-  /* beside the day in a window too narrow for it */
-  indent = SDL_max(0.0f, available.x - ButtonWidth(DISMISS));
+  /* beside what's on the line in a window too narrow for it */
+  indent = SDL_max(0.0f, available.x - width);
   igSetCursorPosX(igGetCursorPosX() + indent);
+}
+
+static void DrawDismissButton(int index) {
+  MoveToRightEdge(ButtonWidth(DISMISS));
   if (igButton(DISMISS, (ImVec2){0, 0})) { Dismiss(index); }
   DrawTooltip("Don't show this again.");
 }
@@ -123,43 +124,39 @@ static void DrawNoNews(void) {
   }
 }
 
-static int IsAnyShown(void) {
+static void DrawAnnouncementsWhere(int is_dismissed) {
   int i;
 
   for (i = 0; i < listed.count; i++) {
-    if (IsShown(i)) { return 1; }
-  }
-  return 0;
-}
-
-static void DrawShownAnnouncements(void) {
-  int i;
-
-  for (i = 0; i < listed.count; i++) {
-    if (!IsShown(i)) { continue; }
-    DrawAnnouncement(i);
-    igSpacing();
+    if (IsDismissed(i) == is_dismissed) { DrawAnnouncement(i); }
   }
 }
 
 static const char *ShowDismissedButtonLabel(void) {
-  if (showing_dismissed) { return "Hide dismissed"; }
-  return "Show dismissed";
+  if (showing_dismissed) { return "Hide"; }
+  return "Show";
 }
 
 static void DrawShowDismissedButton(void) {
+  const char *label;
+
+  label = ShowDismissedButtonLabel();
+  MoveToRightEdge(ButtonWidth(label));
+  if (igSmallButton(label)) { showing_dismissed = !showing_dismissed; }
+}
+
+static void DrawDismissedGroup(void) {
   if (CountDismissedAnnouncements(&listed, &dismissed) == 0) { return; }
-  igSpacing();
-  if (igSmallButton(ShowDismissedButtonLabel())) {
-    showing_dismissed = !showing_dismissed;
-  }
+  DrawGroupTitle("Dismissed");
+  DrawShowDismissedButton();
+  if (showing_dismissed) { DrawAnnouncementsWhere(1); }
 }
 
 void DrawAnnouncementsSection(void) {
-  if (IsAnyShown()) {
-    DrawShownAnnouncements();
+  if (IsNewsWaiting()) {
+    DrawAnnouncementsWhere(0);
   } else {
     DrawNoNews();
   }
-  DrawShowDismissedButton();
+  DrawDismissedGroup();
 }
