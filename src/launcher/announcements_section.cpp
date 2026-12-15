@@ -149,6 +149,8 @@ int IsNewsWaiting(void) {
 static void DrawNoNews(void) {
   if (IsBackgroundCommandRunning(&announcement_list)) {
     igTextDisabled("Looking for news...");
+  } else if (listed.count > 0) {
+    igTextDisabled("No new news.");
   } else {
     igTextDisabled("No news right now.");
   }
