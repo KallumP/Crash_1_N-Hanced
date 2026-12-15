@@ -15,6 +15,9 @@ extern "C" {
 /* make a folder; fine if it already exists */
 extern void MakeFolder(const char *path);
 
+/* whether text has this whole line */
+extern int TextHasLine(const char *text, const char *line);
+
 /* whether the project's Makefile has this whole line */
 extern int MakefileHasLine(const char *line);
 

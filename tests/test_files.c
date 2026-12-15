@@ -20,11 +20,16 @@ static int EndsLine(char c) {
   return c == '\n' || c == '\r';
 }
 
+int TextHasLine(const char *text, const char *line) {
+  const char *found = strstr(text, line);
+
+  return found && (found == text || found[-1] == '\n') && EndsLine(found[strlen(line)]);
+}
+
 int MakefileHasLine(const char *line) {
-  char *text = ReadWholeFile("Makefile");
-  char *found = text ? strstr(text, line) : 0;
-  int whole = found && (found == text || found[-1] == '\n') && EndsLine(found[strlen(line)]);
+  char *text = ReadWholeFileOrEmpty("Makefile");
+  int has_line = TextHasLine(text, line);
 
   SDL_free(text);
-  return whole;
+  return has_line;
 }
