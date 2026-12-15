@@ -105,10 +105,12 @@ static void DrawTab(const char *name, void (*draw)(const char *repo)) {
 }
 
 static void DrawNewsTab() {
-  int open;
+  int waiting, open;
 
-  open = igBeginTabItem("News", 0, 0);
-  if (IsNewsWaiting()) { DrawTabDot(); }
+  waiting = IsNewsWaiting();
+  /* the ### keeps it the same tab with and without the dot's room */
+  open = igBeginTabItem(waiting ? "News" TAB_DOT_ROOM "###news" : "News###news", 0, 0);
+  if (waiting) { DrawTabDot(); }
   if (!open) { return; }
   igSpacing();
   DrawAnnouncementsSection();

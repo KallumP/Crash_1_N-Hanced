@@ -10,6 +10,8 @@ extern "C" {
 /* text saying why something can't be done */
 #define PROBLEM_COLOUR ((ImVec4){1.0f, 0.45f, 0.4f, 1.0f})
 #define BUTTON_WIDTH 120.0f
+/* the end of a tab's label, making room for DrawTabDot */
+#define TAB_DOT_ROOM "    "
 
 extern void LoadLauncherFonts(void);
 extern void SetLauncherStyle(void);
