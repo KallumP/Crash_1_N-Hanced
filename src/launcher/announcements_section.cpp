@@ -82,7 +82,8 @@ static void DrawDismissButton(int id) {
 
   igSameLine(0, -1);
   igGetContentRegionAvail(&available);
-  indent = SDL_max(0.0f, available.x - ButtonWidth(DISMISS)); /* beside the day in a window too narrow for it */
+  /* beside the day in a window too narrow for it */
+  indent = SDL_max(0.0f, available.x - ButtonWidth(DISMISS));
   igSetCursorPosX(igGetCursorPosX() + indent);
   igPushID_Int(id);
   if (igSmallButton(DISMISS)) { Dismiss(id); }
