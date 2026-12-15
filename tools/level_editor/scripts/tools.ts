@@ -7,10 +7,10 @@ import { join } from "node:path";
 import { buildLevel, levelSourcePath } from "../builder/buildLevel";
 import { repoFolders } from "../builder/repoFolders";
 import { addressLine, startEditorServer } from "../server/editorServer";
-import { downloadLevelCommand } from "../launcher/levelDownload";
+import { downloadLevelCommand, type DownloadCalls } from "../launcher/levelDownload";
 import { downloadReleaseCommand } from "../launcher/releaseDownload";
 import { downloadFile } from "../launcher/download";
-import { countDownload, fetchOnlineLevel } from "./levelServer";
+import { countDownload, fetchOnlineLevel, listOnlineLevels } from "./levelServer";
 import { savedUserId } from "./playerSignIn";
 import { listOnlineLevelsCommand } from "../launcher/onlineLevels";
 import { listAnnouncementsCommand } from "../launcher/announcements";
@@ -72,14 +72,22 @@ function runBuildLevel(repo: string, level: string): boolean {
   return buildLevel(levelSourcePath(level, sourcesDir), { streamsDir, levelsDir, log: console.log });
 }
 
-// downloads an online level into level_src and builds it; its exit code
-function runDownloadLevel(repo: string, levelId: number): Promise<number> {
-  const calls = {
+// what the online commands ask of the level server and the build, which a test stands in for
+export type OnlineCalls = DownloadCalls & { listOnlineLevels: typeof listOnlineLevels };
+
+function onlineCalls(repo: string, standIns: Partial<OnlineCalls>): OnlineCalls {
+  return {
+    listOnlineLevels,
     fetchOnlineLevel,
     downloadFile,
     countDownload,
     buildLevel: (name: string) => runBuildLevel(repo, name),
+    ...standIns,
   };
+}
+
+// downloads an online level into level_src and builds it; its exit code
+function runDownloadLevel(repo: string, levelId: number, calls: OnlineCalls): Promise<number> {
   return downloadLevelCommand(repoFolders(repo).sourcesDir, levelId, savedUserId(repo), console.log, calls);
 }
 
@@ -109,16 +117,18 @@ export type ToolsHandlers = {
 };
 
 // the commands, run in the project's folder repo
-export function toolsHandlers(repo: string): ToolsHandlers {
+export function toolsHandlers(repo: string, standIns: Partial<OnlineCalls> = {}): ToolsHandlers {
+  const calls = onlineCalls(repo, standIns);
   return {
     buildLevel: (level) => runBuildLevel(repo, level),
     editor: () => runEditor(repo),
     checkUpdate: (version) => checkUpdate(version, console.log),
-    listOnlineLevels: (name) => listOnlineLevelsCommand(name, savedUserId(repo), console.log),
+    listOnlineLevels: (name) =>
+      listOnlineLevelsCommand(name, savedUserId(repo), console.log, calls.listOnlineLevels),
     listAnnouncements: () => listAnnouncementsCommand(console.log),
     checkLevelUpdates: () =>
       checkLevelUpdatesCommand(repoFolders(repo).sourcesDir, console.log),
-    downloadLevel: (levelId) => runDownloadLevel(repo, levelId),
+    downloadLevel: (levelId) => runDownloadLevel(repo, levelId, calls),
     downloadRelease: (version) => downloadReleaseCommand(repo, version, console.log),
   };
 }
