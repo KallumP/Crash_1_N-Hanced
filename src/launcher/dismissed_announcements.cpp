@@ -23,7 +23,7 @@ void ReadDismissedAnnouncements(const char *text, dismissed_announcements *dismi
 }
 
 /* -1 if it isn't dismissed */
-static int PlaceAmongDismissed(const dismissed_announcements *dismissed, int id) {
+static int IndexAmongDismissed(const dismissed_announcements *dismissed, int id) {
   int i;
 
   for (i = 0; i < dismissed->count; i++) {
@@ -33,7 +33,7 @@ static int PlaceAmongDismissed(const dismissed_announcements *dismissed, int id)
 }
 
 int IsAnnouncementDismissed(const dismissed_announcements *dismissed, int id) {
-  return PlaceAmongDismissed(dismissed, id) >= 0;
+  return IndexAmongDismissed(dismissed, id) >= 0;
 }
 
 int CountUndismissedAnnouncements(const announcements *listed,
@@ -52,19 +52,19 @@ int CountDismissedAnnouncements(const announcements *listed,
   return listed->count - CountUndismissedAnnouncements(listed, dismissed);
 }
 
-static void DropDismissedAt(dismissed_announcements *dismissed, int place) {
+static void DropDismissedAt(dismissed_announcements *dismissed, int idx) {
   int *dropped;
 
-  dropped = dismissed->ids + place;
-  SDL_memmove(dropped, dropped + 1, (dismissed->count - place - 1) * sizeof(int));
+  dropped = dismissed->ids + idx;
+  SDL_memmove(dropped, dropped + 1, (dismissed->count - idx - 1) * sizeof(int));
   dismissed->count--;
 }
 
 void RestoreAnnouncement(dismissed_announcements *dismissed, int id) {
-  int place;
+  int idx;
 
-  place = PlaceAmongDismissed(dismissed, id);
-  if (place >= 0) { DropDismissedAt(dismissed, place); }
+  idx = IndexAmongDismissed(dismissed, id);
+  if (idx >= 0) { DropDismissedAt(dismissed, idx); }
 }
 
 void DismissAnnouncement(dismissed_announcements *dismissed, int id) {
