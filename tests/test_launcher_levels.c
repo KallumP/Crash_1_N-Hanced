@@ -480,35 +480,35 @@ UTEST(launcher_levels, your_own_level_is_found_by_its_folder) {
   static custom_levels levels;
 
   ListLevelsOfEachKind(&levels);
-  ASSERT_TRUE(HasOwnLevel(&levels, "aardvark"));
+  ASSERT_TRUE(IsOwnLevel(&levels, "aardvark"));
 }
 
 UTEST(launcher_levels, a_downloaded_level_isnt_your_own) {
   static custom_levels levels;
 
   ListLevelsOfEachKind(&levels);
-  ASSERT_FALSE(HasOwnLevel(&levels, "zz_download"));
+  ASSERT_FALSE(IsOwnLevel(&levels, "zz_download"));
 }
 
 UTEST(launcher_levels, a_level_that_comes_with_c1x_isnt_your_own) {
   static custom_levels levels;
 
   ListLevelsOfEachKind(&levels);
-  ASSERT_FALSE(HasOwnLevel(&levels, "1_tide_ruins"));
+  ASSERT_FALSE(IsOwnLevel(&levels, "1_tide_ruins"));
 }
 
 UTEST(launcher_levels, a_folder_with_no_level_isnt_your_own) {
   static custom_levels levels;
 
   ListLevelsOfEachKind(&levels);
-  ASSERT_FALSE(HasOwnLevel(&levels, "no_such_level"));
+  ASSERT_FALSE(IsOwnLevel(&levels, "no_such_level"));
 }
 
 UTEST(launcher_levels, no_folder_isnt_your_own) {
   static custom_levels levels;
 
   ListLevelsOfEachKind(&levels);
-  ASSERT_FALSE(HasOwnLevel(&levels, ""));
+  ASSERT_FALSE(IsOwnLevel(&levels, ""));
 }
 
 #define TEST_SORTED_IDS_REPO "build/test_launcher_levels_sorted_ids"

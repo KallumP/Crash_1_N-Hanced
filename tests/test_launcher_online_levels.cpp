@@ -90,7 +90,7 @@ UTEST(launcher_online_levels, a_line_ending_in_a_folder_is_a_level_of_yours_in_t
 
   FindOnlineLevels("online level: 1\ta\tOne\t0\t2026-12-09\tone_folder\n", &levels);
   ASSERT_EQ(1, levels.count);
-  ASSERT_STREQ("one_folder", levels.own_folders[0]);
+  ASSERT_STREQ("one_folder", levels.your_folders[0]);
 }
 
 UTEST(launcher_online_levels, a_line_ending_in_a_folder_keeps_its_update_day) {
@@ -104,7 +104,7 @@ UTEST(launcher_online_levels, a_line_without_a_folder_is_a_level_not_yours) {
   online_levels levels;
 
   FindOnlineLevels("online level: 1\ta\tOne\t0\t2026-12-09\n", &levels);
-  ASSERT_STREQ("", levels.own_folders[0]);
+  ASSERT_STREQ("", levels.your_folders[0]);
 }
 
 UTEST(launcher_online_levels, a_folder_as_long_as_a_level_name_is_kept) {
@@ -115,28 +115,28 @@ UTEST(launcher_online_levels, a_folder_as_long_as_a_level_name_is_kept) {
   folder[SETTINGS_BOOT_LEVEL_MAX] = 0;
   snprintf(line, sizeof(line), "online level: 1\ta\tOne\t0\t2026-12-09\t%s\n", folder);
   FindOnlineLevels(line, &levels);
-  ASSERT_STREQ(folder, levels.own_folders[0]);
+  ASSERT_STREQ(folder, levels.your_folders[0]);
 }
 
 UTEST(launcher_online_levels, a_folder_ends_at_its_line_end) {
   online_levels levels;
 
   FindOnlineLevels("online level: 1\ta\tOne\t0\t2026-12-09\tone_folder\r\n", &levels);
-  ASSERT_STREQ("one_folder", levels.own_folders[0]);
+  ASSERT_STREQ("one_folder", levels.your_folders[0]);
 }
 
 UTEST(launcher_online_levels, a_folder_ends_at_the_next_field) {
   online_levels levels;
 
   FindOnlineLevels("online level: 1\ta\tOne\t0\t2026-12-09\tone_folder\tmore\n", &levels);
-  ASSERT_STREQ("one_folder", levels.own_folders[0]);
+  ASSERT_STREQ("one_folder", levels.your_folders[0]);
 }
 
 UTEST(launcher_online_levels, an_empty_folder_is_a_level_not_yours) {
   online_levels levels;
 
   FindOnlineLevels("online level: 1\ta\tOne\t0\t2026-12-09\t\n", &levels);
-  ASSERT_STREQ("", levels.own_folders[0]);
+  ASSERT_STREQ("", levels.your_folders[0]);
 }
 
 UTEST(launcher_online_levels, a_folder_longer_than_a_level_name_is_a_level_not_yours) {
@@ -148,7 +148,7 @@ UTEST(launcher_online_levels, a_folder_longer_than_a_level_name_is_a_level_not_y
   snprintf(line, sizeof(line), "online level: 1\ta\tOne\t0\t2026-12-09\t%s\n", folder);
   FindOnlineLevels(line, &levels);
   ASSERT_EQ(1, levels.count);
-  ASSERT_STREQ("", levels.own_folders[0]);
+  ASSERT_STREQ("", levels.your_folders[0]);
 }
 
 UTEST(launcher_online_levels, each_line_is_a_level_in_order) {

@@ -129,7 +129,7 @@ int FindDownloadedLevel(const custom_levels *levels, int id) {
   return -1;
 }
 
-int HasOwnLevel(const custom_levels *levels, const char *folder) {
+int IsOwnLevel(const custom_levels *levels, const char *folder) {
   int index;
 
   index = FindCustomLevel(levels, folder);
