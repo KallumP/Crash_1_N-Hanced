@@ -28,7 +28,7 @@ extern void DrawLevelListGroup(const char *title);
 extern int BeginLevelListRow(void);
 extern void DrawLevelListNote(const char *text);
 extern int DrawDangerButton(const char *label, float width);
-extern int BeginRedTab(const char *label, int red);
+extern int BeginNoticeTab(const char *label, int notice);
 extern void DrawBadge(const char *text, ImVec4 colour, const char *tooltip);
 extern void EndLevelList(void);
 
