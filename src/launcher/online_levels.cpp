@@ -3,10 +3,12 @@
  * (c1x_tools list-online-levels and download-level)
  */
 #include <SDL2/SDL.h>
+#include <sys/stat.h>
 #include "online_levels.h"
 #include "level_build.h"
 #include "tool_output.h"
 #include "tools.h"
+#include "paths.h"
 
 #define DOWNLOAD_ARGS_MAX 48
 #define LIST_COMMAND "list-online-levels"
@@ -20,6 +22,9 @@
 /* what the tools say before the folder it went into. levelDownload.ts has the same
    text, and one of its tests checks the two are the same */
 #define DOWNLOADED_INTO " into level_src/"
+/* the player's sign-in, which the level editor saves. playerSignIn.ts names the same
+   file, and one of its tests checks the two are the same */
+#define SIGN_IN_FILE "online_sign_in.json"
 
 int IsSearchCharacter(int c) {
   return IsAsciiAlnum(c) || c == ' ' || c == '-' || c == '_';
@@ -125,7 +130,12 @@ static const char *DownloadedLine(const char *output) {
 }
 
 time_t SignInStamp(const char *repo) {
-  return 0;
+  char path[PATH_MAX_LEN];
+  struct stat info;
+
+  JoinPath(path, sizeof(path), repo, SIGN_IN_FILE);
+  if (stat(path, &info) != 0 || !S_ISREG(info.st_mode)) { return 0; }
+  return info.st_mtime;
 }
 
 int DidLevelDownload(const char *output) {
