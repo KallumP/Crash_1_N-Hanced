@@ -94,7 +94,7 @@ static int DrawRightEdgeButton(const char *label, const char *tooltip) {
   int clicked;
 
   MoveToRightEdge(ButtonWidth(label));
-  clicked = igButton(label, (ImVec2){0, 0});
+  clicked = igSmallButton(label);
   DrawTooltip(tooltip);
   return clicked;
 }
@@ -121,7 +121,6 @@ static void DrawDay(int index) {
   char day[READABLE_DAY_MAX];
 
   ReadableDay(listed.days[index], day, sizeof(day));
-  igAlignTextToFramePadding();
   igTextDisabled("%s", day);
 }
 
