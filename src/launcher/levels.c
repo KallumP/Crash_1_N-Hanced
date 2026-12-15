@@ -130,7 +130,10 @@ int FindDownloadedLevel(const custom_levels *levels, int id) {
 }
 
 int HasOwnLevel(const custom_levels *levels, const char *folder) {
-  return 0;
+  int index;
+
+  index = FindCustomLevel(levels, folder);
+  return index >= 0 && levels->kinds[index] == LEVEL_OWN;
 }
 
 const char *LevelKindTitle(level_kind kind) {
