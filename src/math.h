@@ -1,3 +1,4 @@
+/* not _MATH_H_: that's the guard of MinGW's <math.h>, which would then skip this file */
 #ifndef _GAME_MATH_H_
 #define _GAME_MATH_H_
 
