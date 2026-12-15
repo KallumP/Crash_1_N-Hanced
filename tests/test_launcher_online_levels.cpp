@@ -118,6 +118,27 @@ UTEST(launcher_online_levels, a_folder_as_long_as_a_level_name_is_kept) {
   ASSERT_STREQ(folder, levels.own_folders[0]);
 }
 
+UTEST(launcher_online_levels, a_folder_ends_at_its_line_end) {
+  online_levels levels;
+
+  FindOnlineLevels("online level: 1\ta\tOne\t0\t2026-12-09\tone_folder\r\n", &levels);
+  ASSERT_STREQ("one_folder", levels.own_folders[0]);
+}
+
+UTEST(launcher_online_levels, a_folder_ends_at_the_next_field) {
+  online_levels levels;
+
+  FindOnlineLevels("online level: 1\ta\tOne\t0\t2026-12-09\tone_folder\tmore\n", &levels);
+  ASSERT_STREQ("one_folder", levels.own_folders[0]);
+}
+
+UTEST(launcher_online_levels, an_empty_folder_is_a_level_not_yours) {
+  online_levels levels;
+
+  FindOnlineLevels("online level: 1\ta\tOne\t0\t2026-12-09\t\n", &levels);
+  ASSERT_STREQ("", levels.own_folders[0]);
+}
+
 UTEST(launcher_online_levels, a_folder_longer_than_a_level_name_is_a_level_not_yours) {
   online_levels levels;
   char line[512], folder[SETTINGS_BOOT_LEVEL_MAX + 2];
