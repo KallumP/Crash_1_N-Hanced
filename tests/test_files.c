@@ -15,17 +15,20 @@ void MakeFolder(const char *path) {
 #endif
 }
 
-/* git checks the Makefile out with \r\n line ends on windows */
-static int EndsLine(char c) {
-  return c == '\n' || c == '\r';
+static int IsLine(const char *start, const char *end, const char *line) {
+  size_t length = (size_t)(end - start);
+
+  return length == strlen(line) && strncmp(start, line, length) == 0;
 }
 
 int TextHasLine(const char *text, const char *line) {
-  const char *found = strstr(text, line);
+  const char *start, *next;
 
-  return found && (found == text || found[-1] == '\n') && EndsLine(found[strlen(line)]);
+  for (start = text; *start; start = next) {
+    if (IsLine(start, EndOfLine(start, &next), line)) { return 1; }
+  }
+  return 0;
 }
-
 int MakefileHasLine(const char *line) {
   char *text = ReadWholeFileOrEmpty("Makefile");
   int has_line = TextHasLine(text, line);
