@@ -40,6 +40,9 @@ extern int FindCustomLevel(const custom_levels *levels, const char *name);
 /* the index of the level downloaded from the online level id, or -1 if there's none */
 extern int FindDownloadedLevel(const custom_levels *levels, int id);
 
+/* whether the player's own levels have one in folder */
+extern int HasOwnLevel(const custom_levels *levels, const char *folder);
+
 /* the title of the section the launcher lists levels of kind under */
 extern const char *LevelKindTitle(level_kind kind);
 

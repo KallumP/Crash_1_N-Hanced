@@ -476,6 +476,41 @@ UTEST(launcher_levels, no_level_is_found_for_online_id_0) {
   ASSERT_EQ(-1, FindDownloadedLevel(&levels, 0));
 }
 
+UTEST(launcher_levels, your_own_level_is_found_by_its_folder) {
+  static custom_levels levels;
+
+  ListLevelsOfEachKind(&levels);
+  ASSERT_TRUE(HasOwnLevel(&levels, "aardvark"));
+}
+
+UTEST(launcher_levels, a_downloaded_level_isnt_your_own) {
+  static custom_levels levels;
+
+  ListLevelsOfEachKind(&levels);
+  ASSERT_FALSE(HasOwnLevel(&levels, "zz_download"));
+}
+
+UTEST(launcher_levels, a_level_that_comes_with_c1x_isnt_your_own) {
+  static custom_levels levels;
+
+  ListLevelsOfEachKind(&levels);
+  ASSERT_FALSE(HasOwnLevel(&levels, "1_tide_ruins"));
+}
+
+UTEST(launcher_levels, a_folder_with_no_level_isnt_your_own) {
+  static custom_levels levels;
+
+  ListLevelsOfEachKind(&levels);
+  ASSERT_FALSE(HasOwnLevel(&levels, "no_such_level"));
+}
+
+UTEST(launcher_levels, no_folder_isnt_your_own) {
+  static custom_levels levels;
+
+  ListLevelsOfEachKind(&levels);
+  ASSERT_FALSE(HasOwnLevel(&levels, ""));
+}
+
 #define TEST_SORTED_IDS_REPO "build/test_launcher_levels_sorted_ids"
 
 /* two downloaded levels, a_level titled Zebra and b_level titled Apple, so
