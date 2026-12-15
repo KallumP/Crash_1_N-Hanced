@@ -10,6 +10,8 @@ extern "C" {
 /* text saying why something can't be done */
 #define PROBLEM_COLOUR ((ImVec4){1.0f, 0.45f, 0.4f, 1.0f})
 #define BUTTON_WIDTH 120.0f
+/* the end of a tab's label, making room for DrawTabDot */
+#define TAB_DOT_ROOM "    "
 
 extern void LoadLauncherFonts(void);
 extern void SetLauncherStyle(void);
@@ -28,6 +30,7 @@ extern void DrawLevelListGroup(const char *title);
 extern int BeginLevelListRow(void);
 extern void DrawLevelListNote(const char *text);
 extern int DrawDangerButton(const char *label, float width);
+extern void DrawTabDot(void);
 extern void DrawBadge(const char *text, ImVec4 colour, const char *tooltip);
 extern void EndLevelList(void);
 

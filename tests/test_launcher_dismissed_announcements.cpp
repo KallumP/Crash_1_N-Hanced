@@ -163,3 +163,65 @@ UTEST(launcher_dismissed_announcements, its_file_holds_the_last_id_whole_when_ev
   ASSERT_GE(strlen(text), sizeof("\n999999999\n") - 1);
   ASSERT_STREQ("\n999999999\n", text + strlen(text) - (sizeof("\n999999999\n") - 1));
 }
+
+/* listed, with the ids 1 to count */
+static void ListIds(announcements *listed, int count) {
+  int id;
+
+  listed->count = count;
+  for (id = 1; id <= count; id++) { listed->ids[id - 1] = id; }
+}
+
+UTEST(launcher_dismissed_announcements, counts_every_listed_one_with_none_dismissed) {
+  announcements listed;
+  dismissed_announcements dismissed;
+
+  ListIds(&listed, 3);
+  dismissed.count = 0;
+  ASSERT_EQ(3, CountUndismissedAnnouncements(&listed, &dismissed));
+}
+
+UTEST(launcher_dismissed_announcements, counts_the_listed_ones_not_dismissed) {
+  announcements listed;
+  dismissed_announcements dismissed;
+
+  ListIds(&listed, 3);
+  ReadDismissedAnnouncements("2\n", &dismissed);
+  ASSERT_EQ(2, CountUndismissedAnnouncements(&listed, &dismissed));
+}
+
+UTEST(launcher_dismissed_announcements, counts_none_with_every_listed_one_dismissed) {
+  announcements listed;
+  dismissed_announcements dismissed;
+
+  ListIds(&listed, 2);
+  ReadDismissedAnnouncements("1\n2\n", &dismissed);
+  ASSERT_EQ(0, CountUndismissedAnnouncements(&listed, &dismissed));
+}
+
+UTEST(launcher_dismissed_announcements, counts_none_with_none_listed) {
+  announcements listed;
+  dismissed_announcements dismissed;
+
+  listed.count = 0;
+  ReadDismissedAnnouncements("1\n", &dismissed);
+  ASSERT_EQ(0, CountUndismissedAnnouncements(&listed, &dismissed));
+}
+
+UTEST(launcher_dismissed_announcements, counts_every_one_of_a_full_list) {
+  announcements listed;
+  dismissed_announcements dismissed;
+
+  ListIds(&listed, ANNOUNCEMENTS_MAX);
+  dismissed.count = 0;
+  ASSERT_EQ(ANNOUNCEMENTS_MAX, CountUndismissedAnnouncements(&listed, &dismissed));
+}
+
+UTEST(launcher_dismissed_announcements, doesnt_count_a_dismissed_id_not_listed) {
+  announcements listed;
+  dismissed_announcements dismissed;
+
+  ListIds(&listed, 2);
+  ReadDismissedAnnouncements("9\n", &dismissed);
+  ASSERT_EQ(2, CountUndismissedAnnouncements(&listed, &dismissed));
+}

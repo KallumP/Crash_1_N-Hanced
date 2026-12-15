@@ -1,6 +1,6 @@
 /*
- * the newest announcements the player hasn't dismissed, above the launcher's
- * tabs, listed by c1x's tools in the background when it opens (c1x_tools
+ * the newest announcements the player hasn't dismissed, in the launcher's News
+ * tab, listed by c1x's tools in the background when it opens (c1x_tools
  * list-announcements), each with a Dismiss button
  */
 #include <SDL2/SDL.h>
@@ -68,15 +68,6 @@ static int IsShown(int index) {
   return !IsAnnouncementDismissed(&dismissed, listed.ids[index]);
 }
 
-static int IsAnyShown(void) {
-  int i;
-
-  for (i = 0; i < listed.count; i++) {
-    if (IsShown(i)) { return 1; }
-  }
-  return 0;
-}
-
 static void DrawAnnouncement(int index) {
   char day[READABLE_DAY_MAX];
   ImVec2 available;
@@ -96,15 +87,28 @@ static void DrawAnnouncement(int index) {
   igTextWrapped("%s", listed.messages[index]);
 }
 
+int IsNewsWaiting(void) {
+  return CountUndismissedAnnouncements(&listed, &dismissed) > 0;
+}
+
+static void DrawNoNews(void) {
+  if (IsBackgroundCommandRunning(&announcement_list)) {
+    igTextDisabled("Looking for news...");
+  } else {
+    igTextDisabled("No news right now.");
+  }
+}
+
 void DrawAnnouncementsSection(void) {
   int i;
 
-  if (!IsAnyShown()) { return; }
-  DrawHeading("News");
+  if (!IsNewsWaiting()) {
+    DrawNoNews();
+    return;
+  }
   for (i = 0; i < listed.count; i++) {
     if (!IsShown(i)) { continue; }
     DrawAnnouncement(i);
     igSpacing();
   }
-  igSpacing();
 }

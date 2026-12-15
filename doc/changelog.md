@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-15
+
+### Changed
+
+- the launcher's news is in a News tab of its own, with a red dot on it while there's news you haven't dismissed
+
 ## 2026-12-14
 
 ### Added
