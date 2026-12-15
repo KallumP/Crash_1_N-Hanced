@@ -5,7 +5,6 @@
 - How do animated textures work? Stream levels have animated looking water
 
 # Editor
-- downloading your own level (if the user ids match) should show up in your own level header
 - the level server should refuse a zip at upload that doesn't hold just the level's folder of a level's kinds of files (an edge function doing the upload, with direct storage writes revoked); for now only the launcher's download checks it
 - a kallump/kallum179 user only way to moderate the supabase, maybe a webpage
 - new map option in the level editor?, maybe this lets you select a blender file and does the export automatically?
@@ -46,8 +45,10 @@
 - one player reaching an end pad ends the level even while the other is dying (now the death wins and both go back to the checkpoint)
 
 # Generic
+- downloading your own level (if the user ids match) should show up in your own level header
 - react web page on firebase for downloads and version history, should mention the combined view count of the official videos
 - a button to show dismissed announcements
+- overhaul the news page
 - update the name of the zip file that gets made to crash_1_n-hanced_vx.x.zip
 - option to make crash ride an na miata instead of a hog
 - options page doesnt work on main menu. This could hold game settings, to change on the fly

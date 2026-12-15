@@ -18,7 +18,6 @@
 #define LEVEL_LIST_GROUP_COLOUR ((ImVec4){0.16f, 0.29f, 0.48f, 1.0f})
 #define BADGE_PADDING 9.0f /* between a badge's text and its sides */
 #define LEVEL_LIST_GROUP_GAP 10.0f /* space above every group's title but the first */
-#define TAB_DOT_RADIUS 4.0f
 #define DANGER_COLOUR         ((ImVec4){0.6f, 0.22f, 0.2f, 1.0f})
 #define DANGER_HOVERED_COLOUR ((ImVec4){0.75f, 0.28f, 0.25f, 1.0f})
 #define DANGER_ACTIVE_COLOUR  ((ImVec4){0.85f, 0.32f, 0.28f, 1.0f})
@@ -278,16 +277,19 @@ int DrawDangerButton(const char *label, float width) {
   return clicked;
 }
 
-/* a red dot after the text of the tab just begun, in the room its label's
-   TAB_DOT_ROOM left, saying there's something new in it */
-void DrawTabDot(void) {
-  ImVec2 min, max, centre;
+/* a tab, red while red is set, such as to say there's something new in it; whether it's open */
+int BeginRedTab(const char *label, int red) {
+  int open;
 
-  igGetItemRectMin(&min);
-  igGetItemRectMax(&max);
-  centre = (ImVec2){max.x - igGetStyle()->FramePadding.x - TAB_DOT_RADIUS, (min.y + max.y) / 2};
-  ImDrawList_AddCircleFilled(igGetWindowDrawList(), centre, TAB_DOT_RADIUS,
-    igGetColorU32_Vec4(PROBLEM_COLOUR), 0);
+  if (!red) { return igBeginTabItem(label, 0, 0); }
+  igPushStyleColor_Vec4(ImGuiCol_Tab, DANGER_COLOUR);
+  igPushStyleColor_Vec4(ImGuiCol_TabUnfocused, DANGER_COLOUR);
+  igPushStyleColor_Vec4(ImGuiCol_TabHovered, DANGER_HOVERED_COLOUR);
+  igPushStyleColor_Vec4(ImGuiCol_TabActive, DANGER_ACTIVE_COLOUR);
+  igPushStyleColor_Vec4(ImGuiCol_TabUnfocusedActive, DANGER_ACTIVE_COLOUR);
+  open = igBeginTabItem(label, 0, 0);
+  igPopStyleColor(5);
+  return open;
 }
 
 /* a small rounded label, such as one marking a level as special, on the line
