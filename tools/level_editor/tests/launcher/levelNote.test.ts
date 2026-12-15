@@ -44,7 +44,7 @@ describe("a level's note that can't be used", () => {
 
 describe("the note as the launcher reads it", () => {
   const launcherCode = () => readFileSync(
-    fileURLToPath(new URL("../../../../src/launcher/levels.c", import.meta.url)),
+    fileURLToPath(new URL("../../../../src/launcher/levels.cpp", import.meta.url)),
     "utf8",
   );
 

@@ -157,7 +157,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/launcher/model_list.c \
 	src/launcher/text_file.c \
 	src/launcher/controls_file.c \
-	src/launcher/levels.c \
+	src/launcher/levels.cpp \
 	src/launcher/level_title.c \
 	src/launcher/streams.c \
 	src/launcher/extract.c \
@@ -195,7 +195,7 @@ LAUNCHER_SRC = src/launcher/main.cpp \
 	src/launcher/controls_file.c \
 	src/launcher/controls_section.c \
 	src/launcher/settings_section.cpp \
-	src/launcher/levels.c \
+	src/launcher/levels.cpp \
 	src/launcher/level_title.c \
 	src/launcher/streams.c \
 	src/launcher/extract.c \
@@ -210,7 +210,7 @@ LAUNCHER_SRC = src/launcher/main.cpp \
 	src/launcher/level_build.c \
 	src/launcher/levels_section.cpp \
 	src/launcher/online_levels_section.cpp \
-	src/launcher/level_download_section.c \
+	src/launcher/level_download_section.cpp \
 	src/launcher/level_delete_section.c \
 	src/launcher/editor_section.c \
 	src/launcher/newer_release.c \
@@ -257,6 +257,9 @@ TEST_CFLAGS = -g -fplan9-extensions -m32 -std=gnu17
 TEST_LDLIBS = -lSDL2 -lsndfile -lm -lstdc++
 ifeq ($(OS),Windows_NT)
 LDLIBS = -lmingw32 -lSDL2main -lSDL2 -lopengl32 -lfluidsynth-3 -lsndfile -lm -lstdc++
+# fluidsynth's calls aren't marked as a dll's, so the tests can link their fake ones (tests/fake_fluidsynth.cpp).
+# the game is built with this too, and still gets them from the dll
+DEFS += -DFLUIDSYNTH_NOT_A_DLL
 OUT = build/Crash_1_N-Hanced_game.exe
 TEST_OUT = build/tests.exe
 LAUNCHER_OUT = c1x_launcher.exe

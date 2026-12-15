@@ -34,7 +34,7 @@ function scaleIn(folder: string): number {
 }
 
 // root's included_levels.txt: the levels that come with c1x, one folder a line,
-// lines starting with # saying what it is (the launcher reads it too, levels.c)
+// lines starting with # saying what it is (the launcher reads it too, levels.cpp)
 const INCLUDED_LEVELS_FILE = "included_levels.txt";
 
 // the folders of the levels that come with c1x, in root

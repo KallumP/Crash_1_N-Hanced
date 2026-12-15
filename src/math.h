@@ -1,5 +1,6 @@
-#ifndef _MATH_H_
-#define _MATH_H_
+/* not _MATH_H_: that's the guard of MinGW's <math.h>, which would then skip this file */
+#ifndef _GAME_MATH_H_
+#define _GAME_MATH_H_
 
 #include "common.h"
 #include "geom.h"
@@ -35,4 +36,4 @@ extern uint32_t absdiff(int32_t a, int32_t b);
 }
 #endif
 
-#endif /* _MATH_H_ */
+#endif /* _GAME_MATH_H_ */

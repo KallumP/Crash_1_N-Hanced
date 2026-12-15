@@ -15,11 +15,24 @@ void MakeFolder(const char *path) {
 #endif
 }
 
+static int IsLine(const char *start, const char *end, const char *line) {
+  size_t length = (size_t)(end - start);
+
+  return length == strlen(line) && strncmp(start, line, length) == 0;
+}
+
+int TextHasLine(const char *text, const char *line) {
+  const char *start, *next;
+
+  for (start = text; *start; start = next) {
+    if (IsLine(start, EndOfLine(start, &next), line)) { return 1; }
+  }
+  return 0;
+}
 int MakefileHasLine(const char *line) {
-  char *text = ReadWholeFile("Makefile");
-  char *found = text ? strstr(text, line) : 0;
-  int whole = found && (found == text || found[-1] == '\n') && found[strlen(line)] == '\n';
+  char *text = ReadWholeFileOrEmpty("Makefile");
+  int has_line = TextHasLine(text, line);
 
   SDL_free(text);
-  return whole;
+  return has_line;
 }

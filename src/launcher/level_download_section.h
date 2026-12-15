@@ -1,10 +1,6 @@
 #ifndef _LAUNCHER_LEVEL_DOWNLOAD_SECTION_H_
 #define _LAUNCHER_LEVEL_DOWNLOAD_SECTION_H_
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /*
  * downloading a level shared online, for the levels tab's Update button and
  * the online levels' Download button
@@ -28,9 +24,5 @@ extern void ForgetLevelDownload(int id, const char *folder);
 /* how the last download went, once it's finished: that it worked, or why it
    failed, with its output */
 extern void DrawLevelDownloadStatus(void);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* _LAUNCHER_LEVEL_DOWNLOAD_SECTION_H_ */
