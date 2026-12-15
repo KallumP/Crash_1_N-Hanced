@@ -113,7 +113,7 @@ export function toolsHandlers(repo: string): ToolsHandlers {
     buildLevel: (level) => runBuildLevel(repo, level),
     editor: () => runEditor(repo),
     checkUpdate: (version) => checkUpdate(version, console.log),
-    listOnlineLevels: (name) => listOnlineLevelsCommand(name, console.log),
+    listOnlineLevels: (name) => listOnlineLevelsCommand(name, console.log, null),
     listAnnouncements: () => listAnnouncementsCommand(console.log),
     checkLevelUpdates: () =>
       checkLevelUpdatesCommand(repoFolders(repo).sourcesDir, console.log),

@@ -11,7 +11,10 @@ export const ONLINE_LEVEL_PREFIX = "online level: ";
 
 // the prefix, then the level's id, author, name, downloads and the day it was
 // last updated, with tabs between
-export function onlineLevelLine({ id, author, name, downloads, updated }: OnlineLevel): string {
+export function onlineLevelLine(
+  { id, author, name, downloads, updated }: OnlineLevel,
+  userId: string | null,
+): string {
   const fields = [id, oneLine(author), oneLine(name), downloads, updated];
   return `${ONLINE_LEVEL_PREFIX}${fields.join("\t")}`;
 }
@@ -29,6 +32,7 @@ function noLevelsLine(name: string): string {
 export async function listOnlineLevelsCommand(
   name: string,
   say: (line: string) => void,
+  userId: string | null,
   list: (name: string) => Promise<Answer<OnlineLevel[]>> = listOnlineLevels,
 ): Promise<number> {
   const levels = await list(name);
@@ -39,6 +43,6 @@ export async function listOnlineLevelsCommand(
   if (levels.length === 0) {
     say(noLevelsLine(name));
   }
-  levels.forEach((level) => say(onlineLevelLine(level)));
+  levels.forEach((level) => say(onlineLevelLine(level, userId)));
   return 0;
 }

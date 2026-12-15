@@ -22,28 +22,40 @@ const TIDE_RUINS: OnlineLevel = {
 
 // runs the command for name with stand-in levels (or why there are none); its exit
 // code, what it said, and the names the list was asked for
-async function listed(levels: OnlineLevel[] | { problem: string }, name = "") {
+async function listed(levels: OnlineLevel[] | { problem: string }, name = "", userId: string | null = null) {
   const said: string[] = [];
   const askedFor: string[] = [];
   const list = async (asked: string) => {
     askedFor.push(asked);
     return levels;
   };
-  const exitCode = await listOnlineLevelsCommand(name, (line) => said.push(line), list);
+  const exitCode = await listOnlineLevelsCommand(name, (line) => said.push(line), userId, list);
   return { exitCode, said, askedFor };
 }
 
 describe("an online level's line", () => {
   test("is its id, author, name, downloads and the day it was last updated after the prefix, between tabs", () => {
-    expect(onlineLevelLine(TIDE_RUINS)).toBe(
+    expect(onlineLevelLine(TIDE_RUINS, null)).toBe(
       `${ONLINE_LEVEL_PREFIX}17302\tkallum\tTide Ruins\t42\t2026-12-09`,
     );
   });
 
   test("has no tabs or line ends in its name or author but those", () => {
     const level = { ...TIDE_RUINS, name: "Tide\tRuins\r\n2", author: "kal\nlum" };
-    expect(onlineLevelLine(level)).toBe(
+    expect(onlineLevelLine(level, null)).toBe(
       `${ONLINE_LEVEL_PREFIX}17302\tkal lum\tTide Ruins  2\t42\t2026-12-09`,
+    );
+  });
+
+  test("ends with its folder when the signed-in player uploaded it", () => {
+    expect(onlineLevelLine(TIDE_RUINS, "user-1")).toBe(
+      `${ONLINE_LEVEL_PREFIX}17302\tkallum\tTide Ruins\t42\t2026-12-09\t1_tide_ruins`,
+    );
+  });
+
+  test("has no folder when another player uploaded it", () => {
+    expect(onlineLevelLine(TIDE_RUINS, "user-2")).toBe(
+      `${ONLINE_LEVEL_PREFIX}17302\tkallum\tTide Ruins\t42\t2026-12-09`,
     );
   });
 });
@@ -53,8 +65,12 @@ describe("listing the online levels", () => {
     const other = { ...TIDE_RUINS, id: 2, name: "Mossy Creek" };
     expect(await listed([TIDE_RUINS, other])).toMatchObject({
       exitCode: 0,
-      said: [onlineLevelLine(TIDE_RUINS), onlineLevelLine(other)],
+      said: [onlineLevelLine(TIDE_RUINS, null), onlineLevelLine(other, null)],
     });
+  });
+
+  test("ends the line of each level the signed-in player uploaded with its folder", async () => {
+    expect((await listed([TIDE_RUINS], "", "user-1")).said[0]).toMatch(/\t1_tide_ruins$/);
   });
 
   test("says when there are none", async () => {
@@ -91,7 +107,7 @@ describe("what the launcher reads", () => {
       "utf8",
     );
     const readLine = /FindOnlineLevels\("(online level: 17302\\t[^"]*)\\n"/.exec(launcherTests)?.[1];
-    expect(readLine?.replace(/\\t/g, "\t")).toBe(onlineLevelLine(TIDE_RUINS));
+    expect(readLine?.replace(/\\t/g, "\t")).toBe(onlineLevelLine(TIDE_RUINS, "user-1"));
   });
 
   test("starts as the launcher's code says it does", () => {

@@ -76,7 +76,7 @@ UTEST(launcher_online_levels, a_download_runs_from_the_tools_with_the_levels_id)
 UTEST(launcher_online_levels, a_line_is_a_levels_id_author_name_downloads_and_update_day) {
   online_levels levels;
 
-  FindOnlineLevels("online level: 17302\tkallum\tTide Ruins\t42\t2026-12-09\n", &levels);
+  FindOnlineLevels("online level: 17302\tkallum\tTide Ruins\t42\t2026-12-09\t1_tide_ruins\n", &levels);
   ASSERT_EQ(1, levels.count);
   ASSERT_EQ(17302, levels.ids[0]);
   ASSERT_STREQ("kallum", levels.authors[0]);
