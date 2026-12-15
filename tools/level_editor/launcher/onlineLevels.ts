@@ -10,12 +10,15 @@ import { oneLine } from "./toolLine";
 export const ONLINE_LEVEL_PREFIX = "online level: ";
 
 // the prefix, then the level's id, author, name, downloads and the day it was
-// last updated, with tabs between
+// last updated, then its folder if userId uploaded it, with tabs between
 export function onlineLevelLine(
-  { id, author, name, downloads, updated }: OnlineLevel,
+  { id, author, name, owner, folder, downloads, updated }: OnlineLevel,
   userId: string | null,
 ): string {
   const fields = [id, oneLine(author), oneLine(name), downloads, updated];
+  if (owner === userId) {
+    fields.push(folder);
+  }
   return `${ONLINE_LEVEL_PREFIX}${fields.join("\t")}`;
 }
 
