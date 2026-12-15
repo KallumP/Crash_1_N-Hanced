@@ -144,7 +144,9 @@ static const char *ShowDismissedButtonLabel(void) {
 static void DrawShowDismissedButton(void) {
   if (CountDismissedAnnouncements(&listed, &dismissed) == 0) { return; }
   igSpacing();
-  if (igSmallButton(ShowDismissedButtonLabel())) { showing_dismissed = !showing_dismissed; }
+  if (igSmallButton(ShowDismissedButtonLabel())) {
+    showing_dismissed = !showing_dismissed;
+  }
 }
 
 void DrawAnnouncementsSection(void) {
