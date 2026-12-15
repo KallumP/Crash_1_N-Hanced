@@ -2,15 +2,7 @@
 
 The launcher is a small window for starting the game, changing its settings and controls, and opening the level editor. Open `c1x_launcher.exe` to start it.
 
-**Play** is at the top, with a tab each for Settings, Controls, Levels, the Level editor and Help below it.
-
-## News
-
-When it opens, the launcher looks for news about Crash 1 N-Hanced, such as a new release or the online levels being down for a while. The newest news shows under **News**, between **Play** and the tabs, each with the day it was posted.
-
-Click **Dismiss** beside one to stop it showing. Dismissed news stays dismissed when you install a newer release through the launcher.
-
-If there's no news, or you're offline, the **News** section doesn't show.
+**Play** is at the top, with a tab each for Settings, Controls, Levels, the Level editor, News and Help below it.
 
 ## Version
 
@@ -114,6 +106,14 @@ The level editor (see [Custom levels](custom_levels.md)) needs nothing installed
 - **Open editor** starts the editor, which opens in your browser.
 - While it runs, the launcher shows its address, with **Open in browser** to open it again and **Stop** to stop it.
 - Closing the launcher stops it too.
+
+## News
+
+When it opens, the launcher looks for news about Crash 1 N-Hanced, such as a new release or the online levels being down for a while. The newest news shows in the News tab, each with the day it was posted. While there's news you haven't dismissed, the tab says how many, for example **News (2)**.
+
+Click **Dismiss** beside one to stop it showing. Dismissed news stays dismissed when you install a newer release through the launcher.
+
+If there's no news, or you're offline, the tab says there's no news right now.
 
 ## Help
 
