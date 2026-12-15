@@ -67,7 +67,7 @@ static void ReadOwnFolder(const char *updated, size_t updated_length, char *fold
 
   folder[0] = 0;
   field = FieldAfter(updated, updated_length);
-  if (field) { CopyWhole(folder, SETTINGS_BOOT_LEVEL_MAX + 1, field, LineLength(field)); }
+  if (field) { CopyWhole(folder, SETTINGS_BOOT_LEVEL_MAX + 1, field, FieldLength(field)); }
 }
 
 /* a level's line, after its prefix, as the next of levels; a line that isn't
