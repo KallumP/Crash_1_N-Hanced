@@ -105,7 +105,11 @@ static void DrawTab(const char *name, void (*draw)(const char *repo)) {
 }
 
 static void DrawNewsTab() {
-  if (!igBeginTabItem(NewsTabLabel(), 0, 0)) { return; }
+  int open;
+
+  open = igBeginTabItem("News", 0, 0);
+  if (IsNewsWaiting()) { DrawTabDot(); }
+  if (!open) { return; }
   igSpacing();
   DrawAnnouncementsSection();
   igEndTabItem();

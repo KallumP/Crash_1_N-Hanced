@@ -18,7 +18,6 @@
 
 #define COMMAND_MAX (PATH_MAX_LEN + 64)
 #define DISMISS "Dismiss"
-#define NEWS_LABEL_MAX 32
 
 static background_command announcement_list;
 static announcements listed;
@@ -88,15 +87,8 @@ static void DrawAnnouncement(int index) {
   igTextWrapped("%s", listed.messages[index]);
 }
 
-/* the ### keeps the tab the same tab while its count changes */
-const char *NewsTabLabel(void) {
-  static char label[NEWS_LABEL_MAX];
-  int count;
-
-  count = CountUndismissedAnnouncements(&listed, &dismissed);
-  if (count == 0) { return "News###news"; }
-  SDL_snprintf(label, sizeof(label), "News (%d)###news", count);
-  return label;
+int IsNewsWaiting(void) {
+  return CountUndismissedAnnouncements(&listed, &dismissed) > 0;
 }
 
 static void DrawNoNews(void) {
@@ -110,7 +102,7 @@ static void DrawNoNews(void) {
 void DrawAnnouncementsSection(void) {
   int i;
 
-  if (CountUndismissedAnnouncements(&listed, &dismissed) == 0) {
+  if (!IsNewsWaiting()) {
     DrawNoNews();
     return;
   }

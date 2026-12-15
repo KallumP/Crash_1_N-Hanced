@@ -18,6 +18,8 @@
 #define LEVEL_LIST_GROUP_COLOUR ((ImVec4){0.16f, 0.29f, 0.48f, 1.0f})
 #define BADGE_PADDING 9.0f /* between a badge's text and its sides */
 #define LEVEL_LIST_GROUP_GAP 10.0f /* space above every group's title but the first */
+#define TAB_DOT_RADIUS 4.0f
+#define TAB_DOT_INSET  6.0f /* from the tab's top right corner to the dot's centre */
 #define DANGER_COLOUR         ((ImVec4){0.6f, 0.22f, 0.2f, 1.0f})
 #define DANGER_HOVERED_COLOUR ((ImVec4){0.75f, 0.28f, 0.25f, 1.0f})
 #define DANGER_ACTIVE_COLOUR  ((ImVec4){0.85f, 0.32f, 0.28f, 1.0f})
@@ -275,6 +277,17 @@ int DrawDangerButton(const char *label, float width) {
   clicked = igButton(label, (ImVec2){width, 0});
   igPopStyleColor(3);
   return clicked;
+}
+
+/* a red dot in the top right corner of the tab just begun, saying there's something new in it */
+void DrawTabDot(void) {
+  ImVec2 min, max, centre;
+
+  igGetItemRectMin(&min);
+  igGetItemRectMax(&max);
+  centre = (ImVec2){max.x - TAB_DOT_INSET, min.y + TAB_DOT_INSET};
+  ImDrawList_AddCircleFilled(igGetWindowDrawList(), centre, TAB_DOT_RADIUS,
+    igGetColorU32_Vec4(PROBLEM_COLOUR), 0);
 }
 
 /* a small rounded label, such as one marking a level as special, on the line

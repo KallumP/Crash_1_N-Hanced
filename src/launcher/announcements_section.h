@@ -4,8 +4,8 @@
 /* without the tools or the level server, the News tab says there's no news */
 void StartAnnouncementsSection(const char *repo);
 void UpdateAnnouncementsSection(void);
-/* News, and how many there are while any aren't dismissed */
-const char *NewsTabLabel(void);
+/* whether there's news the player hasn't dismissed */
+int IsNewsWaiting(void);
 void DrawAnnouncementsSection(void);
 void StopAnnouncementsSection(void);
 
