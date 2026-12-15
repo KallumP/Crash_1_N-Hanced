@@ -207,6 +207,7 @@ const ONLINE_LEVEL = {
   id: 7,
   name: "My Level",
   author: "crash",
+  owner: "user-1",
   folder: "my_level",
   version: 3,
   downloads: 42,

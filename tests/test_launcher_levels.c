@@ -476,6 +476,69 @@ UTEST(launcher_levels, no_level_is_found_for_online_id_0) {
   ASSERT_EQ(-1, FindDownloadedLevel(&levels, 0));
 }
 
+UTEST(launcher_levels, your_own_level_is_found_by_its_folder) {
+  static custom_levels levels;
+
+  ListLevelsOfEachKind(&levels);
+  ASSERT_TRUE(IsOwnLevel(&levels, "aardvark"));
+}
+
+UTEST(launcher_levels, a_downloaded_level_isnt_your_own) {
+  static custom_levels levels;
+
+  ListLevelsOfEachKind(&levels);
+  ASSERT_FALSE(IsOwnLevel(&levels, "zz_download"));
+}
+
+UTEST(launcher_levels, a_level_that_comes_with_c1x_isnt_your_own) {
+  static custom_levels levels;
+
+  ListLevelsOfEachKind(&levels);
+  ASSERT_FALSE(IsOwnLevel(&levels, "1_tide_ruins"));
+}
+
+UTEST(launcher_levels, a_folder_with_no_level_isnt_your_own) {
+  static custom_levels levels;
+
+  ListLevelsOfEachKind(&levels);
+  ASSERT_FALSE(IsOwnLevel(&levels, "no_such_level"));
+}
+
+#define TEST_OWN_REPO "build/test_launcher_levels_own"
+
+/* a level built from a source still in level_src, and one whose source is gone */
+static void ListOwnBuiltLevels(custom_levels *levels) {
+  const char *names[] = { "with_source", 0 };
+
+  MakeOrderedLevels(TEST_OWN_REPO, names, 0, 0);
+  MakeFolder(TEST_OWN_REPO "/build");
+  MakeFolder(TEST_OWN_REPO "/build/levels");
+  MakeEmptyFile(TEST_OWN_REPO "/build/levels", "with_source.nsd");
+  MakeEmptyFile(TEST_OWN_REPO "/build/levels", "only_built.nsd");
+  ListCustomLevels(TEST_OWN_REPO, levels);
+}
+
+UTEST(launcher_levels, a_level_only_built_isnt_your_own) {
+  static custom_levels levels;
+
+  ListOwnBuiltLevels(&levels);
+  ASSERT_FALSE(IsOwnLevel(&levels, "only_built"));
+}
+
+UTEST(launcher_levels, a_built_level_with_its_source_is_your_own) {
+  static custom_levels levels;
+
+  ListOwnBuiltLevels(&levels);
+  ASSERT_TRUE(IsOwnLevel(&levels, "with_source"));
+}
+
+UTEST(launcher_levels, no_folder_isnt_your_own) {
+  static custom_levels levels;
+
+  ListLevelsOfEachKind(&levels);
+  ASSERT_FALSE(IsOwnLevel(&levels, ""));
+}
+
 #define TEST_SORTED_IDS_REPO "build/test_launcher_levels_sorted_ids"
 
 /* two downloaded levels, a_level titled Zebra and b_level titled Apple, so

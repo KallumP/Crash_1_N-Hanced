@@ -4,7 +4,7 @@ import { unzipLevel } from "./levelUnzip";
 import { foldersOfLevel } from "./levelNote";
 import { downloadFile } from "./download";
 import { isProblem, type Answer } from "../scripts/answer";
-import { countDownload, fetchOnlineLevel } from "../scripts/levelServer";
+import { countDownload, fetchOnlineLevel, isOwnedBy } from "../scripts/levelServer";
 
 export interface DownloadCalls {
   fetchOnlineLevel: typeof fetchOnlineLevel;
@@ -17,12 +17,15 @@ export interface DownloadCalls {
 // launcher to tell a level that didn't build from one that didn't download.
 // online_levels.cpp has the same text, and a test checks the two are the same
 export const DOWNLOADED_PREFIX = "downloaded ";
+// what's said before its folder, for the launcher to tell which folder it went into
+export const DOWNLOADED_INTO = " into level_src/";
 
 async function downloadedLevel(
   root: string,
   id: number,
   calls: DownloadCalls,
-): Promise<Answer<{ folder: string; name: string }>> {
+  userId: string | null,
+): Promise<Answer<{ folder: string; name: string; isOwn: boolean }>> {
   const level = await calls.fetchOnlineLevel(id);
   if (isProblem(level)) {
     return level;
@@ -31,31 +34,33 @@ async function downloadedLevel(
   if (isProblem(zip)) {
     return zip;
   }
-  const unzipped = unzipLevel(root, level.folder, zip, { levelId: id, version: level.version });
+  const isOwn = isOwnedBy(level, userId);
+  const unzipped = unzipLevel(root, level.folder, zip, { levelId: id, version: level.version }, { isOwn });
   if (isProblem(unzipped)) {
     return unzipped;
   }
-  return { folder: level.folder, name: level.name };
+  return { folder: level.folder, name: level.name, isOwn };
 }
 
 // returns the exit code, 1 if it didn't build. a download that can't be counted
-// is still a download, and an update isn't counted
+// is still a download; an update, or a level userId uploaded, isn't counted
 export async function downloadLevelCommand(
   root: string,
   id: number,
+  userId: string | null,
   say: (line: string) => void,
   calls: DownloadCalls,
 ): Promise<number> {
   const isUpdate = foldersOfLevel(root, id).length > 0;
-  const downloaded = await downloadedLevel(root, id, calls);
+  const downloaded = await downloadedLevel(root, id, calls, userId);
   if (isProblem(downloaded)) {
     say(`couldn't download level ${id}: ${downloaded.problem}`);
     return 1;
   }
-  if (!isUpdate) {
+  if (!downloaded.isOwn && !isUpdate) {
     await calls.countDownload(id);
   }
-  say(`${DOWNLOADED_PREFIX}${downloaded.name} into level_src/${downloaded.folder}`);
+  say(`${DOWNLOADED_PREFIX}${downloaded.name}${DOWNLOADED_INTO}${downloaded.folder}`);
   if (!calls.buildLevel(downloaded.folder)) {
     return 1;
   }

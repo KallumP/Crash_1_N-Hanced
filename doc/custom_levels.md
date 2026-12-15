@@ -140,4 +140,8 @@ When the maker uploads a newer version, an **Update** button appears beside the 
 
 If you upload a level you downloaded, it becomes your own: it's listed under **Your own**, and never offered the original's updates.
 
+While you're signed in, downloading a level you shared gets it back as your own: it's listed under **Your own**, and your download isn't counted. While it's still in your levels, its button in **Browse online levels** says **Downloaded**.
+
+A download never replaces your own copy of a level you shared. To get a newer version you uploaded from somewhere else, delete your copy first, then download it.
+
 A level you made yourself is never replaced: if one has the same folder name, rename yours first.

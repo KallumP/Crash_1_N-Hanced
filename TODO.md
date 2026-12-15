@@ -45,7 +45,6 @@
 - one player reaching an end pad ends the level even while the other is dying (now the death wins and both go back to the checkpoint)
 
 # Generic
-- downloading your own level (if the user ids match) should show up in your own level header
 - react web page on firebase for downloads and version history, should mention the combined view count of the official videos
 - a button to show dismissed announcements
 - overhaul the news page

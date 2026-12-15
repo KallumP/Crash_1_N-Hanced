@@ -85,6 +85,64 @@ UTEST(launcher_online_levels, a_line_is_a_levels_id_author_name_downloads_and_up
   ASSERT_STREQ("2026-12-09", levels.updated[0]);
 }
 
+UTEST(launcher_online_levels, a_line_ending_in_a_folder_is_a_level_of_yours_in_that_folder) {
+  online_levels levels;
+
+  FindOnlineLevels("online level: 17302\tkallum\tTide Ruins\t42\t2026-12-09\t1_tide_ruins\n", &levels);
+  ASSERT_STREQ("1_tide_ruins", levels.your_folders[0]);
+}
+
+UTEST(launcher_online_levels, a_line_without_a_folder_is_a_level_not_yours) {
+  online_levels levels;
+
+  FindOnlineLevels("online level: 1\ta\tOne\t0\t2026-12-09\n", &levels);
+  ASSERT_STREQ("", levels.your_folders[0]);
+}
+
+UTEST(launcher_online_levels, a_folder_as_long_as_a_level_name_is_kept) {
+  online_levels levels;
+  char line[512], folder[SETTINGS_BOOT_LEVEL_MAX + 1];
+
+  memset(folder, 'f', SETTINGS_BOOT_LEVEL_MAX);
+  folder[SETTINGS_BOOT_LEVEL_MAX] = 0;
+  snprintf(line, sizeof(line), "online level: 1\ta\tOne\t0\t2026-12-09\t%s\n", folder);
+  FindOnlineLevels(line, &levels);
+  ASSERT_STREQ(folder, levels.your_folders[0]);
+}
+
+UTEST(launcher_online_levels, a_folder_ends_at_its_line_end) {
+  online_levels levels;
+
+  FindOnlineLevels("online level: 1\ta\tOne\t0\t2026-12-09\tone_folder\r\n", &levels);
+  ASSERT_STREQ("one_folder", levels.your_folders[0]);
+}
+
+UTEST(launcher_online_levels, a_folder_ends_at_the_next_field) {
+  online_levels levels;
+
+  FindOnlineLevels("online level: 1\ta\tOne\t0\t2026-12-09\tone_folder\tmore\n", &levels);
+  ASSERT_STREQ("one_folder", levels.your_folders[0]);
+}
+
+UTEST(launcher_online_levels, an_empty_folder_is_a_level_not_yours) {
+  online_levels levels;
+
+  FindOnlineLevels("online level: 1\ta\tOne\t0\t2026-12-09\t\n", &levels);
+  ASSERT_STREQ("", levels.your_folders[0]);
+}
+
+UTEST(launcher_online_levels, a_folder_longer_than_a_level_name_is_a_level_not_yours) {
+  online_levels levels;
+  char line[512], folder[SETTINGS_BOOT_LEVEL_MAX + 2];
+
+  memset(folder, 'f', SETTINGS_BOOT_LEVEL_MAX + 1);
+  folder[SETTINGS_BOOT_LEVEL_MAX + 1] = 0;
+  snprintf(line, sizeof(line), "online level: 1\ta\tOne\t0\t2026-12-09\t%s\n", folder);
+  FindOnlineLevels(line, &levels);
+  ASSERT_EQ(1, levels.count);
+  ASSERT_STREQ("", levels.your_folders[0]);
+}
+
 UTEST(launcher_online_levels, each_line_is_a_level_in_order) {
   online_levels levels;
 
@@ -240,4 +298,54 @@ UTEST(launcher_online_levels, a_downloaded_level_that_didnt_build_shows_its_outp
 
 UTEST(launcher_online_levels, a_download_without_the_games_files_hides_its_output) {
   ASSERT_FALSE(IsDownloadOutputWorthShowing(DOWNLOADED_SWAMP, NO_GAME_FILES));
+}
+
+UTEST(launcher_online_levels, a_download_went_into_the_folder_its_line_ends_with) {
+  char folder[SETTINGS_BOOT_LEVEL_MAX + 1];
+
+  DownloadedFolder("downloaded Tide Ruins into level_src/1_tide_ruins\n", folder, sizeof(folder));
+  ASSERT_STREQ("1_tide_ruins", folder);
+}
+
+UTEST(launcher_online_levels, a_download_line_after_others_says_its_folder) {
+  char folder[SETTINGS_BOOT_LEVEL_MAX + 1];
+
+  DownloadedFolder("(node:1) a warning\ndownloaded One into level_src/one\nbuilding\n", folder,
+    sizeof(folder));
+  ASSERT_STREQ("one", folder);
+}
+
+UTEST(launcher_online_levels, a_downloaded_folder_ends_at_its_line_end) {
+  char folder[SETTINGS_BOOT_LEVEL_MAX + 1];
+
+  DownloadedFolder("downloaded One into level_src/one\r\n", folder, sizeof(folder));
+  ASSERT_STREQ("one", folder);
+}
+
+UTEST(launcher_online_levels, a_name_saying_into_level_src_doesnt_end_the_folder) {
+  char folder[SETTINGS_BOOT_LEVEL_MAX + 1];
+
+  DownloadedFolder("downloaded A into level_src/b into level_src/real\n", folder, sizeof(folder));
+  ASSERT_STREQ("real", folder);
+}
+
+UTEST(launcher_online_levels, output_without_a_download_line_has_no_folder) {
+  char folder[SETTINGS_BOOT_LEVEL_MAX + 1] = "old";
+
+  DownloadedFolder("couldn't download level 7: offline\n", folder, sizeof(folder));
+  ASSERT_STREQ("", folder);
+}
+
+UTEST(launcher_online_levels, a_downloaded_folder_too_long_to_keep_is_no_folder) {
+  char folder[4] = "old";
+
+  DownloadedFolder("downloaded One into level_src/four\n", folder, sizeof(folder));
+  ASSERT_STREQ("", folder);
+}
+
+UTEST(launcher_online_levels, a_downloaded_folder_that_just_fits_is_kept) {
+  char folder[4];
+
+  DownloadedFolder("downloaded One into level_src/abc\n", folder, sizeof(folder));
+  ASSERT_STREQ("abc", folder);
 }

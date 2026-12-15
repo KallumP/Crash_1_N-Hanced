@@ -53,27 +53,30 @@ static int HoldsMap(const char *folder) {
   return found;
 }
 
-/* adds name, or marks it built if it's already there */
-static void AddLevel(custom_levels *levels, const char *name, int built) {
+/* name's index, added if it isn't there yet, or -1 if there's no room for it */
+static int AddLevel(custom_levels *levels, const char *name) {
   int at = FindCustomLevel(levels, name);
 
-  if (at < 0) {
-    if (levels->count >= CUSTOM_LEVELS_MAX) { return; }
-    at = levels->count++;
-    SDL_strlcpy(levels->names[at], name, sizeof(levels->names[0]));
-    levels->built[at] = 0;
-  }
-  if (built) { levels->built[at] = 1; }
+  if (at >= 0) { return at; }
+  if (levels->count >= CUSTOM_LEVELS_MAX) { return -1; }
+  at = levels->count++;
+  SDL_strlcpy(levels->names[at], name, sizeof(levels->names[0]));
+  levels->built[at] = 0;
+  levels->has_source[at] = 0;
+  return at;
 }
 
 static void AddBuiltLevels(const char *folder, custom_levels *levels) {
   DIR *dir = opendir(folder);
   struct dirent *entry;
   char name[SETTINGS_BOOT_LEVEL_MAX+1];
+  int at;
 
   if (!dir) { return; }
   while ((entry = readdir(dir))) {
-    if (LevelNameOfFile(entry->d_name, name, sizeof(name))) { AddLevel(levels, name, 1); }
+    if (!LevelNameOfFile(entry->d_name, name, sizeof(name))) { continue; }
+    at = AddLevel(levels, name);
+    if (at >= 0) { levels->built[at] = 1; }
   }
   closedir(dir);
 }
@@ -90,10 +93,13 @@ static int IsLevelSource(const char *sources, const char *name) {
 static void AddLevelSources(const char *sources, custom_levels *levels) {
   DIR *dir = opendir(sources);
   struct dirent *entry;
+  int at;
 
   if (!dir) { return; }
   while ((entry = readdir(dir))) {
-    if (IsLevelSource(sources, entry->d_name)) { AddLevel(levels, entry->d_name, 0); }
+    if (!IsLevelSource(sources, entry->d_name)) { continue; }
+    at = AddLevel(levels, entry->d_name);
+    if (at >= 0) { levels->has_source[at] = 1; }
   }
   closedir(dir);
 }
@@ -107,6 +113,7 @@ typedef struct {
   char name[SETTINGS_BOOT_LEVEL_MAX+1];
   char title[LEVEL_TITLE_MAX];
   int built;
+  int has_source;
   level_kind kind;
   int online_id;
   int rank; /* its place among the levels that come with c1x, or NOT_INCLUDED */
@@ -127,6 +134,13 @@ int FindDownloadedLevel(const custom_levels *levels, int id) {
     if (levels->online_ids[i] == id) { return i; }
   }
   return -1;
+}
+
+int IsOwnLevel(const custom_levels *levels, const char *folder) {
+  int index;
+
+  index = FindCustomLevel(levels, folder);
+  return index >= 0 && levels->has_source[index] && levels->kinds[index] == LEVEL_OWN;
 }
 
 const char *LevelKindTitle(level_kind kind) {
@@ -235,6 +249,7 @@ static void LevelToSort(const custom_levels *levels, int index, custom_level *le
   SDL_strlcpy(level->name, levels->names[index], sizeof(level->name));
   SDL_strlcpy(level->title, levels->titles[index], sizeof(level->title));
   level->built = levels->built[index];
+  level->has_source = levels->has_source[index];
   level->rank = levels->included_ranks[index];
   level->kind = levels->kinds[index];
   level->online_id = levels->online_ids[index];
@@ -244,6 +259,7 @@ static void PutSortedLevel(custom_levels *levels, int index, const custom_level 
   SDL_strlcpy(levels->names[index], level->name, sizeof(levels->names[0]));
   SDL_strlcpy(levels->titles[index], level->title, sizeof(levels->titles[0]));
   levels->built[index] = level->built;
+  levels->has_source[index] = level->has_source;
   levels->included_ranks[index] = level->rank;
   levels->kinds[index] = level->kind;
   levels->online_ids[index] = level->online_id;

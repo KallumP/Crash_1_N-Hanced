@@ -7,6 +7,7 @@
  */
 #include <stddef.h>
 #include "days.h"
+#include "pc/boot_level.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -28,6 +29,8 @@ typedef struct {
   char names[ONLINE_LEVELS_MAX][ONLINE_LEVEL_TEXT_MAX];
   int downloads[ONLINE_LEVELS_MAX];
   char updated[ONLINE_LEVELS_MAX][DAY_TEXT_MAX];
+  /* the folder of each level the signed-in player uploaded, or "" */
+  char your_folders[ONLINE_LEVELS_MAX][SETTINGS_BOOT_LEVEL_MAX+1];
 } online_levels;
 
 /* whether c can be in a search: a letter, number, space, - or _. the search goes
@@ -50,13 +53,18 @@ extern int ListOnlineLevelsCommand(const char *repo, const char *name, char *com
 extern int DownloadLevelCommand(const char *repo, int id, char *command, size_t size);
 
 /* the levels in the list's output, which has a line for each:
-     online level: <id>\t<author>\t<name>\t<downloads>\t<YYYY-MM-DD>
-   a line not all there yet (the output is read while the list runs) is left out */
+     online level: <id>\t<author>\t<name>\t<downloads>\t<YYYY-MM-DD>[\t<folder>]
+   the folder only for a level the signed-in player uploaded. a line not all there
+   yet (the output is read while the list runs) is left out */
 extern void FindOnlineLevels(const char *output, online_levels *levels);
 
 /* whether a download's output says its level downloaded, which it does before
    building it, so a download that failed after this only failed to build */
 extern int DidLevelDownload(const char *output);
+
+/* the folder in level_src/ a download's output says its level went into (size
+   long), or "" if it doesn't say, or the folder's too long to fit */
+extern void DownloadedFolder(const char *output, char *folder, size_t size);
 
 /* why the download of the level called name failed, in a line, from its output:
    it didn't download, or it did and didn't build, which it can't without the

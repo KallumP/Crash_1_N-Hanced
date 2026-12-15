@@ -96,7 +96,7 @@ Beside each level is whether it's built: `built` in green, `out of date` in ambe
 
 - **Download**, which adds the level and builds it
 - **Downloading...** while it does
-- **Downloaded**, greyed out, for a level you have already
+- **Downloaded**, greyed out, for a level you have already, including, while you're signed in, one you shared that's still in your own levels
 - **Update**, for a level you have when a newer version is online
 
 ## Level editor

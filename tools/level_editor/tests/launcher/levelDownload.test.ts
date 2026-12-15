@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { strToU8, zipSync } from "fflate";
 import {
+  DOWNLOADED_INTO,
   DOWNLOADED_PREFIX,
   downloadLevelCommand,
   type DownloadCalls,
@@ -21,6 +22,7 @@ const TIDE_RUINS: OnlineLevel = {
   id: 7,
   name: "Tide Ruins",
   author: "kallum",
+  owner: "user-1",
   folder: "1_tide_ruins",
   version: 3,
   downloads: 0,
@@ -65,11 +67,12 @@ function standInCalls(answers: StandInAnswers = {}) {
   return { calls, asked };
 }
 
-async function download(calls: DownloadCalls) {
+async function download(calls: DownloadCalls, userId: string | null = null) {
   const said: string[] = [];
   const exitCode = await downloadLevelCommand(
     root,
     7,
+    userId,
     (line) => said.push(line),
     calls,
   );
@@ -126,6 +129,47 @@ describe("downloading a level", () => {
   });
 });
 
+describe("downloading a level the signed-in player uploaded", () => {
+  const noteOf = () => join(root, "1_tide_ruins", ".online_level.json");
+
+  test("notes nothing, so it's one of their own", async () => {
+    await download(standInCalls().calls, "user-1");
+    expect(existsSync(noteOf())).toBe(false);
+  });
+
+  test("doesn't count the download", async () => {
+    const { calls, asked } = standInCalls();
+    await download(calls, "user-1");
+    expect(asked.counted).toEqual([]);
+  });
+
+  test("replaces a copy downloaded while signed out with one noting nothing", async () => {
+    await download(standInCalls().calls);
+    await download(standInCalls().calls, "user-1");
+    expect(existsSync(noteOf())).toBe(false);
+  });
+
+  test("builds it", async () => {
+    const { calls, asked } = standInCalls();
+    await download(calls, "user-1");
+    expect(asked.built).toEqual(["1_tide_ruins"]);
+  });
+});
+
+describe("downloading a level another player uploaded, signed in", () => {
+  test("notes which online level and version it is", async () => {
+    await download(standInCalls().calls, "user-2");
+    const note = readFileSync(join(root, "1_tide_ruins", ".online_level.json"), "utf8");
+    expect(JSON.parse(note)).toEqual({ levelId: 7, version: 3 });
+  });
+
+  test("counts the download", async () => {
+    const { calls, asked } = standInCalls();
+    await download(calls, "user-2");
+    expect(asked.counted).toEqual([7]);
+  });
+});
+
 describe("a level that can't be downloaded", () => {
   test("says why the level server wouldn't give it", async () => {
     const { calls } = standInCalls({ level: { problem: "Level 7 isn't online." } });
@@ -174,5 +218,13 @@ describe("the line saying a level downloaded", () => {
       "utf8",
     );
     expect(launcherCode).toContain(`#define DOWNLOADED "${DOWNLOADED_PREFIX}"`);
+  });
+
+  test("names its folder after the text the launcher's code looks for", () => {
+    const launcherCode = readFileSync(
+      fileURLToPath(new URL("../../../../src/launcher/online_levels.cpp", import.meta.url)),
+      "utf8",
+    );
+    expect(launcherCode).toContain(`#define DOWNLOADED_INTO "${DOWNLOADED_INTO}"`);
   });
 });

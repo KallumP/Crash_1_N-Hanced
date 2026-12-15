@@ -7,10 +7,11 @@ import { join } from "node:path";
 import { buildLevel, levelSourcePath } from "../builder/buildLevel";
 import { repoFolders } from "../builder/repoFolders";
 import { addressLine, startEditorServer } from "../server/editorServer";
-import { downloadLevelCommand } from "../launcher/levelDownload";
+import { downloadLevelCommand, type DownloadCalls } from "../launcher/levelDownload";
 import { downloadReleaseCommand } from "../launcher/releaseDownload";
 import { downloadFile } from "../launcher/download";
-import { countDownload, fetchOnlineLevel } from "./levelServer";
+import { countDownload, fetchOnlineLevel, listOnlineLevels } from "./levelServer";
+import { savedUserId } from "./playerSignIn";
 import { listOnlineLevelsCommand } from "../launcher/onlineLevels";
 import { listAnnouncementsCommand } from "../launcher/announcements";
 import { checkLevelUpdatesCommand } from "../launcher/levelUpdates";
@@ -47,7 +48,9 @@ export const USAGE = `usage: c1x_tools build-level <level>
                than version (two numbers, like 1.3), or why it can't tell
   list-online-levels
                lists the 10 most downloaded levels shared online, or those
-               with name in theirs, one a line: its id, author and name
+               with name in theirs, one a line: its id, author, name,
+               downloads and the day it was last updated, then its folder
+               if the signed-in player uploaded it
   list-announcements
                lists the newest announcements, one a line: its id, the day
                it went up and its message
@@ -56,7 +59,8 @@ export const USAGE = `usage: c1x_tools build-level <level>
                version online, one a line: its folder and id
   download-level
                downloads the online level with that id into level_src,
-               then builds it
+               then builds it; one the signed-in player uploaded comes
+               back as their own
   download-release
                downloads that release of c1x (two numbers, like 1.5), unzips
                it beside this c1x's folder with the player's things copied in,
@@ -71,15 +75,23 @@ function runBuildLevel(repo: string, level: string): boolean {
   return buildLevel(levelSourcePath(level, sourcesDir), { streamsDir, levelsDir, log: console.log });
 }
 
-// downloads an online level into level_src and builds it; its exit code
-function runDownloadLevel(repo: string, levelId: number): Promise<number> {
-  const calls = {
+// what the online commands ask of the level server and the build, which a test stands in for
+export type OnlineCalls = DownloadCalls & { listOnlineLevels: typeof listOnlineLevels };
+
+function onlineCalls(repo: string, standIns: Partial<OnlineCalls>): OnlineCalls {
+  return {
+    listOnlineLevels,
     fetchOnlineLevel,
     downloadFile,
     countDownload,
     buildLevel: (name: string) => runBuildLevel(repo, name),
+    ...standIns,
   };
-  return downloadLevelCommand(repoFolders(repo).sourcesDir, levelId, console.log, calls);
+}
+
+// downloads an online level into level_src and builds it; its exit code
+function runDownloadLevel(repo: string, levelId: number, calls: OnlineCalls): Promise<number> {
+  return downloadLevelCommand(repoFolders(repo).sourcesDir, levelId, savedUserId(repo), console.log, calls);
 }
 
 // starts the editor, which runs until the process is stopped; whether it started
@@ -108,16 +120,18 @@ export type ToolsHandlers = {
 };
 
 // the commands, run in the project's folder repo
-export function toolsHandlers(repo: string): ToolsHandlers {
+export function toolsHandlers(repo: string, standIns: Partial<OnlineCalls> = {}): ToolsHandlers {
+  const calls = onlineCalls(repo, standIns);
   return {
     buildLevel: (level) => runBuildLevel(repo, level),
     editor: () => runEditor(repo),
     checkUpdate: (version) => checkUpdate(version, console.log),
-    listOnlineLevels: (name) => listOnlineLevelsCommand(name, console.log),
+    listOnlineLevels: (name) =>
+      listOnlineLevelsCommand(name, savedUserId(repo), console.log, calls.listOnlineLevels),
     listAnnouncements: () => listAnnouncementsCommand(console.log),
     checkLevelUpdates: () =>
       checkLevelUpdatesCommand(repoFolders(repo).sourcesDir, console.log),
-    downloadLevel: (levelId) => runDownloadLevel(repo, levelId),
+    downloadLevel: (levelId) => runDownloadLevel(repo, levelId, calls),
     downloadRelease: (version) => downloadReleaseCommand(repo, version, console.log),
   };
 }

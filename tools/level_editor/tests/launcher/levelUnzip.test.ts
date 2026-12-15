@@ -99,6 +99,27 @@ describe("unzipping a level", () => {
   });
 });
 
+describe("unzipping a level of the player's own", () => {
+  const OWN = { isOwn: true };
+
+  test("notes nothing", () => {
+    unzipLevel(root, "1_tide_ruins", zipOf(TIDE_RUINS), NOTE, OWN);
+    expect(filesIn("1_tide_ruins")).toEqual(["level.cfg", "tide_ruins.obj"]);
+  });
+
+  test("replaces a copy of it with a note", () => {
+    unzipLevel(root, "1_tide_ruins", zipOf(TIDE_RUINS), NOTE);
+    expect(unzipLevel(root, "1_tide_ruins", zipOf(TIDE_RUINS), NOTE, OWN)).toEqual({});
+  });
+
+  test("says the player has it already when it's in level_src with no note", () => {
+    mkdirSync(join(root, "1_tide_ruins"));
+    expect(unzipLevel(root, "1_tide_ruins", zipOf(TIDE_RUINS), NOTE, OWN)).toEqual({
+      problem: 'You have this level already: it\'s in the "View local levels" tab.',
+    });
+  });
+});
+
 describe("a new version that can't be written", () => {
   const unwritable = `1_tide_ruins/${"x".repeat(300)}.png`; // longer than a file name may be
 
@@ -172,7 +193,8 @@ describe("a zip that can't be unzipped as a level", () => {
     mkdirSync(join(root, "1_tide_ruins"));
     writeFileSync(join(root, "1_tide_ruins", "mine.obj"), "mine");
     expect(unzipLevel(root, "1_tide_ruins", zipOf(TIDE_RUINS), NOTE)).toEqual({
-      problem: "There's already a level called 1_tide_ruins: rename its folder in level_src first.",
+      problem: "There's already a level called 1_tide_ruins in the \"View local levels\" tab. "
+        + "If it's this one, you have it already; if not, rename its folder in level_src first.",
     });
     expect(filesIn("1_tide_ruins")).toEqual(["mine.obj"]);
   });
@@ -181,26 +203,28 @@ describe("a zip that can't be unzipped as a level", () => {
     mkdirSync(join(root, "1_tide_ruins"));
     writeFileSync(join(root, "1_tide_ruins", ".online_level.json"), "{ not json");
     expect(unzipLevel(root, "1_tide_ruins", zipOf(TIDE_RUINS), NOTE)).toEqual({
-      problem: "There's already a level called 1_tide_ruins: rename its folder in level_src first.",
+      problem: "There's already a level called 1_tide_ruins in the \"View local levels\" tab. "
+        + "If it's this one, you have it already; if not, rename its folder in level_src first.",
     });
   });
 
   test("would replace a level from another online level", () => {
     unzipLevel(root, "1_tide_ruins", zipOf(TIDE_RUINS), { levelId: 1, version: 1 });
     expect(unzipLevel(root, "1_tide_ruins", zipOf(TIDE_RUINS), NOTE)).toEqual({
-      problem: "There's already a level called 1_tide_ruins: rename its folder in level_src first.",
+      problem: "There's already a level called 1_tide_ruins in the \"View local levels\" tab. "
+        + "If it's this one, you have it already; if not, rename its folder in level_src first.",
     });
   });
 
   test("unzips to more than the most a level may be", () => {
     const fewBytes = 10;
-    expect(unzipLevel(root, "1_tide_ruins", zipOf(TIDE_RUINS), NOTE, fewBytes)).toEqual({
+    expect(unzipLevel(root, "1_tide_ruins", zipOf(TIDE_RUINS), NOTE, { unzippedMax: fewBytes })).toEqual({
       problem: "The level is too big once unzipped.",
     });
   });
 
   test("too big once unzipped, writes nothing", () => {
-    unzipLevel(root, "1_tide_ruins", zipOf(TIDE_RUINS), NOTE, 10);
+    unzipLevel(root, "1_tide_ruins", zipOf(TIDE_RUINS), NOTE, { unzippedMax: 10 });
     expect(readdirSync(root)).toEqual([]);
   });
 

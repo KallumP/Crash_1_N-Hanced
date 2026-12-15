@@ -90,6 +90,10 @@ int HasOnlineLevelUpdate(int id) {
   return index >= 0 && UpdatableLevelId(&updates, levels.names[index]) == id;
 }
 
+int HasOwnLevel(const char *folder) {
+  return IsOwnLevel(&levels, folder);
+}
+
 int CanBuildLevels(const char *repo) {
   return AreToolsBuilt(repo) && !IsLevelBuilding();
 }
@@ -439,7 +443,7 @@ static void ForgetResultsOf(const char *name) {
   int index;
 
   index = FindCustomLevel(&levels, name);
-  if (index >= 0) { ForgetLevelDownload(levels.online_ids[index]); }
+  if (index >= 0) { ForgetLevelDownload(levels.online_ids[index], name); }
   if (SDL_strcmp(last_built_level, name) == 0) { ForgetLevelBuildResult(); }
 }
 

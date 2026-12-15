@@ -17,6 +17,9 @@
    built. levelDownload.ts has the same text, and one of its tests checks the two
    are the same */
 #define DOWNLOADED "downloaded "
+/* what the tools say before the folder it went into. levelDownload.ts has the same
+   text, and one of its tests checks the two are the same */
+#define DOWNLOADED_INTO " into level_src/"
 
 int IsSearchCharacter(int c) {
   return IsAsciiAlnum(c) || c == ' ' || c == '-' || c == '_';
@@ -60,10 +63,19 @@ static int IsDownloadCount(const char *field, size_t length) {
   return length > 0 && length <= DOWNLOADS_DIGITS_MAX && DigitCount(field) == length;
 }
 
+/* the folder after a level line's update day, if the level's yours, or "" if it's too long */
+static void ReadOwnFolder(const char *updated, size_t updated_length, char *folder) {
+  const char *field;
+
+  folder[0] = 0;
+  field = FieldAfter(updated, updated_length);
+  if (field) { CopyWhole(folder, SETTINGS_BOOT_LEVEL_MAX + 1, field, FieldLength(field)); }
+}
+
 /* a level's line, after its prefix, as the next of levels; a line that isn't
    one is skipped */
 static void ReadLevelLine(const char *line, online_levels *levels) {
-  size_t id_length, author_length, name_length, downloads_length;
+  size_t id_length, author_length, name_length, downloads_length, updated_length;
   const char *author, *name, *downloads, *updated;
   int id, at;
 
@@ -84,7 +96,9 @@ static void ReadLevelLine(const char *line, online_levels *levels) {
   CopyCutShort(levels->authors[at], ONLINE_LEVEL_TEXT_MAX, author, author_length);
   CopyCutShort(levels->names[at], ONLINE_LEVEL_TEXT_MAX, name, name_length);
   levels->downloads[at] = SDL_atoi(downloads);
-  CopyCutShort(levels->updated[at], DAY_TEXT_MAX, updated, LineLength(updated));
+  updated_length = FieldLength(updated);
+  CopyCutShort(levels->updated[at], DAY_TEXT_MAX, updated, updated_length);
+  ReadOwnFolder(updated, updated_length, levels->your_folders[at]);
   levels->count++;
 }
 
@@ -100,9 +114,40 @@ void FindOnlineLevels(const char *output, online_levels *levels) {
   }
 }
 
+/* the line saying the level downloaded, or 0 if there's none */
+static const char *DownloadedLine(const char *output) {
+  const char *line;
+
+  if (SDL_strncmp(output, DOWNLOADED, SDL_strlen(DOWNLOADED)) == 0) { return output; }
+  line = SDL_strstr(output, "\n" DOWNLOADED);
+  return line ? line + 1 : 0;
+}
+
 int DidLevelDownload(const char *output) {
-  return SDL_strncmp(output, DOWNLOADED, SDL_strlen(DOWNLOADED)) == 0
-    || SDL_strstr(output, "\n" DOWNLOADED) != 0;
+  return DownloadedLine(output) != 0;
+}
+
+/* the last, as the level's name before it could say the same */
+static const char *LastIntoLevelSources(const char *line) {
+  const char *at, *last;
+  size_t length;
+
+  length = LineLength(line);
+  last = 0;
+  for (at = line; (at = SDL_strstr(at, DOWNLOADED_INTO)) && at < line + length; at++) { last = at; }
+  return last;
+}
+
+void DownloadedFolder(const char *output, char *folder, size_t size) {
+  const char *line, *into;
+
+  folder[0] = 0;
+  line = DownloadedLine(output);
+  if (!line) { return; }
+  into = LastIntoLevelSources(line);
+  if (!into) { return; }
+  into += SDL_strlen(DOWNLOADED_INTO);
+  CopyWhole(folder, size, into, LineLength(into));
 }
 
 void LevelDownloadFailure(const char *output, const char *name,
