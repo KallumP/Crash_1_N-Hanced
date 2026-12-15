@@ -49,9 +49,14 @@ void ForgetLevelDownloadResult(void) {
   problem[0] = 0;
 }
 
-void ForgetLevelDownload(int id) {
-  if (id == 0 || id != download_id) { return; }
-  ForgetLevelDownloadResult();
+/* your own level, downloaded back, has no online id, so its folder says it's the one */
+void ForgetLevelDownload(int id, const char *folder) {
+  char downloaded[SETTINGS_BOOT_LEVEL_MAX+1];
+
+  DownloadedFolder(level_download.output, downloaded, sizeof(downloaded));
+  if ((id != 0 && id == download_id) || SDL_strcmp(downloaded, folder) == 0) {
+    ForgetLevelDownloadResult();
+  }
 }
 
 int UpdateLevelDownload(void) {
