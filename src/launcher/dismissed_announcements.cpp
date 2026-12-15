@@ -33,7 +33,13 @@ int IsAnnouncementDismissed(const dismissed_announcements *dismissed, int id) {
 
 int CountUndismissedAnnouncements(const announcements *listed,
   const dismissed_announcements *dismissed) {
-  return 0;
+  int i, count;
+
+  count = 0;
+  for (i = 0; i < listed->count; i++) {
+    if (!IsAnnouncementDismissed(dismissed, listed->ids[i])) { count++; }
+  }
+  return count;
 }
 
 static void DropOldest(dismissed_announcements *dismissed) {
