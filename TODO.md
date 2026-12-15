@@ -46,7 +46,6 @@
 
 # Generic
 - react web page on firebase for downloads and version history, should mention the combined view count of the official videos
-- a button to show dismissed announcements
 - overhaul the news page
 - update the name of the zip file that gets made to crash_1_n-hanced_vx.x.zip
 - option to make crash ride an na miata instead of a hog
