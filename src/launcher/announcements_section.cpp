@@ -1,7 +1,7 @@
 /*
  * the newest announcements the player hasn't dismissed, in the launcher's News
  * tab, listed by c1x's tools in the background when it opens (c1x_tools
- * list-announcements), each with a Dismiss button, and the dismissed ones too
+ * list-announcements), each a card with a Dismiss button, and the dismissed ones too
  * after Show dismissed is clicked
  */
 #include <SDL2/SDL.h>
@@ -83,9 +83,7 @@ static void DrawDismissButton(int index) {
   /* beside the day in a window too narrow for it */
   indent = SDL_max(0.0f, available.x - ButtonWidth(DISMISS));
   igSetCursorPosX(igGetCursorPosX() + indent);
-  igPushID_Int(listed.ids[index]);
-  if (igSmallButton(DISMISS)) { Dismiss(index); }
-  igPopID();
+  if (igButton(DISMISS, (ImVec2){0, 0})) { Dismiss(index); }
   DrawTooltip("Don't show this again.");
 }
 
@@ -98,11 +96,13 @@ static void DrawDay(int index) {
 }
 
 static void DrawAnnouncement(int index) {
+  if (!BeginCard(listed.ids[index])) { return; }
   igBeginDisabled(IsDismissed(index));
   DrawDay(index);
   if (!IsDismissed(index)) { DrawDismissButton(index); }
   igTextWrapped("%s", listed.messages[index]);
   igEndDisabled();
+  EndCard();
 }
 
 int IsNewsWaiting(void) {

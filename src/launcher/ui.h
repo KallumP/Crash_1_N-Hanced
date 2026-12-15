@@ -31,6 +31,8 @@ extern int DrawDangerButton(const char *label, float width);
 extern int BeginNoticeTab(const char *label, int notice);
 extern void DrawBadge(const char *text, ImVec4 colour, const char *tooltip);
 extern void EndLevelList(void);
+extern int BeginCard(int id);
+extern void EndCard(void);
 
 /* a box the player types into, with a button beside it */
 typedef struct {
