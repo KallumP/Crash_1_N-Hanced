@@ -20,3 +20,11 @@ UTEST(text_has_line, the_end_of_a_longer_line_isnt_found) {
 UTEST(text_has_line, no_line_is_found_in_empty_text) {
   ASSERT_FALSE(TextHasLine("", "OUT = game"));
 }
+
+UTEST(text_has_line, a_line_is_found_after_a_longer_line_ending_the_same) {
+  ASSERT_TRUE(TextHasLine("LAUNCHER_OUT = game\nOUT = game\n", "OUT = game"));
+}
+
+UTEST(text_has_line, the_last_line_is_found_without_a_line_end) {
+  ASSERT_TRUE(TextHasLine("CC = gcc\nOUT = game", "OUT = game"));
+}
