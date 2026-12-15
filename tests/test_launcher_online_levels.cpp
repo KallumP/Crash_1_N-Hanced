@@ -2,6 +2,7 @@
 #include "utest.h"
 #include "launcher/online_levels.h"
 #include "test_tools_command.h"
+#include "test_files.h"
 
 UTEST(launcher_online_levels, the_top_levels_list_runs_from_the_tools) {
   char command[512];
@@ -356,4 +357,29 @@ UTEST(launcher_online_levels, a_downloaded_folder_that_just_fits_is_kept) {
 
   DownloadedFolder("downloaded One into level_src/abc\n", folder, sizeof(folder));
   ASSERT_STREQ("abc", folder);
+}
+
+#define SIGN_IN_REPO "build/test_launcher_sign_in"
+#define SIGN_IN_FILE SIGN_IN_REPO "/online_sign_in.json"
+
+static void MakeSignInRepo(void) {
+  MakeFolder(SIGN_IN_REPO);
+  remove(SIGN_IN_FILE);
+}
+
+UTEST(launcher_online_levels, signed_out_the_sign_ins_stamp_is_0) {
+  MakeSignInRepo();
+  ASSERT_EQ(0, static_cast<int>(SignInStamp(SIGN_IN_REPO)));
+}
+
+UTEST(launcher_online_levels, signed_in_the_sign_in_has_a_stamp) {
+  MakeSignInRepo();
+  WriteWholeFile(SIGN_IN_FILE, "{}");
+  ASSERT_NE(0, static_cast<int>(SignInStamp(SIGN_IN_REPO)));
+}
+
+UTEST(launcher_online_levels, an_empty_sign_in_has_a_stamp) {
+  MakeSignInRepo();
+  WriteWholeFile(SIGN_IN_FILE, "");
+  ASSERT_NE(0, static_cast<int>(SignInStamp(SIGN_IN_REPO)));
 }

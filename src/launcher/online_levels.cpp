@@ -124,6 +124,10 @@ static const char *DownloadedLine(const char *output) {
   return line ? line + 1 : 0;
 }
 
+time_t SignInStamp(const char *repo) {
+  return 0;
+}
+
 int DidLevelDownload(const char *output) {
   return DownloadedLine(output) != 0;
 }

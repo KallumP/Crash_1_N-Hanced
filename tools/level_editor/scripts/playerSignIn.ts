@@ -4,7 +4,8 @@ import { join } from "node:path";
 import { isProblem, type Answer } from "./answer";
 import { refreshSignIn, type SignIn } from "./supabase";
 
-const SIGN_IN_FILE = "online_sign_in.json";
+// online_levels.cpp names the same file, and a test checks the two are the same
+export const SIGN_IN_FILE = "online_sign_in.json";
 // refreshed this early, so a token doesn't run out partway through an upload
 const REFRESH_EARLY_SECONDS = 60;
 
