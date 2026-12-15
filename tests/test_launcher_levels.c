@@ -504,6 +504,25 @@ UTEST(launcher_levels, a_folder_with_no_level_isnt_your_own) {
   ASSERT_FALSE(IsOwnLevel(&levels, "no_such_level"));
 }
 
+UTEST(launcher_levels, a_level_only_built_isnt_your_own) {
+  static custom_levels levels;
+
+  MakeLevelsRepo();
+  MakeBuiltLevel("only_built");
+  ListCustomLevels(TEST_LEVELS_REPO, &levels);
+  ASSERT_FALSE(IsOwnLevel(&levels, "only_built"));
+}
+
+UTEST(launcher_levels, a_built_level_with_its_source_is_your_own) {
+  static custom_levels levels;
+
+  MakeLevelsRepo();
+  MakeLevelSource("built_with_source", 1);
+  MakeBuiltLevel("built_with_source");
+  ListCustomLevels(TEST_LEVELS_REPO, &levels);
+  ASSERT_TRUE(IsOwnLevel(&levels, "built_with_source"));
+}
+
 UTEST(launcher_levels, no_folder_isnt_your_own) {
   static custom_levels levels;
 
