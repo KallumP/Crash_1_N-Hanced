@@ -101,13 +101,22 @@ describe("listing the online levels", () => {
 });
 
 describe("what the launcher reads", () => {
-  test("is the line the launcher's tests read a level from", () => {
+  // the launcher's tests read Tide Ruins' line, with and without its folder
+  const launcherTestLines = () => {
     const launcherTests = readFileSync(
       fileURLToPath(new URL("../../../../tests/test_launcher_online_levels.cpp", import.meta.url)),
       "utf8",
     );
-    const readLine = /FindOnlineLevels\("(online level: 17302\\t[^"]*)\\n"/.exec(launcherTests)?.[1];
-    expect(readLine?.replace(/\\t/g, "\t")).toBe(onlineLevelLine(TIDE_RUINS, "user-1"));
+    const lines = launcherTests.matchAll(/FindOnlineLevels\("(online level: 17302\\t[^"]*)\\n"/g);
+    return [...lines].map(([, line]) => line.replace(/\\t/g, "\t"));
+  };
+
+  test("is the line the launcher's tests read another player's level from", () => {
+    expect(launcherTestLines()).toContain(onlineLevelLine(TIDE_RUINS, "user-2"));
+  });
+
+  test("is the line the launcher's tests read a level of yours from", () => {
+    expect(launcherTestLines()).toContain(onlineLevelLine(TIDE_RUINS, "user-1"));
   });
 
   test("starts as the launcher's code says it does", () => {

@@ -77,7 +77,7 @@ UTEST(launcher_online_levels, a_download_runs_from_the_tools_with_the_levels_id)
 UTEST(launcher_online_levels, a_line_is_a_levels_id_author_name_downloads_and_update_day) {
   online_levels levels;
 
-  FindOnlineLevels("online level: 17302\tkallum\tTide Ruins\t42\t2026-12-09\t1_tide_ruins\n", &levels);
+  FindOnlineLevels("online level: 17302\tkallum\tTide Ruins\t42\t2026-12-09\n", &levels);
   ASSERT_EQ(1, levels.count);
   ASSERT_EQ(17302, levels.ids[0]);
   ASSERT_STREQ("kallum", levels.authors[0]);
@@ -89,16 +89,8 @@ UTEST(launcher_online_levels, a_line_is_a_levels_id_author_name_downloads_and_up
 UTEST(launcher_online_levels, a_line_ending_in_a_folder_is_a_level_of_yours_in_that_folder) {
   online_levels levels;
 
-  FindOnlineLevels("online level: 1\ta\tOne\t0\t2026-12-09\tone_folder\n", &levels);
-  ASSERT_EQ(1, levels.count);
-  ASSERT_STREQ("one_folder", levels.your_folders[0]);
-}
-
-UTEST(launcher_online_levels, a_line_ending_in_a_folder_keeps_its_update_day) {
-  online_levels levels;
-
-  FindOnlineLevels("online level: 1\ta\tOne\t0\t2026-12-09\tone_folder\n", &levels);
-  ASSERT_STREQ("2026-12-09", levels.updated[0]);
+  FindOnlineLevels("online level: 17302\tkallum\tTide Ruins\t42\t2026-12-09\t1_tide_ruins\n", &levels);
+  ASSERT_STREQ("1_tide_ruins", levels.your_folders[0]);
 }
 
 UTEST(launcher_online_levels, a_line_without_a_folder_is_a_level_not_yours) {

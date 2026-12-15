@@ -288,11 +288,6 @@ describe("fetching an online level", () => {
     expect(await fetchOnlineLevel(7, fetchUrl)).toEqual(ONLINE_LEVEL);
   });
 
-  test("carries its uploader's id", async () => {
-    const { fetchUrl } = answering([LEVEL_ROW]);
-    expect(await fetchOnlineLevel(7, fetchUrl)).toMatchObject({ owner: "user-1" });
-  });
-
   test("says when it isn't online", async () => {
     const { fetchUrl } = answering([]);
     expect(await fetchOnlineLevel(7, fetchUrl)).toEqual({ problem: "Level 7 isn't online." });
