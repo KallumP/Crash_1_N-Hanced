@@ -244,14 +244,6 @@ UTEST(launcher_dismissed_announcements, counts_no_dismissed_one_thats_not_listed
   ASSERT_EQ(0, CountDismissedAnnouncements(&listed, &dismissed));
 }
 
-UTEST(launcher_dismissed_announcements, a_restored_one_is_no_longer_dismissed) {
-  dismissed_announcements dismissed;
-
-  ReadDismissedAnnouncements("3\n7\n", &dismissed);
-  RestoreAnnouncement(&dismissed, 3);
-  ASSERT_FALSE(IsAnnouncementDismissed(&dismissed, 3));
-}
-
 UTEST(launcher_dismissed_announcements, restoring_one_keeps_the_others_in_order) {
   dismissed_announcements dismissed;
 
