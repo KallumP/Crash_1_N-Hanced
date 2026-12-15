@@ -1,5 +1,4 @@
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
@@ -8,7 +7,6 @@ import {
   forgetSignIn,
   saveSignIn,
   savedUserId,
-  SIGN_IN_FILE,
 } from "../../scripts/playerSignIn";
 import type { SignIn } from "../../scripts/supabase";
 
@@ -130,15 +128,5 @@ describe("the player's current sign-in", () => {
     saveSignIn(repo, SIGN_IN);
     await currentSignIn(repo, SIGN_IN.expires, standInRefresh(OFFLINE).refresh);
     expect(existsSync(signInFile())).toBe(true);
-  });
-});
-
-describe("the sign-in's file", () => {
-  test("is the one the launcher watches", () => {
-    const launcherCode = readFileSync(
-      fileURLToPath(new URL("../../../../src/launcher/online_levels.cpp", import.meta.url)),
-      "utf8",
-    );
-    expect(launcherCode).toContain(`#define SIGN_IN_FILE "${SIGN_IN_FILE}"`);
   });
 });

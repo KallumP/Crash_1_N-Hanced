@@ -23,15 +23,12 @@
 #define SEARCH_WIDTH 200.0f
 #define COMMAND_MAX (PATH_MAX_LEN + 64)
 #define DOWNLOADING "Downloading..."
-#define SIGN_IN_CHECK_MS 1000
 
 static background_command level_list;
 static online_levels found;
 static char search[ONLINE_SEARCH_MAX];   /* what's typed in the search box */
 static char searched[ONLINE_SEARCH_MAX]; /* the search the list was for */
 static int has_listed_top_levels;
-static time_t listed_sign_in; /* when the sign-in the list was asked for with was saved */
-static Uint32 sign_in_checked_at;
 static char problem[COMMAND_MAX + 32]; /* why a list couldn't start, or "" */
 
 static int IsListingOrDownloading(void) {
@@ -49,7 +46,6 @@ static void StartLevelList(const char *repo, const char *name) {
     sizeof(problem))) {
     found.count = 0;
     SDL_strlcpy(searched, tidy, sizeof(searched));
-    listed_sign_in = SignInStamp(repo);
   }
 }
 
@@ -219,20 +215,8 @@ static void ListTopLevelsOnce(const char *repo) {
   StartLevelList(repo, "");
 }
 
-/* signing in or out in the level editor changes which levels are yours */
-static void ListAgainOnSignIn(const char *repo) {
-  Uint32 now;
-
-  now = SDL_GetTicks();
-  if (!has_listed_top_levels || IsListingOrDownloading()) { return; }
-  if (now - sign_in_checked_at < SIGN_IN_CHECK_MS) { return; }
-  sign_in_checked_at = now;
-  if (SignInStamp(repo) != listed_sign_in) { StartLevelList(repo, searched); }
-}
-
 void DrawOnlineLevelsSection(const char *repo) {
   ListTopLevelsOnce(repo);
-  ListAgainOnSignIn(repo);
   igTextWrapped("Levels other players have shared. "
     "Browse the top levels or search for one below.");
   DrawSearch(repo);

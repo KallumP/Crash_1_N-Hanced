@@ -6,7 +6,6 @@
  * tools (tools.h: c1x_tools list-online-levels and download-level)
  */
 #include <stddef.h>
-#include <time.h>
 #include "days.h"
 #include "pc/boot_level.h"
 
@@ -58,9 +57,6 @@ extern int DownloadLevelCommand(const char *repo, int id, char *command, size_t 
    the folder only for a level the signed-in player uploaded. a line not all there
    yet (the output is read while the list runs) is left out */
 extern void FindOnlineLevels(const char *output, online_levels *levels);
-
-/* when the player's sign-in (for sharing levels) was saved, or 0 if they're signed out */
-extern time_t SignInStamp(const char *repo);
 
 /* whether a download's output says its level downloaded, which it does before
    building it, so a download that failed after this only failed to build */
