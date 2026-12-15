@@ -21,6 +21,7 @@ const TIDE_RUINS: OnlineLevel = {
   id: 7,
   name: "Tide Ruins",
   author: "kallum",
+  owner: "user-1",
   folder: "1_tide_ruins",
   version: 3,
   downloads: 0,
