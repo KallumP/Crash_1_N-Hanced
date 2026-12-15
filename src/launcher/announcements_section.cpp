@@ -78,16 +78,15 @@ static int IsDismissed(int index) {
   return IsAnnouncementDismissed(&dismissed, listed.ids[index]);
 }
 
-/* for a button width wide, on the line just drawn on */
-static void MoveToRightEdge(float width) {
+static void StayOnLineAtRightEdge(float item_width) {
   igSameLine(0, -1);
-  igSetCursorPosX(igGetCursorPosX() + RightAlignedIndent(width));
+  igSetCursorPosX(igGetCursorPosX() + RightAlignedIndent(item_width));
 }
 
 static int DrawRightEdgeButton(const char *label, const char *tooltip) {
   int clicked;
 
-  MoveToRightEdge(ButtonWidth(label));
+  StayOnLineAtRightEdge(ButtonWidth(label));
   clicked = igSmallButton(label);
   DrawTooltip(tooltip);
   return clicked;
