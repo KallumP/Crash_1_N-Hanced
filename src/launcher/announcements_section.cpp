@@ -1,8 +1,9 @@
 /*
  * the newest announcements the player hasn't dismissed, in the launcher's News
  * tab, listed by c1x's tools in the background when it opens (c1x_tools
- * list-announcements), each a card with a Dismiss button, and the dismissed ones in
- * a Dismissed group under them after its Show is clicked
+ * list-announcements), each a card with a Dismiss button, and the dismissed
+ * ones, each with a Restore button, in a Dismissed group under them after its
+ * Show is clicked
  */
 #include <SDL2/SDL.h>
 #define CIMGUI_DEFINE_ENUMS_AND_STRUCTS
@@ -18,7 +19,6 @@
 #include "ui.h"
 
 #define COMMAND_MAX (PATH_MAX_LEN + 64)
-#define DISMISS "Dismiss"
 
 static background_command announcement_list;
 static announcements listed;
@@ -58,12 +58,21 @@ void StopAnnouncementsSection(void) {
   StopBackgroundCommand(&announcement_list);
 }
 
-static void Dismiss(int index) {
+static void WriteDismissedFile(void) {
   char text[DISMISSED_TEXT_MAX];
 
-  DismissAnnouncement(&dismissed, listed.ids[index]);
   DismissedAnnouncementsText(&dismissed, text, sizeof(text));
   WriteWholeFile(dismissed_path, text);
+}
+
+static void Dismiss(int index) {
+  DismissAnnouncement(&dismissed, listed.ids[index]);
+  WriteDismissedFile();
+}
+
+static void Restore(int index) {
+  RestoreAnnouncement(&dismissed, listed.ids[index]);
+  WriteDismissedFile();
 }
 
 static int IsDismissed(int index) {
@@ -82,10 +91,31 @@ static void MoveToRightEdge(float width) {
   igSetCursorPosX(igGetCursorPosX() + indent);
 }
 
+static int DrawRightEdgeButton(const char *label, const char *tooltip) {
+  int clicked;
+
+  MoveToRightEdge(ButtonWidth(label));
+  clicked = igButton(label, (ImVec2){0, 0});
+  DrawTooltip(tooltip);
+  return clicked;
+}
+
+static void DrawRestoreButton(int index) {
+  if (DrawRightEdgeButton("Restore", "Show this as new again.")) { Restore(index); }
+}
+
 static void DrawDismissButton(int index) {
-  MoveToRightEdge(ButtonWidth(DISMISS));
-  if (igButton(DISMISS, (ImVec2){0, 0})) { Dismiss(index); }
-  DrawTooltip("Don't show this again.");
+  if (DrawRightEdgeButton("Dismiss", "Move this to the dismissed news.")) {
+    Dismiss(index);
+  }
+}
+
+static void DrawDismissOrRestoreButton(int index) {
+  if (IsDismissed(index)) {
+    DrawRestoreButton(index);
+  } else {
+    DrawDismissButton(index);
+  }
 }
 
 static void DrawDay(int index) {
@@ -103,10 +133,10 @@ static void DrawNewBadge(void) {
 
 static void DrawAnnouncement(int index) {
   if (!BeginCard(listed.ids[index])) { return; }
-  igBeginDisabled(IsDismissed(index));
   if (!IsDismissed(index)) { DrawNewBadge(); }
   DrawDay(index);
-  if (!IsDismissed(index)) { DrawDismissButton(index); }
+  DrawDismissOrRestoreButton(index);
+  igBeginDisabled(IsDismissed(index));
   igTextWrapped("%s", listed.messages[index]);
   igEndDisabled();
   EndCard();
