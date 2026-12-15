@@ -90,6 +90,10 @@ int HasOnlineLevelUpdate(int id) {
   return index >= 0 && UpdatableLevelId(&updates, levels.names[index]) == id;
 }
 
+int HasOwnLevelIn(const char *folder) {
+  return HasOwnLevel(&levels, folder);
+}
+
 int CanBuildLevels(const char *repo) {
   return AreToolsBuilt(repo) && !IsLevelBuilding();
 }

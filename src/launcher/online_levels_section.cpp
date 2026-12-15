@@ -70,10 +70,14 @@ static float DownloadButtonWidth(void) {
 
 typedef enum { CAN_DOWNLOAD, IS_DOWNLOADING, HAS_LATEST, HAS_UPDATE } download_state;
 
-static download_state DownloadStateOf(int id) {
+/* a level you uploaded that's still in your own levels counts as having it */
+static download_state DownloadStateOf(int index) {
+  int id;
+
+  id = found.ids[index];
   if (IsDownloadingLevel(id)) { return IS_DOWNLOADING; }
   if (HasOnlineLevelUpdate(id)) { return HAS_UPDATE; }
-  if (HasOnlineLevel(id)) { return HAS_LATEST; }
+  if (HasOnlineLevel(id) || HasOwnLevelIn(found.own_folders[index])) { return HAS_LATEST; }
   return CAN_DOWNLOAD;
 }
 
@@ -105,7 +109,7 @@ static void DrawDownloadButton(const char *repo, int index, int can_download) {
   download_state state;
 
   id = found.ids[index];
-  state = DownloadStateOf(id);
+  state = DownloadStateOf(index);
   igBeginDisabled(!CanClickDownload(state, can_download));
   if (igButton(DownloadButtonLabel(state), (ImVec2){DownloadButtonWidth(), 0})) {
     StartLevelDownload(repo, id, found.names[index]);
