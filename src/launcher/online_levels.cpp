@@ -85,6 +85,7 @@ static void ReadLevelLine(const char *line, online_levels *levels) {
   CopyCutShort(levels->names[at], ONLINE_LEVEL_TEXT_MAX, name, name_length);
   levels->downloads[at] = SDL_atoi(downloads);
   CopyCutShort(levels->updated[at], DAY_TEXT_MAX, updated, LineLength(updated));
+  levels->own_folders[at][0] = 0;
   levels->count++;
 }
 

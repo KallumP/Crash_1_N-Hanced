@@ -7,6 +7,7 @@
  */
 #include <stddef.h>
 #include "days.h"
+#include "pc/boot_level.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -28,6 +29,8 @@ typedef struct {
   char names[ONLINE_LEVELS_MAX][ONLINE_LEVEL_TEXT_MAX];
   int downloads[ONLINE_LEVELS_MAX];
   char updated[ONLINE_LEVELS_MAX][DAY_TEXT_MAX];
+  /* the folder of each level the signed-in player uploaded, or "" */
+  char own_folders[ONLINE_LEVELS_MAX][SETTINGS_BOOT_LEVEL_MAX+1];
 } online_levels;
 
 /* whether c can be in a search: a letter, number, space, - or _. the search goes
