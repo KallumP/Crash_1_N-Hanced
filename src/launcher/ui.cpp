@@ -123,6 +123,15 @@ float ButtonWidth(const char *text) {
   return text_size.x + 2 * igGetStyle()->FramePadding.x;
 }
 
+/* how far right of the cursor something width wide starts, to end at the content's
+   edge; 0 in a window too narrow for it */
+float RightAlignedIndent(float width) {
+  ImVec2 available;
+
+  igGetContentRegionAvail(&available);
+  return SDL_max(0.0f, available.x - width);
+}
+
 /* a tooltip for the last item, greyed out or not, wrapped so a long one stays in the window */
 void DrawTooltip(const char *text) {
   if (!igIsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) { return; }

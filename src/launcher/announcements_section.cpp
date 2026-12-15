@@ -80,14 +80,8 @@ static int IsDismissed(int index) {
 
 /* for a button width wide, on the line just drawn on */
 static void MoveToRightEdge(float width) {
-  ImVec2 available;
-  float indent;
-
   igSameLine(0, -1);
-  igGetContentRegionAvail(&available);
-  /* beside what's on the line in a window too narrow for it */
-  indent = SDL_max(0.0f, available.x - width);
-  igSetCursorPosX(igGetCursorPosX() + indent);
+  igSetCursorPosX(igGetCursorPosX() + RightAlignedIndent(width));
 }
 
 static int DrawRightEdgeButton(const char *label, const char *tooltip) {
