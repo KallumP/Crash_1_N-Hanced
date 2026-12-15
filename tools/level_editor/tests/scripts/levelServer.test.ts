@@ -207,6 +207,7 @@ const ONLINE_LEVEL = {
   id: 7,
   name: "My Level",
   author: "crash",
+  owner: "user-1",
   folder: "my_level",
   version: 3,
   downloads: 42,
@@ -285,6 +286,11 @@ describe("fetching an online level", () => {
   test("is the level", async () => {
     const { fetchUrl } = answering([LEVEL_ROW]);
     expect(await fetchOnlineLevel(7, fetchUrl)).toEqual(ONLINE_LEVEL);
+  });
+
+  test("carries its uploader's id", async () => {
+    const { fetchUrl } = answering([LEVEL_ROW]);
+    expect(await fetchOnlineLevel(7, fetchUrl)).toMatchObject({ owner: "user-1" });
   });
 
   test("says when it isn't online", async () => {
