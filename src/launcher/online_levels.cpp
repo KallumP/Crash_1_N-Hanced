@@ -117,6 +117,10 @@ int DidLevelDownload(const char *output) {
     || SDL_strstr(output, "\n" DOWNLOADED) != 0;
 }
 
+void DownloadedFolder(const char *output, char *folder, size_t size) {
+  folder[0] = 0;
+}
+
 void LevelDownloadFailure(const char *output, const char *name,
   int has_game_files, char *text, size_t size) {
   if (!DidLevelDownload(output)) {

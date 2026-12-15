@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { strToU8, zipSync } from "fflate";
 import {
+  DOWNLOADED_INTO,
   DOWNLOADED_PREFIX,
   downloadLevelCommand,
   type DownloadCalls,
@@ -217,5 +218,13 @@ describe("the line saying a level downloaded", () => {
       "utf8",
     );
     expect(launcherCode).toContain(`#define DOWNLOADED "${DOWNLOADED_PREFIX}"`);
+  });
+
+  test("names its folder after the text the launcher's code looks for", () => {
+    const launcherCode = readFileSync(
+      fileURLToPath(new URL("../../../../src/launcher/online_levels.cpp", import.meta.url)),
+      "utf8",
+    );
+    expect(launcherCode).toContain(`#define DOWNLOADED_INTO "${DOWNLOADED_INTO}"`);
   });
 });

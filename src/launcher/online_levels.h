@@ -61,6 +61,10 @@ extern void FindOnlineLevels(const char *output, online_levels *levels);
    building it, so a download that failed after this only failed to build */
 extern int DidLevelDownload(const char *output);
 
+/* the folder in level_src/ a download's output says its level went into (size
+   long), or "" if it doesn't say, or the folder's too long to fit */
+extern void DownloadedFolder(const char *output, char *folder, size_t size);
+
 /* why the download of the level called name failed, in a line, from its output:
    it didn't download, or it did and didn't build, which it can't without the
    game's files */

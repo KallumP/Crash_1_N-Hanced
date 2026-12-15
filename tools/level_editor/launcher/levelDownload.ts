@@ -17,6 +17,8 @@ export interface DownloadCalls {
 // launcher to tell a level that didn't build from one that didn't download.
 // online_levels.cpp has the same text, and a test checks the two are the same
 export const DOWNLOADED_PREFIX = "downloaded ";
+// what's said before its folder, for the launcher to tell which folder it went into
+export const DOWNLOADED_INTO = " into level_src/";
 
 async function downloadedLevel(
   root: string,

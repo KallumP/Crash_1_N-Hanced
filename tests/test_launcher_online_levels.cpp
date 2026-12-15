@@ -307,3 +307,53 @@ UTEST(launcher_online_levels, a_downloaded_level_that_didnt_build_shows_its_outp
 UTEST(launcher_online_levels, a_download_without_the_games_files_hides_its_output) {
   ASSERT_FALSE(IsDownloadOutputWorthShowing(DOWNLOADED_SWAMP, NO_GAME_FILES));
 }
+
+UTEST(launcher_online_levels, a_download_went_into_the_folder_its_line_ends_with) {
+  char folder[SETTINGS_BOOT_LEVEL_MAX + 1];
+
+  DownloadedFolder("downloaded Tide Ruins into level_src/1_tide_ruins\n", folder, sizeof(folder));
+  ASSERT_STREQ("1_tide_ruins", folder);
+}
+
+UTEST(launcher_online_levels, a_download_line_after_others_says_its_folder) {
+  char folder[SETTINGS_BOOT_LEVEL_MAX + 1];
+
+  DownloadedFolder("(node:1) a warning\ndownloaded One into level_src/one\nbuilding\n", folder,
+    sizeof(folder));
+  ASSERT_STREQ("one", folder);
+}
+
+UTEST(launcher_online_levels, a_downloaded_folder_ends_at_its_line_end) {
+  char folder[SETTINGS_BOOT_LEVEL_MAX + 1];
+
+  DownloadedFolder("downloaded One into level_src/one\r\n", folder, sizeof(folder));
+  ASSERT_STREQ("one", folder);
+}
+
+UTEST(launcher_online_levels, a_name_saying_into_level_src_doesnt_end_the_folder) {
+  char folder[SETTINGS_BOOT_LEVEL_MAX + 1];
+
+  DownloadedFolder("downloaded A into level_src/b into level_src/real\n", folder, sizeof(folder));
+  ASSERT_STREQ("real", folder);
+}
+
+UTEST(launcher_online_levels, output_without_a_download_line_has_no_folder) {
+  char folder[SETTINGS_BOOT_LEVEL_MAX + 1] = "old";
+
+  DownloadedFolder("couldn't download level 7: offline\n", folder, sizeof(folder));
+  ASSERT_STREQ("", folder);
+}
+
+UTEST(launcher_online_levels, a_downloaded_folder_too_long_to_keep_is_no_folder) {
+  char folder[4] = "old";
+
+  DownloadedFolder("downloaded One into level_src/four\n", folder, sizeof(folder));
+  ASSERT_STREQ("", folder);
+}
+
+UTEST(launcher_online_levels, a_downloaded_folder_that_just_fits_is_kept) {
+  char folder[4];
+
+  DownloadedFolder("downloaded One into level_src/abc\n", folder, sizeof(folder));
+  ASSERT_STREQ("abc", folder);
+}
