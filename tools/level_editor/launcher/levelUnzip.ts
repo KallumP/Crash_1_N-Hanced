@@ -46,9 +46,10 @@ function existingFolderProblem(root: string, name: string, levelId: number, isOw
     return null;
   }
   if (isOwn && !note) {
-    return `You have this level already, in level_src/${name}.`;
+    return `You have this level already: it's in the "View local levels" tab.`;
   }
-  return `There's already a level called ${name}: rename its folder in level_src first.`;
+  return `There's already a level called ${name} in the "View local levels" tab. `
+    + "If it's this one, you have it already; if not, rename its folder in level_src first.";
 }
 
 // why the level can't be unzipped into level_src/<name>, or null if it can
