@@ -92,7 +92,7 @@ static void DrawDownloadTooltip(download_state state) {
     DrawTooltip("You have this level, and a newer version is online: download and build it. "
       "Changes you've made to it are lost.");
   } else if (state == HAS_LATEST) {
-    DrawTooltip("You have this level already: it's in View local levels.");
+    DrawTooltip("You have this level already: it's in the \"View local levels\" tab.");
   }
 }
 
