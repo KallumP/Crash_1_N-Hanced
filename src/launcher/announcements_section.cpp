@@ -95,9 +95,15 @@ static void DrawDay(int index) {
   igTextDisabled("%s", day);
 }
 
+static void DrawNewBadge(void) {
+  DrawBadge("New", NOTICE_COLOUR, "You haven't dismissed this yet.");
+  igSameLine(0, -1);
+}
+
 static void DrawAnnouncement(int index) {
   if (!BeginCard(listed.ids[index])) { return; }
   igBeginDisabled(IsDismissed(index));
+  if (!IsDismissed(index)) { DrawNewBadge(); }
   DrawDay(index);
   if (!IsDismissed(index)) { DrawDismissButton(index); }
   igTextWrapped("%s", listed.messages[index]);
