@@ -257,6 +257,8 @@ TEST_CFLAGS = -g -fplan9-extensions -m32 -std=gnu17
 TEST_LDLIBS = -lSDL2 -lsndfile -lm -lstdc++
 ifeq ($(OS),Windows_NT)
 LDLIBS = -lmingw32 -lSDL2main -lSDL2 -lopengl32 -lfluidsynth-3 -lsndfile -lm -lstdc++
+# fluidsynth's calls aren't marked as a dll's, so the tests can link their fake ones (tests/fake_fluidsynth.cpp)
+DEFS += -DFLUIDSYNTH_NOT_A_DLL
 OUT = build/Crash_1_N-Hanced_game.exe
 TEST_OUT = build/tests.exe
 LAUNCHER_OUT = c1x_launcher.exe
