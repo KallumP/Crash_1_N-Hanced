@@ -99,11 +99,19 @@ const char *NewsTabLabel(void) {
   return label;
 }
 
+static void DrawNoNews(void) {
+  if (IsBackgroundCommandRunning(&announcement_list)) {
+    igTextDisabled("Looking for news...");
+  } else {
+    igTextDisabled("No news right now.");
+  }
+}
+
 void DrawAnnouncementsSection(void) {
   int i;
 
   if (CountUndismissedAnnouncements(&listed, &dismissed) == 0) {
-    igTextDisabled("No news right now.");
+    DrawNoNews();
     return;
   }
   for (i = 0; i < listed.count; i++) {
