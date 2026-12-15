@@ -11,6 +11,7 @@ import { downloadLevelCommand } from "../launcher/levelDownload";
 import { downloadReleaseCommand } from "../launcher/releaseDownload";
 import { downloadFile } from "../launcher/download";
 import { countDownload, fetchOnlineLevel } from "./levelServer";
+import { savedUserId } from "./playerSignIn";
 import { listOnlineLevelsCommand } from "../launcher/onlineLevels";
 import { listAnnouncementsCommand } from "../launcher/announcements";
 import { checkLevelUpdatesCommand } from "../launcher/levelUpdates";
@@ -79,7 +80,7 @@ function runDownloadLevel(repo: string, levelId: number): Promise<number> {
     countDownload,
     buildLevel: (name: string) => runBuildLevel(repo, name),
   };
-  return downloadLevelCommand(repoFolders(repo).sourcesDir, levelId, console.log, calls, null);
+  return downloadLevelCommand(repoFolders(repo).sourcesDir, levelId, console.log, calls, savedUserId(repo));
 }
 
 // starts the editor, which runs until the process is stopped; whether it started
@@ -113,7 +114,7 @@ export function toolsHandlers(repo: string): ToolsHandlers {
     buildLevel: (level) => runBuildLevel(repo, level),
     editor: () => runEditor(repo),
     checkUpdate: (version) => checkUpdate(version, console.log),
-    listOnlineLevels: (name) => listOnlineLevelsCommand(name, console.log, null),
+    listOnlineLevels: (name) => listOnlineLevelsCommand(name, console.log, savedUserId(repo)),
     listAnnouncements: () => listAnnouncementsCommand(console.log),
     checkLevelUpdates: () =>
       checkLevelUpdatesCommand(repoFolders(repo).sourcesDir, console.log),
