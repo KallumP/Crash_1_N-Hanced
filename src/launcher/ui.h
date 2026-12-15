@@ -9,8 +9,6 @@ extern "C" {
 
 /* text saying why something can't be done */
 #define PROBLEM_COLOUR ((ImVec4){1.0f, 0.45f, 0.4f, 1.0f})
-/* something new to look at */
-#define NOTICE_COLOUR ((ImVec4){0.62f, 0.40f, 0.10f, 1.0f})
 #define BUTTON_WIDTH 120.0f
 
 extern void LoadLauncherFonts(void);

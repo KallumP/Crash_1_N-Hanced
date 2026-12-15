@@ -125,14 +125,8 @@ static void DrawDay(int index) {
   igTextDisabled("%s", day);
 }
 
-static void DrawNewBadge(void) {
-  DrawBadge("New", NOTICE_COLOUR, "You haven't dismissed this yet.");
-  igSameLine(0, -1);
-}
-
 static void DrawAnnouncement(int index) {
   if (!BeginCard(listed.ids[index])) { return; }
-  if (!IsDismissed(index)) { DrawNewBadge(); }
   DrawDay(index);
   DrawDismissOrRestoreButton(index);
   igBeginDisabled(IsDismissed(index));
