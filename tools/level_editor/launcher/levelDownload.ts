@@ -1,7 +1,8 @@
 // c1x_tools download-level <id>: a level shared online, downloaded into
 // level_src/ and built, for the launcher's Levels tab
+import { join } from "node:path";
 import { unzipLevel } from "./levelUnzip";
-import { foldersOfLevel } from "./levelNote";
+import { foldersOfLevel, removeLevelNote } from "./levelNote";
 import { downloadFile } from "./download";
 import { isProblem, type Answer } from "../scripts/answer";
 import { countDownload, fetchOnlineLevel } from "../scripts/levelServer";
@@ -22,7 +23,7 @@ async function downloadedLevel(
   root: string,
   id: number,
   calls: DownloadCalls,
-): Promise<Answer<{ folder: string; name: string }>> {
+): Promise<Answer<{ folder: string; name: string; owner: string }>> {
   const level = await calls.fetchOnlineLevel(id);
   if (isProblem(level)) {
     return level;
@@ -35,11 +36,12 @@ async function downloadedLevel(
   if (isProblem(unzipped)) {
     return unzipped;
   }
-  return { folder: level.folder, name: level.name };
+  return { folder: level.folder, name: level.name, owner: level.owner };
 }
 
 // returns the exit code, 1 if it didn't build. a download that can't be counted
-// is still a download, and an update isn't counted
+// is still a download, and neither an update nor a level of userId's own is counted.
+// a level userId uploaded is theirs, as it is once uploaded: its note goes
 export async function downloadLevelCommand(
   root: string,
   id: number,
@@ -53,7 +55,10 @@ export async function downloadLevelCommand(
     say(`couldn't download level ${id}: ${downloaded.problem}`);
     return 1;
   }
-  if (!isUpdate) {
+  const isOwn = downloaded.owner === userId;
+  if (isOwn) {
+    removeLevelNote(join(root, downloaded.folder));
+  } else if (!isUpdate) {
     await calls.countDownload(id);
   }
   say(`${DOWNLOADED_PREFIX}${downloaded.name} into level_src/${downloaded.folder}`);
