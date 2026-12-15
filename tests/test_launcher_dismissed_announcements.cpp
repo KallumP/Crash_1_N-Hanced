@@ -225,3 +225,21 @@ UTEST(launcher_dismissed_announcements, doesnt_count_a_dismissed_id_not_listed) 
   ReadDismissedAnnouncements("9\n", &dismissed);
   ASSERT_EQ(2, CountUndismissedAnnouncements(&listed, &dismissed));
 }
+
+UTEST(launcher_dismissed_announcements, counts_the_listed_ones_dismissed) {
+  announcements listed;
+  dismissed_announcements dismissed;
+
+  ListIds(&listed, 3);
+  ReadDismissedAnnouncements("1\n3\n", &dismissed);
+  ASSERT_EQ(2, CountDismissedAnnouncements(&listed, &dismissed));
+}
+
+UTEST(launcher_dismissed_announcements, counts_no_dismissed_one_thats_not_listed) {
+  announcements listed;
+  dismissed_announcements dismissed;
+
+  ListIds(&listed, 2);
+  ReadDismissedAnnouncements("9\n", &dismissed);
+  ASSERT_EQ(0, CountDismissedAnnouncements(&listed, &dismissed));
+}
