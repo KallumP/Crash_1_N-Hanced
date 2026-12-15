@@ -19,8 +19,6 @@
 
 #define COMMAND_MAX (PATH_MAX_LEN + 64)
 #define DISMISS "Dismiss"
-#define SHOW_DISMISSED "Show dismissed"
-#define HIDE_DISMISSED "Hide dismissed"
 
 static background_command announcement_list;
 static announcements listed;
@@ -139,8 +137,8 @@ static void DrawShownAnnouncements(void) {
 }
 
 static const char *ShowDismissedButtonLabel(void) {
-  if (showing_dismissed) { return HIDE_DISMISSED; }
-  return SHOW_DISMISSED;
+  if (showing_dismissed) { return "Hide dismissed"; }
+  return "Show dismissed";
 }
 
 static void DrawShowDismissedButton(void) {
