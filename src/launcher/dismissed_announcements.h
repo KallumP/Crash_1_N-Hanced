@@ -34,6 +34,9 @@ int CountDismissedAnnouncements(const announcements *listed,
 /* when full, the oldest is dropped to make room */
 void DismissAnnouncement(dismissed_announcements *dismissed, int id);
 
+/* no longer dismissed */
+void RestoreAnnouncement(dismissed_announcements *dismissed, int id);
+
 /* oldest first */
 void DismissedAnnouncementsText(const dismissed_announcements *dismissed, char *text,
   size_t size);
