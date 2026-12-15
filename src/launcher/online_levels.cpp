@@ -17,6 +17,9 @@
    built. levelDownload.ts has the same text, and one of its tests checks the two
    are the same */
 #define DOWNLOADED "downloaded "
+/* what the tools say before the folder it went into. levelDownload.ts has the same
+   text, and one of its tests checks the two are the same */
+#define DOWNLOADED_INTO " into level_src/"
 
 int IsSearchCharacter(int c) {
   return IsAsciiAlnum(c) || c == ' ' || c == '-' || c == '_';
@@ -112,13 +115,40 @@ void FindOnlineLevels(const char *output, online_levels *levels) {
   }
 }
 
+/* the line saying the level downloaded, or 0 if there's none */
+static const char *DownloadedLine(const char *output) {
+  const char *line;
+
+  if (SDL_strncmp(output, DOWNLOADED, SDL_strlen(DOWNLOADED)) == 0) { return output; }
+  line = SDL_strstr(output, "\n" DOWNLOADED);
+  return line ? line + 1 : 0;
+}
+
 int DidLevelDownload(const char *output) {
-  return SDL_strncmp(output, DOWNLOADED, SDL_strlen(DOWNLOADED)) == 0
-    || SDL_strstr(output, "\n" DOWNLOADED) != 0;
+  return DownloadedLine(output) != 0;
+}
+
+/* the last, as the level's name before it could say the same */
+static const char *LastIntoLevelSources(const char *line) {
+  const char *at, *last;
+  size_t length;
+
+  length = LineLength(line);
+  last = 0;
+  for (at = line; (at = SDL_strstr(at, DOWNLOADED_INTO)) && at < line + length; at++) { last = at; }
+  return last;
 }
 
 void DownloadedFolder(const char *output, char *folder, size_t size) {
+  const char *line, *into;
+
   folder[0] = 0;
+  line = DownloadedLine(output);
+  if (!line) { return; }
+  into = LastIntoLevelSources(line);
+  if (!into) { return; }
+  into += SDL_strlen(DOWNLOADED_INTO);
+  CopyWhole(folder, size, into, LineLength(into));
 }
 
 void LevelDownloadFailure(const char *output, const char *name,

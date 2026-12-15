@@ -60,7 +60,7 @@ export async function downloadLevelCommand(
   if (!downloaded.isOwn && !isUpdate) {
     await calls.countDownload(id);
   }
-  say(`${DOWNLOADED_PREFIX}${downloaded.name} into level_src/${downloaded.folder}`);
+  say(`${DOWNLOADED_PREFIX}${downloaded.name}${DOWNLOADED_INTO}${downloaded.folder}`);
   if (!calls.buildLevel(downloaded.folder)) {
     return 1;
   }
