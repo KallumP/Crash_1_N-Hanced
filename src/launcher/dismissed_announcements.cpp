@@ -42,6 +42,11 @@ int CountUndismissedAnnouncements(const announcements *listed,
   return count;
 }
 
+int CountDismissedAnnouncements(const announcements *listed,
+  const dismissed_announcements *dismissed) {
+  return listed->count - CountUndismissedAnnouncements(listed, dismissed);
+}
+
 static void DropOldest(dismissed_announcements *dismissed) {
   SDL_memmove(dismissed->ids, dismissed->ids + 1, (dismissed->count - 1) * sizeof(int));
   dismissed->count--;

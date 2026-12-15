@@ -28,6 +28,9 @@ int IsAnnouncementDismissed(const dismissed_announcements *dismissed, int id);
 int CountUndismissedAnnouncements(const announcements *listed,
   const dismissed_announcements *dismissed);
 
+int CountDismissedAnnouncements(const announcements *listed,
+  const dismissed_announcements *dismissed);
+
 /* when full, the oldest is dropped to make room */
 void DismissAnnouncement(dismissed_announcements *dismissed, int id);
 

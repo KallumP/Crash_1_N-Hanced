@@ -2,6 +2,10 @@
 
 ## 2026-12-15
 
+### Added
+
+- a button in the launcher's News tab shows the news you've dismissed
+
 ### Changed
 
 - the launcher's news is in a News tab of its own, which is amber while there's news you haven't dismissed
