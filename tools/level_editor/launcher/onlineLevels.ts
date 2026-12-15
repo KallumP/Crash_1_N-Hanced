@@ -2,7 +2,7 @@
 // those with name in theirs, one line each for the launcher's Levels tab to read
 
 import { isProblem, type Answer } from "../scripts/answer";
-import { listOnlineLevels, type OnlineLevel } from "../scripts/levelServer";
+import { isOwnedBy, listOnlineLevels, type OnlineLevel } from "../scripts/levelServer";
 import { oneLine } from "./toolLine";
 
 // what's said before each level's line, which the launcher looks for.
@@ -11,12 +11,10 @@ export const ONLINE_LEVEL_PREFIX = "online level: ";
 
 // the prefix, then the level's id, author, name, downloads and the day it was
 // last updated, then its folder if userId uploaded it, with tabs between
-export function onlineLevelLine(
-  { id, author, name, owner, folder, downloads, updated }: OnlineLevel,
-  userId: string | null,
-): string {
+export function onlineLevelLine(level: OnlineLevel, userId: string | null): string {
+  const { id, author, name, folder, downloads, updated } = level;
   const fields = [id, oneLine(author), oneLine(name), downloads, updated];
-  if (owner === userId) {
+  if (isOwnedBy(level, userId)) {
     fields.push(folder);
   }
   return `${ONLINE_LEVEL_PREFIX}${fields.join("\t")}`;
@@ -34,8 +32,8 @@ function noLevelsLine(name: string): string {
 // tell. list is a test's stand-in
 export async function listOnlineLevelsCommand(
   name: string,
-  say: (line: string) => void,
   userId: string | null,
+  say: (line: string) => void,
   list: (name: string) => Promise<Answer<OnlineLevel[]>> = listOnlineLevels,
 ): Promise<number> {
   const levels = await list(name);

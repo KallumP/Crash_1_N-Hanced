@@ -29,7 +29,7 @@ async function listed(levels: OnlineLevel[] | { problem: string }, name = "", us
     askedFor.push(asked);
     return levels;
   };
-  const exitCode = await listOnlineLevelsCommand(name, (line) => said.push(line), userId, list);
+  const exitCode = await listOnlineLevelsCommand(name, userId, (line) => said.push(line), list);
   return { exitCode, said, askedFor };
 }
 

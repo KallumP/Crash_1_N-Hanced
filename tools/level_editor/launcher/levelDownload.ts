@@ -4,7 +4,7 @@ import { unzipLevel } from "./levelUnzip";
 import { foldersOfLevel } from "./levelNote";
 import { downloadFile } from "./download";
 import { isProblem, type Answer } from "../scripts/answer";
-import { countDownload, fetchOnlineLevel } from "../scripts/levelServer";
+import { countDownload, fetchOnlineLevel, isOwnedBy } from "../scripts/levelServer";
 
 export interface DownloadCalls {
   fetchOnlineLevel: typeof fetchOnlineLevel;
@@ -34,7 +34,7 @@ async function downloadedLevel(
   if (isProblem(zip)) {
     return zip;
   }
-  const isOwn = level.owner === userId;
+  const isOwn = isOwnedBy(level, userId);
   const unzipped = unzipLevel(root, level.folder, zip, { levelId: id, version: level.version }, { isOwn });
   if (isProblem(unzipped)) {
     return unzipped;
@@ -47,9 +47,9 @@ async function downloadedLevel(
 export async function downloadLevelCommand(
   root: string,
   id: number,
+  userId: string | null,
   say: (line: string) => void,
   calls: DownloadCalls,
-  userId: string | null,
 ): Promise<number> {
   const isUpdate = foldersOfLevel(root, id).length > 0;
   const downloaded = await downloadedLevel(root, id, calls, userId);

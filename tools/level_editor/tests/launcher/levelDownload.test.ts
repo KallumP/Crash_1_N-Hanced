@@ -72,9 +72,9 @@ async function download(calls: DownloadCalls, userId: string | null = null) {
   const exitCode = await downloadLevelCommand(
     root,
     7,
+    userId,
     (line) => said.push(line),
     calls,
-    userId,
   );
   return { exitCode, said };
 }

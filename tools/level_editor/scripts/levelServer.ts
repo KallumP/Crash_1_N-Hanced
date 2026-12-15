@@ -140,6 +140,8 @@ export interface OnlineLevel {
   zipUrl: string;   // its newest version's zip
 }
 
+export const isOwnedBy = (level: OnlineLevel, userId: string | null) => level.owner === userId;
+
 type OnlineLevelRow = Omit<OnlineLevel, "zipUrl" | "updated"> & { updated_at: string };
 
 // online_levels.h has the same numbers: TOP_LEVELS, and ONLINE_LEVELS_MAX for
