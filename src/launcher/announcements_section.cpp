@@ -134,15 +134,15 @@ static void DrawShownAnnouncements(void) {
   }
 }
 
-static const char *DismissedButtonLabel(void) {
+static const char *ShowDismissedButtonLabel(void) {
   if (showing_dismissed) { return HIDE_DISMISSED; }
   return SHOW_DISMISSED;
 }
 
-static void DrawDismissedButton(void) {
+static void DrawShowDismissedButton(void) {
   if (CountDismissedAnnouncements(&listed, &dismissed) == 0) { return; }
   igSpacing();
-  if (igSmallButton(DismissedButtonLabel())) { showing_dismissed = !showing_dismissed; }
+  if (igSmallButton(ShowDismissedButtonLabel())) { showing_dismissed = !showing_dismissed; }
 }
 
 void DrawAnnouncementsSection(void) {
@@ -151,5 +151,5 @@ void DrawAnnouncementsSection(void) {
   } else {
     DrawNoNews();
   }
-  DrawDismissedButton();
+  DrawShowDismissedButton();
 }
