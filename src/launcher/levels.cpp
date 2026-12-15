@@ -156,8 +156,8 @@ static int CompareLevels(const void *a, const void *b) {
   const custom_level *first, *second;
   int by_title;
 
-  first = a;
-  second = b;
+  first = static_cast<const custom_level *>(a);
+  second = static_cast<const custom_level *>(b);
   if (first->kind != second->kind) { return (int)first->kind - (int)second->kind; }
   if (first->rank != second->rank) { return first->rank - second->rank; }
   by_title = SDL_strcasecmp(first->title, second->title);
