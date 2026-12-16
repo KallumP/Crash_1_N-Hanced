@@ -263,39 +263,97 @@ function isInSpan(part: Vec3[], span: Span, route: Route): boolean {
 // tile units. a mesh's tile regions become texinfos in its header (8 bytes each,
 // like a vertex), so they count towards fitting it in a page
 export function worldMeshes(mesh: Mesh, options: WorldMeshOptions): WorldMesh[] {
-  const { piece, ground, side, textured = new Set(), span, route = ROUTE_BEHIND, worldsMax = WORLDS_MAX } = options;
-  const tile = options.tile || piece;
-  const slicing: Slicing = [[2, piece], [0, tile], [1, tile]];
+  const { span, worldsMax = WORLDS_MAX } = options;
   const filler = new WorldMeshFiller(options.regionsMax);
   for (const triangle of mesh.triangles) {
     const facing = normal(mesh, triangle);
     if (!facing || isSpawn(triangle) || isCollisionOnly(triangle)) {
       continue;
     }
-    const pageTexture = facesUp(facing) ? ground : side;
-    const isTextured = triangle.material !== null && textured.has(triangle.material);
-    const corners = triangle.corners.map((index) => mesh.vertices[index]);
-    const colourAt = faceColouring(corners, triangleColours(mesh, triangle), shade(facing));
-    for (const part of slices(corners, faceSlicing(slicing, isTextured && keepsItsUvs(triangle), corners)).map((points) => points.map(snapToVertexGrid))) {
-      if (span && !isInSpan(part, span, route)) {
-        continue;
-      }
-      for (let k = 1; k < part.length - 1; k++) {
-        const fan = [part[0], part[k], part[k + 1]];
-        if (isDegenerate(fan[0], fan[1], fan[2])) {
-          continue;
-        }
-        const texture = isTextured ? { material: triangle.material!, ...tileRegionOf(fan, corners, triangle, facing, tile) } : pageTexture;
-        const inZone = span ? fan.map((at) => inSpan(at, span, route)) : fan;
-        const vertices = inZone.map((at, corner) => ({ at, colour: colourAt(fan[corner]) }));
-        filler.add(vertices, texture, isUnseenByGameCamera(facing));
-      }
-    }
+    addFace(filler, drawnFace(mesh, triangle, facing, options), options);
   }
   const meshes = filler.finish();
   if (meshes.length > worldsMax) {
-    const where = span ? " in a zone" : "";
+    let where = "";
+    if (span) {
+      where = " in a zone";
+    }
     throw new Error(`the map needs ${meshes.length} world meshes${where}, more than ${worldsMax}; use fewer faces`);
   }
   return meshes;
+}
+
+// a face of the map as it's drawn: where it's sliced, and how each piece (fan)
+// of it is textured and coloured
+interface DrawnFace {
+  corners: Vec3[];
+  facing: Vec3;
+  slicing: Slicing;
+  textureOf: (fan: Vec3[]) => PolygonTexture;
+  colourAt: (at: Vec3) => Rgb;
+}
+
+function drawnFace(
+  mesh: Mesh,
+  triangle: Triangle,
+  facing: Vec3,
+  options: WorldMeshOptions,
+): DrawnFace {
+  const { piece, ground, side, textured = new Set() } = options;
+  const tile = options.tile || piece;
+  const corners = triangle.corners.map((index) => mesh.vertices[index]);
+  let pageTexture = side;
+  if (facesUp(facing)) {
+    pageTexture = ground;
+  }
+  const isTextured = triangle.material !== null && textured.has(triangle.material);
+  const textureOf = (fan: Vec3[]): PolygonTexture => {
+    if (!isTextured) {
+      return pageTexture;
+    }
+    const region = tileRegionOf(fan, corners, triangle, facing, tile);
+    return { material: triangle.material!, ...region };
+  };
+  const slicing: Slicing = [[2, piece], [0, tile], [1, tile]];
+  return {
+    corners,
+    facing,
+    slicing: faceSlicing(slicing, isTextured && keepsItsUvs(triangle), corners),
+    textureOf,
+    colourAt: faceColouring(corners, triangleColours(mesh, triangle), shade(facing)),
+  };
+}
+
+// the face's sliced parts in the span, each fanned into triangles
+function addFace(filler: WorldMeshFiller, face: DrawnFace, options: WorldMeshOptions): void {
+  const { span, route = ROUTE_BEHIND } = options;
+  const snapped = (points: Vec3[]) => points.map(snapToVertexGrid);
+  const parts = slices(face.corners, face.slicing).map(snapped);
+  const inZone = (at: Vec3) => {
+    if (!span) {
+      return at;
+    }
+    return inSpan(at, span, route);
+  };
+  for (const part of parts) {
+    if (span && !isInSpan(part, span, route)) {
+      continue;
+    }
+    for (let k = 1; k < part.length - 1; k++) {
+      addFan(filler, face, [part[0], part[k], part[k + 1]], inZone);
+    }
+  }
+}
+
+function addFan(
+  filler: WorldMeshFiller,
+  face: DrawnFace,
+  fan: Vec3[],
+  inZone: (at: Vec3) => Vec3,
+): void {
+  if (isDegenerate(fan[0], fan[1], fan[2])) {
+    return;
+  }
+  const vertices = fan.map((at) => ({ at: inZone(at), colour: face.colourAt(at) }));
+  filler.add(vertices, face.textureOf(fan), isUnseenByGameCamera(face.facing));
 }
