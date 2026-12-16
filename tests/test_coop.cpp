@@ -272,13 +272,15 @@ UTEST(coop, a_player_is_in_play_while_their_slot_is_in_use) {
   ASSERT_TRUE(CoopPlayerInPlay(COOP_PLAYER_TWO));
 }
 
-UTEST(coop, each_player_has_a_tween_slot_past_the_objects_and_before_the_camera) {
+UTEST(coop, each_player_has_a_tween_slot_past_the_objects) {
   int idx;
 
-  for (idx=0;idx<GOOL_PLAYER_COUNT;idx++) {
+  for (idx=0;idx<GOOL_PLAYER_COUNT;idx++)
     ASSERT_EQ(GOOL_OBJECT_COUNT + idx, CoopPlayerTweenSlot(idx));
-    ASSERT_LT(CoopPlayerTweenSlot(idx), TWEEN_CAMERA_SLOT);
-  }
+}
+
+UTEST(coop, the_last_players_tween_slot_is_before_the_cameras) {
+  ASSERT_LT(CoopPlayerTweenSlot(GOOL_PLAYER_COUNT-1), TWEEN_CAMERA_SLOT);
 }
 
 UTEST(coop, every_player_takes_the_zone_player_colours) {

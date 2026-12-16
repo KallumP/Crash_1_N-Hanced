@@ -48,8 +48,14 @@ UTEST(launcher_settings, set_changes_a_settings_line_and_keeps_the_rest) {
 UTEST(launcher_settings, set_adds_a_line_for_a_setting_not_in_the_file) {
   ASSERT_TRUE(SetLineGives("# settings\nreplay_speed = 1\n", "boot_level", "tide_ruins",
     "# settings\nreplay_speed = 1\nboot_level = tide_ruins\n"));
+}
+
+UTEST(launcher_settings, set_ends_an_unfinished_last_line_before_adding_one) {
   ASSERT_TRUE(SetLineGives("replay_speed = 1", "boot_level", "tide_ruins",
     "replay_speed = 1\nboot_level = tide_ruins\n"));
+}
+
+UTEST(launcher_settings, set_adds_a_line_to_an_empty_file) {
   ASSERT_TRUE(SetLineGives("", "boot_level", "tide_ruins", "boot_level = tide_ruins\n"));
 }
 
@@ -202,6 +208,9 @@ static int CommentOutGives(const char *text, const char *name, const char *expec
 UTEST(launcher_settings, comment_out_comments_out_a_settings_line) {
   ASSERT_TRUE(CommentOutGives("replay_speed = 1\nboot_level = tide_ruins\n", "boot_level",
     "replay_speed = 1\n# boot_level = tide_ruins\n"));
+}
+
+UTEST(launcher_settings, comment_out_keeps_windows_line_ends) {
   ASSERT_TRUE(CommentOutGives("boot_level = tide_ruins\r\nreplay_speed = 1\r\n", "boot_level",
     "# boot_level = tide_ruins\r\nreplay_speed = 1\r\n"));
 }
