@@ -42,7 +42,8 @@ typedef struct {
   uint32_t replay_speed;          /* times normal speed, 0 = as fast as possible */
   uint32_t frame_rate;            /* frames drawn a second; the game itself runs at the ps1's 29.97 */
   int fullscreen;                 /* fill the screen instead of a window */
-  int memory_card;                /* the game's save and load screens save to files in memory_card/ */
+  int widescreen;                 /* levels fill the window's whole width, not a 4:3 picture */
+  int memory_card;             /* the game's save and load screens save to files in memory_card/ */
   int mute;                       /* the game plays no sound */
   int two_players;                /* a second crash plays beside the first, on pad 2 */
   int friendly_fire;              /* in co-op, an enemy one player spins can hurt the other */
