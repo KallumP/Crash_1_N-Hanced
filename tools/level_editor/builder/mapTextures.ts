@@ -8,7 +8,16 @@ import { tileFromImage } from "./tiles";
 import { texinfoBytes, texturePage, TILES_PER_PAGE, type Place } from "./tpage";
 import type { Vec3 } from "./vectors";
 import { readWorldHeader, WGEO_PAGES, type BuiltPolygon } from "./worldGeometry";
-import { isTileRegion, WGEO_ITEMS_MAX, WGEO_MAX, type TileRegion, type WorldMesh, type WorldVertex } from "./worldMeshes";
+import {
+  isTileRegion,
+  WGEO_ITEMS_MAX,
+  WGEO_MAX,
+  type PageTexture,
+  type PolygonTexture,
+  type TileRegion,
+  type WorldMesh,
+  type WorldVertex,
+} from "./worldMeshes";
 
 export const TEXINFO_WORDS_MAX = 4096; // polygons' texinfo indices (in words) are 12 bits
 
@@ -59,9 +68,9 @@ function textureWorld(world: WorldMesh, placeOf: Map<string, TilePlace>, firstTe
   const texinfoIndex = new Map<string, number>();
   const texinfos: Buffer[] = [];
   const nextTexinfo = () => firstTexinfoWord + 2 * texinfos.length; // 2 words each
-  const polygons = world.polygons.map(({ corners, texture }): BuiltPolygon => {
+  const pageTextureOf = (texture: PolygonTexture): PageTexture => {
     if (!isTileRegion(texture)) {
-      return { corners, texinfo: texture.texinfo, page: texture.page, twoSided: false };
+      return texture;
     }
     const { slot, place } = placeOf.get(texture.material)!;
     const key = regionKey(texture);
@@ -69,7 +78,11 @@ function textureWorld(world: WorldMesh, placeOf: Map<string, TilePlace>, firstTe
       texinfoIndex.set(key, nextTexinfo());
       texinfos.push(texinfoBytes(place, texture.layout, texture));
     }
-    return { corners, texinfo: texinfoIndex.get(key)!, page: slot, twoSided: false };
+    return { texinfo: texinfoIndex.get(key)!, page: slot };
+  };
+  const polygons = world.polygons.map(({ corners, texture, unseenByGameCamera }): BuiltPolygon => {
+    const { texinfo, page } = pageTextureOf(texture);
+    return { corners, texinfo, page, twoSided: false, unseenByGameCamera };
   });
   if (nextTexinfo() > TEXINFO_WORDS_MAX) {
     const regionsMax = Math.floor((TEXINFO_WORDS_MAX - firstTexinfoWord) / 2);

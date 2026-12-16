@@ -15,6 +15,7 @@ export interface BuiltPolygon {
   texinfo: number;
   page: number;
   twoSided: boolean; // wgeo's two_sided bit
+  unseenByGameCamera?: boolean; // in no sort list (slst.ts): drawn only in first person
 }
 
 export interface WorldHeader {

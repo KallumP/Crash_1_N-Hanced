@@ -2,7 +2,7 @@
 // the pieces behind the camera a little at a time (see slst.ts), and along x
 // and y so textures, which cover a whole polygon, are about the same size
 // everywhere; split into meshes of at most WGEO_MAX vertices and polygons
-import { facesUp, isCollisionOnly, isSpawn, normal } from "./faces";
+import { facesUp, isCollisionOnly, isSpawn, isUnseenByGameCamera, normal } from "./faces";
 import { inSpan, ROUTE_BEHIND, type Route, type Span } from "./fit";
 import type { Colour, Mesh, Triangle, Uv } from "./obj";
 import { floorDivide, roundHalfToEven } from "./pyMath";
@@ -40,6 +40,7 @@ export interface WorldVertex {
 export interface WorldPolygon {
   corners: [number, number, number]; // indices into its mesh's vertices
   texture: PolygonTexture;
+  unseenByGameCamera?: boolean; // isUnseenByGameCamera: drawn only in first person
 }
 
 export interface WorldMesh {
@@ -167,7 +168,7 @@ class WorldMeshFiller {
     return this.vertexIndex.get(key)!;
   }
 
-  add(corners: WorldVertex[], texture: PolygonTexture): void {
+  add(corners: WorldVertex[], texture: PolygonTexture, unseenByGameCamera: boolean): void {
     const newVertices = new Set(corners.map(vertexKey).filter((key) => !this.vertexIndex.has(key))).size;
     const region = isTileRegion(texture) ? regionKey(texture) : null;
     const newRegions = region !== null && !this.regions.has(region) ? 1 : 0;
@@ -178,7 +179,7 @@ class WorldMeshFiller {
       this.regions.add(region);
     }
     const indices = corners.map((corner) => this.indexOf(corner)) as [number, number, number];
-    this.current.polygons.push({ corners: indices, texture });
+    this.current.polygons.push({ corners: indices, texture, unseenByGameCamera });
   }
 
   finish(): WorldMesh[] {
@@ -286,7 +287,8 @@ export function worldMeshes(mesh: Mesh, options: WorldMeshOptions): WorldMesh[] 
         }
         const texture = isTextured ? { material: triangle.material!, ...tileRegionOf(fan, corners, triangle, facing, tile) } : pageTexture;
         const inZone = span ? fan.map((at) => inSpan(at, span, route)) : fan;
-        filler.add(inZone.map((at, corner) => ({ at, colour: colourAt(fan[corner]) })), texture);
+        const vertices = inZone.map((at, corner) => ({ at, colour: colourAt(fan[corner]) }));
+        filler.add(vertices, texture, isUnseenByGameCamera(facing));
       }
     }
   }
