@@ -68,6 +68,16 @@ ang FirstPersonViewRot(const first_person_look *look) {
   return rot;
 }
 
+/* a replay's look is its recording's */
+int FirstPersonPlayerTurnsLook(int applies, int game_paused, int replay_playing) {
+  return applies && !game_paused && !replay_playing;
+}
+
+/* either way the player may now face away from where the look was */
+int FirstPersonLookStartsAgain(int applied_before, int player_was_placed) {
+  return !applied_before || player_was_placed;
+}
+
 /* a look never reaches straight up or down, so its pitch's cos is never 0 */
 static int32_t HorizonRowsBelowMiddle(int32_t pitch, uint32_t screen_proj) {
   int64_t rise, run;
