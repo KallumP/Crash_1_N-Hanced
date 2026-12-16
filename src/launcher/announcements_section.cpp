@@ -93,7 +93,9 @@ static int DrawRightEdgeButton(const char *label, const char *tooltip) {
 }
 
 static void DrawRestoreButton(int index) {
-  if (DrawRightEdgeButton("Restore", "Show this as new again.")) { Restore(index); }
+  if (DrawRightEdgeButton("Restore", "Put this back with the rest of the news.")) {
+    Restore(index);
+  }
 }
 
 static void DrawDismissButton(int index) {
