@@ -79,6 +79,16 @@ int FirstPersonHorizonRow(int32_t pitch, uint32_t screen_proj, int rows) {
   return limit(rows / 2 + RowsFromLevelToHorizon(pitch, screen_proj), 0, rows);
 }
 
+int FirstPersonSkySplitRow(
+  int through_eye,
+  int levels_own_row,
+  int32_t pitch,
+  uint32_t screen_proj,
+  int rows) {
+  if (!through_eye) { return levels_own_row; }
+  return FirstPersonHorizonRow(pitch, screen_proj, rows);
+}
+
 /* the whole angle units in moved pixels and what was carried; the rest is carried on */
 static int32_t MouseTurn(int32_t moved, uint32_t sensitivity, int32_t *carried) {
   int32_t total;

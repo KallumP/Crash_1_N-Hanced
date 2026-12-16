@@ -124,6 +124,12 @@ extern int FirstPersonGlows(int through_eye, const first_person_sprite *sprite);
 #define FIRST_PERSON_ROW_SCALE_NUM 5
 #define FIRST_PERSON_ROW_SCALE_DEN 8
 extern int FirstPersonHorizonRow(int32_t pitch, uint32_t screen_proj, int rows);
+extern int FirstPersonSkySplitRow(
+  int through_eye,
+  int levels_own_row,
+  int32_t pitch,
+  uint32_t screen_proj,
+  int rows);
 
 /* nothing nearer the eye than where the depth buffer starts is drawn: a sixth of a box */
 #define FIRST_PERSON_NEAR GL_DEPTH_NEAR
@@ -140,7 +146,7 @@ extern void FirstPersonGameGiveCameraBack(void);
 extern const cam_state *FirstPersonGameOwnCamera(void);
 extern int FirstPersonGameApplies(void);
 extern int FirstPersonGameSeesThroughEye(void);
-extern int FirstPersonGameSkySplitRow(int level_row, int rows);
+extern int FirstPersonGameSkySplitRow(int levels_own_row, int rows);
 extern int FirstPersonGameHidesPlayer(gool_object *obj);
 extern int FirstPersonGameDrawsOnlyMount(gool_object *obj);
 extern void FirstPersonGameDrawBackOf(svtx_frame *frame, void *ot, gool_object *obj);

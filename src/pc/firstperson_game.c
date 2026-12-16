@@ -174,10 +174,13 @@ int FirstPersonGameSeesThroughEye(void) {
   return eye_is_camera;
 }
 
-/* of the picture's rows, where the sky's two colours meet for the camera as it is now */
-int FirstPersonGameSkySplitRow(int level_row, int rows) {
-  if (!eye_is_camera) { return level_row; }
-  return FirstPersonHorizonRow(cam.rot.y, GfxGetScreenProj(), rows);
+int FirstPersonGameSkySplitRow(int levels_own_row, int rows) {
+  return FirstPersonSkySplitRow(
+    eye_is_camera,
+    levels_own_row,
+    cam.rot.y,
+    GfxGetScreenProj(),
+    rows);
 }
 
 /* on the hog levels */
