@@ -103,7 +103,7 @@ extern int FirstPersonShowsSnout(int setting_on, int model_is_crash);
 extern int FirstPersonPolyIsOfSnout(const svtx_frame *standing, const tgeo_polygon *poly);
 #define FIRST_PERSON_MODEL_UNIT   1200   /* one of his model's units, in the level's */
 #define FIRST_PERSON_MODEL_SCALE  0x1000 /* an object's scale at its model's own size */
-/* from behind and above his snout looks short, so his model is drawn longer front to back */
+/* from behind and above his snout looks short, so it's drawn longer, front to back */
 #define FIRST_PERSON_SNOUT_STRETCH_PERCENT 150
 extern tween_pose FirstPersonSnoutModelPose(const vec *eye, const ang *view_rotation);
 /*
@@ -115,7 +115,7 @@ extern tween_pose FirstPersonSnoutModelPose(const vec *eye, const ang *view_rota
 #define FIRST_PERSON_DIP_PERCENT  15
 /* so his nose stays in view */
 #define FIRST_PERSON_DIP_MAX      (10 * FIRST_PERSON_MODEL_UNIT)
-/* how far down, in the level's units, for the shown one of an animation of his own model's frames */
+/* how far down, in the level's units, for the shown frame of an animation of his own model */
 extern int32_t FirstPersonSnoutDip(svtx_frame *const *frames, int frame_count, int shown);
 
 /*
