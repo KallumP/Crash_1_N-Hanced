@@ -174,6 +174,15 @@ int FirstPersonGameSeesThroughEye(void) {
   return eye_is_camera;
 }
 
+int FirstPersonGameSkySplitRow(int levels_own_row, int rows) {
+  return FirstPersonSkySplitRow(
+    eye_is_camera,
+    levels_own_row,
+    cam.rot.y,
+    GfxGetScreenProj(),
+    rows);
+}
+
 /* on the hog levels */
 static int PlayersModelHasHog(void) {
   return !StandInLevelShowsModels(ns.ldat->lid);

@@ -118,6 +118,7 @@ static inline int GoolIsOnScreenPlane(uint32_t status_b) {
 #define GOOL_FLAG_SPIN_DEATH        0x10000
 #define GOOL_FLAG_DISPLAY_IMAGES    0x20000
 #define GOOL_FLAG_SPIN_ACCEL        0x40000
+#define GOOL_FLAG_DISPLAY_NO_BGC    0x80000
 #define GOOL_FLAG_DISPLAY_UNK       0x200000
 
 #define GOOL_FLAG_DISPANIM_ALL      0x3C00F

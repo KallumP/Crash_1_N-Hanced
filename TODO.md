@@ -45,8 +45,9 @@
 - one player reaching an end pad ends the level even while the other is dying (now the death wins and both go back to the checkpoint)
 
 # Generic
-- the skybox is fixed to the camera, so in first person it looks terrible when you can see the sky divide
 - third person mode
+- widescreen
+- a lot of polygons aare missing in first person, in custom levels
 - react web page on firebase for downloads and version history, should mention the combined view count of the official videos
 - after 1.9 is released: name the release zip crash_1_n-hanced_vx.x_windows.zip and the launcher Crash_1_N-Hanced.exe (1.9 can update to both names; earlier versions can't)
 - option to make crash ride an na miata instead of a hog
