@@ -5,6 +5,7 @@
 ### Added
 
 - first person shows Crash's snout, with a Show snout switch in the launcher's settings
+- a Widescreen setting: levels fill the whole width of the screen
 
 ### Fixed
 
