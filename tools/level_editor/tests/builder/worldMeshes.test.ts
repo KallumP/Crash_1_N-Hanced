@@ -46,6 +46,8 @@ const WALL = quadMesh([[0, 0, 512], [1024, 0, 512], [1024, 768, 512], [0, 768, 5
 const EAST_WALL = quadMesh([[512, 0, 0], [512, 256, 0], [512, 256, 256], [512, 0, 256]]);
 const AWAY_WALL = quadMesh([[0, 256, 256], [256, 256, 256], [256, 0, 256], [0, 0, 256]]); // anticlockwise seen from -z
 
+const CEILING = quadMesh([[0, 1024, 0], [256, 1024, 0], [256, 1024, 256], [0, 1024, 256]]); // facing down
+
 // 250 rows of 10 floors, stepping up and down, 5000 triangles in all
 function manyFloors(): Mesh {
   const rows = Array.from({ length: 250 }, (_, k) => {
@@ -122,9 +124,10 @@ describe("world meshes", () => {
     }
   });
 
-  test("down facing polygons aren't drawn", () => {
-    // a ceiling would hide the level from the camera above it
-    expect(worldsOf(quadMesh([[0, 1024, 0], [256, 1024, 0], [256, 1024, 256], [0, 1024, 256]]))).toEqual([]);
+  test("a ceiling is kept", () => {
+    // the camera above never sees its face, but a player looking up in first person does
+    const [world] = worldsOf(CEILING);
+    expect(totalArea(world)).toBeCloseTo(256 * 256);
   });
 
   test("a wall facing away from the camera is kept", () => {
