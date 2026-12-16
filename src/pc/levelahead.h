@@ -49,6 +49,17 @@ static inline void LevelAheadAddNew(
   }
 }
 
+/*
+ * whether a world of a zone near the eye's is drawn. an original level's is
+ * only if it and its textures are in memory, as looking them up would load
+ * them from the disc. a custom level's worlds are always drawn: the zone
+ * behind the eye's has worlds no zone the game's own camera was in lists, so
+ * they were never looked up
+ */
+static inline int LevelAheadWorldIsDrawn(int custom_level, int in_memory) {
+  return custom_level || in_memory;
+}
+
 #define LEVEL_AHEAD_NEIGHBORS_MAX 8
 
 /* fills names with a zone's neighbours, itself among them; returns how many */
