@@ -164,7 +164,7 @@ static void CoreDrawTweened(int32_t alpha) {
   cam = game_cam;
   screen_shake = game_shake;
   GfxUpdateMatrices(); /* back to the game frame's */
-  screen_shake = game_shake;
+  screen_shake = game_shake; /* again: working out the matrices moves the shake on */
   paused = game_paused;
 }
 
