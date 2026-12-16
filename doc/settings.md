@@ -11,7 +11,7 @@ The custom level that **CUSTOM LEVEL** on the title screen starts (under **LOAD 
 | Setting | Starts | What it does |
 |---|---|---|
 | **Fullscreen** | off | Fill the screen instead of a window. The picture keeps its 4:3 shape, with black bars at the sides on a widescreen, unless **Widescreen** is on. <kbd>Alt</kbd>+<kbd>Enter</kbd> or <kbd>F11</kbd> switches between the two while playing, without changing the setting. |
-| **Widescreen** | off | Levels fill the whole width of the screen, showing more of the level at each side, and the window is 16:9. The title screen, the map and the screens between levels keep their 4:3 shape, and the lives, fruit and box counters stay where they are in it. |
+| **Widescreen** | on | Levels fill the whole width of the screen, showing more of the level at each side, and the window is 16:9. The title screen, the map and the screens between levels keep their 4:3 shape, and the lives, fruit and box counters stay where they are in it. |
 | **FPS display** | on | Show how many frames are drawn a second in the top right corner (see **Frame rate**). |
 | **Mute** | off | Start the game with no sound. |
 | **Frame rate** | 60 | How many frames a second to draw, from 30 to 240. The game itself still runs at the PS1's speed, so it plays the same; the frames in between show the camera and everything moving smoothly. 30 draws only the game's own frames. The counter can read a little off the setting: 144 shows about 150. |

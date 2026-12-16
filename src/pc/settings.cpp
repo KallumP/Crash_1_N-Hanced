@@ -54,7 +54,7 @@ void SettingsReset(pc_settings *s) {
   s->replay_speed = 1;
   s->frame_rate = 60;
   s->fullscreen = 0;
-  s->widescreen = 0;
+  s->widescreen = 1;
   s->memory_card = 0;
   s->mute = 0;
   s->two_players = 0;
