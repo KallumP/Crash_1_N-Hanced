@@ -916,12 +916,11 @@ static int SwClipWorldPolygon(
 #define SW_OT_BACK 0 /* the ot index behind everything */
 
 /*
- * a world polygon seen from a player's eyes: the part of it past the near
- * plane, with its depth and at its own place in the ot, as a sort list's
- * order is the game's own camera's. a backdrop has no depth, so it goes
- * behind everything
+ * a world polygon with every one drawn: the part of it past the near plane,
+ * with its depth and at its own place in the ot, as there's no sort list to
+ * order it. a backdrop has no depth, so it goes behind everything
  */
-static void SwAddWorldPolygonFromEye(
+static void SwAddWorldPolygonByDepth(
   sw_world_prims *prims,
   zone_world *world,
   wgeo_polygon *poly,
@@ -1034,7 +1033,7 @@ static void SwTransformAndShadeWorlds(
     SwTransformWorldPolygon(id, world, params,
       pre_shader, post_shader, r_verts, v_verts, colors);
     if (SwDrawsEveryPolygon(params)) {
-      SwAddWorldPolygonFromEye(
+      SwAddWorldPolygonByDepth(
         &prims, world, poly, v_verts, colors, anim_counter, params);
     }
     else {
