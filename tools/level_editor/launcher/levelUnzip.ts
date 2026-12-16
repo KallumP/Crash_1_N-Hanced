@@ -7,14 +7,20 @@ import { isBootableName } from "../server/settings";
 import type { Answer } from "../scripts/answer";
 import { errorMessage } from "../src/errorMessage";
 import { isShareableFile } from "../scripts/shareableFile";
-import { isPlainName, tryUnzip, unzippedSize, zippedFiles } from "./zipEntries";
+import {
+  isPlainName,
+  tryUnzip,
+  unzippedSize,
+  zippedFiles,
+  type ZippedFile,
+} from "./zipEntries";
 import { foldersOfLevel, readLevelNote, writeLevelNote, type LevelNote } from "./levelNote";
 
-const allInFolder = (files: [string[], Uint8Array][], folder: string): boolean =>
+const allInFolder = (files: ZippedFile[], folder: string): boolean =>
   files.every(([parts]) => parts[0] === folder);
 
 // the shareable files right inside the level's folder, by name; deeper folders are skipped
-function levelFiles(files: [string[], Uint8Array][]): Map<string, Uint8Array> {
+function levelFiles(files: ZippedFile[]): Map<string, Uint8Array> {
   const direct = files.filter(
     ([parts]) => parts.length === 2 && isPlainName(parts[1]) && isShareableFile(parts[1]),
   );

@@ -3,16 +3,16 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { Answer } from "../scripts/answer";
-import { isPlainName, tryUnzip, zippedFiles } from "./zipEntries";
+import { isPlainName, tryUnzip, zippedFiles, type ZippedFile } from "./zipEntries";
 
 const isSafelyInside = (top: string, parts: string[]) =>
   parts.length > 1 && parts[0] === top && parts.every(isPlainName);
-const areAllSafelyInside = (top: string, files: [string[], Uint8Array][]) =>
+const areAllSafelyInside = (top: string, files: ZippedFile[]) =>
   files.every(([parts]) => isSafelyInside(top, parts));
-const topFolderOf = ([parts]: [string[], Uint8Array]) => parts[0];
+const topFolderOf = ([parts]: ZippedFile) => parts[0];
 
 // undefined when a file is outside it, or has a name that could leave it
-function sharedTopFolder(files: [string[], Uint8Array][]): string | undefined {
+function sharedTopFolder(files: ZippedFile[]): string | undefined {
   if (files.length === 0) {
     return undefined;
   }
@@ -23,7 +23,7 @@ function sharedTopFolder(files: [string[], Uint8Array][]): string | undefined {
   return top;
 }
 
-function writeFiles(parent: string, files: [string[], Uint8Array][]): void {
+function writeFiles(parent: string, files: ZippedFile[]): void {
   for (const [parts, data] of files) {
     const path = join(parent, ...parts);
     mkdirSync(dirname(path), { recursive: true });
