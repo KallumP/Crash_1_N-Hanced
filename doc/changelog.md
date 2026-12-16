@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-16
+
+### Fixed
+
+- in first person the line where the sky's two colours meet stays on the horizon as you look up and down
+
 ## 2026-12-15
 
 ### Added
