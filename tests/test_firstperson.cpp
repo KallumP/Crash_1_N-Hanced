@@ -24,7 +24,7 @@ UTEST(firstperson, a_look_starts_level_the_way_the_games_camera_is_turned) {
   first_person_look look;
   ang camera_rot = { .y = -0x90, .x = 0x1200, .z = 0x10 };
 
-  look = FirstPersonLevelLookAlong(&camera_rot);
+  look = FirstPersonFlatLookAlong(&camera_rot);
   ASSERT_EQ(0x200, look.yaw);
   ASSERT_EQ(0, look.pitch);
 }

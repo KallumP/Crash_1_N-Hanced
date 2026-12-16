@@ -145,7 +145,7 @@ void FirstPersonGameUpdate(void) {
   if (!applies) { return; }
   LookAsReplayed();
   if (!applied || PlayerWasPlaced()) {
-    look = FirstPersonLevelLookAlong(&cam.rot);
+    look = FirstPersonFlatLookAlong(&cam.rot);
   }
   last_trans = crash->trans;
   LookThroughEye();

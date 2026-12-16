@@ -55,7 +55,7 @@ typedef struct {
 
 extern int FirstPersonApplies(const first_person_scene *scene);
 extern vec FirstPersonEye(const vec *player_trans);
-extern first_person_look FirstPersonLevelLookAlong(const ang *camera_rot);
+extern first_person_look FirstPersonFlatLookAlong(const ang *camera_rot);
 extern void FirstPersonTurn(
   first_person_look *look,
   int32_t yaw_turn,
