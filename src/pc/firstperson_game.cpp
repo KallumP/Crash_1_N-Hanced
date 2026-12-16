@@ -264,7 +264,8 @@ static tween_pose SnoutPose(svtx_frame *standing, gool_object *obj) {
   return at_eye;
 }
 
-static void DrawSnoutPosed(svtx_frame *standing, void *ot, gool_object *obj, tween_pose *pose) {
+static void DrawSnoutPosed(
+    svtx_frame *standing, void *ot, gool_object *obj, tween_pose *pose) {
   tween_pose own;
   uint32_t status_b;
 

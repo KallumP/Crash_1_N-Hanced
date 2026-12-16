@@ -438,7 +438,10 @@ UTEST(firstperson, his_standing_model_faces_the_way_the_view_looks) {
   ASSERT_EQ(0x300, model.rot.z);
 }
 
-/* a standing frame whose vertices are where their own numbers say: three back in his face, one out on his snout */
+/*
+ * a standing frame whose vertices are where their own numbers say:
+ * three back in his face, one out on his snout
+ */
 static svtx_frame *FrameWithOneSnoutVertex(uint32_t *words) {
   svtx_frame *frame = reinterpret_cast<svtx_frame*>(words);
 

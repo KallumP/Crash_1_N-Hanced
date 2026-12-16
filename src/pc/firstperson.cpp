@@ -231,7 +231,10 @@ int32_t FirstPersonSnoutDip(svtx_frame *const *frames, int frame_count, int show
   return min(dip, FIRST_PERSON_DIP_MAX);
 }
 
-/* from his model's origin to the eye in his face, as the model stands when the view looks level along yaw 0 */
+/*
+ * from his model's origin to the eye in his face, as the model stands
+ * when the view looks level along yaw 0
+ */
 static vec OriginToFace(void) {
   vec face;
 
@@ -257,7 +260,10 @@ static vec TurnedWithView(const vec *v, const ang *view_rotation) {
   return turned;
 }
 
-/* an object is turned by its rot's x less its z, tilted by its y, then turned by its z: so he faces away first */
+/*
+ * an object is turned by its rot's x less its z, tilted by its y, then
+ * turned by its z: so he faces away first
+ */
 static ang FacingWithView(const ang *view_rotation) {
   ang rotation;
 

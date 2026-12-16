@@ -76,7 +76,8 @@ extern "C" {
 #define GOOL_FLAG_ORIENT_ON_PATH    0x8000
 #define GOOL_FLAG_SOLID_SIDES       0x10000
 #define GOOL_FLAG_SOLID_TOP         0x20000
-#define GOOL_FLAG_DRAWN_HOWEVER_NEAR 0x40000 /* not left out for where it is from the camera */
+/* not left out for where it is from the camera */
+#define GOOL_FLAG_DRAWN_HOWEVER_NEAR 0x40000
 #define GOOL_FLAG_ROT_Y2            0x80000
 #define GOOL_FLAG_FORCE_UPDATE      0x2000000
 #define GOOL_FLAG_HAS_SHADOW        0x4000000
