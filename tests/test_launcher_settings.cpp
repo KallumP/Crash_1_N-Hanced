@@ -26,17 +26,19 @@ UTEST(launcher_settings, uses_the_defaults_without_a_settings_file) {
   ASSERT_TRUE(AreSettingsEqual(&defaults, &s));
 }
 
-/* SetSettingLine's result for text, compared with expected, then freed */
-static int SetLineGives(const char *text, const char *name, const char *value,
-  const char *expected) {
-  char *result;
+/* whether result, a settings file's new text, is expected; frees it */
+static int IsText(char *result, const char *expected) {
   int same;
 
-  result = SetSettingLine(text, name, value);
   same = strcmp(result, expected) == 0;
   if (!same) { printf("got \"%s\"\n", result); }
   SDL_free(result);
   return same;
+}
+
+static int SetLineGives(const char *text, const char *name, const char *value,
+  const char *expected) {
+  return IsText(SetSettingLine(text, name, value), expected);
 }
 
 UTEST(launcher_settings, set_changes_a_settings_line_and_keeps_the_rest) {
@@ -195,16 +197,8 @@ UTEST(launcher_settings, settings_with_a_different_model_for_player_1_differ) {
   ASSERT_FALSE(AreSettingsEqual(&a, &b));
 }
 
-/* CommentOutSettingLine's result for text, compared with expected, then freed */
 static int CommentOutGives(const char *text, const char *name, const char *expected) {
-  char *result;
-  int same;
-
-  result = CommentOutSettingLine(text, name);
-  same = strcmp(result, expected) == 0;
-  if (!same) { printf("got \"%s\"\n", result); }
-  SDL_free(result);
-  return same;
+  return IsText(CommentOutSettingLine(text, name), expected);
 }
 
 UTEST(launcher_settings, comment_out_comments_out_a_settings_line) {
