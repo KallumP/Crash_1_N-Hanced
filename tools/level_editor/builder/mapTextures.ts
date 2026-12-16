@@ -161,7 +161,11 @@ function withPieceGeometry(world: BuiltWorld, piece: MapPiece, at: Vec3, wordOf:
 // polygons, or all its items (8 bytes each, filling a page)
 function roomIn(world: BuiltWorld, texinfos: Buffer): number {
   const items = world.vertices.length + world.polygons.length + texinfos.length / 8;
-  return Math.min(WGEO_MAX - world.vertices.length, WGEO_MAX - world.polygons.length, WGEO_ITEMS_MAX - items);
+  return Math.min(
+    WGEO_MAX - world.vertices.length,
+    WGEO_MAX - world.polygons.length,
+    WGEO_ITEMS_MAX - items,
+  );
 }
 
 function roomiestMesh({ worlds, texinfos }: Worlds, candidates: number[]): number {
@@ -184,8 +188,7 @@ export function addMapPiece(textured: Worlds, piece: MapPiece, at: Vec3, templat
   const target = roomiestMesh(textured, candidates);
   const { texinfos, wordOf } = withPieceTexinfos(textured.texinfos[target], piece, template, name);
   const world = withPieceGeometry(textured.worlds[target], piece, at, wordOf, slots);
-  const items = world.vertices.length + world.polygons.length + texinfos.length / 8; // 8 bytes each, filling a page
-  if (world.vertices.length > WGEO_MAX || world.polygons.length > WGEO_MAX || items > WGEO_ITEMS_MAX) {
+  if (roomIn(world, texinfos) < 0) {
     throw new Error(`no room in the mesh for ${name}`);
   }
   const worlds = [...textured.worlds];
