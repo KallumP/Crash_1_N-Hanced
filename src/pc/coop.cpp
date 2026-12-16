@@ -70,7 +70,8 @@ gool_object *CoopPlayersOwn(gool_object *obj, gool_object *stored) {
   player = ActingPlayer(obj);
   if (!CoopIsPlayer(player)) { return stored; }
   own = ChildRunning(player, stored->global);
-  return own ? own : stored;
+  if (!own) { return stored; }
+  return own;
 }
 
 /* each player's mask turns the dark levels' one light off every frame it is unlit,
