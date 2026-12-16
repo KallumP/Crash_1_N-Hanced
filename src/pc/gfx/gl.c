@@ -847,7 +847,7 @@ static void GLFillPictureRows(int first_row, int rows, rgb8 fill) {
   GLDrawRect(0, GL_PICTURE_TOP+first_row, GL_PICTURE_COLUMNS, rows, fill.r, fill.g, fill.b);
 }
 
-/* a level's sky: its top colour down to the split, its bottom colour below, for the camera as it is now */
+/* through the eye the split moves with the camera, so each frame between fills it too */
 void GLFillSky() {
   const rgb8 black = { 0 };
   zone_header *header;

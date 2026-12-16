@@ -394,7 +394,10 @@ UTEST(firstperson, a_wumpa_fruit_flying_to_the_hud_doesnt_glow) {
 }
 
 #define PICTURE_ROWS 216
-/* a screen 160 from the eye: a look 45 degrees up or down puts the horizon 100 rows from the middle */
+/*
+ * a screen 160 from the eye: a look 45 degrees up or down puts the horizon
+ * 100 rows from the middle
+ */
 #define NEAR_SCREEN_PROJ 160
 #define LOOK_45_DEGREES 0x200
 
