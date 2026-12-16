@@ -850,13 +850,35 @@ UTEST(coop, a_forgotten_slot_has_no_spinner) {
   ASSERT_EQ(COOP_NOT_A_PLAYER, CoopSpinnerOf(&spinners, 3));
 }
 
-UTEST(coop, forgetting_a_slot_outside_the_pool_does_nothing) {
-  coop_spinners spinners;
+#define UNTOUCHED 0x5AFE
 
-  CoopSpinnersClear(&spinners);
-  CoopForgetSpinner(&spinners, NOT_IN_POOL);
-  CoopForgetSpinner(&spinners, GOOL_OBJECT_COUNT);
-  ASSERT_EQ(COOP_NOT_A_PLAYER, CoopSpinnerOf(&spinners, 0));
+/* the spinners with memory either side, to show a slot outside the pool isn't written */
+typedef struct {
+  int before;
+  coop_spinners spinners;
+  int after;
+} guarded_spinners;
+
+static void ClearGuarded(guarded_spinners *guarded) {
+  guarded->before = UNTOUCHED;
+  guarded->after = UNTOUCHED;
+  CoopSpinnersClear(&guarded->spinners);
+}
+
+UTEST(coop, forgetting_a_slot_before_the_pool_writes_nothing) {
+  guarded_spinners guarded;
+
+  ClearGuarded(&guarded);
+  CoopForgetSpinner(&guarded.spinners, NOT_IN_POOL);
+  ASSERT_EQ(UNTOUCHED, guarded.before);
+}
+
+UTEST(coop, forgetting_a_slot_past_the_pool_writes_nothing) {
+  guarded_spinners guarded;
+
+  ClearGuarded(&guarded);
+  CoopForgetSpinner(&guarded.spinners, GOOL_OBJECT_COUNT);
+  ASSERT_EQ(UNTOUCHED, guarded.after);
 }
 
 #define ENEMY_SLOT 3
