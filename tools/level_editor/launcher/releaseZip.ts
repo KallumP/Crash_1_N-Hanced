@@ -32,13 +32,25 @@ const isNamedFor = (zip: ReleaseZip, systemName: string) =>
 const namesASystem = (zip: ReleaseZip) =>
   Object.values(SYSTEM_NAMES).some((systemName) => isNamedFor(zip, systemName));
 
-// a release made before its zip named a system has one zip, which is taken
-function zipForSystem(zips: ReleaseZip[], system: NodeJS.Platform): ReleaseZip | undefined {
-  const systemName = SYSTEM_NAMES[system];
-  const named = zips.find((zip) => systemName !== undefined && isNamedFor(zip, systemName));
+function zipNamedFor(
+  zips: ReleaseZip[],
+  systemName: string | undefined,
+): ReleaseZip | undefined {
+  if (systemName === undefined) {
+    return undefined;
+  }
+  return zips.find((zip) => isNamedFor(zip, systemName));
+}
+
+function zipForSystem(
+  zips: ReleaseZip[],
+  system: NodeJS.Platform,
+): ReleaseZip | undefined {
+  const named = zipNamedFor(zips, SYSTEM_NAMES[system]);
   if (named) {
     return named;
   }
+  // a release made before its zip named a system has one zip, which is taken
   if (zips.length === 1 && !namesASystem(zips[0])) {
     return zips[0];
   }
