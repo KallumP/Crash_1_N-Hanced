@@ -254,25 +254,39 @@ static void DrawSnoutOf(svtx_frame *standing, void *ot, gool_object *obj) {
   params.draws_poly = 0;
 }
 
+static tween_pose SnoutPose(svtx_frame *standing, gool_object *obj) {
+  tween_pose at_eye;
+  ang view_rot;
+
+  view_rot = ViewTippedUpForSnout();
+  at_eye = FirstPersonSnoutModelPose(&cam.trans, &view_rot);
+  at_eye.trans.y -= SnoutDip(standing, obj);
+  return at_eye;
+}
+
+static void DrawSnoutPosed(svtx_frame *standing, void *ot, gool_object *obj, tween_pose *pose) {
+  tween_pose own;
+  uint32_t status_b;
+
+  GoolObjectPose(obj, &own);
+  status_b = obj->status_b;
+  GoolSetObjectPose(obj, pose);
+  /* his feet, which he's placed by, are behind the eye */
+  obj->status_b |= GOOL_FLAG_DRAWN_HOWEVER_NEAR;
+  DrawSnoutOf(standing, ot, obj);
+  obj->status_b = status_b;
+  GoolSetObjectPose(obj, &own);
+}
+
 void FirstPersonGameDrawSnout(gool_object *obj, void *ot) {
   svtx_frame *standing;
-  tween_pose own, at_eye;
-  ang view_rot;
-  uint32_t status_b;
+  tween_pose at_eye;
 
   if (!ShowsSnout()) { return; }
   standing = CrashStandingFrame();
   if (!standing) { return; }
-  GoolObjectPose(obj, &own);
-  status_b = obj->status_b;
-  view_rot = ViewTippedUpForSnout();
-  at_eye = FirstPersonSnoutModelPose(&cam.trans, &view_rot);
-  at_eye.trans.y -= SnoutDip(standing, obj);
-  GoolSetObjectPose(obj, &at_eye);
-  obj->status_b |= GOOL_FLAG_DRAWN_HOWEVER_NEAR; /* his feet, which he's placed by, are behind the eye */
-  DrawSnoutOf(standing, ot, obj);
-  obj->status_b = status_b;
-  GoolSetObjectPose(obj, &own);
+  at_eye = SnoutPose(standing, obj);
+  DrawSnoutPosed(standing, ot, obj, &at_eye);
 }
 
 int FirstPersonGameDrawsOnlyMount(gool_object *obj) {
