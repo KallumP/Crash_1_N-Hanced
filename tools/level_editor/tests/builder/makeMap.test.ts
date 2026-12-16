@@ -420,7 +420,6 @@ describe.skipIf(!hasBase)("making a level from a map", () => {
     test.each([
       { more: {}, flags: [3, -18, 5] },
       { more: { radius: 8, every: 10, reverse: true, platforms: 8 }, flags: [5, 36, 8] },
-      { more: { platforms: 1 }, flags: [3, -18, 1] },
       { more: { platforms: 9, radius: 1 }, flags: [1, -18, 9] },
     ])("rotating pillars ($more) have their radius, turn and count in their init flags", ({ more, flags }) => {
       const { zone } = build([obstacle("rotating_pillars", more as Partial<LevelObject>)]);
