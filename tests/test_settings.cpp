@@ -54,7 +54,8 @@ UTEST(settings, on_off_settings_take_on) {
   for (i = 0; i < ON_OFF_SETTING_COUNT; i++) {
     SettingsReset(&s);
     *OnOffSetting(&s, i) = 0;
-    EXPECT_EQ_MSG(1, ParseSetting(on_off_settings[i].name, "on", &s), on_off_settings[i].name);
+    EXPECT_EQ_MSG(1, ParseSetting(on_off_settings[i].name, "on", &s),
+      on_off_settings[i].name);
     EXPECT_EQ_MSG(1, *OnOffSetting(&s, i), on_off_settings[i].name);
   }
 }
@@ -66,7 +67,8 @@ UTEST(settings, on_off_settings_take_off) {
   for (i = 0; i < ON_OFF_SETTING_COUNT; i++) {
     SettingsReset(&s);
     *OnOffSetting(&s, i) = 1;
-    EXPECT_EQ_MSG(1, ParseSetting(on_off_settings[i].name, "off", &s), on_off_settings[i].name);
+    EXPECT_EQ_MSG(1, ParseSetting(on_off_settings[i].name, "off", &s),
+      on_off_settings[i].name);
     EXPECT_EQ_MSG(0, *OnOffSetting(&s, i), on_off_settings[i].name);
   }
 }
@@ -172,7 +174,8 @@ UTEST(settings, load_missing_file_keeps_defaults) {
 
 UTEST(settings, load_applies_each_setting) {
   SettingsReset(&game_settings);
-  WriteWholeFile(SETTINGS_TEST_PATH, "# settings\r\nskip_loading_screen = on\r\nloading_screen_min_ms = 750\r\n");
+  WriteWholeFile(SETTINGS_TEST_PATH,
+    "# settings\r\nskip_loading_screen = on\r\nloading_screen_min_ms = 750\r\n");
   ASSERT_EQ(2, SettingsLoad(SETTINGS_TEST_PATH));
   ASSERT_EQ(1, game_settings.skip_loading_screen);
   ASSERT_EQ(750u, game_settings.loading_screen_min_ms);
@@ -184,7 +187,8 @@ UTEST(settings, load_skips_invalid_lines) {
 
   SettingsReset(&defaults);
   SettingsReset(&game_settings);
-  WriteWholeFile(SETTINGS_TEST_PATH, "no_such_setting = on\nloading_screen_min_ms = lots\nskip_loading_screen = on\n");
+  WriteWholeFile(SETTINGS_TEST_PATH,
+    "no_such_setting = on\nloading_screen_min_ms = lots\nskip_loading_screen = on\n");
   ASSERT_EQ(1, SettingsLoad(SETTINGS_TEST_PATH));
   ASSERT_EQ(1, game_settings.skip_loading_screen);
   ASSERT_EQ(defaults.loading_screen_min_ms, game_settings.loading_screen_min_ms);
@@ -550,7 +554,8 @@ UTEST(settings, player_two_starts_as_the_skunk) {
 #define TEST_RECORDED_SETTINGS "build/test_recording.settings"
 
 UTEST(settings, a_replay_plays_with_its_recordings_settings) {
-  WriteWholeFile(TEST_RECORDED_SETTINGS, "two_players = on\nspin_ledge_jump = off\nboot_level = my_level\n");
+  WriteWholeFile(TEST_RECORDED_SETTINGS,
+    "two_players = on\nspin_ledge_jump = off\nboot_level = my_level\n");
   SettingsReset(&game_settings);
   ASSERT_EQ(1, SettingsLoadRecorded(TEST_RECORDED_SETTINGS));
   ASSERT_EQ(1, game_settings.two_players);

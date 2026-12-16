@@ -66,7 +66,8 @@ static gool_object *ChildRunning(gool_object *parent, entry *program) {
 gool_object *CoopPlayersOwn(gool_object *obj, gool_object *stored) {
   gool_object *player, *own;
 
-  if (!stored || !CoopIsPlayer(stored->parent) || !CoopPlayerInPlay(COOP_PLAYER_TWO)) { return stored; }
+  if (!stored || !CoopIsPlayer(stored->parent)) { return stored; }
+  if (!CoopPlayerInPlay(COOP_PLAYER_TWO)) { return stored; }
   player = ActingPlayer(obj);
   if (!CoopIsPlayer(player)) { return stored; }
   own = ChildRunning(player, stored->global);
@@ -77,7 +78,8 @@ gool_object *CoopPlayersOwn(gool_object *obj, gool_object *stored) {
 /* each player's mask turns the dark levels' one light off every frame it is unlit,
    so in co-op only the mask holding the light may turn it off */
 int CoopKeepsLight(gool_object *holder, gool_object *writer, uint32_t value) {
-  if (value || !holder || writer == holder || !CoopPlayerInPlay(COOP_PLAYER_TWO)) { return 0; }
+  if (value || !holder || writer == holder) { return 0; }
+  if (!CoopPlayerInPlay(COOP_PLAYER_TWO)) { return 0; }
   return CoopIsPlayer(holder->parent) && CoopIsPlayer(writer->parent);
 }
 
@@ -412,8 +414,8 @@ int CoopPlayerTakesHit(gool_object *player) {
 }
 
 /* the other player, if nearer the enemy flung from slot than what it found and he'd take its hit; or 0 */
-gool_object *CoopFlungTarget(int friendly_fire, const coop_spinners *spinners, int slot, gool_object *flung,
-  int32_t found_dist) {
+gool_object *CoopFlungTarget(int friendly_fire, const coop_spinners *spinners,
+  int slot, gool_object *flung, int32_t found_dist) {
   gool_object *other;
   int spinner, idx;
 

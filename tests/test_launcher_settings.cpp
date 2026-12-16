@@ -87,7 +87,8 @@ UTEST(launcher_settings, save_keeps_the_settings_files_other_lines) {
   pc_settings s;
   char *text;
 
-  WriteWholeFile(LAUNCHER_SETTINGS_PATH, "# mine\nspeed_display = off\nfavourite = crash\n");
+  WriteWholeFile(LAUNCHER_SETTINGS_PATH,
+    "# mine\nspeed_display = off\nfavourite = crash\n");
   SettingsReset(&s);
   s.speed_display = 1;
   ASSERT_EQ(1, SaveSettingsFile(LAUNCHER_SETTINGS_PATH, "no_such_example.cfg", &s));
@@ -207,12 +208,14 @@ UTEST(launcher_settings, comment_out_comments_out_a_settings_line) {
 }
 
 UTEST(launcher_settings, comment_out_keeps_windows_line_ends) {
-  ASSERT_TRUE(CommentOutGives("boot_level = tide_ruins\r\nreplay_speed = 1\r\n", "boot_level",
+  ASSERT_TRUE(CommentOutGives(
+    "boot_level = tide_ruins\r\nreplay_speed = 1\r\n", "boot_level",
     "# boot_level = tide_ruins\r\nreplay_speed = 1\r\n"));
 }
 
 UTEST(launcher_settings, comment_out_leaves_a_file_without_the_setting) {
-  ASSERT_TRUE(CommentOutGives("# boot_level = tide_ruins\nreplay_speed = 1\n", "boot_level",
+  ASSERT_TRUE(CommentOutGives(
+    "# boot_level = tide_ruins\nreplay_speed = 1\n", "boot_level",
     "# boot_level = tide_ruins\nreplay_speed = 1\n"));
 }
 
