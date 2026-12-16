@@ -1,5 +1,6 @@
 #include <string.h>
 #include "coop.h"
+#include "playedlevel.h"
 #include "boxhud.h"
 #include "math.h"
 #include "fling.h"
@@ -262,19 +263,17 @@ int CoopPlayerTwoJoins(int two_players, int on_title, int in_demo) {
   return two_players && !on_title && !in_demo;
 }
 
-/* these levels run their own screens in player one's slot, and draw crash, if at all, from other objects */
-int CoopLevelShowsOutfits(int lid) {
-  return lid != LID_TITLE && lid != LID_LEVELEND && lid != LID_INTRO && lid != LID_GAMEWIN;
-}
-
 int CoopDrawnAsPlayer(gool_object *obj, gool_object *title_follower) {
   if (title_follower && obj == title_follower) { return COOP_PLAYER_TWO; }
   return CoopPlayerIndex(obj);
 }
 
-/* the title's screens show crash as the game's mascot, but for those showing the players */
+/*
+ * a screen that isn't a played level draws crash, if at all, from other objects: the
+ * title's show him as the game's mascot, but for those showing the players
+ */
 int CoopScreenShowsOutfits(int lid, int title_shows_players) {
-  return CoopLevelShowsOutfits(lid) || title_shows_players;
+  return IsPlayedLevel(lid) || title_shows_players;
 }
 
 /* on the hog levels player two takes the hog's place, with player one on his shoulders (see ride.h) */
