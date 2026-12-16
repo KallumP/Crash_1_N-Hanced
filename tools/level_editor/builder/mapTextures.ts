@@ -157,15 +157,31 @@ function withPieceGeometry(world: BuiltWorld, piece: MapPiece, at: Vec3, wordOf:
   return { vertices: [...world.vertices, ...moved], polygons: [...world.polygons, ...polygons] };
 }
 
+// how much more a mesh holds before the first of its limits: its vertices, its
+// polygons, or all its items (8 bytes each, filling a page)
+function roomIn(world: BuiltWorld, texinfos: Buffer): number {
+  const items = world.vertices.length + world.polygons.length + texinfos.length / 8;
+  return Math.min(WGEO_MAX - world.vertices.length, WGEO_MAX - world.polygons.length, WGEO_ITEMS_MAX - items);
+}
+
+function roomiestMesh({ worlds, texinfos }: Worlds, candidates: number[]): number {
+  const roomOf = (index: number) => roomIn(worlds[index], texinfos[index]);
+  return candidates.reduce((roomiest, index) => {
+    if (roomOf(index) > roomOf(roomiest)) {
+      return index;
+    }
+    return roomiest;
+  });
+}
+
 // the textured worlds with a piece of the base level's terrain (the warp pad's
 // base, or a rolling stone's track, named for errors) added at at (relative to
-// its zone), to whichever of the candidate meshes has the fewest polygons, with
+// its zone), to whichever of the candidate meshes has the most room, with
 // its texinfos and texture pages
 export function addMapPiece(textured: Worlds, piece: MapPiece, at: Vec3, template: Buffer, candidates: number[], name: string): Worlds {
   const header = readWorldHeader(template);
   const slots = slotsWithPages(template, textured.pageEids, piece.polygons.map(({ page }) => page), name);
-  const target = candidates.reduce((fewest, index) =>
-    (textured.worlds[index].polygons.length < textured.worlds[fewest].polygons.length ? index : fewest));
+  const target = roomiestMesh(textured, candidates);
   const { texinfos, wordOf } = withPieceTexinfos(textured.texinfos[target], piece, template, name);
   const world = withPieceGeometry(textured.worlds[target], piece, at, wordOf, slots);
   const items = world.vertices.length + world.polygons.length + texinfos.length / 8; // 8 bytes each, filling a page
