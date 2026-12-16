@@ -841,24 +841,27 @@ int GLRoundTicks(int ticks) {
 
 #define GL_PICTURE_TOP  12  /* the rows above and below are borders */
 #define GL_PICTURE_ROWS 216
+#define GL_PICTURE_COLUMNS 512
+
+static void GLFillPictureRows(int first_row, int rows, rgb8 fill) {
+  GLDrawRect(0, GL_PICTURE_TOP+first_row, GL_PICTURE_COLUMNS, rows, fill.r, fill.g, fill.b);
+}
 
 /* a level's sky: its top colour down to the split, its bottom colour below, for the camera as it is now */
 void GLFillSky() {
+  const rgb8 black = { 0 };
   zone_header *header;
-  rgb8 fill;
   int split;
 
   if (cur_display_flags & GOOL_FLAG_DISPLAY_NO_BGC) { return; }
   if (!(cur_display_flags & GOOL_FLAG_DISPLAY_SOLID_BGC)) {
-    GLDrawRect(0, GL_PICTURE_TOP, 512, GL_PICTURE_ROWS, 0, 0, 0);
+    GLFillPictureRows(0, GL_PICTURE_ROWS, black);
     return;
   }
   header = (zone_header*)cur_zone->items[0];
   split = FirstPersonGameSkySplitRow(header->vram_fill_height, GL_PICTURE_ROWS);
-  fill = vram_fill_color;
-  GLDrawRect(0, GL_PICTURE_TOP, 512, split, fill.r, fill.g, fill.b);
-  fill = header->vram_fill;
-  GLDrawRect(0, GL_PICTURE_TOP+split, 512, GL_PICTURE_ROWS-split, fill.r, fill.g, fill.b);
+  GLFillPictureRows(0, split, vram_fill_color);
+  GLFillPictureRows(split, GL_PICTURE_ROWS-split, header->vram_fill);
 }
 
 static void GLClearPicture() {
@@ -938,8 +941,8 @@ static void GLDrawFadeStill() {
 
 /* simulate draw area clipping behavior in orig impl */
 static void GLDrawBorders() {
-  GLDrawRect(0, 0, 512, 12, 0, 0, 0);
-  GLDrawRect(0, 228, 512, 12, 0, 0, 0);
+  GLDrawRect(0, 0, GL_PICTURE_COLUMNS, GL_PICTURE_TOP, 0, 0, 0);
+  GLDrawRect(0, GL_PICTURE_TOP+GL_PICTURE_ROWS, GL_PICTURE_COLUMNS, GL_PICTURE_TOP, 0, 0, 0);
 }
 
 /*
