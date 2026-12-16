@@ -1,6 +1,3 @@
-/*
- * widescreen in the game. see widescreen.h
- */
 #include "widescreen.h"
 #include "settings.h"
 #include "ns.h"

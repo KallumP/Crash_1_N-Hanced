@@ -1,6 +1,3 @@
-/*
- * widescreen: which screens are wide. see widescreen.h
- */
 #include "widescreen.h"
 #include "playedlevel.h"
 
