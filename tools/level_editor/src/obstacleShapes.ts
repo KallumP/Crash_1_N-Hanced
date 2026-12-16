@@ -363,9 +363,10 @@ const ROTATING_PILLAR = { across: 953, height: 3203, cap: 120 };
 function rotatingPillar(): ShapePart[] {
   const { across, height, cap } = ROTATING_PILLAR;
   const radius = across / 2;
+  const shaft = radius * 0.85;
   const stone = height - cap;
   return [
-    rod(radius * 0.85, radius * 0.85, stone, [0, -cap - stone / 2, 0], PILLAR_COLOURS.stone),
+    rod(shaft, shaft, stone, [0, -cap - stone / 2, 0], PILLAR_COLOURS.stone),
     rod(radius, radius, cap, [0, -cap / 2, 0], PILLAR_COLOURS.moss),
   ];
 }
