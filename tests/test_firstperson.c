@@ -392,3 +392,34 @@ UTEST(firstperson, a_wumpa_fruit_flying_to_the_hud_doesnt_glow) {
   collected.status_b = GOOL_FLAG_2D;
   ASSERT_FALSE(FirstPersonGlows(THROUGH_THE_EYE, &collected));
 }
+
+#define PICTURE_ROWS 216
+/* a screen 160 from the eye: a look 45 degrees up or down puts the horizon 100 rows from the middle */
+#define NEAR_SCREEN_PROJ 160
+#define LOOK_45_DEGREES 0x200
+
+UTEST(firstperson, a_level_look_has_the_horizon_half_way_down_the_picture) {
+  ASSERT_EQ(108, FirstPersonHorizonRow(0, FIRST_PERSON_SCREEN_PROJ, PICTURE_ROWS));
+}
+
+UTEST(firstperson, looking_up_moves_the_horizon_down_the_picture) {
+  ASSERT_EQ(208, FirstPersonHorizonRow(LOOK_45_DEGREES, NEAR_SCREEN_PROJ, PICTURE_ROWS));
+}
+
+UTEST(firstperson, looking_down_moves_the_horizon_up_the_picture) {
+  ASSERT_EQ(8, FirstPersonHorizonRow(-LOOK_45_DEGREES, NEAR_SCREEN_PROJ, PICTURE_ROWS));
+}
+
+UTEST(firstperson, a_horizon_below_the_picture_is_at_its_last_row) {
+  int row;
+
+  row = FirstPersonHorizonRow(FIRST_PERSON_PITCH_MAX, FIRST_PERSON_SCREEN_PROJ, PICTURE_ROWS);
+  ASSERT_EQ(PICTURE_ROWS, row);
+}
+
+UTEST(firstperson, a_horizon_above_the_picture_is_at_its_first_row) {
+  int row;
+
+  row = FirstPersonHorizonRow(-FIRST_PERSON_PITCH_MAX, FIRST_PERSON_SCREEN_PROJ, PICTURE_ROWS);
+  ASSERT_EQ(0, row);
+}
