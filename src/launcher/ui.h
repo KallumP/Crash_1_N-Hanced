@@ -17,6 +17,7 @@ extern void DrawHeading(const char *text);
 extern int DrawBigButton(const char *label);
 extern float ButtonWidth(const char *text);
 extern void DrawTooltip(const char *text);
+extern float RightAlignedIndent(float width);
 extern void BeginLabelled(const char *label, const char *tooltip);
 extern int DrawLitButton(const char *label, int lit, float width);
 extern void BeginToggles(void);
@@ -31,6 +32,8 @@ extern int DrawDangerButton(const char *label, float width);
 extern int BeginNoticeTab(const char *label, int notice);
 extern void DrawBadge(const char *text, ImVec4 colour, const char *tooltip);
 extern void EndLevelList(void);
+extern int BeginCard(int id);
+extern void EndCard(void);
 
 /* a box the player types into, with a button beside it */
 typedef struct {

@@ -22,13 +22,18 @@ void ReadDismissedAnnouncements(const char *text, dismissed_announcements *dismi
   }
 }
 
-int IsAnnouncementDismissed(const dismissed_announcements *dismissed, int id) {
+/* -1 if it isn't dismissed */
+static int IndexAmongDismissed(const dismissed_announcements *dismissed, int id) {
   int i;
 
   for (i = 0; i < dismissed->count; i++) {
-    if (dismissed->ids[i] == id) { return 1; }
+    if (dismissed->ids[i] == id) { return i; }
   }
-  return 0;
+  return -1;
+}
+
+int IsAnnouncementDismissed(const dismissed_announcements *dismissed, int id) {
+  return IndexAmongDismissed(dismissed, id) >= 0;
 }
 
 int CountUndismissedAnnouncements(const announcements *listed,
@@ -47,14 +52,24 @@ int CountDismissedAnnouncements(const announcements *listed,
   return listed->count - CountUndismissedAnnouncements(listed, dismissed);
 }
 
-static void DropOldest(dismissed_announcements *dismissed) {
-  SDL_memmove(dismissed->ids, dismissed->ids + 1, (dismissed->count - 1) * sizeof(int));
+static void DropDismissedAt(dismissed_announcements *dismissed, int idx) {
+  int *dropped;
+
+  dropped = dismissed->ids + idx;
+  SDL_memmove(dropped, dropped + 1, (dismissed->count - idx - 1) * sizeof(int));
   dismissed->count--;
+}
+
+void RestoreAnnouncement(dismissed_announcements *dismissed, int id) {
+  int idx;
+
+  idx = IndexAmongDismissed(dismissed, id);
+  if (idx >= 0) { DropDismissedAt(dismissed, idx); }
 }
 
 void DismissAnnouncement(dismissed_announcements *dismissed, int id) {
   if (IsAnnouncementDismissed(dismissed, id)) { return; }
-  if (dismissed->count == DISMISSED_MAX) { DropOldest(dismissed); }
+  if (dismissed->count == DISMISSED_MAX) { DropDismissedAt(dismissed, 0); }
   dismissed->ids[dismissed->count++] = id;
 }
 

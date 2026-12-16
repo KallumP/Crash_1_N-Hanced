@@ -1,8 +1,8 @@
 /*
  * the newest announcements the player hasn't dismissed, in the launcher's News
  * tab, listed by c1x's tools in the background when it opens (c1x_tools
- * list-announcements), each with a Dismiss button, and the dismissed ones too
- * after Show dismissed is clicked
+ * list-announcements), each a card with a Dismiss button, and the dismissed
+ * ones, each with a Restore button, under them after Show dismissed is clicked
  */
 #include <SDL2/SDL.h>
 #define CIMGUI_DEFINE_ENUMS_AND_STRUCTS
@@ -18,7 +18,6 @@
 #include "ui.h"
 
 #define COMMAND_MAX (PATH_MAX_LEN + 64)
-#define DISMISS "Dismiss"
 
 static background_command announcement_list;
 static announcements listed;
@@ -58,51 +57,76 @@ void StopAnnouncementsSection(void) {
   StopBackgroundCommand(&announcement_list);
 }
 
-static void Dismiss(int index) {
+static void WriteDismissedFile(void) {
   char text[DISMISSED_TEXT_MAX];
 
-  DismissAnnouncement(&dismissed, listed.ids[index]);
   DismissedAnnouncementsText(&dismissed, text, sizeof(text));
   WriteWholeFile(dismissed_path, text);
+}
+
+static void Dismiss(int index) {
+  DismissAnnouncement(&dismissed, listed.ids[index]);
+  WriteDismissedFile();
+}
+
+static void Restore(int index) {
+  RestoreAnnouncement(&dismissed, listed.ids[index]);
+  WriteDismissedFile();
 }
 
 static int IsDismissed(int index) {
   return IsAnnouncementDismissed(&dismissed, listed.ids[index]);
 }
 
-static int IsShown(int index) {
-  return showing_dismissed || !IsDismissed(index);
+static void StayOnLineAtRightEdge(float item_width) {
+  igSameLine(0, -1);
+  igSetCursorPosX(igGetCursorPosX() + RightAlignedIndent(item_width));
+}
+
+static int DrawRightEdgeButton(const char *label, const char *tooltip) {
+  int clicked;
+
+  StayOnLineAtRightEdge(ButtonWidth(label));
+  clicked = igSmallButton(label);
+  DrawTooltip(tooltip);
+  return clicked;
+}
+
+static void DrawRestoreButton(int index) {
+  if (DrawRightEdgeButton("Restore", "Put this back with the rest of the news.")) {
+    Restore(index);
+  }
 }
 
 static void DrawDismissButton(int index) {
-  ImVec2 available;
-  float indent;
+  if (DrawRightEdgeButton("Dismiss", "Move this to the dismissed news.")) {
+    Dismiss(index);
+  }
+}
 
-  igSameLine(0, -1);
-  igGetContentRegionAvail(&available);
-  /* beside the day in a window too narrow for it */
-  indent = SDL_max(0.0f, available.x - ButtonWidth(DISMISS));
-  igSetCursorPosX(igGetCursorPosX() + indent);
-  igPushID_Int(listed.ids[index]);
-  if (igSmallButton(DISMISS)) { Dismiss(index); }
-  igPopID();
-  DrawTooltip("Don't show this again.");
+static void DrawDismissOrRestoreButton(int index) {
+  if (IsDismissed(index)) {
+    DrawRestoreButton(index);
+  } else {
+    DrawDismissButton(index);
+  }
 }
 
 static void DrawDay(int index) {
   char day[READABLE_DAY_MAX];
 
   ReadableDay(listed.days[index], day, sizeof(day));
-  igAlignTextToFramePadding();
   igTextDisabled("%s", day);
 }
 
 static void DrawAnnouncement(int index) {
-  igBeginDisabled(IsDismissed(index));
+  if (!BeginCard(listed.ids[index])) { return; }
   DrawDay(index);
-  if (!IsDismissed(index)) { DrawDismissButton(index); }
+  DrawDismissOrRestoreButton(index);
+  igBeginDisabled(IsDismissed(index));
   igTextWrapped("%s", listed.messages[index]);
   igEndDisabled();
+  EndCard();
 }
 
 int IsNewsWaiting(void) {
@@ -112,27 +136,26 @@ int IsNewsWaiting(void) {
 static void DrawNoNews(void) {
   if (IsBackgroundCommandRunning(&announcement_list)) {
     igTextDisabled("Looking for news...");
+  } else if (listed.count > 0) {
+    igTextDisabled("No new news.");
   } else {
     igTextDisabled("No news right now.");
   }
 }
 
-static int IsAnyShown(void) {
+static void DrawNewAnnouncements(void) {
   int i;
 
   for (i = 0; i < listed.count; i++) {
-    if (IsShown(i)) { return 1; }
+    if (!IsDismissed(i)) { DrawAnnouncement(i); }
   }
-  return 0;
 }
 
-static void DrawShownAnnouncements(void) {
+static void DrawDismissedAnnouncements(void) {
   int i;
 
   for (i = 0; i < listed.count; i++) {
-    if (!IsShown(i)) { continue; }
-    DrawAnnouncement(i);
-    igSpacing();
+    if (IsDismissed(i)) { DrawAnnouncement(i); }
   }
 }
 
@@ -142,18 +165,23 @@ static const char *ShowDismissedButtonLabel(void) {
 }
 
 static void DrawShowDismissedButton(void) {
-  if (CountDismissedAnnouncements(&listed, &dismissed) == 0) { return; }
   igSpacing();
   if (igSmallButton(ShowDismissedButtonLabel())) {
     showing_dismissed = !showing_dismissed;
   }
 }
 
+static void DrawDismissedGroup(void) {
+  if (CountDismissedAnnouncements(&listed, &dismissed) == 0) { return; }
+  DrawShowDismissedButton();
+  if (showing_dismissed) { DrawDismissedAnnouncements(); }
+}
+
 void DrawAnnouncementsSection(void) {
-  if (IsAnyShown()) {
-    DrawShownAnnouncements();
+  if (IsNewsWaiting()) {
+    DrawNewAnnouncements();
   } else {
     DrawNoNews();
   }
-  DrawShowDismissedButton();
+  DrawDismissedGroup();
 }

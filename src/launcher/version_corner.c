@@ -186,18 +186,16 @@ static void DrawReleasePart(release_state state, const char *label) {
    so what's drawn next (the game section's heading) starts on the same line */
 void DrawVersionCorner(void) {
   char version_label[VERSION_LABEL_MAX], release_label[LABEL_MAX];
-  ImVec2 start, available;
+  ImVec2 start;
   release_state state;
-  float width, indent;
+  float width;
 
   state = ReleaseState();
   ReleaseLabel(state, release_label, sizeof(release_label));
   VersionLabel(LauncherVersion(), launcher_built, version_label, sizeof(version_label));
   width = CornerWidth(state, release_label, version_label);
   igGetCursorPos(&start);
-  igGetContentRegionAvail(&available);
-  indent = SDL_max(0.0f, available.x - width); /* from the left in a window too narrow for it */
-  igSetCursorPosX(start.x + indent);
+  igSetCursorPosX(start.x + RightAlignedIndent(width));
   DrawReleasePart(state, release_label);
   if (ShowsOwnVersion(state)) {
     if (state != RELEASE_NONE) { igSameLine(0, -1); }

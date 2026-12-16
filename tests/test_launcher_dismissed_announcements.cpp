@@ -243,3 +243,21 @@ UTEST(launcher_dismissed_announcements, counts_no_dismissed_one_thats_not_listed
   ReadDismissedAnnouncements("9\n", &dismissed);
   ASSERT_EQ(0, CountDismissedAnnouncements(&listed, &dismissed));
 }
+
+UTEST(launcher_dismissed_announcements, restoring_one_keeps_the_others_in_order) {
+  dismissed_announcements dismissed;
+
+  ReadDismissedAnnouncements("3\n7\n9\n", &dismissed);
+  RestoreAnnouncement(&dismissed, 7);
+  ASSERT_EQ(2, dismissed.count);
+  ASSERT_EQ(3, dismissed.ids[0]);
+  ASSERT_EQ(9, dismissed.ids[1]);
+}
+
+UTEST(launcher_dismissed_announcements, restoring_one_not_dismissed_changes_nothing) {
+  dismissed_announcements dismissed;
+
+  ReadDismissedAnnouncements("3\n7\n", &dismissed);
+  RestoreAnnouncement(&dismissed, 5);
+  ASSERT_EQ(2, dismissed.count);
+}

@@ -21,6 +21,8 @@
 #define DANGER_COLOUR         ((ImVec4){0.6f, 0.22f, 0.2f, 1.0f})
 #define DANGER_HOVERED_COLOUR ((ImVec4){0.75f, 0.28f, 0.25f, 1.0f})
 #define DANGER_ACTIVE_COLOUR  ((ImVec4){0.85f, 0.32f, 0.28f, 1.0f})
+#define CARD_PADDING ((ImVec2){14, 10})
+#define CARD_COLOUR  ((ImVec4){0.13f, 0.15f, 0.19f, 1.0f})
 #define NOTICE_TAB_COLOUR         ((ImVec4){0.62f, 0.40f, 0.10f, 1.0f})
 #define NOTICE_TAB_HOVERED_COLOUR ((ImVec4){0.70f, 0.46f, 0.13f, 1.0f})
 #define NOTICE_TAB_OPEN_COLOUR    ((ImVec4){0.76f, 0.50f, 0.14f, 1.0f})
@@ -119,6 +121,15 @@ float ButtonWidth(const char *text) {
 
   igCalcTextSize(&text_size, text, 0, false, -1);
   return text_size.x + 2 * igGetStyle()->FramePadding.x;
+}
+
+/* how far right of the cursor something width wide starts, to end at the content's
+   edge; 0 in a window too narrow for it */
+float RightAlignedIndent(float width) {
+  ImVec2 available;
+
+  igGetContentRegionAvail(&available);
+  return SDL_max(0.0f, available.x - width);
 }
 
 /* a tooltip for the last item, greyed out or not, wrapped so a long one stays in the window */
@@ -358,4 +369,28 @@ void EndLevelList(void) {
   igEndTable();
   igPopStyleVar(1);
   igSpacing();
+}
+
+/* a bordered box as wide as the window and as tall as what's drawn in it; returns
+   0 if there's nothing to draw, else end it with EndCard */
+int BeginCard(int id) {
+  int is_drawn;
+
+  igPushID_Int(id);
+  igPushStyleVar_Vec2(ImGuiStyleVar_CellPadding, CARD_PADDING);
+  is_drawn = igBeginTable("##card", 1, ImGuiTableFlags_BordersOuter, (ImVec2){0, 0}, 0);
+  igPopStyleVar(1);
+  if (!is_drawn) {
+    igPopID();
+    return 0;
+  }
+  igTableNextRow(0, 0);
+  igTableNextColumn();
+  igTableSetBgColor(ImGuiTableBgTarget_CellBg, igGetColorU32_Vec4(CARD_COLOUR), -1);
+  return 1;
+}
+
+void EndCard(void) {
+  igEndTable();
+  igPopID();
 }
