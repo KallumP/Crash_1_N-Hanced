@@ -415,12 +415,14 @@ static void GLPictureArea(int wide, screen_area *area) {
  */
 static void GLFitViewport(int wide) {
   screen_area area;
+  int columns;
 
   if (!callbacks.drawable_size) { return; }
   GLPictureArea(wide, &area);
   glViewport(area.x, area.y, area.w, area.h);
-  screen.w = PictureColumns(&area);
-  screen.x = -screen.w / 2;
+  columns = PictureColumns(&area);
+  screen.x = -columns / 2;
+  screen.w = columns;
 }
 
 /*
