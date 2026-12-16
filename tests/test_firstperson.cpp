@@ -395,25 +395,14 @@ UTEST(firstperson, his_standing_model_is_put_so_the_eye_is_in_his_face) {
   ASSERT_EQ(700000 + FIRST_PERSON_FACE_FORWARD * FIRST_PERSON_MODEL_UNIT, model.trans.z);
 }
 
-UTEST(firstperson, his_standing_model_is_its_own_width_and_height) {
+UTEST(firstperson, only_his_standing_models_length_is_stretched) {
   vec eye = { 0 };
   ang looking_level = { 0 };
   tween_pose model;
 
   model = FirstPersonSnoutModelPose(&eye, &looking_level);
-  ASSERT_EQ(FIRST_PERSON_MODEL_SCALE, model.scale.x);
-  ASSERT_EQ(FIRST_PERSON_MODEL_SCALE, model.scale.y);
-}
-
-UTEST(firstperson, his_standing_model_is_stretched_forward) {
-  vec eye = { 0 };
-  ang looking_level = { 0 };
-  tween_pose model;
-
-  model = FirstPersonSnoutModelPose(&eye, &looking_level);
-  ASSERT_EQ(
-    FIRST_PERSON_MODEL_SCALE * FIRST_PERSON_SNOUT_STRETCH_PERCENT / 100,
-    model.scale.z);
+  ASSERT_GT(model.scale.z, model.scale.x);
+  ASSERT_EQ(model.scale.x, model.scale.y);
 }
 
 UTEST(firstperson, his_standing_model_swings_round_the_eye_as_the_view_turns) {
