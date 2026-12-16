@@ -19,6 +19,7 @@ static PFNGLBLENDEQUATIONPROC pglBlendEquation;
 #include "pc/gfx/tex.h"
 #include "pc/gfx/sheet.h"
 #include "pc/gfx/gldepth.h"
+#include "pc/gfx/soft.h"
 #include "pc/settings.h"
 #include "pc/firstperson.h"
 #include "pc/card_game.h"
@@ -30,6 +31,7 @@ static PFNGLBLENDEQUATIONPROC pglBlendEquation;
 #include "pc/screen_fit.h"
 #include "pc/enhancedtitle.h"
 #include "pc/coop.h"
+#include "pc/widescreen.h"
 
 #ifdef CFLAGS_GUI
 #include "ext/gui.h"
@@ -193,6 +195,7 @@ extern int rcnt_stopped;
 extern uint32_t ticks_elapsed;
 extern rgb8 vram_fill_color, next_vram_fill_color;
 extern pbak_frame *cur_pbak_frame;
+extern sw_transform_struct params;
 
 #ifdef CFLAGS_GUI
 void GLInitGui() {
@@ -392,10 +395,6 @@ void GLDrawImage(dim2 *dim, uint8_t *buf, pnt2 *loc) {
   GLDrawImageQuad(&q);
   glDisable(GL_TEXTURE_2D);
   glBindTexture(GL_TEXTURE_2D, 0);
-}
-
-static int GLPictureIsWide() {
-  return game_settings.widescreen;
 }
 
 static void GLPictureArea(int wide, screen_area *area) {
@@ -629,11 +628,11 @@ static int GLTriDepthTested(
   poly3i *poly,
   int level_has_depth,
   int models_have_depth,
-  int through_eye) {
+  int every_polygon) {
   if (poly->type != 1) { return 0; }
   if (GLPrimModelDepthTested(poly->flags, models_have_depth, level_has_depth))
     return 1;
-  return GLPrimLevelDepthTested(poly->flags, through_eye);
+  return GLPrimLevelDepthTested(poly->flags, every_polygon);
 }
 
 /* whether the tri's depth is written after it is drawn */
@@ -647,13 +646,13 @@ static int GLTriWritesDepth(
   return poly->type == 1 && GLPrimLevelWritesDepth(poly->flags, level_has_depth);
 }
 
-static int GLTriWritesDepthAsDrawn(poly3i *poly, int through_eye) {
-  return poly->type == 1 && GLPrimLevelWritesDepthAsDrawn(poly->flags, through_eye);
+static int GLTriWritesDepthAsDrawn(poly3i *poly, int every_polygon) {
+  return poly->type == 1 && GLPrimLevelWritesDepthAsDrawn(poly->flags, every_polygon);
 }
 
 /* a level tri seen through the eye, one that writes its depth or not, is drawn where the level's depths are */
-static int GLTriDepthOffset(poly3i *poly, int through_eye) {
-  if (poly->type == 1 && GLPrimLevelDepthTested(poly->flags, through_eye))
+static int GLTriDepthOffset(poly3i *poly, int every_polygon) {
+  if (poly->type == 1 && GLPrimLevelDepthTested(poly->flags, every_polygon))
     return GL_DEPTH_TOLERANCE;
   return 0;
 }
@@ -695,27 +694,27 @@ static void GLEndPrims() {
 void GLDrawPrims(void *data, int count) {
   gl_tri_state state;
   poly3i *poly;
-  int i, depth, level_has_depth, models_have_depth, through_eye, as_drawn;
+  int i, depth, level_has_depth, models_have_depth, every_polygon, as_drawn;
 
   state.lines = -1;
   state.blend = 3;
   state.texid = -1;
   state.depth_write = 0;
-  through_eye = FirstPersonGameSeesThroughEye();
-  level_has_depth = GLLevelHasDepth(ns.ldat && ns.ldat->lid == LID_TEST, through_eye);
-  models_have_depth = GLModelsHaveDepth(game_settings.fix_model_draw_order, through_eye);
+  every_polygon = SwDrawsEveryPolygon(&params);
+  level_has_depth = GLLevelHasDepth(ns.ldat && ns.ldat->lid == LID_TEST, every_polygon);
+  models_have_depth = GLModelsHaveDepth(game_settings.fix_model_draw_order, every_polygon);
   poly = (poly3i*)data;
   GLBeginPrims();
   for (i=0;i<count;i++,poly++) {
-    depth = GLTriDepthTested(poly, level_has_depth, models_have_depth, through_eye);
+    depth = GLTriDepthTested(poly, level_has_depth, models_have_depth, every_polygon);
     if (GLWritesQueuedDepthsBefore(depth, depth_len))
       GLWriteTriDepths(&state);
     GLSetPolygonMode(&state, poly->type == 3);
     GLSetBlendMode(&state, GLPrimBlendMode(poly->flags));
     GLSetTexture(&state, poly->texid);
-    as_drawn = GLTriWritesDepthAsDrawn(poly, through_eye);
+    as_drawn = GLTriWritesDepthAsDrawn(poly, every_polygon);
     GLSetDepthWrite(&state, as_drawn);
-    GLDrawTri(poly, depth, GLTriDepthOffset(poly, through_eye));
+    GLDrawTri(poly, depth, GLTriDepthOffset(poly, every_polygon));
     if (!as_drawn && GLTriWritesDepth(poly, depth, level_has_depth, models_have_depth))
       GLQueueTriDepth(poly);
   }
@@ -883,7 +882,7 @@ void GLFillSky() {
 static void GLClearPicture() {
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
   glLoadIdentity();
-  GLFitViewport(GLPictureIsWide());
+  GLFitViewport(WidescreenGameApplies());
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();
   /*

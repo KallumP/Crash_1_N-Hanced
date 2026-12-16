@@ -50,36 +50,38 @@ static inline int GLPrimLevelWritesDepth(int flags, int level_has_depth) {
 }
 
 /*
- * seen through a player's eyes (firstperson.h) any level is as a custom one:
- * its sort lists are made for the game's camera. its own triangles are depth
- * tested against each other too, as from the eye those lists order them wrong
+ * with every polygon of a level drawn (everypoly.h), through a player's eyes
+ * (firstperson.h) or in widescreen (widescreen.h), any level is as a custom
+ * one: its sort lists are made for the game's camera and a 4:3 picture. its
+ * own triangles are depth tested against each other too, as there's no list
+ * to order them
  */
-static inline int GLLevelHasDepth(int custom_level, int through_eye) {
-  return custom_level || through_eye;
+static inline int GLLevelHasDepth(int custom_level, int every_polygon) {
+  return custom_level || every_polygon;
 }
 
-static inline int GLPrimLevelDepthTested(int flags, int through_eye) {
-  return through_eye && (flags & GL_PRIM_LEVEL) != 0;
+static inline int GLPrimLevelDepthTested(int flags, int every_polygon) {
+  return every_polygon && (flags & GL_PRIM_LEVEL) != 0;
 }
 
 /*
- * seen through the eye every polygon of the level is drawn (everypoly.h), too
- * many to write each one's depth after it as a model's is (GLWriteTriDepths):
+ * every polygon of the level is too many to write each one's depth after it
+ * as a model's is (GLWriteTriDepths):
  * a level triangle's is written as it's drawn, GL_DEPTH_TOLERANCE behind where
  * it is, so the level is that far back as a whole and a model just behind it
  * still draws over it
  */
-static inline int GLPrimLevelWritesDepthAsDrawn(int flags, int through_eye) {
-  return GLPrimLevelDepthTested(flags, through_eye) && GLPrimLevelCanWriteDepth(flags);
+static inline int GLPrimLevelWritesDepthAsDrawn(int flags, int every_polygon) {
+  return GLPrimLevelDepthTested(flags, every_polygon) && GLPrimLevelCanWriteDepth(flags);
 }
 
 /*
- * seen through the eye the level's triangles are drawn by how far each is,
+ * with every polygon drawn the level's triangles are drawn by how far each is,
  * and a big one reaching behind a model can come after it: so models write
  * their depth there as they do with fix_model_draw_order, or it'd draw over them
  */
-static inline int GLModelsHaveDepth(int fix_model_draw_order, int through_eye) {
-  return fix_model_draw_order || through_eye;
+static inline int GLModelsHaveDepth(int fix_model_draw_order, int every_polygon) {
+  return fix_model_draw_order || every_polygon;
 }
 
 /* against each other where models have depth, and against the level where it has */

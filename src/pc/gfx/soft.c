@@ -963,10 +963,10 @@ static int SwEveryWorldPolygonIds(zone_world *worlds, poly_id *ids) {
   return EveryPolygonIds(poly_counts, header->world_count, ids);
 }
 
-/* the polygons to draw, at *ids: the sort list's, or from the eye every one there is; returns how many */
+/* the polygons to draw, at *ids: the sort list's, or every one there is; returns how many */
 static int SwWorldPolygonsToDraw(
   poly_id_list *sort_list, sw_transform_struct *params, poly_id **ids) {
-  if (SwSeenFromEye(params)) {
+  if (SwDrawsEveryPolygon(params)) {
     *ids = every_polygon_ids;
     return SwEveryWorldPolygonIds(params->worlds, every_polygon_ids);
   }
@@ -1033,7 +1033,7 @@ static void SwTransformAndShadeWorlds(
     poly = &world->polygons[id.poly_idx];
     SwTransformWorldPolygon(id, world, params,
       pre_shader, post_shader, r_verts, v_verts, colors);
-    if (SwSeenFromEye(params)) {
+    if (SwDrawsEveryPolygon(params)) {
       SwAddWorldPolygonFromEye(
         &prims, world, poly, v_verts, colors, anim_counter, params);
     }
