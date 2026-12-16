@@ -208,7 +208,7 @@ static int32_t EasedLag(int32_t lag) {
   return lag - step;
 }
 
-static void LagBehind(coop_camera *camera, gool_object *followed) {
+static void KeepAimWhenFollowedChanges(coop_camera *camera, gool_object *followed) {
   camera->lag.x = camera->aim.x - followed->trans.x;
   camera->lag.y = camera->aim.y - followed->trans.y;
   camera->lag.z = camera->aim.z - followed->trans.z;
@@ -216,7 +216,8 @@ static void LagBehind(coop_camera *camera, gool_object *followed) {
 
 /* call once a frame: each call eases the aim a step nearer followed */
 vec CoopCameraStep(coop_camera *camera, gool_object *followed) {
-  if (camera->followed && followed != camera->followed) { LagBehind(camera, followed); }
+  if (camera->followed && followed != camera->followed)
+    KeepAimWhenFollowedChanges(camera, followed);
   camera->followed = followed;
   camera->lag.x = EasedLag(camera->lag.x);
   camera->lag.y = EasedLag(camera->lag.y);
@@ -241,7 +242,7 @@ vec CoopCameraAim(coop_camera *camera, vec *camera_trans) {
   return camera->aim;
 }
 
-static int Framed(int idx) {
+static int IsFramed(int idx) {
   return CoopPlayerInPlay(idx) && !(players[idx]->state_flags & COOP_DYING_STATE_FLAG);
 }
 
@@ -250,7 +251,7 @@ static int Framed(int idx) {
 int32_t CoopFramedX(vec *aim, vec *camera_trans) {
   int32_t middle, reach;
 
-  if (!Framed(COOP_PLAYER_ONE) || !Framed(COOP_PLAYER_TWO)) { return aim->x; }
+  if (!IsFramed(COOP_PLAYER_ONE) || !IsFramed(COOP_PLAYER_TWO)) { return aim->x; }
   middle = players[COOP_PLAYER_ONE]->trans.x / 2 + players[COOP_PLAYER_TWO]->trans.x / 2;
   reach = (int32_t)((int64_t)ApxDist(aim, camera_trans) * COOP_FRAME_REACH_PERCENT / 100);
   return limit(middle, aim->x - reach, aim->x + reach);
@@ -299,43 +300,48 @@ pad CoopRidePad(pad rider, pad carrier) {
   return ride;
 }
 
-vec CoopSpawnBeside(vec one, int (*has_floor)(vec *trans)) {
+vec CoopSpawnBeside(vec player_one_spot, int (*has_floor)(vec *trans)) {
   vec spot;
   int32_t distance;
 
   for (distance=COOP_BESIDE_DISTANCE;distance>0;distance-=COOP_BESIDE_STEP) {
-    spot = one;
+    spot = player_one_spot;
     spot.x += distance;
     if ((*has_floor)(&spot)) { return spot; }
   }
-  return one; /* unchecked: he's standing on it */
+  return player_one_spot; /* unchecked: he's standing on it */
 }
 
 static int WithinABox(int32_t a, int32_t b) {
   return abs(a - b) < COOP_SPOT_REACH;
 }
 
-const coop_spawn_spot *CoopSpawnSpot(const coop_spawn_spot *spots, int count, int lid, vec one) {
+static int IsWithinABoxOf(vec a, vec b) {
+  return WithinABox(a.x, b.x) && WithinABox(a.y, b.y) && WithinABox(a.z, b.z);
+}
+
+const coop_spawn_spot *CoopSpawnSpot(const coop_spawn_spot *spots, int count, int lid,
+  vec player_one_spot) {
   int idx;
 
   for (idx=0;idx<count;idx++) {
     if (spots[idx].lid != lid) { continue; }
-    if (WithinABox(one.x, spots[idx].one.x) && WithinABox(one.y, spots[idx].one.y)
-      && WithinABox(one.z, spots[idx].one.z))
-      return &spots[idx];
+    if (IsWithinABoxOf(player_one_spot, spots[idx].one)) { return &spots[idx]; }
   }
   return 0;
 }
 
-vec CoopSpawnTwo(const coop_spawn_spot *spots, int count, int lid, vec one, int (*has_floor)(vec *trans)) {
+vec CoopPlayerTwoSpawn(const coop_spawn_spot *spots, int count, int lid,
+  vec player_one_spot, int (*has_floor)(vec *trans)) {
   const coop_spawn_spot *spot;
+  vec player_two_spot;
 
-  spot = CoopSpawnSpot(spots, count, lid, one);
-  if (!spot) { return CoopSpawnBeside(one, has_floor); }
-  one.x += spot->two.x;
-  one.y += spot->two.y;
-  one.z += spot->two.z;
-  return one;
+  spot = CoopSpawnSpot(spots, count, lid, player_one_spot);
+  if (!spot) { return CoopSpawnBeside(player_one_spot, has_floor); }
+  player_two_spot.x = player_one_spot.x + spot->two.x;
+  player_two_spot.y = player_one_spot.y + spot->two.y;
+  player_two_spot.z = player_one_spot.z + spot->two.z;
+  return player_two_spot;
 }
 
 static int IsDying(gool_object *player) {

@@ -213,7 +213,7 @@ UTEST(coop, no_spawn_spot_is_found_at_its_spot_in_another_level) {
 
 UTEST(coop, player_two_starts_at_the_spawn_spots_offset_from_player_one) {
   vec near = { boulders_spot.x + 0x100, boulders_spot.y, boulders_spot.z };
-  vec spot = CoopSpawnTwo(spots, 2, LID_BOULDERS, near, FloorEverywhere);
+  vec spot = CoopPlayerTwoSpawn(spots, 2, LID_BOULDERS, near, FloorEverywhere);
 
   ASSERT_EQ(near.x - 0x32000, spot.x);
   ASSERT_EQ(near.y, spot.y);
@@ -221,8 +221,9 @@ UTEST(coop, player_two_starts_at_the_spawn_spots_offset_from_player_one) {
 }
 
 UTEST(coop, with_no_spawn_spot_player_two_starts_beside_player_one) {
-  vec spot = CoopSpawnTwo(spots, 2, LID_BOULDERDASH, boulders_spot, FloorEverywhere);
+  vec spot;
 
+  spot = CoopPlayerTwoSpawn(spots, 2, LID_BOULDERDASH, boulders_spot, FloorEverywhere);
   ASSERT_EQ(CoopSpawnBeside(boulders_spot, FloorEverywhere).x, spot.x);
 }
 
