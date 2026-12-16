@@ -61,6 +61,12 @@ describe("a release that isn't unzipped", () => {
     });
   });
 
+  test("is one whose files aren't in a folder", () => {
+    expect(unzipRelease(parent, zipOf(["c1x_launcher.exe"]), "1.4")).toEqual({
+      problem: "The download isn't c1x 1.4.",
+    });
+  });
+
   test("is one with a file that could leave its folder", () => {
     const zip = zipOf([...RELEASE, "c1x-1.4/../escape.exe"]);
     expect(unzipRelease(parent, zip, "1.4")).toEqual({
