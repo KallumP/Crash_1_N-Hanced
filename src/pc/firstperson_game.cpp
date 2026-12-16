@@ -54,7 +54,7 @@ static int AppliesThisFrame(void) {
 /* captured, the mouse has no pointer and reports only how far it moved */
 static void CaptureMouse(int capture) {
   if (capture == mouse_captured) { return; }
-  SDL_SetRelativeMouseMode(capture);
+  SDL_SetRelativeMouseMode((SDL_bool)capture);
   SDL_GetRelativeMouseState(0, 0); /* what it moved before now isn't a look */
   mouse_captured = capture;
 }
@@ -75,7 +75,7 @@ static void LookWithStick(void) {
 }
 
 static int PlayerTurnsLook(void) {
-  return applies && !paused && !ReplayIsPlaying();
+  return FirstPersonPlayerTurnsLook(applies, paused, ReplayIsPlaying());
 }
 
 static replay_look LookToRecord(void) {
@@ -106,7 +106,6 @@ void FirstPersonGameLookAround(void) {
   ReplaySetLook(LookToRecord());
 }
 
-/* put somewhere (a spawn, a checkpoint, a warp), not walked there */
 static int PlayerWasPlaced(void) {
   return TweenJumpedFurther(&last_trans, &crash->trans, TWEEN_JUMP);
 }
@@ -144,8 +143,8 @@ void FirstPersonGameUpdate(void) {
   CaptureMouse(PlayerTurnsLook());
   if (!applies) { return; }
   LookAsReplayed();
-  if (!applied || PlayerWasPlaced()) {
-    look = FirstPersonLevelLookAlong(&cam.rot);
+  if (FirstPersonLookStartsAgain(applied, PlayerWasPlaced())) {
+    look = FirstPersonFlatLookAlong(&cam.rot);
   }
   last_trans = crash->trans;
   LookThroughEye();
@@ -209,7 +208,7 @@ static int DrawsBackOfPillar(gool_object *obj) {
 static int DrawsBackOf(gool_object *obj) {
   gool_header *header;
 
-  header = (gool_header*)obj->global->items[0];
+  header = reinterpret_cast<gool_header*>(obj->global->items[0]);
   return FirstPersonDrawsBackOf(eye_is_camera, header->type) || DrawsBackOfPillar(obj);
 }
 

@@ -15,7 +15,7 @@ SRC =	src/ns.c \
 	src/gool.c \
 	src/pbak.c \
 	src/title.c \
-	src/main.c \
+	src/main.cpp \
 	src/pc/init.cpp \
 	src/pc/math.c \
 	src/pc/pad.c \
@@ -54,8 +54,8 @@ SRC =	src/ns.c \
 	src/pc/slst_wide_game.c \
 	src/pc/shadow_outline.c \
 	src/pc/shadow_outline_game.c \
-	src/pc/firstperson.c \
-	src/pc/firstperson_game.c \
+	src/pc/firstperson.cpp \
+	src/pc/firstperson_game.cpp \
 	src/pc/levelahead_game.c \
 	src/pc/levelend.c \
 	src/pc/audiosong.c \
@@ -96,7 +96,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/gfx/sheet.c \
 	src/pc/slst_wide.c \
 	src/pc/shadow_outline.c \
-	src/pc/firstperson.c \
+	src/pc/firstperson.cpp \
 	src/pc/preview.c \
 	src/pc/gfx/uvmap.c \
 	src/pc/gfx/texcopy.c \

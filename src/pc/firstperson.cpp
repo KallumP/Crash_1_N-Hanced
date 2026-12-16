@@ -3,9 +3,11 @@
  */
 #include <string.h>
 #include "firstperson.h"
-#include "math.h"
 #include "coop.h"
 #include "levelahead.h"
+/* the game's, not pc/math.h, which "math.h" would find first. last, as <cmath>,
+   which the headers above include, can't be read once sin and cos are its macros */
+#include "../math.h"
 
 /* a path the camera moves itself along (a cutscene's 1 and 3, the map's 7 and 8) shows what the game wants seen */
 static int CameraMovesItself(int cam_mode) {
@@ -26,7 +28,7 @@ vec FirstPersonEye(const vec *player_trans) {
 }
 
 /* the game's own camera is turned the way the level goes, which a player may spawn facing away from */
-first_person_look FirstPersonLevelLookAlong(const ang *camera_rot) {
+first_person_look FirstPersonFlatLookAlong(const ang *camera_rot) {
   first_person_look look;
 
   look.yaw = angle12(camera_rot->x);
@@ -64,6 +66,16 @@ ang FirstPersonViewRot(const first_person_look *look) {
   rot.y = look->pitch;
   rot.z = 0;
   return rot;
+}
+
+/* a replay's look is its recording's */
+int FirstPersonPlayerTurnsLook(int applies, int game_paused, int replay_playing) {
+  return applies && !game_paused && !replay_playing;
+}
+
+/* either way the player may now face away from where the look was */
+int FirstPersonLookStartsAgain(int applied_before, int player_was_placed) {
+  return !applied_before || player_was_placed;
 }
 
 /* a look never reaches straight up or down, so its pitch's cos is never 0 */
@@ -111,7 +123,7 @@ void FirstPersonMouseLook(first_person_look *look, first_person_mouse *mouse,
   FirstPersonTurn(look, -right, -down);
 }
 
-static int32_t StickPushedPastRest(int32_t axis) {
+static int32_t StickTravelPastRest(int32_t axis) {
   if (axis > FIRST_PERSON_STICK_REST) { return axis - FIRST_PERSON_STICK_REST; }
   if (axis < -FIRST_PERSON_STICK_REST) { return axis + FIRST_PERSON_STICK_REST; }
   return 0;
@@ -122,7 +134,7 @@ static int32_t StickTurn(int32_t axis, uint32_t sensitivity) {
   int64_t turn, full, furthest;
 
   furthest = FIRST_PERSON_STICK_FULL - FIRST_PERSON_STICK_REST;
-  turn = (int64_t)StickPushedPastRest(axis) * (int32_t)sensitivity * FIRST_PERSON_STICK_TURN;
+  turn = (int64_t)StickTravelPastRest(axis) * (int32_t)sensitivity * FIRST_PERSON_STICK_TURN;
   full = furthest * FIRST_PERSON_STICK_SENSITIVITY;
   if (turn < 0) { return (int32_t)((turn - full / 2) / full); }
   return (int32_t)((turn + full / 2) / full);

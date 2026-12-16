@@ -9,6 +9,10 @@
 
 #include "standin_model.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define STANDIN_ANIM_TYPE   1  /* an animation's entry type */
 #define STANDIN_COLOURED_ANIM_TYPE 20 /* its vertices have colours, not normals (gems), laid out the same */
 
@@ -143,5 +147,9 @@ extern void StandInForgetLevel(void);
 extern void StandInForgetScreen(void);
 extern int StandInIsAnim(const entry *en);
 extern void StandInDrawPart(int32_t part);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _PC_STANDIN_H_ */

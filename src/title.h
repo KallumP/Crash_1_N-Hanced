@@ -4,6 +4,10 @@
 #include "common.h"
 #include "ns.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct { /* u,v coordinate indices for a 16x16 color mode 1 texture */
   uint32_t u_idx;
   uint32_t v_idx;
@@ -74,5 +78,9 @@ extern int TitleUpdate(void *ot);
 extern void TitleCalcTiles(title_struct *title, int x_offs, int y_offs);
 extern void TitleLoadImages(timginfo *info, int x_offs, int y_offs);
 extern void TitleLoadEntries(int state, int flag, int count);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _TITLE_H_ */

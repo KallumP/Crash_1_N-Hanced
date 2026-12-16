@@ -8,6 +8,10 @@
 #include "gfx/gldepth.h"
 #include "settings.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /*
  * first person (pc): with the first_person setting on, a level is drawn from
  * player one's eyes. the game keeps its own camera for everything else: which
@@ -51,12 +55,15 @@ typedef struct {
 
 extern int FirstPersonApplies(const first_person_scene *scene);
 extern vec FirstPersonEye(const vec *player_trans);
-extern first_person_look FirstPersonLevelLookAlong(const ang *camera_rot);
+extern first_person_look FirstPersonFlatLookAlong(const ang *camera_rot);
 extern void FirstPersonTurn(
   first_person_look *look,
   int32_t yaw_turn,
   int32_t pitch_turn);
 extern ang FirstPersonViewRot(const first_person_look *look);
+extern int FirstPersonPlayerTurnsLook(int applies, int game_paused, int replay_playing);
+/* placed: put somewhere (a spawn, a checkpoint, a warp), not walked there */
+extern int FirstPersonLookStartsAgain(int applied_before, int player_was_placed);
 /* how far a spin turns the view each way, in angle units: about a quarter of a degree */
 #define FIRST_PERSON_SPIN_SHAKE 3
 /* shakes only the view: he still moves by the look itself */
@@ -135,7 +142,7 @@ extern int FirstPersonSkySplitRow(
 #define FIRST_PERSON_NEAR GL_DEPTH_NEAR
 
 /*
- * in the game (firstperson_game.c). while it applies, the eye stands in for
+ * in the game (firstperson_game.cpp). while it applies, the eye stands in for
  * the camera from the game frame's FirstPersonGameUpdate until
  * FirstPersonGameGiveCameraBack, so the frame, and the frames between, are
  * drawn from it; the game's own camera moves on from where it was
@@ -153,5 +160,9 @@ extern void FirstPersonGameDrawBackOf(svtx_frame *frame, void *ot, gool_object *
 /* round the sprite GoolSpriteTransform has just drawn */
 extern void FirstPersonGameDrawGlow(gool_object *obj, void *ot);
 extern int32_t FirstPersonGameControlYaw(gool_object *obj, int32_t camera_yaw);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _PC_FIRSTPERSON_H_ */

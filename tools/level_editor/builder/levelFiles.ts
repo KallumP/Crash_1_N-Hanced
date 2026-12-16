@@ -14,7 +14,7 @@ export const PAGE_ENTRIES = 0;
 export const PAGE_TEXTURE = 1;
 export const PAGE_SOUNDS = 3; // sound effects (4 is music's instruments)
 
-// entry types (the subsystem table in src/main.c)
+// entry types (the subsystem table in src/main.cpp)
 export const ENTRY_WGEO = 3; // world meshes
 export const ENTRY_SLST = 4; // sort lists: many of their items are the same, and none is empty
 export const ENTRY_ZDAT = 7; // zones

@@ -13,6 +13,10 @@
 #include "pc/gfx/magnitude.h"
 #include "pc/outfit.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* this structure is a combination of values
    some are the equivalent of GTE state/register values used in the psx implementation
    the rest are the equivalent of shader parameters passed in scratch memory in
@@ -91,5 +95,9 @@ extern void SwTransformWorldsDark(poly_id_list *poly_id_list, void *ot,
   int32_t proj, int anim_phase, void **prims_tail, sw_transform_struct *params);
 extern void SwTransformWorldsDark2(poly_id_list *poly_id_list, void *ot,
   int32_t proj, int anim_phase, void **prims_tail, sw_transform_struct *params);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _SOFT_H_ */

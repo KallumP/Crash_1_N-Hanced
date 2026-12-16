@@ -6,7 +6,7 @@ import { entriesById, entryPage, PAGE_ENTRIES, PAGE_SIZE, PAGE_TEXTURE, type Ent
 import { entryBytes } from "./levelWriting";
 
 // exec map slots CoreObjectsCreate opens for every normal level: crash, fruit,
-// hud, DoctC, shadow and boxes (src/main.c)
+// hud, DoctC, shadow and boxes (src/main.cpp)
 export const CORE_EXEC_SLOTS = [0, 3, 4, 5, 29, 34];
 
 // the eids (of those given) that entry's items mention: any aligned word that

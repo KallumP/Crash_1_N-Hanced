@@ -5,6 +5,7 @@
 #include "gfx.h"
 #include "misc.h"
 #include "gool.h"
+#include "cam.h"
 #include "pc/reach.h"
 #include "level.h"
 #include "slst.h"
@@ -75,7 +76,7 @@ void CoreLoop(lid_t lid);
 int main() {
   use_cd = 0;
   init();
-  CoreLoop(boot_lid); /* LID_BOOTLEVEL: the title screen */
+  CoreLoop(boot_lid);
   _kill();
   return 0;
 }
@@ -84,24 +85,24 @@ int main() {
 void CoreObjectsCreate() {
   PadUpdate();
   pause_obj = 0;
-  if (cur_lid == LID_TITLE) { /* title level? */
+  if (cur_lid == LID_TITLE) {
     NSOpen(&ns.ldat->exec_map[4], 0, 1);
     NSOpen(&ns.ldat->exec_map[52], 0, 1);
   }
-  else if (cur_lid == LID_LEVELEND) { /* level completion screen? */
+  else if (cur_lid == LID_LEVELEND) {
     NSOpen(&ns.ldat->exec_map[29], 0, 1);
     NSOpen(&ns.ldat->exec_map[30], 0, 1);
     NSOpen(&ns.ldat->exec_map[3], 0, 1);
   }
-  else if (cur_lid != LID_INTRO && cur_lid != LID_GAMEWIN) { /* not intro or ending? */
+  else if (cur_lid != LID_INTRO && cur_lid != LID_GAMEWIN) {
     life_hud = GoolObjectCreate(&handles[1], 4, 0, 0, 0, 0);
     fruit_hud = GoolObjectCreate(&handles[1], 4, 1, 0, 0, 0);
     pickup_hud = GoolObjectCreate(&handles[1], 4, 5, 0, 0, 0);
     NSOpen(&ns.ldat->exec_map[0], 0, 1);
     NSOpen(&ns.ldat->exec_map[5], 0, 1);
     NSOpen(&ns.ldat->exec_map[29], 0, 1);
-    if (cur_lid != LID_THEGREATHALL) { /* not the great hall? */
-      NSOpen(&ns.ldat->exec_map[34], 0, 1); /* load boxes code */
+    if (cur_lid != LID_THEGREATHALL) {
+      NSOpen(&ns.ldat->exec_map[34], 0, 1); /* the boxes' code */
       BoxHudCreate(); /* the box counter, when box_display is on */
     }
     NSOpen(&ns.ldat->exec_map[3], 0, 1);
@@ -115,7 +116,7 @@ void CoreObjectsCreate() {
 static void CoreDrawWorlds(void *ot) {
   zone_header *header;
 
-  header = (zone_header*)cur_zone->items[0];
+  header = reinterpret_cast<zone_header*>(cur_zone->items[0]);
   terrain_reach = REACH_UNKNOWN; /* until the terrain is drawn, below */
   if (!(cur_display_flags & GOOL_FLAG_DISPLAY_WORLDS)) { return; }
   if (!header->world_count || wgeom_disabled) { return; }
@@ -127,6 +128,15 @@ static void CoreSetCamera(tween_pose *pose) {
   cam.trans = pose->trans;
   cam.rot = pose->rot;
   cam.scale = pose->scale;
+}
+
+static tween_pose CoreCameraPose() {
+  tween_pose pose;
+
+  pose.trans = cam.trans;
+  pose.rot = cam.rot;
+  pose.scale = cam.scale;
+  return pose;
 }
 
 /*
@@ -154,7 +164,7 @@ static void CoreDrawTweened(int32_t alpha) {
   cam = game_cam;
   screen_shake = game_shake;
   GfxUpdateMatrices(); /* back to the game frame's */
-  screen_shake = game_shake;
+  screen_shake = game_shake; /* again: working out the matrices moves the shake on */
   paused = game_paused;
 }
 
@@ -162,6 +172,7 @@ static void CoreDrawTweened(int32_t alpha) {
 void CoreLoop(lid_t lid) {
   int is_pause_lid, can_pause;
   zone_header *header;
+  tween_pose drawn_cam;
   void *ot;
   uint32_t arg;
   int bonus_return2;
@@ -192,19 +203,17 @@ void CoreLoop(lid_t lid) {
           }
         }
       }
-      else if (pause_obj) { /* pause screen object exists? */
+      else if (pause_obj) {
         arg = 0;
         GoolSendEvent(0, pause_obj, 0xC00, 1, &arg); /* send resume/kill? event to pause screen object */
         pause_obj = 0;
         pause_status = -1;
-        ticks_elapsed = GetTicksElapsed();
-        ticks_elapsed = pause_stamp;
         context.draw_stamp = pause_draw_stamp;
       }
     }
     else
       pause_status = 0;
-    if (crash && crash_eid != EID_NONE) /* crash exists and there is a pbak entry to play? */
+    if (crash && crash_eid != EID_NONE)
       PbakPlay(&crash_eid);
     if (next_lid == -1 && lid != LID_TITLE
       && (game_state == GAME_STATE_GAMEOVER
@@ -250,20 +259,18 @@ void CoreLoop(lid_t lid) {
     LevelSpawnObjects();
     LevelAheadMakeObjects();
     if (!paused) {
-      header = (zone_header*)cur_zone->items[0];
+      header = reinterpret_cast<zone_header*>(cur_zone->items[0]);
       if (header->flags & (ZONE_FLAG_DARK2 | ZONE_FLAG_LIGHTNING))
         ShaderParamsUpdate(0);
-      /* if (!globals->paused) { ??? */
       if (header->flags & ZONE_FLAG_RIPPLE)
         ShaderParamsUpdateRipple(0);
-      /* if (!globals->paused) ???*/
       CamUpdate();
     }
     FirstPersonGameUpdate();
     GfxUpdateMatrices();
-    TweenRecordCamera((tween_pose*)&cam); /* drawn at, to tween from next game frame */
+    drawn_cam = CoreCameraPose();
+    TweenRecordCamera(&drawn_cam); /* to tween from next game frame */
     ot = context.ot;
-    header = (zone_header*)cur_zone->items[0];
     CoreDrawWorlds(ot);
     GoolUpdateObjects(!paused);
     BoxHudUpdate();
