@@ -45,8 +45,10 @@
 - one player reaching an end pad ends the level even while the other is dying (now the death wins and both go back to the checkpoint)
 
 # Generic
+- the skybox is fixed to the camera, so in first person it looks terrible when you can see the sky divide
+- third person mode
 - react web page on firebase for downloads and version history, should mention the combined view count of the official videos
-- update the name of the zip file that gets made to crash_1_n-hanced_vx.x.zip
+- after 1.9 is released: name the release zip crash_1_n-hanced_vx.x_windows.zip and the launcher Crash_1_N-Hanced.exe (1.9 can update to both names; earlier versions can't)
 - option to make crash ride an na miata instead of a hog
 - options page doesnt work on main menu. This could hold game settings, to change on the fly
 - koala kong music didnt play correctly

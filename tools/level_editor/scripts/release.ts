@@ -7,7 +7,7 @@ import { basename, dirname, join, posix, sep } from "node:path";
 import { repoFolders } from "../builder/repoFolders";
 import { includedLevels } from "../server/levels";
 import { docLink, htmlDocPage } from "./htmlDocs";
-import { isReleaseVersion, releaseName } from "./releaseName";
+import { isReleaseVersion } from "./releaseVersion";
 
 export type ReleaseFile = { from: string; to: string; asPage?: boolean }; // asPage: a doc, written as its html page
 type Command = { program: string; args: string[] };
@@ -105,7 +105,7 @@ export function releaseFolder(repo: string, version: string): string {
   if (!isReleaseVersion(version)) {
     throw new Error(`the version has to be two numbers, like 1.3, not "${version}"`);
   }
-  return join(repo, "release", releaseName(version));
+  return join(repo, "release", `c1x-${version}`);
 }
 
 // a link's path, and the place on the page it goes to (with its #), if it has one
