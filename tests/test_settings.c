@@ -217,12 +217,12 @@ UTEST(settings, show_snout_is_on_by_default) {
   ASSERT_EQ(1, s.show_snout);
 }
 
-UTEST(settings, widescreen_is_off_by_default) {
+UTEST(settings, widescreen_is_on_by_default) {
   pc_settings s;
 
-  memset(&s, 0xff, sizeof(s));
+  memset(&s, 0, sizeof(s));
   SettingsReset(&s);
-  ASSERT_EQ(0, s.widescreen);
+  ASSERT_EQ(1, s.widescreen);
 }
 
 UTEST(settings, one_player_by_default) {

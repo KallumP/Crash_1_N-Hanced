@@ -359,7 +359,7 @@ UTEST(launcher_settings, settings_differing_in_widescreen_arent_equal) {
 
   SettingsReset(&a);
   SettingsReset(&b);
-  b.widescreen = 1;
+  b.widescreen = !a.widescreen;
   ASSERT_FALSE(AreSettingsEqual(&a, &b));
 }
 
