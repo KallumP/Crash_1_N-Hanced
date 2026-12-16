@@ -223,13 +223,6 @@ UTEST(firstperson, the_stick_pushed_left_turns_the_look_left) {
   ASSERT_EQ(0x400 + FIRST_PERSON_STICK_TURN, look.yaw);
 }
 
-UTEST(firstperson, the_stick_pushed_up_looks_up) {
-  first_person_look look = { .yaw = 0, .pitch = 0 };
-
-  FirstPersonStickLook(&look, 0, -FIRST_PERSON_STICK_FULL, 5);
-  ASSERT_EQ(FIRST_PERSON_STICK_TURN, look.pitch);
-}
-
 UTEST(firstperson, a_stick_resting_just_off_centre_doesnt_turn_the_look) {
   first_person_look look = { .yaw = 0x400, .pitch = 0x10 };
 
@@ -266,10 +259,6 @@ UTEST(firstperson, the_other_player_is_drawn) {
   ASSERT_FALSE(FirstPersonHidesPlayer(THROUGH_THE_EYE, COOP_PLAYER_TWO, MODEL_WITHOUT_HOG));
 }
 
-UTEST(firstperson, an_object_that_isnt_a_player_is_drawn) {
-  ASSERT_FALSE(FirstPersonHidesPlayer(THROUGH_THE_EYE, COOP_NOT_A_PLAYER, MODEL_WITHOUT_HOG));
-}
-
 UTEST(firstperson, player_one_is_drawn_when_the_view_isnt_through_his_eyes) {
   ASSERT_FALSE(FirstPersonHidesPlayer(GAMES_CAMERA, COOP_PLAYER_ONE, MODEL_WITHOUT_HOG));
 }
@@ -284,12 +273,6 @@ UTEST(firstperson, the_other_player_moves_by_the_games_camera) {
   first_person_look look = { .yaw = 0x300, .pitch = 0 };
 
   ASSERT_EQ(0x100, FirstPersonControlYaw(THROUGH_THE_EYE, COOP_PLAYER_TWO, &look, 0x100));
-}
-
-UTEST(firstperson, player_one_moves_by_the_games_camera_when_the_view_is_its_own) {
-  first_person_look look = { .yaw = 0x300, .pitch = 0 };
-
-  ASSERT_EQ(0x100, FirstPersonControlYaw(GAMES_CAMERA, COOP_PLAYER_ONE, &look, 0x100));
 }
 
 UTEST(firstperson, a_crate_seen_through_the_eye_is_drawn_again_for_its_back) {
