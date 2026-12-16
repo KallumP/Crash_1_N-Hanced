@@ -485,12 +485,11 @@ UTEST(firstperson, no_snout_shows_for_another_character) {
 
 #define FRAME_WORDS   340 /* room for a frame's vertices up to his nose's tip */
 
-/* a frame with his nose's tip that far up */
-static svtx_frame *FrameWithSnoutTipHeight(uint32_t *words, int up) {
+static svtx_frame *FrameWithSnoutTipHeight(uint32_t *words, int height) {
   svtx_frame *frame = reinterpret_cast<svtx_frame*>(words);
 
   frame->y = 128;
-  frame->vertices[FIRST_PERSON_SNOUT_TIP].y = up;
+  frame->vertices[FIRST_PERSON_SNOUT_TIP].y = height;
   return frame;
 }
 
