@@ -221,7 +221,7 @@ static int ShowsSnout(void) {
   return game_settings.show_snout && StandInIsCrash(&game_settings.models[COOP_PLAYER_ONE]);
 }
 
-static ang ViewTippedForward(void) {
+static ang ViewTippedUpForSnout(void) {
   ang tipped;
 
   tipped = cam.rot;
@@ -264,7 +264,7 @@ void FirstPersonGameDrawSnout(gool_object *obj, void *ot) {
   if (!standing) { return; }
   GoolObjectPose(obj, &own);
   status_b = obj->status_b;
-  view_rot = ViewTippedForward();
+  view_rot = ViewTippedUpForSnout();
   at_eye = FirstPersonSnoutModelPose(&cam.trans, &view_rot);
   at_eye.trans.y -= SnoutDip(standing, obj);
   GoolSetObjectPose(obj, &at_eye);

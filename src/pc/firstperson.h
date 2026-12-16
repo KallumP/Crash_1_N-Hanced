@@ -93,7 +93,7 @@ extern int FirstPersonHidesPlayer(int through_eye, int player_idx, int model_has
 #define FIRST_PERSON_FACE_FORWARD 6
 /* his face is 22 forward: a polygon with a corner this far forward is his snout's */
 #define FIRST_PERSON_SNOUT_FROM   30
-/* how far his model is tipped back from the view, bringing his snout up into it: 7 degrees */
+/* how far up the view his model is placed by is tipped, bringing his snout up into it: 7 degrees */
 #define FIRST_PERSON_SNOUT_TILT   80
 extern int FirstPersonPolyIsOfSnout(const svtx_frame *standing, const tgeo_polygon *poly);
 #define FIRST_PERSON_MODEL_UNIT   1200   /* one of his model's units, in the level's */
