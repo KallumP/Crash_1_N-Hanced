@@ -25,6 +25,11 @@ extern "C" {
 #define COOP_FRAME_REACH_PERCENT 60  /* the follow camera frames across from its aim at most this share of its distance
                                         from it, so the player it follows stays well inside the screen */
 
+/* what the game reads to decide a hit can't hurt a crash (GoolFindNearestObject) */
+#define COOP_INVINCIBLE_STATE_FIRST 2 /* invincibility_state, from this... */
+#define COOP_INVINCIBLE_STATE_LAST  4 /* ...to this */
+#define COOP_HIT_PROOF_STATUS       2 /* status_c */
+
 /*
  * where player two starts at a spawn where beside player one is a wall or the
  * like: in that level, when player one spawns within a box of one, two starts at

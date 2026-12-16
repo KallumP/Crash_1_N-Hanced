@@ -348,11 +348,13 @@ UTEST(coop, the_hud_remembers_player_twos_button_on_the_frames_before) {
   ASSERT_EQ(PAD_CIRCLE, seen.held_prev2);
 }
 
+#define ENEMY_HANDLE 4 /* the list the game puts enemies in */
+
 UTEST(coop, an_object_in_another_list_is_not_on_the_hud) {
   gool_object enemy;
 
   enemy.handle.subtype = GOOL_OBJECT_SUBTYPE;
-  enemy.parent = reinterpret_cast<gool_object*>(&handles[3]);
+  enemy.parent = reinterpret_cast<gool_object*>(&handles[ENEMY_HANDLE]);
   ASSERT_FALSE(CoopObjectIsOnHud(&enemy));
 }
 
@@ -372,13 +374,15 @@ UTEST(coop, other_objects_dont_see_player_twos_buttons) {
   ASSERT_EQ(0, CoopObjectPad(&other).held);
 }
 
+#define BOX_WIDTH 0x19000
+
 /* player one at the origin, player two a box to the right; both in play */
 static void PlacePlayersApart(gool_object *slots) {
   UsePlayerSlots(slots);
   slots[0].handle.type = 1;
   slots[0].trans = (vec){ 0, 0, 0 };
   slots[COOP_PLAYER_TWO].handle.type = 1;
-  slots[COOP_PLAYER_TWO].trans = (vec){ 0x19000, 0, 0 };
+  slots[COOP_PLAYER_TWO].trans = (vec){ BOX_WIDTH, 0, 0 };
 }
 
 UTEST(coop, the_nearest_player_is_player_two_beside_him) {
@@ -438,7 +442,7 @@ UTEST(coop, an_object_within_range_of_only_player_two_is_near_a_player) {
   gool_object slots[GOOL_PLAYER_COUNT], box;
 
   PlacePlayersApart(slots);
-  box.trans = (vec){ 0x19000 + COOP_NEAR_RANGE_XZ, 0, 0 };
+  box.trans = (vec){ BOX_WIDTH + COOP_NEAR_RANGE_XZ, 0, 0 };
   ASSERT_TRUE(CoopObjectNearAnyPlayer(&box));
 }
 
@@ -464,7 +468,7 @@ UTEST(coop, an_object_near_only_player_two_keeps_its_bound_valid) {
   gool_object slots[GOOL_PLAYER_COUNT], box;
 
   PlacePlayersApart(slots);
-  box.trans = (vec){ 0x19000 + COOP_NEAR_RANGE_XZ, 0, 0 };
+  box.trans = (vec){ BOX_WIDTH + COOP_NEAR_RANGE_XZ, 0, 0 };
   box.status_a = 0;
   CoopObjectNearAnyPlayer(&box);
   ASSERT_FALSE(box.status_a & GOOL_FLAG_LBOUND_INVALID);
@@ -948,9 +952,6 @@ UTEST(coop, an_enemy_spun_by_something_other_than_a_player_keeps_no_spinner) {
   ASSERT_EQ(COOP_NOT_A_PLAYER, CoopSpinnerOf(&spinners, ENEMY_SLOT));
 }
 
-#define AKU_AKU_INVINCIBLE 3 /* invincibility_state with three masks */
-#define HIT_PROOF          2 /* status_c: a hit can't hurt him */
-
 UTEST(coop, a_player_takes_a_hit) {
   gool_object slots[GOOL_PLAYER_COUNT];
 
@@ -970,7 +971,7 @@ UTEST(coop, an_invincible_player_takes_no_hit) {
   gool_object slots[GOOL_PLAYER_COUNT];
 
   BothPlaying(slots);
-  slots[COOP_PLAYER_TWO].invincibility_state = AKU_AKU_INVINCIBLE;
+  slots[COOP_PLAYER_TWO].invincibility_state = COOP_INVINCIBLE_STATE_FIRST;
   ASSERT_FALSE(CoopPlayerTakesHit(&slots[COOP_PLAYER_TWO]));
 }
 
@@ -978,11 +979,10 @@ UTEST(coop, a_hit_proof_player_takes_no_hit) {
   gool_object slots[GOOL_PLAYER_COUNT];
 
   BothPlaying(slots);
-  slots[COOP_PLAYER_TWO].status_c = HIT_PROOF;
+  slots[COOP_PLAYER_TWO].status_c = COOP_HIT_PROOF_STATUS;
   ASSERT_FALSE(CoopPlayerTakesHit(&slots[COOP_PLAYER_TWO]));
 }
 
-#define BOX_WIDTH 0x19000
 #define FRIENDLY_FIRE 1
 #define NO_FRIENDLY_FIRE 0
 
