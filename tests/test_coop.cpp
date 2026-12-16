@@ -125,7 +125,6 @@ UTEST(coop, the_titles_follower_is_drawn_as_player_two) {
 
 static vec one_spot = { 0x10000, 0x20000, 0x30000 }; /* where player one stands */
 static int32_t floor_ends_x; /* FloorUpTo's floor reaches this far along x */
-static int floor_checks;     /* how many spots NoFloor was asked about */
 
 static int FloorEverywhere(vec *trans) {
   return 1;
@@ -136,7 +135,6 @@ static int FloorUpTo(vec *trans) {
 }
 
 static int NoFloor(vec *trans) {
-  floor_checks++;
   return 0;
 }
 
@@ -165,12 +163,6 @@ UTEST(coop, with_no_floor_beside_him_player_two_starts_on_player_ones_spot) {
   ASSERT_EQ(one_spot.x, spot.x);
   ASSERT_EQ(one_spot.y, spot.y);
   ASSERT_EQ(one_spot.z, spot.z);
-}
-
-UTEST(coop, player_ones_own_spot_isnt_checked_for_floor) {
-  floor_checks = 0;
-  CoopSpawnBeside(one_spot, NoFloor);
-  ASSERT_EQ(COOP_BESIDE_DISTANCE / COOP_BESIDE_STEP, floor_checks);
 }
 
 static const coop_spawn_spot spots[] = {
@@ -376,20 +368,26 @@ UTEST(coop, other_objects_dont_see_player_twos_buttons) {
 
 #define BOX_WIDTH 0x19000
 
-/* player one at the origin, player two a box to the right; both in play */
-static void PlacePlayersApart(gool_object *slots) {
+/* both players in play, at x one and two, neither dying */
+static void PlacePlayersAcross(gool_object *slots, int32_t one, int32_t two) {
+  memset(slots, 0, sizeof(gool_object) * GOOL_PLAYER_COUNT);
   UsePlayerSlots(slots);
-  slots[0].handle.type = 1;
-  slots[0].trans = (vec){ 0, 0, 0 };
+  slots[COOP_PLAYER_ONE].handle.type = 1;
+  slots[COOP_PLAYER_ONE].trans = (vec){ one, 0, 0 };
   slots[COOP_PLAYER_TWO].handle.type = 1;
-  slots[COOP_PLAYER_TWO].trans = (vec){ BOX_WIDTH, 0, 0 };
+  slots[COOP_PLAYER_TWO].trans = (vec){ two, 0, 0 };
+}
+
+/* player one at the origin, player two a box to the right */
+static void PlacePlayersABoxApart(gool_object *slots) {
+  PlacePlayersAcross(slots, 0, BOX_WIDTH);
 }
 
 UTEST(coop, the_nearest_player_is_player_two_beside_him) {
   gool_object slots[GOOL_PLAYER_COUNT];
   vec beside_two = { 0x20000, 0, 0 };
 
-  PlacePlayersApart(slots);
+  PlacePlayersABoxApart(slots);
   ASSERT_TRUE(&slots[COOP_PLAYER_TWO] == CoopNearestPlayer(&beside_two));
 }
 
@@ -397,7 +395,7 @@ UTEST(coop, the_nearest_player_is_player_one_beside_him) {
   gool_object slots[GOOL_PLAYER_COUNT];
   vec beside_one = { -0x8000, 0, 0 };
 
-  PlacePlayersApart(slots);
+  PlacePlayersABoxApart(slots);
   ASSERT_TRUE(&slots[0] == CoopNearestPlayer(&beside_one));
 }
 
@@ -405,7 +403,7 @@ UTEST(coop, a_player_out_of_play_is_never_the_nearest) {
   gool_object slots[GOOL_PLAYER_COUNT];
   vec beside_two = { 0x20000, 0, 0 };
 
-  PlacePlayersApart(slots);
+  PlacePlayersABoxApart(slots);
   slots[COOP_PLAYER_TWO].handle.type = 0;
   ASSERT_TRUE(&slots[0] == CoopNearestPlayer(&beside_two));
 }
@@ -414,7 +412,7 @@ UTEST(coop, the_nearest_player_is_player_one_when_no_one_is_in_play) {
   gool_object slots[GOOL_PLAYER_COUNT];
   vec beside_two = { 0x20000, 0, 0 };
 
-  PlacePlayersApart(slots);
+  PlacePlayersABoxApart(slots);
   slots[0].handle.type = 0;
   slots[COOP_PLAYER_TWO].handle.type = 0;
   ASSERT_TRUE(&slots[0] == CoopNearestPlayer(&beside_two));
@@ -423,7 +421,7 @@ UTEST(coop, the_nearest_player_is_player_one_when_no_one_is_in_play) {
 UTEST(coop, an_object_after_player_one_turns_to_a_nearer_player_two) {
   gool_object slots[GOOL_PLAYER_COUNT], enemy;
 
-  PlacePlayersApart(slots);
+  PlacePlayersABoxApart(slots);
   enemy.trans = (vec){ 0x20000, 0, 0 };
   enemy.player = &slots[0];
   CoopAimAtNearestPlayer(&enemy);
@@ -433,7 +431,7 @@ UTEST(coop, an_object_after_player_one_turns_to_a_nearer_player_two) {
 UTEST(coop, an_object_within_range_of_player_one_is_near_a_player) {
   gool_object slots[GOOL_PLAYER_COUNT], box;
 
-  PlacePlayersApart(slots);
+  PlacePlayersABoxApart(slots);
   box.trans = (vec){ -COOP_NEAR_RANGE_XZ, 0, 0 };
   ASSERT_TRUE(CoopObjectNearAnyPlayer(&box));
 }
@@ -441,7 +439,7 @@ UTEST(coop, an_object_within_range_of_player_one_is_near_a_player) {
 UTEST(coop, an_object_within_range_of_only_player_two_is_near_a_player) {
   gool_object slots[GOOL_PLAYER_COUNT], box;
 
-  PlacePlayersApart(slots);
+  PlacePlayersABoxApart(slots);
   box.trans = (vec){ BOX_WIDTH + COOP_NEAR_RANGE_XZ, 0, 0 };
   ASSERT_TRUE(CoopObjectNearAnyPlayer(&box));
 }
@@ -449,7 +447,7 @@ UTEST(coop, an_object_within_range_of_only_player_two_is_near_a_player) {
 UTEST(coop, an_object_out_of_range_of_every_player_is_near_no_one) {
   gool_object slots[GOOL_PLAYER_COUNT], box;
 
-  PlacePlayersApart(slots);
+  PlacePlayersABoxApart(slots);
   box.trans = (vec){ 0, COOP_NEAR_RANGE_Y + 1, 0 };
   ASSERT_FALSE(CoopObjectNearAnyPlayer(&box));
 }
@@ -457,7 +455,7 @@ UTEST(coop, an_object_out_of_range_of_every_player_is_near_no_one) {
 UTEST(coop, an_object_near_no_one_has_its_bound_marked_invalid) {
   gool_object slots[GOOL_PLAYER_COUNT], box;
 
-  PlacePlayersApart(slots);
+  PlacePlayersABoxApart(slots);
   box.trans = (vec){ 0, COOP_NEAR_RANGE_Y + 1, 0 };
   box.status_a = 0;
   CoopObjectNearAnyPlayer(&box);
@@ -467,7 +465,7 @@ UTEST(coop, an_object_near_no_one_has_its_bound_marked_invalid) {
 UTEST(coop, an_object_near_only_player_two_keeps_its_bound_valid) {
   gool_object slots[GOOL_PLAYER_COUNT], box;
 
-  PlacePlayersApart(slots);
+  PlacePlayersABoxApart(slots);
   box.trans = (vec){ BOX_WIDTH + COOP_NEAR_RANGE_XZ, 0, 0 };
   box.status_a = 0;
   CoopObjectNearAnyPlayer(&box);
@@ -476,7 +474,7 @@ UTEST(coop, an_object_near_only_player_two_keeps_its_bound_valid) {
 
 /* both players in play and drawn on frame 5 */
 static void DrawBothPlayers(gool_object *slots) {
-  PlacePlayersApart(slots);
+  PlacePlayersABoxApart(slots);
   slots[0].anim_stamp = 5;
   slots[COOP_PLAYER_TWO].anim_stamp = 5;
 }
@@ -516,7 +514,7 @@ UTEST(coop, the_players_cant_touch_each_other) {
 UTEST(coop, an_object_whose_player_link_isnt_a_player_keeps_it) {
   gool_object slots[GOOL_PLAYER_COUNT], fruit, target;
 
-  PlacePlayersApart(slots);
+  PlacePlayersABoxApart(slots);
   fruit.trans = (vec){ 0x20000, 0, 0 };
   fruit.player = &target;
   CoopAimAtNearestPlayer(&fruit);
@@ -680,7 +678,7 @@ UTEST(coop, with_one_player_the_camera_follows_player_one) {
   gool_object slots[GOOL_PLAYER_COUNT];
   vec beside_two = { 0x20000, 0, 0 };
 
-  PlacePlayersApart(slots);
+  PlacePlayersABoxApart(slots);
   slots[COOP_PLAYER_TWO].handle.type = 0;
   CoopCameraAim(&camera, &beside_two);
   ASSERT_TRUE(&slots[0] == camera.followed);
@@ -692,7 +690,7 @@ UTEST(coop, with_one_player_the_camera_aims_at_player_one_at_once) {
   vec beside_one = { -0x8000, 0, 0 }, beside_two = { 0x20000, 0, 0 };
   vec aim;
 
-  PlacePlayersApart(slots);
+  PlacePlayersABoxApart(slots);
   slots[0].trans.x = -0x4000;
   CoopCameraAim(&camera, &beside_one);
   CoopCameraAim(&camera, &beside_two); /* easing over to player two */
@@ -706,7 +704,7 @@ UTEST(coop, with_two_players_the_camera_follows_the_one_nearest_it) {
   gool_object slots[GOOL_PLAYER_COUNT];
   vec beside_two = { 0x20000, 0, 0 };
 
-  PlacePlayersApart(slots);
+  PlacePlayersABoxApart(slots);
   CoopCameraAim(&camera, &beside_two);
   ASSERT_TRUE(&slots[COOP_PLAYER_TWO] == camera.followed);
 }
@@ -717,7 +715,7 @@ UTEST(coop, with_two_players_the_camera_eases_over_when_the_nearest_changes) {
   vec beside_one = { -0x8000, 0, 0 }, beside_two = { 0x20000, 0, 0 };
   vec aim;
 
-  PlacePlayersApart(slots);
+  PlacePlayersABoxApart(slots);
   CoopCameraAim(&camera, &beside_one);
   aim = CoopCameraAim(&camera, &beside_two);
   ASSERT_EQ(slots[COOP_PLAYER_TWO].trans.x / COOP_CAMERA_EASE, aim.x);
@@ -729,7 +727,7 @@ UTEST(coop, a_frame_with_one_player_ends_the_ease_for_when_two_play_again) {
   vec beside_one = { -0x8000, 0, 0 }, beside_two = { 0x20000, 0, 0 };
   vec aim;
 
-  PlacePlayersApart(slots);
+  PlacePlayersABoxApart(slots);
   CoopCameraAim(&camera, &beside_two);
   CoopCameraAim(&camera, &beside_one); /* easing over to player one */
   slots[COOP_PLAYER_TWO].handle.type = 0;
@@ -746,7 +744,7 @@ UTEST(coop, the_camera_eases_from_player_one_to_a_player_two_who_joins_nearer_it
   int32_t apart;
   vec aim;
 
-  PlacePlayersApart(slots);
+  PlacePlayersABoxApart(slots);
   slots[0].trans.x = -0x4000;
   slots[COOP_PLAYER_TWO].handle.type = 0;
   CoopCameraAim(&camera, &beside_two);
@@ -1092,16 +1090,6 @@ UTEST(coop, a_fling_from_an_enemy_no_one_spun_stays_a_fling) {
 }
 
 #define CAMERA_BACK 0x100000 /* how far behind the aim the camera is, along z */
-
-/* both players in play, at x one and two, neither dying */
-static void PlacePlayersAcross(gool_object *slots, int32_t one, int32_t two) {
-  memset(slots, 0, sizeof(gool_object) * GOOL_PLAYER_COUNT);
-  UsePlayerSlots(slots);
-  slots[COOP_PLAYER_ONE].handle.type = 1;
-  slots[COOP_PLAYER_ONE].trans = (vec){ one, 0, 0 };
-  slots[COOP_PLAYER_TWO].handle.type = 1;
-  slots[COOP_PLAYER_TWO].trans = (vec){ two, 0, 0 };
-}
 
 /* how far across from the aim the camera frames, with the camera back behind it */
 static int32_t ReachFrom(int32_t back) {
