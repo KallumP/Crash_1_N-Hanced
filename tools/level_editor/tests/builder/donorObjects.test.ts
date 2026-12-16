@@ -451,6 +451,7 @@ describe("lab assistants' code from stormy ascent", () => {
 
 describe("rotating pillars' code from temple ruins", () => {
   const RUINS = stringToEid("RuiOC");
+  const RUINS_WALLS = stringToEid("RuiWC");
   const RUINS_SLOT = 42;
   const COUNT_PICK = 0x10; // where its hub starts picking how many go round from its presets, by init flag c
   const PICK_BY_PRESET = [0x04800e19, 0x8227c002]; // CEQ 0, obj[0xc4]; BEQZ self[0xdc], 2
@@ -473,8 +474,10 @@ describe("rotating pillars' code from temple ruins", () => {
   }
 
   test("rotating pillars' hub has as many go round as its init flag c says", () => {
-    const code = codeOf(objectDonorObjects(new Map([["rotating_pillars", ruinsLevel()]])), stringToEid("RuiWC"));
-    expect(code.slice(COUNT_PICK, COUNT_PICK + COUNT_FROM_FLAG.length)).toEqual(COUNT_FROM_FLAG);
+    const objects = objectDonorObjects(new Map([["rotating_pillars", ruinsLevel()]]));
+    const code = codeOf(objects, RUINS_WALLS);
+    const picked = code.slice(COUNT_PICK, COUNT_PICK + COUNT_FROM_FLAG.length);
+    expect(picked).toEqual(COUNT_FROM_FLAG);
   });
 });
 
