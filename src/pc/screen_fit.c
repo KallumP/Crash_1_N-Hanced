@@ -8,8 +8,7 @@
 #define PICTURE_ASPECT_W 4
 #define PICTURE_ASPECT_H 3
 
-/* whether the window is wider than a 4:3 picture, for its height */
-static int IsWiderThanPicture(int window_w, int window_h) {
+static int IsWiderThan4By3(int window_w, int window_h) {
   return window_w * PICTURE_ASPECT_H > window_h * PICTURE_ASPECT_W;
 }
 
@@ -19,7 +18,7 @@ static void CentreInWindow(int window_w, int window_h, screen_area *area) {
 }
 
 void FitPicture(int window_w, int window_h, screen_area *area) {
-  if (IsWiderThanPicture(window_w, window_h)) {
+  if (IsWiderThan4By3(window_w, window_h)) {
     area->h = window_h;
     area->w = (window_h * PICTURE_ASPECT_W) / PICTURE_ASPECT_H;
   } else {
@@ -31,7 +30,7 @@ void FitPicture(int window_w, int window_h, screen_area *area) {
 
 /* a window narrower than 4:3 still gets a 4:3 picture: the level is never cut off at the sides */
 void FitWidePicture(int window_w, int window_h, screen_area *area) {
-  if (!IsWiderThanPicture(window_w, window_h)) {
+  if (!IsWiderThan4By3(window_w, window_h)) {
     FitPicture(window_w, window_h, area);
     return;
   }
