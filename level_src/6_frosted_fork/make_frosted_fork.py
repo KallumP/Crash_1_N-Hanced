@@ -137,10 +137,11 @@ def wall(xs, y, z, bottom, outward, material, obj="terrain", ledge=None, tiled=F
     heights = [z, ledge, bottom] if ledge is not None else [z, bottom]
     for high, low in zip(heights, heights[1:]):
         for x0, x1 in zip(xs, xs[1:]):
+            a, b, c, d = (x0, y, high), (x0, y, low), (x1, y, low), (x1, y, high)
             if outward < 0:
-                quad(obj, material, (x0, y, high), (x0, y, low), (x1, y, low), (x1, y, high), tiled)
+                quad(obj, material, a, b, c, d, tiled)
             else:
-                quad(obj, material, (x1, y, high), (x1, y, low), (x0, y, low), (x0, y, high), tiled)
+                quad(obj, material, d, c, b, a, tiled)
 
 
 # a strip's end worn ragged: past the row of corners xs at y, outward along the
@@ -248,10 +249,8 @@ def floe(cx, cy, radius, z, top="ice", side="ice", bottom=FLOOR_BOTTOM, sides=10
         (x0, y0), (x1, y1) = ring[k], ring[(k + 1) % sides]
         MESH.face("terrain", top, [(cx, cy, z), middle(x0, y0), middle(x1, y1)])
         quad("terrain", top, middle(x0, y0), (x0, y0, z), (x1, y1, z), middle(x1, y1))
-        # far walls too, for first person: the builder keeps the faces the
-        # game's camera never sees out of the sort lists, so none is drawn
-        # over the top in front of it
-        quad("terrain", side, (x0, y0, z), (x0, y0, bottom), (x1, y1, bottom), (x1, y1, z))
+        rim, foot = [(x0, y0, z), (x1, y1, z)], [(x0, y0, bottom), (x1, y1, bottom)]
+        quad("terrain", side, rim[0], foot[0], foot[1], rim[1])
     return ring
 
 
