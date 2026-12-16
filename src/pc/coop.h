@@ -25,6 +25,11 @@ extern "C" {
 #define COOP_FRAME_REACH_PERCENT 60  /* the follow camera frames across from its aim at most this share of its distance
                                         from it, so the player it follows stays well inside the screen */
 
+/* what the game reads to decide a hit can't hurt a crash (GoolFindNearestObject) */
+#define COOP_INVINCIBLE_STATE_FIRST 2 /* invincibility_state, from this... */
+#define COOP_INVINCIBLE_STATE_LAST  4 /* ...to this */
+#define COOP_HIT_PROOF_STATUS       2 /* status_c */
+
 /*
  * where player two starts at a spawn where beside player one is a wall or the
  * like: in that level, when player one spawns within a box of one, two starts at
@@ -105,9 +110,11 @@ extern int CoopScreenShowsOutfits(int lid, int title_shows_players);
 extern int CoopDrawnAsPlayer(gool_object *obj, gool_object *title_follower);
 extern int CoopPlayerTwoCarries(int two_players, int lid, int in_demo);
 extern pad CoopRidePad(pad rider, pad carrier);
-extern vec CoopSpawnBeside(vec one, int (*has_floor)(vec *trans));
-extern const coop_spawn_spot *CoopSpawnSpot(const coop_spawn_spot *spots, int count, int lid, vec one);
-extern vec CoopSpawnTwo(const coop_spawn_spot *spots, int count, int lid, vec one, int (*has_floor)(vec *trans));
+extern vec CoopSpawnBeside(vec player_one_spot, int (*has_floor)(vec *trans));
+extern const coop_spawn_spot *CoopSpawnSpot(const coop_spawn_spot *spots, int count,
+  int lid, vec player_one_spot);
+extern vec CoopPlayerTwoSpawn(const coop_spawn_spot *spots, int count, int lid,
+  vec player_one_spot, int (*has_floor)(vec *trans));
 extern int CoopFloorBelow(vec *trans);
 extern vec CoopSpawnTwoBeside(vec one);
 extern const crash_outfit *CoopOutfitOf(int player_idx);
@@ -121,8 +128,8 @@ extern void CoopForgetSpinner(coop_spinners *spinners, int slot);
 extern void CoopKeepSpinner(coop_spinners *spinners, int slot, gool_object *sender,
   uint32_t event, uint32_t category, int taken);
 extern int CoopPlayerTakesHit(gool_object *player);
-extern gool_object *CoopFlungTarget(int friendly_fire, const coop_spinners *spinners, int slot, gool_object *flung,
-  int32_t found_dist);
+extern gool_object *CoopFlungTarget(int friendly_fire, const coop_spinners *spinners,
+  int slot, gool_object *flung, int32_t found_dist);
 extern uint32_t CoopFlungEventFor(const coop_spinners *spinners, int sender_slot,
   gool_object *recipient, uint32_t event);
 extern int CoopOneDiesWhileAnotherPlays(void);

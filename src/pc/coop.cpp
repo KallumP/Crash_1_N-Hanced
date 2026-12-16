@@ -2,8 +2,10 @@
 #include "coop.h"
 #include "playablelevel.h"
 #include "boxhud.h"
-#include "math.h"
 #include "fling.h"
+/* the game's, not pc/math.h, which "math.h" would find first. last, as <cmath>,
+   which the headers above include, can't be read once sin and cos are its macros */
+#include "../math.h"
 
 extern pad pads[2];
 extern gool_handle handles[8];
@@ -64,17 +66,27 @@ static gool_object *ChildRunning(gool_object *parent, entry *program) {
 gool_object *CoopPlayersOwn(gool_object *obj, gool_object *stored) {
   gool_object *player, *own;
 
-  if (!stored || !CoopIsPlayer(stored->parent) || !CoopPlayerInPlay(COOP_PLAYER_TWO)) { return stored; }
+  if (!stored
+    || !CoopIsPlayer(stored->parent)
+    || !CoopPlayerInPlay(COOP_PLAYER_TWO))
+    return stored;
+
   player = ActingPlayer(obj);
   if (!CoopIsPlayer(player)) { return stored; }
   own = ChildRunning(player, stored->global);
-  return own ? own : stored;
+  if (!own) { return stored; }
+  return own;
 }
 
 /* each player's mask turns the dark levels' one light off every frame it is unlit,
    so in co-op only the mask holding the light may turn it off */
 int CoopKeepsLight(gool_object *holder, gool_object *writer, uint32_t value) {
-  if (value || !holder || writer == holder || !CoopPlayerInPlay(COOP_PLAYER_TWO)) { return 0; }
+  if (value
+    || !holder
+    || writer == holder
+    || !CoopPlayerInPlay(COOP_PLAYER_TWO))
+    return 0;
+
   return CoopIsPlayer(holder->parent) && CoopIsPlayer(writer->parent);
 }
 
@@ -120,7 +132,7 @@ int CoopObjectIsOnHud(gool_object *obj) {
   top = obj;
   while (top->parent && top->parent->handle.subtype == GOOL_OBJECT_SUBTYPE)
     top = top->parent;
-  return top->parent == (gool_object*)&handles[HUD_HANDLE];
+  return top->parent == reinterpret_cast<gool_object*>(&handles[HUD_HANDLE]);
 }
 
 /* every button any player in play presses, as one pad */
@@ -205,7 +217,7 @@ static int32_t EasedLag(int32_t lag) {
   return lag - step;
 }
 
-static void LagBehind(coop_camera *camera, gool_object *followed) {
+static void KeepAimWhenFollowedChanges(coop_camera *camera, gool_object *followed) {
   camera->lag.x = camera->aim.x - followed->trans.x;
   camera->lag.y = camera->aim.y - followed->trans.y;
   camera->lag.z = camera->aim.z - followed->trans.z;
@@ -213,7 +225,8 @@ static void LagBehind(coop_camera *camera, gool_object *followed) {
 
 /* call once a frame: each call eases the aim a step nearer followed */
 vec CoopCameraStep(coop_camera *camera, gool_object *followed) {
-  if (camera->followed && followed != camera->followed) { LagBehind(camera, followed); }
+  if (camera->followed && followed != camera->followed)
+    KeepAimWhenFollowedChanges(camera, followed);
   camera->followed = followed;
   camera->lag.x = EasedLag(camera->lag.x);
   camera->lag.y = EasedLag(camera->lag.y);
@@ -238,7 +251,7 @@ vec CoopCameraAim(coop_camera *camera, vec *camera_trans) {
   return camera->aim;
 }
 
-static int Framed(int idx) {
+static int IsFramed(int idx) {
   return CoopPlayerInPlay(idx) && !(players[idx]->state_flags & COOP_DYING_STATE_FLAG);
 }
 
@@ -247,7 +260,7 @@ static int Framed(int idx) {
 int32_t CoopFramedX(vec *aim, vec *camera_trans) {
   int32_t middle, reach;
 
-  if (!Framed(COOP_PLAYER_ONE) || !Framed(COOP_PLAYER_TWO)) { return aim->x; }
+  if (!IsFramed(COOP_PLAYER_ONE) || !IsFramed(COOP_PLAYER_TWO)) { return aim->x; }
   middle = players[COOP_PLAYER_ONE]->trans.x / 2 + players[COOP_PLAYER_TWO]->trans.x / 2;
   reach = (int32_t)((int64_t)ApxDist(aim, camera_trans) * COOP_FRAME_REACH_PERCENT / 100);
   return limit(middle, aim->x - reach, aim->x + reach);
@@ -296,43 +309,48 @@ pad CoopRidePad(pad rider, pad carrier) {
   return ride;
 }
 
-vec CoopSpawnBeside(vec one, int (*has_floor)(vec *trans)) {
+vec CoopSpawnBeside(vec player_one_spot, int (*has_floor)(vec *trans)) {
   vec spot;
   int32_t distance;
 
   for (distance=COOP_BESIDE_DISTANCE;distance>0;distance-=COOP_BESIDE_STEP) {
-    spot = one;
+    spot = player_one_spot;
     spot.x += distance;
     if ((*has_floor)(&spot)) { return spot; }
   }
-  return one; /* unchecked: he's standing on it */
+  return player_one_spot; /* unchecked: he's standing on it */
 }
 
 static int WithinABox(int32_t a, int32_t b) {
   return abs(a - b) < COOP_SPOT_REACH;
 }
 
-const coop_spawn_spot *CoopSpawnSpot(const coop_spawn_spot *spots, int count, int lid, vec one) {
+static int IsWithinABoxOf(vec a, vec b) {
+  return WithinABox(a.x, b.x) && WithinABox(a.y, b.y) && WithinABox(a.z, b.z);
+}
+
+const coop_spawn_spot *CoopSpawnSpot(const coop_spawn_spot *spots, int count, int lid,
+  vec player_one_spot) {
   int idx;
 
   for (idx=0;idx<count;idx++) {
     if (spots[idx].lid != lid) { continue; }
-    if (WithinABox(one.x, spots[idx].one.x) && WithinABox(one.y, spots[idx].one.y)
-      && WithinABox(one.z, spots[idx].one.z))
-      return &spots[idx];
+    if (IsWithinABoxOf(player_one_spot, spots[idx].one)) { return &spots[idx]; }
   }
   return 0;
 }
 
-vec CoopSpawnTwo(const coop_spawn_spot *spots, int count, int lid, vec one, int (*has_floor)(vec *trans)) {
+vec CoopPlayerTwoSpawn(const coop_spawn_spot *spots, int count, int lid,
+  vec player_one_spot, int (*has_floor)(vec *trans)) {
   const coop_spawn_spot *spot;
+  vec player_two_spot;
 
-  spot = CoopSpawnSpot(spots, count, lid, one);
-  if (!spot) { return CoopSpawnBeside(one, has_floor); }
-  one.x += spot->two.x;
-  one.y += spot->two.y;
-  one.z += spot->two.z;
-  return one;
+  spot = CoopSpawnSpot(spots, count, lid, player_one_spot);
+  if (!spot) { return CoopSpawnBeside(player_one_spot, has_floor); }
+  player_two_spot.x = player_one_spot.x + spot->two.x;
+  player_two_spot.y = player_one_spot.y + spot->two.y;
+  player_two_spot.z = player_one_spot.z + spot->two.z;
+  return player_two_spot;
 }
 
 static int IsDying(gool_object *player) {
@@ -390,16 +408,21 @@ void CoopKeepSpinner(coop_spinners *spinners, int slot, gool_object *sender,
   spinners->spinner[slot] = CoopPlayerIndex(sender);
 }
 
+static int IsInvincible(gool_object *player) {
+  return player->invincibility_state >= COOP_INVINCIBLE_STATE_FIRST
+    && player->invincibility_state <= COOP_INVINCIBLE_STATE_LAST;
+}
+
 /* as the game decides who a hit can find (GoolFindNearestObject), and a dying player too */
 int CoopPlayerTakesHit(gool_object *player) {
   if (player->state_flags & COOP_DYING_STATE_FLAG) { return 0; }
-  if (player->invincibility_state >= 2 && player->invincibility_state <= 4) { return 0; }
-  return !(player->status_c & 2);
+  if (IsInvincible(player)) { return 0; }
+  return !(player->status_c & COOP_HIT_PROOF_STATUS);
 }
 
 /* the other player, if nearer the enemy flung from slot than what it found and he'd take its hit; or 0 */
-gool_object *CoopFlungTarget(int friendly_fire, const coop_spinners *spinners, int slot, gool_object *flung,
-  int32_t found_dist) {
+gool_object *CoopFlungTarget(int friendly_fire, const coop_spinners *spinners,
+  int slot, gool_object *flung, int32_t found_dist) {
   gool_object *other;
   int spinner, idx;
 

@@ -35,7 +35,7 @@ SRC =	src/ns.c \
 	src/pc/islandcam.c \
 	src/pc/mapfollow.c \
 	src/pc/titlepair.c \
-	src/pc/coop.c \
+	src/pc/coop.cpp \
 	src/pc/ride.c \
 	src/pc/borrow.c \
 	src/pc/outfit.c \
@@ -70,7 +70,7 @@ SRC =	src/ns.c \
 	src/pc/card_game.c \
 	src/pc/savepoint.c \
 	src/pc/slash.c \
-	src/pc/screen_fit.c \
+	src/pc/screen_fit.cpp \
 	src/pc/fullscreen.c \
 	src/pc/replay_speed.cpp \
 	src/pc/easymode.cpp \
@@ -124,7 +124,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/islandcam.c \
 	src/pc/mapfollow.c \
 	src/pc/titlepair.c \
-	src/pc/coop.c \
+	src/pc/coop.cpp \
 	src/pc/ride.c \
 	src/pc/borrow.c \
 	src/pc/outfit.c \
@@ -142,7 +142,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/cardicon.c \
 	src/pc/savepoint.c \
 	src/pc/slash.c \
-	src/pc/screen_fit.c \
+	src/pc/screen_fit.cpp \
 	src/pc/widescreen.cpp \
 	src/pc/fullscreen.c \
 	src/pc/replay_speed.cpp \

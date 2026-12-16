@@ -45,6 +45,7 @@
 - one player reaching an end pad ends the level even while the other is dying (now the death wins and both go back to the checkpoint)
 
 # Generic
+- Show snout is greyed out in the launcher while First person is off, as Friendly fire is without Couch co-op
 - lights out, load in, play the game, lost mask that was got before checkpoint, so no mask on respawn, couldnt progress, back to menu, enter level, crashed
 - third person mode
 - a lot of polygons aare missing in first person, in custom levels

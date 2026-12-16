@@ -110,8 +110,10 @@ entry *CoopZoneAt(gool_object *obj, vec *v) {
 
 /* where player two starts, with player one spawned at one */
 vec CoopSpawnTwoBeside(vec one) {
-  return CoopSpawnTwo(base_spawn_spots, sizeof(base_spawn_spots) / sizeof(base_spawn_spots[0]),
-    ns.ldat->lid, one, CoopFloorBelow);
+  int spot_count = sizeof(base_spawn_spots) / sizeof(base_spawn_spots[0]);
+
+  return CoopPlayerTwoSpawn(base_spawn_spots, spot_count, ns.ldat->lid, one,
+    CoopFloorBelow);
 }
 
 /* the island map shows player one playing alone too */

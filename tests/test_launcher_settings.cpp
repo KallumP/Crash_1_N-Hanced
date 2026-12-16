@@ -26,17 +26,19 @@ UTEST(launcher_settings, uses_the_defaults_without_a_settings_file) {
   ASSERT_TRUE(AreSettingsEqual(&defaults, &s));
 }
 
-/* SetSettingLine's result for text, compared with expected, then freed */
-static int SetLineGives(const char *text, const char *name, const char *value,
-  const char *expected) {
-  char *result;
+/* whether result, a settings file's new text, is expected; frees it */
+static int IsText(char *result, const char *expected) {
   int same;
 
-  result = SetSettingLine(text, name, value);
   same = strcmp(result, expected) == 0;
   if (!same) { printf("got \"%s\"\n", result); }
   SDL_free(result);
   return same;
+}
+
+static int SetLineGives(const char *text, const char *name, const char *value,
+  const char *expected) {
+  return IsText(SetSettingLine(text, name, value), expected);
 }
 
 UTEST(launcher_settings, set_changes_a_settings_line_and_keeps_the_rest) {
@@ -48,8 +50,14 @@ UTEST(launcher_settings, set_changes_a_settings_line_and_keeps_the_rest) {
 UTEST(launcher_settings, set_adds_a_line_for_a_setting_not_in_the_file) {
   ASSERT_TRUE(SetLineGives("# settings\nreplay_speed = 1\n", "boot_level", "tide_ruins",
     "# settings\nreplay_speed = 1\nboot_level = tide_ruins\n"));
+}
+
+UTEST(launcher_settings, set_ends_an_unfinished_last_line_before_adding_one) {
   ASSERT_TRUE(SetLineGives("replay_speed = 1", "boot_level", "tide_ruins",
     "replay_speed = 1\nboot_level = tide_ruins\n"));
+}
+
+UTEST(launcher_settings, set_adds_a_line_to_an_empty_file) {
   ASSERT_TRUE(SetLineGives("", "boot_level", "tide_ruins", "boot_level = tide_ruins\n"));
 }
 
@@ -79,7 +87,8 @@ UTEST(launcher_settings, save_keeps_the_settings_files_other_lines) {
   pc_settings s;
   char *text;
 
-  WriteWholeFile(LAUNCHER_SETTINGS_PATH, "# mine\nspeed_display = off\nfavourite = crash\n");
+  WriteWholeFile(LAUNCHER_SETTINGS_PATH,
+    "# mine\nspeed_display = off\nfavourite = crash\n");
   SettingsReset(&s);
   s.speed_display = 1;
   ASSERT_EQ(1, SaveSettingsFile(LAUNCHER_SETTINGS_PATH, "no_such_example.cfg", &s));
@@ -127,6 +136,7 @@ UTEST(launcher_settings, saved_settings_read_back_the_same) {
   s.spin_ledge_jump = 0;
   s.shadow_outline = 1;
   s.first_person = 1;
+  s.show_snout = 0;
   s.look_sensitivity = 8;
   s.two_players = 1;
   s.friendly_fire = 0;
@@ -146,6 +156,7 @@ UTEST(launcher_settings, saved_settings_read_back_the_same) {
   ASSERT_EQ(1, read.mute);
   ASSERT_EQ(0, read.spin_ledge_jump);
   ASSERT_EQ(1, read.shadow_outline);
+  ASSERT_EQ(0, read.show_snout);
   ASSERT_EQ(1, read.two_players);
   ASSERT_EQ(0, read.friendly_fire);
   ASSERT_EQ(1, read.easy_mode);
@@ -187,27 +198,24 @@ UTEST(launcher_settings, settings_with_a_different_model_for_player_1_differ) {
   ASSERT_FALSE(AreSettingsEqual(&a, &b));
 }
 
-/* CommentOutSettingLine's result for text, compared with expected, then freed */
 static int CommentOutGives(const char *text, const char *name, const char *expected) {
-  char *result;
-  int same;
-
-  result = CommentOutSettingLine(text, name);
-  same = strcmp(result, expected) == 0;
-  if (!same) { printf("got \"%s\"\n", result); }
-  SDL_free(result);
-  return same;
+  return IsText(CommentOutSettingLine(text, name), expected);
 }
 
 UTEST(launcher_settings, comment_out_comments_out_a_settings_line) {
   ASSERT_TRUE(CommentOutGives("replay_speed = 1\nboot_level = tide_ruins\n", "boot_level",
     "replay_speed = 1\n# boot_level = tide_ruins\n"));
-  ASSERT_TRUE(CommentOutGives("boot_level = tide_ruins\r\nreplay_speed = 1\r\n", "boot_level",
+}
+
+UTEST(launcher_settings, comment_out_keeps_windows_line_ends) {
+  ASSERT_TRUE(CommentOutGives(
+    "boot_level = tide_ruins\r\nreplay_speed = 1\r\n", "boot_level",
     "# boot_level = tide_ruins\r\nreplay_speed = 1\r\n"));
 }
 
 UTEST(launcher_settings, comment_out_leaves_a_file_without_the_setting) {
-  ASSERT_TRUE(CommentOutGives("# boot_level = tide_ruins\nreplay_speed = 1\n", "boot_level",
+  ASSERT_TRUE(CommentOutGives(
+    "# boot_level = tide_ruins\nreplay_speed = 1\n", "boot_level",
     "# boot_level = tide_ruins\nreplay_speed = 1\n"));
 }
 
@@ -231,6 +239,60 @@ UTEST(launcher_settings, settings_differing_in_a_number_arent_equal) {
   SettingsReset(&a);
   SettingsReset(&b);
   b.replay_speed = 4;
+  ASSERT_FALSE(AreSettingsEqual(&a, &b));
+}
+
+UTEST(launcher_settings, settings_differing_in_skip_loading_screen_arent_equal) {
+  pc_settings a, b;
+
+  SettingsReset(&a);
+  SettingsReset(&b);
+  b.skip_loading_screen = !a.skip_loading_screen;
+  ASSERT_FALSE(AreSettingsEqual(&a, &b));
+}
+
+UTEST(launcher_settings, settings_differing_in_loading_screen_min_ms_arent_equal) {
+  pc_settings a, b;
+
+  SettingsReset(&a);
+  SettingsReset(&b);
+  b.loading_screen_min_ms = a.loading_screen_min_ms + 1;
+  ASSERT_FALSE(AreSettingsEqual(&a, &b));
+}
+
+UTEST(launcher_settings, settings_differing_in_speed_display_arent_equal) {
+  pc_settings a, b;
+
+  SettingsReset(&a);
+  SettingsReset(&b);
+  b.speed_display = !a.speed_display;
+  ASSERT_FALSE(AreSettingsEqual(&a, &b));
+}
+
+UTEST(launcher_settings, settings_differing_in_skip_splash_screens_arent_equal) {
+  pc_settings a, b;
+
+  SettingsReset(&a);
+  SettingsReset(&b);
+  b.skip_splash_screens = !a.skip_splash_screens;
+  ASSERT_FALSE(AreSettingsEqual(&a, &b));
+}
+
+UTEST(launcher_settings, settings_differing_in_fix_model_draw_order_arent_equal) {
+  pc_settings a, b;
+
+  SettingsReset(&a);
+  SettingsReset(&b);
+  b.fix_model_draw_order = !a.fix_model_draw_order;
+  ASSERT_FALSE(AreSettingsEqual(&a, &b));
+}
+
+UTEST(launcher_settings, settings_differing_in_replay_inputs_arent_equal) {
+  pc_settings a, b;
+
+  SettingsReset(&a);
+  SettingsReset(&b);
+  b.replay_inputs = !a.replay_inputs;
   ASSERT_FALSE(AreSettingsEqual(&a, &b));
 }
 
@@ -313,20 +375,6 @@ UTEST(launcher_settings, settings_differing_in_show_snout_arent_equal) {
   SettingsReset(&b);
   b.show_snout = !a.show_snout;
   ASSERT_FALSE(AreSettingsEqual(&a, &b));
-}
-
-UTEST(launcher_settings, show_snout_is_saved_as_its_setting) {
-  pc_settings s;
-  char *text;
-
-  WriteWholeFile(LAUNCHER_SETTINGS_PATH, "show_snout = on\n");
-  ReadSettingsFile(LAUNCHER_SETTINGS_PATH, &s);
-  s.show_snout = 0;
-  ASSERT_EQ(1, SaveSettingsFile(LAUNCHER_SETTINGS_PATH, "no_such_example.cfg", &s));
-  text = ReadWholeFile(LAUNCHER_SETTINGS_PATH);
-  ASSERT_TRUE(text != 0);
-  ASSERT_TRUE(strstr(text, "show_snout = off\n") != 0);
-  SDL_free(text);
 }
 
 UTEST(launcher_settings, settings_differing_in_look_sensitivity_arent_equal) {
