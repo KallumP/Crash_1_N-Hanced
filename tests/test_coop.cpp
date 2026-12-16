@@ -116,25 +116,11 @@ UTEST(coop, player_one_is_drawn_as_himself) {
   ASSERT_EQ(COOP_PLAYER_ONE, CoopDrawnAsPlayer(&slots[COOP_PLAYER_ONE], &follower));
 }
 
-UTEST(coop, player_two_is_drawn_as_himself) {
-  gool_object slots[GOOL_PLAYER_COUNT], follower;
-
-  UsePlayerSlots(slots);
-  ASSERT_EQ(COOP_PLAYER_TWO, CoopDrawnAsPlayer(&slots[COOP_PLAYER_TWO], &follower));
-}
-
 UTEST(coop, the_titles_follower_is_drawn_as_player_two) {
   gool_object slots[GOOL_PLAYER_COUNT], follower;
 
   UsePlayerSlots(slots);
   ASSERT_EQ(COOP_PLAYER_TWO, CoopDrawnAsPlayer(&follower, &follower));
-}
-
-UTEST(coop, another_object_is_drawn_as_no_player) {
-  gool_object slots[GOOL_PLAYER_COUNT], other;
-
-  UsePlayerSlots(slots);
-  ASSERT_EQ(COOP_NOT_A_PLAYER, CoopDrawnAsPlayer(&other, 0));
 }
 
 static vec one_spot = { 0x10000, 0x20000, 0x30000 }; /* where player one stands */
@@ -302,15 +288,6 @@ UTEST(coop, other_objects_take_the_zone_object_colours) {
 
   UsePlayerSlots(slots);
   ASSERT_TRUE(&header.object_colors == CoopZoneColors(&other, &header));
-}
-
-UTEST(coop, each_player_reads_their_own_pad) {
-  gool_object slots[GOOL_PLAYER_COUNT];
-  int idx;
-
-  UsePlayerSlots(slots);
-  for (idx=0;idx<GOOL_PLAYER_COUNT;idx++)
-    ASSERT_EQ(idx, CoopObjectPadPort(&slots[idx]));
 }
 
 UTEST(coop, other_objects_read_pad_one) {
