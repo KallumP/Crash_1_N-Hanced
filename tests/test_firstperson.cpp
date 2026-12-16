@@ -395,7 +395,7 @@ UTEST(firstperson, his_standing_model_is_put_so_the_eye_is_in_his_face) {
   ASSERT_EQ(700000 + FIRST_PERSON_FACE_FORWARD * FIRST_PERSON_MODEL_UNIT, model.trans.z);
 }
 
-UTEST(firstperson, his_standing_model_is_its_own_size) {
+UTEST(firstperson, his_standing_model_is_its_own_width_and_height) {
   vec eye = { 0 };
   ang looking_level = { 0 };
   tween_pose model;
@@ -403,7 +403,17 @@ UTEST(firstperson, his_standing_model_is_its_own_size) {
   model = FirstPersonSnoutModelPose(&eye, &looking_level);
   ASSERT_EQ(FIRST_PERSON_MODEL_SCALE, model.scale.x);
   ASSERT_EQ(FIRST_PERSON_MODEL_SCALE, model.scale.y);
-  ASSERT_EQ(FIRST_PERSON_MODEL_SCALE, model.scale.z);
+}
+
+UTEST(firstperson, his_standing_model_is_stretched_forward) {
+  vec eye = { 0 };
+  ang looking_level = { 0 };
+  tween_pose model;
+
+  model = FirstPersonSnoutModelPose(&eye, &looking_level);
+  ASSERT_EQ(
+    FIRST_PERSON_MODEL_SCALE * FIRST_PERSON_SNOUT_STRETCH_PERCENT / 100,
+    model.scale.z);
 }
 
 UTEST(firstperson, his_standing_model_swings_round_the_eye_as_the_view_turns) {
@@ -465,6 +475,48 @@ UTEST(firstperson, a_polygon_back_in_his_face_isnt_of_his_snout) {
   tgeo_polygon poly = { .a_idx = CORNER(0), .b_idx = CORNER(1), .c_idx = CORNER(2) };
 
   ASSERT_FALSE(FirstPersonPolyIsOfSnout(FrameWithOneSnoutVertex(words), &poly));
+}
+
+#define FRAME_WORDS   340 /* room for a frame's vertices up to his nose's tip */
+
+/* a frame with his nose's tip that far up */
+static svtx_frame *FrameWithNoseTipUp(uint32_t *words, int up) {
+  svtx_frame *frame = reinterpret_cast<svtx_frame*>(words);
+
+  frame->y = 128;
+  frame->vertices[FIRST_PERSON_SNOUT_TIP].y = up;
+  return frame;
+}
+
+#define HIGHEST_TIP_UP 100
+
+UTEST(firstperson, the_snout_doesnt_dip_in_the_frame_his_nose_is_highest_in) {
+  uint32_t low_words[FRAME_WORDS] = { 0 }, high_words[FRAME_WORDS] = { 0 };
+  svtx_frame *frames[2];
+
+  frames[0] = FrameWithNoseTipUp(low_words, HIGHEST_TIP_UP - 4);
+  frames[1] = FrameWithNoseTipUp(high_words, HIGHEST_TIP_UP);
+  ASSERT_EQ(0, FirstPersonSnoutDip(frames, 2, 1));
+}
+
+UTEST(firstperson, the_snout_dips_a_share_of_how_far_his_nose_is_below_its_highest) {
+  uint32_t low_words[FRAME_WORDS] = { 0 }, high_words[FRAME_WORDS] = { 0 };
+  svtx_frame *frames[2];
+
+  frames[0] = FrameWithNoseTipUp(low_words, HIGHEST_TIP_UP - 4);
+  frames[1] = FrameWithNoseTipUp(high_words, HIGHEST_TIP_UP);
+  ASSERT_EQ(
+    4 * FIRST_PERSON_MODEL_UNIT * FIRST_PERSON_DIP_PERCENT / 100,
+    FirstPersonSnoutDip(frames, 2, 0));
+}
+
+UTEST(firstperson, the_snout_dips_no_further_than_its_limit) {
+  uint32_t low_words[FRAME_WORDS] = { 0 }, high_words[FRAME_WORDS] = { 0 };
+  svtx_frame *frames[2];
+
+  frames[0] = FrameWithNoseTipUp(low_words, HIGHEST_TIP_UP - 90);
+  frames[1] = FrameWithNoseTipUp(high_words, HIGHEST_TIP_UP);
+  ASSERT_EQ(FIRST_PERSON_DIP_MAX, FirstPersonSnoutDip(frames, 2, 0));
 }
 
 #define PICTURE_ROWS 216

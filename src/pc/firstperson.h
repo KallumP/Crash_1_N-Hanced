@@ -93,12 +93,24 @@ extern int FirstPersonHidesPlayer(int through_eye, int player_idx, int model_has
 #define FIRST_PERSON_FACE_FORWARD 6
 /* his face is 22 forward: a polygon with a corner this far forward is his snout's */
 #define FIRST_PERSON_SNOUT_FROM   30
-/* how far his model is tipped back from the view, bringing his snout up into it: 19 degrees */
-#define FIRST_PERSON_SNOUT_TILT   220
+/* how far his model is tipped back from the view, bringing his snout up into it: 7 degrees */
+#define FIRST_PERSON_SNOUT_TILT   80
 extern int FirstPersonPolyIsOfSnout(const svtx_frame *standing, const tgeo_polygon *poly);
 #define FIRST_PERSON_MODEL_UNIT   1200   /* one of his model's units, in the level's */
 #define FIRST_PERSON_MODEL_SCALE  0x1000 /* an object's scale at its model's own size */
+/* seen from behind and above his snout looks short, so his model is drawn longer front to back */
+#define FIRST_PERSON_SNOUT_STRETCH_PERCENT 150
 extern tween_pose FirstPersonSnoutModelPose(const vec *eye, const ang *view_rot);
+/*
+ * his snout bobs as he moves: it dips by a share of how far his nose's tip is below
+ * its highest in the animation he's showing. It only dips, as rising would lift its
+ * base off the bottom of the view
+ */
+#define FIRST_PERSON_SNOUT_TIP    214 /* his nose's tip, of his own model's vertices */
+#define FIRST_PERSON_DIP_PERCENT  15
+#define FIRST_PERSON_DIP_MAX      (10 * FIRST_PERSON_MODEL_UNIT) /* so his nose stays in view */
+/* how far down, in the level's units, for the shown one of an animation's frames of his own model */
+extern int32_t FirstPersonSnoutDip(svtx_frame *const *frames, int frame_count, int shown);
 
 /*
  * a crate's model has no back: the game's camera never sees it. seen through

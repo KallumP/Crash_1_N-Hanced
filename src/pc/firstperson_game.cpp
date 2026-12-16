@@ -220,6 +220,36 @@ static ang ViewTippedForward(void) {
   return tipped;
 }
 
+/* 0 while he shows something other than a frame of a model */
+static entry *ShownAnimation(gool_object *obj) {
+  gool_anim *anim;
+  entry *shown;
+
+  anim = obj->anim_seq;
+  if (!anim || anim->type != GOOL_ANIM_TYPE_VTX) { return 0; }
+  shown = NSLookup(&anim->v.eid);
+  if (ISERRORCODE(shown) || shown->type != STANDIN_ANIM_TYPE) { return 0; }
+  return shown;
+}
+
+/* another model's vertices are others, so its animations have no nose's tip to go by */
+static int IsOfTheSameModel(svtx_frame *frame, svtx_frame *other) {
+  return NSLookup(&frame->tgeo) == NSLookup(&other->tgeo);
+}
+
+static int32_t SnoutDip(svtx_frame *standing, gool_object *obj) {
+  entry *shown;
+  svtx_frame *const *frames;
+  int frame;
+
+  shown = ShownAnimation(obj);
+  if (!shown) { return 0; }
+  frames = reinterpret_cast<svtx_frame *const *>(shown->items);
+  frame = obj->anim_frame >> 8;
+  if (!IsOfTheSameModel(frames[frame], standing)) { return 0; }
+  return FirstPersonSnoutDip(frames, shown->item_count, frame);
+}
+
 static void DrawSnoutOf(svtx_frame *standing, void *ot, gool_object *obj) {
   params.draws_poly = FirstPersonPolyIsOfSnout;
   GfxTransformSvtx(standing, ot, obj);
@@ -239,6 +269,7 @@ void FirstPersonGameDrawSnout(gool_object *obj, void *ot) {
   status_b = obj->status_b;
   view_rot = ViewTippedForward();
   at_eye = FirstPersonSnoutModelPose(&cam.trans, &view_rot);
+  at_eye.trans.y -= SnoutDip(standing, obj);
   GoolSetObjectPose(obj, &at_eye);
   obj->status_b |= GOOL_FLAG_DRAWN_HOWEVER_NEAR; /* his feet, which he's placed by, are behind the eye */
   DrawSnoutOf(standing, ot, obj);

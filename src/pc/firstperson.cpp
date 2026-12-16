@@ -200,6 +200,33 @@ int FirstPersonPolyIsOfSnout(const svtx_frame *standing, const tgeo_polygon *pol
   return 0;
 }
 
+static int32_t NoseTipUp(const svtx_frame *frame) {
+  int32_t at[3];
+
+  StandInAbsolute(frame, FIRST_PERSON_SNOUT_TIP, at);
+  return at[1];
+}
+
+static int32_t HighestNoseTipUp(svtx_frame *const *frames, int frame_count) {
+  int32_t highest, up;
+  int i;
+
+  highest = NoseTipUp(frames[0]);
+  for (i = 1; i < frame_count; i++) {
+    up = NoseTipUp(frames[i]);
+    highest = max(highest, up);
+  }
+  return highest;
+}
+
+int32_t FirstPersonSnoutDip(svtx_frame *const *frames, int frame_count, int shown) {
+  int32_t below, dip;
+
+  below = HighestNoseTipUp(frames, frame_count) - NoseTipUp(frames[shown]);
+  dip = below * FIRST_PERSON_MODEL_UNIT * FIRST_PERSON_DIP_PERCENT / 100;
+  return min(dip, FIRST_PERSON_DIP_MAX);
+}
+
 /* from his model's origin to the eye in his face, as the model stands when the view looks level along yaw 0 */
 static vec OriginToFace(void) {
   vec face;
@@ -248,7 +275,7 @@ tween_pose FirstPersonSnoutModelPose(const vec *eye, const ang *view_rot) {
   model.rot = FacingWithView(view_rot);
   model.scale.x = FIRST_PERSON_MODEL_SCALE;
   model.scale.y = FIRST_PERSON_MODEL_SCALE;
-  model.scale.z = FIRST_PERSON_MODEL_SCALE;
+  model.scale.z = FIRST_PERSON_MODEL_SCALE * FIRST_PERSON_SNOUT_STRETCH_PERCENT / 100;
   return model;
 }
 
