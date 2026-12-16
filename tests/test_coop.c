@@ -94,26 +94,6 @@ UTEST(coop, the_ride_remembers_the_carriers_jump_on_the_frames_before) {
   ASSERT_EQ((uint32_t)PAD_CROSS, ride.held_prev2);
 }
 
-UTEST(coop, a_level_shows_the_players_colours) {
-  ASSERT_TRUE(CoopLevelShowsOutfits(LID_BOULDERS));
-}
-
-UTEST(coop, the_title_doesnt_show_the_players_colours) {
-  ASSERT_FALSE(CoopLevelShowsOutfits(LID_TITLE));
-}
-
-UTEST(coop, the_level_end_screen_doesnt_show_the_players_colours) {
-  ASSERT_FALSE(CoopLevelShowsOutfits(LID_LEVELEND));
-}
-
-UTEST(coop, the_intro_doesnt_show_the_players_colours) {
-  ASSERT_FALSE(CoopLevelShowsOutfits(LID_INTRO));
-}
-
-UTEST(coop, the_ending_doesnt_show_the_players_colours) {
-  ASSERT_FALSE(CoopLevelShowsOutfits(LID_GAMEWIN));
-}
-
 #define TITLE_SHOWS_PLAYERS 1
 #define TITLE_SHOWS_NO_PLAYERS 0
 

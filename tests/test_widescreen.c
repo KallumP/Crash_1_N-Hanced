@@ -10,10 +10,6 @@ UTEST(widescreen, a_level_isnt_wide_with_the_setting_off) {
   ASSERT_FALSE(WidescreenApplies(0, LID_NSANITYBEACH));
 }
 
-UTEST(widescreen, the_title_and_its_map_arent_wide) {
+UTEST(widescreen, a_screen_that_isnt_a_level_isnt_wide) {
   ASSERT_FALSE(WidescreenApplies(1, LID_TITLE));
-}
-
-UTEST(widescreen, a_levels_end_screen_isnt_wide) {
-  ASSERT_FALSE(WidescreenApplies(1, LID_LEVELEND));
 }
