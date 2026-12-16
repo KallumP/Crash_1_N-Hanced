@@ -1543,7 +1543,7 @@ void GoolObjectTransform(gool_object *obj) {
     m_rot = &ms_rot;
     header = (zone_header*)cur_zone->items[0];
     far = header->visibility_depth >> 8;
-    flag2 = (status_b & 0x40000)?0:1;
+    flag2 = (status_b & GOOL_FLAG_DRAWN_HOWEVER_NEAR)?0:1;
     res = SwCalcSpriteRotMatrix(
       obj_vectors,
       cam_vectors,
