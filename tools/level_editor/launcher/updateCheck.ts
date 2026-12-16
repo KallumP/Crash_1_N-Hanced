@@ -14,7 +14,10 @@ export const NEWER_RELEASE_PREFIX = "newer release: ";
 // a version's two numbers, from 1.4 or a tag such as v1.4; none if it isn't one
 export function versionNumbers(version: string): [number, number] | undefined {
   const match = /^v?(\d+)\.(\d+)$/.exec(version);
-  return match ? [Number(match[1]), Number(match[2])] : undefined;
+  if (!match) {
+    return undefined;
+  }
+  return [Number(match[1]), Number(match[2])];
 }
 
 export function isNewer(release: string, than: string): boolean {
@@ -34,7 +37,10 @@ export function isNewer(release: string, than: string): boolean {
 // the tag in GitHub's answer about a release, if it has one
 function tagIn(answer: unknown): string | undefined {
   const tag = (answer as { tag_name?: unknown } | null)?.tag_name;
-  return typeof tag === "string" ? tag : undefined;
+  if (typeof tag !== "string") {
+    return undefined;
+  }
+  return tag;
 }
 
 // c1x's latest release on GitHub (not a draft or a pre-release)
