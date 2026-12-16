@@ -92,3 +92,11 @@ UTEST(screen_fit, a_minimised_windows_area_is_512_columns_wide) {
 
   ASSERT_EQ(512, PictureColumns(&area));
 }
+
+UTEST(screen_fit, the_window_is_4_by_3) {
+  ASSERT_EQ(1024, WindowWidth(0));
+}
+
+UTEST(screen_fit, a_widescreen_window_is_16_by_9) {
+  ASSERT_EQ(1366, WindowWidth(1));
+}
