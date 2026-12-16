@@ -22,10 +22,8 @@
 #include "pc/card_game.h"
 #include "pc/fps.h"
 #include "pc/fullscreen.h"
+#include "pc/screen_fit.h"
 #include "pc/replay_speed.h"
-
-#define WINDOW_WIDTH  1024
-#define WINDOW_HEIGHT 768
 
 SDL_Window *window = 0;
 SDL_GLContext ogl_context;
@@ -53,7 +51,7 @@ void SDLInit() {
   window = SDL_CreateWindow("Crash 1 N-Hanced",
     SDL_WINDOWPOS_UNDEFINED,
     SDL_WINDOWPOS_UNDEFINED,
-    WINDOW_WIDTH, WINDOW_HEIGHT,
+    WindowWidth(game_settings.widescreen), WINDOW_HEIGHT,
     WindowFlags());
   SDL_ShowCursor(SDL_DISABLE); /* the game is played with keys or a pad; only hidden over its window */
   ogl_context = SDL_GL_CreateContext(window);

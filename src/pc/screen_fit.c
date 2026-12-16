@@ -49,3 +49,11 @@ int PictureColumns(const screen_area *area) {
   columns = (area->w * PICTURE_COLUMNS * PICTURE_ASPECT_H) / (area->h * PICTURE_ASPECT_W);
   return columns - (columns % 2);
 }
+
+#define WINDOW_WIDTH      1024
+#define WINDOW_WIDTH_WIDE 1366 /* 16:9 at the window's height */
+
+int WindowWidth(int widescreen) {
+  if (widescreen) { return WINDOW_WIDTH_WIDE; }
+  return WINDOW_WIDTH;
+}
