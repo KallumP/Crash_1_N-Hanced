@@ -291,10 +291,10 @@ void GLDrawOverlay(int brightness) {
   if (brightness) {
     brightness = limit(brightness>>4,1,16)-1;
     brightness = adj[brightness];
-    q.p[0].x = -256; q.p[0].y = -120;
-    q.p[1].x =  256; q.p[1].y = -120;
-    q.p[3].x = -256; q.p[2].y =  120;
-    q.p[2].x =  256; q.p[3].y =  120;
+    q.p[0].x = screen.x;          q.p[0].y = screen.y;
+    q.p[1].x = screen.x+screen.w; q.p[1].y = screen.y;
+    q.p[3].x = screen.x;          q.p[2].y = screen.y+screen.h;
+    q.p[2].x = screen.x+screen.w; q.p[3].y = screen.y+screen.h;
     glEnable(GL_BLEND);
     glColor4ub(0, 0, 0, brightness);
     glBegin(GL_QUADS);
@@ -394,18 +394,33 @@ void GLDrawImage(dim2 *dim, uint8_t *buf, pnt2 *loc) {
   glBindTexture(GL_TEXTURE_2D, 0);
 }
 
-/*
- * draw into the part of the window the picture fits (see pc/screen_fit.h);
- * the clear before it blacks the whole window, leaving bars around it
- */
-static void GLFitViewport() {
-  screen_area area;
+static int GLPictureIsWide() {
+  return game_settings.widescreen;
+}
+
+static void GLPictureArea(int wide, screen_area *area) {
   int w, h;
 
-  if (!callbacks.drawable_size) { return; }
   (*callbacks.drawable_size)(&w, &h);
-  FitPicture(w, h, &area);
+  if (wide)
+    FitWidePicture(w, h, area);
+  else
+    FitPicture(w, h, area);
+}
+
+/*
+ * draw into the part of the window the picture fits (see pc/screen_fit.h);
+ * the clear before it blacks the whole window, leaving bars around it. a wide
+ * picture has more columns of the screen at each side, not wider ones
+ */
+static void GLFitViewport(int wide) {
+  screen_area area;
+
+  if (!callbacks.drawable_size) { return; }
+  GLPictureArea(wide, &area);
   glViewport(area.x, area.y, area.w, area.h);
+  screen.w = PictureColumns(&area);
+  screen.x = -screen.w / 2;
 }
 
 /*
@@ -415,7 +430,7 @@ static void GLFitViewport() {
  */
 void GLShowImage(dim2 *dim, uint8_t *buf) {
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-  GLFitViewport();
+  GLFitViewport(0);
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();
   glFrustum(screen.x, screen.x+screen.w, screen.y, screen.y+screen.h,
@@ -841,10 +856,9 @@ int GLRoundTicks(int ticks) {
 
 #define GL_PICTURE_TOP  12  /* the rows above and below are borders */
 #define GL_PICTURE_ROWS 216
-#define GL_PICTURE_COLUMNS 512
 
 static void GLFillPictureRows(int first_row, int rows, rgb8 fill) {
-  GLDrawRect(0, GL_PICTURE_TOP+first_row, GL_PICTURE_COLUMNS, rows, fill.r, fill.g, fill.b);
+  GLDrawRect(0, GL_PICTURE_TOP+first_row, screen.w, rows, fill.r, fill.g, fill.b);
 }
 
 /* through the eye the split moves with the camera, so each frame between fills it too */
@@ -867,7 +881,7 @@ void GLFillSky() {
 static void GLClearPicture() {
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
   glLoadIdentity();
-  GLFitViewport();
+  GLFitViewport(GLPictureIsWide());
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();
   /*
@@ -941,8 +955,8 @@ static void GLDrawFadeStill() {
 
 /* simulate draw area clipping behavior in orig impl */
 static void GLDrawBorders() {
-  GLDrawRect(0, 0, GL_PICTURE_COLUMNS, GL_PICTURE_TOP, 0, 0, 0);
-  GLDrawRect(0, GL_PICTURE_TOP+GL_PICTURE_ROWS, GL_PICTURE_COLUMNS, GL_PICTURE_TOP, 0, 0, 0);
+  GLDrawRect(0, 0, screen.w, GL_PICTURE_TOP, 0, 0, 0);
+  GLDrawRect(0, GL_PICTURE_TOP+GL_PICTURE_ROWS, screen.w, GL_PICTURE_TOP, 0, 0, 0);
 }
 
 /*
