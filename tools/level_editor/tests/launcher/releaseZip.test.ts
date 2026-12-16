@@ -37,6 +37,14 @@ describe("a release's zip", () => {
     });
   });
 
+  test("is found by its system in capitals too", async () => {
+    const capitalsZip = asset("Crash_1_N-Hanced_v1.9_Windows.zip");
+    const release = releaseWith([LINUX_ZIP, capitalsZip]);
+    expect(await findReleaseZip("1.9", "win32", release)).toEqual({
+      url: capitalsZip.browser_download_url,
+    });
+  });
+
   test("is the only zip, when that names no system", async () => {
     const release = releaseWith([asset("notes.txt"), UNNAMED_ZIP]);
     expect(await findReleaseZip("1.9", "win32", release)).toEqual({
