@@ -380,10 +380,17 @@ function withBreakDelay(entity: Buffer, object: LevelObject): Buffer {
 // game units, B their turn in degrees a second (less than 0 the way temple
 // ruins' first goes), C how many go round (its preset, before PILLAR_COUNT_PATCHES in donorObjects.ts)
 const PILLAR_RADIUS_UNIT = 400;
+function pillarDegreesASecond(pillars: LevelObject): number {
+  const degrees = Math.round(360 / numberSetting(pillars, "every"));
+  if (pillars.reverse) {
+    return degrees;
+  }
+  return -degrees;
+}
+
 function pillarFlags(pillars: LevelObject, scale: number): [number, number, number] {
   const radius = Math.max(1, Math.round((numberSetting(pillars, "radius") * scale) / PILLAR_RADIUS_UNIT));
-  const turn = Math.round(360 / numberSetting(pillars, "every"));
-  return [radius, pillars.reverse ? turn : -turn, numberSetting(pillars, "platforms")];
+  return [radius, pillarDegreesASecond(pillars), numberSetting(pillars, "platforms")];
 }
 
 // entity with rotating pillars' flags, not turned by them; any other obstacle's as it is
