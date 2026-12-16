@@ -9,13 +9,14 @@ const isSafelyInside = (top: string, parts: string[]) =>
   parts.length > 1 && parts[0] === top && parts.every(isPlainName);
 const areAllSafelyInside = (top: string, files: [string[], Uint8Array][]) =>
   files.every(([parts]) => isSafelyInside(top, parts));
+const topFolderOf = ([parts]: [string[], Uint8Array]) => parts[0];
 
 // the folder all the zip's files are in, if they share one
 function sharedTopFolder(files: [string[], Uint8Array][]): string | undefined {
   if (files.length === 0) {
     return undefined;
   }
-  const top = files[0][0][0];
+  const top = topFolderOf(files[0]);
   if (!areAllSafelyInside(top, files)) {
     return undefined;
   }
