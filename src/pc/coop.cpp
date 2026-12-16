@@ -70,6 +70,7 @@ gool_object *CoopPlayersOwn(gool_object *obj, gool_object *stored) {
     || !CoopIsPlayer(stored->parent)
     || !CoopPlayerInPlay(COOP_PLAYER_TWO))
     return stored;
+
   player = ActingPlayer(obj);
   if (!CoopIsPlayer(player)) { return stored; }
   own = ChildRunning(player, stored->global);
@@ -85,6 +86,7 @@ int CoopKeepsLight(gool_object *holder, gool_object *writer, uint32_t value) {
     || writer == holder
     || !CoopPlayerInPlay(COOP_PLAYER_TWO))
     return 0;
+
   return CoopIsPlayer(holder->parent) && CoopIsPlayer(writer->parent);
 }
 
