@@ -261,8 +261,7 @@ static vec TurnedWithView(const vec *v, const ang *view_rot) {
 static ang FacingWithView(const ang *view_rot) {
   ang rot;
 
-  rot.x = angle12(view_rot->x + 0x800);
-  rot.y = view_rot->y;
+  rot = FirstPersonTurnedRound(view_rot);
   rot.z = view_rot->x;
   return rot;
 }
