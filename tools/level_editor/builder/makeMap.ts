@@ -9,7 +9,6 @@ import {
   isSpawn,
   LEADER_BATS_LEADERS,
   numberSetting,
-  pillarCount,
   GATES,
   ROTATING_OBSTACLES,
   TIMED_OBSTACLES,
@@ -377,15 +376,22 @@ function withBreakDelay(entity: Buffer, object: LevelObject): Buffer {
   return withInitFlagA(withNoRotationFromFlags(entity), Math.round(numberSetting(object, "delay") * FRAMES_A_SECOND));
 }
 
+const PILLAR_RADIUS_UNIT = 400;
+function pillarDegreesASecond(pillars: LevelObject): number {
+  const degrees = Math.round(360 / numberSetting(pillars, "every"));
+  if (pillars.reverse) {
+    return degrees;
+  }
+  return -degrees;
+}
+
 // rotating pillars' init flags (temple ruins' code): A their radius in 400s of
 // game units, B their turn in degrees a second (less than 0 the way temple
-// ruins' first goes), C its preset for how many go round
-const PILLAR_RADIUS_UNIT = 400;
-const PILLAR_PRESETS: Record<number, number> = { 4: 10, 5: 0, 8: 11, 9: 1 };
+// ruins' first goes), C how many go round (its code reads it as that: see
+// PILLAR_COUNT_PATCHES in donorObjects.ts)
 function pillarFlags(pillars: LevelObject, scale: number): [number, number, number] {
   const radius = Math.max(1, Math.round((numberSetting(pillars, "radius") * scale) / PILLAR_RADIUS_UNIT));
-  const turn = Math.round(360 / numberSetting(pillars, "every"));
-  return [radius, pillars.reverse ? turn : -turn, PILLAR_PRESETS[pillarCount(pillars)]];
+  return [radius, pillarDegreesASecond(pillars), numberSetting(pillars, "platforms")];
 }
 
 // entity with rotating pillars' flags, not turned by them; any other obstacle's as it is
@@ -393,8 +399,9 @@ function withPillarTurn(entity: Buffer, obstacle: LevelObject, scale: number): B
   if (obstacle.obstacle !== "rotating_pillars") {
     return entity;
   }
-  const [radius, turn, preset] = pillarFlags(obstacle, scale);
-  return withInitFlagC(withInitFlagB(withInitFlagA(withNoRotationFromFlags(entity), radius), turn), preset);
+  const [radius, turn, count] = pillarFlags(obstacle, scale);
+  const unturned = withNoRotationFromFlags(entity);
+  return withInitFlagC(withInitFlagB(withInitFlagA(unturned, radius), turn), count);
 }
 
 // a floor fire's init flag B: the frames each of its flames waits from its

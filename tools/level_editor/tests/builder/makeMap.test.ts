@@ -416,13 +416,11 @@ describe.skipIf(!hasBase)("making a level from a map", () => {
     });
 
     // init flag A: the radius, in 400s of game units (4 m at scale 256: 1024, so 3); B: its turn
-    // in degrees a second, less than 0 the way temple ruins' first goes; C: its code's preset,
-    // for how many go round (10: 4, 0: 5, 11: 8, 1: 9)
+    // in degrees a second, less than 0 the way temple ruins' first goes; C: how many go round
     test.each([
-      { more: {}, flags: [3, -18, 0] },
-      { more: { radius: 8, every: 10, reverse: true, platforms: 8 }, flags: [5, 36, 11] },
-      { more: { platforms: 4 }, flags: [3, -18, 10] },
-      { more: { platforms: 9, radius: 1 }, flags: [1, -18, 1] },
+      { more: {}, flags: [3, -18, 5] },
+      { more: { radius: 8, every: 10, reverse: true, platforms: 8 }, flags: [5, 36, 8] },
+      { more: { platforms: 9, radius: 1 }, flags: [1, -18, 9] },
     ])("rotating pillars ($more) have their radius, turn and count in their init flags", ({ more, flags }) => {
       const { zone } = build([obstacle("rotating_pillars", more as Partial<LevelObject>)]);
       expect(initFlagsOf(zone, OBSTACLE_ENTITIES.rotating_pillars)).toEqual(flags);

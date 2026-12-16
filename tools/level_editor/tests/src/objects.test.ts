@@ -7,7 +7,6 @@ import {
   hasNodes,
   hasPath,
   parseObjects,
-  pillarCount,
   raisedSpot,
   type LevelObject,
   reverseButtonTitle,
@@ -661,11 +660,6 @@ describe("rotating pillars", () => {
     const plain = obstacleObject("rotating_pillars");
     expect([numberSetting(plain, "radius"), numberSetting(plain, "every"), numberSetting(plain, "platforms")]).toEqual([4, 20, 5]);
     expect(settingMax("platforms", "rotating_pillars")).toBe(9);
-  });
-
-  // temple ruins' code has 4, 5, 8 or 9 go round
-  test.each([[1, 4], [4, 4], [5, 5], [6, 5], [7, 8], [8, 8], [9, 9]])("%i rotating pillars go round as %i", (asked, count) => {
-    expect(pillarCount({ ...obstacleObject("rotating_pillars"), platforms: asked })).toBe(count);
   });
 });
 

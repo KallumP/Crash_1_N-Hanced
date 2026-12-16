@@ -11,6 +11,8 @@
 
 - in first person the line where the sky's two colours meet stays on the horizon as you look up and down
 - the box counter is no longer missing in the Great Hall
+- rotating pillars now show as many as you set, from 1 to 9, in the level editor and the game
+- rotating pillars are round in the level editor, as they are in the game
 
 ## 2026-12-15
 

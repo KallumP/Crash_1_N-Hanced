@@ -254,6 +254,19 @@ function oneCodeLevel(lid: number, slot: number, eid: number, code: number[]): L
   return { nsd: readNsd(nsdData([], lid, ZONE, execMap)), pages };
 }
 
+// a level whose only object is one piece of code, its header naming its exec slot
+function slotNamingCodeLevel(
+  lid: number,
+  slot: number,
+  eid: number,
+  code: number[],
+): Level {
+  const execMap: number[] = [];
+  execMap[slot] = eid;
+  const pages = [entryPage([entry(eid, 11, [words(slot, 0x300), words(...code)])])];
+  return { nsd: readNsd(nsdData([], lid, ZONE, execMap)), pages };
+}
+
 const RIVER = stringToEid("RivOC");
 const RIVER_SLOT = 28;
 const RIVER_CHECK = 0x47; // where up the creek's river code checks crash came back down within 400 of a green river plant
@@ -441,18 +454,44 @@ describe("lab assistants' code from stormy ascent", () => {
   });
 });
 
+describe("rotating pillars' code from temple ruins", () => {
+  const RUINS = stringToEid("RuiOC");
+  const RUINS_WALLS = stringToEid("RuiWC");
+  const RUINS_SLOT = 42;
+  const COUNT_PICK = 0x10; // where its hub starts picking how many go round from its presets, by init flag c
+  const PICK_BY_PRESET = [0x04800e19, 0x8227c002]; // CEQ 0, obj[0xc4]; BEQZ self[0xdc], 2
+  const COUNT_FROM_FLAG = [
+    0x11e19e4b, // MOVE obj[0xc4], obj[0x18c]: as many as flag c says
+    0x82094059, // BRA to 0x6b, past its presets
+  ];
+  // where it spawns its pieces of its own type, each re-pointed at its moved slot
+  const OWN_CHILDREN: [number, number][] = [
+    [0x08a, 0x8a72a081], [0x18b, 0x8a82a401], [0x190, 0x8a82a401], [0x195, 0x8a82a401],
+    [0x19b, 0x8a82a281], [0x1a0, 0x8a82a281], [0x1a5, 0x8a82a281], [0x2c9, 0x8a02a481], [0x3c4, 0x8a22a2c1],
+  ];
+
+  // the ruins objects' code as temple ruins': other instructions (1s), with its count's pick and its spawns at their places
+  function ruinsLevel(): Level {
+    const code = Array<number>(0x3d0).fill(1);
+    code.splice(COUNT_PICK, PICK_BY_PRESET.length, ...PICK_BY_PRESET);
+    OWN_CHILDREN.forEach(([at, spawn]) => (code[at] = spawn));
+    return slotNamingCodeLevel(0x1c, RUINS_SLOT, RUINS, code);
+  }
+
+  test("rotating pillars' hub has as many go round as its init flag c says", () => {
+    const objects = objectDonorObjects(new Map([["rotating_pillars", ruinsLevel()]]));
+    const code = codeOf(objects, RUINS_WALLS);
+    const picked = code.slice(COUNT_PICK, COUNT_PICK + COUNT_FROM_FLAG.length);
+    expect(picked).toEqual(COUNT_FROM_FLAG);
+  });
+});
+
 describe("the cobra's code from temple ruins", () => {
   const COBRA = stringToEid("PlanC"); // temple ruins' cobra, the same name as jungle rollers' plant
   const COBRA_SLOT = 25;              // and the same exec slot
 
-  // temple ruins' cobra code, its header naming its slot
-  function cobraLevel(): Level {
-    const execMap: number[] = [];
-    execMap[COBRA_SLOT] = COBRA;
-    const pages = [entryPage([entry(COBRA, 11, [words(COBRA_SLOT, 0x300), words(1, 2, 3)])])];
-    return { nsd: readNsd(nsdData([], 0x1c, ZONE, execMap)), pages };
-  }
-  const [cobra] = objectDonorObjects(new Map([["snake", cobraLevel()]]));
+  const cobraLevel = slotNamingCodeLevel(0x1c, COBRA_SLOT, COBRA, [1, 2, 3]);
+  const [cobra] = objectDonorObjects(new Map([["snake", cobraLevel]]));
 
   test("a snake's code goes in its own exec slot, under a name of its own, out of the plant's way", () => {
     expect(cobra.code).toEqual([[ENEMY_ENTITIES.snake[0], stringToEid("SnakC")]]);

@@ -122,6 +122,11 @@ describe("obstacle shapes", () => {
     expectWithin(max[2], [35, 70]);
   });
 
+  test("a rotating pillar is round, as the game's (Ra1sG)", () => {
+    const kinds = OBSTACLE_SHAPES.rotating_pillars.map((part) => part.kind);
+    expect(new Set(kinds)).toEqual(new Set(["rod"]));
+  });
+
   test("every obstacle but the rolling stone and mossy slide (drawn as their track and slope) has a shape", () => {
     OBSTACLE_TYPES.filter((obstacle) => obstacle !== "rolling_stone" && obstacle !== "mossy_slide")
       .forEach((obstacle) => expect(OBSTACLE_SHAPES[obstacle].length).toBeGreaterThan(0));
