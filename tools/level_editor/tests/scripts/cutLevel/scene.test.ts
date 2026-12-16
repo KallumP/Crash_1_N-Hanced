@@ -91,7 +91,7 @@ describe("a cut level as a blender scene", () => {
   });
 
   test("a wall beside the route keeps its winding", () => {
-    // facing across it: the builder never hides those
+    // facing across it: the game's camera sees those either way round
     const corners: Vec3[] = [[1600, 0, 0], [1600, 400, 0], [1600, 0, 400]];
     const [face] = wallFaces(corners);
     const [reversedFace] = wallFaces([corners[0], corners[2], corners[1]]);

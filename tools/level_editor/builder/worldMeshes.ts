@@ -40,7 +40,7 @@ export interface WorldVertex {
 export interface WorldPolygon {
   corners: [number, number, number]; // indices into its mesh's vertices
   texture: PolygonTexture;
-  unseenByGameCamera?: boolean; // isUnseenByGameCamera: drawn only in first person
+  unseenByGameCamera?: boolean; // isUnseenByGameCamera: in no sort list (BuiltPolygon)
 }
 
 export interface WorldMesh {
