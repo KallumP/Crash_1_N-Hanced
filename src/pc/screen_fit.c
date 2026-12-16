@@ -1,7 +1,8 @@
 /*
  * fitting the game's picture into the window, as big as it goes, with black
  * bars at the sides or top and bottom for the rest. the picture is 4:3, as on
- * a tv, or with the widescreen setting as wide as the window
+ * a tv, or with the widescreen setting as wide as the window. and how big
+ * the window itself is
  */
 #include "screen_fit.h"
 
@@ -51,9 +52,6 @@ int PictureColumns(const screen_area *area) {
 int PictureLeftColumn(int columns) {
   return -columns / 2;
 }
-
-#define WINDOW_WIDTH      1024
-#define WINDOW_WIDTH_WIDE 1366 /* 16:9 at the window's height */
 
 int WindowWidth(int widescreen) {
   if (widescreen) { return WINDOW_WIDTH_WIDE; }

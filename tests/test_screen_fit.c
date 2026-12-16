@@ -1,3 +1,4 @@
+#include <stdlib.h>
 #include "utest.h"
 #include "pc/screen_fit.h"
 
@@ -92,11 +93,11 @@ UTEST(screen_fit, a_minimised_windows_area_is_512_columns_wide) {
 }
 
 UTEST(screen_fit, the_window_is_4_by_3) {
-  ASSERT_EQ(1024, WindowWidth(0));
+  ASSERT_EQ(WINDOW_HEIGHT * 4, WindowWidth(0) * 3);
 }
 
-UTEST(screen_fit, a_widescreen_window_is_16_by_9) {
-  ASSERT_EQ(1366, WindowWidth(1));
+UTEST(screen_fit, a_widescreen_window_is_16_by_9_to_the_pixel) {
+  ASSERT_LT(abs(WindowWidth(1) * 9 - WINDOW_HEIGHT * 16), 9);
 }
 
 UTEST(screen_fit, a_pictures_middle_is_the_screens) {
