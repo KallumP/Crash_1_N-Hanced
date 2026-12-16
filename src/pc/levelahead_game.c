@@ -61,12 +61,13 @@ static int WorldInMemory(void *world_ref) {
 /* the names of a zone's worlds that are drawn (LevelAheadWorldIsDrawn); returns how many */
 static int ListWorldsDrawn(zone_header *header, eid_t *worlds) {
   uint32_t i;
-  int count, custom_level;
+  int count, custom_level, in_memory;
 
   count = 0;
   custom_level = ns.ldat->lid == LID_TEST;
   for (i=0;i<header->world_count;i++) {
-    if (!LevelAheadWorldIsDrawn(custom_level, WorldInMemory(&header->worlds[i].eid))) { continue; }
+    in_memory = WorldInMemory(&header->worlds[i].eid);
+    if (!LevelAheadWorldIsDrawn(custom_level, in_memory)) { continue; }
     worlds[count++] = EntryName(&header->worlds[i].eid);
   }
   return count;
