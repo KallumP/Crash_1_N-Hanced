@@ -848,8 +848,8 @@ void GLFillSky() {
   rgb8 fill;
   int split;
 
-  if (cur_display_flags & 0x80000) { return; }
-  if (!(cur_display_flags & 0x2000)) {
+  if (cur_display_flags & GOOL_FLAG_DISPLAY_NO_BGC) { return; }
+  if (!(cur_display_flags & GOOL_FLAG_DISPLAY_SOLID_BGC)) {
     GLDrawRect(0, GL_PICTURE_TOP, 512, GL_PICTURE_ROWS, 0, 0, 0);
     return;
   }
