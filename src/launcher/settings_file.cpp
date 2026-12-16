@@ -145,8 +145,8 @@ static char *SettingsTextWith(char *text, const pc_settings *s) {
   text = ReplaceOnOffLine(text, "spin_ledge_jump", s->spin_ledge_jump);
   text = ReplaceOnOffLine(text, "shadow_outline", s->shadow_outline);
   text = ReplaceOnOffLine(text, "first_person", s->first_person);
-  text = ReplaceNumberLine(text, "look_sensitivity", s->look_sensitivity);
   text = ReplaceOnOffLine(text, "show_snout", s->show_snout);
+  text = ReplaceNumberLine(text, "look_sensitivity", s->look_sensitivity);
   text = ReplaceOnOffLine(text, "two_players", s->two_players);
   text = ReplaceOnOffLine(text, "friendly_fire", s->friendly_fire);
   text = ReplaceOnOffLine(text, "replay_inputs", s->replay_inputs);
@@ -199,8 +199,8 @@ int AreSettingsEqual(const pc_settings *a, const pc_settings *b) {
     && a->spin_ledge_jump == b->spin_ledge_jump
     && a->shadow_outline == b->shadow_outline
     && a->first_person == b->first_person
-    && a->look_sensitivity == b->look_sensitivity
     && a->show_snout == b->show_snout
+    && a->look_sensitivity == b->look_sensitivity
     && a->two_players == b->two_players
     && a->friendly_fire == b->friendly_fire
     && a->easy_mode == b->easy_mode
