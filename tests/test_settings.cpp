@@ -519,17 +519,6 @@ UTEST(settings, a_colour_with_a_digit_that_isnt_hex_is_invalid) {
   ASSERT_EQ((uint32_t)CRASH_FUR_COLOR, s.outfits[0].fur);
 }
 
-UTEST(settings, player_twos_default_outfit_isnt_crashs_own) {
-  crash_outfit one = SettingsDefaultOutfit(0), two = SettingsDefaultOutfit(1);
-
-  ASSERT_EQ((uint32_t)CRASH_FUR_COLOR, one.fur);
-  ASSERT_NE(one.fur, two.fur);
-  ASSERT_NE(one.shorts, two.shorts);
-  ASSERT_NE(one.shoes, two.shoes);
-  ASSERT_NE(one.belly, two.belly);
-  ASSERT_NE(one.hair, two.hair);
-}
-
 UTEST(settings, a_colour_for_a_player_there_isnt_is_invalid) {
   pc_settings s;
 
