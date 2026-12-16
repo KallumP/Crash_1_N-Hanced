@@ -443,3 +443,43 @@ UTEST(firstperson, through_the_eye_the_sky_splits_on_the_horizon) {
     PICTURE_ROWS);
   ASSERT_EQ(208, row);
 }
+
+#define APPLIES       1
+#define DOESNT_APPLY  0
+#define PAUSED        1
+#define UNPAUSED      0
+#define REPLAYING     1
+#define NOT_REPLAYING 0
+
+UTEST(firstperson, the_player_turns_the_look_while_first_person_applies) {
+  ASSERT_TRUE(FirstPersonPlayerTurnsLook(APPLIES, UNPAUSED, NOT_REPLAYING));
+}
+
+UTEST(firstperson, the_player_doesnt_turn_the_look_while_first_person_doesnt_apply) {
+  ASSERT_FALSE(FirstPersonPlayerTurnsLook(DOESNT_APPLY, UNPAUSED, NOT_REPLAYING));
+}
+
+UTEST(firstperson, the_player_doesnt_turn_the_look_while_the_game_is_paused) {
+  ASSERT_FALSE(FirstPersonPlayerTurnsLook(APPLIES, PAUSED, NOT_REPLAYING));
+}
+
+UTEST(firstperson, the_player_doesnt_turn_the_look_while_a_replay_plays) {
+  ASSERT_FALSE(FirstPersonPlayerTurnsLook(APPLIES, UNPAUSED, REPLAYING));
+}
+
+#define APPLIED_BEFORE 1
+#define JUST_STARTED   0
+#define PLACED         1
+#define WALKED         0
+
+UTEST(firstperson, the_look_starts_again_when_first_person_starts) {
+  ASSERT_TRUE(FirstPersonLookStartsAgain(JUST_STARTED, WALKED));
+}
+
+UTEST(firstperson, the_look_starts_again_when_the_player_is_placed) {
+  ASSERT_TRUE(FirstPersonLookStartsAgain(APPLIED_BEFORE, PLACED));
+}
+
+UTEST(firstperson, the_look_is_kept_while_the_player_walks) {
+  ASSERT_FALSE(FirstPersonLookStartsAgain(APPLIED_BEFORE, WALKED));
+}
