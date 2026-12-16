@@ -2,7 +2,7 @@
 // the pieces behind the camera a little at a time (see slst.ts), and along x
 // and y so textures, which cover a whole polygon, are about the same size
 // everywhere; split into meshes of at most WGEO_MAX vertices and polygons
-import { facesDown, facesUp, FACING, isCollisionOnly, isSpawn, normal } from "./faces";
+import { facesDown, facesUp, isCollisionOnly, isSpawn, normal } from "./faces";
 import { inSpan, ROUTE_BEHIND, type Route, type Span } from "./fit";
 import type { Colour, Mesh, Triangle, Uv } from "./obj";
 import { floorDivide, roundHalfToEven } from "./pyMath";
@@ -251,13 +251,6 @@ function faceColouring(corners: Vec3[], colours: Colour[] | null, lit: Rgb): (at
   return () => lit;
 }
 
-// whether the camera never sees a face: facing down (the camera looks down on
-// the level, and it would hide it), or a wall facing away from the camera
-// (along -z), as it always looks that way. collision still has them
-function isHidden(facing: Vec3): boolean {
-  return facesDown(facing) || (facing[1] <= FACING && facing[2] < -FACING);
-}
-
 function isInSpan(part: Vec3[], span: Span, route: Route): boolean {
   const middle = part.reduce((sum, point) => sum + point[route.axis], 0) / part.length;
   return span[0] <= middle && middle < span[1];
@@ -275,7 +268,8 @@ export function worldMeshes(mesh: Mesh, options: WorldMeshOptions): WorldMesh[] 
   const filler = new WorldMeshFiller(options.regionsMax);
   for (const triangle of mesh.triangles) {
     const facing = normal(mesh, triangle);
-    if (!facing || isHidden(facing) || isSpawn(triangle) || isCollisionOnly(triangle)) {
+    // a face facing down isn't drawn: the camera looks down on the level, and it would hide it
+    if (!facing || facesDown(facing) || isSpawn(triangle) || isCollisionOnly(triangle)) {
       continue;
     }
     const pageTexture = facesUp(facing) ? ground : side;
