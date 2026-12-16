@@ -54,15 +54,16 @@ describe("a release's zip", () => {
     });
   });
 
-  test("is the only zip that names no system, on a system with none of its own", async () => {
-    expect(await findReleaseZip("1.9", "darwin", releaseWith([UNNAMED_ZIP]))).toEqual({
+  test("is a lone zip naming no system, on a system with none of its own", async () => {
+    const release = releaseWith([UNNAMED_ZIP]);
+    expect(await findReleaseZip("1.9", "darwin", release)).toEqual({
       url: UNNAMED_ZIP.browser_download_url,
     });
   });
 });
 
 describe("a release's zip that isn't found", () => {
-  test("is one on a system with none of its own, when each zip names a system", async () => {
+  test("is one on a system with none of its own, when each zip names one", async () => {
     const release = releaseWith([WINDOWS_ZIP, LINUX_ZIP]);
     expect(await findReleaseZip("1.9", "darwin", release)).toEqual(NO_ZIP);
   });
