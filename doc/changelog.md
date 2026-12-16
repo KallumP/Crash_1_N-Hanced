@@ -5,6 +5,7 @@
 ### Fixed
 
 - in first person the line where the sky's two colours meet stays on the horizon as you look up and down
+- the box counter is no longer missing in the Great Hall
 
 ## 2026-12-15
 

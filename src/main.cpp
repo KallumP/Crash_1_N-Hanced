@@ -103,8 +103,8 @@ void CoreObjectsCreate() {
     NSOpen(&ns.ldat->exec_map[29], 0, 1);
     if (cur_lid != LID_THEGREATHALL) {
       NSOpen(&ns.ldat->exec_map[34], 0, 1); /* the boxes' code */
-      BoxHudCreate(); /* the box counter, when box_display is on */
     }
+    BoxHudCreate();
     NSOpen(&ns.ldat->exec_map[3], 0, 1);
     NSOpen(&ns.ldat->exec_map[4], 0, 1);
   }
