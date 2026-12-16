@@ -1,11 +1,11 @@
 // c1x_tools check-update <version>: whether GitHub has a release of c1x newer
 // than version, the one the launcher was built as (see doc/releasing.md)
-import { isProblem } from "../scripts/answer";
+import { isProblem, type Answer } from "../scripts/answer";
 import type { Fetch } from "../scripts/fetch";
 import { askGitHubAboutRelease } from "./githubRelease";
 
 // GitHub's latest release by its tag, such as v1.4, or why it can't be told
-export type LatestRelease = { tag: string } | { problem: string };
+export type LatestRelease = Answer<{ tag: string }>;
 
 // what's said before a newer release's version, which the launcher looks for.
 // newer_release.c has the same text, and a test checks the two are the same
@@ -69,7 +69,7 @@ export async function checkUpdate(
     return 1;
   }
   const latest = await askLatest();
-  if ("problem" in latest) {
+  if (isProblem(latest)) {
     say(`couldn't tell the latest release: ${latest.problem}`);
     return 1;
   }
