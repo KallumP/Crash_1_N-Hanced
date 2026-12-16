@@ -56,7 +56,7 @@ To embed a struct:
 4. A bitfield can't be pinned that way, so its bits get a test in `tests/test_struct_bits.cpp`.
 
 What still blocks a file is in a game header it includes:
-- `src/math.h` defines `sin`, `cos`, `atan2` and `sqrt` as macros, which break `<cmath>`.
+- `src/math.h` defines `sin`, `cos`, `atan2` and `sqrt` as macros, which break `<cmath>`. A file that needs them includes it last, after every header that includes `<cmath>`, as `firstperson.cpp` does.
 - `pc/gfx/tex.h` names a parameter `delete`.
 - `pc/gfx/pcgfx.h` uses a `void *` as another pointer without a cast.
 - `formats/gool.h` defines a type inside `sizeof`.
@@ -68,7 +68,7 @@ g++ finds `src/`'s headers with `-iquote`, so `#include "pc/boot_level.h"` works
 | Part | Files | C++ | Still C | Done |
 |---|---|---|---|---|
 | Launcher (`src/launcher/`) | 44 | 15 | 29 | 34% |
-| Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 90 | 8 | 82 | 9% |
+| Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 90 | 11 | 79 | 12% |
 
 ### What's left to move
 "As is" means g++ takes the file unchanged; "small fixes" means fixes in the file itself; "blocked" means a game header it includes needs fixing first.
@@ -76,14 +76,14 @@ g++ finds `src/`'s headers with `-iquote`, so `#include "pc/boot_level.h"` works
 | Part | Still C | As is | Small fixes | Blocked |
 |---|---|---|---|---|
 | Launcher (`src/launcher/`) | 29 | 21 | 8 | 0 |
-| Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 82 | 56 | 15 | 11 |
+| Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 79 | 54 | 14 | 11 |
 
 ### Tests to move
 The tests in `tests/` move the same way. A test file has to be C++ before the `extern "C"` blocks come off the headers it tests.
 
 | Files | C++ | Still C | Done | As is | Small fixes | Blocked |
 |---|---|---|---|---|---|---|
-| 114 | 15 | 99 | 13% | 90 | 6 | 3 |
+| 114 | 16 | 98 | 14% | 90 | 5 | 3 |
 
 ## Formatting
 - 2 space tab size

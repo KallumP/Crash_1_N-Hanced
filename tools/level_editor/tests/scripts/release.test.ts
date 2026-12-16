@@ -41,7 +41,7 @@ function repoAndRelease() {
 
 const GIT_FILES = [
   "Makefile",
-  "src/main.c",
+  "src/main.cpp",
   "level_src/README.md",
   "level_src/included_levels.txt",
   "level_src/1_tide_ruins/level.cfg",
@@ -126,7 +126,7 @@ describe("the release zip's files", () => {
 
   test("the source code doesn't go in: the game's, or the editor's and level build's", () => {
     expect(destinations()).not.toContain("Makefile");
-    expect(destinations()).not.toContain("src/main.c");
+    expect(destinations()).not.toContain("src/main.cpp");
     expect(destinations().filter((to) => to.startsWith("tools/"))).toEqual([]);
   });
 

@@ -139,7 +139,7 @@ extern int FirstPersonSkySplitRow(
 #define FIRST_PERSON_NEAR GL_DEPTH_NEAR
 
 /*
- * in the game (firstperson_game.c). while it applies, the eye stands in for
+ * in the game (firstperson_game.cpp). while it applies, the eye stands in for
  * the camera from the game frame's FirstPersonGameUpdate until
  * FirstPersonGameGiveCameraBack, so the frame, and the frames between, are
  * drawn from it; the game's own camera moves on from where it was

@@ -7,14 +7,14 @@ The tree omits descendant functions which do not contribute to the 'game flow'.
 It follows the original game. Functions listed in `psx/` files were PS1-specific and are no longer in Crash 1 N-Hanced (see [PS1 build](psx-build.md)); they can be found under `src/psx/` at the `psx-last` tag.
 
 ```
-- main - main.c
+- main - main.cpp
   - init - psx/init.c
     - CdInit - psx/cdr.c
     - PadInit - pad.c
     - CardInit - psx/card.c
     - GpuInit - psx/gpu.c
     - CdReadFileSys - psx/cdr.c
-  - CoreLoop - main.c
+  - CoreLoop - main.cpp
     - NSInit - ns.c
       - GpuSetupPrims - psx/gpu.c
       - SlstInit - slst.c
@@ -24,7 +24,7 @@ It follows the original game. Functions listed in `psx/` files were PS1-specific
       - MidiInit - midi.c
       - TitleInit - title.c
       - PbakInit - pbak.c
-    - CoreObjectsCreate - main.c
+    - CoreObjectsCreate - main.cpp
       - GoolObjectCreate - gool.c
     - main loop
       - detect press start/handle pause screen
@@ -34,7 +34,7 @@ It follows the original game. Functions listed in `psx/` files were PS1-specific
         - GoolSendToColliders - gool.c // kill all objects
         - NSKill - ns.c // unload current level
         - NSInit - ns.c // load next level
-        - CoreObjectsCreate - main.c // recreate core objects
+        - CoreObjectsCreate - main.cpp // recreate core objects
         - handle returns from bonus round
           - LevelSpawnObjects - level.c
           - LevelRestart - level.c
@@ -114,5 +114,5 @@ It follows the original game. Functions listed in `psx/` files were PS1-specific
         - CardUpdate - psx/card.c
     - GpuUpdate - psx/gpu.c
     - NSKill - ns.c
-  - kill - main.c
+  - kill - main.cpp
 ```
