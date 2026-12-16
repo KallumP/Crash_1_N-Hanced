@@ -100,3 +100,7 @@ UTEST(screen_fit, the_window_is_4_by_3) {
 UTEST(screen_fit, a_widescreen_window_is_16_by_9) {
   ASSERT_EQ(1366, WindowWidth(1));
 }
+
+UTEST(screen_fit, a_pictures_middle_is_the_screens) {
+  ASSERT_EQ(-341, PictureLeftColumn(682));
+}
