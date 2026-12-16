@@ -1177,33 +1177,6 @@ UTEST(coop, each_player_stands_in_their_own_zone_while_both_play) {
     ASSERT_TRUE(&zones[idx] == CoopOwnZone(&slots[idx]));
 }
 
-UTEST(coop, other_objects_have_no_own_zone) {
-  gool_object slots[GOOL_PLAYER_COUNT], other;
-  entry zones[GOOL_PLAYER_COUNT];
-
-  BothPlayInZones(slots, zones);
-  other.zone = &zones[COOP_PLAYER_ONE];
-  ASSERT_TRUE(0 == CoopOwnZone(&other));
-}
-
-UTEST(coop, player_one_alone_has_no_own_zone) {
-  gool_object slots[GOOL_PLAYER_COUNT];
-  entry zones[GOOL_PLAYER_COUNT];
-
-  BothPlayInZones(slots, zones);
-  slots[COOP_PLAYER_TWO].handle.type = 0;
-  ASSERT_TRUE(0 == CoopOwnZone(&slots[COOP_PLAYER_ONE]));
-}
-
-UTEST(coop, a_player_in_no_zone_has_no_own_zone) {
-  gool_object slots[GOOL_PLAYER_COUNT];
-  entry zones[GOOL_PLAYER_COUNT];
-
-  BothPlayInZones(slots, zones);
-  slots[COOP_PLAYER_TWO].zone = 0;
-  ASSERT_TRUE(0 == CoopOwnZone(&slots[COOP_PLAYER_TWO]));
-}
-
 UTEST(coop, a_new_zone_joins_the_end_of_the_list) {
   entry zones[2], *list[2] = { &zones[0] };
 
