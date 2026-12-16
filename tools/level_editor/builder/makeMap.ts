@@ -391,8 +391,8 @@ function withPillarTurn(entity: Buffer, obstacle: LevelObject, scale: number): B
   if (obstacle.obstacle !== "rotating_pillars") {
     return entity;
   }
-  const [radius, turn, preset] = pillarFlags(obstacle, scale);
-  return withInitFlagC(withInitFlagB(withInitFlagA(withNoRotationFromFlags(entity), radius), turn), preset);
+  const [radius, turn, count] = pillarFlags(obstacle, scale);
+  return withInitFlagC(withInitFlagB(withInitFlagA(withNoRotationFromFlags(entity), radius), turn), count);
 }
 
 // a floor fire's init flag B: the frames each of its flames waits from its
