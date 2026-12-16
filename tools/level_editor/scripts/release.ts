@@ -100,15 +100,12 @@ export function releaseFiles(
   ].map(asReleased);
 }
 
-// a release's folder, and its zip's name without .zip
-const releaseName = (version: string) => `c1x-${version}`;
-
 // repo's release/c1x-<version>, beside release.bat, for a two-number version like 1.3
 export function releaseFolder(repo: string, version: string): string {
   if (!isReleaseVersion(version)) {
     throw new Error(`the version has to be two numbers, like 1.3, not "${version}"`);
   }
-  return join(repo, "release", releaseName(version));
+  return join(repo, "release", `c1x-${version}`);
 }
 
 // a link's path, and the place on the page it goes to (with its #), if it has one
