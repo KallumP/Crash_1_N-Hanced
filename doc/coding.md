@@ -104,7 +104,8 @@ The tests in `tests/` move the same way. A test file has to be C++ before the `e
 - no increase of nesting level at case statements
 
 ## Variables
-- concise but clear naming preferred (i.e. abbreviations)
+- no abbreviations where a whole word is possible: `rotation`, not `rot`; `polygon`, not `poly`. This goes for functions, parameters and types too
+- the original game's own names stay as they are, such as `obj->rot` and the common names below; a new name beside them is still written out (`view_rotation`)
 - underscore to delimit multi-word names (`int the_var;` instead of `int theVar;` (camelCase))
 
 ## Functions

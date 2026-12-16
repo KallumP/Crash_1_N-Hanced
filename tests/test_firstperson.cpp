@@ -440,10 +440,10 @@ UTEST(firstperson, his_standing_model_swings_over_the_eye_as_the_view_tilts) {
 
 UTEST(firstperson, his_standing_model_faces_the_way_the_view_looks) {
   vec eye = { 0 };
-  ang view_rot = { .y = 0x40, .x = 0x300 };
+  ang view_rotation = { .y = 0x40, .x = 0x300 };
   tween_pose model;
 
-  model = FirstPersonSnoutModelPose(&eye, &view_rot);
+  model = FirstPersonSnoutModelPose(&eye, &view_rotation);
   ASSERT_EQ(0xB00, model.rot.x);
   ASSERT_EQ(0x40, model.rot.y);
   ASSERT_EQ(0x300, model.rot.z);

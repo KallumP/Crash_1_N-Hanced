@@ -102,7 +102,7 @@ extern int FirstPersonPolyIsOfSnout(const svtx_frame *standing, const tgeo_polyg
 #define FIRST_PERSON_MODEL_SCALE  0x1000 /* an object's scale at its model's own size */
 /* seen from behind and above his snout looks short, so his model is drawn longer front to back */
 #define FIRST_PERSON_SNOUT_STRETCH_PERCENT 150
-extern tween_pose FirstPersonSnoutModelPose(const vec *eye, const ang *view_rot);
+extern tween_pose FirstPersonSnoutModelPose(const vec *eye, const ang *view_rotation);
 /*
  * his snout bobs as he moves: it dips by a share of how far his nose's tip is below
  * its highest in the animation he's showing. It only dips, as rising would lift its

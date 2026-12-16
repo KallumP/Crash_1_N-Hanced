@@ -242,14 +242,14 @@ static vec OriginToFace(void) {
 }
 
 /* tilted by the view's pitch, then turned by its yaw */
-static vec TurnedWithView(const vec *v, const ang *view_rot) {
+static vec TurnedWithView(const vec *v, const ang *view_rotation) {
   vec turned;
   int64_t sx, cx, sy, cy, tilted_z;
 
-  sx = msin(view_rot->x);
-  cx = mcos(view_rot->x);
-  sy = msin(view_rot->y);
-  cy = mcos(view_rot->y);
+  sx = msin(view_rotation->x);
+  cx = mcos(view_rotation->x);
+  sy = msin(view_rotation->y);
+  cy = mcos(view_rotation->y);
   tilted_z = (sy*v->y + cy*v->z) >> 12;
   turned.x = (int32_t)((cx*v->x + sx*tilted_z) >> 12);
   turned.y = (int32_t)((cy*v->y - sy*v->z) >> 12);
@@ -258,24 +258,24 @@ static vec TurnedWithView(const vec *v, const ang *view_rot) {
 }
 
 /* an object is turned by its rot's x less its z, tilted by its y, then turned by its z: so he faces away first */
-static ang FacingWithView(const ang *view_rot) {
-  ang rot;
+static ang FacingWithView(const ang *view_rotation) {
+  ang rotation;
 
-  rot = FirstPersonTurnedRound(view_rot);
-  rot.z = view_rot->x;
-  return rot;
+  rotation = FirstPersonTurnedRound(view_rotation);
+  rotation.z = view_rotation->x;
+  return rotation;
 }
 
-tween_pose FirstPersonSnoutModelPose(const vec *eye, const ang *view_rot) {
+tween_pose FirstPersonSnoutModelPose(const vec *eye, const ang *view_rotation) {
   tween_pose model;
   vec level_face, face;
 
   level_face = OriginToFace();
-  face = TurnedWithView(&level_face, view_rot);
+  face = TurnedWithView(&level_face, view_rotation);
   model.trans.x = eye->x - face.x;
   model.trans.y = eye->y - face.y;
   model.trans.z = eye->z - face.z;
-  model.rot = FacingWithView(view_rot);
+  model.rot = FacingWithView(view_rotation);
   model.scale.x = FIRST_PERSON_MODEL_SCALE;
   model.scale.y = FIRST_PERSON_MODEL_SCALE;
   model.scale.z = FIRST_PERSON_MODEL_SCALE * FIRST_PERSON_SNOUT_STRETCH_PERCENT / 100;

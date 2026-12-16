@@ -256,10 +256,10 @@ static void DrawSnoutOf(svtx_frame *standing, void *ot, gool_object *obj) {
 
 static tween_pose SnoutPose(svtx_frame *standing, gool_object *obj) {
   tween_pose at_eye;
-  ang view_rot;
+  ang view_rotation;
 
-  view_rot = ViewTippedUpForSnout();
-  at_eye = FirstPersonSnoutModelPose(&cam.trans, &view_rot);
+  view_rotation = ViewTippedUpForSnout();
+  at_eye = FirstPersonSnoutModelPose(&cam.trans, &view_rotation);
   at_eye.trans.y -= SnoutDip(standing, obj);
   return at_eye;
 }
