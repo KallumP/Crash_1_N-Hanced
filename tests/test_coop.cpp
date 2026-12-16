@@ -325,7 +325,7 @@ static void PlayerTwoHoldsTriangle(gool_object *slots, gool_object *hud) {
   slots[0].handle.type = 1;
   slots[COOP_PLAYER_TWO].handle.type = 1;
   hud->handle.subtype = GOOL_OBJECT_SUBTYPE;
-  hud->parent = (gool_object*)&handles[HUD_HANDLE];
+  hud->parent = reinterpret_cast<gool_object*>(&handles[HUD_HANDLE]);
   memset(pads, 0, sizeof(pads));
   pads[COOP_PLAYER_TWO].held = PAD_TRIANGLE;
 }
@@ -350,7 +350,7 @@ UTEST(coop, an_object_in_another_list_is_not_on_the_hud) {
   gool_object enemy;
 
   enemy.handle.subtype = GOOL_OBJECT_SUBTYPE;
-  enemy.parent = (gool_object*)&handles[3];
+  enemy.parent = reinterpret_cast<gool_object*>(&handles[3]);
   ASSERT_FALSE(CoopObjectIsOnHud(&enemy));
 }
 
