@@ -2,8 +2,10 @@
 #include "coop.h"
 #include "playablelevel.h"
 #include "boxhud.h"
-#include "math.h"
 #include "fling.h"
+/* the game's, not pc/math.h, which "math.h" would find first. last, as <cmath>,
+   which the headers above include, can't be read once sin and cos are its macros */
+#include "../math.h"
 
 extern pad pads[2];
 extern gool_handle handles[8];
@@ -120,7 +122,7 @@ int CoopObjectIsOnHud(gool_object *obj) {
   top = obj;
   while (top->parent && top->parent->handle.subtype == GOOL_OBJECT_SUBTYPE)
     top = top->parent;
-  return top->parent == (gool_object*)&handles[HUD_HANDLE];
+  return top->parent == reinterpret_cast<gool_object*>(&handles[HUD_HANDLE]);
 }
 
 /* every button any player in play presses, as one pad */
