@@ -497,7 +497,7 @@ UTEST(firstperson, no_snout_shows_for_another_character) {
 #define FRAME_WORDS   340 /* room for a frame's vertices up to his nose's tip */
 
 /* a frame with his nose's tip that far up */
-static svtx_frame *FrameWithNoseTipUp(uint32_t *words, int up) {
+static svtx_frame *FrameWithSnoutTipHeight(uint32_t *words, int up) {
   svtx_frame *frame = reinterpret_cast<svtx_frame*>(words);
 
   frame->y = 128;
@@ -505,14 +505,14 @@ static svtx_frame *FrameWithNoseTipUp(uint32_t *words, int up) {
   return frame;
 }
 
-#define HIGHEST_TIP_UP 100
+#define HIGHEST_TIP_HEIGHT 100
 
 UTEST(firstperson, the_snout_doesnt_dip_in_the_frame_his_nose_is_highest_in) {
   uint32_t low_words[FRAME_WORDS] = { 0 }, high_words[FRAME_WORDS] = { 0 };
   svtx_frame *frames[2];
 
-  frames[0] = FrameWithNoseTipUp(low_words, HIGHEST_TIP_UP - 4);
-  frames[1] = FrameWithNoseTipUp(high_words, HIGHEST_TIP_UP);
+  frames[0] = FrameWithSnoutTipHeight(low_words, HIGHEST_TIP_HEIGHT - 4);
+  frames[1] = FrameWithSnoutTipHeight(high_words, HIGHEST_TIP_HEIGHT);
   ASSERT_EQ(0, FirstPersonSnoutDip(frames, 2, 1));
 }
 
@@ -520,8 +520,8 @@ UTEST(firstperson, the_snout_dips_a_share_of_how_far_his_nose_is_below_its_highe
   uint32_t low_words[FRAME_WORDS] = { 0 }, high_words[FRAME_WORDS] = { 0 };
   svtx_frame *frames[2];
 
-  frames[0] = FrameWithNoseTipUp(low_words, HIGHEST_TIP_UP - 4);
-  frames[1] = FrameWithNoseTipUp(high_words, HIGHEST_TIP_UP);
+  frames[0] = FrameWithSnoutTipHeight(low_words, HIGHEST_TIP_HEIGHT - 4);
+  frames[1] = FrameWithSnoutTipHeight(high_words, HIGHEST_TIP_HEIGHT);
   ASSERT_EQ(
     4 * FIRST_PERSON_MODEL_UNIT * FIRST_PERSON_DIP_PERCENT / 100,
     FirstPersonSnoutDip(frames, 2, 0));
@@ -531,8 +531,8 @@ UTEST(firstperson, the_snout_dips_no_further_than_its_limit) {
   uint32_t low_words[FRAME_WORDS] = { 0 }, high_words[FRAME_WORDS] = { 0 };
   svtx_frame *frames[2];
 
-  frames[0] = FrameWithNoseTipUp(low_words, HIGHEST_TIP_UP - 90);
-  frames[1] = FrameWithNoseTipUp(high_words, HIGHEST_TIP_UP);
+  frames[0] = FrameWithSnoutTipHeight(low_words, HIGHEST_TIP_HEIGHT - 90);
+  frames[1] = FrameWithSnoutTipHeight(high_words, HIGHEST_TIP_HEIGHT);
   ASSERT_EQ(FIRST_PERSON_DIP_MAX, FirstPersonSnoutDip(frames, 2, 0));
 }
 

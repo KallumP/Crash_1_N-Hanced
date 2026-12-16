@@ -204,21 +204,21 @@ int FirstPersonPolyIsOfSnout(const svtx_frame *standing, const tgeo_polygon *pol
   return 0;
 }
 
-static int32_t NoseTipUp(const svtx_frame *frame) {
+static int32_t SnoutTipHeight(const svtx_frame *frame) {
   int32_t at[3];
 
   StandInAbsolute(frame, FIRST_PERSON_SNOUT_TIP, at);
   return at[1];
 }
 
-static int32_t HighestNoseTipUp(svtx_frame *const *frames, int frame_count) {
-  int32_t highest, up;
+static int32_t HighestSnoutTipHeight(svtx_frame *const *frames, int frame_count) {
+  int32_t highest, height;
   int i;
 
-  highest = NoseTipUp(frames[0]);
+  highest = SnoutTipHeight(frames[0]);
   for (i = 1; i < frame_count; i++) {
-    up = NoseTipUp(frames[i]);
-    highest = max(highest, up);
+    height = SnoutTipHeight(frames[i]);
+    highest = max(highest, height);
   }
   return highest;
 }
@@ -226,7 +226,7 @@ static int32_t HighestNoseTipUp(svtx_frame *const *frames, int frame_count) {
 int32_t FirstPersonSnoutDip(svtx_frame *const *frames, int frame_count, int shown) {
   int32_t below, dip;
 
-  below = HighestNoseTipUp(frames, frame_count) - NoseTipUp(frames[shown]);
+  below = HighestSnoutTipHeight(frames, frame_count) - SnoutTipHeight(frames[shown]);
   dip = below * FIRST_PERSON_MODEL_UNIT * FIRST_PERSON_DIP_PERCENT / 100;
   return min(dip, FIRST_PERSON_DIP_MAX);
 }
