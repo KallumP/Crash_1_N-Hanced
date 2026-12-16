@@ -3,9 +3,11 @@
  */
 #include <string.h>
 #include "firstperson.h"
-#include "math.h"
 #include "coop.h"
 #include "levelahead.h"
+/* the game's, not pc/math.h, which "math.h" would find first. last, as <cmath>,
+   which the headers above include, can't be read once sin and cos are its macros */
+#include "../math.h"
 
 /* a path the camera moves itself along (a cutscene's 1 and 3, the map's 7 and 8) shows what the game wants seen */
 static int CameraMovesItself(int cam_mode) {
