@@ -15,7 +15,8 @@ export async function askGitHubAboutRelease(
 ): Promise<Answer<{ body: unknown }>> {
   try {
     const url = `${RELEASES_API_URL}/${release}`;
-    const response = await fetchWithTimeout(fetchUrl, url, TIMEOUT_MS, { headers: HEADERS });
+    const init = { headers: HEADERS };
+    const response = await fetchWithTimeout(fetchUrl, url, TIMEOUT_MS, init);
     if (!response.ok) {
       return { problem: `GitHub answered ${response.status}` };
     }
