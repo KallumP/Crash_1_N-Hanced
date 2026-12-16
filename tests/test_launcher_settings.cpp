@@ -133,6 +133,7 @@ UTEST(launcher_settings, saved_settings_read_back_the_same) {
   s.spin_ledge_jump = 0;
   s.shadow_outline = 1;
   s.first_person = 1;
+  s.show_snout = 0;
   s.look_sensitivity = 8;
   s.two_players = 1;
   s.friendly_fire = 0;
@@ -152,6 +153,7 @@ UTEST(launcher_settings, saved_settings_read_back_the_same) {
   ASSERT_EQ(1, read.mute);
   ASSERT_EQ(0, read.spin_ledge_jump);
   ASSERT_EQ(1, read.shadow_outline);
+  ASSERT_EQ(0, read.show_snout);
   ASSERT_EQ(1, read.two_players);
   ASSERT_EQ(0, read.friendly_fire);
   ASSERT_EQ(1, read.easy_mode);
@@ -322,20 +324,6 @@ UTEST(launcher_settings, settings_differing_in_show_snout_arent_equal) {
   SettingsReset(&b);
   b.show_snout = !a.show_snout;
   ASSERT_FALSE(AreSettingsEqual(&a, &b));
-}
-
-UTEST(launcher_settings, show_snout_is_saved_as_its_setting) {
-  pc_settings s;
-  char *text;
-
-  WriteWholeFile(LAUNCHER_SETTINGS_PATH, "show_snout = on\n");
-  ReadSettingsFile(LAUNCHER_SETTINGS_PATH, &s);
-  s.show_snout = 0;
-  ASSERT_EQ(1, SaveSettingsFile(LAUNCHER_SETTINGS_PATH, "no_such_example.cfg", &s));
-  text = ReadWholeFile(LAUNCHER_SETTINGS_PATH);
-  ASSERT_TRUE(text != 0);
-  ASSERT_TRUE(strstr(text, "show_snout = off\n") != 0);
-  SDL_free(text);
 }
 
 UTEST(launcher_settings, settings_differing_in_look_sensitivity_arent_equal) {
