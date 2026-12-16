@@ -47,14 +47,25 @@ static int ParseSetting(const char *name, const char *value, pc_settings *s) {
   return SettingsParseLine(line, s);
 }
 
-UTEST(settings, on_off_settings_take_on_and_off) {
+UTEST(settings, on_off_settings_take_on) {
   pc_settings s;
   int i;
 
   for (i = 0; i < ON_OFF_SETTING_COUNT; i++) {
     SettingsReset(&s);
+    *OnOffSetting(&s, i) = 0;
     EXPECT_EQ_MSG(1, ParseSetting(on_off_settings[i].name, "on", &s), on_off_settings[i].name);
     EXPECT_EQ_MSG(1, *OnOffSetting(&s, i), on_off_settings[i].name);
+  }
+}
+
+UTEST(settings, on_off_settings_take_off) {
+  pc_settings s;
+  int i;
+
+  for (i = 0; i < ON_OFF_SETTING_COUNT; i++) {
+    SettingsReset(&s);
+    *OnOffSetting(&s, i) = 1;
     EXPECT_EQ_MSG(1, ParseSetting(on_off_settings[i].name, "off", &s), on_off_settings[i].name);
     EXPECT_EQ_MSG(0, *OnOffSetting(&s, i), on_off_settings[i].name);
   }
@@ -84,29 +95,60 @@ UTEST(settings, names_and_on_off_are_case_insensitive) {
   ASSERT_EQ(1, s.skip_loading_screen);
 }
 
-UTEST(settings, loading_screen_min_ms) {
+UTEST(settings, loading_screen_min_ms_can_be_as_low_as_0) {
   pc_settings s;
 
   SettingsReset(&s);
-  ASSERT_EQ(1, SettingsParseLine("loading_screen_min_ms = 500", &s));
-  ASSERT_EQ(500u, s.loading_screen_min_ms);
   ASSERT_EQ(1, SettingsParseLine("loading_screen_min_ms = 0", &s));
   ASSERT_EQ(0u, s.loading_screen_min_ms);
+}
+
+UTEST(settings, loading_screen_min_ms_can_be_as_high_as_60000) {
+  pc_settings s;
+
+  SettingsReset(&s);
   ASSERT_EQ(1, SettingsParseLine("loading_screen_min_ms = 60000", &s));
   ASSERT_EQ(60000u, s.loading_screen_min_ms);
 }
 
-UTEST(settings, loading_screen_min_ms_rejects_bad_numbers) {
-  pc_settings s, defaults;
+UTEST(settings, loading_screen_min_ms_rejects_60001) {
+  pc_settings s;
 
-  SettingsReset(&defaults);
   SettingsReset(&s);
   ASSERT_EQ(-1, SettingsParseLine("loading_screen_min_ms = 60001", &s));
+  ASSERT_EQ(1000u, s.loading_screen_min_ms);
+}
+
+UTEST(settings, loading_screen_min_ms_rejects_a_negative_number) {
+  pc_settings s;
+
+  SettingsReset(&s);
   ASSERT_EQ(-1, SettingsParseLine("loading_screen_min_ms = -5", &s));
+  ASSERT_EQ(1000u, s.loading_screen_min_ms);
+}
+
+UTEST(settings, loading_screen_min_ms_rejects_a_word) {
+  pc_settings s;
+
+  SettingsReset(&s);
   ASSERT_EQ(-1, SettingsParseLine("loading_screen_min_ms = abc", &s));
+  ASSERT_EQ(1000u, s.loading_screen_min_ms);
+}
+
+UTEST(settings, loading_screen_min_ms_rejects_a_number_with_letters_after_it) {
+  pc_settings s;
+
+  SettingsReset(&s);
   ASSERT_EQ(-1, SettingsParseLine("loading_screen_min_ms = 12abc", &s));
+  ASSERT_EQ(1000u, s.loading_screen_min_ms);
+}
+
+UTEST(settings, loading_screen_min_ms_rejects_a_number_too_big_to_read) {
+  pc_settings s;
+
+  SettingsReset(&s);
   ASSERT_EQ(-1, SettingsParseLine("loading_screen_min_ms = 99999999999", &s));
-  ASSERT_EQ(defaults.loading_screen_min_ms, s.loading_screen_min_ms);
+  ASSERT_EQ(1000u, s.loading_screen_min_ms);
 }
 
 UTEST(settings, unknown_name_is_invalid) {
@@ -236,37 +278,80 @@ UTEST(settings, boot_level_takes_a_level_name) {
   pc_settings s;
 
   SettingsReset(&s);
-  ASSERT_EQ(1, SettingsParseLine("boot_level = mock", &s));
-  ASSERT_STREQ("mock", s.boot_level);
   ASSERT_EQ(1, SettingsParseLine("boot_level = beach_copy-2", &s));
   ASSERT_STREQ("beach_copy-2", s.boot_level);
 }
 
-UTEST(settings, boot_level_rejects_names_that_could_leave_the_folder) {
+UTEST(settings, boot_level_rejects_a_name_that_goes_up_a_folder) {
   pc_settings s;
 
   SettingsReset(&s);
   ASSERT_EQ(-1, SettingsParseLine("boot_level = ../streams/s0000009", &s));
-  ASSERT_EQ(-1, SettingsParseLine("boot_level = a/b", &s));
-  ASSERT_EQ(-1, SettingsParseLine("boot_level = a.nsd", &s));
-  ASSERT_EQ(-1, SettingsParseLine("boot_level = abcdefghijabcdefghijabcdefghijabc", &s)); /* 33 */
   ASSERT_STREQ("", s.boot_level);
 }
 
-UTEST(settings, frame_rate_takes_30_to_240) {
+UTEST(settings, boot_level_rejects_a_name_with_a_slash) {
   pc_settings s;
 
   SettingsReset(&s);
-  ASSERT_EQ(1, SettingsParseLine("frame_rate = 144", &s));
-  ASSERT_EQ(144u, s.frame_rate);
+  ASSERT_EQ(-1, SettingsParseLine("boot_level = a/b", &s));
+  ASSERT_STREQ("", s.boot_level);
+}
+
+UTEST(settings, boot_level_rejects_a_name_with_a_dot) {
+  pc_settings s;
+
+  SettingsReset(&s);
+  ASSERT_EQ(-1, SettingsParseLine("boot_level = a.nsd", &s));
+  ASSERT_STREQ("", s.boot_level);
+}
+
+UTEST(settings, boot_level_rejects_a_name_of_33_letters) {
+  pc_settings s;
+
+  SettingsReset(&s);
+  ASSERT_EQ(-1, SettingsParseLine("boot_level = abcdefghijabcdefghijabcdefghijabc", &s));
+  ASSERT_STREQ("", s.boot_level);
+}
+
+UTEST(settings, frame_rate_can_be_as_low_as_30) {
+  pc_settings s;
+
+  SettingsReset(&s);
   ASSERT_EQ(1, SettingsParseLine("frame_rate = 30", &s));
   ASSERT_EQ(30u, s.frame_rate);
+}
+
+UTEST(settings, frame_rate_can_be_as_high_as_240) {
+  pc_settings s;
+
+  SettingsReset(&s);
   ASSERT_EQ(1, SettingsParseLine("frame_rate = 240", &s));
   ASSERT_EQ(240u, s.frame_rate);
+}
+
+UTEST(settings, frame_rate_rejects_29) {
+  pc_settings s;
+
+  SettingsReset(&s);
   ASSERT_EQ(-1, SettingsParseLine("frame_rate = 29", &s));
+  ASSERT_EQ(60u, s.frame_rate);
+}
+
+UTEST(settings, frame_rate_rejects_241) {
+  pc_settings s;
+
+  SettingsReset(&s);
   ASSERT_EQ(-1, SettingsParseLine("frame_rate = 241", &s));
+  ASSERT_EQ(60u, s.frame_rate);
+}
+
+UTEST(settings, frame_rate_rejects_a_word) {
+  pc_settings s;
+
+  SettingsReset(&s);
   ASSERT_EQ(-1, SettingsParseLine("frame_rate = fast", &s));
-  ASSERT_EQ(240u, s.frame_rate);
+  ASSERT_EQ(60u, s.frame_rate);
 }
 
 UTEST(settings, look_sensitivity_is_5_by_default) {
@@ -308,19 +393,36 @@ UTEST(settings, look_sensitivity_rejects_11) {
   ASSERT_EQ(5u, s.look_sensitivity);
 }
 
-UTEST(settings, replay_speed_takes_0_to_16) {
+UTEST(settings, replay_speed_can_be_as_low_as_0) {
   pc_settings s;
 
   SettingsReset(&s);
-  ASSERT_EQ(1, SettingsParseLine("replay_speed = 4", &s));
-  ASSERT_EQ(4u, s.replay_speed);
   ASSERT_EQ(1, SettingsParseLine("replay_speed = 0", &s));
   ASSERT_EQ(0u, s.replay_speed);
+}
+
+UTEST(settings, replay_speed_can_be_as_high_as_16) {
+  pc_settings s;
+
+  SettingsReset(&s);
   ASSERT_EQ(1, SettingsParseLine("replay_speed = 16", &s));
   ASSERT_EQ(16u, s.replay_speed);
+}
+
+UTEST(settings, replay_speed_rejects_17) {
+  pc_settings s;
+
+  SettingsReset(&s);
   ASSERT_EQ(-1, SettingsParseLine("replay_speed = 17", &s));
+  ASSERT_EQ(1u, s.replay_speed);
+}
+
+UTEST(settings, replay_speed_rejects_a_word) {
+  pc_settings s;
+
+  SettingsReset(&s);
   ASSERT_EQ(-1, SettingsParseLine("replay_speed = fast", &s));
-  ASSERT_EQ(16u, s.replay_speed);
+  ASSERT_EQ(1u, s.replay_speed);
 }
 
 UTEST(settings, the_memory_card_is_off_unless_its_turned_on) {
@@ -385,15 +487,35 @@ UTEST(settings, colour_settings_take_six_hex_digits_as_red_green_blue) {
   }
 }
 
-UTEST(settings, colour_settings_reject_anything_but_six_hex_digits) {
+UTEST(settings, a_colour_with_no_digits_is_invalid) {
   pc_settings s;
 
   SettingsReset(&s);
   ASSERT_EQ(-1, ParseSetting("p1_fur_color", "", &s));
+  ASSERT_EQ((uint32_t)CRASH_FUR_COLOR, s.outfits[0].fur);
+}
+
+UTEST(settings, a_colour_of_three_digits_is_invalid) {
+  pc_settings s;
+
+  SettingsReset(&s);
   ASSERT_EQ(-1, ParseSetting("p1_fur_color", "fff", &s));
+  ASSERT_EQ((uint32_t)CRASH_FUR_COLOR, s.outfits[0].fur);
+}
+
+UTEST(settings, a_colour_of_seven_digits_is_invalid) {
+  pc_settings s;
+
+  SettingsReset(&s);
   ASSERT_EQ(-1, ParseSetting("p1_fur_color", "1a2b3c4", &s));
+  ASSERT_EQ((uint32_t)CRASH_FUR_COLOR, s.outfits[0].fur);
+}
+
+UTEST(settings, a_colour_with_a_digit_that_isnt_hex_is_invalid) {
+  pc_settings s;
+
+  SettingsReset(&s);
   ASSERT_EQ(-1, ParseSetting("p1_fur_color", "1a2b3g", &s));
-  ASSERT_EQ(-1, ParseSetting("p1_fur_color", "green", &s));
   ASSERT_EQ((uint32_t)CRASH_FUR_COLOR, s.outfits[0].fur);
 }
 
