@@ -6,18 +6,30 @@ import { errorMessage } from "../src/errorMessage";
 import { isProblem, type Answer } from "../scripts/answer";
 import { downloadFile } from "./download";
 import { copyPlayersThings } from "./playersThings";
-import { isReleaseVersion, releaseName } from "../scripts/releaseName";
+import { isReleaseVersion } from "../scripts/releaseName";
 import { unzipRelease } from "./releaseUnzip";
+import { findReleaseZip } from "./releaseZip";
 
-const RELEASES_URL = "https://github.com/KallumP/c1x/releases";
-
-// where GitHub keeps a release's zip: each release is tagged with a v before its version
-export const releaseZipUrl = (version: string) =>
-  `${RELEASES_URL}/download/v${version}/${releaseName(version)}.zip`;
+// what's asked of GitHub, or a test's stand-ins for it
+type ReleaseCalls = {
+  findReleaseZip: (version: string) => Promise<Answer<{ url: string }>>;
+  downloadFile: (url: string) => Promise<Answer<Uint8Array>>;
+};
 
 // what's said before the new version's folder, which the launcher looks for.
 // release_download.c has the same text, and a test checks the two are the same
 export const RELEASE_INSTALLED_PREFIX = "installed release: ";
+
+async function downloadReleaseZip(
+  version: string,
+  calls: ReleaseCalls,
+): Promise<Answer<Uint8Array>> {
+  const found = await calls.findReleaseZip(version);
+  if (isProblem(found)) {
+    return found;
+  }
+  return calls.downloadFile(found.url);
+}
 
 function installRelease(
   playersFolder: string,
@@ -42,13 +54,13 @@ export async function downloadReleaseCommand(
   repo: string,
   version: string,
   say: (line: string) => void,
-  download: typeof downloadFile = downloadFile,
+  calls: ReleaseCalls = { findReleaseZip, downloadFile },
 ): Promise<number> {
   if (!isReleaseVersion(version)) {
     say(`"${version}" isn't a version: it has to be two numbers, like 1.5`);
     return 1;
   }
-  const zip = await download(releaseZipUrl(version));
+  const zip = await downloadReleaseZip(version, calls);
   if (isProblem(zip)) {
     say(`couldn't download c1x ${version}: ${zip.problem}`);
     return 1;
