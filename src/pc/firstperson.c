@@ -3,6 +3,7 @@
  */
 #include <string.h>
 #include "firstperson.h"
+#include "math.h"
 #include "coop.h"
 #include "levelahead.h"
 
@@ -63,6 +64,19 @@ ang FirstPersonViewRot(const first_person_look *look) {
   rot.y = look->pitch;
   rot.z = 0;
   return rot;
+}
+
+/* a look never reaches straight up or down, so its pitch's cos is never 0 */
+static int32_t RowsFromLevelToHorizon(int32_t pitch, uint32_t screen_proj) {
+  int64_t rise, run;
+
+  rise = (int64_t)screen_proj * sin(pitch) * FIRST_PERSON_ROW_SCALE_NUM;
+  run = (int64_t)cos(pitch) * FIRST_PERSON_ROW_SCALE_DEN;
+  return (int32_t)(rise / run);
+}
+
+int FirstPersonHorizonRow(int32_t pitch, uint32_t screen_proj, int rows) {
+  return limit(rows / 2 + RowsFromLevelToHorizon(pitch, screen_proj), 0, rows);
 }
 
 /* the whole angle units in moved pixels and what was carried; the rest is carried on */
