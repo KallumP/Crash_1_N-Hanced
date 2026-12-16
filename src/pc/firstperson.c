@@ -67,7 +67,7 @@ ang FirstPersonViewRot(const first_person_look *look) {
 }
 
 /* a look never reaches straight up or down, so its pitch's cos is never 0 */
-static int32_t RowsFromLevelToHorizon(int32_t pitch, uint32_t screen_proj) {
+static int32_t HorizonRowsBelowMiddle(int32_t pitch, uint32_t screen_proj) {
   int64_t rise, run;
 
   rise = (int64_t)screen_proj * sin(pitch) * FIRST_PERSON_ROW_SCALE_NUM;
@@ -76,7 +76,7 @@ static int32_t RowsFromLevelToHorizon(int32_t pitch, uint32_t screen_proj) {
 }
 
 int FirstPersonHorizonRow(int32_t pitch, uint32_t screen_proj, int rows) {
-  return limit(rows / 2 + RowsFromLevelToHorizon(pitch, screen_proj), 0, rows);
+  return limit(rows / 2 + HorizonRowsBelowMiddle(pitch, screen_proj), 0, rows);
 }
 
 int FirstPersonSkySplitRow(
