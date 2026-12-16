@@ -255,7 +255,12 @@ function oneCodeLevel(lid: number, slot: number, eid: number, code: number[]): L
 }
 
 // a level whose only object is one piece of code, its header naming its exec slot
-function slotNamingCodeLevel(lid: number, slot: number, eid: number, code: number[]): Level {
+function slotNamingCodeLevel(
+  lid: number,
+  slot: number,
+  eid: number,
+  code: number[],
+): Level {
   const execMap: number[] = [];
   execMap[slot] = eid;
   const pages = [entryPage([entry(eid, 11, [words(slot, 0x300), words(...code)])])];
