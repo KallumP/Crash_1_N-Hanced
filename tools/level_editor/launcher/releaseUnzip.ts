@@ -11,7 +11,7 @@ const areAllSafelyInside = (top: string, files: [string[], Uint8Array][]) =>
   files.every(([parts]) => isSafelyInside(top, parts));
 const topFolderOf = ([parts]: [string[], Uint8Array]) => parts[0];
 
-// the folder all the zip's files are in, if they share one
+// undefined when a file is outside it, or has a name that could leave it
 function sharedTopFolder(files: [string[], Uint8Array][]): string | undefined {
   if (files.length === 0) {
     return undefined;
