@@ -376,9 +376,6 @@ function withBreakDelay(entity: Buffer, object: LevelObject): Buffer {
   return withInitFlagA(withNoRotationFromFlags(entity), Math.round(numberSetting(object, "delay") * FRAMES_A_SECOND));
 }
 
-// rotating pillars' init flags (temple ruins' code): A their radius in 400s of
-// game units, B their turn in degrees a second (less than 0 the way temple
-// ruins' first goes), C how many go round (its preset, before PILLAR_COUNT_PATCHES in donorObjects.ts)
 const PILLAR_RADIUS_UNIT = 400;
 function pillarDegreesASecond(pillars: LevelObject): number {
   const degrees = Math.round(360 / numberSetting(pillars, "every"));
@@ -388,6 +385,10 @@ function pillarDegreesASecond(pillars: LevelObject): number {
   return -degrees;
 }
 
+// rotating pillars' init flags (temple ruins' code): A their radius in 400s of
+// game units, B their turn in degrees a second (less than 0 the way temple
+// ruins' first goes), C how many go round (its code reads it as that: see
+// PILLAR_COUNT_PATCHES in donorObjects.ts)
 function pillarFlags(pillars: LevelObject, scale: number): [number, number, number] {
   const radius = Math.max(1, Math.round((numberSetting(pillars, "radius") * scale) / PILLAR_RADIUS_UNIT));
   return [radius, pillarDegreesASecond(pillars), numberSetting(pillars, "platforms")];
