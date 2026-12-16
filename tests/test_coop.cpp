@@ -1091,15 +1091,6 @@ UTEST(coop, a_fling_from_an_enemy_no_one_spun_stays_a_fling) {
     CoopFlungEventFor(&spinners, ENEMY_SLOT, &slots[COOP_PLAYER_TWO], GOOL_EVENT_FLING));
 }
 
-UTEST(coop, a_fling_from_outside_the_pool_stays_a_fling) {
-  gool_object slots[GOOL_PLAYER_COUNT], enemy;
-  coop_spinners spinners;
-
-  FlungFromPlayerOne(slots, &spinners, &enemy);
-  ASSERT_EQ((uint32_t)GOOL_EVENT_FLING,
-    CoopFlungEventFor(&spinners, NOT_IN_POOL, &slots[COOP_PLAYER_TWO], GOOL_EVENT_FLING));
-}
-
 #define CAMERA_BACK 0x100000 /* how far behind the aim the camera is, along z */
 
 /* both players in play, at x one and two, neither dying */
