@@ -160,11 +160,15 @@ UTEST(firstperson, doesnt_apply_in_a_demo) {
   ASSERT_FALSE(FirstPersonApplies(&scene));
 }
 
+#define DEFAULT_SENSITIVITY SETTINGS_LOOK_SENSITIVITY_DEFAULT
+#define DOUBLE_SENSITIVITY  (2 * DEFAULT_SENSITIVITY)
+#define FIFTH_SENSITIVITY   (DEFAULT_SENSITIVITY / 5)
+
 UTEST(firstperson, moving_the_mouse_right_turns_the_look_right) {
   first_person_look look = { .yaw = 0x100, .pitch = 0 };
   first_person_mouse mouse = { 0 };
 
-  FirstPersonMouseLook(&look, &mouse, 10, 0, 5);
+  FirstPersonMouseLook(&look, &mouse, 10, 0, DEFAULT_SENSITIVITY);
   ASSERT_EQ(0x100 - 10, look.yaw);
 }
 
@@ -172,7 +176,7 @@ UTEST(firstperson, moving_the_mouse_down_looks_down) {
   first_person_look look = { .yaw = 0, .pitch = 0 };
   first_person_mouse mouse = { 0 };
 
-  FirstPersonMouseLook(&look, &mouse, 0, 10, 5);
+  FirstPersonMouseLook(&look, &mouse, 0, 10, DEFAULT_SENSITIVITY);
   ASSERT_EQ(-10, look.pitch);
 }
 
@@ -180,7 +184,7 @@ UTEST(firstperson, the_mouse_turns_the_look_further_at_a_higher_sensitivity) {
   first_person_look look = { .yaw = 0x100, .pitch = 0 };
   first_person_mouse mouse = { 0 };
 
-  FirstPersonMouseLook(&look, &mouse, 10, 0, 10);
+  FirstPersonMouseLook(&look, &mouse, 10, 0, DOUBLE_SENSITIVITY);
   ASSERT_EQ(0x100 - 20, look.yaw);
 }
 
@@ -188,8 +192,8 @@ UTEST(firstperson, a_mouse_move_too_small_to_turn_the_look_adds_to_the_next) {
   first_person_look look = { .yaw = 0x100, .pitch = 0 };
   first_person_mouse mouse = { 0 };
 
-  FirstPersonMouseLook(&look, &mouse, 3, 0, 1);
-  FirstPersonMouseLook(&look, &mouse, 2, 0, 1);
+  FirstPersonMouseLook(&look, &mouse, 3, 0, FIFTH_SENSITIVITY);
+  FirstPersonMouseLook(&look, &mouse, 2, 0, FIFTH_SENSITIVITY);
   ASSERT_EQ(0x100 - 1, look.yaw);
 }
 
@@ -197,36 +201,40 @@ UTEST(firstperson, a_leftward_mouse_move_too_small_to_turn_the_look_adds_to_the_
   first_person_look look = { .yaw = 0x100, .pitch = 0 };
   first_person_mouse mouse = { 0 };
 
-  FirstPersonMouseLook(&look, &mouse, -3, 0, 1);
-  FirstPersonMouseLook(&look, &mouse, -2, 0, 1);
+  FirstPersonMouseLook(&look, &mouse, -3, 0, FIFTH_SENSITIVITY);
+  FirstPersonMouseLook(&look, &mouse, -2, 0, FIFTH_SENSITIVITY);
   ASSERT_EQ(0x100 + 1, look.yaw);
 }
 
 UTEST(firstperson, the_stick_pushed_right_turns_the_look_right) {
   first_person_look look = { .yaw = 0x400, .pitch = 0 };
 
-  FirstPersonStickLook(&look, FIRST_PERSON_STICK_FULL, 0, 5);
+  FirstPersonStickLook(&look, FIRST_PERSON_STICK_FULL, 0, DEFAULT_SENSITIVITY);
   ASSERT_EQ(0x400 - FIRST_PERSON_STICK_TURN, look.yaw);
 }
 
 UTEST(firstperson, the_stick_pushed_down_looks_down) {
   first_person_look look = { .yaw = 0, .pitch = 0 };
 
-  FirstPersonStickLook(&look, 0, FIRST_PERSON_STICK_FULL, 5);
+  FirstPersonStickLook(&look, 0, FIRST_PERSON_STICK_FULL, DEFAULT_SENSITIVITY);
   ASSERT_EQ(-FIRST_PERSON_STICK_TURN, look.pitch);
 }
 
 UTEST(firstperson, the_stick_pushed_left_turns_the_look_left) {
   first_person_look look = { .yaw = 0x400, .pitch = 0 };
 
-  FirstPersonStickLook(&look, -FIRST_PERSON_STICK_FULL, 0, 5);
+  FirstPersonStickLook(&look, -FIRST_PERSON_STICK_FULL, 0, DEFAULT_SENSITIVITY);
   ASSERT_EQ(0x400 + FIRST_PERSON_STICK_TURN, look.yaw);
 }
 
 UTEST(firstperson, a_stick_resting_just_off_centre_doesnt_turn_the_look) {
   first_person_look look = { .yaw = 0x400, .pitch = 0x10 };
 
-  FirstPersonStickLook(&look, FIRST_PERSON_STICK_REST, -FIRST_PERSON_STICK_REST, 5);
+  FirstPersonStickLook(
+    &look,
+    FIRST_PERSON_STICK_REST,
+    -FIRST_PERSON_STICK_REST,
+    DEFAULT_SENSITIVITY);
   ASSERT_EQ(0x400, look.yaw);
   ASSERT_EQ(0x10, look.pitch);
 }
@@ -236,14 +244,14 @@ UTEST(firstperson, the_stick_turns_the_look_slower_pushed_part_way) {
   int32_t half_way;
 
   half_way = FIRST_PERSON_STICK_REST + (FIRST_PERSON_STICK_FULL - FIRST_PERSON_STICK_REST) / 2;
-  FirstPersonStickLook(&look, half_way, 0, 5);
+  FirstPersonStickLook(&look, half_way, 0, DEFAULT_SENSITIVITY);
   ASSERT_EQ(0x400 - FIRST_PERSON_STICK_TURN / 2, look.yaw);
 }
 
 UTEST(firstperson, the_stick_turns_the_look_further_at_a_higher_sensitivity) {
   first_person_look look = { .yaw = 0x400, .pitch = 0 };
 
-  FirstPersonStickLook(&look, FIRST_PERSON_STICK_FULL, 0, 10);
+  FirstPersonStickLook(&look, FIRST_PERSON_STICK_FULL, 0, DOUBLE_SENSITIVITY);
   ASSERT_EQ(0x400 - 2 * FIRST_PERSON_STICK_TURN, look.yaw);
 }
 
