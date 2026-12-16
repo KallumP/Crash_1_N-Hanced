@@ -115,7 +115,7 @@ void CoreObjectsCreate() {
 static void CoreDrawWorlds(void *ot) {
   zone_header *header;
 
-  header = (zone_header*)cur_zone->items[0];
+  header = reinterpret_cast<zone_header*>(cur_zone->items[0]);
   terrain_reach = REACH_UNKNOWN; /* until the terrain is drawn, below */
   if (!(cur_display_flags & GOOL_FLAG_DISPLAY_WORLDS)) { return; }
   if (!header->world_count || wgeom_disabled) { return; }
@@ -127,6 +127,15 @@ static void CoreSetCamera(tween_pose *pose) {
   cam.trans = pose->trans;
   cam.rot = pose->rot;
   cam.scale = pose->scale;
+}
+
+static tween_pose CoreCameraPose() {
+  tween_pose pose;
+
+  pose.trans = cam.trans;
+  pose.rot = cam.rot;
+  pose.scale = cam.scale;
+  return pose;
 }
 
 /*
@@ -162,6 +171,7 @@ static void CoreDrawTweened(int32_t alpha) {
 void CoreLoop(lid_t lid) {
   int is_pause_lid, can_pause;
   zone_header *header;
+  tween_pose drawn_cam;
   void *ot;
   uint32_t arg;
   int bonus_return2;
@@ -250,7 +260,7 @@ void CoreLoop(lid_t lid) {
     LevelSpawnObjects();
     LevelAheadMakeObjects();
     if (!paused) {
-      header = (zone_header*)cur_zone->items[0];
+      header = reinterpret_cast<zone_header*>(cur_zone->items[0]);
       if (header->flags & (ZONE_FLAG_DARK2 | ZONE_FLAG_LIGHTNING))
         ShaderParamsUpdate(0);
       /* if (!globals->paused) { ??? */
@@ -261,9 +271,10 @@ void CoreLoop(lid_t lid) {
     }
     FirstPersonGameUpdate();
     GfxUpdateMatrices();
-    TweenRecordCamera((tween_pose*)&cam); /* drawn at, to tween from next game frame */
+    drawn_cam = CoreCameraPose();
+    TweenRecordCamera(&drawn_cam); /* to tween from next game frame */
     ot = context.ot;
-    header = (zone_header*)cur_zone->items[0];
+    header = reinterpret_cast<zone_header*>(cur_zone->items[0]);
     CoreDrawWorlds(ot);
     GoolUpdateObjects(!paused);
     BoxHudUpdate();

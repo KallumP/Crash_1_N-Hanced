@@ -209,7 +209,7 @@ static int DrawsBackOfPillar(gool_object *obj) {
 static int DrawsBackOf(gool_object *obj) {
   gool_header *header;
 
-  header = (gool_header*)obj->global->items[0];
+  header = reinterpret_cast<gool_header*>(obj->global->items[0]);
   return FirstPersonDrawsBackOf(eye_is_camera, header->type) || DrawsBackOfPillar(obj);
 }
 
