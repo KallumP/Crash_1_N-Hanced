@@ -2,6 +2,10 @@
 
 ## 2026-12-16
 
+### Added
+
+- first person shows Crash's snout, with a Show snout switch in the launcher's settings
+
 ### Fixed
 
 - in first person the line where the sky's two colours meet stays on the horizon as you look up and down

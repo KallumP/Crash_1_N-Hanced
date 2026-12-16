@@ -384,6 +384,149 @@ UTEST(firstperson, a_wumpa_fruit_flying_to_the_hud_doesnt_glow) {
   ASSERT_FALSE(FirstPersonGlows(THROUGH_THE_EYE, &collected));
 }
 
+UTEST(firstperson, his_standing_model_is_put_so_the_eye_is_in_his_face) {
+  vec eye = { .x = 500000, .y = 600000, .z = 700000 };
+  ang looking_level = { 0 };
+  tween_pose model;
+
+  model = FirstPersonSnoutModelPose(&eye, &looking_level);
+  ASSERT_EQ(500000 + FIRST_PERSON_FACE_ACROSS * FIRST_PERSON_MODEL_UNIT, model.trans.x);
+  ASSERT_EQ(600000 - FIRST_PERSON_FACE_UP * FIRST_PERSON_MODEL_UNIT, model.trans.y);
+  ASSERT_EQ(700000 + FIRST_PERSON_FACE_FORWARD * FIRST_PERSON_MODEL_UNIT, model.trans.z);
+}
+
+UTEST(firstperson, only_his_standing_models_length_is_stretched) {
+  vec eye = { 0 };
+  ang looking_level = { 0 };
+  tween_pose model;
+
+  model = FirstPersonSnoutModelPose(&eye, &looking_level);
+  ASSERT_GT(model.scale.z, model.scale.x);
+  ASSERT_EQ(model.scale.x, model.scale.y);
+}
+
+UTEST(firstperson, his_standing_model_swings_round_the_eye_as_the_view_turns) {
+  vec eye = { .x = 500000, .y = 600000, .z = 700000 };
+  ang a_quarter_turn = { .x = 0x400 };
+  tween_pose model;
+
+  model = FirstPersonSnoutModelPose(&eye, &a_quarter_turn);
+  ASSERT_EQ(500000 + FIRST_PERSON_FACE_FORWARD * FIRST_PERSON_MODEL_UNIT, model.trans.x);
+  ASSERT_EQ(600000 - FIRST_PERSON_FACE_UP * FIRST_PERSON_MODEL_UNIT, model.trans.y);
+  ASSERT_EQ(700000 - FIRST_PERSON_FACE_ACROSS * FIRST_PERSON_MODEL_UNIT, model.trans.z);
+}
+
+UTEST(firstperson, his_standing_model_swings_over_the_eye_as_the_view_tilts) {
+  vec eye = { .x = 500000, .y = 600000, .z = 700000 };
+  ang straight_up = { .y = 0x400 };
+  tween_pose model;
+
+  model = FirstPersonSnoutModelPose(&eye, &straight_up);
+  ASSERT_EQ(500000 + FIRST_PERSON_FACE_ACROSS * FIRST_PERSON_MODEL_UNIT, model.trans.x);
+  ASSERT_EQ(600000 - FIRST_PERSON_FACE_FORWARD * FIRST_PERSON_MODEL_UNIT, model.trans.y);
+  ASSERT_EQ(700000 - FIRST_PERSON_FACE_UP * FIRST_PERSON_MODEL_UNIT, model.trans.z);
+}
+
+UTEST(firstperson, his_standing_model_faces_the_way_the_view_looks) {
+  vec eye = { 0 };
+  ang view_rotation = { .y = 0x40, .x = 0x300 };
+  tween_pose model;
+
+  model = FirstPersonSnoutModelPose(&eye, &view_rotation);
+  ASSERT_EQ(0xB00, model.rot.x);
+  ASSERT_EQ(0x40, model.rot.y);
+  ASSERT_EQ(0x300, model.rot.z);
+}
+
+/*
+ * a standing frame whose vertices are where their own numbers say:
+ * three back in his face, one out on his snout
+ */
+static svtx_frame *FrameWithOneSnoutVertex(uint32_t *words) {
+  svtx_frame *frame = reinterpret_cast<svtx_frame*>(words);
+
+  frame->x = frame->y = frame->z = 128;
+  frame->vertices[0].z = FIRST_PERSON_SNOUT_FROM - 3;
+  frame->vertices[1].z = FIRST_PERSON_SNOUT_FROM - 2;
+  frame->vertices[2].z = FIRST_PERSON_SNOUT_FROM - 1;
+  frame->vertices[3].z = FIRST_PERSON_SNOUT_FROM;
+  return frame;
+}
+
+#define CORNER(vertex) ((vertex) * sizeof(svtx_vertex))
+
+UTEST(firstperson, a_polygon_reaching_out_onto_his_snout_is_of_it) {
+  uint32_t words[32] = { 0 };
+  tgeo_polygon polygon = { .a_idx = CORNER(0), .b_idx = CORNER(1), .c_idx = CORNER(3) };
+
+  ASSERT_TRUE(FirstPersonPolygonIsOfSnout(FrameWithOneSnoutVertex(words), &polygon));
+}
+
+UTEST(firstperson, a_polygon_back_in_his_face_isnt_of_his_snout) {
+  uint32_t words[32] = { 0 };
+  tgeo_polygon polygon = { .a_idx = CORNER(0), .b_idx = CORNER(1), .c_idx = CORNER(2) };
+
+  ASSERT_FALSE(FirstPersonPolygonIsOfSnout(FrameWithOneSnoutVertex(words), &polygon));
+}
+
+#define SNOUT_SETTING_ON  1
+#define SNOUT_SETTING_OFF 0
+#define MODEL_IS_CRASH    1
+#define MODEL_IS_ANOTHER  0
+
+UTEST(firstperson, crashs_snout_shows_with_its_setting_on) {
+  ASSERT_TRUE(FirstPersonShowsSnout(SNOUT_SETTING_ON, MODEL_IS_CRASH));
+}
+
+UTEST(firstperson, no_snout_shows_with_its_setting_off) {
+  ASSERT_FALSE(FirstPersonShowsSnout(SNOUT_SETTING_OFF, MODEL_IS_CRASH));
+}
+
+UTEST(firstperson, no_snout_shows_for_another_character) {
+  ASSERT_FALSE(FirstPersonShowsSnout(SNOUT_SETTING_ON, MODEL_IS_ANOTHER));
+}
+
+#define FRAME_WORDS   340 /* room for a frame's vertices up to his nose's tip */
+
+static svtx_frame *FrameWithSnoutTipHeight(uint32_t *words, int height) {
+  svtx_frame *frame = reinterpret_cast<svtx_frame*>(words);
+
+  frame->y = 128;
+  frame->vertices[FIRST_PERSON_SNOUT_TIP].y = height;
+  return frame;
+}
+
+#define HIGHEST_TIP_HEIGHT 100
+
+UTEST(firstperson, the_snout_doesnt_dip_in_the_frame_his_nose_is_highest_in) {
+  uint32_t low_words[FRAME_WORDS] = { 0 }, high_words[FRAME_WORDS] = { 0 };
+  svtx_frame *frames[2];
+
+  frames[0] = FrameWithSnoutTipHeight(low_words, HIGHEST_TIP_HEIGHT - 4);
+  frames[1] = FrameWithSnoutTipHeight(high_words, HIGHEST_TIP_HEIGHT);
+  ASSERT_EQ(0, FirstPersonSnoutDip(frames, 2, 1));
+}
+
+UTEST(firstperson, the_snout_dips_a_share_of_how_far_his_nose_is_below_its_highest) {
+  uint32_t low_words[FRAME_WORDS] = { 0 }, high_words[FRAME_WORDS] = { 0 };
+  svtx_frame *frames[2];
+
+  frames[0] = FrameWithSnoutTipHeight(low_words, HIGHEST_TIP_HEIGHT - 4);
+  frames[1] = FrameWithSnoutTipHeight(high_words, HIGHEST_TIP_HEIGHT);
+  ASSERT_EQ(
+    4 * FIRST_PERSON_MODEL_UNIT * FIRST_PERSON_DIP_PERCENT / 100,
+    FirstPersonSnoutDip(frames, 2, 0));
+}
+
+UTEST(firstperson, the_snout_dips_no_further_than_its_limit) {
+  uint32_t low_words[FRAME_WORDS] = { 0 }, high_words[FRAME_WORDS] = { 0 };
+  svtx_frame *frames[2];
+
+  frames[0] = FrameWithSnoutTipHeight(low_words, HIGHEST_TIP_HEIGHT - 90);
+  frames[1] = FrameWithSnoutTipHeight(high_words, HIGHEST_TIP_HEIGHT);
+  ASSERT_EQ(FIRST_PERSON_DIP_MAX, FirstPersonSnoutDip(frames, 2, 0));
+}
+
 #define PICTURE_ROWS 216
 /*
  * a screen 160 from the eye: a look 45 degrees up or down puts the horizon

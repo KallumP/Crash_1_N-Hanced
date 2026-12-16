@@ -7,6 +7,7 @@
 #include "gool.h"
 #include "gfx/gldepth.h"
 #include "settings.h"
+#include "tween.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -83,6 +84,42 @@ extern int FirstPersonEyeIsIn(int through_eye, int player_idx);
 extern int FirstPersonHidesPlayer(int through_eye, int player_idx, int model_has_hog);
 
 /*
+ * his snout: in place of his model, the snout of his standing one is drawn
+ * from behind and above, low in the view
+ */
+/* another character's model has its own face */
+extern int FirstPersonShowsSnout(int setting_on, int model_is_crash);
+/*
+ * where the eye is in his standing model, in its units from between his feet:
+ * his nose's tip is 116 up, 58 forward
+ */
+#define FIRST_PERSON_FACE_ACROSS  -4
+#define FIRST_PERSON_FACE_UP      146
+#define FIRST_PERSON_FACE_FORWARD 6
+/* his face is 22 forward: a polygon with a corner this far forward is his snout's */
+#define FIRST_PERSON_SNOUT_FROM   30
+extern int FirstPersonPolygonIsOfSnout(
+  const svtx_frame *standing, const tgeo_polygon *polygon);
+#define FIRST_PERSON_MODEL_UNIT   1200   /* one of his model's units, in the level's */
+#define FIRST_PERSON_MODEL_SCALE  0x1000 /* an object's scale at its model's own size */
+/* from behind and above his snout looks short, so it's drawn longer, front to back */
+#define FIRST_PERSON_SNOUT_STRETCH_PERCENT 150
+extern tween_pose FirstPersonSnoutModelPose(const vec *eye, const ang *view_rotation);
+/* how far up that view is tipped from the camera's, to bring his snout in: 7 degrees */
+#define FIRST_PERSON_SNOUT_TILT   80
+/*
+ * his snout bobs as he moves: it dips by a share of how far his nose's tip is below
+ * its highest in the animation he's showing. It only dips, as rising would lift its
+ * base off the bottom of the view
+ */
+#define FIRST_PERSON_SNOUT_TIP    214 /* his nose's tip, of his own model's vertices */
+#define FIRST_PERSON_DIP_PERCENT  15
+/* so his nose stays in view */
+#define FIRST_PERSON_DIP_MAX      (10 * FIRST_PERSON_MODEL_UNIT)
+/* how far down, in the level's units; the frames are an animation's, of his own model */
+extern int32_t FirstPersonSnoutDip(svtx_frame *const *frames, int frame_count, int shown);
+
+/*
  * a crate's model has no back: the game's camera never sees it. seen through
  * the eye a crate is drawn a second time turned half way round, so its front
  * is its back too
@@ -155,6 +192,8 @@ extern int FirstPersonGameApplies(void);
 extern int FirstPersonGameSeesThroughEye(void);
 extern int FirstPersonGameSkySplitRow(int levels_own_row, int rows);
 extern int FirstPersonGameHidesPlayer(gool_object *obj);
+/* in the hidden player's place */
+extern void FirstPersonGameDrawSnout(gool_object *obj, void *ot);
 extern int FirstPersonGameDrawsOnlyMount(gool_object *obj);
 extern void FirstPersonGameDrawBackOf(svtx_frame *frame, void *ot, gool_object *obj);
 /* round the sprite GoolSpriteTransform has just drawn */

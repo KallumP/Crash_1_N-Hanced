@@ -413,7 +413,7 @@ int GfxCalcObjectMatrices(svtx_frame *frame, tgeo_header *t_header,
     if (ReachHidesObject(ns.ldat->lid, terrain_reach, r_trans->z)) { return 0; }
     status_b = obj->process.status_b;
     colors = &obj->colors;
-    if ((status_b & 0x40000) == 0) {
+    if ((status_b & GOOL_FLAG_DRAWN_HOWEVER_NEAR) == 0) {
       if (GfxNearestObjectDepth() >= r_trans->z) { return 0; }
       if ((status_b & 0x80000000) == 0) {
         if (r_trans->z == 0) { return 0; }

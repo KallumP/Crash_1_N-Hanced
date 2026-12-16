@@ -1106,7 +1106,7 @@ void GoolObjectPose(gool_object *obj, tween_pose *pose) {
 }
 
 /* move the object to pose, to draw it there */
-static void GoolSetObjectPose(gool_object *obj, tween_pose *pose) {
+void GoolSetObjectPose(gool_object *obj, tween_pose *pose) {
   obj->trans = pose->trans;
   obj->rot = pose->rot;
   obj->scale = pose->scale;
@@ -1491,7 +1491,10 @@ void GoolObjectTransform(gool_object *obj) {
   void *ot, **prims_tail;
   char *eid_str;
 
-  if (FirstPersonGameHidesPlayer(obj)) { return; }
+  if (FirstPersonGameHidesPlayer(obj)) {
+    FirstPersonGameDrawSnout(obj, context.ot);
+    return;
+  }
   status_b = obj->status_b;
   anim = (gool_anim*)obj->anim_seq;
   frame_idx = obj->anim_frame >> 8;
@@ -1540,7 +1543,7 @@ void GoolObjectTransform(gool_object *obj) {
     m_rot = &ms_rot;
     header = (zone_header*)cur_zone->items[0];
     far = header->visibility_depth >> 8;
-    flag2 = (status_b & 0x40000)?0:1;
+    flag2 = (status_b & GOOL_FLAG_DRAWN_HOWEVER_NEAR)?0:1;
     res = SwCalcSpriteRotMatrix(
       obj_vectors,
       cam_vectors,

@@ -7,6 +7,7 @@
 
 #include "formats/gool.h"
 #include "formats/zdat.h"
+#include "pc/tween.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -75,6 +76,8 @@ extern "C" {
 #define GOOL_FLAG_ORIENT_ON_PATH    0x8000
 #define GOOL_FLAG_SOLID_SIDES       0x10000
 #define GOOL_FLAG_SOLID_TOP         0x20000
+/* not left out for where it is from the camera */
+#define GOOL_FLAG_DRAWN_HOWEVER_NEAR 0x40000
 #define GOOL_FLAG_ROT_Y2            0x80000
 #define GOOL_FLAG_FORCE_UPDATE      0x2000000
 #define GOOL_FLAG_HAS_SHADOW        0x4000000
@@ -439,6 +442,8 @@ extern int GoolObjectTerminate(gool_object*,int);
 extern void GoolZoneObjectsTerminate(entry*);
 extern void GoolUpdateObjects(int);
 extern int GoolObjectTweenSlot(gool_object*);
+extern void GoolObjectPose(gool_object*, tween_pose*);
+extern void GoolSetObjectPose(gool_object*, tween_pose*);
 extern void GoolDrawObjectsTweened(int32_t);
 extern int GoolSendEvent(gool_object*,gool_object*,uint32_t,int,uint32_t*);
 extern int16_t GoolObjectRotate(int16_t,int16_t,int32_t,gool_object*);

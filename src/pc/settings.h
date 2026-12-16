@@ -36,6 +36,7 @@ typedef struct {
   int spin_ledge_jump;            /* crash can jump just after a spin carries him off a ledge */
   int shadow_outline;             /* a player's shadow outlined in yellow while he's in the air */
   int first_person;               /* the level is seen from player one's eyes */
+  int show_snout;                 /* crash's nose tip is in the first person view */
   uint32_t look_sensitivity;      /* how fast the first person view turns */
   int replay_inputs;              /* replay the newest recording instead of recording */
   uint32_t replay_speed;          /* times normal speed, 0 = as fast as possible */

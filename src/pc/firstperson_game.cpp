@@ -110,14 +110,23 @@ static int PlayerWasPlaced(void) {
   return TweenJumpedFurther(&last_trans, &crash->trans, TWEEN_JUMP);
 }
 
-static int PlayerSpins(void) {
+/* 0 while he shows something other than a frame of a model */
+static entry *ShownAnimation(gool_object *obj) {
   gool_anim *anim;
   entry *shown;
 
-  anim = crash->anim_seq;
+  anim = obj->anim_seq;
   if (!anim || anim->type != GOOL_ANIM_TYPE_VTX) { return 0; }
   shown = NSLookup(&anim->v.eid);
-  if (ISERRORCODE(shown)) { return 0; }
+  if (ISERRORCODE(shown) || shown->type != STANDIN_ANIM_TYPE) { return 0; }
+  return shown;
+}
+
+static int PlayerSpins(void) {
+  entry *shown;
+
+  shown = ShownAnimation(crash);
+  if (!shown) { return 0; }
   return StandInCrashSpins(NSEIDToString(shown->eid));
 }
 
@@ -192,6 +201,93 @@ int FirstPersonGameHidesPlayer(gool_object *obj) {
 
   player_idx = CoopPlayerIndex(obj);
   return FirstPersonHidesPlayer(eye_is_camera, player_idx, PlayersModelHasHog());
+}
+
+#define CRASH_STANDING_ANIM "WiS1V"
+
+/* 0 in a level without it */
+static svtx_frame *CrashStandingFrame(void) {
+  eid_t eid;
+  entry *anim;
+
+  eid = NSStringToEID(CRASH_STANDING_ANIM);
+  anim = NSLookup(&eid);
+  if (ISERRORCODE(anim)) { return 0; }
+  return reinterpret_cast<svtx_frame*>(anim->items[0]);
+}
+
+static int ShowsSnout(void) {
+  return FirstPersonShowsSnout(
+    game_settings.show_snout,
+    StandInIsCrash(&game_settings.models[COOP_PLAYER_ONE]));
+}
+
+static ang ViewTippedUpForSnout(void) {
+  ang tipped;
+
+  tipped = cam.rot;
+  tipped.y += FIRST_PERSON_SNOUT_TILT;
+  return tipped;
+}
+
+/* another model's vertices are others, so its animations have no nose's tip to go by */
+static int IsOfTheSameModel(svtx_frame *frame, svtx_frame *other) {
+  return NSLookup(&frame->tgeo) == NSLookup(&other->tgeo);
+}
+
+static int32_t SnoutDip(svtx_frame *standing, gool_object *obj) {
+  entry *shown;
+  svtx_frame *const *frames;
+  int frame;
+
+  shown = ShownAnimation(obj);
+  if (!shown) { return 0; }
+  frames = reinterpret_cast<svtx_frame *const *>(shown->items);
+  frame = obj->anim_frame >> 8;
+  if (!IsOfTheSameModel(frames[frame], standing)) { return 0; }
+  return FirstPersonSnoutDip(frames, shown->item_count, frame);
+}
+
+static void DrawSnoutOf(svtx_frame *standing, void *ot, gool_object *obj) {
+  params.draws_polygon = FirstPersonPolygonIsOfSnout;
+  GfxTransformSvtx(standing, ot, obj);
+  params.draws_polygon = 0;
+}
+
+static tween_pose SnoutPose(svtx_frame *standing, gool_object *obj) {
+  tween_pose at_eye;
+  ang view_rotation;
+
+  view_rotation = ViewTippedUpForSnout();
+  at_eye = FirstPersonSnoutModelPose(&cam.trans, &view_rotation);
+  at_eye.trans.y -= SnoutDip(standing, obj);
+  return at_eye;
+}
+
+static void DrawSnoutPosed(
+    svtx_frame *standing, void *ot, gool_object *obj, tween_pose *pose) {
+  tween_pose own;
+  uint32_t status_b;
+
+  GoolObjectPose(obj, &own);
+  status_b = obj->status_b;
+  GoolSetObjectPose(obj, pose);
+  /* his feet, which he's placed by, are behind the eye */
+  obj->status_b |= GOOL_FLAG_DRAWN_HOWEVER_NEAR;
+  DrawSnoutOf(standing, ot, obj);
+  obj->status_b = status_b;
+  GoolSetObjectPose(obj, &own);
+}
+
+void FirstPersonGameDrawSnout(gool_object *obj, void *ot) {
+  svtx_frame *standing;
+  tween_pose at_eye;
+
+  if (!ShowsSnout()) { return; }
+  standing = CrashStandingFrame();
+  if (!standing) { return; }
+  at_eye = SnoutPose(standing, obj);
+  DrawSnoutPosed(standing, ot, obj, &at_eye);
 }
 
 int FirstPersonGameDrawsOnlyMount(gool_object *obj) {
