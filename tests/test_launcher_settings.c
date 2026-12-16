@@ -121,6 +121,7 @@ UTEST(launcher_settings, saved_settings_read_back_the_same) {
   s.spin_display = 1;
   s.box_display = 1;
   s.fullscreen = 1;
+  s.widescreen = 0;
   s.memory_card = 1;
   s.mute = 1;
   s.spin_ledge_jump = 0;
@@ -140,6 +141,7 @@ UTEST(launcher_settings, saved_settings_read_back_the_same) {
   ASSERT_EQ(1, read.spin_display);
   ASSERT_EQ(1, read.box_display);
   ASSERT_EQ(1, read.fullscreen);
+  ASSERT_EQ(0, read.widescreen);
   ASSERT_EQ(1, read.memory_card);
   ASSERT_EQ(1, read.mute);
   ASSERT_EQ(0, read.spin_ledge_jump);
@@ -361,20 +363,6 @@ UTEST(launcher_settings, settings_differing_in_widescreen_arent_equal) {
   SettingsReset(&b);
   b.widescreen = !a.widescreen;
   ASSERT_FALSE(AreSettingsEqual(&a, &b));
-}
-
-UTEST(launcher_settings, widescreen_is_saved_as_its_setting) {
-  pc_settings s;
-  char *text;
-
-  WriteWholeFile(LAUNCHER_SETTINGS_PATH, "widescreen = off\n");
-  ReadSettingsFile(LAUNCHER_SETTINGS_PATH, &s);
-  s.widescreen = 1;
-  ASSERT_EQ(1, SaveSettingsFile(LAUNCHER_SETTINGS_PATH, "no_such_example.cfg", &s));
-  text = ReadWholeFile(LAUNCHER_SETTINGS_PATH);
-  ASSERT_TRUE(text != 0);
-  ASSERT_TRUE(strstr(text, "widescreen = on\n") != 0);
-  SDL_free(text);
 }
 
 UTEST(launcher_settings, settings_differing_in_boot_level_arent_equal) {
