@@ -36,4 +36,14 @@ describe("texturing world meshes", () => {
     expect(textured.worlds[1].polygons.map(({ texinfo }) => texinfo)).toEqual([TEMPLATE_TEXINFO_WORDS]);
     expect(textured.texinfos[0].equals(textured.texinfos[1])).toBe(false);
   });
+
+  test("a polygon stays marked as unseen by the camera", () => {
+    const texture: TileRegion = { material: "stone", x: 0, y: 0, w: 32, h: 32, layout: 0 };
+    const vertices: WorldVertex[] = Array(3).fill({ at: [0, 0, 0], colour: [128, 128, 128] });
+    const worlds: WorldMesh[] = [
+      { vertices, polygons: [{ corners: [0, 1, 2], texture, unseenByGameCamera: true }] },
+    ];
+    const textured = textureWorlds(worlds, new Map([["stone", stone()]]), TEMPLATE);
+    expect(textured.worlds[0].polygons[0].unseenByGameCamera).toBe(true);
+  });
 });

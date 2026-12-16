@@ -196,6 +196,13 @@ describe("sort lists", () => {
     expect(slstWords(items[0]).words).toEqual([polyId(1, 0), polyId(0, 0)]);
   });
 
+  test("a polygon the camera never sees is in no list, though it's in front of the camera", () => {
+    const { vertices, polygons: [seen] } = triangleMesh([[0, 0, 1000], [8, 0, 1000], [0, 0, 1008]]);
+    const mesh = { vertices, polygons: [{ ...seen, unseenByGameCamera: true }, seen], zOffset: 0 };
+    const items = zoneSlst([mesh], [[0, 0, 3000]], 200).items;
+    expect(slstWords(items[0]).words).toEqual([polyId(0, 1)]);
+  });
+
   test("a camera looking steeply down lists the floor reaching back under it", () => {
     // a floor triangle from z 2000 to 3500, the camera 1930 above it at z 3000:
     // level, the triangle reaches behind it; tilted 54 degrees down, it's all in front

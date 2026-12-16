@@ -136,6 +136,21 @@ describe("world meshes", () => {
     expect(totalArea(world)).toBeCloseTo(256 * 256);
   });
 
+  test("a wall facing away from the camera is marked as unseen by it", () => {
+    const [world] = worldsOf(AWAY_WALL);
+    expect(world.polygons.every((polygon) => polygon.unseenByGameCamera)).toBe(true);
+  });
+
+  test("a ceiling is marked as unseen by the camera", () => {
+    const [world] = worldsOf(CEILING);
+    expect(world.polygons.every((polygon) => polygon.unseenByGameCamera)).toBe(true);
+  });
+
+  test("a wall facing the camera isn't marked as unseen by it", () => {
+    const [world] = worldsOf(WALL);
+    expect(world.polygons.some((polygon) => polygon.unseenByGameCamera)).toBe(false);
+  });
+
   test("up facing polygons are lit brighter than walls", () => {
     const [world] = worldsOf(merged(floorMesh(0, 0, 256, 256, 0), EAST_WALL));
     const brightness = (texture: PageTexture) => world.polygons.filter((polygon) => polygon.texture === texture)
