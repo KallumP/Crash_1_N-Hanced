@@ -358,11 +358,16 @@ function breakingPlank(): ShapePart[] {
 
 const ROTATING_PILLAR = { across: 953, height: 3203, cap: 120 };
 
-// temple ruins' rotating pillar (Ra1sG): a square stone column 953 across, its
+// temple ruins' rotating pillar (Ra1sG): a round stone column 953 across, its
 // mossy top at its spot, 3203 down (the editor draws as many as go round)
 function rotatingPillar(): ShapePart[] {
   const { across, height, cap } = ROTATING_PILLAR;
-  return [squareSlab(across * 0.85, height - cap, -height, PILLAR_COLOURS.stone), squareSlab(across, cap, -cap, PILLAR_COLOURS.moss)];
+  const radius = across / 2;
+  const stone = height - cap;
+  return [
+    rod(radius * 0.85, radius * 0.85, stone, [0, -cap - stone / 2, 0], PILLAR_COLOURS.stone),
+    rod(radius, radius, cap, [0, -cap / 2, 0], PILLAR_COLOURS.moss),
+  ];
 }
 
 // slippery climb's lift platform (PlUyG): its moving platform's slab, 338 thick
