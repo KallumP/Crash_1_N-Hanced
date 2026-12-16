@@ -54,14 +54,14 @@ describe("frosted fork", () => {
     expect(floorAt(STAIRS + 1, STAIRS + 2) - floorAt(STAIRS - 2, STAIRS - 1)).toBeGreaterThanOrEqual(3);
   });
 
-  test("the floes and icebergs have no walls facing away from the camera, to be drawn over their tops", () => {
+  test("the floes and icebergs have walls facing away from the camera too, seen from the far side in first person", () => {
     const FLOES = [[17.5, 33], [205, 219.5]]; // the frozen lake and the icebergs over the falls' pool
     const farWalls = mapTriangles().filter((corners) => {
       const [x, y] = [0, 1].map((axis) => corners.reduce((sum, corner) => sum + corner[axis], 0) / 3);
       const [, along, up] = unitNormal(corners);
       return Math.abs(x) < 3 && FLOES.some(([start, end]) => y > start && y < end) && Math.abs(up) < 0.5 && along > 0.01;
     });
-    expect(farWalls).toEqual([]);
+    expect(farWalls).not.toEqual([]);
   });
 
   test("nothing reaches below the water, for the sort list to draw over it", () => {
