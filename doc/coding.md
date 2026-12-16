@@ -56,11 +56,12 @@ To embed a struct:
 4. A bitfield can't be pinned that way, so its bits get a test in `tests/test_struct_bits.cpp`.
 
 What still blocks a file is in a game header it includes:
-- `src/math.h` defines `sin`, `cos`, `atan2` and `sqrt` as macros, which break `<cmath>`. A file that needs them includes it last, after every header that includes `<cmath>`, as `firstperson.cpp` does.
-- `pc/gfx/tex.h` names a parameter `delete`.
-- `pc/gfx/pcgfx.h` uses a `void *` as another pointer without a cast.
-- `formats/gool.h` defines a type inside `sizeof`.
-- `ns.h` has a `const` member that C++ wants set.
+- `pc/gfx/tex.h` names a parameter `delete`, so any file that includes it is blocked.
+- `pc/gfx/pcgfx.h`'s `PRIM_NEXT` uses a `void *` as another pointer without a cast. It blocks a file that uses the macro, not one that only includes the header.
+- `formats/gool.h`'s `gool_anim_header` is a macro that writes out a struct, which C++ won't take inside `sizeof`. It blocks a file that takes its size.
+- `src/math.h` defines `sin`, `cos`, `atan2` and `sqrt` as macros, which break `<cmath>` when it's read after them. It blocks a file that includes it before a header that includes `<cmath>`.
+
+A file that needs `src/math.h` can include it last, after every header that includes `<cmath>`, as `firstperson.cpp` does. Without it the file still compiles, with the standard library's `sin` and `cos` in place of the game's.
 
 g++ finds `src/`'s headers with `-iquote`, so `#include "pc/boot_level.h"` works but `src/math.h` isn't taken for the system's `<math.h>`.
 
@@ -76,7 +77,7 @@ g++ finds `src/`'s headers with `-iquote`, so `#include "pc/boot_level.h"` works
 | Part | Still C | As is | Small fixes | Blocked |
 |---|---|---|---|---|
 | Launcher (`src/launcher/`) | 29 | 21 | 8 | 0 |
-| Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 79 | 54 | 14 | 11 |
+| Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 79 | 55 | 13 | 11 |
 
 ### Tests to move
 The tests in `tests/` move the same way. A test file has to be C++ before the `extern "C"` blocks come off the headers it tests.
