@@ -5,6 +5,7 @@
 #include "gfx.h"
 #include "misc.h"
 #include "gool.h"
+#include "cam.h"
 #include "pc/reach.h"
 #include "level.h"
 #include "slst.h"

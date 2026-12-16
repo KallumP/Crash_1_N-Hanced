@@ -118,8 +118,6 @@ extern int ZoneQueryOctrees2(gool_object*,zone_query*);
 extern int ZonePathProgressToLoc(zone_path*,int,gool_vectors*);
 extern zone_path *ZoneGetNeighborPath(entry*,zone_path*,int);
 
-extern int CamUpdate(); /* cam.c */
-
 #ifdef __cplusplus
 }
 #endif
