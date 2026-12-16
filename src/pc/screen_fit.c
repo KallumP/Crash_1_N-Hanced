@@ -7,7 +7,6 @@
 
 #define PICTURE_ASPECT_W 4
 #define PICTURE_ASPECT_H 3
-#define PICTURE_COLUMNS  512 /* across a 4:3 picture */
 
 /* whether the window is wider than a 4:3 picture, for its height */
 static int IsWiderThanPicture(int window_w, int window_h) {
@@ -48,6 +47,10 @@ int PictureColumns(const screen_area *area) {
   if (area->h == 0) { return PICTURE_COLUMNS; }
   columns = (area->w * PICTURE_COLUMNS * PICTURE_ASPECT_H) / (area->h * PICTURE_ASPECT_W);
   return columns - (columns % 2);
+}
+
+int PictureLeftColumn(int columns) {
+  return -columns / 2;
 }
 
 #define WINDOW_WIDTH      1024
