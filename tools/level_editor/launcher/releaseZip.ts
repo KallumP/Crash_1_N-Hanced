@@ -14,7 +14,10 @@ const SYSTEM_NAMES: Partial<Record<NodeJS.Platform, string>> = {
 
 const isZipAsset = (asset: unknown): asset is ZipAsset => {
   const { name, browser_download_url: url } = (asset ?? {}) as Partial<ZipAsset>;
-  return typeof name === "string" && name.endsWith(".zip") && typeof url === "string";
+  if (typeof name !== "string" || typeof url !== "string") {
+    return false;
+  }
+  return name.toLowerCase().endsWith(".zip");
 };
 
 function zipsIn(release: unknown): ZipAsset[] {
