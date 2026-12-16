@@ -47,6 +47,7 @@ const EAST_WALL = quadMesh([[512, 0, 0], [512, 256, 0], [512, 256, 256], [512, 0
 const AWAY_WALL = quadMesh([[0, 256, 256], [256, 256, 256], [256, 0, 256], [0, 0, 256]]); // anticlockwise seen from -z
 
 const CEILING = quadMesh([[0, 1024, 0], [256, 1024, 0], [256, 1024, 256], [0, 1024, 256]]); // facing down
+const AWAY_SLOPE = quadMesh([[0, 0, 0], [0, 256, 256], [256, 256, 256], [256, 0, 0]]); // facing up and along -z
 
 // 250 rows of 10 floors, stepping up and down, 5000 triangles in all
 function manyFloors(): Mesh {
@@ -148,6 +149,11 @@ describe("world meshes", () => {
 
   test("a wall facing the camera isn't marked as unseen by it", () => {
     const [world] = worldsOf(WALL);
+    expect(world.polygons.some((polygon) => polygon.unseenByGameCamera)).toBe(false);
+  });
+
+  test("a floor sloping down away from the camera isn't marked as unseen by it", () => {
+    const [world] = worldsOf(AWAY_SLOPE);
     expect(world.polygons.some((polygon) => polygon.unseenByGameCamera)).toBe(false);
   });
 
