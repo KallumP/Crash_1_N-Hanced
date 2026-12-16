@@ -183,7 +183,7 @@ static void GLStartTextures() {
  * scale a speed by it when they spawn (a native near the spawn) don't get 0 */
 gl_context context = { .ticks_per_frame = 34 };
 gl_callbacks callbacks = { 0 };
-rect2 screen = { .x = -256, .y = -120, .w = 512, .h = 240 };
+rect2 screen = { .x = -PICTURE_COLUMNS/2, .y = -120, .w = PICTURE_COLUMNS, .h = 240 };
 prim_struct prim_links[2048];
 int image_texid = 0;
 
@@ -223,9 +223,9 @@ int GLInit(gl_callbacks *_callbacks) {
 #endif
   GLStartTextures();
   textures_inited=1;
-  screen.x = -256;
+  screen.x = -PICTURE_COLUMNS/2;
   screen.y = -120;
-  screen.w = 512;
+  screen.w = PICTURE_COLUMNS;
   screen.h = 240;
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
   return SUCCESS;
@@ -397,31 +397,41 @@ void GLDrawImage(dim2 *dim, uint8_t *buf, pnt2 *loc) {
   glBindTexture(GL_TEXTURE_2D, 0);
 }
 
-static void GLPictureArea(int wide, screen_area *area) {
-  int w, h;
-
-  (*callbacks.drawable_size)(&w, &h);
-  if (wide)
-    FitWidePicture(w, h, area);
-  else
-    FitPicture(w, h, area);
-}
-
-/*
- * draw into the part of the window the picture fits (see pc/screen_fit.h);
- * the clear before it blacks the whole window, leaving bars around it. a wide
- * picture has more columns of the screen at each side, not wider ones
- */
-static void GLFitViewport(int wide) {
-  screen_area area;
+/* a wide picture has more columns of the screen at each side, not wider ones */
+static void GLSetScreenColumns(const screen_area *area) {
   int columns;
 
-  if (!callbacks.drawable_size) { return; }
-  GLPictureArea(wide, &area);
-  glViewport(area.x, area.y, area.w, area.h);
-  columns = PictureColumns(&area);
-  screen.x = -columns / 2;
+  columns = PictureColumns(area);
+  screen.x = PictureLeftColumn(columns);
   screen.w = columns;
+}
+
+/* the clear before it blacks the whole window, leaving bars around the area */
+static void GLDrawPictureIn(const screen_area *area) {
+  glViewport(area->x, area->y, area->w, area->h);
+  GLSetScreenColumns(area);
+}
+
+/* fit: how the picture fits the window (see pc/screen_fit.h) */
+static void GLFitPictureWith(void (*fit)(int, int, screen_area*)) {
+  screen_area area;
+  int w, h;
+
+  if (!callbacks.drawable_size) { return; }
+  (*callbacks.drawable_size)(&w, &h);
+  (*fit)(w, h, &area);
+  GLDrawPictureIn(&area);
+}
+
+static void GLFitPicture() {
+  GLFitPictureWith(FitPicture);
+}
+
+static void GLFitLevelPicture() {
+  if (WidescreenGameApplies())
+    GLFitPictureWith(FitWidePicture);
+  else
+    GLFitPicture();
 }
 
 /*
@@ -431,7 +441,7 @@ static void GLFitViewport(int wide) {
  */
 void GLShowImage(dim2 *dim, uint8_t *buf) {
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-  GLFitViewport(0);
+  GLFitPicture();
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();
   glFrustum(screen.x, screen.x+screen.w, screen.y, screen.y+screen.h,
@@ -882,7 +892,7 @@ void GLFillSky() {
 static void GLClearPicture() {
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
   glLoadIdentity();
-  GLFitViewport(WidescreenGameApplies());
+  GLFitLevelPicture();
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();
   /*
