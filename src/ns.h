@@ -253,6 +253,8 @@ typedef struct {
   int (*kill)(void);
 } ns_subsystem;
 
+extern const ns_subsystem subsys[21]; /* each entry type's, in main.cpp */
+
 extern void NSInitTexturePages(ns_struct *nss, uint32_t lid);
 extern char *NSEIDToString(eid_t eid);
 extern char *NSEIDValToString(eid_t eid);

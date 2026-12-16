@@ -2,7 +2,7 @@
 #include "ns.h"
 
 /* ns.c references these from the rest of the game */
-ns_subsystem subsys[21];
+const ns_subsystem subsys[21] = { 0 };
 int use_cd = 0;
 entry *cur_zone;
 eid_t insts[8];

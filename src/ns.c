@@ -32,7 +32,6 @@ page_struct audio_pages[8];    /* 80057F40 */
 page_struct texture_pages[NS_TEXTURE_PAGE_COUNT]; /* 800580A0 (16 on the ps1) */
 ns_struct ns;                  /* 8005C528 */
 
-extern ns_subsystem subsys[21];
 extern int use_cd;
 extern entry *cur_zone;
 extern eid_t insts[8];

@@ -6,6 +6,10 @@
 #include "gfx.h"
 #include "gool.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* laid out as the ps1 game's: a demo entry (formats/pbak.h) holds one */
 typedef struct {
   vec player_trans;
@@ -115,5 +119,9 @@ extern int ZonePathProgressToLoc(zone_path*,int,gool_vectors*);
 extern zone_path *ZoneGetNeighborPath(entry*,zone_path*,int);
 
 extern int CamUpdate(); /* cam.c */
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _LEVEL_H_ */
