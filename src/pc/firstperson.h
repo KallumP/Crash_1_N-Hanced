@@ -98,7 +98,8 @@ extern int FirstPersonShowsSnout(int setting_on, int model_is_crash);
 #define FIRST_PERSON_FACE_FORWARD 6
 /* his face is 22 forward: a polygon with a corner this far forward is his snout's */
 #define FIRST_PERSON_SNOUT_FROM   30
-extern int FirstPersonPolyIsOfSnout(const svtx_frame *standing, const tgeo_polygon *poly);
+extern int FirstPersonPolygonIsOfSnout(
+  const svtx_frame *standing, const tgeo_polygon *polygon);
 #define FIRST_PERSON_MODEL_UNIT   1200   /* one of his model's units, in the level's */
 #define FIRST_PERSON_MODEL_SCALE  0x1000 /* an object's scale at its model's own size */
 /* from behind and above his snout looks short, so it's drawn longer, front to back */

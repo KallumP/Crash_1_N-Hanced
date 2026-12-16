@@ -193,12 +193,12 @@ int FirstPersonShowsSnout(int setting_on, int model_is_crash) {
   return setting_on && model_is_crash;
 }
 
-int FirstPersonPolyIsOfSnout(const svtx_frame *standing, const tgeo_polygon *poly) {
+int FirstPersonPolygonIsOfSnout(const svtx_frame *standing, const tgeo_polygon *polygon) {
   int32_t at[3];
   int corner;
 
   for (corner=0;corner<3;corner++) {
-    StandInAbsolute(standing, StandInCorner(poly, corner), at);
+    StandInAbsolute(standing, StandInCorner(polygon, corner), at);
     if (at[2] >= FIRST_PERSON_SNOUT_FROM) { return 1; }
   }
   return 0;

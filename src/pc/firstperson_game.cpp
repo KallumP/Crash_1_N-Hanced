@@ -249,9 +249,9 @@ static int32_t SnoutDip(svtx_frame *standing, gool_object *obj) {
 }
 
 static void DrawSnoutOf(svtx_frame *standing, void *ot, gool_object *obj) {
-  params.draws_poly = FirstPersonPolyIsOfSnout;
+  params.draws_polygon = FirstPersonPolygonIsOfSnout;
   GfxTransformSvtx(standing, ot, obj);
-  params.draws_poly = 0;
+  params.draws_polygon = 0;
 }
 
 static tween_pose SnoutPose(svtx_frame *standing, gool_object *obj) {

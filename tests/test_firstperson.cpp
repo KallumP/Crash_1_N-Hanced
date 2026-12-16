@@ -457,16 +457,16 @@ static svtx_frame *FrameWithOneSnoutVertex(uint32_t *words) {
 
 UTEST(firstperson, a_polygon_reaching_out_onto_his_snout_is_of_it) {
   uint32_t words[32] = { 0 };
-  tgeo_polygon poly = { .a_idx = CORNER(0), .b_idx = CORNER(1), .c_idx = CORNER(3) };
+  tgeo_polygon polygon = { .a_idx = CORNER(0), .b_idx = CORNER(1), .c_idx = CORNER(3) };
 
-  ASSERT_TRUE(FirstPersonPolyIsOfSnout(FrameWithOneSnoutVertex(words), &poly));
+  ASSERT_TRUE(FirstPersonPolygonIsOfSnout(FrameWithOneSnoutVertex(words), &polygon));
 }
 
 UTEST(firstperson, a_polygon_back_in_his_face_isnt_of_his_snout) {
   uint32_t words[32] = { 0 };
-  tgeo_polygon poly = { .a_idx = CORNER(0), .b_idx = CORNER(1), .c_idx = CORNER(2) };
+  tgeo_polygon polygon = { .a_idx = CORNER(0), .b_idx = CORNER(1), .c_idx = CORNER(2) };
 
-  ASSERT_FALSE(FirstPersonPolyIsOfSnout(FrameWithOneSnoutVertex(words), &poly));
+  ASSERT_FALSE(FirstPersonPolygonIsOfSnout(FrameWithOneSnoutVertex(words), &polygon));
 }
 
 #define SNOUT_SETTING_ON  1
