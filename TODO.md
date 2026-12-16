@@ -46,7 +46,7 @@
 
 # Generic
 - react web page on firebase for downloads and version history, should mention the combined view count of the official videos
-- update the name of the zip file that gets made to crash_1_n-hanced_vx.x_windows.zip, in the release after the one whose launcher can download it by that name
+- after 1.9 is released: name the release zip crash_1_n-hanced_vx.x_windows.zip and the launcher Crash_1_N-Hanced.exe (1.9 can update to both names; earlier versions can't)
 - option to make crash ride an na miata instead of a hog
 - options page doesnt work on main menu. This could hold game settings, to change on the fly
 - koala kong music didnt play correctly
