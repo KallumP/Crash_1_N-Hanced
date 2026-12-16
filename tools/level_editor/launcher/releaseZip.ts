@@ -4,7 +4,7 @@ import { isProblem, type Answer } from "../scripts/answer";
 import type { Fetch } from "../scripts/fetch";
 import { askGitHubAboutRelease } from "./githubRelease";
 
-type ReleaseZip = { name: string; url: string };
+// a file of a release, as GitHub's answer has it
 type ZipAsset = { name: string; browser_download_url: string };
 
 const SYSTEM_NAMES: Partial<Record<NodeJS.Platform, string>> = {
@@ -17,25 +17,23 @@ const isZipAsset = (asset: unknown): asset is ZipAsset => {
   return typeof name === "string" && name.endsWith(".zip") && typeof url === "string";
 };
 
-function zipsIn(release: unknown): ReleaseZip[] {
+function zipsIn(release: unknown): ZipAsset[] {
   const assets = (release as { assets?: unknown } | null)?.assets;
   if (!Array.isArray(assets)) {
     return [];
   }
-  return assets
-    .filter(isZipAsset)
-    .map((asset) => ({ name: asset.name, url: asset.browser_download_url }));
+  return assets.filter(isZipAsset);
 }
 
-const isNamedFor = (zip: ReleaseZip, systemName: string) =>
+const isNamedFor = (zip: ZipAsset, systemName: string) =>
   zip.name.toLowerCase().endsWith(`${systemName}.zip`);
-const namesASystem = (zip: ReleaseZip) =>
+const namesASystem = (zip: ZipAsset) =>
   Object.values(SYSTEM_NAMES).some((systemName) => isNamedFor(zip, systemName));
 
 function zipNamedFor(
-  zips: ReleaseZip[],
+  zips: ZipAsset[],
   systemName: string | undefined,
-): ReleaseZip | undefined {
+): ZipAsset | undefined {
   if (systemName === undefined) {
     return undefined;
   }
@@ -43,9 +41,9 @@ function zipNamedFor(
 }
 
 function zipForSystem(
-  zips: ReleaseZip[],
+  zips: ZipAsset[],
   system: NodeJS.Platform,
-): ReleaseZip | undefined {
+): ZipAsset | undefined {
   const named = zipNamedFor(zips, SYSTEM_NAMES[system]);
   if (named) {
     return named;
@@ -70,5 +68,5 @@ export async function findReleaseZip(
   if (!zip) {
     return { problem: "its release has no zip for this system" };
   }
-  return { url: zip.url };
+  return { url: zip.browser_download_url };
 }
