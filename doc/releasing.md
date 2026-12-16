@@ -50,6 +50,10 @@ If the tag is newer, the launcher shows a link to the newest release's page besi
 
 So players hear of a release once it's published on GitHub with its `v1.3` tag, and not before. Releases up to 1.4 have no check, so their players won't hear of it from the launcher.
 
+To install a newer release, the launcher runs `c1x_tools download-release <version>`. That asks GitHub for the files of the release tagged with that version, and downloads the zip whose name ends with the player's system: `windows.zip` or `linux.zip`. The rest of the zip's name can be anything, and so can the name of the folder inside it.
+
+A release with one zip that names no system, such as `c1x-1.3.zip`, is downloaded on any system. Launchers up to 1.8 only download a zip named exactly `c1x-<version>.zip`, so the release after 1.8 has to keep that name for its players to get it from the launcher.
+
 ## What's in the zip
 
 The zip has a `c1x-<version>` folder laid out like the repository, as the launcher works on the folder it's in and finds the game in `build/`. Its docs are HTML pages, made from the `.md` files when the release is built, as players may have nothing that shows Markdown: they open in any browser, and the launcher's **Help** tab opens them. Their links to each other go to the pages, and to headings in them as on GitHub.
