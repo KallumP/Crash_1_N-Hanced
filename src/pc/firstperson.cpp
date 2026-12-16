@@ -189,6 +189,10 @@ int FirstPersonHidesPlayer(int through_eye, int player_idx, int model_has_hog) {
   return FirstPersonEyeIsIn(through_eye, player_idx) && !model_has_hog;
 }
 
+int FirstPersonShowsSnout(int setting_on, int model_is_crash) {
+  return setting_on && model_is_crash;
+}
+
 int FirstPersonPolyIsOfSnout(const svtx_frame *standing, const tgeo_polygon *poly) {
   int32_t at[3];
   int corner;

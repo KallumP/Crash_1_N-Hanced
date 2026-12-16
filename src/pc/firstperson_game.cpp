@@ -216,9 +216,10 @@ static svtx_frame *CrashStandingFrame(void) {
   return reinterpret_cast<svtx_frame*>(anim->items[0]);
 }
 
-/* another character's model has its own face */
 static int ShowsSnout(void) {
-  return game_settings.show_snout && StandInIsCrash(&game_settings.models[COOP_PLAYER_ONE]);
+  return FirstPersonShowsSnout(
+    game_settings.show_snout,
+    StandInIsCrash(&game_settings.models[COOP_PLAYER_ONE]));
 }
 
 static ang ViewTippedUpForSnout(void) {

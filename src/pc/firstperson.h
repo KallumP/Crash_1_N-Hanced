@@ -87,6 +87,8 @@ extern int FirstPersonHidesPlayer(int through_eye, int player_idx, int model_has
  * his snout: in place of his model, the snout of his standing one is drawn
  * from behind and above, low in the view
  */
+/* another character's model has its own face */
+extern int FirstPersonShowsSnout(int setting_on, int model_is_crash);
 /* where the eye is in his standing model, in its units from between his feet: his nose's tip is 116 up, 58 forward */
 #define FIRST_PERSON_FACE_ACROSS  -4
 #define FIRST_PERSON_FACE_UP      146
