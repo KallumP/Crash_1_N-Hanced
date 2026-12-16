@@ -354,6 +354,29 @@ UTEST(launcher_settings, settings_differing_in_fullscreen_arent_equal) {
   ASSERT_FALSE(AreSettingsEqual(&a, &b));
 }
 
+UTEST(launcher_settings, settings_differing_in_widescreen_arent_equal) {
+  pc_settings a, b;
+
+  SettingsReset(&a);
+  SettingsReset(&b);
+  b.widescreen = 1;
+  ASSERT_FALSE(AreSettingsEqual(&a, &b));
+}
+
+UTEST(launcher_settings, widescreen_is_saved_as_its_setting) {
+  pc_settings s;
+  char *text;
+
+  WriteWholeFile(LAUNCHER_SETTINGS_PATH, "widescreen = off\n");
+  ReadSettingsFile(LAUNCHER_SETTINGS_PATH, &s);
+  s.widescreen = 1;
+  ASSERT_EQ(1, SaveSettingsFile(LAUNCHER_SETTINGS_PATH, "no_such_example.cfg", &s));
+  text = ReadWholeFile(LAUNCHER_SETTINGS_PATH);
+  ASSERT_TRUE(text != 0);
+  ASSERT_TRUE(strstr(text, "widescreen = on\n") != 0);
+  SDL_free(text);
+}
+
 UTEST(launcher_settings, settings_differing_in_boot_level_arent_equal) {
   pc_settings a, b;
 
