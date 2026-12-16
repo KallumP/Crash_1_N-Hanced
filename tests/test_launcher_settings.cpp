@@ -245,6 +245,60 @@ UTEST(launcher_settings, settings_differing_in_a_number_arent_equal) {
   ASSERT_FALSE(AreSettingsEqual(&a, &b));
 }
 
+UTEST(launcher_settings, settings_differing_in_skip_loading_screen_arent_equal) {
+  pc_settings a, b;
+
+  SettingsReset(&a);
+  SettingsReset(&b);
+  b.skip_loading_screen = !a.skip_loading_screen;
+  ASSERT_FALSE(AreSettingsEqual(&a, &b));
+}
+
+UTEST(launcher_settings, settings_differing_in_loading_screen_min_ms_arent_equal) {
+  pc_settings a, b;
+
+  SettingsReset(&a);
+  SettingsReset(&b);
+  b.loading_screen_min_ms = a.loading_screen_min_ms + 1;
+  ASSERT_FALSE(AreSettingsEqual(&a, &b));
+}
+
+UTEST(launcher_settings, settings_differing_in_speed_display_arent_equal) {
+  pc_settings a, b;
+
+  SettingsReset(&a);
+  SettingsReset(&b);
+  b.speed_display = !a.speed_display;
+  ASSERT_FALSE(AreSettingsEqual(&a, &b));
+}
+
+UTEST(launcher_settings, settings_differing_in_skip_splash_screens_arent_equal) {
+  pc_settings a, b;
+
+  SettingsReset(&a);
+  SettingsReset(&b);
+  b.skip_splash_screens = !a.skip_splash_screens;
+  ASSERT_FALSE(AreSettingsEqual(&a, &b));
+}
+
+UTEST(launcher_settings, settings_differing_in_fix_model_draw_order_arent_equal) {
+  pc_settings a, b;
+
+  SettingsReset(&a);
+  SettingsReset(&b);
+  b.fix_model_draw_order = !a.fix_model_draw_order;
+  ASSERT_FALSE(AreSettingsEqual(&a, &b));
+}
+
+UTEST(launcher_settings, settings_differing_in_replay_inputs_arent_equal) {
+  pc_settings a, b;
+
+  SettingsReset(&a);
+  SettingsReset(&b);
+  b.replay_inputs = !a.replay_inputs;
+  ASSERT_FALSE(AreSettingsEqual(&a, &b));
+}
+
 UTEST(launcher_settings, settings_differing_in_frame_rate_arent_equal) {
   pc_settings a, b;
 
