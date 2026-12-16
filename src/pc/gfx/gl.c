@@ -19,6 +19,7 @@ static PFNGLBLENDEQUATIONPROC pglBlendEquation;
 #include "pc/gfx/tex.h"
 #include "pc/gfx/sheet.h"
 #include "pc/gfx/gldepth.h"
+#include "pc/gfx/soft.h"
 #include "pc/settings.h"
 #include "pc/firstperson.h"
 #include "pc/card_game.h"
@@ -30,6 +31,7 @@ static PFNGLBLENDEQUATIONPROC pglBlendEquation;
 #include "pc/screen_fit.h"
 #include "pc/enhancedtitle.h"
 #include "pc/coop.h"
+#include "pc/widescreen.h"
 
 #ifdef CFLAGS_GUI
 #include "ext/gui.h"
@@ -181,7 +183,7 @@ static void GLStartTextures() {
  * scale a speed by it when they spawn (a native near the spawn) don't get 0 */
 gl_context context = { .ticks_per_frame = 34 };
 gl_callbacks callbacks = { 0 };
-rect2 screen = { .x = -256, .y = -120, .w = 512, .h = 240 };
+rect2 screen = { .x = -PICTURE_COLUMNS/2, .y = -120, .w = PICTURE_COLUMNS, .h = 240 };
 prim_struct prim_links[2048];
 int image_texid = 0;
 
@@ -193,6 +195,7 @@ extern int rcnt_stopped;
 extern uint32_t ticks_elapsed;
 extern rgb8 vram_fill_color, next_vram_fill_color;
 extern pbak_frame *cur_pbak_frame;
+extern sw_transform_struct params;
 
 #ifdef CFLAGS_GUI
 void GLInitGui() {
@@ -220,9 +223,9 @@ int GLInit(gl_callbacks *_callbacks) {
 #endif
   GLStartTextures();
   textures_inited=1;
-  screen.x = -256;
+  screen.x = -PICTURE_COLUMNS/2;
   screen.y = -120;
-  screen.w = 512;
+  screen.w = PICTURE_COLUMNS;
   screen.h = 240;
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
   return SUCCESS;
@@ -291,10 +294,10 @@ void GLDrawOverlay(int brightness) {
   if (brightness) {
     brightness = limit(brightness>>4,1,16)-1;
     brightness = adj[brightness];
-    q.p[0].x = -256; q.p[0].y = -120;
-    q.p[1].x =  256; q.p[1].y = -120;
-    q.p[3].x = -256; q.p[2].y =  120;
-    q.p[2].x =  256; q.p[3].y =  120;
+    q.p[0].x = screen.x;          q.p[0].y = screen.y;
+    q.p[1].x = screen.x+screen.w; q.p[1].y = screen.y;
+    q.p[3].x = screen.x;          q.p[2].y = screen.y+screen.h;
+    q.p[2].x = screen.x+screen.w; q.p[3].y = screen.y+screen.h;
     glEnable(GL_BLEND);
     glColor4ub(0, 0, 0, brightness);
     glBegin(GL_QUADS);
@@ -394,18 +397,41 @@ void GLDrawImage(dim2 *dim, uint8_t *buf, pnt2 *loc) {
   glBindTexture(GL_TEXTURE_2D, 0);
 }
 
-/*
- * draw into the part of the window the picture fits (see pc/screen_fit.h);
- * the clear before it blacks the whole window, leaving bars around it
- */
-static void GLFitViewport() {
+/* a wide picture has more columns of the screen at each side, not wider ones */
+static void GLSetScreenColumns(const screen_area *area) {
+  int columns;
+
+  columns = PictureColumns(area);
+  screen.x = PictureLeftColumn(columns);
+  screen.w = columns;
+}
+
+/* the clear before it blacks the whole window, leaving bars around the area */
+static void GLDrawPictureIn(const screen_area *area) {
+  glViewport(area->x, area->y, area->w, area->h);
+  GLSetScreenColumns(area);
+}
+
+/* fit: how the picture fits the window (see pc/screen_fit.h) */
+static void GLFitPictureWith(void (*fit)(int, int, screen_area*)) {
   screen_area area;
   int w, h;
 
   if (!callbacks.drawable_size) { return; }
   (*callbacks.drawable_size)(&w, &h);
-  FitPicture(w, h, &area);
-  glViewport(area.x, area.y, area.w, area.h);
+  (*fit)(w, h, &area);
+  GLDrawPictureIn(&area);
+}
+
+static void GLFitPicture() {
+  GLFitPictureWith(FitPicture);
+}
+
+static void GLFitLevelPicture() {
+  if (WidescreenGameApplies())
+    GLFitPictureWith(FitWidePicture);
+  else
+    GLFitPicture();
 }
 
 /*
@@ -415,7 +441,7 @@ static void GLFitViewport() {
  */
 void GLShowImage(dim2 *dim, uint8_t *buf) {
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-  GLFitViewport();
+  GLFitPicture();
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();
   glFrustum(screen.x, screen.x+screen.w, screen.y, screen.y+screen.h,
@@ -612,11 +638,11 @@ static int GLTriDepthTested(
   poly3i *poly,
   int level_has_depth,
   int models_have_depth,
-  int through_eye) {
+  int every_polygon) {
   if (poly->type != 1) { return 0; }
   if (GLPrimModelDepthTested(poly->flags, models_have_depth, level_has_depth))
     return 1;
-  return GLPrimLevelDepthTested(poly->flags, through_eye);
+  return GLPrimLevelDepthTested(poly->flags, every_polygon);
 }
 
 /* whether the tri's depth is written after it is drawn */
@@ -630,13 +656,16 @@ static int GLTriWritesDepth(
   return poly->type == 1 && GLPrimLevelWritesDepth(poly->flags, level_has_depth);
 }
 
-static int GLTriWritesDepthAsDrawn(poly3i *poly, int through_eye) {
-  return poly->type == 1 && GLPrimLevelWritesDepthAsDrawn(poly->flags, through_eye);
+static int GLTriWritesDepthAsDrawn(poly3i *poly, int every_polygon) {
+  return poly->type == 1 && GLPrimLevelWritesDepthAsDrawn(poly->flags, every_polygon);
 }
 
-/* a level tri seen through the eye, one that writes its depth or not, is drawn where the level's depths are */
-static int GLTriDepthOffset(poly3i *poly, int through_eye) {
-  if (poly->type == 1 && GLPrimLevelDepthTested(poly->flags, through_eye))
+/*
+ * with every polygon drawn a level tri, one that writes its depth or not, is
+ * drawn where the level's depths are
+ */
+static int GLTriDepthOffset(poly3i *poly, int every_polygon) {
+  if (poly->type == 1 && GLPrimLevelDepthTested(poly->flags, every_polygon))
     return GL_DEPTH_TOLERANCE;
   return 0;
 }
@@ -678,27 +707,28 @@ static void GLEndPrims() {
 void GLDrawPrims(void *data, int count) {
   gl_tri_state state;
   poly3i *poly;
-  int i, depth, level_has_depth, models_have_depth, through_eye, as_drawn;
+  int i, depth, level_has_depth, models_have_depth, every_polygon, as_drawn;
 
   state.lines = -1;
   state.blend = 3;
   state.texid = -1;
   state.depth_write = 0;
-  through_eye = FirstPersonGameSeesThroughEye();
-  level_has_depth = GLLevelHasDepth(ns.ldat && ns.ldat->lid == LID_TEST, through_eye);
-  models_have_depth = GLModelsHaveDepth(game_settings.fix_model_draw_order, through_eye);
+  every_polygon = SwDrawsEveryPolygon(&params);
+  level_has_depth = GLLevelHasDepth(ns.ldat && ns.ldat->lid == LID_TEST, every_polygon);
+  models_have_depth = GLModelsHaveDepth(
+    game_settings.fix_model_draw_order, every_polygon);
   poly = (poly3i*)data;
   GLBeginPrims();
   for (i=0;i<count;i++,poly++) {
-    depth = GLTriDepthTested(poly, level_has_depth, models_have_depth, through_eye);
+    depth = GLTriDepthTested(poly, level_has_depth, models_have_depth, every_polygon);
     if (GLWritesQueuedDepthsBefore(depth, depth_len))
       GLWriteTriDepths(&state);
     GLSetPolygonMode(&state, poly->type == 3);
     GLSetBlendMode(&state, GLPrimBlendMode(poly->flags));
     GLSetTexture(&state, poly->texid);
-    as_drawn = GLTriWritesDepthAsDrawn(poly, through_eye);
+    as_drawn = GLTriWritesDepthAsDrawn(poly, every_polygon);
     GLSetDepthWrite(&state, as_drawn);
-    GLDrawTri(poly, depth, GLTriDepthOffset(poly, through_eye));
+    GLDrawTri(poly, depth, GLTriDepthOffset(poly, every_polygon));
     if (!as_drawn && GLTriWritesDepth(poly, depth, level_has_depth, models_have_depth))
       GLQueueTriDepth(poly);
   }
@@ -841,10 +871,9 @@ int GLRoundTicks(int ticks) {
 
 #define GL_PICTURE_TOP  12  /* the rows above and below are borders */
 #define GL_PICTURE_ROWS 216
-#define GL_PICTURE_COLUMNS 512
 
 static void GLFillPictureRows(int first_row, int rows, rgb8 fill) {
-  GLDrawRect(0, GL_PICTURE_TOP+first_row, GL_PICTURE_COLUMNS, rows, fill.r, fill.g, fill.b);
+  GLDrawRect(0, GL_PICTURE_TOP+first_row, screen.w, rows, fill.r, fill.g, fill.b);
 }
 
 /* through the eye the split moves with the camera, so each frame between fills it too */
@@ -867,7 +896,7 @@ void GLFillSky() {
 static void GLClearPicture() {
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
   glLoadIdentity();
-  GLFitViewport();
+  GLFitLevelPicture();
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();
   /*
@@ -941,8 +970,8 @@ static void GLDrawFadeStill() {
 
 /* simulate draw area clipping behavior in orig impl */
 static void GLDrawBorders() {
-  GLDrawRect(0, 0, GL_PICTURE_COLUMNS, GL_PICTURE_TOP, 0, 0, 0);
-  GLDrawRect(0, GL_PICTURE_TOP+GL_PICTURE_ROWS, GL_PICTURE_COLUMNS, GL_PICTURE_TOP, 0, 0, 0);
+  GLDrawRect(0, 0, screen.w, GL_PICTURE_TOP, 0, 0, 0);
+  GLDrawRect(0, GL_PICTURE_TOP+GL_PICTURE_ROWS, screen.w, GL_PICTURE_TOP, 0, 0, 0);
 }
 
 /*

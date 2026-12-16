@@ -916,12 +916,11 @@ static int SwClipWorldPolygon(
 #define SW_OT_BACK 0 /* the ot index behind everything */
 
 /*
- * a world polygon seen from a player's eyes: the part of it past the near
- * plane, with its depth and at its own place in the ot, as a sort list's
- * order is the game's own camera's. a backdrop has no depth, so it goes
- * behind everything
+ * a world polygon with every one drawn: the part of it past the near plane,
+ * with its depth and at its own place in the ot, as there's no sort list to
+ * order it. a backdrop has no depth, so it goes behind everything
  */
-static void SwAddWorldPolygonFromEye(
+static void SwAddWorldPolygonByDepth(
   sw_world_prims *prims,
   zone_world *world,
   wgeo_polygon *poly,
@@ -963,10 +962,10 @@ static int SwEveryWorldPolygonIds(zone_world *worlds, poly_id *ids) {
   return EveryPolygonIds(poly_counts, header->world_count, ids);
 }
 
-/* the polygons to draw, at *ids: the sort list's, or from the eye every one there is; returns how many */
+/* the polygons to draw, at *ids: a sort list's or every one there is; returns how many */
 static int SwWorldPolygonsToDraw(
   poly_id_list *sort_list, sw_transform_struct *params, poly_id **ids) {
-  if (SwSeenFromEye(params)) {
+  if (SwDrawsEveryPolygon(params)) {
     *ids = every_polygon_ids;
     return SwEveryWorldPolygonIds(params->worlds, every_polygon_ids);
   }
@@ -1033,8 +1032,8 @@ static void SwTransformAndShadeWorlds(
     poly = &world->polygons[id.poly_idx];
     SwTransformWorldPolygon(id, world, params,
       pre_shader, post_shader, r_verts, v_verts, colors);
-    if (SwSeenFromEye(params)) {
-      SwAddWorldPolygonFromEye(
+    if (SwDrawsEveryPolygon(params)) {
+      SwAddWorldPolygonByDepth(
         &prims, world, poly, v_verts, colors, anim_counter, params);
     }
     else {

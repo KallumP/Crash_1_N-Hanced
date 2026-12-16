@@ -10,7 +10,8 @@ The custom level that **CUSTOM LEVEL** on the title screen starts (under **LOAD 
 
 | Setting | Starts | What it does |
 |---|---|---|
-| **Fullscreen** | off | Fill the screen instead of a window. The picture keeps its 4:3 shape, with black bars at the sides on a widescreen. <kbd>Alt</kbd>+<kbd>Enter</kbd> or <kbd>F11</kbd> switches between the two while playing, without changing the setting. |
+| **Fullscreen** | off | Fill the screen instead of a window. The picture keeps its 4:3 shape, with black bars at the sides on a widescreen, unless **Widescreen** is on. <kbd>Alt</kbd>+<kbd>Enter</kbd> or <kbd>F11</kbd> switches between the two while playing, without changing the setting. |
+| **Widescreen** | on | Levels fill the whole width of the screen, showing more of the level at each side, and the window is 16:9. The title screen, the map and the screens between levels keep their 4:3 shape, and the lives, fruit and box counters stay where they are in it. |
 | **FPS display** | on | Show how many frames are drawn a second in the top right corner (see **Frame rate**). |
 | **Mute** | off | Start the game with no sound. |
 | **Frame rate** | 60 | How many frames a second to draw, from 30 to 240. The game itself still runs at the PS1's speed, so it plays the same; the frames in between show the camera and everything moving smoothly. 30 draws only the game's own frames. The counter can read a little off the setting: 144 shows about 150. |
@@ -72,7 +73,7 @@ To help reproduce bugs, every run records the buttons both players pressed, in `
 
 **Replay inputs** plays the newest recording back, so delete or move newer ones to replay an older run. It only plays back the same way with the same game files, and the same custom level if it started in one.
 
-A replay plays with the settings it was recorded with, except the ones that only change how you watch it: **Replay inputs**, **Replay speed**, **Frame rate**, **Fullscreen**, **Mute** and the displays (**FPS display**, **Speed display**, **Spin display** and **Box counter**). When it ends you play on from where it stopped, still with its settings, until you restart the game. A replay never changes your own settings or your saves.
+A replay plays with the settings it was recorded with, except the ones that only change how you watch it: **Replay inputs**, **Replay speed**, **Frame rate**, **Fullscreen**, **Widescreen**, **Mute** and the displays (**FPS display**, **Speed display**, **Spin display** and **Box counter**). When it ends you play on from where it stopped, still with its settings, until you restart the game. A replay never changes your own settings or your saves.
 
 Recordings are never deleted for you (each is about 22 KB a minute).
 
@@ -84,6 +85,7 @@ The launcher keeps the settings in `settings.cfg`, which you can also edit by ha
 |---|---|
 | Level on title screen | `boot_level`, the level's folder name |
 | Fullscreen | `fullscreen` |
+| Widescreen | `widescreen` |
 | FPS display | `fps_display` |
 | Mute | `mute` |
 | Frame rate | `frame_rate` |

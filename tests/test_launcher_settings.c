@@ -121,6 +121,7 @@ UTEST(launcher_settings, saved_settings_read_back_the_same) {
   s.spin_display = 1;
   s.box_display = 1;
   s.fullscreen = 1;
+  s.widescreen = 0;
   s.memory_card = 1;
   s.mute = 1;
   s.spin_ledge_jump = 0;
@@ -140,6 +141,7 @@ UTEST(launcher_settings, saved_settings_read_back_the_same) {
   ASSERT_EQ(1, read.spin_display);
   ASSERT_EQ(1, read.box_display);
   ASSERT_EQ(1, read.fullscreen);
+  ASSERT_EQ(0, read.widescreen);
   ASSERT_EQ(1, read.memory_card);
   ASSERT_EQ(1, read.mute);
   ASSERT_EQ(0, read.spin_ledge_jump);
@@ -351,6 +353,15 @@ UTEST(launcher_settings, settings_differing_in_fullscreen_arent_equal) {
   SettingsReset(&a);
   SettingsReset(&b);
   b.fullscreen = 1;
+  ASSERT_FALSE(AreSettingsEqual(&a, &b));
+}
+
+UTEST(launcher_settings, settings_differing_in_widescreen_arent_equal) {
+  pc_settings a, b;
+
+  SettingsReset(&a);
+  SettingsReset(&b);
+  b.widescreen = !a.widescreen;
   ASSERT_FALSE(AreSettingsEqual(&a, &b));
 }
 

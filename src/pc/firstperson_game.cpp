@@ -5,6 +5,7 @@
 #include <SDL2/SDL.h>
 #include "firstperson.h"
 #include "coop.h"
+#include "playablelevel.h"
 #include "tween.h"
 #include "gamepad.h"
 #include "replay.h"
@@ -44,7 +45,7 @@ static int AppliesThisFrame(void) {
 
   if (!crash || !cur_path) { return 0; }
   scene.setting_on = game_settings.first_person;
-  scene.in_level = CoopLevelShowsOutfits(ns.ldat->lid);
+  scene.in_level = IsPlayableLevel(ns.ldat->lid);
   scene.cam_mode = cur_path->cam_mode;
   scene.death_cam = (cur_display_flags & GOOL_FLAG_SPIN_DEATH) != 0;
   scene.in_demo = pbak_state != 0;
@@ -139,7 +140,7 @@ static void LookThroughEye(void) {
   cam.trans = FirstPersonEye(&crash->trans);
   cam.rot = FirstPersonViewRot(&shaken);
   GfxSetScreenProj(FIRST_PERSON_SCREEN_PROJ);
-  params.near_clip = FIRST_PERSON_NEAR;
+  SwDrawEveryPolygon(&params, FIRST_PERSON_NEAR);
   eye_is_camera = 1;
 }
 
@@ -164,7 +165,7 @@ void FirstPersonGameGiveCameraBack(void) {
   if (!eye_is_camera) { return; }
   cam = games_own.cam;
   GfxSetScreenProj(games_own.screen_proj);
-  params.near_clip = 0;
+  SwDrawSortLists(&params);
   eye_is_camera = 0;
 }
 

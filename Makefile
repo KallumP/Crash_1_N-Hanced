@@ -57,6 +57,8 @@ SRC =	src/ns.c \
 	src/pc/firstperson.cpp \
 	src/pc/firstperson_game.cpp \
 	src/pc/levelahead_game.c \
+	src/pc/widescreen.cpp \
+	src/pc/widescreen_game.cpp \
 	src/pc/levelend.c \
 	src/pc/audiosong.c \
 	src/pc/boxhud.c \
@@ -141,6 +143,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/savepoint.c \
 	src/pc/slash.c \
 	src/pc/screen_fit.c \
+	src/pc/widescreen.cpp \
 	src/pc/fullscreen.c \
 	src/pc/replay_speed.cpp \
 	src/pc/easymode.cpp \

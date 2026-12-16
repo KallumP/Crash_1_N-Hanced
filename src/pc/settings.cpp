@@ -54,6 +54,7 @@ void SettingsReset(pc_settings *s) {
   s->replay_speed = 1;
   s->frame_rate = 60;
   s->fullscreen = 0;
+  s->widescreen = 1;
   s->memory_card = 0;
   s->mute = 0;
   s->two_players = 0;
@@ -204,6 +205,8 @@ static int SettingsApply(const char *name, const char *value, pc_settings *s) {
       SETTINGS_FRAME_RATE_MAX, &s->frame_rate));
   if (SDL_strcasecmp(name, "fullscreen") == 0)
     return AppliedOrInvalid(SettingsParseOnOff(value, &s->fullscreen));
+  if (SDL_strcasecmp(name, "widescreen") == 0)
+    return AppliedOrInvalid(SettingsParseOnOff(value, &s->widescreen));
   if (SDL_strcasecmp(name, "memory_card") == 0)
     return AppliedOrInvalid(SettingsParseOnOff(value, &s->memory_card));
   if (SDL_strcasecmp(name, "mute") == 0)
@@ -261,6 +264,7 @@ static void SettingsKeepOwnViewing(pc_settings *s, const pc_settings *own) {
   s->replay_speed = own->replay_speed;
   s->frame_rate = own->frame_rate;
   s->fullscreen = own->fullscreen;
+  s->widescreen = own->widescreen;
   s->mute = own->mute;
   s->fps_display = own->fps_display;
   s->speed_display = own->speed_display;

@@ -24,6 +24,7 @@ static const struct {
   { "show_snout",           offsetof(pc_settings, show_snout) },
   { "replay_inputs",        offsetof(pc_settings, replay_inputs) },
   { "fullscreen",           offsetof(pc_settings, fullscreen) },
+  { "widescreen",           offsetof(pc_settings, widescreen) },
   { "memory_card",          offsetof(pc_settings, memory_card) },
   { "mute",                 offsetof(pc_settings, mute) },
   { "two_players",          offsetof(pc_settings, two_players) },
@@ -214,6 +215,14 @@ UTEST(settings, show_snout_is_on_by_default) {
 
   SettingsReset(&s);
   ASSERT_EQ(1, s.show_snout);
+}
+
+UTEST(settings, widescreen_is_on_by_default) {
+  pc_settings s;
+
+  memset(&s, 0, sizeof(s));
+  SettingsReset(&s);
+  ASSERT_EQ(1, s.widescreen);
 }
 
 UTEST(settings, one_player_by_default) {
@@ -448,18 +457,21 @@ UTEST(settings, settings_a_recording_left_out_are_the_defaults_in_its_replay) {
 
 UTEST(settings, a_replay_keeps_the_players_own_way_of_watching_it) {
   WriteWholeFile(TEST_RECORDED_SETTINGS,
-    "replay_inputs = off\nreplay_speed = 1\nframe_rate = 60\nfullscreen = off\nmute = off\n");
+    "replay_inputs = off\nreplay_speed = 1\nframe_rate = 60\nfullscreen = off\n"
+    "widescreen = on\nmute = off\n");
   SettingsReset(&game_settings);
   game_settings.replay_inputs = 1;
   game_settings.replay_speed = 8;
   game_settings.frame_rate = 144;
   game_settings.fullscreen = 1;
+  game_settings.widescreen = 0;
   game_settings.mute = 1;
   ASSERT_EQ(1, SettingsLoadRecorded(TEST_RECORDED_SETTINGS));
   ASSERT_EQ(1, game_settings.replay_inputs);
   ASSERT_EQ(8u, game_settings.replay_speed);
   ASSERT_EQ(144u, game_settings.frame_rate);
   ASSERT_EQ(1, game_settings.fullscreen);
+  ASSERT_EQ(0, game_settings.widescreen);
   ASSERT_EQ(1, game_settings.mute);
   SettingsReset(&game_settings);
 }

@@ -153,6 +153,7 @@ static char *SettingsTextWith(char *text, const pc_settings *s) {
   text = ReplaceNumberLine(text, "replay_speed", s->replay_speed);
   text = ReplaceNumberLine(text, "frame_rate", s->frame_rate);
   text = ReplaceOnOffLine(text, "fullscreen", s->fullscreen);
+  text = ReplaceOnOffLine(text, "widescreen", s->widescreen);
   text = ReplaceOnOffLine(text, "memory_card", s->memory_card);
   text = ReplaceOnOffLine(text, "mute", s->mute);
   for (i=0;i<SETTINGS_COLOR_COUNT;i++)
@@ -208,6 +209,7 @@ int AreSettingsEqual(const pc_settings *a, const pc_settings *b) {
     && a->replay_speed == b->replay_speed
     && a->frame_rate == b->frame_rate
     && a->fullscreen == b->fullscreen
+    && a->widescreen == b->widescreen
     && a->memory_card == b->memory_card
     && a->mute == b->mute
     && OutfitsEqual(&a->outfits[0], &b->outfits[0])

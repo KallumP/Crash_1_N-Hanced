@@ -231,6 +231,8 @@ static void DrawGeneralFields(void) {
   BeginToggles();
   DrawOnOff("Fullscreen", &settings.fullscreen,
     "Alt+Enter or F11 switches while playing.");
+  DrawOnOff("Widescreen", &settings.widescreen,
+    "Levels fill the window's whole width instead of a 4:3 picture.");
   DrawOnOff("FPS display", &settings.fps_display,
     "Shows an FPS counter in the top right corner.");
   DrawOnOff("Mute", &settings.mute, "Start the game with no sound.");

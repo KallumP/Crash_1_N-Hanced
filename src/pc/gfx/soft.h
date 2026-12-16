@@ -44,14 +44,24 @@ typedef struct {
   uint32_t amb_fx0;
   uint32_t amb_fx1;
   const crash_outfit *outfit; /* 0 to draw the model as it is */
-  /* seen from a player's eyes, the worlds are cut off this near them (nearclip.h); else 0 */
-  int32_t near_clip;
+  int every_polygon; /* of the worlds, not a sort list's (everypoly.h) */
+  int32_t near_clip; /* how near the camera every polygon is cut off (nearclip.h) */
   /* which of a model's polygons SwTransformSvtx draws; 0 for all of them */
   int (*draws_polygon)(const svtx_frame *frame, const tgeo_polygon *polygon);
 } sw_transform_struct;
 
-static inline int SwSeenFromEye(const sw_transform_struct *params) {
-  return params->near_clip != 0;
+static inline int SwDrawsEveryPolygon(const sw_transform_struct *params) {
+  return params->every_polygon;
+}
+
+static inline void SwDrawEveryPolygon(sw_transform_struct *params, int32_t near_clip) {
+  params->every_polygon = 1;
+  params->near_clip = near_clip;
+}
+
+static inline void SwDrawSortLists(sw_transform_struct *params) {
+  params->every_polygon = 0;
+  params->near_clip = 0;
 }
 
 extern int SwRot(vec *in, vec *out, mat16 *m_rot);

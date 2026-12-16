@@ -21,6 +21,7 @@
 #include "pc/boxhud.h"
 #include "pc/firstperson.h"
 #include "pc/levelahead.h"
+#include "pc/widescreen.h"
 #include "pc/card_game.h"
 #include "pc/standin.h"
 #include "pc/gfx/gl.h"
@@ -267,6 +268,7 @@ void CoreLoop(lid_t lid) {
       CamUpdate();
     }
     FirstPersonGameUpdate();
+    WidescreenGameDrawEveryPolygon();
     GfxUpdateMatrices();
     drawn_cam = CoreCameraPose();
     TweenRecordCamera(&drawn_cam); /* to tween from next game frame */
@@ -279,6 +281,7 @@ void CoreLoop(lid_t lid) {
       TitleUpdate(ot);
     GLUpdate();
     FirstPersonGameGiveCameraBack();
+    WidescreenGameDrawSortListsAgain();
   } while (!done);
   cur_display_flags = 0;
   NSKill(&ns);
