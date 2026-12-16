@@ -431,3 +431,15 @@ UTEST(firstperson, the_games_own_camera_keeps_the_levels_sky_split_row) {
     PICTURE_ROWS);
   ASSERT_EQ(90, row);
 }
+
+UTEST(firstperson, through_the_eye_the_sky_splits_on_the_horizon) {
+  int row;
+
+  row = FirstPersonSkySplitRow(
+    THROUGH_THE_EYE,
+    90,
+    LOOK_45_DEGREES,
+    NEAR_SCREEN_PROJ,
+    PICTURE_ROWS);
+  ASSERT_EQ(208, row);
+}
