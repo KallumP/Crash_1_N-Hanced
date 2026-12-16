@@ -1,7 +1,6 @@
 #include "utest.h"
 #include "pc/screen_fit.h"
 
-/* the area FitPicture gives for a window w by h */
 static screen_area FitFor(int w, int h) {
   screen_area area;
 
@@ -43,7 +42,6 @@ UTEST(screen_fit, a_minimised_window_has_no_area) {
   ASSERT_EQ(0, area.h);
 }
 
-/* the area FitWidePicture gives for a window w by h */
 static screen_area WideFitFor(int w, int h) {
   screen_area area;
 
