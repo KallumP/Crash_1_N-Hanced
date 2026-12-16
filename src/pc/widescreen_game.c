@@ -15,9 +15,9 @@ int WidescreenGameApplies(void) {
 }
 
 void WidescreenGameDrawEveryPolygon(void) {
-  if (WidescreenGameApplies()) { params.near_clip = GL_DEPTH_NEAR; }
+  if (WidescreenGameApplies()) { SwDrawEveryPolygon(&params, GL_DEPTH_NEAR); }
 }
 
 void WidescreenGameDrawSortListsAgain(void) {
-  if (WidescreenGameApplies()) { params.near_clip = 0; }
+  if (WidescreenGameApplies()) { SwDrawSortLists(&params); }
 }
