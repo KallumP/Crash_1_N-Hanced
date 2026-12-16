@@ -905,6 +905,17 @@ UTEST(coop, a_spin_the_enemy_didnt_take_leaves_its_spinner) {
   ASSERT_EQ(COOP_PLAYER_ONE, CoopSpinnerOf(&spinners, ENEMY_SLOT));
 }
 
+UTEST(coop, a_spun_player_keeps_no_spinner) {
+  gool_object slots[GOOL_PLAYER_COUNT];
+  guarded_spinners guarded;
+
+  BothPlaying(slots);
+  ClearGuarded(&guarded);
+  CoopKeepSpinner(&guarded.spinners, NOT_IN_POOL, &slots[COOP_PLAYER_TWO],
+    GOOL_EVENT_SPIN_HIT, FLING_ENEMY, 1);
+  ASSERT_EQ(UNTOUCHED, guarded.before);
+}
+
 UTEST(coop, a_spun_box_keeps_no_spinner) {
   gool_object slots[GOOL_PLAYER_COUNT];
   coop_spinners spinners;
