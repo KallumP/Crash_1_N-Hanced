@@ -192,9 +192,9 @@ describe("murky swamp", () => {
     expect(overFloorAt(LOG[1] - 1)).toEqual([]);
   });
 
-  test("no face of the hollow log's funnel ends faces down far enough for the builder to leave it out, to be seen through", () => {
+  test("no face of the hollow log's funnel ends faces down far enough for the game's camera not to draw it, to be seen through", () => {
     const FUNNEL = 4; // LOG_FLARE_LENGTH in make_murky_swamp.py
-    const FACING = 0.5; // FACING in builder/faces.ts: faces whose normal points further down than this aren't drawn
+    const FACING = 0.5; // FACING in builder/faces.ts: the game's camera draws no face whose normal points further down than this
     const inAFunnel = ([, y]: Vec3) => (y >= LOG[0] && y <= LOG[0] + FUNNEL) || (y >= LOG[1] - FUNNEL && y <= LOG[1]);
     const overhead = ([, , z]: Vec3) => z > 1.5; // over the floor, not the bark's underside on the water
     const hidden = mapTriangles("terrain").filter(
@@ -217,7 +217,7 @@ describe("murky swamp", () => {
     expect(Math.min(...mapTriangles().flat().map(([, , z]) => z))).toBeGreaterThanOrEqual(WATER_Z);
   });
 
-  test("every flat top faces up, for the builder keeps no face that faces down", () => {
+  test("every flat top faces up, for the game's camera draws no face that faces down", () => {
     expect(topsFacingDown(mapTriangles())).toEqual([]);
   });
 

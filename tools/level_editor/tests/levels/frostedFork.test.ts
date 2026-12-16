@@ -152,7 +152,7 @@ describe("frosted fork", () => {
     expect(straightCuts).toEqual([]);
   });
 
-  test("every flat top faces up, for the builder keeps no face that faces down", () => {
+  test("every flat top faces up, for the game's camera draws no face that faces down", () => {
     expect(topsFacingDown(mapTriangles())).toEqual([]);
   });
 
