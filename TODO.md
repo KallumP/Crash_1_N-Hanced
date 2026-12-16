@@ -3,6 +3,8 @@
 - Gem paths
 - Custom island with custom levels
 - How do animated textures work? Stream levels have animated looking water
+- custom map camera doesnt go behind spawn
+- the floor on frosted doesnt show the shaddow outline
 
 # Editor
 - the level server should refuse a zip at upload that doesn't hold just the level's folder of a level's kinds of files (an edge function doing the upload, with direct storage writes revoked); for now only the launcher's download checks it
