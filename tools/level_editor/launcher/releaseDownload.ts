@@ -17,7 +17,7 @@ type ReleaseCalls = {
 };
 
 // what's said before the new version's folder, which the launcher looks for.
-// release_download.c has the same text, and a test checks the two are the same
+// release_download.cpp has the same text, and a test checks the two are the same
 export const RELEASE_INSTALLED_PREFIX = "installed release: ";
 
 async function downloadReleaseZip(
