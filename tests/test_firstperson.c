@@ -416,14 +416,20 @@ UTEST(firstperson, looking_down_moves_the_horizon_up_the_picture) {
 UTEST(firstperson, a_horizon_below_the_picture_is_at_its_last_row) {
   int row;
 
-  row = FirstPersonHorizonRow(FIRST_PERSON_PITCH_MAX, FIRST_PERSON_SCREEN_PROJ, PICTURE_ROWS);
+  row = FirstPersonHorizonRow(
+    FIRST_PERSON_PITCH_MAX,
+    FIRST_PERSON_SCREEN_PROJ,
+    PICTURE_ROWS);
   ASSERT_EQ(PICTURE_ROWS, row);
 }
 
 UTEST(firstperson, a_horizon_above_the_picture_is_at_its_first_row) {
   int row;
 
-  row = FirstPersonHorizonRow(-FIRST_PERSON_PITCH_MAX, FIRST_PERSON_SCREEN_PROJ, PICTURE_ROWS);
+  row = FirstPersonHorizonRow(
+    -FIRST_PERSON_PITCH_MAX,
+    FIRST_PERSON_SCREEN_PROJ,
+    PICTURE_ROWS);
   ASSERT_EQ(0, row);
 }
 
