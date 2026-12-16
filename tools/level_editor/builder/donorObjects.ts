@@ -588,8 +588,10 @@ const PILLAR_COUNT_PATCHES: CodePatch[] = [
   { at: 0x10, was: 0x04800e19, now: 0x11e19e4b }, // MOVE obj[0xc4], obj[0x18c]: flag c, its count
   { at: 0x11, was: 0x8227c002, now: 0x82094059 }, // BRA to 0x6b, past its presets
 ];
+const ruinsChildSpawnedAsWalls = ([at, was]: [number, number]): CodePatch =>
+  childSpawnedAs(at, was, objectEntity("slamming_walls")[0]);
 const RUINS_WALLS_CODE_PATCHES: CodePatch[] = [
-  ...RUINS_OWN_CHILDREN.map(([at, was]) => childSpawnedAs(at, was, objectEntity("slamming_walls")[0])),
+  ...RUINS_OWN_CHILDREN.map(ruinsChildSpawnedAsWalls),
   ...PILLAR_COUNT_PATCHES,
 ];
 
