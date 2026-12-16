@@ -104,7 +104,7 @@ extern int FirstPersonPolyIsOfSnout(const svtx_frame *standing, const tgeo_polyg
 /* from behind and above his snout looks short, so it's drawn longer, front to back */
 #define FIRST_PERSON_SNOUT_STRETCH_PERCENT 150
 extern tween_pose FirstPersonSnoutModelPose(const vec *eye, const ang *view_rotation);
-/* how far up that view is tipped from the camera's, to bring his snout into it: 7 degrees */
+/* how far up that view is tipped from the camera's, to bring his snout in: 7 degrees */
 #define FIRST_PERSON_SNOUT_TILT   80
 /*
  * his snout bobs as he moves: it dips by a share of how far his nose's tip is below
