@@ -7,10 +7,6 @@
 - first person shows Crash's snout, with a Show snout switch in the launcher's settings
 - a Widescreen setting: levels fill the whole width of the screen
 
-### Changed
-
-- the launcher's Show snout switch is greyed out while First person is off
-
 ### Fixed
 
 - in first person the line where the sky's two colours meet stays on the horizon as you look up and down
