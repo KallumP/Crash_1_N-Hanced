@@ -48,7 +48,6 @@
 - third person mode
 - widescreen
 - a lot of polygons aare missing in first person, in custom levels
-- the box counter doesn't show in the great hall. It should say 0/0, like the boss levels
 - react web page on firebase for downloads and version history, should mention the combined view count of the official videos
 - after 1.9 is released: name the release zip crash_1_n-hanced_vx.x_windows.zip and the launcher Crash_1_N-Hanced.exe (1.9 can update to both names; earlier versions can't)
 - option to make crash ride an na miata instead of a hog
