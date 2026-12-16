@@ -114,7 +114,9 @@ See [Objects](../level_src/README.md#objects) for how each box, enemy and obstac
 
 ## Sharing levels
 
-Levels are shared online through c1x, each as a zip of its folder of up to 50 MB.
+Levels are shared online through Crash 1 N-Hanced, each as a zip of its folder of up to 50 MB, and 200 MB once unzipped.
+
+Only a level's own files are shared: its map and materials, images, songs, `level.cfg` and `.json` files. Anything else in its folder, such as a Blender file, a script or a folder inside it, stays on your computer.
 
 **Share yours from the level editor:**
 
@@ -130,12 +132,16 @@ To change your creator name, click **Change name** beside **Signed in as** in **
 
 **Play someone else's from the launcher:**
 
-1. Open the **Levels** tab, then its **Online levels** tab, which lists the most downloaded. To search for one, type part of its name and click **Find levels**.
+1. Open the **Levels** tab, then its **Browse online levels** tab, which lists the most downloaded. To search for one, type part of its name and click **Find levels**.
 2. Click **Download** beside the one you want. It goes in `level_src/` and builds. A level you have already says **Downloaded**.
-3. Find it under **Downloaded** in **Your levels**, hover over it and click **Play**, or choose it as the **Level on title screen**. Hovering over it shows **Delete** too, which deletes it once you've said yes.
+3. Find it under **Downloaded** in **View local levels**, hover over it and click **Play**, or choose it as the **Level on title screen**. Hovering over it shows **Delete** too, which deletes it once you've said yes.
 
 When the maker uploads a newer version, an **Update** button appears beside the level in the launcher's **Levels** tab. Click it to download and build the new version. Any changes you made to the level are lost, even if you renamed its folder.
 
 If you upload a level you downloaded, it becomes your own: it's listed under **Your own**, and never offered the original's updates.
+
+While you're signed in, downloading a level you shared gets it back as your own: it's listed under **Your own**, and your download isn't counted. While it's still in your levels, its button in **Browse online levels** says **Downloaded**.
+
+A download never replaces your own copy of a level you shared. To get a newer version you uploaded from somewhere else, delete your copy first, then download it.
 
 A level you made yourself is never replaced: if one has the same folder name, rename yours first.

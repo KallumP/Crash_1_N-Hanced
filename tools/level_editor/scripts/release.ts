@@ -7,7 +7,7 @@ import { basename, dirname, join, posix, sep } from "node:path";
 import { repoFolders } from "../builder/repoFolders";
 import { includedLevels } from "../server/levels";
 import { docLink, htmlDocPage } from "./htmlDocs";
-import { isReleaseVersion, releaseName } from "./releaseName";
+import { isReleaseVersion } from "./releaseVersion";
 
 export type ReleaseFile = { from: string; to: string; asPage?: boolean }; // asPage: a doc, written as its html page
 type Command = { program: string; args: string[] };
@@ -23,7 +23,7 @@ const PLAYER_README = "doc/release/README.md";
 // the docs for players; the rest are for building and working on c1x
 const PLAYER_DOCS = ["running", "launcher", "controls", "settings", "custom_levels", "changelog"].map((name) => `doc/${name}.md`);
 // built by make, and needed in the release: the game, and the tools (tools.ts)
-const BUILT_FILES = ["c1x.exe", "c1x_tools.exe"];
+const BUILT_FILES = ["Crash_1_N-Hanced_game.exe", "c1x_tools.exe"];
 // the level editor's page, built by make, which the tools serve
 const EDITOR_PAGE_DIR = "build/editor";
 const EDITOR_PAGE_INDEX = "index.html";
@@ -105,7 +105,7 @@ export function releaseFolder(repo: string, version: string): string {
   if (!isReleaseVersion(version)) {
     throw new Error(`the version has to be two numbers, like 1.3, not "${version}"`);
   }
-  return join(repo, "release", releaseName(version));
+  return join(repo, "release", `c1x-${version}`);
 }
 
 // a link's path, and the place on the page it goes to (with its #), if it has one

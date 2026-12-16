@@ -29,9 +29,10 @@ const RELEASE = [
 ];
 
 describe("unzipping a release", () => {
-  test("puts it beside the current folder, as its own folder", () => {
-    expect(unzipRelease(parent, zipOf(RELEASE), "1.4")).toEqual({
-      folder: join(parent, "c1x-1.4"),
+  test("puts it beside the current folder, named as the zip's folder is", () => {
+    const zip = zipOf(["crash_1_n-hanced_v1.4_windows/c1x_launcher.exe"]);
+    expect(unzipRelease(parent, zip, "1.4")).toEqual({
+      folder: join(parent, "crash_1_n-hanced_v1.4_windows"),
     });
   });
 
@@ -53,8 +54,15 @@ describe("a release that isn't unzipped", () => {
     expect(existsSync(join(parent, "c1x-1.4", "c1x_launcher.exe"))).toBe(false);
   });
 
-  test("is one whose zip isn't that version's folder", () => {
-    expect(unzipRelease(parent, zipOf(["c1x-1.5/c1x_launcher.exe"]), "1.4")).toEqual({
+  test("is one whose files aren't all in one folder", () => {
+    const zip = zipOf([...RELEASE, "another_folder/c1x_launcher.exe"]);
+    expect(unzipRelease(parent, zip, "1.4")).toEqual({
+      problem: "The download isn't c1x 1.4.",
+    });
+  });
+
+  test("is one whose files aren't in a folder", () => {
+    expect(unzipRelease(parent, zipOf(["c1x_launcher.exe"]), "1.4")).toEqual({
       problem: "The download isn't c1x 1.4.",
     });
   });

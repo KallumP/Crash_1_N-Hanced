@@ -1,8 +1,8 @@
-# c1x
+# Crash 1 N-Hanced
 
-c1x is a fan-made PC version of *Crash Bandicoot*, with extra options and new levels to play. It's unofficial, and built on [c1](https://github.com/wurlyfox/c1) by wurlyfox.
+Crash 1 N-Hanced is a fan-made PC version of *Crash Bandicoot*, with extra options and new levels to play. It's unofficial, and built on [c1](https://github.com/wurlyfox/c1) by wurlyfox.
 
-**You need your own copy of Crash Bandicoot:** the disc, or a disc image (`.bin` or `.iso`) of it. c1x doesn't come with the game.
+**You need your own copy of Crash Bandicoot:** the disc, or a disc image (`.bin` or `.iso`) of it. Crash 1 N-Hanced doesn't come with the game.
 
 ## Playing
 
@@ -24,7 +24,7 @@ The launcher's **Help** tab opens this guide, and the others.
 
 ### Play the new levels
 
-c1x comes with new levels of its own, listed under **Comes with Crash 1 N-Hanced**.
+It comes with new levels of its own, listed under **Comes with Crash 1 N-Hanced**.
 
 1. In the launcher, open the **Levels** tab.
 2. Hover over a level and click **Play**. It builds the level first if it needs it, then starts the game.
@@ -52,4 +52,4 @@ The full guide is in [Custom levels](doc/custom_levels.md).
 
 ## Licence
 
-c1x's own work is free to use under the MIT licence. That doesn't cover the original c1 port or Crash Bandicoot itself: see [LICENSE](LICENSE).
+Crash 1 N-Hanced's own work is free to use under the MIT licence. That doesn't cover the original c1 port or Crash Bandicoot itself: see [LICENSE](LICENSE).

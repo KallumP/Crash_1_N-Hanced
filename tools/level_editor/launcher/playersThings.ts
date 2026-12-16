@@ -5,7 +5,13 @@ import { cpSync, existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 // what git leaves out as the player's (see .gitignore), that the game and launcher use
-const PLAYERS_FILES = ["settings.cfg", "controls.cfg", "imgui.ini", "online_sign_in.json"];
+const PLAYERS_FILES = [
+  "settings.cfg",
+  "controls.cfg",
+  "imgui.ini",
+  "online_sign_in.json",
+  "dismissed_announcements.txt",
+];
 const PLAYERS_FOLDERS = ["streams", "memory_card"];
 const LEVELS = "level_src";
 

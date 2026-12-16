@@ -4,7 +4,7 @@ Compilation has only been tested on Fedora Linux and on Windows (MSYS2 MinGW32).
 
 Note that only 32-bit target executables are currently supported. If you are not already running a 32-bit OS, you will need multilib versions of gcc and g++ and 32-bit versions of the dependencies.
 
-To compile c1x, install the dependencies listed below, then run `rebuild.bat` on Windows or `./rebuild.sh` on Linux, from the main project directory. The rebuild script runs `make` for you (see [Dependencies](#dependencies) for what else each one does). This builds:
+To compile Crash 1 N-Hanced, install the dependencies listed below, then run `rebuild.bat` on Windows or `./rebuild.sh` on Linux, from the main project directory. The rebuild script runs `make` for you (see [Dependencies](#dependencies) for what else each one does). This builds:
 
 - the game, in `build/`
 - the [launcher](launcher.md), a window for starting the game and adjusting all the settings: `c1x_launcher.exe` in the project directory (`c1x_launcher` on Linux)
@@ -16,7 +16,7 @@ The game and launcher are built optimised (`-O2`). For an unoptimised build, eas
 
 ## The level build and editor without Node
 
-`c1x_tools.exe` is c1x's tools bundled into one file with Node.js built in (a [single executable application](https://nodejs.org/api/single-executable-applications.html)): the level build (`tools/level_editor/builder/`), the level editor's server (`server/`) and the launcher's commands (`launcher/`: the check for a newer release, the levels shared online, and downloading a level or a new release).
+`c1x_tools.exe` is Crash 1 N-Hanced's tools bundled into one file with Node.js built in (a [single executable application](https://nodejs.org/api/single-executable-applications.html)): the level build (`tools/level_editor/builder/`), the level editor's server (`server/`) and the launcher's commands (`launcher/`: the check for a newer release, the news, the levels shared online, and downloading a level or a new release).
 
 So players with the final build can make [custom levels](custom_levels.md) and use the level editor from the launcher without installing anything extra.
 
@@ -25,6 +25,7 @@ Its commands:
 - `c1x_tools build-level <name>` builds a level.
 - `c1x_tools editor` serves the editor's page, built by Vite into `build/editor/`, and says where it's running.
 - `c1x_tools check-update <version>` says if GitHub has a release newer than that version, which the launcher asks when it opens (see [Releasing](releasing.md#the-launchers-version)).
+- `c1x_tools list-announcements` says the newest announcements, which the launcher shows as its news when it opens (see [Posting an announcement](../supabase/README.md#posting-an-announcement)).
 
 Making the tools needs [Node.js](https://nodejs.org/) 18 or later. `make` runs `npm install` in `tools/level_editor/` if it's never been run, then `npm run tools-exe` and `npm run build`, each only when its sources have changed (so `rebuild.bat` keeps them up to date too). The exe is about 85 MB.
 
@@ -44,11 +45,11 @@ To work on the editor itself:
 - SDL 2
 - FluidSynth
 - Dear ImGui / cimgui (embedded in project)
-- g++ / libstdc++ (for ImGui compilation)
+- g++ / libstdc++ (for ImGui and the C++ source files)
 
 Fedora (64-bit): `sudo dnf install make gcc gcc-c++ glibc-devel.i686 libstdc++-devel.i686 mesa-libGL-devel.i686 sdl2-compat-devel.i686 fluidsynth-devel.i686`
 
-On Linux, run `./rebuild.sh` from the project directory, which runs `make` for the game (`build/c1x`), the launcher (`c1x_launcher`) and the tools:
+On Linux, run `./rebuild.sh` from the project directory, which runs `make` for the game (`build/Crash_1_N-Hanced_game`), the launcher (`c1x_launcher`) and the tools:
 
 - `./rebuild.sh` builds everything, compiling every source again
 - `./rebuild.sh clean` also removes `build/` first
@@ -88,7 +89,7 @@ To run the game on another machine, copy:
 - `level_src`, next to `streams` too, to build custom levels there
 
 ### psx
-As of 30 October 2026, c1x no longer supports building for the PS1, and the `PSX` flag and PS1-specific code have been removed (the last version with them is tagged `psx-last`). See [PS1 build](psx-build.md) for why.
+As of 30 October 2026, Crash 1 N-Hanced no longer supports building for the PS1, and the `PSX` flag and PS1-specific code have been removed (the last version with them is tagged `psx-last`). See [PS1 build](psx-build.md) for why.
 
 ## Tests
 

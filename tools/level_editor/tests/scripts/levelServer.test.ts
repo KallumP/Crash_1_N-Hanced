@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
+import { answering, inTimeZone, sentHeader, standInFetch } from "../helpers";
 import {
   addLevel,
   addLevelVersion,
@@ -17,21 +18,6 @@ import {
 } from "../../scripts/levelServer";
 import { SUPABASE } from "../../scripts/supabase";
 
-// a stand-in for fetch answering each request with the next answer (the last
-// one over again once they run out), and the requests it was sent
-function standInFetch(...answers: { body: unknown; status?: number }[]) {
-  const requests: { url: string; init?: RequestInit }[] = [];
-  const fetchUrl = async (url: string, init?: RequestInit) => {
-    requests.push({ url, init });
-    const { body, status = 200 } = answers[Math.min(requests.length, answers.length) - 1];
-    return new Response(body === undefined ? null : JSON.stringify(body), { status });
-  };
-  return { fetchUrl, requests };
-}
-
-const answering = (body: unknown, status?: number) => standInFetch({ body, status });
-const sentHeader = (init: RequestInit | undefined, name: string) =>
-  new Headers(init?.headers).get(name);
 const sentJson = (init?: RequestInit) => JSON.parse(String(init?.body));
 const ACCOUNT = { token: "access", userId: "user-1" };
 const rest = (path: string) => `${SUPABASE.url}/rest/v1/${path}`;
@@ -214,15 +200,31 @@ const LEVEL_ROW = {
   owner: "user-1",
   folder: "my_level",
   version: 3,
+  downloads: 42,
+  updated_at: "2026-12-09T18:30:00.123456+00:00",
 };
 const ONLINE_LEVEL = {
   id: 7,
   name: "My Level",
   author: "crash",
+  owner: "user-1",
+  folder: "my_level",
   version: 3,
+  downloads: 42,
+  updated: "2026-12-09",
   zipUrl: `${SUPABASE.url}/storage/v1/object/public/levels/user-1/my_level/3.zip`,
 };
-const LISTED = "online_levels?select=id,name,author,owner,folder,version";
+const LISTED = "online_levels?select=id,name,author,owner,folder,version,downloads,updated_at";
+
+inTimeZone("UTC");
+
+describe("an online level's last updated day", () => {
+  test("is the day it was where the player is", async () => {
+    process.env.TZ = "Australia/Sydney";
+    const { fetchUrl } = answering([{ ...LEVEL_ROW, updated_at: "2026-12-09T23:30:00+00:00" }]);
+    expect(await fetchOnlineLevel(7, fetchUrl)).toMatchObject({ updated: "2026-12-10" });
+  });
+});
 
 describe("listing the online levels", () => {
   test("without a name, asks for the most downloaded, not signed in", async () => {
@@ -248,7 +250,7 @@ describe("listing the online levels", () => {
     ));
   });
 
-  test("is each level, with its newest version's zip", async () => {
+  test("is each level, with its downloads, the day it was last updated and its newest version's zip", async () => {
     const { fetchUrl } = answering([LEVEL_ROW]);
     expect(await listOnlineLevels("", fetchUrl)).toEqual([ONLINE_LEVEL]);
   });

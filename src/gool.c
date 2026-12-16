@@ -25,6 +25,9 @@
 #include "pc/jumpgrace.h"
 #include "pc/settings.h"
 #include "pc/coop.h"
+#include "pc/easymode_game.h"
+#include "pc/mapfollow.h"
+#include "pc/titlepair.h"
 #include "pc/card_game.h" /* CardControl, the memory card as save files */
 
 /* forward declarations for unexported funcs */
@@ -251,6 +254,7 @@ int GoolInitAllocTable() {
   }
   CoopSpinnersClear(&spun_by); /* no object in a new pool has been spun */
   BoxHudForgetCounter();
+  MapFollowerClear();
   return SUCCESS;
 }
 
@@ -700,6 +704,7 @@ gool_object *GoolObjectSpawn(entry *zone, int entity_idx) {
     prev_box_entity = entity; /* set for next call */
   }
   id = entity->id;
+  EasyModeSeeEntity(&easy_boxes, ns.ldat->lid, id, entity->type, entity->subtype);
   spawn = spawns[id];
   if ((spawn & 1) || (spawn & 2)) { /* already spawned? */
     if (entity->type == 0x22)
@@ -820,6 +825,24 @@ static void GoolPlayerCreate(int player_idx) {
   }
   /* after crash, whose update reads the pads, so this player doesn't read them a frame late */
   GoolObjectMoveToLastChild((gool_object*)&handles[6], obj);
+}
+
+/* an object running the program of's entity spawned it with, under the player handle after of, so it can copy
+   what of does this frame (pc); never ends another object for room */
+gool_object *GoolTwinCreate(gool_object *of) {
+  gool_object *obj;
+  int res;
+
+  if (!of->entity) { return (gool_object*)ERROR; }
+  obj = GoolObjectAlloc(0);
+  if (ISERRORCODE(obj)) { return obj; }
+  res = GoolObjectSetUp(obj, (gool_object*)&handles[6], of->entity->type, of->entity->subtype, 0, 0);
+  if (ISERRORCODE(res)) {
+    GoolObjectFree(obj);
+    return (gool_object*)res;
+  }
+  GoolObjectMoveToLastChild((gool_object*)&handles[6], obj);
+  return obj;
 }
 
 void GoolObjectStop(gool_object *obj) {
@@ -956,6 +979,7 @@ int GoolObjectKill(gool_object *obj, int sig) {
   if (!obj || (obj == crash && ns.ldat->lid != LID_TITLE))
     return SUCCESS;
   CoopForgetSpinner(&spun_by, GoolObjectPoolSlot(obj)); /* the next object in its slot wasn't spun */
+  MapFollowerForget(obj);
   if (sig)
     GoolSendEvent(0, obj, GOOL_EVENT_TERMINATE, 0, 0);
   child = GoolObjectGetChildren(obj);
@@ -1047,20 +1071,20 @@ void GoolObjectLocalBound(gool_object *obj, vec *scale) {
       bnd.p2.y += frame->col_y;
       bnd.p2.z += frame->col_z;
     }
-    obj->bound.p1.x = ((bnd.p1.x >> 8) * scale_abs.x) >> 4;
-    obj->bound.p1.y = ((bnd.p1.y >> 8) * scale_abs.y) >> 4;
-    obj->bound.p1.z = ((bnd.p1.z >> 8) * scale_abs.z) >> 4;
-    obj->bound.p2.x = ((bnd.p2.x >> 8) * scale_abs.x) >> 4;
-    obj->bound.p2.y = ((bnd.p2.y >> 8) * scale_abs.y) >> 4;
-    obj->bound.p2.z = ((bnd.p2.z >> 8) * scale_abs.z) >> 4;
+    obj->collision_box.p1.x = ((bnd.p1.x >> 8) * scale_abs.x) >> 4;
+    obj->collision_box.p1.y = ((bnd.p1.y >> 8) * scale_abs.y) >> 4;
+    obj->collision_box.p1.z = ((bnd.p1.z >> 8) * scale_abs.z) >> 4;
+    obj->collision_box.p2.x = ((bnd.p2.x >> 8) * scale_abs.x) >> 4;
+    obj->collision_box.p2.y = ((bnd.p2.y >> 8) * scale_abs.y) >> 4;
+    obj->collision_box.p2.z = ((bnd.p2.z >> 8) * scale_abs.z) >> 4;
   }
   else { /* bounding box is a 25x25x25 box */
-    obj->bound.p1.x = -((scale_abs.x * 200) >> 4);
-    obj->bound.p1.y = -((scale_abs.y * 200) >> 4);
-    obj->bound.p1.z = -((scale_abs.z * 200) >> 4);
-    obj->bound.p2.x = (scale_abs.x * 200) >> 4;
-    obj->bound.p2.y = (scale_abs.y * 200) >> 4;
-    obj->bound.p2.z = (scale_abs.z * 200) >> 4;
+    obj->collision_box.p1.x = -((scale_abs.x * 200) >> 4);
+    obj->collision_box.p1.y = -((scale_abs.y * 200) >> 4);
+    obj->collision_box.p1.z = -((scale_abs.z * 200) >> 4);
+    obj->collision_box.p2.x = (scale_abs.x * 200) >> 4;
+    obj->collision_box.p2.y = (scale_abs.y * 200) >> 4;
+    obj->collision_box.p2.z = (scale_abs.z * 200) >> 4;
   }
   obj->scale = *scale;
 }
@@ -1250,7 +1274,7 @@ int GoolObjectUpdate(gool_object *obj, int flag) {
   gool_state_ref response;
   uint32_t status_b, category, flags;
   uint32_t top, timestamp, wait;
-  int animate;
+  int animate, posed;
   int elapsed_since;
   int res;
 
@@ -1265,9 +1289,10 @@ int GoolObjectUpdate(gool_object *obj, int flag) {
     CrashJumpGrace(obj);
   else if (!CoopObjectIsOnHud(obj)) /* a hud whose player changes starts its count again */
     CoopAimAtNearestPlayer(obj);
+  posed = MapFollowerPosed(obj); /* the title's follower runs no code, and is drawn as posed */
   cur_obj = obj;
   status_b = obj->status_b;
-  if ((cur_display_flags & GOOL_FLAG_ANIMATE) == 0)
+  if (posed || (cur_display_flags & GOOL_FLAG_ANIMATE) == 0)
     animate = 0;
   else if (((status_b & GOOL_FLAG_FORCE_UPDATE) ||
     (obj->state_flags & GOOL_FLAG_MENUTEXT_STATE))
@@ -1324,8 +1349,10 @@ int GoolObjectUpdate(gool_object *obj, int flag) {
       obj->status_a &= ~GOOL_FLAG_FIRST_FRAME; /* clear first frame flag */
     }
   }
+  if (obj == crash)
+    MapFollowerTrack(); /* where his code has put him this frame */
   if (GoolObjectIsDisplayed(obj, status_b))
-    GoolObjectTransform(obj);
+    TitlePairTransform(obj);
   cur_obj = 0; /* indicate that there is no 'current object' to display */
   return SUCCESS;
 }
@@ -1376,7 +1403,7 @@ static int GoolObjectDrawTweened(gool_object *obj, int alpha) {
   GoolObjectTweenedPose(obj, &now, alpha, &drawn);
   GoolSetObjectPose(obj, &drawn);
   cur_obj = obj;
-  GoolObjectTransform(obj);
+  TitlePairTransform(obj);
   cur_obj = 0;
   GoolSetObjectPose(obj, &now);
   return SUCCESS;
@@ -1818,12 +1845,12 @@ int GoolObjectColors(gool_object *obj) {
 
 /* obj's bound in the world, at its position */
 static void GoolObjectWorldBound(gool_object *obj, bound *world_bound) {
-  world_bound->p1.x = obj->trans.x + obj->bound.p1.x;
-  world_bound->p1.y = obj->trans.y + obj->bound.p1.y;
-  world_bound->p1.z = obj->trans.z + obj->bound.p1.z;
-  world_bound->p2.x = obj->trans.x + obj->bound.p2.x;
-  world_bound->p2.y = obj->trans.y + obj->bound.p2.y;
-  world_bound->p2.z = obj->trans.z + obj->bound.p2.z;
+  world_bound->p1.x = obj->trans.x + obj->collision_box.p1.x;
+  world_bound->p1.y = obj->trans.y + obj->collision_box.p1.y;
+  world_bound->p1.z = obj->trans.z + obj->collision_box.p1.z;
+  world_bound->p2.x = obj->trans.x + obj->collision_box.p2.x;
+  world_bound->p2.y = obj->trans.y + obj->collision_box.p2.y;
+  world_bound->p2.z = obj->trans.z + obj->collision_box.p2.z;
 }
 
 /* signal obj and each player its bound touches (GoolCollide keeps the nearest as obj's
@@ -1881,36 +1908,36 @@ int GoolObjectBound(gool_object *obj) {
         &trans);
     }
     if ((uint32_t)(rot_x-0x200) > 0xC00) { /* between 0 and 0x200 or 0xE00 and 0xFFF */
-      bound->p1.x = trans.x + obj->bound.p1.x; /* i.e. 0 and 45 or 315 and 360 */
-      bound->p1.y = trans.y + obj->bound.p1.y;
-      bound->p1.z = trans.z + obj->bound.p1.z;
-      bound->p2.x = trans.x + obj->bound.p2.x;
-      bound->p2.y = trans.y + obj->bound.p2.y;
-      bound->p2.z = trans.z + obj->bound.p2.z;
+      bound->p1.x = trans.x + obj->collision_box.p1.x; /* i.e. 0 and 45 or 315 and 360 */
+      bound->p1.y = trans.y + obj->collision_box.p1.y;
+      bound->p1.z = trans.z + obj->collision_box.p1.z;
+      bound->p2.x = trans.x + obj->collision_box.p2.x;
+      bound->p2.y = trans.y + obj->collision_box.p2.y;
+      bound->p2.z = trans.z + obj->collision_box.p2.z;
     }
     else if (rot_x < 0x600) { /* between 0x200 and 0x600 */
-      bound->p1.x = trans.x + obj->bound.p1.z; /* i.e. 45 and 135 */
-      bound->p1.y = trans.y + obj->bound.p1.y;
-      bound->p1.z = trans.z - obj->bound.p2.x;
-      bound->p2.x = trans.x + obj->bound.p2.z;
-      bound->p2.y = trans.y + obj->bound.p2.y;
-      bound->p2.z = trans.z - obj->bound.p1.x;
+      bound->p1.x = trans.x + obj->collision_box.p1.z; /* i.e. 45 and 135 */
+      bound->p1.y = trans.y + obj->collision_box.p1.y;
+      bound->p1.z = trans.z - obj->collision_box.p2.x;
+      bound->p2.x = trans.x + obj->collision_box.p2.z;
+      bound->p2.y = trans.y + obj->collision_box.p2.y;
+      bound->p2.z = trans.z - obj->collision_box.p1.x;
     }
     else if (rot_x < 0xA00) { /* between 0xA00 and 0xE00 */
-      bound->p1.x = trans.x + obj->bound.p1.x; /* i.e. 225 and 315 */
-      bound->p1.y = trans.y + obj->bound.p1.y;
-      bound->p1.z = trans.z - obj->bound.p2.z;
-      bound->p2.x = trans.x + obj->bound.p2.x;
-      bound->p2.y = trans.y + obj->bound.p2.y;
-      bound->p2.z = trans.z - obj->bound.p1.z;
+      bound->p1.x = trans.x + obj->collision_box.p1.x; /* i.e. 225 and 315 */
+      bound->p1.y = trans.y + obj->collision_box.p1.y;
+      bound->p1.z = trans.z - obj->collision_box.p2.z;
+      bound->p2.x = trans.x + obj->collision_box.p2.x;
+      bound->p2.y = trans.y + obj->collision_box.p2.y;
+      bound->p2.z = trans.z - obj->collision_box.p1.z;
     }
     else { /* between 0x600 and 0xA00 */
-      bound->p1.x = trans.x - obj->bound.p2.z; /* i.e. 135 and 225 */
-      bound->p1.y = trans.y + obj->bound.p1.y;
-      bound->p1.z = trans.z + obj->bound.p1.x;
-      bound->p2.x = trans.x - obj->bound.p1.z;
-      bound->p2.y = trans.y + obj->bound.p2.y;
-      bound->p2.z = trans.z + obj->bound.p2.x;
+      bound->p1.x = trans.x - obj->collision_box.p2.z; /* i.e. 135 and 225 */
+      bound->p1.y = trans.y + obj->collision_box.p1.y;
+      bound->p1.z = trans.z + obj->collision_box.p1.x;
+      bound->p2.x = trans.x - obj->collision_box.p1.z;
+      bound->p2.y = trans.y + obj->collision_box.p2.y;
+      bound->p2.z = trans.z + obj->collision_box.p2.x;
     }
   }
   else {
@@ -2298,10 +2325,19 @@ static int GoolGlobalIndex(void *global) {
 static uint32_t GoolReadGlobal(gool_object *obj, int idx) {
   if (idx == GoolGlobalIndex(&doctor))
     return (uint32_t)CoopPlayersOwn(obj, doctor);
+  if (idx == GoolGlobalIndex(&death_count))
+    return EasyModeDeathsRead(EasyModeOn(), obj->global ? obj->global->eid : 0, death_count);
   return ((uint32_t*)&globals)[idx];
 }
 
+/* in easy mode a box adds to the count once: after a respawn, the checkpoint counts itself each time it respawns */
+static int GoolCountBoxOnce(gool_object *obj, uint32_t value) {
+  if (value <= (uint32_t)box_count) { return 1; }
+  return EasyModeCountOnce(EasyModeOn(), &easy_counts, &easy_boxes, ns.ldat->lid, obj->pid_flags >> 8);
+}
+
 static void GoolWriteGlobal(gool_object *obj, int idx, uint32_t value) {
+  if (idx == GoolGlobalIndex(&box_count) && !GoolCountBoxOnce(obj, value)) { return; }
   if (idx == GoolGlobalIndex(&light_src_obj) && CoopKeepsLight(light_src_obj, obj, value)) { return; }
   ((uint32_t*)&globals)[idx] = value;
 }
@@ -3069,7 +3105,7 @@ void GoolOpMisc(gool_object *obj, uint32_t instruction) {
       }
     }
     if (query.event == GOOL_EVENT_FLING) {
-      other_player = CoopFlungTarget(&spun_by, GoolObjectPoolSlot(link), link, query.dist);
+      other_player = CoopFlungTarget(game_settings.friendly_fire, &spun_by, GoolObjectPoolSlot(link), link, query.dist);
       if (other_player) { query.nearest_obj = other_player; }
     }
     GoolObjectPush(obj, (uint32_t)query.nearest_obj); /* is this correct? */
@@ -3081,12 +3117,12 @@ void GoolOpMisc(gool_object *obj, uint32_t instruction) {
     int res;
     link_idx = (instruction >> 12) & 7;
     link = obj->links[link_idx];
-    bound.p1.x = link->trans.x + link->bound.p1.x;
-    bound.p1.y = link->trans.y + link->bound.p1.y;
-    bound.p1.z = link->trans.z + link->bound.p1.z;
-    bound.p2.x = link->trans.x + link->bound.p2.x;
-    bound.p2.y = link->trans.y + link->bound.p2.y;
-    bound.p2.z = link->trans.z + link->bound.p2.z;
+    bound.p1.x = link->trans.x + link->collision_box.p1.x;
+    bound.p1.y = link->trans.y + link->collision_box.p1.y;
+    bound.p1.z = link->trans.z + link->collision_box.p1.z;
+    bound.p2.x = link->trans.x + link->collision_box.p2.x;
+    bound.p2.y = link->trans.y + link->collision_box.p2.y;
+    bound.p2.z = link->trans.z + link->collision_box.p2.z;
     test = (pnt*)ptr;
     res = TestPointInBound(test, &bound);
     GoolObjectPush(obj, res);
@@ -3543,7 +3579,7 @@ static inline void GoolOpReactSolidSurfaces(gool_object *obj, uint32_t instructi
   trans = obj->trans;
   switch (sop) {
   case 0:
-    trans.y += obj->bound.p2.y / 2;
+    trans.y += obj->collision_box.p2.y / 2;
     obj->misc_flag = ZoneReboundVector(&trans, &cv_in);
     if (G_OPB(instruction) != 0xBE0)
       *v_out1 = cv_in;

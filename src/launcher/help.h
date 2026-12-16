@@ -9,6 +9,10 @@
 #include <stddef.h>
 #include "paths.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define HELP_ONLINE_DOCS "https://github.com/KallumP/c1x/blob/master/"
 #define HELP_PAGE_COUNT 5
 
@@ -29,5 +33,9 @@ extern void FileUrl(const char *path, char *url, size_t size);
 
 /* where page is for repo: its own page, or the doc on github */
 extern void HelpPageAddress(const char *repo, const help_page *page, char *url, size_t size);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _LAUNCHER_HELP_H_ */

@@ -3,6 +3,10 @@
 
 #include "levels.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /*
  * deleting a custom level from the levels tab: a row's Delete button asks first,
  * in a popup
@@ -17,5 +21,9 @@ extern const char *DrawLevelDeletePopup(void);
 extern void DeleteAskedLevel(const char *repo);
 extern void DrawLevelDeleteProblem(void);
 extern void ForgetLevelDeleteProblem(void);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _LAUNCHER_LEVEL_DELETE_SECTION_H_ */

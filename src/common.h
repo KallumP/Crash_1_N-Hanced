@@ -53,14 +53,48 @@
 #define BITFIELDS_09(a01, a02, a03, a04, a05, a06, a07, a08, a09) \
   a09; a08; a07; a06; a05; a04; a03; a02; a01;
 
+/* embedded structs */
+#ifdef __cplusplus
+#define EMBED(type) struct { type##_FIELDS }
+#define EMBED_UNION(type) union { type##_FIELDS }
+/* for an EMBED inside fields that are themselves EMBEDded,
+   since a macro isn't expanded again inside its own expansion */
+#define EMBED_NESTED(type) struct { type##_FIELDS }
+#else
+#define EMBED(type) type
+#define EMBED_UNION(type) type
+#define EMBED_NESTED(type) type
+#endif
+
+/* a struct's size and field offsets, checked as each file compiles,
+   so a field that moves fails the build in C and C++ alike */
+#ifdef __cplusplus
+#define STATIC_CHECK(cond, what) static_assert(cond, what)
+#else
+#define STATIC_CHECK(cond, what) _Static_assert(cond, what)
+#endif
+#define LAYOUT_SIZE(type, size) STATIC_CHECK(sizeof(type) == (size), "sizeof(" #type ")")
+#define LAYOUT_AT(type, field, offset) \
+  STATIC_CHECK(offsetof(type, field) == (offset), "offsetof(" #type ", " #field ")")
+
 /* misc */
+#ifdef __cplusplus
+#include <utility>
+/* the unary + gives the type C's ?: would, not a reference to a parameter */
+template <typename A, typename B>
+inline auto min(A a, B b) -> decltype(+(a < b ? a : b)) { return a < b ? a : b; }
+template <typename A, typename B>
+inline auto max(A a, B b) -> decltype(+(a > b ? a : b)) { return a > b ? a : b; }
+using std::swap;
+#else
 #define min(a,b) ((a)<(b)?(a):(b))
 #define max(a,b) ((a)>(b)?(a):(b))
+#define swap(a,b) tmp=a;a=b;b=tmp;
+#endif
 #define min3(a,b,c)   min(min(a,b),c)
 #define min4(a,b,c,d) min(min3(a,b,c),d)
 #define max3(a,b,c)   max(max(a,b),c)
 #define max4(a,b,c,d) max(max3(a,b,c),d)
-#define swap(a,b) tmp=a;a=b;b=tmp;
 #define sign(v) ((v)>0?1:(v)<0?-1:0)
 #define limit(v,a,b) max(min(v,b),a)
 #define shr_floor(v,a) (((v)+((v)<0?((1<<(a))-1):0))>>(a))
@@ -114,5 +148,8 @@
 #define LID_CASTLEMACHINERY   0x37
 #define LID_INTRO             0x38
 #define LID_GAMEWIN           0x39
+
+/* the gool type of every kind of box: switches, outlines and checkpoints too */
+#define GOOL_BOX_TYPE 0x22
 
 #endif /* _COMMON_H_ */

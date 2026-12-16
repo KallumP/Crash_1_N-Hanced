@@ -267,6 +267,16 @@ int CoopLevelShowsOutfits(int lid) {
   return lid != LID_TITLE && lid != LID_LEVELEND && lid != LID_INTRO && lid != LID_GAMEWIN;
 }
 
+int CoopDrawnAsPlayer(gool_object *obj, gool_object *title_follower) {
+  if (title_follower && obj == title_follower) { return COOP_PLAYER_TWO; }
+  return CoopPlayerIndex(obj);
+}
+
+/* the title's screens show crash as the game's mascot, but for those showing the players */
+int CoopScreenShowsOutfits(int lid, int title_shows_players) {
+  return CoopLevelShowsOutfits(lid) || title_shows_players;
+}
+
 /* on the hog levels player two takes the hog's place, with player one on his shoulders (see ride.h) */
 int CoopPlayerTwoCarries(int two_players, int lid, int in_demo) {
   return two_players && !in_demo && (lid == LID_HOGWILD || lid == LID_WHOLEHOG);
@@ -326,6 +336,11 @@ vec CoopSpawnTwo(const coop_spawn_spot *spots, int count, int lid, vec one, int 
   return one;
 }
 
+static int IsDying(gool_object *player) {
+  if (player->state == COOP_END_PAD_STATE) { return 0; }
+  return (player->state_flags & COOP_DYING_STATE_FLAG) != 0;
+}
+
 int CoopOneDiesWhileAnotherPlays(void) {
   int idx, dying, playing;
 
@@ -333,7 +348,7 @@ int CoopOneDiesWhileAnotherPlays(void) {
   playing = 0;
   for (idx=0;idx<GOOL_PLAYER_COUNT;idx++) {
     if (!CoopPlayerInPlay(idx)) { continue; }
-    if (players[idx]->state_flags & COOP_DYING_STATE_FLAG)
+    if (IsDying(players[idx]))
       dying = 1;
     else
       playing = 1;
@@ -384,11 +399,12 @@ int CoopPlayerTakesHit(gool_object *player) {
 }
 
 /* the other player, if nearer the enemy flung from slot than what it found and he'd take its hit; or 0 */
-gool_object *CoopFlungTarget(const coop_spinners *spinners, int slot, gool_object *flung,
+gool_object *CoopFlungTarget(int friendly_fire, const coop_spinners *spinners, int slot, gool_object *flung,
   int32_t found_dist) {
   gool_object *other;
   int spinner, idx;
 
+  if (!friendly_fire) { return 0; }
   spinner = CoopSpinnerOf(spinners, slot);
   if (spinner == COOP_NOT_A_PLAYER) { return 0; }
   for (idx=0;idx<GOOL_PLAYER_COUNT;idx++) {

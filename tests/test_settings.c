@@ -27,6 +27,8 @@ static const struct {
   { "memory_card",          offsetof(pc_settings, memory_card) },
   { "mute",                 offsetof(pc_settings, mute) },
   { "two_players",          offsetof(pc_settings, two_players) },
+  { "friendly_fire",        offsetof(pc_settings, friendly_fire) },
+  { "easy_mode",            offsetof(pc_settings, easy_mode) },
 };
 
 #define ON_OFF_SETTING_COUNT (int)(sizeof(on_off_settings)/sizeof(on_off_settings[0]))
@@ -183,6 +185,21 @@ UTEST(settings, shadow_outline_is_on_by_default) {
 
   SettingsReset(&s);
   ASSERT_EQ(1, s.shadow_outline);
+}
+
+UTEST(settings, friendly_fire_is_on_by_default) {
+  pc_settings s;
+
+  SettingsReset(&s);
+  ASSERT_EQ(1, s.friendly_fire);
+}
+
+UTEST(settings, easy_mode_is_off_by_default) {
+  pc_settings s;
+
+  memset(&s, 0xff, sizeof(s));
+  SettingsReset(&s);
+  ASSERT_EQ(0, s.easy_mode);
 }
 
 UTEST(settings, first_person_is_off_by_default) {

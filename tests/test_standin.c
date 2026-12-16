@@ -1496,11 +1496,11 @@ UTEST(standin, the_gems_and_key_float_40_percent_of_crashs_height_above_the_floo
 }
 
 UTEST(standin, the_fruit_and_tokens_float_60_percent_of_crashs_height_above_the_floor) {
-  ASSERT_EQ(117360, StandInSpriteFloatY("FruiC")); /* 163 * 4800 * 60% / 4 world units */
+  ASSERT_EQ(117360, StandInFloatHeightY("FruiC")); /* 163 * 4800 * 60% / 4 world units */
 }
 
 UTEST(standin, a_sprite_on_the_floor_doesnt_float) {
-  ASSERT_EQ(0, StandInSpriteFloatY("BoxsC"));
+  ASSERT_EQ(0, StandInFloatHeightY("BoxsC"));
 }
 
 UTEST(standin, a_sprite_faces_the_camera_whichever_way_crash_faces) {
@@ -1630,6 +1630,77 @@ UTEST(standin, a_spinning_model_turns_about_its_standing_poses_middle) {
 
 UTEST(standin, a_spinning_model_is_lifted_half_its_height_and_30_percent_of_crashs_above_the_floor) {
   ASSERT_EQ(35*2400/STANDIN_WORLD_UNIT + 58680, StandInSpinLiftY(35, 2400)); /* 163 * 4800 * 30% / 4 world units */
+}
+
+#define HALF_CRASHS_SCALE 2400
+
+UTEST(standin, a_poses_height_is_its_lowest_to_highest_point_at_its_scale_in_world_units) {
+  TwoVertexFrame(stand_in_frame, 128, 10, 90);
+  ASSERT_EQ((90 - 10)*HALF_CRASHS_SCALE/STANDIN_WORLD_UNIT, StandInHeightY(stand_in_frame, HALF_CRASHS_SCALE));
+}
+
+#define MAP_CRASH_SCALE 0x4CC
+
+UTEST(standin, a_lift_at_an_objects_own_size_is_as_it_is) {
+  ASSERT_EQ(STANDIN_CRASH_HEIGHT_Y, StandInAtScale(STANDIN_CRASH_HEIGHT_Y, STANDIN_OBJECT_SCALE));
+}
+
+#define CRASHS_HEIGHT_AT_MAP_SCALE 58641
+
+UTEST(standin, a_lift_shrinks_with_a_smaller_object_rounding_down) {
+  ASSERT_EQ(CRASHS_HEIGHT_AT_MAP_SCALE, StandInAtScale(STANDIN_CRASH_HEIGHT_Y, MAP_CRASH_SCALE));
+}
+
+UTEST(standin, a_flipped_objects_lift_goes_by_its_size) {
+  ASSERT_EQ(CRASHS_HEIGHT_AT_MAP_SCALE, StandInAtScale(STANDIN_CRASH_HEIGHT_Y, -MAP_CRASH_SCALE));
+}
+
+UTEST(standin, a_pose_with_no_vertices_has_no_height) {
+  TwoVertexFrame(stand_in_frame, 128, 10, 90);
+  stand_in_frame->length = 0;
+  ASSERT_EQ(0, StandInHeightY(stand_in_frame, HALF_CRASHS_SCALE));
+}
+
+#define NO_FLOAT 0
+#define NO_SPIN_LIFT 0
+#define MODEL_HEIGHT 1000
+#define MODEL_FLOAT  2000
+#define SPIN_LIFT    3000
+
+UTEST(standin, a_standing_models_top_is_its_height_above_the_floor) {
+  ASSERT_EQ(MODEL_HEIGHT, StandInTopY(MODEL_HEIGHT, NO_FLOAT, NO_SPIN_LIFT));
+}
+
+UTEST(standin, a_spinning_models_top_is_its_lift_and_half_its_height) {
+  ASSERT_EQ(SPIN_LIFT + MODEL_HEIGHT/2, StandInTopY(MODEL_HEIGHT, NO_FLOAT, SPIN_LIFT));
+}
+
+UTEST(standin, a_floating_models_top_is_its_float_and_its_height) {
+  ASSERT_EQ(MODEL_FLOAT + MODEL_HEIGHT, StandInTopY(MODEL_HEIGHT, MODEL_FLOAT, NO_SPIN_LIFT));
+}
+
+UTEST(standin, a_spinning_models_top_ignores_its_float) {
+  ASSERT_EQ(SPIN_LIFT + MODEL_HEIGHT/2, StandInTopY(MODEL_HEIGHT, MODEL_FLOAT, SPIN_LIFT));
+}
+
+UTEST(standin, a_gem_floats_40_percent_of_crashs_height_in_world_units) {
+  ASSERT_EQ(STANDIN_CRASH_HEIGHT_Y*40/100, StandInFloatHeightY("Ge50G"));
+}
+
+UTEST(standin, an_unlisted_model_doesnt_float) {
+  ASSERT_EQ(0, StandInFloatHeightY("PinSV"));
+}
+
+UTEST(standin, a_model_topping_out_below_crashs_head_is_lifted_to_it) {
+  ASSERT_EQ(STANDIN_CRASH_HEIGHT_Y/4, StandInHeadHeightLiftY(STANDIN_CRASH_HEIGHT_Y*3/4));
+}
+
+UTEST(standin, a_model_topping_out_at_crashs_head_isnt_lifted) {
+  ASSERT_EQ(0, StandInHeadHeightLiftY(STANDIN_CRASH_HEIGHT_Y));
+}
+
+UTEST(standin, a_model_topping_out_above_crashs_head_isnt_lowered) {
+  ASSERT_EQ(0, StandInHeadHeightLiftY(STANDIN_CRASH_HEIGHT_Y*2));
 }
 
 UTEST(standin, the_hog_levels_show_crash_whatever_a_player_is) {

@@ -4,6 +4,10 @@
 #include "common.h"
 #include "gool.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /*
  * the box counter (pc): a copy of the hud's lives counter that shows the boxes
  * broken (box_count) at the top middle, with no icon
@@ -46,5 +50,9 @@ extern void BoxHudForgetCounter();
 extern int BoxHudCounterText(gool_object *obj, char *text, size_t size);
 extern void BoxHudSizeCounterText(gool_object *obj);
 extern int32_t BoxHudCounterTextDrop(gool_object *obj);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _PC_BOXHUD_H_ */

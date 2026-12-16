@@ -1,6 +1,10 @@
 #ifndef _LAUNCHER_SETTINGS_SECTION_H_
 #define _LAUNCHER_SETTINGS_SECTION_H_
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 extern void LoadSettingsSection(const char *repo);
 extern int SaveSettingsSection(const char *repo);
 extern void UpdateSettingsSection(const char *repo);
@@ -18,5 +22,9 @@ extern void BootIntoLevel(const char *repo, const char *level);
 
 /* the level the Settings tab has put on the title screen, saved or not, or "" for none */
 extern const char *TitleScreenLevel(void);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _LAUNCHER_SETTINGS_SECTION_H_ */

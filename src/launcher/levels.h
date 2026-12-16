@@ -1,8 +1,12 @@
 #ifndef _LAUNCHER_LEVELS_H_
 #define _LAUNCHER_LEVELS_H_
 
-#include "pc/settings.h"
+#include "pc/boot_level.h"
 #include "level_title.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 #define CUSTOM_LEVELS_MAX 128
 
@@ -21,6 +25,7 @@ typedef struct {
   char names[CUSTOM_LEVELS_MAX][SETTINGS_BOOT_LEVEL_MAX+1];
   char titles[CUSTOM_LEVELS_MAX][LEVEL_TITLE_MAX]; /* what the launcher shows it as */
   int built[CUSTOM_LEVELS_MAX];
+  int has_source[CUSTOM_LEVELS_MAX]; /* a folder in level_src/ with a map */
   int out_of_date[CUSTOM_LEVELS_MAX]; /* built, but a source was saved since */
   level_kind kinds[CUSTOM_LEVELS_MAX];
   int online_ids[CUSTOM_LEVELS_MAX]; /* the online level it was downloaded from, or 0 */
@@ -35,6 +40,8 @@ extern void ListCustomLevels(const char *repo, custom_levels *levels);
 extern int FindCustomLevel(const custom_levels *levels, const char *name);
 /* the index of the level downloaded from the online level id, or -1 if there's none */
 extern int FindDownloadedLevel(const custom_levels *levels, int id);
+
+extern int IsOwnLevel(const custom_levels *levels, const char *folder);
 
 /* the title of the section the launcher lists levels of kind under */
 extern const char *LevelKindTitle(level_kind kind);
@@ -63,5 +70,9 @@ extern void LevelSourcesFolderUrl(const char *repo, char *url, size_t size);
 
 /* the level's title, saying if it isn't built, as the launcher lists it */
 extern void CustomLevelLabel(const custom_levels *levels, int index, char *label, size_t size);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _LAUNCHER_LEVELS_H_ */

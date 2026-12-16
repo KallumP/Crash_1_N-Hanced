@@ -7,10 +7,14 @@ UTEST(launcher_game, game_is_in_the_build_folder) {
 
   GamePath("/home/me/c1x", path, sizeof(path));
 #ifdef _WIN32
-  ASSERT_STREQ("/home/me/c1x/build/c1x.exe", path);
+  ASSERT_STREQ("/home/me/c1x/build/Crash_1_N-Hanced_game.exe", path);
 #else
-  ASSERT_STREQ("/home/me/c1x/build/c1x", path);
+  ASSERT_STREQ("/home/me/c1x/build/Crash_1_N-Hanced_game", path);
 #endif
+}
+
+UTEST(launcher_game, the_makefile_builds_the_game_where_the_launcher_looks) {
+  ASSERT_TRUE(MakefileHasLine("OUT = build/" GAME_FILE_NAME));
 }
 
 UTEST(launcher_game, a_repo_with_the_game_built_has_it) {

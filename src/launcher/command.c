@@ -11,12 +11,12 @@ int StartBackgroundCommand(background_command *c, const char *folder,
   StopBackgroundCommand(c);
   c->output[0] = 0;
   c->exit_code = 0;
-  c->process = ProcessRun(folder, command);
-  return c->process != 0;
+  c->running_process = ProcessRun(folder, command);
+  return c->running_process != 0;
 }
 
 int IsBackgroundCommandRunning(const background_command *c) {
-  return c->process && ProcessIsRunning(c->process);
+  return c->running_process && ProcessIsRunning(c->running_process);
 }
 
 int DidBackgroundCommandFail(const background_command *c) {
@@ -27,21 +27,21 @@ int DidBackgroundCommandFail(const background_command *c) {
 int UpdateBackgroundCommand(background_command *c) {
   int running;
 
-  if (!c->process) { return 0; }
-  running = ProcessIsRunning(c->process); /* before copying, so a finished one's output is all there */
-  ProcessCopyOutput(c->process, c->output, sizeof(c->output));
+  if (!c->running_process) { return 0; }
+  running = ProcessIsRunning(c->running_process); /* before copying, so a finished one's output is all there */
+  ProcessCopyOutput(c->running_process, c->output, sizeof(c->output));
   if (running) { return 0; }
-  c->exit_code = ProcessExitCode(c->process);
-  ProcessFree(c->process);
-  c->process = 0;
+  c->exit_code = ProcessExitCode(c->running_process);
+  ProcessFree(c->running_process);
+  c->running_process = 0;
   return 1;
 }
 
 /* stop it, and everything it started */
 void StopBackgroundCommand(background_command *c) {
-  if (!c->process) { return; }
-  ProcessFree(c->process);
-  c->process = 0;
+  if (!c->running_process) { return; }
+  ProcessFree(c->running_process);
+  c->running_process = 0;
 }
 
 int StartToolsCommand(background_command *run, const char *folder, int has_command,

@@ -1,10 +1,69 @@
 # Changelog
 
-## 2026-12-11
+## 2026-12-16
 
 ### Added
 
 - first person shows Crash's snout, with a Show snout switch in the launcher's settings
+
+### Fixed
+
+- in first person the line where the sky's two colours meet stays on the horizon as you look up and down
+- the box counter is no longer missing in the Great Hall
+
+## 2026-12-15
+
+### Added
+
+- the launcher's News tab keeps the news you've dismissed in a group you can show, each with a button to restore it
+
+### Changed
+
+- the launcher's news is in a News tab of its own, which is amber while there's news you haven't dismissed
+- each piece of the launcher's news is in a box of its own
+- downloading a level you shared, while signed in, gets it back as one of your own, without counting the download, and its online **Download** button says **Downloaded** while you have it
+
+## 2026-12-14
+
+### Added
+
+- news in the launcher, under **Play**: each piece shows until you dismiss it
+
+### Fixed
+
+- **Browse online levels** could show no levels when the launcher was slow to draw
+- the launcher shows curly quotes, dashes and the ellipsis, such as in level names, instead of `?`
+- the game could crash when the music changed, such as moving into a new part of a level
+
+## 2026-12-13
+
+### Added
+
+- more details about each level in the launcher's online levels list
+- while a replay plays, the number keys set its speed: 1 to 9 for that many times normal speed, 0 for as fast as possible. Its label shows the speed
+- an Easy mode setting: dying doesn't cost the box gem, as the boxes broken and switches hit before the last checkpoint stay that way
+
+### Changed
+
+- online levels hold only a level's own files, up to 200 MB unzipped
+
+## 2026-12-12
+
+### Added
+
+- a friendly fire setting for co-op
+- in co-op, player 2 follows player 1 on the island map
+
+### Fixed
+
+- in co-op, an end pad takes both players out of a level or bonus round
+- a player's look floats at the right height when Crash is drawn smaller
+
+### Changed
+
+- the launcher's **Friendly fire** toggle is greyed out while **Couch co-op** is off
+- the settings and running guides speak in the launcher's words, with the settings file's names at the end
+- the game, the launcher, the level editor and the guides say Crash 1 N-Hanced instead of c1x
 
 ## 2026-12-10
 

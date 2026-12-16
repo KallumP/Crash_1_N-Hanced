@@ -8,7 +8,21 @@
  */
 #include "launcher/text_file.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* make a folder; fine if it already exists */
 extern void MakeFolder(const char *path);
+
+/* whether text has this whole line */
+extern int TextHasLine(const char *text, const char *line);
+
+/* whether the project's Makefile has this whole line */
+extern int MakefileHasLine(const char *line);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _TEST_FILES_H_ */

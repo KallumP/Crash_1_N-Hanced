@@ -15,6 +15,10 @@
 #include "formats/tgeo.h"
 #include "formats/zdat.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* the camera's position, rotation and scale, together, as the code reads
    them as a gool_vectors */
 typedef struct {
@@ -65,5 +69,9 @@ extern void GfxTransformCurZoneWorlds(void *ot);
 extern void GfxAnimMapPaths(uint32_t flags_a, uint32_t flags_b);
 extern int sub_8001A5F4(int type, uint8_t *icon, int idx, rect2 *rect);
 extern void sub_8001A754(char *dst, int id, char *src, int len);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _GFX_H_ */

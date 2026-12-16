@@ -16,6 +16,7 @@ Change the controls in the [launcher](launcher.md#controls)'s Controls tab. The 
 - start - <kbd>J</kbd>
 - select - <kbd>F</kbd>
 - toggle fullscreen - <kbd>Alt</kbd>+<kbd>Enter</kbd> (it doesn't press start) or <kbd>F11</kbd>
+- replay speed, while a replay plays - <kbd>1</kbd> to <kbd>9</kbd> for that many times normal speed, <kbd>0</kbd> for as fast as possible (the number pad's keys too)
 
 ## Game controllers
 
@@ -47,3 +48,5 @@ With **Couch co-op** on in the launcher's settings, player 2 plays on a second c
 Change them on the launcher's Controls tab, under **Player 2 keyboard**.
 
 On Hog Wild and Whole Hog, player 2 carries player 1 in place of the hog: player 1 steers, and player 2 jumps.
+
+On the island map, player 2 follows player 1, who picks the level.

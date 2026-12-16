@@ -9,6 +9,10 @@
 #include "settings.h"
 #include "tween.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /*
  * first person (pc): with the first_person setting on, a level is drawn from
  * player one's eyes. the game keeps its own camera for everything else: which
@@ -52,12 +56,15 @@ typedef struct {
 
 extern int FirstPersonApplies(const first_person_scene *scene);
 extern vec FirstPersonEye(const vec *player_trans);
-extern first_person_look FirstPersonLevelLookAlong(const ang *camera_rot);
+extern first_person_look FirstPersonFlatLookAlong(const ang *camera_rot);
 extern void FirstPersonTurn(
   first_person_look *look,
   int32_t yaw_turn,
   int32_t pitch_turn);
 extern ang FirstPersonViewRot(const first_person_look *look);
+extern int FirstPersonPlayerTurnsLook(int applies, int game_paused, int replay_playing);
+/* placed: put somewhere (a spawn, a checkpoint, a warp), not walked there */
+extern int FirstPersonLookStartsAgain(int applied_before, int player_was_placed);
 /* how far a spin turns the view each way, in angle units: about a quarter of a degree */
 #define FIRST_PERSON_SPIN_SHAKE 3
 /* shakes only the view: he still moves by the look itself */
@@ -98,7 +105,6 @@ extern tween_pose FirstPersonSnoutModelPose(const vec *eye, const ang *view_rot)
  * the eye a crate is drawn a second time turned half way round, so its front
  * is its back too
  */
-#define FIRST_PERSON_CRATE_TYPE 0x22 /* the gool type of every kind of crate */
 extern int FirstPersonDrawsBackOf(int through_eye, int gool_type);
 /*
  * the boulder levels' pillars have only the side their own camera, looking
@@ -134,11 +140,27 @@ extern int FirstPersonGlows(int through_eye, const first_person_sprite *sprite);
  */
 #define FIRST_PERSON_SCREEN_PROJ 320
 
+/*
+ * a level's sky is two colours, split at a row of the picture its own camera
+ * suits. through the eye the split is on the horizon: the row, of the
+ * picture's rows, a look's pitch puts it on. a row is 8/5 as tall as a column
+ * is wide, as the camera scales what it draws (GfxUpdateMatrices)
+ */
+#define FIRST_PERSON_ROW_SCALE_NUM 5
+#define FIRST_PERSON_ROW_SCALE_DEN 8
+extern int FirstPersonHorizonRow(int32_t pitch, uint32_t screen_proj, int rows);
+extern int FirstPersonSkySplitRow(
+  int through_eye,
+  int levels_own_row,
+  int32_t pitch,
+  uint32_t screen_proj,
+  int rows);
+
 /* nothing nearer the eye than where the depth buffer starts is drawn: a sixth of a box */
 #define FIRST_PERSON_NEAR GL_DEPTH_NEAR
 
 /*
- * in the game (firstperson_game.c). while it applies, the eye stands in for
+ * in the game (firstperson_game.cpp). while it applies, the eye stands in for
  * the camera from the game frame's FirstPersonGameUpdate until
  * FirstPersonGameGiveCameraBack, so the frame, and the frames between, are
  * drawn from it; the game's own camera moves on from where it was
@@ -149,6 +171,7 @@ extern void FirstPersonGameGiveCameraBack(void);
 extern const cam_state *FirstPersonGameOwnCamera(void);
 extern int FirstPersonGameApplies(void);
 extern int FirstPersonGameSeesThroughEye(void);
+extern int FirstPersonGameSkySplitRow(int levels_own_row, int rows);
 extern int FirstPersonGameHidesPlayer(gool_object *obj);
 /* in the hidden player's place */
 extern void FirstPersonGameDrawSnout(gool_object *obj, void *ot);
@@ -157,5 +180,9 @@ extern void FirstPersonGameDrawBackOf(svtx_frame *frame, void *ot, gool_object *
 /* round the sprite GoolSpriteTransform has just drawn */
 extern void FirstPersonGameDrawGlow(gool_object *obj, void *ot);
 extern int32_t FirstPersonGameControlYaw(gool_object *obj, int32_t camera_yaw);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _PC_FIRSTPERSON_H_ */

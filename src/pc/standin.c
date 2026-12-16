@@ -399,13 +399,12 @@ static int HasFlag(const char *model, int flag) {
   return profile && (profile->flags & flag);
 }
 
-/* how far a sprite floats above the floor, in world units */
-int32_t StandInSpriteFloatY(const char *code) {
+/* how far a model or sprite floats above the floor, in world units */
+int32_t StandInFloatHeightY(const char *model) {
   const model_profile *profile;
 
-  if (!(profile = Profile(code))) { return 0; }
-  return (int32_t)RoundedDiv((int64_t)STANDIN_CRASH_HEIGHT * STANDIN_CRASH_SCALE * profile->float_percent,
-    100LL * STANDIN_WORLD_UNIT);
+  if (!(profile = Profile(model))) { return 0; }
+  return (int32_t)RoundedDiv((int64_t)STANDIN_CRASH_HEIGHT_Y * profile->float_percent, 100);
 }
 
 #define CRASH_SPIN_ANIM "WiBlV" /* his spin, without its end */
@@ -443,26 +442,54 @@ standin_spin StandInSpin(const char *model, uint32_t frame, int32_t part) {
   return spin;
 }
 
-int32_t StandInMiddleY(const svtx_frame *pose) {
-  int32_t at[3], low, high;
+static void LowestAndHighest(const svtx_frame *pose, int32_t *low, int32_t *high) {
+  int32_t at[3];
   int v;
 
-  if (!pose->length) { return pose->y; }
-  low = INT32_MAX;
-  high = INT32_MIN;
+  *low = INT32_MAX;
+  *high = INT32_MIN;
   for (v=0;v<(int)pose->length;v++) {
     StandInAbsolute(pose, v, at);
-    low = SDL_min(low, at[1]);
-    high = SDL_max(high, at[1]);
+    *low = SDL_min(*low, at[1]);
+    *high = SDL_max(*high, at[1]);
   }
+}
+
+int32_t StandInMiddleY(const svtx_frame *pose) {
+  int32_t low, high;
+
+  if (!pose->length) { return pose->y; }
+  LowestAndHighest(pose, &low, &high);
   return (low + high) / 2;
+}
+
+int32_t StandInHeightY(const svtx_frame *pose, int32_t model_scale) {
+  int32_t low, high;
+
+  if (!pose->length) { return 0; }
+  LowestAndHighest(pose, &low, &high);
+  return (high - low) * model_scale / STANDIN_WORLD_UNIT;
+}
+
+int32_t StandInAtScale(int32_t world_y, int32_t object_scale) {
+  return (int32_t)((int64_t)world_y * abs(object_scale) / STANDIN_OBJECT_SCALE);
+}
+
+/* a spinning model turns about its middle, lifted spin_lift above the floor */
+int32_t StandInTopY(int32_t height, int32_t float_y, int32_t spin_lift) {
+  if (!spin_lift) { return float_y + height; }
+  return spin_lift + height/2;
+}
+
+int32_t StandInHeadHeightLiftY(int32_t top) {
+  return SDL_max(0, STANDIN_CRASH_HEIGHT_Y - top);
 }
 
 /* how far a spinning model, turning about its middle, is lifted when drawn, in world units: clear of the floor by
    half its height (half_height of its units at model_scale), and floating 30% of crash's height above it */
 int32_t StandInSpinLiftY(int32_t half_height, int32_t model_scale) {
   return half_height * model_scale / STANDIN_WORLD_UNIT
-    + STANDIN_CRASH_HEIGHT * STANDIN_CRASH_SCALE * STANDIN_SPIN_FLOAT_PERCENT / (100 * STANDIN_WORLD_UNIT);
+    + STANDIN_CRASH_HEIGHT_Y * STANDIN_SPIN_FLOAT_PERCENT / 100;
 }
 
 /* how far a model is bobbed up (or down) frame frames in, in world units */

@@ -2,18 +2,21 @@
 // those with name in theirs, one line each for the launcher's Levels tab to read
 
 import { isProblem, type Answer } from "../scripts/answer";
-import { listOnlineLevels, type OnlineLevel } from "../scripts/levelServer";
+import { isOwnedBy, listOnlineLevels, type OnlineLevel } from "../scripts/levelServer";
+import { oneLine } from "./toolLine";
 
 // what's said before each level's line, which the launcher looks for.
-// online_levels.c has the same text, and a test checks the two are the same
+// online_levels.cpp has the same text, and a test checks the two are the same
 export const ONLINE_LEVEL_PREFIX = "online level: ";
 
-// text with its tabs and line ends made spaces, so it fits between a line's tabs
-const oneLine = (text: string) => text.replace(/[\t\r\n]/g, " ");
-
-// the prefix, then the level's id, author and name, with tabs between
-export function onlineLevelLine({ id, author, name }: OnlineLevel): string {
-  const fields = [id, oneLine(author), oneLine(name)];
+// the prefix, then the level's id, author, name, downloads and the day it was
+// last updated, then its folder if userId uploaded it, with tabs between
+export function onlineLevelLine(level: OnlineLevel, userId: string | null): string {
+  const { id, author, name, folder, downloads, updated } = level;
+  const fields = [id, oneLine(author), oneLine(name), downloads, updated];
+  if (isOwnedBy(level, userId)) {
+    fields.push(folder);
+  }
   return `${ONLINE_LEVEL_PREFIX}${fields.join("\t")}`;
 }
 
@@ -29,6 +32,7 @@ function noLevelsLine(name: string): string {
 // tell. list is a test's stand-in
 export async function listOnlineLevelsCommand(
   name: string,
+  userId: string | null,
   say: (line: string) => void,
   list: (name: string) => Promise<Answer<OnlineLevel[]>> = listOnlineLevels,
 ): Promise<number> {
@@ -40,6 +44,6 @@ export async function listOnlineLevelsCommand(
   if (levels.length === 0) {
     say(noLevelsLine(name));
   }
-  levels.forEach((level) => say(onlineLevelLine(level)));
+  levels.forEach((level) => say(onlineLevelLine(level, userId)));
   return 0;
 }

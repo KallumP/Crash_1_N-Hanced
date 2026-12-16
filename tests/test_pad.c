@@ -4,7 +4,7 @@
 #include "pc/pad.h"
 #include "pc/gamepad.h"
 
-/* key state normally filled in by src/pc/init.c, indexed by SDL scancode */
+/* key state normally filled in by src/pc/init.cpp, indexed by SDL scancode */
 uint8_t keys[512];
 
 /* SwPadRead's held buttons are its upper 16 bits */

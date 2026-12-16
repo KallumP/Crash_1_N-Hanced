@@ -102,7 +102,7 @@ void TexturesInit(
       atlas->rect.h = 128;
       atlas->invalid = 0;
       atlas->tpage_id = -1; /* not associated with a tpage yet...*/
-      atlas->texid = (*cache.create)(atlas->rect.dim, 0);
+      atlas->texid = (*cache.create)(atlas->rect.dimension, 0);
       data += w*128*sizeof(uint32_t);
     }
   }
@@ -205,7 +205,7 @@ static tpage *TexturePage(entry_ref *tpag) {
   idx = TexturePageIdx((entry_ref*)&eid);
   if (idx == -1) { return 0; }
   //if (idx < cache.global_count) { return cache.global_tpages[idx]; }
-  return (tpage*)texture_pages[idx].page;
+  return (tpage*)texture_pages[idx].page_ptr;
 }
 
 /**
@@ -235,9 +235,9 @@ static int TextureData(tpage *tpage, rect2 rect, pnt2 clut,
 
   atlas = TextureAtlas(tpage, color_mode, semi_trans);
   data = atlas->data;
-  TextureCopy((uint8_t*)tpage, data, 0, 0, &rect, &rect.loc,
+  TextureCopy((uint8_t*)tpage, data, 0, 0, &rect, &rect.location,
     &clut, 1, color_mode, semi_trans);
-  atlas->changed = TextureChangedArea(atlas->changed, atlas->invalid, rect, atlas->rect.dim);
+  atlas->changed = TextureChangedArea(atlas->changed, atlas->invalid, rect, atlas->rect.dimension);
   atlas->invalid = 1;
   return atlas->texid;
 }
@@ -351,7 +351,7 @@ static void TextureCopyToOutfitAtlas(tex_outfit_atlas *atlas, tpage *page, texin
     recolored_palette[i] = OutfitRecolorPixel(palette[i], atlas->outfit);
   dim.w = TEX_OUTFIT_ATLAS_WIDTH;
   dim.h = TEX_OUTFIT_ATLAS_HEIGHT;
-  TextureCopy((uint8_t*)page, (uint8_t*)atlas->data, &dim, &dim, &rect, &rect.loc,
+  TextureCopy((uint8_t*)page, (uint8_t*)atlas->data, &dim, &dim, &rect, &rect.location,
     recolored_palette, 2 /* a palette given */, 0 /* 16-colour */, texinfo->semi_trans);
   atlas->changed = TextureChangedArea(atlas->changed, atlas->invalid, rect, dim);
   atlas->invalid = 1;

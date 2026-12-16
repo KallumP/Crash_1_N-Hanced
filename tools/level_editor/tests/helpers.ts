@@ -1,5 +1,5 @@
-// helpers shared by the editor's and the level build's tests
-import { expect } from "vitest";
+// helpers shared by the editor's, the level build's and the tools' tests
+import { afterEach, beforeEach, expect } from "vitest";
 import type { EnemyType, LevelObject, ObstacleType } from "../src/objects";
 
 type Vector = readonly number[];
@@ -28,3 +28,37 @@ export const enemyObject = (type: EnemyType, more: Partial<LevelObject> = {}): L
 // an obstacle of a type, at the origin unless more says otherwise
 export const obstacleObject = (type: ObstacleType, more: Partial<LevelObject> = {}): LevelObject =>
   ({ kind: "obstacle", obstacle: type, at: [0, 0, 0], raise: 0, stack: 1, ...more });
+
+// a stand-in for fetch answering each request with the next answer (the last
+// one over again once they run out), and the requests it was sent
+export function standInFetch(...answers: { body: unknown; status?: number }[]) {
+  const requests: { url: string; init?: RequestInit }[] = [];
+  const fetchUrl = async (url: string, init?: RequestInit) => {
+    requests.push({ url, init });
+    const { body, status = 200 } = answers[Math.min(requests.length, answers.length) - 1];
+    return new Response(body === undefined ? null : JSON.stringify(body), { status });
+  };
+  return { fetchUrl, requests };
+}
+
+// a stand-in for fetch answering every request with body
+export const answering = (body: unknown, status?: number) => standInFetch({ body, status });
+
+export const sentHeader = (init: RequestInit | undefined, name: string) =>
+  new Headers(init?.headers).get(name);
+
+// runs each test of the file in the time zone zone, then puts the zone it had back
+export function inTimeZone(zone: string): void {
+  let ownZone: string | undefined;
+  beforeEach(() => {
+    ownZone = process.env.TZ;
+    process.env.TZ = zone;
+  });
+  afterEach(() => {
+    if (ownZone === undefined) {
+      delete process.env.TZ;
+    } else {
+      process.env.TZ = ownZone;
+    }
+  });
+}

@@ -150,7 +150,7 @@ describe("uploading a level whose folder the game can't boot", () => {
   });
 });
 
-describe("uploading a level that comes with c1x", () => {
+describe("uploading a level that comes with Crash 1 N-Hanced", () => {
   beforeEach(() => {
     writeFileSync(join(root, "included_levels.txt"), "# the levels that come with c1x\nmy_level\n");
   });
@@ -158,13 +158,34 @@ describe("uploading a level that comes with c1x", () => {
   test("says it can't be uploaded", async () => {
     const { server } = standInServer(null);
     expect(await uploadLevel(ACCOUNT, root, "my_level", TITLE, server)).toEqual({
-      problem: "This level comes with c1x, so it can't be uploaded.",
+      problem: "This level comes with Crash 1 N-Hanced, so it can't be uploaded.",
     });
   });
 
   test("asks the level server nothing", async () => {
     const { server, sent } = standInServer(null);
     await uploadLevel(ACCOUNT, root, "my_level", TITLE, server);
+    expect(sent.accounts).toEqual([]);
+  });
+});
+
+describe("uploading a level bigger once unzipped than a download takes", () => {
+  const ONE_MB = 1024 * 1024;
+
+  beforeEach(() => {
+    writeFileSync(join(root, "my_level", "rock.png"), new Uint8Array(ONE_MB));
+  });
+
+  test("says it's too big to share", async () => {
+    const { server } = standInServer(null);
+    expect(await uploadLevel(ACCOUNT, root, "my_level", TITLE, server, ONE_MB)).toEqual({
+      problem: "The level is more than 1 MB once unzipped, too big to share.",
+    });
+  });
+
+  test("asks the level server nothing", async () => {
+    const { server, sent } = standInServer(null);
+    await uploadLevel(ACCOUNT, root, "my_level", TITLE, server, ONE_MB);
     expect(sent.accounts).toEqual([]);
   });
 });

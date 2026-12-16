@@ -3,6 +3,10 @@
 
 #include "common.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /*
  * crash's spin charge (pc), as his gool code (WillC) keeps it: the charge is
  * frames_elapsed less his spin stamp, capped at SPIN_CHARGE_CAP. a spin needs
@@ -15,5 +19,9 @@
 extern int SpinsLeft(uint32_t frames_elapsed, uint32_t spin_stamp);
 extern int SpinRefillFrames(uint32_t frames_elapsed, uint32_t spin_stamp);
 extern int SpinFramesAsTenths(int frames);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _PC_SPIN_H_ */

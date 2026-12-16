@@ -3,6 +3,10 @@
 
 #include "command.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* text saying why something can't be done */
 #define PROBLEM_COLOUR ((ImVec4){1.0f, 0.45f, 0.4f, 1.0f})
 #define BUTTON_WIDTH 120.0f
@@ -13,6 +17,7 @@ extern void DrawHeading(const char *text);
 extern int DrawBigButton(const char *label);
 extern float ButtonWidth(const char *text);
 extern void DrawTooltip(const char *text);
+extern float RightAlignedIndent(float width);
 extern void BeginLabelled(const char *label, const char *tooltip);
 extern int DrawLitButton(const char *label, int lit, float width);
 extern void BeginToggles(void);
@@ -24,8 +29,11 @@ extern void DrawLevelListGroup(const char *title);
 extern int BeginLevelListRow(void);
 extern void DrawLevelListNote(const char *text);
 extern int DrawDangerButton(const char *label, float width);
+extern int BeginNoticeTab(const char *label, int notice);
 extern void DrawBadge(const char *text, ImVec4 colour, const char *tooltip);
 extern void EndLevelList(void);
+extern int BeginCard(int id);
+extern void EndCard(void);
 
 /* a box the player types into, with a button beside it */
 typedef struct {
@@ -42,5 +50,9 @@ typedef struct {
 /* draws field with what's typed in text (size long); whether its button was
    clicked, or Enter pressed in the box */
 extern int DrawTypedField(const typed_field *field, char *text, size_t size);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _LAUNCHER_UI_H_ */

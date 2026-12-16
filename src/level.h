@@ -6,6 +6,10 @@
 #include "gfx.h"
 #include "gool.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* laid out as the ps1 game's: a demo entry (formats/pbak.h) holds one */
 typedef struct {
   vec player_trans;
@@ -51,12 +55,12 @@ typedef struct {
   zone_query_result r[];
 } zone_query_results;
 
-typedef struct {
-  int32_t ceil;
-  int32_t solid_nodes_y;
-  int32_t floor_nodes_y;
+#define zone_query_summary_FIELDS \
+  int32_t ceil; \
+  int32_t solid_nodes_y; \
+  int32_t floor_nodes_y; \
   int32_t solid_objs_y;
-} zone_query_summary;
+typedef struct { zone_query_summary_FIELDS } zone_query_summary;
 
 typedef struct _zone_query {
   union {
@@ -69,11 +73,16 @@ typedef struct _zone_query {
   bound collider_bound; /* bound with which to test query results against, usually a subbound of nodes_bound */
   int32_t floor;
   union {
-    zone_query_summary;
+    EMBED(zone_query_summary);
     zone_query_summary summary_results;
   };
   int i;
 } zone_query;
+LAYOUT_SIZE(zone_query, 4176);
+LAYOUT_AT(zone_query, ceil, 4156);
+LAYOUT_AT(zone_query, solid_nodes_y, 4160);
+LAYOUT_AT(zone_query, floor_nodes_y, 4164);
+LAYOUT_AT(zone_query, solid_objs_y, 4168);
 
 extern int LdatInit();
 extern int ZdatOnLoad(entry*);
@@ -109,6 +118,8 @@ extern int ZoneQueryOctrees2(gool_object*,zone_query*);
 extern int ZonePathProgressToLoc(zone_path*,int,gool_vectors*);
 extern zone_path *ZoneGetNeighborPath(entry*,zone_path*,int);
 
-extern int CamUpdate(); /* cam.c */
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _LEVEL_H_ */

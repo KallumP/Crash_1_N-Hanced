@@ -31,7 +31,7 @@
 typedef struct {
   union {
     eid_t eid;
-    entry *entry;
+    entry *entry_ptr;
     uint32_t key;
     uint32_t tag;
   };
@@ -43,27 +43,27 @@ typedef struct {
   entry *tpages[8];
 } zone_world;
 
-typedef struct {
-  uint32_t vram_fill_height;
-  uint32_t unknown_a;
-  uint32_t visibility_depth;
-  uint32_t unknown_b;
-  uint32_t unknown_c;
-  uint32_t unknown_d;
-  uint32_t unknown_e;
-  uint32_t flags;
-  int32_t water_y;
-  eid_t midi;
-  uint32_t unknown_g;
-  rgb8 unknown_h;
-  uint8_t unused_a;
-  rgb8 vram_fill;
-  uint8_t unused_b;
-  rgb8 far_color;
-  uint8_t unused_c;
-  gool_colors object_colors;
+#define zone_gfx_FIELDS \
+  uint32_t vram_fill_height; \
+  uint32_t unknown_a; \
+  uint32_t visibility_depth; \
+  uint32_t unknown_b; \
+  uint32_t unknown_c; \
+  uint32_t unknown_d; \
+  uint32_t unknown_e; \
+  uint32_t flags; \
+  int32_t water_y; \
+  eid_t midi; \
+  uint32_t unknown_g; \
+  rgb8 unknown_h; \
+  uint8_t unused_a; \
+  rgb8 vram_fill; \
+  uint8_t unused_b; \
+  rgb8 far_color; \
+  uint8_t unused_c; \
+  gool_colors object_colors; \
   gool_colors player_colors;
-} zone_gfx;
+typedef struct { zone_gfx_FIELDS } zone_gfx;
 
 typedef struct {
   uint32_t world_count;
@@ -76,10 +76,30 @@ typedef struct {
   ns_loadlist loadlist;
   uint32_t display_flags;
   union {
-    zone_gfx;
+    EMBED(zone_gfx);
     zone_gfx gfx;
   };
 } zone_header;
+LAYOUT_SIZE(zone_header, 888);
+LAYOUT_AT(zone_header, vram_fill_height, 736);
+LAYOUT_AT(zone_header, unknown_a, 740);
+LAYOUT_AT(zone_header, visibility_depth, 744);
+LAYOUT_AT(zone_header, unknown_b, 748);
+LAYOUT_AT(zone_header, unknown_c, 752);
+LAYOUT_AT(zone_header, unknown_d, 756);
+LAYOUT_AT(zone_header, unknown_e, 760);
+LAYOUT_AT(zone_header, flags, 764);
+LAYOUT_AT(zone_header, water_y, 768);
+LAYOUT_AT(zone_header, midi, 772);
+LAYOUT_AT(zone_header, unknown_g, 776);
+LAYOUT_AT(zone_header, unknown_h, 780);
+LAYOUT_AT(zone_header, unused_a, 783);
+LAYOUT_AT(zone_header, vram_fill, 784);
+LAYOUT_AT(zone_header, unused_b, 787);
+LAYOUT_AT(zone_header, far_color, 788);
+LAYOUT_AT(zone_header, unused_c, 791);
+LAYOUT_AT(zone_header, object_colors, 792);
+LAYOUT_AT(zone_header, player_colors, 840);
 
 typedef struct {
   uint16_t root;

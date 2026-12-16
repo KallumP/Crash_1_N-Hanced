@@ -5,7 +5,9 @@
 - How do animated textures work? Stream levels have animated looking water
 
 # Editor
-- new map option in the level editor?
+- the level server should refuse a zip at upload that doesn't hold just the level's folder of a level's kinds of files (an edge function doing the upload, with direct storage writes revoked); for now only the launcher's download checks it
+- a kallump/kallum179 user only way to moderate the supabase, maybe a webpage
+- new map option in the level editor?, maybe this lets you select a blender file and does the export automatically?
 - custom background optionn
 - jaws of darkness horizontal spike trap obstacle
 - allow spacees in the level name folder
@@ -36,19 +38,28 @@
 - The end should show what relic was gotten (i define the time bands, bronze, gold plat)
 - Show the relic list somewhere?
 
+# co-op
+- respawn option: both players have to die before a death. there should be a respawn delay maybe 3 seconds before the dead player spawns ontop of the alive player
+- show both players in the end screens
+- bonus rounds don't work in two player
+- one player reaching an end pad ends the level even while the other is dying (now the death wins and both go back to the checkpoint)
+
 # Generic
-- mouse inputs supported (left click for spin)
+- third person mode
+- widescreen
+- a lot of polygons aare missing in first person, in custom levels
+- react web page on firebase for downloads and version history, should mention the combined view count of the official videos
+- after 1.9 is released: name the release zip crash_1_n-hanced_vx.x_windows.zip and the launcher Crash_1_N-Hanced.exe (1.9 can update to both names; earlier versions can't)
+- option to make crash ride an na miata instead of a hog
+- options page doesnt work on main menu. This could hold game settings, to change on the fly
+- koala kong music didnt play correctly
+- koala kong causes isses with replays (is there a random element to the boss)
+- mouse click support (left click for spin)
 - first person: the snout bobs as Crash runs, as it does on his model
 - pit and static pillars in boulder levels render badly. Should be able to generate this terain on load when in first person.
-- bonus rounds don't work in two player
-- downloading your own level (if the user ids match) should show up in your own level header
-- how to force level structure in the zip files that are uploaded
-- the launcher's Online levels list shows more about each level, such as how many times it's been downloaded and when it was last updated (the level server needs to send these)
-- a kallump/kallum179 user only way to moderate the supabase, maybe a webpage
-- notification channel through supabase
+
 - `npm run tools-exe` on its own makes a build/c1x_tools that can't run on Fedora (its node is a shared libnode); ./rebuild.sh downloads a node it can use, so build with that
 - first person: looking far ahead or behind, the level stops and you see black. it should carry on further (the boulder levels already go a bit further than the rest)
-- while replay input is on, press a number key to set that speed
 - two player camera needs to bind to the closest player better. Things like jumping triggers it, it should be closest to the point on the floor if possible on front on levels
 - how to make other models work for the hog ride. We already have two crash models working
 - once a replay finishes and hands back to the keyboard, what is played after is not recorded, so a run cannot be carried on from a replay

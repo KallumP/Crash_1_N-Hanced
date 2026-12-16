@@ -6,21 +6,24 @@ import { join } from "node:path";
 import { isBootableName } from "../server/settings";
 import type { Answer } from "../scripts/answer";
 import { errorMessage } from "../src/errorMessage";
-import { isPlainName, tryUnzip, unzippedSize, zippedFiles } from "./zipEntries";
+import { isShareableFile } from "../scripts/shareableFile";
+import {
+  isPlainName,
+  tryUnzip,
+  unzippedSize,
+  zippedFiles,
+  type ZippedFile,
+} from "./zipEntries";
 import { foldersOfLevel, readLevelNote, writeLevelNote, type LevelNote } from "./levelNote";
 
-// the one folder all the files are in, or null if they aren't in one
-function levelFolderName(files: [string[], Uint8Array][]): string | null {
-  const folders = new Set(files.map(([parts]) => parts[0]));
-  if (folders.size !== 1 || files.some(([parts]) => parts.length < 2)) {
-    return null;
-  }
-  return [...folders][0];
-}
+const allInFolder = (files: ZippedFile[], folder: string): boolean =>
+  files.every(([parts]) => parts[0] === folder);
 
-// the files right inside the level's folder, by name; deeper folders are skipped
-function levelFiles(files: [string[], Uint8Array][]): Map<string, Uint8Array> {
-  const direct = files.filter(([parts]) => parts.length === 2 && isPlainName(parts[1]));
+// the shareable files right inside the level's folder, by name; deeper folders are skipped
+function levelFiles(files: ZippedFile[]): Map<string, Uint8Array> {
+  const direct = files.filter(
+    ([parts]) => parts.length === 2 && isPlainName(parts[1]) && isShareableFile(parts[1]),
+  );
   return new Map(direct.map(([parts, data]) => [parts[1], data]));
 }
 
@@ -39,12 +42,20 @@ function missingMapProblem(name: string, files: Map<string, Uint8Array>): string
 }
 
 // a level of the player's own, or another online level's, already in level_src/<name>
-function existingFolderProblem(root: string, name: string, levelId: number): string | null {
+function existingFolderProblem(root: string, name: string, levelId: number, isOwn: boolean): string | null {
   const folder = join(root, name);
-  if (existsSync(folder) && readLevelNote(folder)?.levelId !== levelId) {
-    return `There's already a level called ${name}: rename its folder in level_src first.`;
+  if (!existsSync(folder)) {
+    return null;
   }
-  return null;
+  const note = readLevelNote(folder);
+  if (note?.levelId === levelId) {
+    return null;
+  }
+  if (isOwn && !note) {
+    return `You have this level already: it's in the "View local levels" tab.`;
+  }
+  return `There's already a level called ${name} in the "View local levels" tab. `
+    + "If it's this one, you have it already; if not, rename its folder in level_src first.";
 }
 
 // why the level can't be unzipped into level_src/<name>, or null if it can
@@ -53,18 +64,21 @@ function unzipProblem(
   name: string,
   files: Map<string, Uint8Array>,
   levelId: number,
+  isOwn: boolean,
 ): string | null {
   return folderNameProblem(name)
     ?? missingMapProblem(name, files)
-    ?? existingFolderProblem(root, name, levelId);
+    ?? existingFolderProblem(root, name, levelId, isOwn);
 }
 
-function writeFiles(folder: string, files: Map<string, Uint8Array>, note: LevelNote): void {
+function writeFiles(folder: string, files: Map<string, Uint8Array>, note: LevelNote | null): void {
   mkdirSync(folder, { recursive: true });
   for (const [file, data] of files) {
     writeFileSync(join(folder, file), data);
   }
-  writeLevelNote(folder, note);
+  if (note) {
+    writeLevelNote(folder, note);
+  }
 }
 
 // written beside the level's folder first, so one that fails to write leaves the
@@ -73,7 +87,7 @@ function writeLevel(
   root: string,
   name: string,
   files: Map<string, Uint8Array>,
-  note: LevelNote,
+  note: LevelNote | null,
 ): string | null {
   const writing = join(root, `.${name}.downloading`);
   rmSync(writing, { recursive: true, force: true });
@@ -98,17 +112,25 @@ function removeOtherCopies(root: string, name: string, levelId: number): void {
   }
 }
 
-// a level's zip is at most 50 MB, and its files compress little
+// the most a level may be once unzipped, which an upload checks too: its map is text
+// that zips about 9 times smaller, so the 50 MB zip limit alone would let more through
 export const LEVEL_UNZIPPED_MAX = 200 * 1024 * 1024;
 
-// unzips zip into level_src/ (root) with note in its folder, replacing any
-// folder downloaded from the same online level; its folder's name
+export interface UnzipOptions {
+  isOwn?: boolean; // the signed-in player uploaded it
+  unzippedMax?: number;
+}
+
+// unzips zip, which must hold only the online level's folder, into level_src/
+// (root) with note in it, unless it's the player's own, replacing any folder
+// downloaded from the same online level
 export function unzipLevel(
   root: string,
+  folder: string,
   zip: Uint8Array,
   note: LevelNote,
-  unzippedMax = LEVEL_UNZIPPED_MAX,
-): Answer<{ name: string }> {
+  { isOwn = false, unzippedMax = LEVEL_UNZIPPED_MAX }: UnzipOptions = {},
+): Answer<object> {
   if ((unzippedSize(zip) ?? 0) > unzippedMax) {
     return { problem: "The level is too big once unzipped." };
   }
@@ -117,19 +139,18 @@ export function unzipLevel(
     return { problem: "The download isn't a zip." };
   }
   const entries = zippedFiles(unzippedFiles);
-  const name = levelFolderName(entries);
-  if (name === null) {
-    return { problem: "The zip doesn't hold one level's folder." };
+  if (!allInFolder(entries, folder)) {
+    return { problem: `The zip must hold only the level's folder, ${folder}.` };
   }
   const files = levelFiles(entries);
-  const problem = unzipProblem(root, name, files, note.levelId);
+  const problem = unzipProblem(root, folder, files, note.levelId, isOwn);
   if (problem) {
     return { problem };
   }
-  const notWritten = writeLevel(root, name, files, note);
+  const notWritten = writeLevel(root, folder, files, isOwn ? null : note);
   if (notWritten) {
     return { problem: notWritten };
   }
-  removeOtherCopies(root, name, note.levelId);
-  return { name };
+  removeOtherCopies(root, folder, note.levelId);
+  return {};
 }

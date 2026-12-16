@@ -33,7 +33,7 @@ static uint8_t *ArtPage(const gool_anim *art) {
 
   for (i=0;i<NS_TEXTURE_PAGE_COUNT;i++) {
     if (texture_pages[i].eid == art->eid)
-      return ((tpage*)texture_pages[i].page)->data;
+      return ((tpage*)texture_pages[i].page_ptr)->data;
   }
   return 0;
 }

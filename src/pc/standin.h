@@ -9,6 +9,10 @@
 
 #include "standin_model.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define STANDIN_ANIM_TYPE   1  /* an animation's entry type */
 #define STANDIN_COLOURED_ANIM_TYPE 20 /* its vertices have colours, not normals (gems), laid out the same */
 
@@ -28,13 +32,14 @@ extern entry *StandInClosedModel(entry *model, const svtx_frame *frame);
 #define STANDIN_CRASH_SCALE  4800
 #define STANDIN_CRASH_HEIGHT 163 /* his standing height, in his model's units */
 #define STANDIN_WORLD_UNIT   4   /* a model unit at scale 1, in world units */
+#define STANDIN_CRASH_HEIGHT_Y (STANDIN_CRASH_HEIGHT * STANDIN_CRASH_SCALE / STANDIN_WORLD_UNIT) /* in world units */
 
 extern int32_t StandInFloorY(const svtx_frame *model, int32_t model_scale);
 extern int32_t StandInAboveFloorY(const svtx_frame *frame, const svtx_frame *standing);
 extern int StandInKeptAboveFloor(const char *model);
 extern int StandInCentreShift(const char *model, const svtx_frame *pose, int32_t *dx, int32_t *dz);
 extern int32_t StandInFloatY(const char *model, int32_t model_scale);
-extern int32_t StandInSpriteFloatY(const char *code);
+extern int32_t StandInFloatHeightY(const char *model);
 extern uint32_t StandInSpriteTurn(const char *crash_anim, int crash_frame, int crash_frames);
 #define STANDIN_BOB_FRAMES 64 /* a bob up and down, in frames */
 #define STANDIN_SPIN_FLOAT_PERCENT 30 /* of crash's height, a spinning model floats clear of the floor */
@@ -55,6 +60,11 @@ extern int StandInSpins(const char *model);
 extern standin_spin StandInSpin(const char *model, uint32_t frame, int32_t part);
 extern int32_t StandInMiddleY(const svtx_frame *pose);
 extern int32_t StandInSpinLiftY(int32_t half_height, int32_t model_scale);
+extern int32_t StandInHeightY(const svtx_frame *pose, int32_t model_scale);
+#define STANDIN_OBJECT_SCALE 0x1000 /* an object drawn at its own size, as crash is in a level */
+extern int32_t StandInAtScale(int32_t world_y, int32_t object_scale);
+extern int32_t StandInTopY(int32_t height, int32_t float_y, int32_t spin_lift);
+extern int32_t StandInHeadHeightLiftY(int32_t top);
 extern gool_sprite_anim *StandInSpriteAnim(uint8_t *anims, size_t size, int idx);
 extern gool_sprite_anim *StandInCodeSprite(entry *code, int idx);
 extern int StandInModelAnims(uint8_t *pages, size_t size, eid_t model, eid_t *anims, int most);
@@ -122,6 +132,7 @@ extern int StandInMoveFrame(int move, int crash_frame, int crash_count, const in
 
 struct _gool_object;
 extern int StandInDraw(entry *crash_anim, int crash_frame, void *ot, struct _gool_object *obj);
+extern int32_t StandInLiftToHeadY(int player_idx);
 /* a move's run of animations: each one's frames played, the first, and each step on (1) or back (-1) */
 typedef struct {
   int length;
@@ -133,7 +144,12 @@ typedef struct {
 extern int StandInShownItem(int move, int crash_frame, int crash_count, const standin_run *run, uint32_t frames,
   int *step);
 extern void StandInForgetLevel(void);
+extern void StandInForgetScreen(void);
 extern int StandInIsAnim(const entry *en);
 extern void StandInDrawPart(int32_t part);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _PC_STANDIN_H_ */

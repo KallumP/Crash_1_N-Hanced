@@ -41,6 +41,10 @@ UTEST(launcher_paths, joins_a_folder_and_a_name) {
   ASSERT_STREQ("C:\\code\\c1x\\build/c1x.exe", path);
 }
 
+UTEST(launcher_paths, the_makefile_builds_the_launcher_under_its_own_name) {
+  ASSERT_TRUE(MakefileHasLine("LAUNCHER_OUT = " LAUNCHER_FILE_NAME));
+}
+
 #define BUILT_REPO "build/test_launcher_built"
 #define BUILT_AT   1795521120 /* a time the launcher's file is given, in seconds */
 

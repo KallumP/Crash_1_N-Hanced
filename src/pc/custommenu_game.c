@@ -8,8 +8,8 @@
 #include "gool.h"
 #include "ns.h"
 #include "pad.h"
+#include "pc/titlestate.h"
 
-#define MAIN_MENU_STATE 5  /* title_state on the main menu */
 #define NO_NEXT_LEVEL   -1
 
 extern ns_struct ns;
@@ -22,7 +22,7 @@ static int game_row; /* the row the game's cursor is on */
 /* is the main menu up, with a custom level for it to start? */
 static int IsMenuUp(void) {
   return NSHasCustomLevel() && ns.ldat && ns.ldat->lid == LID_TITLE
-    && title_state == MAIN_MENU_STATE;
+    && title_state == TITLE_STATE_MAIN_MENU;
 }
 
 static int IsMenuObject(gool_object *obj) {

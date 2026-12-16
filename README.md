@@ -1,10 +1,10 @@
-# c1x
+# Crash 1 N-Hanced
 
-c1x ("c1, N-Hanced") is a port of the game *Crash Bandicoot* to C, upgraded with quality of life improvements and packed with new features, such as custom levels built in Blender.
+Crash 1 N-Hanced (c1x for short) is a port of the game *Crash Bandicoot* to C, upgraded with quality of life improvements and packed with new features, such as custom levels built in Blender.
 
 The code was originally designed to compile for both psx and pc. As of 30 October 2026, this fork no longer supports building for the PS1 and only builds for pc; see [PS1 build](doc/psx-build.md) for why.
 
-This repository is a fork of [wurlyfox/c1](https://github.com/wurlyfox/c1), the original port by wurlyfox (with contributions from others, such as ManDude). The port itself, and the reverse engineering behind it, is their work. The game is built as `c1x`, with a launcher, `c1x_launcher`, to start it.
+This repository is a fork of [wurlyfox/c1](https://github.com/wurlyfox/c1), the original port by wurlyfox (with contributions from others, such as ManDude). The port itself, and the reverse engineering behind it, is their work. The game is built as `Crash_1_N-Hanced_game`, in `build/`, with a launcher, `c1x_launcher`, to start it.
 
 ## Documentation
 
@@ -18,15 +18,15 @@ This repository is a fork of [wurlyfox/c1](https://github.com/wurlyfox/c1), the 
 - [Contributing](doc/contributing.md): commit messages, pull requests and coding standards
 - [Releasing](doc/releasing.md): making the zip players download, and publishing it on GitHub
 
-Further documentation, such as the [changelog](doc/changelog.md), known [issues](doc/issues.md) and descriptions of the game's files and functions, is in the [`doc`](doc) directory.
+Further documentation, such as the [changelog](doc/changelog.md), known [issues](doc/issues.md), players' [suggestions](doc/suggestions.md) and descriptions of the game's files and functions, is in the [`doc`](doc) directory.
 
 ## Project layout
 
-- `src/`: the game, in C (wurlyfox's port, and c1x's additions in `src/pc/`; see [where code goes](doc/coding.md#where-code-goes)), and the launcher, in `src/launcher/`
-- `tools/level_editor/`: the level editor, the level build and the check for a newer release, in TypeScript, which `make` packs into `build/c1x_tools.exe`
+- `src/`: the game, in C (the original port, and Crash 1 N-Hanced's additions in `src/pc/`; see [where code goes](doc/coding.md#where-code-goes)), and the launcher, in `src/launcher/`
+- `tools/level_editor/`: the level editor, the level build, the check for a newer release and the launcher's news, in TypeScript, which `make` packs into `build/c1x_tools.exe`
 - `tests/`: the game's and the launcher's unit tests (`make test`); the level editor's are in `tools/level_editor/tests/`
-- `supabase/`: the level server custom levels are shared through (see [`supabase/README.md`](supabase/README.md))
-- `level_src/`: custom level sources, a folder each; the ones made for c1x are listed in [`level_src/README.md`](level_src/README.md)
+- `supabase/`: the level server custom levels are shared through, and where the launcher's news is posted (see [`supabase/README.md`](supabase/README.md))
+- `level_src/`: custom level sources, a folder each; the ones made for Crash 1 N-Hanced are listed in [`level_src/README.md`](level_src/README.md)
 - `streams/`: the game's files, from your own copy (not in the repository)
 - `build/`: what `make` builds: the game, the tools and the custom levels (not in the repository)
 - `memory_card/`: the game's saves, with the [memory card](doc/settings.md#memory-card) on (not in the repository)
@@ -38,4 +38,4 @@ Further documentation, such as the [changelog](doc/changelog.md), known [issues]
 
 ## Licence
 
-c1x's own changes and additions are under the MIT licence; see [LICENSE](LICENSE). It doesn't cover the original c1 port, whose repository gives no licence, so that code is still wurlyfox's and its other contributors'. Crash Bandicoot and its assets belong to their owners, and no game files are included: c1x needs the files from a copy of the game you own. This is an unofficial fan project.
+Crash 1 N-Hanced's own changes and additions are under the MIT licence; see [LICENSE](LICENSE). It doesn't cover the original c1 port, whose repository gives no licence, so that code is still wurlyfox's and its other contributors'. Crash Bandicoot and its assets belong to their owners, and no game files are included: Crash 1 N-Hanced needs the files from a copy of the game you own. This is an unofficial fan project.

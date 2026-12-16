@@ -31,6 +31,7 @@ static inline void GfxCopyMatrix(mat16 *m_s, mat16 *m_d) {
 #include "pc/gfx/uvmap.h"
 #include "pc/slash.h"
 #include "pc/coop.h"
+#include "pc/titlestate.h"
 extern sw_transform_struct params;
 
 static rgb Rgb8To32(rgb8 c) {
@@ -425,7 +426,7 @@ int GfxCalcObjectMatrices(svtx_frame *frame, tgeo_header *t_header,
         /* weird code in original impl would set col to &frame->col
            for either branch of a check of a4 */
         col=(vec*)&frame->col_x;
-        SwProjectBound(&obj->bound, col, &vectors->trans, &cam_trans_prev, &extents);
+        SwProjectBound(&obj->collision_box, col, &vectors->trans, &cam_trans_prev, &extents);
         //if (extents.p1.x < -256 && extents.p2.x < -256) { return 0; }
         //if (extents.p1.x >  256 && extents.p2.x >  256) { return 0; }
         //if (extents.p1.y < -108 && extents.p2.y < -108) { return 0; }
@@ -721,7 +722,7 @@ void GfxLoadWorlds(zone_header *header) {
       tpag=NSLookup(&w_header->tpags[ii]);
     }
   }
-  if (ns.ldat->lid == LID_TITLE && title_state == 15) /* map? */
+  if (ns.ldat->lid == LID_TITLE && title_state == TITLE_STATE_MAP)
     GfxAnimMapPaths(map_level_links, map_key_links); /* animate path */
 }
 

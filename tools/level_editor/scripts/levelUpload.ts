@@ -2,6 +2,8 @@ import { join } from "node:path";
 import { includedLevels } from "../server/levels";
 import { isBootableName } from "../server/settings";
 import { removeLevelNote } from "../launcher/levelNote";
+import { LEVEL_UNZIPPED_MAX } from "../launcher/levelUnzip";
+import { unzippedSize } from "../launcher/zipEntries";
 import { zipLevel } from "./levelZip";
 import * as levelServer from "./levelServer";
 import { isProblem, type Answer } from "./answer";
@@ -49,13 +51,22 @@ function folderNameProblem(name: string): { problem: string } | null {
   };
 }
 
-const INCLUDED_LEVEL = { problem: "This level comes with c1x, so it can't be uploaded." };
+const INCLUDED_LEVEL = { problem: "This level comes with Crash 1 N-Hanced, so it can't be uploaded." };
 
 function uploadProblem(root: string, name: string): { problem: string } | null {
   if (includedLevels(root).includes(name)) {
     return INCLUDED_LEVEL;
   }
   return folderNameProblem(name);
+}
+
+// a level no player could download is never uploaded
+function sizeProblem(zip: Uint8Array, unzippedMax: number): { problem: string } | null {
+  if ((unzippedSize(zip) ?? 0) <= unzippedMax) {
+    return null;
+  }
+  const mb = unzippedMax / 1024 / 1024;
+  return { problem: `The level is more than ${mb} MB once unzipped, too big to share.` };
 }
 
 // once uploaded, a downloaded level is the player's own: its note goes, so it's
@@ -66,16 +77,22 @@ export async function uploadLevel(
   name: string,
   title: string,
   calls: UploadCalls = levelServer,
+  unzippedMax = LEVEL_UNZIPPED_MAX,
 ): Promise<Answer<Uploaded>> {
   const problem = uploadProblem(root, name);
   if (problem) {
     return problem;
   }
+  const zip = zipLevel(root, name);
+  const tooBig = sizeProblem(zip, unzippedMax);
+  if (tooBig) {
+    return tooBig;
+  }
   const found = await findOrAddLevel(account, name, title, calls);
   if (isProblem(found)) {
     return found;
   }
-  const level = await calls.addLevelVersion(account, found.level, title, zipLevel(root, name));
+  const level = await calls.addLevelVersion(account, found.level, title, zip);
   if (isProblem(level)) {
     return level;
   }

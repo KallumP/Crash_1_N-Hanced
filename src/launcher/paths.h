@@ -4,12 +4,18 @@
 #include <stddef.h>
 #include <time.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define PATH_MAX_LEN 1024
 
 #ifdef _WIN32
 #define LAUNCHER_FILE_NAME "c1x_launcher.exe"
+#define LAUNCHER_NEXT_FILE_NAME "Crash_1_N-Hanced.exe" /* a later version's launcher may be named this */
 #else
 #define LAUNCHER_FILE_NAME "c1x_launcher"
+#define LAUNCHER_NEXT_FILE_NAME "Crash_1_N-Hanced"
 #endif
 
 extern void RepoFolderFromLauncherFolder(const char *launcher_folder, char *repo, size_t size);
@@ -25,5 +31,9 @@ extern int IsFileThere(const char *path);
 /* removes the file or folder at path, with everything in it; one that isn't there is
    gone already. a link is removed itself, never what it points to */
 extern int RemoveFileTree(const char *path);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _LAUNCHER_PATHS_H_ */

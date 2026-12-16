@@ -1,13 +1,11 @@
 // c1x_tools check-update <version>: whether GitHub has a release of c1x newer
 // than version, the one the launcher was built as (see doc/releasing.md)
-import { errorMessage } from "../src/errorMessage";
+import { isProblem, type Answer } from "../scripts/answer";
 import type { Fetch } from "../scripts/fetch";
+import { askGitHubAboutRelease } from "./githubRelease";
 
 // GitHub's latest release by its tag, such as v1.4, or why it can't be told
-export type LatestRelease = { tag: string } | { problem: string };
-
-const LATEST_RELEASE_API_URL = "https://api.github.com/repos/KallumP/c1x/releases/latest";
-const TIMEOUT_MS = 10000;
+export type LatestRelease = Answer<{ tag: string }>;
 
 // what's said before a newer release's version, which the launcher looks for.
 // newer_release.c has the same text, and a test checks the two are the same
@@ -16,7 +14,10 @@ export const NEWER_RELEASE_PREFIX = "newer release: ";
 // a version's two numbers, from 1.4 or a tag such as v1.4; none if it isn't one
 export function versionNumbers(version: string): [number, number] | undefined {
   const match = /^v?(\d+)\.(\d+)$/.exec(version);
-  return match ? [Number(match[1]), Number(match[2])] : undefined;
+  if (!match) {
+    return undefined;
+  }
+  return [Number(match[1]), Number(match[2])];
 }
 
 export function isNewer(release: string, than: string): boolean {
@@ -36,25 +37,23 @@ export function isNewer(release: string, than: string): boolean {
 // the tag in GitHub's answer about a release, if it has one
 function tagIn(answer: unknown): string | undefined {
   const tag = (answer as { tag_name?: unknown } | null)?.tag_name;
-  return typeof tag === "string" ? tag : undefined;
+  if (typeof tag !== "string") {
+    return undefined;
+  }
+  return tag;
 }
 
 // c1x's latest release on GitHub (not a draft or a pre-release)
 export async function latestRelease(fetchUrl: Fetch = fetch): Promise<LatestRelease> {
-  try {
-    const response = await fetchUrl(LATEST_RELEASE_API_URL, {
-      // GitHub's API refuses a request that doesn't say what's asking
-      headers: { Accept: "application/vnd.github+json", "User-Agent": "c1x-launcher" },
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
-    if (!response.ok) {
-      return { problem: `GitHub answered ${response.status}` };
-    }
-    const tag = tagIn(await response.json());
-    return tag === undefined ? { problem: "GitHub's answer has no tag" } : { tag };
-  } catch (error) {
-    return { problem: `GitHub couldn't be reached (${errorMessage(error)})` };
+  const latest = await askGitHubAboutRelease("latest", fetchUrl);
+  if (isProblem(latest)) {
+    return latest;
   }
+  const tag = tagIn(latest.body);
+  if (tag === undefined) {
+    return { problem: "GitHub's answer has no tag" };
+  }
+  return { tag };
 }
 
 // says whether there's a release newer than version: the line the launcher
@@ -70,7 +69,7 @@ export async function checkUpdate(
     return 1;
   }
   const latest = await askLatest();
-  if ("problem" in latest) {
+  if (isProblem(latest)) {
     say(`couldn't tell the latest release: ${latest.problem}`);
     return 1;
   }

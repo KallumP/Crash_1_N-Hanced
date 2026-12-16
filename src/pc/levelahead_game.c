@@ -36,7 +36,7 @@ static int TexturesInMemory(nsd_pte *world) {
   wgeo_header *header;
   uint32_t i;
 
-  header = (wgeo_header*)world->entry->items[0];
+  header = (wgeo_header*)world->entry_ptr->items[0];
   for (i=0;i<header->tpag_count;i++) {
     if (!EntryInMemory(&header->tpags[i])) { return 0; }
   }
@@ -64,7 +64,7 @@ static entry *EntryNamedInMemory(eid_t name) {
   ref.eid = name;
   pte = EntryInMemory(&ref);
   if (!pte) { return 0; }
-  return pte->entry;
+  return pte->entry_ptr;
 }
 
 /* the names of a zone's neighbours that are in memory; returns how many */

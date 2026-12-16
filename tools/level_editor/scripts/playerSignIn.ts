@@ -42,6 +42,11 @@ function savedSignIn(repo: string): SignIn | null {
   }
 }
 
+// read without refreshing the sign-in: one whose token has run out still says who
+export function savedUserId(repo: string): string | null {
+  return savedSignIn(repo)?.userId ?? null;
+}
+
 export const nowInSeconds = () => Date.now() / 1000;
 
 const isStillFresh = (signIn: SignIn, now: number) => signIn.expires - REFRESH_EARLY_SECONDS > now;

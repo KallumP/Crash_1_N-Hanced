@@ -4,9 +4,9 @@
 #include <stddef.h>
 
 #ifdef _WIN32
-#define GAME_FILE_NAME "c1x.exe"
+#define GAME_FILE_NAME "Crash_1_N-Hanced_game.exe"
 #else
-#define GAME_FILE_NAME "c1x"
+#define GAME_FILE_NAME "Crash_1_N-Hanced_game"
 #endif
 
 extern void GamePath(const char *repo, char *path, size_t size);

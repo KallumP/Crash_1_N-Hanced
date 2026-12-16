@@ -7,6 +7,10 @@
 #include "pad.h"
 #include "outfit.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /*
  * local multiplayer (pc): with the two_players setting on, a second crash
  * plays beside the first, from the same crash program, on pad 2
@@ -55,6 +59,9 @@ typedef struct {
  * restarts. in co-op the other plays on, so the level stays in view
  */
 #define COOP_DYING_STATE_FLAG 0x20 /* state_flags of a player's dying states */
+/* crash's state riding an end pad (a level's or a bonus round's) out of the level: it has
+   the dying flag, but waits for the level to go from view, so both players leave */
+#define COOP_END_PAD_STATE    32
 
 typedef struct {
   uint32_t before_death; /* the display flags while no one was dying */
@@ -95,6 +102,8 @@ extern vec CoopCameraAim(coop_camera *camera, vec *camera_trans);
 extern int32_t CoopFramedX(vec *aim, vec *camera_trans);
 extern int CoopPlayerTwoJoins(int two_players, int on_title, int in_demo);
 extern int CoopLevelShowsOutfits(int lid);
+extern int CoopScreenShowsOutfits(int lid, int title_shows_players);
+extern int CoopDrawnAsPlayer(gool_object *obj, gool_object *title_follower);
 extern int CoopPlayerTwoCarries(int two_players, int lid, int in_demo);
 extern pad CoopRidePad(pad rider, pad carrier);
 extern vec CoopSpawnBeside(vec one, int (*has_floor)(vec *trans));
@@ -103,6 +112,7 @@ extern vec CoopSpawnTwo(const coop_spawn_spot *spots, int count, int lid, vec on
 extern int CoopFloorBelow(vec *trans);
 extern vec CoopSpawnTwoBeside(vec one);
 extern const crash_outfit *CoopOutfitOf(int player_idx);
+extern int CoopShownPlayer(gool_object *obj);
 extern const crash_outfit *CoopPlayerOutfit(gool_object *obj);
 extern int CoopIsCarried(gool_object *obj);
 extern pad CoopPlayerPad(gool_object *obj);
@@ -112,11 +122,15 @@ extern void CoopForgetSpinner(coop_spinners *spinners, int slot);
 extern void CoopKeepSpinner(coop_spinners *spinners, int slot, gool_object *sender,
   uint32_t event, uint32_t category, int taken);
 extern int CoopPlayerTakesHit(gool_object *player);
-extern gool_object *CoopFlungTarget(const coop_spinners *spinners, int slot, gool_object *flung,
+extern gool_object *CoopFlungTarget(int friendly_fire, const coop_spinners *spinners, int slot, gool_object *flung,
   int32_t found_dist);
 extern uint32_t CoopFlungEventFor(const coop_spinners *spinners, int sender_slot,
   gool_object *recipient, uint32_t event);
 extern int CoopOneDiesWhileAnotherPlays(void);
 extern uint32_t CoopViewFlags(coop_view *view, uint32_t flags, int one_dies_while_another_plays);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _PC_COOP_H_ */

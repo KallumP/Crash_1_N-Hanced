@@ -31,7 +31,7 @@ static svtx_frame *Ring(const svtx_frame *shadow, int32_t scale) {
   model->item_count = 2;
   model->items[0] = (uint8_t*)ring_header_words;
   model->items[1] = (uint8_t*)ring_polys;
-  ring_pte.entry = model;
+  ring_pte.entry_ptr = model;
   ring_pte.eid = model->eid;
   ring->tgeo = (eid_t)&ring_pte;
   return ring;

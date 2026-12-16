@@ -127,7 +127,7 @@ These are here for now but will likely moved into code as function comments in t
 - `ZonePathProgressToLoc` - converts a progress to a path point location given a zone path
 - `ZoneGetNeighborPath` - get the neighbor path at the given index in the given zone path
 
-## main.c
+## main.cpp
 - `main` - main function
 - `CoreObjectsCreate` - create main game objects (HUDs) and preload common code entries (box code, crash code, etc.)
 - `CoreLoop` - main game loop

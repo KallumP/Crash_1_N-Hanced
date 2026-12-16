@@ -4,6 +4,10 @@
 #include "common.h"
 #include "geom.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* moves faster than this are teleports (e.g. respawning), not movement */
 #define SPEED_TELEPORT 5000
 
@@ -17,5 +21,9 @@ extern uint32_t SpeedMeasure(vec *prev, vec *cur, int32_t ticks);
 extern int32_t SpeedAxis(int32_t prev, int32_t cur, int32_t ticks);
 extern uint32_t SpeedTrack(speed_tracker *t, void *obj, vec *trans,
   int32_t ticks);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _PC_SPEED_H_ */

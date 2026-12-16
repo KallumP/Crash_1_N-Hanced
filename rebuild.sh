@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Rebuild c1x on Linux: the game (build/c1x), the launcher (c1x_launcher) and
-# the tools (build/c1x_tools and the level editor's page; see doc/building.md).
+# Rebuild Crash 1 N-Hanced on Linux: the game (build/Crash_1_N-Hanced_game),
+# the launcher (c1x_launcher) and the tools (build/c1x_tools and the level
+# editor's page; see doc/building.md).
 #
 #   ./rebuild.sh          build everything
 #   ./rebuild.sh clean    remove all build output first, then build everything
@@ -94,7 +95,7 @@ if [ "$result" -eq 0 ]; then
   if [ "$target" = "test" ]; then
     echo "Tests passed."
   else
-    echo "Build succeeded: c1x_launcher, build/c1x and $TOOLS_OUT"
+    echo "Build succeeded: c1x_launcher, build/Crash_1_N-Hanced_game and $TOOLS_OUT"
   fi
 else
   echo "Failed with exit code $result."

@@ -15,14 +15,14 @@ SRC =	src/ns.c \
 	src/gool.c \
 	src/pbak.c \
 	src/title.c \
-	src/main.c \
-	src/pc/init.c \
+	src/main.cpp \
+	src/pc/init.cpp \
 	src/pc/math.c \
 	src/pc/pad.c \
 	src/pc/controls.c \
 	src/pc/gamepad.c \
 	src/pc/config.c \
-	src/pc/settings.c \
+	src/pc/settings.cpp \
 	src/pc/speed.c \
 	src/pc/loading.c \
 	src/pc/time.c \
@@ -33,6 +33,8 @@ SRC =	src/ns.c \
 	src/pc/spin.c \
 	src/pc/jumpgrace.c \
 	src/pc/islandcam.c \
+	src/pc/mapfollow.c \
+	src/pc/titlepair.c \
 	src/pc/coop.c \
 	src/pc/ride.c \
 	src/pc/borrow.c \
@@ -42,6 +44,9 @@ SRC =	src/ns.c \
 	src/pc/standin_retarget.c \
 	src/pc/standin_walk.c \
 	src/pc/coop_game.c \
+	src/pc/mapfollow_game.c \
+	src/pc/titlepair_game.c \
+	src/pc/titlestate_game.c \
 	src/pc/ride_game.c \
 	src/pc/borrow_game.c \
 	src/pc/standin_game.c \
@@ -49,8 +54,8 @@ SRC =	src/ns.c \
 	src/pc/slst_wide_game.c \
 	src/pc/shadow_outline.c \
 	src/pc/shadow_outline_game.c \
-	src/pc/firstperson.c \
-	src/pc/firstperson_game.c \
+	src/pc/firstperson.cpp \
+	src/pc/firstperson_game.cpp \
 	src/pc/levelahead_game.c \
 	src/pc/levelend.c \
 	src/pc/audiosong.c \
@@ -65,6 +70,9 @@ SRC =	src/ns.c \
 	src/pc/slash.c \
 	src/pc/screen_fit.c \
 	src/pc/fullscreen.c \
+	src/pc/replay_speed.cpp \
+	src/pc/easymode.cpp \
+	src/pc/easymode_game.cpp \
 	src/pc/boxhud_game.c \
 	src/pc/enhancedtitle_game.c \
 	src/pc/custommenu_game.c \
@@ -77,18 +85,18 @@ SRC =	src/ns.c \
 	src/pc/gfx/soft.c \
 	src/pc/gfx/gl.c \
 	src/pc/sound/util.c \
-	src/pc/sound/midi.c \
+	src/pc/sound/midi.cpp \
 	src/pc/sound/stream.c \
-	src/pc/sound/audio.c \
+	src/pc/sound/audio.cpp \
 	src/pc/sound/mix.c \
-	src/ext/gui.c
+	src/ext/gui.cpp
 
 # test sources (run with utest.h), plus the game sources they test
-TEST_SRC = $(wildcard tests/*.c) \
+TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/gfx/sheet.c \
 	src/pc/slst_wide.c \
 	src/pc/shadow_outline.c \
-	src/pc/firstperson.c \
+	src/pc/firstperson.cpp \
 	src/pc/preview.c \
 	src/pc/gfx/uvmap.c \
 	src/pc/gfx/texcopy.c \
@@ -101,7 +109,7 @@ TEST_SRC = $(wildcard tests/*.c) \
 	src/pc/controls.c \
 	src/pc/gamepad.c \
 	src/pc/config.c \
-	src/pc/settings.c \
+	src/pc/settings.cpp \
 	src/pc/speed.c \
 	src/pc/loading.c \
 	src/pc/time.c \
@@ -112,6 +120,8 @@ TEST_SRC = $(wildcard tests/*.c) \
 	src/pc/spin.c \
 	src/pc/jumpgrace.c \
 	src/pc/islandcam.c \
+	src/pc/mapfollow.c \
+	src/pc/titlepair.c \
 	src/pc/coop.c \
 	src/pc/ride.c \
 	src/pc/borrow.c \
@@ -132,19 +142,22 @@ TEST_SRC = $(wildcard tests/*.c) \
 	src/pc/slash.c \
 	src/pc/screen_fit.c \
 	src/pc/fullscreen.c \
-	src/pc/sound/audio.c \
+	src/pc/replay_speed.cpp \
+	src/pc/easymode.cpp \
+	src/pc/sound/audio.cpp \
+	src/pc/sound/midi.cpp \
 	src/pc/sound/mix.c \
 	src/pc/sound/stream.c \
 	src/pc/sound/util.c \
 	src/launcher/process.c \
 	src/launcher/paths.c \
 	src/launcher/game.c \
-	src/launcher/settings_file.c \
+	src/launcher/settings_file.cpp \
 	src/launcher/outfit_edit.c \
 	src/launcher/model_list.c \
 	src/launcher/text_file.c \
 	src/launcher/controls_file.c \
-	src/launcher/levels.c \
+	src/launcher/levels.cpp \
 	src/launcher/level_title.c \
 	src/launcher/streams.c \
 	src/launcher/extract.c \
@@ -155,15 +168,18 @@ TEST_SRC = $(wildcard tests/*.c) \
 	src/launcher/tools.c \
 	src/launcher/level_build.c \
 	src/launcher/newer_release.c \
-	src/launcher/release_download.c \
-	src/launcher/online_levels.c \
+	src/launcher/release_download.cpp \
+	src/launcher/online_levels.cpp \
+	src/launcher/days.cpp \
+	src/launcher/announcements.cpp \
+	src/launcher/dismissed_announcements.cpp \
 	src/launcher/level_updates.c \
-	src/launcher/tool_output.c \
+	src/launcher/tool_output.cpp \
 	src/launcher/version.c \
 	src/launcher/help.c
 
 # the launcher (see doc/launcher.md), plus the game sources it uses
-LAUNCHER_SRC = src/launcher/main.c \
+LAUNCHER_SRC = src/launcher/main.cpp \
 	src/launcher/version.c \
 	src/launcher/process.c \
 	src/launcher/paths.c \
@@ -171,15 +187,15 @@ LAUNCHER_SRC = src/launcher/main.c \
 	src/launcher/game_section.c \
 	src/launcher/help.c \
 	src/launcher/help_section.c \
-	src/launcher/settings_file.c \
+	src/launcher/settings_file.cpp \
 	src/launcher/outfit_edit.c \
 	src/launcher/model_list.c \
 	src/launcher/model_preview.c \
 	src/launcher/text_file.c \
 	src/launcher/controls_file.c \
 	src/launcher/controls_section.c \
-	src/launcher/settings_section.c \
-	src/launcher/levels.c \
+	src/launcher/settings_section.cpp \
+	src/launcher/levels.cpp \
 	src/launcher/level_title.c \
 	src/launcher/streams.c \
 	src/launcher/extract.c \
@@ -188,22 +204,26 @@ LAUNCHER_SRC = src/launcher/main.c \
 	src/launcher/extract_section.c \
 	src/launcher/file_dialog.c \
 	src/launcher/command.c \
-	src/launcher/ui.c \
+	src/launcher/ui.cpp \
 	src/launcher/level_editor.c \
 	src/launcher/tools.c \
 	src/launcher/level_build.c \
-	src/launcher/levels_section.c \
-	src/launcher/online_levels_section.c \
-	src/launcher/level_download_section.c \
+	src/launcher/levels_section.cpp \
+	src/launcher/online_levels_section.cpp \
+	src/launcher/level_download_section.cpp \
 	src/launcher/level_delete_section.c \
 	src/launcher/editor_section.c \
 	src/launcher/newer_release.c \
-	src/launcher/release_download.c \
-	src/launcher/online_levels.c \
+	src/launcher/release_download.cpp \
+	src/launcher/online_levels.cpp \
+	src/launcher/days.cpp \
+	src/launcher/announcements.cpp \
+	src/launcher/dismissed_announcements.cpp \
+	src/launcher/announcements_section.cpp \
 	src/launcher/level_updates.c \
-	src/launcher/tool_output.c \
+	src/launcher/tool_output.cpp \
 	src/launcher/version_corner.c \
-	src/pc/settings.c \
+	src/pc/settings.cpp \
 	src/pc/outfit.c \
 	src/pc/standin.c \
 	src/pc/standin_model.c \
@@ -217,8 +237,8 @@ LAUNCHER_SRC = src/launcher/main.c \
 	src/pc/gfx/uvmap.c \
 	src/pc/gfx/texcopy.c
 
-OBJ = $(SRC:.c=.o)
-OUT = build/c1x
+OBJ = $(call objects,$(SRC))
+OUT = build/Crash_1_N-Hanced_game
 TEST_OUT = build/tests
 # the launcher, in the top folder: the first thing a player opens
 LAUNCHER_OUT = c1x_launcher
@@ -237,7 +257,10 @@ TEST_CFLAGS = -g -fplan9-extensions -m32 -std=gnu17
 TEST_LDLIBS = -lSDL2 -lsndfile -lm -lstdc++
 ifeq ($(OS),Windows_NT)
 LDLIBS = -lmingw32 -lSDL2main -lSDL2 -lopengl32 -lfluidsynth-3 -lsndfile -lm -lstdc++
-OUT = build/c1x.exe
+# fluidsynth's calls aren't marked as a dll's, so the tests can link their fake ones (tests/fake_fluidsynth.cpp).
+# the game is built with this too, and still gets them from the dll
+DEFS += -DFLUIDSYNTH_NOT_A_DLL
+OUT = build/Crash_1_N-Hanced_game.exe
 TEST_OUT = build/tests.exe
 LAUNCHER_OUT = c1x_launcher.exe
 TOOLS_OUT = build/c1x_tools.exe
@@ -255,6 +278,7 @@ CFLAGS += $(LDLIBS) $(DEFS)
 
 # compiler/make
 CC = gcc
+CXX = g++
 MAKE = make
 
 # [c]imgui
@@ -268,8 +292,19 @@ CIMGUI_OBJ = $(CIMGUI_PATH)/imgui/backends/imgui_impl_opengl2.o \
 	$(CIMGUI_PATH)/cimgui.o
 INCLUDE += -I$(CIMGUI_PATH) -I$(CIMGUI_PATH)/imgui
 OBJ = $(CIMGUI_OBJ)
-OBJ += $(SRC:.c=.o)
-LAUNCHER_OBJ = $(CIMGUI_OBJ) $(LAUNCHER_SRC:.c=.o)
+OBJ += $(call objects,$(SRC))
+# a source's object, and the list of headers it includes, whether it's C or C++
+objects = $(addsuffix .o,$(basename $(1)))
+dependencies = $(addsuffix .d,$(basename $(1)))
+LAUNCHER_OBJ = $(CIMGUI_OBJ) $(call objects,$(LAUNCHER_SRC))
+
+# C++ sources build with g++, and -iquote rather than -I for src/, so its math.h
+# doesn't stand in for the system's <math.h>, which C++ headers include
+CXX_INCLUDE = -iquote ./src/ -I$(CIMGUI_PATH) -I$(CIMGUI_PATH)/imgui
+CXXFLAGS = -g $(OPT) -m32 -std=gnu++17 $(DEFS)
+# the tests build their C sources in one go; their C++ sources are linked in as objects
+TEST_OBJ = $(call objects,$(filter %.cpp,$(TEST_SRC)))
+TEST_C_SRC = $(filter-out %.cpp,$(TEST_SRC))
 
 # the tools' sources: the level build, the editor's server, the editor's code
 # they share, the scripts, and the launcher's commands (downloads and sign-in)
@@ -292,7 +327,8 @@ all: $(SRC) $(OUT) $(LAUNCHER_OUT) tools
 
 clean:
 	rm -r $(OBJ) $(OUT)
-	rm -f $(TEST_OUT) $(LAUNCHER_OUT) $(LAUNCHER_SRC:.c=.o) $(SRC:.c=.d) $(LAUNCHER_SRC:.c=.d)
+	rm -f $(TEST_OUT) $(LAUNCHER_OUT) $(call objects,$(LAUNCHER_SRC)) \
+		$(call dependencies,$(SRC) $(LAUNCHER_SRC))
 ifeq ($(OS),Windows_NT)
 	rm -rf $(dir $(OUT))
 endif
@@ -316,7 +352,14 @@ $(CIMGUI_OBJ):
 .c.o:
 	$(CC) $(INCLUDE) -MMD -MP -c $< -o $@ $(CFLAGS)
 
--include $(wildcard $(SRC:.c=.d) $(LAUNCHER_SRC:.c=.d))
+%.o: %.cpp
+	$(CXX) $(CXX_INCLUDE) -MMD -MP -c $< -o $@ $(CXXFLAGS)
+
+# an object built before its source moved to C++ has a .d naming the old .c;
+# with nothing to make that from, make would stop instead of building the .cpp
+$(addsuffix .c,$(basename $(filter %.cpp,$(SRC) $(LAUNCHER_SRC) $(TEST_SRC)))):
+
+-include $(wildcard $(call dependencies,$(SRC) $(LAUNCHER_SRC) $(TEST_OBJ)))
 
 # the launcher's version, for a release (see doc/releasing.md). C1X_VERSION comes
 # from the environment, which make reads as its own variables: release.bat sets
@@ -340,7 +383,7 @@ $(OUT): $(OBJ) $(GAME_ICON_OBJ)
 ifeq ($(OS),Windows_NT)
 	$(MAKE) dlls
 
-# copy the toolchain dlls c1x.exe depends on into build/, so it runs outside msys2
+# copy the toolchain dlls the game depends on into build/, so it runs outside msys2
 DLLDIR = $(dir $(shell which gcc))
 dlls: $(OUT)
 	@todo="$(OUT)"; seen=""; \
@@ -384,6 +427,6 @@ test: $(TEST_OUT)
 # the tests build from the sources in one go, so they're rebuilt when any header changes too
 TEST_HEADERS = $(wildcard src/*.h src/*/*.h src/*/*/*.h tests/*.h)
 
-$(TEST_OUT): $(TEST_SRC) $(TEST_HEADERS)
+$(TEST_OUT): $(TEST_C_SRC) $(TEST_OBJ) $(TEST_HEADERS)
 	@mkdir -p $(dir $(TEST_OUT))
-	$(CC) $(INCLUDE) $(TEST_SRC) -o $(TEST_OUT) $(TEST_CFLAGS) $(TEST_LDLIBS)
+	$(CC) $(INCLUDE) $(TEST_C_SRC) $(TEST_OBJ) -o $(TEST_OUT) $(TEST_CFLAGS) $(TEST_LDLIBS)

@@ -5,10 +5,14 @@
 #include "common.h"
 #include "outfit.h"
 #include "standin_model.h"
+#include "boot_level.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 #define SETTINGS_LOADING_SCREEN_MAX_MS 60000
 #define SETTINGS_REPLAY_SPEED_MAX      16
-#define SETTINGS_BOOT_LEVEL_MAX        31
 #define SETTINGS_FRAME_RATE_MIN        30 /* the game's own frame rate: nothing drawn between game frames */
 #define SETTINGS_FRAME_RATE_MAX        240
 #define SETTINGS_LOOK_SENSITIVITY_MIN  1
@@ -41,6 +45,8 @@ typedef struct {
   int memory_card;                /* the game's save and load screens save to files in memory_card/ */
   int mute;                       /* the game plays no sound */
   int two_players;                /* a second crash plays beside the first, on pad 2 */
+  int friendly_fire;              /* in co-op, an enemy one player spins can hurt the other */
+  int easy_mode;                  /* a death doesn't cost the box gem */
   crash_outfit outfits[SETTINGS_PLAYER_COUNT]; /* the colours each player's crash is drawn in */
   player_model models[SETTINGS_PLAYER_COUNT];  /* what each player is drawn as: crash, or another model */
   char boot_level[SETTINGS_BOOT_LEVEL_MAX+1]; /* custom level to boot into, or "" */
@@ -64,5 +70,9 @@ extern void SettingsReset(pc_settings *s);
 extern int SettingsParseLine(const char *line, pc_settings *s);
 extern int SettingsLoad(const char *path);
 extern int SettingsLoadRecorded(const char *path);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _PC_SETTINGS_H_ */

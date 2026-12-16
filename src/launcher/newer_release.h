@@ -8,6 +8,10 @@
 #include <stddef.h>
 #include <time.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define RELEASE_VERSION_MAX 16 /* a version's text with its end, such as "1.4" */
 #define VERSION_LABEL_MAX 32
 
@@ -39,5 +43,9 @@ extern int FindNewerRelease(const char *output, char *version, size_t size);
 /* what the launcher shows as its version: "v1.3", or for "" a dev build and
    when it was built ("dev build, built 24 Nov 11:52"), or "dev build" if built is 0 */
 extern void VersionLabel(const char *version, time_t built, char *label, size_t size);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _LAUNCHER_NEWER_RELEASE_H_ */

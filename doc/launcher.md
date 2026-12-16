@@ -2,13 +2,13 @@
 
 The launcher is a small window for starting the game, changing its settings and controls, and opening the level editor. Open `c1x_launcher.exe` to start it.
 
-**Play** is at the top, with a tab each for Settings, Controls, Levels, the Level editor and Help below it.
+**Play** is at the top, with a tab each for Settings, Controls, Levels, the Level editor, News and Help below it.
 
 ## Version
 
 The launcher's version is in the top right corner of its window, for example `v1.3`.
 
-When it opens, it asks the update server once whether c1x has a newer release. If it does, a button naming that release appears beside the version, for example **Version 1.4 is out**. Click it to install that release next to your c1x folder, as `c1x-1.4` beside `c1x-1.3`, then **Open v1.4** to switch to it.
+When it opens, it asks the update server once whether Crash 1 N-Hanced has a newer release. If it does, a button naming that release appears beside the version, for example **Version 1.4 is out**. Click it to install that release next to your Crash 1 N-Hanced folder, as `c1x-1.4` beside `c1x-1.3`, then **Open v1.4** to switch to it.
 
 - Your settings, controls, game files, memory card and custom levels are copied in. Custom levels build again when you choose or play them.
 - Your old folder isn't changed: delete it once you're happy with the new one.
@@ -23,14 +23,19 @@ Everything else is quick to set up again in the launcher.
 
 If you're offline, or the update server doesn't answer, it can't check, so the update button won't show. It checks again the next time the launcher opens.
 
-Besides this check, the launcher only goes online:
+## Going online
 
+The launcher only goes online:
+
+- when it opens:
+  - to check for a newer release (see [Version](#version))
+  - to look for news (see [News](#news))
 - for online levels:
   - when you open the Levels tab, to check your downloaded levels for newer versions
-  - when you open its **Online levels** tab, to list them
+  - when you open its **Browse online levels** tab, to list them
   - when you click **Check again**
   - when you search for or download one
-- when you install a release
+- when you install a new version through the launcher
 
 ## Game
 
@@ -40,7 +45,7 @@ If any of the game's files are missing, the launcher lists them instead of showi
 
 ## Settings
 
-The launcher has a field for each setting in `settings.cfg` (see [Settings](settings.md)): a button for each on/off setting, named for it and lit while it's on (click it to turn it on or off), side by side under each group's title, and a row for each number, such as **Frame rate** and **Replay speed**, greyed out when its on/off setting means it doesn't apply. Hover over a field to see what it does.
+The Settings tab has a field for each setting (see [Settings](settings.md) for what each does): a button for each on/off setting, lit while it's on (click it to turn it on or off), side by side under each group's title, and a row for each number, such as **Frame rate** and **Replay speed**, greyed out when its on/off setting means it doesn't apply. Hover over a field to see what it does.
 
 Under **Co-op**, **Player 1 customization** and **Player 2 customization** show each player's colours, or the name of the model they look like instead. Click **Edit**, or one of Crash's colour squares, to choose in a popup:
 
@@ -70,9 +75,9 @@ The Controls tab shows each PlayStation button's keys, on its **Player 1 keyboar
 
 ## Levels
 
-The Levels tab has two tabs of its own: **Your levels** and **Online levels**.
+The Levels tab has two tabs of its own: **View local levels** and **Browse online levels**.
 
-**Your levels** lists the custom levels (see [Custom levels](custom_levels.md)) under **Comes with Crash 1 N-Hanced** (the levels that do), **Downloaded** and **Your own**. The **Level on title screen** setting lists them the same way.
+**View local levels** lists the custom levels (see [Custom levels](custom_levels.md)) under **Comes with Crash 1 N-Hanced** (the levels that do), **Downloaded** and **Your own**. The **Level on title screen** setting lists them the same way.
 
 Each is listed by its title, its loading screen's, set under **Level** in the level editor. When two levels have the same title, each shows its folder's name after it. The level that **CUSTOM LEVEL** on the title screen starts has an **On title screen** badge beside its title.
 
@@ -87,11 +92,11 @@ Beside each level is whether it's built: `built` in green, `out of date` in ambe
 - **Check again**, at the top, looks for level sources added, and ones saved, since the launcher opened, and for newer versions of downloaded levels.
 - **Open levels folder**, beside it, opens the folder the levels are in, to drop a level into.
 
-**Online levels** lists the 10 most downloaded levels players have shared (see [Sharing levels](custom_levels.md#sharing-levels)) when you open it. Type part of a name in the box and click **Find levels** to list the levels with that in their name. Downloading needs no sign-in. Beside each level is:
+**Browse online levels** lists the 10 most downloaded levels players have shared (see [Sharing levels](custom_levels.md#sharing-levels)) when you open it. Type part of a name in the box and click **Find levels** to list the levels with that in their name. Each level shows who made it, how many times it's been downloaded and the day it was last updated. Downloading needs no sign-in. Beside each level is:
 
 - **Download**, which adds the level and builds it
 - **Downloading...** while it does
-- **Downloaded**, greyed out, for a level you have already
+- **Downloaded**, greyed out, for a level you have already, including, while you're signed in, one you shared that's still in your own levels
 - **Update**, for a level you have when a newer version is online
 
 ## Level editor
@@ -102,6 +107,14 @@ The level editor (see [Custom levels](custom_levels.md)) needs nothing installed
 - While it runs, the launcher shows its address, with **Open in browser** to open it again and **Stop** to stop it.
 - Closing the launcher stops it too.
 
+## News
+
+When it opens, the launcher looks for news about Crash 1 N-Hanced, such as a new release or the online levels being down for a while. The newest news shows in the News tab, each with the day it was posted. While there's news you haven't dismissed, the tab is amber.
+
+Click **Dismiss** on one to move it out of the way. Dismissed news stays dismissed when you install a newer release through the launcher. To read it again, click **Show dismissed** under the new news; **Restore** puts one back with the rest of the news.
+
+While it's looking, the tab says so. If there's no news, or you're offline, it says there's no news right now; if you've dismissed all of it, it says there's no new news.
+
 ## Help
 
-The Help tab has a button for each page of c1x's guide (getting started, controls, settings, custom levels and what's new), which opens it in your browser.
+The Help tab has a button for each page of Crash 1 N-Hanced's guide (getting started, controls, settings, custom levels and what's new), which opens it in your browser.

@@ -108,25 +108,25 @@ typedef union {
   gool_frag_anim r;
 } gool_anim;
 
-typedef union { /* used by zdat.h */
-  struct {
-    union {
-      struct {
-        matn16 light_mat;
-        rgb16 color;
-      };
-      uint16_t l[12];       /* direct access to component values */
-    };
-    union {
-      struct {
-        matn16 color_mat;
-        rgb16 intensity;
-      };
-      rgb16 vert_colors[4]; /* used for gouraud shaded font chars */
-      uint16_t c[12];       /* direct access to component values */
-    };
-  };
+#define gool_colors_FIELDS \
+  struct { \
+    union { \
+      struct { \
+        matn16 light_mat; \
+        rgb16 color; \
+      }; \
+      uint16_t l[12];       /* direct access to component values */ \
+    }; \
+    union { \
+      struct { \
+        matn16 color_mat; \
+        rgb16 intensity; \
+      }; \
+      rgb16 vert_colors[4]; /* used for gouraud shaded font chars */ \
+      uint16_t c[12];       /* direct access to component values */ \
+    }; \
+  }; \
   uint16_t a[24];
-} gool_colors;
+typedef union { gool_colors_FIELDS } gool_colors;
 
 #endif /* _F_GOOL_H_ */

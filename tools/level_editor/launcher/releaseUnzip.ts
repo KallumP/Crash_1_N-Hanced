@@ -1,17 +1,29 @@
 // a release of c1x, unzipped beside the folder the player has now: its zip holds
-// one folder, c1x-<version>, as the release script makes it
+// one folder, whatever its name
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { Answer } from "../scripts/answer";
-import { releaseName } from "../scripts/releaseName";
-import { isPlainName, tryUnzip, zippedFiles } from "./zipEntries";
+import { isPlainName, tryUnzip, zippedFiles, type ZippedFile } from "./zipEntries";
 
 const isSafelyInside = (top: string, parts: string[]) =>
   parts.length > 1 && parts[0] === top && parts.every(isPlainName);
-const areAllSafelyInside = (top: string, files: [string[], Uint8Array][]) =>
+const areAllSafelyInside = (top: string, files: ZippedFile[]) =>
   files.every(([parts]) => isSafelyInside(top, parts));
+const topFolderOf = ([parts]: ZippedFile) => parts[0];
 
-function writeFiles(parent: string, files: [string[], Uint8Array][]): void {
+// undefined when a file is outside it, or has a name that could leave it
+function sharedTopFolder(files: ZippedFile[]): string | undefined {
+  if (files.length === 0) {
+    return undefined;
+  }
+  const top = topFolderOf(files[0]);
+  if (!areAllSafelyInside(top, files)) {
+    return undefined;
+  }
+  return top;
+}
+
+function writeFiles(parent: string, files: ZippedFile[]): void {
   for (const [parts, data] of files) {
     const path = join(parent, ...parts);
     mkdirSync(dirname(path), { recursive: true });
@@ -19,8 +31,8 @@ function writeFiles(parent: string, files: [string[], Uint8Array][]): void {
   }
 }
 
-// unzips version's zip into parent as its own folder, leaving one already there
-// alone; the new folder's path
+// unzips version's zip into parent as the folder it holds, leaving one already
+// there alone; the new folder's path
 export function unzipRelease(
   parent: string,
   zip: Uint8Array,
@@ -30,9 +42,9 @@ export function unzipRelease(
   if (!unzipped) {
     return { problem: "The download isn't a zip." };
   }
-  const top = releaseName(version);
   const files = zippedFiles(unzipped);
-  if (files.length === 0 || !areAllSafelyInside(top, files)) {
+  const top = sharedTopFolder(files);
+  if (top === undefined) {
     return { problem: `The download isn't c1x ${version}.` };
   }
   const folder = join(parent, top);

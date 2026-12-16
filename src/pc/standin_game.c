@@ -46,6 +46,7 @@ typedef struct {
   other_model others[OTHER_MODELS_MAX];
   int other_count;
   int32_t lift;          /* a spinning model's, turning about its middle, in world units (StandInSpinLiftY) */
+  int32_t top;           /* its standing pose's highest point above the floor, in world units (StandInTopY) */
 } stand_in;
 
 static stand_in stand_ins[SETTINGS_PLAYER_COUNT];
@@ -74,7 +75,7 @@ static int HoldsPageOf(page_struct *slot, stand_in *s) {
   int i;
 
   for (i=0;i<s->page_count;i++) {
-    if (slot->page == (page*)s->pages[i]) { return 1; }
+    if (slot->page_ptr == (page*)s->pages[i]) { return 1; }
   }
   return 0;
 }
@@ -435,16 +436,21 @@ static void Centre(stand_in *s) {
     ShiftFramesAcross(s->anims[i], dx, dz);
 }
 
+static int32_t ModelScale(stand_in *s) {
+  tgeo_header *header;
+
+  header = (tgeo_header*)((uint8_t*)s->model + s->model->item_offsets[0]);
+  return header->scale_y * StandInModelSize(NSEIDToString(s->model->eid)) / 100;
+}
+
 /* a spinning model, every frame moved to turn about its standing pose's middle, lifted back above the floor when it's
    drawn: stood on the floor, it turned about crash's feet and swung round them */
 static void SpinAboutMiddle(stand_in *s) {
-  tgeo_header *header;
   svtx_frame *pose;
   int32_t scale, middle, lowest;
   int i, v;
 
-  header = (tgeo_header*)((uint8_t*)s->model + s->model->item_offsets[0]);
-  scale = header->scale_y * StandInModelSize(NSEIDToString(s->model->eid)) / 100;
+  scale = ModelScale(s);
   pose = StandingPose(s);
   middle = StandInMiddleY(pose);
   for (lowest=INT32_MAX, v=0;v<(int)pose->length;v++)
@@ -458,13 +464,11 @@ static void SpinAboutMiddle(stand_in *s) {
 /* every frame moved up or down the same, by its standing pose, so each keeps its own rise and fall: each frame's
    lowest point can be a swinging arm (koala kong's run) */
 static void SetOnFloor(stand_in *s) {
-  tgeo_header *header;
   svtx_frame *pose;
   int32_t scale, up;
   int i;
 
-  header = (tgeo_header*)((uint8_t*)s->model + s->model->item_offsets[0]);
-  scale = header->scale_y * StandInModelSize(NSEIDToString(s->model->eid)) / 100;
+  scale = ModelScale(s);
   pose = StandingPose(s);
   up = StandInFloorY(pose, scale) - pose->y + StandInFloatY(NSEIDToString(s->model->eid), scale);
   ShiftFrames(s->anim, up);
@@ -511,6 +515,8 @@ static void Read(stand_in *s, const player_model *model) {
       SpinAboutMiddle(s);
     else
       SetOnFloor(s);
+    s->top = StandInTopY(StandInHeightY(StandingPose(s), ModelScale(s)),
+      StandInFloatHeightY(NSEIDToString(s->model->eid)), s->lift);
   }
 }
 
@@ -589,7 +595,7 @@ static entry *Linked(stand_in *s, entry *model) {
 }
 
 static void FindBy(nsd_pte *pte, entry *linked) {
-  pte->entry = linked;
+  pte->entry_ptr = linked;
   pte->eid = linked->eid;
 }
 
@@ -634,6 +640,15 @@ void StandInForgetLevel(void) {
     stand_ins[i].link_tried = 0;
     stand_ins[i].sprite_ready = 0;
   }
+}
+
+/* the title's screens each load their own pages: slots borrowed on one would crowd out the next one's */
+void StandInForgetScreen(void) {
+  int i;
+
+  StandInForgetLevel();
+  for (i=0;i<SETTINGS_PLAYER_COUNT;i++)
+    GiveBackSlots(&stand_ins[i]);
 }
 
 /* its texture page, the level's own or borrowed into it */
@@ -709,7 +724,7 @@ static entry *ShownAnim(stand_in *s, entry *crash_anim, int crash_frame, svtx_fr
 static void DrawSprite(stand_in *s, entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
   int32_t up, facing;
 
-  up = StandInSpriteFloatY(NSEIDToString(s->code->eid));
+  up = StandInAtScale(StandInFloatHeightY(NSEIDToString(s->code->eid)), obj->scale.y);
   facing = obj->rot.x;
   obj->rot.x = StandInSpriteTurn(NSEIDToString(crash_anim->eid), crash_frame, crash_anim->item_count);
   obj->trans.y += up;
@@ -731,7 +746,7 @@ static void DrawShown(stand_in *s, entry *crash_anim, int crash_frame, void *ot,
   }
   anim = ShownAnim(s, crash_anim, crash_frame, &frame);
   at = DrawnFrame(&part);
-  up = StandInBobY(NSEIDToString(s->model->eid), at, part) + s->lift;
+  up = StandInAtScale(StandInBobY(NSEIDToString(s->model->eid), at, part) + s->lift, obj->scale.y);
   spin = StandInSpin(NSEIDToString(s->model->eid), at, part);
   obj->trans.y += up;
   obj->rot.x += spin.round;
@@ -747,6 +762,16 @@ static void DrawShown(stand_in *s, entry *crash_anim, int crash_frame, void *ot,
   obj->trans.y -= up;
 }
 
+/* how far player_idx's model is lifted to put its top at crash's head; 0 for crash, or a sprite */
+int32_t StandInLiftToHeadY(int player_idx) {
+  stand_in *s;
+
+  if (player_idx == COOP_NOT_A_PLAYER) { return 0; }
+  s = Ready(player_idx);
+  if (!s || s->sprite) { return 0; }
+  return StandInHeadHeightLiftY(s->top);
+}
+
 /* the player drawn as his model, where crash would be, doing what crash is if it can; 0 if he's crash, or it can't
    be drawn here */
 int StandInDraw(entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
@@ -754,8 +779,8 @@ int StandInDraw(entry *crash_anim, int crash_frame, void *ot, gool_object *obj) 
   int32_t scale_x;
   int player_idx;
 
-  player_idx = CoopPlayerIndex(obj);
-  if (player_idx == COOP_NOT_A_PLAYER || !CoopLevelShowsOutfits(ns.ldat->lid)) { return 0; }
+  player_idx = CoopShownPlayer(obj);
+  if (player_idx == COOP_NOT_A_PLAYER) { return 0; }
   if (!StandInLevelShowsModels(ns.ldat->lid)) { return 0; }
   s = Ready(player_idx);
   if (!s) { return 0; }

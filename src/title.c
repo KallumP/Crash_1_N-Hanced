@@ -39,6 +39,7 @@ extern lid_t cur_lid;
 #include "pc/settings.h"
 #include "pc/enhancedtitle.h"
 #include "pc/custommenu.h"
+#include "pc/standin.h"
 extern gl_context context;
 
 //----- (80031BAC) --------------------------------------------------------
@@ -403,6 +404,7 @@ int TitleUpdate(void *ot) {
       0);
     if (title->at_title) /* at a title card/splash? */
       TitleLoadEntries(title->state, 0, -1); /* close entries opened in this title state */
+    StandInForgetScreen(); /* the next screen loads its own pages before a model borrows slots (pc) */
     title->transition_state = 1; /* change transition state to 'blank screen' */
     title->state = title->next_state; /* go to the next title state */
     GLDrawOverlay(255);

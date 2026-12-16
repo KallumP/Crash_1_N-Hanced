@@ -50,6 +50,10 @@ If the tag is newer, the launcher shows a link to the newest release's page besi
 
 So players hear of a release once it's published on GitHub with its `v1.3` tag, and not before. Releases up to 1.4 have no check, so their players won't hear of it from the launcher.
 
+To install a newer release, the launcher runs `c1x_tools download-release <version>`. That asks GitHub for the files of the release tagged with that version, and downloads the zip whose name ends with the player's system: `windows.zip` or `linux.zip`. The rest of the zip's name can be anything, and so can the name of the folder inside it.
+
+A release with one zip that names no system, such as `c1x-1.3.zip`, is downloaded on any system. Launchers up to 1.8 only download a zip named exactly `c1x-<version>.zip`, so the release after 1.8 has to keep that name for its players to get it from the launcher.
+
 ## What's in the zip
 
 The zip has a `c1x-<version>` folder laid out like the repository, as the launcher works on the folder it's in and finds the game in `build/`. Its docs are HTML pages, made from the `.md` files when the release is built, as players may have nothing that shows Markdown: they open in any browser, and the launcher's **Help** tab opens them. Their links to each other go to the pages, and to headings in them as on GitHub.
@@ -57,7 +61,7 @@ The zip has a `c1x-<version>` folder laid out like the repository, as the launch
 - `c1x_launcher.exe`, at the top
 - `README.html`, from [`doc/release/README.md`](release/README.md): what a player needs to know
 - `LICENSE.txt` (`LICENSE`, as a text file a browser shows), `settings.example.cfg` and `controls.example.cfg`
-- `build/`: `c1x.exe`, `c1x_tools.exe` and the game's DLLs, and `editor/`, the level editor's built page
+- `build/`: `Crash_1_N-Hanced_game.exe`, `c1x_tools.exe` and the game's DLLs, and `editor/`, the level editor's built page
 - `streams/README.html`: the game's files go there
 - `level_src/`: the files git has, so the included custom levels, with its readme as `README.html`
 - `assets/`: the files git has, the pictures the game shows that aren't in its files (N-Hanced and CO-OP MODE on the title screen)
@@ -67,7 +71,7 @@ What isn't in it:
 
 - The game's files (`streams/`) and built levels (`build/levels/`): custom levels are built from the game's own files, so a built level holds them too. Players build the custom levels themselves, in the launcher.
 - The acid cave's textures from the game: they're made from the player's own `streams/` when it's built (see its `game_textures.json`).
-- The source code, the level editor's included (it's built, in `build/editor/` and `c1x_tools.exe`), the tests and the docs for working on c1x.
+- The source code, the level editor's included (it's built, in `build/editor/` and `c1x_tools.exe`), the tests and the docs for working on Crash 1 N-Hanced.
 - Anything of yours in `build/`, `level_src/` or the settings: only the files listed above go in.
 
 The list is in `tools/level_editor/scripts/release.ts`, and the pages are made by `scripts/htmlDocs.ts`.

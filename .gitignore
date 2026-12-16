@@ -3,6 +3,9 @@
 *.d
 /c1x_launcher
 /c1x_launcher.exe
+# the launcher's name for a few days, which a build from then leaves behind
+/Crash_1_N-Hanced
+/Crash_1_N-Hanced.exe
 build/
 __pycache__/
 # release.bat's releases
@@ -36,3 +39,5 @@ memory_card_replay/
 
 # the level editor's sign-in for sharing levels
 online_sign_in.json
+# the announcements the player dismissed
+dismissed_announcements.txt

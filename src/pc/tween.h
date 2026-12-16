@@ -5,6 +5,10 @@
 #include "geom.h"
 #include "pc/pace.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /*
  * drawing frames between game frames (pc). the game runs at 30 fps; while
  * it waits for the next game frame, frames are drawn with the camera and
@@ -98,5 +102,9 @@ extern void TweenScreenPoseAt(int slot, const tween_pose *now, int32_t alpha,
   tween_pose *out);
 extern void TweenRecordCamera(const tween_pose *drawn);
 extern void TweenCameraAt(int32_t alpha, tween_pose *out);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _PC_TWEEN_H_ */
