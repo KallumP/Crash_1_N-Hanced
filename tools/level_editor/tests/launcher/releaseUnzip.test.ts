@@ -29,13 +29,7 @@ const RELEASE = [
 ];
 
 describe("unzipping a release", () => {
-  test("puts it beside the current folder, as its own folder", () => {
-    expect(unzipRelease(parent, zipOf(RELEASE), "1.4")).toEqual({
-      folder: join(parent, "c1x-1.4"),
-    });
-  });
-
-  test("names its folder as the zip does, whatever that is", () => {
+  test("puts it beside the current folder, named as the zip's folder is", () => {
     const zip = zipOf(["crash_1_n-hanced_v1.4_windows/c1x_launcher.exe"]);
     expect(unzipRelease(parent, zip, "1.4")).toEqual({
       folder: join(parent, "crash_1_n-hanced_v1.4_windows"),
