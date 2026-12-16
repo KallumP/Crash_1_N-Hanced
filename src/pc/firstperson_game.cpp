@@ -110,14 +110,23 @@ static int PlayerWasPlaced(void) {
   return TweenJumpedFurther(&last_trans, &crash->trans, TWEEN_JUMP);
 }
 
-static int PlayerSpins(void) {
+/* 0 while he shows something other than a frame of a model */
+static entry *ShownAnimation(gool_object *obj) {
   gool_anim *anim;
   entry *shown;
 
-  anim = crash->anim_seq;
+  anim = obj->anim_seq;
   if (!anim || anim->type != GOOL_ANIM_TYPE_VTX) { return 0; }
   shown = NSLookup(&anim->v.eid);
-  if (ISERRORCODE(shown)) { return 0; }
+  if (ISERRORCODE(shown) || shown->type != STANDIN_ANIM_TYPE) { return 0; }
+  return shown;
+}
+
+static int PlayerSpins(void) {
+  entry *shown;
+
+  shown = ShownAnimation(crash);
+  if (!shown) { return 0; }
   return StandInCrashSpins(NSEIDToString(shown->eid));
 }
 
@@ -218,18 +227,6 @@ static ang ViewTippedForward(void) {
   tipped = cam.rot;
   tipped.y += FIRST_PERSON_SNOUT_TILT;
   return tipped;
-}
-
-/* 0 while he shows something other than a frame of a model */
-static entry *ShownAnimation(gool_object *obj) {
-  gool_anim *anim;
-  entry *shown;
-
-  anim = obj->anim_seq;
-  if (!anim || anim->type != GOOL_ANIM_TYPE_VTX) { return 0; }
-  shown = NSLookup(&anim->v.eid);
-  if (ISERRORCODE(shown) || shown->type != STANDIN_ANIM_TYPE) { return 0; }
-  return shown;
 }
 
 /* another model's vertices are others, so its animations have no nose's tip to go by */
