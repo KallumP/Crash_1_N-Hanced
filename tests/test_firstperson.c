@@ -423,3 +423,15 @@ UTEST(firstperson, a_horizon_above_the_picture_is_at_its_first_row) {
   row = FirstPersonHorizonRow(-FIRST_PERSON_PITCH_MAX, FIRST_PERSON_SCREEN_PROJ, PICTURE_ROWS);
   ASSERT_EQ(0, row);
 }
+
+UTEST(firstperson, the_games_own_camera_keeps_the_levels_sky_split_row) {
+  int row;
+
+  row = FirstPersonSkySplitRow(
+    GAMES_CAMERA,
+    90,
+    LOOK_45_DEGREES,
+    NEAR_SCREEN_PROJ,
+    PICTURE_ROWS);
+  ASSERT_EQ(90, row);
+}
