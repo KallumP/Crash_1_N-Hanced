@@ -1,6 +1,6 @@
 #include "widescreen.h"
-#include "playedlevel.h"
+#include "playablelevel.h"
 
 int WidescreenApplies(int setting_on, int lid) {
-  return setting_on && IsPlayedLevel(lid);
+  return setting_on && IsPlayableLevel(lid);
 }

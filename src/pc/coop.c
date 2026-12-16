@@ -1,6 +1,6 @@
 #include <string.h>
 #include "coop.h"
-#include "playedlevel.h"
+#include "playablelevel.h"
 #include "boxhud.h"
 #include "math.h"
 #include "fling.h"
@@ -269,11 +269,11 @@ int CoopDrawnAsPlayer(gool_object *obj, gool_object *title_follower) {
 }
 
 /*
- * a screen that isn't a played level draws crash, if at all, from other objects: the
+ * a screen that isn't a playable level draws crash, if at all, from other objects: the
  * title's show him as the game's mascot, but for those showing the players
  */
 int CoopScreenShowsOutfits(int lid, int title_shows_players) {
-  return IsPlayedLevel(lid) || title_shows_players;
+  return IsPlayableLevel(lid) || title_shows_players;
 }
 
 /* on the hog levels player two takes the hog's place, with player one on his shoulders (see ride.h) */

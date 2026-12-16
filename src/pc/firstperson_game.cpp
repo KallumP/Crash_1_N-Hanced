@@ -5,7 +5,7 @@
 #include <SDL2/SDL.h>
 #include "firstperson.h"
 #include "coop.h"
-#include "playedlevel.h"
+#include "playablelevel.h"
 #include "tween.h"
 #include "gamepad.h"
 #include "replay.h"
@@ -45,7 +45,7 @@ static int AppliesThisFrame(void) {
 
   if (!crash || !cur_path) { return 0; }
   scene.setting_on = game_settings.first_person;
-  scene.in_level = IsPlayedLevel(ns.ldat->lid);
+  scene.in_level = IsPlayableLevel(ns.ldat->lid);
   scene.cam_mode = cur_path->cam_mode;
   scene.death_cam = (cur_display_flags & GOOL_FLAG_SPIN_DEATH) != 0;
   scene.in_demo = pbak_state != 0;
