@@ -208,8 +208,6 @@ void CoreLoop(lid_t lid) {
         GoolSendEvent(0, pause_obj, 0xC00, 1, &arg); /* send resume/kill? event to pause screen object */
         pause_obj = 0;
         pause_status = -1;
-        ticks_elapsed = GetTicksElapsed();
-        ticks_elapsed = pause_stamp;
         context.draw_stamp = pause_draw_stamp;
       }
     }
@@ -273,7 +271,6 @@ void CoreLoop(lid_t lid) {
     drawn_cam = CoreCameraPose();
     TweenRecordCamera(&drawn_cam); /* to tween from next game frame */
     ot = context.ot;
-    header = reinterpret_cast<zone_header*>(cur_zone->items[0]);
     CoreDrawWorlds(ot);
     GoolUpdateObjects(!paused);
     BoxHudUpdate();
