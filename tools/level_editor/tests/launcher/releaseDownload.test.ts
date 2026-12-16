@@ -26,42 +26,45 @@ describe("downloading a release", () => {
 
   const ZIP_URL = "https://github.com/KallumP/c1x/releases/download/v1.5/any_name.zip";
 
-  // runs the command for version, the download answering with answer and GitHub
-  // with found as the version's zip; its exit code, what it said, the versions
-  // whose zip it looked for and the urls it downloaded
+  type GitHubsAnswers = { found?: Answer<{ url: string }>; zip?: Answer<Uint8Array> };
+
+  // runs the command for version, GitHub answering with found as the version's
+  // zip and with zip as its download, both working unless given
   async function downloaded(
     version: string,
-    answer: Uint8Array | { problem: string } = ZIP,
-    found: Answer<{ url: string }> = { url: ZIP_URL },
+    { found = { url: ZIP_URL }, zip = ZIP }: GitHubsAnswers = {},
   ) {
     const said: string[] = [];
     const lookedFor: string[] = [];
-    const asked: string[] = [];
+    const downloadedUrls: string[] = [];
     const findReleaseZip = async (zipsVersion: string) => {
       lookedFor.push(zipsVersion);
       return found;
     };
     const downloadFile = async (url: string) => {
-      asked.push(url);
-      return answer;
+      downloadedUrls.push(url);
+      return zip;
     };
     const say = (line: string) => said.push(line);
     const calls = { findReleaseZip, downloadFile };
     const exitCode = await downloadReleaseCommand(current, version, say, calls);
-    return { exitCode, said, lookedFor, asked };
+    return { exitCode, said, lookedFor, downloadedUrls };
   }
 
   test("downloads the zip GitHub has for the version", async () => {
-    expect(await downloaded("1.5")).toMatchObject({ lookedFor: ["1.5"], asked: [ZIP_URL] });
+    expect(await downloaded("1.5")).toMatchObject({
+      lookedFor: ["1.5"],
+      downloadedUrls: [ZIP_URL],
+    });
   });
 
   test("downloads nothing when the version's zip isn't found, saying why", async () => {
     const problem = "its release has no zip for this system";
-    expect(await downloaded("1.5", ZIP, { problem })).toEqual({
+    expect(await downloaded("1.5", { found: { problem } })).toEqual({
       exitCode: 1,
       said: [`couldn't download c1x 1.5: ${problem}`],
       lookedFor: ["1.5"],
-      asked: [],
+      downloadedUrls: [],
     });
   });
 
@@ -83,12 +86,14 @@ describe("downloading a release", () => {
       exitCode: 1,
       said: ['"latest" isn\'t a version: it has to be two numbers, like 1.5'],
       lookedFor: [],
-      asked: [],
+      downloadedUrls: [],
     });
   });
 
   test("says why it couldn't download it, and fails", async () => {
-    const refused = await downloaded("1.5", { problem: "the download answered 404" });
+    const refused = await downloaded("1.5", {
+      zip: { problem: "the download answered 404" },
+    });
     expect(refused).toMatchObject({
       exitCode: 1,
       said: ["couldn't download c1x 1.5: the download answered 404"],
