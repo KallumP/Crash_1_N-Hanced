@@ -7,7 +7,7 @@ import { basename, dirname, join, posix, sep } from "node:path";
 import { repoFolders } from "../builder/repoFolders";
 import { includedLevels } from "../server/levels";
 import { docLink, htmlDocPage } from "./htmlDocs";
-import { isReleaseVersion, releaseName } from "./releaseName";
+import { isReleaseVersion } from "./releaseVersion";
 
 export type ReleaseFile = { from: string; to: string; asPage?: boolean }; // asPage: a doc, written as its html page
 type Command = { program: string; args: string[] };
@@ -99,6 +99,9 @@ export function releaseFiles(
     ...gitFiles.filter((path) => isReleasedGitFile(path, included)).map(sameName),
   ].map(asReleased);
 }
+
+// a release's folder, and its zip's name without .zip
+const releaseName = (version: string) => `c1x-${version}`;
 
 // repo's release/c1x-<version>, beside release.bat, for a two-number version like 1.3
 export function releaseFolder(repo: string, version: string): string {

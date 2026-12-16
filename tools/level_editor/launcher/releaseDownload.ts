@@ -6,7 +6,7 @@ import { errorMessage } from "../src/errorMessage";
 import { isProblem, type Answer } from "../scripts/answer";
 import { downloadFile } from "./download";
 import { copyPlayersThings } from "./playersThings";
-import { isReleaseVersion } from "../scripts/releaseName";
+import { isReleaseVersion } from "../scripts/releaseVersion";
 import { unzipRelease } from "./releaseUnzip";
 import { findReleaseZip } from "./releaseZip";
 
