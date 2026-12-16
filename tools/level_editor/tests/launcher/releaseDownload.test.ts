@@ -4,19 +4,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { strToU8, zipSync } from "fflate";
+import type { Answer } from "../../scripts/answer";
 import {
   downloadReleaseCommand,
   RELEASE_INSTALLED_PREFIX,
-  releaseZipUrl,
 } from "../../launcher/releaseDownload";
-
-describe("a release's zip", () => {
-  test("downloads from its release on GitHub, tagged with a v", () => {
-    expect(releaseZipUrl("1.5")).toBe(
-      "https://github.com/KallumP/c1x/releases/download/v1.5/c1x-1.5.zip",
-    );
-  });
-});
 
 describe("downloading a release", () => {
   let games: string; // a stand-in for the folder the player's c1x folder is in
@@ -32,25 +24,45 @@ describe("downloading a release", () => {
   const ZIP = zipSync({ "c1x-1.5/c1x_launcher.exe": strToU8("launcher") });
   const newFolder = () => join(games, "c1x-1.5");
 
-  // runs the command for version, the download answering with answer; its exit
-  // code, what it said, and the urls it asked for
+  const ZIP_URL = "https://github.com/KallumP/c1x/releases/download/v1.5/any_name.zip";
+
+  // runs the command for version, the download answering with answer and GitHub
+  // with found as the version's zip; its exit code, what it said, the versions
+  // whose zip it looked for and the urls it downloaded
   async function downloaded(
     version: string,
     answer: Uint8Array | { problem: string } = ZIP,
+    found: Answer<{ url: string }> = { url: ZIP_URL },
   ) {
     const said: string[] = [];
+    const lookedFor: string[] = [];
     const asked: string[] = [];
+    const findReleaseZip = async (zipsVersion: string) => {
+      lookedFor.push(zipsVersion);
+      return found;
+    };
     const downloadFile = async (url: string) => {
       asked.push(url);
       return answer;
     };
     const say = (line: string) => said.push(line);
-    const exitCode = await downloadReleaseCommand(current, version, say, downloadFile);
-    return { exitCode, said, asked };
+    const calls = { findReleaseZip, downloadFile };
+    const exitCode = await downloadReleaseCommand(current, version, say, calls);
+    return { exitCode, said, lookedFor, asked };
   }
 
-  test("downloads the version's zip from GitHub", async () => {
-    expect((await downloaded("1.5")).asked).toEqual([releaseZipUrl("1.5")]);
+  test("downloads the zip GitHub has for the version", async () => {
+    expect(await downloaded("1.5")).toMatchObject({ lookedFor: ["1.5"], asked: [ZIP_URL] });
+  });
+
+  test("downloads nothing when the version's zip isn't found, saying why", async () => {
+    const problem = "its release has no zip for this system";
+    expect(await downloaded("1.5", ZIP, { problem })).toEqual({
+      exitCode: 1,
+      said: [`couldn't download c1x 1.5: ${problem}`],
+      lookedFor: ["1.5"],
+      asked: [],
+    });
   });
 
   test("copies the player's things into it", async () => {
@@ -70,6 +82,7 @@ describe("downloading a release", () => {
     expect(await downloaded("latest")).toEqual({
       exitCode: 1,
       said: ['"latest" isn\'t a version: it has to be two numbers, like 1.5'],
+      lookedFor: [],
       asked: [],
     });
   });
