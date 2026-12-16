@@ -28,7 +28,7 @@ void FitPicture(int window_w, int window_h, screen_area *area) {
   CentreInWindow(window_w, window_h, area);
 }
 
-/* a window narrower than 4:3 still gets a 4:3 picture: the level is never cut off at the sides */
+/* a level is never cut off at its sides: a window narrower than 4:3 gets a 4:3 picture */
 void FitWidePicture(int window_w, int window_h, screen_area *area) {
   if (!IsWiderThan4By3(window_w, window_h)) {
     FitPicture(window_w, window_h, area);

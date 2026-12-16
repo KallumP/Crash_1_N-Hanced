@@ -45,7 +45,7 @@ typedef struct {
   uint32_t amb_fx1;
   const crash_outfit *outfit; /* 0 to draw the model as it is */
   int every_polygon; /* of the worlds, not a sort list's (everypoly.h) */
-  int32_t near_clip; /* with every polygon drawn, how near the camera they're cut off (nearclip.h) */
+  int32_t near_clip; /* how near the camera every polygon is cut off (nearclip.h) */
   /* which of a model's polygons SwTransformSvtx draws; 0 for all of them */
   int (*draws_polygon)(const svtx_frame *frame, const tgeo_polygon *polygon);
 } sw_transform_struct;

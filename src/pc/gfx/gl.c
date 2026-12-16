@@ -660,7 +660,10 @@ static int GLTriWritesDepthAsDrawn(poly3i *poly, int every_polygon) {
   return poly->type == 1 && GLPrimLevelWritesDepthAsDrawn(poly->flags, every_polygon);
 }
 
-/* with every polygon drawn a level tri, one that writes its depth or not, is drawn where the level's depths are */
+/*
+ * with every polygon drawn a level tri, one that writes its depth or not, is
+ * drawn where the level's depths are
+ */
 static int GLTriDepthOffset(poly3i *poly, int every_polygon) {
   if (poly->type == 1 && GLPrimLevelDepthTested(poly->flags, every_polygon))
     return GL_DEPTH_TOLERANCE;
@@ -712,7 +715,8 @@ void GLDrawPrims(void *data, int count) {
   state.depth_write = 0;
   every_polygon = SwDrawsEveryPolygon(&params);
   level_has_depth = GLLevelHasDepth(ns.ldat && ns.ldat->lid == LID_TEST, every_polygon);
-  models_have_depth = GLModelsHaveDepth(game_settings.fix_model_draw_order, every_polygon);
+  models_have_depth = GLModelsHaveDepth(
+    game_settings.fix_model_draw_order, every_polygon);
   poly = (poly3i*)data;
   GLBeginPrims();
   for (i=0;i<count;i++,poly++) {

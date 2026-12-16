@@ -9,7 +9,10 @@
  * played (pc) leaves them as they are
  */
 static inline int IsPlayedLevel(int lid) {
-  return lid != LID_TITLE && lid != LID_LEVELEND && lid != LID_INTRO && lid != LID_GAMEWIN;
+  return lid != LID_TITLE
+    && lid != LID_LEVELEND
+    && lid != LID_INTRO
+    && lid != LID_GAMEWIN;
 }
 
 #endif /* _PC_PLAYEDLEVEL_H_ */
