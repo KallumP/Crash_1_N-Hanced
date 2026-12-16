@@ -155,3 +155,15 @@ UTEST(levelahead, a_zone_no_longer_far_off_or_near_has_its_objects_ended) {
   ASSERT_EQ(1, left.count);
   ASSERT_EQ(31u, left.names[0]);
 }
+
+UTEST(levelahead, an_original_levels_world_in_memory_is_drawn) {
+  ASSERT_TRUE(LevelAheadWorldIsDrawn(0, 1));
+}
+
+UTEST(levelahead, an_original_levels_world_not_in_memory_isnt_drawn) {
+  ASSERT_FALSE(LevelAheadWorldIsDrawn(0, 0));
+}
+
+UTEST(levelahead, a_custom_levels_world_not_in_memory_is_drawn) {
+  ASSERT_TRUE(LevelAheadWorldIsDrawn(1, 0));
+}
