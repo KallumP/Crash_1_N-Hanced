@@ -22,7 +22,7 @@ UTEST(firstperson, the_eye_is_above_the_players_feet_at_his_head) {
 
 UTEST(firstperson, a_look_starts_level_the_way_the_games_camera_is_turned) {
   first_person_look look;
-  ang camera_rot = { .x = 0x1200, .y = -0x90, .z = 0x10 };
+  ang camera_rot = { .y = -0x90, .x = 0x1200, .z = 0x10 };
 
   look = FirstPersonLevelLookAlong(&camera_rot);
   ASSERT_EQ(0x200, look.yaw);
