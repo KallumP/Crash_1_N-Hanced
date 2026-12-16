@@ -650,7 +650,7 @@ static int GLTriWritesDepthAsDrawn(poly3i *poly, int every_polygon) {
   return poly->type == 1 && GLPrimLevelWritesDepthAsDrawn(poly->flags, every_polygon);
 }
 
-/* a level tri seen through the eye, one that writes its depth or not, is drawn where the level's depths are */
+/* with every polygon drawn a level tri, one that writes its depth or not, is drawn where the level's depths are */
 static int GLTriDepthOffset(poly3i *poly, int every_polygon) {
   if (poly->type == 1 && GLPrimLevelDepthTested(poly->flags, every_polygon))
     return GL_DEPTH_TOLERANCE;
