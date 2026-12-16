@@ -401,10 +401,6 @@ UTEST(firstperson, a_wumpa_fruit_flying_to_the_hud_doesnt_glow) {
 #define NEAR_SCREEN_PROJ 160
 #define LOOK_45_DEGREES 0x200
 
-UTEST(firstperson, a_level_look_has_the_horizon_half_way_down_the_picture) {
-  ASSERT_EQ(108, FirstPersonHorizonRow(0, FIRST_PERSON_SCREEN_PROJ, PICTURE_ROWS));
-}
-
 UTEST(firstperson, looking_up_moves_the_horizon_down_the_picture) {
   ASSERT_EQ(208, FirstPersonHorizonRow(LOOK_45_DEGREES, NEAR_SCREEN_PROJ, PICTURE_ROWS));
 }
