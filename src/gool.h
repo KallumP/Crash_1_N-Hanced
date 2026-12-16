@@ -8,6 +8,10 @@
 #include "formats/gool.h"
 #include "formats/zdat.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* handle.subtype of an object, not a list's head */
 #define GOOL_OBJECT_SUBTYPE 3
 
@@ -446,5 +450,9 @@ extern int GoolTransform2(vec*,vec*,int);
 extern int GoolCollide(gool_object*,bound*,gool_object*,bound*);
 extern int GoolSendToColliders(gool_object*,uint32_t,int,int,uint32_t*);
 
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _GOOL_H_ */

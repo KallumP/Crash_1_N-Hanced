@@ -55,7 +55,7 @@ SRC =	src/ns.c \
 	src/pc/shadow_outline.c \
 	src/pc/shadow_outline_game.c \
 	src/pc/firstperson.cpp \
-	src/pc/firstperson_game.c \
+	src/pc/firstperson_game.cpp \
 	src/pc/levelahead_game.c \
 	src/pc/levelend.c \
 	src/pc/audiosong.c \

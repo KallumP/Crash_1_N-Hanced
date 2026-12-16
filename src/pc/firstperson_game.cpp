@@ -54,7 +54,7 @@ static int AppliesThisFrame(void) {
 /* captured, the mouse has no pointer and reports only how far it moved */
 static void CaptureMouse(int capture) {
   if (capture == mouse_captured) { return; }
-  SDL_SetRelativeMouseMode(capture);
+  SDL_SetRelativeMouseMode((SDL_bool)capture);
   SDL_GetRelativeMouseState(0, 0); /* what it moved before now isn't a look */
   mouse_captured = capture;
 }
