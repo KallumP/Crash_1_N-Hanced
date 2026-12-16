@@ -915,6 +915,13 @@ static int SwClipWorldPolygon(
 
 #define SW_OT_BACK 0 /* the ot index behind everything */
 
+/* seen from a player's eyes a polygon is drawn from behind too (worldcull.h) */
+static int SwWorldPolygonCulledByDepth(
+  sw_world_prims *prims, wgeo_polygon *poly, vec *seen, sw_transform_struct *params) {
+  if (params->seen_from_a_players_eyes) { return 0; }
+  return WorldPolygonCulled(seen, prims->custom_level, poly->two_sided);
+}
+
 /*
  * a world polygon with every one drawn: the part of it past the near plane,
  * with its depth and at its own place in the ot, as there's no sort list to
@@ -940,8 +947,7 @@ static void SwAddWorldPolygonByDepth(
   flags = info.semi_trans;
   z_idx = SW_OT_BACK;
   if (!world->header->is_backdrop) {
-    if (WorldPolygonCulled(
-      seen, prims->custom_level, poly->two_sided, params->seen_from_a_players_eyes)) { return; }
+    if (SwWorldPolygonCulledByDepth(prims, poly, seen, params)) { return; }
     terrain_reach = ReachWithPolygon(terrain_reach, seen);
     flags |= GL_PRIM_LEVEL;
     z_idx = SwWorldOtIndex(prims, v_verts);
@@ -992,7 +998,7 @@ static void SwAddWorldPolygonInListOrder(
 #endif
   is_backdrop = world->header->is_backdrop;
   if (!is_backdrop) {
-    if (WorldPolygonCulled(r_verts, prims->custom_level, poly->two_sided, 0)) { return; }
+    if (WorldPolygonCulled(r_verts, prims->custom_level, poly->two_sided)) { return; }
     terrain_reach = ReachWithPolygon(terrain_reach, r_verts);
   }
   texid = SwWorldPolygonTexture(world, poly, anim_counter, &info, &uvs);

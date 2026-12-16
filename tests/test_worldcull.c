@@ -19,48 +19,41 @@ UTEST(worldcull, a_custom_levels_polygon_seen_from_the_front_is_drawn) {
   vec v[3];
 
   front(v);
-  ASSERT_FALSE(WorldPolygonCulled(v, 1, 0, 0));
+  ASSERT_FALSE(WorldPolygonCulled(v, 1, 0));
 }
 
 UTEST(worldcull, a_custom_levels_polygon_seen_from_behind_is_not_drawn) {
   vec v[3];
 
   back(v);
-  ASSERT_TRUE(WorldPolygonCulled(v, 1, 0, 0));
+  ASSERT_TRUE(WorldPolygonCulled(v, 1, 0));
 }
 
 UTEST(worldcull, a_custom_levels_polygon_seen_edge_on_is_not_drawn) {
   vec v[3];
 
   set(&v[0], 0, 0); set(&v[1], 50, 50); set(&v[2], 100, 100);
-  ASSERT_TRUE(WorldPolygonCulled(v, 1, 0, 0));
+  ASSERT_TRUE(WorldPolygonCulled(v, 1, 0));
 }
 
 UTEST(worldcull, a_custom_levels_two_sided_polygon_seen_from_behind_is_drawn) {
   vec v[3];
 
   back(v);
-  ASSERT_FALSE(WorldPolygonCulled(v, 1, 1, 0));
-}
-
-UTEST(worldcull, a_custom_levels_polygon_seen_from_behind_by_a_players_eyes_is_drawn) {
-  vec v[3];
-
-  back(v);
-  ASSERT_FALSE(WorldPolygonCulled(v, 1, 0, 1));
+  ASSERT_FALSE(WorldPolygonCulled(v, 1, 1));
 }
 
 UTEST(worldcull, an_original_levels_polygon_seen_from_behind_is_drawn) {
   vec v[3];
 
   back(v);
-  ASSERT_FALSE(WorldPolygonCulled(v, 0, 0, 0));
+  ASSERT_FALSE(WorldPolygonCulled(v, 0, 0));
 }
 
-/* seen from a player's eyes (nearclip.h) a polygon right beside them reaches far off the screen */
+/* with every polygon drawn (nearclip.h) one beside the camera reaches far off the screen */
 UTEST(worldcull, a_polygon_reaching_far_off_the_screen_seen_from_the_front_is_drawn) {
   vec v[3];
 
   set(&v[0], 0, 0); set(&v[1], 0, 60000); set(&v[2], 60000, 0);
-  ASSERT_FALSE(WorldPolygonCulled(v, 1, 0, 0));
+  ASSERT_FALSE(WorldPolygonCulled(v, 1, 0));
 }
