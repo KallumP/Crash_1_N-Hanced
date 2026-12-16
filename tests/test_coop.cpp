@@ -325,6 +325,28 @@ UTEST(coop, a_part_of_a_hud_counter_sees_a_button_player_two_holds) {
   ASSERT_EQ(PAD_TRIANGLE, CoopObjectPad(&digits).held);
 }
 
+UTEST(coop, the_hud_sees_a_button_player_two_taps) {
+  gool_object slots[GOOL_PLAYER_COUNT], hud;
+
+  PlayerTwoHoldsTriangle(slots, &hud);
+  pads[COOP_PLAYER_TWO].tapped = PAD_TRIANGLE;
+  ASSERT_EQ(PAD_TRIANGLE, CoopObjectPad(&hud).tapped);
+}
+
+UTEST(coop, the_hud_remembers_player_twos_button_on_the_frames_before) {
+  gool_object slots[GOOL_PLAYER_COUNT], hud;
+  pad seen;
+
+  PlayerTwoHoldsTriangle(slots, &hud);
+  pads[COOP_PLAYER_TWO].held_prev = PAD_TRIANGLE;
+  pads[COOP_PLAYER_TWO].tapped_prev = PAD_CROSS;
+  pads[COOP_PLAYER_TWO].held_prev2 = PAD_CIRCLE;
+  seen = CoopObjectPad(&hud);
+  ASSERT_EQ(PAD_TRIANGLE, seen.held_prev);
+  ASSERT_EQ(PAD_CROSS, seen.tapped_prev);
+  ASSERT_EQ(PAD_CIRCLE, seen.held_prev2);
+}
+
 UTEST(coop, an_object_in_another_list_is_not_on_the_hud) {
   gool_object enemy;
 
@@ -1126,12 +1148,21 @@ UTEST(coop, the_camera_frames_its_aim_with_player_two_out_of_play) {
   ASSERT_EQ(0x14000, CoopFramedX(&aim, &camera));
 }
 
-UTEST(coop, the_camera_frames_its_aim_while_a_player_dies) {
+UTEST(coop, the_camera_frames_its_aim_while_player_two_dies) {
   gool_object slots[GOOL_PLAYER_COUNT];
   vec aim = { 0x14000, 0, 0 }, camera = { 0x14000, 0, CAMERA_BACK };
 
   PlacePlayersAcross(slots, 0x10000, 0x30000);
   slots[COOP_PLAYER_TWO].state_flags |= COOP_DYING_STATE_FLAG;
+  ASSERT_EQ(0x14000, CoopFramedX(&aim, &camera));
+}
+
+UTEST(coop, the_camera_frames_its_aim_while_player_one_dies) {
+  gool_object slots[GOOL_PLAYER_COUNT];
+  vec aim = { 0x14000, 0, 0 }, camera = { 0x14000, 0, CAMERA_BACK };
+
+  PlacePlayersAcross(slots, 0x10000, 0x30000);
+  slots[COOP_PLAYER_ONE].state_flags |= COOP_DYING_STATE_FLAG;
   ASSERT_EQ(0x14000, CoopFramedX(&aim, &camera));
 }
 
@@ -1255,6 +1286,31 @@ UTEST(coop, an_object_reads_a_mask_as_it_is_when_its_player_has_none) {
   slots[COOP_PLAYER_ONE].children = 0;
   box.player = &slots[COOP_PLAYER_ONE];
   ASSERT_TRUE(&masks[COOP_PLAYER_TWO] == CoopPlayersOwn(&box, &masks[COOP_PLAYER_TWO]));
+}
+
+UTEST(coop, an_object_with_nothing_kept_reads_nothing) {
+  gool_object slots[GOOL_PLAYER_COUNT], masks[GOOL_PLAYER_COUNT], box = { 0 };
+  entry program;
+
+  BothWearMasks(slots, masks, &program);
+  box.player = &slots[COOP_PLAYER_ONE];
+  ASSERT_TRUE(0 == CoopPlayersOwn(&box, 0));
+}
+
+UTEST(coop, an_object_acting_for_no_player_reads_a_mask_as_it_is) {
+  gool_object slots[GOOL_PLAYER_COUNT], masks[GOOL_PLAYER_COUNT], box = { 0 };
+  entry program;
+
+  BothWearMasks(slots, masks, &program);
+  ASSERT_TRUE(&masks[COOP_PLAYER_TWO] == CoopPlayersOwn(&box, &masks[COOP_PLAYER_TWO]));
+}
+
+UTEST(coop, an_unlit_mask_turns_the_light_off_when_no_mask_holds_it) {
+  gool_object slots[GOOL_PLAYER_COUNT], masks[GOOL_PLAYER_COUNT];
+  entry program;
+
+  BothWearMasks(slots, masks, &program);
+  ASSERT_FALSE(CoopKeepsLight(0, &masks[COOP_PLAYER_TWO], 0));
 }
 
 UTEST(coop, an_unlit_mask_leaves_the_other_players_light_on) {
