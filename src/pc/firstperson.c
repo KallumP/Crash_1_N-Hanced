@@ -76,7 +76,10 @@ static int32_t HorizonRowsBelowMiddle(int32_t pitch, uint32_t screen_proj) {
 }
 
 int FirstPersonHorizonRow(int32_t pitch, uint32_t screen_proj, int rows) {
-  return limit(rows / 2 + HorizonRowsBelowMiddle(pitch, screen_proj), 0, rows);
+  int32_t row;
+
+  row = rows / 2 + HorizonRowsBelowMiddle(pitch, screen_proj);
+  return limit(row, 0, rows);
 }
 
 int FirstPersonSkySplitRow(
