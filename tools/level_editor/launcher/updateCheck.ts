@@ -1,13 +1,11 @@
 // c1x_tools check-update <version>: whether GitHub has a release of c1x newer
 // than version, the one the launcher was built as (see doc/releasing.md)
-import { errorMessage } from "../src/errorMessage";
+import { isProblem } from "../scripts/answer";
 import type { Fetch } from "../scripts/fetch";
+import { askGitHubAboutRelease } from "./githubRelease";
 
 // GitHub's latest release by its tag, such as v1.4, or why it can't be told
 export type LatestRelease = { tag: string } | { problem: string };
-
-const LATEST_RELEASE_API_URL = "https://api.github.com/repos/KallumP/c1x/releases/latest";
-const TIMEOUT_MS = 10000;
 
 // what's said before a newer release's version, which the launcher looks for.
 // newer_release.c has the same text, and a test checks the two are the same
@@ -41,20 +39,15 @@ function tagIn(answer: unknown): string | undefined {
 
 // c1x's latest release on GitHub (not a draft or a pre-release)
 export async function latestRelease(fetchUrl: Fetch = fetch): Promise<LatestRelease> {
-  try {
-    const response = await fetchUrl(LATEST_RELEASE_API_URL, {
-      // GitHub's API refuses a request that doesn't say what's asking
-      headers: { Accept: "application/vnd.github+json", "User-Agent": "c1x-launcher" },
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
-    if (!response.ok) {
-      return { problem: `GitHub answered ${response.status}` };
-    }
-    const tag = tagIn(await response.json());
-    return tag === undefined ? { problem: "GitHub's answer has no tag" } : { tag };
-  } catch (error) {
-    return { problem: `GitHub couldn't be reached (${errorMessage(error)})` };
+  const latest = await askGitHubAboutRelease("latest", fetchUrl);
+  if (isProblem(latest)) {
+    return latest;
   }
+  const tag = tagIn(latest.body);
+  if (tag === undefined) {
+    return { problem: "GitHub's answer has no tag" };
+  }
+  return { tag };
 }
 
 // says whether there's a release newer than version: the line the launcher
