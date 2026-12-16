@@ -477,6 +477,23 @@ UTEST(firstperson, a_polygon_back_in_his_face_isnt_of_his_snout) {
   ASSERT_FALSE(FirstPersonPolyIsOfSnout(FrameWithOneSnoutVertex(words), &poly));
 }
 
+#define SNOUT_SETTING_ON  1
+#define SNOUT_SETTING_OFF 0
+#define MODEL_IS_CRASH    1
+#define MODEL_IS_ANOTHER  0
+
+UTEST(firstperson, crashs_snout_shows_with_its_setting_on) {
+  ASSERT_TRUE(FirstPersonShowsSnout(SNOUT_SETTING_ON, MODEL_IS_CRASH));
+}
+
+UTEST(firstperson, no_snout_shows_with_its_setting_off) {
+  ASSERT_FALSE(FirstPersonShowsSnout(SNOUT_SETTING_OFF, MODEL_IS_CRASH));
+}
+
+UTEST(firstperson, no_snout_shows_for_another_character) {
+  ASSERT_FALSE(FirstPersonShowsSnout(SNOUT_SETTING_ON, MODEL_IS_ANOTHER));
+}
+
 #define FRAME_WORDS   340 /* room for a frame's vertices up to his nose's tip */
 
 /* a frame with his nose's tip that far up */
