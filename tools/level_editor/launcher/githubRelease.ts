@@ -8,13 +8,13 @@ const TIMEOUT_MS = 10000;
 // GitHub's API refuses a request that doesn't say what's asking
 const HEADERS = { Accept: "application/vnd.github+json", "User-Agent": "c1x-launcher" };
 
-// GitHub's answer about release: "latest", or "tags/" and a release's tag
+// GitHub's answer about the release at releasePath: "latest", or "tags/" and its tag
 export async function askGitHubAboutRelease(
-  release: string,
+  releasePath: string,
   fetchUrl: Fetch,
 ): Promise<Answer<{ body: unknown }>> {
   try {
-    const url = `${RELEASES_API_URL}/${release}`;
+    const url = `${RELEASES_API_URL}/${releasePath}`;
     const init = { headers: HEADERS };
     const response = await fetchWithTimeout(fetchUrl, url, TIMEOUT_MS, init);
     if (!response.ok) {
