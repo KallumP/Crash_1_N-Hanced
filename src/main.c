@@ -131,7 +131,7 @@ static void CoreSetCamera(tween_pose *pose) {
 
 /*
  * draw a frame between game frames, alpha of the way from the last one
- * to the current one: the terrain and objects, from a camera part way. no
+ * to the current one: the sky, terrain and objects, from a camera part way. no
  * game state moves on: the camera and everything worked out from it are put
  * back as the game frame left them, and paused keeps the ripple still
  */
@@ -148,6 +148,7 @@ static void CoreDrawTweened(int32_t alpha) {
   CoreSetCamera(&drawn_cam);
   paused = 1;
   GfxUpdateMatrices();
+  GLFillSky();
   CoreDrawWorlds(context.ot);
   GoolDrawObjectsTweened(alpha);
   cam = game_cam;

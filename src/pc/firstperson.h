@@ -140,6 +140,7 @@ extern void FirstPersonGameGiveCameraBack(void);
 extern const cam_state *FirstPersonGameOwnCamera(void);
 extern int FirstPersonGameApplies(void);
 extern int FirstPersonGameSeesThroughEye(void);
+extern int FirstPersonGameSkySplitRow(int level_row, int rows);
 extern int FirstPersonGameHidesPlayer(gool_object *obj);
 extern int FirstPersonGameDrawsOnlyMount(gool_object *obj);
 extern void FirstPersonGameDrawBackOf(svtx_frame *frame, void *ot, gool_object *obj);

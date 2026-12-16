@@ -839,11 +839,29 @@ int GLRoundTicks(int ticks) {
   return ticks;
 }
 
-void GLClear() {
+#define GL_PICTURE_TOP  12  /* the rows above and below are borders */
+#define GL_PICTURE_ROWS 216
+
+/* a level's sky: its top colour down to the split, its bottom colour below, for the camera as it is now */
+void GLFillSky() {
   zone_header *header;
   rgb8 fill;
-  int fh;
+  int split;
 
+  if (cur_display_flags & 0x80000) { return; }
+  if (!(cur_display_flags & 0x2000)) {
+    GLDrawRect(0, GL_PICTURE_TOP, 512, GL_PICTURE_ROWS, 0, 0, 0);
+    return;
+  }
+  header = (zone_header*)cur_zone->items[0];
+  split = FirstPersonGameSkySplitRow(header->vram_fill_height, GL_PICTURE_ROWS);
+  fill = vram_fill_color;
+  GLDrawRect(0, GL_PICTURE_TOP, 512, split, fill.r, fill.g, fill.b);
+  fill = header->vram_fill;
+  GLDrawRect(0, GL_PICTURE_TOP+split, 512, GL_PICTURE_ROWS-split, fill.r, fill.g, fill.b);
+}
+
+static void GLClearPicture() {
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
   glLoadIdentity();
   GLFitViewport();
@@ -857,20 +875,11 @@ void GLClear() {
           0.0, 2.0);
   glMatrixMode(GL_MODELVIEW);
   glLoadIdentity();
-  if (!(cur_display_flags & 0x80000)) {
-    /* fill bg color(s) */
-    header = (zone_header*)cur_zone->items[0];
-    fh = header->vram_fill_height;
-    if (cur_display_flags & 0x2000) {
-      fill = vram_fill_color;
-      GLDrawRect(0,  12+0, 512,     fh, fill.r, fill.g, fill.b); /* top color */
-      fill = header->vram_fill;
-      GLDrawRect(0, 12+fh, 512, 216-fh, fill.r, fill.g, fill.b); /* bottom color */
-    }
-    else {
-      GLDrawRect(0,  12+0, 512, 216, 0, 0, 0);
-    }
-  }
+}
+
+void GLClear() {
+  GLClearPicture();
+  GLFillSky();
 }
 
 /* how long this frame lasts (see pc/pace.h), counting frames from when the level changed */
@@ -935,7 +944,7 @@ static void GLDrawBorders() {
 
 /*
  * drawing frames between game frames (see pc/tween.h). the game sets
- * tween_draw to draw the terrain and objects part way from the last game
+ * tween_draw to draw the sky, terrain and objects part way from the last game
  * frame; frames are drawn while GLUpdate waits for the next game frame
  */
 static void (*tween_draw)(int32_t alpha) = 0;
@@ -980,7 +989,7 @@ static void GLDrawTweenFrame(int32_t alpha) {
 
   game_frame = context;
   GLResetOT(context.ot, 2048);
-  GLClear();
+  GLClearPicture();
   (*tween_draw)(alpha);
   TexturesUpdate();
   GLDraw(context.ot);
