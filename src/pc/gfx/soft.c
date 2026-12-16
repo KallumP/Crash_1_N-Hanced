@@ -940,7 +940,8 @@ static void SwAddWorldPolygonByDepth(
   flags = info.semi_trans;
   z_idx = SW_OT_BACK;
   if (!world->header->is_backdrop) {
-    if (WorldPolygonCulled(seen, prims->custom_level, poly->two_sided)) { return; }
+    if (WorldPolygonCulled(
+      seen, prims->custom_level, poly->two_sided, params->seen_from_a_players_eyes)) { return; }
     terrain_reach = ReachWithPolygon(terrain_reach, seen);
     flags |= GL_PRIM_LEVEL;
     z_idx = SwWorldOtIndex(prims, v_verts);
@@ -991,7 +992,7 @@ static void SwAddWorldPolygonInListOrder(
 #endif
   is_backdrop = world->header->is_backdrop;
   if (!is_backdrop) {
-    if (WorldPolygonCulled(r_verts, prims->custom_level, poly->two_sided)) { return; }
+    if (WorldPolygonCulled(r_verts, prims->custom_level, poly->two_sided, 0)) { return; }
     terrain_reach = ReachWithPolygon(terrain_reach, r_verts);
   }
   texid = SwWorldPolygonTexture(world, poly, anim_counter, &info, &uvs);
