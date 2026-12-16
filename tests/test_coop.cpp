@@ -1303,7 +1303,7 @@ UTEST(coop, a_mask_lighting_up_takes_the_light) {
 
   BothWearMasks(slots, masks, &program);
   ASSERT_FALSE(CoopKeepsLight(&masks[COOP_PLAYER_ONE], &masks[COOP_PLAYER_TWO],
-    (uint32_t)&masks[COOP_PLAYER_TWO]));
+    reinterpret_cast<uint32_t>(&masks[COOP_PLAYER_TWO])));
 }
 
 UTEST(coop, an_unlit_mask_turns_the_light_off_with_player_two_out_of_play) {

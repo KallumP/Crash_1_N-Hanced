@@ -9,34 +9,34 @@
 /* the settings that are either on or off, and where each is kept */
 static const struct {
   const char *name;
-  size_t offset;
+  int pc_settings::*flag;
 } on_off_settings[] = {
-  { "skip_loading_screen",  offsetof(pc_settings, skip_loading_screen) },
-  { "speed_display",        offsetof(pc_settings, speed_display) },
-  { "fps_display",          offsetof(pc_settings, fps_display) },
-  { "spin_display",         offsetof(pc_settings, spin_display) },
-  { "box_display",          offsetof(pc_settings, box_display) },
-  { "skip_splash_screens",  offsetof(pc_settings, skip_splash_screens) },
-  { "fix_model_draw_order", offsetof(pc_settings, fix_model_draw_order) },
-  { "spin_ledge_jump",      offsetof(pc_settings, spin_ledge_jump) },
-  { "shadow_outline",       offsetof(pc_settings, shadow_outline) },
-  { "first_person",         offsetof(pc_settings, first_person) },
-  { "show_snout",           offsetof(pc_settings, show_snout) },
-  { "replay_inputs",        offsetof(pc_settings, replay_inputs) },
-  { "fullscreen",           offsetof(pc_settings, fullscreen) },
-  { "widescreen",           offsetof(pc_settings, widescreen) },
-  { "memory_card",          offsetof(pc_settings, memory_card) },
-  { "mute",                 offsetof(pc_settings, mute) },
-  { "two_players",          offsetof(pc_settings, two_players) },
-  { "friendly_fire",        offsetof(pc_settings, friendly_fire) },
-  { "easy_mode",            offsetof(pc_settings, easy_mode) },
+  { "skip_loading_screen",  &pc_settings::skip_loading_screen },
+  { "speed_display",        &pc_settings::speed_display },
+  { "fps_display",          &pc_settings::fps_display },
+  { "spin_display",         &pc_settings::spin_display },
+  { "box_display",          &pc_settings::box_display },
+  { "skip_splash_screens",  &pc_settings::skip_splash_screens },
+  { "fix_model_draw_order", &pc_settings::fix_model_draw_order },
+  { "spin_ledge_jump",      &pc_settings::spin_ledge_jump },
+  { "shadow_outline",       &pc_settings::shadow_outline },
+  { "first_person",         &pc_settings::first_person },
+  { "show_snout",           &pc_settings::show_snout },
+  { "replay_inputs",        &pc_settings::replay_inputs },
+  { "fullscreen",           &pc_settings::fullscreen },
+  { "widescreen",           &pc_settings::widescreen },
+  { "memory_card",          &pc_settings::memory_card },
+  { "mute",                 &pc_settings::mute },
+  { "two_players",          &pc_settings::two_players },
+  { "friendly_fire",        &pc_settings::friendly_fire },
+  { "easy_mode",            &pc_settings::easy_mode },
 };
 
 #define ON_OFF_SETTING_COUNT (int)(sizeof(on_off_settings)/sizeof(on_off_settings[0]))
 
 /* the flag in s for on_off_settings[index] */
 static int *OnOffSetting(pc_settings *s, int index) {
-  return (int*)((char*)s + on_off_settings[index].offset);
+  return &(s->*on_off_settings[index].flag);
 }
 
 /* SettingsParseLine's result for "name = value" */
@@ -360,7 +360,9 @@ static const struct {
 #define COLOR_SETTING_COUNT (int)(sizeof(color_settings)/sizeof(color_settings[0]))
 
 static uint32_t *ColorSetting(pc_settings *s, int index) {
-  return (uint32_t*)((char*)s + color_settings[index].offset);
+  char *settings = reinterpret_cast<char*>(s);
+
+  return reinterpret_cast<uint32_t*>(settings + color_settings[index].offset);
 }
 
 UTEST(settings, player_one_is_crashs_own_colours_and_player_two_his_own_by_default) {
