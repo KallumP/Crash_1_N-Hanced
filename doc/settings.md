@@ -19,7 +19,7 @@ The custom level that **CUSTOM LEVEL** on the title screen starts (under **LOAD 
 
 | Setting | Starts | What it does |
 |---|---|---|
-| **Box counter** | on | Show how many of the level's boxes Crash has broken at the top of the screen, such as 12/49. It slides in with the lives and wumpa counters when triangle shows them, not each time a box breaks. Levels without a box gem (bosses, bonus rounds) show only the number broken. |
+| **Box counter** | on | Show how many of the level's boxes Crash has broken at the top of the screen, such as 12/49. It slides in with the lives and wumpa counters when triangle shows them, not each time a box breaks. Levels without a box gem (bosses, bonus rounds, the Great Hall) show only the number broken. |
 | **Shadow outline** | on | Outline a player's shadow in yellow, to show where he'll land. |
 | **Skip splash screens** | on | Go straight to the main menu, skipping the Sony, Universal and Naughty Dog screens. |
 | **Skip loading screen** | off | Don't show each level's loading screen while it loads. |
