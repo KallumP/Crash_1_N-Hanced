@@ -74,6 +74,11 @@ describe("a release's zip that isn't found", () => {
     expect(await findReleaseZip("1.9", "win32", release)).toEqual(NO_ZIP);
   });
 
+  test("is one of a release with no files", async () => {
+    const noFiles = async () => new Response(JSON.stringify({ tag_name: "v1.9" }));
+    expect(await findReleaseZip("1.9", "win32", noFiles)).toEqual(NO_ZIP);
+  });
+
   test("is one of a release GitHub doesn't have", async () => {
     const missing = async () => new Response("{}", { status: 404 });
     expect(await findReleaseZip("1.9", "win32", missing)).toEqual({
