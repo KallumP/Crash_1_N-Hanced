@@ -662,6 +662,30 @@ static inline gool_object *GoolObjectAlloc(int flag) {
   }
 }
 
+static const char *GoolObjectCodeName(gool_object *obj) {
+  if (!obj || !obj->global) { return ""; }
+  return NSEIDToString(obj->global->eid);
+}
+
+static int GoolPlayerTwoJoins() {
+  return CoopPlayerTwoJoins(game_settings.two_players,
+    ns.ldat->lid == LID_TITLE, pbak_state != 0);
+}
+
+/* player two's slider (coop.h), on the slider's path; its child, so it goes
+   when the slider does */
+static void GoolSliderPartnerCreate(gool_object *slider) {
+  gool_object *partner;
+  zone_entity *entity;
+
+  entity = slider->entity;
+  partner = GoolObjectCreate(slider, entity->type, entity->subtype, 0, 0, 0);
+  if (ISERRORCODE(partner)) { return; }
+  partner->entity = entity;
+  partner->path_length = slider->path_length;
+  partner->misc_c = slider->misc_c;
+}
+
 //----- (8001BCC8) --------------------------------------------------------
 gool_object *GoolObjectSpawn(entry *zone, int entity_idx) {
   gool_object *obj, *near_box; /* near_box = $s3 */
@@ -772,6 +796,10 @@ gool_object *GoolObjectSpawn(entry *zone, int entity_idx) {
         obj->status_b |= GOOL_FLAG_STALL;
     }
   }
+  if (!ISERRORCODE(res)
+    && GoolPlayerTwoJoins()
+    && CoopIsSlider(GoolObjectCodeName(obj), obj->subtype))
+    GoolSliderPartnerCreate(obj);
   return obj;
 }
 
@@ -873,7 +901,7 @@ void GoolPlacePlayerTwo() {
       GoolObjectKill(players[COOP_PLAYER_TWO], 0);
     return;
   }
-  if (!CoopPlayerTwoJoins(game_settings.two_players, ns.ldat->lid == LID_TITLE, pbak_state != 0)) { return; }
+  if (!GoolPlayerTwoJoins()) { return; }
   if (!CoopPlayerInPlay(COOP_PLAYER_TWO))
     GoolPlayerCreate(COOP_PLAYER_TWO);
   GoolPlayerTwoStandBesideCrash();
@@ -1266,11 +1294,6 @@ static void CrashJumpGrace(gool_object *obj) {
   tapped = CoopPlayerPad(obj).tapped;
   if (JumpGraceCountsAsFloor(grace, obj->velocity.y, tapped))
     obj->status_a |= JUMP_GRACE_FLOOR;
-}
-
-static const char *GoolObjectCodeName(gool_object *obj) {
-  if (!obj || !obj->global) { return ""; }
-  return NSEIDToString(obj->global->eid);
 }
 
 static void GoolAimAtPlayer(gool_object *obj) {
