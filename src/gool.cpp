@@ -2773,7 +2773,8 @@ static int GoolObjectInterpretCode(gool_object *obj, uint32_t flags, gool_state_
 
 static inline
 void GoolOp13unnamed(gool_object *obj, uint32_t instruction) {
-  int32_t *inout,p1,p2,rate,prog,absprog;
+  uint32_t *inout;
+  int32_t p1,p2,rate,prog,absprog;
 
   if (G_OPA(instruction) == 0xBF0) {
     p1 = GoolObjectPop(obj);
@@ -2783,7 +2784,7 @@ void GoolOp13unnamed(gool_object *obj, uint32_t instruction) {
     p1 = 0x100;
     p2 = *(GoolTranslateInGop(obj,G_OPA(instruction)));
   }
-  inout = reinterpret_cast<int32_t*>(GoolTranslateInGop(obj, G_OPB(instruction)));
+  G_TRANS_GOPB_IN(obj,instruction,inout);
   if (!inout) { return; }
   rate = *(inout);
   if (p2 >= 0) {
@@ -2800,7 +2801,7 @@ void GoolOp13unnamed(gool_object *obj, uint32_t instruction) {
       prog = rate - p1;
     absprog = -abs(prog);
   }
-  inout = reinterpret_cast<int32_t*>(GoolTranslateOutGop(obj, G_OPB(instruction))); /* inout */
+  G_TRANS_GOPB_OUT(obj,instruction,inout); /* inout */
   *(inout) = prog;
   GoolObjectPush(obj, absprog);
 }
@@ -2808,7 +2809,7 @@ void GoolOp13unnamed(gool_object *obj, uint32_t instruction) {
 static inline
 void GoolOp2225unnamed(gool_object *obj, uint32_t instruction) {
   int32_t ang1,ang2,speed,angout;
-  int32_t *p_ang1;
+  uint32_t *p_ang1;
   if (G_OPA(instruction) == 0xBF0) {
     speed = GoolObjectPop(obj);
     ang2 = GoolObjectPop(obj);
@@ -2817,7 +2818,7 @@ void GoolOp2225unnamed(gool_object *obj, uint32_t instruction) {
     speed = 0x100;
     ang2 = *(GoolTranslateInGop(obj,G_OPA(instruction)));
   }
-  p_ang1 = reinterpret_cast<int32_t*>(GoolTranslateInGop(obj, G_OPB(instruction)));
+  p_ang1 = GoolTranslateInGop(obj, G_OPB(instruction));
   if (p_ang1) {
     ang1 = *(p_ang1);
     if (G_OPCODE(instruction) == 0x22)
