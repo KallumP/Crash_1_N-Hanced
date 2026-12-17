@@ -687,7 +687,7 @@ static void GoolSliderPartnerCreate(gool_object *slider) {
   if (ISERRORCODE(partner)) { return; }
   partner->entity = entity;
   partner->path_length = slider->path_length;
-  partner->misc_c = slider->misc_c;
+  partner->misc_c = slider->misc_c; /* the entity's init flags: a slider's code reads them */
 }
 
 //----- (8001BCC8) --------------------------------------------------------
