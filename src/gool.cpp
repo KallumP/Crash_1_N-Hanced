@@ -34,7 +34,6 @@
 /* forward declarations for unexported funcs */
 int GoolObjectChangeState(gool_object*,uint32_t,int,uint32_t*);
 int GoolObjectInit(gool_object*,int,int,int,uint32_t*);
-int GoolObjectKill(gool_object*,int);
 int GoolObjectPushFrame(gool_object*,int,uint32_t);
 int GoolObjectUpdate(gool_object*,int);
 static int GoolObjectIsDisplayed(gool_object*,uint32_t);
