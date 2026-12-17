@@ -1492,7 +1492,7 @@ static void BothPlayersStandOn(gool_object *slots, gool_object *platform) {
   PlacePlayersABoxApart(slots);
   memset(platform, 0, sizeof(gool_object));
   for (idx=0;idx<GOOL_PLAYER_COUNT;idx++) {
-    slots[idx].collider = platform;
+    CoopNoteStoodOn(&slots[idx], platform);
     slots[idx].status_a = GOOL_FLAG_ATOP_OBJECT;
   }
 }
@@ -1508,12 +1508,19 @@ UTEST(coop, a_player_standing_on_something_else_is_no_other_rider) {
   gool_object slots[GOOL_PLAYER_COUNT], platform, box;
 
   BothPlayersStandOn(slots, &platform);
-  slots[COOP_PLAYER_TWO].collider = &box;
+  CoopNoteStoodOn(&slots[COOP_PLAYER_TWO], &box);
   ASSERT_TRUE(0 == CoopOtherRider(&platform, &slots[COOP_PLAYER_ONE]));
 }
 
-UTEST(coop, a_player_touching_the_platform_from_its_side_is_no_other_rider) {
-  gool_object slots[GOOL_PLAYER_COUNT], platform;
+UTEST(coop, a_rider_another_object_touches_is_still_the_other_rider) {
+  gool_object slots[GOOL_PLAYER_COUNT], platform, fruit;
+
+  BothPlayersStandOn(slots, &platform);
+  slots[COOP_PLAYER_TWO].collider = &fruit;
+  ASSERT_TRUE(&slots[COOP_PLAYER_TWO] == CoopOtherRider(&platform, &slots[COOP_PLAYER_ONE]));
+}
+
+UTEST(coop, a_player_touching_the_platform_from_its_side_is_no_other_rider) {  gool_object slots[GOOL_PLAYER_COUNT], platform;
 
   BothPlayersStandOn(slots, &platform);
   slots[COOP_PLAYER_TWO].status_a = 0;
@@ -1586,7 +1593,7 @@ UTEST(coop, a_player_off_the_platform_stays_where_he_is) {
   coop_riders before;
 
   BothPlayersStandOn(slots, &platform);
-  slots[COOP_PLAYER_TWO].collider = 0;
+  CoopNoteStoodOn(&slots[COOP_PLAYER_TWO], 0);
   CoopNoteRiders(&platform, &before);
   CarryPlayerOne(slots);
   CoopCarryRiders(&platform, &before, HalfTurn);
@@ -1684,7 +1691,7 @@ UTEST(coop, a_player_a_leaf_turned_without_him_on_it_is_put_back) {
   coop_riders before;
 
   BothPlayersStandOn(slots, &leaf);
-  slots[COOP_PLAYER_ONE].collider = 0;
+  CoopNoteStoodOn(&slots[COOP_PLAYER_ONE], 0);
   CoopNoteRiders(&leaf, &before);
   SlideLeaf(&leaf);
   SlideWithLeaf(&slots[COOP_PLAYER_TWO]);
@@ -1699,7 +1706,7 @@ UTEST(coop, a_lone_rider_a_leaf_slid_and_turned_stays_as_its_script_put_him) {
   coop_riders before;
 
   BothPlayersStandOn(slots, &leaf);
-  slots[COOP_PLAYER_TWO].collider = 0;
+  CoopNoteStoodOn(&slots[COOP_PLAYER_TWO], 0);
   CoopNoteRiders(&leaf, &before);
   SlideLeaf(&leaf);
   SlideWithLeaf(&slots[COOP_PLAYER_ONE]);
