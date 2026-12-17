@@ -1314,7 +1314,7 @@ static void CrashJumpGrace(gool_object *obj) {
 /* aims obj at its player; 0 when that player is out of play, and obj has no one to run for */
 static int GoolFindPlayerToAimAt(gool_object *obj) {
   if (!GoolObjectIsSlider(obj)) {
-    CoopAimAtTouchedOrNearestPlayer(obj);
+    CoopAimAtNearestPlayer(obj);
     return 1;
   }
   CoopAimSliderAtOwnPlayer(obj);
