@@ -271,8 +271,13 @@ int CoopMaySaveLevelState(gool_object *obj) {
   return CoopPlayerIndex(obj) != COOP_PLAYER_TWO;
 }
 
+/*
+ * each crash counts the tokens he collects himself, and only player one's
+ * count starts a bonus round. in co-op every token is player one's, so the
+ * players collect a level's three between them
+ */
 static int IsTokenPickup(const char *sender_code, uint32_t event) {
-  return event == GOOL_EVENT_TOKEN && !strcmp(sender_code, COOP_PICKUP_CODE);
+  return event == GOOL_EVENT_TOKEN && !strcmp(sender_code, GOOL_PICKUP_CODE);
 }
 
 /* who gets the event a pickup sends its collector: player one, for a token player two collects */

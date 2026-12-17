@@ -72,13 +72,6 @@ typedef struct {
   uint32_t before_death; /* the display flags while no one was dying */
 } coop_view;
 
-/*
- * each crash counts the tokens he collects himself, and only player one's
- * count starts a bonus round. in co-op every token is player one's, so the
- * players collect a level's three between them
- */
-#define COOP_PICKUP_CODE "FruiC" /* the gool code of the fruit, lives and tokens */
-
 /* how near a player an object keeps its collision bound: five boxes to a side, seven up or down */
 #define COOP_NEAR_RANGE_XZ   0x7D000
 #define COOP_NEAR_RANGE_Y    0xAF000

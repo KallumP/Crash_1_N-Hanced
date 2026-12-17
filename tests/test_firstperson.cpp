@@ -327,7 +327,7 @@ UTEST(firstperson, a_boulder_level_object_that_isnt_a_pillar_is_drawn_once) {
   int drawn = FirstPersonDrawsBackOfPillar(
     THROUGH_THE_EYE,
     LID_BOULDERDASH,
-    FIRST_PERSON_WUMPA_CODE);
+    GOOL_PICKUP_CODE);
 
   ASSERT_FALSE(drawn);
 }
@@ -345,7 +345,7 @@ UTEST(firstperson, turned_round_keeps_its_tilt) {
 }
 
 static const first_person_sprite wumpa_in_the_level = {
-  .code = FIRST_PERSON_WUMPA_CODE, .shows_fruit = 1, .status_b = 0,
+  .code = GOOL_PICKUP_CODE, .shows_fruit = 1, .status_b = 0,
 };
 
 UTEST(firstperson, a_wumpa_fruit_in_the_level_seen_through_the_eye_glows) {
