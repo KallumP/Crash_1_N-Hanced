@@ -1389,3 +1389,28 @@ UTEST(coop, the_dark_centres_on_the_kept_mask_with_player_two_out_of_play) {
   ASSERT_TRUE(&masks[COOP_PLAYER_TWO]
     == CoopLightHolder(&masks[COOP_PLAYER_ONE], &masks[COOP_PLAYER_TWO]));
 }
+
+UTEST(coop, a_token_player_two_collects_goes_to_player_one) {
+  gool_object slots[GOOL_PLAYER_COUNT];
+
+  BothPlaying(slots);
+  ASSERT_TRUE(&slots[COOP_PLAYER_ONE]
+    == CoopTokenKeeper(&slots[COOP_PLAYER_TWO], COOP_PICKUP_CODE, COOP_TOKEN_EVENT));
+}
+
+UTEST(coop, a_fruit_player_two_collects_stays_his) {
+  gool_object slots[GOOL_PLAYER_COUNT];
+  uint32_t fruit_event = 0x2A00;
+
+  BothPlaying(slots);
+  ASSERT_TRUE(&slots[COOP_PLAYER_TWO]
+    == CoopTokenKeeper(&slots[COOP_PLAYER_TWO], COOP_PICKUP_CODE, fruit_event));
+}
+
+UTEST(coop, the_token_event_from_what_is_no_pickup_stays_player_twos) {
+  gool_object slots[GOOL_PLAYER_COUNT];
+
+  BothPlaying(slots);
+  ASSERT_TRUE(&slots[COOP_PLAYER_TWO]
+    == CoopTokenKeeper(&slots[COOP_PLAYER_TWO], "PillC", COOP_TOKEN_EVENT));
+}
