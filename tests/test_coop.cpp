@@ -1414,3 +1414,10 @@ UTEST(coop, the_token_event_from_what_is_no_pickup_stays_player_twos) {
   ASSERT_TRUE(&slots[COOP_PLAYER_TWO]
     == CoopTokenKeeper(&slots[COOP_PLAYER_TWO], "PillC", COOP_TOKEN_EVENT));
 }
+
+UTEST(coop, a_token_event_for_what_is_no_player_stays_with_it) {
+  gool_object slots[GOOL_PLAYER_COUNT], box = { 0 };
+
+  BothPlaying(slots);
+  ASSERT_TRUE(&box == CoopTokenKeeper(&box, COOP_PICKUP_CODE, COOP_TOKEN_EVENT));
+}
