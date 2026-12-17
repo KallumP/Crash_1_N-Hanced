@@ -272,7 +272,7 @@ int CoopMaySaveLevelState(gool_object *obj) {
 }
 
 static int IsTokenPickup(const char *sender_code, uint32_t event) {
-  return event == COOP_TOKEN_EVENT && !strcmp(sender_code, COOP_PICKUP_CODE);
+  return event == GOOL_EVENT_TOKEN && !strcmp(sender_code, COOP_PICKUP_CODE);
 }
 
 /* who gets the event a pickup sends its collector: player one, for a token player two collects */

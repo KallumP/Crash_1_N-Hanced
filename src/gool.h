@@ -26,6 +26,7 @@ extern "C" {
 #define GOOL_EVENT_HIT_INVINCIBLE  0xA00
 #define GOOL_EVENT_STATUS          0xF00
 #define GOOL_EVENT_COMBO           0x1000
+#define GOOL_EVENT_TOKEN           0x1000
 #define GOOL_EVENT_RESPAWN         0x1300
 #define GOOL_EVENT_EAT             0x1400
 #define GOOL_EVENT_BOUNCE          0x1500

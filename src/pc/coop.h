@@ -78,7 +78,6 @@ typedef struct {
  * players collect a level's three between them
  */
 #define COOP_PICKUP_CODE "FruiC" /* the gool code of the fruit, lives and tokens */
-#define COOP_TOKEN_EVENT 0x1000  /* what a token of it sends the crash who collects it */
 
 /* how near a player an object keeps its collision bound: five boxes to a side, seven up or down */
 #define COOP_NEAR_RANGE_XZ   0x7D000
