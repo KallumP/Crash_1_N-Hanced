@@ -3668,10 +3668,16 @@ static int GoolSwitchChainStops(gool_object *sender, gool_object *recipient, uin
 
 static int GoolDeliverEvent(gool_object *sender, gool_object *recipient, uint32_t event, int argc, uint32_t *argv);
 
+static const char *GoolObjectCodeName(gool_object *obj) {
+  if (!obj || !obj->global) { return ""; }
+  return NSEIDToString(obj->global->eid);
+}
+
 /* sender->misc_flag says whether recipient took it, so a spin it took is kept (coop.h) */
 int GoolSendEvent(gool_object *sender, gool_object *recipient, uint32_t event, int argc, uint32_t *argv) {
   int res;
 
+  recipient = CoopTokenKeeper(recipient, GoolObjectCodeName(sender), event);
   res = GoolDeliverEvent(sender, recipient, event, argc, argv);
   if (sender && recipient)
     CoopKeepSpinner(&spun_by, GoolObjectPoolSlot(recipient), sender, event,
