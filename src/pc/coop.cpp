@@ -14,7 +14,7 @@ extern gool_handle handles[8];
 gool_object *players[GOOL_PLAYER_COUNT];
 
 coop_camera coop_cam;
-coop_spinners spun_by; /* cleared with the object pool (gool.cpp) */
+coop_spinners spun_by; /* cleared with the object pool */
 
 /* which player's slot obj is, or COOP_NOT_A_PLAYER */
 int CoopPlayerIndex(gool_object *obj) {

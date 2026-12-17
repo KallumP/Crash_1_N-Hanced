@@ -38,7 +38,7 @@ extern void BoxHudSizeDigits(gool_object *digits);
 extern int32_t BoxHudTextHeight(int32_t scale);
 extern int32_t BoxHudTextDrop();
 
-/* in the game (boxhud_game.cpp) */
+/* in the game only */
 extern void BoxHudCreate();
 extern void BoxHudUpdate();
 extern void BoxHudForgetCounter();

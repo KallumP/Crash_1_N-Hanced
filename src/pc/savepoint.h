@@ -18,7 +18,7 @@ extern "C" {
 #define SAVE_POINT_SUBTYPE  34         /* its SAVE POINT text, with its picture and text children */
 
 extern int SavePointTextGoes(gool_object *obj, int card_screen_up);
-extern void SavePointClearForCardScreen(); /* savepoint_game.cpp */
+extern void SavePointClearForCardScreen();
 
 #ifdef __cplusplus
 }

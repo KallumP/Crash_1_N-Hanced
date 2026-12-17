@@ -16,7 +16,7 @@
 #include "pc/replay_speed.h"
 #include "pc/time.h"
 
-extern uint32_t frames_elapsed; /* gool.cpp */
+extern uint32_t frames_elapsed;
 
 extern gool_object *crash;
 extern gl_context context;
