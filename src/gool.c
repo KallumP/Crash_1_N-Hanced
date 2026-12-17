@@ -668,6 +668,8 @@ static const char *GoolObjectCodeName(gool_object *obj) {
 }
 
 static int GoolObjectIsSlider(gool_object *obj) {
+  /* asked of every object each frame: the subtype rules most out before a name is built */
+  if (obj->subtype != GOOL_SLIDER_SUBTYPE) { return 0; }
   return CoopIsSlider(GoolObjectCodeName(obj), obj->subtype);
 }
 
@@ -1300,11 +1302,14 @@ static void CrashJumpGrace(gool_object *obj) {
     obj->status_a |= JUMP_GRACE_FLOOR;
 }
 
-static void GoolAimAtPlayer(gool_object *obj) {
-  if (GoolObjectIsSlider(obj))
-    CoopAimSliderAtOwnPlayer(obj);
-  else
+/* aims obj at its player; 0 when that player is out of play, and obj has no one to run for */
+static int GoolFindPlayerToAimAt(gool_object *obj) {
+  if (!GoolObjectIsSlider(obj)) {
     CoopAimAtNearestPlayer(obj);
+    return 1;
+  }
+  CoopAimSliderAtOwnPlayer(obj);
+  return !CoopSliderIdles(obj);
 }
 
 //----- (8001DA0C) --------------------------------------------------------
@@ -1326,9 +1331,8 @@ int GoolObjectUpdate(gool_object *obj, int flag) {
   }
   if (CoopIsPlayer(obj))
     CrashJumpGrace(obj);
-  else if (!CoopObjectIsOnHud(obj)) /* a hud whose player changes starts its count again */
-    GoolAimAtPlayer(obj);
-  if (GoolObjectIsSlider(obj) && CoopSliderIdles(obj)) { return SUCCESS; }
+  else if (!CoopObjectIsOnHud(obj) /* a hud whose player changes starts its count again */
+    && !GoolFindPlayerToAimAt(obj)) { return SUCCESS; }
   posed = MapFollowerPosed(obj); /* the title's follower runs no code, and is drawn as posed */
   cur_obj = obj;
   status_b = obj->status_b;
