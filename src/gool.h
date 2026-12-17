@@ -16,8 +16,15 @@ extern "C" {
 /* handle.subtype of an object, not a list's head */
 #define GOOL_OBJECT_SUBTYPE 3
 
+/* handle.type of an object; a list of objects is 2 and a free slot 0 */
+#define GOOL_OBJECT_HANDLE_TYPE 1
+
 /* the code of the fruit, lives and tokens */
 #define GOOL_PICKUP_CODE "FruiC"
+
+/* the great gate's invisible slider, which carries a crash down the mossy slope under it */
+#define GOOL_SLIDER_CODE    "WalOC"
+#define GOOL_SLIDER_SUBTYPE 2
 
 /* events */
 #define GOOL_EVENT_JUMPED_ON       0

@@ -35,7 +35,7 @@ int BoxHudIsCounterDigits(gool_object *digits, gool_object *source) {
   gool_object *counter;
 
   counter = digits->parent;
-  if (!counter || counter->handle.type != OBJECT_HANDLE_TYPE) { return 0; }
+  if (!counter || counter->handle.type != GOOL_OBJECT_HANDLE_TYPE) { return 0; }
   return counter->player == source;
 }
 

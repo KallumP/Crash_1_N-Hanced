@@ -1421,3 +1421,67 @@ UTEST(coop, a_token_event_for_what_is_no_player_stays_with_it) {
   BothPlaying(slots);
   ASSERT_TRUE(&box == CoopTokenKeeper(GOOL_PICKUP_CODE, &box, GOOL_EVENT_TOKEN));
 }
+
+UTEST(coop, the_great_gates_slider_is_a_slider) {
+  ASSERT_TRUE(CoopIsSlider(GOOL_SLIDER_CODE, GOOL_SLIDER_SUBTYPE));
+}
+
+UTEST(coop, the_great_gates_other_objects_are_no_slider) {
+  ASSERT_FALSE(CoopIsSlider(GOOL_SLIDER_CODE, GOOL_SLIDER_SUBTYPE + 1));
+}
+
+UTEST(coop, another_codes_object_of_the_sliders_subtype_is_no_slider) {
+  ASSERT_FALSE(CoopIsSlider(GOOL_PICKUP_CODE, GOOL_SLIDER_SUBTYPE));
+}
+
+static void EachSliderStandsOnTheOthersPlayer(gool_object *slots, gool_object *slider,
+  gool_object *player_twos_slider) {
+  PlacePlayersABoxApart(slots);
+  memset(slider, 0, sizeof(gool_object));
+  slider->handle.type = GOOL_OBJECT_HANDLE_TYPE;
+  slider->parent = reinterpret_cast<gool_object*>(&handles[3]);
+  slider->trans = slots[COOP_PLAYER_TWO].trans;
+  memset(player_twos_slider, 0, sizeof(gool_object));
+  player_twos_slider->handle.type = GOOL_OBJECT_HANDLE_TYPE;
+  player_twos_slider->parent = slider;
+  player_twos_slider->trans = slots[COOP_PLAYER_ONE].trans;
+}
+
+UTEST(coop, a_slider_the_level_spawned_carries_player_one_with_player_two_nearer) {
+  gool_object slots[GOOL_PLAYER_COUNT], slider, player_twos_slider;
+
+  EachSliderStandsOnTheOthersPlayer(slots, &slider, &player_twos_slider);
+  CoopAimSliderAtOwnPlayer(&slider);
+  ASSERT_TRUE(&slots[COOP_PLAYER_ONE] == slider.player);
+}
+
+UTEST(coop, player_twos_slider_carries_player_two_with_player_one_nearer) {
+  gool_object slots[GOOL_PLAYER_COUNT], slider, player_twos_slider;
+
+  EachSliderStandsOnTheOthersPlayer(slots, &slider, &player_twos_slider);
+  CoopAimSliderAtOwnPlayer(&player_twos_slider);
+  ASSERT_TRUE(&slots[COOP_PLAYER_TWO] == player_twos_slider.player);
+}
+
+UTEST(coop, player_twos_slider_idles_with_player_two_out_of_play) {
+  gool_object slots[GOOL_PLAYER_COUNT], slider, player_twos_slider;
+
+  EachSliderStandsOnTheOthersPlayer(slots, &slider, &player_twos_slider);
+  slots[COOP_PLAYER_TWO].handle.type = 0;
+  ASSERT_TRUE(CoopSliderIdles(&player_twos_slider));
+}
+
+UTEST(coop, player_twos_slider_runs_with_player_two_in_play) {
+  gool_object slots[GOOL_PLAYER_COUNT], slider, player_twos_slider;
+
+  EachSliderStandsOnTheOthersPlayer(slots, &slider, &player_twos_slider);
+  ASSERT_FALSE(CoopSliderIdles(&player_twos_slider));
+}
+
+UTEST(coop, a_slider_the_level_spawned_runs_with_player_two_out_of_play) {
+  gool_object slots[GOOL_PLAYER_COUNT], slider, player_twos_slider;
+
+  EachSliderStandsOnTheOthersPlayer(slots, &slider, &player_twos_slider);
+  slots[COOP_PLAYER_TWO].handle.type = 0;
+  ASSERT_FALSE(CoopSliderIdles(&slider));
+}

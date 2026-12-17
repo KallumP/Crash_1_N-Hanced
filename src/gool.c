@@ -662,6 +662,36 @@ static inline gool_object *GoolObjectAlloc(int flag) {
   }
 }
 
+static const char *GoolObjectCodeName(gool_object *obj) {
+  if (!obj || !obj->global) { return ""; }
+  return NSEIDToString(obj->global->eid);
+}
+
+static int GoolObjectIsSlider(gool_object *obj) {
+  /* asked of every object each frame: the subtype rules most out before a name is built */
+  if (obj->subtype != GOOL_SLIDER_SUBTYPE) { return 0; }
+  return CoopIsSlider(GoolObjectCodeName(obj), obj->subtype);
+}
+
+static int GoolPlayerTwoJoins() {
+  return CoopPlayerTwoJoins(game_settings.two_players,
+    ns.ldat->lid == LID_TITLE, pbak_state != 0);
+}
+
+/* a child of the slider (coop.cpp), so it goes when the slider does */
+static void GoolPlayerTwosSliderCreate(gool_object *slider) {
+  gool_object *player_twos_slider;
+  zone_entity *entity;
+
+  entity = slider->entity;
+  player_twos_slider = GoolObjectCreate(slider, entity->type, entity->subtype, 0, 0, 0);
+  if (ISERRORCODE(player_twos_slider)) { return; }
+  player_twos_slider->entity = entity;
+  player_twos_slider->path_length = slider->path_length;
+  /* the entity's init flags: a slider's code reads them */
+  player_twos_slider->misc_c = slider->misc_c;
+}
+
 //----- (8001BCC8) --------------------------------------------------------
 gool_object *GoolObjectSpawn(entry *zone, int entity_idx) {
   gool_object *obj, *near_box; /* near_box = $s3 */
@@ -772,6 +802,10 @@ gool_object *GoolObjectSpawn(entry *zone, int entity_idx) {
         obj->status_b |= GOOL_FLAG_STALL;
     }
   }
+  if (!ISERRORCODE(res)
+    && GoolPlayerTwoJoins()
+    && GoolObjectIsSlider(obj))
+    GoolPlayerTwosSliderCreate(obj);
   return obj;
 }
 
@@ -873,7 +907,7 @@ void GoolPlacePlayerTwo() {
       GoolObjectKill(players[COOP_PLAYER_TWO], 0);
     return;
   }
-  if (!CoopPlayerTwoJoins(game_settings.two_players, ns.ldat->lid == LID_TITLE, pbak_state != 0)) { return; }
+  if (!GoolPlayerTwoJoins()) { return; }
   if (!CoopPlayerInPlay(COOP_PLAYER_TWO))
     GoolPlayerCreate(COOP_PLAYER_TWO);
   GoolPlayerTwoStandBesideCrash();
@@ -1268,6 +1302,16 @@ static void CrashJumpGrace(gool_object *obj) {
     obj->status_a |= JUMP_GRACE_FLOOR;
 }
 
+/* aims obj at its player; 0 when that player is out of play, and obj has no one to run for */
+static int GoolFindPlayerToAimAt(gool_object *obj) {
+  if (!GoolObjectIsSlider(obj)) {
+    CoopAimAtNearestPlayer(obj);
+    return 1;
+  }
+  CoopAimSliderAtOwnPlayer(obj);
+  return !CoopSliderIdles(obj);
+}
+
 //----- (8001DA0C) --------------------------------------------------------
 int GoolObjectUpdate(gool_object *obj, int flag) {
   gool_header *header;
@@ -1287,8 +1331,8 @@ int GoolObjectUpdate(gool_object *obj, int flag) {
   }
   if (CoopIsPlayer(obj))
     CrashJumpGrace(obj);
-  else if (!CoopObjectIsOnHud(obj)) /* a hud whose player changes starts its count again */
-    CoopAimAtNearestPlayer(obj);
+  else if (!CoopObjectIsOnHud(obj) /* a hud whose player changes starts its count again */
+    && !GoolFindPlayerToAimAt(obj)) { return SUCCESS; }
   posed = MapFollowerPosed(obj); /* the title's follower runs no code, and is drawn as posed */
   cur_obj = obj;
   status_b = obj->status_b;
@@ -3667,11 +3711,6 @@ static int GoolSwitchChainStops(gool_object *sender, gool_object *recipient, uin
 }
 
 static int GoolDeliverEvent(gool_object *sender, gool_object *recipient, uint32_t event, int argc, uint32_t *argv);
-
-static const char *GoolObjectCodeName(gool_object *obj) {
-  if (!obj || !obj->global) { return ""; }
-  return NSEIDToString(obj->global->eid);
-}
 
 /* sender->misc_flag says whether recipient took it, so a spin it took is kept (coop.h) */
 int GoolSendEvent(gool_object *sender, gool_object *recipient, uint32_t event, int argc, uint32_t *argv) {

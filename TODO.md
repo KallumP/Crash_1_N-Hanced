@@ -45,10 +45,9 @@
 - show both players in the end screens
 - bonus rounds don't work in two player
 - one player reaching an end pad ends the level even while the other is dying (now the death wins and both go back to the checkpoint)
+- floating leaves dont work for both players
 
 # Generic
-- mossy slide doesnt effect both players
-- floating leaves dont work for both players
 - lights out, load in, play the game, lost mask that was got before checkpoint, so no mask on respawn, couldnt progress, back to menu, enter level, crashed
 - third person mode
 - react web page on firebase for downloads and version history, should mention the combined view count of the official videos

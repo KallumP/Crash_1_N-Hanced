@@ -3,10 +3,8 @@
  */
 #include "savepoint.h"
 
-#define OBJECT_HANDLE_TYPE 1 /* an object's handle type; 0 is a free slot */
-
 static int IsLiveObject(gool_object *obj) {
-  return obj->handle.type == OBJECT_HANDLE_TYPE && obj->global;
+  return obj->handle.type == GOOL_OBJECT_HANDLE_TYPE && obj->global;
 }
 
 static int IsSavePointText(gool_object *obj) {

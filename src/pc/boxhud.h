@@ -27,7 +27,6 @@ extern "C" {
 #define HUD_DIGITS_OFFSET_X 0x1c00 /* a counter's digits (its child) sit this far right of it */
 #define BOX_HUD_DIGITS_X    0xa00  /* the middle of the gap between two digit wumpa and the lives head */
 #define BOX_HUD_X           (BOX_HUD_DIGITS_X - HUD_DIGITS_OFFSET_X) /* so its digits, centred, are there */
-#define OBJECT_HANDLE_TYPE  1    /* an object's handle type; a handle of objects' is 2 */
 #define HUD_DIGITS_SCALE    0x200 /* the size a counter's digits are drawn at */
 #define BOX_HUD_TEXT_PERCENT 60  /* the box counter's digits, of that: "38/38" fits between two digit wumpa and lives */
 #define FONT_CHAR_HEIGHT    400  /* a font char's height before scaling (GoolTextStringTransform) */

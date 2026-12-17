@@ -209,6 +209,34 @@ void CoopAimAtNearestPlayer(gool_object *obj) {
   obj->player = CoopNearestPlayer(&obj->trans);
 }
 
+/*
+ * a slider carries the crash it aims at down its slope, then moves onto him, so
+ * one slider stays with the first player it carried. in co-op each player has
+ * his own: the one the level spawned is player one's, and its child is
+ * player two's
+ */
+int CoopIsSlider(const char *code, int subtype) {
+  return subtype == GOOL_SLIDER_SUBTYPE && !strcmp(code, GOOL_SLIDER_CODE);
+}
+
+static int SliderIsPlayerTwos(gool_object *slider) {
+  return slider->parent->handle.type == GOOL_OBJECT_HANDLE_TYPE;
+}
+
+/* whatever its link was: a slider's code never sets it, so there is no script-set
+   link to keep, as CoopAimAtNearestPlayer has to */
+void CoopAimSliderAtOwnPlayer(gool_object *slider) {
+  if (SliderIsPlayerTwos(slider))
+    slider->player = players[COOP_PLAYER_TWO];
+  else
+    slider->player = players[COOP_PLAYER_ONE];
+}
+
+/* with no player two to carry, his slider isn't run: it would move his empty slot */
+int CoopSliderIdles(gool_object *slider) {
+  return SliderIsPlayerTwos(slider) && !CoopPlayerInPlay(COOP_PLAYER_TWO);
+}
+
 static int32_t EasedLag(int32_t lag) {
   int32_t step;
 
