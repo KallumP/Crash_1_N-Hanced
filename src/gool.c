@@ -676,7 +676,7 @@ static int GoolPlayerTwoJoins() {
     ns.ldat->lid == LID_TITLE, pbak_state != 0);
 }
 
-/* player two's slider (coop.h), on the slider's path; its child, so it goes
+/* player two's slider (coop.cpp), on the slider's path; its child, so it goes
    when the slider does */
 static void GoolSliderPartnerCreate(gool_object *slider) {
   gool_object *partner;
