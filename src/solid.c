@@ -284,11 +284,16 @@ static int StopAtHighestObjectBelow(gool_object *obj, vec *trans, vec *next_tran
   entry *exec;
   gool_header *header;
   gool_bound *bound, *found;
+  gool_object *top;
   int32_t max_y, test_y, delta_y;
   int i, colliding;
 
   max_y = -999999999;
-  if (object_bound_count == 0) { return max_y; }
+  top = 0;
+  if (object_bound_count == 0) {
+    CoopNoteStoodOn(obj, top);
+    return max_y;
+  }
   delta_y = trans->y - next_trans->y;
   test_y = (delta_y > 0 ? trans->y : next_trans->y) + 62500;
   GoolCalcBound(&test_bound_obj, next_trans, &query->collider_bound);
@@ -310,10 +315,13 @@ static int StopAtHighestObjectBelow(gool_object *obj, vec *trans, vec *next_tran
       if ((!(obj->state_flags & GOOL_FLAG_FLING_STATE)
        && obj->invincibility_state != 5)
        || header->category != 0x300
-       || ((bound->obj->status_c & 0x1012) && !(bound->obj->state_flags & 10020)))
+       || ((bound->obj->status_c & 0x1012) && !(bound->obj->state_flags & 10020))) {
         max_y = bound->p2.y + 1;
+        top = bound->obj;
+      }
     }
   }
+  CoopNoteStoodOn(obj, top); /* which object a player stands on, for a platform to carry him */
   if (found)
     GoolCollide(obj, &query->collider_bound, found->obj, &found->bound);
   return max_y;

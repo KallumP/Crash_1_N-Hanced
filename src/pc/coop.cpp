@@ -202,11 +202,44 @@ int CoopObjectCanTouchPlayer(gool_object *obj, int player_idx) {
   return obj->anim_stamp == player->anim_stamp;
 }
 
-/* an object after a crash goes after the nearest one; a player link its script
-   set to something else (a collected fruit's target) stays */
-void CoopAimAtNearestPlayer(gool_object *obj) {
+/* the object whose top last stopped each player's fall. a player's collider link
+   can't say: it goes to whatever touched him last (a fruit, a crate on the platform) */
+static gool_object *stood_on[GOOL_PLAYER_COUNT];
+
+void CoopNoteStoodOn(gool_object *obj, gool_object *top) {
+  if (CoopIsPlayer(obj))
+    stood_on[CoopPlayerIndex(obj)] = top;
+}
+
+static int StandsOn(gool_object *player, gool_object *platform) {
+  if (stood_on[CoopPlayerIndex(player)] != platform) { return 0; }
+  return (player->status_a & GOOL_FLAG_ATOP_OBJECT) != 0;
+}
+static gool_object *OnlyRider(gool_object *obj) {
+  gool_object *rider;
+  int idx;
+
+  rider = 0;
+  for (idx=0;idx<GOOL_PLAYER_COUNT;idx++) {
+    if (!CoopPlayerInPlay(idx) || !StandsOn(players[idx], obj)) { continue; }
+    if (rider) { return 0; }
+    rider = players[idx];
+  }
+  return rider;
+}
+
+/* an object after a crash goes after the nearest one, but one a single player stands
+   on goes after him: a gem platform carries the crash it aims at. a player link its
+   script set to something else (a collected fruit's target) stays */
+void CoopAimAtAPlayer(gool_object *obj) {
+  gool_object *rider;
+
   if (!CoopIsPlayer(obj->player)) { return; }
-  obj->player = CoopNearestPlayer(&obj->trans);
+  rider = OnlyRider(obj);
+  if (rider)
+    obj->player = rider;
+  else
+    obj->player = CoopNearestPlayer(&obj->trans);
 }
 
 /*
@@ -224,7 +257,7 @@ static int SliderIsPlayerTwos(gool_object *slider) {
 }
 
 /* whatever its link was: a slider's code never sets it, so there is no script-set
-   link to keep, as CoopAimAtNearestPlayer has to */
+   link to keep, as CoopAimAtAPlayer has to */
 void CoopAimSliderAtOwnPlayer(gool_object *slider) {
   if (SliderIsPlayerTwos(slider))
     slider->player = players[COOP_PLAYER_TWO];
@@ -238,190 +271,203 @@ int CoopSliderIdles(gool_object *slider) {
 }
 
 /*
- * a moving platform's script carries one crash: the one touching it, or the
- * one it aims at. in co-op the other player standing on it gets whatever the
- * script did to the one it carried
+ * a platform's script carries one crash: it slides the one touching it (its collider),
+ * and a turning platform (a leaf) turns the one it aims at. in co-op those can be two
+ * players, and a second rider gets neither. so each player standing on it is given both
  */
-static int StandsOn(gool_object *player, gool_object *platform) {
-  return player->collider == platform && (player->status_a & GOOL_FLAG_ATOP_OBJECT);
-}
-
-gool_object *CoopOtherRider(gool_object *platform, gool_object *carried) {
-  int idx;
-
-  for (idx=0;idx<GOOL_PLAYER_COUNT;idx++) {
-    if (players[idx] == carried || !CoopPlayerInPlay(idx)) { continue; }
-    if (StandsOn(players[idx], platform)) { return players[idx]; }
-  }
-  return 0;
-}
-
-void CoopNoteRiders(gool_object *platform, coop_riders *before) {
+void CoopNotePlayers(gool_object *platform, coop_players_before *before) {
   int idx;
 
   before->platform_trans = platform->trans;
   for (idx=0;idx<GOOL_PLAYER_COUNT;idx++) {
     before->player[idx].trans = players[idx]->trans;
     before->player[idx].status_a = players[idx]->status_a;
-    before->player[idx].facing = players[idx]->target_rot.x;
+    before->player[idx].heading = players[idx]->target_rot.x;
   }
 }
 
-static const coop_rider *AsHeWas(const coop_riders *before, gool_object *player) {
+typedef struct {
+  gool_object *slid_player;
+  gool_object *turned_rider;
+  vec slide;
+  int32_t turn_angle;
+  int32_t pull; /* how far out its turn leaves a crash, of PULL_NONE */
+  uint32_t status;
+} platform_carry;
+
+#define PULL_NONE 0x1000
+/* nearer the middle than this, a place is too coarse to tell a pull from (a sixth of a box) */
+#define PULL_LEAST_REACH 0x4000
+
+static vec Sum(vec a, vec b) {
+  vec sum;
+
+  sum.x = a.x + b.x;
+  sum.y = a.y + b.y;
+  sum.z = a.z + b.z;
+  return sum;
+}
+
+static vec Difference(vec a, vec b) {
+  vec difference;
+
+  difference.x = a.x - b.x;
+  difference.y = a.y - b.y;
+  difference.z = a.z - b.z;
+  return difference;
+}
+
+static const coop_player_before *PlayerBefore(const coop_players_before *before,
+  gool_object *player) {
   return &before->player[CoopPlayerIndex(player)];
 }
 
-static vec MoveSince(const coop_rider *was, gool_object *player) {
-  vec delta;
+static int WasMoved(const coop_players_before *before, gool_object *player) {
+  vec moved;
 
-  delta.x = player->trans.x - was->trans.x;
-  delta.y = player->trans.y - was->trans.y;
-  delta.z = player->trans.z - was->trans.z;
-  return delta;
+  moved = Difference(player->trans, PlayerBefore(before, player)->trans);
+  return moved.x || moved.y || moved.z;
 }
 
-static int WasMoved(const coop_riders *before, gool_object *player) {
-  vec delta;
-
-  delta = MoveSince(AsHeWas(before, player), player);
-  return delta.x || delta.y || delta.z;
+static uint32_t StatusGivenSince(const coop_players_before *before, gool_object *player) {
+  return player->status_a & ~PlayerBefore(before, player)->status_a;
 }
 
-static void CarryAsTheScriptCarried(gool_object *rider, gool_object *carried,
-  const coop_rider *carried_was) {
-  vec delta;
-
-  delta = MoveSince(carried_was, carried);
-  rider->trans.x += delta.x;
-  rider->trans.y += delta.y;
-  rider->trans.z += delta.z;
-  rider->status_a |= carried->status_a & ~carried_was->status_a;
+static int32_t TurnedSince(const coop_players_before *before, gool_object *player) {
+  return player->target_rot.x - PlayerBefore(before, player)->heading;
 }
 
-static void CarryTheRiderTheScriptLeft(gool_object *platform, const coop_riders *before) {
-  gool_object *carried, *rider;
+/* a turning platform aims at a crash standing on it (CoopAimAtAPlayer). a player
+   turned any other way (knocked back by a shield) was not turned by a platform */
+static gool_object *RiderTheScriptTurned(gool_object *platform,
+  const coop_players_before *before) {
+  gool_object *aimed;
+
+  aimed = platform->player;
+  if (!CoopIsPlayer(aimed) || !StandsOn(aimed, platform)) { return 0; }
+  if (!TurnedSince(before, aimed)) { return 0; }
+  return aimed;
+}
+
+static gool_object *PlayerMovedOtherThan(const coop_players_before *before,
+  gool_object *turned_rider) {
   int idx;
 
   for (idx=0;idx<GOOL_PLAYER_COUNT;idx++) {
-    carried = players[idx];
-    if (!WasMoved(before, carried)) { continue; }
-    rider = CoopOtherRider(platform, carried);
-    if (rider && !WasMoved(before, rider))
-      CarryAsTheScriptCarried(rider, carried, &before->player[idx]);
-    return;
-  }
-}
-
-/*
- * a turning platform's script (a leaf's) slides the crash touching it, and turns
- * the one it aims at: his facing, and his place about its middle. they are one
- * crash alone, but in co-op they can be one player each, or the one it aims at
- * can be standing beside it. so every player standing on it gets all of it
- */
-typedef struct {
-  vec about;   /* where the platform is now */
-  vec slide;   /* how far its script moved it */
-  int32_t angle;
-  coop_turned_about turned_about;
-} platform_turn;
-
-static int32_t TurnSince(const coop_riders *before, gool_object *player) {
-  return player->target_rot.x - AsHeWas(before, player)->facing;
-}
-
-static gool_object *PlayerTheScriptTurned(const coop_riders *before) {
-  int idx;
-
-  for (idx=0;idx<GOOL_PLAYER_COUNT;idx++) {
-    if (CoopPlayerInPlay(idx) && TurnSince(before, players[idx])) { return players[idx]; }
+    if (!CoopPlayerInPlay(idx) || players[idx] == turned_rider) { continue; }
+    if (WasMoved(before, players[idx])) { return players[idx]; }
   }
   return 0;
 }
 
-static int AnotherPlayerWasMoved(const coop_riders *before, gool_object *player) {
-  int idx;
+/* the rider it turned moved either way, so he was slid only if he is the one touching it */
+static gool_object *PlayerTheScriptSlid(gool_object *platform,
+  const coop_players_before *before, gool_object *turned_rider) {
+  gool_object *moved;
 
-  for (idx=0;idx<GOOL_PLAYER_COUNT;idx++) {
-    if (players[idx] != player && WasMoved(before, players[idx])) { return 1; }
-  }
+  moved = PlayerMovedOtherThan(before, turned_rider);
+  if (moved) { return moved; }
+  if (turned_rider && platform->collider == turned_rider) { return turned_rider; }
   return 0;
 }
 
-/* as the script does for a crash alone: left as it put him */
-static int ScriptCarriedItsOnlyRider(gool_object *platform, const coop_riders *before,
-  gool_object *turned) {
-  return StandsOn(turned, platform)
-    && !CoopOtherRider(platform, turned)
-    && !AnotherPlayerWasMoved(before, turned);
+/* how far a player it only slid moved. one it also turned can't say, so then how far
+   the platform itself moved */
+static vec SlideTheScriptGave(gool_object *platform, const coop_players_before *before,
+  const platform_carry *carry) {
+  if (carry->slid_player == carry->turned_rider)
+    return Difference(platform->trans, before->platform_trans);
+  return Difference(carry->slid_player->trans, PlayerBefore(before, carry->slid_player)->trans);
 }
 
-static uint32_t StatusTheScriptGave(const coop_riders *before) {
-  uint32_t given;
+/* as a turning platform's script turns its crash (its MTRT instruction, GoolTransform):
+   about the y axis, working at a sixteenth of his distance from its middle */
+static vec TurnedAbout(vec centre, int32_t angle, int32_t pull, vec place) {
+  int64_t across_x, across_z, turned_x, turned_z;
+  vec turned;
+
+  across_x = (((place.x - centre.x) >> 4) * (int64_t)pull) >> 12;
+  across_z = (((place.z - centre.z) >> 4) * (int64_t)pull) >> 12;
+  turned_x = (cos(angle)*across_x + sin(angle)*across_z) >> 12;
+  turned_z = (cos(angle)*across_z - sin(angle)*across_x) >> 12;
+  turned.x = centre.x + (int32_t)(turned_x << 4);
+  turned.y = place.y;
+  turned.z = centre.z + (int32_t)(turned_z << 4);
+  return turned;
+}
+
+static int64_t AcrossProduct(vec a, vec b) {
+  return (int64_t)a.x*b.x + (int64_t)a.z*b.z;
+}
+
+/* a turning platform's script also draws its crash towards its middle as it turns him
+   (a leaf by 1.6% a frame). how far is in its code, so it is measured from the rider it
+   turned: how far out it left him, over how far out the turn alone would have */
+static int32_t PullTheScriptGave(gool_object *platform, const coop_players_before *before,
+  const platform_carry *carry) {
+  vec came_from, unpulled, left_at;
+  int64_t reach_squared;
+
+  came_from = PlayerBefore(before, carry->turned_rider)->trans;
+  if (carry->slid_player == carry->turned_rider)
+    came_from = Sum(came_from, carry->slide);
+  unpulled = TurnedAbout(platform->trans, carry->turn_angle, PULL_NONE, came_from);
+  unpulled = Difference(unpulled, platform->trans);
+  left_at = Difference(carry->turned_rider->trans, platform->trans);
+  reach_squared = AcrossProduct(unpulled, unpulled);
+  if (reach_squared < (int64_t)PULL_LEAST_REACH*PULL_LEAST_REACH) { return PULL_NONE; }
+  return (int32_t)(AcrossProduct(left_at, unpulled)*PULL_NONE / reach_squared);
+}
+static platform_carry CarryTheScriptGave(gool_object *platform,
+  const coop_players_before *before) {
+  platform_carry carry = { 0 };
+
+  carry.pull = PULL_NONE;
+  carry.turned_rider = RiderTheScriptTurned(platform, before);
+  carry.slid_player = PlayerTheScriptSlid(platform, before, carry.turned_rider);
+  if (carry.slid_player) {
+    carry.slide = SlideTheScriptGave(platform, before, &carry);
+    carry.status = StatusGivenSince(before, carry.slid_player);
+  }
+  if (carry.turned_rider) {
+    carry.turn_angle = TurnedSince(before, carry.turned_rider);
+    carry.pull = PullTheScriptGave(platform, before, &carry);
+  }
+  return carry;
+}
+
+static int ScriptGaveHimAll(gool_object *rider, const coop_players_before *before,
+  const platform_carry *carry) {
+  if (!carry->turned_rider) { return WasMoved(before, rider); }
+  if (rider != carry->turned_rider) { return 0; }
+  return !carry->slid_player || carry->slid_player == rider;
+}
+
+static void RideAlong(gool_object *rider, const coop_player_before *was, gool_object *platform,
+  const platform_carry *carry) {
+  rider->trans = Sum(was->trans, carry->slide);
+  rider->status_a |= carry->status;
+  if (!carry->turned_rider) { return; }
+  rider->trans = TurnedAbout(platform->trans, carry->turn_angle, carry->pull, rider->trans);
+  rider->target_rot.x = was->heading + carry->turn_angle;
+}
+
+void CoopCarryRiders(gool_object *platform, const coop_players_before *before) {
+  platform_carry carry;
+  gool_object *rider;
   int idx;
 
-  given = 0;
-  for (idx=0;idx<GOOL_PLAYER_COUNT;idx++)
-    given |= players[idx]->status_a & ~before->player[idx].status_a;
-  return given;
-}
-
-static void SlideAndTurnWithPlatform(gool_object *rider, const coop_rider *was,
-  const platform_turn *turn) {
-  vec slid, turned;
-
-  slid.x = was->trans.x + turn->slide.x;
-  slid.y = was->trans.y + turn->slide.y;
-  slid.z = was->trans.z + turn->slide.z;
-  turned = (*turn->turned_about)(turn->about, turn->angle, slid);
-  rider->trans.x = turned.x;
-  rider->trans.y = slid.y;
-  rider->trans.z = turned.z;
-  rider->target_rot.x = was->facing + turn->angle;
-}
-
-static void PutBackAsHeWas(gool_object *player, const coop_rider *was) {
-  player->trans = was->trans;
-  player->target_rot.x = was->facing;
-}
-
-static void CarryRidersRound(gool_object *platform, const coop_riders *before,
-  gool_object *turned, const platform_turn *turn) {
-  gool_object *player;
-  uint32_t status_given;
-  int idx;
-
-  status_given = StatusTheScriptGave(before);
+  if (CoopIsPlayer(platform) || !CoopPlayerInPlay(COOP_PLAYER_TWO)) { return; }
+  carry = CarryTheScriptGave(platform, before);
+  if (!carry.slid_player && !carry.turned_rider) { return; }
   for (idx=0;idx<GOOL_PLAYER_COUNT;idx++) {
-    player = players[idx];
-    if (!CoopPlayerInPlay(idx)) { continue; }
-    if (StandsOn(player, platform)) {
-      SlideAndTurnWithPlatform(player, &before->player[idx], turn);
-      player->status_a |= status_given;
-    }
-    else if (player == turned)
-      PutBackAsHeWas(player, &before->player[idx]);
+    rider = players[idx];
+    if (!CoopPlayerInPlay(idx) || !StandsOn(rider, platform)) { continue; }
+    if (ScriptGaveHimAll(rider, before, &carry)) { continue; }
+    RideAlong(rider, &before->player[idx], platform, &carry);
   }
 }
 
-void CoopCarryRiders(gool_object *platform, const coop_riders *before,
-  coop_turned_about turned_about) {
-  gool_object *turned;
-  platform_turn turn;
-
-  turned = PlayerTheScriptTurned(before);
-  if (!turned) {
-    CarryTheRiderTheScriptLeft(platform, before);
-    return;
-  }
-  if (ScriptCarriedItsOnlyRider(platform, before, turned)) { return; }
-  turn.about = platform->trans;
-  turn.slide.x = platform->trans.x - before->platform_trans.x;
-  turn.slide.y = platform->trans.y - before->platform_trans.y;
-  turn.slide.z = platform->trans.z - before->platform_trans.z;
-  turn.angle = TurnSince(before, turned);
-  turn.turned_about = turned_about;
-  CarryRidersRound(platform, before, turned, &turn);
-}
 static int32_t EasedLag(int32_t lag) {
   int32_t step;
 
