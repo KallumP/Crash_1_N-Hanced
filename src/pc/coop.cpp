@@ -223,6 +223,8 @@ static int SliderIsPlayerTwos(gool_object *slider) {
   return slider->parent->handle.type == GOOL_OBJECT_HANDLE_TYPE;
 }
 
+/* whatever its link was: a slider's code never sets it, so there is no script-set
+   link to keep, as CoopAimAtNearestPlayer has to */
 void CoopAimSliderAtOwnPlayer(gool_object *slider) {
   if (SliderIsPlayerTwos(slider))
     slider->player = players[COOP_PLAYER_TWO];
