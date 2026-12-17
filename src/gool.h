@@ -19,6 +19,10 @@ extern "C" {
 /* the code of the fruit, lives and tokens */
 #define GOOL_PICKUP_CODE "FruiC"
 
+/* the great gate's invisible slider, which carries a crash down the mossy slope under it */
+#define GOOL_SLIDER_CODE    "WalOC"
+#define GOOL_SLIDER_SUBTYPE 2
+
 /* events */
 #define GOOL_EVENT_JUMPED_ON       0
 #define GOOL_EVENT_HIT             0x300

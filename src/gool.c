@@ -1268,6 +1268,18 @@ static void CrashJumpGrace(gool_object *obj) {
     obj->status_a |= JUMP_GRACE_FLOOR;
 }
 
+static const char *GoolObjectCodeName(gool_object *obj) {
+  if (!obj || !obj->global) { return ""; }
+  return NSEIDToString(obj->global->eid);
+}
+
+static void GoolAimAtPlayer(gool_object *obj) {
+  if (CoopIsSlider(GoolObjectCodeName(obj), obj->subtype))
+    CoopAimSliderAtOwnPlayer(obj);
+  else
+    CoopAimAtNearestPlayer(obj);
+}
+
 //----- (8001DA0C) --------------------------------------------------------
 int GoolObjectUpdate(gool_object *obj, int flag) {
   gool_header *header;
@@ -1288,7 +1300,7 @@ int GoolObjectUpdate(gool_object *obj, int flag) {
   if (CoopIsPlayer(obj))
     CrashJumpGrace(obj);
   else if (!CoopObjectIsOnHud(obj)) /* a hud whose player changes starts its count again */
-    CoopAimAtNearestPlayer(obj);
+    GoolAimAtPlayer(obj);
   posed = MapFollowerPosed(obj); /* the title's follower runs no code, and is drawn as posed */
   cur_obj = obj;
   status_b = obj->status_b;
@@ -3667,11 +3679,6 @@ static int GoolSwitchChainStops(gool_object *sender, gool_object *recipient, uin
 }
 
 static int GoolDeliverEvent(gool_object *sender, gool_object *recipient, uint32_t event, int argc, uint32_t *argv);
-
-static const char *GoolObjectCodeName(gool_object *obj) {
-  if (!obj || !obj->global) { return ""; }
-  return NSEIDToString(obj->global->eid);
-}
 
 /* sender->misc_flag says whether recipient took it, so a spin it took is kept (coop.h) */
 int GoolSendEvent(gool_object *sender, gool_object *recipient, uint32_t event, int argc, uint32_t *argv) {
