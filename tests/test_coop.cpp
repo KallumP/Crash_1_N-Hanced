@@ -428,7 +428,8 @@ UTEST(coop, an_object_after_player_one_turns_to_a_nearer_player_two) {
   PlacePlayersABoxApart(slots);
   enemy.trans = (vec){ 0x20000, 0, 0 };
   enemy.player = &slots[0];
-  CoopAimAtNearestPlayer(&enemy);
+  enemy.collider = 0;
+  CoopAimAtTouchedOrNearestPlayer(&enemy);
   ASSERT_TRUE(&slots[COOP_PLAYER_TWO] == enemy.player);
 }
 
@@ -521,7 +522,7 @@ UTEST(coop, an_object_whose_player_link_isnt_a_player_keeps_it) {
   PlacePlayersABoxApart(slots);
   fruit.trans = (vec){ 0x20000, 0, 0 };
   fruit.player = &target;
-  CoopAimAtNearestPlayer(&fruit);
+  CoopAimAtTouchedOrNearestPlayer(&fruit);
   ASSERT_TRUE(&target == fruit.player);
 }
 
@@ -1593,4 +1594,30 @@ UTEST(coop, riders_of_a_platform_that_carries_no_one_stay_where_they_are) {
   CoopNoteRiders(&before);
   CoopCarryOtherRider(&platform, &before);
   ASSERT_EQ(BOX_WIDTH, slots[COOP_PLAYER_TWO].trans.x);
+}
+
+/* a long platform: player one stands on its far end, player two nearer its middle but off it */
+static void PlayerOneTouchesAPlatformNearerPlayerTwo(gool_object *slots, gool_object *platform) {
+  PlacePlayersABoxApart(slots);
+  memset(platform, 0, sizeof(gool_object));
+  platform->trans = slots[COOP_PLAYER_TWO].trans;
+  platform->player = &slots[COOP_PLAYER_TWO];
+  platform->collider = &slots[COOP_PLAYER_ONE];
+}
+
+UTEST(coop, an_object_aims_at_the_player_touching_it_with_the_other_nearer) {
+  gool_object slots[GOOL_PLAYER_COUNT], platform;
+
+  PlayerOneTouchesAPlatformNearerPlayerTwo(slots, &platform);
+  CoopAimAtTouchedOrNearestPlayer(&platform);
+  ASSERT_TRUE(&slots[COOP_PLAYER_ONE] == platform.player);
+}
+
+UTEST(coop, an_object_touching_a_player_out_of_play_aims_at_the_nearest) {
+  gool_object slots[GOOL_PLAYER_COUNT], platform;
+
+  PlayerOneTouchesAPlatformNearerPlayerTwo(slots, &platform);
+  slots[COOP_PLAYER_ONE].handle.type = 0;
+  CoopAimAtTouchedOrNearestPlayer(&platform);
+  ASSERT_TRUE(&slots[COOP_PLAYER_TWO] == platform.player);
 }
