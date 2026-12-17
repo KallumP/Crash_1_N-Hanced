@@ -202,11 +202,23 @@ int CoopObjectCanTouchPlayer(gool_object *obj, int player_idx) {
   return obj->anim_stamp == player->anim_stamp;
 }
 
-/* an object after a crash goes after the nearest one; a player link its script
-   set to something else (a collected fruit's target) stays */
-void CoopAimAtNearestPlayer(gool_object *obj) {
+static int TouchesAPlayerInPlay(gool_object *obj) {
+  int player_idx;
+
+  player_idx = CoopPlayerIndex(obj->collider);
+  return player_idx != COOP_NOT_A_PLAYER && CoopPlayerInPlay(player_idx);
+}
+
+/* an object after a crash goes after the one touching it (a gem platform carries
+   the one it aims at, and its middle can be nearer a player off it), or else the
+   nearest; a player link its script set to something else (a collected fruit's
+   target) stays */
+void CoopAimAtTouchedOrNearestPlayer(gool_object *obj) {
   if (!CoopIsPlayer(obj->player)) { return; }
-  obj->player = CoopNearestPlayer(&obj->trans);
+  if (TouchesAPlayerInPlay(obj))
+    obj->player = obj->collider;
+  else
+    obj->player = CoopNearestPlayer(&obj->trans);
 }
 
 /*
@@ -224,7 +236,7 @@ static int SliderIsPlayerTwos(gool_object *slider) {
 }
 
 /* whatever its link was: a slider's code never sets it, so there is no script-set
-   link to keep, as CoopAimAtNearestPlayer has to */
+   link to keep, as CoopAimAtTouchedOrNearestPlayer has to */
 void CoopAimSliderAtOwnPlayer(gool_object *slider) {
   if (SliderIsPlayerTwos(slider))
     slider->player = players[COOP_PLAYER_TWO];
