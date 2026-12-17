@@ -1395,7 +1395,7 @@ UTEST(coop, a_token_player_two_collects_goes_to_player_one) {
 
   BothPlaying(slots);
   ASSERT_TRUE(&slots[COOP_PLAYER_ONE]
-    == CoopTokenKeeper(&slots[COOP_PLAYER_TWO], GOOL_PICKUP_CODE, GOOL_EVENT_TOKEN));
+    == CoopTokenKeeper(GOOL_PICKUP_CODE, &slots[COOP_PLAYER_TWO], GOOL_EVENT_TOKEN));
 }
 
 UTEST(coop, a_fruit_player_two_collects_stays_his) {
@@ -1404,7 +1404,7 @@ UTEST(coop, a_fruit_player_two_collects_stays_his) {
 
   BothPlaying(slots);
   ASSERT_TRUE(&slots[COOP_PLAYER_TWO]
-    == CoopTokenKeeper(&slots[COOP_PLAYER_TWO], GOOL_PICKUP_CODE, fruit_event));
+    == CoopTokenKeeper(GOOL_PICKUP_CODE, &slots[COOP_PLAYER_TWO], fruit_event));
 }
 
 UTEST(coop, the_token_event_from_what_is_no_pickup_stays_player_twos) {
@@ -1412,12 +1412,12 @@ UTEST(coop, the_token_event_from_what_is_no_pickup_stays_player_twos) {
 
   BothPlaying(slots);
   ASSERT_TRUE(&slots[COOP_PLAYER_TWO]
-    == CoopTokenKeeper(&slots[COOP_PLAYER_TWO], "PillC", GOOL_EVENT_TOKEN));
+    == CoopTokenKeeper("PillC", &slots[COOP_PLAYER_TWO], GOOL_EVENT_TOKEN));
 }
 
 UTEST(coop, a_token_event_for_what_is_no_player_stays_with_it) {
   gool_object slots[GOOL_PLAYER_COUNT], box = { 0 };
 
   BothPlaying(slots);
-  ASSERT_TRUE(&box == CoopTokenKeeper(&box, GOOL_PICKUP_CODE, GOOL_EVENT_TOKEN));
+  ASSERT_TRUE(&box == CoopTokenKeeper(GOOL_PICKUP_CODE, &box, GOOL_EVENT_TOKEN));
 }

@@ -280,7 +280,7 @@ static int IsTokenPickup(const char *sender_code, uint32_t event) {
   return event == GOOL_EVENT_TOKEN && !strcmp(sender_code, GOOL_PICKUP_CODE);
 }
 
-gool_object *CoopTokenKeeper(gool_object *collector, const char *sender_code,
+gool_object *CoopTokenKeeper(const char *sender_code, gool_object *collector,
   uint32_t event) {
   if (CoopPlayerIndex(collector) != COOP_PLAYER_TWO) { return collector; }
   if (!IsTokenPickup(sender_code, event)) { return collector; }

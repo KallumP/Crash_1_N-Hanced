@@ -3677,7 +3677,7 @@ static const char *GoolObjectCodeName(gool_object *obj) {
 int GoolSendEvent(gool_object *sender, gool_object *recipient, uint32_t event, int argc, uint32_t *argv) {
   int res;
 
-  recipient = CoopTokenKeeper(recipient, GoolObjectCodeName(sender), event);
+  recipient = CoopTokenKeeper(GoolObjectCodeName(sender), recipient, event);
   res = GoolDeliverEvent(sender, recipient, event, argc, argv);
   if (sender && recipient)
     CoopKeepSpinner(&spun_by, GoolObjectPoolSlot(recipient), sender, event,

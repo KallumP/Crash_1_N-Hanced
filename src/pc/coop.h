@@ -101,7 +101,7 @@ extern int CoopObjectNearAnyPlayer(gool_object *obj);
 extern int CoopObjectCanTouchPlayer(gool_object *obj, int player_idx);
 extern void CoopAimAtNearestPlayer(gool_object *obj);
 extern int CoopMaySaveLevelState(gool_object *obj);
-extern gool_object *CoopTokenKeeper(gool_object *collector, const char *sender_code,
+extern gool_object *CoopTokenKeeper(const char *sender_code, gool_object *collector,
   uint32_t event);
 extern void CoopCameraReset(coop_camera *camera);
 extern vec CoopCameraStep(coop_camera *camera, gool_object *followed);
