@@ -137,6 +137,7 @@ UTEST(launcher_settings, saved_settings_read_back_the_same) {
   s.shadow_outline = 1;
   s.first_person = 1;
   s.show_snout = 0;
+  s.third_person = 1;
   s.look_sensitivity = 8;
   s.two_players = 1;
   s.friendly_fire = 0;
@@ -157,6 +158,7 @@ UTEST(launcher_settings, saved_settings_read_back_the_same) {
   ASSERT_EQ(0, read.spin_ledge_jump);
   ASSERT_EQ(1, read.shadow_outline);
   ASSERT_EQ(0, read.show_snout);
+  ASSERT_EQ(1, read.third_person);
   ASSERT_EQ(1, read.two_players);
   ASSERT_EQ(0, read.friendly_fire);
   ASSERT_EQ(1, read.easy_mode);
@@ -374,6 +376,15 @@ UTEST(launcher_settings, settings_differing_in_show_snout_arent_equal) {
   SettingsReset(&a);
   SettingsReset(&b);
   b.show_snout = !a.show_snout;
+  ASSERT_FALSE(AreSettingsEqual(&a, &b));
+}
+
+UTEST(launcher_settings, settings_differing_in_third_person_arent_equal) {
+  pc_settings a, b;
+
+  SettingsReset(&a);
+  SettingsReset(&b);
+  b.third_person = !a.third_person;
   ASSERT_FALSE(AreSettingsEqual(&a, &b));
 }
 
