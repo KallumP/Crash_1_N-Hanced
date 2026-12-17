@@ -50,10 +50,16 @@ int GoolObjectInterrupt(gool_object*,uint32_t,int,uint32_t*);
 #define init_obj          players[0]
 #define main_obj          crash
 
-#define PROCESS_OFFSET(obj,pointer) \
-  (reinterpret_cast<uint32_t>(pointer)-reinterpret_cast<uint32_t>(&obj->process))
-#define GETRFP(obj)       (!obj->fp)?0:PROCESS_OFFSET(obj,obj->fp)
-#define GETRSP(obj)       (!obj->sp)?0:PROCESS_OFFSET(obj,obj->sp)
+static uint32_t GoolProcessByteOffset(gool_object *obj, uint32_t *pointer) {
+  return reinterpret_cast<uint8_t*>(pointer) - reinterpret_cast<uint8_t*>(&obj->process);
+}
+
+static uint32_t *GoolProcessPointer(gool_object *obj, uint32_t byte_offset) {
+  return reinterpret_cast<uint32_t*>(reinterpret_cast<uint8_t*>(&obj->process) + byte_offset);
+}
+
+#define GETRFP(obj)       (!obj->fp)?0:GoolProcessByteOffset(obj,obj->fp)
+#define GETRSP(obj)       (!obj->sp)?0:GoolProcessByteOffset(obj,obj->sp)
 
 static inline void GoolObjectPush(gool_object *obj, uint32_t value) {
   *(obj->sp++) = value;
@@ -1284,8 +1290,8 @@ static int GoolObjectPopFrame(gool_object *obj, uint32_t *flags) {
     flags_prev = GoolObjectPop(obj);
     *flags = (*flags & 0xFFFF0000) | flags_prev; /* restore previous value */
   }
-  obj->sp = reinterpret_cast<uint32_t*>(reinterpret_cast<uint8_t*>(&obj->process) + rsp);
-  obj->fp = reinterpret_cast<uint32_t*>(reinterpret_cast<uint8_t*>(&obj->process) + rfp);
+  obj->sp = GoolProcessPointer(obj, rsp);
+  obj->fp = GoolProcessPointer(obj, rfp);
   return SUCCESS;
 }
 
@@ -2097,7 +2103,7 @@ int GoolObjectPhysics(gool_object *obj) {
     obj->rot.x=GoolObjectRotate2(obj->rot.x, obj->target_rot.x, obj->ang_velocity_x, obj);
   if (status_b & GOOL_FLAG_ROT_X) /* can rotate in yz? */
     obj->rot.y=GoolObjectRotate(obj->rot.y, obj->target_rot.y, obj->ang_velocity_y, 0);
-  if ((reinterpret_cast<gool_header*>(obj->global->items[0]))->type != 5) /* not DoctC? */
+  if (reinterpret_cast<gool_header*>(obj->global->items[0])->type != 5) /* not DoctC? */
     obj->collider = 0;
   if (status_b & GOOL_FLAG_TRANS_MOTION) { /* can move/translate? */
     velocity.x = (obj->velocity.x*scale)/1024;
@@ -2366,8 +2372,12 @@ G_TRANS_GOPB(obj,ins,b)
                : obj->regs[a])
 
 
+static uint32_t *GoolGlobalWords() {
+  return reinterpret_cast<uint32_t*>(&globals);
+}
+
 static int GoolGlobalIndex(void *global) {
-  return static_cast<uint32_t*>(global) - reinterpret_cast<uint32_t*>(&globals);
+  return static_cast<uint32_t*>(global) - GoolGlobalWords();
 }
 
 /* in co-op, the mask the game keeps is the one of the player obj acts for */
@@ -2376,7 +2386,7 @@ static uint32_t GoolReadGlobal(gool_object *obj, int idx) {
     return reinterpret_cast<uint32_t>(CoopPlayersOwn(obj, doctor));
   if (idx == GoolGlobalIndex(&death_count))
     return EasyModeDeathsRead(EasyModeOn(), obj->global ? obj->global->eid : 0, death_count);
-  return (reinterpret_cast<uint32_t*>(&globals))[idx];
+  return GoolGlobalWords()[idx];
 }
 
 /* in easy mode a box adds to the count once: after a respawn, the checkpoint counts itself each time it respawns */
@@ -2388,7 +2398,7 @@ static int GoolCountBoxOnce(gool_object *obj, uint32_t value) {
 static void GoolWriteGlobal(gool_object *obj, int idx, uint32_t value) {
   if (idx == GoolGlobalIndex(&box_count) && !GoolCountBoxOnce(obj, value)) { return; }
   if (idx == GoolGlobalIndex(&light_src_obj) && CoopKeepsLight(light_src_obj, obj, value)) { return; }
-  (reinterpret_cast<uint32_t*>(&globals))[idx] = value;
+  GoolGlobalWords()[idx] = value;
 }
 
 /* whether obj is a native (The Great Gate's SheNC) in a custom level */
@@ -3075,7 +3085,7 @@ void GoolOpMisc(gool_object *obj, uint32_t instruction) {
       break;
     case 4: { /* set object zone */
       gool_object *dst_obj;
-      dst_obj = reinterpret_cast<gool_object*>((*ptr));
+      dst_obj = reinterpret_cast<gool_object*>(*ptr);
       dst_obj->zone = obj_zone; /* change zone */
       break;
     }
@@ -3256,14 +3266,15 @@ static inline
 int GoolOpChangeAnim(gool_object *obj, uint32_t instruction, uint32_t *flags) {
   gool_anim *anim;
   uint32_t frame_idx, anim_offs, wait, flip;
+  uint32_t *anim_words;
   int near_player;
 
   frame_idx = instruction & 0x7F;
   anim_offs = (instruction >> 7) & 0x1FF;
   wait = (instruction >> 16) & 0x3F;
   flip = (instruction >> 22) & 0x3;
-  anim = reinterpret_cast<gool_anim*>(
-    reinterpret_cast<uint32_t*>(obj->global->items[5])+anim_offs);
+  anim_words = reinterpret_cast<uint32_t*>(obj->global->items[5]);
+  anim = reinterpret_cast<gool_anim*>(&anim_words[anim_offs]);
   obj->anim_frame = frame_idx << 8;
   obj->anim_seq = anim;
   GoolObjectPush(obj, (wait << 24) | frames_elapsed);
@@ -3640,7 +3651,7 @@ static inline void GoolOpReactSolidSurfaces(gool_object *obj, uint32_t instructi
     trans2 = obj->trans;
     if (CoopIsPlayer(obj) || CoopIsPlayer(obj->parent))
       ZoneFindNearestObjectNode2(obj, &trans2);
-    *(reinterpret_cast<gool_objnode*>(&obj->misc_node)) = ZoneFindNearestObjectNode(obj, &trans);
+    *reinterpret_cast<gool_objnode*>(&obj->misc_node) = ZoneFindNearestObjectNode(obj, &trans);
     if (G_OPB(instruction) != 0xBE0)
       *v_out1 = trans3;
     *v_out2 = trans;
@@ -3671,7 +3682,7 @@ static inline void GoolOpReactSolidSurfaces(gool_object *obj, uint32_t instructi
 }
 
 static uint32_t GoolObjectCategory(gool_object *obj) {
-  return obj->global ? (reinterpret_cast<gool_header*>(obj->global->items[0]))->category : 0;
+  return obj->global ? reinterpret_cast<gool_header*>(obj->global->items[0])->category : 0;
 }
 
 /* where an object stood, at the first point of its entity's path (as GoolObjectOrientOnPath) */
