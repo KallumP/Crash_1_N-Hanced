@@ -239,12 +239,20 @@ function cameraPlaces(cameras: Vec3[], lookDown: number): number[] {
   });
 }
 
+// the place along the view of a polygon the camera never sees: behind every camera, so in no list
+const NEVER_IN_FRONT = Infinity;
+
 // each mesh's polygons' places along the view: their corners' furthest back
 function polygonPlaces({ vertices, polygons, zOffset }: ListedMesh, lookDown: number): number[] {
-  return polygons.map(({ corners }) => Math.max(...corners.map((index) => {
-    const [, height, z] = vertices[index].at;
-    return backAlongView(z + zOffset, height, lookDown);
-  })));
+  return polygons.map(({ corners, unseenByGameCamera }) => {
+    if (unseenByGameCamera) {
+      return NEVER_IN_FRONT;
+    }
+    return Math.max(...corners.map((index) => {
+      const [, height, z] = vertices[index].at;
+      return backAlongView(z + zOffset, height, lookDown);
+    }));
+  });
 }
 
 // each mesh's polygons' middles along the view, to draw them farthest first:

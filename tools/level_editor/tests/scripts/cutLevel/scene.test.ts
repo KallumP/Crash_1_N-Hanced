@@ -73,7 +73,7 @@ describe("a cut level as a blender scene", () => {
   const bothWays = (corners: Vec3[]) => wallFaces(corners).concat(wallFaces([corners[0], corners[2], corners[1]]));
 
   test("a wall across the route faces back along it, whichever way it's wound", () => {
-    // blender -y: the camera looks along the route, and the builder hides walls facing away from it
+    // blender -y: the camera looks along the route, and the game's camera draws no wall facing away from it
     // a wall across the route (game x, up) at game z -2000, ahead of the camera
     const faces = bothWays([[0, 0, -2000], [400, 0, -2000], [0, 400, -2000]]);
     expect(faces.every((face) => normalOf(face)[1] < 0)).toBe(true);
@@ -91,7 +91,7 @@ describe("a cut level as a blender scene", () => {
   });
 
   test("a wall beside the route keeps its winding", () => {
-    // facing across it: the builder never hides those
+    // facing across it: the game's camera sees those either way round
     const corners: Vec3[] = [[1600, 0, 0], [1600, 400, 0], [1600, 0, 400]];
     const [face] = wallFaces(corners);
     const [reversedFace] = wallFaces([corners[0], corners[2], corners[1]]);

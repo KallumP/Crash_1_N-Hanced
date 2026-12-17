@@ -168,7 +168,7 @@ export function upness({ corners: [a, b, c] }: SceneFace): number {
 }
 
 // whether a wall faces away from the camera, which looks along the route
-// (blender +y): the builder would hide it (isHidden in builder/worldMeshes.ts)
+// (blender +y): the game's camera never draws it (isUnseenByGameCamera in builder/faces.ts)
 function facesAwayFromCamera({ corners: [a, b, c] }: SceneFace): boolean {
   return cross(subtract(b, a), subtract(c, a))[1] > 0;
 }
@@ -177,8 +177,8 @@ function facesAwayFromCamera({ corners: [a, b, c] }: SceneFace): boolean {
 // both sides (SwTransformAndShadeWorlds in src/pc/gfx/soft.c doesn't cull),
 // so a cut level's winding says nothing: a floor or slope faces up (the camera
 // looks down on it), and a wall faces back along the route, towards the
-// camera, so the builder never hides a side the camera sees (a wall beside the
-// route, facing across it, is never hidden, so it's left as it is)
+// camera, so no side the camera sees is left out of its sort lists (a wall beside the
+// route, facing across it, is never left out, so it's left as it is)
 function orientedFace(face: SceneFace): SceneFace {
   const up = upness(face);
   if (up < -FACING) {

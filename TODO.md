@@ -3,6 +3,8 @@
 - Gem paths
 - Custom island with custom levels
 - How do animated textures work? Stream levels have animated looking water
+- custom map camera doesnt go behind spawn
+- the floor on frosted doesnt show the shaddow outline
 
 # Editor
 - the level server should refuse a zip at upload that doesn't hold just the level's folder of a level's kinds of files (an edge function doing the upload, with direct storage writes revoked); for now only the launcher's download checks it
@@ -45,9 +47,10 @@
 - one player reaching an end pad ends the level even while the other is dying (now the death wins and both go back to the checkpoint)
 
 # Generic
+- mossy slide doesnt effect both players
+- floating leaves dont work for both players
 - lights out, load in, play the game, lost mask that was got before checkpoint, so no mask on respawn, couldnt progress, back to menu, enter level, crashed
 - third person mode
-- a lot of polygons aare missing in first person, in custom levels
 - react web page on firebase for downloads and version history, should mention the combined view count of the official videos
 - after 1.9 is released: name the release zip crash_1_n-hanced_vx.x_windows.zip and the launcher Crash_1_N-Hanced.exe (1.9 can update to both names; earlier versions can't)
 - option to make crash ride an na miata instead of a hog

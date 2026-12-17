@@ -43,16 +43,32 @@ static int TexturesInMemory(nsd_pte *world) {
   return 1;
 }
 
-/* the names of a zone's worlds that can be drawn as they are; returns how many */
-static int ListWorldsInMemory(zone_header *header, eid_t *worlds) {
+static eid_t EntryName(void *en_ref) {
+  entry_ref *ref;
+
+  ref = (entry_ref*)en_ref;
+  if (ref->is_eid) { return ref->eid; }
+  return ref->pte->eid;
+}
+
+static int WorldInMemory(void *world_ref) {
   nsd_pte *world;
+
+  world = EntryInMemory(world_ref);
+  return world && TexturesInMemory(world);
+}
+
+/* the names of a zone's worlds that are drawn (LevelAheadWorldIsDrawn); returns how many */
+static int ListWorldsDrawn(zone_header *header, eid_t *worlds) {
   uint32_t i;
-  int count;
+  int count, custom_level, in_memory;
 
   count = 0;
+  custom_level = ns.ldat->lid == LID_TEST;
   for (i=0;i<header->world_count;i++) {
-    world = EntryInMemory(&header->worlds[i].eid);
-    if (world && TexturesInMemory(world)) { worlds[count++] = world->eid; }
+    in_memory = WorldInMemory(&header->worlds[i].eid);
+    if (!LevelAheadWorldIsDrawn(custom_level, in_memory)) { continue; }
+    worlds[count++] = EntryName(&header->worlds[i].eid);
   }
   return count;
 }
@@ -100,11 +116,11 @@ static void ListWorldsAhead(entry *own_zone, level_ahead_list *ahead) {
   int i, own_count, their_count;
 
   ahead->count = 0;
-  own_count = ListWorldsInMemory((zone_header*)own_zone->items[0], own_worlds);
+  own_count = ListWorldsDrawn((zone_header*)own_zone->items[0], own_worlds);
   ListZonesWithin(own_zone, LevelAheadWorldSteps(ns.ldat->lid), &zones);
   for (i=0;i<zones.count;i++) {
     zone = EntryNamedInMemory(zones.names[i]);
-    their_count = ListWorldsInMemory((zone_header*)zone->items[0], theirs);
+    their_count = ListWorldsDrawn((zone_header*)zone->items[0], theirs);
     LevelAheadAddNew(ahead, own_worlds, own_count, theirs, their_count);
   }
 }

@@ -20,6 +20,12 @@ export function normal(mesh: Mesh, triangle: Triangle): Vec3 | null {
 export const facesUp = (facing: Vec3) => facing[1] > FACING;
 export const facesDown = (facing: Vec3) => facing[1] < -FACING;
 
+// whether the game's own camera never sees a face: facing down, as it looks down on
+// the level, or a wall facing away from it (along -z), as it always looks that way.
+// a player looking round in first person does see it
+export const isUnseenByGameCamera = (facing: Vec3) =>
+  facesDown(facing) || (facing[1] <= FACING && facing[2] < -FACING);
+
 const objectNameStarts = (triangle: Triangle, prefix: string) =>
   (triangle.object ?? "").toLowerCase().startsWith(prefix);
 

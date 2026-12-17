@@ -10,6 +10,7 @@ import {
   feetOverHoles,
   mapTriangles as mapAt,
   overlappingTops,
+  rimEdgesWithoutAWall,
   topCornersPartwayAlongTops,
   topCornersPartwayAlongWalls,
   topsFacingDown,
@@ -54,14 +55,11 @@ describe("frosted fork", () => {
     expect(floorAt(STAIRS + 1, STAIRS + 2) - floorAt(STAIRS - 2, STAIRS - 1)).toBeGreaterThanOrEqual(3);
   });
 
-  test("the floes and icebergs have no walls facing away from the camera, to be drawn over their tops", () => {
+  test("the floes and icebergs are walled all the way round, their far sides seen in first person", () => {
     const FLOES = [[17.5, 33], [205, 219.5]]; // the frozen lake and the icebergs over the falls' pool
-    const farWalls = mapTriangles().filter((corners) => {
-      const [x, y] = [0, 1].map((axis) => corners.reduce((sum, corner) => sum + corner[axis], 0) / 3);
-      const [, along, up] = unitNormal(corners);
-      return Math.abs(x) < 3 && FLOES.some(([start, end]) => y > start && y < end) && Math.abs(up) < 0.5 && along > 0.01;
-    });
-    expect(farWalls).toEqual([]);
+    const isOnAFloe = ([x, y]: number[]) => Math.abs(x) < 3 && FLOES.some(([start, end]) => y > start && y < end);
+    const open = rimEdgesWithoutAWall(mapTriangles("terrain"), WATER_Z).filter((edge) => edge.every(isOnAFloe));
+    expect(open).toEqual([]);
   });
 
   test("nothing reaches below the water, for the sort list to draw over it", () => {
@@ -152,7 +150,7 @@ describe("frosted fork", () => {
     expect(straightCuts).toEqual([]);
   });
 
-  test("every flat top faces up, for the builder keeps no face that faces down", () => {
+  test("every flat top faces up, for the game's camera draws no face that faces down", () => {
     expect(topsFacingDown(mapTriangles())).toEqual([]);
   });
 

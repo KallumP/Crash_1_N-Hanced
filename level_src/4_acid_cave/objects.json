@@ -61,6 +61,7 @@
   {"kind": "box", "type": "basic", "at": [-1.057, 235.139, -8.1], "raise": 6},
   {"kind": "box", "type": "basic", "at": [-4, 236, -8.1], "raise": 14.4},
   {"kind": "box", "type": "basic", "at": [-4.176, 240.966, -8.1], "raise": 6},
+  {"kind": "box", "type": "checkpoint", "at": [-3.928, 211.722, 0.314]},
 
   {"kind": "enemy", "type": "plant", "at": [1, 89.5, -3.4]},
   {"kind": "enemy", "type": "plant", "at": [0, 92.5, -3.4]},

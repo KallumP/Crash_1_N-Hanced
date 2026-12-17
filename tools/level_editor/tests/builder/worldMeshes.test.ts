@@ -1,5 +1,4 @@
 import { describe, expect, test } from "vitest";
-import { normal } from "../../builder/faces";
 import type { Mesh } from "../../builder/obj";
 import { floorDivide } from "../../builder/pyMath";
 import { tileRegion, uvTileRegion } from "../../builder/tileRegions";
@@ -45,6 +44,10 @@ function sideOfDiagonal(corners: Vec3[]): "left" | "right" {
 
 const WALL = quadMesh([[0, 0, 512], [1024, 0, 512], [1024, 768, 512], [0, 768, 512]]);
 const EAST_WALL = quadMesh([[512, 0, 0], [512, 256, 0], [512, 256, 256], [512, 0, 256]]);
+const AWAY_WALL = quadMesh([[0, 256, 256], [256, 256, 256], [256, 0, 256], [0, 0, 256]]); // anticlockwise seen from -z
+
+const CEILING = quadMesh([[0, 1024, 0], [256, 1024, 0], [256, 1024, 256], [0, 1024, 256]]); // facing down
+const AWAY_SLOPE = quadMesh([[0, 0, 0], [0, 256, 256], [256, 256, 256], [256, 0, 0]]); // facing up and along -z
 
 // 250 rows of 10 floors, stepping up and down, 5000 triangles in all
 function manyFloors(): Mesh {
@@ -122,18 +125,36 @@ describe("world meshes", () => {
     }
   });
 
-  test("down facing polygons aren't drawn", () => {
-    // a ceiling would hide the level from the camera above it
-    expect(worldsOf(quadMesh([[0, 1024, 0], [256, 1024, 0], [256, 1024, 256], [0, 1024, 256]]))).toEqual([]);
+  test("a ceiling is kept", () => {
+    // the camera above never sees its face, but a player looking up in first person does
+    const [world] = worldsOf(CEILING);
+    expect(totalArea(world)).toBeCloseTo(256 * 256);
   });
 
-  test("polygons facing away from the camera aren't drawn", () => {
-    // the camera always looks along -z, so it never sees a face pointing that way
-    const towards = quadMesh([[0, 0, 256], [256, 0, 256], [256, 256, 256], [0, 256, 256]]); // anticlockwise seen from +z
-    const away = quadMesh([[0, 256, 256], [256, 256, 256], [256, 0, 256], [0, 0, 256]]); // anticlockwise seen from -z
-    expect(normal(away, away.triangles[0])![2]).toBeLessThan(0);
-    expect(worldsOf(away)).toEqual([]);
-    expect(worldsOf(towards)).not.toEqual([]);
+  test("a wall facing away from the camera is kept", () => {
+    // the camera always looks along -z and never sees it, but a player looking back in first person does
+    const [world] = worldsOf(AWAY_WALL);
+    expect(totalArea(world)).toBeCloseTo(256 * 256);
+  });
+
+  test("a wall facing away from the camera is marked as unseen by it", () => {
+    const [world] = worldsOf(AWAY_WALL);
+    expect(world.polygons.every((polygon) => polygon.unseenByGameCamera)).toBe(true);
+  });
+
+  test("a ceiling is marked as unseen by the camera", () => {
+    const [world] = worldsOf(CEILING);
+    expect(world.polygons.every((polygon) => polygon.unseenByGameCamera)).toBe(true);
+  });
+
+  test("a wall facing the camera isn't marked as unseen by it", () => {
+    const [world] = worldsOf(WALL);
+    expect(world.polygons.some((polygon) => polygon.unseenByGameCamera)).toBe(false);
+  });
+
+  test("a floor sloping down away from the camera isn't marked as unseen by it", () => {
+    const [world] = worldsOf(AWAY_SLOPE);
+    expect(world.polygons.some((polygon) => polygon.unseenByGameCamera)).toBe(false);
   });
 
   test("up facing polygons are lit brighter than walls", () => {

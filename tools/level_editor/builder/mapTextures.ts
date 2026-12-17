@@ -8,7 +8,16 @@ import { tileFromImage } from "./tiles";
 import { texinfoBytes, texturePage, TILES_PER_PAGE, type Place } from "./tpage";
 import type { Vec3 } from "./vectors";
 import { readWorldHeader, WGEO_PAGES, type BuiltPolygon } from "./worldGeometry";
-import { isTileRegion, WGEO_ITEMS_MAX, WGEO_MAX, type TileRegion, type WorldMesh, type WorldVertex } from "./worldMeshes";
+import {
+  isTileRegion,
+  WGEO_ITEMS_MAX,
+  WGEO_MAX,
+  type PageTexture,
+  type PolygonTexture,
+  type TileRegion,
+  type WorldMesh,
+  type WorldVertex,
+} from "./worldMeshes";
 
 export const TEXINFO_WORDS_MAX = 4096; // polygons' texinfo indices (in words) are 12 bits
 
@@ -59,9 +68,9 @@ function textureWorld(world: WorldMesh, placeOf: Map<string, TilePlace>, firstTe
   const texinfoIndex = new Map<string, number>();
   const texinfos: Buffer[] = [];
   const nextTexinfo = () => firstTexinfoWord + 2 * texinfos.length; // 2 words each
-  const polygons = world.polygons.map(({ corners, texture }): BuiltPolygon => {
+  const pageTextureOf = (texture: PolygonTexture): PageTexture => {
     if (!isTileRegion(texture)) {
-      return { corners, texinfo: texture.texinfo, page: texture.page, twoSided: false };
+      return texture;
     }
     const { slot, place } = placeOf.get(texture.material)!;
     const key = regionKey(texture);
@@ -69,7 +78,11 @@ function textureWorld(world: WorldMesh, placeOf: Map<string, TilePlace>, firstTe
       texinfoIndex.set(key, nextTexinfo());
       texinfos.push(texinfoBytes(place, texture.layout, texture));
     }
-    return { corners, texinfo: texinfoIndex.get(key)!, page: slot, twoSided: false };
+    return { texinfo: texinfoIndex.get(key)!, page: slot };
+  };
+  const polygons = world.polygons.map(({ corners, texture, unseenByGameCamera }): BuiltPolygon => {
+    const { texinfo, page } = pageTextureOf(texture);
+    return { corners, texinfo, page, twoSided: false, unseenByGameCamera };
   });
   if (nextTexinfo() > TEXINFO_WORDS_MAX) {
     const regionsMax = Math.floor((TEXINFO_WORDS_MAX - firstTexinfoWord) / 2);
@@ -144,19 +157,38 @@ function withPieceGeometry(world: BuiltWorld, piece: MapPiece, at: Vec3, wordOf:
   return { vertices: [...world.vertices, ...moved], polygons: [...world.polygons, ...polygons] };
 }
 
+// how much more a mesh holds before the first of its limits: its vertices, its
+// polygons, or all its items (8 bytes each, filling a page)
+function roomIn(world: BuiltWorld, texinfos: Buffer): number {
+  const items = world.vertices.length + world.polygons.length + texinfos.length / 8;
+  return Math.min(
+    WGEO_MAX - world.vertices.length,
+    WGEO_MAX - world.polygons.length,
+    WGEO_ITEMS_MAX - items,
+  );
+}
+
+function roomiestMesh({ worlds, texinfos }: Worlds, candidates: number[]): number {
+  const roomOf = (index: number) => roomIn(worlds[index], texinfos[index]);
+  return candidates.reduce((roomiest, index) => {
+    if (roomOf(index) > roomOf(roomiest)) {
+      return index;
+    }
+    return roomiest;
+  });
+}
+
 // the textured worlds with a piece of the base level's terrain (the warp pad's
 // base, or a rolling stone's track, named for errors) added at at (relative to
-// its zone), to whichever of the candidate meshes has the fewest polygons, with
+// its zone), to whichever of the candidate meshes has the most room, with
 // its texinfos and texture pages
 export function addMapPiece(textured: Worlds, piece: MapPiece, at: Vec3, template: Buffer, candidates: number[], name: string): Worlds {
   const header = readWorldHeader(template);
   const slots = slotsWithPages(template, textured.pageEids, piece.polygons.map(({ page }) => page), name);
-  const target = candidates.reduce((fewest, index) =>
-    (textured.worlds[index].polygons.length < textured.worlds[fewest].polygons.length ? index : fewest));
+  const target = roomiestMesh(textured, candidates);
   const { texinfos, wordOf } = withPieceTexinfos(textured.texinfos[target], piece, template, name);
   const world = withPieceGeometry(textured.worlds[target], piece, at, wordOf, slots);
-  const items = world.vertices.length + world.polygons.length + texinfos.length / 8; // 8 bytes each, filling a page
-  if (world.vertices.length > WGEO_MAX || world.polygons.length > WGEO_MAX || items > WGEO_ITEMS_MAX) {
+  if (roomIn(world, texinfos) < 0) {
     throw new Error(`no room in the mesh for ${name}`);
   }
   const worlds = [...textured.worlds];

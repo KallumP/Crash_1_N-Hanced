@@ -141,6 +141,7 @@ static void LookThroughEye(void) {
   cam.rot = FirstPersonViewRot(&shaken);
   GfxSetScreenProj(FIRST_PERSON_SCREEN_PROJ);
   SwDrawEveryPolygon(&params, FIRST_PERSON_NEAR);
+  SwDrawAsSeenFromAPlayersEyes(&params);
   eye_is_camera = 1;
 }
 
