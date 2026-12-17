@@ -20,6 +20,15 @@ extern int ThirdPersonIsOn(int first_person_setting, int third_person_setting);
 /* looking down swings it up over his head, looking up down behind him */
 extern vec ThirdPersonCamera(const vec *player_trans, const first_person_look *look);
 
+/* looking down at him from above: 22 degrees */
+#define THIRD_PERSON_START_PITCH -0x100
+/* 67 degrees down puts the camera almost over his head */
+#define THIRD_PERSON_PITCH_DOWN  0x300
+/* 17 degrees up, the camera is still a box above his feet */
+#define THIRD_PERSON_PITCH_UP    0xC0
+extern first_person_look ThirdPersonLookAlong(const ang *camera_rot);
+extern void ThirdPersonKeepPitch(first_person_look *look);
+
 #ifdef __cplusplus
 }
 #endif

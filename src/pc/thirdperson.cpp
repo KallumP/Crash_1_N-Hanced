@@ -29,3 +29,15 @@ vec ThirdPersonCamera(const vec *player_trans, const first_person_look *look) {
   camera.z = head.z + behind.z;
   return camera;
 }
+
+first_person_look ThirdPersonLookAlong(const ang *camera_rot) {
+  first_person_look look;
+
+  look = FirstPersonFlatLookAlong(camera_rot);
+  look.pitch = THIRD_PERSON_START_PITCH;
+  return look;
+}
+
+void ThirdPersonKeepPitch(first_person_look *look) {
+  look->pitch = limit(look->pitch, -THIRD_PERSON_PITCH_DOWN, THIRD_PERSON_PITCH_UP);
+}
