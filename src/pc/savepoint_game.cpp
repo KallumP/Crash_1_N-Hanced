@@ -7,7 +7,6 @@
 #include "pc/card_game.h"
 
 extern gool_object *objects;
-extern int GoolObjectKill(gool_object *obj, int sig);
 
 /* each frame a card screen is up: the SAVE POINT text, if Tawna made one, goes */
 void SavePointClearForCardScreen() {
