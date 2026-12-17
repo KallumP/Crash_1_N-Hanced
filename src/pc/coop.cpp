@@ -230,6 +230,11 @@ void CoopAimSliderAtOwnPlayer(gool_object *slider) {
     slider->player = players[COOP_PLAYER_ONE];
 }
 
+/* with no player two to carry, his slider isn't run: it would move his empty slot */
+int CoopSliderIdles(gool_object *slider) {
+  return SliderIsPartner(slider) && !CoopPlayerInPlay(COOP_PLAYER_TWO);
+}
+
 static int32_t EasedLag(int32_t lag) {
   int32_t step;
 

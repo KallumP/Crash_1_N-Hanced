@@ -667,6 +667,10 @@ static const char *GoolObjectCodeName(gool_object *obj) {
   return NSEIDToString(obj->global->eid);
 }
 
+static int GoolObjectIsSlider(gool_object *obj) {
+  return CoopIsSlider(GoolObjectCodeName(obj), obj->subtype);
+}
+
 static int GoolPlayerTwoJoins() {
   return CoopPlayerTwoJoins(game_settings.two_players,
     ns.ldat->lid == LID_TITLE, pbak_state != 0);
@@ -798,7 +802,7 @@ gool_object *GoolObjectSpawn(entry *zone, int entity_idx) {
   }
   if (!ISERRORCODE(res)
     && GoolPlayerTwoJoins()
-    && CoopIsSlider(GoolObjectCodeName(obj), obj->subtype))
+    && GoolObjectIsSlider(obj))
     GoolSliderPartnerCreate(obj);
   return obj;
 }
@@ -1297,7 +1301,7 @@ static void CrashJumpGrace(gool_object *obj) {
 }
 
 static void GoolAimAtPlayer(gool_object *obj) {
-  if (CoopIsSlider(GoolObjectCodeName(obj), obj->subtype))
+  if (GoolObjectIsSlider(obj))
     CoopAimSliderAtOwnPlayer(obj);
   else
     CoopAimAtNearestPlayer(obj);
@@ -1324,6 +1328,7 @@ int GoolObjectUpdate(gool_object *obj, int flag) {
     CrashJumpGrace(obj);
   else if (!CoopObjectIsOnHud(obj)) /* a hud whose player changes starts its count again */
     GoolAimAtPlayer(obj);
+  if (GoolObjectIsSlider(obj) && CoopSliderIdles(obj)) { return SUCCESS; }
   posed = MapFollowerPosed(obj); /* the title's follower runs no code, and is drawn as posed */
   cur_obj = obj;
   status_b = obj->status_b;
