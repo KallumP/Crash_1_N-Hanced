@@ -72,6 +72,14 @@ typedef struct {
   uint32_t before_death; /* the display flags while no one was dying */
 } coop_view;
 
+/*
+ * each crash counts the tokens he collects himself, and only player one's
+ * count starts a bonus round. in co-op every token is player one's, so the
+ * players collect a level's three between them
+ */
+#define COOP_PICKUP_CODE "FruiC" /* the gool code of the fruit, lives and tokens */
+#define COOP_TOKEN_EVENT 0x1000  /* what a token of it sends the crash who collects it */
+
 /* how near a player an object keeps its collision bound: five boxes to a side, seven up or down */
 #define COOP_NEAR_RANGE_XZ   0x7D000
 #define COOP_NEAR_RANGE_Y    0xAF000
@@ -101,6 +109,7 @@ extern int CoopObjectNearAnyPlayer(gool_object *obj);
 extern int CoopObjectCanTouchPlayer(gool_object *obj, int player_idx);
 extern void CoopAimAtNearestPlayer(gool_object *obj);
 extern int CoopMaySaveLevelState(gool_object *obj);
+extern gool_object *CoopTokenKeeper(gool_object *collector, const char *sender_code, uint32_t event);
 extern void CoopCameraReset(coop_camera *camera);
 extern vec CoopCameraStep(coop_camera *camera, gool_object *followed);
 extern vec CoopCameraAim(coop_camera *camera, vec *camera_trans);

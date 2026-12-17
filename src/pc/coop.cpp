@@ -271,6 +271,17 @@ int CoopMaySaveLevelState(gool_object *obj) {
   return CoopPlayerIndex(obj) != COOP_PLAYER_TWO;
 }
 
+static int IsTokenPickup(const char *sender_code, uint32_t event) {
+  return event == COOP_TOKEN_EVENT && !strcmp(sender_code, COOP_PICKUP_CODE);
+}
+
+/* who gets the event a pickup sends its collector: player one, for a token player two collects */
+gool_object *CoopTokenKeeper(gool_object *collector, const char *sender_code, uint32_t event) {
+  if (CoopPlayerIndex(collector) != COOP_PLAYER_TWO) { return collector; }
+  if (!IsTokenPickup(sender_code, event)) { return collector; }
+  return players[COOP_PLAYER_ONE];
+}
+
 /* a demo plays back one pad: player two would stand still, and could hold the camera */
 int CoopPlayerTwoJoins(int two_players, int on_title, int in_demo) {
   return two_players && !on_title && !in_demo;
