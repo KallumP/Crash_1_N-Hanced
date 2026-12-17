@@ -1443,7 +1443,7 @@ static void SliderAndPartnerOnTheOtherPlayers(gool_object *slots, gool_object *s
   slider->parent = reinterpret_cast<gool_object*>(&handles[3]);
   slider->trans = slots[COOP_PLAYER_TWO].trans;
   memset(partner, 0, sizeof(gool_object));
-  partner->handle.type = 1;
+  partner->handle.type = GOOL_OBJECT_HANDLE_TYPE;
   partner->parent = slider;
   partner->trans = slots[COOP_PLAYER_ONE].trans;
 }

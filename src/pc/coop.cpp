@@ -220,7 +220,7 @@ int CoopIsSlider(const char *code, int subtype) {
 }
 
 static int SliderIsPartner(gool_object *slider) {
-  return slider->parent->handle.type == 1;
+  return slider->parent->handle.type == GOOL_OBJECT_HANDLE_TYPE;
 }
 
 void CoopAimSliderAtOwnPlayer(gool_object *slider) {
