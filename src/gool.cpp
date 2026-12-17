@@ -2193,7 +2193,7 @@ static inline uint32_t* GoolTranslateGop(gool_object *obj, uint32_t gop, gool_co
       return &obj->process.fp[idx];
     }
     else if (gop == 0xBE0) /* null ref */
-      return nullptr;
+      return 0;
     else if (gop == 0xBF0) /* sp-double ref */
       return reinterpret_cast<uint32_t*>(0xBF0);
     else /* invalid ref */
@@ -2206,7 +2206,7 @@ static inline uint32_t* GoolTranslateGop(gool_object *obj, uint32_t gop, gool_co
     if (link)
       return &link->regs[reg_idx];
     else
-      return nullptr;
+      return 0;
   }
 }
 
@@ -3224,7 +3224,7 @@ int GoolOpControlFlow(gool_object *obj, uint32_t instruction, uint32_t *flags, g
     else
       test = obj->status_c & state->flags;
     if (!test) {
-      res = GoolObjectChangeState(obj, state_idx, 0, nullptr);
+      res = GoolObjectChangeState(obj, state_idx, 0, 0);
       if (ISERRORCODE(res) || !(*flags & GOOL_FLAG_SUSPEND_ON_RETLNK))
         GoolObjectPop(obj);
       else
