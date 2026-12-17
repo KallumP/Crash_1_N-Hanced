@@ -1527,3 +1527,70 @@ UTEST(coop, a_player_out_of_play_is_no_other_rider) {
   slots[COOP_PLAYER_TWO].handle.type = 0;
   ASSERT_TRUE(0 == CoopOtherRider(&platform, &slots[COOP_PLAYER_ONE]));
 }
+
+#define CARRIED_X 0x1000
+#define CARRIED_Y -0x800
+#define CARRIED_Z 0x2400
+#define GROUNDED_STATUS 1 /* the status a platform's script gives the crash it carries */
+
+/* as a platform's script does to the crash it carries */
+static void CarryPlayerOne(gool_object *slots) {
+  slots[COOP_PLAYER_ONE].trans.x += CARRIED_X;
+  slots[COOP_PLAYER_ONE].trans.y += CARRIED_Y;
+  slots[COOP_PLAYER_ONE].trans.z += CARRIED_Z;
+  slots[COOP_PLAYER_ONE].status_a |= GROUNDED_STATUS;
+}
+
+static void PlatformCarriesPlayerOneOfBothRiders(gool_object *slots, gool_object *platform) {
+  coop_riders before;
+
+  BothPlayersStandOn(slots, platform);
+  CoopNoteRiders(&before);
+  CarryPlayerOne(slots);
+  CoopCarryOtherRider(platform, &before);
+}
+
+UTEST(coop, the_other_rider_moves_as_far_as_the_carried_player) {
+  gool_object slots[GOOL_PLAYER_COUNT], platform;
+
+  PlatformCarriesPlayerOneOfBothRiders(slots, &platform);
+  ASSERT_EQ(BOX_WIDTH + CARRIED_X, slots[COOP_PLAYER_TWO].trans.x);
+  ASSERT_EQ(CARRIED_Y, slots[COOP_PLAYER_TWO].trans.y);
+  ASSERT_EQ(CARRIED_Z, slots[COOP_PLAYER_TWO].trans.z);
+}
+
+UTEST(coop, the_other_rider_gets_the_status_the_carried_player_was_given) {
+  gool_object slots[GOOL_PLAYER_COUNT], platform;
+
+  PlatformCarriesPlayerOneOfBothRiders(slots, &platform);
+  ASSERT_TRUE(slots[COOP_PLAYER_TWO].status_a & GROUNDED_STATUS);
+}
+
+UTEST(coop, the_carried_player_is_moved_only_by_the_platform) {
+  gool_object slots[GOOL_PLAYER_COUNT], platform;
+
+  PlatformCarriesPlayerOneOfBothRiders(slots, &platform);
+  ASSERT_EQ(CARRIED_X, slots[COOP_PLAYER_ONE].trans.x);
+}
+
+UTEST(coop, a_player_off_the_platform_stays_where_he_is) {
+  gool_object slots[GOOL_PLAYER_COUNT], platform;
+  coop_riders before;
+
+  BothPlayersStandOn(slots, &platform);
+  slots[COOP_PLAYER_TWO].collider = 0;
+  CoopNoteRiders(&before);
+  CarryPlayerOne(slots);
+  CoopCarryOtherRider(&platform, &before);
+  ASSERT_EQ(BOX_WIDTH, slots[COOP_PLAYER_TWO].trans.x);
+}
+
+UTEST(coop, riders_of_a_platform_that_carries_no_one_stay_where_they_are) {
+  gool_object slots[GOOL_PLAYER_COUNT], platform;
+  coop_riders before;
+
+  BothPlayersStandOn(slots, &platform);
+  CoopNoteRiders(&before);
+  CoopCarryOtherRider(&platform, &before);
+  ASSERT_EQ(BOX_WIDTH, slots[COOP_PLAYER_TWO].trans.x);
+}
