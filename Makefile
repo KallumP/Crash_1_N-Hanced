@@ -61,7 +61,7 @@ SRC =	src/ns.c \
 	src/pc/widescreen_game.cpp \
 	src/pc/levelend.c \
 	src/pc/audiosong.c \
-	src/pc/boxhud.c \
+	src/pc/boxhud.cpp \
 	src/pc/enhancedtitle.c \
 	src/pc/custommenu.c \
 	src/pc/boxtotals.c \
@@ -134,7 +134,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/standin_walk.c \
 	src/pc/levelend.c \
 	src/pc/audiosong.c \
-	src/pc/boxhud.c \
+	src/pc/boxhud.cpp \
 	src/pc/enhancedtitle.c \
 	src/pc/custommenu.c \
 	src/pc/boxtotals.c \
