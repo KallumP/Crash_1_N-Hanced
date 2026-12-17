@@ -1681,6 +1681,8 @@ static void LeafSlidesPlayerTwoAndTurnsPlayerOne(gool_object *leaf, gool_object 
   int32_t turn) {
   coop_riders before;
 
+  leaf->collider = &slots[COOP_PLAYER_TWO];
+  leaf->player = &slots[COOP_PLAYER_ONE];
   CoopNoteRiders(leaf, &before);
   SlideLeaf(leaf);
   ScriptSlides(&slots[COOP_PLAYER_TWO]);
@@ -1692,6 +1694,8 @@ static void LeafSlidesPlayerTwoAndTurnsPlayerOne(gool_object *leaf, gool_object 
 static void LeafSlidesAndTurnsPlayerOne(gool_object *leaf, gool_object *slots) {
   coop_riders before;
 
+  leaf->collider = &slots[COOP_PLAYER_ONE];
+  leaf->player = &slots[COOP_PLAYER_ONE];
   CoopNoteRiders(leaf, &before);
   SlideLeaf(leaf);
   ScriptSlides(&slots[COOP_PLAYER_ONE]);
@@ -1805,14 +1809,54 @@ UTEST(coop, a_rider_a_turning_leaf_left_alone_rises_with_it) {
   ASSERT_EQ(PLATFORM_Y + LEAF_SLIDE_Y, slots[COOP_PLAYER_TWO].trans.y);
 }
 
-UTEST(coop, a_player_a_leaf_turned_without_him_on_it_is_put_back) {
+#define KNOCKED_FACING 0xC00
+
+/* as a shield's script does to the player walking into it, while player two stands on the shield's owner */
+static void ObjectUnderPlayerTwoKnocksPlayerOne(gool_object *object, gool_object *slots) {
+  coop_riders before;
+
+  CoopNoteStoodOn(&slots[COOP_PLAYER_ONE], 0);
+  object->collider = &slots[COOP_PLAYER_ONE];
+  object->player = &slots[COOP_PLAYER_TWO];
+  CoopNoteRiders(object, &before);
+  slots[COOP_PLAYER_ONE].target_rot.x = KNOCKED_FACING;
+  CoopCarryRiders(object, &before);
+}
+
+UTEST(coop, a_player_knocked_away_from_an_object_faces_the_way_it_turned_him) {
+  gool_object slots[GOOL_PLAYER_COUNT], native;
+
+  BothPlayersStandOn(slots, &native);
+  ObjectUnderPlayerTwoKnocksPlayerOne(&native, slots);
+  ASSERT_EQ(KNOCKED_FACING, slots[COOP_PLAYER_ONE].target_rot.x);
+}
+
+UTEST(coop, a_rider_stays_put_when_his_object_knocks_the_other_player_away) {
+  gool_object slots[GOOL_PLAYER_COUNT], native;
+
+  BothPlayersStandOn(slots, &native);
+  ObjectUnderPlayerTwoKnocksPlayerOne(&native, slots);
+  ASSERT_EQ(PLAYER_TWO_X, slots[COOP_PLAYER_TWO].trans.x);
+  ASSERT_EQ(PLATFORM_Z, slots[COOP_PLAYER_TWO].trans.z);
+}
+
+UTEST(coop, a_rider_keeps_his_facing_when_his_object_knocks_the_other_player_away) {
+  gool_object slots[GOOL_PLAYER_COUNT], native;
+
+  BothPlayersStandOn(slots, &native);
+  ObjectUnderPlayerTwoKnocksPlayerOne(&native, slots);
+  ASSERT_EQ(STARTED_FACING, slots[COOP_PLAYER_TWO].target_rot.x);
+}
+
+/* jumping off: the leaf's script still carries him on the frames he is just above it */
+UTEST(coop, a_player_a_leaf_carried_in_the_air_stays_as_its_script_put_him) {
   gool_object slots[GOOL_PLAYER_COUNT], leaf;
 
   BothPlayersStandOn(slots, &leaf);
-  CoopNoteStoodOn(&slots[COOP_PLAYER_ONE], 0);
-  LeafSlidesPlayerTwoAndTurnsPlayerOne(&leaf, slots, QUARTER_TURN);
-  ASSERT_EQ(PLATFORM_X, slots[COOP_PLAYER_ONE].trans.x);
-  ASSERT_EQ(STARTED_FACING, slots[COOP_PLAYER_ONE].target_rot.x);
+  CoopNoteStoodOn(&slots[COOP_PLAYER_TWO], 0);
+  slots[COOP_PLAYER_ONE].status_a &= ~GOOL_FLAG_ATOP_OBJECT;
+  LeafSlidesAndTurnsPlayerOne(&leaf, slots);
+  ASSERT_EQ(WHERE_ITS_SCRIPT_LEFT_HIM_X, slots[COOP_PLAYER_ONE].trans.x);
 }
 
 UTEST(coop, a_lone_rider_a_leaf_slid_and_turned_stays_as_its_script_put_him) {
