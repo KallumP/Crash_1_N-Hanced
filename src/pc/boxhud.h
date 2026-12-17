@@ -46,5 +46,4 @@ extern int BoxHudCounterText(gool_object *obj, char *text, size_t size);
 extern void BoxHudSizeCounterText(gool_object *obj);
 extern int32_t BoxHudCounterTextDrop(gool_object *obj);
 
-
 #endif /* _PC_BOXHUD_H_ */
