@@ -1516,8 +1516,7 @@ int GoolSpriteTransform(
   if (!res) { return 0; }
   prims_tail = GLGetPrimsTail();
   SwTransformSprite(ot, &anim->texinfos[frame_idx], anim->tpage, GoolSpriteSize(obj),
-    GoolSpriteFar(obj), prims_tail,
-    reinterpret_cast<rect28*>(const_cast<quad28_t*>(uv_map)), &params);
+    GoolSpriteFar(obj), prims_tail, reinterpret_cast<const rect28*>(uv_map), &params);
   return 1;
 }
 

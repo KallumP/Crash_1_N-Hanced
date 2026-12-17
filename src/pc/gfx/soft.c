@@ -576,7 +576,7 @@ void SwTransformSprite(
   int size,
   uint32_t far,
   void **prims_tail,
-  rect28 *regions,
+  const rect28 *regions,
   sw_transform_struct *params) {
   poly4i *prim, *next;
   texinfo info;
