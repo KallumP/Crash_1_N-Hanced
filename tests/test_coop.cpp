@@ -428,7 +428,7 @@ UTEST(coop, an_object_after_player_one_turns_to_a_nearer_player_two) {
   PlacePlayersABoxApart(slots);
   enemy.trans = (vec){ 0x20000, 0, 0 };
   enemy.player = &slots[0];
-  CoopAimAtNearestPlayer(&enemy);
+  CoopAimAtAPlayer(&enemy);
   ASSERT_TRUE(&slots[COOP_PLAYER_TWO] == enemy.player);
 }
 
@@ -521,7 +521,7 @@ UTEST(coop, an_object_whose_player_link_isnt_a_player_keeps_it) {
   PlacePlayersABoxApart(slots);
   fruit.trans = (vec){ 0x20000, 0, 0 };
   fruit.player = &target;
-  CoopAimAtNearestPlayer(&fruit);
+  CoopAimAtAPlayer(&fruit);
   ASSERT_TRUE(&target == fruit.player);
 }
 
@@ -1495,6 +1495,29 @@ static void BothPlayersStandOn(gool_object *slots, gool_object *platform) {
     CoopNoteStoodOn(&slots[idx], platform);
     slots[idx].status_a = GOOL_FLAG_ATOP_OBJECT;
   }
+}
+
+#define NEAR_PLAYER_ONE 0x1000
+
+UTEST(coop, an_object_aims_at_the_player_standing_on_it_before_a_nearer_one) {
+  gool_object slots[GOOL_PLAYER_COUNT], gem_platform;
+
+  BothPlayersStandOn(slots, &gem_platform);
+  CoopNoteStoodOn(&slots[COOP_PLAYER_ONE], 0);
+  gem_platform.trans.x = NEAR_PLAYER_ONE;
+  gem_platform.player = &slots[COOP_PLAYER_ONE];
+  CoopAimAtAPlayer(&gem_platform);
+  ASSERT_TRUE(&slots[COOP_PLAYER_TWO] == gem_platform.player);
+}
+
+UTEST(coop, an_object_both_players_stand_on_aims_at_the_nearer_one) {
+  gool_object slots[GOOL_PLAYER_COUNT], gem_platform;
+
+  BothPlayersStandOn(slots, &gem_platform);
+  gem_platform.trans.x = NEAR_PLAYER_ONE;
+  gem_platform.player = &slots[COOP_PLAYER_TWO];
+  CoopAimAtAPlayer(&gem_platform);
+  ASSERT_TRUE(&slots[COOP_PLAYER_ONE] == gem_platform.player);
 }
 
 UTEST(coop, the_other_rider_is_the_other_player_standing_on_the_platform) {
