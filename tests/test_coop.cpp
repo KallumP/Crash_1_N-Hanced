@@ -1485,3 +1485,45 @@ UTEST(coop, a_slider_the_level_spawned_runs_with_player_two_out_of_play) {
   slots[COOP_PLAYER_TWO].handle.type = 0;
   ASSERT_FALSE(CoopSliderIdles(&slider));
 }
+
+static void BothPlayersStandOn(gool_object *slots, gool_object *platform) {
+  int idx;
+
+  PlacePlayersABoxApart(slots);
+  memset(platform, 0, sizeof(gool_object));
+  for (idx=0;idx<GOOL_PLAYER_COUNT;idx++) {
+    slots[idx].collider = platform;
+    slots[idx].status_a = GOOL_FLAG_ATOP_OBJECT;
+  }
+}
+
+UTEST(coop, the_other_rider_is_the_other_player_standing_on_the_platform) {
+  gool_object slots[GOOL_PLAYER_COUNT], platform;
+
+  BothPlayersStandOn(slots, &platform);
+  ASSERT_TRUE(&slots[COOP_PLAYER_TWO] == CoopOtherRider(&platform, &slots[COOP_PLAYER_ONE]));
+}
+
+UTEST(coop, a_player_standing_on_something_else_is_no_other_rider) {
+  gool_object slots[GOOL_PLAYER_COUNT], platform, box;
+
+  BothPlayersStandOn(slots, &platform);
+  slots[COOP_PLAYER_TWO].collider = &box;
+  ASSERT_TRUE(0 == CoopOtherRider(&platform, &slots[COOP_PLAYER_ONE]));
+}
+
+UTEST(coop, a_player_touching_the_platform_from_its_side_is_no_other_rider) {
+  gool_object slots[GOOL_PLAYER_COUNT], platform;
+
+  BothPlayersStandOn(slots, &platform);
+  slots[COOP_PLAYER_TWO].status_a = 0;
+  ASSERT_TRUE(0 == CoopOtherRider(&platform, &slots[COOP_PLAYER_ONE]));
+}
+
+UTEST(coop, a_player_out_of_play_is_no_other_rider) {
+  gool_object slots[GOOL_PLAYER_COUNT], platform;
+
+  BothPlayersStandOn(slots, &platform);
+  slots[COOP_PLAYER_TWO].handle.type = 0;
+  ASSERT_TRUE(0 == CoopOtherRider(&platform, &slots[COOP_PLAYER_ONE]));
+}
