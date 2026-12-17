@@ -1545,7 +1545,7 @@ void GoolObjectTransform(gool_object *obj) {
     return;
   }
   status_b = obj->status_b;
-  anim = static_cast<gool_anim*>(obj->anim_seq);
+  anim = obj->anim_seq;
   frame_idx = obj->anim_frame >> 8;
   ot = context.ot;
   switch (anim->type) {
@@ -2369,7 +2369,7 @@ G_TRANS_GOPB(obj,ins,b)
 
 
 static int GoolGlobalIndex(void *global) {
-  return reinterpret_cast<uint32_t*>(global) - reinterpret_cast<uint32_t*>(&globals);
+  return static_cast<uint32_t*>(global) - reinterpret_cast<uint32_t*>(&globals);
 }
 
 /* in co-op, the mask the game keeps is the one of the player obj acts for */
@@ -3137,7 +3137,7 @@ void GoolOpMisc(gool_object *obj, uint32_t instruction) {
     gool_object *child, *sibling, *other_player;
     int res;
     link_idx = (instruction >> 12) & 7;
-    link = (static_cast<gool_object**>(&obj->self))[link_idx];
+    link = obj->links[link_idx];
     query.categories = (instruction >> 15) & 0x1F; /* bitfield, one bit per object category */
     query.obj = link;
     query.nearest_obj = 0;
@@ -3558,13 +3558,13 @@ static inline void GoolOpPaging(gool_object *obj, uint32_t instruction) {
   arg = GoolTranslateInGop(obj, G_OPB(instruction));
   switch (sop) {
   case 1:
-    obj->misc_entry = NSOpen(static_cast<eid_t*>(arg), 0, 1);
+    obj->misc_entry = NSOpen(arg, 0, 1);
     break;
   case 2:
-    obj->misc_flag = NSClose(reinterpret_cast<entry*>(arg), 1);
+    obj->misc_flag = NSClose(arg, 1);
     break;
   case 3:
-    res = NSClose(reinterpret_cast<entry*>(arg), 0);
+    res = NSClose(arg, 0);
     GoolObjectPush(obj, res);
   case 4:
     res = NSCountAvailablePages();
@@ -3577,7 +3577,7 @@ static inline void GoolOpPaging(gool_object *obj, uint32_t instruction) {
     GoolObjectPush(obj, res);
     break;
   case 6:
-    obj->misc_entry = NSOpen(reinterpret_cast<entry*>(arg), 1, 1);
+    obj->misc_entry = NSOpen(arg, 1, 1);
     break;
   }
 }
@@ -3587,7 +3587,7 @@ static inline void GoolOpAudioVoiceCreate(gool_object *obj, uint32_t instruction
   int vol;
 
   vol = *reinterpret_cast<int*>(GoolTranslateInGop(obj, G_OPA(instruction)));
-  adio = static_cast<eid_t*>(GoolTranslateInGop(obj, G_OPB(instruction)));
+  adio = GoolTranslateInGop(obj, G_OPB(instruction));
   obj->voice_id = AudioVoiceCreate(obj, adio, vol);
 }
 
