@@ -15,6 +15,11 @@ extern "C" {
  */
 extern int ThirdPersonIsOn(int first_person_setting, int third_person_setting);
 
+/* how far behind his head the camera is: 3.5 boxes */
+#define THIRD_PERSON_DISTANCE 0x57800
+/* looking down swings it up over his head, looking up down behind him */
+extern vec ThirdPersonCamera(const vec *player_trans, const first_person_look *look);
+
 #ifdef __cplusplus
 }
 #endif

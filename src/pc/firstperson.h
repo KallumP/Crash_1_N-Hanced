@@ -62,6 +62,8 @@ extern void FirstPersonTurn(
   int32_t yaw_turn,
   int32_t pitch_turn);
 extern ang FirstPersonViewRot(const first_person_look *look);
+/* v, given as it is with the view looking level along yaw 0, turned with the view */
+extern vec FirstPersonTurnedWithView(const vec *v, const ang *view_rotation);
 extern int FirstPersonPlayerTurnsLook(int applies, int game_paused, int replay_playing);
 /* placed: put somewhere (a spawn, a checkpoint, a warp), not walked there */
 extern int FirstPersonLookStartsAgain(int applied_before, int player_was_placed);

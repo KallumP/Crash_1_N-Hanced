@@ -245,7 +245,7 @@ static vec OriginToFace(void) {
 }
 
 /* tilted by the view's pitch, then turned by its yaw */
-static vec TurnedWithView(const vec *v, const ang *view_rotation) {
+vec FirstPersonTurnedWithView(const vec *v, const ang *view_rotation) {
   vec turned;
   int64_t sx, cx, sy, cy, tilted_z;
 
@@ -277,7 +277,7 @@ tween_pose FirstPersonSnoutModelPose(const vec *eye, const ang *view_rotation) {
   vec level_face, face;
 
   level_face = OriginToFace();
-  face = TurnedWithView(&level_face, view_rotation);
+  face = FirstPersonTurnedWithView(&level_face, view_rotation);
   model.trans.x = eye->x - face.x;
   model.trans.y = eye->y - face.y;
   model.trans.z = eye->z - face.z;
