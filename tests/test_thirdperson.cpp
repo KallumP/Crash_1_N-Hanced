@@ -44,3 +44,40 @@ UTEST(thirdperson, looking_down_the_camera_rises_above_his_head) {
   camera = ThirdPersonCamera(&feet, &look);
   ASSERT_GT(camera.y, 2000 + FIRST_PERSON_EYE_HEIGHT);
 }
+
+UTEST(thirdperson, a_look_starts_the_way_the_games_camera_is_turned) {
+  ang camera_rot = { .y = -0x90, .x = 0x1200, .z = 0x10 };
+  first_person_look look;
+
+  look = ThirdPersonLookAlong(&camera_rot);
+  ASSERT_EQ(0x200, look.yaw);
+}
+
+UTEST(thirdperson, a_look_starts_tipped_down_at_him) {
+  ang camera_rot = { .y = 0, .x = 0, .z = 0 };
+  first_person_look look;
+
+  look = ThirdPersonLookAlong(&camera_rot);
+  ASSERT_EQ(THIRD_PERSON_START_PITCH, look.pitch);
+}
+
+UTEST(thirdperson, a_look_stops_short_of_looking_straight_down) {
+  first_person_look look = { .yaw = 0x100, .pitch = -FIRST_PERSON_PITCH_MAX };
+
+  ThirdPersonKeepPitch(&look);
+  ASSERT_EQ(-THIRD_PERSON_PITCH_DOWN, look.pitch);
+}
+
+UTEST(thirdperson, a_look_stops_short_of_swinging_the_camera_into_the_floor) {
+  first_person_look look = { .yaw = 0x100, .pitch = FIRST_PERSON_PITCH_MAX };
+
+  ThirdPersonKeepPitch(&look);
+  ASSERT_EQ(THIRD_PERSON_PITCH_UP, look.pitch);
+}
+
+UTEST(thirdperson, a_look_between_the_stops_is_kept) {
+  first_person_look look = { .yaw = 0x100, .pitch = -0x40 };
+
+  ThirdPersonKeepPitch(&look);
+  ASSERT_EQ(-0x40, look.pitch);
+}
