@@ -164,7 +164,7 @@ int FirstPersonDrawsBackOfPillar(int through_eye, lid_t lid, const char *code) {
 }
 
 static int IsWumpaFruit(const first_person_sprite *sprite) {
-  return sprite->shows_fruit && !strcmp(sprite->code, FIRST_PERSON_WUMPA_CODE);
+  return sprite->shows_fruit && !strcmp(sprite->code, GOOL_PICKUP_CODE);
 }
 
 int FirstPersonGlows(int through_eye, const first_person_sprite *sprite) {

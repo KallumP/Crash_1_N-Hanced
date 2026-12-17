@@ -1389,3 +1389,35 @@ UTEST(coop, the_dark_centres_on_the_kept_mask_with_player_two_out_of_play) {
   ASSERT_TRUE(&masks[COOP_PLAYER_TWO]
     == CoopLightHolder(&masks[COOP_PLAYER_ONE], &masks[COOP_PLAYER_TWO]));
 }
+
+UTEST(coop, a_token_player_two_collects_goes_to_player_one) {
+  gool_object slots[GOOL_PLAYER_COUNT];
+
+  BothPlaying(slots);
+  ASSERT_TRUE(&slots[COOP_PLAYER_ONE]
+    == CoopTokenKeeper(GOOL_PICKUP_CODE, &slots[COOP_PLAYER_TWO], GOOL_EVENT_TOKEN));
+}
+
+UTEST(coop, a_fruit_player_two_collects_stays_his) {
+  gool_object slots[GOOL_PLAYER_COUNT];
+  uint32_t fruit_event = 0x2A00;
+
+  BothPlaying(slots);
+  ASSERT_TRUE(&slots[COOP_PLAYER_TWO]
+    == CoopTokenKeeper(GOOL_PICKUP_CODE, &slots[COOP_PLAYER_TWO], fruit_event));
+}
+
+UTEST(coop, the_token_event_from_what_is_no_pickup_stays_player_twos) {
+  gool_object slots[GOOL_PLAYER_COUNT];
+
+  BothPlaying(slots);
+  ASSERT_TRUE(&slots[COOP_PLAYER_TWO]
+    == CoopTokenKeeper("PillC", &slots[COOP_PLAYER_TWO], GOOL_EVENT_TOKEN));
+}
+
+UTEST(coop, a_token_event_for_what_is_no_player_stays_with_it) {
+  gool_object slots[GOOL_PLAYER_COUNT], box = { 0 };
+
+  BothPlaying(slots);
+  ASSERT_TRUE(&box == CoopTokenKeeper(GOOL_PICKUP_CODE, &box, GOOL_EVENT_TOKEN));
+}

@@ -16,6 +16,9 @@ extern "C" {
 /* handle.subtype of an object, not a list's head */
 #define GOOL_OBJECT_SUBTYPE 3
 
+/* the code of the fruit, lives and tokens */
+#define GOOL_PICKUP_CODE "FruiC"
+
 /* events */
 #define GOOL_EVENT_JUMPED_ON       0
 #define GOOL_EVENT_HIT             0x300
@@ -26,6 +29,7 @@ extern "C" {
 #define GOOL_EVENT_HIT_INVINCIBLE  0xA00
 #define GOOL_EVENT_STATUS          0xF00
 #define GOOL_EVENT_COMBO           0x1000
+#define GOOL_EVENT_TOKEN           0x1000
 #define GOOL_EVENT_RESPAWN         0x1300
 #define GOOL_EVENT_EAT             0x1400
 #define GOOL_EVENT_BOUNCE          0x1500
