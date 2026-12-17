@@ -202,11 +202,43 @@ int CoopObjectCanTouchPlayer(gool_object *obj, int player_idx) {
   return obj->anim_stamp == player->anim_stamp;
 }
 
-/* an object after a crash goes after the nearest one; a player link its script
-   set to something else (a collected fruit's target) stays */
-void CoopAimAtNearestPlayer(gool_object *obj) {
+/* the object whose top last stopped each player's fall. a player's collider link
+   can't say: it goes to whatever touched him last (a fruit, a crate on the platform) */
+static gool_object *stood_on[GOOL_PLAYER_COUNT];
+
+void CoopNoteStoodOn(gool_object *obj, gool_object *top) {
+  if (CoopIsPlayer(obj))
+    stood_on[CoopPlayerIndex(obj)] = top;
+}
+
+static int StandsOn(gool_object *player, gool_object *platform) {
+  return stood_on[CoopPlayerIndex(player)] == platform && (player->status_a & GOOL_FLAG_ATOP_OBJECT);
+}
+static gool_object *OnlyRider(gool_object *obj) {
+  gool_object *rider;
+  int idx;
+
+  rider = 0;
+  for (idx=0;idx<GOOL_PLAYER_COUNT;idx++) {
+    if (!CoopPlayerInPlay(idx) || !StandsOn(players[idx], obj)) { continue; }
+    if (rider) { return 0; }
+    rider = players[idx];
+  }
+  return rider;
+}
+
+/* an object after a crash goes after the nearest one, but one a single player stands
+   on goes after him: a gem platform carries the crash it aims at. a player link its
+   script set to something else (a collected fruit's target) stays */
+void CoopAimAtAPlayer(gool_object *obj) {
+  gool_object *rider;
+
   if (!CoopIsPlayer(obj->player)) { return; }
-  obj->player = CoopNearestPlayer(&obj->trans);
+  rider = OnlyRider(obj);
+  if (rider)
+    obj->player = rider;
+  else
+    obj->player = CoopNearestPlayer(&obj->trans);
 }
 
 /*
@@ -224,7 +256,7 @@ static int SliderIsPlayerTwos(gool_object *slider) {
 }
 
 /* whatever its link was: a slider's code never sets it, so there is no script-set
-   link to keep, as CoopAimAtNearestPlayer has to */
+   link to keep, as CoopAimAtAPlayer has to */
 void CoopAimSliderAtOwnPlayer(gool_object *slider) {
   if (SliderIsPlayerTwos(slider))
     slider->player = players[COOP_PLAYER_TWO];
@@ -242,18 +274,6 @@ int CoopSliderIdles(gool_object *slider) {
  * one it aims at. in co-op the other player standing on it gets whatever the
  * script did to the one it carried
  */
-/* the object whose top last stopped each player's fall. a player's collider link
-   can't say: it goes to whatever touched him last (a fruit, a crate on the platform) */
-static gool_object *stood_on[GOOL_PLAYER_COUNT];
-
-void CoopNoteStoodOn(gool_object *obj, gool_object *top) {
-  if (CoopIsPlayer(obj))
-    stood_on[CoopPlayerIndex(obj)] = top;
-}
-
-static int StandsOn(gool_object *player, gool_object *platform) {
-  return stood_on[CoopPlayerIndex(player)] == platform && (player->status_a & GOOL_FLAG_ATOP_OBJECT);
-}
 
 gool_object *CoopOtherRider(gool_object *platform, gool_object *carried) {
   int idx;
