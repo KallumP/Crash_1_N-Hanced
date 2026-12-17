@@ -242,8 +242,17 @@ int CoopSliderIdles(gool_object *slider) {
  * one it aims at. in co-op the other player standing on it gets whatever the
  * script did to the one it carried
  */
+/* the object whose top last stopped each player's fall. a player's collider link
+   can't say: it goes to whatever touched him last (a fruit, a crate on the platform) */
+static gool_object *stood_on[GOOL_PLAYER_COUNT];
+
+void CoopNoteStoodOn(gool_object *obj, gool_object *top) {
+  if (CoopIsPlayer(obj))
+    stood_on[CoopPlayerIndex(obj)] = top;
+}
+
 static int StandsOn(gool_object *player, gool_object *platform) {
-  return player->collider == platform && (player->status_a & GOOL_FLAG_ATOP_OBJECT);
+  return stood_on[CoopPlayerIndex(player)] == platform && (player->status_a & GOOL_FLAG_ATOP_OBJECT);
 }
 
 gool_object *CoopOtherRider(gool_object *platform, gool_object *carried) {

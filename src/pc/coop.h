@@ -118,6 +118,7 @@ extern void CoopAimAtNearestPlayer(gool_object *obj);
 extern int CoopIsSlider(const char *code, int subtype);
 extern void CoopAimSliderAtOwnPlayer(gool_object *slider);
 extern int CoopSliderIdles(gool_object *slider);
+extern void CoopNoteStoodOn(gool_object *obj, gool_object *top);
 extern gool_object *CoopOtherRider(gool_object *platform, gool_object *carried);
 extern void CoopNoteRiders(gool_object *platform, coop_riders *before);
 extern void CoopCarryRiders(gool_object *platform, const coop_riders *before,
