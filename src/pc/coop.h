@@ -72,17 +72,17 @@ typedef struct {
   uint32_t before_death; /* the display flags while no one was dying */
 } coop_view;
 
-/* the players as they were before an object's script ran: what it did to the one it carries shows as a change */
 typedef struct {
   vec trans;
   uint32_t status_a;
-  int32_t facing; /* target_rot.x */
-} coop_rider;
+  int32_t heading; /* target_rot.x */
+} coop_player_before;
 
+/* as an object's script found the players, to tell what it did to them */
 typedef struct {
-  coop_rider player[GOOL_PLAYER_COUNT];
+  coop_player_before player[GOOL_PLAYER_COUNT];
   vec platform_trans;
-} coop_riders;
+} coop_players_before;
 
 /* how near a player an object keeps its collision bound: five boxes to a side, seven up or down */
 #define COOP_NEAR_RANGE_XZ   0x7D000
@@ -116,9 +116,8 @@ extern int CoopIsSlider(const char *code, int subtype);
 extern void CoopAimSliderAtOwnPlayer(gool_object *slider);
 extern int CoopSliderIdles(gool_object *slider);
 extern void CoopNoteStoodOn(gool_object *obj, gool_object *top);
-extern gool_object *CoopOtherRider(gool_object *platform, gool_object *carried);
-extern void CoopNoteRiders(gool_object *platform, coop_riders *before);
-extern void CoopCarryRiders(gool_object *platform, const coop_riders *before);
+extern void CoopNotePlayers(gool_object *platform, coop_players_before *before);
+extern void CoopCarryRiders(gool_object *platform, const coop_players_before *before);
 extern int CoopMaySaveLevelState(gool_object *obj);
 extern gool_object *CoopTokenKeeper(const char *sender_code, gool_object *collector,
   uint32_t event);
