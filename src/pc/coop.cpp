@@ -256,6 +256,57 @@ gool_object *CoopOtherRider(gool_object *platform, gool_object *carried) {
   return 0;
 }
 
+void CoopNoteRiders(coop_riders *before) {
+  int idx;
+
+  for (idx=0;idx<GOOL_PLAYER_COUNT;idx++) {
+    before->player[idx].trans = players[idx]->trans;
+    before->player[idx].status_a = players[idx]->status_a;
+  }
+}
+
+static vec MoveSince(const coop_rider *before, gool_object *player) {
+  vec delta;
+
+  delta.x = player->trans.x - before->trans.x;
+  delta.y = player->trans.y - before->trans.y;
+  delta.z = player->trans.z - before->trans.z;
+  return delta;
+}
+
+static int WasMoved(const coop_riders *before, gool_object *player) {
+  vec delta;
+
+  delta = MoveSince(&before->player[CoopPlayerIndex(player)], player);
+  return delta.x || delta.y || delta.z;
+}
+
+static void CarryAsTheScriptCarried(gool_object *rider, gool_object *carried,
+  const coop_rider *carried_before) {
+  vec delta;
+
+  delta = MoveSince(carried_before, carried);
+  rider->trans.x += delta.x;
+  rider->trans.y += delta.y;
+  rider->trans.z += delta.z;
+  rider->status_a |= carried->status_a & ~carried_before->status_a;
+}
+
+/* a rider the script moved itself (a turning platform turns the one it aims at) is left as it put him */
+void CoopCarryOtherRider(gool_object *platform, const coop_riders *before) {
+  gool_object *carried, *rider;
+  int idx;
+
+  for (idx=0;idx<GOOL_PLAYER_COUNT;idx++) {
+    carried = players[idx];
+    if (!WasMoved(before, carried)) { continue; }
+    rider = CoopOtherRider(platform, carried);
+    if (rider && !WasMoved(before, rider))
+      CarryAsTheScriptCarried(rider, carried, &before->player[idx]);
+    return;
+  }
+}
+
 static int32_t EasedLag(int32_t lag) {
   int32_t step;
 
