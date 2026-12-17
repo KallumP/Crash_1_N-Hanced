@@ -12,7 +12,7 @@ SRC =	src/ns.c \
 	src/level.c \
 	src/misc.c \
 	src/gfx.c \
-	src/gool.c \
+	src/gool.cpp \
 	src/pbak.c \
 	src/title.c \
 	src/main.cpp \

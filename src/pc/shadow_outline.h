@@ -6,6 +6,10 @@
 #include "formats/tgeo.h"
 #include "formats/svtx.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /*
  * a player's shadow outlined in yellow (the shadow_outline setting), to show where he'll land: a faint yellow ring
  * round the shadow's middle, in its plane
@@ -28,5 +32,9 @@ extern void ShadowOutlineHeader(tgeo_header *header, int32_t scale);
 struct _entry;
 struct _gool_object;
 extern void ShadowOutlineDraw(struct _entry *svtx, int frame_idx, void *ot, struct _gool_object *obj);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _PC_SHADOW_OUTLINE_H_ */
