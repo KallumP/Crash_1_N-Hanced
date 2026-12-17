@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-17
+
+### Fixed
+
+- in two player the bonus round starts once the players have its three tokens between them
+
 ## 2026-12-16
 
 ### Added
