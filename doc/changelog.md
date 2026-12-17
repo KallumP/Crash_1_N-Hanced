@@ -5,6 +5,7 @@
 ### Fixed
 
 - in two player the bonus round starts once the players have its three tokens between them
+- in two player a mossy slide slides both players, not only one of them
 
 ## 2026-12-16
 
