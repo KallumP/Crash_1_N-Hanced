@@ -269,8 +269,8 @@ static void DrawGameAdjustmentFields(void) {
     "Minimum loading screen time: keep the loading screen up for at least this long. 0 shows it only while loading.");
 }
 
-static void DrawFirstPersonFields(void) {
-  DrawGroupTitle("First person");
+static void DrawFirstAndThirdPersonFields(void) {
+  DrawGroupTitle("First and third person");
   BeginToggles();
   DrawOnOff("First person", &settings.first_person,
     "See levels from Crash's eyes. The mouse or right stick looks around, "
@@ -278,6 +278,11 @@ static void DrawFirstPersonFields(void) {
   igBeginDisabled(!settings.first_person);
   DrawOnOff("Show snout", &settings.show_snout,
     "See the tip of Crash's nose at the bottom of the first person view.");
+  igEndDisabled();
+  igBeginDisabled(settings.first_person);
+  DrawOnOff("Third person", &settings.third_person,
+    "See levels from just behind Crash. The mouse or right stick swings the view round him, "
+    "and Crash moves the way you're looking. First person has to be off.");
   igEndDisabled();
   DrawSliderRow("Look sensitivity", &settings.look_sensitivity,
     SETTINGS_LOOK_SENSITIVITY_MIN, SETTINGS_LOOK_SENSITIVITY_MAX,
@@ -577,7 +582,7 @@ static void DrawFields(const char *repo) {
   DrawBootLevel(repo);
   DrawGeneralFields();
   DrawGameAdjustmentFields();
-  DrawFirstPersonFields();
+  DrawFirstAndThirdPersonFields();
   DrawCoopFields(repo);
   DrawSavingFields();
   DrawReplayFields();
