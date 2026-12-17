@@ -237,6 +237,25 @@ int CoopSliderIdles(gool_object *slider) {
   return SliderIsPlayerTwos(slider) && !CoopPlayerInPlay(COOP_PLAYER_TWO);
 }
 
+/*
+ * a moving platform's script carries one crash: the one touching it, or the
+ * one it aims at. in co-op the other player standing on it gets whatever the
+ * script did to the one it carried
+ */
+static int StandsOn(gool_object *player, gool_object *platform) {
+  return player->collider == platform && (player->status_a & GOOL_FLAG_ATOP_OBJECT);
+}
+
+gool_object *CoopOtherRider(gool_object *platform, gool_object *carried) {
+  int idx;
+
+  for (idx=0;idx<GOOL_PLAYER_COUNT;idx++) {
+    if (players[idx] == carried || !CoopPlayerInPlay(idx)) { continue; }
+    if (StandsOn(players[idx], platform)) { return players[idx]; }
+  }
+  return 0;
+}
+
 static int32_t EasedLag(int32_t lag) {
   int32_t step;
 
