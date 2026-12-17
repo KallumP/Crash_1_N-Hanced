@@ -63,8 +63,8 @@ char *NSEIDValToString(eid_t eid) {
 }
 
 //----- (80012660) --------------------------------------------------------
-eid_t NSStringToEID(char* str) {
-  char *c;
+eid_t NSStringToEID(const char* str) {
+  const char *c;
   int i;
   eid_t eid;
 
