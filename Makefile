@@ -56,6 +56,7 @@ SRC =	src/ns.c \
 	src/pc/shadow_outline_game.c \
 	src/pc/firstperson.cpp \
 	src/pc/firstperson_game.cpp \
+	src/pc/thirdperson.cpp \
 	src/pc/levelahead_game.c \
 	src/pc/widescreen.cpp \
 	src/pc/widescreen_game.cpp \
@@ -99,6 +100,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/slst_wide.c \
 	src/pc/shadow_outline.c \
 	src/pc/firstperson.cpp \
+	src/pc/thirdperson.cpp \
 	src/pc/preview.c \
 	src/pc/gfx/uvmap.c \
 	src/pc/gfx/texcopy.c \
