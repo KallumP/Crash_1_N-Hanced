@@ -1321,13 +1321,35 @@ static int GoolFindPlayerToAimAt(gool_object *obj) {
   return !CoopSliderIdles(obj);
 }
 
+/* as a leaf's script turns the crash on it (its MTRT instruction): about the y axis, his height kept */
+static vec GoolTurnedAbout(vec about, int32_t angle, vec at) {
+  vec from_spot, turned;
+  ang turn;
+
+  from_spot.x = at.x - about.x;
+  from_spot.y = 0;
+  from_spot.z = at.z - about.z;
+  turn.x = angle;
+  turn.y = 0;
+  turn.z = 0;
+  GoolTransform(&from_spot, &about, &turn, 0, &turned);
+  turned.y = at.y;
+  return turned;
+}
+
+/* a platform's script carries one crash: in co-op the other player on it is carried the same (coop.cpp) */
+static int GoolObjectMayCarryBothPlayers(gool_object *obj) {
+  return !CoopIsPlayer(obj) && CoopPlayerInPlay(COOP_PLAYER_TWO);
+}
+
 //----- (8001DA0C) --------------------------------------------------------
 int GoolObjectUpdate(gool_object *obj, int flag) {
   gool_header *header;
   gool_state_ref response;
+  coop_riders riders_before;
   uint32_t status_b, category, flags;
   uint32_t top, timestamp, wait;
-  int animate, posed;
+  int animate, posed, may_carry_both;
   int elapsed_since;
   int res;
 
@@ -1381,6 +1403,9 @@ int GoolObjectUpdate(gool_object *obj, int flag) {
       if ((status_b & GOOL_FLAG_COLLIDABLE) && /* collidable object? */
         obj->anim_stamp == crash->anim_stamp) /* same frame as crash? */
         GoolObjectBound(obj); /* calculate bound */
+      may_carry_both = GoolObjectMayCarryBothPlayers(obj);
+      if (may_carry_both)
+        CoopNoteRiders(obj, &riders_before);
       if (obj->tp) { /* is there a trans block to run? */
         GoolObjectPushFrame(obj, 0, 0xFFFF);
         obj->pc = obj->tp;
@@ -1397,6 +1422,8 @@ int GoolObjectUpdate(gool_object *obj, int flag) {
         res = GoolObjectInterpret(obj, GOOL_FLAG_SUSPEND_ON_ANIM, &response); /* ...and continue execution until another animation instruction is reached */
         if (ISERRORCODE(res)) { return res; } /* return on fail */
       }
+      if (may_carry_both)
+        CoopCarryRiders(obj, &riders_before, GoolTurnedAbout);
       GoolObjectColors(obj);
       GoolObjectPhysics(obj);
       obj->status_a &= ~GOOL_FLAG_FIRST_FRAME; /* clear first frame flag */

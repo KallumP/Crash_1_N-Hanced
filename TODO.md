@@ -7,6 +7,7 @@
 - the floor on frosted doesnt show the shaddow outline
 
 # Editor
+- ability to edit base levels
 - the level server should refuse a zip at upload that doesn't hold just the level's folder of a level's kinds of files (an edge function doing the upload, with direct storage writes revoked); for now only the launcher's download checks it
 - a kallump/kallum179 user only way to moderate the supabase, maybe a webpage
 - new map option in the level editor?, maybe this lets you select a blender file and does the export automatically?
@@ -45,9 +46,9 @@
 - show both players in the end screens
 - bonus rounds don't work in two player
 - one player reaching an end pad ends the level even while the other is dying (now the death wins and both go back to the checkpoint)
-- floating leaves dont work for both players
 
 # Generic
+- save anywhere: with this option, maybe before ending any level, gem or not, it should ask to save
 - lights out, load in, play the game, lost mask that was got before checkpoint, so no mask on respawn, couldnt progress, back to menu, enter level, crashed
 - third person mode
 - react web page on firebase for downloads and version history, should mention the combined view count of the official videos
