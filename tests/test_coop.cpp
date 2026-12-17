@@ -1680,15 +1680,27 @@ static void ScriptSlides(gool_object *player) {
   ScriptCarries(player, LEAF_SLIDE_X, LEAF_SLIDE_Y, LEAF_SLIDE_Z);
 }
 
-static void ScriptTurns(gool_object *player, int32_t turn) {
+#define AS_FAR_OUT 4
+#define DRAWN_IN   3
+#define BOX_DRAWN_IN (BOX_WIDTH * DRAWN_IN / 4)
+
+/* as a leaf's script turns a crash a quarter turn about it, either way, leaving him
+   that many quarters as far from its middle */
+static void ScriptTurns(gool_object *player, gool_object *leaf, int32_t turn, int quarters_out) {
+  int32_t across_x, across_z, way;
+
+  across_x = player->trans.x - leaf->trans.x;
+  across_z = player->trans.z - leaf->trans.z;
+  way = turn / QUARTER_TURN;
   player->target_rot.x += turn;
-  player->trans.x = WHERE_ITS_SCRIPT_LEFT_HIM_X;
+  player->trans.x = leaf->trans.x + way * across_z * quarters_out / 4;
+  player->trans.z = leaf->trans.z - way * across_x * quarters_out / 4;
 }
 
 /* as a leaf's script does with two players on it: slides the one touching it,
    turns the one it aims at */
 static void LeafSlidesPlayerTwoAndTurnsPlayerOne(gool_object *leaf, gool_object *slots,
-  int32_t turn) {
+  int32_t turn, int quarters_out) {
   coop_players_before before;
 
   leaf->collider = &slots[COOP_PLAYER_TWO];
@@ -1696,12 +1708,12 @@ static void LeafSlidesPlayerTwoAndTurnsPlayerOne(gool_object *leaf, gool_object 
   CoopNotePlayers(leaf, &before);
   SlideLeaf(leaf);
   ScriptSlides(&slots[COOP_PLAYER_TWO]);
-  ScriptTurns(&slots[COOP_PLAYER_ONE], turn);
+  ScriptTurns(&slots[COOP_PLAYER_ONE], leaf, turn, quarters_out);
   CoopCarryRiders(leaf, &before);
 }
 
 /* and with the one it aims at also the one touching it */
-static void LeafSlidesAndTurnsPlayerOne(gool_object *leaf, gool_object *slots) {
+static void LeafSlidesAndTurnsPlayerOne(gool_object *leaf, gool_object *slots, int quarters_out) {
   coop_players_before before;
 
   leaf->collider = &slots[COOP_PLAYER_ONE];
@@ -1709,7 +1721,20 @@ static void LeafSlidesAndTurnsPlayerOne(gool_object *leaf, gool_object *slots) {
   CoopNotePlayers(leaf, &before);
   SlideLeaf(leaf);
   ScriptSlides(&slots[COOP_PLAYER_ONE]);
-  ScriptTurns(&slots[COOP_PLAYER_ONE], QUARTER_TURN);
+  ScriptTurns(&slots[COOP_PLAYER_ONE], leaf, QUARTER_TURN, quarters_out);
+  CoopCarryRiders(leaf, &before);
+}
+
+/* and leaving him somewhere no turn about it would */
+static void LeafSlidesAndTurnsPlayerOneItsOwnWay(gool_object *leaf, gool_object *slots) {
+  coop_players_before before;
+
+  leaf->collider = &slots[COOP_PLAYER_ONE];
+  leaf->player = &slots[COOP_PLAYER_ONE];
+  CoopNotePlayers(leaf, &before);
+  SlideLeaf(leaf);
+  slots[COOP_PLAYER_ONE].target_rot.x += QUARTER_TURN;
+  slots[COOP_PLAYER_ONE].trans.x = WHERE_ITS_SCRIPT_LEFT_HIM_X;
   CoopCarryRiders(leaf, &before);
 }
 
@@ -1729,7 +1754,7 @@ UTEST(coop, the_rider_a_leaf_slid_is_carried_a_quarter_turn_round_it) {
   gool_object slots[GOOL_PLAYER_COUNT], leaf;
 
   BothPlayersStandOn(slots, &leaf);
-  LeafSlidesPlayerTwoAndTurnsPlayerOne(&leaf, slots, QUARTER_TURN);
+  LeafSlidesPlayerTwoAndTurnsPlayerOne(&leaf, slots, QUARTER_TURN, AS_FAR_OUT);
   ASSERT_EQ(LEAF_NOW_X, slots[COOP_PLAYER_TWO].trans.x);
   ASSERT_EQ(LEAF_NOW_Z - BOX_WIDTH, slots[COOP_PLAYER_TWO].trans.z);
 }
@@ -1739,7 +1764,7 @@ UTEST(coop, a_leaf_turning_the_other_way_carries_its_rider_round_the_other_way) 
   gool_object slots[GOOL_PLAYER_COUNT], leaf;
 
   BothPlayersStandOn(slots, &leaf);
-  LeafSlidesPlayerTwoAndTurnsPlayerOne(&leaf, slots, -QUARTER_TURN);
+  LeafSlidesPlayerTwoAndTurnsPlayerOne(&leaf, slots, -QUARTER_TURN, AS_FAR_OUT);
   ASSERT_EQ(LEAF_NOW_X, slots[COOP_PLAYER_TWO].trans.x);
   ASSERT_EQ(LEAF_NOW_Z + BOX_WIDTH, slots[COOP_PLAYER_TWO].trans.z);
 }
@@ -1748,7 +1773,7 @@ UTEST(coop, the_rider_a_leaf_slid_faces_round_with_it) {
   gool_object slots[GOOL_PLAYER_COUNT], leaf;
 
   BothPlayersStandOn(slots, &leaf);
-  LeafSlidesPlayerTwoAndTurnsPlayerOne(&leaf, slots, QUARTER_TURN);
+  LeafSlidesPlayerTwoAndTurnsPlayerOne(&leaf, slots, QUARTER_TURN, AS_FAR_OUT);
   ASSERT_EQ(STARTED_HEADING + QUARTER_TURN, slots[COOP_PLAYER_TWO].target_rot.x);
 }
 
@@ -1757,7 +1782,7 @@ UTEST(coop, the_rider_a_leaf_turned_is_carried_round_from_where_it_slid_to) {
   gool_object slots[GOOL_PLAYER_COUNT], leaf;
 
   BothPlayersStandOn(slots, &leaf);
-  LeafSlidesPlayerTwoAndTurnsPlayerOne(&leaf, slots, QUARTER_TURN);
+  LeafSlidesPlayerTwoAndTurnsPlayerOne(&leaf, slots, QUARTER_TURN, AS_FAR_OUT);
   ASSERT_EQ(LEAF_NOW_X - BOX_WIDTH, slots[COOP_PLAYER_ONE].trans.x);
   ASSERT_EQ(LEAF_NOW_Z, slots[COOP_PLAYER_ONE].trans.z);
 }
@@ -1766,7 +1791,7 @@ UTEST(coop, the_rider_a_leaf_turned_rises_with_it) {
   gool_object slots[GOOL_PLAYER_COUNT], leaf;
 
   BothPlayersStandOn(slots, &leaf);
-  LeafSlidesPlayerTwoAndTurnsPlayerOne(&leaf, slots, QUARTER_TURN);
+  LeafSlidesPlayerTwoAndTurnsPlayerOne(&leaf, slots, QUARTER_TURN, AS_FAR_OUT);
   ASSERT_EQ(PLATFORM_Y + LEAF_SLIDE_Y, slots[COOP_PLAYER_ONE].trans.y);
 }
 
@@ -1774,7 +1799,7 @@ UTEST(coop, the_rider_a_leaf_turned_faces_a_quarter_turn_round) {
   gool_object slots[GOOL_PLAYER_COUNT], leaf;
 
   BothPlayersStandOn(slots, &leaf);
-  LeafSlidesPlayerTwoAndTurnsPlayerOne(&leaf, slots, QUARTER_TURN);
+  LeafSlidesPlayerTwoAndTurnsPlayerOne(&leaf, slots, QUARTER_TURN, AS_FAR_OUT);
   ASSERT_EQ(STARTED_HEADING + QUARTER_TURN, slots[COOP_PLAYER_ONE].target_rot.x);
 }
 
@@ -1782,7 +1807,7 @@ UTEST(coop, the_rider_a_leaf_turned_gets_the_status_it_gave_the_one_it_slid) {
   gool_object slots[GOOL_PLAYER_COUNT], leaf;
 
   BothPlayersStandOn(slots, &leaf);
-  LeafSlidesPlayerTwoAndTurnsPlayerOne(&leaf, slots, QUARTER_TURN);
+  LeafSlidesPlayerTwoAndTurnsPlayerOne(&leaf, slots, QUARTER_TURN, AS_FAR_OUT);
   ASSERT_TRUE(slots[COOP_PLAYER_ONE].status_a & GOOL_FLAG_GROUNDLAND);
 }
 
@@ -1791,7 +1816,7 @@ UTEST(coop, a_rider_a_leaf_turned_gets_the_slide_it_gave_a_player_at_its_side) {
 
   BothPlayersStandOn(slots, &leaf);
   CoopNoteStoodOn(&slots[COOP_PLAYER_TWO], 0);
-  LeafSlidesPlayerTwoAndTurnsPlayerOne(&leaf, slots, QUARTER_TURN);
+  LeafSlidesPlayerTwoAndTurnsPlayerOne(&leaf, slots, QUARTER_TURN, AS_FAR_OUT);
   ASSERT_EQ(LEAF_NOW_X - BOX_WIDTH, slots[COOP_PLAYER_ONE].trans.x);
 }
 
@@ -1799,7 +1824,7 @@ UTEST(coop, a_rider_a_turning_leaf_left_alone_is_carried_round_it) {
   gool_object slots[GOOL_PLAYER_COUNT], leaf;
 
   BothPlayersStandOn(slots, &leaf);
-  LeafSlidesAndTurnsPlayerOne(&leaf, slots);
+  LeafSlidesAndTurnsPlayerOne(&leaf, slots, AS_FAR_OUT);
   ASSERT_EQ(LEAF_NOW_X, slots[COOP_PLAYER_TWO].trans.x);
   ASSERT_EQ(LEAF_NOW_Z - BOX_WIDTH, slots[COOP_PLAYER_TWO].trans.z);
 }
@@ -1808,7 +1833,7 @@ UTEST(coop, a_rider_a_turning_leaf_left_alone_faces_round_with_it) {
   gool_object slots[GOOL_PLAYER_COUNT], leaf;
 
   BothPlayersStandOn(slots, &leaf);
-  LeafSlidesAndTurnsPlayerOne(&leaf, slots);
+  LeafSlidesAndTurnsPlayerOne(&leaf, slots, AS_FAR_OUT);
   ASSERT_EQ(STARTED_HEADING + QUARTER_TURN, slots[COOP_PLAYER_TWO].target_rot.x);
 }
 
@@ -1816,7 +1841,7 @@ UTEST(coop, a_rider_a_turning_leaf_left_alone_rises_with_it) {
   gool_object slots[GOOL_PLAYER_COUNT], leaf;
 
   BothPlayersStandOn(slots, &leaf);
-  LeafSlidesAndTurnsPlayerOne(&leaf, slots);
+  LeafSlidesAndTurnsPlayerOne(&leaf, slots, AS_FAR_OUT);
   ASSERT_EQ(PLATFORM_Y + LEAF_SLIDE_Y, slots[COOP_PLAYER_TWO].trans.y);
 }
 
@@ -1867,7 +1892,7 @@ UTEST(coop, a_player_a_leaf_carried_in_the_air_stays_as_its_script_put_him) {
   BothPlayersStandOn(slots, &leaf);
   CoopNoteStoodOn(&slots[COOP_PLAYER_TWO], 0);
   slots[COOP_PLAYER_ONE].status_a &= ~GOOL_FLAG_ATOP_OBJECT;
-  LeafSlidesAndTurnsPlayerOne(&leaf, slots);
+  LeafSlidesAndTurnsPlayerOneItsOwnWay(&leaf, slots);
   ASSERT_EQ(WHERE_ITS_SCRIPT_LEFT_HIM_X, slots[COOP_PLAYER_ONE].trans.x);
 }
 
@@ -1876,53 +1901,15 @@ UTEST(coop, a_lone_rider_a_leaf_slid_and_turned_stays_as_its_script_put_him) {
 
   BothPlayersStandOn(slots, &leaf);
   CoopNoteStoodOn(&slots[COOP_PLAYER_TWO], 0);
-  LeafSlidesAndTurnsPlayerOne(&leaf, slots);
+  LeafSlidesAndTurnsPlayerOneItsOwnWay(&leaf, slots);
   ASSERT_EQ(WHERE_ITS_SCRIPT_LEFT_HIM_X, slots[COOP_PLAYER_ONE].trans.x);
-}
-
-#define BOX_DRAWN_IN (BOX_WIDTH * 3 / 4)
-
-/* as a leaf's script turns a crash a quarter turn about it, drawing him in to three quarters
-   as far from its middle */
-static void ScriptTurnsDrawingIn(gool_object *player, gool_object *leaf) {
-  int32_t across_x, across_z;
-
-  across_x = player->trans.x - leaf->trans.x;
-  across_z = player->trans.z - leaf->trans.z;
-  player->target_rot.x += QUARTER_TURN;
-  player->trans.x = leaf->trans.x + across_z * 3 / 4;
-  player->trans.z = leaf->trans.z - across_x * 3 / 4;
-}
-
-static void LeafSlidesPlayerTwoAndDrawsPlayerOneIn(gool_object *leaf, gool_object *slots) {
-  coop_players_before before;
-
-  leaf->collider = &slots[COOP_PLAYER_TWO];
-  leaf->player = &slots[COOP_PLAYER_ONE];
-  CoopNotePlayers(leaf, &before);
-  SlideLeaf(leaf);
-  ScriptSlides(&slots[COOP_PLAYER_TWO]);
-  ScriptTurnsDrawingIn(&slots[COOP_PLAYER_ONE], leaf);
-  CoopCarryRiders(leaf, &before);
-}
-
-static void LeafSlidesAndDrawsPlayerOneIn(gool_object *leaf, gool_object *slots) {
-  coop_players_before before;
-
-  leaf->collider = &slots[COOP_PLAYER_ONE];
-  leaf->player = &slots[COOP_PLAYER_ONE];
-  CoopNotePlayers(leaf, &before);
-  SlideLeaf(leaf);
-  ScriptSlides(&slots[COOP_PLAYER_ONE]);
-  ScriptTurnsDrawingIn(&slots[COOP_PLAYER_ONE], leaf);
-  CoopCarryRiders(leaf, &before);
 }
 
 UTEST(coop, a_rider_a_turning_leaf_left_alone_is_drawn_in_as_far_as_the_one_it_turned) {
   gool_object slots[GOOL_PLAYER_COUNT], leaf;
 
   BothPlayersStandOn(slots, &leaf);
-  LeafSlidesAndDrawsPlayerOneIn(&leaf, slots);
+  LeafSlidesAndTurnsPlayerOne(&leaf, slots, DRAWN_IN);
   ASSERT_EQ(LEAF_NOW_X, slots[COOP_PLAYER_TWO].trans.x);
   ASSERT_EQ(LEAF_NOW_Z - BOX_DRAWN_IN, slots[COOP_PLAYER_TWO].trans.z);
 }
@@ -1931,7 +1918,7 @@ UTEST(coop, the_rider_a_leaf_slid_is_drawn_in_as_far_as_the_one_it_turned) {
   gool_object slots[GOOL_PLAYER_COUNT], leaf;
 
   BothPlayersStandOn(slots, &leaf);
-  LeafSlidesPlayerTwoAndDrawsPlayerOneIn(&leaf, slots);
+  LeafSlidesPlayerTwoAndTurnsPlayerOne(&leaf, slots, QUARTER_TURN, DRAWN_IN);
   ASSERT_EQ(LEAF_NOW_X, slots[COOP_PLAYER_TWO].trans.x);
   ASSERT_EQ(LEAF_NOW_Z - BOX_DRAWN_IN, slots[COOP_PLAYER_TWO].trans.z);
 }
@@ -1940,7 +1927,7 @@ UTEST(coop, the_rider_a_leaf_turned_is_drawn_in_from_where_it_slid_to) {
   gool_object slots[GOOL_PLAYER_COUNT], leaf;
 
   BothPlayersStandOn(slots, &leaf);
-  LeafSlidesPlayerTwoAndDrawsPlayerOneIn(&leaf, slots);
+  LeafSlidesPlayerTwoAndTurnsPlayerOne(&leaf, slots, QUARTER_TURN, DRAWN_IN);
   ASSERT_EQ(LEAF_NOW_X - BOX_DRAWN_IN, slots[COOP_PLAYER_ONE].trans.x);
   ASSERT_EQ(LEAF_NOW_Z, slots[COOP_PLAYER_ONE].trans.z);
 }
@@ -1951,6 +1938,6 @@ UTEST(coop, a_rider_stays_as_far_out_when_the_one_the_leaf_turned_is_at_its_midd
 
   BothPlayersStandOn(slots, &leaf);
   slots[COOP_PLAYER_ONE].trans = leaf.trans;
-  LeafSlidesAndDrawsPlayerOneIn(&leaf, slots);
+  LeafSlidesAndTurnsPlayerOne(&leaf, slots, DRAWN_IN);
   ASSERT_EQ(LEAF_NOW_Z - BOX_WIDTH, slots[COOP_PLAYER_TWO].trans.z);
 }

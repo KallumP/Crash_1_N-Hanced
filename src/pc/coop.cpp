@@ -291,8 +291,13 @@ typedef struct {
   gool_object *turned_rider;
   vec slide;
   int32_t turn_angle;
+  int32_t pull; /* how far out its turn leaves a crash, of PULL_NONE */
   uint32_t status;
 } platform_carry;
+
+#define PULL_NONE 0x1000
+/* nearer the middle than this, a place is too coarse to tell a pull from (a sixth of a box) */
+#define PULL_LEAST_REACH 0x4000
 
 static vec Sum(vec a, vec b) {
   vec sum;
@@ -375,34 +380,60 @@ static vec SlideTheScriptGave(gool_object *platform, const coop_players_before *
   return Difference(carry->slid_player->trans, PlayerBefore(before, carry->slid_player)->trans);
 }
 
-static platform_carry CarryTheScriptGave(gool_object *platform,
-  const coop_players_before *before) {
-  platform_carry carry = { 0 };
-
-  carry.turned_rider = RiderTheScriptTurned(platform, before);
-  if (carry.turned_rider)
-    carry.turn_angle = TurnedSince(before, carry.turned_rider);
-  carry.slid_player = PlayerTheScriptSlid(platform, before, carry.turned_rider);
-  if (!carry.slid_player) { return carry; }
-  carry.slide = SlideTheScriptGave(platform, before, &carry);
-  carry.status = StatusGivenSince(before, carry.slid_player);
-  return carry;
-}
-
 /* as a turning platform's script turns its crash (its MTRT instruction, GoolTransform):
    about the y axis, working at a sixteenth of his distance from its middle */
-static vec TurnedAbout(vec centre, int32_t angle, vec place) {
+static vec TurnedAbout(vec centre, int32_t angle, int32_t pull, vec place) {
   int64_t across_x, across_z, turned_x, turned_z;
   vec turned;
 
-  across_x = (place.x - centre.x) >> 4;
-  across_z = (place.z - centre.z) >> 4;
+  across_x = (((place.x - centre.x) >> 4) * (int64_t)pull) >> 12;
+  across_z = (((place.z - centre.z) >> 4) * (int64_t)pull) >> 12;
   turned_x = (cos(angle)*across_x + sin(angle)*across_z) >> 12;
   turned_z = (cos(angle)*across_z - sin(angle)*across_x) >> 12;
   turned.x = centre.x + (int32_t)(turned_x << 4);
   turned.y = place.y;
   turned.z = centre.z + (int32_t)(turned_z << 4);
   return turned;
+}
+
+static int64_t AcrossProduct(vec a, vec b) {
+  return (int64_t)a.x*b.x + (int64_t)a.z*b.z;
+}
+
+/* a turning platform's script also draws its crash towards its middle as it turns him
+   (a leaf by 1.6% a frame). how far is in its code, so it is measured from the rider it
+   turned: how far out it left him, over how far out the turn alone would have */
+static int32_t PullTheScriptGave(gool_object *platform, const coop_players_before *before,
+  const platform_carry *carry) {
+  vec came_from, unpulled, left_at;
+  int64_t reach_squared;
+
+  came_from = PlayerBefore(before, carry->turned_rider)->trans;
+  if (carry->slid_player == carry->turned_rider)
+    came_from = Sum(came_from, carry->slide);
+  unpulled = TurnedAbout(platform->trans, carry->turn_angle, PULL_NONE, came_from);
+  unpulled = Difference(unpulled, platform->trans);
+  left_at = Difference(carry->turned_rider->trans, platform->trans);
+  reach_squared = AcrossProduct(unpulled, unpulled);
+  if (reach_squared < (int64_t)PULL_LEAST_REACH*PULL_LEAST_REACH) { return PULL_NONE; }
+  return (int32_t)(AcrossProduct(left_at, unpulled)*PULL_NONE / reach_squared);
+}
+static platform_carry CarryTheScriptGave(gool_object *platform,
+  const coop_players_before *before) {
+  platform_carry carry = { 0 };
+
+  carry.pull = PULL_NONE;
+  carry.turned_rider = RiderTheScriptTurned(platform, before);
+  carry.slid_player = PlayerTheScriptSlid(platform, before, carry.turned_rider);
+  if (carry.slid_player) {
+    carry.slide = SlideTheScriptGave(platform, before, &carry);
+    carry.status = StatusGivenSince(before, carry.slid_player);
+  }
+  if (carry.turned_rider) {
+    carry.turn_angle = TurnedSince(before, carry.turned_rider);
+    carry.pull = PullTheScriptGave(platform, before, &carry);
+  }
+  return carry;
 }
 
 static int ScriptGaveHimAll(gool_object *rider, const coop_players_before *before,
@@ -417,7 +448,7 @@ static void RideAlong(gool_object *rider, const coop_player_before *was, gool_ob
   rider->trans = Sum(was->trans, carry->slide);
   rider->status_a |= carry->status;
   if (!carry->turned_rider) { return; }
-  rider->trans = TurnedAbout(platform->trans, carry->turn_angle, rider->trans);
+  rider->trans = TurnedAbout(platform->trans, carry->turn_angle, carry->pull, rider->trans);
   rider->target_rot.x = was->heading + carry->turn_angle;
 }
 
