@@ -372,11 +372,22 @@ static int32_t TurnSince(const coop_riders *before, gool_object *player) {
   return player->target_rot.x - AsHeWas(before, player)->facing;
 }
 
-static gool_object *PlayerTheScriptTurned(const coop_riders *before) {
+/* a turning platform turns the crash it aims at, and it aims at one standing on it.
+   a player turned any other way (knocked back by a shield) was not turned by a platform */
+static gool_object *RiderTheScriptTurned(gool_object *platform, const coop_riders *before) {
+  gool_object *aimed;
+
+  aimed = platform->player;
+  if (!CoopIsPlayer(aimed) || !StandsOn(aimed, platform)) { return 0; }
+  if (!TurnSince(before, aimed)) { return 0; }
+  return aimed;
+}
+
+static int AnyPlayerStandsOn(gool_object *platform) {
   int idx;
 
   for (idx=0;idx<GOOL_PLAYER_COUNT;idx++) {
-    if (CoopPlayerInPlay(idx) && TurnSince(before, players[idx])) { return players[idx]; }
+    if (CoopPlayerInPlay(idx) && StandsOn(players[idx], platform)) { return 1; }
   }
   return 0;
 }
@@ -419,13 +430,8 @@ static void SlideAndTurnWithPlatform(gool_object *rider, const coop_rider *was,
   rider->target_rot.x = was->facing + turn->angle;
 }
 
-static void PutBackAsHeWas(gool_object *player, const coop_rider *was) {
-  player->trans = was->trans;
-  player->target_rot.x = was->facing;
-}
-
 static void CarryRidersRound(gool_object *platform, const coop_riders *before,
-  gool_object *turned, const platform_turn *turn) {
+  const platform_turn *turn) {
   gool_object *player;
   uint32_t status_given;
   int idx;
@@ -433,13 +439,9 @@ static void CarryRidersRound(gool_object *platform, const coop_riders *before,
   status_given = StatusTheScriptGave(before);
   for (idx=0;idx<GOOL_PLAYER_COUNT;idx++) {
     player = players[idx];
-    if (!CoopPlayerInPlay(idx)) { continue; }
-    if (StandsOn(player, platform)) {
-      SlideAndTurnWithPlatform(player, &before->player[idx], turn);
-      player->status_a |= status_given;
-    }
-    else if (player == turned)
-      PutBackAsHeWas(player, &before->player[idx]);
+    if (!CoopPlayerInPlay(idx) || !StandsOn(player, platform)) { continue; }
+    SlideAndTurnWithPlatform(player, &before->player[idx], turn);
+    player->status_a |= status_given;
   }
 }
 
@@ -447,7 +449,8 @@ void CoopCarryRiders(gool_object *platform, const coop_riders *before) {
   gool_object *turned;
   platform_turn turn;
 
-  turned = PlayerTheScriptTurned(before);
+  if (!AnyPlayerStandsOn(platform)) { return; }
+  turned = RiderTheScriptTurned(platform, before);
   if (!turned) {
     CarryTheRiderTheScriptLeft(platform, before);
     return;
@@ -458,7 +461,7 @@ void CoopCarryRiders(gool_object *platform, const coop_riders *before) {
   turn.slide.y = platform->trans.y - before->platform_trans.y;
   turn.slide.z = platform->trans.z - before->platform_trans.z;
   turn.angle = TurnSince(before, turned);
-  CarryRidersRound(platform, before, turned, &turn);
+  CarryRidersRound(platform, before, &turn);
 }
 static int32_t EasedLag(int32_t lag) {
   int32_t step;
