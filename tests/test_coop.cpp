@@ -1463,3 +1463,26 @@ UTEST(coop, a_sliders_partner_carries_player_two_with_player_one_nearer) {
   CoopAimSliderAtOwnPlayer(&partner);
   ASSERT_TRUE(&slots[COOP_PLAYER_TWO] == partner.player);
 }
+
+UTEST(coop, a_sliders_partner_idles_with_player_two_out_of_play) {
+  gool_object slots[GOOL_PLAYER_COUNT], slider, partner;
+
+  SliderAndPartnerOnTheOtherPlayers(slots, &slider, &partner);
+  slots[COOP_PLAYER_TWO].handle.type = 0;
+  ASSERT_TRUE(CoopSliderIdles(&partner));
+}
+
+UTEST(coop, a_sliders_partner_runs_with_player_two_in_play) {
+  gool_object slots[GOOL_PLAYER_COUNT], slider, partner;
+
+  SliderAndPartnerOnTheOtherPlayers(slots, &slider, &partner);
+  ASSERT_FALSE(CoopSliderIdles(&partner));
+}
+
+UTEST(coop, a_slider_the_level_spawned_runs_with_player_two_out_of_play) {
+  gool_object slots[GOOL_PLAYER_COUNT], slider, partner;
+
+  SliderAndPartnerOnTheOtherPlayers(slots, &slider, &partner);
+  slots[COOP_PLAYER_TWO].handle.type = 0;
+  ASSERT_FALSE(CoopSliderIdles(&slider));
+}
