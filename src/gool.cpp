@@ -1920,7 +1920,7 @@ static void GoolCollideWithPlayers(gool_object *obj, bound *obj_bound) {
 
 int GoolObjectBound(gool_object *obj) {
   gool_bound *object_bound;
-  bound *world_bound; /* its box: a gool_bound starts with a bound's fields */
+  bound *box;
   gool_anim *anim;
   svtx_frame *frame;
   entry *entry;
@@ -1930,7 +1930,7 @@ int GoolObjectBound(gool_object *obj) {
 
   bound_idx = object_bound_count++;
   object_bound = &object_bounds[bound_idx]; /* allocate a new bound for this object/frame */
-  world_bound = reinterpret_cast<bound*>(object_bound);
+  box = reinterpret_cast<bound*>(&object_bound->p1); /* a gool_bound starts with a bound's fields */
   object_bound->obj = obj;
   anim = obj->anim_seq;
   frame_idx = obj->anim_frame >> 8;
@@ -1957,42 +1957,42 @@ int GoolObjectBound(gool_object *obj) {
         &trans);
     }
     if ((uint32_t)(rot_x-0x200) > 0xC00) { /* between 0 and 0x200 or 0xE00 and 0xFFF */
-      object_bound->p1.x = trans.x + obj->collision_box.p1.x; /* i.e. 0 and 45 or 315 and 360 */
-      object_bound->p1.y = trans.y + obj->collision_box.p1.y;
-      object_bound->p1.z = trans.z + obj->collision_box.p1.z;
-      object_bound->p2.x = trans.x + obj->collision_box.p2.x;
-      object_bound->p2.y = trans.y + obj->collision_box.p2.y;
-      object_bound->p2.z = trans.z + obj->collision_box.p2.z;
+      box->p1.x = trans.x + obj->collision_box.p1.x; /* i.e. 0 and 45 or 315 and 360 */
+      box->p1.y = trans.y + obj->collision_box.p1.y;
+      box->p1.z = trans.z + obj->collision_box.p1.z;
+      box->p2.x = trans.x + obj->collision_box.p2.x;
+      box->p2.y = trans.y + obj->collision_box.p2.y;
+      box->p2.z = trans.z + obj->collision_box.p2.z;
     }
     else if (rot_x < 0x600) { /* between 0x200 and 0x600 */
-      object_bound->p1.x = trans.x + obj->collision_box.p1.z; /* i.e. 45 and 135 */
-      object_bound->p1.y = trans.y + obj->collision_box.p1.y;
-      object_bound->p1.z = trans.z - obj->collision_box.p2.x;
-      object_bound->p2.x = trans.x + obj->collision_box.p2.z;
-      object_bound->p2.y = trans.y + obj->collision_box.p2.y;
-      object_bound->p2.z = trans.z - obj->collision_box.p1.x;
+      box->p1.x = trans.x + obj->collision_box.p1.z; /* i.e. 45 and 135 */
+      box->p1.y = trans.y + obj->collision_box.p1.y;
+      box->p1.z = trans.z - obj->collision_box.p2.x;
+      box->p2.x = trans.x + obj->collision_box.p2.z;
+      box->p2.y = trans.y + obj->collision_box.p2.y;
+      box->p2.z = trans.z - obj->collision_box.p1.x;
     }
     else if (rot_x < 0xA00) { /* between 0xA00 and 0xE00 */
-      object_bound->p1.x = trans.x + obj->collision_box.p1.x; /* i.e. 225 and 315 */
-      object_bound->p1.y = trans.y + obj->collision_box.p1.y;
-      object_bound->p1.z = trans.z - obj->collision_box.p2.z;
-      object_bound->p2.x = trans.x + obj->collision_box.p2.x;
-      object_bound->p2.y = trans.y + obj->collision_box.p2.y;
-      object_bound->p2.z = trans.z - obj->collision_box.p1.z;
+      box->p1.x = trans.x + obj->collision_box.p1.x; /* i.e. 225 and 315 */
+      box->p1.y = trans.y + obj->collision_box.p1.y;
+      box->p1.z = trans.z - obj->collision_box.p2.z;
+      box->p2.x = trans.x + obj->collision_box.p2.x;
+      box->p2.y = trans.y + obj->collision_box.p2.y;
+      box->p2.z = trans.z - obj->collision_box.p1.z;
     }
     else { /* between 0x600 and 0xA00 */
-      object_bound->p1.x = trans.x - obj->collision_box.p2.z; /* i.e. 135 and 225 */
-      object_bound->p1.y = trans.y + obj->collision_box.p1.y;
-      object_bound->p1.z = trans.z + obj->collision_box.p1.x;
-      object_bound->p2.x = trans.x - obj->collision_box.p1.z;
-      object_bound->p2.y = trans.y + obj->collision_box.p2.y;
-      object_bound->p2.z = trans.z + obj->collision_box.p2.x;
+      box->p1.x = trans.x - obj->collision_box.p2.z; /* i.e. 135 and 225 */
+      box->p1.y = trans.y + obj->collision_box.p1.y;
+      box->p1.z = trans.z + obj->collision_box.p1.x;
+      box->p2.x = trans.x - obj->collision_box.p1.z;
+      box->p2.y = trans.y + obj->collision_box.p2.y;
+      box->p2.z = trans.z + obj->collision_box.p2.x;
     }
   }
   else {
-    GoolObjectWorldBound(obj, world_bound);
+    GoolObjectWorldBound(obj, box);
   }
-  GoolCollideWithPlayers(obj, world_bound);
+  GoolCollideWithPlayers(obj, box);
   return 0;
 }
 
