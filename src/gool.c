@@ -678,18 +678,18 @@ static int GoolPlayerTwoJoins() {
     ns.ldat->lid == LID_TITLE, pbak_state != 0);
 }
 
-/* player two's slider (coop.cpp), on the slider's path; its child, so it goes
-   when the slider does */
-static void GoolSliderPartnerCreate(gool_object *slider) {
-  gool_object *partner;
+/* a child of the slider (coop.cpp), so it goes when the slider does */
+static void GoolPlayerTwosSliderCreate(gool_object *slider) {
+  gool_object *player_twos_slider;
   zone_entity *entity;
 
   entity = slider->entity;
-  partner = GoolObjectCreate(slider, entity->type, entity->subtype, 0, 0, 0);
-  if (ISERRORCODE(partner)) { return; }
-  partner->entity = entity;
-  partner->path_length = slider->path_length;
-  partner->misc_c = slider->misc_c; /* the entity's init flags: a slider's code reads them */
+  player_twos_slider = GoolObjectCreate(slider, entity->type, entity->subtype, 0, 0, 0);
+  if (ISERRORCODE(player_twos_slider)) { return; }
+  player_twos_slider->entity = entity;
+  player_twos_slider->path_length = slider->path_length;
+  /* the entity's init flags: a slider's code reads them */
+  player_twos_slider->misc_c = slider->misc_c;
 }
 
 //----- (8001BCC8) --------------------------------------------------------
@@ -805,7 +805,7 @@ gool_object *GoolObjectSpawn(entry *zone, int entity_idx) {
   if (!ISERRORCODE(res)
     && GoolPlayerTwoJoins()
     && GoolObjectIsSlider(obj))
-    GoolSliderPartnerCreate(obj);
+    GoolPlayerTwosSliderCreate(obj);
   return obj;
 }
 

@@ -68,7 +68,9 @@ int32_t BoxHudCounterTextDrop(gool_object *obj) {
 
 /* whether the set up box counter is still the box counter (its object not freed and reused) */
 static int IsBoxCounterAlive() {
-  return box_counter && box_counter->handle.type == GOOL_OBJECT_HANDLE_TYPE && box_counter->player == &box_source;
+  return box_counter
+    && box_counter->handle.type == GOOL_OBJECT_HANDLE_TYPE
+    && box_counter->player == &box_source;
 }
 
 /* once the counter's start code has run, make it the box counter */
