@@ -1434,8 +1434,7 @@ UTEST(coop, another_codes_object_of_the_sliders_subtype_is_no_slider) {
   ASSERT_FALSE(CoopIsSlider(GOOL_PICKUP_CODE, GOOL_SLIDER_SUBTYPE));
 }
 
-/* a slider the level spawned, on player two, and its partner, on player one */
-static void SliderAndPartnerOnTheOtherPlayers(gool_object *slots, gool_object *slider,
+static void EachSliderStandsOnTheOthersPlayer(gool_object *slots, gool_object *slider,
   gool_object *player_twos_slider) {
   PlacePlayersABoxApart(slots);
   memset(slider, 0, sizeof(gool_object));
@@ -1451,7 +1450,7 @@ static void SliderAndPartnerOnTheOtherPlayers(gool_object *slots, gool_object *s
 UTEST(coop, a_slider_the_level_spawned_carries_player_one_with_player_two_nearer) {
   gool_object slots[GOOL_PLAYER_COUNT], slider, player_twos_slider;
 
-  SliderAndPartnerOnTheOtherPlayers(slots, &slider, &player_twos_slider);
+  EachSliderStandsOnTheOthersPlayer(slots, &slider, &player_twos_slider);
   CoopAimSliderAtOwnPlayer(&slider);
   ASSERT_TRUE(&slots[COOP_PLAYER_ONE] == slider.player);
 }
@@ -1459,7 +1458,7 @@ UTEST(coop, a_slider_the_level_spawned_carries_player_one_with_player_two_nearer
 UTEST(coop, player_twos_slider_carries_player_two_with_player_one_nearer) {
   gool_object slots[GOOL_PLAYER_COUNT], slider, player_twos_slider;
 
-  SliderAndPartnerOnTheOtherPlayers(slots, &slider, &player_twos_slider);
+  EachSliderStandsOnTheOthersPlayer(slots, &slider, &player_twos_slider);
   CoopAimSliderAtOwnPlayer(&player_twos_slider);
   ASSERT_TRUE(&slots[COOP_PLAYER_TWO] == player_twos_slider.player);
 }
@@ -1467,7 +1466,7 @@ UTEST(coop, player_twos_slider_carries_player_two_with_player_one_nearer) {
 UTEST(coop, player_twos_slider_idles_with_player_two_out_of_play) {
   gool_object slots[GOOL_PLAYER_COUNT], slider, player_twos_slider;
 
-  SliderAndPartnerOnTheOtherPlayers(slots, &slider, &player_twos_slider);
+  EachSliderStandsOnTheOthersPlayer(slots, &slider, &player_twos_slider);
   slots[COOP_PLAYER_TWO].handle.type = 0;
   ASSERT_TRUE(CoopSliderIdles(&player_twos_slider));
 }
@@ -1475,14 +1474,14 @@ UTEST(coop, player_twos_slider_idles_with_player_two_out_of_play) {
 UTEST(coop, player_twos_slider_runs_with_player_two_in_play) {
   gool_object slots[GOOL_PLAYER_COUNT], slider, player_twos_slider;
 
-  SliderAndPartnerOnTheOtherPlayers(slots, &slider, &player_twos_slider);
+  EachSliderStandsOnTheOthersPlayer(slots, &slider, &player_twos_slider);
   ASSERT_FALSE(CoopSliderIdles(&player_twos_slider));
 }
 
 UTEST(coop, a_slider_the_level_spawned_runs_with_player_two_out_of_play) {
   gool_object slots[GOOL_PLAYER_COUNT], slider, player_twos_slider;
 
-  SliderAndPartnerOnTheOtherPlayers(slots, &slider, &player_twos_slider);
+  EachSliderStandsOnTheOthersPlayer(slots, &slider, &player_twos_slider);
   slots[COOP_PLAYER_TWO].handle.type = 0;
   ASSERT_FALSE(CoopSliderIdles(&slider));
 }
