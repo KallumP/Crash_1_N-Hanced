@@ -1321,6 +1321,22 @@ static int GoolFindPlayerToAimAt(gool_object *obj) {
   return !CoopSliderIdles(obj);
 }
 
+/* as a leaf's script turns the crash on it (its MTRT instruction): about the y axis, his height kept */
+static vec GoolTurnedAbout(vec about, int32_t angle, vec at) {
+  vec from_spot, turned;
+  ang turn;
+
+  from_spot.x = at.x - about.x;
+  from_spot.y = 0;
+  from_spot.z = at.z - about.z;
+  turn.x = angle;
+  turn.y = 0;
+  turn.z = 0;
+  GoolTransform(&from_spot, &about, &turn, 0, &turned);
+  turned.y = at.y;
+  return turned;
+}
+
 /* a platform's script carries one crash: in co-op the other player on it is carried the same (coop.cpp) */
 static int GoolObjectMayCarryBothPlayers(gool_object *obj) {
   return !CoopIsPlayer(obj) && CoopPlayerInPlay(COOP_PLAYER_TWO);
@@ -1389,7 +1405,7 @@ int GoolObjectUpdate(gool_object *obj, int flag) {
         GoolObjectBound(obj); /* calculate bound */
       may_carry_both = GoolObjectMayCarryBothPlayers(obj);
       if (may_carry_both)
-        CoopNoteRiders(&riders_before);
+        CoopNoteRiders(obj, &riders_before);
       if (obj->tp) { /* is there a trans block to run? */
         GoolObjectPushFrame(obj, 0, 0xFFFF);
         obj->pc = obj->tp;
@@ -1407,7 +1423,7 @@ int GoolObjectUpdate(gool_object *obj, int flag) {
         if (ISERRORCODE(res)) { return res; } /* return on fail */
       }
       if (may_carry_both)
-        CoopCarryOtherRider(obj, &riders_before);
+        CoopCarryRiders(obj, &riders_before, GoolTurnedAbout);
       GoolObjectColors(obj);
       GoolObjectPhysics(obj);
       obj->status_a &= ~GOOL_FLAG_FIRST_FRAME; /* clear first frame flag */

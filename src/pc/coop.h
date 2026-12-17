@@ -76,11 +76,16 @@ typedef struct {
 typedef struct {
   vec trans;
   uint32_t status_a;
+  int32_t facing; /* target_rot.x */
 } coop_rider;
 
 typedef struct {
   coop_rider player[GOOL_PLAYER_COUNT];
+  vec platform_trans;
 } coop_riders;
+
+/* at, turned by angle about a spot, as the game turns a crash about a platform */
+typedef vec (*coop_turned_about)(vec about, int32_t angle, vec at);
 
 /* how near a player an object keeps its collision bound: five boxes to a side, seven up or down */
 #define COOP_NEAR_RANGE_XZ   0x7D000
@@ -114,8 +119,9 @@ extern int CoopIsSlider(const char *code, int subtype);
 extern void CoopAimSliderAtOwnPlayer(gool_object *slider);
 extern int CoopSliderIdles(gool_object *slider);
 extern gool_object *CoopOtherRider(gool_object *platform, gool_object *carried);
-extern void CoopNoteRiders(coop_riders *before);
-extern void CoopCarryOtherRider(gool_object *platform, const coop_riders *before);
+extern void CoopNoteRiders(gool_object *platform, coop_riders *before);
+extern void CoopCarryRiders(gool_object *platform, const coop_riders *before,
+  coop_turned_about turned_about);
 extern int CoopMaySaveLevelState(gool_object *obj);
 extern gool_object *CoopTokenKeeper(const char *sender_code, gool_object *collector,
   uint32_t event);
