@@ -450,6 +450,7 @@ extern gool_object *GoolTwinCreate(gool_object *of);
 extern void GoolObjectTransform(gool_object *obj);
 extern void GoolObjectStop(gool_object *obj);
 extern int GoolObjectTerminate(gool_object*,int);
+extern int GoolObjectKill(gool_object*,int);
 extern void GoolZoneObjectsTerminate(entry*);
 extern void GoolUpdateObjects(int);
 extern int GoolObjectTweenSlot(gool_object*);

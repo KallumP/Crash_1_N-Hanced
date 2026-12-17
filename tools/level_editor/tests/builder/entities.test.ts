@@ -30,7 +30,7 @@ describe("entities", () => {
   });
 
   test("new ids skip the main object's and ones taken", () => {
-    // spawns[] in src/gool.c is indexed by id; ids 1 to 4 make the main object (crash)
+    // spawns[] in src/gool.cpp is indexed by id; ids 1 to 4 make the main object (crash)
     expect(newEntityIds(5, new Set([9, 5]))).toEqual([6, 7, 8, 10, 11]);
   });
 

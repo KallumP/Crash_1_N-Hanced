@@ -4,6 +4,10 @@
 #include "common.h"
 #include "gool.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /*
  * a bonus round's "SAVE POINT x% COMPLETE!" (pc): Tawna makes it when crash
  * waits by the end pad, as a card screen object (exec CardC, subtype 34) with
@@ -14,6 +18,10 @@
 #define SAVE_POINT_SUBTYPE  34         /* its SAVE POINT text, with its picture and text children */
 
 extern int SavePointTextGoes(gool_object *obj, int card_screen_up);
-extern void SavePointClearForCardScreen(); /* savepoint_game.c */
+extern void SavePointClearForCardScreen();
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _PC_SAVEPOINT_H_ */

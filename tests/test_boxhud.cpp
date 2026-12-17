@@ -81,7 +81,7 @@ UTEST(boxhud, an_object_under_a_handle_isnt_the_box_counters_digits) {
 
   memset(&handle, 0, sizeof(handle));
   handle.type = 2;
-  AddDigits((gool_object*)&handle);
+  AddDigits(reinterpret_cast<gool_object*>(&handle));
   ASSERT_FALSE(BoxHudIsCounterDigits(&digits, &source));
 }
 

@@ -4,6 +4,10 @@
 #include "common.h"
 #include "geom.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /*
  * "N-Hanced" under the title screen's logo (pc), a picture in the style of the
  * logo. the logo is game objects (GamOC subtype 11) that swing in after crash
@@ -50,5 +54,9 @@ extern void EnhancedTitleLoaded(void);
 extern void EnhancedTitleSeeObject(struct _gool_object *obj);
 extern void EnhancedTitleSeeMenuText(const char *menu_text);
 extern void EnhancedTitleDraw(void);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _PC_ENHANCEDTITLE_H_ */

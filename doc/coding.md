@@ -1,6 +1,6 @@
 # Coding Standards
 ## Where code goes
-- `src/` - the original game's logic, ported from the PS1 game function by function (`gool.c`, `level.c`, `ns.c`, `cam.c` and so on). [Outline](outline.md) follows the game through these files.
+- `src/` - the original game's logic, ported from the PS1 game function by function (`gool.cpp`, `level.c`, `ns.c`, `cam.c` and so on). [Outline](outline.md) follows the game through these files.
 - `src/formats/` - the layouts of the game's file entries
 - `src/pc/` - everything the PS1 doesn't do for us, and Crash 1 N-Hanced's own features:
   - stand-ins for the PS1's hardware and libraries: `gfx/` for the GPU and GTE, `sound/` for the SPU, `pad.c` for the controller, `math.c` for the sine tables, `init.cpp` and `time.c`
@@ -69,7 +69,7 @@ g++ finds `src/`'s headers with `-iquote`, so `#include "pc/boot_level.h"` works
 | Part | Files | C++ | Still C | Done |
 |---|---|---|---|---|
 | Launcher (`src/launcher/`) | 44 | 15 | 29 | 34% |
-| Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 92 | 15 | 77 | 16% |
+| Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 92 | 20 | 72 | 22% |
 
 ### What's left to move
 "As is" means g++ takes the file unchanged; "small fixes" means fixes in the file itself; "blocked" means a game header it includes needs fixing first.
@@ -77,14 +77,14 @@ g++ finds `src/`'s headers with `-iquote`, so `#include "pc/boot_level.h"` works
 | Part | Still C | As is | Small fixes | Blocked |
 |---|---|---|---|---|
 | Launcher (`src/launcher/`) | 29 | 21 | 8 | 0 |
-| Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 77 | 54 | 12 | 11 |
+| Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 72 | 50 | 11 | 11 |
 
 ### Tests to move
 The tests in `tests/` move the same way. A test file has to be C++ before the `extern "C"` blocks come off the headers it tests.
 
 | Files | C++ | Still C | Done | As is | Small fixes | Blocked |
 |---|---|---|---|---|---|---|
-| 116 | 22 | 94 | 19% | 86 | 5 | 3 |
+| 116 | 24 | 92 | 21% | 84 | 5 | 3 |
 
 ## Formatting
 - 2 space tab size

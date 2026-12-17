@@ -1,6 +1,5 @@
 #include "gool.h"
 #include "globals.h"
-#include "math.h"
 #include "pad.h"
 #include "solid.h"
 #include "level.h"
@@ -29,11 +28,12 @@
 #include "pc/mapfollow.h"
 #include "pc/titlepair.h"
 #include "pc/card_game.h" /* CardControl, the memory card as save files */
+/* last: <cmath>, which the headers above include, can't be read once sin and cos are its macros */
+#include "math.h"
 
 /* forward declarations for unexported funcs */
 int GoolObjectChangeState(gool_object*,uint32_t,int,uint32_t*);
-int GoolObjectInit(gool_object*,int,int,int,int*);
-int GoolObjectKill(gool_object*,int);
+int GoolObjectInit(gool_object*,int,int,int,uint32_t*);
 int GoolObjectPushFrame(gool_object*,int,uint32_t);
 int GoolObjectUpdate(gool_object*,int);
 static int GoolObjectIsDisplayed(gool_object*,uint32_t);
@@ -50,8 +50,16 @@ int GoolObjectInterrupt(gool_object*,uint32_t,int,uint32_t*);
 #define init_obj          players[0]
 #define main_obj          crash
 
-#define GETRFP(obj)       (!obj->fp)?0:((uint32_t)obj->fp-(uint32_t)&obj->process)
-#define GETRSP(obj)       (!obj->sp)?0:((uint32_t)obj->sp-(uint32_t)&obj->process)
+static uint32_t GoolProcessByteOffset(gool_object *obj, uint32_t *pointer) {
+  return reinterpret_cast<uint8_t*>(pointer) - reinterpret_cast<uint8_t*>(&obj->process);
+}
+
+static uint32_t *GoolProcessPointer(gool_object *obj, uint32_t byte_offset) {
+  return reinterpret_cast<uint32_t*>(reinterpret_cast<uint8_t*>(&obj->process) + byte_offset);
+}
+
+#define GETRFP(obj)       (!obj->fp)?0:GoolProcessByteOffset(obj,obj->fp)
+#define GETRSP(obj)       (!obj->sp)?0:GoolProcessByteOffset(obj,obj->sp)
 
 static inline void GoolObjectPush(gool_object *obj, uint32_t value) {
   *(obj->sp++) = value;
@@ -186,7 +194,7 @@ static int GoolAllocPlayerSlots() {
   int i;
 
   for (i=0;i<GOOL_PLAYER_COUNT;i++) {
-    players[i] = (gool_object*)malloc(sizeof(gool_object)+0x100);
+    players[i] = static_cast<gool_object*>(malloc(sizeof(gool_object)+0x100));
     if (!players[i]) { return 0; }
     GoolEmptyPlayerSlot(players[i]);
   }
@@ -221,7 +229,7 @@ static void GoolObjectFree(gool_object *obj) {
   if (CoopIsPlayer(obj))
     GoolPlayerSlotRelease(obj);
   else
-    GoolObjectAddChild((gool_object*)&free_objects, obj);
+    GoolObjectAddChild(reinterpret_cast<gool_object*>(&free_objects), obj);
 }
 
 //----- (8001AAD8) --------------------------------------------------------
@@ -231,7 +239,7 @@ int GoolInitAllocTable() {
   int i; // $a0 MAPDST
 
   crash   = 0;
-  objects = (gool_object*)malloc(sizeof(gool_object)*GOOL_OBJECT_COUNT);
+  objects = static_cast<gool_object*>(malloc(sizeof(gool_object)*GOOL_OBJECT_COUNT));
   if (!objects || !GoolAllocPlayerSlots()) { return ERROR_MALLOC_FAILED; }
   cur_obj = 0;
   frames_elapsed = 0;
@@ -240,7 +248,7 @@ int GoolInitAllocTable() {
   for (i=0;i<GOOL_OBJECT_COUNT;i++) {
     obj = &objects[i];
     obj->handle.type = 0;
-    obj->parent = (gool_object*)&free_objects;
+    obj->parent = reinterpret_cast<gool_object*>(&free_objects);
     obj->children = 0;
     if (i < (GOOL_OBJECT_COUNT-1))
       obj->sibling = &objects[i+1];
@@ -289,8 +297,8 @@ int GoolObjectOrientOnPath(gool_object *obj, int progress, vec *loc) {
   if (!obj || !entity) { return ERROR; }
   type = entity->parent_zone->type;
   if (type == 7) {
-    rect = (zone_rect*)entity->parent_zone->items[1];
-    zone_loc = (vec*)&rect->x;
+    rect = reinterpret_cast<zone_rect*>(entity->parent_zone->items[1]);
+    zone_loc = reinterpret_cast<vec*>(&rect->x);
     scale = 2;
   }
   else if (type == 17) { /* mdat entity */
@@ -548,7 +556,7 @@ void GoolForEachObjectHandle(
   gool_handle *handle;
   for (i=0;i<8;i++) {
     handle = &handles[i];
-    func((gool_object*)handle,arg1,arg2);
+    func(reinterpret_cast<gool_object*>(handle),arg1,arg2);
   }
 }
 
@@ -568,7 +576,7 @@ int GoolFindNearestObject(gool_object *obj, gool_nearest_query *query) {
   uint32_t dist, arg;
 
   if (obj == query->obj) { return 0; }
-  header = (gool_header*)obj->global->items[0];
+  header = reinterpret_cast<gool_header*>(obj->global->items[0]);
   category = header->category >> 8;
   if (!((1 << category) & query->categories)) { return 0; }
   dist = ApxDist(&obj->trans, &query->obj->trans);
@@ -578,7 +586,7 @@ int GoolFindNearestObject(gool_object *obj, gool_nearest_query *query) {
     query->dist = dist; /* set as new min dist */
     return 0; /* return */
   }
-  maps = (gool_state_maps*)obj->global->items[3];
+  maps = reinterpret_cast<gool_state_maps*>(obj->global->items[3]);
   state_idx = maps->event_map[query->event >> 8];
   if (state_idx == 0xFF) { /* null state index? */
     if ((query->event == GOOL_EVENT_HIT 
@@ -609,7 +617,7 @@ int GoolFindNearestObject(gool_object *obj, gool_nearest_query *query) {
     }
     return 0;
   }
-  states = (gool_state*)obj->global->items[4];
+  states = reinterpret_cast<gool_state*>(obj->global->items[4]);
   state = &states[state_idx];
   if (obj->invincibility_state == 2 
    || obj->invincibility_state == 3
@@ -638,27 +646,27 @@ static inline gool_object *GoolObjectAlloc(int flag) {
   gool_handle *handle;
 
   while (1) {
-    free_obj = GoolObjectGetChildren((gool_object*)&free_objects);
+    free_obj = GoolObjectGetChildren(reinterpret_cast<gool_object*>(&free_objects));
     if (free_obj) /* free object available? */
       return free_obj; /* return it */
     else if (flag) { /* term flag set? (and no free objects available) */
       handle = &handles[3];
       if (ISHANDLE(handle))
         target = handle->children;
-      else if (GoolObjectTestStateFlags((gool_object*)handle, 0x80000))
+      else if (GoolObjectTestStateFlags(reinterpret_cast<gool_object*>(handle), 0x80000))
         target = GoolObjectGetChildren(handle);
       found = 0;
       for (cur=target;cur&&!found;cur=cur->sibling)
-        found = (gool_object*)GoolObjectSearchTree(
+        found = reinterpret_cast<gool_object*>(GoolObjectSearchTree(
           cur,
-          (gool_ifnptr_t)GoolObjectTestStateFlags,
-          0x80000);
+          reinterpret_cast<gool_ifnptr_t>(GoolObjectTestStateFlags),
+          0x80000));
       if (!found) /* no objects available to steal from? */
-        return (gool_object*)ERROR_OBJECT_POOL_FULL; /* no free objects available */
+        return reinterpret_cast<gool_object*>(ERROR_OBJECT_POOL_FULL); /* no free objects available */
       GoolObjectTerminate(found, 0); /* terminate/free up the existing object */
     }
     else
-      return (gool_object*)ERROR_OBJECT_POOL_FULL; /* no free objects available */
+      return reinterpret_cast<gool_object*>(ERROR_OBJECT_POOL_FULL); /* no free objects available */
   }
 }
 
@@ -703,23 +711,23 @@ gool_object *GoolObjectSpawn(entry *zone, int entity_idx) {
   uint32_t id, spawn;
   int i, is_main, count, idx, res;
 
-  if (!zone) { return (gool_object*)ERROR; };
+  if (!zone) { return reinterpret_cast<gool_object*>(ERROR); };
   if (zone->type == 7) { /* zdat? */
-    header = (zone_header*)zone->items[0];
+    header = reinterpret_cast<zone_header*>(zone->items[0]);
     idx = header->paths_idx + header->path_count + entity_idx;
-    entity = (zone_entity*)zone->items[idx];
+    entity = reinterpret_cast<zone_entity*>(zone->items[idx]);
   }
   else if (zone->type == 17) /* mdat? */
-    entity = (zone_entity*)zone->items[2+entity_idx];
+    entity = reinterpret_cast<zone_entity*>(zone->items[2+entity_idx]);
   else
-    entity = (zone_entity*)zone->items[entity_idx];
+    entity = reinterpret_cast<zone_entity*>(zone->items[entity_idx]);
   is_main = entity->group == 3 && (entity->type == 0
              || (entity->id > 0 && entity->id < 5)
              || (entity->type == 0x2C && entity->subtype == 0)
              || entity->type == 0x30);
   // if (!is_main) { return ERROR; }
   if (is_main && main_obj) /* trying to spawn the main obj (crash, etc.) but already spawned? */
-    return (gool_object*)ERROR; /* return error */
+    return reinterpret_cast<gool_object*>(ERROR); /* return error */
   if (entity->type == 0x22) { /* is box type? */
     if (prev_box_entity
       && absdiff(entity->loc.x, prev_box_entity->loc.x) < 10
@@ -739,7 +747,7 @@ gool_object *GoolObjectSpawn(entry *zone, int entity_idx) {
   if ((spawn & 1) || (spawn & 2)) { /* already spawned? */
     if (entity->type == 0x22)
       boxes_y += 0x19000; /* still increment if box type */
-    return (gool_object*)ERROR; /* return error */
+    return reinterpret_cast<gool_object*>(ERROR); /* return error */
   }
   if (is_main) {
     main_obj = init_obj;
@@ -752,7 +760,7 @@ gool_object *GoolObjectSpawn(entry *zone, int entity_idx) {
       return obj;
     handle = &handles[3];
   }
-  GoolObjectAddChild((gool_object*)handle, obj);
+  GoolObjectAddChild(reinterpret_cast<gool_object*>(handle), obj);
   obj->handle.subtype = entity->group;
   res = GoolObjectInit(obj, entity->type, entity->subtype, 0, 0);
   if (ISERRORCODE(res))
@@ -761,7 +769,7 @@ gool_object *GoolObjectSpawn(entry *zone, int entity_idx) {
   obj->pid_flags = id << 8; /* TODO: make bitfield in struct */
   if (zone && zone->type == 17) { zone = cur_zone; }
   obj->zone = zone;
-  header = (zone_header*)zone->items[0];
+  header = reinterpret_cast<zone_header*>(zone->items[0]);
   obj->colors = *CoopZoneColors(obj, header);
   obj->entity = entity;
   obj->path_length = entity->path_length << 8;
@@ -779,9 +787,9 @@ gool_object *GoolObjectSpawn(entry *zone, int entity_idx) {
   if (obj == crash)
     GoolPlacePlayerTwo();
   exec = obj->global;
-  g_header = (gool_header*)exec->items[0];
+  g_header = reinterpret_cast<gool_header*>(exec->items[0]);
   if (g_header->category == 0x300) /* is an enemy? */
-    GoolObjectAddChild((gool_object*)&handles[4], obj); /* add to enemy list */
+    GoolObjectAddChild(reinterpret_cast<gool_object*>(&handles[4]), obj); /* add to enemy list */
   if (g_header->type == 0x22) { /* box type entity? */
     if (near_box) { /* is there a nearby box? */
       /* append cur to doubly linked box list with prev as its tail */
@@ -824,7 +832,7 @@ static int GoolObjectSetUp(gool_object *child, gool_object *parent, int exec, in
   TweenForget(GoolObjectTweenSlot(child)); /* not tweened from the slot's last object */
   child->handle.subtype = 3;
   res = GoolObjectInit(child, exec, subtype, argc, argv);
-  header = (zone_header*)GoolObjectZoneOrCurrent(child)->items[0];
+  header = reinterpret_cast<zone_header*>(GoolObjectZoneOrCurrent(child)->items[0]);
   child->colors = *CoopZoneColors(child, header);
   return res;
 }
@@ -842,7 +850,7 @@ gool_object *GoolObjectCreate(void *parent, int exec, int subtype, int argc, uin
     if (ISERRORCODE(child))
       return child;
   }
-  GoolObjectSetUp(child, (gool_object*)parent, exec, subtype, argc, argv);
+  GoolObjectSetUp(child, static_cast<gool_object*>(parent), exec, subtype, argc, argv);
   return child;
 }
 
@@ -852,13 +860,13 @@ static void GoolPlayerCreate(int player_idx) {
   int res;
 
   obj = players[player_idx];
-  res = GoolObjectSetUp(obj, (gool_object*)&handles[6], 0, 0, 0, 0);
+  res = GoolObjectSetUp(obj, reinterpret_cast<gool_object*>(&handles[6]), 0, 0, 0, 0);
   if (ISERRORCODE(res)) {
     GoolObjectFree(obj);
     return;
   }
   /* after crash, whose update reads the pads, so this player doesn't read them a frame late */
-  GoolObjectMoveToLastChild((gool_object*)&handles[6], obj);
+  GoolObjectMoveToLastChild(reinterpret_cast<gool_object*>(&handles[6]), obj);
 }
 
 /* an object running the program of's entity spawned it with, under the player handle after of, so it can copy
@@ -867,15 +875,16 @@ gool_object *GoolTwinCreate(gool_object *of) {
   gool_object *obj;
   int res;
 
-  if (!of->entity) { return (gool_object*)ERROR; }
+  if (!of->entity) { return reinterpret_cast<gool_object*>(ERROR); }
   obj = GoolObjectAlloc(0);
   if (ISERRORCODE(obj)) { return obj; }
-  res = GoolObjectSetUp(obj, (gool_object*)&handles[6], of->entity->type, of->entity->subtype, 0, 0);
+  res = GoolObjectSetUp(obj, reinterpret_cast<gool_object*>(&handles[6]),
+    of->entity->type, of->entity->subtype, 0, 0);
   if (ISERRORCODE(res)) {
     GoolObjectFree(obj);
-    return (gool_object*)res;
+    return reinterpret_cast<gool_object*>(res);
   }
-  GoolObjectMoveToLastChild((gool_object*)&handles[6], obj);
+  GoolObjectMoveToLastChild(reinterpret_cast<gool_object*>(&handles[6]), obj);
   return obj;
 }
 
@@ -915,7 +924,7 @@ void GoolPlacePlayerTwo() {
 }
 
 //----- (8001CB80) --------------------------------------------------------
-int GoolObjectInit(gool_object *obj, int exec, int subtype, int argc, int *argv) {
+int GoolObjectInit(gool_object *obj, int exec, int subtype, int argc, uint32_t *argv) {
   gool_object *parent; // $a0 MAPDST
   gool_vectors *vectors; // $a3
   gool_header *header;
@@ -984,8 +993,8 @@ int GoolObjectInit(gool_object *obj, int exec, int subtype, int argc, int *argv)
   obj->anim_seq = 0;
   obj->once_p = 0;
   obj->player = players[0];
-  header = (gool_header*)obj->global->items[0];
-  maps = (gool_state_maps*)obj->global->items[3];
+  header = reinterpret_cast<gool_header*>(obj->global->items[0]);
+  maps = reinterpret_cast<gool_state_maps*>(obj->global->items[3]);
   idx_states = header->subtype_map_idx;
   state = maps->subtype_map[idx_states+subtype];
   if (state == 0xFF)
@@ -1039,7 +1048,7 @@ int GoolZoneObjectTerminate(gool_object *obj, entry *zone) {
     return SUCCESS;
   old_zone = obj->zone;
   GoolSendEvent(0, obj, GOOL_EVENT_TERMINATE, 0, 0);
-  if (obj->zone == old_zone || (int)obj_zone == -1)
+  if (obj->zone == old_zone || reinterpret_cast<int>(obj_zone) == -1)
     return GoolObjectKill(obj, 0);
   return SUCCESS;
 }
@@ -1056,9 +1065,9 @@ void GoolZoneObjectsTerminate(entry *zone) {
   for (i=0;i<8;i++) {
     handle = &handles[i];
     GoolObjectHandleTraverseTreePostorder(
-      (gool_object*)handle,
-      (gool_ifnptr_t)GoolZoneObjectTerminate,
-      (int)zone);
+      reinterpret_cast<gool_object*>(handle),
+      reinterpret_cast<gool_ifnptr_t>(GoolZoneObjectTerminate),
+      reinterpret_cast<int>(zone));
   }
 }
 
@@ -1071,7 +1080,7 @@ void GoolZoneNeighborObjectsTerminate() {
   int i;
 
   if (!cur_zone) { return; }
-  header = (zone_header*)cur_zone->items[0];
+  header = reinterpret_cast<zone_header*>(cur_zone->items[0]);
   for (i=0;i<header->neighbor_count;i++) {
     neighbor = NSLookup(&header->neighbors[i]);
     GoolZoneObjectsTerminate(neighbor);
@@ -1095,8 +1104,8 @@ void GoolObjectLocalBound(gool_object *obj, vec *scale) {
   if (anim->type == 1) { /* vertex anim? */
     svtx = NSLookup(&anim->v.eid);
     frame_idx = obj->anim_frame >> 8;
-    frame = (svtx_frame*)svtx->items[frame_idx];
-    bnd = *(bound*)&frame->bound_x1;
+    frame = reinterpret_cast<svtx_frame*>(svtx->items[frame_idx]);
+    bnd = *reinterpret_cast<bound*>(&frame->bound_x1);
     if (CoopIsPlayer(obj)) { /* is a crash object? */
       bnd.p1.x += frame->col_x; /* readjust bound box center for collision purposes */
       bnd.p1.y += frame->col_y;
@@ -1199,13 +1208,13 @@ int GoolObjectChangeState(gool_object *obj, uint32_t state, int argc, uint32_t *
     return ERROR_INVALID_STATE;
   obj->state = state;
   exec = obj->global;
-  state_descs = (gool_state*)exec->items[4];
+  state_descs = reinterpret_cast<gool_state*>(exec->items[4]);
   state_desc = &state_descs[state];
   obj->status_c = state_desc->status_c;
-  data = (uint32_t*)exec->items[2];
+  data = reinterpret_cast<uint32_t*>(exec->items[2]);
   external = NSLookup(&data[state_desc->extern_idx]);
   obj->external = external;
-  code = (uint32_t*)external->items[1];
+  code = reinterpret_cast<uint32_t*>(external->items[1]);
   if (state_desc->pc_code != 0x3FFF)
     obj->pc = &code[state_desc->pc_code];
   else
@@ -1218,10 +1227,10 @@ int GoolObjectChangeState(gool_object *obj, uint32_t state, int argc, uint32_t *
     obj->tp = &code[state_desc->pc_trans];
   else
     obj->tp = 0;
-  header = (gool_header*)exec->items[0];
+  header = reinterpret_cast<gool_header*>(exec->items[0]);
   obj->once_p = 0; 
-  obj->fp = (uint32_t*)&obj->process;
-  obj->sp = (uint32_t*)&obj->process + header->init_sp;
+  obj->fp = reinterpret_cast<uint32_t*>(&obj->process);
+  obj->sp = reinterpret_cast<uint32_t*>(&obj->process) + header->init_sp;
   obj->status_a |= GOOL_FLAG_FIRST_FRAME | GOOL_FLAG_KEEP_EVENT_STACK;
   obj->state_flags = state_desc->flags;
   for (i=0;i<argc;i++)
@@ -1257,7 +1266,7 @@ int GoolObjectPushFrame(gool_object *obj, int argc, uint32_t flags) {
   rfp = GETRFP(obj);
   obj->fp = obj->sp;
   GoolObjectPush(obj, flags);
-  GoolObjectPush(obj, (uint32_t)obj->pc);
+  GoolObjectPush(obj, reinterpret_cast<uint32_t>(obj->pc));
   GoolObjectPush(obj, (rfp << 16) | rsp);
   return SUCCESS;
 }
@@ -1276,13 +1285,13 @@ static int GoolObjectPopFrame(gool_object *obj, uint32_t *flags) {
     return ERROR_INVALID_RETURN; /* return error */
   // GoolObjectPop(obj); /* pop range */
   // obj->sp = obj->fp + ;
-  obj->pc = (uint32_t*)GoolObjectPop(obj); /* pop and restore pc to its previous location */
+  obj->pc = reinterpret_cast<uint32_t*>(GoolObjectPop(obj)); /* pop and restore pc to its previous location */
   if (flags) { /* out var passed for flags? */
     flags_prev = GoolObjectPop(obj);
     *flags = (*flags & 0xFFFF0000) | flags_prev; /* restore previous value */
   }
-  obj->sp = (uint32_t*)((uint8_t*)&obj->process + rsp);
-  obj->fp = (uint32_t*)((uint8_t*)&obj->process + rfp);
+  obj->sp = GoolProcessPointer(obj, rsp);
+  obj->fp = GoolProcessPointer(obj, rfp);
   return SUCCESS;
 }
 
@@ -1343,7 +1352,7 @@ int GoolObjectUpdate(gool_object *obj, int flag) {
      && (cur_display_flags & GOOL_FLAG_FORCE_ANIM_MENUS))
     animate = 1;
   else {
-    header = (gool_header*)obj->global->items[0];
+    header = reinterpret_cast<gool_header*>(obj->global->items[0]);
     category = header->category;
     switch (category) {
     case 0x100: animate = cur_display_flags & GOOL_FLAG_ANIMATE_C1;   break;
@@ -1417,7 +1426,7 @@ static int GoolObjectIsDisplayed(gool_object *obj, uint32_t status_b) {
       (obj->state_flags & GOOL_FLAG_MENUTEXT_STATE))
        && (cur_display_flags & GOOL_FLAG_FORCE_DISP_MENUS))
     return 1;
-  header = (gool_header*)obj->global->items[0];
+  header = reinterpret_cast<gool_header*>(obj->global->items[0]);
   switch (header->category) {
   case 0x100: return cur_display_flags & GOOL_FLAG_DISPLAY_C1;
   case 0x300: return cur_display_flags & GOOL_FLAG_DISPLAY_C356;
@@ -1499,21 +1508,21 @@ int GoolSpriteTransform(
   shrink = GoolSpriteShrink(obj);
   obj_vectors = &obj->vectors;
   if (status_b & GOOL_FLAG_CAMERA_PLANE) {
-    cam_vectors = (gool_vectors*)&cam_trans;
+    cam_vectors = reinterpret_cast<gool_vectors*>(&cam_trans);
     m_rot = &ms_cam_rot;
   }
   else {
-    cam_vectors = (gool_vectors*)&cam_trans_prev;
+    cam_vectors = reinterpret_cast<gool_vectors*>(&cam_trans_prev);
     m_rot = &ms_rot;
   }
   flag = status_b & GOOL_FLAG_2D;
-  header = (zone_header*)cur_zone->items[0];
+  header = reinterpret_cast<zone_header*>(cur_zone->items[0]);
   far = header->visibility_depth >> 8;
   res = SwCalcSpriteRotMatrix(obj_vectors, cam_vectors, flag, shrink, m_rot, screen_proj, far, &params);
   if (!res) { return 0; }
   prims_tail = GLGetPrimsTail();
   SwTransformSprite(ot, &anim->texinfos[frame_idx], anim->tpage, GoolSpriteSize(obj),
-    GoolSpriteFar(obj), prims_tail, (rect28*)uv_map, &params);
+    GoolSpriteFar(obj), prims_tail, reinterpret_cast<const rect28*>(uv_map), &params);
   return 1;
 }
 
@@ -1540,7 +1549,7 @@ void GoolObjectTransform(gool_object *obj) {
     return;
   }
   status_b = obj->status_b;
-  anim = (gool_anim*)obj->anim_seq;
+  anim = obj->anim_seq;
   frame_idx = obj->anim_frame >> 8;
   ot = context.ot;
   switch (anim->type) {
@@ -1553,18 +1562,18 @@ void GoolObjectTransform(gool_object *obj) {
     else if (en->type != 20) {
       svtx = NSLookup(&anim->v.eid);
       if (!RideDraw(svtx, frame_idx, ot, obj) && !StandInDraw(svtx, frame_idx, ot, obj)) {
-        GfxTransformSvtx((svtx_frame*)svtx->items[frame_idx], ot, obj);
-        FirstPersonGameDrawBackOf((svtx_frame*)svtx->items[frame_idx], ot, obj);
+        GfxTransformSvtx(reinterpret_cast<svtx_frame*>(svtx->items[frame_idx]), ot, obj);
+        FirstPersonGameDrawBackOf(reinterpret_cast<svtx_frame*>(svtx->items[frame_idx]), ot, obj);
         ShadowOutlineDraw(svtx, frame_idx, ot, obj);
       }
     }
     else {
       cvtx = NSLookup(&anim->v.eid);
-      GfxTransformCvtx((cvtx_frame*)cvtx->items[frame_idx], ot, obj);
+      GfxTransformCvtx(reinterpret_cast<cvtx_frame*>(cvtx->items[frame_idx]), ot, obj);
     }
     if (status_b & 0x100000) {
       /* inherit zone colors */
-      header = (zone_header*)GoolObjectZoneOrCurrent(obj)->items[0];
+      header = reinterpret_cast<zone_header*>(GoolObjectZoneOrCurrent(obj)->items[0]);
       obj->colors = *CoopZoneColors(obj, header);
     }
     break;
@@ -1582,10 +1591,10 @@ void GoolObjectTransform(gool_object *obj) {
     x = obj->scale.x;
     shrink = abs(x) / 27279;
     obj_vectors = &obj->vectors;
-    cam_vectors = (gool_vectors*)&cam_trans_prev;
+    cam_vectors = reinterpret_cast<gool_vectors*>(&cam_trans_prev);
     flag = status_b & GOOL_FLAG_2D;
     m_rot = &ms_rot;
-    header = (zone_header*)cur_zone->items[0];
+    header = reinterpret_cast<zone_header*>(cur_zone->items[0]);
     far = header->visibility_depth >> 8;
     flag2 = (status_b & GOOL_FLAG_DRAWN_HOWEVER_NEAR)?0:1;
     res = SwCalcSpriteRotMatrix(
@@ -1765,7 +1774,7 @@ static void GoolTextDrawAt(gool_object *obj, gool_font *font, eid_t tpag,
   vectors = obj->vectors;
   vectors.trans.x = x;
   vectors.trans.y = y;
-  if (!SwCalcSpriteRotMatrix(&vectors, (gool_vectors*)&cam_trans_prev,
+  if (!SwCalcSpriteRotMatrix(&vectors, reinterpret_cast<gool_vectors*>(&cam_trans_prev),
     (obj->status_b & GOOL_FLAG_2D), size, &ms_rot, screen_proj, 0x3C00, &params)) { return; }
   snprintf(buf, sizeof(buf), "%s", text); /* the transform takes a string it may change */
   GoolTextStringTransform(obj, buf, 0, font, tpag, size, GLGetPrimsTail());
@@ -1787,7 +1796,7 @@ void GoolTextObjectTransform(gool_object *obj, gool_text *text, int terms_skip, 
   size = abs(obj->scale.x) / 27279; /* scale ignores flip */
   res = SwCalcSpriteRotMatrix(
     &obj->vectors,
-    (gool_vectors*)&cam_trans_prev,
+    reinterpret_cast<gool_vectors*>(&cam_trans_prev),
     (obj->status_b & GOOL_FLAG_2D),
     size,
     &ms_rot,
@@ -1804,9 +1813,9 @@ void GoolTextObjectTransform(gool_object *obj, gool_text *text, int terms_skip, 
   anims = obj->global->items[5];
   font_offset = obj->invincibility_state >> 8;
   if (font_offset == 0)
-    font = (gool_font*)&anims[text->glyphs_offset*4];
+    font = reinterpret_cast<gool_font*>(&anims[text->glyphs_offset*4]);
   else
-    font = (gool_font*)&anims[font_offset*4];
+    font = reinterpret_cast<gool_font*>(&anims[font_offset*4]);
   sprintf(buf, &str[i], obj->sp[-2], obj->sp[-3], obj->sp[-4], obj->sp[-5]);
   GoolTextTrimSpaces(buf);
   if (BoxHudCounterText(obj, buf, sizeof(buf))) /* the box counter's "broken/total", centred */
@@ -1828,7 +1837,7 @@ static inline int GoolObjectColorByZone(gool_object *obj) {
   gool_colors *colors;
 
   obj->invincibility_state = 0;
-  header = (zone_header*)GoolObjectZoneOrCurrent(obj)->items[0];
+  header = reinterpret_cast<zone_header*>(GoolObjectZoneOrCurrent(obj)->items[0]);
   colors = CoopZoneColors(obj, header);
   obj->colors.intensity = colors->intensity;
   return 0;
@@ -1850,7 +1859,7 @@ int GoolObjectColors(gool_object *obj) {
       GoolObjectColorByZone(obj);
     if (obj->collider) {
       collider = obj->collider;
-      g_header = (gool_header*)collider->global->items[0];
+      g_header = reinterpret_cast<gool_header*>(collider->global->items[0]);
       if (g_header->category == 0x300) /* an argument, not a null list (on the psx, null still read ram) */
         GoolSendEvent(obj, collider, GOOL_EVENT_HIT_INVINCIBLE, 1, &no_argument);
     }
@@ -1916,7 +1925,8 @@ static void GoolCollideWithPlayers(gool_object *obj, bound *obj_bound) {
 }
 
 int GoolObjectBound(gool_object *obj) {
-  gool_bound *bound;
+  gool_bound *object_bound;
+  bound *box;
   gool_anim *anim;
   svtx_frame *frame;
   entry *entry;
@@ -1925,8 +1935,9 @@ int GoolObjectBound(gool_object *obj) {
   int bound_idx, frame_idx;
 
   bound_idx = object_bound_count++;
-  bound = &object_bounds[bound_idx]; /* allocate a new bound for this object/frame */
-  bound->obj = obj;
+  object_bound = &object_bounds[bound_idx]; /* allocate a new bound for this object/frame */
+  box = reinterpret_cast<bound*>(&object_bound->p1); /* a gool_bound starts with a bound's fields */
+  object_bound->obj = obj;
   anim = obj->anim_seq;
   frame_idx = obj->anim_frame >> 8;
   if (obj->status_a & GOOL_FLAG_LBOUND_INVALID) { /* local bounding volume needs recalc? */
@@ -1935,7 +1946,7 @@ int GoolObjectBound(gool_object *obj) {
   }
   if (anim->type == 1) { /* if svtx/cvtx, calc bounding rect from current frame */
     entry = NSLookup(&anim->v.eid);
-    frame = (svtx_frame*)entry->items[frame_idx];
+    frame = reinterpret_cast<svtx_frame*>(entry->items[frame_idx]);
     rot_x = angle12(obj->rot.x);
     /* no transform needed if oriented forward and standard scale */
     if (rot_x == 0 && obj->scale.x == 0x1000) {
@@ -1945,49 +1956,49 @@ int GoolObjectBound(gool_object *obj) {
     }
     else {
       GoolTransform(
-        (vec*)&frame->col_x,
+        reinterpret_cast<vec*>(&frame->col_x),
         &obj->trans,
         &obj->rot,
         &obj->scale,
         &trans);
     }
     if ((uint32_t)(rot_x-0x200) > 0xC00) { /* between 0 and 0x200 or 0xE00 and 0xFFF */
-      bound->p1.x = trans.x + obj->collision_box.p1.x; /* i.e. 0 and 45 or 315 and 360 */
-      bound->p1.y = trans.y + obj->collision_box.p1.y;
-      bound->p1.z = trans.z + obj->collision_box.p1.z;
-      bound->p2.x = trans.x + obj->collision_box.p2.x;
-      bound->p2.y = trans.y + obj->collision_box.p2.y;
-      bound->p2.z = trans.z + obj->collision_box.p2.z;
+      box->p1.x = trans.x + obj->collision_box.p1.x; /* i.e. 0 and 45 or 315 and 360 */
+      box->p1.y = trans.y + obj->collision_box.p1.y;
+      box->p1.z = trans.z + obj->collision_box.p1.z;
+      box->p2.x = trans.x + obj->collision_box.p2.x;
+      box->p2.y = trans.y + obj->collision_box.p2.y;
+      box->p2.z = trans.z + obj->collision_box.p2.z;
     }
     else if (rot_x < 0x600) { /* between 0x200 and 0x600 */
-      bound->p1.x = trans.x + obj->collision_box.p1.z; /* i.e. 45 and 135 */
-      bound->p1.y = trans.y + obj->collision_box.p1.y;
-      bound->p1.z = trans.z - obj->collision_box.p2.x;
-      bound->p2.x = trans.x + obj->collision_box.p2.z;
-      bound->p2.y = trans.y + obj->collision_box.p2.y;
-      bound->p2.z = trans.z - obj->collision_box.p1.x;
+      box->p1.x = trans.x + obj->collision_box.p1.z; /* i.e. 45 and 135 */
+      box->p1.y = trans.y + obj->collision_box.p1.y;
+      box->p1.z = trans.z - obj->collision_box.p2.x;
+      box->p2.x = trans.x + obj->collision_box.p2.z;
+      box->p2.y = trans.y + obj->collision_box.p2.y;
+      box->p2.z = trans.z - obj->collision_box.p1.x;
     }
     else if (rot_x < 0xA00) { /* between 0xA00 and 0xE00 */
-      bound->p1.x = trans.x + obj->collision_box.p1.x; /* i.e. 225 and 315 */
-      bound->p1.y = trans.y + obj->collision_box.p1.y;
-      bound->p1.z = trans.z - obj->collision_box.p2.z;
-      bound->p2.x = trans.x + obj->collision_box.p2.x;
-      bound->p2.y = trans.y + obj->collision_box.p2.y;
-      bound->p2.z = trans.z - obj->collision_box.p1.z;
+      box->p1.x = trans.x + obj->collision_box.p1.x; /* i.e. 225 and 315 */
+      box->p1.y = trans.y + obj->collision_box.p1.y;
+      box->p1.z = trans.z - obj->collision_box.p2.z;
+      box->p2.x = trans.x + obj->collision_box.p2.x;
+      box->p2.y = trans.y + obj->collision_box.p2.y;
+      box->p2.z = trans.z - obj->collision_box.p1.z;
     }
     else { /* between 0x600 and 0xA00 */
-      bound->p1.x = trans.x - obj->collision_box.p2.z; /* i.e. 135 and 225 */
-      bound->p1.y = trans.y + obj->collision_box.p1.y;
-      bound->p1.z = trans.z + obj->collision_box.p1.x;
-      bound->p2.x = trans.x - obj->collision_box.p1.z;
-      bound->p2.y = trans.y + obj->collision_box.p2.y;
-      bound->p2.z = trans.z + obj->collision_box.p2.x;
+      box->p1.x = trans.x - obj->collision_box.p2.z; /* i.e. 135 and 225 */
+      box->p1.y = trans.y + obj->collision_box.p1.y;
+      box->p1.z = trans.z + obj->collision_box.p1.x;
+      box->p2.x = trans.x - obj->collision_box.p1.z;
+      box->p2.y = trans.y + obj->collision_box.p2.y;
+      box->p2.z = trans.z + obj->collision_box.p2.x;
     }
   }
   else {
-    GoolObjectWorldBound(obj, &bound->bound);
+    GoolObjectWorldBound(obj, box);
   }
-  GoolCollideWithPlayers(obj, &bound->bound);
+  GoolCollideWithPlayers(obj, box);
   return 0;
 }
 
@@ -2092,7 +2103,7 @@ int GoolObjectPhysics(gool_object *obj) {
     obj->rot.x=GoolObjectRotate2(obj->rot.x, obj->target_rot.x, obj->ang_velocity_x, obj);
   if (status_b & GOOL_FLAG_ROT_X) /* can rotate in yz? */
     obj->rot.y=GoolObjectRotate(obj->rot.y, obj->target_rot.y, obj->ang_velocity_y, 0);
-  if (((gool_header*)obj->global->items[0])->type != 5) /* not DoctC? */
+  if (reinterpret_cast<gool_header*>(obj->global->items[0])->type != 5) /* not DoctC? */
     obj->collider = 0;
   if (status_b & GOOL_FLAG_TRANS_MOTION) { /* can move/translate? */
     velocity.x = (obj->velocity.x*scale)/1024;
@@ -2164,9 +2175,9 @@ static inline uint32_t* GoolTranslateGop(gool_object *obj, uint32_t gop, gool_co
   if (!(gop & 0x800)) { /* ireg or reg ref */
     idx = gop & 0x3FF;
     if (!(gop & 0x400))
-      data = (uint32_t*)obj->global->items[2]; /* iref ref */
+      data = reinterpret_cast<uint32_t*>(obj->global->items[2]); /* iref ref */
     else
-      data = (uint32_t*)obj->external->items[2]; /* reg ref */
+      data = reinterpret_cast<uint32_t*>(obj->external->items[2]); /* reg ref */
     return &data[idx];
   }
   else if (!(gop & 0x400)) {
@@ -2187,11 +2198,11 @@ static inline uint32_t* GoolTranslateGop(gool_object *obj, uint32_t gop, gool_co
       return &obj->process.fp[idx];
     }
     else if (gop == 0xBE0) /* null ref */
-      return (uint32_t*)0;
+      return 0;
     else if (gop == 0xBF0) /* sp-double ref */
-      return (uint32_t*)0xBF0;
+      return reinterpret_cast<uint32_t*>(0xBF0);
     else /* invalid ref */
-      return (uint32_t*)1;
+      return reinterpret_cast<uint32_t*>(1);
   }
   else { /* pool ref */
     link_idx = (gop >> 6) & 0x7;
@@ -2200,7 +2211,7 @@ static inline uint32_t* GoolTranslateGop(gool_object *obj, uint32_t gop, gool_co
     if (link)
       return &link->regs[reg_idx];
     else
-      return (uint32_t*)0;
+      return 0;
   }
 }
 
@@ -2234,39 +2245,39 @@ static uint32_t* GoolTranslateOutGop(gool_object *obj, uint32_t gop) {
 static int GoolTestControls(uint32_t instruction, pad *controller) {
   uint32_t button_mask, dir_mask, test_type, dir_test, dir_test_type;
   uint32_t buttons, buttons_prev, dir_idx, dir, dir_prev;
-  int not, cond;
+  int negate, cond;
 
   button_mask = instruction & 0xFFF;
   test_type = (instruction >> 12) & 3;
   dir_test_type = (instruction >> 14) & 3;
   dir_test = (instruction >> 16) & 0xF;
-  not = (instruction >> 20) & 1;
+  negate = (instruction >> 20) & 1;
   if (test_type == 0) /* directional test only? */
     cond = 1;
   else if (test_type == 1) { /* nondir test tapped */
     buttons = controller->tapped & 0xFFF;
     cond = buttons & button_mask;
-    if (!cond) { return not; }
+    if (!cond) { return negate; }
   }
   else if (test_type == 2) { /* nondir test held */
     buttons = controller->held & 0xFFF;
     cond = buttons & button_mask;
-    if (!cond) { return not; }
+    if (!cond) { return negate; }
   }
   else if (test_type == 3) { /* nondir test tapped (2-frame) */
     buttons = controller->tapped;
     buttons_prev = controller->tapped_prev;
     cond = button_mask & (buttons | buttons_prev);
-    if (!cond) { return not; }
+    if (!cond) { return negate; }
   }
   else if (test_type == 3) { /* nondir test held (2 frame) */
     buttons = controller->held;
     buttons_prev = controller->held_prev;
     cond = button_mask & (buttons | buttons_prev);
-    if (!cond) { return not; }
+    if (!cond) { return negate; }
   }
   if (dir_test_type == 0) /* nondir test only? */
-    return cond ^ not; /* not=0=>cond, not=1=>!cond */
+    return cond ^ negate; /* negate=0=>cond, negate=1=>!cond */
   else if (dir_test_type == 1) { /* single dir test tapped, multi-dir test held or released? */
     buttons = controller->tapped;
     if (dir_test == 9)
@@ -2308,7 +2319,7 @@ static int GoolTestControls(uint32_t instruction, pad *controller) {
     dir_prev = move_states[dir_idx].dir;
     cond = (dir == dir_test) || (dir_prev == dir_test);
   }
-  return cond ^ not; /* not=0=>cond, not=1=>!cond */
+  return cond ^ negate; /* negate=0=>cond, negate=1=>!cond */
 }
 
 /* forward declarations */
@@ -2361,17 +2372,21 @@ G_TRANS_GOPB(obj,ins,b)
                : obj->regs[a])
 
 
+static uint32_t *GoolGlobalWords() {
+  return reinterpret_cast<uint32_t*>(&globals);
+}
+
 static int GoolGlobalIndex(void *global) {
-  return (uint32_t*)global - (uint32_t*)&globals;
+  return static_cast<uint32_t*>(global) - GoolGlobalWords();
 }
 
 /* in co-op, the mask the game keeps is the one of the player obj acts for */
 static uint32_t GoolReadGlobal(gool_object *obj, int idx) {
   if (idx == GoolGlobalIndex(&doctor))
-    return (uint32_t)CoopPlayersOwn(obj, doctor);
+    return reinterpret_cast<uint32_t>(CoopPlayersOwn(obj, doctor));
   if (idx == GoolGlobalIndex(&death_count))
     return EasyModeDeathsRead(EasyModeOn(), obj->global ? obj->global->eid : 0, death_count);
-  return ((uint32_t*)&globals)[idx];
+  return GoolGlobalWords()[idx];
 }
 
 /* in easy mode a box adds to the count once: after a respawn, the checkpoint counts itself each time it respawns */
@@ -2383,7 +2398,7 @@ static int GoolCountBoxOnce(gool_object *obj, uint32_t value) {
 static void GoolWriteGlobal(gool_object *obj, int idx, uint32_t value) {
   if (idx == GoolGlobalIndex(&box_count) && !GoolCountBoxOnce(obj, value)) { return; }
   if (idx == GoolGlobalIndex(&light_src_obj) && CoopKeepsLight(light_src_obj, obj, value)) { return; }
-  ((uint32_t*)&globals)[idx] = value;
+  GoolGlobalWords()[idx] = value;
 }
 
 /* whether obj is a native (The Great Gate's SheNC) in a custom level */
@@ -2400,8 +2415,8 @@ static void GoolTurnShieldPush(gool_object *native, gool_object *player) {
   vec *start, *end, way;
   int32_t heading;
 
-  start = (vec*)&native->memory[SHIELD_PATH_START];
-  end = (vec*)&native->memory[SHIELD_PATH_END];
+  start = reinterpret_cast<vec*>(&native->memory[SHIELD_PATH_START]);
+  end = reinterpret_cast<vec*>(&native->memory[SHIELD_PATH_END]);
   way = ShieldPushWay(&native->trans, &player->trans, start, end);
   heading = angle12(atan2(way.x, way.z));
   player->target_rot.x = heading;
@@ -2568,7 +2583,7 @@ static int GoolObjectInterpretCode(gool_object *obj, uint32_t flags, gool_state_
     case 0x14:
       G_TRANS_GOPA_IN(obj,instruction,src);
       G_TRANS_GOPB_OUT(obj,instruction,dst);
-      *(dst) = (uint32_t)src;
+      *(dst) = reinterpret_cast<uint32_t>(src);
       break;
     case 0x15: /* signed = arithmetic shift */
       G_TRANS_GOPS(obj,instruction,sr,sl);
@@ -2581,8 +2596,8 @@ static int GoolObjectInterpretCode(gool_object *obj, uint32_t flags, gool_state_
       G_TRANS_GOPB_IN(obj,instruction,dst);
       if (G_OPCODE(instruction) == 0x26) {
         if (!dst) { break; }
-        GoolObjectPush(obj, (uint32_t)dst);
-        if (src) { GoolObjectPush(obj,(uint32_t)src); }
+        GoolObjectPush(obj, reinterpret_cast<uint32_t>(dst));
+        if (src) { GoolObjectPush(obj,reinterpret_cast<uint32_t>(src)); }
       }
       else {
         if (!dst) { break; }
@@ -2599,13 +2614,13 @@ static int GoolObjectInterpretCode(gool_object *obj, uint32_t flags, gool_state_
     case 0x18: {
       uint32_t *code;
       uint32_t offset,reg;
-      code = (uint32_t*)obj->global->items[1];
+      code = reinterpret_cast<uint32_t*>(obj->global->items[1]);
       offset = (instruction & 0x3FFF);
       reg = (instruction >> 14) & 0x3F;
       if (reg == 0x1F)
-        GoolObjectPush(obj,(uint32_t)&code[offset]);
+        GoolObjectPush(obj,reinterpret_cast<uint32_t>(&code[offset]));
       else
-        obj->regs[reg] = (uint32_t)&code[offset];
+        obj->regs[reg] = reinterpret_cast<uint32_t>(&code[offset]);
       break;
     }
     case 0x19:
@@ -2692,7 +2707,7 @@ static int GoolObjectInterpretCode(gool_object *obj, uint32_t flags, gool_state_
       G_TRANS_GOPA(obj,instruction,a);
       G_TRANS_GOPB_OUT(obj,instruction,dst);
       anim_data = obj->global->items[5];
-      *(dst) = (uint32_t)&anim_data[a>>6];
+      *(dst) = reinterpret_cast<uint32_t>(&anim_data[a>>6]);
       break;
     }
     case 0x82:
@@ -2758,7 +2773,8 @@ static int GoolObjectInterpretCode(gool_object *obj, uint32_t flags, gool_state_
 
 static inline
 void GoolOp13unnamed(gool_object *obj, uint32_t instruction) {
-  int32_t *inout,p1,p2,rate,prog,absprog;
+  uint32_t *inout;
+  int32_t p1,p2,rate,prog,absprog;
 
   if (G_OPA(instruction) == 0xBF0) {
     p1 = GoolObjectPop(obj);
@@ -2793,7 +2809,7 @@ void GoolOp13unnamed(gool_object *obj, uint32_t instruction) {
 static inline
 void GoolOp2225unnamed(gool_object *obj, uint32_t instruction) {
   int32_t ang1,ang2,speed,angout;
-  int32_t *p_ang1;
+  uint32_t *p_ang1;
   if (G_OPA(instruction) == 0xBF0) {
     speed = GoolObjectPop(obj);
     ang2 = GoolObjectPop(obj);
@@ -2836,7 +2852,7 @@ void GoolOpMisc(gool_object *obj, uint32_t instruction) {
   case 0: { /* read event [service routine?] argument */
     uint32_t *args;
     if (!ptr) { break; }
-    if (args = (uint32_t*)*ptr)
+    if (args = reinterpret_cast<uint32_t*>(*ptr))
       GoolObjectPush(obj, args[idx]);
     else
       GoolObjectPush(obj, 0);
@@ -2848,7 +2864,7 @@ void GoolOpMisc(gool_object *obj, uint32_t instruction) {
     link_idx = (instruction >> 12) & 7;
     link = obj->links[link_idx];
     if (sop1 == 6)
-      src_trans = (vec*)ptr; // ?
+      src_trans = reinterpret_cast<vec*>(ptr); // ?
     else
       src_trans = &obj->trans;
     dst_trans = &link->trans;
@@ -2884,7 +2900,7 @@ void GoolOpMisc(gool_object *obj, uint32_t instruction) {
     link_idx = (instruction >> 12) & 7;
     link = obj->links[link_idx];
     src_trans = &link->trans;
-    dst_trans = (vec*)ptr;
+    dst_trans = reinterpret_cast<vec*>(ptr);
     if (GoolIsOnScreenPlane(obj->status_b))
       GoolObjectPush(obj, AngDistXY(src_trans, dst_trans)); /* angleXY(src_trans, dst_trans)); */
     else
@@ -2925,14 +2941,14 @@ void GoolOpMisc(gool_object *obj, uint32_t instruction) {
       handle = &handles[i];                  /* *** @ here = useless check done in the original: */
       child = GoolObjectGetChildren(handle); /* if (handle->type != 2 &&                         */
       while (child && !found) {              /*    !(found = hasPID(handle, pid_flags))) {       */
-        found = (gool_object*)GoolObjectSearchTree(
+        found = reinterpret_cast<gool_object*>(GoolObjectSearchTree(
           child,
-          (gool_ifnptr_t)GoolObjectHasPidFlags,
-          id); /*findObject(child, hasID, id);*/
+          reinterpret_cast<gool_ifnptr_t>(GoolObjectHasPidFlags),
+          id)); /*findObject(child, hasID, id);*/
         child = child->sibling;
       }
     }
-    GoolObjectPush(obj, (uint32_t)found);
+    GoolObjectPush(obj, reinterpret_cast<uint32_t>(found));
     break;
   }
   case 8: { /* set/clear spawn bit 2 */
@@ -2948,7 +2964,7 @@ void GoolOpMisc(gool_object *obj, uint32_t instruction) {
   case 9: { /* set link zone */
     entry *zone;
     pnt *point;
-    point = (pnt*)ptr;
+    point = reinterpret_cast<pnt*>(ptr);
     if (point)
       zone = ZoneFindNeighbor(cur_zone, point);
     else
@@ -2995,7 +3011,7 @@ void GoolOpMisc(gool_object *obj, uint32_t instruction) {
       uint32_t flags, tag, found;
       uint16_t *free_tag;
       int i;
-      header = (zone_header*)cur_zone->items[0];
+      header = reinterpret_cast<zone_header*>(cur_zone->items[0]);
       if (!(header->flags & 0x2000)) { /* state can be saved in the current zone? */
         /* keeps a list of lid|oid(LLLLLLLPPPPPPPPP) */
         /* so we can record a list of the objects that have been encountered */
@@ -3062,7 +3078,7 @@ void GoolOpMisc(gool_object *obj, uint32_t instruction) {
       gool_handle *handle;
       idx = *ptr >> 8;
       handle = &handles[idx];
-      GoolObjectAddChild((gool_object*)handle, obj);
+      GoolObjectAddChild(reinterpret_cast<gool_object*>(handle), obj);
       break;
     }
     case 3:
@@ -3070,7 +3086,7 @@ void GoolOpMisc(gool_object *obj, uint32_t instruction) {
       break;
     case 4: { /* set object zone */
       gool_object *dst_obj;
-      dst_obj = (gool_object*)(*ptr);
+      dst_obj = reinterpret_cast<gool_object*>(*ptr);
       dst_obj->zone = obj_zone; /* change zone */
       break;
     }
@@ -3085,14 +3101,14 @@ void GoolOpMisc(gool_object *obj, uint32_t instruction) {
       zone_header *header;
       int i, ii;
       if (!cur_zone) { break; }
-      header = (zone_header*)cur_zone->items[0];
+      header = reinterpret_cast<zone_header*>(cur_zone->items[0]);
       for (i=0;i<header->neighbor_count;i++) {
         neighbor = NSLookup(&header->neighbors[i]);
         for (ii=0;ii<8;ii++)
           GoolObjectHandleTraverseTreePostorder(
-            (gool_object*)&handles[ii],
-            (gool_ifnptr_t)GoolZoneObjectsTerminate,
-            (int)neighbor);
+            reinterpret_cast<gool_object*>(&handles[ii]),
+            reinterpret_cast<gool_ifnptr_t>(GoolZoneObjectsTerminate),
+            reinterpret_cast<int>(neighbor));
       }
       break;
     }
@@ -3100,7 +3116,7 @@ void GoolOpMisc(gool_object *obj, uint32_t instruction) {
       int32_t disty, distxz, atan;
       link_idx = (instruction >> 12) & 7;
       link = obj->links[link_idx];
-      src_trans = (vec*)ptr;
+      src_trans = reinterpret_cast<vec*>(ptr);
       dst_trans = &link->trans;
       disty  = dst_trans->y - src_trans->y;
       distxz = EucDistXZ(dst_trans, src_trans); /* eucdistxz(dst_trans, src_trans); */
@@ -3130,7 +3146,7 @@ void GoolOpMisc(gool_object *obj, uint32_t instruction) {
     gool_object *child, *sibling, *other_player;
     int res;
     link_idx = (instruction >> 12) & 7;
-    link = ((gool_object**)&obj->self)[link_idx];
+    link = obj->links[link_idx];
     query.categories = (instruction >> 15) & 0x1F; /* bitfield, one bit per object category */
     query.obj = link;
     query.nearest_obj = 0;
@@ -3143,8 +3159,8 @@ void GoolOpMisc(gool_object *obj, uint32_t instruction) {
       while (child && !res) {
         res = GoolObjectSearchTree(
           child,
-          (gool_ifnptr_t)GoolFindNearestObject,
-          (int)&query);
+          reinterpret_cast<gool_ifnptr_t>(GoolFindNearestObject),
+          reinterpret_cast<int>(&query));
         child = child->sibling;
       }
     }
@@ -3152,7 +3168,7 @@ void GoolOpMisc(gool_object *obj, uint32_t instruction) {
       other_player = CoopFlungTarget(game_settings.friendly_fire, &spun_by, GoolObjectPoolSlot(link), link, query.dist);
       if (other_player) { query.nearest_obj = other_player; }
     }
-    GoolObjectPush(obj, (uint32_t)query.nearest_obj); /* is this correct? */
+    GoolObjectPush(obj, reinterpret_cast<uint32_t>(query.nearest_obj)); /* is this correct? */
     break;
   }
   case 14: { /* test collision with point */
@@ -3167,7 +3183,7 @@ void GoolOpMisc(gool_object *obj, uint32_t instruction) {
     bound.p2.x = link->trans.x + link->collision_box.p2.x;
     bound.p2.y = link->trans.y + link->collision_box.p2.y;
     bound.p2.z = link->trans.z + link->collision_box.p2.z;
-    test = (pnt*)ptr;
+    test = reinterpret_cast<pnt*>(ptr);
     res = TestPointInBound(test, &bound);
     GoolObjectPush(obj, res);
     break;
@@ -3212,13 +3228,13 @@ int GoolOpControlFlow(gool_object *obj, uint32_t instruction, uint32_t *flags, g
   }
   else if (op_type == 1) { /* state change */
     state_idx = instruction & 0x3FFF;
-    state = (gool_state*)obj->global->items[4] + state_idx;
+    state = reinterpret_cast<gool_state*>(obj->global->items[4]) + state_idx;
     if (obj->invincibility_state >= 2 && obj->invincibility_state <= 4)
       test = (obj->status_c | 0x1002) & state->flags;
     else
       test = obj->status_c & state->flags;
     if (!test) {
-      res = GoolObjectChangeState(obj, state_idx, 0, (uint32_t*)0);
+      res = GoolObjectChangeState(obj, state_idx, 0, 0);
       if (ISERRORCODE(res) || !(*flags & GOOL_FLAG_SUSPEND_ON_RETLNK))
         GoolObjectPop(obj);
       else
@@ -3251,13 +3267,15 @@ static inline
 int GoolOpChangeAnim(gool_object *obj, uint32_t instruction, uint32_t *flags) {
   gool_anim *anim;
   uint32_t frame_idx, anim_offs, wait, flip;
+  uint32_t *anim_words;
   int near_player;
 
   frame_idx = instruction & 0x7F;
   anim_offs = (instruction >> 7) & 0x1FF;
   wait = (instruction >> 16) & 0x3F;
   flip = (instruction >> 22) & 0x3;
-  anim = (gool_anim*)((uint32_t*)obj->global->items[5]+anim_offs);
+  anim_words = reinterpret_cast<uint32_t*>(obj->global->items[5]);
+  anim = reinterpret_cast<gool_anim*>(&anim_words[anim_offs]);
   obj->anim_frame = frame_idx << 8;
   obj->anim_seq = anim;
   GoolObjectPush(obj, (wait << 24) | frames_elapsed);
@@ -3327,7 +3345,7 @@ void GoolOpTransformVectors(gool_object *obj, uint32_t instruction) {
     persp = &obj->vectors_v[persp_idx];
     ortho = &obj->vectors_v[ortho_idx];
     GoolProject(persp, ortho); /* transform persp to ortho */
-    inout = (vec*)ptr;
+    inout = reinterpret_cast<vec*>(ptr);
     if (inout->x && (z=(ortho->z>>8))) {
       inout->x = (inout->x * 280) / z;
       inout->y = (inout->y * 280) / z;
@@ -3385,16 +3403,16 @@ void GoolOpTransformVectors(gool_object *obj, uint32_t instruction) {
     vec in, *out, scale;
     link_idx = (instruction >> 21) & 7;
     link = obj->links[link_idx];
-    anim = (gool_vertex_anim*)link->anim_seq;
+    anim = reinterpret_cast<gool_vertex_anim*>(link->anim_seq);
     if (!anim || anim->type != 1) /* no anim or not a vertex anim? */
       break;
     out_idx = (instruction >> 12) & 7;
     out = &obj->vectors_v[out_idx];
     svtx = NSLookup(&anim->eid);
     frame_idx = link->anim_frame >> 8;
-    frame = (svtx_frame*)svtx->items[frame_idx];
+    frame = reinterpret_cast<svtx_frame*>(svtx->items[frame_idx]);
     tgeo = NSLookup(&frame->tgeo);
-    header = (tgeo_header*)tgeo->items[0];
+    header = reinterpret_cast<tgeo_header*>(tgeo->items[0]);
     vert_idx = *(ptr) >> 8; /* index of vert to transform */
     vert = &frame->vertices[vert_idx];
     in.x = (frame->x+(int8_t)(vert->x-0x80)) << 10;
@@ -3427,7 +3445,7 @@ void GoolOpJumpAndLink(gool_object *obj, uint32_t instruction, uint32_t *flags) 
   argc = (instruction >> 20) & 0xF;
   GoolObjectPushFrame(obj, argc, *flags);
   if (instr_idx != 0x3FFF) {
-    code = (uint32_t*)obj->global->items[1];
+    code = reinterpret_cast<uint32_t*>(obj->global->items[1]);
     obj->pc = &code[instr_idx];
   }
   else
@@ -3550,13 +3568,13 @@ static inline void GoolOpPaging(gool_object *obj, uint32_t instruction) {
   arg = GoolTranslateInGop(obj, G_OPB(instruction));
   switch (sop) {
   case 1:
-    obj->misc_entry = NSOpen((eid_t*)arg, 0, 1);
+    obj->misc_entry = NSOpen(arg, 0, 1);
     break;
   case 2:
-    obj->misc_flag = NSClose((entry*)arg, 1);
+    obj->misc_flag = NSClose(arg, 1);
     break;
   case 3:
-    res = NSClose((entry*)arg, 0);
+    res = NSClose(arg, 0);
     GoolObjectPush(obj, res);
   case 4:
     res = NSCountAvailablePages();
@@ -3569,7 +3587,7 @@ static inline void GoolOpPaging(gool_object *obj, uint32_t instruction) {
     GoolObjectPush(obj, res);
     break;
   case 6:
-    obj->misc_entry = NSOpen((entry*)arg, 1, 1);
+    obj->misc_entry = NSOpen(arg, 1, 1);
     break;
   }
 }
@@ -3578,8 +3596,8 @@ static inline void GoolOpAudioVoiceCreate(gool_object *obj, uint32_t instruction
   eid_t *adio;
   int vol;
 
-  vol = *(int*)GoolTranslateInGop(obj, G_OPA(instruction));
-  adio = (eid_t*)GoolTranslateInGop(obj, G_OPB(instruction));
+  vol = *reinterpret_cast<int*>(GoolTranslateInGop(obj, G_OPA(instruction)));
+  adio = GoolTranslateInGop(obj, G_OPB(instruction));
   obj->voice_id = AudioVoiceCreate(obj, adio, vol);
 }
 
@@ -3588,7 +3606,7 @@ static inline void GoolOpAudioControl(gool_object *obj, uint32_t instruction) {
   int sop, voice_id, reg_idx;
   uint32_t flags;
 
-  arg = (generic*)GoolTranslateInGop(obj, G_OPB(instruction));
+  arg = reinterpret_cast<generic*>(GoolTranslateInGop(obj, G_OPB(instruction)));
   sop = (instruction >> 20) & 0xF;
   flags = (instruction >> 18) & 0x3;
   reg_idx = (instruction >> 12) & 0x3F;
@@ -3617,7 +3635,7 @@ static inline void GoolOpReactSolidSurfaces(gool_object *obj, uint32_t instructi
   sop = (instruction >> 18) & 7;
   GoolTranslateInGop(obj, G_OPB(instruction)); /* do not push or consume the in/out gop */
   v_in = &obj->vectors_v[idx1];
-  v_out1 = (vec*)GoolTranslateOutGop(obj, G_OPB(instruction));
+  v_out1 = reinterpret_cast<vec*>(GoolTranslateOutGop(obj, G_OPB(instruction)));
   v_out2 = &obj->vectors_v[idx2];
   cv_in = *v_in;
   trans = obj->trans;
@@ -3634,7 +3652,7 @@ static inline void GoolOpReactSolidSurfaces(gool_object *obj, uint32_t instructi
     trans2 = obj->trans;
     if (CoopIsPlayer(obj) || CoopIsPlayer(obj->parent))
       ZoneFindNearestObjectNode2(obj, &trans2);
-    *((gool_objnode*)&obj->misc_node) = ZoneFindNearestObjectNode(obj, &trans);
+    *reinterpret_cast<gool_objnode*>(&obj->misc_node) = ZoneFindNearestObjectNode(obj, &trans);
     if (G_OPB(instruction) != 0xBE0)
       *v_out1 = trans3;
     *v_out2 = trans;
@@ -3648,7 +3666,7 @@ static inline void GoolOpReactSolidSurfaces(gool_object *obj, uint32_t instructi
     if (sop == 3 || sop == 5) { flag2 = 1; }
     trans3 = obj->trans;
     zone = obj->zone ? obj->zone : cur_zone;
-    header = (zone_header*)zone->items[0];
+    header = reinterpret_cast<zone_header*>(zone->items[0]);
     if (header->flags & 1)
       flags = flag2 ? 6 : 2;  /* flags identify the quadrant to test */
     else
@@ -3665,7 +3683,7 @@ static inline void GoolOpReactSolidSurfaces(gool_object *obj, uint32_t instructi
 }
 
 static uint32_t GoolObjectCategory(gool_object *obj) {
-  return obj->global ? ((gool_header*)obj->global->items[0])->category : 0;
+  return obj->global ? reinterpret_cast<gool_header*>(obj->global->items[0])->category : 0;
 }
 
 /* where an object stood, at the first point of its entity's path (as GoolObjectOrientOnPath) */
@@ -3675,7 +3693,7 @@ static int GoolObjectStood(gool_object *obj, vec *stood) {
 
   entity = obj->entity;
   if (!entity || entity->parent_zone->type != 7) { return 0; }
-  rect = (zone_rect*)entity->parent_zone->items[1];
+  rect = reinterpret_cast<zone_rect*>(entity->parent_zone->items[1]);
   stood->x = ((entity->path_points[0].x << 2) + rect->x) << 8;
   stood->y = ((entity->path_points[0].y << 2) + rect->y) << 8;
   stood->z = ((entity->path_points[0].z << 2) + rect->z) << 8;
@@ -3748,7 +3766,7 @@ static int GoolDeliverEvent(gool_object *sender, gool_object *recipient, uint32_
   res = ERROR_INVALID_STATERETURN; /* set default (for when no ESR) */
   if (recipient->ep) { /* recipient has event service routine? */
     GoolObjectPush(recipient, event);
-    GoolObjectPush(recipient, (uint32_t)argv);
+    GoolObjectPush(recipient, reinterpret_cast<uint32_t>(argv));
     GoolObjectPushFrame(recipient, 2, 0xFFFF);
     recipient->pc = recipient->ep;
     res = GoolObjectInterpret(recipient, GOOL_FLAG_EVENT_SERVICE, &transition); /* call it */
@@ -3762,11 +3780,11 @@ static int GoolDeliverEvent(gool_object *sender, gool_object *recipient, uint32_
   }
   if (!ISSUCCESSCODE(res)) { /* no ESR or invalid state return from ESR? */
     exec = recipient->global;
-    header = (gool_header*)exec->items[0];
+    header = reinterpret_cast<gool_header*>(exec->items[0]);
     subtype_map_idx = header->subtype_map_idx;
     state_idx = event >> 8;
     if (state_idx < subtype_map_idx) { /* index falls within event->state/interrupt map? */
-      maps = (gool_state_maps*)exec->items[3];
+      maps = reinterpret_cast<gool_state_maps*>(exec->items[3]);
       state = maps->event_map[state_idx];
     }
     else
@@ -3779,7 +3797,7 @@ static int GoolDeliverEvent(gool_object *sender, gool_object *recipient, uint32_
         GoolObjectPush(recipient, argv[i]);
       GoolObjectPushFrame(recipient, argc, 0xFFFF);
       offs = state & 0x7FFF; /* offset of interrupt (in instructions) */
-      code = (uint32_t*)exec->items[1];
+      code = reinterpret_cast<uint32_t*>(exec->items[1]);
       recipient->pc = &code[offs];
       flags = GOOL_FLAG_SUSPEND_ON_RET | GOOL_FLAG_SUSPEND_ON_RETLNK;
       res = GoolObjectInterpret(recipient, flags, 0); /* execute interrupt */
@@ -3791,7 +3809,7 @@ static int GoolDeliverEvent(gool_object *sender, gool_object *recipient, uint32_
     if (event == 0x1800 || event == GOOL_EVENT_SQUASH || event == GOOL_EVENT_BOULDER_SQUASH)
       status_c &= ~2;
     exec = recipient->global;
-    descs = (gool_state*)exec->items[4];
+    descs = reinterpret_cast<gool_state*>(exec->items[4]);
     desc = &descs[state];
     if (CoopIsPlayer(recipient) &&
         (recipient->invincibility_state >= 2 && recipient->invincibility_state <= 4))
@@ -4065,7 +4083,7 @@ int GoolSendIfColliding(gool_object *recipient, gool_event_query *query) {
   }
   switch (query->type) {
   case 4:
-    header = (gool_header*)recipient->global->items[0];
+    header = reinterpret_cast<gool_header*>(recipient->global->items[0]);
     if (header->category != 0x300 && header->category != 0x400)
       return SUCCESS;
     /* fall through */
@@ -4078,7 +4096,7 @@ int GoolSendIfColliding(gool_object *recipient, gool_event_query *query) {
     }
     break;
   case 3:
-    header = (gool_header*)recipient->global->items[0];
+    header = reinterpret_cast<gool_header*>(recipient->global->items[0]);
     if (!(header->category == 0x300 || header->category == 0x400))
       return SUCCESS;
     /* fall through */
@@ -4090,7 +4108,7 @@ int GoolSendIfColliding(gool_object *recipient, gool_event_query *query) {
     }
     break;
   case 5:
-    header = (gool_header*)recipient->global->items[0];
+    header = reinterpret_cast<gool_header*>(recipient->global->items[0]);
     if (!(header->category == 0x300 || header->category == 0x400))
       return SUCCESS;
     GoolObjectCalcBound(recipient, &recipient_bound);
@@ -4126,9 +4144,9 @@ int GoolSendToColliders(gool_object *sender, uint32_t event, int type, int argc,
   query.count = 0;
   for (i=0;i<8;i++)
     GoolObjectHandleTraverseTreePostorder(
-      (gool_object*)&handles[i],
-      (gool_ifnptr_t)GoolSendIfColliding,
-      (int)&query);
+      reinterpret_cast<gool_object*>(&handles[i]),
+      reinterpret_cast<gool_ifnptr_t>(GoolSendIfColliding),
+      reinterpret_cast<int>(&query));
   return SUCCESS;
 }
 
@@ -4152,8 +4170,8 @@ int GoolSendToColliders2(gool_object *sender, gool_object *recipients, uint32_t 
       child_sibling = child->sibling;
       res = GoolObjectTraverseTreePostorder(
         child,
-        (gool_ifnptr_t)GoolSendIfColliding,
-        (int)&query);
+        reinterpret_cast<gool_ifnptr_t>(GoolSendIfColliding),
+        reinterpret_cast<int>(&query));
       child = child_sibling;
       if (res == ERROR_INVALID_RETURN)
         GoolObjectKill(obj, 0);
@@ -4174,7 +4192,7 @@ int GoolObjectInterrupt(gool_object *obj, uint32_t addr, int argc, uint32_t *arg
   for (i=0;i<argc;i++)
     *(obj->sp++) = argv[i];
   GoolObjectPushFrame(obj, 0, 0xFFFF);
-  code = (uint32_t*)obj->global->items[1];
+  code = reinterpret_cast<uint32_t*>(obj->global->items[1]);
   obj->pc = &code[addr & 0x7FFF];
   flags = GOOL_FLAG_SUSPEND_ON_RET | GOOL_FLAG_SUSPEND_ON_RETLNK;
   res = GoolObjectInterpret(obj, flags, 0);

@@ -11,13 +11,13 @@ export const ENTITY_INIT_FLAGS = 12; // init_flags_a, _b, _c (int16 each)
 const ENTITY_TYPE = 18;
 const ENTITY_POINTS = 20;
 const POINT_BYTES = 6; // x, y, z (int16 each), in units of 4 zone units
-export const ENTITY_IDS_MAX = 303;  // ids index spawns[GOOL_SPAWN_COUNT] in src/gool.c
-const ENTITY_MAIN_IDS = [1, 2, 3, 4]; // ids that make the main object (crash): GoolObjectSpawn in src/gool.c
+export const ENTITY_IDS_MAX = 303;  // ids index spawns[GOOL_SPAWN_COUNT] in src/gool.cpp
+const ENTITY_MAIN_IDS = [1, 2, 3, 4]; // ids that make the main object (crash): GoolObjectSpawn in src/gool.cpp
 
 export const CRASH: [number, number] = [0, 0];
 export const WARP_PAD: [number, number] = [32, 1]; // WarpC: the warp pad that ends a level, as on n. sanity beach
 export const BOX_TYPE = 34;      // BoxsC: boxes, by subtype
-export const BOX_HEIGHT = 400;   // a box on top of another is this much higher (GoolObjectSpawn in src/gool.c)
+export const BOX_HEIGHT = 400;   // a box on top of another is this much higher (GoolObjectSpawn in src/gool.cpp)
 // each enemy's entity type (its exec map slot) and subtype: the plant PlanC, the
 // rolling stone JunOC, the crab CrabC, the turtle TurtC, the native SheNC, and
 // the badger PillC (an invisible spawner that sends badgers along its path), the
@@ -215,7 +215,7 @@ export function withPathFrom(item: Buffer, at: Vec3, xWay = 1): Buffer {
 
 // a box's first init flag is what it holds beyond the usual (a token, say); 0 for nothing
 // an entity's spawn flags (after its zone pointer): bit 0 has the game leave
-// its rotation alone rather than take it from its init flags (src/gool.c),
+// its rotation alone rather than take it from its init flags (src/gool.cpp),
 // for an entity whose init flags are settings (its timing), not its rotation
 const ENTITY_SPAWN_FLAGS = 4;
 const SPAWN_NO_ROTATION = 1;

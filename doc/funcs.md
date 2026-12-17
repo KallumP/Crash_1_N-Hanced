@@ -36,7 +36,7 @@ These are here for now but will likely moved into code as function comments in t
 - `GfxTransformWorldsDark2` - `GfxTransformWorlds` variant with alternate darkness shader
 - `sub_8001A460` - used at world map: freezes animated textures (patching over wgeo polygon texture animation info) based on bitfields
 
-## gool.c
+## gool.cpp
 - `GoolInitAllocTable` - allocate memory for player object and all other objects, establish linked list of free objects, and initialize object handles
 - `GoolKillAllocTable` - free memory for player object and all other objects
 - `GoolInitLid` - copy current lid from nsd into the read-only current lid gool global

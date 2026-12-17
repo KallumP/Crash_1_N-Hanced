@@ -1137,7 +1137,7 @@ describe.skipIf(!hasBase)("making a level from a map", () => {
     });
 
     // spawn flags bit 0: the game doesn't take its init flags as its rotation
-    // (src/gool.c), as its timing in them would turn it (a fire pit tipped into the floor)
+    // (src/gool.cpp), as its timing in them would turn it (a fire pit tipped into the floor)
     test.each(["fire_pit", "rising_spiked_log", "falling_spiked_log"] as const)("a %s isn't turned by the timing in its init flags", (type) => {
       const placed = zoneEntities(build([obstacle(type)]).zone).find((item) => isOfType(item, OBSTACLE_ENTITIES[type]))!;
       expect(placed.readUInt16LE(4) & 1).toBe(1);
@@ -1819,7 +1819,7 @@ describe.skipIf(!hasBase)("making a level from a map", () => {
     });
 
     // it broke as soon as crash was over its middle (its status_a's 0x1000, set by GoolCollide in
-    // src/gool.c): its break (0x8e, CSNZ state 1) branches to added code (after its 0x163 words)
+    // src/gool.cpp): its break (0x8e, CSNZ state 1) branches to added code (after its 0x163 words)
     // that starts a timer the first time (obj[0xfc], its frame count, into obj[0x16c]) and breaks
     // once 0x100 times the frames since reach its flag A (obj[0xbc]); its wobble's timing is as it was
     test("a timed plank's code breaks its flag A's frames after crash is first over its middle", () => {

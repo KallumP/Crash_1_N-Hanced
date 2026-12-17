@@ -12,7 +12,7 @@ SRC =	src/ns.c \
 	src/level.c \
 	src/misc.c \
 	src/gfx.c \
-	src/gool.c \
+	src/gool.cpp \
 	src/pbak.c \
 	src/title.c \
 	src/main.cpp \
@@ -61,24 +61,24 @@ SRC =	src/ns.c \
 	src/pc/widescreen_game.cpp \
 	src/pc/levelend.c \
 	src/pc/audiosong.c \
-	src/pc/boxhud.c \
+	src/pc/boxhud.cpp \
 	src/pc/enhancedtitle.c \
 	src/pc/custommenu.c \
 	src/pc/boxtotals.c \
 	src/pc/card.c \
 	src/pc/cardicon.c \
 	src/pc/card_game.c \
-	src/pc/savepoint.c \
+	src/pc/savepoint.cpp \
 	src/pc/slash.c \
 	src/pc/screen_fit.cpp \
 	src/pc/fullscreen.c \
 	src/pc/replay_speed.cpp \
 	src/pc/easymode.cpp \
 	src/pc/easymode_game.cpp \
-	src/pc/boxhud_game.c \
+	src/pc/boxhud_game.cpp \
 	src/pc/enhancedtitle_game.c \
 	src/pc/custommenu_game.c \
-	src/pc/savepoint_game.c \
+	src/pc/savepoint_game.cpp \
 	src/pc/cardicon_game.c \
 	src/pc/gfx/tex.c \
 	src/pc/gfx/texcopy.c \
@@ -134,13 +134,13 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/standin_walk.c \
 	src/pc/levelend.c \
 	src/pc/audiosong.c \
-	src/pc/boxhud.c \
+	src/pc/boxhud.cpp \
 	src/pc/enhancedtitle.c \
 	src/pc/custommenu.c \
 	src/pc/boxtotals.c \
 	src/pc/card.c \
 	src/pc/cardicon.c \
-	src/pc/savepoint.c \
+	src/pc/savepoint.cpp \
 	src/pc/slash.c \
 	src/pc/screen_fit.cpp \
 	src/pc/widescreen.cpp \

@@ -96,7 +96,7 @@ extern void SwTransformCvtx(cvtx_frame *frame, void *ot,
   uint32_t far, void **prims_tail, rect28 *regions, int shamt,
   sw_transform_struct *params);
 extern void SwTransformSprite(void *ot, texinfo2 *info, eid_t tpag,
-  int size, uint32_t far, void **prims_tail, rect28 *regions,
+  int size, uint32_t far, void **prims_tail, const rect28 *regions,
   sw_transform_struct *params);
 extern void SwTransformHalo(void *ot, int size, rgb8 color, uint32_t far,
   void **prims_tail, sw_transform_struct *params);

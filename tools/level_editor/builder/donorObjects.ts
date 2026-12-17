@@ -599,7 +599,7 @@ const RUINS_WALLS_CODE_PATCHES: CodePatch[] = [
 // slot there (23), which moves (see MOVED_ENEMY_CODE)
 const PLANK_OWN_CHILD: [number, number] = [0x106, 0x8a1171c1];
 // and its timed plank (s1, state 3) breaking as soon as crash is over its middle
-// (its status_a's 0x1000, which GoolCollide in src/gool.c sets while he's
+// (its status_a's 0x1000, which GoolCollide in src/gool.cpp sets while he's
 // inside its bound less its hotspot, and he's its collider): its break (CSNZ
 // state 1) branches to PLANK_CODE_ADDITION instead, which waits its delay first
 const PLANK_CODE_LENGTH = 0x163;
