@@ -2,6 +2,10 @@
 
 ## 2026-12-17
 
+### Added
+
+- third person mode, with a Third person switch in the launcher's settings
+
 ### Fixed
 
 - in two player the bonus round starts once the players have its three tokens between them
