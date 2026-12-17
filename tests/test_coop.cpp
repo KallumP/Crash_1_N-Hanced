@@ -1421,3 +1421,45 @@ UTEST(coop, a_token_event_for_what_is_no_player_stays_with_it) {
   BothPlaying(slots);
   ASSERT_TRUE(&box == CoopTokenKeeper(GOOL_PICKUP_CODE, &box, GOOL_EVENT_TOKEN));
 }
+
+UTEST(coop, the_great_gates_slider_is_a_slider) {
+  ASSERT_TRUE(CoopIsSlider(GOOL_SLIDER_CODE, GOOL_SLIDER_SUBTYPE));
+}
+
+UTEST(coop, the_great_gates_other_objects_are_no_slider) {
+  ASSERT_FALSE(CoopIsSlider(GOOL_SLIDER_CODE, GOOL_SLIDER_SUBTYPE + 1));
+}
+
+UTEST(coop, another_codes_object_of_the_sliders_subtype_is_no_slider) {
+  ASSERT_FALSE(CoopIsSlider(GOOL_PICKUP_CODE, GOOL_SLIDER_SUBTYPE));
+}
+
+/* a slider the level spawned, on player two, and its partner, on player one */
+static void SliderAndPartnerOnTheOtherPlayers(gool_object *slots, gool_object *slider,
+  gool_object *partner) {
+  PlacePlayersABoxApart(slots);
+  memset(slider, 0, sizeof(gool_object));
+  slider->handle.type = 1;
+  slider->parent = reinterpret_cast<gool_object*>(&handles[3]);
+  slider->trans = slots[COOP_PLAYER_TWO].trans;
+  memset(partner, 0, sizeof(gool_object));
+  partner->handle.type = 1;
+  partner->parent = slider;
+  partner->trans = slots[COOP_PLAYER_ONE].trans;
+}
+
+UTEST(coop, a_slider_the_level_spawned_carries_player_one_with_player_two_nearer) {
+  gool_object slots[GOOL_PLAYER_COUNT], slider, partner;
+
+  SliderAndPartnerOnTheOtherPlayers(slots, &slider, &partner);
+  CoopAimSliderAtOwnPlayer(&slider);
+  ASSERT_TRUE(&slots[COOP_PLAYER_ONE] == slider.player);
+}
+
+UTEST(coop, a_sliders_partner_carries_player_two_with_player_one_nearer) {
+  gool_object slots[GOOL_PLAYER_COUNT], slider, partner;
+
+  SliderAndPartnerOnTheOtherPlayers(slots, &slider, &partner);
+  CoopAimSliderAtOwnPlayer(&partner);
+  ASSERT_TRUE(&slots[COOP_PLAYER_TWO] == partner.player);
+}
