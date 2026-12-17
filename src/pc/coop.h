@@ -84,9 +84,6 @@ typedef struct {
   vec platform_trans;
 } coop_riders;
 
-/* at, turned by angle about a spot, as the game turns a crash about a platform */
-typedef vec (*coop_turned_about)(vec about, int32_t angle, vec at);
-
 /* how near a player an object keeps its collision bound: five boxes to a side, seven up or down */
 #define COOP_NEAR_RANGE_XZ   0x7D000
 #define COOP_NEAR_RANGE_Y    0xAF000
@@ -121,8 +118,7 @@ extern int CoopSliderIdles(gool_object *slider);
 extern void CoopNoteStoodOn(gool_object *obj, gool_object *top);
 extern gool_object *CoopOtherRider(gool_object *platform, gool_object *carried);
 extern void CoopNoteRiders(gool_object *platform, coop_riders *before);
-extern void CoopCarryRiders(gool_object *platform, const coop_riders *before,
-  coop_turned_about turned_about);
+extern void CoopCarryRiders(gool_object *platform, const coop_riders *before);
 extern int CoopMaySaveLevelState(gool_object *obj);
 extern gool_object *CoopTokenKeeper(const char *sender_code, gool_object *collector,
   uint32_t event);

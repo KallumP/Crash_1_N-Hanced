@@ -351,9 +351,23 @@ typedef struct {
   vec about;   /* where the platform is now */
   vec slide;   /* how far its script moved it */
   int32_t angle;
-  coop_turned_about turned_about;
 } platform_turn;
 
+/* as a turning platform's script turns its crash (its MTRT instruction, GoolTransform):
+   about the y axis, working at a sixteenth of his distance from its middle */
+static vec TurnedAbout(vec centre, int32_t angle, vec place) {
+  int64_t across_x, across_z, turned_x, turned_z;
+  vec turned;
+
+  across_x = (place.x - centre.x) >> 4;
+  across_z = (place.z - centre.z) >> 4;
+  turned_x = (cos(angle)*across_x + sin(angle)*across_z) >> 12;
+  turned_z = (cos(angle)*across_z - sin(angle)*across_x) >> 12;
+  turned.x = centre.x + (int32_t)(turned_x << 4);
+  turned.y = place.y;
+  turned.z = centre.z + (int32_t)(turned_z << 4);
+  return turned;
+}
 static int32_t TurnSince(const coop_riders *before, gool_object *player) {
   return player->target_rot.x - AsHeWas(before, player)->facing;
 }
@@ -396,15 +410,12 @@ static uint32_t StatusTheScriptGave(const coop_riders *before) {
 
 static void SlideAndTurnWithPlatform(gool_object *rider, const coop_rider *was,
   const platform_turn *turn) {
-  vec slid, turned;
+  vec slid;
 
   slid.x = was->trans.x + turn->slide.x;
   slid.y = was->trans.y + turn->slide.y;
   slid.z = was->trans.z + turn->slide.z;
-  turned = (*turn->turned_about)(turn->about, turn->angle, slid);
-  rider->trans.x = turned.x;
-  rider->trans.y = slid.y;
-  rider->trans.z = turned.z;
+  rider->trans = TurnedAbout(turn->about, turn->angle, slid);
   rider->target_rot.x = was->facing + turn->angle;
 }
 
@@ -432,8 +443,7 @@ static void CarryRidersRound(gool_object *platform, const coop_riders *before,
   }
 }
 
-void CoopCarryRiders(gool_object *platform, const coop_riders *before,
-  coop_turned_about turned_about) {
+void CoopCarryRiders(gool_object *platform, const coop_riders *before) {
   gool_object *turned;
   platform_turn turn;
 
@@ -448,7 +458,6 @@ void CoopCarryRiders(gool_object *platform, const coop_riders *before,
   turn.slide.y = platform->trans.y - before->platform_trans.y;
   turn.slide.z = platform->trans.z - before->platform_trans.z;
   turn.angle = TurnSince(before, turned);
-  turn.turned_about = turned_about;
   CarryRidersRound(platform, before, turned, &turn);
 }
 static int32_t EasedLag(int32_t lag) {
