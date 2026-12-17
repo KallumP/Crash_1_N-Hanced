@@ -19,19 +19,19 @@ It follows the original game. Functions listed in `psx/` files were PS1-specific
       - GpuSetupPrims - psx/gpu.c
       - SlstInit - slst.c
       - BinfInit - solid.c
-      - GoolInitAllocTable - gool.c
+      - GoolInitAllocTable - gool.cpp
       - AudioInit - audio.c
       - MidiInit - midi.c
       - TitleInit - title.c
       - PbakInit - pbak.c
     - CoreObjectsCreate - main.cpp
-      - GoolObjectCreate - gool.c
+      - GoolObjectCreate - gool.cpp
     - main loop
       - detect press start/handle pause screen
       - handle demo playback if there is a pbak entry
         - PbakPlay - pbak.c
       - handle changes in current level; if there is a change then
-        - GoolSendToColliders - gool.c // kill all objects
+        - GoolSendToColliders - gool.cpp // kill all objects
         - NSKill - ns.c // unload current level
         - NSInit - ns.c // load next level
         - CoreObjectsCreate - main.cpp // recreate core objects
@@ -60,18 +60,18 @@ It follows the original game. Functions listed in `psx/` files were PS1-specific
         - GfxLoadWorlds - gfx.c
       - GfxTransformWorlds* - gfx.c
         - RGteTransformWorlds* - psx/r3000a.s
-      - GoolUpdateObjects - gool.c
-        - GoolObjectUpdate - gool.c
+      - GoolUpdateObjects - gool.cpp
+        - GoolObjectUpdate - gool.cpp
           - PadUpdate - pad.c
-          - GoolObjectBound - gool.c
-            - GoolObjectLocalBound - gool.c
-            - GoolTransform - gool.c
-            - GoolCollide - gool.c
-          - GoolObjectInterpret - gool.c
-          - GoolObjectColors - gool.c
-          - GoolObjectPhysics - gool.c
-            - GoolObjectControlDir - gool.c
-            - GoolObjectOrientOnPath - gool.c
+          - GoolObjectBound - gool.cpp
+            - GoolObjectLocalBound - gool.cpp
+            - GoolTransform - gool.cpp
+            - GoolCollide - gool.cpp
+          - GoolObjectInterpret - gool.cpp
+          - GoolObjectColors - gool.cpp
+          - GoolObjectPhysics - gool.cpp
+            - GoolObjectControlDir - gool.cpp
+            - GoolObjectOrientOnPath - gool.cpp
             - TransSmoothStopAtSolid - solid.c
               - TransPullStopAtSolid - solid.c
                 - TransStopAtSolid - solid.c
@@ -79,7 +79,7 @@ It follows the original game. Functions listed in `psx/` files were PS1-specific
                     - ZoneQueryOctrees - level.c
                     - FindFloorY - solid.c
                     - StopAtHighestObjectBelow - solid.c
-                      - GoolCollide - gool.c
+                      - GoolCollide - gool.cpp
                   - PlotWalls - solid.c
                     - PlotQueryWalls - solid.c
                       - PlotWall - solid.c
@@ -90,11 +90,11 @@ It follows the original game. Functions listed in `psx/` files were PS1-specific
                     - PlotObjWalls - solid.c
                       - PlotWall - solid.c
                       - PlotWallB - solid.c
-                      - GoolCollide - gool.c
+                      - GoolCollide - gool.cpp
                   - StopAtCeil - solid.c
                     - FindCeilY - solid.c
                   - StopAtZone - solid.c
-          - GoolObjectTransform - gool.c
+          - GoolObjectTransform - gool.cpp
             - GfxTransformSvtx - gfx.c
               - GfxCalcObjectMatrices - gfx.c
               - GpuGetPrimsTail - psx/gpu.c
@@ -106,7 +106,7 @@ It follows the original game. Functions listed in `psx/` files were PS1-specific
               - RGteTransformCvtx - psx/r3000a.s
             - RGteCalcSpriteRotMatrix - psx/r3000a.s
             - RGteTransformSprite - psx/r3000a.s
-            - GoolTextObjectTransform - gool.c
+            - GoolTextObjectTransform - gool.cpp
             - GfxTransformFragment - gfx.c
       - TitleUpdate - title.c
       - GpuUpdate - psx/gpu.c
