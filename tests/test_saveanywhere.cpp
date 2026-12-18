@@ -83,27 +83,32 @@ UTEST(saveanywhere, an_ordinary_level_end_screen_counts_the_boxes) {
 
 UTEST(saveanywhere, finishing_a_level_straight_to_the_map_opens_the_level_end_screen) {
   MakeObject(SAVE_ANYWHERE_CRASH_EID, 0, 0);
-  ASSERT_TRUE(ShouldOpenLevelEndScreen(1, &obj, LID_TITLE, GAME_STATE_CONTINUE));
+  ASSERT_TRUE(ShouldOpenLevelEndScreen(1, 0, &obj, LID_TITLE, GAME_STATE_CONTINUE));
 }
 
 UTEST(saveanywhere, without_save_anywhere_finishing_a_level_goes_straight_to_the_map) {
   MakeObject(SAVE_ANYWHERE_CRASH_EID, 0, 0);
-  ASSERT_FALSE(ShouldOpenLevelEndScreen(0, &obj, LID_TITLE, GAME_STATE_CONTINUE));
+  ASSERT_FALSE(ShouldOpenLevelEndScreen(0, 0, &obj, LID_TITLE, GAME_STATE_CONTINUE));
 }
 
 UTEST(saveanywhere, another_object_changing_level_to_the_map_is_left_alone) {
   MakeObject(OTHER_EXEC_EID, 0, 0);
-  ASSERT_FALSE(ShouldOpenLevelEndScreen(1, &obj, LID_TITLE, GAME_STATE_CONTINUE));
+  ASSERT_FALSE(ShouldOpenLevelEndScreen(1, 0, &obj, LID_TITLE, GAME_STATE_CONTINUE));
 }
 
 UTEST(saveanywhere, crash_going_to_the_map_without_finishing_the_level_is_left_alone) {
   MakeObject(SAVE_ANYWHERE_CRASH_EID, 0, 0);
-  ASSERT_FALSE(ShouldOpenLevelEndScreen(1, &obj, LID_TITLE, GAME_STATE_GAMEOVER));
+  ASSERT_FALSE(ShouldOpenLevelEndScreen(1, 0, &obj, LID_TITLE, GAME_STATE_GAMEOVER));
 }
 
 UTEST(saveanywhere, crash_going_to_a_level_other_than_the_map_is_left_alone) {
   MakeObject(SAVE_ANYWHERE_CRASH_EID, 0, 0);
-  ASSERT_FALSE(ShouldOpenLevelEndScreen(1, &obj, LID_GAMEWIN, GAME_STATE_CONTINUE));
+  ASSERT_FALSE(ShouldOpenLevelEndScreen(1, 0, &obj, LID_GAMEWIN, GAME_STATE_CONTINUE));
+}
+
+UTEST(saveanywhere, after_a_redirect_another_crash_going_to_the_map_keeps_it) {
+  MakeObject(SAVE_ANYWHERE_CRASH_EID, 0, 0);
+  ASSERT_TRUE(ShouldOpenLevelEndScreen(1, 1, &obj, LID_TITLE, GAME_STATE_NEW_GEM));
 }
 
 UTEST(saveanywhere, opening_the_save_screen_saves_the_level_progress) {

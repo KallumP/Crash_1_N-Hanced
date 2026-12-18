@@ -30,7 +30,7 @@ static int IsFinishingStraightToTheMap(uint32_t next_lid, uint32_t current_game_
   return next_lid == LID_TITLE && current_game_state == GAME_STATE_CONTINUE;
 }
 
-int ShouldOpenLevelEndScreen(int save_anywhere, gool_object *obj,
+int ShouldOpenLevelEndScreen(int save_anywhere, int already_redirected, gool_object *obj,
   uint32_t next_lid, uint32_t current_game_state) {
   return save_anywhere && IsCrash(obj)
     && IsFinishingStraightToTheMap(next_lid, current_game_state);

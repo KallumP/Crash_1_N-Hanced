@@ -23,7 +23,7 @@
 extern uint32_t SaveAnywhereNextState(int save_anywhere, int *start_at_save,
   gool_object *obj, uint32_t state);
 
-extern int ShouldOpenLevelEndScreen(int save_anywhere, gool_object *obj,
+extern int ShouldOpenLevelEndScreen(int save_anywhere, int already_redirected, gool_object *obj,
   uint32_t next_lid, uint32_t current_game_state);
 
 extern int ShouldSaveLevelProgress(int save_anywhere, gool_object *obj, uint32_t state);

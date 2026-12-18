@@ -35,7 +35,7 @@ static void GoToLevelEndScreen(void) {
 }
 
 int SentCrashToLevelEndScreen(gool_object *obj, uint32_t next_level) {
-  if (!ShouldOpenLevelEndScreen(SaveAnywhereOn(), obj, next_level, game_state)) { return 0; }
+  if (!ShouldOpenLevelEndScreen(SaveAnywhereOn(), level_end_starts_at_save, obj, next_level, game_state)) { return 0; }
   GoToLevelEndScreen();
   return 1;
 }
