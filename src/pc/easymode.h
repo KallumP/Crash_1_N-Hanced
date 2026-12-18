@@ -17,7 +17,6 @@ extern "C" {
  *   count again
  * - at the end pad, WillC gives the gem only if death_count is 0
  */
-#define EASY_MODE_GEM_EXEC_EID       0x7492aacd /* WillC */
 #define EASY_MODE_BROKEN_BIT         0x2        /* a spawn's flag: a box broken */
 #define EASY_MODE_FILL_BIT           0x4        /* a spawn's flag: a switch hit, or a box it filled in */
 #define EASY_MODE_HIT_BIT            0x8        /* a spawn's flag: a checkpoint hit */

@@ -1,8 +1,9 @@
 #include <string.h>
 #include "easymode.h"
+#include "gool.h"
 
 uint32_t EasyModeDeathsRead(int easy, uint32_t reader_eid, uint32_t deaths) {
-  if (easy && reader_eid == EASY_MODE_GEM_EXEC_EID) { return 0; }
+  if (easy && reader_eid == GOOL_CRASH_EXEC_EID) { return 0; }
   return deaths;
 }
 

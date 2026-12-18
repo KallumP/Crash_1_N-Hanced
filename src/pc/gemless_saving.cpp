@@ -2,27 +2,27 @@
 #include "globals.h"
 
 static int IsLevelEndScreen(gool_object *obj) {
-  return obj->global->eid == LEVEL_END_EXEC_EID
-    && obj->subtype == LEVEL_END_SCREEN_SUBTYPE;
+  return obj->global->eid == LEVELEND_EXEC_EID
+    && obj->subtype == LEVELEND_SCREEN_SUBTYPE;
 }
 
 static int IsBoxTallyGoingToTheMap(gool_object *obj, uint32_t state) {
-  return obj->state == LEVEL_END_BOX_TALLY_STATE && state == LEVEL_END_TO_MAP_STATE;
+  return obj->state == LEVELEND_BOX_TALLY_STATE && state == LEVELEND_TO_MAP_STATE;
 }
 
 uint32_t GemlessSavingLevelEndState(int gemless_saving, int *start_at_save_screen,
   gool_object *obj, uint32_t state) {
   if (!gemless_saving || !IsLevelEndScreen(obj)) { return state; }
-  if (*start_at_save_screen && state == LEVEL_END_START_STATE) {
+  if (*start_at_save_screen && state == LEVELEND_START_STATE) {
     *start_at_save_screen = 0;
-    return LEVEL_END_SAVE_SCREEN_STATE;
+    return LEVELEND_SAVE_SCREEN_STATE;
   }
-  if (IsBoxTallyGoingToTheMap(obj, state)) { return LEVEL_END_CONTINUE_STATE; }
+  if (IsBoxTallyGoingToTheMap(obj, state)) { return LEVELEND_CONTINUE_STATE; }
   return state;
 }
 
 static int IsCrash(gool_object *obj) {
-  return obj->global->eid == SAVE_ANYWHERE_CRASH_EID;
+  return obj->global->eid == GOOL_CRASH_EXEC_EID;
 }
 
 /* the map is part of the title level */
@@ -43,7 +43,7 @@ int ShouldOpenLevelEndScreen(int gemless_saving, int already_redirected,
 }
 
 int ShouldKeepMapProgress(int gemless_saving, gool_object *obj, uint32_t state) {
-  return gemless_saving && IsLevelEndScreen(obj) && state == LEVEL_END_SAVE_SCREEN_STATE;
+  return gemless_saving && IsLevelEndScreen(obj) && state == LEVELEND_SAVE_SCREEN_STATE;
 }
 
 /* the save screen only works with the memory card; a save from a custom level would record its

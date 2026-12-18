@@ -1,6 +1,7 @@
 #include <string.h>
 #include "utest.h"
 #include "pc/easymode.h"
+#include "gool.h"
 
 #define OTHER_EXEC_EID 0x4c5366cd /* CardC */
 #define LEVEL          9          /* N. Sanity Beach */
@@ -36,11 +37,11 @@ static uint32_t KeptSeven(int easy, easy_mode_boxes *boxes, uint32_t before, uin
 }
 
 UTEST(easymode, the_gem_check_sees_no_deaths_in_easy_mode) {
-  ASSERT_EQ(0u, EasyModeDeathsRead(1, EASY_MODE_GEM_EXEC_EID, 3 << 8));
+  ASSERT_EQ(0u, EasyModeDeathsRead(1, GOOL_CRASH_EXEC_EID, 3 << 8));
 }
 
 UTEST(easymode, the_gem_check_sees_the_deaths_without_easy_mode) {
-  ASSERT_EQ(3u << 8, EasyModeDeathsRead(0, EASY_MODE_GEM_EXEC_EID, 3 << 8));
+  ASSERT_EQ(3u << 8, EasyModeDeathsRead(0, GOOL_CRASH_EXEC_EID, 3 << 8));
 }
 
 UTEST(easymode, another_object_sees_the_deaths_in_easy_mode) {

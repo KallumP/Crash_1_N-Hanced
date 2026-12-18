@@ -19,6 +19,9 @@ extern "C" {
 /* handle.type of an object; a list of objects is 2 and a free slot 0 */
 #define GOOL_OBJECT_HANDLE_TYPE 1
 
+/* crash's exec (WillC) */
+#define GOOL_CRASH_EXEC_EID 0x7492aacd
+
 /* the code of the fruit, lives and tokens */
 #define GOOL_PICKUP_CODE "FruiC"
 
