@@ -43,10 +43,16 @@ UTEST(gemless_saving, a_level_end_child_objects_state_change_is_left_alone) {
     (int)GemlessSavingLevelEndState(1, &no_skip, &obj, LEVEL_END_TO_MAP_STATE));
 }
 
-UTEST(gemless_saving, leaving_the_save_screen_goes_to_the_map) {
+UTEST(gemless_saving, the_continue_prompt_opens_the_save_screen) {
   MakeObject(LEVEL_END_EXEC_EID, LEVEL_END_SCREEN_SUBTYPE, LEVEL_END_CONTINUE_STATE);
-  ASSERT_EQ(LEVEL_END_TO_MAP_STATE,
-    (int)GemlessSavingLevelEndState(1, &no_skip, &obj, LEVEL_END_TO_MAP_STATE));
+  ASSERT_EQ(LEVEL_END_SAVE_SCREEN_STATE,
+    (int)GemlessSavingLevelEndState(1, &no_skip, &obj, LEVEL_END_SAVE_SCREEN_STATE));
+}
+
+UTEST(gemless_saving, the_box_tally_going_anywhere_but_the_map_is_left_alone) {
+  MakeObject(LEVEL_END_EXEC_EID, LEVEL_END_SCREEN_SUBTYPE, LEVEL_END_BOX_TALLY_STATE);
+  ASSERT_EQ(LEVEL_END_BOX_TALLY_STATE,
+    (int)GemlessSavingLevelEndState(1, &no_skip, &obj, LEVEL_END_BOX_TALLY_STATE));
 }
 
 #define LEFTOVER_STATE 32 /* a new object's state is whatever its slot last held */
