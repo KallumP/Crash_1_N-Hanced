@@ -9,7 +9,7 @@ static int level_end_starts_at_save;
 
 /* the save screen only works with the memory card */
 static int SaveAnywhereOn(void) {
-  return game_settings.memory_card && game_settings.save_anywhere;
+  return game_settings.memory_card && game_settings.gemless_saving;
 }
 
 /* a save keeps level_count, which only a bonus round's save screen sets */

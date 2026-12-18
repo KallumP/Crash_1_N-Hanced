@@ -27,7 +27,7 @@ static const struct {
   { "fullscreen",          &pc_settings::fullscreen },
   { "widescreen",          &pc_settings::widescreen },
   { "memory_card",         &pc_settings::memory_card },
-  { "save_anywhere",       &pc_settings::save_anywhere },
+  { "gemless_saving",      &pc_settings::gemless_saving },
   { "mute",                &pc_settings::mute },
   { "two_players",         &pc_settings::two_players },
   { "friendly_fire",       &pc_settings::friendly_fire },
@@ -162,7 +162,7 @@ UTEST(launcher_settings, saved_settings_read_back_the_same) {
   s.fullscreen = 1;
   s.widescreen = 0;
   s.memory_card = 1;
-  s.save_anywhere = 1;
+  s.gemless_saving = 1;
   s.mute = 1;
   s.spin_ledge_jump = 0;
   s.shadow_outline = 1;
@@ -185,7 +185,7 @@ UTEST(launcher_settings, saved_settings_read_back_the_same) {
   ASSERT_EQ(1, read.fullscreen);
   ASSERT_EQ(0, read.widescreen);
   ASSERT_EQ(1, read.memory_card);
-  ASSERT_EQ(1, read.save_anywhere);
+  ASSERT_EQ(1, read.gemless_saving);
   ASSERT_EQ(1, read.mute);
   ASSERT_EQ(0, read.spin_ledge_jump);
   ASSERT_EQ(1, read.shadow_outline);

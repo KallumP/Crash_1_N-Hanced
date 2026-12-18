@@ -244,7 +244,7 @@ static const char *GetSaveAnywhereTooltip(void) {
 
 static void DrawSaveAnywhereToggle(void) {
   igBeginDisabled(!settings.memory_card);
-  DrawOnOff("Save anywhere", &settings.save_anywhere, GetSaveAnywhereTooltip());
+  DrawOnOff("Save anywhere", &settings.gemless_saving, GetSaveAnywhereTooltip());
   igEndDisabled();
 }
 

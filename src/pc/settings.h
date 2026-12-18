@@ -45,7 +45,7 @@ typedef struct {
   int fullscreen;                 /* fill the screen instead of a window */
   int widescreen;                 /* levels fill the window's width, not a 4:3 picture */
   int memory_card;                /* the game's save and load screens save to files in memory_card/ */
-  int save_anywhere;              /* with memory_card on, finishing any level offers the save screen */
+  int gemless_saving;             /* with memory_card on, finishing any level offers the save screen */
   int mute;                       /* the game plays no sound */
   int two_players;                /* a second crash plays beside the first, on pad 2 */
   int friendly_fire;              /* in co-op, an enemy one player spins can hurt the other */

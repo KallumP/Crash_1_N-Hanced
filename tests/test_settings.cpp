@@ -27,7 +27,7 @@ static const struct {
   { "fullscreen",           &pc_settings::fullscreen },
   { "widescreen",           &pc_settings::widescreen },
   { "memory_card",          &pc_settings::memory_card },
-  { "save_anywhere",        &pc_settings::save_anywhere },
+  { "gemless_saving",       &pc_settings::gemless_saving },
   { "mute",                 &pc_settings::mute },
   { "two_players",          &pc_settings::two_players },
   { "friendly_fire",        &pc_settings::friendly_fire },
@@ -446,12 +446,12 @@ UTEST(settings, the_memory_card_is_off_unless_its_turned_on) {
   ASSERT_EQ(0, s.memory_card);
 }
 
-UTEST(settings, save_anywhere_is_off_unless_its_turned_on) {
+UTEST(settings, gemless_saving_is_off_unless_its_turned_on) {
   pc_settings s;
 
-  s.save_anywhere = 1;
+  s.gemless_saving = 1;
   SettingsReset(&s);
-  ASSERT_EQ(0, s.save_anywhere);
+  ASSERT_EQ(0, s.gemless_saving);
 }
 
 UTEST(settings, mute_is_off_unless_its_turned_on) {

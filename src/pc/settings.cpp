@@ -57,7 +57,7 @@ void SettingsReset(pc_settings *s) {
   s->fullscreen = 0;
   s->widescreen = 1;
   s->memory_card = 0;
-  s->save_anywhere = 0;
+  s->gemless_saving = 0;
   s->mute = 0;
   s->two_players = 0;
   s->friendly_fire = 1;
@@ -214,7 +214,7 @@ static int SettingsApply(const char *name, const char *value, pc_settings *s) {
   if (SDL_strcasecmp(name, "memory_card") == 0)
     return AppliedOrInvalid(SettingsParseOnOff(value, &s->memory_card));
   if (SDL_strcasecmp(name, "save_anywhere") == 0)
-    return AppliedOrInvalid(SettingsParseOnOff(value, &s->save_anywhere));
+    return AppliedOrInvalid(SettingsParseOnOff(value, &s->gemless_saving));
   if (SDL_strcasecmp(name, "mute") == 0)
     return AppliedOrInvalid(SettingsParseOnOff(value, &s->mute));
   if (SDL_strcasecmp(name, "two_players") == 0)
