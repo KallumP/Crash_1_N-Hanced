@@ -4,11 +4,15 @@
 
 ### Added
 
-- a Gemless saving switch under Memory card in the launcher's settings: the save screen comes after every level you finish, even after a death, bosses included
+- a Gemless saving switch in the launcher's settings: with Memory card on, the save screen comes after every level you finish, even after a death
 
 ### Changed
 
 - the launcher's settings are regrouped
+
+### Fixed
+
+- a greyed-out setting's tooltip is no longer faded and hard to read
 
 ## 2026-12-17
 
