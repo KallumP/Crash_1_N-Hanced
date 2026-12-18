@@ -204,13 +204,14 @@ static void BootLevelPreview(char *preview, size_t size) {
   CustomLevelLabel(&levels, at, preview, size);
 }
 
-#define BOOT_LEVEL_TOOLTIP "The level that CUSTOM LEVEL on the game's title screen starts. Choosing one that isn't built builds it first."
+static const char boot_level_tooltip[] =
+  "The level that CUSTOM LEVEL on the game's title screen starts. Choosing one that isn't built builds it first.";
 
 static void DrawBootLevel(const char *repo) {
   char preview[64];
   int i;
 
-  BeginLabelled("Level on title screen", BOOT_LEVEL_TOOLTIP);
+  BeginLabelled("Level on title screen", boot_level_tooltip);
   BootLevelPreview(preview, sizeof(preview));
   igSetNextItemWidth(BOOT_LEVEL_WIDTH);
   if (igBeginCombo("##boot_level", preview, 0)) {
@@ -221,7 +222,7 @@ static void DrawBootLevel(const char *repo) {
     }
     igEndCombo();
   }
-  DrawTooltip(BOOT_LEVEL_TOOLTIP);
+  DrawTooltip(boot_level_tooltip);
   DrawLevelBuildStatus();
 }
 
