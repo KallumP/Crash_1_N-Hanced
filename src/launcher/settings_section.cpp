@@ -243,6 +243,10 @@ static void DrawGeneralFields(void) {
   DrawOnOff("Mute", &settings.mute, "Start the game with no sound.");
   DrawOnOff("Memory card", &settings.memory_card,
     "Lets the game's own save and load screens save your progress, to files in the memory_card folder.");
+  igBeginDisabled(!settings.memory_card);
+  DrawOnOff("Save anywhere", &settings.save_anywhere,
+    "Finishing any level offers the save screen, not just a gem or a bonus round.");
+  igEndDisabled();
   DrawSliderRow("Frame rate", &settings.frame_rate, SETTINGS_FRAME_RATE_MIN,
     SETTINGS_FRAME_RATE_MAX,
     "Target frame rate: frames drawn a second. The game logic still runs at the PS1's speed, so it plays the same.");
