@@ -86,7 +86,7 @@ extern void FirstPersonStickLook(
   int32_t stick_x,
   int32_t stick_y,
   uint32_t sensitivity);
-extern int FirstPersonEyeIsIn(int view, int player_idx);
+extern int FirstPersonCameraFollows(int manually_controlled_camera, int player_idx);
 /* on the hog levels crash and his hog are one model: it's drawn, as his hog alone (ride.h) */
 extern int FirstPersonHidesPlayer(
   int first_person_camera,

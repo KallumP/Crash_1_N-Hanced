@@ -327,7 +327,8 @@ int FirstPersonGameDrawsOnlyMount(gool_object *obj) {
   int player_idx;
 
   player_idx = CoopPlayerIndex(obj);
-  return FirstPersonEyeIsIn(FirstPersonCameraOn(), player_idx) && PlayersModelHasHog();
+  if (!PlayersModelHasHog()) { return 0; }
+  return FirstPersonCameraFollows(FirstPersonCameraOn(), player_idx);
 }
 
 static int DrawsBackOfPillar(gool_object *obj) {

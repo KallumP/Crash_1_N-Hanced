@@ -183,13 +183,13 @@ ang FirstPersonTurnedRound(const ang *rot) {
   return turned;
 }
 
-int FirstPersonEyeIsIn(int view, int player_idx) {
-  return view && player_idx == COOP_PLAYER_ONE;
+int FirstPersonCameraFollows(int manually_controlled_camera, int player_idx) {
+  return manually_controlled_camera && player_idx == COOP_PLAYER_ONE;
 }
 
 /* the eye is in his head, so his own model would only get in its way */
 int FirstPersonHidesPlayer(int first_person_camera, int player_idx, int model_has_hog) {
-  return FirstPersonEyeIsIn(first_person_camera, player_idx) && !model_has_hog;
+  return FirstPersonCameraFollows(first_person_camera, player_idx) && !model_has_hog;
 }
 
 int FirstPersonShowsSnout(int setting_on, int model_is_crash) {
@@ -296,6 +296,8 @@ int32_t FirstPersonControlYaw(
   int player_idx,
   const first_person_look *look,
   int32_t camera_yaw) {
-  if (FirstPersonEyeIsIn(manually_controlled_camera, player_idx)) { return look->yaw; }
+  if (FirstPersonCameraFollows(manually_controlled_camera, player_idx)) {
+    return look->yaw;
+  }
   return camera_yaw;
 }
