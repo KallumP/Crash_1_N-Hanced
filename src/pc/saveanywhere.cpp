@@ -41,5 +41,5 @@ int ShouldOpenLevelEndScreen(int save_anywhere, gool_object *obj,
 }
 
 int ShouldSaveLevelProgress(int save_anywhere, gool_object *obj, uint32_t state) {
-  return 0;
+  return save_anywhere && IsLevelEndScreen(obj) && state == LEVEL_END_SAVE_STATE;
 }

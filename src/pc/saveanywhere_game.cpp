@@ -12,8 +12,17 @@ static int SaveAnywhereOn(void) {
   return game_settings.memory_card && game_settings.save_anywhere;
 }
 
+/* a save keeps level_count, which only a bonus round's save screen sets */
+static void SaveLevelProgress(void) {
+  level_count = levels_unlocked;
+}
+
 uint32_t SaveAnywhereNextLevelEndState(gool_object *obj, uint32_t state) {
-  return SaveAnywhereNextState(SaveAnywhereOn(), &level_end_skips_box_tally, obj, state);
+  uint32_t next;
+
+  next = SaveAnywhereNextState(SaveAnywhereOn(), &level_end_skips_box_tally, obj, state);
+  if (ShouldSaveLevelProgress(SaveAnywhereOn(), obj, next)) { SaveLevelProgress(); }
+  return next;
 }
 
 /* as crash's own level end does: gool keeps level ids shifted 8 left, and
