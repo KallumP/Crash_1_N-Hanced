@@ -131,16 +131,19 @@ extern int32_t FirstPersonSnoutDip(svtx_frame *const *frames, int frame_count, i
  * the eye a crate is drawn a second time turned half way round, so its front
  * is its back too
  */
-extern int FirstPersonDrawsBackOf(int view_is_camera, int gool_type);
+extern int FirstPersonDrawsBackOf(int manually_controlled_camera, int gool_type);
 /*
  * the boulder levels' pillars have only the side their own camera, looking
  * back at the player, sees: through the eye, looking ahead, it's the other
  */
 #define FIRST_PERSON_PILLAR_CODE "PoPlC"
-extern int FirstPersonDrawsBackOfPillar(int view_is_camera, lid_t lid, const char *code);
+extern int FirstPersonDrawsBackOfPillar(
+  int manually_controlled_camera,
+  lid_t lid,
+  const char *code);
 extern ang FirstPersonTurnedRound(const ang *rot);
 extern int32_t FirstPersonControlYaw(
-  int view_is_camera,
+  int manually_controlled_camera,
   int player_idx,
   const first_person_look *look,
   int32_t camera_yaw);
@@ -174,7 +177,7 @@ extern int FirstPersonGlows(int view_in_head, const first_person_sprite *sprite)
 #define FIRST_PERSON_ROW_SCALE_DEN 8
 extern int FirstPersonHorizonRow(int32_t pitch, uint32_t screen_proj, int rows);
 extern int FirstPersonSkySplitRow(
-  int view_is_camera,
+  int manually_controlled_camera,
   int levels_own_row,
   int32_t pitch,
   uint32_t screen_proj,
@@ -196,7 +199,7 @@ extern void FirstPersonGameGiveCameraBack(void);
 extern void FirstPersonGameTweenCamera(int32_t alpha, tween_pose *drawn);
 extern const cam_state *FirstPersonGameOwnCamera(void);
 extern int FirstPersonGameApplies(void);
-extern int FirstPersonGameViewIsCamera(void);
+extern int FirstPersonGameManuallyControlledCamera(void);
 extern int FirstPersonGameSkySplitRow(int levels_own_row, int rows);
 extern int FirstPersonGameHidesPlayer(gool_object *obj);
 /* in the hidden player's place */

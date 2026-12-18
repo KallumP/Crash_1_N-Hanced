@@ -96,12 +96,12 @@ int FirstPersonHorizonRow(int32_t pitch, uint32_t screen_proj, int rows) {
 }
 
 int FirstPersonSkySplitRow(
-  int view_is_camera,
+  int manually_controlled_camera,
   int levels_own_row,
   int32_t pitch,
   uint32_t screen_proj,
   int rows) {
-  if (!view_is_camera) { return levels_own_row; }
+  if (!manually_controlled_camera) { return levels_own_row; }
   return FirstPersonHorizonRow(pitch, screen_proj, rows);
 }
 
@@ -154,12 +154,15 @@ void FirstPersonStickLook(
   FirstPersonTurn(look, -right, -down);
 }
 
-int FirstPersonDrawsBackOf(int view_is_camera, int gool_type) {
-  return view_is_camera && gool_type == GOOL_BOX_TYPE;
+int FirstPersonDrawsBackOf(int manually_controlled_camera, int gool_type) {
+  return manually_controlled_camera && gool_type == GOOL_BOX_TYPE;
 }
 
-int FirstPersonDrawsBackOfPillar(int view_is_camera, lid_t lid, const char *code) {
-  if (!view_is_camera || !LevelAheadIsBoulderLevel(lid)) { return 0; }
+int FirstPersonDrawsBackOfPillar(
+  int manually_controlled_camera,
+  lid_t lid,
+  const char *code) {
+  if (!manually_controlled_camera || !LevelAheadIsBoulderLevel(lid)) { return 0; }
   return !strcmp(code, FIRST_PERSON_PILLAR_CODE);
 }
 
@@ -289,10 +292,10 @@ tween_pose FirstPersonSnoutModelPose(const vec *eye, const ang *view_rotation) {
 
 /* the yaw his pad's directions are from: up is the way he looks, where it was the way the game's camera does */
 int32_t FirstPersonControlYaw(
-  int view_is_camera,
+  int manually_controlled_camera,
   int player_idx,
   const first_person_look *look,
   int32_t camera_yaw) {
-  if (FirstPersonEyeIsIn(view_is_camera, player_idx)) { return look->yaw; }
+  if (FirstPersonEyeIsIn(manually_controlled_camera, player_idx)) { return look->yaw; }
   return camera_yaw;
 }

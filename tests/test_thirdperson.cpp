@@ -40,15 +40,15 @@ UTEST(thirdperson, the_look_is_off_with_both_off) {
   ASSERT_FALSE(ThirdPersonOrFirstPersonIsOn(&both_off));
 }
 
-#define VIEW_IS_CAMERA     1
-#define GAMES_OWN_CAMERA   0
+#define MANUALLY_CONTROLLED_CAMERA 1
+#define GAMES_OWN_CAMERA           0
 
 UTEST(thirdperson, in_first_person_the_view_is_in_his_head) {
-  ASSERT_TRUE(ThirdPersonViewIsInHisHead(VIEW_IS_CAMERA, &first_person_on));
+  ASSERT_TRUE(ThirdPersonViewIsInHisHead(MANUALLY_CONTROLLED_CAMERA, &first_person_on));
 }
 
 UTEST(thirdperson, in_third_person_the_view_isnt_in_his_head) {
-  ASSERT_FALSE(ThirdPersonViewIsInHisHead(VIEW_IS_CAMERA, &third_person_on));
+  ASSERT_FALSE(ThirdPersonViewIsInHisHead(MANUALLY_CONTROLLED_CAMERA, &third_person_on));
 }
 
 UTEST(thirdperson, with_the_games_own_camera_the_view_isnt_in_his_head) {

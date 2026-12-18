@@ -10,8 +10,11 @@
 extern int ThirdPersonIsOn(const pc_settings *settings);
 
 extern int ThirdPersonOrFirstPersonIsOn(const pc_settings *settings);
-/* view_is_camera: the look stands in for the game's camera just now */
-extern int ThirdPersonViewIsInHisHead(int view_is_camera, const pc_settings *settings);
+/* manually_controlled_camera: the player's look stands in for the game's own
+   camera just now */
+extern int ThirdPersonViewIsInHisHead(
+  int manually_controlled_camera,
+  const pc_settings *settings);
 extern first_person_look ThirdPersonStartingLook(
   const pc_settings *settings,
   const ang *camera_rot);

@@ -40,8 +40,10 @@ int ThirdPersonOrFirstPersonIsOn(const pc_settings *settings) {
   return settings->first_person || settings->third_person;
 }
 
-int ThirdPersonViewIsInHisHead(int view_is_camera, const pc_settings *settings) {
-  return view_is_camera && !ThirdPersonIsOn(settings);
+int ThirdPersonViewIsInHisHead(
+  int manually_controlled_camera,
+  const pc_settings *settings) {
+  return manually_controlled_camera && !ThirdPersonIsOn(settings);
 }
 
 first_person_look ThirdPersonStartingLook(const pc_settings *settings, const ang *camera_rot) {
