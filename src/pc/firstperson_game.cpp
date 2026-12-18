@@ -35,7 +35,6 @@ static int applies; /* this game frame */
 static int mouse_captured;
 static vec last_trans; /* player one's, the game frame before */
 static int eye_is_camera;
-static int from_behind; /* third person: the eye is behind his head, not in it */
 
 /* what the eye took the place of */
 static struct {
@@ -47,7 +46,7 @@ static int AppliesThisFrame(void) {
   first_person_scene scene;
 
   if (!crash || !cur_path) { return 0; }
-  scene.setting_on = game_settings.first_person || game_settings.third_person;
+  scene.setting_on = ThirdPersonOrFirstPersonIsOn(&game_settings);
   scene.in_level = IsPlayableLevel(ns.ldat->lid);
   scene.cam_mode = cur_path->cam_mode;
   scene.death_cam = (cur_display_flags & GOOL_FLAG_SPIN_DEATH) != 0;
@@ -96,6 +95,7 @@ static void LookAsReplayed(void) {
   if (!ReplayLook(&recorded)) { return; }
   look.yaw = recorded.yaw;
   look.pitch = recorded.pitch;
+  ThirdPersonKeepLookInRange(&look, &game_settings);
 }
 
 /*
@@ -107,7 +107,7 @@ void FirstPersonGameLookAround(void) {
   if (!PlayerTurnsLook()) { return; }
   LookWithMouse();
   LookWithStick();
-  if (from_behind) { ThirdPersonKeepPitch(&look); }
+  ThirdPersonKeepLookInRange(&look, &game_settings);
   ReplaySetLook(LookToRecord());
 }
 
@@ -149,7 +149,7 @@ static void PlaceEyeBehindHead(void) {
 }
 
 static void PlaceEye(void) {
-  if (from_behind) {
+  if (ThirdPersonIsOn(&game_settings)) {
     PlaceEyeBehindHead();
   } else {
     PlaceEyeInHead();
@@ -166,23 +166,17 @@ static void LookThroughEye(void) {
   eye_is_camera = 1;
 }
 
-static first_person_look StartingLook(void) {
-  if (from_behind) { return ThirdPersonLookAlong(&cam.rot); }
-  return FirstPersonFlatLookAlong(&cam.rot);
-}
-
 /* once a game frame, after the camera's own update */
 void FirstPersonGameUpdate(void) {
   int applied;
 
   applied = applies;
   applies = AppliesThisFrame();
-  from_behind = ThirdPersonIsOn(&game_settings);
   CaptureMouse(PlayerTurnsLook());
   if (!applies) { return; }
   LookAsReplayed();
   if (FirstPersonLookStartsAgain(applied, PlayerWasPlaced())) {
-    look = StartingLook();
+    look = ThirdPersonStartingLook(&game_settings, &cam.rot);
   }
   last_trans = crash->trans;
   LookThroughEye();
@@ -213,7 +207,7 @@ int FirstPersonGameSeesThroughEye(void) {
 
 /* not from behind his head, in third person */
 static int SeesThroughHisEyes(void) {
-  return eye_is_camera && !from_behind;
+  return ThirdPersonViewIsInHisHead(eye_is_camera, &game_settings);
 }
 
 int FirstPersonGameSkySplitRow(int levels_own_row, int rows) {

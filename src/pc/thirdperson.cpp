@@ -30,7 +30,7 @@ vec ThirdPersonCamera(const vec *player_trans, const first_person_look *look) {
   return camera;
 }
 
-first_person_look ThirdPersonLookAlong(const ang *camera_rot) {
+static first_person_look LookAlong(const ang *camera_rot) {
   first_person_look look;
 
   look = FirstPersonFlatLookAlong(camera_rot);
@@ -43,18 +43,19 @@ void ThirdPersonKeepPitch(first_person_look *look) {
 }
 
 int ThirdPersonOrFirstPersonIsOn(const pc_settings *settings) {
-  return 0;
+  return settings->first_person || settings->third_person;
 }
 
 int ThirdPersonViewIsInHisHead(int view_is_camera, const pc_settings *settings) {
-  return 0;
+  return view_is_camera && !ThirdPersonIsOn(settings);
 }
 
 first_person_look ThirdPersonStartingLook(const pc_settings *settings, const ang *camera_rot) {
-  first_person_look look = { 0, 0 };
-
-  return look;
+  if (ThirdPersonIsOn(settings)) { return LookAlong(camera_rot); }
+  return FirstPersonFlatLookAlong(camera_rot);
 }
 
 void ThirdPersonKeepLookInRange(first_person_look *look, const pc_settings *settings) {
+  if (!ThirdPersonIsOn(settings)) { return; }
+  ThirdPersonKeepPitch(look);
 }

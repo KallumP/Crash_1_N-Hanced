@@ -32,7 +32,6 @@ extern vec ThirdPersonCamera(const vec *player_trans, const first_person_look *l
 #define THIRD_PERSON_PITCH_DOWN  0x300
 /* 17 degrees up, the camera is still a box above his feet */
 #define THIRD_PERSON_PITCH_UP    0xC0
-extern first_person_look ThirdPersonLookAlong(const ang *camera_rot);
 extern void ThirdPersonKeepPitch(first_person_look *look);
 
 #endif /* _PC_THIRDPERSON_H_ */
