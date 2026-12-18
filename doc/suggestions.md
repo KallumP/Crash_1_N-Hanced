@@ -40,7 +40,7 @@ What players have suggested in the comments on these two videos, as of 2026-12-1
   @imagimation2012
 
 ## Gameplay
-- Easy mode: keep broken boxes after dying, no deathless run needed for gems
+- Death-proof gems: keep broken boxes after dying, no deathless run needed for gems
   @Zaryos,@bandicootsmwcentral2950
 - Save anywhere on the map
   @bandicootsmwcentral2950

@@ -9,7 +9,6 @@
 ### Changed
 
 - the launcher's settings are regrouped
-- Easy mode is now called Death-proof gems
 
 ### Fixed
 
@@ -72,7 +71,7 @@
 
 - more details about each level in the launcher's online levels list
 - while a replay plays, the number keys set its speed: 1 to 9 for that many times normal speed, 0 for as fast as possible. Its label shows the speed
-- an Easy mode setting: dying doesn't cost the box gem, as the boxes broken and switches hit before the last checkpoint stay that way
+- a Death-proof gems setting: dying doesn't cost the box gem, as the boxes broken and switches hit before the last checkpoint stay that way
 
 ### Changed
 

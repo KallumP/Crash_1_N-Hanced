@@ -160,11 +160,6 @@ static uint32_t *SettingsColorNamed(const char *name, pc_settings *s) {
   return 0;
 }
 
-/* death-proof gems was called easy mode, and older settings files still say so */
-static int IsDeathProofGemsName(const char *name) {
-  return SDL_strcasecmp(name, "death_proof_gems") == 0 || SDL_strcasecmp(name, "easy_mode") == 0;
-}
-
 static int AppliedOrInvalid(int parsed) {
   if (parsed) { return 1; }
   return -1;
@@ -226,7 +221,7 @@ static int SettingsApply(const char *name, const char *value, pc_settings *s) {
     return AppliedOrInvalid(SettingsParseOnOff(value, &s->two_players));
   if (SDL_strcasecmp(name, "friendly_fire") == 0)
     return AppliedOrInvalid(SettingsParseOnOff(value, &s->friendly_fire));
-  if (IsDeathProofGemsName(name))
+  if (SDL_strcasecmp(name, "death_proof_gems") == 0)
     return AppliedOrInvalid(SettingsParseOnOff(value, &s->death_proof_gems));
   if (SDL_strcasecmp(name, "boot_level") == 0)
     return AppliedOrInvalid(SettingsParseLevelName(value, s->boot_level));

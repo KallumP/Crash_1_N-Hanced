@@ -222,15 +222,6 @@ UTEST(settings, death_proof_gems_is_off_by_default) {
   ASSERT_EQ(0, s.death_proof_gems);
 }
 
-/* death-proof gems was called easy mode */
-UTEST(settings, an_easy_mode_line_turns_on_death_proof_gems) {
-  pc_settings s;
-
-  SettingsReset(&s);
-  ASSERT_EQ(1, ParseSetting("easy_mode", "on", &s));
-  ASSERT_EQ(1, s.death_proof_gems);
-}
-
 UTEST(settings, first_person_is_off_by_default) {
   pc_settings s;
 
