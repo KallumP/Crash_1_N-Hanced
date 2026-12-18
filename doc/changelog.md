@@ -4,9 +4,7 @@
 
 ### Changed
 
-- the launcher's settings are grouped into display modes, debug info and general
-- turning first or third person on in the launcher turns the other off
-- turning couch co-op on in the launcher turns first and third person off
+- the launcher's settings are regrouped
 
 ## 2026-12-17
 
