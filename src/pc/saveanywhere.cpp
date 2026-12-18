@@ -30,10 +30,16 @@ static int IsFinishingStraightToTheMap(uint32_t next_lid, uint32_t current_game_
   return next_lid == LID_TITLE && current_game_state == GAME_STATE_CONTINUE;
 }
 
+/* in co-op, both crashes leave the level */
+static int IsOtherCrashLeavingTooAfterTheRedirect(int already_redirected, uint32_t next_lid) {
+  return already_redirected && next_lid == LID_TITLE;
+}
+
 int ShouldOpenLevelEndScreen(int save_anywhere, int already_redirected, gool_object *obj,
   uint32_t next_lid, uint32_t current_game_state) {
-  return save_anywhere && IsCrash(obj)
-    && IsFinishingStraightToTheMap(next_lid, current_game_state);
+  if (!save_anywhere || !IsCrash(obj)) { return 0; }
+  return IsFinishingStraightToTheMap(next_lid, current_game_state)
+    || IsOtherCrashLeavingTooAfterTheRedirect(already_redirected, next_lid);
 }
 
 int ShouldSaveLevelProgress(int save_anywhere, gool_object *obj, uint32_t state) {
