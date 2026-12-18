@@ -7,7 +7,7 @@ int ThirdPersonIsOn(const pc_settings *settings) {
   return settings->third_person && !settings->first_person;
 }
 
-static vec HeadToCamera(const ang *view_rotation) {
+static vec CameraOffsetBehindHead(const ang *view_rotation) {
   vec level_behind;
 
   level_behind.x = 0;
@@ -19,7 +19,7 @@ static vec HeadToCamera(const ang *view_rotation) {
 vec ThirdPersonCameraAround(const vec *head, const ang *view_rotation) {
   vec behind, camera;
 
-  behind = HeadToCamera(view_rotation);
+  behind = CameraOffsetBehindHead(view_rotation);
   VecAdd(camera, (*head), behind);
   return camera;
 }
