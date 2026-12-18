@@ -1,4 +1,5 @@
 #include "utest.h"
+#include "globals.h"
 #include "pc/saveanywhere.h"
 
 #define OTHER_EXEC_EID 0x4e938ccd /* DispC: the hud */
@@ -59,27 +60,27 @@ UTEST(saveanywhere, after_a_level_that_isnt_a_boss_the_level_end_screen_counts_t
     (int)SaveAnywhereNextState(1, LID_UPSTREAM, &obj, LEVEL_END_BOX_TALLY_STATE));
 }
 
-UTEST(saveanywhere, beating_a_boss_goes_to_the_level_end_screen) {
+UTEST(saveanywhere, finishing_a_level_straight_to_the_map_opens_the_level_end_screen) {
   MakeObject(SAVE_ANYWHERE_CRASH_EID, 0, 0);
-  ASSERT_TRUE(SaveAnywhereSendsBossToLevelEnd(1, &obj, LID_RIPPERROO, LID_TITLE));
+  ASSERT_TRUE(ShouldOpenLevelEndScreen(1, &obj, LID_TITLE, GAME_STATE_CONTINUE));
 }
 
-UTEST(saveanywhere, without_save_anywhere_a_beaten_boss_goes_to_the_map) {
+UTEST(saveanywhere, without_save_anywhere_finishing_a_level_goes_straight_to_the_map) {
   MakeObject(SAVE_ANYWHERE_CRASH_EID, 0, 0);
-  ASSERT_FALSE(SaveAnywhereSendsBossToLevelEnd(0, &obj, LID_RIPPERROO, LID_TITLE));
+  ASSERT_FALSE(ShouldOpenLevelEndScreen(0, &obj, LID_TITLE, GAME_STATE_CONTINUE));
 }
 
-UTEST(saveanywhere, quitting_a_boss_level_goes_to_the_map) {
+UTEST(saveanywhere, another_object_changing_level_to_the_map_is_left_alone) {
   MakeObject(OTHER_EXEC_EID, 0, 0);
-  ASSERT_FALSE(SaveAnywhereSendsBossToLevelEnd(1, &obj, LID_RIPPERROO, LID_TITLE));
+  ASSERT_FALSE(ShouldOpenLevelEndScreen(1, &obj, LID_TITLE, GAME_STATE_CONTINUE));
 }
 
-UTEST(saveanywhere, a_level_that_isnt_a_boss_is_left_alone) {
+UTEST(saveanywhere, crash_going_to_the_map_without_finishing_the_level_is_left_alone) {
   MakeObject(SAVE_ANYWHERE_CRASH_EID, 0, 0);
-  ASSERT_FALSE(SaveAnywhereSendsBossToLevelEnd(1, &obj, LID_UPSTREAM, LID_TITLE));
+  ASSERT_FALSE(ShouldOpenLevelEndScreen(1, &obj, LID_TITLE, GAME_STATE_GAMEOVER));
 }
 
-UTEST(saveanywhere, a_boss_that_doesnt_go_to_the_map_is_left_alone) {
+UTEST(saveanywhere, crash_going_to_a_level_other_than_the_map_is_left_alone) {
   MakeObject(SAVE_ANYWHERE_CRASH_EID, 0, 0);
-  ASSERT_FALSE(SaveAnywhereSendsBossToLevelEnd(1, &obj, LID_DRNEOCORTEX, LID_GAMEWIN));
+  ASSERT_FALSE(ShouldOpenLevelEndScreen(1, &obj, LID_GAMEWIN, GAME_STATE_CONTINUE));
 }

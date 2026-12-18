@@ -52,3 +52,8 @@ int SaveAnywhereSendsBossToLevelEnd(int save_anywhere, gool_object *obj,
   uint32_t lid, uint32_t next_lid) {
   return save_anywhere && IsBossBeforeTheMap(lid) && IsCrashGoingToTheMap(obj, next_lid);
 }
+
+int ShouldOpenLevelEndScreen(int save_anywhere, gool_object *obj,
+  uint32_t next_lid, uint32_t current_game_state) {
+  return 0;
+}

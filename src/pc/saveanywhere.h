@@ -26,4 +26,7 @@ extern uint32_t SaveAnywhereNextState(int save_anywhere, uint32_t ended_level,
 extern int SaveAnywhereSendsBossToLevelEnd(int save_anywhere, gool_object *obj,
   uint32_t lid, uint32_t next_lid);
 
+extern int ShouldOpenLevelEndScreen(int save_anywhere, gool_object *obj,
+  uint32_t next_lid, uint32_t current_game_state);
+
 #endif /* _PC_SAVEANYWHERE_H_ */
