@@ -59,3 +59,7 @@ void ThirdPersonKeepLookInRange(first_person_look *look, const pc_settings *sett
   if (!ThirdPersonIsOn(settings)) { return; }
   ThirdPersonLimitPitch(look);
 }
+
+vec ThirdPersonCameraAround(const vec *head, const ang *view_rotation) {
+  return *head;
+}

@@ -92,33 +92,49 @@ UTEST(thirdperson, in_first_person_a_look_can_go_up_to_first_persons_limit) {
   ASSERT_EQ(FIRST_PERSON_PITCH_MAX, look.pitch);
 }
 
-static const vec feet = { .x = 1000, .y = 2000, .z = 3000 };
+static const vec head = { .x = 1000, .y = 2000, .z = 3000 };
 
-UTEST(thirdperson, looking_level_along_yaw_0_the_camera_is_straight_behind_his_head) {
-  first_person_look look = { .yaw = 0, .pitch = 0 };
-  vec camera;
+static vec CameraLooking(int32_t yaw, int32_t pitch) {
+  first_person_look look = { .yaw = yaw, .pitch = pitch };
+  ang view_rotation;
 
-  camera = ThirdPersonCamera(&feet, &look);
-  ASSERT_EQ(1000, camera.x);
-  ASSERT_EQ(2000 + FIRST_PERSON_EYE_HEIGHT, camera.y);
-  ASSERT_EQ(3000 + THIRD_PERSON_DISTANCE, camera.z);
+  view_rotation = FirstPersonViewRot(&look);
+  return ThirdPersonCameraAround(&head, &view_rotation);
 }
 
-UTEST(thirdperson, turned_a_quarter_round_the_camera_swings_round_his_head) {
-  first_person_look look = { .yaw = 0x400, .pitch = 0 };
+UTEST(thirdperson, looking_level_along_yaw_0_the_camera_is_its_distance_straight_behind_his_head) {
   vec camera;
 
-  camera = ThirdPersonCamera(&feet, &look);
-  ASSERT_EQ(1000 + THIRD_PERSON_DISTANCE, camera.x);
-  ASSERT_EQ(3000, camera.z);
+  camera = CameraLooking(0, 0);
+  ASSERT_EQ(head.x, camera.x);
+  ASSERT_EQ(head.y, camera.y);
+  ASSERT_EQ(head.z + THIRD_PERSON_DISTANCE, camera.z);
 }
 
-UTEST(thirdperson, looking_down_the_camera_rises_above_his_head) {
-  first_person_look look = { .yaw = 0, .pitch = -0x400 / 3 };
+UTEST(thirdperson, turned_a_quarter_round_the_camera_swings_a_quarter_round_his_head) {
   vec camera;
 
-  camera = ThirdPersonCamera(&feet, &look);
-  ASSERT_GT(camera.y, 2000 + FIRST_PERSON_EYE_HEIGHT);
+  camera = CameraLooking(0x400, 0);
+  ASSERT_EQ(head.x + THIRD_PERSON_DISTANCE, camera.x);
+  ASSERT_EQ(head.z, camera.z);
+}
+
+UTEST(thirdperson, turned_half_round_the_camera_is_on_the_other_side_of_his_head) {
+  vec camera;
+
+  camera = CameraLooking(0x800, 0);
+  ASSERT_EQ(head.x, camera.x);
+  ASSERT_EQ(head.z - THIRD_PERSON_DISTANCE, camera.z);
+}
+
+#define HALF_WAY_DOWN -0x200 /* 45 degrees */
+
+UTEST(thirdperson, looking_half_way_down_the_camera_rises_as_far_as_it_is_back) {
+  vec camera;
+
+  camera = CameraLooking(0, HALF_WAY_DOWN);
+  ASSERT_GT(camera.y, head.y);
+  ASSERT_EQ(camera.z - head.z, camera.y - head.y);
 }
 
 UTEST(thirdperson, a_look_one_past_the_lowest_pitch_stops_at_it) {
@@ -154,9 +170,10 @@ UTEST(thirdperson, the_lowest_pitch_stops_short_of_first_persons) {
 }
 
 UTEST(thirdperson, at_the_highest_pitch_the_camera_is_above_his_feet) {
-  first_person_look look = { .yaw = 0, .pitch = THIRD_PERSON_PITCH_HIGHEST };
   vec camera;
+  int32_t feet_y;
 
-  camera = ThirdPersonCamera(&feet, &look);
-  ASSERT_GT(camera.y, feet.y);
+  camera = CameraLooking(0, THIRD_PERSON_PITCH_HIGHEST);
+  feet_y = head.y - FIRST_PERSON_EYE_HEIGHT;
+  ASSERT_GT(camera.y, feet_y);
 }
