@@ -1,6 +1,8 @@
 #ifndef _PC_WIDESCREEN_H_
 #define _PC_WIDESCREEN_H_
 
+#include <stdint.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -11,6 +13,17 @@ extern "C" {
  * map and the screens between levels are made for a 4:3 picture, and keep it
  */
 extern int WidescreenApplies(int setting_on, int lid);
+
+/*
+ * the newest hud token blinks by jumping between its slot and this x on the
+ * screen plane (centred on 0), just past a 4:3 picture's right edge but inside
+ * a wide one. in a wide level it's drawn 4 times as far, past the edge of a
+ * picture over 5 times as wide as it's tall
+ */
+#define SCREEN_PLANE_BLINK_OFF_X 76800
+#define SCREEN_PLANE_WIDE_OFF_X  (SCREEN_PLANE_BLINK_OFF_X * 4)
+
+extern int32_t WidescreenScreenPlaneX(int32_t x);
 
 /*
  * in the game (widescreen_game.c). a sort list has only the polygons a 4:3

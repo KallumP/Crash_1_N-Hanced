@@ -4,3 +4,8 @@
 int WidescreenApplies(int setting_on, int lid) {
   return setting_on && IsPlayableLevel(lid);
 }
+
+int32_t WidescreenScreenPlaneX(int32_t x) {
+  if (x == SCREEN_PLANE_BLINK_OFF_X) { return SCREEN_PLANE_WIDE_OFF_X; }
+  return x;
+}
