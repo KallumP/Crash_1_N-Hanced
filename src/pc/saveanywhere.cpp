@@ -39,3 +39,7 @@ int ShouldOpenLevelEndScreen(int save_anywhere, gool_object *obj,
   return save_anywhere && IsCrash(obj)
     && IsFinishingStraightToTheMap(next_lid, current_game_state);
 }
+
+int ShouldSaveLevelProgress(int save_anywhere, gool_object *obj, uint32_t state) {
+  return 0;
+}

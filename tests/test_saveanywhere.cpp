@@ -100,3 +100,23 @@ UTEST(saveanywhere, crash_going_to_a_level_other_than_the_map_is_left_alone) {
   MakeObject(SAVE_ANYWHERE_CRASH_EID, 0, 0);
   ASSERT_FALSE(ShouldOpenLevelEndScreen(1, &obj, LID_GAMEWIN, GAME_STATE_CONTINUE));
 }
+
+UTEST(saveanywhere, opening_the_save_screen_saves_the_level_progress) {
+  MakeObject(LEVEL_END_EXEC_EID, LEVEL_END_SCREEN_SUBTYPE, LEVEL_END_BOX_TALLY_STATE);
+  ASSERT_TRUE(ShouldSaveLevelProgress(1, &obj, LEVEL_END_SAVE_STATE));
+}
+
+UTEST(saveanywhere, without_save_anywhere_the_save_screen_leaves_the_level_progress) {
+  MakeObject(LEVEL_END_EXEC_EID, LEVEL_END_SCREEN_SUBTYPE, LEVEL_END_BOX_TALLY_STATE);
+  ASSERT_FALSE(ShouldSaveLevelProgress(0, &obj, LEVEL_END_SAVE_STATE));
+}
+
+UTEST(saveanywhere, going_to_the_map_leaves_the_level_progress) {
+  MakeObject(LEVEL_END_EXEC_EID, LEVEL_END_SCREEN_SUBTYPE, LEVEL_END_SAVE_STATE);
+  ASSERT_FALSE(ShouldSaveLevelProgress(1, &obj, LEVEL_END_TO_MAP_STATE));
+}
+
+UTEST(saveanywhere, another_execs_state_change_leaves_the_level_progress) {
+  MakeObject(OTHER_EXEC_EID, LEVEL_END_SCREEN_SUBTYPE, LEVEL_END_BOX_TALLY_STATE);
+  ASSERT_FALSE(ShouldSaveLevelProgress(1, &obj, LEVEL_END_SAVE_STATE));
+}
