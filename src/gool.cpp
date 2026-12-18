@@ -28,6 +28,7 @@
 #include "pc/mapfollow.h"
 #include "pc/titlepair.h"
 #include "pc/card_game.h" /* CardControl, the memory card as save files */
+#include "pc/saveanywhere.h"
 /* last: <cmath>, which the headers above include, can't be read once sin and cos are its macros */
 #include "math.h"
 
@@ -1192,6 +1193,11 @@ void GoolUpdateObjects(int flag) {
   }
 }
 
+/* save anywhere needs the memory card, which makes the save screen work */
+static int SaveAnywhereOn(void) {
+  return game_settings.memory_card && game_settings.save_anywhere;
+}
+
 //----- (8001D698) --------------------------------------------------------
 int GoolObjectChangeState(gool_object *obj, uint32_t state, int argc, uint32_t *argv) {
   entry *exec, *external; // $v0
@@ -1206,6 +1212,7 @@ int GoolObjectChangeState(gool_object *obj, uint32_t state, int argc, uint32_t *
   once_p = obj->once_p;
   if (state == 0xFF || (obj->status_b & GOOL_FLAG_STALL))
     return ERROR_INVALID_STATE;
+  state = SaveAnywhereNextState(SaveAnywhereOn(), obj, state);
   obj->state = state;
   exec = obj->global;
   state_descs = reinterpret_cast<gool_state*>(exec->items[4]);
