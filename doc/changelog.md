@@ -2,6 +2,10 @@
 
 ## 2026-12-18
 
+### Added
+
+- a Save anywhere switch under Memory card in the launcher's settings: the save screen comes after every level you finish, bosses included
+
 ### Changed
 
 - the launcher's settings are regrouped
