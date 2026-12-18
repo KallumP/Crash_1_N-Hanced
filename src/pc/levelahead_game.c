@@ -149,7 +149,7 @@ void LevelAheadDraw(void *ot) {
   level_ahead_list ahead;
   entry *own_zone;
 
-  if (!FirstPersonGameSeesThroughEye()) { return; }
+  if (!FirstPersonGameManuallyControlledCamera()) { return; }
   own_zone = cur_zone;
   ListWorldsAhead(own_zone, &ahead);
   pass_zone->item_count = 1;

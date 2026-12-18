@@ -1,9 +1,11 @@
 /*
- * first person in the game: the look, kept each game frame. see firstperson.h
+ * first and third person in the game: the look, kept each game frame. see
+ * firstperson.h and thirdperson.h
  */
 #include <string.h>
 #include <SDL2/SDL.h>
 #include "firstperson.h"
+#include "thirdperson.h"
 #include "coop.h"
 #include "playablelevel.h"
 #include "tween.h"
@@ -32,9 +34,11 @@ static first_person_mouse mouse;
 static int applies; /* this game frame */
 static int mouse_captured;
 static vec last_trans; /* player one's, the game frame before */
-static int eye_is_camera;
+static vec lead_trans; /* where player one will be after this game frame, if he carries on */
+static vec head_before, head_now; /* the third person camera was placed round, last game frame and this */
+static int manually_controlled_camera;
 
-/* what the eye took the place of */
+/* what the view took the place of */
 static struct {
   cam_state cam;
   uint32_t screen_proj;
@@ -44,7 +48,7 @@ static int AppliesThisFrame(void) {
   first_person_scene scene;
 
   if (!crash || !cur_path) { return 0; }
-  scene.setting_on = game_settings.first_person;
+  scene.setting_on = ThirdPersonOrFirstPersonIsOn(&game_settings);
   scene.in_level = IsPlayableLevel(ns.ldat->lid);
   scene.cam_mode = cur_path->cam_mode;
   scene.death_cam = (cur_display_flags & GOOL_FLAG_SPIN_DEATH) != 0;
@@ -93,6 +97,7 @@ static void LookAsReplayed(void) {
   if (!ReplayLook(&recorded)) { return; }
   look.yaw = recorded.yaw;
   look.pitch = recorded.pitch;
+  ThirdPersonKeepLookInRange(&look, &game_settings);
 }
 
 /*
@@ -104,6 +109,7 @@ void FirstPersonGameLookAround(void) {
   if (!PlayerTurnsLook()) { return; }
   LookWithMouse();
   LookWithStick();
+  ThirdPersonKeepLookInRange(&look, &game_settings);
   ReplaySetLook(LookToRecord());
 }
 
@@ -131,47 +137,68 @@ static int PlayerSpins(void) {
   return StandInCrashSpins(NSEIDToString(shown->eid));
 }
 
-static void LookThroughEye(void) {
+static void PlaceFirstPersonCamera(void) {
   first_person_look shaken;
 
-  games_own.cam = cam;
-  games_own.screen_proj = GfxGetScreenProj();
   shaken = FirstPersonShaken(&look, PlayerSpins(), frames_elapsed);
   cam.trans = FirstPersonEye(&crash->trans);
   cam.rot = FirstPersonViewRot(&shaken);
+}
+
+static void PlaceThirdPersonCamera(void) {
+  head_before = head_now;
+  head_now = FirstPersonEye(&lead_trans);
+  cam.rot = FirstPersonViewRot(&look);
+  cam.trans = ThirdPersonCameraBehindHead(&head_now, &cam.rot);
+}
+
+static void PlaceCamera(void) {
+  if (ThirdPersonIsOn(&game_settings)) {
+    PlaceThirdPersonCamera();
+  } else {
+    PlaceFirstPersonCamera();
+  }
+}
+
+static void MakeViewTheCamera(void) {
+  games_own.cam = cam;
+  games_own.screen_proj = GfxGetScreenProj();
+  PlaceCamera();
   GfxSetScreenProj(FIRST_PERSON_SCREEN_PROJ);
   SwDrawEveryPolygon(&params, FIRST_PERSON_NEAR);
   SwDrawAsSeenFromAPlayersEyes(&params);
-  eye_is_camera = 1;
+  manually_controlled_camera = 1;
 }
 
 /* once a game frame, after the camera's own update */
 void FirstPersonGameUpdate(void) {
-  int applied;
+  int applied, started_again;
 
   applied = applies;
   applies = AppliesThisFrame();
   CaptureMouse(PlayerTurnsLook());
   if (!applies) { return; }
   LookAsReplayed();
-  if (FirstPersonLookStartsAgain(applied, PlayerWasPlaced())) {
-    look = FirstPersonFlatLookAlong(&cam.rot);
+  started_again = FirstPersonLookStartsAgain(applied, PlayerWasPlaced());
+  if (started_again) {
+    look = ThirdPersonStartingLook(&game_settings, &cam.rot);
   }
+  lead_trans = ThirdPersonLeadPosition(&crash->trans, &last_trans, started_again);
   last_trans = crash->trans;
-  LookThroughEye();
+  MakeViewTheCamera();
 }
 
 /* once a game frame, when it and the frames between it and the next are drawn */
 void FirstPersonGameGiveCameraBack(void) {
-  if (!eye_is_camera) { return; }
+  if (!manually_controlled_camera) { return; }
   cam = games_own.cam;
   GfxSetScreenProj(games_own.screen_proj);
   SwDrawSortLists(&params);
-  eye_is_camera = 0;
+  manually_controlled_camera = 0;
 }
 
 const cam_state *FirstPersonGameOwnCamera(void) {
-  if (eye_is_camera) { return &games_own.cam; }
+  if (manually_controlled_camera) { return &games_own.cam; }
   return &cam;
 }
 
@@ -180,13 +207,17 @@ int FirstPersonGameApplies(void) {
   return applies;
 }
 
-int FirstPersonGameSeesThroughEye(void) {
-  return eye_is_camera;
+int FirstPersonGameManuallyControlledCamera(void) {
+  return manually_controlled_camera;
+}
+
+static int FirstPersonCameraOn(void) {
+  return ThirdPersonFirstPersonCameraOn(manually_controlled_camera, &game_settings);
 }
 
 int FirstPersonGameSkySplitRow(int levels_own_row, int rows) {
   return FirstPersonSkySplitRow(
-    eye_is_camera,
+    manually_controlled_camera,
     levels_own_row,
     cam.rot.y,
     GfxGetScreenProj(),
@@ -202,7 +233,7 @@ int FirstPersonGameHidesPlayer(gool_object *obj) {
   int player_idx;
 
   player_idx = CoopPlayerIndex(obj);
-  return FirstPersonHidesPlayer(eye_is_camera, player_idx, PlayersModelHasHog());
+  return FirstPersonHidesPlayer(FirstPersonCameraOn(), player_idx, PlayersModelHasHog());
 }
 
 #define CRASH_STANDING_ANIM "WiS1V"
@@ -293,21 +324,26 @@ void FirstPersonGameDrawSnout(gool_object *obj, void *ot) {
 }
 
 int FirstPersonGameDrawsOnlyMount(gool_object *obj) {
-  return FirstPersonEyeIsIn(eye_is_camera, CoopPlayerIndex(obj)) && PlayersModelHasHog();
+  int player_idx;
+
+  player_idx = CoopPlayerIndex(obj);
+  if (!PlayersModelHasHog()) { return 0; }
+  return FirstPersonCameraFollows(FirstPersonCameraOn(), player_idx);
 }
 
 static int DrawsBackOfPillar(gool_object *obj) {
   const char *code;
 
   code = NSEIDToString(obj->global->eid);
-  return FirstPersonDrawsBackOfPillar(eye_is_camera, ns.ldat->lid, code);
+  return FirstPersonDrawsBackOfPillar(manually_controlled_camera, ns.ldat->lid, code);
 }
 
 static int DrawsBackOf(gool_object *obj) {
   gool_header *header;
 
   header = reinterpret_cast<gool_header*>(obj->global->items[0]);
-  return FirstPersonDrawsBackOf(eye_is_camera, header->type) || DrawsBackOfPillar(obj);
+  if (DrawsBackOfPillar(obj)) { return 1; }
+  return FirstPersonDrawsBackOf(manually_controlled_camera, header->type);
 }
 
 void FirstPersonGameDrawBackOf(svtx_frame *frame, void *ot, gool_object *obj) {
@@ -330,7 +366,7 @@ static int Glows(gool_object *obj) {
   sprite.code = NSEIDToString(obj->global->eid);
   sprite.shows_fruit = &obj->anim_seq->s == fruit;
   sprite.status_b = obj->status_b;
-  return FirstPersonGlows(eye_is_camera, &sprite);
+  return FirstPersonGlows(FirstPersonCameraOn(), &sprite);
 }
 
 #define WUMPA_HALO_SIZES 2 /* how far the halo reaches, in the fruit's own size */
@@ -348,5 +384,14 @@ void FirstPersonGameDrawGlow(gool_object *obj, void *ot) {
 }
 
 int32_t FirstPersonGameControlYaw(gool_object *obj, int32_t camera_yaw) {
-  return FirstPersonControlYaw(eye_is_camera, CoopPlayerIndex(obj), &look, camera_yaw);
+  return FirstPersonControlYaw(
+    manually_controlled_camera,
+    CoopPlayerIndex(obj),
+    &look,
+    camera_yaw);
+}
+
+void FirstPersonGameTweenCamera(int32_t alpha, tween_pose *drawn) {
+  if (!manually_controlled_camera || !ThirdPersonIsOn(&game_settings)) { return; }
+  drawn->trans = ThirdPersonTweenedCamera(&head_before, &head_now, &drawn->rot, alpha);
 }

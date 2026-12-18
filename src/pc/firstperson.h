@@ -15,8 +15,10 @@ extern "C" {
 
 /*
  * first person (pc): with the first_person setting on, a level is drawn from
- * player one's eyes. the game keeps its own camera for everything else: which
- * part of the level is loaded and drawn, and what its objects do
+ * player one's eyes; with third_person, from behind his head (thirdperson.h).
+ * either way it's seen through the eye: his look is the camera. the game keeps
+ * its own camera for everything else: which part of the level is loaded and
+ * drawn, and what its objects do
  */
 /* above his feet: 2.1 boxes, just over his head fur */
 #define FIRST_PERSON_EYE_HEIGHT 0x34800
@@ -45,7 +47,7 @@ typedef struct {
 #define FIRST_PERSON_STICK_TURN 68
 #define FIRST_PERSON_STICK_SENSITIVITY SETTINGS_LOOK_SENSITIVITY_DEFAULT
 
-/* what the game is showing, as far as first person goes */
+/* what the game is showing, as far as first and third person go */
 typedef struct {
   int setting_on;
   int in_level;  /* not the title, its map, the intro or a level's end screen */
@@ -62,6 +64,11 @@ extern void FirstPersonTurn(
   int32_t yaw_turn,
   int32_t pitch_turn);
 extern ang FirstPersonViewRot(const first_person_look *look);
+/*
+ * v as it is looking level along yaw 0 (ahead is -z), tilted by the view's
+ * pitch then turned by its yaw
+ */
+extern vec FirstPersonTurnedWithView(const vec *v, const ang *view_rotation);
 extern int FirstPersonPlayerTurnsLook(int applies, int game_paused, int replay_playing);
 /* placed: put somewhere (a spawn, a checkpoint, a warp), not walked there */
 extern int FirstPersonLookStartsAgain(int applied_before, int player_was_placed);
@@ -79,9 +86,12 @@ extern void FirstPersonStickLook(
   int32_t stick_x,
   int32_t stick_y,
   uint32_t sensitivity);
-extern int FirstPersonEyeIsIn(int through_eye, int player_idx);
+extern int FirstPersonCameraFollows(int manually_controlled_camera, int player_idx);
 /* on the hog levels crash and his hog are one model: it's drawn, as his hog alone (ride.h) */
-extern int FirstPersonHidesPlayer(int through_eye, int player_idx, int model_has_hog);
+extern int FirstPersonHidesPlayer(
+  int first_person_camera,
+  int player_idx,
+  int model_has_hog);
 
 /*
  * his snout: in place of his model, the snout of his standing one is drawn
@@ -124,22 +134,25 @@ extern int32_t FirstPersonSnoutDip(svtx_frame *const *frames, int frame_count, i
  * the eye a crate is drawn a second time turned half way round, so its front
  * is its back too
  */
-extern int FirstPersonDrawsBackOf(int through_eye, int gool_type);
+extern int FirstPersonDrawsBackOf(int manually_controlled_camera, int gool_type);
 /*
  * the boulder levels' pillars have only the side their own camera, looking
  * back at the player, sees: through the eye, looking ahead, it's the other
  */
 #define FIRST_PERSON_PILLAR_CODE "PoPlC"
-extern int FirstPersonDrawsBackOfPillar(int through_eye, lid_t lid, const char *code);
+extern int FirstPersonDrawsBackOfPillar(
+  int manually_controlled_camera,
+  lid_t lid,
+  const char *code);
 extern ang FirstPersonTurnedRound(const ang *rot);
 extern int32_t FirstPersonControlYaw(
-  int through_eye,
+  int manually_controlled_camera,
   int player_idx,
   const first_person_look *look,
   int32_t camera_yaw);
 
 /*
- * seen through the eye a wumpa fruit in the level glows (gfx/halo.h), so it's
+ * seen through his eyes a wumpa fruit in the level glows (gfx/halo.h), so it's
  * easy to find. one on the screen's plane is the hud's, or on its way there
  */
 typedef struct {
@@ -148,7 +161,7 @@ typedef struct {
   uint32_t status_b;
 } first_person_sprite;
 
-extern int FirstPersonGlows(int through_eye, const first_person_sprite *sprite);
+extern int FirstPersonGlows(int first_person_camera, const first_person_sprite *sprite);
 
 /*
  * how far the screen is from the eye, in the units a level's fov gives it
@@ -167,7 +180,7 @@ extern int FirstPersonGlows(int through_eye, const first_person_sprite *sprite);
 #define FIRST_PERSON_ROW_SCALE_DEN 8
 extern int FirstPersonHorizonRow(int32_t pitch, uint32_t screen_proj, int rows);
 extern int FirstPersonSkySplitRow(
-  int through_eye,
+  int manually_controlled_camera,
   int levels_own_row,
   int32_t pitch,
   uint32_t screen_proj,
@@ -185,9 +198,11 @@ extern int FirstPersonSkySplitRow(
 extern void FirstPersonGameUpdate(void);
 extern void FirstPersonGameLookAround(void);
 extern void FirstPersonGameGiveCameraBack(void);
+/* a frame between game frames is drawn from it */
+extern void FirstPersonGameTweenCamera(int32_t alpha, tween_pose *drawn);
 extern const cam_state *FirstPersonGameOwnCamera(void);
 extern int FirstPersonGameApplies(void);
-extern int FirstPersonGameSeesThroughEye(void);
+extern int FirstPersonGameManuallyControlledCamera(void);
 extern int FirstPersonGameSkySplitRow(int levels_own_row, int rows);
 extern int FirstPersonGameHidesPlayer(gool_object *obj);
 /* in the hidden player's place */

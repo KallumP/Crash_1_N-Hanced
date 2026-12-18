@@ -21,7 +21,7 @@ typedef struct {
   int32_t start_ticks;  /* tick count at the start */
 } replay_header;
 
-/* which way player one looks in first person, in 12 bit angles (see firstperson.h); nothing else reads it */
+/* which way player one looks in first or third person, in 12 bit angles (see firstperson.h); nothing else reads it */
 typedef struct {
   int16_t yaw;
   int16_t pitch;

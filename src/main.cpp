@@ -156,6 +156,7 @@ static void CoreDrawTweened(int32_t alpha) {
   game_shake = screen_shake;
   game_paused = paused;
   TweenCameraAt(alpha, &drawn_cam);
+  FirstPersonGameTweenCamera(alpha, &drawn_cam);
   CoreSetCamera(&drawn_cam);
   paused = 1;
   GfxUpdateMatrices();

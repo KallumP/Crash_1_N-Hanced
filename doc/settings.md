@@ -31,13 +31,14 @@ The custom level that **CUSTOM LEVEL** on the title screen starts (under **LOAD 
 | **Easy mode** | off | Dying doesn't cost the box gem. The boxes Crash broke and the switches he hit before the last checkpoint stay that way, and the box counter keeps counting them. Boxes broken after it come back, to break again. |
 | **Loading screen time (ms)** | 1000 | Keep the loading screen up for at least this many milliseconds (1000 is a second), as levels load much faster than from the PS1's CD. 0 shows it only while loading. |
 
-### First person
+### First and third person
 
 | Setting | Starts | What it does |
 |---|---|---|
 | **First person** | off | See levels from Crash's eyes. The mouse or a controller's right stick looks around, and Crash moves the way you're looking. The game only draws the part of a level its own camera would see, so parts of the level can be missing when you look away from the way the level goes. The title screen, map and cutscenes keep the game's own camera. |
 | **Show snout** | on | In first person, the tip of Crash's nose shows at the bottom of the view. Not when playing as another character, or on the hog levels. |
-| **Look sensitivity** | 5 | How fast the mouse or right stick turns the first person view, from 1 to 10. |
+| **Third person** | off | See levels from just behind Crash. The mouse or right stick swings the view round him, and Crash moves the way you're looking. As in first person, parts of the level can be missing when you look away from the way the level goes, and the title screen, map and cutscenes keep the game's own camera. Only works while First person is off. |
+| **Look sensitivity** | 5 | How fast the mouse or right stick turns the first or third person view, from 1 to 10. |
 
 ### Co-op
 
@@ -100,6 +101,8 @@ The launcher keeps the settings in `settings.cfg`, which you can also edit by ha
 | Easy mode | `easy_mode` |
 | Loading screen time (ms) | `loading_screen_min_ms`, up to `60000` |
 | First person | `first_person` |
+| Show snout | `show_snout` |
+| Third person | `third_person` |
 | Look sensitivity | `look_sensitivity` |
 | Couch co-op | `two_players` |
 | Friendly fire | `friendly_fire` |

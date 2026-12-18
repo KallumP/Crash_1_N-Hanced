@@ -49,6 +49,7 @@ void SettingsReset(pc_settings *s) {
   s->shadow_outline = 1;
   s->first_person = 0;
   s->show_snout = 1;
+  s->third_person = 0;
   s->look_sensitivity = SETTINGS_LOOK_SENSITIVITY_DEFAULT;
   s->replay_inputs = 0;
   s->replay_speed = 1;
@@ -192,6 +193,8 @@ static int SettingsApply(const char *name, const char *value, pc_settings *s) {
     return AppliedOrInvalid(SettingsParseOnOff(value, &s->first_person));
   if (SDL_strcasecmp(name, "show_snout") == 0)
     return AppliedOrInvalid(SettingsParseOnOff(value, &s->show_snout));
+  if (SDL_strcasecmp(name, "third_person") == 0)
+    return AppliedOrInvalid(SettingsParseOnOff(value, &s->third_person));
   if (SDL_strcasecmp(name, "look_sensitivity") == 0)
     return AppliedOrInvalid(SettingsParseNumberFrom(value, SETTINGS_LOOK_SENSITIVITY_MIN,
       SETTINGS_LOOK_SENSITIVITY_MAX, &s->look_sensitivity));

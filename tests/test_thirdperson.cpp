@@ -1,0 +1,231 @@
+#include "utest.h"
+#include "pc/thirdperson.h"
+
+static pc_settings SettingsWith(int first_person, int third_person) {
+  pc_settings settings;
+
+  SettingsReset(&settings);
+  settings.first_person = first_person;
+  settings.third_person = third_person;
+  return settings;
+}
+
+static const pc_settings third_person_on = SettingsWith(0, 1);
+static const pc_settings both_on = SettingsWith(1, 1);
+static const pc_settings both_off = SettingsWith(0, 0);
+
+UTEST(thirdperson, is_on_with_its_setting_on_and_first_person_off) {
+  ASSERT_TRUE(ThirdPersonIsOn(&third_person_on));
+}
+
+UTEST(thirdperson, is_off_with_first_person_on) {
+  ASSERT_FALSE(ThirdPersonIsOn(&both_on));
+}
+
+UTEST(thirdperson, is_off_with_its_setting_off) {
+  ASSERT_FALSE(ThirdPersonIsOn(&both_off));
+}
+
+static const pc_settings first_person_on = SettingsWith(1, 0);
+
+UTEST(thirdperson, the_look_is_on_with_third_person_on) {
+  ASSERT_TRUE(ThirdPersonOrFirstPersonIsOn(&third_person_on));
+}
+
+UTEST(thirdperson, the_look_is_on_with_first_person_on) {
+  ASSERT_TRUE(ThirdPersonOrFirstPersonIsOn(&first_person_on));
+}
+
+UTEST(thirdperson, the_look_is_off_with_both_off) {
+  ASSERT_FALSE(ThirdPersonOrFirstPersonIsOn(&both_off));
+}
+
+#define MANUAL_CAMERA    1
+#define GAMES_OWN_CAMERA 0
+
+UTEST(thirdperson, in_first_person_its_the_first_person_camera) {
+  ASSERT_TRUE(ThirdPersonFirstPersonCameraOn(MANUAL_CAMERA, &first_person_on));
+}
+
+UTEST(thirdperson, in_third_person_its_not_the_first_person_camera) {
+  ASSERT_FALSE(ThirdPersonFirstPersonCameraOn(MANUAL_CAMERA, &third_person_on));
+}
+
+UTEST(thirdperson, with_the_games_own_camera_its_not_the_first_person_camera) {
+  ASSERT_FALSE(ThirdPersonFirstPersonCameraOn(GAMES_OWN_CAMERA, &first_person_on));
+}
+
+static const ang level_camera = { .y = 0, .x = 0x300, .z = 0 };
+
+UTEST(thirdperson, a_third_person_look_starts_tipped_down_at_him) {
+  first_person_look look;
+
+  look = ThirdPersonStartingLook(&third_person_on, &level_camera);
+  ASSERT_LT(look.pitch, 0);
+}
+
+UTEST(thirdperson, a_first_person_look_starts_level) {
+  first_person_look look;
+
+  look = ThirdPersonStartingLook(&first_person_on, &level_camera);
+  ASSERT_EQ(0, look.pitch);
+}
+
+UTEST(thirdperson, a_starting_look_is_turned_the_way_the_games_camera_is) {
+  first_person_look look;
+
+  look = ThirdPersonStartingLook(&third_person_on, &level_camera);
+  ASSERT_EQ(0x300, look.yaw);
+}
+
+UTEST(thirdperson, in_third_person_a_look_is_kept_short_of_straight_up) {
+  first_person_look look = { .yaw = 0, .pitch = FIRST_PERSON_PITCH_MAX };
+
+  ThirdPersonKeepLookInRange(&look, &third_person_on);
+  ASSERT_LT(look.pitch, FIRST_PERSON_PITCH_MAX);
+}
+
+UTEST(thirdperson, in_first_person_a_look_can_go_up_to_first_persons_limit) {
+  first_person_look look = { .yaw = 0, .pitch = FIRST_PERSON_PITCH_MAX };
+
+  ThirdPersonKeepLookInRange(&look, &first_person_on);
+  ASSERT_EQ(FIRST_PERSON_PITCH_MAX, look.pitch);
+}
+
+static const vec head = { .x = 1000, .y = 2000, .z = 3000 };
+
+static vec CameraLooking(int32_t yaw, int32_t pitch) {
+  first_person_look look = { .yaw = yaw, .pitch = pitch };
+  ang view_rotation;
+
+  view_rotation = FirstPersonViewRot(&look);
+  return ThirdPersonCameraBehindHead(&head, &view_rotation);
+}
+
+UTEST(thirdperson, looking_level_along_yaw_0_the_camera_is_its_distance_straight_behind_his_head) {
+  vec camera;
+
+  camera = CameraLooking(0, 0);
+  ASSERT_EQ(head.x, camera.x);
+  ASSERT_EQ(head.y, camera.y);
+  ASSERT_EQ(head.z + THIRD_PERSON_DISTANCE, camera.z);
+}
+
+UTEST(thirdperson, quarter_turn_round_the_camera_swings_a_quarter_round_his_head) {
+  vec camera;
+
+  camera = CameraLooking(0x400, 0);
+  ASSERT_EQ(head.x + THIRD_PERSON_DISTANCE, camera.x);
+  ASSERT_EQ(head.z, camera.z);
+}
+
+UTEST(thirdperson, turned_half_round_the_camera_is_on_the_other_side_of_his_head) {
+  vec camera;
+
+  camera = CameraLooking(0x800, 0);
+  ASSERT_EQ(head.x, camera.x);
+  ASSERT_EQ(head.z - THIRD_PERSON_DISTANCE, camera.z);
+}
+
+#define HALF_WAY_DOWN -0x200 /* 45 degrees */
+
+UTEST(thirdperson, looking_half_way_down_the_camera_rises_as_far_as_it_is_back) {
+  vec camera;
+
+  camera = CameraLooking(0, HALF_WAY_DOWN);
+  ASSERT_GT(camera.y, head.y);
+  ASSERT_EQ(camera.z - head.z, camera.y - head.y);
+}
+
+UTEST(thirdperson, a_look_one_past_the_lowest_pitch_stops_at_it) {
+  first_person_look look = { .yaw = 0, .pitch = THIRD_PERSON_PITCH_LOWEST - 1 };
+
+  ThirdPersonLimitPitch(&look);
+  ASSERT_EQ(THIRD_PERSON_PITCH_LOWEST, look.pitch);
+}
+
+UTEST(thirdperson, a_look_at_the_lowest_pitch_is_kept) {
+  first_person_look look = { .yaw = 0, .pitch = THIRD_PERSON_PITCH_LOWEST };
+
+  ThirdPersonLimitPitch(&look);
+  ASSERT_EQ(THIRD_PERSON_PITCH_LOWEST, look.pitch);
+}
+
+UTEST(thirdperson, a_look_one_past_the_highest_pitch_stops_at_it) {
+  first_person_look look = { .yaw = 0, .pitch = THIRD_PERSON_PITCH_HIGHEST + 1 };
+
+  ThirdPersonLimitPitch(&look);
+  ASSERT_EQ(THIRD_PERSON_PITCH_HIGHEST, look.pitch);
+}
+
+UTEST(thirdperson, a_look_at_the_highest_pitch_is_kept) {
+  first_person_look look = { .yaw = 0, .pitch = THIRD_PERSON_PITCH_HIGHEST };
+
+  ThirdPersonLimitPitch(&look);
+  ASSERT_EQ(THIRD_PERSON_PITCH_HIGHEST, look.pitch);
+}
+
+UTEST(thirdperson, the_lowest_pitch_stops_short_of_first_persons) {
+  ASSERT_GT(THIRD_PERSON_PITCH_LOWEST, -FIRST_PERSON_PITCH_MAX);
+}
+
+UTEST(thirdperson, at_the_highest_pitch_the_camera_is_above_his_feet) {
+  vec camera;
+  int32_t feet_y;
+
+  camera = CameraLooking(0, THIRD_PERSON_PITCH_HIGHEST);
+  feet_y = head.y - FIRST_PERSON_EYE_HEIGHT;
+  ASSERT_GT(camera.y, feet_y);
+}
+
+static const vec last_frame = { .x = 900, .y = 2000, .z = 3500 };
+static const vec this_frame = { .x = 1000, .y = 2050, .z = 3000 };
+
+#define CARRIED_ON    0
+#define STARTED_AGAIN 1
+
+UTEST(thirdperson, the_camera_leads_him_by_his_last_move) {
+  vec lead;
+
+  lead = ThirdPersonLeadPosition(&this_frame, &last_frame, CARRIED_ON);
+  ASSERT_EQ(1100, lead.x);
+  ASSERT_EQ(2100, lead.y);
+  ASSERT_EQ(2500, lead.z);
+}
+
+UTEST(thirdperson, started_again_the_camera_doesnt_lead_him) {
+  vec lead;
+
+  lead = ThirdPersonLeadPosition(&this_frame, &last_frame, STARTED_AGAIN);
+  ASSERT_EQ(this_frame.x, lead.x);
+  ASSERT_EQ(this_frame.y, lead.y);
+  ASSERT_EQ(this_frame.z, lead.z);
+}
+
+static const vec head_before = { .x = 1000, .y = 2000, .z = 3000 };
+static const vec head_now = { .x = 1000, .y = 2000, .z = 5000 };
+static const vec far_head = { .x = 1000, .y = 2000, .z = 3000 + TWEEN_JUMP + 1 };
+static const ang quarter_turn = { .y = 0, .x = 0x400, .z = 0 };
+
+#define HALF_WAY (TWEEN_ONE / 2)
+
+UTEST(thirdperson, between_game_frames_a_turning_camera_stays_its_distance_from_his_head) {
+  vec camera;
+
+  camera = ThirdPersonTweenedCamera(&head_before, &head_before, &quarter_turn, HALF_WAY);
+  ASSERT_EQ(head_before.x + THIRD_PERSON_DISTANCE, camera.x);
+}
+
+UTEST(thirdperson, between_game_frames_the_camera_follows_his_head_part_way) {
+  vec camera;
+
+  camera = ThirdPersonTweenedCamera(&head_before, &head_now, &quarter_turn, HALF_WAY);
+  ASSERT_EQ(4000, camera.z);
+}
+
+UTEST(thirdperson, between_game_frames_a_head_put_far_off_isnt_followed_part_way) {
+  vec camera;
+
+  camera = ThirdPersonTweenedCamera(&head_before, &far_head, &quarter_turn, HALF_WAY);
+  ASSERT_EQ(far_head.z, camera.z);
+}

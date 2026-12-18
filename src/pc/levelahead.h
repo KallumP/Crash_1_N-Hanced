@@ -9,7 +9,7 @@ extern "C" {
 #endif
 
 /*
- * the level ahead of a player's eyes (pc). a zone has only the worlds the
+ * the level ahead of a player's look (pc). a zone has only the worlds the
  * game's own camera sees from it: seen through the eye (firstperson.h),
  * looking another way, the level stops where those do. so the worlds of the
  * zones near the eye's are drawn too

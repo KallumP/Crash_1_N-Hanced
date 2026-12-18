@@ -1,0 +1,87 @@
+/*
+ * the third person view. see thirdperson.h
+ */
+#include "thirdperson.h"
+
+int ThirdPersonIsOn(const pc_settings *settings) {
+  return settings->third_person && !settings->first_person;
+}
+
+static vec CameraOffsetBehindHead(const ang *view_rotation) {
+  vec level_behind;
+
+  level_behind.x = 0;
+  level_behind.y = 0;
+  level_behind.z = THIRD_PERSON_DISTANCE;
+  return FirstPersonTurnedWithView(&level_behind, view_rotation);
+}
+
+vec ThirdPersonCameraBehindHead(const vec *head, const ang *view_rotation) {
+  vec behind, camera;
+
+  behind = CameraOffsetBehindHead(view_rotation);
+  VecAdd(camera, (*head), behind);
+  return camera;
+}
+
+static first_person_look LookAlong(const ang *camera_rot) {
+  first_person_look look;
+
+  look = FirstPersonFlatLookAlong(camera_rot);
+  look.pitch = THIRD_PERSON_START_PITCH;
+  return look;
+}
+
+void ThirdPersonLimitPitch(first_person_look *look) {
+  look->pitch = limit(look->pitch, THIRD_PERSON_PITCH_LOWEST, THIRD_PERSON_PITCH_HIGHEST);
+}
+
+int ThirdPersonOrFirstPersonIsOn(const pc_settings *settings) {
+  return settings->first_person || settings->third_person;
+}
+
+int ThirdPersonFirstPersonCameraOn(
+  int manually_controlled_camera,
+  const pc_settings *settings) {
+  return manually_controlled_camera && !ThirdPersonIsOn(settings);
+}
+
+first_person_look ThirdPersonStartingLook(const pc_settings *settings, const ang *camera_rot) {
+  if (ThirdPersonIsOn(settings)) { return LookAlong(camera_rot); }
+  return FirstPersonFlatLookAlong(camera_rot);
+}
+
+void ThirdPersonKeepLookInRange(first_person_look *look, const pc_settings *settings) {
+  if (!ThirdPersonIsOn(settings)) { return; }
+  ThirdPersonLimitPitch(look);
+}
+
+vec ThirdPersonLeadPosition(const vec *now, const vec *before, int started_again) {
+  vec moved, lead;
+
+  if (started_again) { return *now; }
+  VecSub(moved, (*now), (*before));
+  VecAdd(lead, (*now), moved);
+  return lead;
+}
+
+static vec TweenedHead(const vec *before, const vec *now, int32_t alpha) {
+  vec from, to, head;
+
+  from = *before;
+  to = *now;
+  if (TweenJumpedFurther(&from, &to, TWEEN_JUMP)) { return to; }
+  TweenLerpVec(&from, &to, alpha, &head);
+  return head;
+}
+
+vec ThirdPersonTweenedCamera(
+  const vec *head_before,
+  const vec *head_now,
+  const ang *view_rotation,
+  int32_t alpha) {
+  vec head;
+
+  head = TweenedHead(head_before, head_now, alpha);
+  return ThirdPersonCameraBehindHead(&head, view_rotation);
+}

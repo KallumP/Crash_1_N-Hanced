@@ -22,6 +22,7 @@ static const struct {
   { "shadow_outline",       &pc_settings::shadow_outline },
   { "first_person",         &pc_settings::first_person },
   { "show_snout",           &pc_settings::show_snout },
+  { "third_person",         &pc_settings::third_person },
   { "replay_inputs",        &pc_settings::replay_inputs },
   { "fullscreen",           &pc_settings::fullscreen },
   { "widescreen",           &pc_settings::widescreen },
@@ -254,6 +255,13 @@ UTEST(settings, first_person_is_off_by_default) {
 
   SettingsReset(&s);
   ASSERT_EQ(0, s.first_person);
+}
+
+UTEST(settings, third_person_is_off_by_default) {
+  pc_settings s;
+
+  SettingsReset(&s);
+  ASSERT_EQ(0, s.third_person);
 }
 
 UTEST(settings, show_snout_is_on_by_default) {
