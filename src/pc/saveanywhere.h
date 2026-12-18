@@ -8,8 +8,11 @@
  * save anywhere (pc): the level end screen offers the save screen after any
  * level, not just one with a gem. the screen (exec GamOC, subtype 9) counts the
  * boxes, then a gem goes 16 -> 17 -> 18, the save screen, and no gem goes
- * 15 -> 19, the map. with save anywhere on, 15 goes to 18 instead
+ * 15 -> 19, the map. with save anywhere on, 15 goes to 18 instead.
+ * a boss level skips the level end screen: crash (WillC) goes straight to the
+ * map. with save anywhere on, he goes to the level end screen instead
  */
+#define SAVE_ANYWHERE_CRASH_EID    0x7492aacd /* WillC */
 #define LEVEL_END_EXEC_EID         0x5452d94d /* GamOC */
 #define LEVEL_END_SCREEN_SUBTYPE   9
 #define LEVEL_END_BOX_TALLY_STATE  15

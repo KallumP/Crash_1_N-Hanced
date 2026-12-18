@@ -18,7 +18,28 @@ uint32_t SaveAnywhereNextState(int save_anywhere, gool_object *obj, uint32_t sta
   return state;
 }
 
+/* the bosses that send crash back to the map; dr. neo cortex goes on to the ending */
+static const uint32_t bosses_before_the_map[] = {
+  LID_PAPUPAPU,
+  LID_RIPPERROO,
+  LID_KOALAKONG,
+  LID_PINSTRIPE,
+  LID_DRNBRIO,
+};
+
+static int IsBossBeforeTheMap(uint32_t lid) {
+  for (uint32_t boss : bosses_before_the_map) {
+    if (lid == boss) { return 1; }
+  }
+  return 0;
+}
+
+static int IsCrashGoingToTheMap(gool_object *obj, uint32_t next_lid) {
+  return obj->global->eid == SAVE_ANYWHERE_CRASH_EID && next_lid == LID_TITLE;
+}
+
+/* whether crash, leaving level lid for next_lid, goes to the level end screen instead */
 int SaveAnywhereSendsBossToLevelEnd(int save_anywhere, gool_object *obj, uint32_t lid,
   uint32_t next_lid) {
-  return 0;
+  return save_anywhere && IsBossBeforeTheMap(lid) && IsCrashGoingToTheMap(obj, next_lid);
 }

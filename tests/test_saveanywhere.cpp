@@ -1,7 +1,6 @@
 #include "utest.h"
 #include "pc/saveanywhere.h"
 
-#define CRASH_EXEC_EID 0x7492aacd /* WillC */
 #define OTHER_EXEC_EID 0x4e938ccd /* DispC: the hud */
 #define OTHER_SUBTYPE  8          /* one of the level end screen's own children */
 
@@ -44,12 +43,12 @@ UTEST(saveanywhere, going_to_the_map_from_another_state_is_left_alone) {
 }
 
 UTEST(saveanywhere, beating_a_boss_goes_to_the_level_end_screen) {
-  MakeObject(CRASH_EXEC_EID, 0, 0);
+  MakeObject(SAVE_ANYWHERE_CRASH_EID, 0, 0);
   ASSERT_TRUE(SaveAnywhereSendsBossToLevelEnd(1, &obj, LID_RIPPERROO, LID_TITLE));
 }
 
 UTEST(saveanywhere, without_save_anywhere_a_beaten_boss_goes_to_the_map) {
-  MakeObject(CRASH_EXEC_EID, 0, 0);
+  MakeObject(SAVE_ANYWHERE_CRASH_EID, 0, 0);
   ASSERT_FALSE(SaveAnywhereSendsBossToLevelEnd(0, &obj, LID_RIPPERROO, LID_TITLE));
 }
 
@@ -59,11 +58,11 @@ UTEST(saveanywhere, quitting_a_boss_level_goes_to_the_map) {
 }
 
 UTEST(saveanywhere, a_level_that_isnt_a_boss_is_left_alone) {
-  MakeObject(CRASH_EXEC_EID, 0, 0);
+  MakeObject(SAVE_ANYWHERE_CRASH_EID, 0, 0);
   ASSERT_FALSE(SaveAnywhereSendsBossToLevelEnd(1, &obj, LID_UPSTREAM, LID_TITLE));
 }
 
 UTEST(saveanywhere, a_boss_that_doesnt_go_to_the_map_is_left_alone) {
-  MakeObject(CRASH_EXEC_EID, 0, 0);
+  MakeObject(SAVE_ANYWHERE_CRASH_EID, 0, 0);
   ASSERT_FALSE(SaveAnywhereSendsBossToLevelEnd(1, &obj, LID_DRNEOCORTEX, LID_GAMEWIN));
 }

@@ -1198,6 +1198,13 @@ static int SaveAnywhereOn(void) {
   return game_settings.memory_card && game_settings.save_anywhere;
 }
 
+/* as crash does at a level's end: a continue state would send the game straight to the map */
+static void GoToLevelEndScreen(void) {
+  ended_lid = ns.ldat->lid << 8;
+  game_state = GAME_STATE_NEW_GEM;
+  next_lid = LID_LEVELEND;
+}
+
 //----- (8001D698) --------------------------------------------------------
 int GoolObjectChangeState(gool_object *obj, uint32_t state, int argc, uint32_t *argv) {
   entry *exec, *external; // $v0
@@ -3137,6 +3144,10 @@ void GoolOpMisc(gool_object *obj, uint32_t instruction) {
     case 9: { /* change level */
       uint32_t lid;
       lid = *(ptr) >> 8;
+      if (SaveAnywhereSendsBossToLevelEnd(SaveAnywhereOn(), obj, ns.ldat->lid, lid)) {
+        GoToLevelEndScreen();
+        break;
+      }
       next_lid = lid;
       break;
     }
