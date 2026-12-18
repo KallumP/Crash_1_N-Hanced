@@ -28,7 +28,7 @@
 #include "pc/mapfollow.h"
 #include "pc/titlepair.h"
 #include "pc/card_game.h" /* CardControl, the memory card as save files */
-#include "pc/saveanywhere_game.h"
+#include "pc/gemless_saving_game.h"
 /* last: <cmath>, which the headers above include, can't be read once sin and cos are its macros */
 #include "math.h"
 
@@ -1207,7 +1207,7 @@ int GoolObjectChangeState(gool_object *obj, uint32_t state, int argc, uint32_t *
   once_p = obj->once_p;
   if (state == 0xFF || (obj->status_b & GOOL_FLAG_STALL))
     return ERROR_INVALID_STATE;
-  state = SaveAnywhereNextLevelEndState(obj, state);
+  state = GemlessSavingOnStateChange(obj, state);
   obj->state = state;
   exec = obj->global;
   state_descs = reinterpret_cast<gool_state*>(exec->items[4]);
@@ -3132,7 +3132,7 @@ void GoolOpMisc(gool_object *obj, uint32_t instruction) {
     case 9: { /* change level */
       uint32_t lid;
       lid = *(ptr) >> 8;
-      if (SentCrashToLevelEndScreen(obj, lid)) { break; }
+      if (TryRedirectToLevelEndScreen(obj, lid)) { break; }
       next_lid = lid;
       break;
     }

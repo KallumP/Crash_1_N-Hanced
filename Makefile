@@ -70,8 +70,8 @@ SRC =	src/ns.c \
 	src/pc/cardicon.c \
 	src/pc/card_game.c \
 	src/pc/savepoint.cpp \
-	src/pc/saveanywhere.cpp \
-	src/pc/saveanywhere_game.cpp \
+	src/pc/gemless_saving.cpp \
+	src/pc/gemless_saving_game.cpp \
 	src/pc/slash.c \
 	src/pc/screen_fit.cpp \
 	src/pc/fullscreen.c \
@@ -145,7 +145,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/card.c \
 	src/pc/cardicon.c \
 	src/pc/savepoint.cpp \
-	src/pc/saveanywhere.cpp \
+	src/pc/gemless_saving.cpp \
 	src/pc/slash.c \
 	src/pc/screen_fit.cpp \
 	src/pc/widescreen.cpp \

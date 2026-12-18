@@ -1,0 +1,46 @@
+#include "gemless_saving_game.h"
+#include "globals.h"
+#include "pc/settings.h"
+
+extern ns_struct ns;
+extern lid_t next_lid;
+
+static int level_end_starts_at_save_screen;
+
+/* the save screen only works with the memory card */
+static int GemlessSavingOn(void) {
+  return game_settings.memory_card && game_settings.gemless_saving;
+}
+
+/* the card saves level_count, which only a bonus round's save screen raises */
+static void KeepMapProgressForTheSave(void) {
+  level_count = levels_unlocked;
+}
+
+uint32_t GemlessSavingOnStateChange(gool_object *obj, uint32_t state) {
+  int on;
+  uint32_t next;
+
+  on = GemlessSavingOn();
+  next = GemlessSavingLevelEndState(on, &level_end_starts_at_save_screen, obj, state);
+  if (ShouldKeepMapProgress(on, obj, next)) { KeepMapProgressForTheSave(); }
+  return next;
+}
+
+/* GAME_STATE_CONTINUE would send the game straight on to the map */
+static void GoToLevelEndScreen(void) {
+  ended_lid = ns.ldat->lid << 8;
+  game_state = GAME_STATE_NEW_GEM;
+  next_lid = LID_LEVELEND;
+  level_end_starts_at_save_screen = 1;
+}
+
+int TryRedirectToLevelEndScreen(gool_object *obj, uint32_t requested_lid) {
+  int already_redirected;
+
+  already_redirected = level_end_starts_at_save_screen;
+  if (!ShouldOpenLevelEndScreen(GemlessSavingOn(), already_redirected, obj, requested_lid, game_state))
+    return 0;
+  GoToLevelEndScreen();
+  return 1;
+}

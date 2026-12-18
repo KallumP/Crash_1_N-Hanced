@@ -1,5 +1,5 @@
-#ifndef _PC_SAVEANYWHERE_H_
-#define _PC_SAVEANYWHERE_H_
+#ifndef _PC_GEMLESS_SAVING_H_
+#define _PC_GEMLESS_SAVING_H_
 
 #include "common.h"
 #include "gool.h"
@@ -20,12 +20,12 @@
 #define LEVEL_END_TO_MAP_STATE     19
 #define LEVEL_END_SAVE_SCREEN_STATE 20
 
-extern uint32_t SaveAnywhereNextState(int save_anywhere, int *start_at_save,
+extern uint32_t GemlessSavingLevelEndState(int gemless_saving, int *start_at_save_screen,
   gool_object *obj, uint32_t state);
 
-extern int ShouldOpenLevelEndScreen(int save_anywhere, int already_redirected, gool_object *obj,
-  uint32_t next_lid, uint32_t current_game_state);
+extern int ShouldOpenLevelEndScreen(int gemless_saving, int already_redirected,
+  gool_object *obj, uint32_t requested_lid, uint32_t current_game_state);
 
-extern int ShouldSaveLevelProgress(int save_anywhere, gool_object *obj, uint32_t state);
+extern int ShouldKeepMapProgress(int gemless_saving, gool_object *obj, uint32_t state);
 
-#endif /* _PC_SAVEANYWHERE_H_ */
+#endif /* _PC_GEMLESS_SAVING_H_ */

@@ -1,6 +1,6 @@
 #include "utest.h"
 #include "globals.h"
-#include "pc/saveanywhere.h"
+#include "pc/gemless_saving.h"
 
 #define OTHER_EXEC_EID 0x4e938ccd /* DispC: the hud */
 #define OTHER_SUBTYPE  8          /* one of the level end screen's own children */
@@ -19,114 +19,114 @@ static void MakeObject(eid_t exec_eid, int subtype, uint32_t state) {
   obj.state = state;
 }
 
-UTEST(saveanywhere, after_the_box_tally_the_level_end_screen_waits_to_open_the_save_screen) {
+UTEST(gemless_saving, after_the_box_tally_the_level_end_screen_waits_to_open_the_save_screen) {
   MakeObject(LEVEL_END_EXEC_EID, LEVEL_END_SCREEN_SUBTYPE, LEVEL_END_BOX_TALLY_STATE);
   ASSERT_EQ(LEVEL_END_CONTINUE_STATE,
-    (int)SaveAnywhereNextState(1, &no_skip, &obj, LEVEL_END_TO_MAP_STATE));
+    (int)GemlessSavingLevelEndState(1, &no_skip, &obj, LEVEL_END_TO_MAP_STATE));
 }
 
-UTEST(saveanywhere, without_save_anywhere_the_box_tally_goes_to_the_map) {
+UTEST(gemless_saving, without_gemless_saving_the_box_tally_goes_to_the_map) {
   MakeObject(LEVEL_END_EXEC_EID, LEVEL_END_SCREEN_SUBTYPE, LEVEL_END_BOX_TALLY_STATE);
   ASSERT_EQ(LEVEL_END_TO_MAP_STATE,
-    (int)SaveAnywhereNextState(0, &no_skip, &obj, LEVEL_END_TO_MAP_STATE));
+    (int)GemlessSavingLevelEndState(0, &no_skip, &obj, LEVEL_END_TO_MAP_STATE));
 }
 
-UTEST(saveanywhere, another_execs_state_change_is_left_alone) {
+UTEST(gemless_saving, another_execs_state_change_is_left_alone) {
   MakeObject(OTHER_EXEC_EID, LEVEL_END_SCREEN_SUBTYPE, LEVEL_END_BOX_TALLY_STATE);
   ASSERT_EQ(LEVEL_END_TO_MAP_STATE,
-    (int)SaveAnywhereNextState(1, &no_skip, &obj, LEVEL_END_TO_MAP_STATE));
+    (int)GemlessSavingLevelEndState(1, &no_skip, &obj, LEVEL_END_TO_MAP_STATE));
 }
 
-UTEST(saveanywhere, a_level_end_child_objects_state_change_is_left_alone) {
+UTEST(gemless_saving, a_level_end_child_objects_state_change_is_left_alone) {
   MakeObject(LEVEL_END_EXEC_EID, OTHER_SUBTYPE, LEVEL_END_BOX_TALLY_STATE);
   ASSERT_EQ(LEVEL_END_TO_MAP_STATE,
-    (int)SaveAnywhereNextState(1, &no_skip, &obj, LEVEL_END_TO_MAP_STATE));
+    (int)GemlessSavingLevelEndState(1, &no_skip, &obj, LEVEL_END_TO_MAP_STATE));
 }
 
-UTEST(saveanywhere, leaving_the_save_screen_goes_to_the_map) {
+UTEST(gemless_saving, leaving_the_save_screen_goes_to_the_map) {
   MakeObject(LEVEL_END_EXEC_EID, LEVEL_END_SCREEN_SUBTYPE, LEVEL_END_CONTINUE_STATE);
   ASSERT_EQ(LEVEL_END_TO_MAP_STATE,
-    (int)SaveAnywhereNextState(1, &no_skip, &obj, LEVEL_END_TO_MAP_STATE));
+    (int)GemlessSavingLevelEndState(1, &no_skip, &obj, LEVEL_END_TO_MAP_STATE));
 }
 
 #define LEFTOVER_STATE 32 /* a new object's state is whatever its slot last held */
 
-UTEST(saveanywhere, after_a_redirect_the_level_end_screen_starts_in_its_save_screen) {
+UTEST(gemless_saving, after_a_redirect_the_level_end_screen_starts_in_its_save_screen) {
   int skip = 1;
 
   MakeObject(LEVEL_END_EXEC_EID, LEVEL_END_SCREEN_SUBTYPE, LEFTOVER_STATE);
   ASSERT_EQ(LEVEL_END_SAVE_SCREEN_STATE,
-    (int)SaveAnywhereNextState(1, &skip, &obj, LEVEL_END_START_STATE));
+    (int)GemlessSavingLevelEndState(1, &skip, &obj, LEVEL_END_START_STATE));
 }
 
-UTEST(saveanywhere, after_a_redirect_only_the_first_level_end_screen_starts_in_its_save_screen) {
+UTEST(gemless_saving, after_a_redirect_only_the_first_level_end_screen_starts_in_its_save_screen) {
   int skip = 1;
 
   MakeObject(LEVEL_END_EXEC_EID, LEVEL_END_SCREEN_SUBTYPE, LEFTOVER_STATE);
-  SaveAnywhereNextState(1, &skip, &obj, LEVEL_END_START_STATE);
+  GemlessSavingLevelEndState(1, &skip, &obj, LEVEL_END_START_STATE);
   MakeObject(LEVEL_END_EXEC_EID, LEVEL_END_SCREEN_SUBTYPE, LEFTOVER_STATE);
   ASSERT_EQ(LEVEL_END_START_STATE,
-    (int)SaveAnywhereNextState(1, &skip, &obj, LEVEL_END_START_STATE));
+    (int)GemlessSavingLevelEndState(1, &skip, &obj, LEVEL_END_START_STATE));
 }
 
-UTEST(saveanywhere, an_ordinary_level_end_screen_starts_in_its_start_state) {
+UTEST(gemless_saving, an_ordinary_level_end_screen_starts_in_its_start_state) {
   MakeObject(LEVEL_END_EXEC_EID, LEVEL_END_SCREEN_SUBTYPE, LEFTOVER_STATE);
   ASSERT_EQ(LEVEL_END_START_STATE,
-    (int)SaveAnywhereNextState(1, &no_skip, &obj, LEVEL_END_START_STATE));
+    (int)GemlessSavingLevelEndState(1, &no_skip, &obj, LEVEL_END_START_STATE));
 }
 
-UTEST(saveanywhere, an_ordinary_level_end_screen_counts_the_boxes) {
+UTEST(gemless_saving, an_ordinary_level_end_screen_counts_the_boxes) {
   MakeObject(LEVEL_END_EXEC_EID, LEVEL_END_SCREEN_SUBTYPE, LEVEL_END_START_STATE);
   ASSERT_EQ(LEVEL_END_BOX_TALLY_STATE,
-    (int)SaveAnywhereNextState(1, &no_skip, &obj, LEVEL_END_BOX_TALLY_STATE));
+    (int)GemlessSavingLevelEndState(1, &no_skip, &obj, LEVEL_END_BOX_TALLY_STATE));
 }
 
-UTEST(saveanywhere, finishing_a_level_straight_to_the_map_opens_the_level_end_screen) {
+UTEST(gemless_saving, finishing_a_level_straight_to_the_map_opens_the_level_end_screen) {
   MakeObject(SAVE_ANYWHERE_CRASH_EID, 0, 0);
   ASSERT_TRUE(ShouldOpenLevelEndScreen(1, 0, &obj, LID_TITLE, GAME_STATE_CONTINUE));
 }
 
-UTEST(saveanywhere, without_save_anywhere_finishing_a_level_goes_straight_to_the_map) {
+UTEST(gemless_saving, without_gemless_saving_finishing_a_level_goes_straight_to_the_map) {
   MakeObject(SAVE_ANYWHERE_CRASH_EID, 0, 0);
   ASSERT_FALSE(ShouldOpenLevelEndScreen(0, 0, &obj, LID_TITLE, GAME_STATE_CONTINUE));
 }
 
-UTEST(saveanywhere, another_object_changing_level_to_the_map_is_left_alone) {
+UTEST(gemless_saving, another_object_changing_level_to_the_map_is_left_alone) {
   MakeObject(OTHER_EXEC_EID, 0, 0);
   ASSERT_FALSE(ShouldOpenLevelEndScreen(1, 0, &obj, LID_TITLE, GAME_STATE_CONTINUE));
 }
 
-UTEST(saveanywhere, crash_going_to_the_map_without_finishing_the_level_is_left_alone) {
+UTEST(gemless_saving, crash_going_to_the_map_without_finishing_the_level_is_left_alone) {
   MakeObject(SAVE_ANYWHERE_CRASH_EID, 0, 0);
   ASSERT_FALSE(ShouldOpenLevelEndScreen(1, 0, &obj, LID_TITLE, GAME_STATE_GAMEOVER));
 }
 
-UTEST(saveanywhere, crash_going_to_a_level_other_than_the_map_is_left_alone) {
+UTEST(gemless_saving, crash_going_to_a_level_other_than_the_map_is_left_alone) {
   MakeObject(SAVE_ANYWHERE_CRASH_EID, 0, 0);
   ASSERT_FALSE(ShouldOpenLevelEndScreen(1, 0, &obj, LID_GAMEWIN, GAME_STATE_CONTINUE));
 }
 
-UTEST(saveanywhere, after_a_redirect_another_crash_going_to_the_map_keeps_it) {
+UTEST(gemless_saving, after_a_redirect_another_crash_going_to_the_map_keeps_it) {
   MakeObject(SAVE_ANYWHERE_CRASH_EID, 0, 0);
   ASSERT_TRUE(ShouldOpenLevelEndScreen(1, 1, &obj, LID_TITLE, GAME_STATE_NEW_GEM));
 }
 
-UTEST(saveanywhere, opening_the_save_screen_saves_the_level_progress) {
+UTEST(gemless_saving, opening_the_save_screen_keeps_the_map_progress) {
   MakeObject(LEVEL_END_EXEC_EID, LEVEL_END_SCREEN_SUBTYPE, LEVEL_END_CONTINUE_STATE);
-  ASSERT_TRUE(ShouldSaveLevelProgress(1, &obj, LEVEL_END_SAVE_SCREEN_STATE));
+  ASSERT_TRUE(ShouldKeepMapProgress(1, &obj, LEVEL_END_SAVE_SCREEN_STATE));
 }
 
-UTEST(saveanywhere, without_save_anywhere_the_save_screen_leaves_the_level_progress) {
+UTEST(gemless_saving, without_gemless_saving_the_save_screen_leaves_the_map_progress) {
   MakeObject(LEVEL_END_EXEC_EID, LEVEL_END_SCREEN_SUBTYPE, LEVEL_END_CONTINUE_STATE);
-  ASSERT_FALSE(ShouldSaveLevelProgress(0, &obj, LEVEL_END_SAVE_SCREEN_STATE));
+  ASSERT_FALSE(ShouldKeepMapProgress(0, &obj, LEVEL_END_SAVE_SCREEN_STATE));
 }
 
-UTEST(saveanywhere, going_to_the_map_leaves_the_level_progress) {
+UTEST(gemless_saving, going_to_the_map_leaves_the_map_progress) {
   MakeObject(LEVEL_END_EXEC_EID, LEVEL_END_SCREEN_SUBTYPE, LEVEL_END_CONTINUE_STATE);
-  ASSERT_FALSE(ShouldSaveLevelProgress(1, &obj, LEVEL_END_TO_MAP_STATE));
+  ASSERT_FALSE(ShouldKeepMapProgress(1, &obj, LEVEL_END_TO_MAP_STATE));
 }
 
-UTEST(saveanywhere, another_execs_state_change_leaves_the_level_progress) {
+UTEST(gemless_saving, another_execs_state_change_leaves_the_map_progress) {
   MakeObject(OTHER_EXEC_EID, LEVEL_END_SCREEN_SUBTYPE, LEVEL_END_CONTINUE_STATE);
-  ASSERT_FALSE(ShouldSaveLevelProgress(1, &obj, LEVEL_END_SAVE_SCREEN_STATE));
+  ASSERT_FALSE(ShouldKeepMapProgress(1, &obj, LEVEL_END_SAVE_SCREEN_STATE));
 }
