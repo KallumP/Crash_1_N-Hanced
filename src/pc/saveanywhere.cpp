@@ -15,7 +15,7 @@ uint32_t SaveAnywhereNextState(int save_anywhere, int *start_at_save,
   if (!save_anywhere || !IsLevelEndScreen(obj)) { return state; }
   if (*start_at_save && state == LEVEL_END_START_STATE) {
     *start_at_save = 0;
-    return LEVEL_END_CONTINUE_STATE;
+    return LEVEL_END_SAVE_SCREEN_STATE;
   }
   if (IsBoxTallyGoingToTheMap(obj, state)) { return LEVEL_END_CONTINUE_STATE; }
   return state;
@@ -37,5 +37,5 @@ int ShouldOpenLevelEndScreen(int save_anywhere, gool_object *obj,
 }
 
 int ShouldSaveLevelProgress(int save_anywhere, gool_object *obj, uint32_t state) {
-  return save_anywhere && IsLevelEndScreen(obj) && state == LEVEL_END_CONTINUE_STATE;
+  return save_anywhere && IsLevelEndScreen(obj) && state == LEVEL_END_SAVE_SCREEN_STATE;
 }
