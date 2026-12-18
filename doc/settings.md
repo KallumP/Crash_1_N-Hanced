@@ -34,7 +34,7 @@ The custom level that **CUSTOM LEVEL** on the title screen starts (under **LOAD 
 | **Shadow outline** | on | Outline a player's shadow in yellow, to show where he'll land. |
 | **Easy mode** | off | Dying doesn't cost the box gem. The boxes Crash broke and the switches he hit before the last checkpoint stay that way, and the box counter keeps counting them. Boxes broken after it come back, to break again. |
 | **Memory card** | off | Let the game's own save and load screens save your progress, as a PS1 memory card does (see below). Off leaves them without a card, as they were. |
-| **Save anywhere** | off | With **Memory card** on, finishing any level, a boss included, offers the save screen, not just a gem or a bonus round. |
+| **Save anywhere** | off | With **Memory card** on, finishing any level, after a death or a boss too, offers the save screen, not just a gem or a bonus round. |
 | **Skip splash screens** | on | Go straight to the main menu, skipping the Sony, Universal and Naughty Dog screens. |
 | **Skip loading screen** | off | Don't show each level's loading screen while it loads. |
 | **Mute** | off | Start the game with no sound. |
@@ -60,7 +60,7 @@ The custom level that **CUSTOM LEVEL** on the title screen starts (under **LOAD 
 
 ## Memory card
 
-With **Memory card** on, the game's own screens save and load your progress: **LOAD GAME** on the title screen, and the save screen after a bonus round or a gem. With **Save anywhere** on as well, the save screen comes after every level you finish, bosses included, but not when you quit one. A save keeps what the PS1 game's does: the levels reached, gems and keys, lives and the sound settings.
+With **Memory card** on, the game's own screens save and load your progress: **LOAD GAME** on the title screen, and the save screen after a bonus round or a gem. With **Save anywhere** on as well, the save screen comes after every level you finish, even after a death, and after the bosses that go back to the map, but not when you quit one. A save keeps what the PS1 game's does: the levels reached, gems and keys, lives and the sound settings.
 
 Each save is a file in the `memory_card` folder, one for each slot the game shows (up to 15). To back a save up or move it to another PC, copy its file; to delete one, delete its file. Formatting the card on the game's screen deletes them all.
 

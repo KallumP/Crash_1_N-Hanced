@@ -4,7 +4,7 @@
 
 ### Added
 
-- a Save anywhere switch under Memory card in the launcher's settings: the save screen comes after every level you finish, bosses included
+- a Save anywhere switch under Memory card in the launcher's settings: the save screen comes after every level you finish, even after a death, bosses included
 
 ### Changed
 
