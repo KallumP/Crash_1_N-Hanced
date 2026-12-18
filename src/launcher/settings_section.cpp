@@ -225,12 +225,20 @@ static void DrawBootLevel(const char *repo) {
   DrawLevelBuildStatus();
 }
 
-/* sound, and what's shown over the game */
-static void DrawGeneralFields(void) {
-  DrawGroupTitle("General");
+static void DrawDebugInfoFields(void) {
+  DrawGroupTitle("Debug info");
   BeginToggles();
   DrawOnOff("FPS display", &settings.fps_display,
     "Shows an FPS counter in the top right corner.");
+  DrawOnOff("Speed display", &settings.speed_display,
+    "Show how fast Crash is moving in the top right corner.");
+  DrawOnOff("Spin display", &settings.spin_display,
+    "Show how many spins Crash has left in the top right corner.");
+}
+
+static void DrawGeneralFields(void) {
+  DrawGroupTitle("General");
+  BeginToggles();
   DrawOnOff("Mute", &settings.mute, "Start the game with no sound.");
   DrawSliderRow("Frame rate", &settings.frame_rate, SETTINGS_FRAME_RATE_MIN,
     SETTINGS_FRAME_RATE_MAX,
@@ -253,10 +261,6 @@ static void DrawGameAdjustmentFields(void) {
     "Draw 3D models in front of or behind each other by their actual depth.");
   DrawOnOff("Fix spinning + jumping off a ledge", &settings.spin_ledge_jump,
     "In the original, once a spin carries Crash off a ledge (such as one he landed on mid-spin), he can't jump until the spin ends. This lets him jump for a moment after leaving the ledge, as he can when walking off one.");
-  DrawOnOff("Speed display", &settings.speed_display,
-    "Show how fast Crash is moving in the top right corner.");
-  DrawOnOff("Spin display", &settings.spin_display,
-    "Show how many spins Crash has left in the top right corner.");
   DrawOnOff("Easy mode", &settings.easy_mode,
     "Dying doesn't cost the box gem: the boxes broken and switches hit before the last checkpoint "
     "stay that way.");
@@ -581,6 +585,7 @@ static void DrawReplayFields(void) {
 static void DrawFields(const char *repo) {
   DrawBootLevel(repo);
   DrawDisplayModeFields();
+  DrawDebugInfoFields();
   DrawGeneralFields();
   DrawGameAdjustmentFields();
   DrawCoopFields(repo);
