@@ -49,6 +49,7 @@
 
 # Generic
 - The settings page should be split into "display modes: fullscreen, widescreen, first person + snout, third person", "debug info: fps display, speed display", then "general" which contains everything else that isnt in a category already including saving
+- Coop should be disabled if first person or third person is on
 - save anywhere: with this option, maybe before ending any level, gem or not, it should ask to save
 - lights out, load in, play the game, lost mask that was got before checkpoint, so no mask on respawn, couldnt progress, back to menu, enter level, crashed
 - react web page on firebase for downloads and version history, should mention the combined view count of the official videos
