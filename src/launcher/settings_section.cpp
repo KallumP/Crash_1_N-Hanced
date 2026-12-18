@@ -271,20 +271,26 @@ static void DrawGameAdjustmentFields(void) {
     "Minimum loading screen time: keep the loading screen up for at least this long. 0 shows it only while loading.");
 }
 
+#define TURN_OFF_COOP_TOOLTIP "Turn off couch co-op to use this."
+
+/* first and third person are greyed out in co-op, so their tooltip says how to use them */
+static const char *ViewModeTooltip(const char *tooltip) {
+  if (settings.two_players) { return TURN_OFF_COOP_TOOLTIP; }
+  return tooltip;
+}
+
 static void DrawFirstPersonToggle(void) {
-  if (DrawToggle("First person", settings.first_person != 0,
+  if (DrawToggle("First person", settings.first_person != 0, ViewModeTooltip(
     "See levels from Crash's eyes. The mouse or right stick looks around, "
-    "and Crash moves the way you're looking. Turning it on turns third person off. "
-    "Couch co-op has to be off.")) {
+    "and Crash moves the way you're looking. Turning it on turns third person off."))) {
     ToggleFirstPerson(&settings);
   }
 }
 
 static void DrawThirdPersonToggle(void) {
-  if (DrawToggle("Third person", settings.third_person != 0,
+  if (DrawToggle("Third person", settings.third_person != 0, ViewModeTooltip(
     "See levels from just behind Crash. The mouse or right stick swings the view round him, "
-    "and Crash moves the way you're looking. Turning it on turns first person off. "
-    "Couch co-op has to be off.")) {
+    "and Crash moves the way you're looking. Turning it on turns first person off."))) {
     ToggleThirdPerson(&settings);
   }
 }
@@ -299,8 +305,8 @@ static void DrawDisplayModeFields(void) {
   igBeginDisabled(settings.two_players);
   DrawFirstPersonToggle();
   igBeginDisabled(!settings.first_person);
-  DrawOnOff("Show snout", &settings.show_snout,
-    "See the tip of Crash's nose at the bottom of the first person view.");
+  DrawOnOff("Show snout", &settings.show_snout, ViewModeTooltip(
+    "See the tip of Crash's nose at the bottom of the first person view."));
   igEndDisabled();
   DrawThirdPersonToggle();
   igEndDisabled();
