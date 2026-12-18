@@ -13,3 +13,11 @@ UTEST(widescreen, a_level_isnt_wide_with_the_setting_off) {
 UTEST(widescreen, a_screen_that_isnt_a_level_isnt_wide) {
   ASSERT_FALSE(WidescreenApplies(1, LID_TITLE));
 }
+
+UTEST(widescreen, the_blinking_tokens_off_screen_spot_moves_past_a_wide_pictures_edge) {
+  ASSERT_EQ(SCREEN_PLANE_WIDE_OFF_X, WidescreenScreenPlaneX(SCREEN_PLANE_BLINK_OFF_X));
+}
+
+UTEST(widescreen, a_hud_object_on_screen_stays_where_it_is) {
+  ASSERT_EQ(-51200, WidescreenScreenPlaneX(-51200));
+}
