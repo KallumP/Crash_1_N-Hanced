@@ -137,7 +137,7 @@ static int PlayerSpins(void) {
   return StandInCrashSpins(NSEIDToString(shown->eid));
 }
 
-static void PlaceCameraInHisHead(void) {
+static void PlaceFirstPersonCamera(void) {
   first_person_look shaken;
 
   shaken = FirstPersonShaken(&look, PlayerSpins(), frames_elapsed);
@@ -145,7 +145,7 @@ static void PlaceCameraInHisHead(void) {
   cam.rot = FirstPersonViewRot(&shaken);
 }
 
-static void PlaceCameraBehindHisHead(void) {
+static void PlaceThirdPersonCamera(void) {
   head_before = head_now;
   head_now = FirstPersonEye(&lead_trans);
   cam.rot = FirstPersonViewRot(&look);
@@ -154,9 +154,9 @@ static void PlaceCameraBehindHisHead(void) {
 
 static void PlaceCamera(void) {
   if (ThirdPersonIsOn(&game_settings)) {
-    PlaceCameraBehindHisHead();
+    PlaceThirdPersonCamera();
   } else {
-    PlaceCameraInHisHead();
+    PlaceFirstPersonCamera();
   }
 }
 
