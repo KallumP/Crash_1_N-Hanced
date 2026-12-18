@@ -170,8 +170,8 @@ static int IsWumpaFruit(const first_person_sprite *sprite) {
   return sprite->shows_fruit && !strcmp(sprite->code, GOOL_PICKUP_CODE);
 }
 
-int FirstPersonGlows(int view_in_head, const first_person_sprite *sprite) {
-  if (!view_in_head || !IsWumpaFruit(sprite)) { return 0; }
+int FirstPersonGlows(int first_person_camera, const first_person_sprite *sprite) {
+  if (!first_person_camera || !IsWumpaFruit(sprite)) { return 0; }
   return !GoolIsOnScreenPlane(sprite->status_b);
 }
 
@@ -188,8 +188,8 @@ int FirstPersonEyeIsIn(int view, int player_idx) {
 }
 
 /* the eye is in his head, so his own model would only get in its way */
-int FirstPersonHidesPlayer(int view_in_head, int player_idx, int model_has_hog) {
-  return FirstPersonEyeIsIn(view_in_head, player_idx) && !model_has_hog;
+int FirstPersonHidesPlayer(int first_person_camera, int player_idx, int model_has_hog) {
+  return FirstPersonEyeIsIn(first_person_camera, player_idx) && !model_has_hog;
 }
 
 int FirstPersonShowsSnout(int setting_on, int model_is_crash) {

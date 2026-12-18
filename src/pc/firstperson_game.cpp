@@ -211,8 +211,8 @@ int FirstPersonGameManuallyControlledCamera(void) {
   return manually_controlled_camera;
 }
 
-static int ViewIsInHisHead(void) {
-  return ThirdPersonViewIsInHisHead(manually_controlled_camera, &game_settings);
+static int FirstPersonCameraOn(void) {
+  return ThirdPersonFirstPersonCameraOn(manually_controlled_camera, &game_settings);
 }
 
 int FirstPersonGameSkySplitRow(int levels_own_row, int rows) {
@@ -233,7 +233,7 @@ int FirstPersonGameHidesPlayer(gool_object *obj) {
   int player_idx;
 
   player_idx = CoopPlayerIndex(obj);
-  return FirstPersonHidesPlayer(ViewIsInHisHead(), player_idx, PlayersModelHasHog());
+  return FirstPersonHidesPlayer(FirstPersonCameraOn(), player_idx, PlayersModelHasHog());
 }
 
 #define CRASH_STANDING_ANIM "WiS1V"
@@ -327,7 +327,7 @@ int FirstPersonGameDrawsOnlyMount(gool_object *obj) {
   int player_idx;
 
   player_idx = CoopPlayerIndex(obj);
-  return FirstPersonEyeIsIn(ViewIsInHisHead(), player_idx) && PlayersModelHasHog();
+  return FirstPersonEyeIsIn(FirstPersonCameraOn(), player_idx) && PlayersModelHasHog();
 }
 
 static int DrawsBackOfPillar(gool_object *obj) {
@@ -365,7 +365,7 @@ static int Glows(gool_object *obj) {
   sprite.code = NSEIDToString(obj->global->eid);
   sprite.shows_fruit = &obj->anim_seq->s == fruit;
   sprite.status_b = obj->status_b;
-  return FirstPersonGlows(ViewIsInHisHead(), &sprite);
+  return FirstPersonGlows(FirstPersonCameraOn(), &sprite);
 }
 
 #define WUMPA_HALO_SIZES 2 /* how far the halo reaches, in the fruit's own size */

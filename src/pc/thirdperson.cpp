@@ -40,7 +40,7 @@ int ThirdPersonOrFirstPersonIsOn(const pc_settings *settings) {
   return settings->first_person || settings->third_person;
 }
 
-int ThirdPersonViewIsInHisHead(
+int ThirdPersonFirstPersonCameraOn(
   int manually_controlled_camera,
   const pc_settings *settings) {
   return manually_controlled_camera && !ThirdPersonIsOn(settings);

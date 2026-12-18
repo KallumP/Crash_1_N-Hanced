@@ -88,7 +88,10 @@ extern void FirstPersonStickLook(
   uint32_t sensitivity);
 extern int FirstPersonEyeIsIn(int view, int player_idx);
 /* on the hog levels crash and his hog are one model: it's drawn, as his hog alone (ride.h) */
-extern int FirstPersonHidesPlayer(int view_in_head, int player_idx, int model_has_hog);
+extern int FirstPersonHidesPlayer(
+  int first_person_camera,
+  int player_idx,
+  int model_has_hog);
 
 /*
  * his snout: in place of his model, the snout of his standing one is drawn
@@ -158,7 +161,7 @@ typedef struct {
   uint32_t status_b;
 } first_person_sprite;
 
-extern int FirstPersonGlows(int view_in_head, const first_person_sprite *sprite);
+extern int FirstPersonGlows(int first_person_camera, const first_person_sprite *sprite);
 
 /*
  * how far the screen is from the eye, in the units a level's fov gives it

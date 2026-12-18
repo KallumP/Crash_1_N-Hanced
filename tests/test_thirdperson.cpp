@@ -40,19 +40,19 @@ UTEST(thirdperson, the_look_is_off_with_both_off) {
   ASSERT_FALSE(ThirdPersonOrFirstPersonIsOn(&both_off));
 }
 
-#define MANUALLY_CONTROLLED_CAMERA 1
-#define GAMES_OWN_CAMERA           0
+#define MANUAL_CAMERA    1
+#define GAMES_OWN_CAMERA 0
 
-UTEST(thirdperson, in_first_person_the_view_is_in_his_head) {
-  ASSERT_TRUE(ThirdPersonViewIsInHisHead(MANUALLY_CONTROLLED_CAMERA, &first_person_on));
+UTEST(thirdperson, in_first_person_its_the_first_person_camera) {
+  ASSERT_TRUE(ThirdPersonFirstPersonCameraOn(MANUAL_CAMERA, &first_person_on));
 }
 
-UTEST(thirdperson, in_third_person_the_view_isnt_in_his_head) {
-  ASSERT_FALSE(ThirdPersonViewIsInHisHead(MANUALLY_CONTROLLED_CAMERA, &third_person_on));
+UTEST(thirdperson, in_third_person_its_not_the_first_person_camera) {
+  ASSERT_FALSE(ThirdPersonFirstPersonCameraOn(MANUAL_CAMERA, &third_person_on));
 }
 
-UTEST(thirdperson, with_the_games_own_camera_the_view_isnt_in_his_head) {
-  ASSERT_FALSE(ThirdPersonViewIsInHisHead(GAMES_OWN_CAMERA, &first_person_on));
+UTEST(thirdperson, with_the_games_own_camera_its_not_the_first_person_camera) {
+  ASSERT_FALSE(ThirdPersonFirstPersonCameraOn(GAMES_OWN_CAMERA, &first_person_on));
 }
 
 static const ang level_camera = { .y = 0, .x = 0x300, .z = 0 };
