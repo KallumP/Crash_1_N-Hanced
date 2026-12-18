@@ -11,6 +11,16 @@
  */
 extern int ThirdPersonIsOn(const pc_settings *settings);
 
+/* the look is the camera with either on */
+extern int ThirdPersonOrFirstPersonIsOn(const pc_settings *settings);
+/* view_is_camera: the look stands in for the game's camera just now */
+extern int ThirdPersonViewIsInHisHead(int view_is_camera, const pc_settings *settings);
+extern first_person_look ThirdPersonStartingLook(
+  const pc_settings *settings,
+  const ang *camera_rot);
+/* a replayed look too, which may have been recorded in first person */
+extern void ThirdPersonKeepLookInRange(first_person_look *look, const pc_settings *settings);
+
 /* how far behind his head the camera is: 3.5 boxes */
 #define THIRD_PERSON_DISTANCE 0x57800
 /* looking down swings it up over his head, looking up down behind him */

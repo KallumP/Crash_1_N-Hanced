@@ -41,3 +41,20 @@ first_person_look ThirdPersonLookAlong(const ang *camera_rot) {
 void ThirdPersonKeepPitch(first_person_look *look) {
   look->pitch = limit(look->pitch, -THIRD_PERSON_PITCH_DOWN, THIRD_PERSON_PITCH_UP);
 }
+
+int ThirdPersonOrFirstPersonIsOn(const pc_settings *settings) {
+  return 0;
+}
+
+int ThirdPersonViewIsInHisHead(int view_is_camera, const pc_settings *settings) {
+  return 0;
+}
+
+first_person_look ThirdPersonStartingLook(const pc_settings *settings, const ang *camera_rot) {
+  first_person_look look = { 0, 0 };
+
+  return look;
+}
+
+void ThirdPersonKeepLookInRange(first_person_look *look, const pc_settings *settings) {
+}
