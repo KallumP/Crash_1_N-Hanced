@@ -9,7 +9,7 @@
  * (firstperson.h) with the eye swung back round his head along it, so he's
  * seen, and moves the way it looks
  */
-extern int ThirdPersonIsOn(int first_person_setting, int third_person_setting);
+extern int ThirdPersonIsOn(const pc_settings *settings);
 
 /* how far behind his head the camera is: 3.5 boxes */
 #define THIRD_PERSON_DISTANCE 0x57800

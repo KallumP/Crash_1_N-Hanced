@@ -3,8 +3,8 @@
  */
 #include "thirdperson.h"
 
-int ThirdPersonIsOn(int first_person_setting, int third_person_setting) {
-  return third_person_setting && !first_person_setting;
+int ThirdPersonIsOn(const pc_settings *settings) {
+  return settings->third_person && !settings->first_person;
 }
 
 /* the way the look goes is -z, looking level along yaw 0 */

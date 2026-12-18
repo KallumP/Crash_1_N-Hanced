@@ -177,7 +177,7 @@ void FirstPersonGameUpdate(void) {
 
   applied = applies;
   applies = AppliesThisFrame();
-  from_behind = ThirdPersonIsOn(game_settings.first_person, game_settings.third_person);
+  from_behind = ThirdPersonIsOn(&game_settings);
   CaptureMouse(PlayerTurnsLook());
   if (!applies) { return; }
   LookAsReplayed();
