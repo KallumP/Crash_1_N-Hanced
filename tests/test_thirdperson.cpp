@@ -121,23 +121,42 @@ UTEST(thirdperson, looking_down_the_camera_rises_above_his_head) {
   ASSERT_GT(camera.y, 2000 + FIRST_PERSON_EYE_HEIGHT);
 }
 
-UTEST(thirdperson, a_look_stops_short_of_looking_straight_down) {
-  first_person_look look = { .yaw = 0x100, .pitch = -FIRST_PERSON_PITCH_MAX };
+UTEST(thirdperson, a_look_one_past_the_lowest_pitch_stops_at_it) {
+  first_person_look look = { .yaw = 0, .pitch = THIRD_PERSON_PITCH_LOWEST - 1 };
 
   ThirdPersonLimitPitch(&look);
   ASSERT_EQ(THIRD_PERSON_PITCH_LOWEST, look.pitch);
 }
 
-UTEST(thirdperson, a_look_stops_short_of_swinging_the_camera_into_the_floor) {
-  first_person_look look = { .yaw = 0x100, .pitch = FIRST_PERSON_PITCH_MAX };
+UTEST(thirdperson, a_look_at_the_lowest_pitch_is_kept) {
+  first_person_look look = { .yaw = 0, .pitch = THIRD_PERSON_PITCH_LOWEST };
+
+  ThirdPersonLimitPitch(&look);
+  ASSERT_EQ(THIRD_PERSON_PITCH_LOWEST, look.pitch);
+}
+
+UTEST(thirdperson, a_look_one_past_the_highest_pitch_stops_at_it) {
+  first_person_look look = { .yaw = 0, .pitch = THIRD_PERSON_PITCH_HIGHEST + 1 };
 
   ThirdPersonLimitPitch(&look);
   ASSERT_EQ(THIRD_PERSON_PITCH_HIGHEST, look.pitch);
 }
 
-UTEST(thirdperson, a_look_between_the_stops_is_kept) {
-  first_person_look look = { .yaw = 0x100, .pitch = -0x40 };
+UTEST(thirdperson, a_look_at_the_highest_pitch_is_kept) {
+  first_person_look look = { .yaw = 0, .pitch = THIRD_PERSON_PITCH_HIGHEST };
 
   ThirdPersonLimitPitch(&look);
-  ASSERT_EQ(-0x40, look.pitch);
+  ASSERT_EQ(THIRD_PERSON_PITCH_HIGHEST, look.pitch);
+}
+
+UTEST(thirdperson, the_lowest_pitch_stops_short_of_first_persons) {
+  ASSERT_GT(THIRD_PERSON_PITCH_LOWEST, -FIRST_PERSON_PITCH_MAX);
+}
+
+UTEST(thirdperson, at_the_highest_pitch_the_camera_is_above_his_feet) {
+  first_person_look look = { .yaw = 0, .pitch = THIRD_PERSON_PITCH_HIGHEST };
+  vec camera;
+
+  camera = ThirdPersonCamera(&feet, &look);
+  ASSERT_GT(camera.y, feet.y);
 }
