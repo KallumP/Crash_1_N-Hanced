@@ -225,14 +225,10 @@ static void DrawBootLevel(const char *repo) {
   DrawLevelBuildStatus();
 }
 
-/* the window, sound and what's shown over the game */
+/* sound, and what's shown over the game */
 static void DrawGeneralFields(void) {
   DrawGroupTitle("General");
   BeginToggles();
-  DrawOnOff("Fullscreen", &settings.fullscreen,
-    "Alt+Enter or F11 switches while playing.");
-  DrawOnOff("Widescreen", &settings.widescreen,
-    "Levels fill the window's whole width instead of a 4:3 picture.");
   DrawOnOff("FPS display", &settings.fps_display,
     "Shows an FPS counter in the top right corner.");
   DrawOnOff("Mute", &settings.mute, "Start the game with no sound.");
@@ -269,9 +265,13 @@ static void DrawGameAdjustmentFields(void) {
     "Minimum loading screen time: keep the loading screen up for at least this long. 0 shows it only while loading.");
 }
 
-static void DrawFirstAndThirdPersonFields(void) {
-  DrawGroupTitle("First and third person");
+static void DrawDisplayModeFields(void) {
+  DrawGroupTitle("Display modes");
   BeginToggles();
+  DrawOnOff("Fullscreen", &settings.fullscreen,
+    "Alt+Enter or F11 switches while playing.");
+  DrawOnOff("Widescreen", &settings.widescreen,
+    "Levels fill the window's whole width instead of a 4:3 picture.");
   DrawOnOff("First person", &settings.first_person,
     "See levels from Crash's eyes. The mouse or right stick looks around, "
     "and Crash moves the way you're looking.");
@@ -580,9 +580,9 @@ static void DrawReplayFields(void) {
 
 static void DrawFields(const char *repo) {
   DrawBootLevel(repo);
+  DrawDisplayModeFields();
   DrawGeneralFields();
   DrawGameAdjustmentFields();
-  DrawFirstAndThirdPersonFields();
   DrawCoopFields(repo);
   DrawSavingFields();
   DrawReplayFields();
