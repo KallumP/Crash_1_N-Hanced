@@ -1,7 +1,8 @@
 /*
  * settings.cfg for the launcher: read with the game's own settings parser,
  * and saved by changing (or adding) each setting's line, keeping the rest
- * of the file as it is
+ * of the file as it is; and the rules between settings that the launcher's
+ * switches keep, such as first and third person never both being on
  */
 #include <SDL2/SDL.h>
 #include <stdio.h>
@@ -225,4 +226,23 @@ int AreSettingsEqual(const pc_settings *a, const pc_settings *b) {
 int SettingsNeedSaving(const pc_settings *now, const pc_settings *saved,
   const pc_settings *last_failed) {
   return !AreSettingsEqual(now, saved) && !AreSettingsEqual(now, last_failed);
+}
+
+/* first and third person can't both be on, so turning one on turns the other off */
+void ToggleFirstPerson(pc_settings *s) {
+  s->first_person = !s->first_person;
+  if (s->first_person) { s->third_person = 0; }
+}
+
+void ToggleThirdPerson(pc_settings *s) {
+  s->third_person = !s->third_person;
+  if (s->third_person) { s->first_person = 0; }
+}
+
+/* co-op plays with the game's own camera, so it turns first and third person off */
+void ToggleCouchCoop(pc_settings *s) {
+  s->two_players = !s->two_players;
+  if (!s->two_players) { return; }
+  s->first_person = 0;
+  s->third_person = 0;
 }

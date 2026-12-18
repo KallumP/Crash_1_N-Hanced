@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-18
+
+### Changed
+
+- the launcher's settings are regrouped
+
 ## 2026-12-17
 
 ### Added

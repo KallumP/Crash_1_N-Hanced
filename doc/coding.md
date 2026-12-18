@@ -107,6 +107,7 @@ The tests in `tests/` move the same way. A test file has to be C++ before the `e
 - no abbreviations where a whole word is possible: `rotation`, not `rot`; `polygon`, not `poly`. This goes for functions, parameters and types too
 - the original game's own names, such as `obj->rot` and the common names below, are still abbreviated. They are to be renamed too, but not yet: until then leave them, and write a new name beside them out (`view_rotation`)
 - underscore to delimit multi-word names (`int the_var;` instead of `int theVar;` (camelCase))
+- a fixed piece of text, such as a tooltip, is a `static const char` array, not a `#define`: `static const char boot_level_tooltip[] = "...";`
 
 ## Functions
 - `UpperCamelCase` for function names

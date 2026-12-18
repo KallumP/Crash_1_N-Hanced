@@ -204,13 +204,14 @@ static void BootLevelPreview(char *preview, size_t size) {
   CustomLevelLabel(&levels, at, preview, size);
 }
 
-#define BOOT_LEVEL_TOOLTIP "The level that CUSTOM LEVEL on the game's title screen starts. Choosing one that isn't built builds it first."
+static const char boot_level_tooltip[] =
+  "The level that CUSTOM LEVEL on the game's title screen starts. Choosing one that isn't built builds it first.";
 
 static void DrawBootLevel(const char *repo) {
   char preview[64];
   int i;
 
-  BeginLabelled("Level on title screen", BOOT_LEVEL_TOOLTIP);
+  BeginLabelled("Level on title screen", boot_level_tooltip);
   BootLevelPreview(preview, sizeof(preview));
   igSetNextItemWidth(BOOT_LEVEL_WIDTH);
   if (igBeginCombo("##boot_level", preview, 0)) {
@@ -221,21 +222,27 @@ static void DrawBootLevel(const char *repo) {
     }
     igEndCombo();
   }
-  DrawTooltip(BOOT_LEVEL_TOOLTIP);
+  DrawTooltip(boot_level_tooltip);
   DrawLevelBuildStatus();
 }
 
-/* the window, sound and what's shown over the game */
+static void DrawDebugInfoFields(void) {
+  DrawGroupTitle("Debug info");
+  BeginToggles();
+  DrawOnOff("FPS display", &settings.fps_display,
+    "Shows an FPS counter in the top right corner.");
+  DrawOnOff("Speed display", &settings.speed_display,
+    "Show how fast Crash is moving in the top right corner.");
+  DrawOnOff("Spin display", &settings.spin_display,
+    "Show how many spins Crash has left in the top right corner.");
+}
+
 static void DrawGeneralFields(void) {
   DrawGroupTitle("General");
   BeginToggles();
-  DrawOnOff("Fullscreen", &settings.fullscreen,
-    "Alt+Enter or F11 switches while playing.");
-  DrawOnOff("Widescreen", &settings.widescreen,
-    "Levels fill the window's whole width instead of a 4:3 picture.");
-  DrawOnOff("FPS display", &settings.fps_display,
-    "Shows an FPS counter in the top right corner.");
   DrawOnOff("Mute", &settings.mute, "Start the game with no sound.");
+  DrawOnOff("Memory card", &settings.memory_card,
+    "Lets the game's own save and load screens save your progress, to files in the memory_card folder.");
   DrawSliderRow("Frame rate", &settings.frame_rate, SETTINGS_FRAME_RATE_MIN,
     SETTINGS_FRAME_RATE_MAX,
     "Target frame rate: frames drawn a second. The game logic still runs at the PS1's speed, so it plays the same.");
@@ -257,10 +264,6 @@ static void DrawGameAdjustmentFields(void) {
     "Draw 3D models in front of or behind each other by their actual depth.");
   DrawOnOff("Fix spinning + jumping off a ledge", &settings.spin_ledge_jump,
     "In the original, once a spin carries Crash off a ledge (such as one he landed on mid-spin), he can't jump until the spin ends. This lets him jump for a moment after leaving the ledge, as he can when walking off one.");
-  DrawOnOff("Speed display", &settings.speed_display,
-    "Show how fast Crash is moving in the top right corner.");
-  DrawOnOff("Spin display", &settings.spin_display,
-    "Show how many spins Crash has left in the top right corner.");
   DrawOnOff("Easy mode", &settings.easy_mode,
     "Dying doesn't cost the box gem: the boxes broken and switches hit before the last checkpoint "
     "stay that way.");
@@ -269,20 +272,43 @@ static void DrawGameAdjustmentFields(void) {
     "Minimum loading screen time: keep the loading screen up for at least this long. 0 shows it only while loading.");
 }
 
-static void DrawFirstAndThirdPersonFields(void) {
-  DrawGroupTitle("First and third person");
-  BeginToggles();
-  DrawOnOff("First person", &settings.first_person,
+static const char turn_off_coop_message[] = "Turn off couch co-op to use this.";
+
+static const char *GetTooltipOrTurnOffCoopMessage(const char *tooltip) {
+  if (settings.two_players) { return turn_off_coop_message; }
+  return tooltip;
+}
+
+static void DrawFirstPersonToggle(void) {
+  if (DrawToggle("First person", settings.first_person != 0, GetTooltipOrTurnOffCoopMessage(
     "See levels from Crash's eyes. The mouse or right stick looks around, "
-    "and Crash moves the way you're looking.");
-  igBeginDisabled(!settings.first_person);
-  DrawOnOff("Show snout", &settings.show_snout,
-    "See the tip of Crash's nose at the bottom of the first person view.");
-  igEndDisabled();
-  igBeginDisabled(settings.first_person);
-  DrawOnOff("Third person", &settings.third_person,
+    "and Crash moves the way you're looking. Turning it on turns third person off."))) {
+    ToggleFirstPerson(&settings);
+  }
+}
+
+static void DrawThirdPersonToggle(void) {
+  if (DrawToggle("Third person", settings.third_person != 0, GetTooltipOrTurnOffCoopMessage(
     "See levels from just behind Crash. The mouse or right stick swings the view round him, "
-    "and Crash moves the way you're looking. First person has to be off.");
+    "and Crash moves the way you're looking. Turning it on turns first person off."))) {
+    ToggleThirdPerson(&settings);
+  }
+}
+
+static void DrawDisplayModeFields(void) {
+  DrawGroupTitle("Display modes");
+  BeginToggles();
+  DrawOnOff("Fullscreen", &settings.fullscreen,
+    "Alt+Enter or F11 switches while playing.");
+  DrawOnOff("Widescreen", &settings.widescreen,
+    "Levels fill the window's whole width instead of a 4:3 picture.");
+  igBeginDisabled(settings.two_players);
+  DrawFirstPersonToggle();
+  igBeginDisabled(!settings.first_person);
+  DrawOnOff("Show snout", &settings.show_snout, GetTooltipOrTurnOffCoopMessage(
+    "See the tip of Crash's nose at the bottom of the first person view."));
+  igEndDisabled();
+  DrawThirdPersonToggle();
   igEndDisabled();
   DrawSliderRow("Look sensitivity", &settings.look_sensitivity,
     SETTINGS_LOOK_SENSITIVITY_MIN, SETTINGS_LOOK_SENSITIVITY_MAX,
@@ -544,13 +570,20 @@ static int DrawOutfit(const char *repo, const char *label, int player_idx) {
   return open;
 }
 
+static void DrawCouchCoopToggle(void) {
+  if (DrawToggle("Couch co-op", settings.two_players != 0,
+    "A second Crash plays beside the first, on the Player 2 keyboard keys or a second controller. "
+    "Turning it on turns first and third person off.")) {
+    ToggleCouchCoop(&settings);
+  }
+}
+
 static void DrawCoopFields(const char *repo) {
   int open;
 
   DrawGroupTitle("Co-op");
   BeginToggles();
-  DrawOnOff("Couch co-op", &settings.two_players,
-    "A second Crash plays beside the first, on the Player 2 keyboard keys or a second controller.");
+  DrawCouchCoopToggle();
   igBeginDisabled(!settings.two_players);
   DrawOnOff("Friendly fire", &settings.friendly_fire,
     "An enemy one Crash spins hurts the other if it flies into him.");
@@ -558,14 +591,6 @@ static void DrawCoopFields(const char *repo) {
   open = DrawOutfit(repo, "Player 1 customization", 0);
   open = DrawOutfit(repo, "Player 2 customization", 1) || open;
   if (!open) { ForgetModelPreview(); } /* read again when a popup next opens: the game's files may be there by then */
-}
-
-/* the game's own save and load screens */
-static void DrawSavingFields(void) {
-  DrawGroupTitle("Saving");
-  BeginToggles();
-  DrawOnOff("Memory card", &settings.memory_card,
-    "Lets the game's own save and load screens save your progress, to files in the memory_card folder.");
 }
 
 static void DrawReplayFields(void) {
@@ -580,11 +605,11 @@ static void DrawReplayFields(void) {
 
 static void DrawFields(const char *repo) {
   DrawBootLevel(repo);
+  DrawDisplayModeFields();
+  DrawDebugInfoFields();
   DrawGeneralFields();
   DrawGameAdjustmentFields();
-  DrawFirstAndThirdPersonFields();
   DrawCoopFields(repo);
-  DrawSavingFields();
   DrawReplayFields();
 }
 
