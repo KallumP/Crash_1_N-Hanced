@@ -35,6 +35,7 @@ static int applies; /* this game frame */
 static int mouse_captured;
 static vec last_trans; /* player one's, the game frame before */
 static vec lead_trans; /* where player one will be after this game frame, if he carries on */
+static vec head_before, head_now; /* the third person camera was placed round, last game frame and this */
 static int eye_is_camera;
 
 /* what the eye took the place of */
@@ -145,11 +146,10 @@ static void PlaceEyeInHead(void) {
 }
 
 static void PlaceEyeBehindHead(void) {
-  vec head;
-
-  head = FirstPersonEye(&lead_trans);
+  head_before = head_now;
+  head_now = FirstPersonEye(&lead_trans);
   cam.rot = FirstPersonViewRot(&look);
-  cam.trans = ThirdPersonCameraAround(&head, &cam.rot);
+  cam.trans = ThirdPersonCameraAround(&head_now, &cam.rot);
 }
 
 static void PlaceEye(void) {
@@ -384,4 +384,9 @@ void FirstPersonGameDrawGlow(gool_object *obj, void *ot) {
 
 int32_t FirstPersonGameControlYaw(gool_object *obj, int32_t camera_yaw) {
   return FirstPersonControlYaw(eye_is_camera, CoopPlayerIndex(obj), &look, camera_yaw);
+}
+
+void FirstPersonGameTweenCamera(int32_t alpha, tween_pose *drawn) {
+  if (!eye_is_camera || !ThirdPersonIsOn(&game_settings)) { return; }
+  drawn->trans = ThirdPersonTweenedCamera(&head_before, &head_now, &drawn->rot, alpha);
 }

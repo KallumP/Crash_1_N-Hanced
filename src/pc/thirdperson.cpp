@@ -64,10 +64,23 @@ vec ThirdPersonLeadPosition(const vec *now, const vec *before, int started_again
   return lead;
 }
 
+static vec TweenedHead(const vec *before, const vec *now, int32_t alpha) {
+  vec from, to, head;
+
+  from = *before;
+  to = *now;
+  if (TweenJumpedFurther(&from, &to, TWEEN_JUMP)) { return to; }
+  TweenLerpVec(&from, &to, alpha, &head);
+  return head;
+}
+
 vec ThirdPersonTweenedCamera(
   const vec *head_before,
   const vec *head_now,
   const ang *view_rotation,
   int32_t alpha) {
-  return *head_now;
+  vec head;
+
+  head = TweenedHead(head_before, head_now, alpha);
+  return ThirdPersonCameraAround(&head, view_rotation);
 }

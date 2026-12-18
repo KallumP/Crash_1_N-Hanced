@@ -187,6 +187,8 @@ extern int FirstPersonSkySplitRow(
 extern void FirstPersonGameUpdate(void);
 extern void FirstPersonGameLookAround(void);
 extern void FirstPersonGameGiveCameraBack(void);
+/* a frame between game frames is drawn from it */
+extern void FirstPersonGameTweenCamera(int32_t alpha, tween_pose *drawn);
 extern const cam_state *FirstPersonGameOwnCamera(void);
 extern int FirstPersonGameApplies(void);
 extern int FirstPersonGameSeesThroughEye(void);
