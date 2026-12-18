@@ -1,7 +1,8 @@
 /*
  * settings.cfg for the launcher: read with the game's own settings parser,
  * and saved by changing (or adding) each setting's line, keeping the rest
- * of the file as it is
+ * of the file as it is; and the rules between settings that the launcher's
+ * switches keep, such as first and third person never both being on
  */
 #include <SDL2/SDL.h>
 #include <stdio.h>
