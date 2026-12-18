@@ -3144,7 +3144,7 @@ void GoolOpMisc(gool_object *obj, uint32_t instruction) {
     case 9: { /* change level */
       uint32_t lid;
       lid = *(ptr) >> 8;
-      if (SaveAnywhereSendsBossToLevelEnd(SaveAnywhereOn(), obj, ns.ldat->lid, lid)) {
+      if (ShouldOpenLevelEndScreen(SaveAnywhereOn(), obj, lid, game_state)) {
         GoToLevelEndScreen();
         break;
       }

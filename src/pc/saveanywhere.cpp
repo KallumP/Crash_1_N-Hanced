@@ -3,6 +3,7 @@
  * see saveanywhere.h
  */
 #include "saveanywhere.h"
+#include "globals.h"
 
 /* the bosses that send crash back to the map; dr. neo cortex goes on to the ending */
 static const uint32_t bosses_before_the_map[] = {
@@ -43,17 +44,18 @@ uint32_t SaveAnywhereNextState(int save_anywhere, uint32_t ended_level,
   return state;
 }
 
-static int IsCrashGoingToTheMap(gool_object *obj, uint32_t next_lid) {
-  return obj->global->eid == SAVE_ANYWHERE_CRASH_EID && next_lid == LID_TITLE;
+static int IsCrash(gool_object *obj) {
+  return obj->global->eid == SAVE_ANYWHERE_CRASH_EID;
 }
 
-/* whether crash, leaving level lid for next_lid, goes to the level end screen instead */
-int SaveAnywhereSendsBossToLevelEnd(int save_anywhere, gool_object *obj,
-  uint32_t lid, uint32_t next_lid) {
-  return save_anywhere && IsBossBeforeTheMap(lid) && IsCrashGoingToTheMap(obj, next_lid);
+/* the map is part of the title level. finishing a level after a death or a
+   boss skips the level end screen: crash goes straight to the map */
+static int IsFinishingStraightToTheMap(uint32_t next_lid, uint32_t current_game_state) {
+  return next_lid == LID_TITLE && current_game_state == GAME_STATE_CONTINUE;
 }
 
 int ShouldOpenLevelEndScreen(int save_anywhere, gool_object *obj,
   uint32_t next_lid, uint32_t current_game_state) {
-  return 0;
+  return save_anywhere && IsCrash(obj)
+    && IsFinishingStraightToTheMap(next_lid, current_game_state);
 }
