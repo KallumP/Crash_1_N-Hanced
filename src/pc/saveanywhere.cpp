@@ -17,3 +17,8 @@ uint32_t SaveAnywhereNextState(int save_anywhere, gool_object *obj, uint32_t sta
     return LEVEL_END_SAVE_STATE;
   return state;
 }
+
+int SaveAnywhereSendsBossToLevelEnd(int save_anywhere, gool_object *obj, uint32_t lid,
+  uint32_t next_lid) {
+  return 0;
+}

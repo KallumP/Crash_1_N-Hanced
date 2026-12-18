@@ -17,5 +17,7 @@
 #define LEVEL_END_TO_MAP_STATE     19
 
 extern uint32_t SaveAnywhereNextState(int save_anywhere, gool_object *obj, uint32_t state);
+extern int SaveAnywhereSendsBossToLevelEnd(int save_anywhere, gool_object *obj, uint32_t lid,
+  uint32_t next_lid);
 
 #endif /* _PC_SAVEANYWHERE_H_ */
