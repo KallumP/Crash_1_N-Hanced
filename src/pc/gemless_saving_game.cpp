@@ -7,9 +7,12 @@ extern lid_t next_lid;
 
 static int level_end_starts_at_save_screen;
 
-/* the save screen only works with the memory card */
 static int GemlessSavingOn(void) {
-  return game_settings.memory_card && game_settings.gemless_saving;
+  uint32_t played_lid;
+
+  played_lid = LevelPlayed(ns.ldat->lid, ended_lid >> 8);
+  return IsGemlessSavingOn(game_settings.memory_card, game_settings.gemless_saving, pbak_state,
+    played_lid);
 }
 
 /* the card saves level_count, which only a bonus round's save screen raises */

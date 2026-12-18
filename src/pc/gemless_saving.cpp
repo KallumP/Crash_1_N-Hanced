@@ -46,11 +46,15 @@ int ShouldKeepMapProgress(int gemless_saving, gool_object *obj, uint32_t state) 
   return gemless_saving && IsLevelEndScreen(obj) && state == LEVEL_END_SAVE_SCREEN_STATE;
 }
 
+/* the save screen only works with the memory card; a save from a custom level would record its
+   progress as the main game's */
 int IsGemlessSavingOn(int memory_card, int gemless_saving, int playing_demo,
   uint32_t played_lid) {
-  return 0;
+  if (!memory_card || !gemless_saving || playing_demo) { return 0; }
+  return played_lid != LID_TEST;
 }
 
 uint32_t LevelPlayed(uint32_t lid, uint32_t ended_level) {
-  return 0;
+  if (lid == LID_LEVELEND) { return ended_level; }
+  return lid;
 }
