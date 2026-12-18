@@ -48,7 +48,6 @@
 - one player reaching an end pad ends the level even while the other is dying (now the death wins and both go back to the checkpoint)
 
 # Generic
-- Coop should be disabled if first person or third person is on
 - save anywhere: with this option, maybe before ending any level, gem or not, it should ask to save
 - lights out, load in, play the game, lost mask that was got before checkpoint, so no mask on respawn, couldnt progress, back to menu, enter level, crashed
 - react web page on firebase for downloads and version history, should mention the combined view count of the official videos
