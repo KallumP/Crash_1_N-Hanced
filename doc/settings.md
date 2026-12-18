@@ -16,6 +16,7 @@ The custom level that **CUSTOM LEVEL** on the title screen starts (under **LOAD 
 | **Show snout** | on | In first person, the tip of Crash's nose shows at the bottom of the view. Not when playing as another character, or on the hog levels. |
 | **Third person** | off | See levels from just behind Crash. The mouse or right stick swings the view round him, and Crash moves the way you're looking. As in first person, parts of the level can be missing when you look away from the way the level goes, and the title screen, map and cutscenes keep the game's own camera. Turning it on turns **First person** off, and turning **First person** on turns it off. Only works while **Couch co-op** is off. |
 | **Look sensitivity** | 5 | How fast the mouse or right stick turns the first or third person view, from 1 to 10. |
+| **Frame rate** | 60 | How many frames a second to draw, from 30 to 240. The game itself still runs at the PS1's speed, so it plays the same; the frames in between show the camera and everything moving smoothly. 30 draws only the game's own frames. The counter can read a little off the setting: 144 shows about 150. |
 
 ### Debug info
 
@@ -25,26 +26,20 @@ The custom level that **CUSTOM LEVEL** on the title screen starts (under **LOAD 
 | **Speed display** | off | Show how fast Crash is moving in the top right corner. |
 | **Spin display** | off | Show how many spins Crash has left in the top right corner, and the seconds until the next comes back. He holds up to 5, and each comes back 2 seconds after it's used. |
 
-### General
-
-| Setting | Starts | What it does |
-|---|---|---|
-| **Mute** | off | Start the game with no sound. |
-| **Memory card** | off | Let the game's own save and load screens save your progress, as a PS1 memory card does (see below). Off leaves them without a card, as they were. |
-| **Save anywhere** | off | With **Memory card** on, finishing any level, a boss included, offers the save screen, not just a gem or a bonus round. |
-| **Frame rate** | 60 | How many frames a second to draw, from 30 to 240. The game itself still runs at the PS1's speed, so it plays the same; the frames in between show the camera and everything moving smoothly. 30 draws only the game's own frames. The counter can read a little off the setting: 144 shows about 150. |
-
 ### Game adjustments
 
 | Setting | Starts | What it does |
 |---|---|---|
 | **Box counter** | on | Show how many of the level's boxes Crash has broken at the top of the screen, such as 12/49. It slides in with the lives and wumpa counters when triangle shows them, not each time a box breaks. Levels without a box gem (bosses, bonus rounds, the Great Hall) show only the number broken. |
 | **Shadow outline** | on | Outline a player's shadow in yellow, to show where he'll land. |
+| **Easy mode** | off | Dying doesn't cost the box gem. The boxes Crash broke and the switches he hit before the last checkpoint stay that way, and the box counter keeps counting them. Boxes broken after it come back, to break again. |
+| **Memory card** | off | Let the game's own save and load screens save your progress, as a PS1 memory card does (see below). Off leaves them without a card, as they were. |
+| **Save anywhere** | off | With **Memory card** on, finishing any level, a boss included, offers the save screen, not just a gem or a bonus round. |
 | **Skip splash screens** | on | Go straight to the main menu, skipping the Sony, Universal and Naughty Dog screens. |
 | **Skip loading screen** | off | Don't show each level's loading screen while it loads. |
+| **Mute** | off | Start the game with no sound. |
 | **Fix model draw order** | on | Draw 3D models in front of or behind each other by how far away they are, so a crate can't be drawn over Crash in front of it. Off keeps the original game's order. |
 | **Fix spinning + jumping off a ledge** | on | Let Crash jump for a moment after a spin carries him off a ledge (such as one he landed on mid-spin), as he can after walking off one. Off keeps the original game, where he can't jump until the spin ends. |
-| **Easy mode** | off | Dying doesn't cost the box gem. The boxes Crash broke and the switches he hit before the last checkpoint stay that way, and the box counter keeps counting them. Boxes broken after it come back, to break again. |
 | **Loading screen time (ms)** | 1000 | Keep the loading screen up for at least this many milliseconds (1000 is a second), as levels load much faster than from the PS1's CD. 0 shows it only while loading. |
 
 ### Co-op
