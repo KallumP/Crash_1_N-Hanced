@@ -213,7 +213,7 @@ static int SettingsApply(const char *name, const char *value, pc_settings *s) {
     return AppliedOrInvalid(SettingsParseOnOff(value, &s->widescreen));
   if (SDL_strcasecmp(name, "memory_card") == 0)
     return AppliedOrInvalid(SettingsParseOnOff(value, &s->memory_card));
-  if (SDL_strcasecmp(name, "save_anywhere") == 0)
+  if (SDL_strcasecmp(name, "gemless_saving") == 0)
     return AppliedOrInvalid(SettingsParseOnOff(value, &s->gemless_saving));
   if (SDL_strcasecmp(name, "mute") == 0)
     return AppliedOrInvalid(SettingsParseOnOff(value, &s->mute));

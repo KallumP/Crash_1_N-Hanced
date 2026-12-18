@@ -157,7 +157,7 @@ static char *SettingsTextWith(char *text, const pc_settings *s) {
   text = ReplaceOnOffLine(text, "fullscreen", s->fullscreen);
   text = ReplaceOnOffLine(text, "widescreen", s->widescreen);
   text = ReplaceOnOffLine(text, "memory_card", s->memory_card);
-  text = ReplaceOnOffLine(text, "save_anywhere", s->gemless_saving);
+  text = ReplaceOnOffLine(text, "gemless_saving", s->gemless_saving);
   text = ReplaceOnOffLine(text, "mute", s->mute);
   for (i=0;i<SETTINGS_COLOR_COUNT;i++)
     text = ReplaceColorLine(text, settings_colors[i].name, SettingsColorValue(s, i));

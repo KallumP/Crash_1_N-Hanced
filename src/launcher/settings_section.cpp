@@ -237,14 +237,14 @@ static void DrawDebugInfoFields(void) {
     "Show how many spins Crash has left in the top right corner.");
 }
 
-static const char *GetSaveAnywhereTooltip(void) {
+static const char *GetGemlessSavingTooltip(void) {
   if (!settings.memory_card) { return "Turn on Memory card to use this."; }
   return "Finishing any level offers the save screen, not just a gem or a bonus round.";
 }
 
-static void DrawSaveAnywhereToggle(void) {
+static void DrawGemlessSavingToggle(void) {
   igBeginDisabled(!settings.memory_card);
-  DrawOnOff("Save anywhere", &settings.gemless_saving, GetSaveAnywhereTooltip());
+  DrawOnOff("Gemless saving", &settings.gemless_saving, GetGemlessSavingTooltip());
   igEndDisabled();
 }
 
@@ -261,7 +261,7 @@ static void DrawGameAdjustmentFields(void) {
     "stay that way.");
   DrawOnOff("Memory card", &settings.memory_card,
     "Lets the game's own save and load screens save your progress, to files in the memory_card folder.");
-  DrawSaveAnywhereToggle();
+  DrawGemlessSavingToggle();
   DrawOnOff("Skip splash screens", &settings.skip_splash_screens,
     "Go straight to the main menu when the game starts.");
   DrawOnOff("Skip loading screen", &settings.skip_loading_screen,
