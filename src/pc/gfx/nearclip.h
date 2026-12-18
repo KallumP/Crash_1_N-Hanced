@@ -7,7 +7,7 @@
  * a world triangle cut off at a near plane in front of the eye (pc). the
  * game's own camera never has the level beside or behind it, and the gte
  * pushes a corner that is to the edge of the screen (see gte.h). seen from a
- * player's eyes (firstperson.h) the level is all round, so its triangles are
+ * player's look (firstperson.h) the level is all round, so its triangles are
  * cut off in camera space, before they're projected: nothing behind the eye
  * is drawn, and one crossing the plane keeps the part in front
  */

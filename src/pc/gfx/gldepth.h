@@ -50,7 +50,7 @@ static inline int GLPrimLevelWritesDepth(int flags, int level_has_depth) {
 }
 
 /*
- * with every polygon of a level drawn (everypoly.h), through a player's eyes
+ * with every polygon of a level drawn (everypoly.h), through a player's look
  * (firstperson.h) or in widescreen (widescreen.h), any level is as a custom
  * one: its sort lists are made for the game's camera and a 4:3 picture. its
  * own triangles are depth tested against each other too, as there's no list

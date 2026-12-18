@@ -6,7 +6,7 @@
 /*
  * every polygon of a zone's worlds (pc). a sort list has only the polygons
  * the game's own camera sees from where it is on its path: seen from a
- * player's eyes (firstperson.h), looking another way, the rest are missing,
+ * player's look (firstperson.h), looking another way, the rest are missing,
  * so all of them are drawn instead, hidden by depth and not by their order
  */
 #define EVERY_POLYGON_WORLDS_MAX 8
