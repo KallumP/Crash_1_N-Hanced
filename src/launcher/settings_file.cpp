@@ -157,6 +157,7 @@ static char *SettingsTextWith(char *text, const pc_settings *s) {
   text = ReplaceOnOffLine(text, "fullscreen", s->fullscreen);
   text = ReplaceOnOffLine(text, "widescreen", s->widescreen);
   text = ReplaceOnOffLine(text, "memory_card", s->memory_card);
+  text = ReplaceOnOffLine(text, "save_anywhere", s->save_anywhere);
   text = ReplaceOnOffLine(text, "mute", s->mute);
   for (i=0;i<SETTINGS_COLOR_COUNT;i++)
     text = ReplaceColorLine(text, settings_colors[i].name, SettingsColorValue(s, i));
@@ -214,6 +215,7 @@ int AreSettingsEqual(const pc_settings *a, const pc_settings *b) {
     && a->fullscreen == b->fullscreen
     && a->widescreen == b->widescreen
     && a->memory_card == b->memory_card
+    && a->save_anywhere == b->save_anywhere
     && a->mute == b->mute
     && OutfitsEqual(&a->outfits[0], &b->outfits[0])
     && OutfitsEqual(&a->outfits[1], &b->outfits[1])
