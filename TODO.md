@@ -1,4 +1,4 @@
-﻿# Custom levels
+# Custom levels
 - Bonus levels
 - Gem paths
 - Custom island with custom levels
