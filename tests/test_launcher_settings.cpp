@@ -582,3 +582,23 @@ UTEST(launcher_settings, turning_first_person_off_leaves_third_person_off) {
   ASSERT_EQ(0, s.first_person);
   ASSERT_EQ(0, s.third_person);
 }
+
+UTEST(launcher_settings, turning_couch_coop_on_turns_first_person_off) {
+  pc_settings s;
+
+  SettingsReset(&s);
+  s.first_person = 1;
+  ToggleCouchCoop(&s);
+  ASSERT_EQ(1, s.two_players);
+  ASSERT_EQ(0, s.first_person);
+}
+
+UTEST(launcher_settings, turning_couch_coop_on_turns_third_person_off) {
+  pc_settings s;
+
+  SettingsReset(&s);
+  s.third_person = 1;
+  ToggleCouchCoop(&s);
+  ASSERT_EQ(1, s.two_players);
+  ASSERT_EQ(0, s.third_person);
+}

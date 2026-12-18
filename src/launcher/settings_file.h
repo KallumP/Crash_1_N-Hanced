@@ -16,6 +16,7 @@ extern int SettingsNeedSaving(const pc_settings *now, const pc_settings *saved,
   const pc_settings *last_failed);
 extern void ToggleFirstPerson(pc_settings *s);
 extern void ToggleThirdPerson(pc_settings *s);
+extern void ToggleCouchCoop(pc_settings *s);
 
 #ifdef __cplusplus
 }
