@@ -31,6 +31,16 @@ extern vec ThirdPersonCameraAround(const vec *head, const ang *view_rotation);
  * he was. started again (put somewhere, or the look just begun), he's where he is
  */
 extern vec ThirdPersonLeadPosition(const vec *now, const vec *before, int started_again);
+/*
+ * between game frames the camera's place is tweened in a straight line, which
+ * on a fast turn cuts in close to his head: it's placed round his tweened head
+ * instead, alpha of the way from before to now (tween.h)
+ */
+extern vec ThirdPersonTweenedCamera(
+  const vec *head_before,
+  const vec *head_now,
+  const ang *view_rotation,
+  int32_t alpha);
 
 /* looking down at him from above: 22 degrees */
 #define THIRD_PERSON_START_PITCH -0x100

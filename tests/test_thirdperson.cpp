@@ -111,7 +111,7 @@ UTEST(thirdperson, looking_level_along_yaw_0_the_camera_is_its_distance_straight
   ASSERT_EQ(head.z + THIRD_PERSON_DISTANCE, camera.z);
 }
 
-UTEST(thirdperson, turned_a_quarter_round_the_camera_swings_a_quarter_round_his_head) {
+UTEST(thirdperson, quarter_turn_round_the_camera_swings_a_quarter_round_his_head) {
   vec camera;
 
   camera = CameraLooking(0x400, 0);
@@ -200,4 +200,32 @@ UTEST(thirdperson, started_again_the_camera_doesnt_lead_him) {
   ASSERT_EQ(this_frame.x, lead.x);
   ASSERT_EQ(this_frame.y, lead.y);
   ASSERT_EQ(this_frame.z, lead.z);
+}
+
+static const vec head_before = { .x = 1000, .y = 2000, .z = 3000 };
+static const vec head_now = { .x = 1000, .y = 2000, .z = 5000 };
+static const vec far_head = { .x = 1000, .y = 2000, .z = 3000 + TWEEN_JUMP + 1 };
+static const ang quarter_turn = { .y = 0, .x = 0x400, .z = 0 };
+
+#define HALF_WAY (TWEEN_ONE / 2)
+
+UTEST(thirdperson, between_game_frames_a_turning_camera_stays_its_distance_from_his_head) {
+  vec camera;
+
+  camera = ThirdPersonTweenedCamera(&head_before, &head_before, &quarter_turn, HALF_WAY);
+  ASSERT_EQ(head_before.x + THIRD_PERSON_DISTANCE, camera.x);
+}
+
+UTEST(thirdperson, between_game_frames_the_camera_follows_his_head_part_way) {
+  vec camera;
+
+  camera = ThirdPersonTweenedCamera(&head_before, &head_now, &quarter_turn, HALF_WAY);
+  ASSERT_EQ(4000, camera.z);
+}
+
+UTEST(thirdperson, between_game_frames_a_head_put_far_off_isnt_followed_part_way) {
+  vec camera;
+
+  camera = ThirdPersonTweenedCamera(&head_before, &far_head, &quarter_turn, HALF_WAY);
+  ASSERT_EQ(far_head.z, camera.z);
 }

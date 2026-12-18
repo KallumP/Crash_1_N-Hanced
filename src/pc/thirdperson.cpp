@@ -63,3 +63,11 @@ vec ThirdPersonLeadPosition(const vec *now, const vec *before, int started_again
   VecAdd(lead, (*now), moved);
   return lead;
 }
+
+vec ThirdPersonTweenedCamera(
+  const vec *head_before,
+  const vec *head_now,
+  const ang *view_rotation,
+  int32_t alpha) {
+  return *head_now;
+}
