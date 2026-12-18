@@ -10,7 +10,8 @@
  * boxes, then a gem goes 16 -> 17 -> 18, the save screen, and no gem goes
  * 15 -> 19, the map. with save anywhere on, 15 goes to 18 instead.
  * a boss level skips the level end screen: crash (WillC) goes straight to the
- * map. with save anywhere on, he goes to the level end screen instead
+ * map. with save anywhere on, he goes to the level end screen instead, where
+ * the screen goes from its start (14) straight to 18, with no boxes to count
  */
 #define SAVE_ANYWHERE_CRASH_EID    0x7492aacd /* WillC */
 #define LEVEL_END_EXEC_EID         0x5452d94d /* GamOC */
