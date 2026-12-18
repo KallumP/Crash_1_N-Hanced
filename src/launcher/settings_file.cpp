@@ -139,7 +139,8 @@ static char *SettingsTextWith(char *text, const pc_settings *s) {
   text = ReplaceOnOffLine(text, "speed_display", s->speed_display);
   text = ReplaceOnOffLine(text, "fps_display", s->fps_display);
   text = ReplaceOnOffLine(text, "spin_display", s->spin_display);
-  text = ReplaceOnOffLine(text, "easy_mode", s->death_proof_gems);
+  text = ReplaceOnOffLine(text, "death_proof_gems", s->death_proof_gems);
+  text = CommentOutLine(text, "easy_mode"); /* death_proof_gems's old name */
   text = ReplaceOnOffLine(text, "box_display", s->box_display);
   text = ReplaceOnOffLine(text, "skip_splash_screens", s->skip_splash_screens);
   text = ReplaceOnOffLine(text, "fix_model_draw_order", s->fix_model_draw_order);
