@@ -36,10 +36,10 @@ static int IsStartingAfterABoss(gool_object *obj, uint32_t ended_level) {
 }
 
 /* the state obj goes to in place of state */
-uint32_t SaveAnywhereNextState(int save_anywhere, uint32_t ended_level,
+uint32_t SaveAnywhereNextState(int save_anywhere, int *skip_box_tally,
   gool_object *obj, uint32_t state) {
   if (!save_anywhere || !IsLevelEndScreen(obj)) { return state; }
-  if (IsStartingAfterABoss(obj, ended_level) || IsBoxTallyGoingToTheMap(obj, state))
+  if (IsStartingAfterABoss(obj, ended_lid >> 8) || IsBoxTallyGoingToTheMap(obj, state))
     return LEVEL_END_SAVE_STATE;
   return state;
 }
