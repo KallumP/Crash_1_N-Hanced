@@ -61,8 +61,8 @@
 - pit and static pillars in boulder levels render badly. Should be able to generate this terain on load when in first person.
 
 - `npm run tools-exe` on its own makes a build/c1x_tools that can't run on Fedora (its node is a shared libnode); ./rebuild.sh downloads a node it can use, so build with that
-- first person: looking far ahead or behind, the level stops and you see black. it should carry on further (the boulder levels already go a bit further than the rest)
-- third person: the camera can go into walls behind Crash and show through them. it should stop in front of the wall
+- first and third person: looking far ahead or behind, the level stops and you see black. it should carry on further (the boulder levels already go a bit further than the rest)
+- third person: the camera can go into walls and low ceilings behind Crash and show through them, and crates, enemies or pillars between it and Crash can hide him. it should stop in front of walls and ceilings, and see past what hides him
 - two player camera needs to bind to the closest player better. Things like jumping triggers it, it should be closest to the point on the floor if possible on front on levels
 - how to make other models work for the hog ride. We already have two crash models working
 - once a replay finishes and hands back to the keyboard, what is played after is not recorded, so a run cannot be carried on from a replay
