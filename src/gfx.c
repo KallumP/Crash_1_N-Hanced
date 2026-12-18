@@ -381,7 +381,7 @@ static inline int GfxCalcObjectZoneMatrices(
 
 /* seen from a player's eyes, things are nearer than the game's own camera has them */
 static int32_t GfxNearestObjectDepth() {
-  if (FirstPersonGameSeesThroughEye()) { return params.near_clip; }
+  if (FirstPersonGameViewIsCamera()) { return params.near_clip; }
   return screen_proj;
 }
 

@@ -96,12 +96,12 @@ int FirstPersonHorizonRow(int32_t pitch, uint32_t screen_proj, int rows) {
 }
 
 int FirstPersonSkySplitRow(
-  int through_eye,
+  int view_is_camera,
   int levels_own_row,
   int32_t pitch,
   uint32_t screen_proj,
   int rows) {
-  if (!through_eye) { return levels_own_row; }
+  if (!view_is_camera) { return levels_own_row; }
   return FirstPersonHorizonRow(pitch, screen_proj, rows);
 }
 
@@ -154,12 +154,12 @@ void FirstPersonStickLook(
   FirstPersonTurn(look, -right, -down);
 }
 
-int FirstPersonDrawsBackOf(int through_eye, int gool_type) {
-  return through_eye && gool_type == GOOL_BOX_TYPE;
+int FirstPersonDrawsBackOf(int view_is_camera, int gool_type) {
+  return view_is_camera && gool_type == GOOL_BOX_TYPE;
 }
 
-int FirstPersonDrawsBackOfPillar(int through_eye, lid_t lid, const char *code) {
-  if (!through_eye || !LevelAheadIsBoulderLevel(lid)) { return 0; }
+int FirstPersonDrawsBackOfPillar(int view_is_camera, lid_t lid, const char *code) {
+  if (!view_is_camera || !LevelAheadIsBoulderLevel(lid)) { return 0; }
   return !strcmp(code, FIRST_PERSON_PILLAR_CODE);
 }
 
@@ -167,8 +167,8 @@ static int IsWumpaFruit(const first_person_sprite *sprite) {
   return sprite->shows_fruit && !strcmp(sprite->code, GOOL_PICKUP_CODE);
 }
 
-int FirstPersonGlows(int through_eye, const first_person_sprite *sprite) {
-  if (!through_eye || !IsWumpaFruit(sprite)) { return 0; }
+int FirstPersonGlows(int view_in_head, const first_person_sprite *sprite) {
+  if (!view_in_head || !IsWumpaFruit(sprite)) { return 0; }
   return !GoolIsOnScreenPlane(sprite->status_b);
 }
 
@@ -180,13 +180,13 @@ ang FirstPersonTurnedRound(const ang *rot) {
   return turned;
 }
 
-int FirstPersonEyeIsIn(int through_eye, int player_idx) {
-  return through_eye && player_idx == COOP_PLAYER_ONE;
+int FirstPersonEyeIsIn(int view, int player_idx) {
+  return view && player_idx == COOP_PLAYER_ONE;
 }
 
 /* the eye is in his head, so his own model would only get in its way */
-int FirstPersonHidesPlayer(int through_eye, int player_idx, int model_has_hog) {
-  return FirstPersonEyeIsIn(through_eye, player_idx) && !model_has_hog;
+int FirstPersonHidesPlayer(int view_in_head, int player_idx, int model_has_hog) {
+  return FirstPersonEyeIsIn(view_in_head, player_idx) && !model_has_hog;
 }
 
 int FirstPersonShowsSnout(int setting_on, int model_is_crash) {
@@ -244,7 +244,6 @@ static vec OriginToFace(void) {
   return face;
 }
 
-/* tilted by the view's pitch, then turned by its yaw */
 vec FirstPersonTurnedWithView(const vec *v, const ang *view_rotation) {
   vec turned;
   int64_t sx, cx, sy, cy, tilted_z;
@@ -290,10 +289,10 @@ tween_pose FirstPersonSnoutModelPose(const vec *eye, const ang *view_rotation) {
 
 /* the yaw his pad's directions are from: up is the way he looks, where it was the way the game's camera does */
 int32_t FirstPersonControlYaw(
-  int through_eye,
+  int view_is_camera,
   int player_idx,
   const first_person_look *look,
   int32_t camera_yaw) {
-  if (FirstPersonEyeIsIn(through_eye, player_idx)) { return look->yaw; }
+  if (FirstPersonEyeIsIn(view_is_camera, player_idx)) { return look->yaw; }
   return camera_yaw;
 }

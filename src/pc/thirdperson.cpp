@@ -7,7 +7,6 @@ int ThirdPersonIsOn(const pc_settings *settings) {
   return settings->third_person && !settings->first_person;
 }
 
-/* the way the look goes is -z, looking level along yaw 0 */
 static vec HeadToCamera(const ang *view_rotation) {
   vec level_behind;
 
