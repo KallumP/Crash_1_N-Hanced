@@ -49,31 +49,36 @@ UTEST(saveanywhere, leaving_the_save_screen_goes_to_the_map) {
     (int)SaveAnywhereNextState(1, &no_skip, &obj, LEVEL_END_TO_MAP_STATE));
 }
 
-UTEST(saveanywhere, a_level_end_screen_save_anywhere_opened_skips_the_box_tally) {
+#define LEFTOVER_STATE 32 /* a new object's state is whatever its slot last held */
+
+UTEST(saveanywhere, after_a_redirect_the_level_end_screen_starts_in_its_save_state) {
   int skip = 1;
-  MakeObject(LEVEL_END_EXEC_EID, LEVEL_END_SCREEN_SUBTYPE, LEVEL_END_START_STATE);
+
+  MakeObject(LEVEL_END_EXEC_EID, LEVEL_END_SCREEN_SUBTYPE, LEFTOVER_STATE);
   ASSERT_EQ(LEVEL_END_SAVE_STATE,
-    (int)SaveAnywhereNextState(1, &skip, &obj, LEVEL_END_BOX_TALLY_STATE));
+    (int)SaveAnywhereNextState(1, &skip, &obj, LEVEL_END_START_STATE));
 }
 
-UTEST(saveanywhere, the_box_tally_is_skipped_only_once) {
+UTEST(saveanywhere, after_a_redirect_only_the_first_level_end_screen_starts_in_its_save_state) {
   int skip = 1;
-  MakeObject(LEVEL_END_EXEC_EID, LEVEL_END_SCREEN_SUBTYPE, LEVEL_END_START_STATE);
-  SaveAnywhereNextState(1, &skip, &obj, LEVEL_END_BOX_TALLY_STATE);
-  ASSERT_EQ(0, skip);
+
+  MakeObject(LEVEL_END_EXEC_EID, LEVEL_END_SCREEN_SUBTYPE, LEFTOVER_STATE);
+  SaveAnywhereNextState(1, &skip, &obj, LEVEL_END_START_STATE);
+  MakeObject(LEVEL_END_EXEC_EID, LEVEL_END_SCREEN_SUBTYPE, LEFTOVER_STATE);
+  ASSERT_EQ(LEVEL_END_START_STATE,
+    (int)SaveAnywhereNextState(1, &skip, &obj, LEVEL_END_START_STATE));
 }
 
-UTEST(saveanywhere, a_level_end_screen_crash_opened_counts_the_boxes) {
+UTEST(saveanywhere, an_ordinary_level_end_screen_starts_in_its_start_state) {
+  MakeObject(LEVEL_END_EXEC_EID, LEVEL_END_SCREEN_SUBTYPE, LEFTOVER_STATE);
+  ASSERT_EQ(LEVEL_END_START_STATE,
+    (int)SaveAnywhereNextState(1, &no_skip, &obj, LEVEL_END_START_STATE));
+}
+
+UTEST(saveanywhere, an_ordinary_level_end_screen_counts_the_boxes) {
   MakeObject(LEVEL_END_EXEC_EID, LEVEL_END_SCREEN_SUBTYPE, LEVEL_END_START_STATE);
   ASSERT_EQ(LEVEL_END_BOX_TALLY_STATE,
     (int)SaveAnywhereNextState(1, &no_skip, &obj, LEVEL_END_BOX_TALLY_STATE));
-}
-
-UTEST(saveanywhere, after_skipping_the_box_tally_leaving_the_save_screen_goes_to_the_map) {
-  int skip = 1;
-  MakeObject(LEVEL_END_EXEC_EID, LEVEL_END_SCREEN_SUBTYPE, LEVEL_END_SAVE_STATE);
-  ASSERT_EQ(LEVEL_END_TO_MAP_STATE,
-    (int)SaveAnywhereNextState(1, &skip, &obj, LEVEL_END_TO_MAP_STATE));
 }
 
 UTEST(saveanywhere, finishing_a_level_straight_to_the_map_opens_the_level_end_screen) {
