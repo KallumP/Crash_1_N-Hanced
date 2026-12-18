@@ -271,15 +271,15 @@ static void DrawGameAdjustmentFields(void) {
     "Minimum loading screen time: keep the loading screen up for at least this long. 0 shows it only while loading.");
 }
 
-#define TURN_OFF_COOP_TOOLTIP "Turn off couch co-op to use this."
+#define TURN_OFF_COOP_MESSAGE "Turn off couch co-op to use this."
 
-static const char *TooltipOrTurnOffCoop(const char *tooltip) {
-  if (settings.two_players) { return TURN_OFF_COOP_TOOLTIP; }
+static const char *GetTooltipOrTurnOffCoopMessage(const char *tooltip) {
+  if (settings.two_players) { return TURN_OFF_COOP_MESSAGE; }
   return tooltip;
 }
 
 static void DrawFirstPersonToggle(void) {
-  if (DrawToggle("First person", settings.first_person != 0, TooltipOrTurnOffCoop(
+  if (DrawToggle("First person", settings.first_person != 0, GetTooltipOrTurnOffCoopMessage(
     "See levels from Crash's eyes. The mouse or right stick looks around, "
     "and Crash moves the way you're looking. Turning it on turns third person off."))) {
     ToggleFirstPerson(&settings);
@@ -287,7 +287,7 @@ static void DrawFirstPersonToggle(void) {
 }
 
 static void DrawThirdPersonToggle(void) {
-  if (DrawToggle("Third person", settings.third_person != 0, TooltipOrTurnOffCoop(
+  if (DrawToggle("Third person", settings.third_person != 0, GetTooltipOrTurnOffCoopMessage(
     "See levels from just behind Crash. The mouse or right stick swings the view round him, "
     "and Crash moves the way you're looking. Turning it on turns first person off."))) {
     ToggleThirdPerson(&settings);
@@ -304,7 +304,7 @@ static void DrawDisplayModeFields(void) {
   igBeginDisabled(settings.two_players);
   DrawFirstPersonToggle();
   igBeginDisabled(!settings.first_person);
-  DrawOnOff("Show snout", &settings.show_snout, TooltipOrTurnOffCoop(
+  DrawOnOff("Show snout", &settings.show_snout, GetTooltipOrTurnOffCoopMessage(
     "See the tip of Crash's nose at the bottom of the first person view."));
   igEndDisabled();
   DrawThirdPersonToggle();
