@@ -240,6 +240,8 @@ static void DrawGeneralFields(void) {
   DrawGroupTitle("General");
   BeginToggles();
   DrawOnOff("Mute", &settings.mute, "Start the game with no sound.");
+  DrawOnOff("Memory card", &settings.memory_card,
+    "Lets the game's own save and load screens save your progress, to files in the memory_card folder.");
   DrawSliderRow("Frame rate", &settings.frame_rate, SETTINGS_FRAME_RATE_MIN,
     SETTINGS_FRAME_RATE_MAX,
     "Target frame rate: frames drawn a second. The game logic still runs at the PS1's speed, so it plays the same.");
@@ -564,14 +566,6 @@ static void DrawCoopFields(const char *repo) {
   if (!open) { ForgetModelPreview(); } /* read again when a popup next opens: the game's files may be there by then */
 }
 
-/* the game's own save and load screens */
-static void DrawSavingFields(void) {
-  DrawGroupTitle("Saving");
-  BeginToggles();
-  DrawOnOff("Memory card", &settings.memory_card,
-    "Lets the game's own save and load screens save your progress, to files in the memory_card folder.");
-}
-
 static void DrawReplayFields(void) {
   DrawGroupTitle("Replays");
   BeginToggles();
@@ -589,7 +583,6 @@ static void DrawFields(const char *repo) {
   DrawGeneralFields();
   DrawGameAdjustmentFields();
   DrawCoopFields(repo);
-  DrawSavingFields();
   DrawReplayFields();
 }
 
