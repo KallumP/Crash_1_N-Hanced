@@ -274,7 +274,8 @@ static void DrawGameAdjustmentFields(void) {
 static void DrawFirstPersonToggle(void) {
   if (DrawToggle("First person", settings.first_person != 0,
     "See levels from Crash's eyes. The mouse or right stick looks around, "
-    "and Crash moves the way you're looking. Turning it on turns third person off.")) {
+    "and Crash moves the way you're looking. Turning it on turns third person off. "
+    "Couch co-op has to be off.")) {
     ToggleFirstPerson(&settings);
   }
 }
@@ -282,7 +283,8 @@ static void DrawFirstPersonToggle(void) {
 static void DrawThirdPersonToggle(void) {
   if (DrawToggle("Third person", settings.third_person != 0,
     "See levels from just behind Crash. The mouse or right stick swings the view round him, "
-    "and Crash moves the way you're looking. Turning it on turns first person off.")) {
+    "and Crash moves the way you're looking. Turning it on turns first person off. "
+    "Couch co-op has to be off.")) {
     ToggleThirdPerson(&settings);
   }
 }
@@ -294,12 +296,14 @@ static void DrawDisplayModeFields(void) {
     "Alt+Enter or F11 switches while playing.");
   DrawOnOff("Widescreen", &settings.widescreen,
     "Levels fill the window's whole width instead of a 4:3 picture.");
+  igBeginDisabled(settings.two_players);
   DrawFirstPersonToggle();
   igBeginDisabled(!settings.first_person);
   DrawOnOff("Show snout", &settings.show_snout,
     "See the tip of Crash's nose at the bottom of the first person view.");
   igEndDisabled();
   DrawThirdPersonToggle();
+  igEndDisabled();
   DrawSliderRow("Look sensitivity", &settings.look_sensitivity,
     SETTINGS_LOOK_SENSITIVITY_MIN, SETTINGS_LOOK_SENSITIVITY_MAX,
     "How fast the mouse or right stick turns the view.");
@@ -560,13 +564,20 @@ static int DrawOutfit(const char *repo, const char *label, int player_idx) {
   return open;
 }
 
+static void DrawCouchCoopToggle(void) {
+  if (DrawToggle("Couch co-op", settings.two_players != 0,
+    "A second Crash plays beside the first, on the Player 2 keyboard keys or a second controller. "
+    "Turning it on turns first and third person off.")) {
+    ToggleCouchCoop(&settings);
+  }
+}
+
 static void DrawCoopFields(const char *repo) {
   int open;
 
   DrawGroupTitle("Co-op");
   BeginToggles();
-  DrawOnOff("Couch co-op", &settings.two_players,
-    "A second Crash plays beside the first, on the Player 2 keyboard keys or a second controller.");
+  DrawCouchCoopToggle();
   igBeginDisabled(!settings.two_players);
   DrawOnOff("Friendly fire", &settings.friendly_fire,
     "An enemy one Crash spins hurts the other if it flies into him.");

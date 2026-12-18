@@ -237,3 +237,11 @@ void ToggleThirdPerson(pc_settings *s) {
   s->third_person = !s->third_person;
   if (s->third_person) { s->first_person = 0; }
 }
+
+/* co-op plays with the game's own camera, so it turns first and third person off */
+void ToggleCouchCoop(pc_settings *s) {
+  s->two_players = !s->two_players;
+  if (!s->two_players) { return; }
+  s->first_person = 0;
+  s->third_person = 0;
+}
