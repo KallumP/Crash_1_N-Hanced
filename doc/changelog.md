@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-18
+
+### Changed
+
+- the launcher's settings are grouped into display modes, debug info and general
+
 ## 2026-12-17
 
 ### Added
