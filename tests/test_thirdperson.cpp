@@ -1,19 +1,29 @@
 #include "utest.h"
 #include "pc/thirdperson.h"
 
-#define OFF 0
-#define ON  1
+static pc_settings SettingsWith(int first_person, int third_person) {
+  pc_settings settings;
+
+  SettingsReset(&settings);
+  settings.first_person = first_person;
+  settings.third_person = third_person;
+  return settings;
+}
+
+static const pc_settings third_person_on = SettingsWith(0, 1);
+static const pc_settings both_on = SettingsWith(1, 1);
+static const pc_settings both_off = SettingsWith(0, 0);
 
 UTEST(thirdperson, is_on_with_its_setting_on_and_first_person_off) {
-  ASSERT_TRUE(ThirdPersonIsOn(OFF, ON));
+  ASSERT_TRUE(ThirdPersonIsOn(&third_person_on));
 }
 
 UTEST(thirdperson, is_off_with_first_person_on) {
-  ASSERT_FALSE(ThirdPersonIsOn(ON, ON));
+  ASSERT_FALSE(ThirdPersonIsOn(&both_on));
 }
 
 UTEST(thirdperson, is_off_with_its_setting_off) {
-  ASSERT_FALSE(ThirdPersonIsOn(OFF, OFF));
+  ASSERT_FALSE(ThirdPersonIsOn(&both_off));
 }
 
 static const vec feet = { .x = 1000, .y = 2000, .z = 3000 };
