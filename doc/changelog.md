@@ -9,6 +9,7 @@
 ### Changed
 
 - the launcher's settings are regrouped
+- Easy mode is now called Death-proof gems
 
 ### Fixed
 

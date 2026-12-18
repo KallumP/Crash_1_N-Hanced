@@ -32,7 +32,7 @@ The custom level that **CUSTOM LEVEL** on the title screen starts (under **LOAD 
 |---|---|---|
 | **Box counter** | on | Show how many of the level's boxes Crash has broken at the top of the screen, such as 12/49. It slides in with the lives and wumpa counters when triangle shows them, not each time a box breaks. Levels without a box gem (bosses, bonus rounds, the Great Hall) show only the number broken. |
 | **Shadow outline** | on | Outline a player's shadow in yellow, to show where he'll land. |
-| **Easy mode** | off | Dying doesn't cost the box gem. The boxes Crash broke and the switches he hit before the last checkpoint stay that way, and the box counter keeps counting them. Boxes broken after it come back, to break again. |
+| **Death-proof gems** | off | Dying doesn't cost the box gem. The boxes Crash broke and the switches he hit before the last checkpoint stay that way, and the box counter keeps counting them. Boxes broken after it come back, to break again. |
 | **Memory card** | off | Let the game's own save and load screens save your progress, as a PS1 memory card does (see below). Off leaves them without a card, as they were. |
 | **Gemless saving** | off | With **Memory card** on, finishing any level, after a death or a boss too, offers the save screen, not just a gem or a bonus round. |
 | **Skip splash screens** | on | Go straight to the main menu, skipping the Sony, Universal and Naughty Dog screens. |
@@ -96,7 +96,7 @@ The launcher keeps the settings in `settings.cfg`, which you can also edit by ha
 | Fix spinning + jumping off a ledge | `spin_ledge_jump` |
 | Speed display | `speed_display` |
 | Spin display | `spin_display` |
-| Easy mode | `easy_mode` |
+| Death-proof gems | `death_proof_gems` |
 | Loading screen time (ms) | `loading_screen_min_ms`, up to `60000` |
 | First person | `first_person` |
 | Show snout | `show_snout` |

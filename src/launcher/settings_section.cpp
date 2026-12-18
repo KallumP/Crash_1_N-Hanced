@@ -255,7 +255,7 @@ static void DrawGameAdjustmentFields(void) {
     "Show the level's boxes count (eg 12/49) in the in-game hud");
   DrawOnOff("Shadow outline", &settings.shadow_outline,
     "Outline a player's shadow in yellow, to show where he'll land.");
-  DrawOnOff("Easy mode", &settings.death_proof_gems,
+  DrawOnOff("Death-proof gems", &settings.death_proof_gems,
     "Dying doesn't cost the box gem: the boxes broken and switches hit before the last checkpoint "
     "stay that way.");
   DrawOnOff("Memory card", &settings.memory_card,
