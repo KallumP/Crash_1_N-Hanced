@@ -5,7 +5,7 @@
 extern ns_struct ns;
 extern lid_t next_lid;
 
-static int level_end_skips_box_tally;
+static int level_end_starts_at_save;
 
 /* the save screen only works with the memory card */
 static int SaveAnywhereOn(void) {
@@ -20,7 +20,7 @@ static void SaveLevelProgress(void) {
 uint32_t SaveAnywhereNextLevelEndState(gool_object *obj, uint32_t state) {
   uint32_t next;
 
-  next = SaveAnywhereNextState(SaveAnywhereOn(), &level_end_skips_box_tally, obj, state);
+  next = SaveAnywhereNextState(SaveAnywhereOn(), &level_end_starts_at_save, obj, state);
   if (ShouldSaveLevelProgress(SaveAnywhereOn(), obj, next)) { SaveLevelProgress(); }
   return next;
 }
@@ -31,7 +31,7 @@ static void GoToLevelEndScreen(void) {
   ended_lid = ns.ldat->lid << 8;
   game_state = GAME_STATE_NEW_GEM;
   next_lid = LID_LEVELEND;
-  level_end_skips_box_tally = 1;
+  level_end_starts_at_save = 1;
 }
 
 int SentCrashToLevelEndScreen(gool_object *obj, uint32_t next_level) {

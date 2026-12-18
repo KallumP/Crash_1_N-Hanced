@@ -18,7 +18,7 @@
 #define LEVEL_END_SAVE_STATE       18
 #define LEVEL_END_TO_MAP_STATE     19
 
-extern uint32_t SaveAnywhereNextState(int save_anywhere, int *skip_box_tally,
+extern uint32_t SaveAnywhereNextState(int save_anywhere, int *start_at_save,
   gool_object *obj, uint32_t state);
 
 extern int ShouldOpenLevelEndScreen(int save_anywhere, gool_object *obj,

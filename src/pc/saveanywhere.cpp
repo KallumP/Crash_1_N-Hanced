@@ -10,15 +10,11 @@ static int IsBoxTallyGoingToTheMap(gool_object *obj, uint32_t state) {
   return obj->state == LEVEL_END_BOX_TALLY_STATE && state == LEVEL_END_TO_MAP_STATE;
 }
 
-static int IsStartingTheBoxTally(gool_object *obj, uint32_t state) {
-  return obj->state == LEVEL_END_START_STATE && state == LEVEL_END_BOX_TALLY_STATE;
-}
-
-uint32_t SaveAnywhereNextState(int save_anywhere, int *skip_box_tally,
+uint32_t SaveAnywhereNextState(int save_anywhere, int *start_at_save,
   gool_object *obj, uint32_t state) {
   if (!save_anywhere || !IsLevelEndScreen(obj)) { return state; }
-  if (*skip_box_tally && IsStartingTheBoxTally(obj, state)) {
-    *skip_box_tally = 0;
+  if (*start_at_save && state == LEVEL_END_START_STATE) {
+    *start_at_save = 0;
     return LEVEL_END_SAVE_STATE;
   }
   if (IsBoxTallyGoingToTheMap(obj, state)) { return LEVEL_END_SAVE_STATE; }
