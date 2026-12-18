@@ -135,11 +135,14 @@ float RightAlignedIndent(float width) {
 /* a tooltip for the last item, greyed out or not, wrapped so a long one stays in the window */
 void DrawTooltip(const char *text) {
   if (!igIsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) { return; }
+  /* a greyed-out button fades all drawn with it: keep its tooltip readable */
+  igPushStyleVar_Float(ImGuiStyleVar_Alpha, 1.0f);
   igBeginTooltip();
   igPushTextWrapPos(TOOLTIP_WRAP_WIDTH);
   igTextUnformatted(text, 0);
   igPopTextWrapPos();
   igEndTooltip();
+  igPopStyleVar(1);
 }
 
 /* a rounded button, in the active colour while it's lit, such as the one picked of a set */
