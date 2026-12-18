@@ -8,25 +8,20 @@ int ThirdPersonIsOn(const pc_settings *settings) {
 }
 
 /* the way the look goes is -z, looking level along yaw 0 */
-static vec HeadToCamera(const first_person_look *look) {
+static vec HeadToCamera(const ang *view_rotation) {
   vec level_behind;
-  ang view_rotation;
 
   level_behind.x = 0;
   level_behind.y = 0;
   level_behind.z = THIRD_PERSON_DISTANCE;
-  view_rotation = FirstPersonViewRot(look);
-  return FirstPersonTurnedWithView(&level_behind, &view_rotation);
+  return FirstPersonTurnedWithView(&level_behind, view_rotation);
 }
 
-vec ThirdPersonCamera(const vec *player_trans, const first_person_look *look) {
-  vec head, behind, camera;
+vec ThirdPersonCameraAround(const vec *head, const ang *view_rotation) {
+  vec behind, camera;
 
-  head = FirstPersonEye(player_trans);
-  behind = HeadToCamera(look);
-  camera.x = head.x + behind.x;
-  camera.y = head.y + behind.y;
-  camera.z = head.z + behind.z;
+  behind = HeadToCamera(view_rotation);
+  VecAdd(camera, (*head), behind);
   return camera;
 }
 
@@ -58,8 +53,4 @@ first_person_look ThirdPersonStartingLook(const pc_settings *settings, const ang
 void ThirdPersonKeepLookInRange(first_person_look *look, const pc_settings *settings) {
   if (!ThirdPersonIsOn(settings)) { return; }
   ThirdPersonLimitPitch(look);
-}
-
-vec ThirdPersonCameraAround(const vec *head, const ang *view_rotation) {
-  return *head;
 }

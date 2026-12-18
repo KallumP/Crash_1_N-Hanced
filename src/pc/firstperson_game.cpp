@@ -144,8 +144,11 @@ static void PlaceEyeInHead(void) {
 }
 
 static void PlaceEyeBehindHead(void) {
-  cam.trans = ThirdPersonCamera(&crash->trans, &look);
+  vec head;
+
+  head = FirstPersonEye(&crash->trans);
   cam.rot = FirstPersonViewRot(&look);
+  cam.trans = ThirdPersonCameraAround(&head, &cam.rot);
 }
 
 static void PlaceEye(void) {
