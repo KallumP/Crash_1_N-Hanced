@@ -1,10 +1,12 @@
 /*
- * save anywhere: the level end screen offers the save screen after any level (pc). see saveanywhere.h
+ * save anywhere: the level end screen offers the save screen after any level (pc).
+ * see saveanywhere.h
  */
 #include "saveanywhere.h"
 
 static int IsLevelEndScreen(gool_object *obj) {
-  return obj->global->eid == LEVEL_END_EXEC_EID && obj->subtype == LEVEL_END_SCREEN_SUBTYPE;
+  return obj->global->eid == LEVEL_END_EXEC_EID
+    && obj->subtype == LEVEL_END_SCREEN_SUBTYPE;
 }
 
 static int IsBoxTallyGoingToTheMap(gool_object *obj, uint32_t state) {
@@ -12,7 +14,8 @@ static int IsBoxTallyGoingToTheMap(gool_object *obj, uint32_t state) {
 }
 
 /* the state obj goes to in place of state */
-uint32_t SaveAnywhereNextState(int save_anywhere, gool_object *obj, uint32_t state) {
+uint32_t SaveAnywhereNextState(int save_anywhere, uint32_t ended_level, gool_object *obj,
+  uint32_t state) {
   if (save_anywhere && IsLevelEndScreen(obj) && IsBoxTallyGoingToTheMap(obj, state))
     return LEVEL_END_SAVE_STATE;
   return state;

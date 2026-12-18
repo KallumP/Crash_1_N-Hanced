@@ -1219,7 +1219,7 @@ int GoolObjectChangeState(gool_object *obj, uint32_t state, int argc, uint32_t *
   once_p = obj->once_p;
   if (state == 0xFF || (obj->status_b & GOOL_FLAG_STALL))
     return ERROR_INVALID_STATE;
-  state = SaveAnywhereNextState(SaveAnywhereOn(), obj, state);
+  state = SaveAnywhereNextState(SaveAnywhereOn(), ended_lid >> 8, obj, state);
   obj->state = state;
   exec = obj->global;
   state_descs = reinterpret_cast<gool_state*>(exec->items[4]);
