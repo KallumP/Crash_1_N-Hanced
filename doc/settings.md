@@ -31,6 +31,7 @@ The custom level that **CUSTOM LEVEL** on the title screen starts (under **LOAD 
 |---|---|---|
 | **Mute** | off | Start the game with no sound. |
 | **Memory card** | off | Let the game's own save and load screens save your progress, as a PS1 memory card does (see below). Off leaves them without a card, as they were. |
+| **Save anywhere** | off | With **Memory card** on, finishing any level, a boss included, offers the save screen, not just a gem or a bonus round. |
 | **Frame rate** | 60 | How many frames a second to draw, from 30 to 240. The game itself still runs at the PS1's speed, so it plays the same; the frames in between show the camera and everything moving smoothly. 30 draws only the game's own frames. The counter can read a little off the setting: 144 shows about 150. |
 
 ### Game adjustments
@@ -64,7 +65,7 @@ The custom level that **CUSTOM LEVEL** on the title screen starts (under **LOAD 
 
 ## Memory card
 
-With **Memory card** on, the game's own screens save and load your progress: **LOAD GAME** on the title screen, and the save screen after a bonus round or a gem. A save keeps what the PS1 game's does: the levels reached, gems and keys, lives and the sound settings.
+With **Memory card** on, the game's own screens save and load your progress: **LOAD GAME** on the title screen, and the save screen after a bonus round or a gem. With **Save anywhere** on as well, the save screen comes after every level you finish, bosses included, but not when you quit one. A save keeps what the PS1 game's does: the levels reached, gems and keys, lives and the sound settings.
 
 Each save is a file in the `memory_card` folder, one for each slot the game shows (up to 15). To back a save up or move it to another PC, copy its file; to delete one, delete its file. Formatting the card on the game's screen deletes them all.
 
@@ -109,6 +110,7 @@ The launcher keeps the settings in `settings.cfg`, which you can also edit by ha
 | Player 1 customization | `p1_model`, and `p1_fur_color`, `p1_belly_color`, `p1_hair_color`, `p1_shorts_color` and `p1_shoes_color`, each six hex digits such as `ff3100` |
 | Player 2 customization | the same, starting `p2_` |
 | Memory card | `memory_card` |
+| Save anywhere | `save_anywhere` |
 | Replay inputs | `replay_inputs` |
 | Replay speed | `replay_speed` |
 
