@@ -28,7 +28,7 @@
 #include "pc/mapfollow.h"
 #include "pc/titlepair.h"
 #include "pc/card_game.h" /* CardControl, the memory card as save files */
-#include "pc/saveanywhere.h"
+#include "pc/saveanywhere_game.h"
 /* last: <cmath>, which the headers above include, can't be read once sin and cos are its macros */
 #include "math.h"
 
@@ -1193,20 +1193,6 @@ void GoolUpdateObjects(int flag) {
   }
 }
 
-/* save anywhere needs the memory card, which makes the save screen work */
-static int SaveAnywhereOn(void) {
-  return game_settings.memory_card && game_settings.save_anywhere;
-}
-
-static int level_end_skips_box_tally;
-
-/* as crash does at a level's end: a continue state would send the game straight to the map */
-static void GoToLevelEndScreen(void) {
-  ended_lid = ns.ldat->lid << 8;
-  game_state = GAME_STATE_NEW_GEM;
-  next_lid = LID_LEVELEND;
-}
-
 //----- (8001D698) --------------------------------------------------------
 int GoolObjectChangeState(gool_object *obj, uint32_t state, int argc, uint32_t *argv) {
   entry *exec, *external; // $v0
@@ -1221,7 +1207,7 @@ int GoolObjectChangeState(gool_object *obj, uint32_t state, int argc, uint32_t *
   once_p = obj->once_p;
   if (state == 0xFF || (obj->status_b & GOOL_FLAG_STALL))
     return ERROR_INVALID_STATE;
-  state = SaveAnywhereNextState(SaveAnywhereOn(), &level_end_skips_box_tally, obj, state);
+  state = SaveAnywhereNextLevelEndState(obj, state);
   obj->state = state;
   exec = obj->global;
   state_descs = reinterpret_cast<gool_state*>(exec->items[4]);
@@ -3146,10 +3132,7 @@ void GoolOpMisc(gool_object *obj, uint32_t instruction) {
     case 9: { /* change level */
       uint32_t lid;
       lid = *(ptr) >> 8;
-      if (ShouldOpenLevelEndScreen(SaveAnywhereOn(), obj, lid, game_state)) {
-        GoToLevelEndScreen();
-        break;
-      }
+      if (SentCrashToLevelEndScreen(obj, lid)) { break; }
       next_lid = lid;
       break;
     }

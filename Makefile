@@ -71,6 +71,7 @@ SRC =	src/ns.c \
 	src/pc/card_game.c \
 	src/pc/savepoint.cpp \
 	src/pc/saveanywhere.cpp \
+	src/pc/saveanywhere_game.cpp \
 	src/pc/slash.c \
 	src/pc/screen_fit.cpp \
 	src/pc/fullscreen.c \
