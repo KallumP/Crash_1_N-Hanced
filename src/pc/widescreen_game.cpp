@@ -3,6 +3,7 @@
 #include "ns.h"
 #include "gfx/soft.h"
 #include "gfx/gldepth.h"
+#include "titlepair.h"
 
 extern ns_struct ns;
 extern sw_transform_struct params;
@@ -17,4 +18,18 @@ void WidescreenGameDrawEveryPolygon(void) {
 
 void WidescreenGameDrawSortListsAgain(void) {
   if (WidescreenGameApplies()) { SwDrawSortLists(&params); }
+}
+
+/* moved for the draw, then back where its code keeps it */
+void WidescreenGameTransform(gool_object *obj) {
+  int32_t kept_x;
+
+  if (!WidescreenGameApplies() || !GoolIsOnScreenPlane(obj->status_b)) {
+    TitlePairTransform(obj);
+    return;
+  }
+  kept_x = obj->trans.x;
+  obj->trans.x = WidescreenScreenPlaneX(kept_x);
+  TitlePairTransform(obj);
+  obj->trans.x = kept_x;
 }

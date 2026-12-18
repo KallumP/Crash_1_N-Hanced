@@ -26,7 +26,7 @@
 #include "pc/coop.h"
 #include "pc/death_proof_gems_game.h"
 #include "pc/mapfollow.h"
-#include "pc/titlepair.h"
+#include "pc/widescreen.h"
 #include "pc/card_game.h" /* CardControl, the memory card as save files */
 #include "pc/gemless_saving_game.h"
 /* last: <cmath>, which the headers above include, can't be read once sin and cos are its macros */
@@ -1410,7 +1410,7 @@ int GoolObjectUpdate(gool_object *obj, int flag) {
   if (obj == crash)
     MapFollowerTrack(); /* where his code has put him this frame */
   if (GoolObjectIsDisplayed(obj, status_b))
-    TitlePairTransform(obj);
+    WidescreenGameTransform(obj);
   cur_obj = 0; /* indicate that there is no 'current object' to display */
   return SUCCESS;
 }
@@ -1461,7 +1461,7 @@ static int GoolObjectDrawTweened(gool_object *obj, int alpha) {
   GoolObjectTweenedPose(obj, &now, alpha, &drawn);
   GoolSetObjectPose(obj, &drawn);
   cur_obj = obj;
-  TitlePairTransform(obj);
+  WidescreenGameTransform(obj);
   cur_obj = 0;
   GoolSetObjectPose(obj, &now);
   return SUCCESS;

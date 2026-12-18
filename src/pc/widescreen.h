@@ -1,7 +1,7 @@
 #ifndef _PC_WIDESCREEN_H_
 #define _PC_WIDESCREEN_H_
 
-#include <stdint.h>
+#include "gool.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -34,6 +34,9 @@ extern int32_t WidescreenScreenPlaneX(int32_t x);
 extern int WidescreenGameApplies(void);
 extern void WidescreenGameDrawEveryPolygon(void);
 extern void WidescreenGameDrawSortListsAgain(void);
+
+/* draws obj (TitlePairTransform), a screen-plane one in a wide level at WidescreenScreenPlaneX */
+extern void WidescreenGameTransform(gool_object *obj);
 
 #ifdef __cplusplus
 }
