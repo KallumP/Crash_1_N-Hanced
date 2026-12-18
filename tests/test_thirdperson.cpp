@@ -124,20 +124,20 @@ UTEST(thirdperson, looking_down_the_camera_rises_above_his_head) {
 UTEST(thirdperson, a_look_stops_short_of_looking_straight_down) {
   first_person_look look = { .yaw = 0x100, .pitch = -FIRST_PERSON_PITCH_MAX };
 
-  ThirdPersonKeepPitch(&look);
-  ASSERT_EQ(-THIRD_PERSON_PITCH_DOWN, look.pitch);
+  ThirdPersonLimitPitch(&look);
+  ASSERT_EQ(THIRD_PERSON_PITCH_LOWEST, look.pitch);
 }
 
 UTEST(thirdperson, a_look_stops_short_of_swinging_the_camera_into_the_floor) {
   first_person_look look = { .yaw = 0x100, .pitch = FIRST_PERSON_PITCH_MAX };
 
-  ThirdPersonKeepPitch(&look);
-  ASSERT_EQ(THIRD_PERSON_PITCH_UP, look.pitch);
+  ThirdPersonLimitPitch(&look);
+  ASSERT_EQ(THIRD_PERSON_PITCH_HIGHEST, look.pitch);
 }
 
 UTEST(thirdperson, a_look_between_the_stops_is_kept) {
   first_person_look look = { .yaw = 0x100, .pitch = -0x40 };
 
-  ThirdPersonKeepPitch(&look);
+  ThirdPersonLimitPitch(&look);
   ASSERT_EQ(-0x40, look.pitch);
 }

@@ -28,10 +28,10 @@ extern vec ThirdPersonCamera(const vec *player_trans, const first_person_look *l
 
 /* looking down at him from above: 22 degrees */
 #define THIRD_PERSON_START_PITCH -0x100
-/* 67 degrees down puts the camera almost over his head */
-#define THIRD_PERSON_PITCH_DOWN  0x300
+/* 67 degrees down: the camera is high over him, still behind him */
+#define THIRD_PERSON_PITCH_LOWEST  -0x300
 /* 17 degrees up, the camera is still a box above his feet */
-#define THIRD_PERSON_PITCH_UP    0xC0
-extern void ThirdPersonKeepPitch(first_person_look *look);
+#define THIRD_PERSON_PITCH_HIGHEST 0xC0
+extern void ThirdPersonLimitPitch(first_person_look *look);
 
 #endif /* _PC_THIRDPERSON_H_ */

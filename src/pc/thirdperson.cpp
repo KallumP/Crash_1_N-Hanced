@@ -38,8 +38,8 @@ static first_person_look LookAlong(const ang *camera_rot) {
   return look;
 }
 
-void ThirdPersonKeepPitch(first_person_look *look) {
-  look->pitch = limit(look->pitch, -THIRD_PERSON_PITCH_DOWN, THIRD_PERSON_PITCH_UP);
+void ThirdPersonLimitPitch(first_person_look *look) {
+  look->pitch = limit(look->pitch, THIRD_PERSON_PITCH_LOWEST, THIRD_PERSON_PITCH_HIGHEST);
 }
 
 int ThirdPersonOrFirstPersonIsOn(const pc_settings *settings) {
@@ -57,5 +57,5 @@ first_person_look ThirdPersonStartingLook(const pc_settings *settings, const ang
 
 void ThirdPersonKeepLookInRange(first_person_look *look, const pc_settings *settings) {
   if (!ThirdPersonIsOn(settings)) { return; }
-  ThirdPersonKeepPitch(look);
+  ThirdPersonLimitPitch(look);
 }
