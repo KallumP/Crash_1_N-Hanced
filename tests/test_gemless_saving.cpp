@@ -130,3 +130,27 @@ UTEST(gemless_saving, another_execs_state_change_leaves_the_map_progress) {
   MakeObject(OTHER_EXEC_EID, LEVEL_END_SCREEN_SUBTYPE, LEVEL_END_CONTINUE_STATE);
   ASSERT_FALSE(ShouldKeepMapProgress(1, &obj, LEVEL_END_SAVE_SCREEN_STATE));
 }
+
+UTEST(gemless_saving, is_on_with_the_memory_card_in_the_games_own_levels) {
+  ASSERT_TRUE(IsGemlessSavingOn(1, 1, 0, LID_UPSTREAM));
+}
+
+UTEST(gemless_saving, is_off_without_the_memory_card) {
+  ASSERT_FALSE(IsGemlessSavingOn(0, 1, 0, LID_UPSTREAM));
+}
+
+UTEST(gemless_saving, is_off_in_a_demo) {
+  ASSERT_FALSE(IsGemlessSavingOn(1, 1, 1, LID_UPSTREAM));
+}
+
+UTEST(gemless_saving, is_off_in_a_custom_level) {
+  ASSERT_FALSE(IsGemlessSavingOn(1, 1, 0, LID_TEST));
+}
+
+UTEST(gemless_saving, on_the_level_end_screen_the_level_played_is_the_one_that_ended) {
+  ASSERT_EQ(LID_UPSTREAM, (int)LevelPlayed(LID_LEVELEND, LID_UPSTREAM));
+}
+
+UTEST(gemless_saving, in_a_level_the_level_played_is_that_level) {
+  ASSERT_EQ(LID_UPSTREAM, (int)LevelPlayed(LID_UPSTREAM, LID_TEST));
+}

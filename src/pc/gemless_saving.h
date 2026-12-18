@@ -28,4 +28,8 @@ extern int ShouldOpenLevelEndScreen(int gemless_saving, int already_redirected,
 
 extern int ShouldKeepMapProgress(int gemless_saving, gool_object *obj, uint32_t state);
 
+extern int IsGemlessSavingOn(int memory_card, int gemless_saving, int playing_demo,
+  uint32_t played_lid);
+extern uint32_t LevelPlayed(uint32_t lid, uint32_t ended_level);
+
 #endif /* _PC_GEMLESS_SAVING_H_ */

@@ -45,3 +45,12 @@ int ShouldOpenLevelEndScreen(int gemless_saving, int already_redirected,
 int ShouldKeepMapProgress(int gemless_saving, gool_object *obj, uint32_t state) {
   return gemless_saving && IsLevelEndScreen(obj) && state == LEVEL_END_SAVE_SCREEN_STATE;
 }
+
+int IsGemlessSavingOn(int memory_card, int gemless_saving, int playing_demo,
+  uint32_t played_lid) {
+  return 0;
+}
+
+uint32_t LevelPlayed(uint32_t lid, uint32_t ended_level) {
+  return 0;
+}
