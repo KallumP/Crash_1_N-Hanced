@@ -3,10 +3,6 @@
 
 #include "firstperson.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /*
  * third person (pc): with the third_person setting on, and first person off,
  * a level is drawn from just behind player one. it's first person's look
@@ -28,9 +24,5 @@ extern vec ThirdPersonCamera(const vec *player_trans, const first_person_look *l
 #define THIRD_PERSON_PITCH_UP    0xC0
 extern first_person_look ThirdPersonLookAlong(const ang *camera_rot);
 extern void ThirdPersonKeepPitch(first_person_look *look);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* _PC_THIRDPERSON_H_ */
