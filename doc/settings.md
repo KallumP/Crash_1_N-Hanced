@@ -60,7 +60,7 @@ The custom level that **CUSTOM LEVEL** on the title screen starts (under **LOAD 
 
 ## Memory card
 
-With **Memory card** on, the game's own screens save and load your progress: **LOAD GAME** on the title screen, and the save screen after a bonus round or a gem. With **Save anywhere** on as well, the save screen comes after every level you finish, even after a death, and after the bosses that go back to the map, but not when you quit one. A save keeps what the PS1 game's does: the levels reached, gems and keys, lives and the sound settings.
+With **Memory card** on, the game's own screens save and load your progress: **LOAD GAME** on the title screen, and the save screen after a bonus round or a gem. With **Save anywhere** on as well, the save screen comes after every level you finish, even after a death, and after the bosses that go back to the map, but not when you quit one. Saving there keeps the levels finished up to that one; the game's own gem saves keep only those up to your last bonus round. A save keeps what the PS1 game's does: the levels reached, gems and keys, lives and the sound settings.
 
 Each save is a file in the `memory_card` folder, one for each slot the game shows (up to 15). To back a save up or move it to another PC, copy its file; to delete one, delete its file. Formatting the card on the game's screen deletes them all.
 
