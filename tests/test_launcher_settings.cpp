@@ -2,6 +2,7 @@
 #include <SDL2/SDL.h>
 #include "launcher/settings_file.h"
 #include "test_files.h"
+#include "on_off_settings.h"
 
 #define LAUNCHER_SETTINGS_PATH "build/test_launcher_settings.cfg"
 #define LAUNCHER_SETTINGS_EXAMPLE_PATH "build/test_launcher_settings.example.cfg"
@@ -132,6 +133,7 @@ UTEST(launcher_settings, saved_settings_read_back_the_same) {
   s.fullscreen = 1;
   s.widescreen = 0;
   s.memory_card = 1;
+  s.gemless_saving = 1;
   s.mute = 1;
   s.spin_ledge_jump = 0;
   s.shadow_outline = 1;
@@ -141,7 +143,7 @@ UTEST(launcher_settings, saved_settings_read_back_the_same) {
   s.look_sensitivity = 8;
   s.two_players = 1;
   s.friendly_fire = 0;
-  s.easy_mode = 1;
+  s.death_proof_gems = 1;
   StandInParseModel("PinSV@08", &s.models[1]);
   strcpy(s.boot_level, "tide_ruins");
   ASSERT_EQ(1, SaveSettingsFile(LAUNCHER_SETTINGS_PATH, "no_such_example.cfg", &s));
@@ -154,6 +156,7 @@ UTEST(launcher_settings, saved_settings_read_back_the_same) {
   ASSERT_EQ(1, read.fullscreen);
   ASSERT_EQ(0, read.widescreen);
   ASSERT_EQ(1, read.memory_card);
+  ASSERT_EQ(1, read.gemless_saving);
   ASSERT_EQ(1, read.mute);
   ASSERT_EQ(0, read.spin_ledge_jump);
   ASSERT_EQ(1, read.shadow_outline);
@@ -161,7 +164,7 @@ UTEST(launcher_settings, saved_settings_read_back_the_same) {
   ASSERT_EQ(1, read.third_person);
   ASSERT_EQ(1, read.two_players);
   ASSERT_EQ(0, read.friendly_fire);
-  ASSERT_EQ(1, read.easy_mode);
+  ASSERT_EQ(1, read.death_proof_gems);
   ASSERT_TRUE(StandInIsCrash(&read.models[0]));
   ASSERT_STREQ("PinSV", read.models[1].anim);
   ASSERT_EQ(0x8u, read.models[1].lid);
@@ -244,13 +247,16 @@ UTEST(launcher_settings, settings_differing_in_a_number_arent_equal) {
   ASSERT_FALSE(AreSettingsEqual(&a, &b));
 }
 
-UTEST(launcher_settings, settings_differing_in_skip_loading_screen_arent_equal) {
+UTEST(launcher_settings, settings_that_differ_only_in_an_on_off_setting_arent_equal) {
   pc_settings a, b;
+  int i;
 
-  SettingsReset(&a);
-  SettingsReset(&b);
-  b.skip_loading_screen = !a.skip_loading_screen;
-  ASSERT_FALSE(AreSettingsEqual(&a, &b));
+  for (i = 0; i < ON_OFF_SETTING_COUNT; i++) {
+    SettingsReset(&a);
+    SettingsReset(&b);
+    b.*on_off_settings[i].flag = !(a.*on_off_settings[i].flag);
+    EXPECT_FALSE_MSG(AreSettingsEqual(&a, &b), on_off_settings[i].name);
+  }
 }
 
 UTEST(launcher_settings, settings_differing_in_loading_screen_min_ms_arent_equal) {
@@ -259,42 +265,6 @@ UTEST(launcher_settings, settings_differing_in_loading_screen_min_ms_arent_equal
   SettingsReset(&a);
   SettingsReset(&b);
   b.loading_screen_min_ms = a.loading_screen_min_ms + 1;
-  ASSERT_FALSE(AreSettingsEqual(&a, &b));
-}
-
-UTEST(launcher_settings, settings_differing_in_speed_display_arent_equal) {
-  pc_settings a, b;
-
-  SettingsReset(&a);
-  SettingsReset(&b);
-  b.speed_display = !a.speed_display;
-  ASSERT_FALSE(AreSettingsEqual(&a, &b));
-}
-
-UTEST(launcher_settings, settings_differing_in_skip_splash_screens_arent_equal) {
-  pc_settings a, b;
-
-  SettingsReset(&a);
-  SettingsReset(&b);
-  b.skip_splash_screens = !a.skip_splash_screens;
-  ASSERT_FALSE(AreSettingsEqual(&a, &b));
-}
-
-UTEST(launcher_settings, settings_differing_in_fix_model_draw_order_arent_equal) {
-  pc_settings a, b;
-
-  SettingsReset(&a);
-  SettingsReset(&b);
-  b.fix_model_draw_order = !a.fix_model_draw_order;
-  ASSERT_FALSE(AreSettingsEqual(&a, &b));
-}
-
-UTEST(launcher_settings, settings_differing_in_replay_inputs_arent_equal) {
-  pc_settings a, b;
-
-  SettingsReset(&a);
-  SettingsReset(&b);
-  b.replay_inputs = !a.replay_inputs;
   ASSERT_FALSE(AreSettingsEqual(&a, &b));
 }
 
@@ -307,120 +277,12 @@ UTEST(launcher_settings, settings_differing_in_frame_rate_arent_equal) {
   ASSERT_FALSE(AreSettingsEqual(&a, &b));
 }
 
-UTEST(launcher_settings, settings_differing_in_fps_display_arent_equal) {
-  pc_settings a, b;
-
-  SettingsReset(&a);
-  SettingsReset(&b);
-  b.fps_display = !a.fps_display;
-  ASSERT_FALSE(AreSettingsEqual(&a, &b));
-}
-
-UTEST(launcher_settings, settings_differing_in_spin_display_arent_equal) {
-  pc_settings a, b;
-
-  SettingsReset(&a);
-  SettingsReset(&b);
-  b.spin_display = 1;
-  ASSERT_FALSE(AreSettingsEqual(&a, &b));
-}
-
-UTEST(launcher_settings, settings_differing_in_spin_ledge_jump_arent_equal) {
-  pc_settings a, b;
-
-  SettingsReset(&a);
-  SettingsReset(&b);
-  b.spin_ledge_jump = !a.spin_ledge_jump;
-  ASSERT_FALSE(AreSettingsEqual(&a, &b));
-}
-
-UTEST(launcher_settings, settings_differing_in_shadow_outline_arent_equal) {
-  pc_settings a, b;
-
-  SettingsReset(&a);
-  SettingsReset(&b);
-  b.shadow_outline = !a.shadow_outline;
-  ASSERT_FALSE(AreSettingsEqual(&a, &b));
-}
-
-UTEST(launcher_settings, settings_differing_in_friendly_fire_arent_equal) {
-  pc_settings a, b;
-
-  SettingsReset(&a);
-  SettingsReset(&b);
-  b.friendly_fire = !a.friendly_fire;
-  ASSERT_FALSE(AreSettingsEqual(&a, &b));
-}
-
-UTEST(launcher_settings, settings_differing_in_easy_mode_arent_equal) {
-  pc_settings a, b;
-
-  SettingsReset(&a);
-  SettingsReset(&b);
-  b.easy_mode = !a.easy_mode;
-  ASSERT_FALSE(AreSettingsEqual(&a, &b));
-}
-
-UTEST(launcher_settings, settings_differing_in_first_person_arent_equal) {
-  pc_settings a, b;
-
-  SettingsReset(&a);
-  SettingsReset(&b);
-  b.first_person = !a.first_person;
-  ASSERT_FALSE(AreSettingsEqual(&a, &b));
-}
-
-UTEST(launcher_settings, settings_differing_in_show_snout_arent_equal) {
-  pc_settings a, b;
-
-  SettingsReset(&a);
-  SettingsReset(&b);
-  b.show_snout = !a.show_snout;
-  ASSERT_FALSE(AreSettingsEqual(&a, &b));
-}
-
-UTEST(launcher_settings, settings_differing_in_third_person_arent_equal) {
-  pc_settings a, b;
-
-  SettingsReset(&a);
-  SettingsReset(&b);
-  b.third_person = !a.third_person;
-  ASSERT_FALSE(AreSettingsEqual(&a, &b));
-}
-
 UTEST(launcher_settings, settings_differing_in_look_sensitivity_arent_equal) {
   pc_settings a, b;
 
   SettingsReset(&a);
   SettingsReset(&b);
   b.look_sensitivity = 9;
-  ASSERT_FALSE(AreSettingsEqual(&a, &b));
-}
-
-UTEST(launcher_settings, settings_differing_in_box_display_arent_equal) {
-  pc_settings a, b;
-
-  SettingsReset(&a);
-  SettingsReset(&b);
-  b.box_display = !a.box_display;
-  ASSERT_FALSE(AreSettingsEqual(&a, &b));
-}
-
-UTEST(launcher_settings, settings_differing_in_fullscreen_arent_equal) {
-  pc_settings a, b;
-
-  SettingsReset(&a);
-  SettingsReset(&b);
-  b.fullscreen = 1;
-  ASSERT_FALSE(AreSettingsEqual(&a, &b));
-}
-
-UTEST(launcher_settings, settings_differing_in_widescreen_arent_equal) {
-  pc_settings a, b;
-
-  SettingsReset(&a);
-  SettingsReset(&b);
-  b.widescreen = !a.widescreen;
   ASSERT_FALSE(AreSettingsEqual(&a, &b));
 }
 
@@ -443,33 +305,6 @@ UTEST(launcher_settings, equal_settings_ignore_whats_after_boot_levels_end) {
   strcpy(a.boot_level, "tide");
   strcpy(b.boot_level, "tide");
   ASSERT_TRUE(AreSettingsEqual(&a, &b));
-}
-
-UTEST(launcher_settings, settings_that_differ_only_in_the_memory_card_arent_equal) {
-  pc_settings a, b;
-
-  SettingsReset(&a);
-  SettingsReset(&b);
-  b.memory_card = 1;
-  ASSERT_FALSE(AreSettingsEqual(&a, &b));
-}
-
-UTEST(launcher_settings, settings_that_differ_only_in_mute_arent_equal) {
-  pc_settings a, b;
-
-  SettingsReset(&a);
-  SettingsReset(&b);
-  b.mute = 1;
-  ASSERT_FALSE(AreSettingsEqual(&a, &b));
-}
-
-UTEST(launcher_settings, settings_that_differ_only_in_two_players_arent_equal) {
-  pc_settings a, b;
-
-  SettingsReset(&a);
-  SettingsReset(&b);
-  b.two_players = 1;
-  ASSERT_FALSE(AreSettingsEqual(&a, &b));
 }
 
 UTEST(launcher_settings, every_colour_setting_saved_reads_back) {

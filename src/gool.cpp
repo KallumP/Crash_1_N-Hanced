@@ -24,10 +24,11 @@
 #include "pc/jumpgrace.h"
 #include "pc/settings.h"
 #include "pc/coop.h"
-#include "pc/easymode_game.h"
+#include "pc/death_proof_gems_game.h"
 #include "pc/mapfollow.h"
 #include "pc/titlepair.h"
 #include "pc/card_game.h" /* CardControl, the memory card as save files */
+#include "pc/gemless_saving_game.h"
 /* last: <cmath>, which the headers above include, can't be read once sin and cos are its macros */
 #include "math.h"
 
@@ -742,7 +743,7 @@ gool_object *GoolObjectSpawn(entry *zone, int entity_idx) {
     prev_box_entity = entity; /* set for next call */
   }
   id = entity->id;
-  EasyModeSeeEntity(&easy_boxes, ns.ldat->lid, id, entity->type, entity->subtype);
+  DeathProofGemsSeeEntity(&death_proof_level_boxes, ns.ldat->lid, id, entity->type, entity->subtype);
   spawn = spawns[id];
   if ((spawn & 1) || (spawn & 2)) { /* already spawned? */
     if (entity->type == 0x22)
@@ -1206,6 +1207,7 @@ int GoolObjectChangeState(gool_object *obj, uint32_t state, int argc, uint32_t *
   once_p = obj->once_p;
   if (state == 0xFF || (obj->status_b & GOOL_FLAG_STALL))
     return ERROR_INVALID_STATE;
+  state = GemlessSavingOnStateChange(obj, state);
   obj->state = state;
   exec = obj->global;
   state_descs = reinterpret_cast<gool_state*>(exec->items[4]);
@@ -2388,14 +2390,16 @@ static uint32_t GoolReadGlobal(gool_object *obj, int idx) {
   if (idx == GoolGlobalIndex(&doctor))
     return reinterpret_cast<uint32_t>(CoopPlayersOwn(obj, doctor));
   if (idx == GoolGlobalIndex(&death_count))
-    return EasyModeDeathsRead(EasyModeOn(), obj->global ? obj->global->eid : 0, death_count);
+    return DeathProofGemsDeathsRead(DeathProofGemsOn(), obj->global ? obj->global->eid : 0, death_count);
   return GoolGlobalWords()[idx];
 }
 
-/* in easy mode a box adds to the count once: after a respawn, the checkpoint counts itself each time it respawns */
+/* with death-proof gems a box adds to the count once: after a respawn, the checkpoint counts
+   itself each time it respawns */
 static int GoolCountBoxOnce(gool_object *obj, uint32_t value) {
   if (value <= (uint32_t)box_count) { return 1; }
-  return EasyModeCountOnce(EasyModeOn(), &easy_counts, &easy_boxes, ns.ldat->lid, obj->pid_flags >> 8);
+  return DeathProofGemsCountOnce(DeathProofGemsOn(), &death_proof_box_counts, &death_proof_level_boxes,
+    ns.ldat->lid, obj->pid_flags >> 8);
 }
 
 static void GoolWriteGlobal(gool_object *obj, int idx, uint32_t value) {
@@ -3130,6 +3134,7 @@ void GoolOpMisc(gool_object *obj, uint32_t instruction) {
     case 9: { /* change level */
       uint32_t lid;
       lid = *(ptr) >> 8;
+      if (TryRedirectToLevelEndScreen(obj, lid)) { break; }
       next_lid = lid;
       break;
     }

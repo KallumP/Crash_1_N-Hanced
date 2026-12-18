@@ -16,6 +16,7 @@ The custom level that **CUSTOM LEVEL** on the title screen starts (under **LOAD 
 | **Show snout** | on | In first person, the tip of Crash's nose shows at the bottom of the view. Not when playing as another character, or on the hog levels. |
 | **Third person** | off | See levels from just behind Crash. The mouse or right stick swings the view round him, and Crash moves the way you're looking. As in first person, parts of the level can be missing when you look away from the way the level goes, and the title screen, map and cutscenes keep the game's own camera. Turning it on turns **First person** off, and turning **First person** on turns it off. Only works while **Couch co-op** is off. |
 | **Look sensitivity** | 5 | How fast the mouse or right stick turns the first or third person view, from 1 to 10. |
+| **Frame rate** | 60 | How many frames a second to draw, from 30 to 240. The game itself still runs at the PS1's speed, so it plays the same; the frames in between show the camera and everything moving smoothly. 30 draws only the game's own frames. The counter can read a little off the setting: 144 shows about 150. |
 
 ### Debug info
 
@@ -25,25 +26,20 @@ The custom level that **CUSTOM LEVEL** on the title screen starts (under **LOAD 
 | **Speed display** | off | Show how fast Crash is moving in the top right corner. |
 | **Spin display** | off | Show how many spins Crash has left in the top right corner, and the seconds until the next comes back. He holds up to 5, and each comes back 2 seconds after it's used. |
 
-### General
-
-| Setting | Starts | What it does |
-|---|---|---|
-| **Mute** | off | Start the game with no sound. |
-| **Memory card** | off | Let the game's own save and load screens save your progress, as a PS1 memory card does (see below). Off leaves them without a card, as they were. |
-| **Frame rate** | 60 | How many frames a second to draw, from 30 to 240. The game itself still runs at the PS1's speed, so it plays the same; the frames in between show the camera and everything moving smoothly. 30 draws only the game's own frames. The counter can read a little off the setting: 144 shows about 150. |
-
 ### Game adjustments
 
 | Setting | Starts | What it does |
 |---|---|---|
 | **Box counter** | on | Show how many of the level's boxes Crash has broken at the top of the screen, such as 12/49. It slides in with the lives and wumpa counters when triangle shows them, not each time a box breaks. Levels without a box gem (bosses, bonus rounds, the Great Hall) show only the number broken. |
 | **Shadow outline** | on | Outline a player's shadow in yellow, to show where he'll land. |
+| **Death-proof gems** | off | Dying doesn't cost the box gem. The boxes Crash broke and the switches he hit before the last checkpoint stay that way, and the box counter keeps counting them. Boxes broken after it come back, to break again. |
+| **Memory card** | off | Let the game's own save and load screens save your progress, as a PS1 memory card does (see below). Off leaves them without a card, as they were. |
+| **Gemless saving** | off | With **Memory card** on, finishing any level, after a death or a boss too, offers the save screen, not just a gem or a bonus round. |
 | **Skip splash screens** | on | Go straight to the main menu, skipping the Sony, Universal and Naughty Dog screens. |
 | **Skip loading screen** | off | Don't show each level's loading screen while it loads. |
+| **Mute** | off | Start the game with no sound. |
 | **Fix model draw order** | on | Draw 3D models in front of or behind each other by how far away they are, so a crate can't be drawn over Crash in front of it. Off keeps the original game's order. |
 | **Fix spinning + jumping off a ledge** | on | Let Crash jump for a moment after a spin carries him off a ledge (such as one he landed on mid-spin), as he can after walking off one. Off keeps the original game, where he can't jump until the spin ends. |
-| **Easy mode** | off | Dying doesn't cost the box gem. The boxes Crash broke and the switches he hit before the last checkpoint stay that way, and the box counter keeps counting them. Boxes broken after it come back, to break again. |
 | **Loading screen time (ms)** | 1000 | Keep the loading screen up for at least this many milliseconds (1000 is a second), as levels load much faster than from the PS1's CD. 0 shows it only while loading. |
 
 ### Co-op
@@ -65,6 +61,8 @@ The custom level that **CUSTOM LEVEL** on the title screen starts (under **LOAD 
 ## Memory card
 
 With **Memory card** on, the game's own screens save and load your progress: **LOAD GAME** on the title screen, and the save screen after a bonus round or a gem. A save keeps what the PS1 game's does: the levels reached, gems and keys, lives and the sound settings.
+
+With **Gemless saving** on as well, the save screen comes after every level you finish, even after a death, and after the bosses that go back to the map. It doesn't come when you quit a level, or in a custom level. Every save then keeps the levels you've finished; with it off, a gem save keeps only those up to your last bonus round, as on the PS1.
 
 Each save is a file in the `memory_card` folder, one for each slot the game shows (up to 15). To back a save up or move it to another PC, copy its file; to delete one, delete its file. Formatting the card on the game's screen deletes them all.
 
@@ -98,7 +96,7 @@ The launcher keeps the settings in `settings.cfg`, which you can also edit by ha
 | Fix spinning + jumping off a ledge | `spin_ledge_jump` |
 | Speed display | `speed_display` |
 | Spin display | `spin_display` |
-| Easy mode | `easy_mode` |
+| Death-proof gems | `death_proof_gems` |
 | Loading screen time (ms) | `loading_screen_min_ms`, up to `60000` |
 | First person | `first_person` |
 | Show snout | `show_snout` |
@@ -109,6 +107,7 @@ The launcher keeps the settings in `settings.cfg`, which you can also edit by ha
 | Player 1 customization | `p1_model`, and `p1_fur_color`, `p1_belly_color`, `p1_hair_color`, `p1_shorts_color` and `p1_shoes_color`, each six hex digits such as `ff3100` |
 | Player 2 customization | the same, starting `p2_` |
 | Memory card | `memory_card` |
+| Gemless saving | `gemless_saving` |
 | Replay inputs | `replay_inputs` |
 | Replay speed | `replay_speed` |
 

@@ -5,35 +5,7 @@
 #include "pc/config.h"
 #include "launcher/settings_file.h"
 #include "test_files.h"
-
-/* the settings that are either on or off, and where each is kept */
-static const struct {
-  const char *name;
-  int pc_settings::*flag;
-} on_off_settings[] = {
-  { "skip_loading_screen",  &pc_settings::skip_loading_screen },
-  { "speed_display",        &pc_settings::speed_display },
-  { "fps_display",          &pc_settings::fps_display },
-  { "spin_display",         &pc_settings::spin_display },
-  { "box_display",          &pc_settings::box_display },
-  { "skip_splash_screens",  &pc_settings::skip_splash_screens },
-  { "fix_model_draw_order", &pc_settings::fix_model_draw_order },
-  { "spin_ledge_jump",      &pc_settings::spin_ledge_jump },
-  { "shadow_outline",       &pc_settings::shadow_outline },
-  { "first_person",         &pc_settings::first_person },
-  { "show_snout",           &pc_settings::show_snout },
-  { "third_person",         &pc_settings::third_person },
-  { "replay_inputs",        &pc_settings::replay_inputs },
-  { "fullscreen",           &pc_settings::fullscreen },
-  { "widescreen",           &pc_settings::widescreen },
-  { "memory_card",          &pc_settings::memory_card },
-  { "mute",                 &pc_settings::mute },
-  { "two_players",          &pc_settings::two_players },
-  { "friendly_fire",        &pc_settings::friendly_fire },
-  { "easy_mode",            &pc_settings::easy_mode },
-};
-
-#define ON_OFF_SETTING_COUNT (int)(sizeof(on_off_settings)/sizeof(on_off_settings[0]))
+#include "on_off_settings.h"
 
 /* the flag in s for on_off_settings[index] */
 static int *OnOffSetting(pc_settings *s, int index) {
@@ -242,12 +214,12 @@ UTEST(settings, friendly_fire_is_on_by_default) {
   ASSERT_EQ(1, s.friendly_fire);
 }
 
-UTEST(settings, easy_mode_is_off_by_default) {
+UTEST(settings, death_proof_gems_is_off_by_default) {
   pc_settings s;
 
   memset(&s, 0xff, sizeof(s));
   SettingsReset(&s);
-  ASSERT_EQ(0, s.easy_mode);
+  ASSERT_EQ(0, s.death_proof_gems);
 }
 
 UTEST(settings, first_person_is_off_by_default) {
@@ -443,6 +415,14 @@ UTEST(settings, the_memory_card_is_off_unless_its_turned_on) {
   s.memory_card = 1;
   SettingsReset(&s);
   ASSERT_EQ(0, s.memory_card);
+}
+
+UTEST(settings, gemless_saving_is_off_unless_its_turned_on) {
+  pc_settings s;
+
+  s.gemless_saving = 1;
+  SettingsReset(&s);
+  ASSERT_EQ(0, s.gemless_saving);
 }
 
 UTEST(settings, mute_is_off_unless_its_turned_on) {
