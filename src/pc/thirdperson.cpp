@@ -56,5 +56,10 @@ void ThirdPersonKeepLookInRange(first_person_look *look, const pc_settings *sett
 }
 
 vec ThirdPersonLeadPosition(const vec *now, const vec *before, int started_again) {
-  return *now;
+  vec moved, lead;
+
+  if (started_again) { return *now; }
+  VecSub(moved, (*now), (*before));
+  VecAdd(lead, (*now), moved);
+  return lead;
 }

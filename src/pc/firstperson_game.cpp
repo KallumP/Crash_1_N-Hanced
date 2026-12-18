@@ -34,6 +34,7 @@ static first_person_mouse mouse;
 static int applies; /* this game frame */
 static int mouse_captured;
 static vec last_trans; /* player one's, the game frame before */
+static vec lead_trans; /* where player one will be after this game frame, if he carries on */
 static int eye_is_camera;
 
 /* what the eye took the place of */
@@ -146,7 +147,7 @@ static void PlaceEyeInHead(void) {
 static void PlaceEyeBehindHead(void) {
   vec head;
 
-  head = FirstPersonEye(&crash->trans);
+  head = FirstPersonEye(&lead_trans);
   cam.rot = FirstPersonViewRot(&look);
   cam.trans = ThirdPersonCameraAround(&head, &cam.rot);
 }
@@ -171,16 +172,18 @@ static void LookThroughEye(void) {
 
 /* once a game frame, after the camera's own update */
 void FirstPersonGameUpdate(void) {
-  int applied;
+  int applied, started_again;
 
   applied = applies;
   applies = AppliesThisFrame();
   CaptureMouse(PlayerTurnsLook());
   if (!applies) { return; }
   LookAsReplayed();
-  if (FirstPersonLookStartsAgain(applied, PlayerWasPlaced())) {
+  started_again = FirstPersonLookStartsAgain(applied, PlayerWasPlaced());
+  if (started_again) {
     look = ThirdPersonStartingLook(&game_settings, &cam.rot);
   }
+  lead_trans = ThirdPersonLeadPosition(&crash->trans, &last_trans, started_again);
   last_trans = crash->trans;
   LookThroughEye();
 }
