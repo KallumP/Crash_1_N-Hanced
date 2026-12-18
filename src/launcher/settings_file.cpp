@@ -226,3 +226,14 @@ int SettingsNeedSaving(const pc_settings *now, const pc_settings *saved,
   const pc_settings *last_failed) {
   return !AreSettingsEqual(now, saved) && !AreSettingsEqual(now, last_failed);
 }
+
+/* first and third person can't both be on, so turning one on turns the other off */
+void ToggleFirstPerson(pc_settings *s) {
+  s->first_person = !s->first_person;
+  if (s->first_person) { s->third_person = 0; }
+}
+
+void ToggleThirdPerson(pc_settings *s) {
+  s->third_person = !s->third_person;
+  if (s->third_person) { s->first_person = 0; }
+}

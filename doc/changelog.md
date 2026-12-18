@@ -5,6 +5,7 @@
 ### Changed
 
 - the launcher's settings are grouped into display modes, debug info and general
+- turning first or third person on in the launcher turns the other off
 
 ## 2026-12-17
 
