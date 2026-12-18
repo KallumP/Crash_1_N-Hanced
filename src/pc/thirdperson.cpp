@@ -54,3 +54,7 @@ void ThirdPersonKeepLookInRange(first_person_look *look, const pc_settings *sett
   if (!ThirdPersonIsOn(settings)) { return; }
   ThirdPersonLimitPitch(look);
 }
+
+vec ThirdPersonLeadPosition(const vec *now, const vec *before, int started_again) {
+  return *now;
+}

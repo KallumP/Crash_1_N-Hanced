@@ -177,3 +177,27 @@ UTEST(thirdperson, at_the_highest_pitch_the_camera_is_above_his_feet) {
   feet_y = head.y - FIRST_PERSON_EYE_HEIGHT;
   ASSERT_GT(camera.y, feet_y);
 }
+
+static const vec last_frame = { .x = 900, .y = 2000, .z = 3500 };
+static const vec this_frame = { .x = 1000, .y = 2050, .z = 3000 };
+
+#define CARRIED_ON    0
+#define STARTED_AGAIN 1
+
+UTEST(thirdperson, the_camera_leads_him_by_his_last_move) {
+  vec lead;
+
+  lead = ThirdPersonLeadPosition(&this_frame, &last_frame, CARRIED_ON);
+  ASSERT_EQ(1100, lead.x);
+  ASSERT_EQ(2100, lead.y);
+  ASSERT_EQ(2500, lead.z);
+}
+
+UTEST(thirdperson, started_again_the_camera_doesnt_lead_him) {
+  vec lead;
+
+  lead = ThirdPersonLeadPosition(&this_frame, &last_frame, STARTED_AGAIN);
+  ASSERT_EQ(this_frame.x, lead.x);
+  ASSERT_EQ(this_frame.y, lead.y);
+  ASSERT_EQ(this_frame.z, lead.z);
+}
