@@ -53,7 +53,7 @@ extern uint32_t screen_proj;
 #include "pc/follow.h"
 #include "pc/rebound.h"
 #include "pc/coop.h"
-#include "pc/easymode_game.h"
+#include "pc/death_proof_gems_game.h"
 #include "pc/levelahead.h"
 extern sw_transform_struct params;
 
@@ -77,7 +77,7 @@ int LdatInit() {
     next_display_flags = GOOL_FLAG_DISPLAY_WORLDS | GOOL_FLAG_DISPANIM_OBJECTS | GOOL_FLAG_CAM_UPDATE;
     memset((void*)&spawns, 0, sizeof(spawns)); /* clear spawn list */
     GoolInitLevelSpawns(ns.lid); /* reset spawn list */
-    EasyModeForgetCounts(&easy_counts, ldat->lid);
+    DeathProofGemsForgetCounts(&death_proof_box_counts, ldat->lid);
     progress_spawn = 0;
     ref_inc = 2;
     if (cur_lid == LID_HOGWILD && cur_lid == LID_WHOLEHOG)
@@ -493,7 +493,7 @@ void LevelSaveState(gool_object *obj, level_state *state, int flag) {
     state->spawns[i] = spawns[i];
 }
 
-STATIC_CHECK(EASY_MODE_SPAWN_COUNT == GOOL_SPAWN_COUNT, "easy mode notes each spawn id");
+STATIC_CHECK(DEATH_PROOF_SPAWN_COUNT == GOOL_SPAWN_COUNT, "death-proof gems notes each spawn id");
 
 
 
@@ -546,8 +546,8 @@ void LevelRestart(level_state *state) {
   path = (zone_path*)zone->items[idx];
   LevelUpdate(zone, path, state->progress, first_spawn==0);
   if (!first_spawn)
-    EasyModeKeepBoxes(EasyModeOn(), &easy_boxes, ns.ldat->lid, spawns, state->spawns);
-  EasyModeRestartCounts(&easy_counts, &easy_boxes, ns.ldat->lid, state->spawns);
+    DeathProofGemsKeepBoxes(DeathProofGemsOn(), &death_proof_level_boxes, ns.ldat->lid, spawns, state->spawns);
+  DeathProofGemsRestartCounts(&death_proof_box_counts, &death_proof_level_boxes, ns.ldat->lid, state->spawns);
   NSClose(&zone_eid, 1);
   if (!crash) {
     GoolObjectCreate(&handles[6], 0, 0, 0, 0, 1);
@@ -579,10 +579,10 @@ void LevelRestart(level_state *state) {
   if (first_spawn) {
     box_count = state->_box_count;
     first_spawn = 0;
-    if (checkpoint_id != -1 && !EasyModeOn()) /* easy mode doesn't count the checkpoint again */
+    if (checkpoint_id != -1 && !DeathProofGemsOn()) /* death-proof gems doesn't count the checkpoint again */
       box_count -= 0x100;
   }
-  else if (EasyModeOn())
+  else if (DeathProofGemsOn())
     box_count = state->_box_count;
 }
 

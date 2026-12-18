@@ -76,8 +76,8 @@ SRC =	src/ns.c \
 	src/pc/screen_fit.cpp \
 	src/pc/fullscreen.c \
 	src/pc/replay_speed.cpp \
-	src/pc/easymode.cpp \
-	src/pc/easymode_game.cpp \
+	src/pc/death_proof_gems.cpp \
+	src/pc/death_proof_gems_game.cpp \
 	src/pc/boxhud_game.cpp \
 	src/pc/enhancedtitle_game.c \
 	src/pc/custommenu_game.c \
@@ -151,7 +151,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/widescreen.cpp \
 	src/pc/fullscreen.c \
 	src/pc/replay_speed.cpp \
-	src/pc/easymode.cpp \
+	src/pc/death_proof_gems.cpp \
 	src/pc/sound/audio.cpp \
 	src/pc/sound/midi.cpp \
 	src/pc/sound/mix.c \
