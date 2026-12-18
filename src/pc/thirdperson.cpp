@@ -16,7 +16,7 @@ static vec CameraOffsetBehindHead(const ang *view_rotation) {
   return FirstPersonTurnedWithView(&level_behind, view_rotation);
 }
 
-vec ThirdPersonCameraAround(const vec *head, const ang *view_rotation) {
+vec ThirdPersonCameraBehindHead(const vec *head, const ang *view_rotation) {
   vec behind, camera;
 
   behind = CameraOffsetBehindHead(view_rotation);
@@ -83,5 +83,5 @@ vec ThirdPersonTweenedCamera(
   vec head;
 
   head = TweenedHead(head_before, head_now, alpha);
-  return ThirdPersonCameraAround(&head, view_rotation);
+  return ThirdPersonCameraBehindHead(&head, view_rotation);
 }

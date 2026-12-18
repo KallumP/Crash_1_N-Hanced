@@ -23,7 +23,7 @@ extern void ThirdPersonKeepLookInRange(first_person_look *look, const pc_setting
 
 /* 3.5 boxes */
 #define THIRD_PERSON_DISTANCE 0x57800
-extern vec ThirdPersonCameraAround(const vec *head, const ang *view_rotation);
+extern vec ThirdPersonCameraBehindHead(const vec *head, const ang *view_rotation);
 /*
  * he's moved and drawn after the camera is placed each game frame, so it's
  * placed round where he'll be if he moves as he did last frame. started again

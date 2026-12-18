@@ -99,7 +99,7 @@ static vec CameraLooking(int32_t yaw, int32_t pitch) {
   ang view_rotation;
 
   view_rotation = FirstPersonViewRot(&look);
-  return ThirdPersonCameraAround(&head, &view_rotation);
+  return ThirdPersonCameraBehindHead(&head, &view_rotation);
 }
 
 UTEST(thirdperson, looking_level_along_yaw_0_the_camera_is_its_distance_straight_behind_his_head) {

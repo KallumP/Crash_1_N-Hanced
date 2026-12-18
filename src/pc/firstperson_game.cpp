@@ -149,7 +149,7 @@ static void PlaceCameraBehindHisHead(void) {
   head_before = head_now;
   head_now = FirstPersonEye(&lead_trans);
   cam.rot = FirstPersonViewRot(&look);
-  cam.trans = ThirdPersonCameraAround(&head_now, &cam.rot);
+  cam.trans = ThirdPersonCameraBehindHead(&head_now, &cam.rot);
 }
 
 static void PlaceCamera(void) {
