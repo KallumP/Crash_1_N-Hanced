@@ -30,10 +30,9 @@ uint32_t GemlessSavingOnStateChange(gool_object *obj, uint32_t state) {
   return next;
 }
 
-/* GAME_STATE_CONTINUE would send the game straight on to the map */
 static void GoToLevelEndScreen(void) {
   ended_lid = ns.ldat->lid << 8;
-  game_state = GAME_STATE_NEW_GEM;
+  game_state = GAME_STATE_NEW_GEM; /* GAME_STATE_CONTINUE would skip the level end screen */
   next_lid = LID_LEVELEND;
   level_end_starts_at_save_screen = 1;
 }
@@ -42,8 +41,8 @@ int TryRedirectToLevelEndScreen(gool_object *obj, uint32_t requested_lid) {
   int already_redirected;
 
   already_redirected = level_end_starts_at_save_screen;
-  if (!ShouldOpenLevelEndScreen(GemlessSavingOn(), already_redirected, obj, requested_lid, game_state))
-    return 0;
+  if (!ShouldOpenLevelEndScreen(GemlessSavingOn(), already_redirected, obj, requested_lid,
+    game_state)) { return 0; }
   GoToLevelEndScreen();
   return 1;
 }

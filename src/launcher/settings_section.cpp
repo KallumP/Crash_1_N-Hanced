@@ -248,7 +248,6 @@ static void DrawGemlessSavingToggle(void) {
   igEndDisabled();
 }
 
-/* changes to how the original game plays or looks */
 static void DrawGameAdjustmentFields(void) {
   DrawGroupTitle("Game adjustments");
   BeginToggles();
@@ -270,7 +269,9 @@ static void DrawGameAdjustmentFields(void) {
   DrawOnOff("Fix model draw order", &settings.fix_model_draw_order,
     "Draw 3D models in front of or behind each other by their actual depth.");
   DrawOnOff("Fix spinning + jumping off a ledge", &settings.spin_ledge_jump,
-    "In the original, once a spin carries Crash off a ledge (such as one he landed on mid-spin), he can't jump until the spin ends. This lets him jump for a moment after leaving the ledge, as he can when walking off one.");
+    "In the original, once a spin carries Crash off a ledge (such as one he landed on mid-spin), "
+    "he can't jump until the spin ends. This lets him jump for a moment after leaving the ledge, "
+    "as he can when walking off one.");
   DrawNumberRow("Loading screen time (ms)", &settings.loading_screen_min_ms,
     100, SETTINGS_LOADING_SCREEN_MAX_MS, !settings.skip_loading_screen,
     "Minimum loading screen time: keep the loading screen up for at least this long. 0 shows it only while loading.");

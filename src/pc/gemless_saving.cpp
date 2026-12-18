@@ -25,7 +25,8 @@ static int IsCrash(gool_object *obj) {
   return obj->global->eid == GOOL_CRASH_EXEC_EID;
 }
 
-/* the map is part of the title level */
+/* finishing after a death, or beating a boss, skips the level end screen; the map is part of
+   the title level */
 static int IsFinishingStraightToTheMap(uint32_t requested_lid, uint32_t current_game_state) {
   return requested_lid == LID_TITLE && current_game_state == GAME_STATE_CONTINUE;
 }
