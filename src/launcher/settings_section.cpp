@@ -271,10 +271,10 @@ static void DrawGameAdjustmentFields(void) {
     "Minimum loading screen time: keep the loading screen up for at least this long. 0 shows it only while loading.");
 }
 
-#define TURN_OFF_COOP_MESSAGE "Turn off couch co-op to use this."
+static const char turn_off_coop_message[] = "Turn off couch co-op to use this.";
 
 static const char *GetTooltipOrTurnOffCoopMessage(const char *tooltip) {
-  if (settings.two_players) { return TURN_OFF_COOP_MESSAGE; }
+  if (settings.two_players) { return turn_off_coop_message; }
   return tooltip;
 }
 
