@@ -49,7 +49,7 @@ typedef struct {
   int mute;                       /* the game plays no sound */
   int two_players;                /* a second crash plays beside the first, on pad 2 */
   int friendly_fire;              /* in co-op, an enemy one player spins can hurt the other */
-  int easy_mode;                  /* a death doesn't cost the box gem */
+  int death_proof_gems;           /* a death doesn't cost the box gem */
   crash_outfit outfits[SETTINGS_PLAYER_COUNT]; /* the colours each player's crash is drawn in */
   player_model models[SETTINGS_PLAYER_COUNT];  /* what each player is drawn as: crash, or another model */
   char boot_level[SETTINGS_BOOT_LEVEL_MAX+1]; /* custom level to boot into, or "" */

@@ -100,6 +100,19 @@ UTEST(launcher_settings, save_keeps_the_settings_files_other_lines) {
   SDL_free(text);
 }
 
+UTEST(launcher_settings, save_comments_out_the_old_easy_mode_line) {
+  pc_settings s;
+  char *text;
+
+  WriteWholeFile(LAUNCHER_SETTINGS_PATH, "easy_mode = on\n");
+  SettingsReset(&s);
+  ASSERT_EQ(1, SaveSettingsFile(LAUNCHER_SETTINGS_PATH, "no_such_example.cfg", &s));
+  text = ReadWholeFile(LAUNCHER_SETTINGS_PATH);
+  ASSERT_TRUE(text != 0);
+  ASSERT_TRUE(strstr(text, "# easy_mode = on\n") == text);
+  SDL_free(text);
+}
+
 UTEST(launcher_settings, save_starts_from_the_example_without_a_settings_file) {
   pc_settings s;
   char *text;
@@ -143,7 +156,7 @@ UTEST(launcher_settings, saved_settings_read_back_the_same) {
   s.look_sensitivity = 8;
   s.two_players = 1;
   s.friendly_fire = 0;
-  s.easy_mode = 1;
+  s.death_proof_gems = 1;
   StandInParseModel("PinSV@08", &s.models[1]);
   strcpy(s.boot_level, "tide_ruins");
   ASSERT_EQ(1, SaveSettingsFile(LAUNCHER_SETTINGS_PATH, "no_such_example.cfg", &s));
@@ -164,7 +177,7 @@ UTEST(launcher_settings, saved_settings_read_back_the_same) {
   ASSERT_EQ(1, read.third_person);
   ASSERT_EQ(1, read.two_players);
   ASSERT_EQ(0, read.friendly_fire);
-  ASSERT_EQ(1, read.easy_mode);
+  ASSERT_EQ(1, read.death_proof_gems);
   ASSERT_TRUE(StandInIsCrash(&read.models[0]));
   ASSERT_STREQ("PinSV", read.models[1].anim);
   ASSERT_EQ(0x8u, read.models[1].lid);

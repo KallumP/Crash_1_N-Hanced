@@ -28,7 +28,7 @@ static const struct {
   { "mute",                 &pc_settings::mute },
   { "two_players",          &pc_settings::two_players },
   { "friendly_fire",        &pc_settings::friendly_fire },
-  { "easy_mode",            &pc_settings::easy_mode },
+  { "death_proof_gems",     &pc_settings::death_proof_gems },
 };
 
 #define ON_OFF_SETTING_COUNT (int)(sizeof(on_off_settings)/sizeof(on_off_settings[0]))
