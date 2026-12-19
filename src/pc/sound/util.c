@@ -345,6 +345,7 @@ size_t VabToSf2(uint8_t *vab, uint8_t *sf2) {
   size_t size;
   uint32_t wave_offs;
   uint8_t *waves[255], *wave_ends[255];
+  int loops[255];
   int i, j, prog_count, zone_count, sample_count;
 
   va = (VabA*)vab;
@@ -378,7 +379,7 @@ size_t VabToSf2(uint8_t *vab, uint8_t *sf2) {
   for (i=0;i<va->hdr.vs;i++) {
     wave = waves[i];
     waves[i] = sf2;
-    sf2 += ADPCMToPCM16(wave, vb->wave_sizes[i]<<3, sf2, 0);
+    sf2 += ADPCMToPCM16(wave, vb->wave_sizes[i]<<3, sf2, &loops[i]);
     wave_ends[i] = sf2;
     sf2 += (sf2 - waves[i]) % 46;
   }
@@ -544,6 +545,9 @@ size_t VabToSf2(uint8_t *vab, uint8_t *sf2) {
       hrc.igen->sfGenOper = releaseVolEnv;
       hrc.igen->genAmount.shAmount = VabReleaseToTimecents(atr->rr, atr->r_mode);
       Sf2Next(sf2, sfInstGenList, hrc.igen);
+      hrc.igen->sfGenOper = sampleModes;
+      hrc.igen->genAmount.shAmount = loops[atr->vag-1] >= 0;
+      Sf2Next(sf2, sfInstGenList, hrc.igen);
       hrc.igen->sfGenOper = sampleID;
       hrc.igen->genAmount.shAmount = atr->vag-1;
     }
@@ -563,6 +567,10 @@ size_t VabToSf2(uint8_t *vab, uint8_t *sf2) {
     hrc.shdr->dwEnd = (wave_ends[i] - waves[0]) / sizeof(int16_t); 
     hrc.shdr->dwStartloop = hrc.shdr->dwStart;
     hrc.shdr->dwEndloop = hrc.shdr->dwStart;
+    if (loops[i] >= 0) {
+      hrc.shdr->dwStartloop += loops[i] / sizeof(int16_t);
+      hrc.shdr->dwEndloop = hrc.shdr->dwEnd;
+    }
     hrc.shdr->dwSampleRate = 44100;
     hrc.shdr->byOriginalKey = 60;
     hrc.shdr->chCorrection = 0;
