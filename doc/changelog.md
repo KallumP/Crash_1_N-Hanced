@@ -7,6 +7,7 @@
 - arrows each side of the launcher's sliders, to move them up or down by one
 - a left click spins, for player 1
 - in third person, crates and other objects between the camera and Crash aren't drawn; enemies always are
+- double jump: press jump again in the air to jump once more, in a new Powers section of the settings (on by default)
 
 ### Changed
 
