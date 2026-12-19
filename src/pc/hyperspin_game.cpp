@@ -20,7 +20,7 @@ typedef struct {
 
 static hyper_spin hypers[GOOL_PLAYER_COUNT];
 static hyper_spin_owner owners[GOOL_PLAYER_COUNT];
-static int32_t speeds[GOOL_PLAYER_COUNT]; /* each player's, as HyperSpinPlayerSpeed gave it this frame */
+static int32_t speeds_this_frame[GOOL_PLAYER_COUNT];
 
 static hyper_spin_owner OwnerNow(gool_object *player) {
   hyper_spin_owner owner = {};
@@ -56,12 +56,21 @@ static void ResumeSpin(gool_object *player, uint32_t spin) {
   player->memory[SPIN_START_MEMORY] = frames_elapsed;
 }
 
+/* his movement notes it again if it moves him this frame; a frame it doesn't, he doesn't glow */
+static void ForgetSpeed(int idx) {
+  speeds_this_frame[idx] = 0;
+}
+
+static void NoteSpeed(int idx, int32_t speed) {
+  speeds_this_frame[idx] = speed;
+}
+
 void HyperSpinPlayerUpdate(gool_object *player) {
   hyper_spin *hyper;
 
   if (paused) { return; }
   hyper = HyperSpinFor(player);
-  speeds[CoopPlayerIndex(player)] = 0;
+  ForgetSpeed(CoopPlayerIndex(player));
   if (!game_settings.hyper_spin || pbak_state || !GoolRunsCrashCode(player)) {
     *hyper = {};
     return;
@@ -79,8 +88,13 @@ int32_t HyperSpinPlayerSpeed(gool_object *obj, int32_t speed) {
 
   if (!CoopIsPlayer(obj)) { return speed; }
   idx = CoopPlayerIndex(obj);
-  speeds[idx] = HyperSpinScaleSpeed(&hypers[idx], speed);
-  return speeds[idx];
+  speed = HyperSpinScaleSpeed(&hypers[idx], speed);
+  NoteSpeed(idx, speed);
+  return speed;
+}
+
+static int32_t GlowNow(int idx) {
+  return HyperSpinGlow(&hypers[idx], speeds_this_frame[idx]);
 }
 
 typedef struct {
@@ -102,25 +116,14 @@ static void LeanForward(gool_object *obj, int32_t tilt) {
 }
 
 void HyperSpinBeforeDraw(gool_object *obj) {
-  hyper_spin *hyper;
   int idx;
 
   if (!CoopIsPlayer(obj)) { return; }
   idx = CoopPlayerIndex(obj);
-  hyper = &hypers[idx];
   looks_before_draw[idx].rot = obj->rot;
   looks_before_draw[idx].colors = obj->colors;
-  LeanForward(obj, HyperSpinTilt(hyper));
-  HyperSpinTurnRed(&obj->colors.color_mat, HyperSpinGlow(hyper, speeds[idx]));
-}
-
-void HyperSpinAfterDraw(gool_object *obj) {
-  int idx;
-
-  if (!CoopIsPlayer(obj)) { return; }
-  idx = CoopPlayerIndex(obj);
-  obj->rot = looks_before_draw[idx].rot;
-  obj->colors = looks_before_draw[idx].colors;
+  LeanForward(obj, HyperSpinTilt(&hypers[idx]));
+  HyperSpinTurnRed(&obj->colors.color_mat, GlowNow(idx));
 }
 
 /* the shown model's height in the halo's units, a 256th of world units (his scale comes on when drawn) */
@@ -137,15 +140,20 @@ static gool_vectors HaloPlace(gool_object *obj) {
   return place;
 }
 
-void HyperSpinDrawHalo(gool_object *obj, void *ot) {
+static void DrawHalo(gool_object *obj, int32_t glow, void *ot) {
   gool_vectors place;
-  rgb8 color;
+
+  if (glow <= 0) { return; }
+  place = HaloPlace(obj);
+  GoolDrawHaloAt(obj, &place, HaloRadius(obj), HyperSpinHaloColor(glow), ot);
+}
+
+void HyperSpinAfterDraw(gool_object *obj, void *ot) {
   int idx;
 
   if (!CoopIsPlayer(obj)) { return; }
   idx = CoopPlayerIndex(obj);
-  color = HyperSpinHaloColor(HyperSpinGlow(&hypers[idx], speeds[idx]));
-  if (color.r + color.g + color.b == 0) { return; }
-  place = HaloPlace(obj);
-  GoolDrawHaloAt(obj, &place, HaloRadius(obj), color, ot);
+  obj->rot = looks_before_draw[idx].rot;
+  obj->colors = looks_before_draw[idx].colors;
+  DrawHalo(obj, GlowNow(idx), ot);
 }

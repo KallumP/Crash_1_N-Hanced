@@ -1577,8 +1577,7 @@ void GoolObjectTransform(gool_object *obj) {
         FirstPersonGameDrawBackOf(reinterpret_cast<svtx_frame*>(svtx->items[frame_idx]), ot, obj);
         ShadowOutlineDraw(svtx, frame_idx, ot, obj);
       }
-      HyperSpinAfterDraw(obj);
-      HyperSpinDrawHalo(obj, ot);
+      HyperSpinAfterDraw(obj, ot);
     }
     else {
       cvtx = NSLookup(&anim->v.eid);
