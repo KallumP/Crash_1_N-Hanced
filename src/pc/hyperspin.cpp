@@ -155,7 +155,7 @@ static int LostMomentum(int64_t last_squared, int64_t now_squared) {
   return last_squared >= least * least && now_squared * 4 < last_squared;
 }
 
-void HyperSpinSeeMove(hyper_spin *hyper, int32_t moved_x, int32_t moved_z) {
+void HyperSpinSeeMove(hyper_spin *hyper, int32_t moved_x, int32_t moved_z, int32_t ticks) {
   int64_t now_squared = MoveSquared(moved_x, moved_z);
 
   if (LostMomentum(hyper->last_move_squared, now_squared))
