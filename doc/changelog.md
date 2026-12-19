@@ -6,18 +6,15 @@
 
 - arrows each side of the launcher's sliders, to move them up or down by one
 - a left click spins, for player 1
-- in third person, crates and other objects between the camera and Crash aren't drawn; enemies always are
 - double jump: press jump again in the air to jump once more, in a new Powers section of the settings (on by default)
 - hyper spin: keep tapping spin while running and Crash spins non-stop and speeds up until he runs into something, in the Powers settings (on by default)
 
 ### Changed
 
 - the launcher's settings are split into Display and sound, Camera, Quality of life and Fixes, and Frame rate is now Target frame rate
-- in third person you can look further up, with the camera coming down behind Crash
 
 ### Fixed
 
-- in third person the camera stops in front of walls and low ceilings instead of going into them
 - N. Brio drinks his potion and transforms once he runs out of beakers, instead of mixing potions forever
 
 ## 2026-12-18
@@ -26,20 +23,11 @@
 
 - a Gemless saving switch in the launcher's settings: with Memory card on, the save screen comes after every level you finish, even after a death
 
-### Changed
-
-- the launcher's settings are regrouped
-
-### Fixed
-
-- a greyed-out setting's tooltip is no longer faded and hard to read
-- the newest bonus token no longer flashes at the right of the screen in widescreen
-
 ## 2026-12-17
 
 ### Added
 
-- third person mode, with a Third person switch in the launcher's settings
+- third person mode, with a Third person switch in the launcher's settings: the camera stops in front of walls and low ceilings, crates and other objects between it and Crash aren't drawn, and you can look up with the camera coming down behind him
 
 ### Fixed
 
@@ -51,34 +39,25 @@
 
 ### Added
 
-- first person shows Crash's snout, with a Show snout switch in the launcher's settings
 - a Widescreen setting: levels fill the whole width of the screen
 
 ### Fixed
 
-- in first person the line where the sky's two colours meet stays on the horizon as you look up and down
 - the box counter is no longer missing in the Great Hall
-- custom levels are no longer missing walls and ceilings in first person, once rebuilt
 - rotating pillars now show as many as you set, from 1 to 9, in the level editor and the game
 - rotating pillars are round in the level editor, as they are in the game
 
 ## 2026-12-15
 
-### Added
-
-- the launcher's News tab keeps the news you've dismissed in a group you can show, each with a button to restore it
-
 ### Changed
 
-- the launcher's news is in a News tab of its own, which is amber while there's news you haven't dismissed
-- each piece of the launcher's news is in a box of its own
 - downloading a level you shared, while signed in, gets it back as one of your own, without counting the download, and its online **Download** button says **Downloaded** while you have it
 
 ## 2026-12-14
 
 ### Added
 
-- news in the launcher, under **Play**: each piece shows until you dismiss it
+- a News tab in the launcher, amber while there's news you haven't dismissed: each piece shows until you dismiss it, and dismissed news can be shown and restored
 
 ### Fixed
 
@@ -102,7 +81,7 @@
 
 ### Added
 
-- a friendly fire setting for co-op
+- a Friendly fire setting for co-op, greyed out while Couch co-op is off
 - in co-op, player 2 follows player 1 on the island map
 
 ### Fixed
@@ -112,7 +91,6 @@
 
 ### Changed
 
-- the launcher's **Friendly fire** toggle is greyed out while **Couch co-op** is off
 - the settings and running guides speak in the launcher's words, with the settings file's names at the end
 - the game, the launcher, the level editor and the guides say Crash 1 N-Hanced instead of c1x
 
@@ -158,7 +136,7 @@
 ### Added
 
 - the launcher lets you sign in to download shared levels, when a download asks you to
-- first person mode added
+- first person mode, with a Show snout switch to see Crash's snout
 
 ### Fixed
 
