@@ -1922,26 +1922,17 @@ static void GoolCollideWithPlayers(gool_object *obj, bound *obj_bound) {
     obj->collider = 0;
 }
 
-int GoolObjectBound(gool_object *obj) {
-  gool_bound *object_bound;
-  bound *box;
+/* the object's collision box in the level, moved and turned with its model's frame */
+void GoolObjectTurnedBound(gool_object *obj, bound *box) {
   gool_anim *anim;
   svtx_frame *frame;
   entry *entry;
   vec trans;
   int32_t rot_x;
-  int bound_idx, frame_idx;
+  int frame_idx;
 
-  bound_idx = object_bound_count++;
-  object_bound = &object_bounds[bound_idx]; /* allocate a new bound for this object/frame */
-  box = reinterpret_cast<bound*>(&object_bound->p1); /* a gool_bound starts with a bound's fields */
-  object_bound->obj = obj;
   anim = obj->anim_seq;
   frame_idx = obj->anim_frame >> 8;
-  if (obj->status_a & GOOL_FLAG_LBOUND_INVALID) { /* local bounding volume needs recalc? */
-    GoolObjectLocalBound(obj, &obj->scale); /* recalculate */
-    obj->status_a &= ~GOOL_FLAG_LBOUND_INVALID; /* clear; no recalc until next set */
-  }
   if (anim->type == 1) { /* if svtx/cvtx, calc bounding rect from current frame */
     entry = NSLookup(&anim->v.eid);
     frame = reinterpret_cast<svtx_frame*>(entry->items[frame_idx]);
@@ -1996,6 +1987,22 @@ int GoolObjectBound(gool_object *obj) {
   else {
     GoolObjectWorldBound(obj, box);
   }
+}
+
+int GoolObjectBound(gool_object *obj) {
+  gool_bound *object_bound;
+  bound *box;
+  int bound_idx;
+
+  bound_idx = object_bound_count++;
+  object_bound = &object_bounds[bound_idx]; /* allocate a new bound for this object/frame */
+  box = reinterpret_cast<bound*>(&object_bound->p1); /* a gool_bound starts with a bound's fields */
+  object_bound->obj = obj;
+  if (obj->status_a & GOOL_FLAG_LBOUND_INVALID) { /* local bounding volume needs recalc? */
+    GoolObjectLocalBound(obj, &obj->scale); /* recalculate */
+    obj->status_a &= ~GOOL_FLAG_LBOUND_INVALID; /* clear; no recalc until next set */
+  }
+  GoolObjectTurnedBound(obj, box);
   GoolCollideWithPlayers(obj, box);
   return 0;
 }
