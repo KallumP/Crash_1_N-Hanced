@@ -66,7 +66,7 @@ The custom level that **CUSTOM LEVEL** on the title screen starts (under **LOAD 
 |---|---|---|
 | **FPS display** | on | Show how many frames are drawn a second in the top right corner (see **Target frame rate**). |
 | **Speed display** | off | Show how fast Crash is moving in the top right corner. |
-| **Spin display** | off | Show how many spins Crash has left in the top right corner, and the seconds until the next comes back. He holds up to 5, and each comes back 2 seconds after it's used. |
+| **Spin display** | off | Show how many spins Crash has left in the top right corner, and the seconds until the next comes back. He holds up to 5, and each comes back 2 seconds after it's used. With **Hyper spin** on, they stay full while you keep tapping. |
 
 ### Replays
 
