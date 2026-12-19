@@ -1,0 +1,134 @@
+#include "utest.h"
+#include "pc/hyperspin.h"
+
+static void Wait(hyper_spin *hyper, int frames) {
+  int i;
+
+  for (i = 0; i < frames; i++)
+    HyperSpinUpdate(hyper, 0);
+}
+
+/* taps taps, each gap frames after the last */
+static hyper_spin TappedEvery(int gap, int taps) {
+  hyper_spin hyper = {};
+  int i;
+
+  for (i = 0; i < taps; i++) {
+    if (i > 0)
+      Wait(&hyper, gap - 1);
+    HyperSpinUpdate(&hyper, 1);
+  }
+  return hyper;
+}
+
+UTEST(hyperspin, starts_off) {
+  hyper_spin hyper = {};
+  ASSERT_FALSE(HyperSpinIsOn(&hyper));
+}
+
+UTEST(hyperspin, close_taps_switch_it_on) {
+  hyper_spin hyper = TappedEvery(2, HYPER_SPIN_TAPS);
+  ASSERT_TRUE(HyperSpinIsOn(&hyper));
+}
+
+UTEST(hyperspin, one_tap_too_few_leaves_it_off) {
+  hyper_spin hyper = TappedEvery(2, HYPER_SPIN_TAPS - 1);
+  ASSERT_FALSE(HyperSpinIsOn(&hyper));
+}
+
+UTEST(hyperspin, taps_the_longest_gap_apart_switch_it_on) {
+  hyper_spin hyper = TappedEvery(HYPER_SPIN_TAP_GAP, HYPER_SPIN_TAPS);
+  ASSERT_TRUE(HyperSpinIsOn(&hyper));
+}
+
+UTEST(hyperspin, taps_one_frame_past_the_longest_gap_leave_it_off) {
+  hyper_spin hyper = TappedEvery(HYPER_SPIN_TAP_GAP + 1, HYPER_SPIN_TAPS);
+  ASSERT_FALSE(HyperSpinIsOn(&hyper));
+}
+
+UTEST(hyperspin, taps_on_every_frame_switch_it_on) {
+  hyper_spin hyper = TappedEvery(1, HYPER_SPIN_TAPS);
+  ASSERT_TRUE(HyperSpinIsOn(&hyper));
+}
+
+UTEST(hyperspin, it_stays_on_for_the_longest_gap_without_a_tap) {
+  hyper_spin hyper = TappedEvery(2, HYPER_SPIN_TAPS);
+  Wait(&hyper, HYPER_SPIN_TAP_GAP);
+  ASSERT_TRUE(HyperSpinIsOn(&hyper));
+}
+
+UTEST(hyperspin, a_frame_past_the_longest_gap_without_a_tap_switches_it_off) {
+  hyper_spin hyper = TappedEvery(2, HYPER_SPIN_TAPS);
+  Wait(&hyper, HYPER_SPIN_TAP_GAP + 1);
+  ASSERT_FALSE(HyperSpinIsOn(&hyper));
+}
+
+UTEST(hyperspin, a_tap_after_it_switches_off_does_not_switch_it_on) {
+  hyper_spin hyper = TappedEvery(2, HYPER_SPIN_TAPS);
+  Wait(&hyper, HYPER_SPIN_TAP_GAP + 1);
+  HyperSpinUpdate(&hyper, 1);
+  ASSERT_FALSE(HyperSpinIsOn(&hyper));
+}
+
+
+/* keeps tapping every other frame for frames frames */
+static void KeepTapping(hyper_spin *hyper, int frames) {
+  int i;
+
+  for (i = 0; i < frames; i++)
+    HyperSpinUpdate(hyper, i % 2);
+}
+
+#define FRAMES_TO_TOP_SPEED \
+  ((HYPER_SPIN_SPEED_MAX - HYPER_SPIN_SPEED_NORMAL) / HYPER_SPIN_SPEED_STEP)
+#define FRAMES_TO_NORMAL_SPEED \
+  ((HYPER_SPIN_SPEED_MAX - HYPER_SPIN_SPEED_NORMAL) / HYPER_SPIN_SPEED_DROP)
+
+UTEST(hyperspin, his_speed_starts_normal) {
+  hyper_spin hyper = {};
+  ASSERT_EQ(HYPER_SPIN_SPEED_NORMAL, HyperSpinSpeedScale(&hyper));
+}
+
+UTEST(hyperspin, his_speed_stays_normal_while_it_is_off) {
+  hyper_spin hyper = TappedEvery(2, HYPER_SPIN_TAPS - 1);
+  ASSERT_EQ(HYPER_SPIN_SPEED_NORMAL, HyperSpinSpeedScale(&hyper));
+}
+
+UTEST(hyperspin, the_frame_it_switches_on_his_speed_builds_one_step) {
+  hyper_spin hyper = TappedEvery(2, HYPER_SPIN_TAPS);
+  ASSERT_EQ(HYPER_SPIN_SPEED_NORMAL + HYPER_SPIN_SPEED_STEP, HyperSpinSpeedScale(&hyper));
+}
+
+UTEST(hyperspin, his_speed_reaches_the_top_while_it_stays_on) {
+  hyper_spin hyper = TappedEvery(2, HYPER_SPIN_TAPS);
+  KeepTapping(&hyper, FRAMES_TO_TOP_SPEED);
+  ASSERT_EQ(HYPER_SPIN_SPEED_MAX, HyperSpinSpeedScale(&hyper));
+}
+
+UTEST(hyperspin, his_speed_goes_no_higher_than_the_top) {
+  hyper_spin hyper = TappedEvery(2, HYPER_SPIN_TAPS);
+  KeepTapping(&hyper, FRAMES_TO_TOP_SPEED * 4);
+  ASSERT_EQ(HYPER_SPIN_SPEED_MAX, HyperSpinSpeedScale(&hyper));
+}
+
+UTEST(hyperspin, his_speed_falls_the_frame_it_switches_off) {
+  hyper_spin hyper = TappedEvery(2, HYPER_SPIN_TAPS);
+  KeepTapping(&hyper, FRAMES_TO_TOP_SPEED * 2);
+  HyperSpinUpdate(&hyper, 1);
+  Wait(&hyper, HYPER_SPIN_TAP_GAP + 1);
+  ASSERT_EQ(HYPER_SPIN_SPEED_MAX - HYPER_SPIN_SPEED_DROP, HyperSpinSpeedScale(&hyper));
+}
+
+UTEST(hyperspin, his_speed_falls_back_to_normal_once_it_is_off) {
+  hyper_spin hyper = TappedEvery(2, HYPER_SPIN_TAPS);
+  KeepTapping(&hyper, FRAMES_TO_TOP_SPEED * 2);
+  Wait(&hyper, HYPER_SPIN_TAP_GAP + FRAMES_TO_NORMAL_SPEED);
+  ASSERT_EQ(HYPER_SPIN_SPEED_NORMAL, HyperSpinSpeedScale(&hyper));
+}
+
+UTEST(hyperspin, his_speed_falls_no_lower_than_normal) {
+  hyper_spin hyper = TappedEvery(2, HYPER_SPIN_TAPS);
+  KeepTapping(&hyper, FRAMES_TO_TOP_SPEED * 2);
+  Wait(&hyper, HYPER_SPIN_TAP_GAP + FRAMES_TO_NORMAL_SPEED * 4);
+  ASSERT_EQ(HYPER_SPIN_SPEED_NORMAL, HyperSpinSpeedScale(&hyper));
+}

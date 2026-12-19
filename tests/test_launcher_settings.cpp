@@ -137,6 +137,7 @@ UTEST(launcher_settings, saved_settings_read_back_the_same) {
   s.mute = 1;
   s.spin_ledge_jump = 0;
   s.double_jump = 0;
+  s.hyper_spin = 0;
   s.shadow_outline = 1;
   s.first_person = 1;
   s.show_snout = 0;
@@ -161,6 +162,7 @@ UTEST(launcher_settings, saved_settings_read_back_the_same) {
   ASSERT_EQ(1, read.mute);
   ASSERT_EQ(0, read.spin_ledge_jump);
   ASSERT_EQ(0, read.double_jump);
+  ASSERT_EQ(0, read.hyper_spin);
   ASSERT_EQ(1, read.shadow_outline);
   ASSERT_EQ(0, read.show_snout);
   ASSERT_EQ(1, read.third_person);

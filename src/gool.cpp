@@ -23,6 +23,7 @@
 #include "pc/custommenu.h"
 #include "pc/jumpgrace.h"
 #include "pc/doublejump_game.h"
+#include "pc/hyperspin_game.h"
 #include "pc/settings.h"
 #include "pc/coop.h"
 #include "pc/death_proof_gems_game.h"
@@ -1337,6 +1338,7 @@ int GoolObjectUpdate(gool_object *obj, int flag) {
   if (CoopIsPlayer(obj)) {
     CrashJumpGrace(obj);
     DoubleJumpUpdate(obj);
+    HyperSpinPlayerUpdate(obj);
   }
   else if (!CoopObjectIsOnHud(obj) /* a hud whose player changes starts its count again */
     && !GoolFindPlayerToAimAt(obj)) { return SUCCESS; }
@@ -2098,7 +2100,7 @@ int GoolObjectPhysics(gool_object *obj) {
     speed_scale = GoolObjectControlDir(obj, scale);
     /* calc velocity vector */
     tgt_ang_xz = obj->target_rot.x;
-    speed = (obj->speed*speed_scale) >> 8;
+    speed = HyperSpinPlayerSpeed(obj, (obj->speed*speed_scale) >> 8);
     obj->velocity.x = ((sin(tgt_ang_xz)>>4)*speed)>>8;
     obj->velocity.z = ((cos(tgt_ang_xz)>>4)*speed)>>8;
   }
