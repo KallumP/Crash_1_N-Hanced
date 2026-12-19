@@ -547,6 +547,13 @@ UTEST(thirdperson, a_camera_a_box_from_his_head_doesnt_hide_him) {
   ASSERT_FALSE(ThirdPersonCameraHidesPlayer(&camera, &head_at_zero));
 }
 
+UTEST(thirdperson, a_camera_three_quarters_of_a_box_from_his_head_doesnt_hide_him) {
+  vec camera;
+
+  camera = At(0, 0, BOX * 3 / 4);
+  ASSERT_FALSE(ThirdPersonCameraHidesPlayer(&camera, &head_at_zero));
+}
+
 UTEST(thirdperson, a_camera_the_whole_distance_out_doesnt_hide_him) {
   ASSERT_FALSE(ThirdPersonCameraHidesPlayer(&wanted_behind, &head_at_zero));
 }
