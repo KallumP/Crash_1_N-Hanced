@@ -173,6 +173,23 @@ UTEST(hyperspin, the_biggest_speed_at_top_speed_stays_the_biggest) {
   ASSERT_EQ(0x7FFFFFFF, HyperSpinScaleSpeed(&hyper, 0x7FFFFFFF));
 }
 
+UTEST(hyperspin, he_does_not_tilt_at_normal_speed) {
+  hyper_spin hyper = {};
+  ASSERT_EQ(0, HyperSpinTilt(&hyper));
+}
+
+UTEST(hyperspin, he_tilts_all_the_way_at_top_speed) {
+  hyper_spin hyper = SwitchedOn();
+  KeepTapping(&hyper, FRAMES_TO_TOP_SPEED);
+  ASSERT_EQ(HYPER_SPIN_TILT_MAX, HyperSpinTilt(&hyper));
+}
+
+UTEST(hyperspin, he_tilts_half_way_at_half_the_extra_speed) {
+  hyper_spin hyper = SwitchedOn();
+  KeepTapping(&hyper, FRAMES_TO_TOP_SPEED / 2 - 1);
+  ASSERT_EQ(HYPER_SPIN_TILT_MAX / 2, HyperSpinTilt(&hyper));
+}
+
 /* hyper spin on, with crash last seen in state */
 static hyper_spin OnWithCrashIn(uint32_t state) {
   hyper_spin hyper = SwitchedOn();
