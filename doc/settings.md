@@ -24,14 +24,6 @@ The custom level that **CUSTOM LEVEL** on the title screen starts (under **LOAD 
 | **Third person** | off | See levels from just behind Crash. The mouse or right stick swings the view round him, and Crash moves the way you're looking. The view comes in closer rather than going into a wall or low ceiling, and crates and other objects between the camera and Crash aren't drawn, though enemies always are. As in first person, parts of the level can be missing when you look away from the way the level goes, and the title screen, map and cutscenes keep the game's own camera. Turning it on turns **First person** off, and turning **First person** on turns it off. Only works while **Couch co-op** is off. |
 | **Look sensitivity** | 5 | How fast the mouse or right stick turns the first or third person view, from 1 to 10. |
 
-### Debug info
-
-| Setting | Starts | What it does |
-|---|---|---|
-| **FPS display** | on | Show how many frames are drawn a second in the top right corner (see **Frame rate**). |
-| **Speed display** | off | Show how fast Crash is moving in the top right corner. |
-| **Spin display** | off | Show how many spins Crash has left in the top right corner, and the seconds until the next comes back. He holds up to 5, and each comes back 2 seconds after it's used. |
-
 ### Quality of life
 
 | Setting | Starts | What it does |
@@ -60,6 +52,14 @@ The custom level that **CUSTOM LEVEL** on the title screen starts (under **LOAD 
 | **Friendly fire** | on | In co-op, a spun enemy can hurt the other player. |
 | **Player 1 customization** | Crash | What player 1 looks like: Crash in colours of your own, or another model from the game. Click **Edit** to choose (see [Launcher](launcher.md#settings)). Player 1's look is used when playing alone too. He still plays as Crash, and many models play their own animations for what Crash is doing. On Hog Wild and Whole Hog, and in a level with no room left for the model's textures, he's drawn as Crash. |
 | **Player 2 customization** | Skunk | What player 2 looks like, as for player 1. Player 2 starts as a skunk, so the two are easy to tell apart. |
+
+### Debug info
+
+| Setting | Starts | What it does |
+|---|---|---|
+| **FPS display** | on | Show how many frames are drawn a second in the top right corner (see **Frame rate**). |
+| **Speed display** | off | Show how fast Crash is moving in the top right corner. |
+| **Spin display** | off | Show how many spins Crash has left in the top right corner, and the seconds until the next comes back. He holds up to 5, and each comes back 2 seconds after it's used. |
 
 ### Replays
 
