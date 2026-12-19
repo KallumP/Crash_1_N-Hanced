@@ -29,6 +29,7 @@ The custom level that **CUSTOM LEVEL** on the title screen starts (under **LOAD 
 | Setting | Starts | What it does |
 |---|---|---|
 | **Double jump** | on | Press jump again in the air to jump once more. Crash gets the jump back when he lands. |
+| **Hyper spin** | on | Keep tapping spin to make Crash speed up. He never runs out of spins while you keep tapping. When you stop tapping he slows back down. |
 
 ### Quality of life
 
@@ -111,6 +112,7 @@ The launcher keeps the settings in `settings.cfg`, which you can also edit by ha
 | Fix model draw order | `fix_model_draw_order` |
 | Fix spinning + jumping off a ledge | `spin_ledge_jump` |
 | Double jump | `double_jump` |
+| Hyper spin | `hyper_spin` |
 | Speed display | `speed_display` |
 | Spin display | `spin_display` |
 | Death-proof gems | `death_proof_gems` |
