@@ -99,10 +99,8 @@ static void KeepTapping(hyper_spin *hyper, int frames) {
     HyperSpinUpdate(hyper, (frames - 1 - i) % 2 == 0);
 }
 
-#define FRAMES_TO_TOP_SPEED \
-  ((HYPER_SPIN_SPEED_MAX - HYPER_SPIN_SPEED_NORMAL) / HYPER_SPIN_SPEED_STEP)
-#define FRAMES_TO_NORMAL_SPEED \
-  ((HYPER_SPIN_SPEED_MAX - HYPER_SPIN_SPEED_NORMAL) / HYPER_SPIN_SPEED_DROP)
+#define FRAMES_TO_TOP_SPEED    (HYPER_SPIN_EXTRA_SPEED_MAX / HYPER_SPIN_SPEED_STEP)
+#define FRAMES_TO_NORMAL_SPEED (HYPER_SPIN_EXTRA_SPEED_MAX / HYPER_SPIN_SPEED_DROP)
 
 UTEST(hyperspin, his_speed_starts_normal) {
   hyper_spin hyper = {};
@@ -285,11 +283,10 @@ UTEST(hyperspin, he_does_not_glow_while_it_is_not_speeding_him_up) {
   ASSERT_EQ(0, HyperSpinGlow(&hyper, HYPER_SPIN_FASTEST_SPIN));
 }
 
-#define MOST_EXTRA_SPEED (HYPER_SPIN_SPEED_MAX - HYPER_SPIN_SPEED_NORMAL)
 
 UTEST(hyperspin, he_barely_glows_the_frame_it_switches_on) {
   hyper_spin hyper = SwitchedOn();
-  ASSERT_EQ(HYPER_SPIN_GLOW_MAX * HYPER_SPIN_SPEED_STEP / MOST_EXTRA_SPEED,
+  ASSERT_EQ(HYPER_SPIN_GLOW_MAX * HYPER_SPIN_SPEED_STEP / HYPER_SPIN_EXTRA_SPEED_MAX,
     HyperSpinGlow(&hyper, HYPER_SPIN_FASTEST_SPIN));
 }
 
@@ -302,7 +299,7 @@ UTEST(hyperspin, he_glows_half_as_much_with_the_boost_half_built) {
 UTEST(hyperspin, his_glow_fades_as_the_boost_runs_out) {
   hyper_spin hyper = AtTopSpeed();
   Wait(&hyper, HYPER_SPIN_TAP_GAP + 1);
-  ASSERT_EQ(HYPER_SPIN_GLOW_MAX * (MOST_EXTRA_SPEED - HYPER_SPIN_SPEED_DROP) / MOST_EXTRA_SPEED,
+  ASSERT_EQ(HYPER_SPIN_GLOW_MAX * (HYPER_SPIN_EXTRA_SPEED_MAX - HYPER_SPIN_SPEED_DROP) / HYPER_SPIN_EXTRA_SPEED_MAX,
     HyperSpinGlow(&hyper, HYPER_SPIN_FASTEST_SPIN));
 }
 
@@ -425,4 +422,52 @@ UTEST(hyperspin, a_ground_spin_ending_on_the_floor_goes_back_in_as_a_ground_spin
 
 UTEST(hyperspin, a_ground_spin_ending_off_the_floor_goes_back_in_as_a_ground_spin) {
   ASSERT_EQ(CRASH_GROUND_SPIN_STATE, HyperSpinSpinToResume(CRASH_GROUND_SPIN_STATE, 0));
+}
+
+/* the game's screen_shake is in pixels, times 256 */
+#define SHAKE_PIXELS(pixels) ((pixels) * 256)
+
+UTEST(hyperspin, the_screen_does_not_shake_without_the_boost) {
+  hyper_spin hyper = {};
+  ASSERT_EQ(0, HyperSpinShakeScreen(0, &hyper, 0));
+}
+
+UTEST(hyperspin, the_screen_shakes_fully_at_top_speed) {
+  hyper_spin hyper = AtTopSpeed();
+  ASSERT_EQ(SHAKE_PIXELS(HYPER_SPIN_SHAKE_MAX), HyperSpinShakeScreen(0, &hyper, 0));
+}
+
+UTEST(hyperspin, the_screen_shakes_the_other_way_on_the_next_frame) {
+  hyper_spin hyper = AtTopSpeed();
+  ASSERT_EQ(SHAKE_PIXELS(-HYPER_SPIN_SHAKE_MAX), HyperSpinShakeScreen(0, &hyper, 1));
+}
+
+UTEST(hyperspin, the_screen_does_not_shake_with_the_boost_barely_built) {
+  hyper_spin hyper = {};
+  hyper.extra_speed = HYPER_SPIN_SPEED_STEP;
+  ASSERT_EQ(0, HyperSpinShakeScreen(0, &hyper, 0));
+}
+
+UTEST(hyperspin, the_screen_shakes_a_pixel_with_the_boost_half_built) {
+  hyper_spin hyper = {};
+  hyper.extra_speed = HYPER_SPIN_EXTRA_SPEED_MAX / 2;
+  ASSERT_EQ(SHAKE_PIXELS(1), HyperSpinShakeScreen(0, &hyper, 0));
+}
+
+UTEST(hyperspin, a_bigger_shake_of_the_games_is_kept) {
+  hyper_spin hyper = AtTopSpeed();
+  int32_t games = SHAKE_PIXELS(-(HYPER_SPIN_SHAKE_MAX + 1));
+  ASSERT_EQ(games, HyperSpinShakeScreen(games, &hyper, 0));
+}
+
+UTEST(hyperspin, a_shake_of_the_games_as_big_as_hyper_spins_is_kept) {
+  hyper_spin hyper = AtTopSpeed();
+  int32_t games = SHAKE_PIXELS(-HYPER_SPIN_SHAKE_MAX);
+  ASSERT_EQ(games, HyperSpinShakeScreen(games, &hyper, 0));
+}
+
+UTEST(hyperspin, a_smaller_shake_of_the_games_gives_way_to_hyper_spins) {
+  hyper_spin hyper = AtTopSpeed();
+  int32_t games = -SHAKE_PIXELS(HYPER_SPIN_SHAKE_MAX) / 2;
+  ASSERT_EQ(SHAKE_PIXELS(HYPER_SPIN_SHAKE_MAX), HyperSpinShakeScreen(games, &hyper, 0));
 }

@@ -6,8 +6,8 @@
 #include "spin.h"
 
 /*
- * hyper spin (pc): tapping spin over and over keeps crash spinning non-stop,
- * speeds him up and tilts him forward, until he stops tapping
+ * hyper spin: tapping spin over and over keeps crash spinning non-stop, speeds him up, leans him forward,
+ * turns him red and shakes the screen, until he stops tapping
  */
 #define HYPER_SPIN_TAP_GAP 12 /* most frames between taps that keep it going */
 #define HYPER_SPIN_TAPS    3  /* taps in a row that switch it on */
@@ -17,6 +17,7 @@
 #define HYPER_SPIN_SPEED_MAX    512 /* twice as fast */
 #define HYPER_SPIN_SPEED_STEP   4   /* it builds by this each frame it's on: top speed in about 2 seconds */
 #define HYPER_SPIN_SPEED_DROP   32  /* and falls by this each frame it's off */
+#define HYPER_SPIN_EXTRA_SPEED_MAX (HYPER_SPIN_SPEED_MAX - HYPER_SPIN_SPEED_NORMAL)
 
 /* how far forward he tilts at top speed: 0x1000 is a whole turn */
 #define HYPER_SPIN_TILT_MAX 0x100
@@ -30,6 +31,9 @@
 
 /* his ground spin at hyper spin's top speed, in his gool code's speed units: the speed of his fullest glow */
 #define HYPER_SPIN_FASTEST_SPIN (((int64_t)CRASH_SPIN_SPEED * HYPER_SPIN_SPEED_MAX) / HYPER_SPIN_SPEED_NORMAL)
+
+/* how far the screen shakes up and down at top speed, in pixels */
+#define HYPER_SPIN_SHAKE_MAX 1
 
 static const rgb8 HYPER_SPIN_HALO_COLOR = { 255, 40, 20 }; /* at full glow */
 
@@ -52,5 +56,6 @@ extern int32_t HyperSpinWobble(uint32_t frame);
 extern int32_t HyperSpinGlow(const hyper_spin *hyper, int32_t speed);
 extern void HyperSpinTurnRed(matn16 *color_mat, int32_t glow);
 extern rgb8 HyperSpinHaloColor(int32_t glow);
+extern int32_t HyperSpinShakeScreen(int32_t shake, const hyper_spin *hyper, uint32_t frame);
 
 #endif /* _PC_HYPERSPIN_H_ */
