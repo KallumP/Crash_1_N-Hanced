@@ -38,6 +38,18 @@ int32_t HyperSpinSpeedScale(const hyper_spin *hyper) {
   return HYPER_SPIN_SPEED_NORMAL + hyper->extra_speed;
 }
 
+static int EndOfSpin(uint32_t last_state, uint32_t state) {
+  return (last_state == CRASH_GROUND_SPIN_STATE && state == CRASH_GROUND_SPIN_END_STATE)
+    || (last_state == CRASH_AIR_SPIN_STATE && state == CRASH_FALL_STATE);
+}
+
 int HyperSpinSpinToResume(hyper_spin *hyper, uint32_t state) {
-  return HYPER_SPIN_NO_RESUME;
+  uint32_t spin;
+
+  spin = hyper->last_state;
+  if (!HyperSpinIsOn(hyper) || !EndOfSpin(spin, state)) {
+    hyper->last_state = state;
+    return HYPER_SPIN_NO_RESUME;
+  }
+  return (int)spin;
 }
