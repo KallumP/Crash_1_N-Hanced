@@ -24,6 +24,13 @@
 #define HYPER_SPIN_WOBBLE_MAX    0x100
 #define HYPER_SPIN_WOBBLE_FRAMES 16
 
+/* how far, in percent, the light on him turns red at top speed: red up by it, green and blue down */
+#define HYPER_SPIN_GLOW_MAX 60
+
+/* crash's ground spin at a full run, in his gool code's speed units (a run is 614400) */
+#define CRASH_SPIN_SPEED     894140
+#define HYPER_SPIN_TOP_SPEED (((int64_t)CRASH_SPIN_SPEED * HYPER_SPIN_SPEED_MAX) / HYPER_SPIN_SPEED_NORMAL)
+
 typedef struct {
   int frames_since_tap;
   int taps_in_a_row; /* each within HYPER_SPIN_TAP_GAP of the last */
@@ -39,5 +46,6 @@ extern void HyperSpinSeeState(hyper_spin *hyper, uint32_t state);
 extern int HyperSpinSpinEnded(const hyper_spin *hyper, uint32_t state);
 extern int32_t HyperSpinTilt(const hyper_spin *hyper);
 extern int32_t HyperSpinWobble(uint32_t frame);
+extern int32_t HyperSpinGlow(const hyper_spin *hyper, int32_t speed);
 
 #endif /* _PC_HYPERSPIN_H_ */

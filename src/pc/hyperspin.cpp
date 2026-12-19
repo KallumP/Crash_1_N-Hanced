@@ -58,6 +58,10 @@ int32_t HyperSpinTilt(const hyper_spin *hyper) {
   return ByExtraSpeed(hyper, HYPER_SPIN_TILT_MAX);
 }
 
+int32_t HyperSpinGlow(const hyper_spin *hyper, int32_t speed) {
+  return 0;
+}
+
 int32_t HyperSpinWobble(uint32_t frame) {
   uint32_t turn;
 

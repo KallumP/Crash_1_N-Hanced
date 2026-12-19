@@ -241,6 +241,49 @@ UTEST(hyperspin, a_spin_running_into_its_end_the_frame_it_switches_off_has_not_e
   ASSERT_EQ(0, HyperSpinSpinEnded(&hyper, CRASH_GROUND_SPIN_END_STATE));
 }
 
+/* hyper spin on, and speeding him up */
+static hyper_spin SpeedingUp() {
+  hyper_spin hyper = TappedEvery(2, HYPER_SPIN_TAPS);
+  KeepTapping(&hyper, FRAMES_TO_TOP_SPEED);
+  return hyper;
+}
+
+UTEST(hyperspin, he_glows_fully_at_hyper_spins_top_speed) {
+  hyper_spin hyper = SpeedingUp();
+  ASSERT_EQ(HYPER_SPIN_GLOW_MAX, HyperSpinGlow(&hyper, HYPER_SPIN_TOP_SPEED));
+}
+
+UTEST(hyperspin, he_glows_half_as_much_at_half_of_hyper_spins_top_speed) {
+  hyper_spin hyper = SpeedingUp();
+  ASSERT_EQ(HYPER_SPIN_GLOW_MAX / 2, HyperSpinGlow(&hyper, HYPER_SPIN_TOP_SPEED / 2));
+}
+
+UTEST(hyperspin, he_does_not_glow_standing_still) {
+  hyper_spin hyper = SpeedingUp();
+  ASSERT_EQ(0, HyperSpinGlow(&hyper, 0));
+}
+
+UTEST(hyperspin, he_glows_no_more_than_fully_past_hyper_spins_top_speed) {
+  hyper_spin hyper = SpeedingUp();
+  ASSERT_EQ(HYPER_SPIN_GLOW_MAX, HyperSpinGlow(&hyper, HYPER_SPIN_TOP_SPEED * 2));
+}
+
+UTEST(hyperspin, he_glows_fully_at_the_biggest_speed) {
+  hyper_spin hyper = SpeedingUp();
+  ASSERT_EQ(HYPER_SPIN_GLOW_MAX, HyperSpinGlow(&hyper, 0x7FFFFFFF));
+}
+
+UTEST(hyperspin, he_does_not_glow_while_it_is_not_speeding_him_up) {
+  hyper_spin hyper = {};
+  ASSERT_EQ(0, HyperSpinGlow(&hyper, HYPER_SPIN_TOP_SPEED));
+}
+
+UTEST(hyperspin, he_glows_by_his_speed_while_it_slows_him_back_down) {
+  hyper_spin hyper = SpeedingUp();
+  Wait(&hyper, HYPER_SPIN_TAP_GAP + 1);
+  ASSERT_EQ(HYPER_SPIN_GLOW_MAX / 2, HyperSpinGlow(&hyper, HYPER_SPIN_TOP_SPEED / 2));
+}
+
 UTEST(hyperspin, his_wobble_starts_straight) {
   ASSERT_EQ(0, HyperSpinWobble(0));
 }
