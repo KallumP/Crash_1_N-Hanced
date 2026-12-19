@@ -21,8 +21,10 @@
 #include "gfx/gl.h"
 #include "gfx/halo.h"
 #include "standin.h"
+#include "solid.h"
 
 extern ns_struct ns;
+extern entry *cur_zone;
 extern zone_path *cur_path;
 extern gool_object *crash;
 extern int paused;
@@ -145,11 +147,42 @@ static void PlaceFirstPersonCamera(void) {
   cam.rot = FirstPersonViewRot(&shaken);
 }
 
+#define OCTREE_LEAVES_MAX 512 /* ZoneQueryOctree stops at this many */
+/* the results start with the zone's rect, as long as this many results */
+#define OCTREE_RECT_RESULTS (int)(sizeof(zone_query_result_rect) / sizeof(zone_query_result))
+static zone_query_result octree_results[OCTREE_RECT_RESULTS + OCTREE_LEAVES_MAX];
+
+static int ZoneSolidAt(zone_rect *z_rect, const vec *point) {
+  zone_query_results *results;
+  bound at;
+  int i, count;
+
+  results = reinterpret_cast<zone_query_results*>(octree_results);
+  at.p1 = *point;
+  at.p2 = *point;
+  count = ZoneQueryOctree(z_rect, &at, results) - OCTREE_RECT_RESULTS;
+  for (i=0;i<count;i++) {
+    if (ThirdPersonLeafIsSolid(results->r[i].node)) { return 1; }
+  }
+  return 0;
+}
+
+/* outside the current zone and its neighbours is open air */
+static int LevelSolidAt(const vec *point, void *context) {
+  entry *zone;
+
+  zone = ZoneFindNeighbor(cur_zone, const_cast<vec*>(point));
+  if (ISERRORCODE(zone)) { return 0; }
+  return ZoneSolidAt(reinterpret_cast<zone_rect*>(zone->items[1]), point);
+}
+
+static const third_person_solid level_solid = { LevelSolidAt, nullptr };
+
 static void PlaceThirdPersonCamera(void) {
   head_before = head_now;
   head_now = FirstPersonEye(&lead_trans);
   cam.rot = FirstPersonViewRot(&look);
-  cam.trans = ThirdPersonCameraBehindHead(&head_now, &cam.rot);
+  cam.trans = ThirdPersonPlacedCamera(&head_now, &cam.rot, &level_solid);
 }
 
 static void PlaceCamera(void) {
@@ -234,6 +267,46 @@ int FirstPersonGameHidesPlayer(gool_object *obj) {
 
   player_idx = CoopPlayerIndex(obj);
   return FirstPersonHidesPlayer(FirstPersonCameraOn(), player_idx, PlayersModelHasHog());
+}
+
+static int ThirdPersonViewOn(void) {
+  return manually_controlled_camera && ThirdPersonIsOn(&game_settings);
+}
+
+static third_person_object AsThirdPersonSees(gool_object *obj) {
+  third_person_object seen;
+
+  seen.view_on = ThirdPersonViewOn();
+  seen.is_player = CoopPlayerIndex(obj) != COOP_NOT_A_PLAYER;
+  seen.on_screen_plane = GoolIsOnScreenPlane(obj->status_b);
+  seen.category = reinterpret_cast<gool_header*>(obj->global->items[0])->category;
+  return seen;
+}
+
+static int CameraIsInsidePlayerOne(gool_object *obj) {
+  if (!ThirdPersonViewOn() || CoopPlayerIndex(obj) != COOP_PLAYER_ONE) { return 0; }
+  return ThirdPersonCameraHidesPlayer(&cam.trans, &head_now);
+}
+
+/* his head, and his middle, as his body below his head can be hidden too */
+static int IsBetweenCameraAndPlayerOne(gool_object *obj) {
+  bound box;
+  vec middle;
+
+  GoolObjectTurnedBound(obj, &box);
+  middle = head_now;
+  middle.y -= FIRST_PERSON_EYE_HEIGHT / 2;
+  return ThirdPersonBoundCrossesLine(&box, &cam.trans, &head_now)
+    || ThirdPersonBoundCrossesLine(&box, &cam.trans, &middle);
+}
+
+int FirstPersonGameLeavesOut(gool_object *obj) {
+  third_person_object seen;
+
+  if (CameraIsInsidePlayerOne(obj)) { return 1; }
+  seen = AsThirdPersonSees(obj);
+  if (!ThirdPersonMayLeaveOut(&seen)) { return 0; }
+  return IsBetweenCameraAndPlayerOne(obj);
 }
 
 #define CRASH_STANDING_ANIM "WiS1V"
@@ -393,5 +466,5 @@ int32_t FirstPersonGameControlYaw(gool_object *obj, int32_t camera_yaw) {
 
 void FirstPersonGameTweenCamera(int32_t alpha, tween_pose *drawn) {
   if (!manually_controlled_camera || !ThirdPersonIsOn(&game_settings)) { return; }
-  drawn->trans = ThirdPersonTweenedCamera(&head_before, &head_now, &drawn->rot, alpha);
+  drawn->trans = ThirdPersonTweenedCamera(&head_before, &head_now, &drawn->rot, alpha, &level_solid);
 }

@@ -48,6 +48,27 @@
 - one player reaching an end pad ends the level even while the other is dying (now the death wins and both go back to the checkpoint)
 
 # Generic
+- split Game adjustments into: 
+    "Quality of life"
+        - Box counter
+        - Outline shadow
+        - Death proof gems
+        - Gemless saving
+        - Skip splash screens
+        - Skip loading screens
+    "Fixes"
+        - Fix draw order
+        - Fix spin + jump of edge
+    "Game settings"
+        - Target fps slider
+        - Mute
+        - Memory card inserted
+        - First person
+        - Show snout
+        - Third person
+    "Display"
+        - Full screen
+        - Widescreen
 - lights out, load in, play the game, lost mask that was got before checkpoint, so no mask on respawn, couldnt progress, back to menu, enter level, crashed
 - react web page on firebase for downloads and version history, should mention the combined view count of the official videos
 - after 1.9 is released: name the release zip crash_1_n-hanced_vx.x_windows.zip and the launcher Crash_1_N-Hanced.exe (1.9 can update to both names; earlier versions can't)
@@ -59,7 +80,6 @@
 
 - `npm run tools-exe` on its own makes a build/c1x_tools that can't run on Fedora (its node is a shared libnode); ./rebuild.sh downloads a node it can use, so build with that
 - first and third person: looking far ahead or behind, the level stops and you see black. it should carry on further (the boulder levels already go a bit further than the rest)
-- third person: the camera can go into walls and low ceilings behind Crash and show through them, and crates, enemies or pillars between it and Crash can hide him. it should stop in front of walls and ceilings, and see past what hides him
 - two player camera needs to bind to the closest player better. Things like jumping triggers it, it should be closest to the point on the floor if possible on front on levels
 - how to make other models work for the hog ride. We already have two crash models working
 - once a replay finishes and hands back to the keyboard, what is played after is not recorded, so a run cannot be carried on from a replay

@@ -478,6 +478,7 @@ extern int32_t GoolSeek(int32_t,int32_t,int32_t);
 extern int GoolTransform(vec*,vec*,ang*,vec*,vec*);
 extern int GoolTransform2(vec*,vec*,int);
 extern int GoolCollide(gool_object*,bound*,gool_object*,bound*);
+extern void GoolObjectTurnedBound(gool_object *obj, bound *box);
 extern int GoolSendToColliders(gool_object*,uint32_t,int,int,uint32_t*);
 
 
