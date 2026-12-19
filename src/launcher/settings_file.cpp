@@ -250,5 +250,10 @@ void ToggleCouchCoop(pc_settings *s) {
 }
 
 uint32_t StepSetting(uint32_t value, int step, uint32_t min, uint32_t max) {
-  return UINT32_MAX;
+  if (value >= max && step > 0) { return max; }
+  if (value <= min && step < 0) { return min; }
+  value += step;
+  if (value > max) { return max; }
+  if (value < min) { return min; }
+  return value;
 }
