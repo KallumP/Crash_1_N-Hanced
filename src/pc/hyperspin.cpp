@@ -58,12 +58,14 @@ int32_t HyperSpinTilt(const hyper_spin *hyper) {
   return ByExtraSpeed(hyper, HYPER_SPIN_TILT_MAX);
 }
 
+/* by his speed, faded in and out with the boost so it never jumps */
 int32_t HyperSpinGlow(const hyper_spin *hyper, int32_t speed) {
-  int64_t top;
+  int64_t fastest = HYPER_SPIN_TOP_SPEED;
+  int32_t by_speed;
 
-  if (hyper->extra_speed == 0 || speed < 0) { return 0; }
-  top = HYPER_SPIN_TOP_SPEED;
-  return (int32_t)((min((int64_t)speed, top) * HYPER_SPIN_GLOW_MAX) / top);
+  if (speed <= 0) { return 0; }
+  by_speed = (int32_t)((min((int64_t)speed, fastest) * HYPER_SPIN_GLOW_MAX) / fastest);
+  return ByExtraSpeed(hyper, by_speed);
 }
 
 static int16_t ByPercent(int16_t value, int32_t percent) {
