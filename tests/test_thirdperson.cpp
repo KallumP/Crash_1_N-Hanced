@@ -355,3 +355,90 @@ UTEST(thirdperson, between_game_frames_the_camera_stops_short_of_a_wall) {
   camera = ThirdPersonTweenedCamera(&head_at_zero, &head_at_zero, &no_turn, HALF_WAY, &walled);
   ASSERT_LE(camera.z, wall_z - BOX / 4);
 }
+
+/* a box-wide crate 2 boxes along z */
+static const bound crate = { .p1 = { .x = -BOX / 2, .y = -BOX / 2, .z = 2 * BOX - BOX / 2 },
+                             .p2 = { .x = BOX / 2, .y = BOX / 2, .z = 2 * BOX + BOX / 2 } };
+static const vec along_z_near = { .x = 0, .y = 0, .z = 0 };
+static const vec along_z_far = { .x = 0, .y = 0, .z = 4 * BOX };
+
+static vec At(int32_t x, int32_t y, int32_t z) {
+  vec v;
+
+  v.x = x;
+  v.y = y;
+  v.z = z;
+  return v;
+}
+
+UTEST(thirdperson, a_bound_on_the_line_crosses_it) {
+  ASSERT_TRUE(ThirdPersonBoundCrossesLine(&crate, &along_z_near, &along_z_far));
+}
+
+UTEST(thirdperson, a_bound_on_the_line_crosses_it_either_way) {
+  ASSERT_TRUE(ThirdPersonBoundCrossesLine(&crate, &along_z_far, &along_z_near));
+}
+
+UTEST(thirdperson, a_bound_beside_the_line_doesnt_cross_it) {
+  vec near, far;
+
+  near = At(BOX, 0, 0);
+  far = At(BOX, 0, 4 * BOX);
+  ASSERT_FALSE(ThirdPersonBoundCrossesLine(&crate, &near, &far));
+}
+
+UTEST(thirdperson, a_bound_past_the_lines_end_doesnt_cross_it) {
+  vec end;
+
+  end = At(0, 0, BOX);
+  ASSERT_FALSE(ThirdPersonBoundCrossesLine(&crate, &along_z_near, &end));
+}
+
+UTEST(thirdperson, a_bound_before_the_lines_start_doesnt_cross_it) {
+  vec start;
+
+  start = At(0, 0, 3 * BOX);
+  ASSERT_FALSE(ThirdPersonBoundCrossesLine(&crate, &start, &along_z_far));
+}
+
+UTEST(thirdperson, a_line_ending_inside_a_bound_crosses_it) {
+  vec end;
+
+  end = At(0, 0, 2 * BOX);
+  ASSERT_TRUE(ThirdPersonBoundCrossesLine(&crate, &along_z_near, &end));
+}
+
+UTEST(thirdperson, a_slanted_line_through_a_bound_crosses_it) {
+  vec near, far;
+
+  near = At(-2 * BOX, BOX, 0);
+  far = At(2 * BOX, -BOX, 4 * BOX);
+  ASSERT_TRUE(ThirdPersonBoundCrossesLine(&crate, &near, &far));
+}
+
+UTEST(thirdperson, a_slanted_line_passing_a_bounds_corner_doesnt_cross_it) {
+  vec near, far;
+
+  near = At(0, 0, BOX / 2);
+  far = At(2 * BOX, 0, BOX * 5 / 2);
+  ASSERT_FALSE(ThirdPersonBoundCrossesLine(&crate, &near, &far));
+}
+
+UTEST(thirdperson, a_point_inside_a_bound_crosses_it) {
+  vec inside;
+
+  inside = At(0, 0, 2 * BOX);
+  ASSERT_TRUE(ThirdPersonBoundCrossesLine(&crate, &inside, &inside));
+}
+
+UTEST(thirdperson, a_point_outside_a_bound_doesnt_cross_it) {
+  ASSERT_FALSE(ThirdPersonBoundCrossesLine(&crate, &along_z_near, &along_z_near));
+}
+
+UTEST(thirdperson, a_line_across_the_level_crosses_a_bound_on_it) {
+  vec near, far;
+
+  near = At(0, 0, -0x7000000);
+  far = At(0, 0, 0x7000000);
+  ASSERT_TRUE(ThirdPersonBoundCrossesLine(&crate, &near, &far));
+}

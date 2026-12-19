@@ -68,4 +68,7 @@ extern vec ThirdPersonCameraClearOfSolid(
   const vec *wanted,
   const third_person_level *level);
 
+/* whether a bound, in the level's coordinates, is in the way from one point to another */
+extern int ThirdPersonBoundCrossesLine(const bound *b, const vec *from, const vec *to);
+
 #endif /* _PC_THIRDPERSON_H_ */

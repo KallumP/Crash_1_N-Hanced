@@ -123,3 +123,7 @@ int ThirdPersonNodeIsSolid(uint16_t node) {
   if (type == 1) { return 1; }
   return subtype == 0 || subtype > 38;
 }
+
+int ThirdPersonBoundCrossesLine(const bound *b, const vec *from, const vec *to) {
+  return 0;
+}
