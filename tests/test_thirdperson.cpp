@@ -165,7 +165,6 @@ UTEST(thirdperson, a_look_at_the_highest_pitch_is_kept) {
   ASSERT_EQ(THIRD_PERSON_PITCH_HIGHEST, look.pitch);
 }
 
-/* 60 degrees */
 #define SIXTY_DEGREES_UP 0x2AA
 
 UTEST(thirdperson, a_look_can_tilt_60_degrees_up) {
@@ -210,7 +209,6 @@ static const ang quarter_turn = { .y = 0, .x = 0x400, .z = 0 };
 
 #define HALF_WAY (TWEEN_ONE / 2)
 
-/* solid from this far along z on */
 static int SolidFrom(const vec *point, void *wall_z) {
   return point->z >= *(int32_t*)wall_z;
 }

@@ -167,7 +167,7 @@ static int ZoneSolidAt(zone_rect *z_rect, const vec *point) {
   return 0;
 }
 
-/* out of every loaded zone is open air */
+/* outside the current zone and its neighbours is open air */
 static int LevelSolidAt(const vec *point, void *context) {
   entry *zone;
 

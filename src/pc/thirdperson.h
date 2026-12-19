@@ -25,7 +25,7 @@ extern void ThirdPersonKeepLookInRange(first_person_look *look, const pc_setting
 #define THIRD_PERSON_START_PITCH -0x100
 /* 67 degrees down: the camera is high over him, still behind him */
 #define THIRD_PERSON_PITCH_LOWEST  -0x300
-/* 60 degrees up: the camera's low behind him, stopped short of the floor */
+/* 60 degrees up: the camera comes down behind him, to just above his feet */
 #define THIRD_PERSON_PITCH_HIGHEST 0x2AA
 extern void ThirdPersonLimitPitch(first_person_look *look);
 
@@ -43,18 +43,16 @@ typedef struct {
   int (*solid_at)(const vec *point, void *context);
   void *context;
 } third_person_solid;
-/* a quarter box: the camera's tried this far apart, out from his head */
+/* a quarter box between the points tried */
 #define THIRD_PERSON_SOLID_STEP 0x6400
-/* steps short of the first solid one it stops: a quarter to a half box from a wall */
+/* the camera stops this many steps short of the first solid point: a quarter to a half box from it */
 #define THIRD_PERSON_WALL_GAP_STEPS 2
-/* from his head out to where it would be, as far as it can go */
 extern vec ThirdPersonCameraClearOfSolid(
   const vec *head,
   const vec *wanted,
   const third_person_solid *solid);
 /* looking up, the camera comes down no lower than this above his feet */
 #define THIRD_PERSON_FEET_CLEARANCE 0x6400
-/* behind his head, clear of solid */
 extern vec ThirdPersonPlacedCamera(
   const vec *head,
   const ang *view_rotation,
@@ -96,7 +94,7 @@ typedef struct {
 /* when it's between the camera and him; what can hurt him stays drawn */
 extern int ThirdPersonMayLeaveOut(const third_person_object *object);
 
-/* whether a bound, in the level's coordinates, is in the way from one point to another */
+/* b in the level's coordinates */
 extern int ThirdPersonBoundCrossesLine(const bound *b, const vec *from, const vec *to);
 
 #endif /* _PC_THIRDPERSON_H_ */
