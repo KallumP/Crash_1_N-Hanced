@@ -673,7 +673,7 @@ void SwTransformHalo(
 
   side.x = size;
   if (!SwSpritePoint(&middle, &r_middle, params)) { return; }
-  if (!SwSpritePoint(&side, &r_side, params)) { return; }
+  SwSpritePoint(&side, &r_side, params); /* its rim may run off screen while its middle is on it */
   radius = abs(r_side.x - r_middle.x) + abs(r_side.y - r_middle.y);
   HaloTriangles(&r_middle, radius, color, triangles);
   z_idx = limit(far - ((r_middle.z*3)/32), 0, 0x7FF);
