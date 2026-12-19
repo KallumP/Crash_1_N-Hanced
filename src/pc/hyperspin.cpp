@@ -1,5 +1,6 @@
 #include "hyperspin.h"
 #include "math.h"
+#include "gfx/halo.h"
 
 /* stops one past the gap, which is all it needs to tell */
 static void CountFrameSinceTap(hyper_spin *hyper) {
@@ -86,13 +87,9 @@ void HyperSpinTurnRed(matn16 *color_mat, int32_t glow) {
 }
 
 rgb8 HyperSpinHaloColor(int32_t glow) {
-  int32_t part = max(min(glow, HYPER_SPIN_GLOW_MAX), 0);
-  rgb8 color;
-  int i;
+  int32_t capped = max(min(glow, HYPER_SPIN_GLOW_MAX), 0);
 
-  for (i = 0; i < 3; i++)
-    color.c[i] = (uint8_t)((HYPER_SPIN_HALO_COLOR.c[i] * part) / HYPER_SPIN_GLOW_MAX);
-  return color;
+  return HaloScaledColor(HYPER_SPIN_HALO_COLOR, capped * 100 / HYPER_SPIN_GLOW_MAX);
 }
 
 int32_t HyperSpinWobble(uint32_t frame) {

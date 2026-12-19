@@ -74,19 +74,16 @@ static inline uint32_t HaloPulsePercent(uint32_t frame) {
 }
 
 static inline rgb8 HaloScaledColor(rgb8 color, uint32_t percent) {
-  rgb8 scaled = { 1, 2, 3 };
+  rgb8 scaled;
+
+  scaled.r = color.r * percent / 100;
+  scaled.g = color.g * percent / 100;
+  scaled.b = color.b * percent / 100;
   return scaled;
 }
 
 static inline rgb8 HaloPulsedColor(rgb8 color, uint32_t frame) {
-  uint32_t percent;
-  rgb8 pulsed;
-
-  percent = HaloPulsePercent(frame);
-  pulsed.r = color.r * percent / 100;
-  pulsed.g = color.g * percent / 100;
-  pulsed.b = color.b * percent / 100;
-  return pulsed;
+  return HaloScaledColor(color, HaloPulsePercent(frame));
 }
 
 #endif /* _PC_GFX_HALO_H_ */
