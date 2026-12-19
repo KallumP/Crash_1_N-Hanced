@@ -8,8 +8,40 @@
 
 extern uint32_t frames_elapsed;
 extern int paused;
+extern ns_struct ns;
+
+typedef struct {
+  gool_object *player;
+  lid_t lid;
+  int respawns;
+} hyper_spin_owner;
 
 static hyper_spin hypers[GOOL_PLAYER_COUNT];
+static hyper_spin_owner owners[GOOL_PLAYER_COUNT];
+
+static hyper_spin_owner OwnerNow(gool_object *player) {
+  hyper_spin_owner owner = {};
+  owner.player = player;
+  owner.lid = ns.ldat ? ns.ldat->lid : 0;
+  owner.respawns = respawn_count;
+  return owner;
+}
+
+static int SameOwner(hyper_spin_owner a, hyper_spin_owner b) {
+  return a.player == b.player && a.lid == b.lid && a.respawns == b.respawns;
+}
+
+/* a new object, level or respawn gives the player's slot a fresh hyper spin */
+static hyper_spin *HyperSpinFor(gool_object *player) {
+  int idx = CoopPlayerIndex(player);
+  hyper_spin_owner now = OwnerNow(player);
+
+  if (!SameOwner(owners[idx], now)) {
+    hypers[idx] = {};
+    owners[idx] = now;
+  }
+  return &hypers[idx];
+}
 
 static int RunsCrashCode(gool_object *player) {
   return player->global->eid == GOOL_CRASH_EXEC_EID;
@@ -29,7 +61,7 @@ void HyperSpinPlayerUpdate(gool_object *player) {
   hyper_spin *hyper;
 
   if (paused) { return; }
-  hyper = &hypers[CoopPlayerIndex(player)];
+  hyper = HyperSpinFor(player);
   if (!game_settings.hyper_spin || pbak_state || !RunsCrashCode(player)) {
     *hyper = {};
     return;
