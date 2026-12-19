@@ -1,4 +1,5 @@
 #include "hyperspin.h"
+#include "math.h"
 
 /* stops one past the gap, which is all it needs to tell */
 static void CountFrameSinceTap(hyper_spin *hyper) {
@@ -58,7 +59,10 @@ int32_t HyperSpinTilt(const hyper_spin *hyper) {
 }
 
 int32_t HyperSpinWobble(uint32_t frame) {
-  return 0;
+  uint32_t turn;
+
+  turn = (frame % HYPER_SPIN_WOBBLE_FRAMES) * 0x1000 / HYPER_SPIN_WOBBLE_FRAMES;
+  return (HYPER_SPIN_WOBBLE_MAX * msin(turn)) / 0x1000;
 }
 
 static int EndOfSpin(uint32_t last_state, uint32_t state) {
