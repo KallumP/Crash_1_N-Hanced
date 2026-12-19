@@ -70,6 +70,7 @@ The Controls tab shows each PlayStation button's keys, on its **Player 1 keyboar
 
 - Click a key, then press the key you want instead; on the Controller tab, click a controller button and press the one you want on a plugged in controller. Esc cancels.
 - **+** gives a button another key or controller button, and **x** removes one. A button always keeps at least one.
+- A left click always spins for player 1 too. It isn't listed, and can't be changed.
 - **Reset to defaults** puts every button back to its default key and controller button.
 - **Save** keeps them. **Play** saves too.
 

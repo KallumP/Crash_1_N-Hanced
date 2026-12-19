@@ -2,6 +2,10 @@
 
 ## 2026-12-19
 
+### Added
+
+- a left click spins, for player 1
+
 ### Fixed
 
 - N. Brio drinks his potion and transforms once he runs out of beakers, instead of mixing potions forever

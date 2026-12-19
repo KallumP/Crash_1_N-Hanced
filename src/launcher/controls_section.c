@@ -312,7 +312,7 @@ static void DrawButtons(const char *repo) {
 
 static void DrawKeyboardHelp(void) {
   igTextWrapped("Click a key, then press the key you want instead (Esc to cancel). "
-    "A button can have several keys.");
+    "A button can have several keys. A left click always spins too, and can't be changed.");
 }
 
 static void DrawPlayerTwoKeyboardHelp(void) {

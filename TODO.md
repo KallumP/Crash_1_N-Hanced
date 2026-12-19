@@ -55,7 +55,6 @@
 - options page doesnt work on main menu. This could hold game settings, to change on the fly
 - koala kong music didnt play correctly
 - koala kong causes isses with replays (is there a random element to the boss)
-- mouse click support (left click for spin)
 - pit and static pillars in boulder levels render badly. Should be able to generate this terain on load when in first person.
 
 - `npm run tools-exe` on its own makes a build/c1x_tools that can't run on Fedora (its node is a shared libnode); ./rebuild.sh downloads a node it can use, so build with that

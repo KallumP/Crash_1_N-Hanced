@@ -35,6 +35,25 @@ uint32_t PadKeysHeld(int player_idx) {
   return held;
 }
 
+static int mouse_left_held = 0;
+static int ignoring_focus_click = 0;
+
+void PadSetMouseLeft(int held) {
+  if (!held) { ignoring_focus_click = 0; }
+  mouse_left_held = held && !ignoring_focus_click;
+}
+
+void PadWindowFocused(int left_down) {
+  ignoring_focus_click = left_down;
+  if (left_down) { mouse_left_held = 0; }
+}
+
+/* the mouse is player one's: a left click spins */
+uint32_t PadMouseHeld(int player_idx) {
+  if (player_idx != PAD_PLAYER_ONE || !mouse_left_held) { return 0; }
+  return PAD_SQUARE;
+}
+
 /* the buttons held on pad 1 (idx 0, in the upper 16 bits, as on the psx) or pad 2 (idx 1, the lower) */
 uint32_t SwPadRead(int idx) {
   uint32_t held;
@@ -42,7 +61,8 @@ uint32_t SwPadRead(int idx) {
   if (ReplayHeld(idx, &held)) { return held; } /* recorded as returned below, pad 1's already shifted */
   if (idx == PAD_PLAYER_TWO)
     return PadKeysHeld(PAD_PLAYER_TWO) | PadGamepadHeld(PAD_PLAYER_TWO);
-  held = PadKeysHeld(PAD_PLAYER_ONE) | PadGamepadHeld(PAD_PLAYER_ONE);
+  held = PadKeysHeld(PAD_PLAYER_ONE) | PadGamepadHeld(PAD_PLAYER_ONE)
+    | PadMouseHeld(PAD_PLAYER_ONE);
   return (held << 16);
 }
 

@@ -100,3 +100,57 @@ UTEST(pad, player_two_keys_dont_play_pad_one) {
   press(SDL_SCANCODE_KP_0);
   ASSERT_EQ(0u, SwPadRead(0));
 }
+
+/* the mouse is shared by every test file, so it's let go even when a test fails */
+struct pad_mouse { int unused; };
+
+UTEST_F_SETUP(pad_mouse) {
+  memset(keys, 0, sizeof(keys));
+  GamepadReleaseAll();
+  PadWindowFocused(0);
+  PadSetMouseLeft(0);
+}
+
+UTEST_F_TEARDOWN(pad_mouse) {
+  PadWindowFocused(0);
+  PadSetMouseLeft(0);
+}
+
+UTEST_F(pad_mouse, holding_the_left_mouse_button_presses_square_for_player_one) {
+  PadSetMouseLeft(1);
+  ASSERT_EQ((uint32_t)PAD_SQUARE, PadMouseHeld(PAD_PLAYER_ONE));
+}
+
+UTEST_F(pad_mouse, the_left_mouse_button_let_go_presses_nothing) {
+  ASSERT_EQ(0u, PadMouseHeld(PAD_PLAYER_ONE));
+}
+
+UTEST_F(pad_mouse, the_left_mouse_button_presses_nothing_for_player_two) {
+  PadSetMouseLeft(1);
+  ASSERT_EQ(0u, PadMouseHeld(PAD_PLAYER_TWO));
+}
+
+UTEST_F(pad_mouse, a_held_left_mouse_button_spins_on_player_ones_pad) {
+  PadSetMouseLeft(1);
+  ASSERT_EQ(HELD(PAD_SQUARE), SwPadRead(PAD_PLAYER_ONE));
+}
+
+UTEST_F(pad_mouse, the_click_that_focuses_the_window_doesnt_spin) {
+  PadWindowFocused(1);
+  PadSetMouseLeft(1);
+  ASSERT_EQ(0u, SwPadRead(PAD_PLAYER_ONE));
+}
+
+UTEST_F(pad_mouse, a_focusing_click_seen_just_before_the_focus_doesnt_spin) {
+  PadSetMouseLeft(1);
+  PadWindowFocused(1);
+  ASSERT_EQ(0u, SwPadRead(PAD_PLAYER_ONE));
+}
+
+UTEST_F(pad_mouse, a_click_after_the_focusing_click_is_let_go_spins) {
+  PadWindowFocused(1);
+  PadSetMouseLeft(1);
+  PadSetMouseLeft(0);
+  PadSetMouseLeft(1);
+  ASSERT_EQ(HELD(PAD_SQUARE), SwPadRead(PAD_PLAYER_ONE));
+}

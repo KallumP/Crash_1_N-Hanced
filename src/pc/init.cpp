@@ -13,6 +13,7 @@
 #include "../math.h" /* the game's, not pc/math.h, which "math.h" would find first */
 #include "pad.h"
 #include "pc/gamepad.h"
+#include "pc/pad.h"
 #include "pc/gfx/gl.h"
 #include "pc/time.h"
 #include "pc/settings.h"
@@ -155,9 +156,14 @@ void SDLUpdate() {
     case SDL_CONTROLLERAXISMOTION:
       GamepadSetAxis(GamepadFind(e.caxis.which), e.caxis.axis, e.caxis.value);
       break;
+    case SDL_WINDOWEVENT: /* on Linux and Windows, the click that focuses the window reaches the game too */
+      if (e.window.event == SDL_WINDOWEVENT_FOCUS_GAINED)
+        PadWindowFocused((SDL_GetGlobalMouseState(0, 0) & SDL_BUTTON_LMASK) != 0);
+      break;
     case SDL_MOUSEBUTTONUP:
     case SDL_MOUSEBUTTONDOWN:
       mousel = e.type == SDL_MOUSEBUTTONDOWN;
+      if (e.button.button == SDL_BUTTON_LEFT) { PadSetMouseLeft(mousel); }
     case SDL_MOUSEMOTION:
       mousex = e.motion.x;
       mousey = e.motion.y;

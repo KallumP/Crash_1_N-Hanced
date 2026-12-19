@@ -4,7 +4,7 @@ Change the controls in the [launcher](launcher.md#controls)'s Controls tab. The 
 
 - move - <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>
 - jump (X) - <kbd>Space</kbd>
-- spin (square) - <kbd>K</kbd>
+- spin (square) - <kbd>K</kbd>, or a left click
 - circle - <kbd>;</kbd>
 - triangle - <kbd>O</kbd>
 - L1 - <kbd>Q</kbd>
