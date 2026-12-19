@@ -15,6 +15,7 @@ extern "C" {
 #define SPIN_COST         60   /* frames of charge a spin uses */
 #define SPIN_CHARGE_CAP   300  /* most frames of charge he keeps (5 spins) */
 #define SPIN_STAMP_MEMORY 14   /* his spin stamp: memory[14] */
+#define SPIN_START_MEMORY 11   /* the frame his spin started, which times its end: memory[11] */
 
 extern int SpinsLeft(uint32_t frames_elapsed, uint32_t spin_stamp);
 extern int SpinRefillFrames(uint32_t frames_elapsed, uint32_t spin_stamp);

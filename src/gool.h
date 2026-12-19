@@ -471,6 +471,7 @@ extern void GoolObjectPose(gool_object*, tween_pose*);
 extern void GoolSetObjectPose(gool_object*, tween_pose*);
 extern void GoolDrawObjectsTweened(int32_t);
 extern int GoolSendEvent(gool_object*,gool_object*,uint32_t,int,uint32_t*);
+extern int GoolObjectChangeState(gool_object*,uint32_t,int,uint32_t*);
 extern int16_t GoolObjectRotate(int16_t,int16_t,int32_t,gool_object*);
 extern int16_t GoolObjectRotate2(int16_t,int16_t,int32_t,gool_object*);
 extern int16_t GoolAngDiff(int16_t,int16_t);
