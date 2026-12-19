@@ -266,6 +266,11 @@ UTEST(hyperspin, he_does_not_glow_standing_still) {
   ASSERT_EQ(0, HyperSpinGlow(&hyper, 0));
 }
 
+UTEST(hyperspin, he_does_not_glow_at_a_speed_below_zero) {
+  hyper_spin hyper = SpeedingUp();
+  ASSERT_EQ(0, HyperSpinGlow(&hyper, -HYPER_SPIN_TOP_SPEED));
+}
+
 UTEST(hyperspin, he_glows_no_more_than_fully_past_hyper_spins_top_speed) {
   hyper_spin hyper = SpeedingUp();
   ASSERT_EQ(HYPER_SPIN_GLOW_MAX, HyperSpinGlow(&hyper, HYPER_SPIN_TOP_SPEED * 2));
