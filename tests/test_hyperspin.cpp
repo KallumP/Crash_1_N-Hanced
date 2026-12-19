@@ -291,6 +291,23 @@ UTEST(hyperspin, he_glows_by_his_speed_while_it_slows_him_back_down) {
   ASSERT_EQ(HYPER_SPIN_GLOW_MAX / 2, HyperSpinGlow(&hyper, HYPER_SPIN_TOP_SPEED / 2));
 }
 
+/* one light's red, the only colour set, after turning it fully red */
+static int16_t RedTurnedRed(int16_t red) {
+  matn16 color_mat = {};
+
+  color_mat.m[0][0] = red;
+  HyperSpinTurnRed(&color_mat, HYPER_SPIN_GLOW_MAX);
+  return color_mat.m[0][0];
+}
+
+UTEST(hyperspin, the_brightest_red_stays_the_brightest_when_turned_red) {
+  ASSERT_EQ(INT16_MAX, RedTurnedRed(INT16_MAX));
+}
+
+UTEST(hyperspin, the_lowest_red_stays_the_lowest_when_turned_red) {
+  ASSERT_EQ(INT16_MIN, RedTurnedRed(INT16_MIN));
+}
+
 UTEST(hyperspin, his_wobble_starts_straight) {
   ASSERT_EQ(0, HyperSpinWobble(0));
 }
