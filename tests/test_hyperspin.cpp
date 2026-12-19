@@ -263,3 +263,19 @@ UTEST(hyperspin, his_wobble_is_straight_again_after_a_whole_swing) {
 UTEST(hyperspin, his_wobble_keeps_swinging_at_the_biggest_frame_count) {
   ASSERT_EQ(HYPER_SPIN_WOBBLE_MAX, HyperSpinWobble(0xFFFFFFF0u + HYPER_SPIN_WOBBLE_FRAMES / 4));
 }
+
+UTEST(hyperspin, an_air_spin_ending_on_the_floor_goes_back_in_as_a_ground_spin) {
+  ASSERT_EQ(CRASH_GROUND_SPIN_STATE, HyperSpinSpinToResume(CRASH_AIR_SPIN_STATE, 1));
+}
+
+UTEST(hyperspin, an_air_spin_ending_in_the_air_goes_back_in_as_an_air_spin) {
+  ASSERT_EQ(CRASH_AIR_SPIN_STATE, HyperSpinSpinToResume(CRASH_AIR_SPIN_STATE, 0));
+}
+
+UTEST(hyperspin, a_ground_spin_ending_on_the_floor_goes_back_in_as_a_ground_spin) {
+  ASSERT_EQ(CRASH_GROUND_SPIN_STATE, HyperSpinSpinToResume(CRASH_GROUND_SPIN_STATE, 1));
+}
+
+UTEST(hyperspin, a_ground_spin_ending_off_the_floor_goes_back_in_as_a_ground_spin) {
+  ASSERT_EQ(CRASH_GROUND_SPIN_STATE, HyperSpinSpinToResume(CRASH_GROUND_SPIN_STATE, 0));
+}
