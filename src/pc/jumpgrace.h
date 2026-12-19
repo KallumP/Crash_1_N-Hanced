@@ -2,6 +2,7 @@
 #define _PC_JUMPGRACE_H_
 
 #include "common.h"
+#include "jumpbits.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -15,8 +16,6 @@ extern "C" {
  * he isn't rising, a tapped jump counts him as on the floor, as walking does
  */
 #define JUMP_GRACE_FRAMES 5       /* frames off the floor a jump still counts */
-#define JUMP_GRACE_FLOOR  0x40001 /* his status_a bits for being on the floor */
-#define JUMP_GRACE_BUTTON 0x40    /* the jump button (X) */
 
 typedef struct {
   int frames_off_floor; /* frames since crash was last on the floor */

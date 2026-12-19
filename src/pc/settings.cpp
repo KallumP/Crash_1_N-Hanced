@@ -46,6 +46,7 @@ void SettingsReset(pc_settings *s) {
   s->skip_splash_screens = 1;
   s->fix_model_draw_order = 1;
   s->spin_ledge_jump = 1;
+  s->double_jump = 1;
   s->shadow_outline = 1;
   s->first_person = 0;
   s->show_snout = 1;
@@ -188,6 +189,8 @@ static int SettingsApply(const char *name, const char *value, pc_settings *s) {
     return AppliedOrInvalid(SettingsParseOnOff(value, &s->fix_model_draw_order));
   if (SDL_strcasecmp(name, "spin_ledge_jump") == 0)
     return AppliedOrInvalid(SettingsParseOnOff(value, &s->spin_ledge_jump));
+  if (SDL_strcasecmp(name, "double_jump") == 0)
+    return AppliedOrInvalid(SettingsParseOnOff(value, &s->double_jump));
   if (SDL_strcasecmp(name, "shadow_outline") == 0)
     return AppliedOrInvalid(SettingsParseOnOff(value, &s->shadow_outline));
   if (SDL_strcasecmp(name, "first_person") == 0)

@@ -22,6 +22,7 @@
 #include "pc/standin.h"
 #include "pc/custommenu.h"
 #include "pc/jumpgrace.h"
+#include "pc/doublejump_game.h"
 #include "pc/settings.h"
 #include "pc/coop.h"
 #include "pc/death_proof_gems_game.h"
@@ -1298,11 +1299,11 @@ static void CrashJumpGrace(gool_object *obj) {
   uint32_t tapped;
 
   grace = &graces[CoopPlayerIndex(obj)];
-  JumpGraceTrackFloor(grace, obj->status_a & 1);
+  JumpGraceTrackFloor(grace, obj->status_a & CRASH_ON_FLOOR);
   if (!game_settings.spin_ledge_jump) { return; }
   tapped = CoopPlayerPad(obj).tapped;
   if (JumpGraceCountsAsFloor(grace, obj->velocity.y, tapped))
-    obj->status_a |= JUMP_GRACE_FLOOR;
+    obj->status_a |= CRASH_FLOOR_BITS;
 }
 
 /* aims obj at its player; 0 when that player is out of play, and obj has no one to run for */
@@ -1333,8 +1334,10 @@ int GoolObjectUpdate(gool_object *obj, int flag) {
     PadUpdate();
     CustomMenuReadPad(); /* before the title's menu reads it */
   }
-  if (CoopIsPlayer(obj))
+  if (CoopIsPlayer(obj)) {
     CrashJumpGrace(obj);
+    DoubleJumpUpdate(obj);
+  }
   else if (!CoopObjectIsOnHud(obj) /* a hud whose player changes starts its count again */
     && !GoolFindPlayerToAimAt(obj)) { return SUCCESS; }
   posed = MapFollowerPosed(obj); /* the title's follower runs no code, and is drawn as posed */
