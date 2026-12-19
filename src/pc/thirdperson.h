@@ -85,6 +85,17 @@ extern int ThirdPersonCameraHidesPlayer(const vec *camera, const vec *head);
 /* solid as Crash's walls take it (PlotQueryWalls in src/solid.c, unflagged) */
 extern int ThirdPersonLeafIsSolid(uint16_t leaf);
 
+/* the game's enemy list takes objects of this category (GoolObjectInit in src/gool.cpp) */
+#define THIRD_PERSON_ENEMY_CATEGORY 0x300
+typedef struct {
+  int view_on; /* the third person camera is the camera just now */
+  int is_player;
+  int on_screen_plane;
+  uint32_t category;
+} third_person_object;
+/* when it's between the camera and him; what can hurt him stays drawn */
+extern int ThirdPersonMayLeaveOut(const third_person_object *object);
+
 /* whether a bound, in the level's coordinates, is in the way from one point to another */
 extern int ThirdPersonBoundCrossesLine(const bound *b, const vec *from, const vec *to);
 

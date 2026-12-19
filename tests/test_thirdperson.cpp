@@ -559,3 +559,54 @@ UTEST(thirdperson, a_camera_across_the_level_doesnt_hide_him) {
   camera = At(0x7000000, 0x7000000, 0x7000000);
   ASSERT_FALSE(ThirdPersonCameraHidesPlayer(&camera, &head_at_zero));
 }
+
+#define CRATE_CATEGORY 0x400
+
+static third_person_object ACrateInView(void) {
+  third_person_object crate;
+
+  crate.view_on = 1;
+  crate.is_player = 0;
+  crate.on_screen_plane = 0;
+  crate.category = CRATE_CATEGORY;
+  return crate;
+}
+
+UTEST(thirdperson, a_crate_in_the_way_may_be_left_out) {
+  third_person_object object;
+
+  object = ACrateInView();
+  ASSERT_TRUE(ThirdPersonMayLeaveOut(&object));
+}
+
+UTEST(thirdperson, nothing_is_left_out_with_the_view_off) {
+  third_person_object object;
+
+  object = ACrateInView();
+  object.view_on = 0;
+  ASSERT_FALSE(ThirdPersonMayLeaveOut(&object));
+}
+
+UTEST(thirdperson, a_player_isnt_left_out) {
+  third_person_object object;
+
+  object = ACrateInView();
+  object.is_player = 1;
+  ASSERT_FALSE(ThirdPersonMayLeaveOut(&object));
+}
+
+UTEST(thirdperson, the_hud_isnt_left_out) {
+  third_person_object object;
+
+  object = ACrateInView();
+  object.on_screen_plane = 1;
+  ASSERT_FALSE(ThirdPersonMayLeaveOut(&object));
+}
+
+UTEST(thirdperson, an_enemy_isnt_left_out) {
+  third_person_object object;
+
+  object = ACrateInView();
+  object.category = THIRD_PERSON_ENEMY_CATEGORY;
+  ASSERT_FALSE(ThirdPersonMayLeaveOut(&object));
+}

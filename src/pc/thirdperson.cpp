@@ -173,6 +173,10 @@ int ThirdPersonLeafIsSolid(uint16_t leaf) {
   return subtype == 0 || subtype > THIRD_PERSON_LAST_EVENT_SUBTYPE;
 }
 
+int ThirdPersonMayLeaveOut(const third_person_object *object) {
+  return 0;
+}
+
 /* how far along the line, 0 at its start and 1 at its end, it's inside the bound on the axes clipped so far */
 typedef struct {
   double enter;
