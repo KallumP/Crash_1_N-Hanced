@@ -445,10 +445,10 @@ UTEST(hyperspin, the_screen_shakes_the_other_way_on_the_next_frame) {
   ASSERT_EQ(SHAKE_PIXELS(-HYPER_SPIN_SHAKE_MAX), HyperSpinShakeScreen(0, &hyper, 1));
 }
 
-UTEST(hyperspin, the_screen_shakes_half_as_far_with_the_boost_half_built) {
+UTEST(hyperspin, the_screen_does_not_shake_with_the_boost_barely_built) {
   hyper_spin hyper = {};
-  hyper.extra_speed = MOST_EXTRA_SPEED / 2;
-  ASSERT_EQ(SHAKE_PIXELS(HYPER_SPIN_SHAKE_MAX / 2), HyperSpinShakeScreen(0, &hyper, 0));
+  hyper.extra_speed = HYPER_SPIN_SPEED_STEP;
+  ASSERT_EQ(0, HyperSpinShakeScreen(0, &hyper, 0));
 }
 
 UTEST(hyperspin, a_bigger_shake_of_the_games_is_kept) {
@@ -459,5 +459,6 @@ UTEST(hyperspin, a_bigger_shake_of_the_games_is_kept) {
 
 UTEST(hyperspin, a_smaller_shake_of_the_games_gives_way_to_hyper_spins) {
   hyper_spin hyper = AtTopSpeed();
-  ASSERT_EQ(SHAKE_PIXELS(HYPER_SPIN_SHAKE_MAX), HyperSpinShakeScreen(SHAKE_PIXELS(-1), &hyper, 0));
+  int32_t games = -SHAKE_PIXELS(HYPER_SPIN_SHAKE_MAX) / 2;
+  ASSERT_EQ(SHAKE_PIXELS(HYPER_SPIN_SHAKE_MAX), HyperSpinShakeScreen(games, &hyper, 0));
 }

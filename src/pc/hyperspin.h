@@ -32,7 +32,7 @@
 #define HYPER_SPIN_FASTEST_SPIN (((int64_t)CRASH_SPIN_SPEED * HYPER_SPIN_SPEED_MAX) / HYPER_SPIN_SPEED_NORMAL)
 
 /* how far the screen shakes up and down at top speed, in pixels */
-#define HYPER_SPIN_SHAKE_MAX 2
+#define HYPER_SPIN_SHAKE_MAX 1
 
 static const rgb8 HYPER_SPIN_HALO_COLOR = { 255, 40, 20 }; /* at full glow */
 
