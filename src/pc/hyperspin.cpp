@@ -22,3 +22,7 @@ void HyperSpinUpdate(hyper_spin *hyper, int spin_tapped) {
 int HyperSpinIsOn(const hyper_spin *hyper) {
   return hyper->taps >= HYPER_SPIN_TAPS;
 }
+
+int32_t HyperSpinSpeedScale(const hyper_spin *hyper) {
+  return HYPER_SPIN_SPEED_NORMAL;
+}
