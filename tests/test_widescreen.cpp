@@ -21,3 +21,11 @@ UTEST(widescreen, the_blinking_tokens_off_screen_spot_moves_past_a_wide_pictures
 UTEST(widescreen, a_hud_object_on_screen_stays_where_it_is) {
   ASSERT_EQ(-51200, WidescreenScreenPlaneX(-51200));
 }
+
+UTEST(widescreen, an_x_just_short_of_the_blinking_tokens_spot_stays_where_it_is) {
+  ASSERT_EQ(SCREEN_PLANE_BLINK_OFF_X - 1, WidescreenScreenPlaneX(SCREEN_PLANE_BLINK_OFF_X - 1));
+}
+
+UTEST(widescreen, an_x_just_past_the_blinking_tokens_spot_stays_where_it_is) {
+  ASSERT_EQ(SCREEN_PLANE_BLINK_OFF_X + 1, WidescreenScreenPlaneX(SCREEN_PLANE_BLINK_OFF_X + 1));
+}
