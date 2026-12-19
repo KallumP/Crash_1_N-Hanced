@@ -99,7 +99,7 @@ void HyperSpinPlayerUpdate(gool_object *player) {
     return;
   }
   HyperSpinSeeMove(hyper, moved.x, moved.z, moved.ticks);
-  HyperSpinUpdate(hyper, (CoopPlayerPad(player).tapped & PAD_SQUARE) && HyperSpinHasMomentum(hyper));
+  HyperSpinUpdate(hyper, (CoopPlayerPad(player).tapped & PAD_SQUARE) && HyperSpinIsMoving(hyper));
   screen_shake = HyperSpinShakeScreen(screen_shake, hyper, frames_elapsed);
   if (HyperSpinIsOn(hyper))
     FillSpinCharge(player);

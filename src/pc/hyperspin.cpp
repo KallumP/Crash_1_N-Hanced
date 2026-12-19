@@ -172,7 +172,7 @@ void HyperSpinSeeMove(hyper_spin *hyper, int32_t moved_x, int32_t moved_z, int32
   hyper->last_move_squared = now_squared;
 }
 
-int HyperSpinHasMomentum(const hyper_spin *hyper) {
+int HyperSpinIsMoving(const hyper_spin *hyper) {
   int64_t least = HYPER_SPIN_MOVING_MIN;
 
   return hyper->last_move_squared >= least * least;

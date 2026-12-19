@@ -66,6 +66,6 @@ extern void HyperSpinTurnRed(matn16 *color_mat, int32_t glow);
 extern rgb8 HyperSpinHaloColor(int32_t glow);
 extern int32_t HyperSpinShakeScreen(int32_t shake, const hyper_spin *hyper, uint32_t frame);
 extern void HyperSpinSeeMove(hyper_spin *hyper, int32_t moved_x, int32_t moved_z, int32_t ticks);
-extern int HyperSpinHasMomentum(const hyper_spin *hyper);
+extern int HyperSpinIsMoving(const hyper_spin *hyper);
 
 #endif /* _PC_HYPERSPIN_H_ */
