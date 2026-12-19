@@ -44,6 +44,7 @@ void PadSetMouseLeft(int held) {
 
 void PadWindowFocused(int left_down) {
   ignoring_focus_click = left_down;
+  if (left_down) { mouse_left_held = 0; }
 }
 
 /* the mouse is player one's: a left click spins */
