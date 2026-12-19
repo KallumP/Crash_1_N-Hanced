@@ -98,8 +98,6 @@
 
 ### N. Brio
 
-- N. Brio never transitions from his initial state
-
 ### The Lab
 
 - game crashes when dying in certain zones

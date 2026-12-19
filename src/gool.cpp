@@ -29,6 +29,7 @@
 #include "pc/widescreen.h"
 #include "pc/card_game.h" /* CardControl, the memory card as save files */
 #include "pc/gemless_saving_game.h"
+#include "pc/gool_paging.h"
 /* last: <cmath>, which the headers above include, can't be read once sin and cos are its macros */
 #include "math.h"
 
@@ -62,15 +63,6 @@ static uint32_t *GoolProcessPointer(gool_object *obj, uint32_t byte_offset) {
 #define GETRFP(obj)       (!obj->fp)?0:GoolProcessByteOffset(obj,obj->fp)
 #define GETRSP(obj)       (!obj->sp)?0:GoolProcessByteOffset(obj,obj->sp)
 
-static inline void GoolObjectPush(gool_object *obj, uint32_t value) {
-  *(obj->sp++) = value;
-}
-static inline uint32_t GoolObjectPop(gool_object *obj) {
-  return *(--obj->sp);
-}
-static inline uint32_t GoolObjectPeek(gool_object *obj) {
-  return *obj->sp;
-}
 static inline gool_object *GoolObjectPrevChild(gool_object *obj, gool_object *child) {
   gool_object *cur;
 
@@ -3569,35 +3561,12 @@ static inline void GoolOpSpawnChildren(gool_object *obj, uint32_t instruction, u
 }
 
 static inline void GoolOpPaging(gool_object *obj, uint32_t instruction) {
-  int sop, res, count;
+  int sop;
   uint32_t *arg;
 
   sop = *GoolTranslateInGop(obj, G_OPA(instruction));
   arg = GoolTranslateInGop(obj, G_OPB(instruction));
-  switch (sop) {
-  case 1:
-    obj->misc_entry = NSOpen(arg, 0, 1);
-    break;
-  case 2:
-    obj->misc_flag = NSClose(arg, 1);
-    break;
-  case 3:
-    res = NSClose(arg, 0);
-    GoolObjectPush(obj, res);
-  case 4:
-    res = NSCountAvailablePages();
-    GoolObjectPush(obj, res);
-    break;
-  case 5:
-    count = *arg;
-    res = NSCountAvailablePages2(&obj->sp[-count], count);
-    obj->sp -= count;
-    GoolObjectPush(obj, res);
-    break;
-  case 6:
-    obj->misc_entry = NSOpen(arg, 1, 1);
-    break;
-  }
+  GoolPagingOp(obj, sop, arg);
 }
 
 static inline void GoolOpAudioVoiceCreate(gool_object *obj, uint32_t instruction) {

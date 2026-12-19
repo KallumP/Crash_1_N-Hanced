@@ -367,6 +367,16 @@ LAYOUT_AT(gool_object, _154, 340);
 LAYOUT_AT(gool_object, node, 344);
 LAYOUT_AT(gool_object, memory, 348);
 
+static inline void GoolObjectPush(gool_object *obj, uint32_t value) {
+  *(obj->sp++) = value;
+}
+static inline uint32_t GoolObjectPop(gool_object *obj) {
+  return *(--obj->sp);
+}
+static inline uint32_t GoolObjectPeek(gool_object *obj) {
+  return *obj->sp;
+}
+
 typedef union {
   gool_object *obj;
   uint32_t node;

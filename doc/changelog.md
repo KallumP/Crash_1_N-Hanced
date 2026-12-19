@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-19
+
+### Fixed
+
+- N. Brio drinks his potion and transforms once he runs out of beakers, instead of mixing potions forever
+
 ## 2026-12-18
 
 ### Added
