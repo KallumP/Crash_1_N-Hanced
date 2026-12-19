@@ -140,16 +140,27 @@ static void DrawNumberRow(const char *label, uint32_t *setting, uint32_t step,
   DrawTooltip(tooltip);
 }
 
-/* a row of a slider from min to max (ctrl+click to type a value, still kept in range) */
+static void DrawStepArrow(const char *id, ImGuiDir dir, uint32_t *setting, int step,
+  uint32_t min, uint32_t max) {
+  if (igArrowButton(id, dir)) { *setting = StepSetting(*setting, step, min, max); }
+  DrawTooltip(step > 0 ? "One more." : "One less.");
+}
+
+/* a row of a slider from min to max, with an arrow each side to step it by one
+   (ctrl+click the slider to type a value, still kept in range) */
 static void DrawSliderRow(const char *label, uint32_t *setting, uint32_t min,
   uint32_t max, const char *tooltip) {
   BeginLabelled(label, tooltip);
-  igSetNextItemWidth(SLIDER_WIDTH);
   igPushID_Str(label);
+  DrawStepArrow("##less", ImGuiDir_Left, setting, -1, min, max);
+  igSameLine(0, -1);
+  igSetNextItemWidth(SLIDER_WIDTH);
   igSliderScalar("##slider", ImGuiDataType_U32, setting, &min, &max, "%u",
     ImGuiSliderFlags_AlwaysClamp);
-  igPopID();
   DrawTooltip(tooltip);
+  igSameLine(0, -1);
+  DrawStepArrow("##more", ImGuiDir_Right, setting, 1, min, max);
+  igPopID();
 }
 
 static void DrawBootLevelChoice(const char *name, const char *level) {
