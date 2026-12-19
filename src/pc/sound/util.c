@@ -8,6 +8,7 @@
 
 /* <math.h> would find the game's own src/math.h, so use the builtins */
 #define log10 __builtin_log10
+#define log2 __builtin_log2
 #define lround __builtin_lround
 
 static inline int _setnc(char *dst, char *src, int slen) {
@@ -234,8 +235,49 @@ int16_t VabVolumeToAttenuation(uint8_t tone_vol, uint8_t prog_vol) {
   return (int16_t)lround(centibels);
 }
 
+#define SPU_MAX_LEVEL      0x7FFF
+#define SPU_SAMPLE_RATE    44100
+#define SPU_MAX_RATE       31
+#define SF2_MIN_TIMECENTS  -12000
+#define SF2_MAX_RELEASE    8000
+#define HEARD_DB           60.0 /* a note has rung out once it's 60 dB down */
+#define FLUIDSYNTH_SILENT_DB 96.0 /* fluidsynth's release falls this far, evenly in dB */
+
+/*
+ * the samples the spu's release takes to fall 60 dB from full, as psx-spx
+ * gives its envelope: a step of -8 shifted by the rate, every 2^(rate-11)
+ * samples, scaled by the level when exponential (rounding down, so it keeps
+ * falling at the bottom)
+ */
+static int64_t SpuReleaseSamples(int rate, int exponential) {
+  int64_t samples;
+  int32_t level, step;
+
+  level = SPU_MAX_LEVEL;
+  samples = 0;
+  while (level > SPU_MAX_LEVEL / 1000) {
+    step = -8 << (rate < 11 ? 11 - rate : 0);
+    if (exponential)
+      step = (step * level) >> 15;
+    level += step;
+    samples += (int64_t)1 << (rate > 11 ? rate - 11 : 0);
+  }
+  return samples;
+}
+
+/*
+ * the soundfont release time (in timecents) for a vab tone's release rate
+ * and mode, so the note falls 60 dB when the ps1's would
+ */
 int16_t VabReleaseToTimecents(uint8_t rate, int exponential) {
-  return 0;
+  double seconds, timecents;
+
+  if (rate > SPU_MAX_RATE) { rate = SPU_MAX_RATE; }
+  seconds = (double)SpuReleaseSamples(rate, exponential) / SPU_SAMPLE_RATE;
+  timecents = 1200 * log2(seconds * FLUIDSYNTH_SILENT_DB / HEARD_DB);
+  if (timecents < SF2_MIN_TIMECENTS) { return SF2_MIN_TIMECENTS; }
+  if (timecents > SF2_MAX_RELEASE) { return SF2_MAX_RELEASE; }
+  return (int16_t)lround(timecents);
 }
 
 #define FLUIDSYNTH_ATTENUATION_SCALE 0.4 /* as the emu8000 applied it */
