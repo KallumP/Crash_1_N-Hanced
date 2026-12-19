@@ -82,6 +82,7 @@ SRC =	src/ns.c \
 	src/pc/death_proof_gems.cpp \
 	src/pc/death_proof_gems_game.cpp \
 	src/pc/doublejump_game.cpp \
+	src/pc/hyperspin_game.cpp \
 	src/pc/boxhud_game.cpp \
 	src/pc/enhancedtitle_game.c \
 	src/pc/custommenu_game.c \
