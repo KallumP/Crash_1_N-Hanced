@@ -7,32 +7,70 @@
 #include "globals.h"
 
 extern uint32_t frames_elapsed;
+extern int paused;
+extern ns_struct ns;
+
+typedef struct {
+  gool_object *player;
+  lid_t lid;
+  int respawns;
+} hyper_spin_owner;
 
 static hyper_spin hypers[GOOL_PLAYER_COUNT];
+static hyper_spin_owner owners[GOOL_PLAYER_COUNT];
 
-static int RunsCrashCode(gool_object *player) {
-  return player->global->eid == GOOL_CRASH_EXEC_EID;
+static hyper_spin_owner OwnerNow(gool_object *player) {
+  hyper_spin_owner owner = {};
+  owner.player = player;
+  owner.lid = ns.ldat ? ns.ldat->lid : 0;
+  owner.respawns = respawn_count;
+  return owner;
+}
+
+static int SameOwner(hyper_spin_owner a, hyper_spin_owner b) {
+  return a.player == b.player && a.lid == b.lid && a.respawns == b.respawns;
+}
+
+/* a new object, level or respawn gives the player's slot a fresh hyper spin */
+static hyper_spin *HyperSpinFor(gool_object *player) {
+  int idx = CoopPlayerIndex(player);
+  hyper_spin_owner now = OwnerNow(player);
+
+  if (!SameOwner(owners[idx], now)) {
+    hypers[idx] = {};
+    owners[idx] = now;
+  }
+  return &hypers[idx];
 }
 
 static void FillSpinCharge(gool_object *player) {
-  player->memory[SPIN_STAMP_MEMORY] = frames_elapsed - SPIN_CHARGE_CAP;
+  player->memory[SPIN_STAMP_MEMORY] = SpinFullChargeStamp(frames_elapsed);
+}
+
+/* entered straight from its end, a spin needs a fresh start frame or it ends at once */
+static void ResumeSpin(gool_object *player, uint32_t spin) {
+  if (ISERRORCODE(GoolObjectChangeState(player, spin, 0, 0))) { return; }
+  player->memory[SPIN_START_MEMORY] = frames_elapsed;
 }
 
 void HyperSpinPlayerUpdate(gool_object *player) {
   hyper_spin *hyper;
 
-  hyper = &hypers[CoopPlayerIndex(player)];
-  if (!game_settings.hyper_spin || pbak_state) {
+  if (paused) { return; }
+  hyper = HyperSpinFor(player);
+  if (!game_settings.hyper_spin || pbak_state || !GoolRunsCrashCode(player)) {
     *hyper = {};
     return;
   }
   HyperSpinUpdate(hyper, (CoopPlayerPad(player).tapped & PAD_SQUARE) != 0);
-  if (!RunsCrashCode(player)) { return; }
   if (HyperSpinIsOn(hyper))
     FillSpinCharge(player);
+  if (HyperSpinSpinEnded(hyper, player->state))
+    ResumeSpin(player, hyper->last_state);
+  HyperSpinSeeState(hyper, player->state);
 }
 
 int32_t HyperSpinPlayerSpeed(gool_object *obj, int32_t speed) {
   if (!CoopIsPlayer(obj)) { return speed; }
-  return (int32_t)(((int64_t)speed * HyperSpinSpeedScale(&hypers[CoopPlayerIndex(obj)])) / HYPER_SPIN_SPEED_NORMAL);
+  return HyperSpinScaleSpeed(&hypers[CoopPlayerIndex(obj)], speed);
 }

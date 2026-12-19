@@ -16,6 +16,18 @@ UTEST(spin, a_spin_refills_after_2_seconds) {
   ASSERT_EQ(1, SpinsLeft(1000, 1000 - (2 * SPIN_COST) + 1));
 }
 
+UTEST(spin, the_full_charge_stamp_leaves_all_5_spins) {
+  ASSERT_EQ(5, SpinsLeft(1000, SpinFullChargeStamp(1000)));
+}
+
+UTEST(spin, the_full_charge_stamp_leaves_nothing_to_refill) {
+  ASSERT_EQ(0, SpinRefillFrames(1000, SpinFullChargeStamp(1000)));
+}
+
+UTEST(spin, the_full_charge_stamp_on_the_first_frame_leaves_all_5_spins) {
+  ASSERT_EQ(5, SpinsLeft(0, SpinFullChargeStamp(0)));
+}
+
 UTEST(spin, nothing_to_refill_with_all_5_spins) {
   ASSERT_EQ(0, SpinRefillFrames(10000, 0));
   ASSERT_EQ(0, SpinRefillFrames(1000, 1000 - SPIN_CHARGE_CAP));

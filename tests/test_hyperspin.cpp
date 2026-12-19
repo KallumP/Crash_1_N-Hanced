@@ -8,7 +8,7 @@ static void Wait(hyper_spin *hyper, int frames) {
     HyperSpinUpdate(hyper, 0);
 }
 
-/* taps taps, each gap frames after the last */
+/* a run of `taps` taps, each `gap` frames after the one before */
 static hyper_spin TappedEvery(int gap, int taps) {
   hyper_spin hyper = {};
   int i;
@@ -19,6 +19,10 @@ static hyper_spin TappedEvery(int gap, int taps) {
     HyperSpinUpdate(&hyper, 1);
   }
   return hyper;
+}
+
+static hyper_spin SwitchedOn(void) {
+  return TappedEvery(2, HYPER_SPIN_TAPS);
 }
 
 UTEST(hyperspin, starts_off) {
@@ -52,31 +56,44 @@ UTEST(hyperspin, taps_on_every_frame_switch_it_on) {
 }
 
 UTEST(hyperspin, it_stays_on_for_the_longest_gap_without_a_tap) {
-  hyper_spin hyper = TappedEvery(2, HYPER_SPIN_TAPS);
+  hyper_spin hyper = SwitchedOn();
   Wait(&hyper, HYPER_SPIN_TAP_GAP);
   ASSERT_TRUE(HyperSpinIsOn(&hyper));
 }
 
 UTEST(hyperspin, a_frame_past_the_longest_gap_without_a_tap_switches_it_off) {
-  hyper_spin hyper = TappedEvery(2, HYPER_SPIN_TAPS);
+  hyper_spin hyper = SwitchedOn();
   Wait(&hyper, HYPER_SPIN_TAP_GAP + 1);
   ASSERT_FALSE(HyperSpinIsOn(&hyper));
 }
 
 UTEST(hyperspin, a_tap_after_it_switches_off_does_not_switch_it_on) {
-  hyper_spin hyper = TappedEvery(2, HYPER_SPIN_TAPS);
+  hyper_spin hyper = SwitchedOn();
   Wait(&hyper, HYPER_SPIN_TAP_GAP + 1);
   HyperSpinUpdate(&hyper, 1);
   ASSERT_FALSE(HyperSpinIsOn(&hyper));
 }
 
+UTEST(hyperspin, a_frame_count_at_the_biggest_number_switches_it_off) {
+  hyper_spin hyper = SwitchedOn();
+  hyper.frames_since_tap = 0x7FFFFFFF;
+  HyperSpinUpdate(&hyper, 0);
+  ASSERT_FALSE(HyperSpinIsOn(&hyper));
+}
 
-/* keeps tapping every other frame for frames frames */
+UTEST(hyperspin, a_tap_on_a_tap_count_at_the_biggest_number_keeps_it_on) {
+  hyper_spin hyper = SwitchedOn();
+  hyper.taps_in_a_row = 0x7FFFFFFF;
+  HyperSpinUpdate(&hyper, 1);
+  ASSERT_TRUE(HyperSpinIsOn(&hyper));
+}
+
+/* a tap every other frame for `frames` frames, ending on a tap */
 static void KeepTapping(hyper_spin *hyper, int frames) {
   int i;
 
   for (i = 0; i < frames; i++)
-    HyperSpinUpdate(hyper, i % 2);
+    HyperSpinUpdate(hyper, (frames - 1 - i) % 2 == 0);
 }
 
 #define FRAMES_TO_TOP_SPEED \
@@ -95,24 +112,24 @@ UTEST(hyperspin, his_speed_stays_normal_while_it_is_off) {
 }
 
 UTEST(hyperspin, the_frame_it_switches_on_his_speed_builds_one_step) {
-  hyper_spin hyper = TappedEvery(2, HYPER_SPIN_TAPS);
+  hyper_spin hyper = SwitchedOn();
   ASSERT_EQ(HYPER_SPIN_SPEED_NORMAL + HYPER_SPIN_SPEED_STEP, HyperSpinSpeedScale(&hyper));
 }
 
 UTEST(hyperspin, his_speed_reaches_the_top_while_it_stays_on) {
-  hyper_spin hyper = TappedEvery(2, HYPER_SPIN_TAPS);
+  hyper_spin hyper = SwitchedOn();
   KeepTapping(&hyper, FRAMES_TO_TOP_SPEED);
   ASSERT_EQ(HYPER_SPIN_SPEED_MAX, HyperSpinSpeedScale(&hyper));
 }
 
 UTEST(hyperspin, his_speed_goes_no_higher_than_the_top) {
-  hyper_spin hyper = TappedEvery(2, HYPER_SPIN_TAPS);
+  hyper_spin hyper = SwitchedOn();
   KeepTapping(&hyper, FRAMES_TO_TOP_SPEED * 4);
   ASSERT_EQ(HYPER_SPIN_SPEED_MAX, HyperSpinSpeedScale(&hyper));
 }
 
 UTEST(hyperspin, his_speed_falls_the_frame_it_switches_off) {
-  hyper_spin hyper = TappedEvery(2, HYPER_SPIN_TAPS);
+  hyper_spin hyper = SwitchedOn();
   KeepTapping(&hyper, FRAMES_TO_TOP_SPEED * 2);
   HyperSpinUpdate(&hyper, 1);
   Wait(&hyper, HYPER_SPIN_TAP_GAP + 1);
@@ -120,15 +137,89 @@ UTEST(hyperspin, his_speed_falls_the_frame_it_switches_off) {
 }
 
 UTEST(hyperspin, his_speed_falls_back_to_normal_once_it_is_off) {
-  hyper_spin hyper = TappedEvery(2, HYPER_SPIN_TAPS);
+  hyper_spin hyper = SwitchedOn();
   KeepTapping(&hyper, FRAMES_TO_TOP_SPEED * 2);
   Wait(&hyper, HYPER_SPIN_TAP_GAP + FRAMES_TO_NORMAL_SPEED);
   ASSERT_EQ(HYPER_SPIN_SPEED_NORMAL, HyperSpinSpeedScale(&hyper));
 }
 
 UTEST(hyperspin, his_speed_falls_no_lower_than_normal) {
-  hyper_spin hyper = TappedEvery(2, HYPER_SPIN_TAPS);
+  hyper_spin hyper = SwitchedOn();
   KeepTapping(&hyper, FRAMES_TO_TOP_SPEED * 2);
   Wait(&hyper, HYPER_SPIN_TAP_GAP + FRAMES_TO_NORMAL_SPEED * 4);
   ASSERT_EQ(HYPER_SPIN_SPEED_NORMAL, HyperSpinSpeedScale(&hyper));
+}
+
+UTEST(hyperspin, a_speed_at_normal_speed_is_left_as_it_is) {
+  hyper_spin hyper = {};
+  ASSERT_EQ(1000, HyperSpinScaleSpeed(&hyper, 1000));
+}
+
+UTEST(hyperspin, a_speed_at_top_speed_is_doubled) {
+  hyper_spin hyper = SwitchedOn();
+  KeepTapping(&hyper, FRAMES_TO_TOP_SPEED);
+  ASSERT_EQ(2000, HyperSpinScaleSpeed(&hyper, 1000));
+}
+
+UTEST(hyperspin, a_speed_of_zero_stays_zero) {
+  hyper_spin hyper = SwitchedOn();
+  KeepTapping(&hyper, FRAMES_TO_TOP_SPEED);
+  ASSERT_EQ(0, HyperSpinScaleSpeed(&hyper, 0));
+}
+
+UTEST(hyperspin, the_biggest_speed_at_top_speed_stays_the_biggest) {
+  hyper_spin hyper = SwitchedOn();
+  KeepTapping(&hyper, FRAMES_TO_TOP_SPEED);
+  ASSERT_EQ(0x7FFFFFFF, HyperSpinScaleSpeed(&hyper, 0x7FFFFFFF));
+}
+
+/* hyper spin on, with crash last seen in state */
+static hyper_spin OnWithCrashIn(uint32_t state) {
+  hyper_spin hyper = SwitchedOn();
+  HyperSpinSeeState(&hyper, state);
+  return hyper;
+}
+
+UTEST(hyperspin, a_ground_spin_running_into_its_end_has_ended) {
+  hyper_spin hyper = OnWithCrashIn(CRASH_GROUND_SPIN_STATE);
+  ASSERT_EQ(1, HyperSpinSpinEnded(&hyper, CRASH_GROUND_SPIN_END_STATE));
+}
+
+UTEST(hyperspin, an_air_spin_running_into_a_fall_has_ended) {
+  hyper_spin hyper = OnWithCrashIn(CRASH_AIR_SPIN_STATE);
+  ASSERT_EQ(1, HyperSpinSpinEnded(&hyper, CRASH_FALL_STATE));
+}
+
+UTEST(hyperspin, a_spin_going_on_has_not_ended) {
+  hyper_spin hyper = OnWithCrashIn(CRASH_GROUND_SPIN_STATE);
+  ASSERT_EQ(0, HyperSpinSpinEnded(&hyper, CRASH_GROUND_SPIN_STATE));
+}
+
+UTEST(hyperspin, a_ground_spin_into_a_fall_has_not_ended) {
+  hyper_spin hyper = OnWithCrashIn(CRASH_GROUND_SPIN_STATE);
+  ASSERT_EQ(0, HyperSpinSpinEnded(&hyper, CRASH_FALL_STATE));
+}
+
+UTEST(hyperspin, a_spin_running_into_its_end_while_it_is_off_has_not_ended) {
+  hyper_spin hyper = {};
+  HyperSpinSeeState(&hyper, CRASH_GROUND_SPIN_STATE);
+  ASSERT_EQ(0, HyperSpinSpinEnded(&hyper, CRASH_GROUND_SPIN_END_STATE));
+}
+
+UTEST(hyperspin, an_air_spin_running_into_the_ground_spins_end_has_not_ended) {
+  hyper_spin hyper = OnWithCrashIn(CRASH_AIR_SPIN_STATE);
+  ASSERT_EQ(0, HyperSpinSpinEnded(&hyper, CRASH_GROUND_SPIN_END_STATE));
+}
+
+UTEST(hyperspin, a_spin_running_into_its_end_the_frame_it_switches_on_has_ended) {
+  hyper_spin hyper = TappedEvery(2, HYPER_SPIN_TAPS - 1);
+  HyperSpinSeeState(&hyper, CRASH_GROUND_SPIN_STATE);
+  HyperSpinUpdate(&hyper, 1);
+  ASSERT_EQ(1, HyperSpinSpinEnded(&hyper, CRASH_GROUND_SPIN_END_STATE));
+}
+
+UTEST(hyperspin, a_spin_running_into_its_end_the_frame_it_switches_off_has_not_ended) {
+  hyper_spin hyper = OnWithCrashIn(CRASH_GROUND_SPIN_STATE);
+  Wait(&hyper, HYPER_SPIN_TAP_GAP + 1);
+  ASSERT_EQ(0, HyperSpinSpinEnded(&hyper, CRASH_GROUND_SPIN_END_STATE));
 }

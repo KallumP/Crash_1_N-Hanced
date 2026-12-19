@@ -15,6 +15,11 @@ int SpinsLeft(uint32_t frames_elapsed, uint32_t spin_stamp) {
   return SpinCharge(frames_elapsed, spin_stamp) / SPIN_COST;
 }
 
+/* the spin stamp that gives crash a full charge at frames_elapsed */
+uint32_t SpinFullChargeStamp(uint32_t frames_elapsed) {
+  return frames_elapsed - SPIN_CHARGE_CAP;
+}
+
 /* frames until crash's next spin refills, or 0 if he has them all */
 int SpinRefillFrames(uint32_t frames_elapsed, uint32_t spin_stamp) {
   int32_t charge;

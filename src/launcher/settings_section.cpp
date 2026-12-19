@@ -299,7 +299,8 @@ static void DrawPowersFields(void) {
   DrawOnOff("Double jump", &settings.double_jump,
     "Press jump again in the air to jump once more, until Crash lands.");
   DrawOnOff("Hyper spin", &settings.hyper_spin,
-    "Keep tapping spin to speed Crash up, and he never runs out of spins. He slows back down when you stop.");
+    "Keep tapping spin and Crash spins non-stop, speeding up as he goes. He never runs out of spins. "
+    "He slows back down when you stop.");
 }
 
 static const char turn_off_coop_message[] = "Turn off couch co-op to use this.";
