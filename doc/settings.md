@@ -44,6 +44,12 @@ The custom level that **CUSTOM LEVEL** on the title screen starts (under **LOAD 
 | **Fix model draw order** | on | Draw 3D models in front of or behind each other by how far away they are, so a crate can't be drawn over Crash in front of it. Off keeps the original game's order. |
 | **Fix spinning + jumping off a ledge** | on | Let Crash jump for a moment after a spin carries him off a ledge (such as one he landed on mid-spin), as he can after walking off one. Off keeps the original game, where he can't jump until the spin ends. |
 
+### Powers
+
+| Setting | Starts | What it does |
+|---|---|---|
+| **Double jump** | on | Press jump again in the air to jump once more. Crash gets the jump back when he lands. |
+
 ### Co-op
 
 | Setting | Starts | What it does |
@@ -104,6 +110,7 @@ The launcher keeps the settings in `settings.cfg`, which you can also edit by ha
 | Skip loading screen | `skip_loading_screen` |
 | Fix model draw order | `fix_model_draw_order` |
 | Fix spinning + jumping off a ledge | `spin_ledge_jump` |
+| Double jump | `double_jump` |
 | Speed display | `speed_display` |
 | Spin display | `spin_display` |
 | Death-proof gems | `death_proof_gems` |
