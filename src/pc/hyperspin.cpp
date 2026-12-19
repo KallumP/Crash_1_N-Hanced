@@ -84,7 +84,12 @@ void HyperSpinTurnRed(matn16 *color_mat, int32_t glow) {
 }
 
 rgb8 HyperSpinHaloColor(int32_t glow) {
-  rgb8 color = { 1, 2, 3 };
+  int32_t part = max(min(glow, HYPER_SPIN_GLOW_MAX), 0);
+  rgb8 color;
+  int i;
+
+  for (i = 0; i < 3; i++)
+    color.c[i] = (uint8_t)((HYPER_SPIN_HALO_COLOR.c[i] * part) / HYPER_SPIN_GLOW_MAX);
   return color;
 }
 
