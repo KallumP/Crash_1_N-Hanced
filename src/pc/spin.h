@@ -24,6 +24,7 @@ extern "C" {
 #define CRASH_FALL_STATE            11
 
 extern int SpinsLeft(uint32_t frames_elapsed, uint32_t spin_stamp);
+extern uint32_t SpinFullChargeStamp(uint32_t frames_elapsed);
 extern int SpinRefillFrames(uint32_t frames_elapsed, uint32_t spin_stamp);
 extern int SpinFramesAsTenths(int frames);
 
