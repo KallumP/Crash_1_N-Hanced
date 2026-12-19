@@ -1545,7 +1545,7 @@ void GoolObjectTransform(gool_object *obj) {
     FirstPersonGameDrawSnout(obj, context.ot);
     return;
   }
-  if (FirstPersonGameIsInTheWay(obj)) { return; }
+  if (FirstPersonGameLeavesOut(obj)) { return; }
   status_b = obj->status_b;
   anim = obj->anim_seq;
   frame_idx = obj->anim_frame >> 8;
