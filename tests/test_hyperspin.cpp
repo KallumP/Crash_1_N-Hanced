@@ -568,3 +568,17 @@ UTEST(hyperspin, moving_less_far_over_a_shorter_frame_keeps_his_boost) {
   HyperSpinSeeMove(&hyper, RUNNING / 2 - 1, 0, A_FRAME / 2);
   ASSERT_EQ(HYPER_SPIN_EXTRA_SPEED_MAX, hyper.extra_speed);
 }
+
+UTEST(hyperspin, a_move_over_no_ticks_is_measured_as_a_whole_frames) {
+  hyper_spin hyper = AtTopSpeed();
+  HyperSpinSeeMove(&hyper, RUNNING, 0, A_FRAME);
+  HyperSpinSeeMove(&hyper, RUNNING / 2 - 1, 0, 0);
+  ASSERT_EQ(0, hyper.extra_speed);
+}
+
+UTEST(hyperspin, the_biggest_move_over_the_shortest_frame_keeps_his_boost) {
+  hyper_spin hyper = AtTopSpeed();
+  HyperSpinSeeMove(&hyper, INT32_MIN, INT32_MIN, 1);
+  HyperSpinSeeMove(&hyper, INT32_MIN, INT32_MIN, 1);
+  ASSERT_EQ(HYPER_SPIN_EXTRA_SPEED_MAX, hyper.extra_speed);
+}
