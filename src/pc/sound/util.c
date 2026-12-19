@@ -245,9 +245,9 @@ int16_t VabVolumeToAttenuation(uint8_t tone_vol, uint8_t prog_vol) {
 #define SPU_MAX_LEVEL      0x7FFF
 #define SPU_SAMPLE_RATE    44100
 #define SPU_MAX_RATE       31
-#define SF2_MIN_TIMECENTS  -12000
+#define SF2_MIN_RELEASE    -12000
 #define SF2_MAX_RELEASE    8000
-#define HEARD_DB           60.0 /* a note has rung out once it's 60 dB down */
+#define RUNG_OUT_DB        60.0 /* a note has rung out once it's 60 dB down */
 #define FLUIDSYNTH_SILENT_DB 96.0 /* fluidsynth's release falls this far, evenly in dB */
 
 /*
@@ -281,8 +281,8 @@ int16_t VabReleaseToTimecents(uint8_t rate, int exponential) {
 
   if (rate > SPU_MAX_RATE) { rate = SPU_MAX_RATE; }
   seconds = (double)SpuReleaseSamples(rate, exponential) / SPU_SAMPLE_RATE;
-  timecents = 1200 * log2(seconds * FLUIDSYNTH_SILENT_DB / HEARD_DB);
-  if (timecents < SF2_MIN_TIMECENTS) { return SF2_MIN_TIMECENTS; }
+  timecents = 1200 * log2(seconds * FLUIDSYNTH_SILENT_DB / RUNG_OUT_DB);
+  if (timecents < SF2_MIN_RELEASE) { return SF2_MIN_RELEASE; }
   if (timecents > SF2_MAX_RELEASE) { return SF2_MAX_RELEASE; }
   return (int16_t)lround(timecents);
 }
