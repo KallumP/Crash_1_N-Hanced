@@ -1,8 +1,24 @@
 #include "hyperspin.h"
 
+static void CountFrame(hyper_spin *hyper) {
+  if (hyper->frames_since_tap <= HYPER_SPIN_TAP_GAP)
+    hyper->frames_since_tap++;
+  if (hyper->frames_since_tap > HYPER_SPIN_TAP_GAP)
+    hyper->taps = 0;
+}
+
+static void CountTap(hyper_spin *hyper) {
+  if (hyper->taps < HYPER_SPIN_TAPS)
+    hyper->taps++;
+  hyper->frames_since_tap = 0;
+}
+
 void HyperSpinUpdate(hyper_spin *hyper, int spin_tapped) {
+  CountFrame(hyper);
+  if (spin_tapped)
+    CountTap(hyper);
 }
 
 int HyperSpinIsOn(const hyper_spin *hyper) {
-  return 0;
+  return hyper->taps >= HYPER_SPIN_TAPS;
 }
