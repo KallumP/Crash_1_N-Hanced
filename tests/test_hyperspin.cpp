@@ -70,6 +70,20 @@ UTEST(hyperspin, a_tap_after_it_switches_off_does_not_switch_it_on) {
   ASSERT_FALSE(HyperSpinIsOn(&hyper));
 }
 
+UTEST(hyperspin, a_frame_count_at_the_biggest_number_switches_it_off) {
+  hyper_spin hyper = TappedEvery(2, HYPER_SPIN_TAPS);
+  hyper.frames_since_tap = 0x7FFFFFFF;
+  HyperSpinUpdate(&hyper, 0);
+  ASSERT_FALSE(HyperSpinIsOn(&hyper));
+}
+
+UTEST(hyperspin, a_tap_on_a_tap_count_at_the_biggest_number_keeps_it_on) {
+  hyper_spin hyper = TappedEvery(2, HYPER_SPIN_TAPS);
+  hyper.taps = 0x7FFFFFFF;
+  HyperSpinUpdate(&hyper, 1);
+  ASSERT_TRUE(HyperSpinIsOn(&hyper));
+}
+
 /* keeps tapping every other frame for frames frames */
 static void KeepTapping(hyper_spin *hyper, int frames) {
   int i;
