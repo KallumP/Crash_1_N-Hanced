@@ -1570,6 +1570,7 @@ void GoolObjectTransform(gool_object *obj) {
         ShadowOutlineDraw(svtx, frame_idx, ot, obj);
       }
       HyperSpinAfterDraw(obj);
+      HyperSpinDrawHalo(obj, ot);
     }
     else {
       cvtx = NSLookup(&anim->v.eid);
