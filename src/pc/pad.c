@@ -35,8 +35,10 @@ uint32_t PadKeysHeld(int player_idx) {
   return held;
 }
 
+/* the mouse is player one's: a left click spins */
 uint32_t PadMouseHeld(int player_idx, int left_held) {
-  return left_held ? PAD_SQUARE : 0;
+  if (player_idx != PAD_PLAYER_ONE || !left_held) { return 0; }
+  return PAD_SQUARE;
 }
 
 /* the buttons held on pad 1 (idx 0, in the upper 16 bits, as on the psx) or pad 2 (idx 1, the lower) */
