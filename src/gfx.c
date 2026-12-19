@@ -385,6 +385,14 @@ static int32_t GfxNearestObjectDepth() {
   return screen_proj;
 }
 
+/* whether obj, z deep in front of the camera, is drawn there: as GfxCalcObjectMatrices decides */
+int GfxDrawsObjectAtDepth(gool_object *obj, int32_t z) {
+  if (cur_display_flags & 0x10000) { return 1; }
+  if (ReachHidesObject(ns.ldat->lid, terrain_reach, z)) { return 0; }
+  if (obj->process.status_b & GOOL_FLAG_DRAWN_HOWEVER_NEAR) { return 1; }
+  return GfxNearestObjectDepth() < z;
+}
+
 //----- (800180CC) --------------------------------------------------------
 int GfxCalcObjectMatrices(svtx_frame *frame, tgeo_header *t_header,
   gool_object *obj, int flag, int32_t *zdist) {

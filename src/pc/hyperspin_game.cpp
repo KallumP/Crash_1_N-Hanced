@@ -6,17 +6,11 @@
 #include "settings.h"
 #include "coop.h"
 #include "globals.h"
-#include "gfx.h"
 #include "standin.h"
-#include "gfx/soft.h"
-#include "gfx/gl.h"
 
 extern uint32_t frames_elapsed;
 extern int paused;
 extern ns_struct ns;
-extern sw_transform_struct params;
-extern uint32_t screen_proj;
-extern mat16 ms_rot;
 
 typedef struct {
   gool_object *player;
@@ -130,7 +124,6 @@ void HyperSpinAfterDraw(gool_object *obj) {
 }
 
 #define HALO_RADIUS (STANDIN_CRASH_HEIGHT_Y >> 8) /* his height, in the halo's units: it spans twice that */
-#define HALO_DEPTH  0x3C00
 
 /* his position with no turn, so the halo faces the camera, raised to the middle of his body */
 static gool_vectors HaloPlace(gool_object *obj) {
@@ -151,7 +144,5 @@ void HyperSpinDrawHalo(gool_object *obj, void *ot) {
   color = HyperSpinHaloColor(HyperSpinGlow(&hypers[idx], speeds[idx]));
   if (color.r + color.g + color.b == 0) { return; }
   place = HaloPlace(obj);
-  if (!SwCalcSpriteRotMatrix(&place, reinterpret_cast<gool_vectors*>(&cam_trans_prev), 0, 0, &ms_rot,
-    screen_proj, HALO_DEPTH, &params)) { return; }
-  SwTransformHalo(ot, HALO_RADIUS, color, GoolSpriteFar(obj), GLGetPrimsTail(), &params);
+  GoolDrawHaloAt(obj, &place, HALO_RADIUS, color, ot);
 }
