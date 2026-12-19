@@ -246,6 +246,7 @@ int16_t VabVolumeToAttenuation(uint8_t tone_vol, uint8_t prog_vol) {
 #define SPU_MAX_LEVEL      0x7FFF
 #define SPU_SAMPLE_RATE    44100
 #define SPU_MAX_RATE       31
+#define SPU_PIVOT_RATE     11 /* below it the step grows, above it the wait between steps */
 #define SF2_MIN_RELEASE    -12000
 #define SF2_MAX_RELEASE    8000
 #define RUNG_OUT_DB        60.0 /* a note has rung out once it's 60 dB down */
@@ -253,7 +254,7 @@ int16_t VabVolumeToAttenuation(uint8_t tone_vol, uint8_t prog_vol) {
 
 /*
  * the samples the spu's release takes to fall RUNG_OUT_DB from full, as psx-spx
- * gives its envelope: a step of -8 shifted by the rate, every 2^(rate-11)
+ * gives its envelope: a step of 8 down, shifted by the rate, every 2^(rate-11)
  * samples, scaled by the level when exponential (rounding down, so it keeps
  * falling at the bottom)
  */
@@ -266,11 +267,11 @@ static int64_t SpuReleaseSamples(int rate, int exponential) {
   level = SPU_MAX_LEVEL;
   samples = 0;
   while (level > rung_out_level) {
-    step = -8 << (rate < 11 ? 11 - rate : 0);
+    step = -(8 << (rate < SPU_PIVOT_RATE ? SPU_PIVOT_RATE - rate : 0));
     if (exponential)
       step = (step * level) >> 15;
     level += step;
-    samples += (int64_t)1 << (rate > 11 ? rate - 11 : 0);
+    samples += (int64_t)1 << (rate > SPU_PIVOT_RATE ? rate - SPU_PIVOT_RATE : 0);
   }
   return samples;
 }
