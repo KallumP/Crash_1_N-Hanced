@@ -1562,12 +1562,14 @@ void GoolObjectTransform(gool_object *obj) {
       if (en->type != 20) { RideDrawMountAlone(en, frame_idx, ot, obj); }
     }
     else if (en->type != 20) {
+      HyperSpinBeforeDraw(obj);
       svtx = NSLookup(&anim->v.eid);
       if (!RideDraw(svtx, frame_idx, ot, obj) && !StandInDraw(svtx, frame_idx, ot, obj)) {
         GfxTransformSvtx(reinterpret_cast<svtx_frame*>(svtx->items[frame_idx]), ot, obj);
         FirstPersonGameDrawBackOf(reinterpret_cast<svtx_frame*>(svtx->items[frame_idx]), ot, obj);
         ShadowOutlineDraw(svtx, frame_idx, ot, obj);
       }
+      HyperSpinAfterDraw(obj);
     }
     else {
       cvtx = NSLookup(&anim->v.eid);

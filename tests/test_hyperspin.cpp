@@ -25,6 +25,9 @@ static hyper_spin SwitchedOn(void) {
   return TappedEvery(2, HYPER_SPIN_TAPS);
 }
 
+/* the tap that switches it on also builds one frame of speed */
+#define FRAMES_OF_SPEED_FROM_SWITCHING_ON 1
+
 UTEST(hyperspin, starts_off) {
   hyper_spin hyper = {};
   ASSERT_FALSE(HyperSpinIsOn(&hyper));
@@ -173,6 +176,23 @@ UTEST(hyperspin, the_biggest_speed_at_top_speed_stays_the_biggest) {
   ASSERT_EQ(0x7FFFFFFF, HyperSpinScaleSpeed(&hyper, 0x7FFFFFFF));
 }
 
+UTEST(hyperspin, he_does_not_tilt_at_normal_speed) {
+  hyper_spin hyper = {};
+  ASSERT_EQ(0, HyperSpinTilt(&hyper));
+}
+
+UTEST(hyperspin, he_tilts_all_the_way_at_top_speed) {
+  hyper_spin hyper = SwitchedOn();
+  KeepTapping(&hyper, FRAMES_TO_TOP_SPEED);
+  ASSERT_EQ(HYPER_SPIN_TILT_MAX, HyperSpinTilt(&hyper));
+}
+
+UTEST(hyperspin, he_tilts_half_way_at_half_the_extra_speed) {
+  hyper_spin hyper = SwitchedOn();
+  KeepTapping(&hyper, FRAMES_TO_TOP_SPEED / 2 - FRAMES_OF_SPEED_FROM_SWITCHING_ON);
+  ASSERT_EQ(HYPER_SPIN_TILT_MAX / 2, HyperSpinTilt(&hyper));
+}
+
 /* hyper spin on, with crash last seen in state */
 static hyper_spin OnWithCrashIn(uint32_t state) {
   hyper_spin hyper = SwitchedOn();
@@ -222,4 +242,24 @@ UTEST(hyperspin, a_spin_running_into_its_end_the_frame_it_switches_off_has_not_e
   hyper_spin hyper = OnWithCrashIn(CRASH_GROUND_SPIN_STATE);
   Wait(&hyper, HYPER_SPIN_TAP_GAP + 1);
   ASSERT_EQ(0, HyperSpinSpinEnded(&hyper, CRASH_GROUND_SPIN_END_STATE));
+}
+
+UTEST(hyperspin, his_wobble_starts_straight) {
+  ASSERT_EQ(0, HyperSpinWobble(0));
+}
+
+UTEST(hyperspin, his_wobble_swings_all_the_way_one_side_a_quarter_way_through) {
+  ASSERT_EQ(HYPER_SPIN_WOBBLE_MAX, HyperSpinWobble(HYPER_SPIN_WOBBLE_FRAMES / 4));
+}
+
+UTEST(hyperspin, his_wobble_swings_all_the_way_the_other_side_three_quarters_way_through) {
+  ASSERT_EQ(-HYPER_SPIN_WOBBLE_MAX, HyperSpinWobble(HYPER_SPIN_WOBBLE_FRAMES * 3 / 4));
+}
+
+UTEST(hyperspin, his_wobble_is_straight_again_after_a_whole_swing) {
+  ASSERT_EQ(0, HyperSpinWobble(HYPER_SPIN_WOBBLE_FRAMES));
+}
+
+UTEST(hyperspin, his_wobble_keeps_swinging_at_the_biggest_frame_count) {
+  ASSERT_EQ(HYPER_SPIN_WOBBLE_MAX, HyperSpinWobble(0xFFFFFFF0u + HYPER_SPIN_WOBBLE_FRAMES / 4));
 }

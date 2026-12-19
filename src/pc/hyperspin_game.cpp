@@ -74,3 +74,39 @@ int32_t HyperSpinPlayerSpeed(gool_object *obj, int32_t speed) {
   if (!CoopIsPlayer(obj)) { return speed; }
   return HyperSpinScaleSpeed(&hypers[CoopPlayerIndex(obj)], speed);
 }
+
+typedef struct {
+  ang rot;
+} look_before_draw;
+
+static look_before_draw looks_before_draw[GOOL_PLAYER_COUNT];
+
+/*
+ * a model is turned by rot.x less rot.z, pitched by rot.y, then turned by rot.z: with rot.z at the way he
+ * travels (target_rot.x), the pitch leans him that way while his spin turns him. raising rot.y leans forward,
+ * and swinging rot.z either side of the way he travels wobbles him left and right
+ */
+static void LeanForward(gool_object *obj, int32_t tilt) {
+  if (tilt == 0) { return; }
+  obj->rot.z = obj->target_rot.x + HyperSpinWobble(frames_elapsed);
+  obj->rot.y += tilt;
+}
+
+void HyperSpinBeforeDraw(gool_object *obj) {
+  hyper_spin *hyper;
+  int idx;
+
+  if (!CoopIsPlayer(obj)) { return; }
+  idx = CoopPlayerIndex(obj);
+  hyper = &hypers[idx];
+  looks_before_draw[idx].rot = obj->rot;
+  LeanForward(obj, HyperSpinTilt(hyper));
+}
+
+void HyperSpinAfterDraw(gool_object *obj) {
+  int idx;
+
+  if (!CoopIsPlayer(obj)) { return; }
+  idx = CoopPlayerIndex(obj);
+  obj->rot = looks_before_draw[idx].rot;
+}

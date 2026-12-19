@@ -1,4 +1,5 @@
 #include "hyperspin.h"
+#include "math.h"
 
 /* stops one past the gap, which is all it needs to tell */
 static void CountFrameSinceTap(hyper_spin *hyper) {
@@ -47,6 +48,21 @@ int32_t HyperSpinScaleSpeed(const hyper_spin *hyper, int32_t speed) {
   if (scaled > INT32_MAX) { return INT32_MAX; }
   if (scaled < INT32_MIN) { return INT32_MIN; }
   return (int32_t)scaled;
+}
+
+static int32_t ByExtraSpeed(const hyper_spin *hyper, int32_t most) {
+  return (hyper->extra_speed * most) / (HYPER_SPIN_SPEED_MAX - HYPER_SPIN_SPEED_NORMAL);
+}
+
+int32_t HyperSpinTilt(const hyper_spin *hyper) {
+  return ByExtraSpeed(hyper, HYPER_SPIN_TILT_MAX);
+}
+
+int32_t HyperSpinWobble(uint32_t frame) {
+  uint32_t turn;
+
+  turn = (frame % HYPER_SPIN_WOBBLE_FRAMES) * 0x1000 / HYPER_SPIN_WOBBLE_FRAMES;
+  return (HYPER_SPIN_WOBBLE_MAX * msin(turn)) / 0x1000;
 }
 
 static int EndOfSpin(uint32_t last_state, uint32_t state) {
