@@ -35,7 +35,10 @@ uint32_t PadKeysHeld(int player_idx) {
   return held;
 }
 
+static int mouse_left_held = 0;
+
 void PadSetMouseLeft(int held) {
+  mouse_left_held = held;
 }
 
 /* the mouse is player one's: a left click spins */
@@ -51,7 +54,8 @@ uint32_t SwPadRead(int idx) {
   if (ReplayHeld(idx, &held)) { return held; } /* recorded as returned below, pad 1's already shifted */
   if (idx == PAD_PLAYER_TWO)
     return PadKeysHeld(PAD_PLAYER_TWO) | PadGamepadHeld(PAD_PLAYER_TWO);
-  held = PadKeysHeld(PAD_PLAYER_ONE) | PadGamepadHeld(PAD_PLAYER_ONE);
+  held = PadKeysHeld(PAD_PLAYER_ONE) | PadGamepadHeld(PAD_PLAYER_ONE)
+    | PadMouseHeld(PAD_PLAYER_ONE, mouse_left_held);
   return (held << 16);
 }
 
