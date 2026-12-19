@@ -34,6 +34,7 @@ typedef struct {
   int skip_splash_screens;        /* boot straight to the main menu */
   int fix_model_draw_order;       /* depth test 3d models against each other */
   int spin_ledge_jump;            /* crash can jump just after a spin carries him off a ledge */
+  int double_jump;                /* crash can jump once more in the air */
   int shadow_outline;             /* a player's shadow outlined in yellow while he's in the air */
   int first_person;               /* the level is seen from player one's eyes */
   int show_snout;                 /* crash's nose tip is in the first person view */

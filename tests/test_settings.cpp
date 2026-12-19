@@ -200,6 +200,13 @@ UTEST(settings, spin_ledge_jump_is_on_by_default) {
   ASSERT_EQ(1, s.spin_ledge_jump);
 }
 
+UTEST(settings, double_jump_is_on_by_default) {
+  pc_settings s;
+
+  SettingsReset(&s);
+  ASSERT_EQ(1, s.double_jump);
+}
+
 UTEST(settings, shadow_outline_is_on_by_default) {
   pc_settings s;
 
