@@ -84,7 +84,7 @@ The tests in `tests/` move the same way. A test file has to be C++ before the `e
 
 | Files | C++ | Still C | Done | As is | Small fixes | Blocked |
 |---|---|---|---|---|---|---|
-| 118 | 26 | 92 | 22% | 84 | 5 | 3 |
+| 119 | 27 | 92 | 23% | 84 | 5 | 3 |
 
 ## Formatting
 - 2 space tab size
