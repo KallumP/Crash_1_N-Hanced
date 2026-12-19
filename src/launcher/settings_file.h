@@ -17,6 +17,7 @@ extern int SettingsNeedSaving(const pc_settings *now, const pc_settings *saved,
 extern void ToggleFirstPerson(pc_settings *s);
 extern void ToggleThirdPerson(pc_settings *s);
 extern void ToggleCouchCoop(pc_settings *s);
+extern uint32_t StepSetting(uint32_t value, int step, uint32_t min, uint32_t max);
 
 #ifdef __cplusplus
 }

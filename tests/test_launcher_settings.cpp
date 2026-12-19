@@ -458,3 +458,35 @@ UTEST(launcher_settings, turning_couch_coop_off_leaves_first_person_on) {
   ASSERT_EQ(0, s.two_players);
   ASSERT_EQ(1, s.first_person);
 }
+
+UTEST(launcher_settings, stepping_up_adds_one) {
+  ASSERT_EQ(61u, StepSetting(60, 1, 30, 240));
+}
+
+UTEST(launcher_settings, stepping_down_takes_one) {
+  ASSERT_EQ(59u, StepSetting(60, -1, 30, 240));
+}
+
+UTEST(launcher_settings, stepping_up_at_the_max_stays_at_the_max) {
+  ASSERT_EQ(240u, StepSetting(240, 1, 30, 240));
+}
+
+UTEST(launcher_settings, stepping_down_at_the_min_stays_at_the_min) {
+  ASSERT_EQ(30u, StepSetting(30, -1, 30, 240));
+}
+
+UTEST(launcher_settings, stepping_down_at_zero_stays_at_zero) {
+  ASSERT_EQ(0u, StepSetting(0, -1, 0, 10));
+}
+
+UTEST(launcher_settings, stepping_from_above_the_max_gives_the_max) {
+  ASSERT_EQ(240u, StepSetting(1000, 1, 30, 240));
+}
+
+UTEST(launcher_settings, stepping_from_below_the_min_gives_the_min) {
+  ASSERT_EQ(30u, StepSetting(5, -1, 30, 240));
+}
+
+UTEST(launcher_settings, stepping_up_from_the_largest_number_gives_the_max) {
+  ASSERT_EQ(240u, StepSetting(UINT32_MAX, 1, 30, 240));
+}
