@@ -644,9 +644,9 @@ static void DrawFields(const char *repo) {
   DrawBootLevel(repo);
   DrawDisplayAndSoundFields();
   DrawCameraFields();
+  DrawPowersFields();
   DrawQualityOfLifeFields();
   DrawFixesFields();
-  DrawPowersFields();
   DrawCoopFields(repo);
   DrawDebugInfoFields();
   DrawReplayFields();

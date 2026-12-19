@@ -24,6 +24,12 @@ The custom level that **CUSTOM LEVEL** on the title screen starts (under **LOAD 
 | **Third person** | off | See levels from just behind Crash. The mouse or right stick swings the view round him, and Crash moves the way you're looking. The view comes in closer rather than going into a wall or low ceiling, and crates and other objects between the camera and Crash aren't drawn, though enemies always are. As in first person, parts of the level can be missing when you look away from the way the level goes, and the title screen, map and cutscenes keep the game's own camera. Turning it on turns **First person** off, and turning **First person** on turns it off. Only works while **Couch co-op** is off. |
 | **Look sensitivity** | 5 | How fast the mouse or right stick turns the first or third person view, from 1 to 10. |
 
+### Powers
+
+| Setting | Starts | What it does |
+|---|---|---|
+| **Double jump** | on | Press jump again in the air to jump once more. Crash gets the jump back when he lands. |
+
 ### Quality of life
 
 | Setting | Starts | What it does |
@@ -43,12 +49,6 @@ The custom level that **CUSTOM LEVEL** on the title screen starts (under **LOAD 
 |---|---|---|
 | **Fix model draw order** | on | Draw 3D models in front of or behind each other by how far away they are, so a crate can't be drawn over Crash in front of it. Off keeps the original game's order. |
 | **Fix spinning + jumping off a ledge** | on | Let Crash jump for a moment after a spin carries him off a ledge (such as one he landed on mid-spin), as he can after walking off one. Off keeps the original game, where he can't jump until the spin ends. |
-
-### Powers
-
-| Setting | Starts | What it does |
-|---|---|---|
-| **Double jump** | on | Press jump again in the air to jump once more. Crash gets the jump back when he lands. |
 
 ### Co-op
 
