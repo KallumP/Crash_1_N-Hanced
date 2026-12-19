@@ -135,8 +135,30 @@ int32_t HyperSpinShakeScreen(int32_t shake, const hyper_spin *hyper, uint32_t fr
   return ours;
 }
 
+/* far enough past any real move in a frame, and small enough that its square, twice over, fits */
+#define MOVE_CAP (1 << 24)
+
+static int64_t Capped(int32_t moved) {
+  if (moved > MOVE_CAP) { return MOVE_CAP; }
+  if (moved < -MOVE_CAP) { return -MOVE_CAP; }
+  return moved;
+}
+
+/* squared, so it needs no square root: a move under half as far has under a quarter of the square */
+static int64_t MoveSquared(int32_t moved_x, int32_t moved_z) {
+  return Capped(moved_x) * Capped(moved_x) + Capped(moved_z) * Capped(moved_z);
+}
+
+static int LostMomentum(int64_t last_squared, int64_t now_squared) {
+  int64_t least = HYPER_SPIN_MOMENTUM_MIN;
+
+  return last_squared >= least * least && now_squared * 4 < last_squared;
+}
+
 void HyperSpinSeeMove(hyper_spin *hyper, int32_t moved_x, int32_t moved_z) {
-  hyper->taps_in_a_row = HYPER_SPIN_TAPS;
-  hyper->frames_since_tap = 0;
-  hyper->extra_speed = -1;
+  int64_t now_squared = MoveSquared(moved_x, moved_z);
+
+  if (LostMomentum(hyper->last_move_squared, now_squared))
+    *hyper = {};
+  hyper->last_move_squared = now_squared;
 }
