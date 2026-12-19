@@ -234,6 +234,10 @@ int16_t VabVolumeToAttenuation(uint8_t tone_vol, uint8_t prog_vol) {
   return (int16_t)lround(centibels);
 }
 
+int16_t VabReleaseToTimecents(uint8_t rate, int exponential) {
+  return 0;
+}
+
 #define FLUIDSYNTH_ATTENUATION_SCALE 0.4 /* as the emu8000 applied it */
 
 /*
