@@ -124,6 +124,30 @@ int ThirdPersonNodeIsSolid(uint16_t node) {
   return subtype == 0 || subtype > 38;
 }
 
+/* the part of the line, from 0 at its start to 1 at its end, between one axis's two sides of a bound */
+typedef struct {
+  double enter;
+  double leave;
+} line_part;
+
+static int NarrowToSides(line_part *part, int32_t low, int32_t high, int32_t from, int32_t to) {
+  double along, at_low, at_high;
+
+  along = (double)to - from;
+  if (along == 0) { return low <= from && from <= high; }
+  at_low = (low - (double)from) / along;
+  at_high = (high - (double)from) / along;
+  part->enter = max(part->enter, min(at_low, at_high));
+  part->leave = min(part->leave, max(at_low, at_high));
+  return part->enter <= part->leave;
+}
+
 int ThirdPersonBoundCrossesLine(const bound *b, const vec *from, const vec *to) {
-  return 0;
+  line_part part;
+
+  part.enter = 0;
+  part.leave = 1;
+  return NarrowToSides(&part, b->p1.x, b->p2.x, from->x, to->x)
+    && NarrowToSides(&part, b->p1.y, b->p2.y, from->y, to->y)
+    && NarrowToSides(&part, b->p1.z, b->p2.z, from->z, to->z);
 }
