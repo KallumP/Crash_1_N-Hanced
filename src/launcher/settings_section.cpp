@@ -312,9 +312,9 @@ static void DrawDisplayAndSoundFields(void) {
   DrawOnOff("Widescreen", &settings.widescreen,
     "Levels fill the window's whole width instead of a 4:3 picture.");
   DrawOnOff("Mute", &settings.mute, "Start the game with no sound.");
-  DrawSliderRow("Frame rate", &settings.frame_rate, SETTINGS_FRAME_RATE_MIN,
+  DrawSliderRow("Target frame rate", &settings.frame_rate, SETTINGS_FRAME_RATE_MIN,
     SETTINGS_FRAME_RATE_MAX,
-    "Target frame rate: frames drawn a second. The game logic still runs at the PS1's speed, so it plays the same.");
+    "Frames drawn a second. The game logic still runs at the PS1's speed, so it plays the same.");
 }
 
 static void DrawCameraFields(void) {
