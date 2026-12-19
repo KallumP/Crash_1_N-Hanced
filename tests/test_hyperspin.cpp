@@ -164,3 +164,21 @@ UTEST(hyperspin, a_spin_running_into_its_end_while_it_is_off_has_not_ended) {
   HyperSpinSeeState(&hyper, CRASH_GROUND_SPIN_STATE);
   ASSERT_EQ(0, HyperSpinSpinEnded(&hyper, CRASH_GROUND_SPIN_END_STATE));
 }
+
+UTEST(hyperspin, an_air_spin_running_into_the_ground_spins_end_has_not_ended) {
+  hyper_spin hyper = OnWithCrashIn(CRASH_AIR_SPIN_STATE);
+  ASSERT_EQ(0, HyperSpinSpinEnded(&hyper, CRASH_GROUND_SPIN_END_STATE));
+}
+
+UTEST(hyperspin, a_spin_running_into_its_end_the_frame_it_switches_on_has_ended) {
+  hyper_spin hyper = TappedEvery(2, HYPER_SPIN_TAPS - 1);
+  HyperSpinSeeState(&hyper, CRASH_GROUND_SPIN_STATE);
+  HyperSpinUpdate(&hyper, 1);
+  ASSERT_EQ(1, HyperSpinSpinEnded(&hyper, CRASH_GROUND_SPIN_END_STATE));
+}
+
+UTEST(hyperspin, a_spin_running_into_its_end_the_frame_it_switches_off_has_not_ended) {
+  hyper_spin hyper = OnWithCrashIn(CRASH_GROUND_SPIN_STATE);
+  Wait(&hyper, HYPER_SPIN_TAP_GAP + 1);
+  ASSERT_EQ(0, HyperSpinSpinEnded(&hyper, CRASH_GROUND_SPIN_END_STATE));
+}
