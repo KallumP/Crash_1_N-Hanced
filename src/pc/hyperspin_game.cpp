@@ -21,6 +21,12 @@ typedef struct {
 static hyper_spin hypers[GOOL_PLAYER_COUNT];
 static hyper_spin_owner owners[GOOL_PLAYER_COUNT];
 static int32_t speeds_this_frame[GOOL_PLAYER_COUNT];
+static vec trans_last_frame[GOOL_PLAYER_COUNT];
+static int32_t ticks_last_frame[GOOL_PLAYER_COUNT]; /* the ticks his move from trans_last_frame is made over */
+
+typedef struct {
+  int32_t x, z, ticks;
+} ground_move;
 
 static hyper_spin_owner OwnerNow(gool_object *player) {
   hyper_spin_owner owner = {};
@@ -42,8 +48,23 @@ static hyper_spin *HyperSpinFor(gool_object *player) {
   if (!SameOwner(owners[idx], now)) {
     hypers[idx] = {};
     owners[idx] = now;
+    trans_last_frame[idx] = player->trans;
+    ticks_last_frame[idx] = GoolFrameTicks();
   }
   return &hypers[idx];
+}
+
+/* across the ground: how far he rose or fell doesn't count */
+static ground_move MovedSinceLastFrame(gool_object *player) {
+  int idx = CoopPlayerIndex(player);
+  ground_move moved;
+
+  moved.x = player->trans.x - trans_last_frame[idx].x;
+  moved.z = player->trans.z - trans_last_frame[idx].z;
+  moved.ticks = ticks_last_frame[idx];
+  trans_last_frame[idx] = player->trans;
+  ticks_last_frame[idx] = GoolFrameTicks();
+  return moved;
 }
 
 static void FillSpinCharge(gool_object *player) {
@@ -67,15 +88,18 @@ static void NoteSpeed(int idx, int32_t speed) {
 
 void HyperSpinPlayerUpdate(gool_object *player) {
   hyper_spin *hyper;
+  ground_move moved;
 
   if (paused) { return; }
   hyper = HyperSpinFor(player);
   ForgetSpeed(CoopPlayerIndex(player));
+  moved = MovedSinceLastFrame(player);
   if (!game_settings.hyper_spin || pbak_state || !GoolRunsCrashCode(player)) {
     *hyper = {};
     return;
   }
-  HyperSpinUpdate(hyper, (CoopPlayerPad(player).tapped & PAD_SQUARE) != 0);
+  HyperSpinSeeMove(hyper, moved.x, moved.z, moved.ticks);
+  HyperSpinUpdate(hyper, (CoopPlayerPad(player).tapped & PAD_SQUARE) && HyperSpinIsMoving(hyper));
   screen_shake = HyperSpinShakeScreen(screen_shake, hyper, frames_elapsed);
   if (HyperSpinIsOn(hyper))
     FillSpinCharge(player);

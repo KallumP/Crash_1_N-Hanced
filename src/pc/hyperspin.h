@@ -6,8 +6,8 @@
 #include "spin.h"
 
 /*
- * hyper spin: tapping spin over and over keeps crash spinning non-stop, speeds him up, leans him forward,
- * turns him red and shakes the screen, until he stops tapping
+ * hyper spin: tapping spin over and over while running keeps crash spinning non-stop, speeds him up, leans him
+ * forward, turns him red and shakes the screen, until he stops tapping or runs into something
  */
 #define HYPER_SPIN_TAP_GAP 12 /* most frames between taps that keep it going */
 #define HYPER_SPIN_TAPS    3  /* taps in a row that switch it on */
@@ -32,6 +32,13 @@
 /* his ground spin at hyper spin's top speed, in his gool code's speed units: the speed of his fullest glow */
 #define HYPER_SPIN_FASTEST_SPIN (((int64_t)CRASH_SPIN_SPEED * HYPER_SPIN_SPEED_MAX) / HYPER_SPIN_SPEED_NORMAL)
 
+/* a whole frame, in the ticks the game moves him by: a move is measured as if made over this long */
+#define HYPER_SPIN_FRAME_TICKS 34
+/* losing momentum ends it: moving under half as far across the ground as last frame, from at least this far */
+#define HYPER_SPIN_MOMENTUM_MIN 16384
+/* and taps only count while he moves at least this far a frame: not pushed against a wall, or standing still */
+#define HYPER_SPIN_MOVING_MIN 4096
+
 /* how far the screen shakes up and down at top speed, in pixels */
 #define HYPER_SPIN_SHAKE_MAX 1
 
@@ -42,6 +49,7 @@ typedef struct {
   int taps_in_a_row; /* each within HYPER_SPIN_TAP_GAP of the last */
   int32_t extra_speed;
   uint32_t last_state;
+  int64_t last_move_squared; /* how far he moved across the ground last frame, squared */
 } hyper_spin;
 
 extern void HyperSpinUpdate(hyper_spin *hyper, int spin_tapped);
@@ -57,5 +65,7 @@ extern int32_t HyperSpinGlow(const hyper_spin *hyper, int32_t speed);
 extern void HyperSpinTurnRed(matn16 *color_mat, int32_t glow);
 extern rgb8 HyperSpinHaloColor(int32_t glow);
 extern int32_t HyperSpinShakeScreen(int32_t shake, const hyper_spin *hyper, uint32_t frame);
+extern void HyperSpinSeeMove(hyper_spin *hyper, int32_t moved_x, int32_t moved_z, int32_t ticks);
+extern int HyperSpinIsMoving(const hyper_spin *hyper);
 
 #endif /* _PC_HYPERSPIN_H_ */

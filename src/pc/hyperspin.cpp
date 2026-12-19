@@ -134,3 +134,46 @@ int32_t HyperSpinShakeScreen(int32_t shake, const hyper_spin *hyper, uint32_t fr
   if (frame % 2) { return -ours; }
   return ours;
 }
+
+/* far enough past any real move in a frame, and small enough that its square, made per frame and twice over, fits */
+#define MOVE_CAP (1 << 24)
+
+static int64_t Capped(int32_t moved) {
+  if (moved > MOVE_CAP) { return MOVE_CAP; }
+  if (moved < -MOVE_CAP) { return -MOVE_CAP; }
+  return moved;
+}
+
+/* the game moves him by how long the frame took: a stutter's long frame moves him further */
+static int64_t PerFrame(int32_t moved, int32_t ticks) {
+  if (ticks <= 0) { ticks = HYPER_SPIN_FRAME_TICKS; }
+  return Capped(moved) * HYPER_SPIN_FRAME_TICKS / ticks;
+}
+
+/* squared, so it needs no square root: a move under half as far has under a quarter of the square */
+static int64_t MoveSquared(int32_t moved_x, int32_t moved_z, int32_t ticks) {
+  int64_t x = PerFrame(moved_x, ticks);
+  int64_t z = PerFrame(moved_z, ticks);
+
+  return x * x + z * z;
+}
+
+static int LostMomentum(int64_t last_squared, int64_t now_squared) {
+  int64_t least = HYPER_SPIN_MOMENTUM_MIN;
+
+  return last_squared >= least * least && now_squared * 4 < last_squared;
+}
+
+void HyperSpinSeeMove(hyper_spin *hyper, int32_t moved_x, int32_t moved_z, int32_t ticks) {
+  int64_t now_squared = MoveSquared(moved_x, moved_z, ticks);
+
+  if (LostMomentum(hyper->last_move_squared, now_squared))
+    *hyper = {};
+  hyper->last_move_squared = now_squared;
+}
+
+int HyperSpinIsMoving(const hyper_spin *hyper) {
+  int64_t least = HYPER_SPIN_MOVING_MIN;
+
+  return hyper->last_move_squared >= least * least;
+}
