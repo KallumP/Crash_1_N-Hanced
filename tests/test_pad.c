@@ -112,3 +112,11 @@ UTEST(pad, the_left_mouse_button_let_go_presses_nothing) {
 UTEST(pad, the_left_mouse_button_presses_nothing_for_player_two) {
   ASSERT_EQ(0u, PadMouseHeld(PAD_PLAYER_TWO, 1));
 }
+
+UTEST(pad, a_held_left_mouse_button_spins_on_player_ones_pad) {
+  memset(keys, 0, sizeof(keys));
+  GamepadReleaseAll();
+  PadSetMouseLeft(1);
+  ASSERT_EQ(HELD(PAD_SQUARE), SwPadRead(PAD_PLAYER_ONE));
+  PadSetMouseLeft(0);
+}

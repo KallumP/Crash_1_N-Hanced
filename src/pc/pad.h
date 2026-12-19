@@ -35,6 +35,7 @@ uint32_t SwPadRead(int idx);
 uint32_t PadKeysHeld(int player_idx);
 uint32_t PadGamepadHeld(int gamepad_idx);
 uint32_t PadMouseHeld(int player_idx, int left_held);
+void PadSetMouseLeft(int held);
 int PadLoadBindings(const char *path);
 void PadResetBindings();
 

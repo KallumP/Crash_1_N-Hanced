@@ -35,6 +35,9 @@ uint32_t PadKeysHeld(int player_idx) {
   return held;
 }
 
+void PadSetMouseLeft(int held) {
+}
+
 /* the mouse is player one's: a left click spins */
 uint32_t PadMouseHeld(int player_idx, int left_held) {
   if (player_idx != PAD_PLAYER_ONE || !left_held) { return 0; }
