@@ -94,6 +94,12 @@
 - the settings and running guides speak in the launcher's words, with the settings file's names at the end
 - the game, the launcher, the level editor and the guides say Crash 1 N-Hanced instead of c1x
 
+## 2026-12-11
+
+### Added
+
+- first person mode, with a Show snout switch to see Crash's snout
+
 ## 2026-12-10
 
 ### Changed
@@ -136,7 +142,6 @@
 ### Added
 
 - the launcher lets you sign in to download shared levels, when a download asks you to
-- first person mode, with a Show snout switch to see Crash's snout
 
 ### Fixed
 
