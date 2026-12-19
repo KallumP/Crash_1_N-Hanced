@@ -7,6 +7,7 @@
 #include "globals.h"
 
 extern uint32_t frames_elapsed;
+extern int paused;
 
 static hyper_spin hypers[GOOL_PLAYER_COUNT];
 
@@ -27,13 +28,13 @@ static void ResumeSpin(gool_object *player, uint32_t spin) {
 void HyperSpinPlayerUpdate(gool_object *player) {
   hyper_spin *hyper;
 
+  if (paused) { return; }
   hyper = &hypers[CoopPlayerIndex(player)];
-  if (!game_settings.hyper_spin || pbak_state) {
+  if (!game_settings.hyper_spin || pbak_state || !RunsCrashCode(player)) {
     *hyper = {};
     return;
   }
   HyperSpinUpdate(hyper, (CoopPlayerPad(player).tapped & PAD_SQUARE) != 0);
-  if (!RunsCrashCode(player)) { return; }
   if (HyperSpinIsOn(hyper))
     FillSpinCharge(player);
   if (HyperSpinSpinEnded(hyper, player->state))
