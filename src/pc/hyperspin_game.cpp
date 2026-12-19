@@ -123,14 +123,17 @@ void HyperSpinAfterDraw(gool_object *obj) {
   obj->colors = looks_before_draw[idx].colors;
 }
 
-#define HALO_RADIUS (STANDIN_CRASH_HEIGHT_Y >> 8) /* his height, in the halo's units: it spans twice that */
+/* the shown model's height in the halo's units, a 256th of world units (his scale comes on when drawn) */
+static int HaloRadius(gool_object *obj) {
+  return (2 * (StandInShownTopY(obj) - StandInShownMiddleY(obj))) >> 8;
+}
 
-/* his position with no turn, so the halo faces the camera, raised to the middle of his body */
+/* no turn: the sprite matrix then takes the camera's off it, leaving the halo facing the camera */
 static gool_vectors HaloPlace(gool_object *obj) {
   gool_vectors place = obj->vectors;
 
-  place.rot.x = place.rot.y = place.rot.z = 0;
-  place.trans.y += STANDIN_CRASH_HEIGHT_Y / 2;
+  place.rot = {};
+  place.trans.y += StandInAtScale(StandInShownMiddleY(obj), obj->scale.y);
   return place;
 }
 
@@ -144,5 +147,5 @@ void HyperSpinDrawHalo(gool_object *obj, void *ot) {
   color = HyperSpinHaloColor(HyperSpinGlow(&hypers[idx], speeds[idx]));
   if (color.r + color.g + color.b == 0) { return; }
   place = HaloPlace(obj);
-  GoolDrawHaloAt(obj, &place, HALO_RADIUS, color, ot);
+  GoolDrawHaloAt(obj, &place, HaloRadius(obj), color, ot);
 }

@@ -772,6 +772,35 @@ int32_t StandInLiftToHeadY(int player_idx) {
   return StandInHeadHeightLiftY(s->top);
 }
 
+/* the model obj is shown as, if it's drawn as one; 0 for crash, or a sprite */
+static stand_in *ShownModel(gool_object *obj) {
+  stand_in *s;
+  int player_idx;
+
+  player_idx = CoopShownPlayer(obj);
+  if (player_idx == COOP_NOT_A_PLAYER) { return 0; }
+  if (!StandInLevelShowsModels(ns.ldat->lid)) { return 0; }
+  s = Ready(player_idx);
+  if (!s || s->sprite) { return 0; }
+  return s;
+}
+
+/* the top of the model obj is shown as, above the floor in world units: crash's height, when he's crash */
+int32_t StandInShownTopY(gool_object *obj) {
+  stand_in *s = ShownModel(obj);
+
+  if (!s) { return STANDIN_CRASH_HEIGHT_Y; }
+  return s->top;
+}
+
+/* the middle of the model obj is shown as, above the floor in world units */
+int32_t StandInShownMiddleY(gool_object *obj) {
+  stand_in *s = ShownModel(obj);
+
+  if (!s) { return STANDIN_CRASH_HEIGHT_Y / 2; }
+  return StandInModelMiddleY(s->top, StandInFloatHeightY(NSEIDToString(s->model->eid)), s->lift);
+}
+
 /* the player drawn as his model, where crash would be, doing what crash is if it can; 0 if he's crash, or it can't
    be drawn here */
 int StandInDraw(entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
