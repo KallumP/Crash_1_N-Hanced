@@ -2,6 +2,7 @@
  * the third person view. see thirdperson.h
  */
 #include <cmath>
+#include <cstdlib>
 #include "thirdperson.h"
 
 int ThirdPersonIsOn(const pc_settings *settings) {
@@ -152,7 +153,14 @@ vec ThirdPersonTweenedCamera(
 }
 
 int ThirdPersonCameraHidesPlayer(const vec *camera, const vec *head) {
-  return 0;
+  int64_t near, x, y, z;
+
+  near = THIRD_PERSON_HIDES_PLAYER_WITHIN;
+  x = (int64_t)camera->x - head->x;
+  y = (int64_t)camera->y - head->y;
+  z = (int64_t)camera->z - head->z;
+  if (llabs(x) >= near || llabs(y) >= near || llabs(z) >= near) { return 0; }
+  return x*x + y*y + z*z < near*near;
 }
 
 int ThirdPersonLeafIsSolid(uint16_t leaf) {
