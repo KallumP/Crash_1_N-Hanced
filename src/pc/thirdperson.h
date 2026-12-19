@@ -52,8 +52,8 @@ extern vec ThirdPersonTweenedCamera(
 #define THIRD_PERSON_START_PITCH -0x100
 /* 67 degrees down: the camera is high over him, still behind him */
 #define THIRD_PERSON_PITCH_LOWEST  -0x300
-/* 17 degrees up, the camera is still a box above his feet */
-#define THIRD_PERSON_PITCH_HIGHEST 0xC0
+/* 60 degrees up: the camera's low behind him, stopped short of the floor */
+#define THIRD_PERSON_PITCH_HIGHEST 0x2AA
 extern void ThirdPersonLimitPitch(first_person_look *look);
 
 /* a leaf of a zone's octree, as Crash's walls take it (PlotQueryWalls in src/solid.c) */

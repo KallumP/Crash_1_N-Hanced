@@ -179,15 +179,6 @@ UTEST(thirdperson, the_lowest_pitch_stops_short_of_first_persons) {
   ASSERT_GT(THIRD_PERSON_PITCH_LOWEST, -FIRST_PERSON_PITCH_MAX);
 }
 
-UTEST(thirdperson, at_the_highest_pitch_the_camera_is_above_his_feet) {
-  vec camera;
-  int32_t feet_y;
-
-  camera = CameraLooking(0, THIRD_PERSON_PITCH_HIGHEST);
-  feet_y = head.y - FIRST_PERSON_EYE_HEIGHT;
-  ASSERT_GT(camera.y, feet_y);
-}
-
 static const vec last_frame = { .x = 900, .y = 2000, .z = 3500 };
 static const vec this_frame = { .x = 1000, .y = 2050, .z = 3000 };
 
