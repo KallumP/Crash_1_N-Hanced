@@ -3,8 +3,6 @@
 #include "pc/gool_paging.h"
 #include "test_gool_object.h"
 
-#define PAGING_IS_LOADED 3
-
 /* an entry already in memory: its table entry holds a pointer, which is never odd like a page id */
 static nsd_pte loaded_pte;
 static entry_ref loaded_ref;
@@ -19,6 +17,6 @@ static uint32_t *LoadedEntryRef() {
 UTEST(gool_paging, asking_whether_an_entry_is_loaded_pushes_one_answer) {
   MakeObject(OTHER_EXEC_EID, 0);
   obj.sp = &obj.regs[0];
-  GoolPagingOp(&obj, PAGING_IS_LOADED, LoadedEntryRef());
+  GoolPagingOp(&obj, GOOL_PAGING_IS_LOADED, LoadedEntryRef());
   ASSERT_EQ(1, (int)(obj.sp - &obj.regs[0]));
 }

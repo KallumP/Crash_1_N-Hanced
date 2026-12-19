@@ -9,27 +9,27 @@ void GoolPagingOp(gool_object *obj, int sop, uint32_t *arg) {
   int res, count;
 
   switch (sop) {
-  case 1:
+  case GOOL_PAGING_OPEN:
     obj->misc_entry = NSOpen(arg, 0, 1);
     break;
-  case 2:
+  case GOOL_PAGING_CLOSE:
     obj->misc_flag = NSClose(arg, 1);
     break;
-  case 3:
+  case GOOL_PAGING_IS_LOADED:
     res = NSClose(arg, 0);
     Push(obj, res);
     break;
-  case 4:
+  case GOOL_PAGING_FREE_PAGES:
     res = NSCountAvailablePages();
     Push(obj, res);
     break;
-  case 5:
+  case GOOL_PAGING_PAGES_TO_LOAD:
     count = *arg;
     res = NSCountAvailablePages2(&obj->sp[-count], count);
     obj->sp -= count;
     Push(obj, res);
     break;
-  case 6:
+  case GOOL_PAGING_OPEN_PHYSICAL:
     obj->misc_entry = NSOpen(arg, 1, 1);
     break;
   }
