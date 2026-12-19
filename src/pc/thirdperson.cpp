@@ -65,39 +65,6 @@ vec ThirdPersonLeadPosition(const vec *now, const vec *before, int started_again
   return lead;
 }
 
-static vec TweenedHead(const vec *before, const vec *now, int32_t alpha) {
-  vec from, to, head;
-
-  from = *before;
-  to = *now;
-  if (TweenJumpedFurther(&from, &to, TWEEN_JUMP)) { return to; }
-  TweenLerpVec(&from, &to, alpha, &head);
-  return head;
-}
-
-vec ThirdPersonTweenedCamera(
-  const vec *head_before,
-  const vec *head_now,
-  const ang *view_rotation,
-  int32_t alpha,
-  const third_person_level *level) {
-  vec head;
-
-  head = TweenedHead(head_before, head_now, alpha);
-  return ThirdPersonCameraBehindHead(&head, view_rotation);
-}
-
-/* subtypes 1 to 38 are events, such as pits, unless the node's a floor */
-int ThirdPersonNodeIsSolid(uint16_t node) {
-  int type, subtype;
-
-  type = (node & 0xE) >> 1;
-  subtype = (node & 0x3F0) >> 4;
-  if (type == 3 || type == 4) { return 0; }
-  if (type == 1) { return 1; }
-  return subtype == 0 || subtype > 38;
-}
-
 static vec PartWayOut(const vec *head, const vec *wanted, int step, int steps) {
   vec out;
 
@@ -121,4 +88,38 @@ vec ThirdPersonCameraClearOfSolid(
     return PartWayOut(head, wanted, max(step - THIRD_PERSON_WALL_GAP_STEPS, 0), steps);
   }
   return *wanted;
+}
+
+static vec TweenedHead(const vec *before, const vec *now, int32_t alpha) {
+  vec from, to, head;
+
+  from = *before;
+  to = *now;
+  if (TweenJumpedFurther(&from, &to, TWEEN_JUMP)) { return to; }
+  TweenLerpVec(&from, &to, alpha, &head);
+  return head;
+}
+
+vec ThirdPersonTweenedCamera(
+  const vec *head_before,
+  const vec *head_now,
+  const ang *view_rotation,
+  int32_t alpha,
+  const third_person_level *level) {
+  vec head, wanted;
+
+  head = TweenedHead(head_before, head_now, alpha);
+  wanted = ThirdPersonCameraBehindHead(&head, view_rotation);
+  return ThirdPersonCameraClearOfSolid(&head, &wanted, level);
+}
+
+/* subtypes 1 to 38 are events, such as pits, unless the node's a floor */
+int ThirdPersonNodeIsSolid(uint16_t node) {
+  int type, subtype;
+
+  type = (node & 0xE) >> 1;
+  subtype = (node & 0x3F0) >> 4;
+  if (type == 3 || type == 4) { return 0; }
+  if (type == 1) { return 1; }
+  return subtype == 0 || subtype > 38;
 }
