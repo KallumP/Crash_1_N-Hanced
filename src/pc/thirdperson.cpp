@@ -86,6 +86,13 @@ vec ThirdPersonTweenedCamera(
   return ThirdPersonCameraBehindHead(&head, view_rotation);
 }
 
+/* subtypes 1 to 38 are events, such as pits, unless the node's a floor */
 int ThirdPersonNodeIsSolid(uint16_t node) {
-  return 0;
+  int type, subtype;
+
+  type = (node & 0xE) >> 1;
+  subtype = (node & 0x3F0) >> 4;
+  if (type == 3 || type == 4) { return 0; }
+  if (type == 1) { return 1; }
+  return subtype == 0 || subtype > 38;
 }
