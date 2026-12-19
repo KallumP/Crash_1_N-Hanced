@@ -23,6 +23,8 @@ extern int WidescreenApplies(int setting_on, int lid);
 #define SCREEN_PLANE_WIDE_HIDDEN_X (SCREEN_PLANE_BLINK_OFF_X * 4)
 
 extern int32_t WidescreenKeepOffScreen(int32_t x);
+/* whether an object drawn with status_b goes through WidescreenKeepOffScreen */
+extern int WidescreenKeepsHudOffScreen(int wide_level, uint32_t status_b);
 
 /*
  * in the game (widescreen_game.c). a sort list has only the polygons a 4:3
