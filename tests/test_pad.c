@@ -100,3 +100,7 @@ UTEST(pad, player_two_keys_dont_play_pad_one) {
   press(SDL_SCANCODE_KP_0);
   ASSERT_EQ(0u, SwPadRead(0));
 }
+
+UTEST(pad, holding_the_left_mouse_button_presses_square_for_player_one) {
+  ASSERT_EQ((uint32_t)PAD_SQUARE, PadMouseHeld(PAD_PLAYER_ONE, 1));
+}
