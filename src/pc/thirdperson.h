@@ -21,10 +21,13 @@ extern first_person_look ThirdPersonStartingLook(
 /* a replayed look too, which may have been recorded in first person */
 extern void ThirdPersonKeepLookInRange(first_person_look *look, const pc_settings *settings);
 
-typedef struct {
-  int (*solid_at)(const vec *point, void *context);
-  void *context;
-} third_person_solid;
+/* looking down at him from above: 22 degrees */
+#define THIRD_PERSON_START_PITCH -0x100
+/* 67 degrees down: the camera is high over him, still behind him */
+#define THIRD_PERSON_PITCH_LOWEST  -0x300
+/* 60 degrees up: the camera's low behind him, stopped short of the floor */
+#define THIRD_PERSON_PITCH_HIGHEST 0x2AA
+extern void ThirdPersonLimitPitch(first_person_look *look);
 
 /* 3.5 boxes */
 #define THIRD_PERSON_DISTANCE 0x57800
@@ -35,6 +38,21 @@ extern vec ThirdPersonCameraBehindHead(const vec *head, const ang *view_rotation
  * (put somewhere, or the look just begun), he's where he is
  */
 extern vec ThirdPersonLeadPosition(const vec *now, const vec *before, int started_again);
+
+typedef struct {
+  int (*solid_at)(const vec *point, void *context);
+  void *context;
+} third_person_solid;
+/* a quarter box: the camera's tried this far apart, out from his head */
+#define THIRD_PERSON_SOLID_STEP 0x6400
+/* steps short of the first solid one it stops: a quarter to a half box from a wall */
+#define THIRD_PERSON_WALL_GAP_STEPS 2
+/* from his head out to where it would be, as far as it can go */
+extern vec ThirdPersonCameraClearOfSolid(
+  const vec *head,
+  const vec *wanted,
+  const third_person_solid *solid);
+
 /*
  * between game frames the camera's place is tweened in a straight line, which
  * on a fast turn cuts in close to his head: it's placed round his tweened head
@@ -47,14 +65,6 @@ extern vec ThirdPersonTweenedCamera(
   int32_t alpha,
   const third_person_solid *solid);
 
-/* looking down at him from above: 22 degrees */
-#define THIRD_PERSON_START_PITCH -0x100
-/* 67 degrees down: the camera is high over him, still behind him */
-#define THIRD_PERSON_PITCH_LOWEST  -0x300
-/* 60 degrees up: the camera's low behind him, stopped short of the floor */
-#define THIRD_PERSON_PITCH_HIGHEST 0x2AA
-extern void ThirdPersonLimitPitch(first_person_look *look);
-
 /* a leaf of a zone's octree as a query gives it: its type in bits 0-2, its subtype in bits 3-8 */
 #define THIRD_PERSON_LEAF_FLOOR    1
 #define THIRD_PERSON_LEAF_EVENT    3
@@ -63,15 +73,6 @@ extern void ThirdPersonLimitPitch(first_person_look *look);
 #define THIRD_PERSON_LAST_EVENT_SUBTYPE 38
 /* solid as Crash's walls take it (PlotQueryWalls in src/solid.c, unflagged) */
 extern int ThirdPersonLeafIsSolid(uint16_t leaf);
-/* a quarter box: the camera's tried this far apart, out from his head */
-#define THIRD_PERSON_SOLID_STEP 0x6400
-/* steps short of the first solid one it stops: a quarter to a half box from a wall */
-#define THIRD_PERSON_WALL_GAP_STEPS 2
-/* from his head out to where it would be, as far as it can go */
-extern vec ThirdPersonCameraClearOfSolid(
-  const vec *head,
-  const vec *wanted,
-  const third_person_solid *solid);
 
 /* whether a bound, in the level's coordinates, is in the way from one point to another */
 extern int ThirdPersonBoundCrossesLine(const bound *b, const vec *from, const vec *to);

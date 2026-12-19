@@ -125,19 +125,23 @@ int ThirdPersonLeafIsSolid(uint16_t leaf) {
   return subtype == 0 || subtype > THIRD_PERSON_LAST_EVENT_SUBTYPE;
 }
 
-/* the part of the line, from 0 at its start to 1 at its end, between one axis's two sides of a bound */
+/* how far along the line, 0 at its start and 1 at its end, it's inside the bound on the axes clipped so far */
 typedef struct {
   double enter;
   double leave;
 } line_part;
 
-static int NarrowToSides(line_part *part, int32_t low, int32_t high, int32_t from, int32_t to) {
-  double along, at_low, at_high;
+/* a slab: the space between the bound's two sides on one axis */
+static int ClipToSlab(line_part *part, const bound *b, const vec *from, const vec *to, int axis) {
+  double low, high, start, along, at_low, at_high;
 
-  along = (double)to - from;
-  if (along == 0) { return low <= from && from <= high; }
-  at_low = (low - (double)from) / along;
-  at_high = (high - (double)from) / along;
+  low = b->p1.c[axis];
+  high = b->p2.c[axis];
+  start = from->c[axis];
+  along = (double)to->c[axis] - start;
+  if (along == 0) { return low <= start && start <= high; }
+  at_low = (low - start) / along;
+  at_high = (high - start) / along;
   part->enter = max(part->enter, min(at_low, at_high));
   part->leave = min(part->leave, max(at_low, at_high));
   return part->enter <= part->leave;
@@ -145,10 +149,12 @@ static int NarrowToSides(line_part *part, int32_t low, int32_t high, int32_t fro
 
 int ThirdPersonBoundCrossesLine(const bound *b, const vec *from, const vec *to) {
   line_part part;
+  int axis;
 
   part.enter = 0;
   part.leave = 1;
-  return NarrowToSides(&part, b->p1.x, b->p2.x, from->x, to->x)
-    && NarrowToSides(&part, b->p1.y, b->p2.y, from->y, to->y)
-    && NarrowToSides(&part, b->p1.z, b->p2.z, from->z, to->z);
+  for (axis=0;axis<3;axis++) {
+    if (!ClipToSlab(&part, b, from, to, axis)) { return 0; }
+  }
+  return 1;
 }
