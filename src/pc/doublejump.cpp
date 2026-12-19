@@ -1,7 +1,8 @@
 #include "doublejump.h"
+#include "pad.h"
 
 static int IsLateJump(const double_jump *jump, int32_t velocity_y) {
-  return JumpGraceCountsAsFloor(&jump->late_jump, velocity_y, CRASH_JUMP_BUTTON);
+  return JumpGraceCountsAsFloor(&jump->late_jump, velocity_y, PAD_CROSS);
 }
 
 /* a jump always leaves him rising the next frame; a state that doesn't jump ignores the tap */
