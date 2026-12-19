@@ -146,6 +146,29 @@ UTEST(hyperspin, his_speed_falls_no_lower_than_normal) {
   ASSERT_EQ(HYPER_SPIN_SPEED_NORMAL, HyperSpinSpeedScale(&hyper));
 }
 
+UTEST(hyperspin, a_speed_at_normal_speed_is_left_as_it_is) {
+  hyper_spin hyper = {};
+  ASSERT_EQ(1000, HyperSpinScaleSpeed(&hyper, 1000));
+}
+
+UTEST(hyperspin, a_speed_at_top_speed_is_doubled) {
+  hyper_spin hyper = TappedEvery(2, HYPER_SPIN_TAPS);
+  KeepTapping(&hyper, FRAMES_TO_TOP_SPEED);
+  ASSERT_EQ(2000, HyperSpinScaleSpeed(&hyper, 1000));
+}
+
+UTEST(hyperspin, a_speed_of_zero_stays_zero) {
+  hyper_spin hyper = TappedEvery(2, HYPER_SPIN_TAPS);
+  KeepTapping(&hyper, FRAMES_TO_TOP_SPEED);
+  ASSERT_EQ(0, HyperSpinScaleSpeed(&hyper, 0));
+}
+
+UTEST(hyperspin, the_biggest_speed_at_top_speed_stays_the_biggest) {
+  hyper_spin hyper = TappedEvery(2, HYPER_SPIN_TAPS);
+  KeepTapping(&hyper, FRAMES_TO_TOP_SPEED);
+  ASSERT_EQ(0x7FFFFFFF, HyperSpinScaleSpeed(&hyper, 0x7FFFFFFF));
+}
+
 /* hyper spin on, with crash last seen in state */
 static hyper_spin OnWithCrashIn(uint32_t state) {
   hyper_spin hyper = TappedEvery(2, HYPER_SPIN_TAPS);
