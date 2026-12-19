@@ -27,8 +27,6 @@
 /* how far, in percent, the light on him turns red at top speed: red up by it, green and blue down */
 #define HYPER_SPIN_GLOW_MAX 60
 
-/* crash's ground spin at a full run, in his gool code's speed units (a run is 614400) */
-#define CRASH_SPIN_SPEED     894140
 #define HYPER_SPIN_TOP_SPEED (((int64_t)CRASH_SPIN_SPEED * HYPER_SPIN_SPEED_MAX) / HYPER_SPIN_SPEED_NORMAL)
 
 typedef struct {
