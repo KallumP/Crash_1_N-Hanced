@@ -15,7 +15,7 @@ static int RunsCrashCode(gool_object *player) {
 }
 
 static void FillSpinCharge(gool_object *player) {
-  player->memory[SPIN_STAMP_MEMORY] = frames_elapsed - SPIN_CHARGE_CAP;
+  player->memory[SPIN_STAMP_MEMORY] = SpinFullChargeStamp(frames_elapsed);
 }
 
 /* entered straight from its end, a spin needs a fresh start frame or it ends at once */
