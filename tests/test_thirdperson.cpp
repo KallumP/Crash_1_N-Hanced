@@ -307,18 +307,21 @@ UTEST(thirdperson, with_nothing_solid_the_camera_goes_all_the_way_out) {
   ASSERT_EQ(THIRD_PERSON_DISTANCE, camera.z);
 }
 
-UTEST(thirdperson, the_camera_stops_over_a_quarter_box_short_of_a_wall) {
+/* between two of the camera's steps */
+#define WALL_Z (2 * BOX + BOX / 8)
+
+UTEST(thirdperson, the_camera_stops_more_than_a_quarter_box_short_of_a_wall) {
   vec camera;
 
-  camera = CameraWithWallAt(2 * BOX, &wanted_behind);
-  ASSERT_LE(camera.z, 2 * BOX - BOX / 4);
+  camera = CameraWithWallAt(WALL_Z, &wanted_behind);
+  ASSERT_LT(camera.z, WALL_Z - BOX / 4);
 }
 
-UTEST(thirdperson, the_camera_stops_within_three_quarters_of_a_box_of_a_wall) {
+UTEST(thirdperson, the_camera_stops_within_half_a_box_of_a_wall) {
   vec camera;
 
-  camera = CameraWithWallAt(2 * BOX, &wanted_behind);
-  ASSERT_GE(camera.z, 2 * BOX - BOX * 3 / 4);
+  camera = CameraWithWallAt(WALL_Z, &wanted_behind);
+  ASSERT_GE(camera.z, WALL_Z - BOX / 2);
 }
 
 UTEST(thirdperson, a_wall_where_the_camera_would_be_stops_it) {
@@ -384,6 +387,14 @@ UTEST(thirdperson, a_bound_beside_the_line_doesnt_cross_it) {
 
   near = At(BOX, 0, 0);
   far = At(BOX, 0, 4 * BOX);
+  ASSERT_FALSE(ThirdPersonBoundCrossesLine(&crate, &near, &far));
+}
+
+UTEST(thirdperson, a_line_passing_over_a_bound_doesnt_cross_it) {
+  vec near, far;
+
+  near = At(0, BOX, 0);
+  far = At(0, BOX, 4 * BOX);
   ASSERT_FALSE(ThirdPersonBoundCrossesLine(&crate, &near, &far));
 }
 
