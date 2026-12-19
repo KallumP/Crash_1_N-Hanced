@@ -79,7 +79,8 @@ vec ThirdPersonTweenedCamera(
   const vec *head_before,
   const vec *head_now,
   const ang *view_rotation,
-  int32_t alpha) {
+  int32_t alpha,
+  const third_person_level *level) {
   vec head;
 
   head = TweenedHead(head_before, head_now, alpha);
@@ -109,15 +110,14 @@ static vec PartWayOut(const vec *head, const vec *wanted, int step, int steps) {
 vec ThirdPersonCameraClearOfSolid(
   const vec *head,
   const vec *wanted,
-  third_person_solid_at solid_at,
-  void *level) {
+  const third_person_level *level) {
   vec tried;
   int step, steps;
 
   steps = THIRD_PERSON_DISTANCE / THIRD_PERSON_SOLID_STEP;
   for (step=1;step<=steps;step++) {
     tried = PartWayOut(head, wanted, step, steps);
-    if (!solid_at(&tried, level)) { continue; }
+    if (!level->solid_at(&tried, level->data)) { continue; }
     return PartWayOut(head, wanted, max(step - THIRD_PERSON_WALL_GAP_STEPS, 0), steps);
   }
   return *wanted;

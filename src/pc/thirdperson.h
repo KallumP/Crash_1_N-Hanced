@@ -21,6 +21,12 @@ extern first_person_look ThirdPersonStartingLook(
 /* a replayed look too, which may have been recorded in first person */
 extern void ThirdPersonKeepLookInRange(first_person_look *look, const pc_settings *settings);
 
+/* where the level's solid, for the camera to stop short of */
+typedef struct {
+  int (*solid_at)(const vec *point, void *data);
+  void *data;
+} third_person_level;
+
 /* 3.5 boxes */
 #define THIRD_PERSON_DISTANCE 0x57800
 extern vec ThirdPersonCameraBehindHead(const vec *head, const ang *view_rotation);
@@ -39,7 +45,8 @@ extern vec ThirdPersonTweenedCamera(
   const vec *head_before,
   const vec *head_now,
   const ang *view_rotation,
-  int32_t alpha);
+  int32_t alpha,
+  const third_person_level *level);
 
 /* looking down at him from above: 22 degrees */
 #define THIRD_PERSON_START_PITCH -0x100
@@ -51,7 +58,6 @@ extern void ThirdPersonLimitPitch(first_person_look *look);
 
 /* a leaf of a zone's octree, as Crash's walls take it (PlotQueryWalls in src/solid.c) */
 extern int ThirdPersonNodeIsSolid(uint16_t node);
-typedef int (*third_person_solid_at)(const vec *point, void *level);
 /* a quarter box: the camera's tried this far apart, out from his head */
 #define THIRD_PERSON_SOLID_STEP 0x6400
 /* steps short of the first solid one it stops: a quarter to a half box from a wall */
@@ -60,7 +66,6 @@ typedef int (*third_person_solid_at)(const vec *point, void *level);
 extern vec ThirdPersonCameraClearOfSolid(
   const vec *head,
   const vec *wanted,
-  third_person_solid_at solid_at,
-  void *level);
+  const third_person_level *level);
 
 #endif /* _PC_THIRDPERSON_H_ */
