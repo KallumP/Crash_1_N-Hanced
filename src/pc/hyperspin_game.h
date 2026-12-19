@@ -5,7 +5,7 @@
 
 extern void HyperSpinPlayerUpdate(gool_object *player);
 extern int32_t HyperSpinPlayerSpeed(gool_object *obj, int32_t speed);
-/* a player leans forward while drawn, and is put back after */
+/* a player leans forward and glows red while drawn, and is put back after */
 extern void HyperSpinBeforeDraw(gool_object *obj);
 extern void HyperSpinAfterDraw(gool_object *obj);
 

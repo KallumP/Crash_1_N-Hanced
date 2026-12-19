@@ -18,6 +18,7 @@ typedef struct {
 
 static hyper_spin hypers[GOOL_PLAYER_COUNT];
 static hyper_spin_owner owners[GOOL_PLAYER_COUNT];
+static int32_t speeds[GOOL_PLAYER_COUNT]; /* each player's, as HyperSpinPlayerSpeed gave it this frame */
 
 static hyper_spin_owner OwnerNow(gool_object *player) {
   hyper_spin_owner owner = {};
@@ -58,6 +59,7 @@ void HyperSpinPlayerUpdate(gool_object *player) {
 
   if (paused) { return; }
   hyper = HyperSpinFor(player);
+  speeds[CoopPlayerIndex(player)] = 0;
   if (!game_settings.hyper_spin || pbak_state || !GoolRunsCrashCode(player)) {
     *hyper = {};
     return;
@@ -71,15 +73,35 @@ void HyperSpinPlayerUpdate(gool_object *player) {
 }
 
 int32_t HyperSpinPlayerSpeed(gool_object *obj, int32_t speed) {
+  int idx;
+
   if (!CoopIsPlayer(obj)) { return speed; }
-  return HyperSpinScaleSpeed(&hypers[CoopPlayerIndex(obj)], speed);
+  idx = CoopPlayerIndex(obj);
+  speeds[idx] = HyperSpinScaleSpeed(&hypers[idx], speed);
+  return speeds[idx];
 }
 
 typedef struct {
   ang rot;
+  gool_colors colors;
 } undressed_look;
 
 static undressed_look undressed[GOOL_PLAYER_COUNT];
+
+static int16_t ByPercent(int16_t value, int32_t percent) {
+  return (int16_t)((value * percent) / 100);
+}
+
+/* each light's colour (a row of color_mat: its red, green and blue) turned red by glow percent */
+static void TurnRed(gool_colors *colors, int32_t glow) {
+  int light;
+
+  for (light = 0; light < 3; light++) {
+    colors->color_mat.m[light][0] = ByPercent(colors->color_mat.m[light][0], 100 + glow);
+    colors->color_mat.m[light][1] = ByPercent(colors->color_mat.m[light][1], 100 - glow);
+    colors->color_mat.m[light][2] = ByPercent(colors->color_mat.m[light][2], 100 - glow);
+  }
+}
 
 /*
  * a model is turned by rot.x less rot.z, pitched by rot.y, then turned by rot.z: with rot.z at the way he
@@ -100,7 +122,9 @@ void HyperSpinBeforeDraw(gool_object *obj) {
   idx = CoopPlayerIndex(obj);
   hyper = &hypers[idx];
   undressed[idx].rot = obj->rot;
+  undressed[idx].colors = obj->colors;
   LeanForward(obj, HyperSpinTilt(hyper));
+  TurnRed(&obj->colors, HyperSpinGlow(hyper, speeds[idx]));
 }
 
 void HyperSpinAfterDraw(gool_object *obj) {
@@ -109,4 +133,5 @@ void HyperSpinAfterDraw(gool_object *obj) {
   if (!CoopIsPlayer(obj)) { return; }
   idx = CoopPlayerIndex(obj);
   obj->rot = undressed[idx].rot;
+  obj->colors = undressed[idx].colors;
 }
