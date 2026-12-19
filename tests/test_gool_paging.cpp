@@ -20,3 +20,10 @@ UTEST(gool_paging, asking_whether_an_entry_is_loaded_pushes_one_answer) {
   GoolPagingOp(&obj, GOOL_PAGING_IS_LOADED, LoadedEntryRef());
   ASSERT_EQ(1, (int)(obj.sp - &obj.regs[0]));
 }
+
+UTEST(gool_paging, asking_about_a_loaded_entry_answers_that_it_is_loaded) {
+  MakeObject(OTHER_EXEC_EID, 0);
+  obj.sp = &obj.regs[0];
+  GoolPagingOp(&obj, GOOL_PAGING_IS_LOADED, LoadedEntryRef());
+  ASSERT_EQ(1u, obj.regs[0]);
+}
