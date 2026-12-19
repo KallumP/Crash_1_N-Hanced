@@ -39,7 +39,10 @@ int32_t HyperSpinSpeedScale(const hyper_spin *hyper) {
 }
 
 int32_t HyperSpinScaleSpeed(const hyper_spin *hyper, int32_t speed) {
-  return -1;
+  int64_t scaled = ((int64_t)speed * HyperSpinSpeedScale(hyper)) / HYPER_SPIN_SPEED_NORMAL;
+  if (scaled > INT32_MAX) { return INT32_MAX; }
+  if (scaled < INT32_MIN) { return INT32_MIN; }
+  return (int32_t)scaled;
 }
 
 static int EndOfSpin(uint32_t last_state, uint32_t state) {
