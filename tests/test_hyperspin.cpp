@@ -426,3 +426,38 @@ UTEST(hyperspin, a_ground_spin_ending_on_the_floor_goes_back_in_as_a_ground_spin
 UTEST(hyperspin, a_ground_spin_ending_off_the_floor_goes_back_in_as_a_ground_spin) {
   ASSERT_EQ(CRASH_GROUND_SPIN_STATE, HyperSpinSpinToResume(CRASH_GROUND_SPIN_STATE, 0));
 }
+
+/* the game's screen_shake is in pixels, times 256 */
+#define SHAKE_PIXELS(pixels) ((pixels) * 256)
+
+UTEST(hyperspin, the_screen_does_not_shake_without_the_boost) {
+  hyper_spin hyper = {};
+  ASSERT_EQ(0, HyperSpinShakeScreen(0, &hyper, 0));
+}
+
+UTEST(hyperspin, the_screen_shakes_fully_at_top_speed) {
+  hyper_spin hyper = AtTopSpeed();
+  ASSERT_EQ(SHAKE_PIXELS(HYPER_SPIN_SHAKE_MAX), HyperSpinShakeScreen(0, &hyper, 0));
+}
+
+UTEST(hyperspin, the_screen_shakes_the_other_way_on_the_next_frame) {
+  hyper_spin hyper = AtTopSpeed();
+  ASSERT_EQ(SHAKE_PIXELS(-HYPER_SPIN_SHAKE_MAX), HyperSpinShakeScreen(0, &hyper, 1));
+}
+
+UTEST(hyperspin, the_screen_shakes_half_as_far_with_the_boost_half_built) {
+  hyper_spin hyper = {};
+  hyper.extra_speed = MOST_EXTRA_SPEED / 2;
+  ASSERT_EQ(SHAKE_PIXELS(HYPER_SPIN_SHAKE_MAX / 2), HyperSpinShakeScreen(0, &hyper, 0));
+}
+
+UTEST(hyperspin, a_bigger_shake_of_the_games_is_kept) {
+  hyper_spin hyper = AtTopSpeed();
+  int32_t games = SHAKE_PIXELS(-(HYPER_SPIN_SHAKE_MAX + 1));
+  ASSERT_EQ(games, HyperSpinShakeScreen(games, &hyper, 0));
+}
+
+UTEST(hyperspin, a_smaller_shake_of_the_games_gives_way_to_hyper_spins) {
+  hyper_spin hyper = AtTopSpeed();
+  ASSERT_EQ(SHAKE_PIXELS(HYPER_SPIN_SHAKE_MAX), HyperSpinShakeScreen(SHAKE_PIXELS(-1), &hyper, 0));
+}

@@ -31,6 +31,9 @@
 /* his ground spin at hyper spin's top speed, in his gool code's speed units: the speed of his fullest glow */
 #define HYPER_SPIN_FASTEST_SPIN (((int64_t)CRASH_SPIN_SPEED * HYPER_SPIN_SPEED_MAX) / HYPER_SPIN_SPEED_NORMAL)
 
+/* how far the screen shakes up and down at top speed, in pixels */
+#define HYPER_SPIN_SHAKE_MAX 2
+
 static const rgb8 HYPER_SPIN_HALO_COLOR = { 255, 40, 20 }; /* at full glow */
 
 typedef struct {
@@ -52,5 +55,6 @@ extern int32_t HyperSpinWobble(uint32_t frame);
 extern int32_t HyperSpinGlow(const hyper_spin *hyper, int32_t speed);
 extern void HyperSpinTurnRed(matn16 *color_mat, int32_t glow);
 extern rgb8 HyperSpinHaloColor(int32_t glow);
+extern int32_t HyperSpinShakeScreen(int32_t shake, const hyper_spin *hyper, uint32_t frame);
 
 #endif /* _PC_HYPERSPIN_H_ */

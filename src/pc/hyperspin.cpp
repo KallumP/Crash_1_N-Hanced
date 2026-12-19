@@ -119,3 +119,7 @@ uint32_t HyperSpinSpinToResume(uint32_t ended_spin, int on_floor) {
   if (ended_spin == CRASH_AIR_SPIN_STATE && on_floor) { return CRASH_GROUND_SPIN_STATE; }
   return ended_spin;
 }
+
+int32_t HyperSpinShakeScreen(int32_t shake, const hyper_spin *hyper, uint32_t frame) {
+  return -1;
+}
