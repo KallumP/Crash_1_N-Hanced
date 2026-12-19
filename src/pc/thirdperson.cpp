@@ -85,3 +85,7 @@ vec ThirdPersonTweenedCamera(
   head = TweenedHead(head_before, head_now, alpha);
   return ThirdPersonCameraBehindHead(&head, view_rotation);
 }
+
+int ThirdPersonNodeIsSolid(uint16_t node) {
+  return 0;
+}

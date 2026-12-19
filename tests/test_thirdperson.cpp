@@ -229,3 +229,48 @@ UTEST(thirdperson, between_game_frames_a_head_put_far_off_isnt_followed_part_way
   camera = ThirdPersonTweenedCamera(&head_before, &far_head, &quarter_turn, HALF_WAY);
   ASSERT_EQ(far_head.z, camera.z);
 }
+
+/* leaves of a zone's octree: low bit set, type in bits 1-3, subtype in bits 4-9 */
+static uint16_t Leaf(int type, int subtype) {
+  return (uint16_t)((subtype << 4) | (type << 1) | 1);
+}
+
+UTEST(thirdperson, plain_ground_is_solid) {
+  ASSERT_TRUE(ThirdPersonNodeIsSolid(Leaf(0, 0)));
+}
+
+UTEST(thirdperson, a_floor_is_solid) {
+  ASSERT_TRUE(ThirdPersonNodeIsSolid(Leaf(1, 0)));
+}
+
+UTEST(thirdperson, a_floor_with_an_event_subtype_is_solid) {
+  ASSERT_TRUE(ThirdPersonNodeIsSolid(Leaf(1, 11)));
+}
+
+UTEST(thirdperson, a_type_2_node_is_solid) {
+  ASSERT_TRUE(ThirdPersonNodeIsSolid(Leaf(2, 0)));
+}
+
+UTEST(thirdperson, an_event_type_3_node_isnt_solid) {
+  ASSERT_FALSE(ThirdPersonNodeIsSolid(Leaf(3, 0)));
+}
+
+UTEST(thirdperson, an_event_type_4_node_isnt_solid) {
+  ASSERT_FALSE(ThirdPersonNodeIsSolid(Leaf(4, 0)));
+}
+
+UTEST(thirdperson, ground_of_subtype_1_isnt_solid) {
+  ASSERT_FALSE(ThirdPersonNodeIsSolid(Leaf(0, 1)));
+}
+
+UTEST(thirdperson, ground_of_subtype_38_isnt_solid) {
+  ASSERT_FALSE(ThirdPersonNodeIsSolid(Leaf(0, 38)));
+}
+
+UTEST(thirdperson, ground_of_subtype_39_is_solid) {
+  ASSERT_TRUE(ThirdPersonNodeIsSolid(Leaf(0, 39)));
+}
+
+UTEST(thirdperson, ground_of_the_highest_subtype_is_solid) {
+  ASSERT_TRUE(ThirdPersonNodeIsSolid(Leaf(0, 63)));
+}

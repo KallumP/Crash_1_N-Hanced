@@ -49,4 +49,7 @@ extern vec ThirdPersonTweenedCamera(
 #define THIRD_PERSON_PITCH_HIGHEST 0xC0
 extern void ThirdPersonLimitPitch(first_person_look *look);
 
+/* a leaf of a zone's octree, as Crash's walls take it (PlotQueryWalls in src/solid.c) */
+extern int ThirdPersonNodeIsSolid(uint16_t node);
+
 #endif /* _PC_THIRDPERSON_H_ */
