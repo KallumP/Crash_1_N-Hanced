@@ -83,6 +83,11 @@ void HyperSpinTurnRed(matn16 *color_mat, int32_t glow) {
   }
 }
 
+rgb8 HyperSpinHaloColor(int32_t glow) {
+  rgb8 color = { 1, 2, 3 };
+  return color;
+}
+
 int32_t HyperSpinWobble(uint32_t frame) {
   uint32_t turn;
 

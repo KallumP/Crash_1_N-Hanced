@@ -28,6 +28,9 @@
 /* how far, in percent, the light on him turns red at top speed: red up by it, green and blue down */
 #define HYPER_SPIN_GLOW_MAX 80
 
+/* the halo round him at full glow: a soft disc added over what's behind him */
+static const rgb8 HYPER_SPIN_HALO_COLOR = { 255, 40, 20 };
+
 #define HYPER_SPIN_TOP_SPEED (((int64_t)CRASH_SPIN_SPEED * HYPER_SPIN_SPEED_MAX) / HYPER_SPIN_SPEED_NORMAL)
 
 typedef struct {
@@ -48,5 +51,6 @@ extern int32_t HyperSpinTilt(const hyper_spin *hyper);
 extern int32_t HyperSpinWobble(uint32_t frame);
 extern int32_t HyperSpinGlow(const hyper_spin *hyper, int32_t speed);
 extern void HyperSpinTurnRed(matn16 *color_mat, int32_t glow);
+extern rgb8 HyperSpinHaloColor(int32_t glow);
 
 #endif /* _PC_HYPERSPIN_H_ */

@@ -308,6 +308,28 @@ UTEST(hyperspin, the_lowest_red_stays_the_lowest_when_turned_red) {
   ASSERT_EQ(INT16_MIN, RedTurnedRed(INT16_MIN));
 }
 
+UTEST(hyperspin, his_halo_is_black_with_no_glow) {
+  rgb8 color = HyperSpinHaloColor(0);
+  ASSERT_EQ(0, color.r + color.g + color.b);
+}
+
+UTEST(hyperspin, his_halo_is_its_full_colour_at_full_glow) {
+  ASSERT_EQ(HYPER_SPIN_HALO_COLOR.r, HyperSpinHaloColor(HYPER_SPIN_GLOW_MAX).r);
+}
+
+UTEST(hyperspin, his_halo_is_half_its_colour_at_half_glow) {
+  ASSERT_EQ(HYPER_SPIN_HALO_COLOR.r / 2, HyperSpinHaloColor(HYPER_SPIN_GLOW_MAX / 2).r);
+}
+
+UTEST(hyperspin, his_halo_is_no_brighter_than_its_full_colour_past_full_glow) {
+  ASSERT_EQ(HYPER_SPIN_HALO_COLOR.r, HyperSpinHaloColor(HYPER_SPIN_GLOW_MAX * 2).r);
+}
+
+UTEST(hyperspin, his_halo_is_black_below_zero_glow) {
+  rgb8 color = HyperSpinHaloColor(-HYPER_SPIN_GLOW_MAX);
+  ASSERT_EQ(0, color.r + color.g + color.b);
+}
+
 UTEST(hyperspin, his_wobble_starts_straight) {
   ASSERT_EQ(0, HyperSpinWobble(0));
 }
