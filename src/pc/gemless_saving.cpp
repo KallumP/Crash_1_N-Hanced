@@ -21,10 +21,6 @@ uint32_t GemlessSavingLevelEndState(int gemless_saving, int *start_at_save_scree
   return state;
 }
 
-static int IsCrash(gool_object *obj) {
-  return obj->global->eid == GOOL_CRASH_EXEC_EID;
-}
-
 /* finishing after a death, or beating a boss, skips the level end screen; the map is part of
    the title level */
 static int IsFinishingStraightToTheMap(uint32_t requested_lid, uint32_t current_game_state) {
@@ -38,7 +34,7 @@ static int IsOtherCrashLeavingTooAfterTheRedirect(int already_redirected, uint32
 
 int ShouldOpenLevelEndScreen(int gemless_saving, int already_redirected,
   gool_object *obj, uint32_t requested_lid, uint32_t current_game_state) {
-  if (!gemless_saving || !IsCrash(obj)) { return 0; }
+  if (!gemless_saving || !GoolRunsCrashCode(obj)) { return 0; }
   return IsFinishingStraightToTheMap(requested_lid, current_game_state)
     || IsOtherCrashLeavingTooAfterTheRedirect(already_redirected, requested_lid);
 }

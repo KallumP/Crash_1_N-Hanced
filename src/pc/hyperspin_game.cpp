@@ -43,10 +43,6 @@ static hyper_spin *HyperSpinFor(gool_object *player) {
   return &hypers[idx];
 }
 
-static int RunsCrashCode(gool_object *player) {
-  return player->global->eid == GOOL_CRASH_EXEC_EID;
-}
-
 static void FillSpinCharge(gool_object *player) {
   player->memory[SPIN_STAMP_MEMORY] = SpinFullChargeStamp(frames_elapsed);
 }
@@ -62,7 +58,7 @@ void HyperSpinPlayerUpdate(gool_object *player) {
 
   if (paused) { return; }
   hyper = HyperSpinFor(player);
-  if (!game_settings.hyper_spin || pbak_state || !RunsCrashCode(player)) {
+  if (!game_settings.hyper_spin || pbak_state || !GoolRunsCrashCode(player)) {
     *hyper = {};
     return;
   }

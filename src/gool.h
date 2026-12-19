@@ -367,6 +367,9 @@ LAYOUT_AT(gool_object, _154, 340);
 LAYOUT_AT(gool_object, node, 344);
 LAYOUT_AT(gool_object, memory, 348);
 
+static inline int GoolRunsCrashCode(gool_object *obj) {
+  return obj->global->eid == GOOL_CRASH_EXEC_EID;
+}
 static inline void GoolObjectPush(gool_object *obj, uint32_t value) {
   *(obj->sp++) = value;
 }
