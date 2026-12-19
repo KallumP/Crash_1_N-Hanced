@@ -89,21 +89,6 @@ typedef struct {
 
 static look_before_draw looks_before_draw[GOOL_PLAYER_COUNT];
 
-static int16_t ByPercent(int16_t value, int32_t percent) {
-  return (int16_t)((value * percent) / 100);
-}
-
-/* each light's colour (a row of color_mat: its red, green and blue) turned red by glow percent */
-static void TurnRed(gool_colors *colors, int32_t glow) {
-  int light;
-
-  for (light = 0; light < 3; light++) {
-    colors->color_mat.m[light][0] = ByPercent(colors->color_mat.m[light][0], 100 + glow);
-    colors->color_mat.m[light][1] = ByPercent(colors->color_mat.m[light][1], 100 - glow);
-    colors->color_mat.m[light][2] = ByPercent(colors->color_mat.m[light][2], 100 - glow);
-  }
-}
-
 /*
  * a model is turned by rot.x less rot.z, pitched by rot.y, then turned by rot.z: with rot.z at the way he
  * travels (target_rot.x), the pitch leans him that way while his spin turns him. raising rot.y leans forward,
@@ -125,7 +110,7 @@ void HyperSpinBeforeDraw(gool_object *obj) {
   looks_before_draw[idx].rot = obj->rot;
   looks_before_draw[idx].colors = obj->colors;
   LeanForward(obj, HyperSpinTilt(hyper));
-  TurnRed(&obj->colors, HyperSpinGlow(hyper, speeds[idx]));
+  HyperSpinTurnRed(&obj->colors.color_mat, HyperSpinGlow(hyper, speeds[idx]));
 }
 
 void HyperSpinAfterDraw(gool_object *obj) {

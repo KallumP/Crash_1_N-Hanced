@@ -66,6 +66,21 @@ int32_t HyperSpinGlow(const hyper_spin *hyper, int32_t speed) {
   return (int32_t)((min((int64_t)speed, top) * HYPER_SPIN_GLOW_MAX) / top);
 }
 
+static int16_t ByPercent(int16_t value, int32_t percent) {
+  return (int16_t)((value * percent) / 100);
+}
+
+/* each light's colour (a row of color_mat: its red, green and blue) turned red by glow percent */
+void HyperSpinTurnRed(matn16 *color_mat, int32_t glow) {
+  int light;
+
+  for (light = 0; light < 3; light++) {
+    color_mat->m[light][0] = ByPercent(color_mat->m[light][0], 100 + glow);
+    color_mat->m[light][1] = ByPercent(color_mat->m[light][1], 100 - glow);
+    color_mat->m[light][2] = ByPercent(color_mat->m[light][2], 100 - glow);
+  }
+}
+
 int32_t HyperSpinWobble(uint32_t frame) {
   uint32_t turn;
 

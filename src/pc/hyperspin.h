@@ -2,6 +2,7 @@
 #define _PC_HYPERSPIN_H_
 
 #include "common.h"
+#include "geom.h"
 #include "spin.h"
 
 /*
@@ -46,5 +47,6 @@ extern uint32_t HyperSpinSpinToResume(uint32_t ended_spin, int on_floor);
 extern int32_t HyperSpinTilt(const hyper_spin *hyper);
 extern int32_t HyperSpinWobble(uint32_t frame);
 extern int32_t HyperSpinGlow(const hyper_spin *hyper, int32_t speed);
+extern void HyperSpinTurnRed(matn16 *color_mat, int32_t glow);
 
 #endif /* _PC_HYPERSPIN_H_ */
