@@ -1306,8 +1306,6 @@ static void CrashJumpGrace(gool_object *obj) {
     obj->status_a |= CRASH_FLOOR_BITS;
 }
 
-/* a jump tapped in the air counts him as on the floor, once until he lands,
-   when the double_jump setting is on */
 static void CrashDoubleJump(gool_object *obj) {
   static double_jump jumps[GOOL_PLAYER_COUNT];
   double_jump *jump;
@@ -1316,7 +1314,7 @@ static void CrashDoubleJump(gool_object *obj) {
   if (!game_settings.double_jump) { return; }
   jump = &jumps[CoopPlayerIndex(obj)];
   tapped = (CoopPlayerPad(obj).tapped & CRASH_JUMP_BUTTON) != 0;
-  if (DoubleJumpCountsAsFloor(jump, obj->status_a & CRASH_ON_FLOOR, tapped))
+  if (DoubleJumpTakeAirJump(jump, obj->status_a & CRASH_ON_FLOOR, tapped))
     obj->status_a |= CRASH_FLOOR_BITS;
 }
 

@@ -10,6 +10,6 @@ typedef struct {
   int air_jump_used; /* he has jumped in the air since he was last on the floor */
 } double_jump;
 
-extern int DoubleJumpCountsAsFloor(double_jump *jump, int on_floor, int jump_tapped);
+extern int DoubleJumpTakeAirJump(double_jump *jump, int on_floor, int jump_tapped);
 
 #endif /* _PC_DOUBLEJUMP_H_ */
