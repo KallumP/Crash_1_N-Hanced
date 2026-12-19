@@ -104,11 +104,29 @@ vec ThirdPersonCameraClearOfSolid(
   return *wanted;
 }
 
+/* along the line out from his head, so he stays in the middle of the view */
+static vec AboveFeet(const vec *head, const vec *wanted) {
+  int32_t lowest, alpha;
+  vec from, to, out;
+
+  lowest = head->y - FIRST_PERSON_EYE_HEIGHT + THIRD_PERSON_FEET_CLEARANCE;
+  if (wanted->y >= lowest) { return *wanted; }
+  alpha = (int32_t)((int64_t)(head->y - lowest) * TWEEN_ONE / ((int64_t)head->y - wanted->y));
+  from = *head;
+  to = *wanted;
+  TweenLerpVec(&from, &to, alpha, &out);
+  return out;
+}
+
 vec ThirdPersonPlacedCamera(
   const vec *head,
   const ang *view_rotation,
   const third_person_solid *solid) {
-  return ThirdPersonCameraBehindHead(head, view_rotation);
+  vec behind, above_feet;
+
+  behind = ThirdPersonCameraBehindHead(head, view_rotation);
+  above_feet = AboveFeet(head, &behind);
+  return ThirdPersonCameraClearOfSolid(head, &above_feet, solid);
 }
 
 static vec TweenedHead(const vec *before, const vec *now, int32_t alpha) {
@@ -127,11 +145,10 @@ vec ThirdPersonTweenedCamera(
   const ang *view_rotation,
   int32_t alpha,
   const third_person_solid *solid) {
-  vec head, wanted;
+  vec head;
 
   head = TweenedHead(head_before, head_now, alpha);
-  wanted = ThirdPersonCameraBehindHead(&head, view_rotation);
-  return ThirdPersonCameraClearOfSolid(&head, &wanted, solid);
+  return ThirdPersonPlacedCamera(&head, view_rotation, solid);
 }
 
 int ThirdPersonLeafIsSolid(uint16_t leaf) {
