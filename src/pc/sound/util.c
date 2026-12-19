@@ -9,6 +9,7 @@
 /* <math.h> would find the game's own src/math.h, so use the builtins */
 #define log10 __builtin_log10
 #define log2 __builtin_log2
+#define pow __builtin_pow
 #define lround __builtin_lround
 
 static inline int _setnc(char *dst, char *src, int slen) {
@@ -251,7 +252,7 @@ int16_t VabVolumeToAttenuation(uint8_t tone_vol, uint8_t prog_vol) {
 #define FLUIDSYNTH_SILENT_DB 96.0 /* fluidsynth's release falls this far, evenly in dB */
 
 /*
- * the samples the spu's release takes to fall 60 dB from full, as psx-spx
+ * the samples the spu's release takes to fall RUNG_OUT_DB from full, as psx-spx
  * gives its envelope: a step of -8 shifted by the rate, every 2^(rate-11)
  * samples, scaled by the level when exponential (rounding down, so it keeps
  * falling at the bottom)
@@ -259,10 +260,12 @@ int16_t VabVolumeToAttenuation(uint8_t tone_vol, uint8_t prog_vol) {
 static int64_t SpuReleaseSamples(int rate, int exponential) {
   int64_t samples;
   int32_t level, step;
+  double rung_out_level;
 
+  rung_out_level = SPU_MAX_LEVEL * pow(10, -RUNG_OUT_DB / 20);
   level = SPU_MAX_LEVEL;
   samples = 0;
-  while (level > SPU_MAX_LEVEL / 1000) {
+  while (level > rung_out_level) {
     step = -8 << (rate < 11 ? 11 - rate : 0);
     if (exponential)
       step = (step * level) >> 15;
