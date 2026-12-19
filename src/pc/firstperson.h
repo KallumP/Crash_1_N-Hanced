@@ -205,6 +205,8 @@ extern int FirstPersonGameApplies(void);
 extern int FirstPersonGameManuallyControlledCamera(void);
 extern int FirstPersonGameSkySplitRow(int levels_own_row, int rows);
 extern int FirstPersonGameHidesPlayer(gool_object *obj);
+/* in third person, between the camera and player one: it's left out, so he's seen */
+extern int FirstPersonGameIsInTheWay(gool_object *obj);
 /* in the hidden player's place */
 extern void FirstPersonGameDrawSnout(gool_object *obj, void *ot);
 extern int FirstPersonGameDrawsOnlyMount(gool_object *obj);

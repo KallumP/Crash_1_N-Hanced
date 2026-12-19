@@ -270,6 +270,41 @@ int FirstPersonGameHidesPlayer(gool_object *obj) {
   return FirstPersonHidesPlayer(FirstPersonCameraOn(), player_idx, PlayersModelHasHog());
 }
 
+static int CouldBeInTheWay(gool_object *obj) {
+  if (!manually_controlled_camera || !ThirdPersonIsOn(&game_settings)) { return 0; }
+  if (CoopPlayerIndex(obj) != COOP_NOT_A_PLAYER) { return 0; }
+  return !GoolIsOnScreenPlane(obj->status_b);
+}
+
+static bound BoundInLevel(gool_object *obj) {
+  bound in_level;
+
+  VecAdd(in_level.p1, obj->trans, obj->collision_box.p1);
+  VecAdd(in_level.p2, obj->trans, obj->collision_box.p2);
+  return in_level;
+}
+
+/* below his head, his body can be hidden too */
+static vec PlayerMiddle(void) {
+  vec middle;
+
+  middle = crash->trans;
+  middle.y += FIRST_PERSON_EYE_HEIGHT / 2;
+  return middle;
+}
+
+int FirstPersonGameIsInTheWay(gool_object *obj) {
+  bound in_level;
+  vec head, middle;
+
+  if (!CouldBeInTheWay(obj)) { return 0; }
+  in_level = BoundInLevel(obj);
+  head = FirstPersonEye(&crash->trans);
+  middle = PlayerMiddle();
+  return ThirdPersonBoundCrossesLine(&in_level, &cam.trans, &head)
+    || ThirdPersonBoundCrossesLine(&in_level, &cam.trans, &middle);
+}
+
 #define CRASH_STANDING_ANIM "WiS1V"
 
 /* 0 in a level without it */
