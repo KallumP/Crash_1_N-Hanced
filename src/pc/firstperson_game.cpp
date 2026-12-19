@@ -21,8 +21,10 @@
 #include "gfx/gl.h"
 #include "gfx/halo.h"
 #include "standin.h"
+#include "solid.h"
 
 extern ns_struct ns;
+extern entry *cur_zone;
 extern zone_path *cur_path;
 extern gool_object *crash;
 extern int paused;
@@ -145,11 +147,43 @@ static void PlaceFirstPersonCamera(void) {
   cam.rot = FirstPersonViewRot(&shaken);
 }
 
+/* ZoneQueryOctree stops at 512 nodes; the results start with the zone's rect, the size of 2 */
+static zone_query_result octree_results[512 + 2];
+
+static int ZoneSolidAt(zone_rect *z_rect, const vec *point) {
+  zone_query_results *results;
+  bound at;
+  int i, count;
+
+  results = reinterpret_cast<zone_query_results*>(octree_results);
+  at.p1 = *point;
+  at.p2 = *point;
+  count = ZoneQueryOctree(z_rect, &at, results) - 2;
+  for (i=0;i<count;i++) {
+    if (ThirdPersonNodeIsSolid((results->r[i].node << 1) | 1)) { return 1; }
+  }
+  return 0;
+}
+
+/* out of every loaded zone is open air */
+static int LevelSolidAt(const vec *point, void *data) {
+  entry *zone;
+
+  zone = ZoneFindNeighbor(cur_zone, const_cast<vec*>(point));
+  if (ISERRORCODE(zone)) { return 0; }
+  return ZoneSolidAt(reinterpret_cast<zone_rect*>(zone->items[1]), point);
+}
+
+static const third_person_level level_solid = { LevelSolidAt, 0 };
+
 static void PlaceThirdPersonCamera(void) {
+  vec wanted;
+
   head_before = head_now;
   head_now = FirstPersonEye(&lead_trans);
   cam.rot = FirstPersonViewRot(&look);
-  cam.trans = ThirdPersonCameraBehindHead(&head_now, &cam.rot);
+  wanted = ThirdPersonCameraBehindHead(&head_now, &cam.rot);
+  cam.trans = ThirdPersonCameraClearOfSolid(&head_now, &wanted, &level_solid);
 }
 
 static void PlaceCamera(void) {
@@ -393,5 +427,5 @@ int32_t FirstPersonGameControlYaw(gool_object *obj, int32_t camera_yaw) {
 
 void FirstPersonGameTweenCamera(int32_t alpha, tween_pose *drawn) {
   if (!manually_controlled_camera || !ThirdPersonIsOn(&game_settings)) { return; }
-  drawn->trans = ThirdPersonTweenedCamera(&head_before, &head_now, &drawn->rot, alpha);
+  drawn->trans = ThirdPersonTweenedCamera(&head_before, &head_now, &drawn->rot, alpha, &level_solid);
 }
