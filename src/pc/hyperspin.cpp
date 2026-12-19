@@ -120,6 +120,12 @@ uint32_t HyperSpinSpinToResume(uint32_t ended_spin, int on_floor) {
   return ended_spin;
 }
 
+/* shake is the game's screen_shake: pixels times 256, which the game flips and shrinks a pixel each frame */
 int32_t HyperSpinShakeScreen(int32_t shake, const hyper_spin *hyper, uint32_t frame) {
-  return -1;
+  int32_t ours;
+
+  ours = ByExtraSpeed(hyper, HYPER_SPIN_SHAKE_MAX) << 8;
+  if (abs(shake) >= ours) { return shake; }
+  if (frame % 2) { return -ours; }
+  return ours;
 }
