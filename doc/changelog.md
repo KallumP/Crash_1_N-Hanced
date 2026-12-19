@@ -13,6 +13,7 @@
 ### Fixed
 
 - a greyed-out setting's tooltip is no longer faded and hard to read
+- the newest bonus token no longer flashes at the right of the screen in widescreen
 
 ## 2026-12-17
 

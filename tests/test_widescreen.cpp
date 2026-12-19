@@ -13,3 +13,31 @@ UTEST(widescreen, a_level_isnt_wide_with_the_setting_off) {
 UTEST(widescreen, a_screen_that_isnt_a_level_isnt_wide) {
   ASSERT_FALSE(WidescreenApplies(1, LID_TITLE));
 }
+
+UTEST(widescreen, the_blinking_tokens_off_screen_spot_moves_past_a_wide_pictures_edge) {
+  ASSERT_EQ(SCREEN_PLANE_WIDE_HIDDEN_X, WidescreenKeepOffScreen(SCREEN_PLANE_BLINK_OFF_X));
+}
+
+UTEST(widescreen, a_hud_object_on_screen_stays_where_it_is) {
+  ASSERT_EQ(-51200, WidescreenKeepOffScreen(-51200));
+}
+
+UTEST(widescreen, an_x_just_short_of_the_blinking_tokens_spot_stays_where_it_is) {
+  ASSERT_EQ(SCREEN_PLANE_BLINK_OFF_X - 1, WidescreenKeepOffScreen(SCREEN_PLANE_BLINK_OFF_X - 1));
+}
+
+UTEST(widescreen, an_x_just_past_the_blinking_tokens_spot_stays_where_it_is) {
+  ASSERT_EQ(SCREEN_PLANE_BLINK_OFF_X + 1, WidescreenKeepOffScreen(SCREEN_PLANE_BLINK_OFF_X + 1));
+}
+
+UTEST(widescreen, a_hud_object_in_a_wide_level_is_kept_off_screen) {
+  ASSERT_TRUE(WidescreenKeepsHudOffScreen(1, GOOL_FLAG_2D));
+}
+
+UTEST(widescreen, a_hud_object_in_a_level_that_isnt_wide_is_drawn_where_it_is) {
+  ASSERT_FALSE(WidescreenKeepsHudOffScreen(0, GOOL_FLAG_2D));
+}
+
+UTEST(widescreen, an_object_in_the_world_is_drawn_where_it_is) {
+  ASSERT_FALSE(WidescreenKeepsHudOffScreen(1, 0));
+}

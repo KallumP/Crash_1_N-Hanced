@@ -1,6 +1,8 @@
 #ifndef _PC_WIDESCREEN_H_
 #define _PC_WIDESCREEN_H_
 
+#include "gool.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -13,6 +15,17 @@ extern "C" {
 extern int WidescreenApplies(int setting_on, int lid);
 
 /*
+ * the newest hud token blinks by jumping between its slot and this x on the
+ * screen plane (centred on 0), just past a 4:3 picture's right edge but inside
+ * a wide one. 4 times as far is past the edge of any window up to 5:1
+ */
+#define SCREEN_PLANE_BLINK_OFF_X   76800
+#define SCREEN_PLANE_WIDE_HIDDEN_X (SCREEN_PLANE_BLINK_OFF_X * 4)
+
+extern int32_t WidescreenKeepOffScreen(int32_t x);
+extern int WidescreenKeepsHudOffScreen(int wide_level, uint32_t status_b);
+
+/*
  * in the game (widescreen_game.c). a sort list has only the polygons a 4:3
  * picture shows, so while a level is wide every polygon is drawn instead
  * (gfx/everypoly.h), from WidescreenGameDrawEveryPolygon until
@@ -21,6 +34,8 @@ extern int WidescreenApplies(int setting_on, int lid);
 extern int WidescreenGameApplies(void);
 extern void WidescreenGameDrawEveryPolygon(void);
 extern void WidescreenGameDrawSortListsAgain(void);
+
+extern void WidescreenGameTransform(gool_object *obj);
 
 #ifdef __cplusplus
 }
