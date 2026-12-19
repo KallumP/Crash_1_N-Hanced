@@ -47,3 +47,9 @@ UTEST(vag_loop, a_wave_with_no_end_has_no_loop) {
   const uint8_t flags[] = { 0, 0, LOOP_START };
   ASSERT_EQ(NO_LOOP, WaveLoop(flags, 3));
 }
+
+/* the game's looping samples set the repeat bit on every line, and run out before their end line */
+UTEST(vag_loop, a_wave_that_runs_out_on_a_repeating_line_loops_from_its_loop_start) {
+  const uint8_t flags[] = { LOOP_REPEAT, LOOP_REPEAT, LOOP_START | LOOP_REPEAT, LOOP_REPEAT };
+  ASSERT_EQ(2 * LINE_BYTES, WaveLoop(flags, 4));
+}
