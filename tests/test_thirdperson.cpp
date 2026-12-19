@@ -453,3 +453,26 @@ UTEST(thirdperson, a_line_across_the_level_crosses_a_bound_on_it) {
   far = At(0, 0, 0x7000000);
   ASSERT_TRUE(ThirdPersonBoundCrossesLine(&crate, &near, &far));
 }
+
+static const vec wanted_twice_as_far = { .x = 0, .y = 0, .z = 2 * THIRD_PERSON_DISTANCE };
+
+UTEST(thirdperson, wanted_twice_as_far_out_the_camera_stops_within_half_a_box_of_a_wall) {
+  vec camera;
+
+  camera = CameraWithWallAt(WALL_Z, &wanted_twice_as_far);
+  ASSERT_GE(camera.z, WALL_Z - BOX / 2);
+}
+
+UTEST(thirdperson, wanted_twice_as_far_out_the_camera_goes_all_the_way_with_nothing_solid) {
+  vec camera;
+
+  camera = ThirdPersonCameraClearOfSolid(&head_at_zero, &wanted_twice_as_far, &open_air);
+  ASSERT_EQ(2 * THIRD_PERSON_DISTANCE, camera.z);
+}
+
+UTEST(thirdperson, wanted_at_his_head_the_camera_stays_there) {
+  vec camera;
+
+  camera = CameraWithWallAt(WALL_Z, &head_at_zero);
+  ASSERT_EQ(0, camera.z);
+}
