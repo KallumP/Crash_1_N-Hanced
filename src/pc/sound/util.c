@@ -533,6 +533,9 @@ size_t VabToSf2(uint8_t *vab, uint8_t *sf2) {
       hrc.igen->sfGenOper = fineTune;
       hrc.igen->genAmount.shAmount = VabShiftToFineTune(atr->shift);
       Sf2Next(sf2, sfInstGenList, hrc.igen);
+      hrc.igen->sfGenOper = releaseVolEnv;
+      hrc.igen->genAmount.shAmount = VabReleaseToTimecents(atr->rr, atr->r_mode);
+      Sf2Next(sf2, sfInstGenList, hrc.igen);
       hrc.igen->sfGenOper = sampleID;
       hrc.igen->genAmount.shAmount = atr->vag-1;
     }
