@@ -5,6 +5,7 @@
 ### Added
 
 - a left click spins, for player 1
+- in third person, crates and other objects between the camera and Crash aren't drawn; enemies always are
 
 ### Changed
 
@@ -12,7 +13,7 @@
 
 ### Fixed
 
-- in third person the camera stops in front of walls and low ceilings instead of going into them, and what's between it and Crash isn't drawn
+- in third person the camera stops in front of walls and low ceilings instead of going into them
 - N. Brio drinks his potion and transforms once he runs out of beakers, instead of mixing potions forever
 
 ## 2026-12-18
