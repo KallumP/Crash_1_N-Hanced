@@ -52,6 +52,13 @@ extern vec ThirdPersonCameraClearOfSolid(
   const vec *head,
   const vec *wanted,
   const third_person_solid *solid);
+/* looking up, the camera comes down no lower than this above his feet */
+#define THIRD_PERSON_FEET_CLEARANCE 0x6400
+/* behind his head, clear of solid */
+extern vec ThirdPersonPlacedCamera(
+  const vec *head,
+  const ang *view_rotation,
+  const third_person_solid *solid);
 
 /*
  * between game frames the camera's place is tweened in a straight line, which

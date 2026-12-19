@@ -476,3 +476,57 @@ UTEST(thirdperson, wanted_at_his_head_the_camera_stays_there) {
   camera = CameraWithWallAt(WALL_Z, &head_at_zero);
   ASSERT_EQ(0, camera.z);
 }
+
+static vec PlacedCameraLooking(int32_t pitch, const third_person_solid *solid) {
+  first_person_look look = { .yaw = 0, .pitch = pitch };
+  ang view_rotation;
+
+  view_rotation = FirstPersonViewRot(&look);
+  return ThirdPersonPlacedCamera(&head_at_zero, &view_rotation, solid);
+}
+
+#define FEET_Y (-FIRST_PERSON_EYE_HEIGHT)
+
+UTEST(thirdperson, looking_up_the_camera_comes_no_lower_than_a_quarter_box_above_his_feet) {
+  vec camera;
+
+  camera = PlacedCameraLooking(THIRD_PERSON_PITCH_HIGHEST, &open_air);
+  ASSERT_GE(camera.y, FEET_Y + THIRD_PERSON_FEET_CLEARANCE);
+}
+
+UTEST(thirdperson, looking_up_the_camera_comes_down_to_a_quarter_box_above_his_feet) {
+  vec camera;
+
+  camera = PlacedCameraLooking(THIRD_PERSON_PITCH_HIGHEST, &open_air);
+  ASSERT_LE(camera.y, FEET_Y + THIRD_PERSON_FEET_CLEARANCE + BOX / 16);
+}
+
+UTEST(thirdperson, looking_up_the_camera_stays_on_the_line_out_from_his_head) {
+  vec camera, behind;
+  first_person_look look = { .yaw = 0, .pitch = THIRD_PERSON_PITCH_HIGHEST };
+  ang view_rotation;
+
+  view_rotation = FirstPersonViewRot(&look);
+  behind = ThirdPersonCameraBehindHead(&head_at_zero, &view_rotation);
+  camera = PlacedCameraLooking(THIRD_PERSON_PITCH_HIGHEST, &open_air);
+  ASSERT_NEAR((double)behind.z / behind.y, (double)camera.z / camera.y, 0.01);
+}
+
+UTEST(thirdperson, looking_level_the_placed_camera_is_the_whole_distance_out) {
+  vec camera;
+
+  camera = PlacedCameraLooking(0, &open_air);
+  ASSERT_EQ(THIRD_PERSON_DISTANCE, camera.z);
+}
+
+UTEST(thirdperson, the_placed_camera_stops_short_of_a_wall) {
+  third_person_solid walled;
+  int32_t wall_z;
+  vec camera;
+
+  wall_z = WALL_Z;
+  walled.solid_at = SolidFrom;
+  walled.context = &wall_z;
+  camera = PlacedCameraLooking(0, &walled);
+  ASSERT_LT(camera.z, WALL_Z - BOX / 4);
+}

@@ -104,6 +104,13 @@ vec ThirdPersonCameraClearOfSolid(
   return *wanted;
 }
 
+vec ThirdPersonPlacedCamera(
+  const vec *head,
+  const ang *view_rotation,
+  const third_person_solid *solid) {
+  return ThirdPersonCameraBehindHead(head, view_rotation);
+}
+
 static vec TweenedHead(const vec *before, const vec *now, int32_t alpha) {
   vec from, to, head;
 
