@@ -1,6 +1,7 @@
 /*
  * the third person view. see thirdperson.h
  */
+#include <cmath>
 #include "thirdperson.h"
 
 int ThirdPersonIsOn(const pc_settings *settings) {
@@ -74,6 +75,17 @@ static vec StepOut(const vec *head, const vec *wanted, int step, int steps) {
   return out;
 }
 
+/* at least one, so a camera wanted at his head stays there */
+static int StepsOut(const vec *head, const vec *wanted) {
+  double x, y, z, distance;
+
+  x = (double)wanted->x - head->x;
+  y = (double)wanted->y - head->y;
+  z = (double)wanted->z - head->z;
+  distance = sqrt(x*x + y*y + z*z);
+  return max((int)ceil(distance / THIRD_PERSON_SOLID_STEP), 1);
+}
+
 vec ThirdPersonCameraClearOfSolid(
   const vec *head,
   const vec *wanted,
@@ -81,7 +93,7 @@ vec ThirdPersonCameraClearOfSolid(
   vec point;
   int step, steps, stop;
 
-  steps = THIRD_PERSON_DISTANCE / THIRD_PERSON_SOLID_STEP;
+  steps = StepsOut(head, wanted);
   for (step=1;step<=steps;step++) {
     point = StepOut(head, wanted, step, steps);
     if (solid->solid_at(&point, solid->context)) {
