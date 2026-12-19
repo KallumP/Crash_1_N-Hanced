@@ -29,7 +29,7 @@ void WidescreenGameTransform(gool_object *obj) {
     return;
   }
   kept_x = obj->trans.x;
-  obj->trans.x = WidescreenScreenPlaneX(kept_x);
+  obj->trans.x = WidescreenKeepOffScreen(kept_x);
   TitlePairTransform(obj);
   obj->trans.x = kept_x;
 }

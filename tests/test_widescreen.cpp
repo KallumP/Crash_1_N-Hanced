@@ -15,17 +15,17 @@ UTEST(widescreen, a_screen_that_isnt_a_level_isnt_wide) {
 }
 
 UTEST(widescreen, the_blinking_tokens_off_screen_spot_moves_past_a_wide_pictures_edge) {
-  ASSERT_EQ(SCREEN_PLANE_WIDE_OFF_X, WidescreenScreenPlaneX(SCREEN_PLANE_BLINK_OFF_X));
+  ASSERT_EQ(SCREEN_PLANE_WIDE_HIDDEN_X, WidescreenKeepOffScreen(SCREEN_PLANE_BLINK_OFF_X));
 }
 
 UTEST(widescreen, a_hud_object_on_screen_stays_where_it_is) {
-  ASSERT_EQ(-51200, WidescreenScreenPlaneX(-51200));
+  ASSERT_EQ(-51200, WidescreenKeepOffScreen(-51200));
 }
 
 UTEST(widescreen, an_x_just_short_of_the_blinking_tokens_spot_stays_where_it_is) {
-  ASSERT_EQ(SCREEN_PLANE_BLINK_OFF_X - 1, WidescreenScreenPlaneX(SCREEN_PLANE_BLINK_OFF_X - 1));
+  ASSERT_EQ(SCREEN_PLANE_BLINK_OFF_X - 1, WidescreenKeepOffScreen(SCREEN_PLANE_BLINK_OFF_X - 1));
 }
 
 UTEST(widescreen, an_x_just_past_the_blinking_tokens_spot_stays_where_it_is) {
-  ASSERT_EQ(SCREEN_PLANE_BLINK_OFF_X + 1, WidescreenScreenPlaneX(SCREEN_PLANE_BLINK_OFF_X + 1));
+  ASSERT_EQ(SCREEN_PLANE_BLINK_OFF_X + 1, WidescreenKeepOffScreen(SCREEN_PLANE_BLINK_OFF_X + 1));
 }

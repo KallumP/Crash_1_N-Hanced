@@ -17,13 +17,12 @@ extern int WidescreenApplies(int setting_on, int lid);
 /*
  * the newest hud token blinks by jumping between its slot and this x on the
  * screen plane (centred on 0), just past a 4:3 picture's right edge but inside
- * a wide one. in a wide level it's drawn 4 times as far, past the edge of a
- * picture over 5 times as wide as it's tall
+ * a wide one. 4 times as far is past the edge of any window up to 5:1
  */
-#define SCREEN_PLANE_BLINK_OFF_X 76800
-#define SCREEN_PLANE_WIDE_OFF_X  (SCREEN_PLANE_BLINK_OFF_X * 4)
+#define SCREEN_PLANE_BLINK_OFF_X   76800
+#define SCREEN_PLANE_WIDE_HIDDEN_X (SCREEN_PLANE_BLINK_OFF_X * 4)
 
-extern int32_t WidescreenScreenPlaneX(int32_t x);
+extern int32_t WidescreenKeepOffScreen(int32_t x);
 
 /*
  * in the game (widescreen_game.c). a sort list has only the polygons a 4:3
@@ -35,7 +34,6 @@ extern int WidescreenGameApplies(void);
 extern void WidescreenGameDrawEveryPolygon(void);
 extern void WidescreenGameDrawSortListsAgain(void);
 
-/* draws obj (TitlePairTransform), a screen-plane one in a wide level at WidescreenScreenPlaneX */
 extern void WidescreenGameTransform(gool_object *obj);
 
 #ifdef __cplusplus
