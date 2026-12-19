@@ -48,27 +48,6 @@
 - one player reaching an end pad ends the level even while the other is dying (now the death wins and both go back to the checkpoint)
 
 # Generic
-- split Game adjustments into: 
-    "Quality of life"
-        - Box counter
-        - Outline shadow
-        - Death proof gems
-        - Gemless saving
-        - Skip splash screens
-        - Skip loading screens
-    "Fixes"
-        - Fix draw order
-        - Fix spin + jump of edge
-    "Game settings"
-        - Target fps slider
-        - Mute
-        - Memory card inserted
-        - First person
-        - Show snout
-        - Third person
-    "Display"
-        - Full screen
-        - Widescreen
 - lights out, load in, play the game, lost mask that was got before checkpoint, so no mask on respawn, couldnt progress, back to menu, enter level, crashed
 - react web page on firebase for downloads and version history, should mention the combined view count of the official videos
 - after 1.9 is released: name the release zip crash_1_n-hanced_vx.x_windows.zip and the launcher Crash_1_N-Hanced.exe (1.9 can update to both names; earlier versions can't)

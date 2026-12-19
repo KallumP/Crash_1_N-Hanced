@@ -6,17 +6,23 @@ Change the settings in the [launcher](launcher.md#settings)'s Settings tab. Each
 
 The custom level that **CUSTOM LEVEL** on the title screen starts (under **LOAD GAME**). With **none**, the title screen has no **CUSTOM LEVEL** (see [Custom levels](custom_levels.md)).
 
-### Display modes
+### Display and sound
 
 | Setting | Starts | What it does |
 |---|---|---|
 | **Fullscreen** | off | Fill the screen instead of a window. The picture keeps its 4:3 shape, with black bars at the sides on a widescreen, unless **Widescreen** is on. <kbd>Alt</kbd>+<kbd>Enter</kbd> or <kbd>F11</kbd> switches between the two while playing, without changing the setting. |
 | **Widescreen** | on | Levels fill the whole width of the screen, showing more of the level at each side, and the window is 16:9. The title screen, the map and the screens between levels keep their 4:3 shape, and the lives, fruit and box counters stay where they are in it. |
+| **Mute** | off | Start the game with no sound. |
+| **Frame rate** | 60 | How many frames a second to draw, from 30 to 240. The game itself still runs at the PS1's speed, so it plays the same; the frames in between show the camera and everything moving smoothly. 30 draws only the game's own frames. The counter can read a little off the setting: 144 shows about 150. |
+
+### Camera
+
+| Setting | Starts | What it does |
+|---|---|---|
 | **First person** | off | See levels from Crash's eyes. The mouse or a controller's right stick looks around, and Crash moves the way you're looking. The game only draws the part of a level its own camera would see, so parts of the level can be missing when you look away from the way the level goes. The title screen, map and cutscenes keep the game's own camera. Only works while **Couch co-op** is off. |
 | **Show snout** | on | In first person, the tip of Crash's nose shows at the bottom of the view. Not when playing as another character, or on the hog levels. |
 | **Third person** | off | See levels from just behind Crash. The mouse or right stick swings the view round him, and Crash moves the way you're looking. The view comes in closer rather than going into a wall or low ceiling, and crates and other objects between the camera and Crash aren't drawn, though enemies always are. As in first person, parts of the level can be missing when you look away from the way the level goes, and the title screen, map and cutscenes keep the game's own camera. Turning it on turns **First person** off, and turning **First person** on turns it off. Only works while **Couch co-op** is off. |
 | **Look sensitivity** | 5 | How fast the mouse or right stick turns the first or third person view, from 1 to 10. |
-| **Frame rate** | 60 | How many frames a second to draw, from 30 to 240. The game itself still runs at the PS1's speed, so it plays the same; the frames in between show the camera and everything moving smoothly. 30 draws only the game's own frames. The counter can read a little off the setting: 144 shows about 150. |
 
 ### Debug info
 
@@ -26,7 +32,7 @@ The custom level that **CUSTOM LEVEL** on the title screen starts (under **LOAD 
 | **Speed display** | off | Show how fast Crash is moving in the top right corner. |
 | **Spin display** | off | Show how many spins Crash has left in the top right corner, and the seconds until the next comes back. He holds up to 5, and each comes back 2 seconds after it's used. |
 
-### Game adjustments
+### Quality of life
 
 | Setting | Starts | What it does |
 |---|---|---|
@@ -37,10 +43,14 @@ The custom level that **CUSTOM LEVEL** on the title screen starts (under **LOAD 
 | **Gemless saving** | off | With **Memory card** on, finishing any level, after a death or a boss too, offers the save screen, not just a gem or a bonus round. |
 | **Skip splash screens** | on | Go straight to the main menu, skipping the Sony, Universal and Naughty Dog screens. |
 | **Skip loading screen** | off | Don't show each level's loading screen while it loads. |
-| **Mute** | off | Start the game with no sound. |
+| **Loading screen time (ms)** | 1000 | Keep the loading screen up for at least this many milliseconds (1000 is a second), as levels load much faster than from the PS1's CD. 0 shows it only while loading. |
+
+### Fixes
+
+| Setting | Starts | What it does |
+|---|---|---|
 | **Fix model draw order** | on | Draw 3D models in front of or behind each other by how far away they are, so a crate can't be drawn over Crash in front of it. Off keeps the original game's order. |
 | **Fix spinning + jumping off a ledge** | on | Let Crash jump for a moment after a spin carries him off a ledge (such as one he landed on mid-spin), as he can after walking off one. Off keeps the original game, where he can't jump until the spin ends. |
-| **Loading screen time (ms)** | 1000 | Keep the loading screen up for at least this many milliseconds (1000 is a second), as levels load much faster than from the PS1's CD. 0 shows it only while loading. |
 
 ### Co-op
 
