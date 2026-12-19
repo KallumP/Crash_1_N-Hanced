@@ -142,7 +142,9 @@ static void DrawNumberRow(const char *label, uint32_t *setting, uint32_t step,
 
 static void DrawStepArrow(const char *id, ImGuiDir dir, uint32_t *setting, int step,
   uint32_t min, uint32_t max) {
+  igPushButtonRepeat(true);
   if (igArrowButton(id, dir)) { *setting = StepSetting(*setting, step, min, max); }
+  igPopButtonRepeat();
   DrawTooltip(step > 0 ? "One more." : "One less.");
 }
 
