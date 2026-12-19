@@ -211,16 +211,15 @@ static int FindSample(uint8_t *sf2, size_t size, sfSample *sample) {
   return 1;
 }
 
-static sfSample ConvertedLoopingSample() {
-  sfSample sample;
+static int ConvertLoopingSample(sfSample *sample) {
   uint8_t *sf2;
   size_t size;
+  int found;
 
-  memset(&sample, 0, sizeof(sample));
   sf2 = ConvertVab(CreateLoopingVab(1), &size);
-  FindSample(sf2, size, &sample);
+  found = FindSample(sf2, size, sample);
   free(sf2);
-  return sample;
+  return found;
 }
 
 static int LoopingToneSampleModes(int repeats) {
@@ -235,12 +234,14 @@ static int LoopingToneSampleModes(int repeats) {
 }
 
 UTEST(vab_to_sf2, a_looping_waves_sample_loops_from_its_loop_start) {
-  sfSample sample = ConvertedLoopingSample();
+  sfSample sample;
+  ASSERT_TRUE(ConvertLoopingSample(&sample));
   ASSERT_EQ(sample.dwStart + LINE_SAMPLES, sample.dwStartloop);
 }
 
 UTEST(vab_to_sf2, a_looping_waves_sample_loops_to_its_end) {
-  sfSample sample = ConvertedLoopingSample();
+  sfSample sample;
+  ASSERT_TRUE(ConvertLoopingSample(&sample));
   ASSERT_EQ(sample.dwEnd, sample.dwEndloop);
 }
 
