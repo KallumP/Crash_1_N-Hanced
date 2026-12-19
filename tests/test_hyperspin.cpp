@@ -306,43 +306,89 @@ UTEST(hyperspin, his_glow_fades_as_the_boost_runs_out) {
     HyperSpinGlow(&hyper, HYPER_SPIN_TOP_SPEED));
 }
 
-/* one light's red, the only colour set, after turning it fully red */
-static int16_t RedTurnedRed(int16_t red) {
+/* one channel of one light, the only colour set, after turning the lights red by glow */
+static int16_t TurnedRed(int light, int channel, int16_t value, int32_t glow) {
   matn16 color_mat = {};
 
-  color_mat.m[0][0] = red;
-  HyperSpinTurnRed(&color_mat, HYPER_SPIN_GLOW_MAX);
-  return color_mat.m[0][0];
+  color_mat.m[light][channel] = value;
+  HyperSpinTurnRed(&color_mat, glow);
+  return color_mat.m[light][channel];
 }
 
-UTEST(hyperspin, the_brightest_red_stays_the_brightest_when_turned_red) {
-  ASSERT_EQ(INT16_MAX, RedTurnedRed(INT16_MAX));
+#define RED   0
+#define GREEN 1
+#define BLUE  2
+
+UTEST(hyperspin, a_red_goes_up_by_the_glow) {
+  ASSERT_EQ(1000 * (100 + HYPER_SPIN_GLOW_MAX) / 100, TurnedRed(0, RED, 1000, HYPER_SPIN_GLOW_MAX));
 }
 
-UTEST(hyperspin, the_lowest_red_stays_the_lowest_when_turned_red) {
-  ASSERT_EQ(INT16_MIN, RedTurnedRed(INT16_MIN));
+UTEST(hyperspin, a_green_goes_down_by_the_glow) {
+  ASSERT_EQ(1000 * (100 - HYPER_SPIN_GLOW_MAX) / 100, TurnedRed(0, GREEN, 1000, HYPER_SPIN_GLOW_MAX));
+}
+
+UTEST(hyperspin, a_blue_goes_down_by_the_glow) {
+  ASSERT_EQ(1000 * (100 - HYPER_SPIN_GLOW_MAX) / 100, TurnedRed(0, BLUE, 1000, HYPER_SPIN_GLOW_MAX));
+}
+
+UTEST(hyperspin, the_second_light_turns_red_too) {
+  ASSERT_EQ(1000 * (100 + HYPER_SPIN_GLOW_MAX) / 100, TurnedRed(1, RED, 1000, HYPER_SPIN_GLOW_MAX));
+}
+
+UTEST(hyperspin, the_third_light_turns_red_too) {
+  ASSERT_EQ(1000 * (100 + HYPER_SPIN_GLOW_MAX) / 100, TurnedRed(2, RED, 1000, HYPER_SPIN_GLOW_MAX));
+}
+
+UTEST(hyperspin, no_glow_leaves_a_light_as_it_is) {
+  ASSERT_EQ(1000, TurnedRed(0, RED, 1000, 0));
+}
+
+UTEST(hyperspin, a_green_below_zero_goes_down_toward_zero) {
+  ASSERT_EQ(-1000 * (100 - HYPER_SPIN_GLOW_MAX) / 100, TurnedRed(0, GREEN, -1000, HYPER_SPIN_GLOW_MAX));
+}
+
+UTEST(hyperspin, the_brightest_red_is_capped_rather_than_wrapping) {
+  ASSERT_EQ(INT16_MAX, TurnedRed(0, RED, INT16_MAX, HYPER_SPIN_GLOW_MAX));
+}
+
+UTEST(hyperspin, the_lowest_red_is_capped_rather_than_wrapping) {
+  ASSERT_EQ(INT16_MIN, TurnedRed(0, RED, INT16_MIN, HYPER_SPIN_GLOW_MAX));
+}
+
+static int IsBlack(rgb8 color) {
+  return color.r == 0 && color.g == 0 && color.b == 0;
 }
 
 UTEST(hyperspin, his_halo_is_black_with_no_glow) {
-  rgb8 color = HyperSpinHaloColor(0);
-  ASSERT_EQ(0, color.r + color.g + color.b);
+  ASSERT_TRUE(IsBlack(HyperSpinHaloColor(0)));
 }
 
-UTEST(hyperspin, his_halo_is_its_full_colour_at_full_glow) {
+UTEST(hyperspin, his_halos_red_is_full_at_full_glow) {
   ASSERT_EQ(HYPER_SPIN_HALO_COLOR.r, HyperSpinHaloColor(HYPER_SPIN_GLOW_MAX).r);
 }
 
-UTEST(hyperspin, his_halo_is_half_its_colour_at_half_glow) {
+UTEST(hyperspin, his_halos_green_is_full_at_full_glow) {
+  ASSERT_EQ(HYPER_SPIN_HALO_COLOR.g, HyperSpinHaloColor(HYPER_SPIN_GLOW_MAX).g);
+}
+
+UTEST(hyperspin, his_halos_blue_is_full_at_full_glow) {
+  ASSERT_EQ(HYPER_SPIN_HALO_COLOR.b, HyperSpinHaloColor(HYPER_SPIN_GLOW_MAX).b);
+}
+
+UTEST(hyperspin, his_halos_red_is_half_at_half_glow) {
   ASSERT_EQ(HYPER_SPIN_HALO_COLOR.r / 2, HyperSpinHaloColor(HYPER_SPIN_GLOW_MAX / 2).r);
 }
 
-UTEST(hyperspin, his_halo_is_no_brighter_than_its_full_colour_past_full_glow) {
+UTEST(hyperspin, his_halos_green_is_half_at_half_glow) {
+  ASSERT_EQ(HYPER_SPIN_HALO_COLOR.g / 2, HyperSpinHaloColor(HYPER_SPIN_GLOW_MAX / 2).g);
+}
+
+UTEST(hyperspin, his_halo_is_no_brighter_than_full_past_full_glow) {
   ASSERT_EQ(HYPER_SPIN_HALO_COLOR.r, HyperSpinHaloColor(HYPER_SPIN_GLOW_MAX * 2).r);
 }
 
 UTEST(hyperspin, his_halo_is_black_below_zero_glow) {
-  rgb8 color = HyperSpinHaloColor(-HYPER_SPIN_GLOW_MAX);
-  ASSERT_EQ(0, color.r + color.g + color.b);
+  ASSERT_TRUE(IsBlack(HyperSpinHaloColor(-HYPER_SPIN_GLOW_MAX)));
 }
 
 UTEST(hyperspin, his_wobble_starts_straight) {
