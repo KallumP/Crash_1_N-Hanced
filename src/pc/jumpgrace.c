@@ -18,7 +18,7 @@ static int JustLeftTheFloor(const jump_grace *grace) {
 /* whether crash, off the floor, counts as on it this frame to jump */
 int JumpGraceCountsAsFloor(const jump_grace *grace, int32_t velocity_y,
   uint32_t tapped) {
-  if (!(tapped & JUMP_GRACE_BUTTON)) { return 0; }
+  if (!(tapped & CRASH_JUMP_BUTTON)) { return 0; }
   if (velocity_y > 0) { return 0; } /* rising: already jumping */
   return JustLeftTheFloor(grace);
 }

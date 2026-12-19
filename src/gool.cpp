@@ -1299,11 +1299,11 @@ static void CrashJumpGrace(gool_object *obj) {
   uint32_t tapped;
 
   grace = &graces[CoopPlayerIndex(obj)];
-  JumpGraceTrackFloor(grace, obj->status_a & 1);
+  JumpGraceTrackFloor(grace, obj->status_a & CRASH_ON_FLOOR);
   if (!game_settings.spin_ledge_jump) { return; }
   tapped = CoopPlayerPad(obj).tapped;
   if (JumpGraceCountsAsFloor(grace, obj->velocity.y, tapped))
-    obj->status_a |= JUMP_GRACE_FLOOR;
+    obj->status_a |= CRASH_FLOOR_BITS;
 }
 
 /* a jump tapped in the air counts him as on the floor, once until he lands,
@@ -1315,9 +1315,9 @@ static void CrashDoubleJump(gool_object *obj) {
 
   if (!game_settings.double_jump) { return; }
   jump = &jumps[CoopPlayerIndex(obj)];
-  tapped = (CoopPlayerPad(obj).tapped & JUMP_GRACE_BUTTON) != 0;
-  if (DoubleJumpCountsAsFloor(jump, obj->status_a & 1, tapped))
-    obj->status_a |= JUMP_GRACE_FLOOR;
+  tapped = (CoopPlayerPad(obj).tapped & CRASH_JUMP_BUTTON) != 0;
+  if (DoubleJumpCountsAsFloor(jump, obj->status_a & CRASH_ON_FLOOR, tapped))
+    obj->status_a |= CRASH_FLOOR_BITS;
 }
 
 /* aims obj at its player; 0 when that player is out of play, and obj has no one to run for */
