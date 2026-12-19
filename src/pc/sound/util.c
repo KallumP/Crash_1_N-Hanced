@@ -49,7 +49,7 @@ d = (t*)g; \
 g += sizeof(t)
 
 #define VAG_LOOP_END    1 /* the wave's last line */
-#define VAG_LOOP_REPEAT 2 /* with the end: jump back to the loop start */
+#define VAG_LOOP_REPEAT 2 /* on the last line: jump back to the loop start */
 #define VAG_LOOP_START  4
 
 /* *loop gets where the wave loops from, in pcm bytes, or -1 if it doesn't repeat */
@@ -70,8 +70,7 @@ size_t ADPCMToPCM16(uint8_t *adpcm, size_t size, uint8_t *pcm, int *loop) {
     Next(adpcm, VagLine, line);
     if (line->flags & VAG_LOOP_START)
       loop_start = (int)(pcm - start);
-    if (line->flags & VAG_LOOP_END)
-      repeats = (line->flags & VAG_LOOP_REPEAT) != 0;
+    repeats = (line->flags & VAG_LOOP_REPEAT) != 0;
     for (j=0;j<14;j++) {
       Next(pcm, int16_t, ld);
       tmp = s0*(double)f0[line->predict]+s1*(double)f1[line->predict];
