@@ -2,6 +2,7 @@
 #define _PC_HYPERSPIN_H_
 
 #include "common.h"
+#include "spin.h"
 
 /*
  * hyper spin (pc): tapping spin over and over speeds crash up, until he stops
@@ -15,12 +16,6 @@
 #define HYPER_SPIN_SPEED_MAX    512 /* twice as fast */
 #define HYPER_SPIN_SPEED_STEP   4   /* it builds by this each frame it's on: top speed in about 2 seconds */
 #define HYPER_SPIN_SPEED_DROP   32  /* and falls by this each frame it's off */
-
-/* crash's gool code (WillC)'s spins, and the states they run into when they end */
-#define CRASH_GROUND_SPIN_STATE     17
-#define CRASH_GROUND_SPIN_END_STATE 19 /* the animation that winds it down */
-#define CRASH_AIR_SPIN_STATE        18
-#define CRASH_FALL_STATE            11
 
 typedef struct {
   int frames_since_tap;

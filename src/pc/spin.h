@@ -8,7 +8,7 @@ extern "C" {
 #endif
 
 /*
- * crash's spin charge (pc), as his gool code (WillC) keeps it: the charge is
+ * crash's spin (pc), as his gool code (WillC) keeps it. his spin charge is
  * frames_elapsed less his spin stamp, capped at SPIN_CHARGE_CAP. a spin needs
  * and uses SPIN_COST frames of it, so it refills a spin every 2 seconds
  */
@@ -16,6 +16,12 @@ extern "C" {
 #define SPIN_CHARGE_CAP   300  /* most frames of charge he keeps (5 spins) */
 #define SPIN_STAMP_MEMORY 14   /* his spin stamp: memory[14] */
 #define SPIN_START_MEMORY 11   /* the frame his spin started, which times its end: memory[11] */
+
+/* his spin states, and the states they end in */
+#define CRASH_GROUND_SPIN_STATE     17
+#define CRASH_GROUND_SPIN_END_STATE 19 /* the animation that winds it down */
+#define CRASH_AIR_SPIN_STATE        18
+#define CRASH_FALL_STATE            11
 
 extern int SpinsLeft(uint32_t frames_elapsed, uint32_t spin_stamp);
 extern int SpinRefillFrames(uint32_t frames_elapsed, uint32_t spin_stamp);
