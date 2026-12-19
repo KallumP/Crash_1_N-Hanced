@@ -37,3 +37,7 @@ int HyperSpinIsOn(const hyper_spin *hyper) {
 int32_t HyperSpinSpeedScale(const hyper_spin *hyper) {
   return HYPER_SPIN_SPEED_NORMAL + hyper->extra_speed;
 }
+
+int HyperSpinSpinToResume(hyper_spin *hyper, uint32_t state) {
+  return HYPER_SPIN_NO_RESUME;
+}
