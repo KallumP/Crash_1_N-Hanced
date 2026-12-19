@@ -108,3 +108,7 @@ UTEST(pad, holding_the_left_mouse_button_presses_square_for_player_one) {
 UTEST(pad, the_left_mouse_button_let_go_presses_nothing) {
   ASSERT_EQ(0u, PadMouseHeld(PAD_PLAYER_ONE, 0));
 }
+
+UTEST(pad, the_left_mouse_button_presses_nothing_for_player_two) {
+  ASSERT_EQ(0u, PadMouseHeld(PAD_PLAYER_TWO, 1));
+}
