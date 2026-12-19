@@ -132,3 +132,9 @@ UTEST_F(pad_mouse, a_held_left_mouse_button_spins_on_player_ones_pad) {
   PadSetMouseLeft(1);
   ASSERT_EQ(HELD(PAD_SQUARE), SwPadRead(PAD_PLAYER_ONE));
 }
+
+UTEST_F(pad_mouse, the_click_that_focuses_the_window_doesnt_spin) {
+  PadWindowFocused(1);
+  PadSetMouseLeft(1);
+  ASSERT_EQ(0u, SwPadRead(PAD_PLAYER_ONE));
+}

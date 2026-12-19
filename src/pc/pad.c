@@ -41,6 +41,9 @@ void PadSetMouseLeft(int held) {
   mouse_left_held = held;
 }
 
+void PadWindowFocused(int left_down) {
+}
+
 /* the mouse is player one's: a left click spins */
 uint32_t PadMouseHeld(int player_idx) {
   if (player_idx != PAD_PLAYER_ONE || !mouse_left_held) { return 0; }
