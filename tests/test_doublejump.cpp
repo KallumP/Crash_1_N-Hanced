@@ -92,3 +92,17 @@ UTEST(doublejump, a_jump_6_frames_after_walking_off_a_ledge_is_an_air_jump) {
   double_jump jump = WalkedOffFor(5);
   ASSERT_TRUE(Take(&jump, IN_AIR, FALLING, TAPPED));
 }
+
+UTEST(doublejump, an_air_jump_that_leaves_him_falling_comes_back) {
+  double_jump jump = WalkedOffFor(5);
+  Take(&jump, IN_AIR, FALLING, TAPPED);
+  Take(&jump, IN_AIR, FALLING, UNTAPPED);
+  ASSERT_TRUE(Take(&jump, IN_AIR, FALLING, TAPPED));
+}
+
+UTEST(doublejump, an_air_jump_that_leaves_him_rising_stays_used) {
+  double_jump jump = WalkedOffFor(5);
+  Take(&jump, IN_AIR, FALLING, TAPPED);
+  Take(&jump, IN_AIR, RISING, UNTAPPED);
+  ASSERT_FALSE(Take(&jump, IN_AIR, FALLING, TAPPED));
+}
