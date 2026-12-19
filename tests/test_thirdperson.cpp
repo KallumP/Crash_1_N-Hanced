@@ -530,3 +530,32 @@ UTEST(thirdperson, the_placed_camera_stops_short_of_a_wall) {
   camera = PlacedCameraLooking(0, &walled);
   ASSERT_LT(camera.z, WALL_Z - BOX / 4);
 }
+
+UTEST(thirdperson, a_camera_at_his_head_hides_him) {
+  ASSERT_TRUE(ThirdPersonCameraHidesPlayer(&head_at_zero, &head_at_zero));
+}
+
+UTEST(thirdperson, a_camera_just_inside_a_box_of_his_head_hides_him) {
+  vec camera;
+
+  camera = At(0, 0, THIRD_PERSON_HIDES_PLAYER_WITHIN - 1);
+  ASSERT_TRUE(ThirdPersonCameraHidesPlayer(&camera, &head_at_zero));
+}
+
+UTEST(thirdperson, a_camera_a_box_from_his_head_doesnt_hide_him) {
+  vec camera;
+
+  camera = At(0, 0, THIRD_PERSON_HIDES_PLAYER_WITHIN);
+  ASSERT_FALSE(ThirdPersonCameraHidesPlayer(&camera, &head_at_zero));
+}
+
+UTEST(thirdperson, a_camera_the_whole_distance_out_doesnt_hide_him) {
+  ASSERT_FALSE(ThirdPersonCameraHidesPlayer(&wanted_behind, &head_at_zero));
+}
+
+UTEST(thirdperson, a_camera_across_the_level_doesnt_hide_him) {
+  vec camera;
+
+  camera = At(0x7000000, 0x7000000, 0x7000000);
+  ASSERT_FALSE(ThirdPersonCameraHidesPlayer(&camera, &head_at_zero));
+}

@@ -151,6 +151,10 @@ vec ThirdPersonTweenedCamera(
   return ThirdPersonPlacedCamera(&head, view_rotation, solid);
 }
 
+int ThirdPersonCameraHidesPlayer(const vec *camera, const vec *head) {
+  return 0;
+}
+
 int ThirdPersonLeafIsSolid(uint16_t leaf) {
   int type, subtype;
 

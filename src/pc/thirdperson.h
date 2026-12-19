@@ -72,6 +72,10 @@ extern vec ThirdPersonTweenedCamera(
   int32_t alpha,
   const third_person_solid *solid);
 
+/* nearer his head than this, the camera's inside his model: a box */
+#define THIRD_PERSON_HIDES_PLAYER_WITHIN 0x19000
+extern int ThirdPersonCameraHidesPlayer(const vec *camera, const vec *head);
+
 /* a leaf of a zone's octree as a query gives it: its type in bits 0-2, its subtype in bits 3-8 */
 #define THIRD_PERSON_LEAF_FLOOR    1
 #define THIRD_PERSON_LEAF_EVENT    3
