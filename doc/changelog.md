@@ -4,11 +4,13 @@
 
 ### Added
 
+- arrows each side of the launcher's sliders, to move them up or down by one
 - a left click spins, for player 1
 - in third person, crates and other objects between the camera and Crash aren't drawn; enemies always are
 
 ### Changed
 
+- the launcher's settings are split into Display and sound, Camera, Quality of life and Fixes, and Frame rate is now Target frame rate
 - in third person you can look further up, with the camera coming down behind Crash
 
 ### Fixed

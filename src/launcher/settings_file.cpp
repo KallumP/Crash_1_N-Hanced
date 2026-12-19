@@ -248,3 +248,11 @@ void ToggleCouchCoop(pc_settings *s) {
   s->first_person = 0;
   s->third_person = 0;
 }
+
+uint32_t StepSetting(uint32_t value, int step, uint32_t min, uint32_t max) {
+  int64_t next = (int64_t)value + step;
+
+  if (next < min) { return min; }
+  if (next > max) { return max; }
+  return (uint32_t)next;
+}

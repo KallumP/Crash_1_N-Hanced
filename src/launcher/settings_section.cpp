@@ -140,16 +140,28 @@ static void DrawNumberRow(const char *label, uint32_t *setting, uint32_t step,
   DrawTooltip(tooltip);
 }
 
-/* a row of a slider from min to max (ctrl+click to type a value, still kept in range) */
+static void DrawStepArrow(const char *id, ImGuiDir dir, uint32_t *setting, int step,
+  uint32_t min, uint32_t max) {
+  igPushButtonRepeat(true);
+  if (igArrowButton(id, dir)) { *setting = StepSetting(*setting, step, min, max); }
+  igPopButtonRepeat();
+  DrawTooltip(step > 0 ? "One more." : "One less.");
+}
+
+/* ctrl+click the slider to type a value, still kept in range */
 static void DrawSliderRow(const char *label, uint32_t *setting, uint32_t min,
   uint32_t max, const char *tooltip) {
   BeginLabelled(label, tooltip);
-  igSetNextItemWidth(SLIDER_WIDTH);
   igPushID_Str(label);
+  DrawStepArrow("##less", ImGuiDir_Left, setting, -1, min, max);
+  igSameLine(0, -1);
+  igSetNextItemWidth(SLIDER_WIDTH);
   igSliderScalar("##slider", ImGuiDataType_U32, setting, &min, &max, "%u",
     ImGuiSliderFlags_AlwaysClamp);
-  igPopID();
   DrawTooltip(tooltip);
+  igSameLine(0, -1);
+  DrawStepArrow("##more", ImGuiDir_Right, setting, 1, min, max);
+  igPopID();
 }
 
 static void DrawBootLevelChoice(const char *name, const char *level) {
@@ -248,8 +260,8 @@ static void DrawGemlessSavingToggle(void) {
   igEndDisabled();
 }
 
-static void DrawGameAdjustmentFields(void) {
-  DrawGroupTitle("Game adjustments");
+static void DrawQualityOfLifeFields(void) {
+  DrawGroupTitle("Quality of life");
   BeginToggles();
   DrawOnOff("Box counter", &settings.box_display,
     "Show the level's boxes count (eg 12/49) in the in-game hud");
@@ -265,16 +277,20 @@ static void DrawGameAdjustmentFields(void) {
     "Go straight to the main menu when the game starts.");
   DrawOnOff("Skip loading screen", &settings.skip_loading_screen,
     "Don't show each level's loading screen while it loads.");
-  DrawOnOff("Mute", &settings.mute, "Start the game with no sound.");
+  DrawNumberRow("Loading screen time (ms)", &settings.loading_screen_min_ms,
+    100, SETTINGS_LOADING_SCREEN_MAX_MS, !settings.skip_loading_screen,
+    "Minimum loading screen time: keep the loading screen up for at least this long. 0 shows it only while loading.");
+}
+
+static void DrawFixesFields(void) {
+  DrawGroupTitle("Fixes");
+  BeginToggles();
   DrawOnOff("Fix model draw order", &settings.fix_model_draw_order,
     "Draw 3D models in front of or behind each other by their actual depth.");
   DrawOnOff("Fix spinning + jumping off a ledge", &settings.spin_ledge_jump,
     "In the original, once a spin carries Crash off a ledge (such as one he landed on mid-spin), "
     "he can't jump until the spin ends. This lets him jump for a moment after leaving the ledge, "
     "as he can when walking off one.");
-  DrawNumberRow("Loading screen time (ms)", &settings.loading_screen_min_ms,
-    100, SETTINGS_LOADING_SCREEN_MAX_MS, !settings.skip_loading_screen,
-    "Minimum loading screen time: keep the loading screen up for at least this long. 0 shows it only while loading.");
 }
 
 static const char turn_off_coop_message[] = "Turn off couch co-op to use this.";
@@ -300,13 +316,22 @@ static void DrawThirdPersonToggle(void) {
   }
 }
 
-static void DrawDisplayModeFields(void) {
-  DrawGroupTitle("Display modes");
+static void DrawDisplayAndSoundFields(void) {
+  DrawGroupTitle("Display and sound");
   BeginToggles();
   DrawOnOff("Fullscreen", &settings.fullscreen,
     "Alt+Enter or F11 switches while playing.");
   DrawOnOff("Widescreen", &settings.widescreen,
     "Levels fill the window's whole width instead of a 4:3 picture.");
+  DrawOnOff("Mute", &settings.mute, "Start the game with no sound.");
+  DrawSliderRow("Target frame rate", &settings.frame_rate, SETTINGS_FRAME_RATE_MIN,
+    SETTINGS_FRAME_RATE_MAX,
+    "Frames drawn a second. The game logic still runs at the PS1's speed, so it plays the same.");
+}
+
+static void DrawCameraFields(void) {
+  DrawGroupTitle("Camera");
+  BeginToggles();
   igBeginDisabled(settings.two_players);
   DrawFirstPersonToggle();
   igBeginDisabled(!settings.first_person);
@@ -318,9 +343,6 @@ static void DrawDisplayModeFields(void) {
   DrawSliderRow("Look sensitivity", &settings.look_sensitivity,
     SETTINGS_LOOK_SENSITIVITY_MIN, SETTINGS_LOOK_SENSITIVITY_MAX,
     "How fast the mouse or right stick turns the view.");
-  DrawSliderRow("Frame rate", &settings.frame_rate, SETTINGS_FRAME_RATE_MIN,
-    SETTINGS_FRAME_RATE_MAX,
-    "Target frame rate: frames drawn a second. The game logic still runs at the PS1's speed, so it plays the same.");
 }
 
 static ImVec4 ColorToVec4(uint32_t color) {
@@ -613,10 +635,12 @@ static void DrawReplayFields(void) {
 
 static void DrawFields(const char *repo) {
   DrawBootLevel(repo);
-  DrawDisplayModeFields();
-  DrawDebugInfoFields();
-  DrawGameAdjustmentFields();
+  DrawDisplayAndSoundFields();
+  DrawCameraFields();
+  DrawQualityOfLifeFields();
+  DrawFixesFields();
   DrawCoopFields(repo);
+  DrawDebugInfoFields();
   DrawReplayFields();
 }
 

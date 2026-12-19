@@ -45,7 +45,7 @@ If any of the game's files are missing, the launcher lists them instead of showi
 
 ## Settings
 
-The Settings tab has a field for each setting (see [Settings](settings.md) for what each does): a button for each on/off setting, lit while it's on (click it to turn it on or off), side by side under each group's title, and a row for each number, such as **Frame rate** and **Replay speed**. A field is greyed out when another setting means it doesn't apply. Hover over a field to see what it does, or why it's greyed out.
+The Settings tab has a field for each setting (see [Settings](settings.md) for what each does): a button for each on/off setting, lit while it's on (click it to turn it on or off), side by side under each group's title, and a row for each number, such as **Target frame rate** and **Replay speed**. The arrows each side of a slider move it up or down by one, and keep moving it while held. A field is greyed out when another setting means it doesn't apply. Hover over a field to see what it does, or why it's greyed out.
 
 Under **Co-op**, **Player 1 customization** and **Player 2 customization** show each player's colours, or the name of the model they look like instead. Click **Edit**, or one of Crash's colour squares, to choose in a popup:
 
