@@ -84,9 +84,9 @@ int32_t HyperSpinPlayerSpeed(gool_object *obj, int32_t speed) {
 typedef struct {
   ang rot;
   gool_colors colors;
-} undressed_look;
+} look_before_draw;
 
-static undressed_look undressed[GOOL_PLAYER_COUNT];
+static look_before_draw looks_before_draw[GOOL_PLAYER_COUNT];
 
 static int16_t ByPercent(int16_t value, int32_t percent) {
   return (int16_t)((value * percent) / 100);
@@ -121,8 +121,8 @@ void HyperSpinBeforeDraw(gool_object *obj) {
   if (!CoopIsPlayer(obj)) { return; }
   idx = CoopPlayerIndex(obj);
   hyper = &hypers[idx];
-  undressed[idx].rot = obj->rot;
-  undressed[idx].colors = obj->colors;
+  looks_before_draw[idx].rot = obj->rot;
+  looks_before_draw[idx].colors = obj->colors;
   LeanForward(obj, HyperSpinTilt(hyper));
   TurnRed(&obj->colors, HyperSpinGlow(hyper, speeds[idx]));
 }
@@ -132,6 +132,6 @@ void HyperSpinAfterDraw(gool_object *obj) {
 
   if (!CoopIsPlayer(obj)) { return; }
   idx = CoopPlayerIndex(obj);
-  obj->rot = undressed[idx].rot;
-  obj->colors = undressed[idx].colors;
+  obj->rot = looks_before_draw[idx].rot;
+  obj->colors = looks_before_draw[idx].colors;
 }

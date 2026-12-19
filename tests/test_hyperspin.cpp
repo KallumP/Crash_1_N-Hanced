@@ -25,6 +25,9 @@ static hyper_spin SwitchedOn(void) {
   return TappedEvery(2, HYPER_SPIN_TAPS);
 }
 
+/* the tap that switches it on also builds one frame of speed */
+#define FRAMES_OF_SPEED_FROM_SWITCHING_ON 1
+
 UTEST(hyperspin, starts_off) {
   hyper_spin hyper = {};
   ASSERT_FALSE(HyperSpinIsOn(&hyper));
@@ -186,7 +189,7 @@ UTEST(hyperspin, he_tilts_all_the_way_at_top_speed) {
 
 UTEST(hyperspin, he_tilts_half_way_at_half_the_extra_speed) {
   hyper_spin hyper = SwitchedOn();
-  KeepTapping(&hyper, FRAMES_TO_TOP_SPEED / 2 - 1);
+  KeepTapping(&hyper, FRAMES_TO_TOP_SPEED / 2 - FRAMES_OF_SPEED_FROM_SWITCHING_ON);
   ASSERT_EQ(HYPER_SPIN_TILT_MAX / 2, HyperSpinTilt(&hyper));
 }
 
