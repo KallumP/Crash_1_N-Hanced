@@ -481,6 +481,10 @@ int32_t StandInTopY(int32_t height, int32_t float_y, int32_t spin_lift) {
   return spin_lift + height/2;
 }
 
+int32_t StandInModelMiddleY(int32_t top, int32_t float_y, int32_t spin_lift) {
+  return -1;
+}
+
 int32_t StandInHeadHeightLiftY(int32_t top) {
   return SDL_max(0, STANDIN_CRASH_HEIGHT_Y - top);
 }

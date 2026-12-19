@@ -1683,6 +1683,18 @@ UTEST(standin, a_spinning_models_top_ignores_its_float) {
   ASSERT_EQ(SPIN_LIFT + MODEL_HEIGHT/2, StandInTopY(MODEL_HEIGHT, MODEL_FLOAT, SPIN_LIFT));
 }
 
+UTEST(standin, a_standing_models_middle_is_half_its_height_up) {
+  ASSERT_EQ(MODEL_HEIGHT/2, StandInModelMiddleY(MODEL_HEIGHT, NO_FLOAT, NO_SPIN_LIFT));
+}
+
+UTEST(standin, a_floating_models_middle_is_its_float_and_half_its_height) {
+  ASSERT_EQ(MODEL_FLOAT + MODEL_HEIGHT/2, StandInModelMiddleY(MODEL_FLOAT + MODEL_HEIGHT, MODEL_FLOAT, NO_SPIN_LIFT));
+}
+
+UTEST(standin, a_spinning_models_middle_is_its_lift) {
+  ASSERT_EQ(SPIN_LIFT, StandInModelMiddleY(SPIN_LIFT + MODEL_HEIGHT/2, MODEL_FLOAT, SPIN_LIFT));
+}
+
 UTEST(standin, a_gem_floats_40_percent_of_crashs_height_in_world_units) {
   ASSERT_EQ(STANDIN_CRASH_HEIGHT_Y*40/100, StandInFloatHeightY("Ge50G"));
 }
