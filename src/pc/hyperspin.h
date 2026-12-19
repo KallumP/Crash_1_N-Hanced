@@ -26,7 +26,7 @@
 #define HYPER_SPIN_WOBBLE_FRAMES 16
 
 /* how far, in percent, the light on him turns red at top speed: red up by it, green and blue down */
-#define HYPER_SPIN_GLOW_MAX 60
+#define HYPER_SPIN_GLOW_MAX 80
 
 #define HYPER_SPIN_TOP_SPEED (((int64_t)CRASH_SPIN_SPEED * HYPER_SPIN_SPEED_MAX) / HYPER_SPIN_SPEED_NORMAL)
 
