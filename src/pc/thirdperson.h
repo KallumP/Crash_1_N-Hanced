@@ -55,8 +55,14 @@ extern vec ThirdPersonTweenedCamera(
 #define THIRD_PERSON_PITCH_HIGHEST 0x2AA
 extern void ThirdPersonLimitPitch(first_person_look *look);
 
-/* a leaf of a zone's octree, as Crash's walls take it (PlotQueryWalls in src/solid.c) */
-extern int ThirdPersonNodeIsSolid(uint16_t node);
+/* a leaf of a zone's octree as a query gives it: its type in bits 0-2, its subtype in bits 3-8 */
+#define THIRD_PERSON_LEAF_FLOOR    1
+#define THIRD_PERSON_LEAF_EVENT    3
+#define THIRD_PERSON_LEAF_EVENT_TOO 4
+/* subtypes 1 to this are events, such as pits */
+#define THIRD_PERSON_LAST_EVENT_SUBTYPE 38
+/* solid as Crash's walls take it (PlotQueryWalls in src/solid.c, unflagged) */
+extern int ThirdPersonLeafIsSolid(uint16_t leaf);
 /* a quarter box: the camera's tried this far apart, out from his head */
 #define THIRD_PERSON_SOLID_STEP 0x6400
 /* steps short of the first solid one it stops: a quarter to a half box from a wall */

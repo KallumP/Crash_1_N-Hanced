@@ -147,8 +147,10 @@ static void PlaceFirstPersonCamera(void) {
   cam.rot = FirstPersonViewRot(&shaken);
 }
 
-/* ZoneQueryOctree stops at 512 nodes; the results start with the zone's rect, the size of 2 */
-static zone_query_result octree_results[512 + 2];
+#define OCTREE_LEAVES_MAX 512 /* ZoneQueryOctree stops at this many */
+/* the results start with the zone's rect, as long as this many results */
+#define OCTREE_RECT_RESULTS (int)(sizeof(zone_query_result_rect) / sizeof(zone_query_result))
+static zone_query_result octree_results[OCTREE_RECT_RESULTS + OCTREE_LEAVES_MAX];
 
 static int ZoneSolidAt(zone_rect *z_rect, const vec *point) {
   zone_query_results *results;
@@ -158,9 +160,9 @@ static int ZoneSolidAt(zone_rect *z_rect, const vec *point) {
   results = reinterpret_cast<zone_query_results*>(octree_results);
   at.p1 = *point;
   at.p2 = *point;
-  count = ZoneQueryOctree(z_rect, &at, results) - 2;
+  count = ZoneQueryOctree(z_rect, &at, results) - OCTREE_RECT_RESULTS;
   for (i=0;i<count;i++) {
-    if (ThirdPersonNodeIsSolid((results->r[i].node << 1) | 1)) { return 1; }
+    if (ThirdPersonLeafIsSolid(results->r[i].node)) { return 1; }
   }
   return 0;
 }

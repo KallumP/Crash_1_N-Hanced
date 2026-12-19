@@ -113,15 +113,14 @@ vec ThirdPersonTweenedCamera(
   return ThirdPersonCameraClearOfSolid(&head, &wanted, solid);
 }
 
-/* subtypes 1 to 38 are events, such as pits, unless the node's a floor */
-int ThirdPersonNodeIsSolid(uint16_t node) {
+int ThirdPersonLeafIsSolid(uint16_t leaf) {
   int type, subtype;
 
-  type = (node & 0xE) >> 1;
-  subtype = (node & 0x3F0) >> 4;
-  if (type == 3 || type == 4) { return 0; }
-  if (type == 1) { return 1; }
-  return subtype == 0 || subtype > 38;
+  type = leaf & 7;
+  subtype = (leaf >> 3) & 0x3F;
+  if (type == THIRD_PERSON_LEAF_EVENT || type == THIRD_PERSON_LEAF_EVENT_TOO) { return 0; }
+  if (type == THIRD_PERSON_LEAF_FLOOR) { return 1; }
+  return subtype == 0 || subtype > THIRD_PERSON_LAST_EVENT_SUBTYPE;
 }
 
 /* the part of the line, from 0 at its start to 1 at its end, between one axis's two sides of a bound */
