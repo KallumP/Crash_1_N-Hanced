@@ -57,6 +57,10 @@ int32_t HyperSpinTilt(const hyper_spin *hyper) {
   return ByExtraSpeed(hyper, HYPER_SPIN_TILT_MAX);
 }
 
+int32_t HyperSpinWobble(uint32_t frame) {
+  return 0;
+}
+
 static int EndOfSpin(uint32_t last_state, uint32_t state) {
   return (last_state == CRASH_GROUND_SPIN_STATE && state == CRASH_GROUND_SPIN_END_STATE)
     || (last_state == CRASH_AIR_SPIN_STATE && state == CRASH_FALL_STATE);

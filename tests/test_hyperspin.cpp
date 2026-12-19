@@ -240,3 +240,23 @@ UTEST(hyperspin, a_spin_running_into_its_end_the_frame_it_switches_off_has_not_e
   Wait(&hyper, HYPER_SPIN_TAP_GAP + 1);
   ASSERT_EQ(0, HyperSpinSpinEnded(&hyper, CRASH_GROUND_SPIN_END_STATE));
 }
+
+UTEST(hyperspin, his_wobble_starts_straight) {
+  ASSERT_EQ(0, HyperSpinWobble(0));
+}
+
+UTEST(hyperspin, his_wobble_swings_all_the_way_one_side_a_quarter_way_through) {
+  ASSERT_EQ(HYPER_SPIN_WOBBLE_MAX, HyperSpinWobble(HYPER_SPIN_WOBBLE_FRAMES / 4));
+}
+
+UTEST(hyperspin, his_wobble_swings_all_the_way_the_other_side_three_quarters_way_through) {
+  ASSERT_EQ(-HYPER_SPIN_WOBBLE_MAX, HyperSpinWobble(HYPER_SPIN_WOBBLE_FRAMES * 3 / 4));
+}
+
+UTEST(hyperspin, his_wobble_is_straight_again_after_a_whole_swing) {
+  ASSERT_EQ(0, HyperSpinWobble(HYPER_SPIN_WOBBLE_FRAMES));
+}
+
+UTEST(hyperspin, his_wobble_keeps_swinging_at_the_biggest_frame_count) {
+  ASSERT_EQ(HYPER_SPIN_WOBBLE_MAX, HyperSpinWobble(0xFFFFFFF0u + HYPER_SPIN_WOBBLE_FRAMES / 4));
+}

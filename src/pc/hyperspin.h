@@ -20,6 +20,10 @@
 /* how far forward he tilts at top speed: 0x1000 is a whole turn */
 #define HYPER_SPIN_TILT_MAX 0x100
 
+/* the way he leans swings this far either side of the way he travels, and back, every HYPER_SPIN_WOBBLE_FRAMES */
+#define HYPER_SPIN_WOBBLE_MAX    0x100
+#define HYPER_SPIN_WOBBLE_FRAMES 16
+
 typedef struct {
   int frames_since_tap;
   int taps_in_a_row; /* each within HYPER_SPIN_TAP_GAP of the last */
@@ -34,5 +38,6 @@ extern int32_t HyperSpinScaleSpeed(const hyper_spin *hyper, int32_t speed);
 extern void HyperSpinSeeState(hyper_spin *hyper, uint32_t state);
 extern int HyperSpinSpinEnded(const hyper_spin *hyper, uint32_t state);
 extern int32_t HyperSpinTilt(const hyper_spin *hyper);
+extern int32_t HyperSpinWobble(uint32_t frame);
 
 #endif /* _PC_HYPERSPIN_H_ */
