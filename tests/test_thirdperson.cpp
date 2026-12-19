@@ -274,3 +274,64 @@ UTEST(thirdperson, ground_of_subtype_39_is_solid) {
 UTEST(thirdperson, ground_of_the_highest_subtype_is_solid) {
   ASSERT_TRUE(ThirdPersonNodeIsSolid(Leaf(0, 63)));
 }
+
+#define BOX (THIRD_PERSON_DISTANCE * 2 / 7)
+
+static const vec head_at_zero = { .x = 0, .y = 0, .z = 0 };
+static const vec wanted_behind = { .x = 0, .y = 0, .z = THIRD_PERSON_DISTANCE };
+static const vec wanted_up_behind = { .x = 0, .y = THIRD_PERSON_DISTANCE, .z = THIRD_PERSON_DISTANCE };
+
+/* solid from this far behind him on */
+static int SolidFrom(const vec *point, void *level) {
+  return point->z >= *(int32_t*)level;
+}
+
+static int NothingSolid(const vec *point, void *level) {
+  return 0;
+}
+
+static vec CameraWithWallAt(int32_t wall_z, const vec *wanted) {
+  return ThirdPersonCameraClearOfSolid(&head_at_zero, wanted, SolidFrom, &wall_z);
+}
+
+UTEST(thirdperson, with_nothing_solid_the_camera_goes_all_the_way_out) {
+  vec camera;
+
+  camera = ThirdPersonCameraClearOfSolid(&head_at_zero, &wanted_behind, NothingSolid, 0);
+  ASSERT_EQ(THIRD_PERSON_DISTANCE, camera.z);
+}
+
+UTEST(thirdperson, the_camera_stops_over_a_quarter_box_short_of_a_wall) {
+  vec camera;
+
+  camera = CameraWithWallAt(2 * BOX, &wanted_behind);
+  ASSERT_LE(camera.z, 2 * BOX - BOX / 4);
+}
+
+UTEST(thirdperson, the_camera_stops_within_three_quarters_of_a_box_of_a_wall) {
+  vec camera;
+
+  camera = CameraWithWallAt(2 * BOX, &wanted_behind);
+  ASSERT_GE(camera.z, 2 * BOX - BOX * 3 / 4);
+}
+
+UTEST(thirdperson, a_wall_where_the_camera_would_be_stops_it) {
+  vec camera;
+
+  camera = CameraWithWallAt(THIRD_PERSON_DISTANCE, &wanted_behind);
+  ASSERT_LT(camera.z, THIRD_PERSON_DISTANCE);
+}
+
+UTEST(thirdperson, a_wall_nearer_than_the_gap_brings_the_camera_to_his_head) {
+  vec camera;
+
+  camera = CameraWithWallAt(BOX / 8, &wanted_behind);
+  ASSERT_EQ(0, camera.z);
+}
+
+UTEST(thirdperson, a_camera_stopped_short_stays_on_the_line_out_from_his_head) {
+  vec camera;
+
+  camera = CameraWithWallAt(2 * BOX, &wanted_up_behind);
+  ASSERT_EQ(camera.z, camera.y);
+}

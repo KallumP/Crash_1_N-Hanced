@@ -51,5 +51,16 @@ extern void ThirdPersonLimitPitch(first_person_look *look);
 
 /* a leaf of a zone's octree, as Crash's walls take it (PlotQueryWalls in src/solid.c) */
 extern int ThirdPersonNodeIsSolid(uint16_t node);
+typedef int (*third_person_solid_at)(const vec *point, void *level);
+/* a quarter box: the camera's tried this far apart, out from his head */
+#define THIRD_PERSON_SOLID_STEP 0x6400
+/* steps short of the first solid one it stops: a quarter to a half box from a wall */
+#define THIRD_PERSON_WALL_GAP_STEPS 2
+/* from his head out to where it would be, as far as it can go */
+extern vec ThirdPersonCameraClearOfSolid(
+  const vec *head,
+  const vec *wanted,
+  third_person_solid_at solid_at,
+  void *level);
 
 #endif /* _PC_THIRDPERSON_H_ */

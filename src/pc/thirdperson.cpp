@@ -96,3 +96,11 @@ int ThirdPersonNodeIsSolid(uint16_t node) {
   if (type == 1) { return 1; }
   return subtype == 0 || subtype > 38;
 }
+
+vec ThirdPersonCameraClearOfSolid(
+  const vec *head,
+  const vec *wanted,
+  third_person_solid_at solid_at,
+  void *level) {
+  return *wanted;
+}
