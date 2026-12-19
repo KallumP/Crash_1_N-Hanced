@@ -535,3 +535,20 @@ UTEST(hyperspin, the_biggest_moves_keep_his_boost) {
   HyperSpinSeeMove(&hyper, INT32_MIN, INT32_MIN);
   ASSERT_EQ(HYPER_SPIN_EXTRA_SPEED_MAX, hyper.extra_speed);
 }
+
+UTEST(hyperspin, he_has_momentum_moving_the_least_that_counts) {
+  hyper_spin hyper = {};
+  HyperSpinSeeMove(&hyper, HYPER_SPIN_MOVING_MIN, 0);
+  ASSERT_EQ(1, HyperSpinHasMomentum(&hyper));
+}
+
+UTEST(hyperspin, he_has_no_momentum_moving_under_the_least_that_counts) {
+  hyper_spin hyper = {};
+  HyperSpinSeeMove(&hyper, HYPER_SPIN_MOVING_MIN - 1, 0);
+  ASSERT_EQ(0, HyperSpinHasMomentum(&hyper));
+}
+
+UTEST(hyperspin, he_has_no_momentum_before_he_has_moved) {
+  hyper_spin hyper = {};
+  ASSERT_EQ(0, HyperSpinHasMomentum(&hyper));
+}

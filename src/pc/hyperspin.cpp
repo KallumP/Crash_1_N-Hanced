@@ -162,3 +162,7 @@ void HyperSpinSeeMove(hyper_spin *hyper, int32_t moved_x, int32_t moved_z) {
     *hyper = {};
   hyper->last_move_squared = now_squared;
 }
+
+int HyperSpinHasMomentum(const hyper_spin *hyper) {
+  return -1;
+}
