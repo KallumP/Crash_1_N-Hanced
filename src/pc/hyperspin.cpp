@@ -61,7 +61,7 @@ int32_t HyperSpinTilt(const hyper_spin *hyper) {
 int32_t HyperSpinGlow(const hyper_spin *hyper, int32_t speed) {
   int64_t top;
 
-  if (hyper->extra_speed == 0) { return 0; }
+  if (hyper->extra_speed == 0 || speed < 0) { return 0; }
   top = HYPER_SPIN_TOP_SPEED;
   return (int32_t)((min((int64_t)speed, top) * HYPER_SPIN_GLOW_MAX) / top);
 }
