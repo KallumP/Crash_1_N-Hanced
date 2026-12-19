@@ -83,11 +83,12 @@ static undressed_look undressed[GOOL_PLAYER_COUNT];
 
 /*
  * a model is turned by rot.x less rot.z, pitched by rot.y, then turned by rot.z: with rot.z at the way he
- * travels (target_rot.x), the pitch leans him that way while his spin turns him. raising rot.y leans forward
+ * travels (target_rot.x), the pitch leans him that way while his spin turns him. raising rot.y leans forward,
+ * and swinging rot.z either side of the way he travels wobbles him left and right
  */
 static void LeanForward(gool_object *obj, int32_t tilt) {
   if (tilt == 0) { return; }
-  obj->rot.z = obj->target_rot.x;
+  obj->rot.z = obj->target_rot.x + HyperSpinWobble(frames_elapsed);
   obj->rot.y += tilt;
 }
 
