@@ -148,8 +148,7 @@ static void DrawStepArrow(const char *id, ImGuiDir dir, uint32_t *setting, int s
   DrawTooltip(step > 0 ? "One more." : "One less.");
 }
 
-/* a row of a slider from min to max, with an arrow each side to step it by one
-   (ctrl+click the slider to type a value, still kept in range) */
+/* ctrl+click the slider to type a value, still kept in range */
 static void DrawSliderRow(const char *label, uint32_t *setting, uint32_t min,
   uint32_t max, const char *tooltip) {
   BeginLabelled(label, tooltip);
