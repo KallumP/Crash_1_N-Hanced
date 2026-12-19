@@ -6,6 +6,10 @@
 
 - a left click spins, for player 1
 
+### Changed
+
+- in third person you can look further up, with the camera coming down behind Crash
+
 ### Fixed
 
 - in third person the camera stops in front of walls and low ceilings instead of going into them, and what's between it and Crash isn't drawn
