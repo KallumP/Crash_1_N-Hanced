@@ -6,8 +6,8 @@
 #include "spin.h"
 
 /*
- * hyper spin (pc): tapping spin over and over keeps crash spinning non-stop,
- * speeds him up and tilts him forward, until he stops tapping
+ * hyper spin: tapping spin over and over keeps crash spinning non-stop, speeds him up, leans him forward,
+ * turns him red and shakes the screen, until he stops tapping
  */
 #define HYPER_SPIN_TAP_GAP 12 /* most frames between taps that keep it going */
 #define HYPER_SPIN_TAPS    3  /* taps in a row that switch it on */
