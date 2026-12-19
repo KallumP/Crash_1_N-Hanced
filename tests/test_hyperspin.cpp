@@ -252,12 +252,12 @@ static hyper_spin AtTopSpeed(void) {
 
 UTEST(hyperspin, he_glows_fully_at_hyper_spins_top_speed) {
   hyper_spin hyper = AtTopSpeed();
-  ASSERT_EQ(HYPER_SPIN_GLOW_MAX, HyperSpinGlow(&hyper, HYPER_SPIN_TOP_SPEED));
+  ASSERT_EQ(HYPER_SPIN_GLOW_MAX, HyperSpinGlow(&hyper, HYPER_SPIN_FASTEST_SPIN));
 }
 
 UTEST(hyperspin, he_glows_half_as_much_at_half_of_hyper_spins_top_speed) {
   hyper_spin hyper = AtTopSpeed();
-  ASSERT_EQ(HYPER_SPIN_GLOW_MAX / 2, HyperSpinGlow(&hyper, HYPER_SPIN_TOP_SPEED / 2));
+  ASSERT_EQ(HYPER_SPIN_GLOW_MAX / 2, HyperSpinGlow(&hyper, HYPER_SPIN_FASTEST_SPIN / 2));
 }
 
 UTEST(hyperspin, he_does_not_glow_standing_still) {
@@ -267,12 +267,12 @@ UTEST(hyperspin, he_does_not_glow_standing_still) {
 
 UTEST(hyperspin, he_does_not_glow_at_a_speed_below_zero) {
   hyper_spin hyper = AtTopSpeed();
-  ASSERT_EQ(0, HyperSpinGlow(&hyper, -HYPER_SPIN_TOP_SPEED));
+  ASSERT_EQ(0, HyperSpinGlow(&hyper, -HYPER_SPIN_FASTEST_SPIN));
 }
 
 UTEST(hyperspin, he_glows_no_more_than_fully_past_hyper_spins_top_speed) {
   hyper_spin hyper = AtTopSpeed();
-  ASSERT_EQ(HYPER_SPIN_GLOW_MAX, HyperSpinGlow(&hyper, HYPER_SPIN_TOP_SPEED * 2));
+  ASSERT_EQ(HYPER_SPIN_GLOW_MAX, HyperSpinGlow(&hyper, HYPER_SPIN_FASTEST_SPIN * 2));
 }
 
 UTEST(hyperspin, he_glows_fully_at_the_biggest_speed) {
@@ -282,7 +282,7 @@ UTEST(hyperspin, he_glows_fully_at_the_biggest_speed) {
 
 UTEST(hyperspin, he_does_not_glow_while_it_is_not_speeding_him_up) {
   hyper_spin hyper = {};
-  ASSERT_EQ(0, HyperSpinGlow(&hyper, HYPER_SPIN_TOP_SPEED));
+  ASSERT_EQ(0, HyperSpinGlow(&hyper, HYPER_SPIN_FASTEST_SPIN));
 }
 
 #define MOST_EXTRA_SPEED (HYPER_SPIN_SPEED_MAX - HYPER_SPIN_SPEED_NORMAL)
@@ -290,20 +290,20 @@ UTEST(hyperspin, he_does_not_glow_while_it_is_not_speeding_him_up) {
 UTEST(hyperspin, he_barely_glows_the_frame_it_switches_on) {
   hyper_spin hyper = SwitchedOn();
   ASSERT_EQ(HYPER_SPIN_GLOW_MAX * HYPER_SPIN_SPEED_STEP / MOST_EXTRA_SPEED,
-    HyperSpinGlow(&hyper, HYPER_SPIN_TOP_SPEED));
+    HyperSpinGlow(&hyper, HYPER_SPIN_FASTEST_SPIN));
 }
 
 UTEST(hyperspin, he_glows_half_as_much_with_the_boost_half_built) {
   hyper_spin hyper = SwitchedOn();
   KeepTapping(&hyper, FRAMES_TO_TOP_SPEED / 2 - FRAMES_OF_SPEED_FROM_SWITCHING_ON);
-  ASSERT_EQ(HYPER_SPIN_GLOW_MAX / 2, HyperSpinGlow(&hyper, HYPER_SPIN_TOP_SPEED));
+  ASSERT_EQ(HYPER_SPIN_GLOW_MAX / 2, HyperSpinGlow(&hyper, HYPER_SPIN_FASTEST_SPIN));
 }
 
 UTEST(hyperspin, his_glow_fades_as_the_boost_runs_out) {
   hyper_spin hyper = AtTopSpeed();
   Wait(&hyper, HYPER_SPIN_TAP_GAP + 1);
   ASSERT_EQ(HYPER_SPIN_GLOW_MAX * (MOST_EXTRA_SPEED - HYPER_SPIN_SPEED_DROP) / MOST_EXTRA_SPEED,
-    HyperSpinGlow(&hyper, HYPER_SPIN_TOP_SPEED));
+    HyperSpinGlow(&hyper, HYPER_SPIN_FASTEST_SPIN));
 }
 
 /* one channel of one light, the only colour set, after turning the lights red by glow */

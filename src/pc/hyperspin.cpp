@@ -61,7 +61,7 @@ int32_t HyperSpinTilt(const hyper_spin *hyper) {
 
 /* by his speed, faded in and out with the boost so it never jumps */
 int32_t HyperSpinGlow(const hyper_spin *hyper, int32_t speed) {
-  int64_t fastest = HYPER_SPIN_TOP_SPEED;
+  int64_t fastest = HYPER_SPIN_FASTEST_SPIN;
   int32_t by_speed;
 
   if (speed <= 0) { return 0; }
@@ -69,20 +69,22 @@ int32_t HyperSpinGlow(const hyper_spin *hyper, int32_t speed) {
   return ByExtraSpeed(hyper, by_speed);
 }
 
-static int16_t ByPercent(int16_t value, int32_t percent) {
+static int16_t ScaledToPercent(int16_t value, int32_t percent) {
   int32_t scaled = (value * percent) / 100;
 
-  return (int16_t)max(min(scaled, INT16_MAX), INT16_MIN);
+  if (scaled > INT16_MAX) { return INT16_MAX; }
+  if (scaled < INT16_MIN) { return INT16_MIN; }
+  return (int16_t)scaled;
 }
 
-/* each light's colour (a row of color_mat: its red, green and blue) turned red by glow percent */
+/* color_mat's rows are his three lights, its columns their red, green and blue */
 void HyperSpinTurnRed(matn16 *color_mat, int32_t glow) {
   int light;
 
   for (light = 0; light < 3; light++) {
-    color_mat->m[light][0] = ByPercent(color_mat->m[light][0], 100 + glow);
-    color_mat->m[light][1] = ByPercent(color_mat->m[light][1], 100 - glow);
-    color_mat->m[light][2] = ByPercent(color_mat->m[light][2], 100 - glow);
+    color_mat->m[light][0] = ScaledToPercent(color_mat->m[light][0], 100 + glow);
+    color_mat->m[light][1] = ScaledToPercent(color_mat->m[light][1], 100 - glow);
+    color_mat->m[light][2] = ScaledToPercent(color_mat->m[light][2], 100 - glow);
   }
 }
 

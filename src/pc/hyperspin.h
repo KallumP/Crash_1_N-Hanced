@@ -25,13 +25,13 @@
 #define HYPER_SPIN_WOBBLE_MAX    0x100
 #define HYPER_SPIN_WOBBLE_FRAMES 16
 
-/* how far, in percent, the light on him turns red at top speed: red up by it, green and blue down */
+/* his glow, from 0 to this: the percent his lights turn red, and how bright his halo is */
 #define HYPER_SPIN_GLOW_MAX 80
 
-/* the halo round him at full glow: a soft disc added over what's behind him */
-static const rgb8 HYPER_SPIN_HALO_COLOR = { 255, 40, 20 };
+/* his ground spin at hyper spin's top speed, in his gool code's speed units: the speed of his fullest glow */
+#define HYPER_SPIN_FASTEST_SPIN (((int64_t)CRASH_SPIN_SPEED * HYPER_SPIN_SPEED_MAX) / HYPER_SPIN_SPEED_NORMAL)
 
-#define HYPER_SPIN_TOP_SPEED (((int64_t)CRASH_SPIN_SPEED * HYPER_SPIN_SPEED_MAX) / HYPER_SPIN_SPEED_NORMAL)
+static const rgb8 HYPER_SPIN_HALO_COLOR = { 255, 40, 20 }; /* at full glow */
 
 typedef struct {
   int frames_since_tap;

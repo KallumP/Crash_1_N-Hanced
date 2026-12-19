@@ -23,7 +23,7 @@ extern "C" {
 #define CRASH_AIR_SPIN_STATE        18
 #define CRASH_FALL_STATE            11
 
-/* his ground spin at a full run, in his gool code's speed units (a run is 614400) */
+/* his ground spin at a full run, in his gool code's speed units, as measured in the game */
 #define CRASH_SPIN_SPEED 894140
 
 extern int SpinsLeft(uint32_t frames_elapsed, uint32_t spin_stamp);
