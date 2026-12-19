@@ -77,9 +77,9 @@ int32_t HyperSpinPlayerSpeed(gool_object *obj, int32_t speed) {
 
 typedef struct {
   ang rot;
-} undressed_look;
+} look_before_draw;
 
-static undressed_look undressed[GOOL_PLAYER_COUNT];
+static look_before_draw looks_before_draw[GOOL_PLAYER_COUNT];
 
 /*
  * a model is turned by rot.x less rot.z, pitched by rot.y, then turned by rot.z: with rot.z at the way he
@@ -99,7 +99,7 @@ void HyperSpinBeforeDraw(gool_object *obj) {
   if (!CoopIsPlayer(obj)) { return; }
   idx = CoopPlayerIndex(obj);
   hyper = &hypers[idx];
-  undressed[idx].rot = obj->rot;
+  looks_before_draw[idx].rot = obj->rot;
   LeanForward(obj, HyperSpinTilt(hyper));
 }
 
@@ -108,5 +108,5 @@ void HyperSpinAfterDraw(gool_object *obj) {
 
   if (!CoopIsPlayer(obj)) { return; }
   idx = CoopPlayerIndex(obj);
-  obj->rot = undressed[idx].rot;
+  obj->rot = looks_before_draw[idx].rot;
 }
