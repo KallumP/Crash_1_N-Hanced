@@ -39,6 +39,7 @@ static int mouse_left_held = 0;
 static int ignoring_focus_click = 0;
 
 void PadSetMouseLeft(int held) {
+  if (!held) { ignoring_focus_click = 0; }
   mouse_left_held = held && !ignoring_focus_click;
 }
 
