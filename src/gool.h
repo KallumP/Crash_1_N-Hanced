@@ -447,6 +447,7 @@ extern int GoolInitLid();
 extern void GoolInitLevelSpawns(lid_t);
 extern int GoolSpriteSize(gool_object *obj);
 extern uint32_t GoolSpriteFar(gool_object *obj);
+extern void GoolDrawHaloAt(gool_object *obj, gool_vectors *place, int size, rgb8 color, void *ot);
 extern int GoolSpriteTransform(
   gool_object *obj,
   gool_sprite_anim *anim,

@@ -481,6 +481,12 @@ int32_t StandInTopY(int32_t height, int32_t float_y, int32_t spin_lift) {
   return spin_lift + height/2;
 }
 
+/* above the floor, in world units: a spinning model turns about its middle */
+int32_t StandInModelMiddleY(int32_t top, int32_t float_y, int32_t spin_lift) {
+  if (spin_lift) { return spin_lift; }
+  return (top + float_y) / 2;
+}
+
 int32_t StandInHeadHeightLiftY(int32_t top) {
   return SDL_max(0, STANDIN_CRASH_HEIGHT_Y - top);
 }

@@ -1527,6 +1527,14 @@ int GoolSpriteTransform(
   return 1;
 }
 
+/* a halo facing the camera at place (turned by none), drawn only where obj's model would be */
+void GoolDrawHaloAt(gool_object *obj, gool_vectors *place, int size, rgb8 color, void *ot) {
+  if (!SwCalcSpriteRotMatrix(place, reinterpret_cast<gool_vectors*>(&cam_trans_prev), 0, 0, &ms_rot,
+    screen_proj, 0, &params)) { return; }
+  if (!GfxDrawsObjectAtDepth(obj, params.trans.z)) { return; }
+  SwTransformHalo(ot, size, color, GoolSpriteFar(obj), GLGetPrimsTail(), &params);
+}
+
 //----- (8001DE78) --------------------------------------------------------
 void GoolObjectTransform(gool_object *obj) {
   gool_anim *anim; // $s0
@@ -1569,7 +1577,7 @@ void GoolObjectTransform(gool_object *obj) {
         FirstPersonGameDrawBackOf(reinterpret_cast<svtx_frame*>(svtx->items[frame_idx]), ot, obj);
         ShadowOutlineDraw(svtx, frame_idx, ot, obj);
       }
-      HyperSpinAfterDraw(obj);
+      HyperSpinAfterDraw(obj, ot);
     }
     else {
       cvtx = NSLookup(&anim->v.eid);

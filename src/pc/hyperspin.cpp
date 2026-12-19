@@ -1,5 +1,6 @@
 #include "hyperspin.h"
 #include "math.h"
+#include "gfx/halo.h"
 
 /* stops one past the gap, which is all it needs to tell */
 static void CountFrameSinceTap(hyper_spin *hyper) {
@@ -56,6 +57,41 @@ static int32_t ByExtraSpeed(const hyper_spin *hyper, int32_t most) {
 
 int32_t HyperSpinTilt(const hyper_spin *hyper) {
   return ByExtraSpeed(hyper, HYPER_SPIN_TILT_MAX);
+}
+
+/* by his speed, faded in and out with the boost so it never jumps */
+int32_t HyperSpinGlow(const hyper_spin *hyper, int32_t speed) {
+  int64_t fastest = HYPER_SPIN_FASTEST_SPIN;
+  int32_t by_speed;
+
+  if (speed <= 0) { return 0; }
+  by_speed = (int32_t)((min((int64_t)speed, fastest) * HYPER_SPIN_GLOW_MAX) / fastest);
+  return ByExtraSpeed(hyper, by_speed);
+}
+
+static int16_t ScaledToPercent(int16_t value, int32_t percent) {
+  int32_t scaled = (value * percent) / 100;
+
+  if (scaled > INT16_MAX) { return INT16_MAX; }
+  if (scaled < INT16_MIN) { return INT16_MIN; }
+  return (int16_t)scaled;
+}
+
+/* color_mat's rows are his three lights, its columns their red, green and blue */
+void HyperSpinTurnRed(matn16 *color_mat, int32_t glow) {
+  int light;
+
+  for (light = 0; light < 3; light++) {
+    color_mat->m[light][0] = ScaledToPercent(color_mat->m[light][0], 100 + glow);
+    color_mat->m[light][1] = ScaledToPercent(color_mat->m[light][1], 100 - glow);
+    color_mat->m[light][2] = ScaledToPercent(color_mat->m[light][2], 100 - glow);
+  }
+}
+
+rgb8 HyperSpinHaloColor(int32_t glow) {
+  int32_t capped = max(min(glow, HYPER_SPIN_GLOW_MAX), 0);
+
+  return HaloScaledColor(HYPER_SPIN_HALO_COLOR, capped * 100 / HYPER_SPIN_GLOW_MAX);
 }
 
 int32_t HyperSpinWobble(uint32_t frame) {

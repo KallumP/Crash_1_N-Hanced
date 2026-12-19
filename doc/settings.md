@@ -29,7 +29,7 @@ The custom level that **CUSTOM LEVEL** on the title screen starts (under **LOAD 
 | Setting | Starts | What it does |
 |---|---|---|
 | **Double jump** | on | Press jump again in the air to jump once more. Crash gets the jump back when he lands. |
-| **Hyper spin** | on | Keep tapping spin and Crash spins non-stop, speeding up as he goes. He never runs out of spins. When you stop tapping he finishes his spin and slows back down. |
+| **Hyper spin** | on | Spam press square to speed Crash up. He spins non-stop and never runs out of spins, but gets hard to control. When you stop tapping he finishes his spin and slows back down. |
 
 ### Quality of life
 

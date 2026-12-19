@@ -64,6 +64,7 @@ extern int32_t StandInHeightY(const svtx_frame *pose, int32_t model_scale);
 #define STANDIN_OBJECT_SCALE 0x1000 /* an object drawn at its own size, as crash is in a level */
 extern int32_t StandInAtScale(int32_t world_y, int32_t object_scale);
 extern int32_t StandInTopY(int32_t height, int32_t float_y, int32_t spin_lift);
+extern int32_t StandInModelMiddleY(int32_t top, int32_t float_y, int32_t spin_lift);
 extern int32_t StandInHeadHeightLiftY(int32_t top);
 extern gool_sprite_anim *StandInSpriteAnim(uint8_t *anims, size_t size, int idx);
 extern gool_sprite_anim *StandInCodeSprite(entry *code, int idx);
@@ -133,6 +134,8 @@ extern int StandInMoveFrame(int move, int crash_frame, int crash_count, const in
 struct _gool_object;
 extern int StandInDraw(entry *crash_anim, int crash_frame, void *ot, struct _gool_object *obj);
 extern int32_t StandInLiftToHeadY(int player_idx);
+extern int32_t StandInShownTopY(struct _gool_object *obj);
+extern int32_t StandInShownMiddleY(struct _gool_object *obj);
 /* a move's run of animations: each one's frames played, the first, and each step on (1) or back (-1) */
 typedef struct {
   int length;
