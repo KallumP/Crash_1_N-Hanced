@@ -1,11 +1,22 @@
 #include "hyperspin_game.h"
 #include "hyperspin.h"
 #include "pad.h"
+#include "spin.h"
 #include "settings.h"
 #include "coop.h"
 #include "globals.h"
 
+extern uint32_t frames_elapsed;
+
 static hyper_spin hypers[GOOL_PLAYER_COUNT];
+
+static int RunsCrashCode(gool_object *player) {
+  return player->global->eid == GOOL_CRASH_EXEC_EID;
+}
+
+static void FillSpinCharge(gool_object *player) {
+  player->memory[SPIN_STAMP_MEMORY] = frames_elapsed - SPIN_CHARGE_CAP;
+}
 
 void HyperSpinPlayerUpdate(gool_object *player) {
   hyper_spin *hyper;
@@ -16,4 +27,7 @@ void HyperSpinPlayerUpdate(gool_object *player) {
     return;
   }
   HyperSpinUpdate(hyper, (CoopPlayerPad(player).tapped & PAD_SQUARE) != 0);
+  if (!RunsCrashCode(player)) { return; }
+  if (HyperSpinIsOn(hyper))
+    FillSpinCharge(player);
 }
