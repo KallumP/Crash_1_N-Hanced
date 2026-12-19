@@ -625,10 +625,10 @@ static void DrawFields(const char *repo) {
   DrawBootLevel(repo);
   DrawDisplayAndSoundFields();
   DrawCameraFields();
-  DrawDebugInfoFields();
   DrawQualityOfLifeFields();
   DrawFixesFields();
   DrawCoopFields(repo);
+  DrawDebugInfoFields();
   DrawReplayFields();
 }
 
