@@ -67,7 +67,7 @@ void HyperSpinPlayerUpdate(gool_object *player) {
   if (HyperSpinIsOn(hyper))
     FillSpinCharge(player);
   if (HyperSpinSpinEnded(hyper, player->state))
-    ResumeSpin(player, HyperSpinSpinToResume(player->status_a & CRASH_ON_FLOOR));
+    ResumeSpin(player, HyperSpinSpinToResume(hyper->last_state, player->status_a & CRASH_ON_FLOOR));
   HyperSpinSeeState(hyper, player->state);
 }
 
