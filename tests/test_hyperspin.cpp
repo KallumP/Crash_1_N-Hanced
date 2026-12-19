@@ -463,6 +463,12 @@ UTEST(hyperspin, a_bigger_shake_of_the_games_is_kept) {
   ASSERT_EQ(games, HyperSpinShakeScreen(games, &hyper, 0));
 }
 
+UTEST(hyperspin, a_shake_of_the_games_as_big_as_hyper_spins_is_kept) {
+  hyper_spin hyper = AtTopSpeed();
+  int32_t games = SHAKE_PIXELS(-HYPER_SPIN_SHAKE_MAX);
+  ASSERT_EQ(games, HyperSpinShakeScreen(games, &hyper, 0));
+}
+
 UTEST(hyperspin, a_smaller_shake_of_the_games_gives_way_to_hyper_spins) {
   hyper_spin hyper = AtTopSpeed();
   int32_t games = -SHAKE_PIXELS(HYPER_SPIN_SHAKE_MAX) / 2;
