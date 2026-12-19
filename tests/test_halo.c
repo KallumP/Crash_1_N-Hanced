@@ -95,6 +95,19 @@ UTEST(halo, every_corner_is_at_the_middles_depth) {
   }
 }
 
+UTEST(halo, a_colour_scaled_to_its_whole_is_unchanged) {
+  ASSERT_EQ(ORANGE.g, HaloScaledColor(ORANGE, 100).g);
+}
+
+UTEST(halo, a_colour_scaled_to_half_is_half_as_bright) {
+  ASSERT_EQ(ORANGE.g / 2, HaloScaledColor(ORANGE, 50).g);
+}
+
+UTEST(halo, a_colour_scaled_to_nothing_is_black) {
+  rgb8 none = HaloScaledColor(ORANGE, 0);
+  ASSERT_EQ(0, none.r | none.g | none.b);
+}
+
 UTEST(halo, a_pulse_starts_at_its_dimmest) {
   ASSERT_EQ(ORANGE.r * HALO_DIMMEST_PERCENT / 100, HaloPulsedColor(ORANGE, 0).r);
 }

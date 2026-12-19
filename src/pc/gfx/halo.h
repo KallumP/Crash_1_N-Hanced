@@ -73,6 +73,11 @@ static inline uint32_t HaloPulsePercent(uint32_t frame) {
     + (100 - HALO_DIMMEST_PERCENT) * from_dimmest / (HALO_PULSE_FRAMES / 2);
 }
 
+static inline rgb8 HaloScaledColor(rgb8 color, uint32_t percent) {
+  rgb8 scaled = { 1, 2, 3 };
+  return scaled;
+}
+
 static inline rgb8 HaloPulsedColor(rgb8 color, uint32_t frame) {
   uint32_t percent;
   rgb8 pulsed;
