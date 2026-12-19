@@ -11,6 +11,7 @@
 typedef struct {
   jump_grace late_jump; /* walking off a ledge, his gool code jumps for a few frames itself */
   int air_jump_used; /* he has jumped in the air since he was last on the floor */
+  int air_jump_tried; /* it was taken last frame */
 } double_jump;
 
 extern int DoubleJumpTakeAirJump(double_jump *jump, int on_floor, int32_t velocity_y, int jump_tapped);
