@@ -293,6 +293,13 @@ static void DrawFixesFields(void) {
     "as he can when walking off one.");
 }
 
+static void DrawPowersFields(void) {
+  DrawGroupTitle("Powers");
+  BeginToggles();
+  DrawOnOff("Double jump", &settings.double_jump,
+    "Press jump again in the air to jump once more, until Crash lands.");
+}
+
 static const char turn_off_coop_message[] = "Turn off couch co-op to use this.";
 
 static const char *GetTooltipOrTurnOffCoopMessage(const char *tooltip) {
@@ -639,6 +646,7 @@ static void DrawFields(const char *repo) {
   DrawCameraFields();
   DrawQualityOfLifeFields();
   DrawFixesFields();
+  DrawPowersFields();
   DrawCoopFields(repo);
   DrawDebugInfoFields();
   DrawReplayFields();
