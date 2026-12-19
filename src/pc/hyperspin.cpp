@@ -85,3 +85,9 @@ void HyperSpinSeeState(hyper_spin *hyper, uint32_t state) {
 int HyperSpinSpinEnded(const hyper_spin *hyper, uint32_t state) {
   return HyperSpinIsOn(hyper) && EndOfSpin(hyper->last_state, state);
 }
+
+/* the air spin, entered on the floor, launches a jump */
+uint32_t HyperSpinSpinToResume(uint32_t ended_spin, int on_floor) {
+  if (ended_spin == CRASH_AIR_SPIN_STATE && on_floor) { return CRASH_GROUND_SPIN_STATE; }
+  return ended_spin;
+}
