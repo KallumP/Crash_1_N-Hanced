@@ -97,10 +97,28 @@ int ThirdPersonNodeIsSolid(uint16_t node) {
   return subtype == 0 || subtype > 38;
 }
 
+static vec PartWayOut(const vec *head, const vec *wanted, int step, int steps) {
+  vec out;
+
+  out.x = head->x + (int32_t)((int64_t)(wanted->x - head->x) * step / steps);
+  out.y = head->y + (int32_t)((int64_t)(wanted->y - head->y) * step / steps);
+  out.z = head->z + (int32_t)((int64_t)(wanted->z - head->z) * step / steps);
+  return out;
+}
+
 vec ThirdPersonCameraClearOfSolid(
   const vec *head,
   const vec *wanted,
   third_person_solid_at solid_at,
   void *level) {
+  vec tried;
+  int step, steps;
+
+  steps = THIRD_PERSON_DISTANCE / THIRD_PERSON_SOLID_STEP;
+  for (step=1;step<=steps;step++) {
+    tried = PartWayOut(head, wanted, step, steps);
+    if (!solid_at(&tried, level)) { continue; }
+    return PartWayOut(head, wanted, max(step - THIRD_PERSON_WALL_GAP_STEPS, 0), steps);
+  }
   return *wanted;
 }
