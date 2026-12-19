@@ -5,51 +5,90 @@
 #define IN_AIR   0
 #define TAPPED   1
 #define UNTAPPED 0
+#define STANDING 0
+#define FALLING  -136000 /* crash's velocity_y stepping off a ledge */
+#define RISING   939200  /* and just after a jump */
 
-/* crash just off the floor, his air jump not yet used */
-static double_jump OffTheFloor() {
-  double_jump jump = { 0 };
+static int Take(double_jump *jump, int on_floor, int32_t velocity_y, int tapped) {
+  return DoubleJumpTakeAirJump(jump, on_floor, velocity_y, tapped);
+}
 
-  DoubleJumpTakeAirJump(&jump, ON_FLOOR, UNTAPPED);
+/* crash just jumped from the floor, his air jump not yet used */
+static double_jump JustJumped() {
+  double_jump jump = {};
+
+  Take(&jump, ON_FLOOR, STANDING, TAPPED);
+  return jump;
+}
+
+/* crash walked off a ledge frames frames ago, without jumping */
+static double_jump WalkedOffFor(int frames) {
+  double_jump jump = {};
+  int i;
+
+  Take(&jump, ON_FLOOR, STANDING, UNTAPPED);
+  for (i = 0; i < frames; i++)
+    Take(&jump, IN_AIR, FALLING, UNTAPPED);
   return jump;
 }
 
 UTEST(doublejump, a_jump_tapped_in_the_air_counts_as_on_the_floor) {
-  double_jump jump = OffTheFloor();
-  ASSERT_TRUE(DoubleJumpTakeAirJump(&jump, IN_AIR, TAPPED));
+  double_jump jump = JustJumped();
+  ASSERT_TRUE(Take(&jump, IN_AIR, RISING, TAPPED));
 }
 
 UTEST(doublejump, a_second_jump_tapped_in_the_air_does_not_count) {
-  double_jump jump = OffTheFloor();
-  DoubleJumpTakeAirJump(&jump, IN_AIR, TAPPED);
-  ASSERT_FALSE(DoubleJumpTakeAirJump(&jump, IN_AIR, TAPPED));
+  double_jump jump = JustJumped();
+  Take(&jump, IN_AIR, RISING, TAPPED);
+  ASSERT_FALSE(Take(&jump, IN_AIR, RISING, TAPPED));
 }
 
 UTEST(doublejump, landing_gives_the_air_jump_back) {
-  double_jump jump = OffTheFloor();
-  DoubleJumpTakeAirJump(&jump, IN_AIR, TAPPED);
-  DoubleJumpTakeAirJump(&jump, ON_FLOOR, UNTAPPED);
-  ASSERT_TRUE(DoubleJumpTakeAirJump(&jump, IN_AIR, TAPPED));
+  double_jump jump = JustJumped();
+  Take(&jump, IN_AIR, RISING, TAPPED);
+  Take(&jump, ON_FLOOR, STANDING, TAPPED);
+  ASSERT_TRUE(Take(&jump, IN_AIR, RISING, TAPPED));
 }
 
 UTEST(doublejump, a_jump_tapped_on_the_floor_is_not_an_air_jump) {
-  double_jump jump = OffTheFloor();
-  ASSERT_FALSE(DoubleJumpTakeAirJump(&jump, ON_FLOOR, TAPPED));
+  double_jump jump = JustJumped();
+  ASSERT_FALSE(Take(&jump, ON_FLOOR, STANDING, TAPPED));
 }
 
 UTEST(doublejump, a_jump_tapped_on_the_floor_keeps_the_air_jump) {
-  double_jump jump = OffTheFloor();
-  DoubleJumpTakeAirJump(&jump, ON_FLOOR, TAPPED);
-  ASSERT_TRUE(DoubleJumpTakeAirJump(&jump, IN_AIR, TAPPED));
+  double_jump jump = JustJumped();
+  Take(&jump, ON_FLOOR, STANDING, TAPPED);
+  ASSERT_TRUE(Take(&jump, IN_AIR, RISING, TAPPED));
 }
 
 UTEST(doublejump, no_air_jump_without_a_jump_tapped) {
-  double_jump jump = OffTheFloor();
-  ASSERT_FALSE(DoubleJumpTakeAirJump(&jump, IN_AIR, UNTAPPED));
+  double_jump jump = JustJumped();
+  ASSERT_FALSE(Take(&jump, IN_AIR, RISING, UNTAPPED));
 }
 
 UTEST(doublejump, a_frame_in_the_air_without_a_tap_keeps_the_air_jump) {
-  double_jump jump = OffTheFloor();
-  DoubleJumpTakeAirJump(&jump, IN_AIR, UNTAPPED);
-  ASSERT_TRUE(DoubleJumpTakeAirJump(&jump, IN_AIR, TAPPED));
+  double_jump jump = JustJumped();
+  Take(&jump, IN_AIR, RISING, UNTAPPED);
+  ASSERT_TRUE(Take(&jump, IN_AIR, RISING, TAPPED));
+}
+
+UTEST(doublejump, a_jump_just_after_walking_off_a_ledge_is_not_an_air_jump) {
+  double_jump jump = WalkedOffFor(0);
+  ASSERT_FALSE(Take(&jump, IN_AIR, FALLING, TAPPED));
+}
+
+UTEST(doublejump, a_jump_just_after_walking_off_a_ledge_keeps_the_air_jump) {
+  double_jump jump = WalkedOffFor(0);
+  Take(&jump, IN_AIR, FALLING, TAPPED);
+  ASSERT_TRUE(Take(&jump, IN_AIR, RISING, TAPPED));
+}
+
+UTEST(doublejump, a_jump_5_frames_after_walking_off_a_ledge_is_not_an_air_jump) {
+  double_jump jump = WalkedOffFor(4);
+  ASSERT_FALSE(Take(&jump, IN_AIR, FALLING, TAPPED));
+}
+
+UTEST(doublejump, a_jump_6_frames_after_walking_off_a_ledge_is_an_air_jump) {
+  double_jump jump = WalkedOffFor(5);
+  ASSERT_TRUE(Take(&jump, IN_AIR, FALLING, TAPPED));
 }
