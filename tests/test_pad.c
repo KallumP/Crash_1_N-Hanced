@@ -101,27 +101,34 @@ UTEST(pad, player_two_keys_dont_play_pad_one) {
   ASSERT_EQ(0u, SwPadRead(0));
 }
 
-UTEST(pad, holding_the_left_mouse_button_presses_square_for_player_one) {
-  PadSetMouseLeft(1);
-  ASSERT_EQ((uint32_t)PAD_SQUARE, PadMouseHeld(PAD_PLAYER_ONE));
+/* the mouse is shared by every test file, so it's let go even when a test fails */
+struct pad_mouse { int unused; };
+
+UTEST_F_SETUP(pad_mouse) {
+  memset(keys, 0, sizeof(keys));
+  GamepadReleaseAll();
   PadSetMouseLeft(0);
 }
 
-UTEST(pad, the_left_mouse_button_let_go_presses_nothing) {
+UTEST_F_TEARDOWN(pad_mouse) {
   PadSetMouseLeft(0);
+}
+
+UTEST_F(pad_mouse, holding_the_left_mouse_button_presses_square_for_player_one) {
+  PadSetMouseLeft(1);
+  ASSERT_EQ((uint32_t)PAD_SQUARE, PadMouseHeld(PAD_PLAYER_ONE));
+}
+
+UTEST_F(pad_mouse, the_left_mouse_button_let_go_presses_nothing) {
   ASSERT_EQ(0u, PadMouseHeld(PAD_PLAYER_ONE));
 }
 
-UTEST(pad, the_left_mouse_button_presses_nothing_for_player_two) {
+UTEST_F(pad_mouse, the_left_mouse_button_presses_nothing_for_player_two) {
   PadSetMouseLeft(1);
   ASSERT_EQ(0u, PadMouseHeld(PAD_PLAYER_TWO));
-  PadSetMouseLeft(0);
 }
 
-UTEST(pad, a_held_left_mouse_button_spins_on_player_ones_pad) {
-  memset(keys, 0, sizeof(keys));
-  GamepadReleaseAll();
+UTEST_F(pad_mouse, a_held_left_mouse_button_spins_on_player_ones_pad) {
   PadSetMouseLeft(1);
   ASSERT_EQ(HELD(PAD_SQUARE), SwPadRead(PAD_PLAYER_ONE));
-  PadSetMouseLeft(0);
 }
