@@ -146,3 +146,11 @@ UTEST_F(pad_mouse, a_focusing_click_seen_just_before_the_focus_doesnt_spin) {
   PadWindowFocused(1);
   ASSERT_EQ(0u, SwPadRead(PAD_PLAYER_ONE));
 }
+
+UTEST_F(pad_mouse, a_click_after_the_focusing_click_is_let_go_spins) {
+  PadWindowFocused(1);
+  PadSetMouseLeft(1);
+  PadSetMouseLeft(0);
+  PadSetMouseLeft(1);
+  ASSERT_EQ(HELD(PAD_SQUARE), SwPadRead(PAD_PLAYER_ONE));
+}
