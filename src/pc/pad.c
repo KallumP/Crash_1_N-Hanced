@@ -36,7 +36,7 @@ uint32_t PadKeysHeld(int player_idx) {
 }
 
 uint32_t PadMouseHeld(int player_idx, int left_held) {
-  return 0;
+  return PAD_SQUARE;
 }
 
 /* the buttons held on pad 1 (idx 0, in the upper 16 bits, as on the psx) or pad 2 (idx 1, the lower) */
