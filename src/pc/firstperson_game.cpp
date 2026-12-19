@@ -166,7 +166,7 @@ static int ZoneSolidAt(zone_rect *z_rect, const vec *point) {
 }
 
 /* out of every loaded zone is open air */
-static int LevelSolidAt(const vec *point, void *data) {
+static int LevelSolidAt(const vec *point, void *context) {
   entry *zone;
 
   zone = ZoneFindNeighbor(cur_zone, const_cast<vec*>(point));
@@ -174,7 +174,7 @@ static int LevelSolidAt(const vec *point, void *data) {
   return ZoneSolidAt(reinterpret_cast<zone_rect*>(zone->items[1]), point);
 }
 
-static const third_person_level level_solid = { LevelSolidAt, 0 };
+static const third_person_solid level_solid = { LevelSolidAt, nullptr };
 
 static void PlaceThirdPersonCamera(void) {
   vec wanted;

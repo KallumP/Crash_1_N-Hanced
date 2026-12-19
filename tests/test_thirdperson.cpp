@@ -215,30 +215,30 @@ static int SolidFrom(const vec *point, void *wall_z) {
   return point->z >= *(int32_t*)wall_z;
 }
 
-static int NothingSolid(const vec *point, void *data) {
+static int NothingSolid(const vec *point, void *context) {
   return 0;
 }
 
-static const third_person_level open_level = { NothingSolid, 0 };
+static const third_person_solid open_air = { NothingSolid, nullptr };
 
 UTEST(thirdperson, between_game_frames_a_turning_camera_stays_its_distance_from_his_head) {
   vec camera;
 
-  camera = ThirdPersonTweenedCamera(&head_before, &head_before, &quarter_turn, HALF_WAY, &open_level);
+  camera = ThirdPersonTweenedCamera(&head_before, &head_before, &quarter_turn, HALF_WAY, &open_air);
   ASSERT_EQ(head_before.x + THIRD_PERSON_DISTANCE, camera.x);
 }
 
 UTEST(thirdperson, between_game_frames_the_camera_follows_his_head_part_way) {
   vec camera;
 
-  camera = ThirdPersonTweenedCamera(&head_before, &head_now, &quarter_turn, HALF_WAY, &open_level);
+  camera = ThirdPersonTweenedCamera(&head_before, &head_now, &quarter_turn, HALF_WAY, &open_air);
   ASSERT_EQ(4000, camera.z);
 }
 
 UTEST(thirdperson, between_game_frames_a_head_put_far_off_isnt_followed_part_way) {
   vec camera;
 
-  camera = ThirdPersonTweenedCamera(&head_before, &far_head, &quarter_turn, HALF_WAY, &open_level);
+  camera = ThirdPersonTweenedCamera(&head_before, &far_head, &quarter_turn, HALF_WAY, &open_air);
   ASSERT_EQ(far_head.z, camera.z);
 }
 
@@ -294,17 +294,17 @@ static const vec wanted_behind = { .x = 0, .y = 0, .z = THIRD_PERSON_DISTANCE };
 static const vec wanted_up_behind = { .x = 0, .y = THIRD_PERSON_DISTANCE, .z = THIRD_PERSON_DISTANCE };
 
 static vec CameraWithWallAt(int32_t wall_z, const vec *wanted) {
-  third_person_level walled;
+  third_person_solid walled;
 
   walled.solid_at = SolidFrom;
-  walled.data = &wall_z;
+  walled.context = &wall_z;
   return ThirdPersonCameraClearOfSolid(&head_at_zero, wanted, &walled);
 }
 
 UTEST(thirdperson, with_nothing_solid_the_camera_goes_all_the_way_out) {
   vec camera;
 
-  camera = ThirdPersonCameraClearOfSolid(&head_at_zero, &wanted_behind, &open_level);
+  camera = ThirdPersonCameraClearOfSolid(&head_at_zero, &wanted_behind, &open_air);
   ASSERT_EQ(THIRD_PERSON_DISTANCE, camera.z);
 }
 
@@ -346,13 +346,13 @@ UTEST(thirdperson, a_camera_stopped_short_stays_on_the_line_out_from_his_head) {
 static const ang no_turn = { .y = 0, .x = 0, .z = 0 };
 
 UTEST(thirdperson, between_game_frames_the_camera_stops_short_of_a_wall) {
-  third_person_level walled;
+  third_person_solid walled;
   int32_t wall_z;
   vec camera;
 
   wall_z = 2 * BOX;
   walled.solid_at = SolidFrom;
-  walled.data = &wall_z;
+  walled.context = &wall_z;
   camera = ThirdPersonTweenedCamera(&head_at_zero, &head_at_zero, &no_turn, HALF_WAY, &walled);
   ASSERT_LE(camera.z, wall_z - BOX / 4);
 }

@@ -21,11 +21,10 @@ extern first_person_look ThirdPersonStartingLook(
 /* a replayed look too, which may have been recorded in first person */
 extern void ThirdPersonKeepLookInRange(first_person_look *look, const pc_settings *settings);
 
-/* where the level's solid, for the camera to stop short of */
 typedef struct {
-  int (*solid_at)(const vec *point, void *data);
-  void *data;
-} third_person_level;
+  int (*solid_at)(const vec *point, void *context);
+  void *context;
+} third_person_solid;
 
 /* 3.5 boxes */
 #define THIRD_PERSON_DISTANCE 0x57800
@@ -46,7 +45,7 @@ extern vec ThirdPersonTweenedCamera(
   const vec *head_now,
   const ang *view_rotation,
   int32_t alpha,
-  const third_person_level *level);
+  const third_person_solid *solid);
 
 /* looking down at him from above: 22 degrees */
 #define THIRD_PERSON_START_PITCH -0x100
@@ -66,7 +65,7 @@ extern int ThirdPersonNodeIsSolid(uint16_t node);
 extern vec ThirdPersonCameraClearOfSolid(
   const vec *head,
   const vec *wanted,
-  const third_person_level *level);
+  const third_person_solid *solid);
 
 /* whether a bound, in the level's coordinates, is in the way from one point to another */
 extern int ThirdPersonBoundCrossesLine(const bound *b, const vec *from, const vec *to);
