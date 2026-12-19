@@ -99,10 +99,8 @@ static void KeepTapping(hyper_spin *hyper, int frames) {
     HyperSpinUpdate(hyper, (frames - 1 - i) % 2 == 0);
 }
 
-#define FRAMES_TO_TOP_SPEED \
-  ((HYPER_SPIN_SPEED_MAX - HYPER_SPIN_SPEED_NORMAL) / HYPER_SPIN_SPEED_STEP)
-#define FRAMES_TO_NORMAL_SPEED \
-  ((HYPER_SPIN_SPEED_MAX - HYPER_SPIN_SPEED_NORMAL) / HYPER_SPIN_SPEED_DROP)
+#define FRAMES_TO_TOP_SPEED    (HYPER_SPIN_EXTRA_SPEED_MAX / HYPER_SPIN_SPEED_STEP)
+#define FRAMES_TO_NORMAL_SPEED (HYPER_SPIN_EXTRA_SPEED_MAX / HYPER_SPIN_SPEED_DROP)
 
 UTEST(hyperspin, his_speed_starts_normal) {
   hyper_spin hyper = {};
@@ -285,11 +283,10 @@ UTEST(hyperspin, he_does_not_glow_while_it_is_not_speeding_him_up) {
   ASSERT_EQ(0, HyperSpinGlow(&hyper, HYPER_SPIN_FASTEST_SPIN));
 }
 
-#define MOST_EXTRA_SPEED (HYPER_SPIN_SPEED_MAX - HYPER_SPIN_SPEED_NORMAL)
 
 UTEST(hyperspin, he_barely_glows_the_frame_it_switches_on) {
   hyper_spin hyper = SwitchedOn();
-  ASSERT_EQ(HYPER_SPIN_GLOW_MAX * HYPER_SPIN_SPEED_STEP / MOST_EXTRA_SPEED,
+  ASSERT_EQ(HYPER_SPIN_GLOW_MAX * HYPER_SPIN_SPEED_STEP / HYPER_SPIN_EXTRA_SPEED_MAX,
     HyperSpinGlow(&hyper, HYPER_SPIN_FASTEST_SPIN));
 }
 
@@ -302,7 +299,7 @@ UTEST(hyperspin, he_glows_half_as_much_with_the_boost_half_built) {
 UTEST(hyperspin, his_glow_fades_as_the_boost_runs_out) {
   hyper_spin hyper = AtTopSpeed();
   Wait(&hyper, HYPER_SPIN_TAP_GAP + 1);
-  ASSERT_EQ(HYPER_SPIN_GLOW_MAX * (MOST_EXTRA_SPEED - HYPER_SPIN_SPEED_DROP) / MOST_EXTRA_SPEED,
+  ASSERT_EQ(HYPER_SPIN_GLOW_MAX * (HYPER_SPIN_EXTRA_SPEED_MAX - HYPER_SPIN_SPEED_DROP) / HYPER_SPIN_EXTRA_SPEED_MAX,
     HyperSpinGlow(&hyper, HYPER_SPIN_FASTEST_SPIN));
 }
 
@@ -453,7 +450,7 @@ UTEST(hyperspin, the_screen_does_not_shake_with_the_boost_barely_built) {
 
 UTEST(hyperspin, the_screen_shakes_a_pixel_with_the_boost_half_built) {
   hyper_spin hyper = {};
-  hyper.extra_speed = MOST_EXTRA_SPEED / 2;
+  hyper.extra_speed = HYPER_SPIN_EXTRA_SPEED_MAX / 2;
   ASSERT_EQ(SHAKE_PIXELS(1), HyperSpinShakeScreen(0, &hyper, 0));
 }
 

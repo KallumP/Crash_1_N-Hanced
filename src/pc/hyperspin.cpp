@@ -20,10 +20,8 @@ static void CountTap(hyper_spin *hyper) {
 }
 
 static void RampSpeed(hyper_spin *hyper) {
-  int32_t most_extra = HYPER_SPIN_SPEED_MAX - HYPER_SPIN_SPEED_NORMAL;
-
   if (HyperSpinIsOn(hyper))
-    hyper->extra_speed = min(hyper->extra_speed + HYPER_SPIN_SPEED_STEP, most_extra);
+    hyper->extra_speed = min(hyper->extra_speed + HYPER_SPIN_SPEED_STEP, HYPER_SPIN_EXTRA_SPEED_MAX);
   else
     hyper->extra_speed = max(hyper->extra_speed - HYPER_SPIN_SPEED_DROP, 0);
 }
@@ -52,7 +50,7 @@ int32_t HyperSpinScaleSpeed(const hyper_spin *hyper, int32_t speed) {
 }
 
 static int32_t ByExtraSpeed(const hyper_spin *hyper, int32_t most) {
-  return (hyper->extra_speed * most) / (HYPER_SPIN_SPEED_MAX - HYPER_SPIN_SPEED_NORMAL);
+  return (hyper->extra_speed * most) / HYPER_SPIN_EXTRA_SPEED_MAX;
 }
 
 int32_t HyperSpinTilt(const hyper_spin *hyper) {
@@ -122,9 +120,9 @@ uint32_t HyperSpinSpinToResume(uint32_t ended_spin, int on_floor) {
 
 /* rounded, not cut down: the screen only shakes in whole pixels, and there are few of them */
 static int32_t ShakePixels(const hyper_spin *hyper) {
-  int32_t most_extra = HYPER_SPIN_SPEED_MAX - HYPER_SPIN_SPEED_NORMAL;
+  int32_t half = HYPER_SPIN_EXTRA_SPEED_MAX / 2;
 
-  return (hyper->extra_speed * HYPER_SPIN_SHAKE_MAX + most_extra / 2) / most_extra;
+  return (hyper->extra_speed * HYPER_SPIN_SHAKE_MAX + half) / HYPER_SPIN_EXTRA_SPEED_MAX;
 }
 
 /* shake is the game's screen_shake: pixels times 256, which the game flips and shrinks a pixel each frame */

@@ -17,6 +17,7 @@
 #define HYPER_SPIN_SPEED_MAX    512 /* twice as fast */
 #define HYPER_SPIN_SPEED_STEP   4   /* it builds by this each frame it's on: top speed in about 2 seconds */
 #define HYPER_SPIN_SPEED_DROP   32  /* and falls by this each frame it's off */
+#define HYPER_SPIN_EXTRA_SPEED_MAX (HYPER_SPIN_SPEED_MAX - HYPER_SPIN_SPEED_NORMAL)
 
 /* how far forward he tilts at top speed: 0x1000 is a whole turn */
 #define HYPER_SPIN_TILT_MAX 0x100
