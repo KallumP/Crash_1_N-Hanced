@@ -164,3 +164,18 @@ UTEST(vab_to_sf2, a_tone_scales_its_amplitude_linearly_with_velocity) {
   ASSERT_TRUE(found);
   ASSERT_EQ(0, memcmp(&expected, &mod, sizeof(mod)));
 }
+
+/* koala kong's instruments ring out exponentially at rates 10 to 15 */
+UTEST(vab_to_sf2, a_tone_rings_out_for_its_release) {
+  uint8_t *vab, *sf2;
+  size_t size;
+  int release;
+
+  vab = CreateOneToneVab(127, 127);
+  ((VabA*)vab)->vagatrs[0][0].rr = 13;
+  ((VabA*)vab)->vagatrs[0][0].r_mode = 1;
+  sf2 = ConvertVab(vab, &size);
+  release = FindInstrumentGenerator(sf2, size, releaseVolEnv);
+  free(sf2);
+  ASSERT_EQ(VabReleaseToTimecents(13, 1), release);
+}
