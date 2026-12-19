@@ -276,10 +276,7 @@ static int64_t SpuReleaseSamples(int rate, int exponential) {
   return samples;
 }
 
-/*
- * the soundfont release time (in timecents) for a vab tone's release rate
- * and mode, so the note falls 60 dB when the ps1's would
- */
+/* fluidsynth's release falls further than the ps1's has to, so it's stretched to pass RUNG_OUT_DB together */
 int16_t VabReleaseToTimecents(uint8_t rate, int exponential) {
   double seconds, timecents;
 
