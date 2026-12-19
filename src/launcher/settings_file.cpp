@@ -144,6 +144,7 @@ static char *SettingsTextWith(char *text, const pc_settings *s) {
   text = ReplaceOnOffLine(text, "skip_splash_screens", s->skip_splash_screens);
   text = ReplaceOnOffLine(text, "fix_model_draw_order", s->fix_model_draw_order);
   text = ReplaceOnOffLine(text, "spin_ledge_jump", s->spin_ledge_jump);
+  text = ReplaceOnOffLine(text, "double_jump", s->double_jump);
   text = ReplaceOnOffLine(text, "shadow_outline", s->shadow_outline);
   text = ReplaceOnOffLine(text, "first_person", s->first_person);
   text = ReplaceOnOffLine(text, "show_snout", s->show_snout);
@@ -201,6 +202,7 @@ int AreSettingsEqual(const pc_settings *a, const pc_settings *b) {
     && a->skip_splash_screens == b->skip_splash_screens
     && a->fix_model_draw_order == b->fix_model_draw_order
     && a->spin_ledge_jump == b->spin_ledge_jump
+    && a->double_jump == b->double_jump
     && a->shadow_outline == b->shadow_outline
     && a->first_person == b->first_person
     && a->show_snout == b->show_snout
