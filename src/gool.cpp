@@ -63,15 +63,6 @@ static uint32_t *GoolProcessPointer(gool_object *obj, uint32_t byte_offset) {
 #define GETRFP(obj)       (!obj->fp)?0:GoolProcessByteOffset(obj,obj->fp)
 #define GETRSP(obj)       (!obj->sp)?0:GoolProcessByteOffset(obj,obj->sp)
 
-static inline void GoolObjectPush(gool_object *obj, uint32_t value) {
-  *(obj->sp++) = value;
-}
-static inline uint32_t GoolObjectPop(gool_object *obj) {
-  return *(--obj->sp);
-}
-static inline uint32_t GoolObjectPeek(gool_object *obj) {
-  return *obj->sp;
-}
 static inline gool_object *GoolObjectPrevChild(gool_object *obj, gool_object *child) {
   gool_object *cur;
 
