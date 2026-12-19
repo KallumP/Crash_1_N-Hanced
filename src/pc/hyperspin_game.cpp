@@ -31,3 +31,8 @@ void HyperSpinPlayerUpdate(gool_object *player) {
   if (HyperSpinIsOn(hyper))
     FillSpinCharge(player);
 }
+
+int32_t HyperSpinPlayerSpeed(gool_object *obj, int32_t speed) {
+  if (!CoopIsPlayer(obj)) { return speed; }
+  return (int32_t)(((int64_t)speed * HyperSpinSpeedScale(&hypers[CoopPlayerIndex(obj)])) / HYPER_SPIN_SPEED_NORMAL);
+}

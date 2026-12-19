@@ -2100,7 +2100,7 @@ int GoolObjectPhysics(gool_object *obj) {
     speed_scale = GoolObjectControlDir(obj, scale);
     /* calc velocity vector */
     tgt_ang_xz = obj->target_rot.x;
-    speed = (obj->speed*speed_scale) >> 8;
+    speed = HyperSpinPlayerSpeed(obj, (obj->speed*speed_scale) >> 8);
     obj->velocity.x = ((sin(tgt_ang_xz)>>4)*speed)>>8;
     obj->velocity.z = ((cos(tgt_ang_xz)>>4)*speed)>>8;
   }
