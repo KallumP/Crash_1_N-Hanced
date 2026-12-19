@@ -33,6 +33,7 @@ SRC =	src/ns.c \
 	src/pc/spin.c \
 	src/pc/jumpgrace.c \
 	src/pc/doublejump.cpp \
+	src/pc/hyperspin.cpp \
 	src/pc/islandcam.c \
 	src/pc/mapfollow.c \
 	src/pc/titlepair.c \
@@ -129,6 +130,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/spin.c \
 	src/pc/jumpgrace.c \
 	src/pc/doublejump.cpp \
+	src/pc/hyperspin.cpp \
 	src/pc/islandcam.c \
 	src/pc/mapfollow.c \
 	src/pc/titlepair.c \
