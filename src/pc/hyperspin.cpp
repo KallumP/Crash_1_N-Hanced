@@ -67,7 +67,9 @@ int32_t HyperSpinGlow(const hyper_spin *hyper, int32_t speed) {
 }
 
 static int16_t ByPercent(int16_t value, int32_t percent) {
-  return (int16_t)((value * percent) / 100);
+  int32_t scaled = (value * percent) / 100;
+
+  return (int16_t)max(min(scaled, INT16_MAX), INT16_MIN);
 }
 
 /* each light's colour (a row of color_mat: its red, green and blue) turned red by glow percent */
