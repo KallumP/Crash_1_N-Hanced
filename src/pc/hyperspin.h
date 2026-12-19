@@ -19,9 +19,9 @@
 
 typedef struct {
   int frames_since_tap;
-  int taps; /* in a row, each within HYPER_SPIN_TAP_GAP of the last */
-  int32_t extra_speed; /* above HYPER_SPIN_SPEED_NORMAL */
-  uint32_t last_state; /* crash's state when last seen */
+  int taps_in_a_row; /* each within HYPER_SPIN_TAP_GAP of the last */
+  int32_t extra_speed;
+  uint32_t last_state;
 } hyper_spin;
 
 extern void HyperSpinUpdate(hyper_spin *hyper, int spin_tapped);
