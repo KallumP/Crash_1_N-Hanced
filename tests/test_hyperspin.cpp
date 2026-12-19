@@ -471,3 +471,67 @@ UTEST(hyperspin, a_smaller_shake_of_the_games_gives_way_to_hyper_spins) {
   int32_t games = -SHAKE_PIXELS(HYPER_SPIN_SHAKE_MAX) / 2;
   ASSERT_EQ(SHAKE_PIXELS(HYPER_SPIN_SHAKE_MAX), HyperSpinShakeScreen(games, &hyper, 0));
 }
+
+/* moving this far across the ground keeps his momentum: well past HYPER_SPIN_MOMENTUM_MIN */
+#define RUNNING (HYPER_SPIN_MOMENTUM_MIN * 2)
+
+static hyper_spin MovedAtTopSpeed(int32_t then_x, int32_t then_z) {
+  hyper_spin hyper = AtTopSpeed();
+  HyperSpinSeeMove(&hyper, RUNNING, 0);
+  HyperSpinSeeMove(&hyper, then_x, then_z);
+  return hyper;
+}
+
+UTEST(hyperspin, losing_momentum_switches_it_off) {
+  hyper_spin hyper = MovedAtTopSpeed(0, 0);
+  ASSERT_FALSE(HyperSpinIsOn(&hyper));
+}
+
+UTEST(hyperspin, losing_momentum_drops_his_boost) {
+  hyper_spin hyper = MovedAtTopSpeed(0, 0);
+  ASSERT_EQ(0, hyper.extra_speed);
+}
+
+UTEST(hyperspin, slowing_to_under_half_as_far_loses_momentum) {
+  hyper_spin hyper = MovedAtTopSpeed(RUNNING / 2 - 1, 0);
+  ASSERT_EQ(0, hyper.extra_speed);
+}
+
+UTEST(hyperspin, slowing_to_half_as_far_keeps_his_boost) {
+  hyper_spin hyper = MovedAtTopSpeed(RUNNING / 2, 0);
+  ASSERT_EQ(HYPER_SPIN_EXTRA_SPEED_MAX, hyper.extra_speed);
+}
+
+UTEST(hyperspin, his_momentum_is_measured_across_the_ground_not_along_each_axis) {
+  hyper_spin hyper = AtTopSpeed();
+  HyperSpinSeeMove(&hyper, RUNNING, RUNNING);
+  HyperSpinSeeMove(&hyper, RUNNING, 0);
+  ASSERT_EQ(HYPER_SPIN_EXTRA_SPEED_MAX, hyper.extra_speed);
+}
+
+UTEST(hyperspin, stopping_from_the_least_momentum_loses_it) {
+  hyper_spin hyper = AtTopSpeed();
+  HyperSpinSeeMove(&hyper, HYPER_SPIN_MOMENTUM_MIN, 0);
+  HyperSpinSeeMove(&hyper, 0, 0);
+  ASSERT_EQ(0, hyper.extra_speed);
+}
+
+UTEST(hyperspin, stopping_from_under_the_least_momentum_keeps_his_boost) {
+  hyper_spin hyper = AtTopSpeed();
+  HyperSpinSeeMove(&hyper, HYPER_SPIN_MOMENTUM_MIN - 1, 0);
+  HyperSpinSeeMove(&hyper, 0, 0);
+  ASSERT_EQ(HYPER_SPIN_EXTRA_SPEED_MAX, hyper.extra_speed);
+}
+
+UTEST(hyperspin, standing_still_from_the_start_keeps_his_boost) {
+  hyper_spin hyper = AtTopSpeed();
+  HyperSpinSeeMove(&hyper, 0, 0);
+  ASSERT_EQ(HYPER_SPIN_EXTRA_SPEED_MAX, hyper.extra_speed);
+}
+
+UTEST(hyperspin, the_biggest_moves_keep_his_boost) {
+  hyper_spin hyper = AtTopSpeed();
+  HyperSpinSeeMove(&hyper, INT32_MIN, INT32_MIN);
+  HyperSpinSeeMove(&hyper, INT32_MIN, INT32_MIN);
+  ASSERT_EQ(HYPER_SPIN_EXTRA_SPEED_MAX, hyper.extra_speed);
+}

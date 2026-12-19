@@ -134,3 +134,9 @@ int32_t HyperSpinShakeScreen(int32_t shake, const hyper_spin *hyper, uint32_t fr
   if (frame % 2) { return -ours; }
   return ours;
 }
+
+void HyperSpinSeeMove(hyper_spin *hyper, int32_t moved_x, int32_t moved_z) {
+  hyper->taps_in_a_row = HYPER_SPIN_TAPS;
+  hyper->frames_since_tap = 0;
+  hyper->extra_speed = -1;
+}
