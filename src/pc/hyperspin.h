@@ -35,5 +35,7 @@ extern void HyperSpinUpdate(hyper_spin *hyper, int spin_tapped);
 extern int HyperSpinIsOn(const hyper_spin *hyper);
 extern int32_t HyperSpinSpeedScale(const hyper_spin *hyper);
 extern int HyperSpinSpinToResume(hyper_spin *hyper, uint32_t state);
+extern void HyperSpinSeeState(hyper_spin *hyper, uint32_t state);
+extern int HyperSpinSpinEnded(const hyper_spin *hyper, uint32_t state);
 
 #endif /* _PC_HYPERSPIN_H_ */

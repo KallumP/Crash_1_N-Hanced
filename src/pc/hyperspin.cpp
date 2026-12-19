@@ -53,3 +53,10 @@ int HyperSpinSpinToResume(hyper_spin *hyper, uint32_t state) {
   }
   return (int)spin;
 }
+
+void HyperSpinSeeState(hyper_spin *hyper, uint32_t state) {
+}
+
+int HyperSpinSpinEnded(const hyper_spin *hyper, uint32_t state) {
+  return -1;
+}

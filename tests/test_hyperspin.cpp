@@ -171,3 +171,36 @@ UTEST(hyperspin, a_resumed_spin_running_into_its_end_goes_back_into_it_once_more
   HyperSpinSpinToResume(&hyper, CRASH_GROUND_SPIN_END_STATE);
   ASSERT_EQ(CRASH_GROUND_SPIN_STATE, HyperSpinSpinToResume(&hyper, CRASH_GROUND_SPIN_END_STATE));
 }
+
+/* hyper spin on, with crash last seen in state */
+static hyper_spin OnWithCrashIn(uint32_t state) {
+  hyper_spin hyper = TappedEvery(2, HYPER_SPIN_TAPS);
+  HyperSpinSeeState(&hyper, state);
+  return hyper;
+}
+
+UTEST(hyperspin, a_ground_spin_running_into_its_end_has_ended) {
+  hyper_spin hyper = OnWithCrashIn(CRASH_GROUND_SPIN_STATE);
+  ASSERT_EQ(1, HyperSpinSpinEnded(&hyper, CRASH_GROUND_SPIN_END_STATE));
+}
+
+UTEST(hyperspin, an_air_spin_running_into_a_fall_has_ended) {
+  hyper_spin hyper = OnWithCrashIn(CRASH_AIR_SPIN_STATE);
+  ASSERT_EQ(1, HyperSpinSpinEnded(&hyper, CRASH_FALL_STATE));
+}
+
+UTEST(hyperspin, a_spin_going_on_has_not_ended) {
+  hyper_spin hyper = OnWithCrashIn(CRASH_GROUND_SPIN_STATE);
+  ASSERT_EQ(0, HyperSpinSpinEnded(&hyper, CRASH_GROUND_SPIN_STATE));
+}
+
+UTEST(hyperspin, a_ground_spin_into_a_fall_has_not_ended) {
+  hyper_spin hyper = OnWithCrashIn(CRASH_GROUND_SPIN_STATE);
+  ASSERT_EQ(0, HyperSpinSpinEnded(&hyper, CRASH_FALL_STATE));
+}
+
+UTEST(hyperspin, a_spin_running_into_its_end_while_it_is_off_has_not_ended) {
+  hyper_spin hyper = {};
+  HyperSpinSeeState(&hyper, CRASH_GROUND_SPIN_STATE);
+  ASSERT_EQ(0, HyperSpinSpinEnded(&hyper, CRASH_GROUND_SPIN_END_STATE));
+}
