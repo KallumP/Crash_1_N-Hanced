@@ -451,6 +451,12 @@ UTEST(hyperspin, the_screen_does_not_shake_with_the_boost_barely_built) {
   ASSERT_EQ(0, HyperSpinShakeScreen(0, &hyper, 0));
 }
 
+UTEST(hyperspin, the_screen_shakes_a_pixel_with_the_boost_half_built) {
+  hyper_spin hyper = {};
+  hyper.extra_speed = MOST_EXTRA_SPEED / 2;
+  ASSERT_EQ(SHAKE_PIXELS(1), HyperSpinShakeScreen(0, &hyper, 0));
+}
+
 UTEST(hyperspin, a_bigger_shake_of_the_games_is_kept) {
   hyper_spin hyper = AtTopSpeed();
   int32_t games = SHAKE_PIXELS(-(HYPER_SPIN_SHAKE_MAX + 1));
