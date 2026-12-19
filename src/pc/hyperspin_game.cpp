@@ -19,12 +19,8 @@ static void FillSpinCharge(gool_object *player) {
 }
 
 /* entered straight from its end, a spin needs a fresh start frame or it ends at once */
-static void ResumeSpin(gool_object *player, hyper_spin *hyper) {
-  int spin;
-
-  spin = HyperSpinSpinToResume(hyper, player->state);
-  if (spin == HYPER_SPIN_NO_RESUME) { return; }
-  GoolObjectChangeState(player, (uint32_t)spin, 0, 0);
+static void ResumeSpin(gool_object *player, uint32_t spin) {
+  if (ISERRORCODE(GoolObjectChangeState(player, spin, 0, 0))) { return; }
   player->memory[SPIN_START_MEMORY] = frames_elapsed;
 }
 
@@ -40,7 +36,9 @@ void HyperSpinPlayerUpdate(gool_object *player) {
   if (!RunsCrashCode(player)) { return; }
   if (HyperSpinIsOn(hyper))
     FillSpinCharge(player);
-  ResumeSpin(player, hyper);
+  if (HyperSpinSpinEnded(hyper, player->state))
+    ResumeSpin(player, hyper->last_state);
+  HyperSpinSeeState(hyper, player->state);
 }
 
 int32_t HyperSpinPlayerSpeed(gool_object *obj, int32_t speed) {

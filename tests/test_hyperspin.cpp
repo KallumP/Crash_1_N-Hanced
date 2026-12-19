@@ -70,7 +70,6 @@ UTEST(hyperspin, a_tap_after_it_switches_off_does_not_switch_it_on) {
   ASSERT_FALSE(HyperSpinIsOn(&hyper));
 }
 
-
 /* keeps tapping every other frame for frames frames */
 static void KeepTapping(hyper_spin *hyper, int frames) {
   int i;
@@ -131,45 +130,6 @@ UTEST(hyperspin, his_speed_falls_no_lower_than_normal) {
   KeepTapping(&hyper, FRAMES_TO_TOP_SPEED * 2);
   Wait(&hyper, HYPER_SPIN_TAP_GAP + FRAMES_TO_NORMAL_SPEED * 4);
   ASSERT_EQ(HYPER_SPIN_SPEED_NORMAL, HyperSpinSpeedScale(&hyper));
-}
-
-/* hyper spin on, with crash last seen in state */
-static hyper_spin OnIn(uint32_t state) {
-  hyper_spin hyper = TappedEvery(2, HYPER_SPIN_TAPS);
-  HyperSpinSpinToResume(&hyper, state);
-  return hyper;
-}
-
-UTEST(hyperspin, a_ground_spin_running_into_its_end_goes_back_into_the_ground_spin) {
-  hyper_spin hyper = OnIn(CRASH_GROUND_SPIN_STATE);
-  ASSERT_EQ(CRASH_GROUND_SPIN_STATE, HyperSpinSpinToResume(&hyper, CRASH_GROUND_SPIN_END_STATE));
-}
-
-UTEST(hyperspin, an_air_spin_running_into_a_fall_goes_back_into_the_air_spin) {
-  hyper_spin hyper = OnIn(CRASH_AIR_SPIN_STATE);
-  ASSERT_EQ(CRASH_AIR_SPIN_STATE, HyperSpinSpinToResume(&hyper, CRASH_FALL_STATE));
-}
-
-UTEST(hyperspin, a_spin_going_on_is_left_alone) {
-  hyper_spin hyper = OnIn(CRASH_GROUND_SPIN_STATE);
-  ASSERT_EQ(HYPER_SPIN_NO_RESUME, HyperSpinSpinToResume(&hyper, CRASH_GROUND_SPIN_STATE));
-}
-
-UTEST(hyperspin, a_ground_spin_into_a_fall_is_left_alone) {
-  hyper_spin hyper = OnIn(CRASH_GROUND_SPIN_STATE);
-  ASSERT_EQ(HYPER_SPIN_NO_RESUME, HyperSpinSpinToResume(&hyper, CRASH_FALL_STATE));
-}
-
-UTEST(hyperspin, the_end_of_a_spin_is_left_alone_while_it_is_off) {
-  hyper_spin hyper = {};
-  HyperSpinSpinToResume(&hyper, CRASH_GROUND_SPIN_STATE);
-  ASSERT_EQ(HYPER_SPIN_NO_RESUME, HyperSpinSpinToResume(&hyper, CRASH_GROUND_SPIN_END_STATE));
-}
-
-UTEST(hyperspin, a_resumed_spin_running_into_its_end_goes_back_into_it_once_more) {
-  hyper_spin hyper = OnIn(CRASH_GROUND_SPIN_STATE);
-  HyperSpinSpinToResume(&hyper, CRASH_GROUND_SPIN_END_STATE);
-  ASSERT_EQ(CRASH_GROUND_SPIN_STATE, HyperSpinSpinToResume(&hyper, CRASH_GROUND_SPIN_END_STATE));
 }
 
 /* hyper spin on, with crash last seen in state */

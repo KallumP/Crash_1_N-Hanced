@@ -43,17 +43,6 @@ static int EndOfSpin(uint32_t last_state, uint32_t state) {
     || (last_state == CRASH_AIR_SPIN_STATE && state == CRASH_FALL_STATE);
 }
 
-int HyperSpinSpinToResume(hyper_spin *hyper, uint32_t state) {
-  uint32_t spin;
-
-  spin = hyper->last_state;
-  if (!HyperSpinIsOn(hyper) || !EndOfSpin(spin, state)) {
-    hyper->last_state = state;
-    return HYPER_SPIN_NO_RESUME;
-  }
-  return (int)spin;
-}
-
 void HyperSpinSeeState(hyper_spin *hyper, uint32_t state) {
   hyper->last_state = state;
 }

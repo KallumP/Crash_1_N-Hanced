@@ -22,8 +22,6 @@
 #define CRASH_AIR_SPIN_STATE        18
 #define CRASH_FALL_STATE            11
 
-#define HYPER_SPIN_NO_RESUME -1
-
 typedef struct {
   int frames_since_tap;
   int taps; /* in a row, each within HYPER_SPIN_TAP_GAP of the last */
@@ -34,7 +32,6 @@ typedef struct {
 extern void HyperSpinUpdate(hyper_spin *hyper, int spin_tapped);
 extern int HyperSpinIsOn(const hyper_spin *hyper);
 extern int32_t HyperSpinSpeedScale(const hyper_spin *hyper);
-extern int HyperSpinSpinToResume(hyper_spin *hyper, uint32_t state);
 extern void HyperSpinSeeState(hyper_spin *hyper, uint32_t state);
 extern int HyperSpinSpinEnded(const hyper_spin *hyper, uint32_t state);
 
