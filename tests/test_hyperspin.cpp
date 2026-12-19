@@ -285,10 +285,25 @@ UTEST(hyperspin, he_does_not_glow_while_it_is_not_speeding_him_up) {
   ASSERT_EQ(0, HyperSpinGlow(&hyper, HYPER_SPIN_TOP_SPEED));
 }
 
-UTEST(hyperspin, he_glows_by_his_speed_while_it_slows_him_back_down) {
+#define MOST_EXTRA_SPEED (HYPER_SPIN_SPEED_MAX - HYPER_SPIN_SPEED_NORMAL)
+
+UTEST(hyperspin, he_barely_glows_the_frame_it_switches_on) {
+  hyper_spin hyper = SwitchedOn();
+  ASSERT_EQ(HYPER_SPIN_GLOW_MAX * HYPER_SPIN_SPEED_STEP / MOST_EXTRA_SPEED,
+    HyperSpinGlow(&hyper, HYPER_SPIN_TOP_SPEED));
+}
+
+UTEST(hyperspin, he_glows_half_as_much_with_the_boost_half_built) {
+  hyper_spin hyper = SwitchedOn();
+  KeepTapping(&hyper, FRAMES_TO_TOP_SPEED / 2 - FRAMES_OF_SPEED_FROM_SWITCHING_ON);
+  ASSERT_EQ(HYPER_SPIN_GLOW_MAX / 2, HyperSpinGlow(&hyper, HYPER_SPIN_TOP_SPEED));
+}
+
+UTEST(hyperspin, his_glow_fades_as_the_boost_runs_out) {
   hyper_spin hyper = AtTopSpeed();
   Wait(&hyper, HYPER_SPIN_TAP_GAP + 1);
-  ASSERT_EQ(HYPER_SPIN_GLOW_MAX / 2, HyperSpinGlow(&hyper, HYPER_SPIN_TOP_SPEED / 2));
+  ASSERT_EQ(HYPER_SPIN_GLOW_MAX * (MOST_EXTRA_SPEED - HYPER_SPIN_SPEED_DROP) / MOST_EXTRA_SPEED,
+    HyperSpinGlow(&hyper, HYPER_SPIN_TOP_SPEED));
 }
 
 /* one light's red, the only colour set, after turning it fully red */
