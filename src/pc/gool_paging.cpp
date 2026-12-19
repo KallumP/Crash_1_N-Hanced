@@ -18,6 +18,7 @@ void GoolPagingOp(gool_object *obj, int sop, uint32_t *arg) {
   case 3:
     res = NSClose(arg, 0);
     Push(obj, res);
+    break;
   case 4:
     res = NSCountAvailablePages();
     Push(obj, res);
