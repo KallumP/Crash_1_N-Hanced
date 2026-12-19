@@ -179,3 +179,75 @@ UTEST(vab_to_sf2, a_tone_rings_out_for_its_release) {
   free(sf2);
   ASSERT_EQ(VabReleaseToTimecents(13, 1), release);
 }
+
+#define LINE_SAMPLES 28
+
+/* a one tone vab whose wave has three silent lines: the loop starts on the
+   second, and the third ends the wave, repeating if repeats */
+static uint8_t *CreateLoopingVab(int repeats) {
+  VabA *va;
+  VabB *vb;
+  VagLine *lines;
+  uint8_t *vab;
+
+  vab = CreateOneToneVab(127, 127);
+  va = (VabA*)vab;
+  vb = (VabB*)&va->vagatrs[1];
+  vb->wave_sizes[0] = (3 * sizeof(VagLine)) >> 3;
+  lines = (VagLine*)vb->body;
+  lines[1].flags = 4;
+  lines[2].flags = repeats ? 3 : 1;
+  return vab;
+}
+
+/* the first sample header in sf2, copied into sample; 0 if none */
+static int FindSample(uint8_t *sf2, size_t size, sfSample *sample) {
+  uint32_t chunk_size;
+  uint8_t *shdr;
+
+  shdr = FindChunk(sf2, size, "shdr", &chunk_size);
+  if (!shdr || chunk_size < sizeof(sfSample)) { return 0; }
+  memcpy(sample, shdr, sizeof(sfSample));
+  return 1;
+}
+
+static sfSample ConvertedLoopingSample() {
+  sfSample sample;
+  uint8_t *sf2;
+  size_t size;
+
+  memset(&sample, 0, sizeof(sample));
+  sf2 = ConvertVab(CreateLoopingVab(1), &size);
+  FindSample(sf2, size, &sample);
+  free(sf2);
+  return sample;
+}
+
+static int LoopingToneSampleModes(int repeats) {
+  uint8_t *sf2;
+  size_t size;
+  int modes;
+
+  sf2 = ConvertVab(CreateLoopingVab(repeats), &size);
+  modes = FindInstrumentGenerator(sf2, size, sampleModes);
+  free(sf2);
+  return modes;
+}
+
+UTEST(vab_to_sf2, a_looping_waves_sample_loops_from_its_loop_start) {
+  sfSample sample = ConvertedLoopingSample();
+  ASSERT_EQ(sample.dwStart + LINE_SAMPLES, sample.dwStartloop);
+}
+
+UTEST(vab_to_sf2, a_looping_waves_sample_loops_to_its_end) {
+  sfSample sample = ConvertedLoopingSample();
+  ASSERT_EQ(sample.dwEnd, sample.dwEndloop);
+}
+
+UTEST(vab_to_sf2, a_tone_over_a_looping_wave_loops) {
+  ASSERT_EQ(1, LoopingToneSampleModes(1));
+}
+
+UTEST(vab_to_sf2, a_tone_over_a_one_shot_wave_plays_once) {
+  ASSERT_EQ(0, LoopingToneSampleModes(0));
+}
