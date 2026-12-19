@@ -2096,6 +2096,11 @@ static inline int32_t GoolObjectControlDir(gool_object *obj, int scale) {
   return move_state->speed_scale;
 }
 
+/* the ticks objects are moved by this frame: how long it took, capped at 3 frames */
+int32_t GoolFrameTicks() {
+  return min(context.ticks_per_frame, 0x66);
+}
+
 //----- (8001F30C) --------------------------------------------------------
 int GoolObjectPhysics(gool_object *obj) {
   vec trans, velocity;
@@ -2104,7 +2109,7 @@ int GoolObjectPhysics(gool_object *obj) {
 
   status_a = obj->status_a;
   status_b = obj->status_b;
-  scale = min(context.ticks_per_frame, 0x66);
+  scale = GoolFrameTicks();
   if ((status_b & GOOL_FLAG_DPAD_CONTROL) && game_state == GAME_STATE_PLAYING) { /* dir controlled by joypad? */
     speed_scale = GoolObjectControlDir(obj, scale);
     /* calc velocity vector */
