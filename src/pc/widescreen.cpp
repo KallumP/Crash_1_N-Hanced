@@ -11,5 +11,5 @@ int32_t WidescreenKeepOffScreen(int32_t x) {
 }
 
 int WidescreenKeepsHudOffScreen(int wide_level, uint32_t status_b) {
-  return 0;
+  return wide_level && GoolIsOnScreenPlane(status_b);
 }

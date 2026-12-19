@@ -24,7 +24,7 @@ void WidescreenGameDrawSortListsAgain(void) {
 void WidescreenGameTransform(gool_object *obj) {
   int32_t kept_x;
 
-  if (!WidescreenGameApplies() || !GoolIsOnScreenPlane(obj->status_b)) {
+  if (!WidescreenKeepsHudOffScreen(WidescreenGameApplies(), obj->status_b)) {
     TitlePairTransform(obj);
     return;
   }
