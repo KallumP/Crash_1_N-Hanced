@@ -165,6 +165,16 @@ UTEST(thirdperson, a_look_at_the_highest_pitch_is_kept) {
   ASSERT_EQ(THIRD_PERSON_PITCH_HIGHEST, look.pitch);
 }
 
+/* 60 degrees */
+#define SIXTY_DEGREES_UP 0x2AA
+
+UTEST(thirdperson, a_look_can_tilt_60_degrees_up) {
+  first_person_look look = { .yaw = 0, .pitch = SIXTY_DEGREES_UP };
+
+  ThirdPersonLimitPitch(&look);
+  ASSERT_EQ(SIXTY_DEGREES_UP, look.pitch);
+}
+
 UTEST(thirdperson, the_lowest_pitch_stops_short_of_first_persons) {
   ASSERT_GT(THIRD_PERSON_PITCH_LOWEST, -FIRST_PERSON_PITCH_MAX);
 }
