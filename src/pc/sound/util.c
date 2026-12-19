@@ -48,6 +48,11 @@ static inline void zeromem(void *dst, int size) {
 d = (t*)g; \
 g += sizeof(t)
 
+#define VAG_LOOP_END    1 /* the wave's last line */
+#define VAG_LOOP_REPEAT 2 /* with the end: jump back to the loop start */
+#define VAG_LOOP_START  4
+
+/* *loop gets where the wave loops from, in pcm bytes, or -1 if it doesn't repeat */
 size_t ADPCMToPCM16(uint8_t *adpcm, size_t size, uint8_t *pcm, int *loop) {
   const int f0[16] ={ 0,60,115, 98,122,0,0,0,0,0,0,0,0,0,0,0 };
   const int f1[16] ={ 0, 0,-52,-55,-60,0,0,0,0,0,0,0,0,0,0,0 };
@@ -55,16 +60,18 @@ size_t ADPCMToPCM16(uint8_t *adpcm, size_t size, uint8_t *pcm, int *loop) {
   double s0, s1, tmp;
   int16_t *ld;
   uint8_t *start;
-  int i, j;
+  int i, j, loop_start, repeats;
 
   start = pcm;
   s0 = 0; s1 = 0;
-  if (loop) { *loop = -1; }
+  loop_start = 0;
+  repeats = 0;
   for (i=0;i<size/sizeof(VagLine);i++) {
     Next(adpcm, VagLine, line);
-    if ((line->flags & 4) && (i>1) && loop) { 
-      *loop = (int)(pcm - start);
-    }
+    if (line->flags & VAG_LOOP_START)
+      loop_start = (int)(pcm - start);
+    if (line->flags & VAG_LOOP_END)
+      repeats = (line->flags & VAG_LOOP_REPEAT) != 0;
     for (j=0;j<14;j++) {
       Next(pcm, int16_t, ld);
       tmp = s0*(double)f0[line->predict]+s1*(double)f1[line->predict];
@@ -79,8 +86,9 @@ size_t ADPCMToPCM16(uint8_t *adpcm, size_t size, uint8_t *pcm, int *loop) {
       s0 = (double)(*ld)+(tmp/64);
       *ld=(int16_t)s0;
     }
-    if (line->flags & 1) { break; }
+    if (line->flags & VAG_LOOP_END) { break; }
   }
+  if (loop) { *loop = repeats ? loop_start : -1; }
   size = pcm - start;
   return size;
 }
