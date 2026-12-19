@@ -8,6 +8,7 @@
 
 ### Fixed
 
+- in third person the camera stops in front of walls and low ceilings instead of going into them, and what's between it and Crash isn't drawn
 - N. Brio drinks his potion and transforms once he runs out of beakers, instead of mixing potions forever
 
 ## 2026-12-18
