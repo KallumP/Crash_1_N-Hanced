@@ -22,7 +22,7 @@
 #include "pc/standin.h"
 #include "pc/custommenu.h"
 #include "pc/jumpgrace.h"
-#include "pc/doublejump.h"
+#include "pc/doublejump_game.h"
 #include "pc/settings.h"
 #include "pc/coop.h"
 #include "pc/death_proof_gems_game.h"
@@ -1306,18 +1306,6 @@ static void CrashJumpGrace(gool_object *obj) {
     obj->status_a |= CRASH_FLOOR_BITS;
 }
 
-static void CrashDoubleJump(gool_object *obj) {
-  static double_jump jumps[GOOL_PLAYER_COUNT];
-  double_jump *jump;
-  int tapped;
-
-  if (!game_settings.double_jump) { return; }
-  jump = &jumps[CoopPlayerIndex(obj)];
-  tapped = (CoopPlayerPad(obj).tapped & CRASH_JUMP_BUTTON) != 0;
-  if (DoubleJumpTakeAirJump(jump, obj->status_a & CRASH_ON_FLOOR, tapped))
-    obj->status_a |= CRASH_FLOOR_BITS;
-}
-
 /* aims obj at its player; 0 when that player is out of play, and obj has no one to run for */
 static int GoolFindPlayerToAimAt(gool_object *obj) {
   if (!GoolObjectIsSlider(obj)) {
@@ -1348,7 +1336,7 @@ int GoolObjectUpdate(gool_object *obj, int flag) {
   }
   if (CoopIsPlayer(obj)) {
     CrashJumpGrace(obj);
-    CrashDoubleJump(obj);
+    DoubleJumpUpdate(obj);
   }
   else if (!CoopObjectIsOnHud(obj) /* a hud whose player changes starts its count again */
     && !GoolFindPlayerToAimAt(obj)) { return SUCCESS; }

@@ -1,0 +1,17 @@
+#include "doublejump_game.h"
+#include "doublejump.h"
+#include "jumpbits.h"
+#include "settings.h"
+#include "coop.h"
+
+void DoubleJumpUpdate(gool_object *player) {
+  static double_jump jumps[GOOL_PLAYER_COUNT];
+  double_jump *jump;
+  int tapped;
+
+  if (!game_settings.double_jump) { return; }
+  jump = &jumps[CoopPlayerIndex(player)];
+  tapped = (CoopPlayerPad(player).tapped & CRASH_JUMP_BUTTON) != 0;
+  if (DoubleJumpTakeAirJump(jump, player->status_a & CRASH_ON_FLOOR, tapped))
+    player->status_a |= CRASH_FLOOR_BITS;
+}
