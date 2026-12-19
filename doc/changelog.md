@@ -9,6 +9,7 @@
 
 ### Changed
 
+- the launcher's settings are split into Display and sound, Camera, Quality of life and Fixes
 - in third person you can look further up, with the camera coming down behind Crash
 
 ### Fixed
