@@ -22,6 +22,5 @@ int CoopRespawnWaits(const coop_respawns *waits, int idx);
 int CoopRespawnIsDue(const coop_respawns *waits, int idx, uint32_t now);
 coop_respawn_step CoopRespawnStep(const coop_respawns *waits, int idx, uint32_t now, int running);
 void CoopRespawnOnPartner(coop_respawns *waits, int idx);
-void CoopRespawnsClear(coop_respawns *waits);
 
 #endif /* _PC_COOP_RESPAWN_H_ */

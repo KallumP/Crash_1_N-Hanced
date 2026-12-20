@@ -676,6 +676,10 @@ int CoopHidesFade(int fade, int respawn_on, int one_dies_while_another_plays) {
   return fade < 0 && respawn_on && one_dies_while_another_plays;
 }
 
+void CoopRespawnsClear(coop_respawns *waits) {
+  memset(waits, 0, sizeof(*waits));
+}
+
 static int IsPoolSlot(int slot) {
   return slot >= 0 && slot < GOOL_OBJECT_COUNT;
 }

@@ -1,4 +1,3 @@
-#include <string.h>
 #include "coop_respawn.h"
 
 static int PlaysOn(int idx) {
@@ -61,8 +60,4 @@ void CoopRespawnOnPartner(coop_respawns *waits, int idx) {
   player->scale = partner->scale;
   player->zone = partner->zone;
   waits->waiting[idx] = 0;
-}
-
-void CoopRespawnsClear(coop_respawns *waits) {
-  memset(waits, 0, sizeof(*waits));
 }

@@ -162,6 +162,7 @@ extern gool_object *CoopFlungTarget(int friendly_fire, const coop_spinners *spin
 extern uint32_t CoopFlungEventFor(const coop_spinners *spinners, int sender_slot,
   gool_object *recipient, uint32_t event);
 extern int CoopPlayerIsDying(gool_object *player);
+extern void CoopRespawnsClear(coop_respawns *waits);
 extern int CoopOneDiesWhileAnotherPlays(void);
 extern uint32_t CoopViewFlags(coop_view *view, uint32_t flags, int one_dies_while_another_plays);
 extern int CoopHidesFade(int fade, int respawn_on, int one_dies_while_another_plays);

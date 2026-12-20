@@ -507,6 +507,7 @@ void LevelRestart(level_state *state) {
   gool_object *collider;
 
   bonus_round = 0;
+  CoopRespawnsClear(&respawns); /* both players start again */
   if (state->lid != ns.ldat->lid) { /* saved state for level different from cur? */
     next_lid = -2;
     first_spawn = 1;

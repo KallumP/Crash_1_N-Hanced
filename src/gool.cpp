@@ -905,7 +905,6 @@ static void GoolPlayerTwoStandBesideCrash() {
 
 /* he takes the hog's place in the hog levels, so isn't a crash of his own there */
 void GoolPlacePlayerTwo() {
-  CoopRespawnsClear(&respawns); /* both start again, whoever was waiting */
   if (!crash) { return; }
   if (CoopPlayerTwoCarries(game_settings.two_players, ns.ldat->lid, pbak_state != 0)) {
     if (CoopPlayerInLevel(COOP_PLAYER_TWO))
