@@ -31,6 +31,7 @@ static PFNGLBLENDEQUATIONPROC pglBlendEquation;
 #include "pc/screen_fit.h"
 #include "pc/enhancedtitle.h"
 #include "pc/coop.h"
+#include "pc/fade.h"
 #include "pc/widescreen.h"
 
 #ifdef CFLAGS_GUI
@@ -947,21 +948,12 @@ static void GLDrawFadeOverlay(int brightness) {
 
 /* brightness: draw the fade overlay and move the fade on a step */
 static void GLDrawFade() {
-  if (fade_counter == 0) { return; }
-  if (fade_counter < -2) {
-    fade_counter += fade_step;
-    GLDrawFadeOverlay(fade_counter + 256);
-    if (fade_counter == 0 && !(cur_display_flags & 0x200000))
-      fade_counter = -2;
-  }
-  else if (fade_counter < 0) {
-    GLDrawFadeOverlay(256);
-    fade_counter = -1;
-  }
-  else {
-    fade_counter -= fade_step;
-    GLDrawFadeOverlay(fade_counter);
-  }
+  fade_frame frame;
+
+  frame = FadeStep(fade_counter, fade_step, !(cur_display_flags & 0x200000));
+  fade_counter = frame.counter;
+  if (frame.brightness != FADE_NO_OVERLAY)
+    GLDrawFadeOverlay(frame.brightness);
 }
 
 /* draw the fade overlay as it is, for a frame between game frames */

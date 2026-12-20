@@ -39,6 +39,7 @@ SRC =	src/ns.c \
 	src/pc/titlepair.c \
 	src/pc/coop.cpp \
 	src/pc/coop_respawn.cpp \
+	src/pc/fade.cpp \
 	src/pc/ride.c \
 	src/pc/borrow.c \
 	src/pc/outfit.c \
@@ -138,6 +139,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/titlepair.c \
 	src/pc/coop.cpp \
 	src/pc/coop_respawn.cpp \
+	src/pc/fade.cpp \
 	src/pc/ride.c \
 	src/pc/borrow.c \
 	src/pc/outfit.c \
