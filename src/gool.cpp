@@ -1351,7 +1351,7 @@ static void GoolObjectDraw(gool_object *obj) {
   idx = CoopPlayerIndex(obj);
   GLGhostBegin();
   WidescreenGameTransform(obj);
-  GLGhostEnd(GhostBrightness(CoopRespawnFramesWaited(&respawns, idx, frames_elapsed)));
+  GLGhostEnd(GhostOpacity(CoopRespawnFramesWaited(&respawns, idx, frames_elapsed)));
 }
 
 static void GoolPlayerRespawn(gool_object *player) {

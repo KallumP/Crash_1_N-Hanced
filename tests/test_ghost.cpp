@@ -4,6 +4,7 @@
 #include "pc/coop_respawn.h"
 
 #define ADDITIVE 1
+#define ALPHA_BLEND 0
 #define FULL_CHANNEL 0xFFFFFFFFu
 
 static poly3i WhiteTri(void) {
@@ -50,66 +51,74 @@ UTEST(ghost, the_next_pulse_starts_at_the_ghosts_faintest) {
   ASSERT_EQ(GHOST_FAINTEST, GhostPulseBrightness(GHOST_PULSE_CYCLE));
 }
 
-UTEST(ghost, a_ghost_is_as_bright_as_his_pulse) {
-  ASSERT_EQ(GhostPulseBrightness(GhostPulsePhase(20)), GhostBrightness(20));
+UTEST(ghost, a_ghost_is_as_opaque_as_his_pulse) {
+  ASSERT_EQ(GhostPulseBrightness(GhostPulsePhase(20)), GhostOpacity(20));
 }
 
-UTEST(ghost, a_ghost_tri_is_additive) {
+UTEST(ghost, a_ghost_tri_is_marked_as_a_ghost) {
   poly3i tri = WhiteTri();
 
   GhostTri(&tri, GHOST_BRIGHTEST);
-  ASSERT_EQ(ADDITIVE, GLPrimBlendMode(tri.flags));
+  ASSERT_TRUE(tri.flags & GL_PRIM_GHOST);
 }
 
-UTEST(ghost, a_ghost_tri_keeps_its_depth_test) {
+UTEST(ghost, a_ghost_tri_blends_by_its_alpha) {
+  poly3i tri = WhiteTri();
+
+  tri.flags = ADDITIVE;
+  GhostTri(&tri, GHOST_BRIGHTEST);
+  ASSERT_EQ(ALPHA_BLEND, GLPrimBlendMode(tri.flags));
+}
+
+UTEST(ghost, a_ghost_tri_is_drawn_in_order_not_depth_tested) {
   poly3i tri = WhiteTri();
 
   tri.flags = GL_PRIM_DEPTH;
   GhostTri(&tri, GHOST_BRIGHTEST);
-  ASSERT_TRUE(GLPrimDepthTested(tri.flags));
+  ASSERT_FALSE(GLPrimDepthTested(tri.flags));
 }
 
-UTEST(ghost, a_white_ghost_tri_at_full_brightness_is_full_blue) {
+UTEST(ghost, a_ghost_tri_is_as_opaque_as_its_ghost) {
   poly3i tri = WhiteTri();
 
-  GhostTri(&tri, 256);
+  GhostTri(&tri, 128);
+  ASSERT_EQ(FULL_CHANNEL / 2, tri.colors[0].a);
+}
+
+UTEST(ghost, a_white_ghost_tri_is_full_blue) {
+  poly3i tri = WhiteTri();
+
+  GhostTri(&tri, GHOST_BRIGHTEST);
   ASSERT_EQ(FULL_CHANNEL, tri.colors[0].b);
 }
 
 UTEST(ghost, a_white_ghost_tri_takes_its_share_of_green) {
   poly3i tri = WhiteTri();
 
-  GhostTri(&tri, 256);
+  GhostTri(&tri, GHOST_BRIGHTEST);
   ASSERT_EQ((uint32_t)((uint64_t)FULL_CHANNEL * GHOST_GREEN_PERCENT / 100), tri.colors[1].g);
 }
 
 UTEST(ghost, a_white_ghost_tri_takes_its_share_of_red) {
   poly3i tri = WhiteTri();
 
-  GhostTri(&tri, 256);
+  GhostTri(&tri, GHOST_BRIGHTEST);
   ASSERT_EQ((uint32_t)((uint64_t)FULL_CHANNEL * GHOST_RED_PERCENT / 100), tri.colors[2].r);
 }
 
-UTEST(ghost, a_ghost_tri_at_half_brightness_is_half_as_blue) {
-  poly3i tri = WhiteTri();
+UTEST(ghost, a_black_ghost_tri_is_lit_halfway_to_white) {
+  poly3i tri = {};
 
-  GhostTri(&tri, 128);
+  GhostTri(&tri, GHOST_BRIGHTEST);
   ASSERT_EQ(FULL_CHANNEL / 2, tri.colors[0].b);
 }
 
-UTEST(ghost, a_grey_ghost_tri_is_as_blue_as_it_is_bright) {
+UTEST(ghost, a_grey_ghost_tri_is_lit_halfway_from_its_grey_to_white) {
   poly3i tri = {};
 
   tri.colors[0].r = 300;
   tri.colors[0].g = 600;
   tri.colors[0].b = 0;
-  GhostTri(&tri, 256);
-  ASSERT_EQ(300u, tri.colors[0].b);
-}
-
-UTEST(ghost, a_black_ghost_tri_stays_black) {
-  poly3i tri = {};
-
-  GhostTri(&tri, 256);
-  ASSERT_EQ(0u, tri.colors[0].b);
+  GhostTri(&tri, GHOST_BRIGHTEST);
+  ASSERT_EQ(300u + (FULL_CHANNEL - 300u) / 2, tri.colors[0].b);
 }

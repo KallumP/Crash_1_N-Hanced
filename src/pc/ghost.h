@@ -20,7 +20,7 @@ extern "C" {
 
 extern int GhostPulsePhase(int frames_waited);
 extern int GhostPulseBrightness(int phase);
-extern int GhostBrightness(int frames_waited);
+extern int GhostOpacity(int frames_waited);
 extern void GhostTri(poly3i *tri, int brightness);
 
 #ifdef __cplusplus

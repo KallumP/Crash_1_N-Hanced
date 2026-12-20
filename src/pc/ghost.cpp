@@ -16,7 +16,7 @@ int GhostPulseBrightness(int phase) {
   return GHOST_FAINTEST + (GHOST_BRIGHTEST - GHOST_FAINTEST) * rise / half;
 }
 
-int GhostBrightness(int frames_waited) {
+int GhostOpacity(int frames_waited) {
   return GhostPulseBrightness(GhostPulsePhase(frames_waited));
 }
 

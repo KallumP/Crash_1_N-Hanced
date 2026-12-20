@@ -39,6 +39,9 @@ static inline int GLPrimWritesDepth(int flags) {
  */
 #define GL_PRIM_LEVEL 8
 
+/* prim flags bit marking a ghost's tri (ghost.h): see through by its colours' alpha */
+#define GL_PRIM_GHOST 16
+
 /* a marked level tri, unless it's an additive (1) or subtractive (2) effect */
 static inline int GLPrimLevelCanWriteDepth(int flags) {
   return (flags & GL_PRIM_LEVEL) != 0
