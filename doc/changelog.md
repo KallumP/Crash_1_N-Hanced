@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-20
+
+### Added
+
+- co-op respawn: a Crash who dies while the other plays on comes back on top of the other 3 seconds later, and both go back to the checkpoint only once both are down, in the Co-op settings (on by default)
+
 ## 2026-12-19
 
 ### Added
