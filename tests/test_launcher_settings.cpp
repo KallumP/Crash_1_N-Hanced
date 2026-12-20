@@ -174,6 +174,17 @@ UTEST(launcher_settings, saved_settings_read_back_the_same) {
   ASSERT_EQ(0x8u, read.models[1].lid);
 }
 
+UTEST(launcher_settings, coop_respawn_turned_off_reads_back_off) {
+  pc_settings s, read;
+
+  remove(LAUNCHER_SETTINGS_PATH);
+  SettingsReset(&s);
+  s.coop_respawn = 0;
+  ASSERT_EQ(1, SaveSettingsFile(LAUNCHER_SETTINGS_PATH, "no_such_example.cfg", &s));
+  ASSERT_EQ(1, ReadSettingsFile(LAUNCHER_SETTINGS_PATH, &read));
+  ASSERT_EQ(0, read.coop_respawn);
+}
+
 UTEST(launcher_settings, a_players_model_is_saved_as_its_setting) {
   pc_settings s;
   char *text;
