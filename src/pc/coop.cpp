@@ -31,7 +31,12 @@ int CoopIsPlayer(gool_object *obj) {
   return CoopPlayerIndex(obj) != COOP_NOT_A_PLAYER;
 }
 
+/* the player obj is, or whose object it's under (his mask); 0 if none */
 gool_object *CoopPlayerOf(gool_object *obj) {
+  while (obj && obj->handle.subtype == GOOL_OBJECT_SUBTYPE) {
+    if (CoopIsPlayer(obj)) { return obj; }
+    obj = obj->parent;
+  }
   return 0;
 }
 

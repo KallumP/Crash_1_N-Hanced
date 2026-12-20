@@ -1327,11 +1327,12 @@ static int GoolPlayerWaitsToRespawn(gool_object *dead) {
   return 1;
 }
 
+/* a player waiting to respawn, or one of his own objects, which wait with him */
 static int GoolPlayerWaits(gool_object *obj) {
-  int idx;
+  gool_object *player;
 
-  idx = CoopPlayerIndex(obj);
-  return idx != COOP_NOT_A_PLAYER && CoopRespawnWaits(&respawns, idx);
+  player = CoopPlayerOf(obj);
+  return player && CoopRespawnWaits(&respawns, CoopPlayerIndex(player));
 }
 
 static void GoolPlayerRespawn(gool_object *player) {
@@ -1344,6 +1345,7 @@ static void GoolPlayerRespawn(gool_object *player) {
    up with the frame: objects work out their bounds only on crash's */
 static int GoolPlayerSitsOut(gool_object *obj) {
   if (!GoolPlayerWaits(obj)) { return 0; }
+  if (!CoopIsPlayer(obj)) { return 1; }
   if (CoopRespawnIsDue(&respawns, CoopPlayerIndex(obj), frames_elapsed)) {
     GoolPlayerRespawn(obj);
     return 0;
