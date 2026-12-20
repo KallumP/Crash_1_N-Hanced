@@ -31,6 +31,10 @@ int CoopIsPlayer(gool_object *obj) {
   return CoopPlayerIndex(obj) != COOP_NOT_A_PLAYER;
 }
 
+gool_object *CoopPlayerOf(gool_object *obj) {
+  return 0;
+}
+
 /* the player is in the level and playing: not waiting to respawn */
 int CoopPlayerInPlay(int idx) {
   return CoopPlayerInLevel(idx) && !respawns.waiting[idx];

@@ -101,6 +101,7 @@ extern coop_respawns respawns;
 
 extern int CoopPlayerIndex(gool_object *obj);
 extern int CoopIsPlayer(gool_object *obj);
+extern gool_object *CoopPlayerOf(gool_object *obj);
 extern int CoopPlayerInPlay(int idx);
 extern int CoopPlayerInLevel(int idx);
 extern entry *CoopOwnZone(gool_object *obj);

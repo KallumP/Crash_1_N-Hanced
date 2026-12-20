@@ -219,3 +219,38 @@ UTEST_F(coop_respawn, a_player_whose_slot_is_emptied_doesnt_wait) {
   TWO->handle.type = 0;
   ASSERT_FALSE(CoopRespawnWaits(&respawns, COOP_PLAYER_TWO));
 }
+
+static void Place(gool_object *obj, gool_object *parent) {
+  memset(obj, 0, sizeof(*obj));
+  obj->handle.subtype = GOOL_OBJECT_SUBTYPE;
+  obj->parent = parent;
+}
+
+UTEST_F(coop_respawn, a_player_belongs_to_himself) {
+  TWO->handle.subtype = GOOL_OBJECT_SUBTYPE;
+  ASSERT_TRUE(CoopPlayerOf(TWO) == TWO);
+}
+
+UTEST_F(coop_respawn, a_players_own_object_belongs_to_him) {
+  gool_object mask;
+
+  TWO->handle.subtype = GOOL_OBJECT_SUBTYPE;
+  Place(&mask, TWO);
+  ASSERT_TRUE(CoopPlayerOf(&mask) == TWO);
+}
+
+UTEST_F(coop_respawn, an_object_under_a_players_own_object_belongs_to_him) {
+  gool_object mask, sparkle;
+
+  TWO->handle.subtype = GOOL_OBJECT_SUBTYPE;
+  Place(&mask, TWO);
+  Place(&sparkle, &mask);
+  ASSERT_TRUE(CoopPlayerOf(&sparkle) == TWO);
+}
+
+UTEST_F(coop_respawn, an_object_under_no_player_belongs_to_no_one) {
+  gool_object box;
+
+  Place(&box, 0);
+  ASSERT_TRUE(CoopPlayerOf(&box) == 0);
+}
