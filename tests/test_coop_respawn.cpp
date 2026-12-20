@@ -191,3 +191,31 @@ UTEST_F(coop_respawn, no_one_plays_on_while_one_waits_and_the_other_is_dying) {
   ONE->state_flags = COOP_DYING_STATE_FLAG;
   ASSERT_FALSE(CoopOneDiesWhileAnotherPlays());
 }
+
+UTEST_F(coop_respawn, a_waiting_player_is_in_the_level) {
+  CoopRespawnWait(&respawns, COOP_PLAYER_TWO, NOW);
+  ASSERT_TRUE(CoopPlayerInLevel(COOP_PLAYER_TWO));
+}
+
+UTEST_F(coop_respawn, a_waiting_player_two_stays_loaded) {
+  CoopRespawnWait(&respawns, COOP_PLAYER_TWO, NOW);
+  ASSERT_TRUE(CoopStaysLoaded(TWO));
+}
+
+UTEST_F(coop_respawn, player_one_stays_loaded_while_player_two_waits) {
+  CoopRespawnWait(&respawns, COOP_PLAYER_TWO, NOW);
+  ASSERT_TRUE(CoopStaysLoaded(ONE));
+}
+
+UTEST_F(coop_respawn, the_lit_mask_holds_the_light_while_player_two_waits) {
+  gool_object lit, kept;
+
+  CoopRespawnWait(&respawns, COOP_PLAYER_TWO, NOW);
+  ASSERT_TRUE(CoopLightHolder(&lit, &kept) == &lit);
+}
+
+UTEST_F(coop_respawn, a_player_whose_slot_is_emptied_doesnt_wait) {
+  CoopRespawnWait(&respawns, COOP_PLAYER_TWO, NOW);
+  TWO->handle.type = 0;
+  ASSERT_FALSE(CoopRespawnWaits(&respawns, COOP_PLAYER_TWO));
+}

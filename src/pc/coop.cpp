@@ -36,6 +36,10 @@ int CoopPlayerInPlay(int idx) {
   return players[idx]->handle.type != 0 && !respawns.waiting[idx];
 }
 
+int CoopPlayerInLevel(int idx) {
+  return 0;
+}
+
 /* a player isn't unloaded with the zone the camera leaves behind while the other plays on */
 int CoopStaysLoaded(gool_object *obj) {
   return CoopIsPlayer(obj) && CoopPlayerInPlay(COOP_PLAYER_TWO);
