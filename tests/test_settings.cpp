@@ -228,6 +228,14 @@ UTEST(settings, friendly_fire_is_on_by_default) {
   ASSERT_EQ(1, s.friendly_fire);
 }
 
+UTEST(settings, coop_respawn_is_on_by_default) {
+  pc_settings s;
+
+  memset(&s, 0, sizeof(s));
+  SettingsReset(&s);
+  ASSERT_EQ(1, s.coop_respawn);
+}
+
 UTEST(settings, death_proof_gems_is_off_by_default) {
   pc_settings s;
 
