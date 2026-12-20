@@ -9,13 +9,18 @@ static int PlaysOn(int idx) {
   return CoopPlayerInPlay(idx) && !CoopPlayerIsDying(players[idx]);
 }
 
-static int AnotherPlaysOn(int idx) {
+/* a player other than idx who plays on, or 0 */
+static gool_object *Partner(int idx) {
   int other;
 
   for (other=0;other<GOOL_PLAYER_COUNT;other++) {
-    if (other != idx && PlaysOn(other)) { return 1; }
+    if (other != idx && PlaysOn(other)) { return players[other]; }
   }
   return 0;
+}
+
+static int AnotherPlaysOn(int idx) {
+  return Partner(idx) != 0;
 }
 
 /* dead's script restarts the level at the end of his death; held, he waits out of play */
@@ -40,6 +45,16 @@ int CoopRespawnIsDue(int idx, uint32_t now) {
 }
 
 void CoopRespawnOnPartner(int idx) {
+  gool_object *player, *partner;
+
+  waiting[idx] = 0;
+  partner = Partner(idx);
+  if (!partner) { return; }
+  player = players[idx];
+  player->trans = partner->trans;
+  player->rot = partner->rot;
+  player->target_rot = partner->target_rot;
+  player->zone = partner->zone;
 }
 
 void CoopRespawnsClear(void) {
