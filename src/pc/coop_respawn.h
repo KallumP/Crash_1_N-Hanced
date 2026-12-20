@@ -10,10 +10,17 @@
  */
 #define COOP_RESPAWN_DELAY_FRAMES 90 /* game frames he waits: 3 seconds */
 
+typedef enum {
+  COOP_RESPAWN_PLAYS,    /* he isn't waiting */
+  COOP_RESPAWN_WAITS,    /* his code doesn't run this frame */
+  COOP_RESPAWN_RESPAWNS, /* he goes onto his partner and plays from this frame */
+} coop_respawn_step;
+
 int CoopRespawnHoldsRestart(int respawn_on, gool_object *dead);
 void CoopRespawnWait(coop_respawns *waits, int idx, uint32_t now);
 int CoopRespawnWaits(const coop_respawns *waits, int idx);
 int CoopRespawnIsDue(const coop_respawns *waits, int idx, uint32_t now);
+coop_respawn_step CoopRespawnStep(const coop_respawns *waits, int idx, uint32_t now, int running);
 void CoopRespawnOnPartner(coop_respawns *waits, int idx);
 void CoopRespawnsClear(coop_respawns *waits);
 

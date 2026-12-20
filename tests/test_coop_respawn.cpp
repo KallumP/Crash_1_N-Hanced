@@ -254,3 +254,27 @@ UTEST_F(coop_respawn, an_object_under_no_player_belongs_to_no_one) {
   Place(&box, 0);
   ASSERT_TRUE(CoopPlayerOf(&box) == 0);
 }
+
+#define RUNNING 1
+#define PAUSED  0
+
+UTEST_F(coop_respawn, a_player_who_isnt_waiting_plays) {
+  ASSERT_EQ(COOP_RESPAWN_PLAYS, CoopRespawnStep(&respawns, COOP_PLAYER_TWO, NOW, RUNNING));
+}
+
+UTEST_F(coop_respawn, a_waiting_player_waits_until_he_is_due) {
+  CoopRespawnWait(&respawns, COOP_PLAYER_TWO, NOW);
+  ASSERT_EQ(COOP_RESPAWN_WAITS, CoopRespawnStep(&respawns, COOP_PLAYER_TWO, NOW + 1, RUNNING));
+}
+
+UTEST_F(coop_respawn, a_due_player_respawns) {
+  CoopRespawnWait(&respawns, COOP_PLAYER_TWO, NOW);
+  ASSERT_EQ(COOP_RESPAWN_RESPAWNS,
+    CoopRespawnStep(&respawns, COOP_PLAYER_TWO, NOW + COOP_RESPAWN_DELAY_FRAMES, RUNNING));
+}
+
+UTEST_F(coop_respawn, a_due_player_waits_while_the_game_is_paused) {
+  CoopRespawnWait(&respawns, COOP_PLAYER_TWO, NOW);
+  ASSERT_EQ(COOP_RESPAWN_WAITS,
+    CoopRespawnStep(&respawns, COOP_PLAYER_TWO, NOW + COOP_RESPAWN_DELAY_FRAMES, PAUSED));
+}

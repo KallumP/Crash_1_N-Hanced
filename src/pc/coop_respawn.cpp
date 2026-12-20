@@ -42,6 +42,10 @@ int CoopRespawnIsDue(const coop_respawns *waits, int idx, uint32_t now) {
   return (int32_t)(now - waits->due_at[idx]) >= 0; /* signed, so it holds when the frame count wraps */
 }
 
+coop_respawn_step CoopRespawnStep(const coop_respawns *waits, int idx, uint32_t now, int running) {
+  return COOP_RESPAWN_PLAYS;
+}
+
 void CoopRespawnOnPartner(coop_respawns *waits, int idx) {
   gool_object *player, *partner;
 
