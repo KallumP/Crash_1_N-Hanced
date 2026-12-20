@@ -266,7 +266,7 @@ int GLSetupPrims() {
 
 typedef struct {
   uint8_t *from, *to; /* the prims drawn for him */
-  int brightness;
+  int opacity;
 } gl_ghost;
 
 static gl_ghost ghosts[GL_GHOSTS_MAX];
@@ -278,31 +278,31 @@ void GLGhostBegin() {
   ghost_from = (uint8_t*)context.prims_tail;
 }
 
-void GLGhostEnd(int brightness) {
+void GLGhostEnd(int opacity) {
   if (ghost_count == GL_GHOSTS_MAX) { return; }
   ghosts[ghost_count].from = ghost_from;
   ghosts[ghost_count].to = (uint8_t*)context.prims_tail;
-  ghosts[ghost_count].brightness = brightness;
+  ghosts[ghost_count].opacity = opacity;
   ghost_count++;
 }
 
-/* its ghost's brightness, or -1 if prim isn't a ghost's */
-static int GLGhostBrightness(void *prim) {
+/* its ghost's opacity, or -1 if prim isn't a ghost's */
+static int GLGhostOpacity(void *prim) {
   int i;
 
   for (i=0;i<ghost_count;i++) {
     if ((uint8_t*)prim >= ghosts[i].from && (uint8_t*)prim < ghosts[i].to)
-      return ghosts[i].brightness;
+      return ghosts[i].opacity;
   }
   return -1;
 }
 
-static void GLGhostTris(poly3i *tris, int count, int brightness) {
+static void GLGhostTris(poly3i *tris, int count, int opacity) {
   int i;
 
-  if (brightness < 0) { return; }
+  if (opacity < 0) { return; }
   for (i=0;i<count;i++)
-    GhostTri(&tris[i], brightness);
+    GhostTri(&tris[i], opacity);
 }
 
 void GLResetPrims(gl_context *gc) {
@@ -507,7 +507,7 @@ void GLShowImage(dim2 *dim, uint8_t *buf) {
 typedef struct {
   float x, y, z;
   float u, v;
-  rgba color; /* as glColor3ui: full range, alpha unused */
+  rgba color; /* as glColor4ui: full range; alpha only a ghost's (ghost.h) is below full */
 } gl_tri_vertex;
 
 static gl_tri_vertex *run_verts = 0;
@@ -517,7 +517,7 @@ static void GLEndTris() {
   if (!run_len) { return; }
   glVertexPointer(3, GL_FLOAT, sizeof(gl_tri_vertex), &run_verts[0].x);
   glTexCoordPointer(2, GL_FLOAT, sizeof(gl_tri_vertex), &run_verts[0].u);
-  glColorPointer(3, GL_UNSIGNED_INT, sizeof(gl_tri_vertex), &run_verts[0].color);
+  glColorPointer(4, GL_UNSIGNED_INT, sizeof(gl_tri_vertex), &run_verts[0].color);
   glDrawArrays(GL_TRIANGLES, 0, run_len);
   run_len = 0;
 }
@@ -884,7 +884,7 @@ static void GLConvertToTris(void *ot, poly3i **tris, int *count) {
       }
     }
     else if (prim->type == 0) { ot_idx++; }
-    GLGhostTris((poly3i*)*tris + tris_before, *count - tris_before, GLGhostBrightness(src));
+    GLGhostTris((poly3i*)*tris + tris_before, *count - tris_before, GLGhostOpacity(src));
     prim = (prim_struct*)PRIM_NEXT(prim);
   }
   ghost_count = 0;
@@ -892,7 +892,8 @@ static void GLConvertToTris(void *ot, poly3i **tris, int *count) {
   for (i=0;i<*count;i++) {
     for (j=0;j<3;j++) {
       ((poly3i*)dst)->verts[j].y = -((poly3i*)dst)->verts[j].y;
-      ((poly3i*)dst)->colors[j].a = ~0; /* for now */
+      if (!(((poly3i*)dst)->flags & GL_PRIM_GHOST))
+        ((poly3i*)dst)->colors[j].a = ~0;
     }
     dst += sizeof(poly3i);
   }
