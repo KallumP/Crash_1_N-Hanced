@@ -21,4 +21,9 @@ int GhostBrightness(int frames_waited) {
 }
 
 void GhostTri(poly3i *tri, int brightness) {
+  int i;
+
+  tri->flags = 0;
+  for (i=0;i<3;i++)
+    tri->colors[i].r = tri->colors[i].g = tri->colors[i].b = 1;
 }
