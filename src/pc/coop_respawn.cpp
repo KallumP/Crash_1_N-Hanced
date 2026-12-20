@@ -60,3 +60,7 @@ void CoopRespawnOnPartner(coop_respawns *waits, int idx) {
   player->zone = partner->zone;
   waits->waiting[idx] = 0;
 }
+
+void CoopRespawnFollowPartner(int idx) {
+  players[idx]->trans = players[COOP_PLAYER_ONE]->trans;
+}
