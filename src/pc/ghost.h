@@ -14,6 +14,7 @@ extern "C" {
 #define GHOST_FAINTEST  48  /* brightness, of 256, between pulses */
 #define GHOST_BRIGHTEST 160 /* brightness, of 256, at a pulse's height */
 #define GHOST_PULSE_CYCLE 256 /* a pulse's length, in phase */
+#define GHOST_FIRST_PULSE_FRAMES 30 /* a pulse a second at first, one more a second each second */
 #define GHOST_RED_PERCENT   60 /* of his blue */
 #define GHOST_GREEN_PERCENT 80
 
