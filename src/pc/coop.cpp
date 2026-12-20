@@ -31,18 +31,19 @@ int CoopIsPlayer(gool_object *obj) {
   return CoopPlayerIndex(obj) != COOP_NOT_A_PLAYER;
 }
 
-/* the player is in the level: their slot holds a live object, not one waiting to respawn */
+/* the player is in the level and playing: not waiting to respawn */
 int CoopPlayerInPlay(int idx) {
-  return players[idx]->handle.type != 0 && !respawns.waiting[idx];
+  return CoopPlayerInLevel(idx) && !respawns.waiting[idx];
 }
 
+/* the player's slot holds a live object, playing or waiting to respawn */
 int CoopPlayerInLevel(int idx) {
-  return 0;
+  return players[idx]->handle.type != 0;
 }
 
 /* a player isn't unloaded with the zone the camera leaves behind while the other plays on */
 int CoopStaysLoaded(gool_object *obj) {
-  return CoopIsPlayer(obj) && CoopPlayerInPlay(COOP_PLAYER_TWO);
+  return CoopIsPlayer(obj) && CoopPlayerInLevel(COOP_PLAYER_TWO);
 }
 
 /* the zone a player stands in, while both play: the camera's may be too far off to hold his floor */
@@ -73,7 +74,7 @@ gool_object *CoopPlayersOwn(gool_object *obj, gool_object *stored) {
 
   if (!stored
     || !CoopIsPlayer(stored->parent)
-    || !CoopPlayerInPlay(COOP_PLAYER_TWO))
+    || !CoopPlayerInLevel(COOP_PLAYER_TWO))
     return stored;
 
   player = ActingPlayer(obj);
@@ -89,7 +90,7 @@ int CoopKeepsLight(gool_object *holder, gool_object *writer, uint32_t value) {
   if (value
     || !holder
     || writer == holder
-    || !CoopPlayerInPlay(COOP_PLAYER_TWO))
+    || !CoopPlayerInLevel(COOP_PLAYER_TWO))
     return 0;
 
   return CoopIsPlayer(holder->parent) && CoopIsPlayer(writer->parent);
@@ -97,7 +98,7 @@ int CoopKeepsLight(gool_object *holder, gool_object *writer, uint32_t value) {
 
 /* the game draws the dark levels' light round the one mask it keeps; in co-op round the lit one */
 gool_object *CoopLightHolder(gool_object *light, gool_object *kept) {
-  if (light && CoopPlayerInPlay(COOP_PLAYER_TWO)) { return light; }
+  if (light && CoopPlayerInLevel(COOP_PLAYER_TWO)) { return light; }
   return kept;
 }
 
@@ -272,7 +273,7 @@ void CoopAimSliderAtOwnPlayer(gool_object *slider) {
 
 /* with no player two to carry, his slider isn't run: it would move his empty slot */
 int CoopSliderIdles(gool_object *slider) {
-  return SliderIsPlayerTwos(slider) && !CoopPlayerInPlay(COOP_PLAYER_TWO);
+  return SliderIsPlayerTwos(slider) && !CoopPlayerInLevel(COOP_PLAYER_TWO);
 }
 
 /*

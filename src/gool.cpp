@@ -908,12 +908,12 @@ void GoolPlacePlayerTwo() {
   CoopRespawnsClear(&respawns); /* both start again, whoever was waiting */
   if (!crash) { return; }
   if (CoopPlayerTwoCarries(game_settings.two_players, ns.ldat->lid, pbak_state != 0)) {
-    if (CoopPlayerInPlay(COOP_PLAYER_TWO))
+    if (CoopPlayerInLevel(COOP_PLAYER_TWO))
       GoolObjectKill(players[COOP_PLAYER_TWO], 0);
     return;
   }
   if (!GoolPlayerTwoJoins()) { return; }
-  if (!CoopPlayerInPlay(COOP_PLAYER_TWO))
+  if (!CoopPlayerInLevel(COOP_PLAYER_TWO))
     GoolPlayerCreate(COOP_PLAYER_TWO);
   GoolPlayerTwoStandBesideCrash();
   CoopCameraReset(&coop_cam);

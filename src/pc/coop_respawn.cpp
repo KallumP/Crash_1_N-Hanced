@@ -34,7 +34,7 @@ void CoopRespawnWait(coop_respawns *waits, int idx, uint32_t now) {
 }
 
 int CoopRespawnWaits(const coop_respawns *waits, int idx) {
-  return waits->waiting[idx];
+  return waits->waiting[idx] && CoopPlayerInLevel(idx);
 }
 
 int CoopRespawnIsDue(const coop_respawns *waits, int idx, uint32_t now) {
