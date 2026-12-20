@@ -20,10 +20,27 @@ int GhostBrightness(int frames_waited) {
   return GhostPulseBrightness(GhostPulsePhase(frames_waited));
 }
 
+#define GHOST_ADDITIVE_BLEND 1 /* GLPrimBlendMode */
+#define GHOST_BLEND_BITS     3
+
+static uint32_t Share(uint64_t channel, int percent) {
+  return (uint32_t)(channel * percent / 100);
+}
+
+static void GhostColor(rgba *color, int brightness) {
+  uint64_t grey, blue;
+
+  grey = ((uint64_t)color->r + color->g + color->b) / 3;
+  blue = grey * brightness / 256;
+  color->r = Share(blue, GHOST_RED_PERCENT);
+  color->g = Share(blue, GHOST_GREEN_PERCENT);
+  color->b = (uint32_t)blue;
+}
+
 void GhostTri(poly3i *tri, int brightness) {
   int i;
 
-  tri->flags = 0;
+  tri->flags = (tri->flags & ~GHOST_BLEND_BITS) | GHOST_ADDITIVE_BLEND;
   for (i=0;i<3;i++)
-    tri->colors[i].r = tri->colors[i].g = tri->colors[i].b = 1;
+    GhostColor(&tri->colors[i], brightness);
 }
