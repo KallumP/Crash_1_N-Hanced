@@ -61,6 +61,20 @@ void CoopRespawnOnPartner(coop_respawns *waits, int idx) {
   waits->waiting[idx] = 0;
 }
 
+static int32_t EaseTowards(int32_t from, int32_t to) {
+  return from + (to - from) / COOP_GHOST_EASE;
+}
+
 void CoopRespawnFollowPartner(int idx) {
-  players[idx]->trans = players[COOP_PLAYER_ONE]->trans;
+  gool_object *ghost, *partner;
+
+  partner = Partner(idx);
+  if (!partner) { return; }
+  ghost = players[idx];
+  ghost->trans.x = EaseTowards(ghost->trans.x, partner->trans.x);
+  ghost->trans.y = EaseTowards(ghost->trans.y, partner->trans.y + COOP_GHOST_LIFT);
+  ghost->trans.z = EaseTowards(ghost->trans.z, partner->trans.z);
+  ghost->rot = partner->rot;
+  ghost->target_rot = partner->target_rot;
+  ghost->zone = partner->zone;
 }
