@@ -278,3 +278,16 @@ UTEST_F(coop_respawn, a_due_player_waits_while_the_game_is_paused) {
   ASSERT_EQ(COOP_RESPAWN_WAITS,
     CoopRespawnStep(&respawns, COOP_PLAYER_TWO, NOW + COOP_RESPAWN_DELAY_FRAMES, PAUSED));
 }
+
+UTEST_F(coop_respawn, a_respawned_player_takes_the_others_size) {
+  ONE->scale.x = 0x800;
+  PlayerTwoBackOnPlayerOne();
+  ASSERT_EQ(ONE->scale.x, TWO->scale.x);
+}
+
+UTEST_F(coop_respawn, a_player_with_no_one_to_respawn_on_stays_waiting) {
+  PlayerTwoWaitsFrom(NOW);
+  ONE->state_flags = COOP_DYING_STATE_FLAG;
+  CoopRespawnOnPartner(&respawns, COOP_PLAYER_TWO);
+  ASSERT_TRUE(CoopRespawnWaits(&respawns, COOP_PLAYER_TWO));
+}
