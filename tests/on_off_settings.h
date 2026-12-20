@@ -30,7 +30,7 @@ static const struct {
   { "mute",                 &pc_settings::mute },
   { "two_players",          &pc_settings::two_players },
   { "friendly_fire",        &pc_settings::friendly_fire },
-  { "coop_respawn",         &pc_settings::coop_respawn },
+  { "last_one_standing",    &pc_settings::last_one_standing },
   { "death_proof_gems",     &pc_settings::death_proof_gems },
 };
 

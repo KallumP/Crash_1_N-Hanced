@@ -153,7 +153,7 @@ static char *SettingsTextWith(char *text, const pc_settings *s) {
   text = ReplaceNumberLine(text, "look_sensitivity", s->look_sensitivity);
   text = ReplaceOnOffLine(text, "two_players", s->two_players);
   text = ReplaceOnOffLine(text, "friendly_fire", s->friendly_fire);
-  text = ReplaceOnOffLine(text, "coop_respawn", s->coop_respawn);
+  text = ReplaceOnOffLine(text, "last_one_standing", s->last_one_standing);
   text = ReplaceOnOffLine(text, "replay_inputs", s->replay_inputs);
   text = ReplaceNumberLine(text, "replay_speed", s->replay_speed);
   text = ReplaceNumberLine(text, "frame_rate", s->frame_rate);
@@ -213,7 +213,7 @@ int AreSettingsEqual(const pc_settings *a, const pc_settings *b) {
     && a->look_sensitivity == b->look_sensitivity
     && a->two_players == b->two_players
     && a->friendly_fire == b->friendly_fire
-    && a->coop_respawn == b->coop_respawn
+    && a->last_one_standing == b->last_one_standing
     && a->death_proof_gems == b->death_proof_gems
     && a->replay_inputs == b->replay_inputs
     && a->replay_speed == b->replay_speed

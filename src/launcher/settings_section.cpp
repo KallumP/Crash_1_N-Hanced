@@ -626,7 +626,7 @@ static void DrawCoopFields(const char *repo) {
   igBeginDisabled(!settings.two_players);
   DrawOnOff("Friendly fire", &settings.friendly_fire,
     "An enemy one Crash spins hurts the other if it flies into him.");
-  DrawOnOff("Respawn on partner", &settings.coop_respawn,
+  DrawOnOff("Last one standing", &settings.last_one_standing,
     "A Crash who dies while the other plays on comes back on him 3 seconds later. "
     "Both go back to the checkpoint only once both are down.");
   igEndDisabled();

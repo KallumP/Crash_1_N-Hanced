@@ -5,7 +5,7 @@
 #include "gool.h"
 
 /*
- * co-op respawn (pc): with the coop_respawn setting on, a player whose death would
+ * co-op respawn (pc): with the last_one_standing setting on, a player whose death would
  * restart the level while the other plays on waits out of play instead, then comes
  * back on the other player. the level restarts once no one plays on
  */

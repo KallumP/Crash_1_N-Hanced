@@ -1087,7 +1087,7 @@ static void GLKeepLevelInViewForCoop() {
   if (!players[0]) { return; } /* the player slots are made with the objects */
   one_dies_while_another_plays = CoopOneDiesWhileAnotherPlays();
   next_display_flags = CoopViewFlags(&coop_view_now, next_display_flags, one_dies_while_another_plays);
-  fade_hidden = CoopHidesFade(fade_counter, game_settings.coop_respawn, one_dies_while_another_plays);
+  fade_hidden = CoopHidesFade(fade_counter, game_settings.last_one_standing, one_dies_while_another_plays);
 }
 
 void GLUpdate() {

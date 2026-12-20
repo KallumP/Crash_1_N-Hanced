@@ -3127,7 +3127,7 @@ void GoolOpMisc(gool_object *obj, uint32_t instruction) {
         LevelSaveState(obj, &savestate, 0); /* saveState(obj, &savestate, 0); */
       break;
     case 1: /* load level state */
-      if (CoopRespawnHolds(game_settings.coop_respawn, obj, frames_elapsed)) {
+      if (CoopRespawnHolds(game_settings.last_one_standing, obj, frames_elapsed)) {
         fade_counter = 0; /* his death's fade to black, which the restart would have faded back in */
         break;
       }
