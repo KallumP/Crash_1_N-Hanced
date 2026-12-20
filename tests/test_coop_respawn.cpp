@@ -185,3 +185,15 @@ UTEST_F(coop_respawn, player_one_respawns_on_player_two) {
   CoopRespawnOnPartner(COOP_PLAYER_ONE);
   ASSERT_EQ(TWO->trans.x, ONE->trans.x);
 }
+
+UTEST_F(coop_respawn, one_dies_while_another_plays_when_one_waits_to_respawn) {
+  PlayerTwoWaitsFrom(NOW);
+  TWO->state_flags = 0;
+  ASSERT_TRUE(CoopOneDiesWhileAnotherPlays());
+}
+
+UTEST_F(coop_respawn, no_one_plays_on_while_one_waits_and_the_other_is_dying) {
+  PlayerTwoWaitsFrom(NOW);
+  ONE->state_flags = COOP_DYING_STATE_FLAG;
+  ASSERT_FALSE(CoopOneDiesWhileAnotherPlays());
+}
