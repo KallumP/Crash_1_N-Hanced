@@ -626,6 +626,9 @@ static void DrawCoopFields(const char *repo) {
   igBeginDisabled(!settings.two_players);
   DrawOnOff("Friendly fire", &settings.friendly_fire,
     "An enemy one Crash spins hurts the other if it flies into him.");
+  DrawOnOff("Respawn", &settings.coop_respawn,
+    "A Crash who dies while the other plays on comes back on him 3 seconds later. "
+    "Both go back to the checkpoint only once both are down.");
   igEndDisabled();
   open = DrawOutfit(repo, "Player 1 customization", 0);
   open = DrawOutfit(repo, "Player 2 customization", 1) || open;

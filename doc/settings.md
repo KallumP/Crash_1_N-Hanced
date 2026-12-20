@@ -55,8 +55,9 @@ The custom level that **CUSTOM LEVEL** on the title screen starts (under **LOAD 
 
 | Setting | Starts | What it does |
 |---|---|---|
-| **Couch co-op** | off | Two Crashes play together: player 2 on the arrow keys and number pad, or a second controller (see [Controls](controls.md#two-players)). The camera follows whoever is nearest it, and the other can walk out of view; in a custom level seen from behind, it sits between the two, left and right, as far as it can keep the one it follows well on screen. If either Crash dies, both go back to the last checkpoint. If either reaches an end pad, both leave the level. On the island map, player 2 follows player 1, who picks the level. The title screen shows CO-OP MODE under the logo. Turning it on turns **First person** and **Third person** off. |
+| **Couch co-op** | off | Two Crashes play together: player 2 on the arrow keys and number pad, or a second controller (see [Controls](controls.md#two-players)). The camera follows whoever is nearest it, and the other can walk out of view; in a custom level seen from behind, it sits between the two, left and right, as far as it can keep the one it follows well on screen. When a Crash dies, **Respawn** decides what happens. If either reaches an end pad, both leave the level. On the island map, player 2 follows player 1, who picks the level. The title screen shows CO-OP MODE under the logo. Turning it on turns **First person** and **Third person** off. |
 | **Friendly fire** | on | In co-op, a spun enemy can hurt the other player. |
+| **Respawn** | on | In co-op, a Crash who dies while the other plays on comes back on top of the other 3 seconds later, and both go back to the last checkpoint only once both are down. Off, either Crash dying sends both back to the last checkpoint. |
 | **Player 1 customization** | Crash | What player 1 looks like: Crash in colours of your own, or another model from the game. Click **Edit** to choose (see [Launcher](launcher.md#settings)). Player 1's look is used when playing alone too. He still plays as Crash, and many models play their own animations for what Crash is doing. On Hog Wild and Whole Hog, and in a level with no room left for the model's textures, he's drawn as Crash. |
 | **Player 2 customization** | Skunk | What player 2 looks like, as for player 1. Player 2 starts as a skunk, so the two are easy to tell apart. |
 
@@ -123,6 +124,7 @@ The launcher keeps the settings in `settings.cfg`, which you can also edit by ha
 | Look sensitivity | `look_sensitivity` |
 | Couch co-op | `two_players` |
 | Friendly fire | `friendly_fire` |
+| Respawn | `coop_respawn` |
 | Player 1 customization | `p1_model`, and `p1_fur_color`, `p1_belly_color`, `p1_hair_color`, `p1_shorts_color` and `p1_shoes_color`, each six hex digits such as `ff3100` |
 | Player 2 customization | the same, starting `p2_` |
 | Memory card | `memory_card` |
