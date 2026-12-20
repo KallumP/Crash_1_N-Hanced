@@ -938,7 +938,8 @@ static int32_t GLThisFrameTicks() {
   return level_ticks;
 }
 
-static int fade_hidden; /* in co-op, while the other plays on (coop.h) */
+static coop_view coop_view_now;
+static int fade_hidden;
 
 static void GLDrawFadeOverlay(int brightness) {
   if (!fade_hidden) { GLDrawOverlay(brightness); }
@@ -1078,10 +1079,8 @@ static void GLWaitForFrame(int32_t frame_ticks) {
   }
 }
 
-static coop_view coop_view_now;
-
-/* a crash dying in co-op leaves the level in view for the other (coop.h) */
-static void GLKeepLevelInViewForCoop() {
+/* a crash dying in co-op leaves the level in view for the other, unfaded while he can respawn (coop.h) */
+static void GLShowLevelWhileCoopPlayerDies() {
   int one_dies_while_another_plays;
 
   if (!players[0]) { return; } /* the player slots are made with the objects */
@@ -1107,7 +1106,7 @@ void GLUpdate() {
 #ifdef CFLAGS_GUI
   ImGui_ImplOpenGL2_NewFrame();
 #endif
-  GLKeepLevelInViewForCoop();
+  GLShowLevelWhileCoopPlayerDies();
   cur_display_flags = next_display_flags;  /* copy display/animate flags */
   if (cur_display_flags & CARD_DISPLAY_FLAG) {
     CardGameUpdate(); /* memory card i/o, as the ps1 game did it each frame a card screen was up */

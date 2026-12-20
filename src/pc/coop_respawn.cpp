@@ -4,7 +4,6 @@ static int PlaysOn(int idx) {
   return CoopPlayerInPlay(idx) && !CoopPlayerIsDying(players[idx]);
 }
 
-/* a player other than idx who plays on, or 0 */
 static gool_object *Partner(int idx) {
   int other;
 

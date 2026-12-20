@@ -670,8 +670,8 @@ uint32_t CoopViewFlags(coop_view *view, uint32_t flags, int one_dies_while_anoth
   return flags;
 }
 
-/* a death fades the screen to black (a negative fade) to cover the level's restart. his script
-   waits for the fade, so it goes on, unseen: one held for a respawn restarts nothing */
+/* a death fades the screen to black (a negative fade) to cover the level's restart. the death
+   script waits for its fade to end before asking for the restart, so the fade runs, undrawn */
 int CoopHidesFade(int fade, int respawn_on, int one_dies_while_another_plays) {
   return fade < 0 && respawn_on && one_dies_while_another_plays;
 }
