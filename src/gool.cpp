@@ -1354,6 +1354,14 @@ static void GoolObjectDraw(gool_object *obj) {
   GLGhostEnd(GhostOpacity(CoopRespawnFramesWaited(&respawns, idx, frames_elapsed)));
 }
 
+/* a waiting player runs no code, but is still drawn, as a ghost */
+static void GoolObjectDrawWaiting(gool_object *obj) {
+  if (!GoolObjectIsDisplayed(obj, obj->status_b)) { return; }
+  cur_obj = obj;
+  GoolObjectDraw(obj);
+  cur_obj = 0;
+}
+
 static void GoolPlayerRespawn(gool_object *player) {
   CoopRespawnOnPartner(&respawns, CoopPlayerIndex(player));
   GoolPlayerSettle(player);
@@ -1389,7 +1397,10 @@ int GoolObjectUpdate(gool_object *obj, int flag) {
     PadUpdate();
     CustomMenuReadPad(); /* before the title's menu reads it */
   }
-  if (GoolObjectWaitsToRespawn(obj, flag)) { return SUCCESS; }
+  if (GoolObjectWaitsToRespawn(obj, flag)) {
+    GoolObjectDrawWaiting(obj);
+    return SUCCESS;
+  }
   if (CoopIsPlayer(obj)) {
     CrashJumpGrace(obj);
     DoubleJumpUpdate(obj);
