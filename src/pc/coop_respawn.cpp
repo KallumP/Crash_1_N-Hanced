@@ -39,6 +39,9 @@ int CoopRespawnIsDue(int idx, uint32_t now) {
   return (int32_t)(now - back_at[idx]) >= 0; /* signed, so it holds when the frame count wraps */
 }
 
+void CoopRespawnOnPartner(int idx) {
+}
+
 void CoopRespawnsClear(void) {
   memset(waiting, 0, sizeof(waiting));
 }

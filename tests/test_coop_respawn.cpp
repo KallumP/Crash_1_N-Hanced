@@ -141,3 +141,47 @@ UTEST_F(coop_respawn, a_waiting_player_isnt_due_while_the_other_is_dying) {
 UTEST_F(coop_respawn, a_player_who_isnt_waiting_isnt_due) {
   ASSERT_FALSE(CoopRespawnIsDue(COOP_PLAYER_TWO, NOW + COOP_RESPAWN_DELAY_FRAMES));
 }
+
+static void PlayerTwoBackOnPlayerOne() {
+  PlayerTwoWaitsFrom(NOW);
+  players[COOP_PLAYER_TWO]->state_flags = 0;
+  CoopRespawnOnPartner(COOP_PLAYER_TWO);
+}
+
+UTEST_F(coop_respawn, a_respawned_player_starts_where_the_other_stands) {
+  ONE->trans.x = 0x32000;
+  ONE->trans.y = -0x19000;
+  ONE->trans.z = 0x64000;
+  PlayerTwoBackOnPlayerOne();
+  ASSERT_EQ(ONE->trans.x, TWO->trans.x);
+  ASSERT_EQ(ONE->trans.y, TWO->trans.y);
+  ASSERT_EQ(ONE->trans.z, TWO->trans.z);
+}
+
+UTEST_F(coop_respawn, a_respawned_player_faces_the_way_the_other_does) {
+  ONE->target_rot.x = 0x400;
+  PlayerTwoBackOnPlayerOne();
+  ASSERT_EQ(ONE->target_rot.x, TWO->target_rot.x);
+}
+
+UTEST_F(coop_respawn, a_respawned_player_is_in_the_other_players_zone) {
+  entry zone;
+
+  ONE->zone = &zone;
+  PlayerTwoBackOnPlayerOne();
+  ASSERT_TRUE(TWO->zone == &zone);
+}
+
+UTEST_F(coop_respawn, a_respawned_player_is_back_in_play) {
+  PlayerTwoBackOnPlayerOne();
+  ASSERT_TRUE(CoopPlayerInPlay(COOP_PLAYER_TWO));
+}
+
+UTEST_F(coop_respawn, player_one_respawns_on_player_two) {
+  TWO->trans.x = 0x32000;
+  ONE->state_flags = COOP_DYING_STATE_FLAG;
+  CoopRespawnHolds(1, ONE, NOW);
+  ONE->state_flags = 0;
+  CoopRespawnOnPartner(COOP_PLAYER_ONE);
+  ASSERT_EQ(TWO->trans.x, ONE->trans.x);
+}
