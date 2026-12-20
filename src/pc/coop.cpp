@@ -634,12 +634,14 @@ int CoopPlayerIsDying(gool_object *player) {
   return (player->state_flags & COOP_DYING_STATE_FLAG) != 0;
 }
 
+/* one waiting to respawn is still down: his death left the level dark, for the restart he skipped */
 int CoopOneDiesWhileAnotherPlays(void) {
   int idx, dying, playing;
 
   dying = 0;
   playing = 0;
   for (idx=0;idx<GOOL_PLAYER_COUNT;idx++) {
+    if (CoopRespawnWaits(idx)) { dying = 1; }
     if (!CoopPlayerInPlay(idx)) { continue; }
     if (CoopPlayerIsDying(players[idx]))
       dying = 1;
