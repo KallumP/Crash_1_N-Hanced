@@ -938,22 +938,28 @@ static int32_t GLThisFrameTicks() {
   return level_ticks;
 }
 
+static int fade_hidden; /* in co-op, while the other plays on (coop.h) */
+
+static void GLDrawFadeOverlay(int brightness) {
+  if (!fade_hidden) { GLDrawOverlay(brightness); }
+}
+
 /* brightness: draw the fade overlay and move the fade on a step */
 static void GLDrawFade() {
   if (fade_counter == 0) { return; }
   if (fade_counter < -2) {
     fade_counter += fade_step;
-    GLDrawOverlay(fade_counter + 256);
+    GLDrawFadeOverlay(fade_counter + 256);
     if (fade_counter == 0 && !(cur_display_flags & 0x200000))
       fade_counter = -2;
   }
   else if (fade_counter < 0) {
-    GLDrawOverlay(256);
+    GLDrawFadeOverlay(256);
     fade_counter = -1;
   }
   else {
     fade_counter -= fade_step;
-    GLDrawOverlay(fade_counter);
+    GLDrawFadeOverlay(fade_counter);
   }
 }
 
@@ -961,11 +967,11 @@ static void GLDrawFade() {
 static void GLDrawFadeStill() {
   if (fade_counter == 0) { return; }
   if (fade_counter < -2)
-    GLDrawOverlay(fade_counter + 256);
+    GLDrawFadeOverlay(fade_counter + 256);
   else if (fade_counter < 0)
-    GLDrawOverlay(256);
+    GLDrawFadeOverlay(256);
   else
-    GLDrawOverlay(fade_counter);
+    GLDrawFadeOverlay(fade_counter);
 }
 
 /* simulate draw area clipping behavior in orig impl */
@@ -1081,6 +1087,7 @@ static void GLKeepLevelInViewForCoop() {
   if (!players[0]) { return; } /* the player slots are made with the objects */
   one_dies_while_another_plays = CoopOneDiesWhileAnotherPlays();
   next_display_flags = CoopViewFlags(&coop_view_now, next_display_flags, one_dies_while_another_plays);
+  fade_hidden = CoopHidesFade(fade_counter, game_settings.coop_respawn, one_dies_while_another_plays);
 }
 
 void GLUpdate() {
