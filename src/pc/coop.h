@@ -155,6 +155,7 @@ extern uint32_t CoopFlungEventFor(const coop_spinners *spinners, int sender_slot
 extern int CoopPlayerIsDying(gool_object *player);
 extern int CoopOneDiesWhileAnotherPlays(void);
 extern uint32_t CoopViewFlags(coop_view *view, uint32_t flags, int one_dies_while_another_plays);
+extern int CoopFadeCounter(int fade, int respawn_on, int one_dies_while_another_plays);
 
 #ifdef __cplusplus
 }

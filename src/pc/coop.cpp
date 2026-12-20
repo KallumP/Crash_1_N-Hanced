@@ -658,6 +658,10 @@ uint32_t CoopViewFlags(coop_view *view, uint32_t flags, int one_dies_while_anoth
   return flags;
 }
 
+int CoopFadeCounter(int fade, int respawn_on, int one_dies_while_another_plays) {
+  return fade;
+}
+
 static int IsPoolSlot(int slot) {
   return slot >= 0 && slot < GOOL_OBJECT_COUNT;
 }

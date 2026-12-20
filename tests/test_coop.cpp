@@ -1941,3 +1941,25 @@ UTEST(coop, a_rider_stays_as_far_out_when_the_one_the_leaf_turned_is_at_its_midd
   LeafSlidesAndTurnsPlayerOne(&leaf, slots, DRAWN_IN);
   ASSERT_EQ(LEAF_NOW_Z - BOX_WIDTH, slots[COOP_PLAYER_TWO].trans.z);
 }
+#define FADING_TO_BLACK -224 /* a fade out, part way */
+#define FADING_IN       288  /* a fade in, as a level starts */
+
+UTEST(coop, a_fade_to_black_is_dropped_while_one_is_down_and_another_plays_with_respawn_on) {
+  ASSERT_EQ(0, CoopFadeCounter(FADING_TO_BLACK, 1, 1));
+}
+
+UTEST(coop, a_fade_to_black_goes_on_with_respawn_off) {
+  ASSERT_EQ(FADING_TO_BLACK, CoopFadeCounter(FADING_TO_BLACK, 0, 1));
+}
+
+UTEST(coop, a_fade_to_black_goes_on_when_no_one_plays_on) {
+  ASSERT_EQ(FADING_TO_BLACK, CoopFadeCounter(FADING_TO_BLACK, 1, 0));
+}
+
+UTEST(coop, a_fade_in_goes_on_while_one_is_down_and_another_plays) {
+  ASSERT_EQ(FADING_IN, CoopFadeCounter(FADING_IN, 1, 1));
+}
+
+UTEST(coop, a_black_screen_is_dropped_while_one_is_down_and_another_plays_with_respawn_on) {
+  ASSERT_EQ(0, CoopFadeCounter(-1, 1, 1));
+}
