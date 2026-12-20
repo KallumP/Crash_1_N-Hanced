@@ -658,10 +658,7 @@ uint32_t CoopViewFlags(coop_view *view, uint32_t flags, int one_dies_while_anoth
   return flags;
 }
 
-/* a death fades the screen to black to cover the level's restart (a negative fade_counter):
-   one held for a respawn restarts nothing, so the one playing on goes on seeing the level */
-int CoopFadeCounter(int fade, int respawn_on, int one_dies_while_another_plays) {
-  if (fade >= 0 || !respawn_on || !one_dies_while_another_plays) { return fade; }
+int CoopHidesFade(int fade, int respawn_on, int one_dies_while_another_plays) {
   return 0;
 }
 
