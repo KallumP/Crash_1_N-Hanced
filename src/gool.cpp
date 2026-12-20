@@ -1341,16 +1341,15 @@ static void GoolPlayerRespawn(gool_object *player) {
   TweenForget(GoolObjectTweenSlot(player)); /* placed there, not moved there */
 }
 
-/* a player waiting to respawn runs no code until he is due back. his stamp keeps
-   up with the frame: objects work out their bounds only on crash's */
-static int GoolPlayerSitsOut(gool_object *obj) {
-  if (!GoolPlayerWaits(obj)) { return 0; }
-  if (!CoopIsPlayer(obj)) { return 1; }
-  if (CoopRespawnIsDue(&respawns, CoopPlayerIndex(obj), frames_elapsed)) {
-    GoolPlayerRespawn(obj);
-    return 0;
-  }
-  obj->anim_stamp = frames_elapsed;
+/* a waiting player, and his own objects, run no code until he respawns */
+static int GoolObjectWaitsToRespawn(gool_object *obj, int running) {
+  coop_respawn_step step;
+
+  if (!CoopIsPlayer(obj)) { return GoolPlayerWaits(obj); }
+  step = CoopRespawnStep(&respawns, CoopPlayerIndex(obj), frames_elapsed, running);
+  if (step == COOP_RESPAWN_RESPAWNS) { GoolPlayerRespawn(obj); }
+  if (step != COOP_RESPAWN_WAITS) { return 0; }
+  obj->anim_stamp = frames_elapsed; /* objects only touch crash on a frame his stamp matches theirs */
   return 1;
 }
 
@@ -1371,7 +1370,7 @@ int GoolObjectUpdate(gool_object *obj, int flag) {
     PadUpdate();
     CustomMenuReadPad(); /* before the title's menu reads it */
   }
-  if (GoolPlayerSitsOut(obj)) { return SUCCESS; }
+  if (GoolObjectWaitsToRespawn(obj, flag)) { return SUCCESS; }
   if (CoopIsPlayer(obj)) {
     CrashJumpGrace(obj);
     DoubleJumpUpdate(obj);
