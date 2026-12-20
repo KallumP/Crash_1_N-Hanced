@@ -1,4 +1,5 @@
 #include "ghost.h"
+#include "pc/gfx/gldepth.h"
 
 int GhostPulsePhase(int frames_waited) {
   int first;
@@ -20,27 +21,30 @@ int GhostOpacity(int frames_waited) {
   return GhostPulseBrightness(GhostPulsePhase(frames_waited));
 }
 
-#define GHOST_ADDITIVE_BLEND 1 /* GLPrimBlendMode */
-#define GHOST_BLEND_BITS     3
+#define GHOST_ALPHA_BLEND 0 /* GLPrimBlendMode */
+#define GHOST_BLEND_BITS  3
 
 static uint32_t Share(uint64_t channel, int percent) {
   return (uint32_t)(channel * percent / 100);
 }
 
-static void GhostColor(rgba *color, int brightness) {
+/* his grey lit halfway to white, tinted blue */
+static void GhostColor(rgba *color, int opacity) {
   uint64_t grey, blue;
 
   grey = ((uint64_t)color->r + color->g + color->b) / 3;
-  blue = grey * brightness / 256;
+  blue = grey + (UINT32_MAX - grey) / 2;
   color->r = Share(blue, GHOST_RED_PERCENT);
   color->g = Share(blue, GHOST_GREEN_PERCENT);
   color->b = (uint32_t)blue;
+  color->a = (uint32_t)((uint64_t)UINT32_MAX * opacity / GHOST_OPAQUE);
 }
 
-void GhostTri(poly3i *tri, int brightness) {
+void GhostTri(poly3i *tri, int opacity) {
   int i;
 
-  tri->flags = (tri->flags & ~GHOST_BLEND_BITS) | GHOST_ADDITIVE_BLEND;
+  tri->flags &= ~(GHOST_BLEND_BITS | GL_PRIM_DEPTH); /* see through, so drawn in order */
+  tri->flags |= GHOST_ALPHA_BLEND | GL_PRIM_GHOST;
   for (i=0;i<3;i++)
-    GhostColor(&tri->colors[i], brightness);
+    GhostColor(&tri->colors[i], opacity);
 }
