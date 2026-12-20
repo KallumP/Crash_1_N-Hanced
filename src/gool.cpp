@@ -905,7 +905,7 @@ static void GoolPlayerTwoStandBesideCrash() {
 
 /* he takes the hog's place in the hog levels, so isn't a crash of his own there */
 void GoolPlacePlayerTwo() {
-  CoopRespawnsClear(); /* both start again, whoever was waiting */
+  CoopRespawnsClear(&respawns); /* both start again, whoever was waiting */
   if (!crash) { return; }
   if (CoopPlayerTwoCarries(game_settings.two_players, ns.ldat->lid, pbak_state != 0)) {
     if (CoopPlayerInPlay(COOP_PLAYER_TWO))
@@ -1323,11 +1323,11 @@ static int GoolPlayerWaits(gool_object *obj) {
   int idx;
 
   idx = CoopPlayerIndex(obj);
-  return idx != COOP_NOT_A_PLAYER && CoopRespawnWaits(idx);
+  return idx != COOP_NOT_A_PLAYER && CoopRespawnWaits(&respawns, idx);
 }
 
 static void GoolPlayerRespawn(gool_object *player) {
-  CoopRespawnOnPartner(CoopPlayerIndex(player));
+  CoopRespawnOnPartner(&respawns, CoopPlayerIndex(player));
   GoolObjectStop(player);
   TweenForget(GoolObjectTweenSlot(player)); /* placed there, not moved there */
 }
@@ -1336,7 +1336,7 @@ static void GoolPlayerRespawn(gool_object *player) {
    up with the frame: objects work out their bounds only on crash's */
 static int GoolPlayerSitsOut(gool_object *obj) {
   if (!GoolPlayerWaits(obj)) { return 0; }
-  if (CoopRespawnIsDue(CoopPlayerIndex(obj), frames_elapsed)) {
+  if (CoopRespawnIsDue(&respawns, CoopPlayerIndex(obj), frames_elapsed)) {
     GoolPlayerRespawn(obj);
     return 0;
   }
@@ -3127,7 +3127,7 @@ void GoolOpMisc(gool_object *obj, uint32_t instruction) {
         LevelSaveState(obj, &savestate, 0); /* saveState(obj, &savestate, 0); */
       break;
     case 1: /* load level state */
-      if (CoopRespawnHolds(game_settings.last_one_standing, obj, frames_elapsed)) {
+      if (CoopRespawnHolds(&respawns, game_settings.last_one_standing, obj, frames_elapsed)) {
         fade_counter = 0; /* his death's fade to black, which the restart would have faded back in */
         break;
       }

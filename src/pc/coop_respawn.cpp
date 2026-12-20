@@ -1,9 +1,5 @@
 #include <string.h>
 #include "coop_respawn.h"
-#include "coop.h"
-
-static int waiting[GOOL_PLAYER_COUNT];
-static uint32_t back_at[GOOL_PLAYER_COUNT]; /* the frames_elapsed each can come back at */
 
 static int PlaysOn(int idx) {
   return CoopPlayerInPlay(idx) && !CoopPlayerIsDying(players[idx]);
@@ -24,30 +20,30 @@ static int AnotherPlaysOn(int idx) {
 }
 
 /* dead's script restarts the level at the end of his death; held, he waits out of play */
-int CoopRespawnHolds(int respawn_on, gool_object *dead, uint32_t now) {
+int CoopRespawnHolds(coop_respawns *waits, int respawn_on, gool_object *dead, uint32_t now) {
   int idx;
 
   idx = CoopPlayerIndex(dead);
   if (!respawn_on || idx == COOP_NOT_A_PLAYER) { return 0; }
   if (!CoopPlayerIsDying(dead) || !AnotherPlaysOn(idx)) { return 0; }
-  waiting[idx] = 1;
-  back_at[idx] = now + COOP_RESPAWN_DELAY_FRAMES;
+  waits->waiting[idx] = 1;
+  waits->due_at[idx] = now + COOP_RESPAWN_DELAY_FRAMES;
   return 1;
 }
 
-int CoopRespawnWaits(int idx) {
-  return waiting[idx];
+int CoopRespawnWaits(const coop_respawns *waits, int idx) {
+  return waits->waiting[idx];
 }
 
-int CoopRespawnIsDue(int idx, uint32_t now) {
-  if (!waiting[idx] || !AnotherPlaysOn(idx)) { return 0; }
-  return (int32_t)(now - back_at[idx]) >= 0; /* signed, so it holds when the frame count wraps */
+int CoopRespawnIsDue(const coop_respawns *waits, int idx, uint32_t now) {
+  if (!waits->waiting[idx] || !AnotherPlaysOn(idx)) { return 0; }
+  return (int32_t)(now - waits->due_at[idx]) >= 0; /* signed, so it holds when the frame count wraps */
 }
 
-void CoopRespawnOnPartner(int idx) {
+void CoopRespawnOnPartner(coop_respawns *waits, int idx) {
   gool_object *player, *partner;
 
-  waiting[idx] = 0;
+  waits->waiting[idx] = 0;
   partner = Partner(idx);
   if (!partner) { return; }
   player = players[idx];
@@ -57,6 +53,6 @@ void CoopRespawnOnPartner(int idx) {
   player->zone = partner->zone;
 }
 
-void CoopRespawnsClear(void) {
-  memset(waiting, 0, sizeof(waiting));
+void CoopRespawnsClear(coop_respawns *waits) {
+  memset(waits, 0, sizeof(*waits));
 }

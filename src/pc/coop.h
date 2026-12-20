@@ -72,6 +72,12 @@ typedef struct {
   uint32_t before_death; /* the display flags while no one was dying */
 } coop_view;
 
+/* who waits to respawn (coop_respawn.h) */
+typedef struct {
+  int waiting[GOOL_PLAYER_COUNT];
+  uint32_t due_at[GOOL_PLAYER_COUNT]; /* a frames_elapsed */
+} coop_respawns;
+
 typedef struct {
   vec trans;
   uint32_t status_a;
@@ -91,6 +97,7 @@ typedef struct {
 extern gool_object *players[GOOL_PLAYER_COUNT];
 extern coop_camera coop_cam;
 extern coop_spinners spun_by;
+extern coop_respawns respawns;
 
 extern int CoopPlayerIndex(gool_object *obj);
 extern int CoopIsPlayer(gool_object *obj);
