@@ -360,3 +360,24 @@ UTEST_F(coop_respawn, a_ghost_with_no_partner_stays_put) {
   CoopRespawnFollowPartner(COOP_PLAYER_TWO);
   ASSERT_EQ(FAR_FROM_PLAYER_ONE.x, TWO->trans.x);
 }
+
+UTEST_F(coop_respawn, a_player_who_has_just_died_has_waited_no_frames) {
+  PlayerTwoWaitsFrom(NOW);
+  ASSERT_EQ(0, CoopRespawnFramesWaited(&respawns, COOP_PLAYER_TWO, NOW));
+}
+
+UTEST_F(coop_respawn, a_player_counts_each_frame_he_waits) {
+  PlayerTwoWaitsFrom(NOW);
+  ASSERT_EQ(10, CoopRespawnFramesWaited(&respawns, COOP_PLAYER_TWO, NOW + 10));
+}
+
+UTEST_F(coop_respawn, a_player_still_waiting_past_his_due_frame_has_waited_the_whole_delay) {
+  PlayerTwoWaitsFrom(NOW);
+  ASSERT_EQ(COOP_RESPAWN_DELAY_FRAMES,
+    CoopRespawnFramesWaited(&respawns, COOP_PLAYER_TWO, NOW + COOP_RESPAWN_DELAY_FRAMES + 5));
+}
+
+UTEST_F(coop_respawn, a_player_counts_his_frames_across_the_frame_count_wrapping) {
+  PlayerTwoWaitsFrom(UINT32_MAX - 4);
+  ASSERT_EQ(10, CoopRespawnFramesWaited(&respawns, COOP_PLAYER_TWO, 5));
+}

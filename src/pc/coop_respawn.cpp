@@ -40,6 +40,10 @@ int CoopRespawnIsDue(const coop_respawns *waits, int idx, uint32_t now) {
   return (int32_t)(now - waits->due_at[idx]) >= 0; /* signed, so it holds when the frame count wraps */
 }
 
+int CoopRespawnFramesWaited(const coop_respawns *waits, int idx, uint32_t now) {
+  return -1;
+}
+
 /* running: the game isn't paused. a pause doesn't count towards the wait */
 coop_respawn_step CoopRespawnStep(const coop_respawns *waits, int idx, uint32_t now, int running) {
   if (!CoopRespawnWaits(waits, idx)) { return COOP_RESPAWN_PLAYS; }
