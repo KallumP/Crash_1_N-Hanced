@@ -126,6 +126,11 @@ UTEST_F(coop_respawn, a_waiting_player_is_due_back_when_the_frame_count_wraps) {
   ASSERT_TRUE(CoopRespawnIsDue(&respawns, COOP_PLAYER_TWO, UINT32_MAX - 10 + COOP_RESPAWN_DELAY_FRAMES));
 }
 
+UTEST_F(coop_respawn, a_waiting_player_isnt_due_before_the_delay_ends_across_the_wrap) {
+  PlayerTwoWaitsFrom(UINT32_MAX - 10);
+  ASSERT_FALSE(CoopRespawnIsDue(&respawns, COOP_PLAYER_TWO, UINT32_MAX));
+}
+
 UTEST_F(coop_respawn, a_waiting_player_isnt_due_while_the_other_is_dying) {
   PlayerTwoWaitsFrom(NOW);
   ONE->state_flags = COOP_DYING_STATE_FLAG;
@@ -153,6 +158,12 @@ UTEST_F(coop_respawn, a_respawned_player_starts_where_the_other_stands) {
 }
 
 UTEST_F(coop_respawn, a_respawned_player_faces_the_way_the_other_does) {
+  ONE->rot.x = 0x400;
+  PlayerTwoBackOnPlayerOne();
+  ASSERT_EQ(ONE->rot.x, TWO->rot.x);
+}
+
+UTEST_F(coop_respawn, a_respawned_player_turns_the_way_the_other_is_turning) {
   ONE->target_rot.x = 0x400;
   PlayerTwoBackOnPlayerOne();
   ASSERT_EQ(ONE->target_rot.x, TWO->target_rot.x);
