@@ -1,5 +1,6 @@
 #include <string.h>
 #include "coop.h"
+#include "coop_respawn.h"
 #include "playablelevel.h"
 #include "boxhud.h"
 #include "fling.h"
@@ -30,9 +31,9 @@ int CoopIsPlayer(gool_object *obj) {
   return CoopPlayerIndex(obj) != COOP_NOT_A_PLAYER;
 }
 
-/* the player is in the level: their slot holds a live object */
+/* the player is in the level: their slot holds a live object, not one waiting to respawn */
 int CoopPlayerInPlay(int idx) {
-  return players[idx]->handle.type != 0;
+  return players[idx]->handle.type != 0 && !CoopRespawnWaits(idx);
 }
 
 /* a player isn't unloaded with the zone the camera leaves behind while the other plays on */
@@ -628,7 +629,7 @@ vec CoopPlayerTwoSpawn(const coop_spawn_spot *spots, int count, int lid,
   return player_two_spot;
 }
 
-static int IsDying(gool_object *player) {
+int CoopPlayerIsDying(gool_object *player) {
   if (player->state == COOP_END_PAD_STATE) { return 0; }
   return (player->state_flags & COOP_DYING_STATE_FLAG) != 0;
 }
@@ -640,7 +641,7 @@ int CoopOneDiesWhileAnotherPlays(void) {
   playing = 0;
   for (idx=0;idx<GOOL_PLAYER_COUNT;idx++) {
     if (!CoopPlayerInPlay(idx)) { continue; }
-    if (IsDying(players[idx]))
+    if (CoopPlayerIsDying(players[idx]))
       dying = 1;
     else
       playing = 1;
