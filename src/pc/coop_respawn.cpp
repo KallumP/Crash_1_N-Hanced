@@ -52,14 +52,15 @@ coop_respawn_step CoopRespawnStep(const coop_respawns *waits, int idx, uint32_t 
 void CoopRespawnOnPartner(coop_respawns *waits, int idx) {
   gool_object *player, *partner;
 
-  waits->waiting[idx] = 0;
   partner = Partner(idx);
   if (!partner) { return; }
   player = players[idx];
   player->trans = partner->trans;
   player->rot = partner->rot;
   player->target_rot = partner->target_rot;
+  player->scale = partner->scale;
   player->zone = partner->zone;
+  waits->waiting[idx] = 0;
 }
 
 void CoopRespawnsClear(coop_respawns *waits) {
