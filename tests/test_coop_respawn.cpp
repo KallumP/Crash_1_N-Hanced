@@ -7,6 +7,8 @@
 #define ONE (&utest_fixture->slots[COOP_PLAYER_ONE])
 #define TWO (&utest_fixture->slots[COOP_PLAYER_TWO])
 
+static const vec AWAY_FROM_THE_START = { 0x32000, -0x19000, 0x64000 }; /* any spot but the origin */
+
 struct coop_respawn {
   gool_object slots[GOOL_PLAYER_COUNT];
 };
@@ -23,9 +25,18 @@ UTEST_F_SETUP(coop_respawn) {
   CoopRespawnsClear(&respawns);
 }
 
-/* the other co-op tests find no one waiting */
+/* the other co-op tests find no one waiting, and no players left in this test's slots */
 UTEST_F_TEARDOWN(coop_respawn) {
+  int idx;
+
   CoopRespawnsClear(&respawns);
+  for (idx=0;idx<GOOL_PLAYER_COUNT;idx++)
+    players[idx] = 0;
+}
+
+static void PlayerTwoWaitsFrom(uint32_t now) {
+  players[COOP_PLAYER_TWO]->state_flags = COOP_DYING_STATE_FLAG;
+  CoopRespawnWait(&respawns, COOP_PLAYER_TWO, now);
 }
 
 UTEST_F(coop_respawn, a_dying_players_restart_is_held_while_the_other_plays) {
@@ -63,8 +74,7 @@ UTEST_F(coop_respawn, player_ones_restart_goes_ahead_without_player_two) {
 }
 
 UTEST_F(coop_respawn, a_restart_goes_ahead_while_the_other_waits_to_come_back) {
-  TWO->state_flags = COOP_DYING_STATE_FLAG;
-  CoopRespawnWait(&respawns, COOP_PLAYER_TWO, NOW);
+  PlayerTwoWaitsFrom(NOW);
   TWO->state_flags = 0;
   ONE->state_flags = COOP_DYING_STATE_FLAG;
   ASSERT_FALSE(CoopRespawnHoldsRestart(1, ONE));
@@ -83,27 +93,19 @@ UTEST_F(coop_respawn, a_restart_asked_for_by_another_object_goes_ahead) {
 }
 
 UTEST_F(coop_respawn, a_player_told_to_wait_waits) {
-  TWO->state_flags = COOP_DYING_STATE_FLAG;
-  CoopRespawnWait(&respawns, COOP_PLAYER_TWO, NOW);
+  PlayerTwoWaitsFrom(NOW);
   ASSERT_TRUE(CoopRespawnWaits(&respawns, COOP_PLAYER_TWO));
 }
 
 UTEST_F(coop_respawn, a_waiting_player_isnt_in_play) {
-  TWO->state_flags = COOP_DYING_STATE_FLAG;
-  CoopRespawnWait(&respawns, COOP_PLAYER_TWO, NOW);
+  PlayerTwoWaitsFrom(NOW);
   ASSERT_FALSE(CoopPlayerInPlay(COOP_PLAYER_TWO));
 }
 
 UTEST_F(coop_respawn, clearing_puts_a_waiting_player_back_in_play) {
-  TWO->state_flags = COOP_DYING_STATE_FLAG;
-  CoopRespawnWait(&respawns, COOP_PLAYER_TWO, NOW);
+  PlayerTwoWaitsFrom(NOW);
   CoopRespawnsClear(&respawns);
   ASSERT_TRUE(CoopPlayerInPlay(COOP_PLAYER_TWO));
-}
-
-static void PlayerTwoWaitsFrom(uint32_t now) {
-  players[COOP_PLAYER_TWO]->state_flags = COOP_DYING_STATE_FLAG;
-  CoopRespawnWait(&respawns, COOP_PLAYER_TWO, now);
 }
 
 UTEST_F(coop_respawn, a_waiting_player_is_due_back_after_the_delay) {
@@ -148,9 +150,7 @@ static void PlayerTwoBackOnPlayerOne() {
 }
 
 UTEST_F(coop_respawn, a_respawned_player_starts_where_the_other_stands) {
-  ONE->trans.x = 0x32000;
-  ONE->trans.y = -0x19000;
-  ONE->trans.z = 0x64000;
+  ONE->trans = AWAY_FROM_THE_START;
   PlayerTwoBackOnPlayerOne();
   ASSERT_EQ(ONE->trans.x, TWO->trans.x);
   ASSERT_EQ(ONE->trans.y, TWO->trans.y);
@@ -183,7 +183,7 @@ UTEST_F(coop_respawn, a_respawned_player_is_back_in_play) {
 }
 
 UTEST_F(coop_respawn, player_one_respawns_on_player_two) {
-  TWO->trans.x = 0x32000;
+  TWO->trans = AWAY_FROM_THE_START;
   ONE->state_flags = COOP_DYING_STATE_FLAG;
   CoopRespawnWait(&respawns, COOP_PLAYER_ONE, NOW);
   ONE->state_flags = 0;
@@ -204,29 +204,29 @@ UTEST_F(coop_respawn, no_one_plays_on_while_one_waits_and_the_other_is_dying) {
 }
 
 UTEST_F(coop_respawn, a_waiting_player_is_in_the_level) {
-  CoopRespawnWait(&respawns, COOP_PLAYER_TWO, NOW);
+  PlayerTwoWaitsFrom(NOW);
   ASSERT_TRUE(CoopPlayerInLevel(COOP_PLAYER_TWO));
 }
 
 UTEST_F(coop_respawn, a_waiting_player_two_stays_loaded) {
-  CoopRespawnWait(&respawns, COOP_PLAYER_TWO, NOW);
+  PlayerTwoWaitsFrom(NOW);
   ASSERT_TRUE(CoopStaysLoaded(TWO));
 }
 
 UTEST_F(coop_respawn, player_one_stays_loaded_while_player_two_waits) {
-  CoopRespawnWait(&respawns, COOP_PLAYER_TWO, NOW);
+  PlayerTwoWaitsFrom(NOW);
   ASSERT_TRUE(CoopStaysLoaded(ONE));
 }
 
 UTEST_F(coop_respawn, the_lit_mask_holds_the_light_while_player_two_waits) {
   gool_object lit, kept;
 
-  CoopRespawnWait(&respawns, COOP_PLAYER_TWO, NOW);
+  PlayerTwoWaitsFrom(NOW);
   ASSERT_TRUE(CoopLightHolder(&lit, &kept) == &lit);
 }
 
 UTEST_F(coop_respawn, a_player_whose_slot_is_emptied_doesnt_wait) {
-  CoopRespawnWait(&respawns, COOP_PLAYER_TWO, NOW);
+  PlayerTwoWaitsFrom(NOW);
   TWO->handle.type = 0;
   ASSERT_FALSE(CoopRespawnWaits(&respawns, COOP_PLAYER_TWO));
 }
@@ -274,18 +274,18 @@ UTEST_F(coop_respawn, a_player_who_isnt_waiting_plays) {
 }
 
 UTEST_F(coop_respawn, a_waiting_player_waits_until_he_is_due) {
-  CoopRespawnWait(&respawns, COOP_PLAYER_TWO, NOW);
+  PlayerTwoWaitsFrom(NOW);
   ASSERT_EQ(COOP_RESPAWN_WAITS, CoopRespawnStep(&respawns, COOP_PLAYER_TWO, NOW + 1, RUNNING));
 }
 
 UTEST_F(coop_respawn, a_due_player_respawns) {
-  CoopRespawnWait(&respawns, COOP_PLAYER_TWO, NOW);
+  PlayerTwoWaitsFrom(NOW);
   ASSERT_EQ(COOP_RESPAWN_RESPAWNS,
     CoopRespawnStep(&respawns, COOP_PLAYER_TWO, NOW + COOP_RESPAWN_DELAY_FRAMES, RUNNING));
 }
 
 UTEST_F(coop_respawn, a_due_player_waits_while_the_game_is_paused) {
-  CoopRespawnWait(&respawns, COOP_PLAYER_TWO, NOW);
+  PlayerTwoWaitsFrom(NOW);
   ASSERT_EQ(COOP_RESPAWN_WAITS,
     CoopRespawnStep(&respawns, COOP_PLAYER_TWO, NOW + COOP_RESPAWN_DELAY_FRAMES, PAUSED));
 }

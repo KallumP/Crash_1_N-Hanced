@@ -1941,6 +1941,7 @@ UTEST(coop, a_rider_stays_as_far_out_when_the_one_the_leaf_turned_is_at_its_midd
   LeafSlidesAndTurnsPlayerOne(&leaf, slots, DRAWN_IN);
   ASSERT_EQ(LEAF_NOW_Z - BOX_WIDTH, slots[COOP_PLAYER_TWO].trans.z);
 }
+
 #define FADING_TO_BLACK -224 /* a fade out, part way */
 #define FADING_IN       288  /* a fade in, as a level starts */
 
