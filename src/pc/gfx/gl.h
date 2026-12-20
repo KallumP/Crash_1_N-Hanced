@@ -45,6 +45,8 @@ extern void GLDrawOverlay(int brightness);
 extern void GLDrawImage(dim2 *dim, uint8_t *buf, pnt2 *loc);
 extern void GLShowImage(dim2 *dim, uint8_t *buf);
 extern void **GLGetPrimsTail();
+extern void GLGhostBegin();
+extern void GLGhostEnd(int brightness);
 extern void GLResetOT(void *ot, int len);
 extern void GLClear();
 extern void GLFillSky();

@@ -28,6 +28,7 @@ static PFNGLBLENDEQUATIONPROC pglBlendEquation;
 #include "pc/replay.h"
 #include "pc/pace.h"
 #include "pc/tween.h"
+#include "pc/ghost.h"
 #include "pc/screen_fit.h"
 #include "pc/enhancedtitle.h"
 #include "pc/coop.h"
@@ -261,8 +262,52 @@ int GLSetupPrims() {
   return SUCCESS;
 }
 
+#define GL_GHOSTS_MAX 4 /* drawn in a frame: a waiting player each, tweened or not */
+
+typedef struct {
+  uint8_t *from, *to; /* the prims drawn for him */
+  int brightness;
+} gl_ghost;
+
+static gl_ghost ghosts[GL_GHOSTS_MAX];
+static int ghost_count = 0;
+static uint8_t *ghost_from;
+
+/* the prims drawn from here to GLGhostEnd are drawn as a ghost (ghost.h) */
+void GLGhostBegin() {
+  ghost_from = (uint8_t*)context.prims_tail;
+}
+
+void GLGhostEnd(int brightness) {
+  if (ghost_count == GL_GHOSTS_MAX) { return; }
+  ghosts[ghost_count].from = ghost_from;
+  ghosts[ghost_count].to = (uint8_t*)context.prims_tail;
+  ghosts[ghost_count].brightness = brightness;
+  ghost_count++;
+}
+
+/* its ghost's brightness, or -1 if prim isn't a ghost's */
+static int GLGhostBrightness(void *prim) {
+  int i;
+
+  for (i=0;i<ghost_count;i++) {
+    if ((uint8_t*)prim >= ghosts[i].from && (uint8_t*)prim < ghosts[i].to)
+      return ghosts[i].brightness;
+  }
+  return -1;
+}
+
+static void GLGhostTris(poly3i *tris, int count, int brightness) {
+  int i;
+
+  if (brightness < 0) { return; }
+  for (i=0;i<count;i++)
+    GhostTri(&tris[i], brightness);
+}
+
 void GLResetPrims(gl_context *gc) {
   gc->prims_tail = gc->prims_head;
+  ghost_count = 0;
   GLResetOT(gc->ot, 2048);
 }
 
@@ -779,7 +824,7 @@ static void GLConvertToTris(void *ot, poly3i **tris, int *count) {
   size_t size;
   uint8_t *src, *dst;
   int i, j, k;
-  int ot_idx, idx;
+  int ot_idx, idx, tris_before;
 
   if (count)
     *count = 0;
@@ -801,6 +846,7 @@ static void GLConvertToTris(void *ot, poly3i **tris, int *count) {
   dst = (uint8_t*)*tris;
   ot_idx = 0;
   while (src = (uint8_t*)prim) {
+    tris_before = *count;
     if (prim->type == 1) {
       *(poly3i*)dst = *(poly3i*)src;
 #ifdef CFLAGS_GFX_SW_PERSP
@@ -838,8 +884,10 @@ static void GLConvertToTris(void *ot, poly3i **tris, int *count) {
       }
     }
     else if (prim->type == 0) { ot_idx++; }
+    GLGhostTris((poly3i*)*tris + tris_before, *count - tris_before, GLGhostBrightness(src));
     prim = (prim_struct*)PRIM_NEXT(prim);
   }
+  ghost_count = 0;
   dst = (uint8_t*)*tris;
   for (i=0;i<*count;i++) {
     for (j=0;j<3;j++) {

@@ -27,6 +27,7 @@
 #include "pc/settings.h"
 #include "pc/coop.h"
 #include "pc/coop_respawn.h"
+#include "pc/ghost.h"
 #include "pc/death_proof_gems_game.h"
 #include "pc/mapfollow.h"
 #include "pc/widescreen.h"
@@ -1339,6 +1340,20 @@ static int GoolPlayerWaits(gool_object *obj) {
   return player && CoopRespawnWaits(&respawns, CoopPlayerIndex(player));
 }
 
+/* a waiting player is drawn as a ghost */
+static void GoolObjectDraw(gool_object *obj) {
+  int idx;
+
+  if (!GoolPlayerWaits(obj)) {
+    WidescreenGameTransform(obj);
+    return;
+  }
+  idx = CoopPlayerIndex(obj);
+  GLGhostBegin();
+  WidescreenGameTransform(obj);
+  GLGhostEnd(GhostBrightness(CoopRespawnFramesWaited(&respawns, idx, frames_elapsed)));
+}
+
 static void GoolPlayerRespawn(gool_object *player) {
   CoopRespawnOnPartner(&respawns, CoopPlayerIndex(player));
   GoolPlayerSettle(player);
@@ -1352,6 +1367,7 @@ static int GoolObjectWaitsToRespawn(gool_object *obj, int running) {
   step = CoopRespawnStep(&respawns, CoopPlayerIndex(obj), frames_elapsed, running);
   if (step == COOP_RESPAWN_RESPAWNS) { GoolPlayerRespawn(obj); }
   if (step != COOP_RESPAWN_WAITS) { return 0; }
+  if (running) { CoopRespawnFollowPartner(CoopPlayerIndex(obj)); }
   obj->anim_stamp = frames_elapsed; /* objects only touch crash on a frame his stamp matches theirs */
   return 1;
 }
@@ -1446,7 +1462,7 @@ int GoolObjectUpdate(gool_object *obj, int flag) {
   if (obj == crash)
     MapFollowerTrack(); /* where his code has put him this frame */
   if (GoolObjectIsDisplayed(obj, status_b))
-    WidescreenGameTransform(obj);
+    GoolObjectDraw(obj);
   cur_obj = 0; /* indicate that there is no 'current object' to display */
   return SUCCESS;
 }
@@ -1459,9 +1475,10 @@ int GoolObjectUpdate(gool_object *obj, int flag) {
 static int GoolObjectIsDisplayed(gool_object *obj, uint32_t status_b) {
   gool_header *header;
 
-  if (!obj->anim_seq ||
-      GoolPlayerWaits(obj) ||
-      (status_b & GOOL_FLAG_INVISIBLE) ||
+  if (!obj->anim_seq) { return 0; }
+  if (GoolPlayerWaits(obj)) /* as a ghost, though his spawn state hides him */
+    return CoopIsPlayer(obj) && (cur_display_flags & GOOL_FLAG_DISPLAY);
+  if ((status_b & GOOL_FLAG_INVISIBLE) ||
       !(cur_display_flags & GOOL_FLAG_DISPLAY))
     return 0;
   if (((status_b & GOOL_FLAG_FORCE_UPDATE) ||
@@ -1498,7 +1515,7 @@ static int GoolObjectDrawTweened(gool_object *obj, int alpha) {
   GoolObjectTweenedPose(obj, &now, alpha, &drawn);
   GoolSetObjectPose(obj, &drawn);
   cur_obj = obj;
-  WidescreenGameTransform(obj);
+  GoolObjectDraw(obj);
   cur_obj = 0;
   GoolSetObjectPose(obj, &now);
   return SUCCESS;
