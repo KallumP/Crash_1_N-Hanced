@@ -8,6 +8,8 @@
 
 /* <math.h> would find the game's own src/math.h, so use the builtins */
 #define log10 __builtin_log10
+#define log2 __builtin_log2
+#define pow __builtin_pow
 #define lround __builtin_lround
 
 static inline int _setnc(char *dst, char *src, int slen) {
@@ -47,6 +49,11 @@ static inline void zeromem(void *dst, int size) {
 d = (t*)g; \
 g += sizeof(t)
 
+#define VAG_LOOP_END    1 /* the wave's last line */
+#define VAG_LOOP_REPEAT 2 /* on the last line: jump back to the loop start */
+#define VAG_LOOP_START  4
+
+/* *loop gets where the wave loops from, in pcm bytes, or -1 if it doesn't repeat */
 size_t ADPCMToPCM16(uint8_t *adpcm, size_t size, uint8_t *pcm, int *loop) {
   const int f0[16] ={ 0,60,115, 98,122,0,0,0,0,0,0,0,0,0,0,0 };
   const int f1[16] ={ 0, 0,-52,-55,-60,0,0,0,0,0,0,0,0,0,0,0 };
@@ -54,16 +61,17 @@ size_t ADPCMToPCM16(uint8_t *adpcm, size_t size, uint8_t *pcm, int *loop) {
   double s0, s1, tmp;
   int16_t *ld;
   uint8_t *start;
-  int i, j;
+  int i, j, loop_start, repeats;
 
   start = pcm;
   s0 = 0; s1 = 0;
-  if (loop) { *loop = -1; }
+  loop_start = 0;
+  repeats = 0;
   for (i=0;i<size/sizeof(VagLine);i++) {
     Next(adpcm, VagLine, line);
-    if ((line->flags & 4) && (i>1) && loop) { 
-      *loop = (int)(pcm - start);
-    }
+    if (line->flags & VAG_LOOP_START)
+      loop_start = (int)(pcm - start);
+    repeats = (line->flags & VAG_LOOP_REPEAT) != 0;
     for (j=0;j<14;j++) {
       Next(pcm, int16_t, ld);
       tmp = s0*(double)f0[line->predict]+s1*(double)f1[line->predict];
@@ -78,8 +86,9 @@ size_t ADPCMToPCM16(uint8_t *adpcm, size_t size, uint8_t *pcm, int *loop) {
       s0 = (double)(*ld)+(tmp/64);
       *ld=(int16_t)s0;
     }
-    if (line->flags & 1) { break; }
+    if (line->flags & VAG_LOOP_END) { break; }
   }
+  if (loop) { *loop = repeats ? loop_start : -1; }
   size = pcm - start;
   return size;
 }
@@ -234,6 +243,51 @@ int16_t VabVolumeToAttenuation(uint8_t tone_vol, uint8_t prog_vol) {
   return (int16_t)lround(centibels);
 }
 
+#define SPU_MAX_LEVEL      0x7FFF
+#define SPU_SAMPLE_RATE    44100
+#define SPU_MAX_RATE       31
+#define SPU_PIVOT_RATE     11 /* below it the step grows, above it the wait between steps */
+#define SF2_MIN_RELEASE    -12000
+#define SF2_MAX_RELEASE    8000
+#define RUNG_OUT_DB        60.0 /* a note has rung out once it's 60 dB down */
+#define FLUIDSYNTH_SILENT_DB 96.0 /* fluidsynth's release falls this far, evenly in dB */
+
+/*
+ * the samples the spu's release takes to fall RUNG_OUT_DB from full, as psx-spx
+ * gives its envelope: a step of 8 down, shifted by the rate, every 2^(rate-11)
+ * samples, scaled by the level when exponential (rounding down, so it keeps
+ * falling at the bottom)
+ */
+static int64_t SpuReleaseSamples(int rate, int exponential) {
+  int64_t samples;
+  int32_t level, step;
+  double rung_out_level;
+
+  rung_out_level = SPU_MAX_LEVEL * pow(10, -RUNG_OUT_DB / 20);
+  level = SPU_MAX_LEVEL;
+  samples = 0;
+  while (level > rung_out_level) {
+    step = -(8 << (rate < SPU_PIVOT_RATE ? SPU_PIVOT_RATE - rate : 0));
+    if (exponential)
+      step = (step * level) >> 15;
+    level += step;
+    samples += (int64_t)1 << (rate > SPU_PIVOT_RATE ? rate - SPU_PIVOT_RATE : 0);
+  }
+  return samples;
+}
+
+/* fluidsynth's release falls further than the ps1's has to, so it's stretched to pass RUNG_OUT_DB together */
+int16_t VabReleaseToTimecents(uint8_t rate, int exponential) {
+  double seconds, timecents;
+
+  if (rate > SPU_MAX_RATE) { rate = SPU_MAX_RATE; }
+  seconds = (double)SpuReleaseSamples(rate, exponential) / SPU_SAMPLE_RATE;
+  timecents = 1200 * log2(seconds * FLUIDSYNTH_SILENT_DB / RUNG_OUT_DB);
+  if (timecents < SF2_MIN_RELEASE) { return SF2_MIN_RELEASE; }
+  if (timecents > SF2_MAX_RELEASE) { return SF2_MAX_RELEASE; }
+  return (int16_t)lround(timecents);
+}
+
 #define FLUIDSYNTH_ATTENUATION_SCALE 0.4 /* as the emu8000 applied it */
 
 /*
@@ -291,6 +345,7 @@ size_t VabToSf2(uint8_t *vab, uint8_t *sf2) {
   size_t size;
   uint32_t wave_offs;
   uint8_t *waves[255], *wave_ends[255];
+  int loops[255];
   int i, j, prog_count, zone_count, sample_count;
 
   va = (VabA*)vab;
@@ -324,7 +379,7 @@ size_t VabToSf2(uint8_t *vab, uint8_t *sf2) {
   for (i=0;i<va->hdr.vs;i++) {
     wave = waves[i];
     waves[i] = sf2;
-    sf2 += ADPCMToPCM16(wave, vb->wave_sizes[i]<<3, sf2, 0);
+    sf2 += ADPCMToPCM16(wave, vb->wave_sizes[i]<<3, sf2, &loops[i]);
     wave_ends[i] = sf2;
     sf2 += (sf2 - waves[i]) % 46;
   }
@@ -487,6 +542,12 @@ size_t VabToSf2(uint8_t *vab, uint8_t *sf2) {
       hrc.igen->sfGenOper = fineTune;
       hrc.igen->genAmount.shAmount = VabShiftToFineTune(atr->shift);
       Sf2Next(sf2, sfInstGenList, hrc.igen);
+      hrc.igen->sfGenOper = releaseVolEnv;
+      hrc.igen->genAmount.shAmount = VabReleaseToTimecents(atr->rr, atr->r_mode);
+      Sf2Next(sf2, sfInstGenList, hrc.igen);
+      hrc.igen->sfGenOper = sampleModes;
+      hrc.igen->genAmount.shAmount = loops[atr->vag-1] >= 0;
+      Sf2Next(sf2, sfInstGenList, hrc.igen);
       hrc.igen->sfGenOper = sampleID;
       hrc.igen->genAmount.shAmount = atr->vag-1;
     }
@@ -506,6 +567,10 @@ size_t VabToSf2(uint8_t *vab, uint8_t *sf2) {
     hrc.shdr->dwEnd = (wave_ends[i] - waves[0]) / sizeof(int16_t); 
     hrc.shdr->dwStartloop = hrc.shdr->dwStart;
     hrc.shdr->dwEndloop = hrc.shdr->dwStart;
+    if (loops[i] >= 0) {
+      hrc.shdr->dwStartloop += loops[i] / sizeof(int16_t);
+      hrc.shdr->dwEndloop = hrc.shdr->dwEnd;
+    }
     hrc.shdr->dwSampleRate = 44100;
     hrc.shdr->byOriginalKey = 60;
     hrc.shdr->chCorrection = 0;

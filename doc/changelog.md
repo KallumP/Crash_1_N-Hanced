@@ -15,6 +15,7 @@
 
 ### Fixed
 
+- the music's notes ring out after they're played instead of stopping dead, most of all on Koala Kong, and instruments that hold a note keep sounding until it ends
 - N. Brio drinks his potion and transforms once he runs out of beakers, instead of mixing potions forever
 
 ## 2026-12-18
