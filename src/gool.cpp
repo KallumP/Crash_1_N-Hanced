@@ -1319,6 +1319,14 @@ static int GoolFindPlayerToAimAt(gool_object *obj) {
 }
 
 //----- (8001DA0C) --------------------------------------------------------
+/* in co-op, a player whose death ends while the other plays on respawns, not restarting the level */
+static int GoolPlayerWaitsToRespawn(gool_object *dead) {
+  if (!CoopRespawnHoldsRestart(game_settings.last_one_standing, dead)) { return 0; }
+  CoopRespawnWait(&respawns, CoopPlayerIndex(dead), frames_elapsed);
+  fade_counter = 0; /* the restart that would have ended his fade to black doesn't run */
+  return 1;
+}
+
 static int GoolPlayerWaits(gool_object *obj) {
   int idx;
 
@@ -3127,10 +3135,7 @@ void GoolOpMisc(gool_object *obj, uint32_t instruction) {
         LevelSaveState(obj, &savestate, 0); /* saveState(obj, &savestate, 0); */
       break;
     case 1: /* load level state */
-      if (CoopRespawnHolds(&respawns, game_settings.last_one_standing, obj, frames_elapsed)) {
-        fade_counter = 0; /* his death's fade to black, which the restart would have faded back in */
-        break;
-      }
+      if (GoolPlayerWaitsToRespawn(obj)) { break; }
       LevelRestart(&savestate); /* reloadLevel(savestate); */
       break;
     case 2: { /* add object to handle */

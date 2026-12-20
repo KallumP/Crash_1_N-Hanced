@@ -19,16 +19,18 @@ static int AnotherPlaysOn(int idx) {
   return Partner(idx) != 0;
 }
 
-/* dead's script restarts the level at the end of his death; held, he waits out of play */
-int CoopRespawnHolds(coop_respawns *waits, int respawn_on, gool_object *dead, uint32_t now) {
+/* dead's script restarts the level once his death is over: not while another plays on */
+int CoopRespawnHoldsRestart(int respawn_on, gool_object *dead) {
   int idx;
 
   idx = CoopPlayerIndex(dead);
   if (!respawn_on || idx == COOP_NOT_A_PLAYER) { return 0; }
-  if (!CoopPlayerIsDying(dead) || !AnotherPlaysOn(idx)) { return 0; }
+  return CoopPlayerIsDying(dead) && AnotherPlaysOn(idx);
+}
+
+void CoopRespawnWait(coop_respawns *waits, int idx, uint32_t now) {
   waits->waiting[idx] = 1;
   waits->due_at[idx] = now + COOP_RESPAWN_DELAY_FRAMES;
-  return 1;
 }
 
 int CoopRespawnWaits(const coop_respawns *waits, int idx) {

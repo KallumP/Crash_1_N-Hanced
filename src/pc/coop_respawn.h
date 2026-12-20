@@ -10,7 +10,8 @@
  */
 #define COOP_RESPAWN_DELAY_FRAMES 90 /* game frames he waits: 3 seconds */
 
-int CoopRespawnHolds(coop_respawns *waits, int respawn_on, gool_object *dead, uint32_t now);
+int CoopRespawnHoldsRestart(int respawn_on, gool_object *dead);
+void CoopRespawnWait(coop_respawns *waits, int idx, uint32_t now);
 int CoopRespawnWaits(const coop_respawns *waits, int idx);
 int CoopRespawnIsDue(const coop_respawns *waits, int idx, uint32_t now);
 void CoopRespawnOnPartner(coop_respawns *waits, int idx);
