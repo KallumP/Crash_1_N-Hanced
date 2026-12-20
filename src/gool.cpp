@@ -890,6 +890,12 @@ void GoolObjectStop(gool_object *obj) {
   obj->speed = 0;
 }
 
+/* a player put somewhere: still, and drawn there, not tweened from where he was */
+static void GoolPlayerSettle(gool_object *player) {
+  GoolObjectStop(player);
+  TweenForget(GoolObjectTweenSlot(player));
+}
+
 static void GoolPlayerTwoStandBesideCrash() {
   gool_object *two;
 
@@ -899,8 +905,7 @@ static void GoolPlayerTwoStandBesideCrash() {
   two->target_rot = crash->target_rot;
   two->scale = crash->scale;
   two->zone = cur_zone;
-  GoolObjectStop(two);
-  TweenForget(GoolObjectTweenSlot(two)); /* placed there, not moved there */
+  GoolPlayerSettle(two);
 }
 
 /* he takes the hog's place in the hog levels, so isn't a crash of his own there */
@@ -1336,8 +1341,7 @@ static int GoolPlayerWaits(gool_object *obj) {
 
 static void GoolPlayerRespawn(gool_object *player) {
   CoopRespawnOnPartner(&respawns, CoopPlayerIndex(player));
-  GoolObjectStop(player);
-  TweenForget(GoolObjectTweenSlot(player)); /* placed there, not moved there */
+  GoolPlayerSettle(player);
 }
 
 /* a waiting player, and his own objects, run no code until he respawns */
