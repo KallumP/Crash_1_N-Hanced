@@ -106,3 +106,38 @@ UTEST_F(coop_respawn, clearing_puts_a_waiting_player_back_in_play) {
   CoopRespawnsClear();
   ASSERT_TRUE(CoopPlayerInPlay(COOP_PLAYER_TWO));
 }
+
+static void PlayerTwoWaitsFrom(uint32_t now) {
+  players[COOP_PLAYER_TWO]->state_flags = COOP_DYING_STATE_FLAG;
+  CoopRespawnHolds(1, players[COOP_PLAYER_TWO], now);
+}
+
+UTEST_F(coop_respawn, a_waiting_player_is_due_back_after_the_delay) {
+  PlayerTwoWaitsFrom(NOW);
+  ASSERT_TRUE(CoopRespawnIsDue(COOP_PLAYER_TWO, NOW + COOP_RESPAWN_DELAY_FRAMES));
+}
+
+UTEST_F(coop_respawn, a_waiting_player_isnt_due_a_frame_before_the_delay_ends) {
+  PlayerTwoWaitsFrom(NOW);
+  ASSERT_FALSE(CoopRespawnIsDue(COOP_PLAYER_TWO, NOW + COOP_RESPAWN_DELAY_FRAMES - 1));
+}
+
+UTEST_F(coop_respawn, a_waiting_player_is_due_back_long_after_the_delay) {
+  PlayerTwoWaitsFrom(NOW);
+  ASSERT_TRUE(CoopRespawnIsDue(COOP_PLAYER_TWO, NOW + COOP_RESPAWN_DELAY_FRAMES * 100));
+}
+
+UTEST_F(coop_respawn, a_waiting_player_is_due_back_when_the_frame_count_wraps) {
+  PlayerTwoWaitsFrom(UINT32_MAX - 10);
+  ASSERT_TRUE(CoopRespawnIsDue(COOP_PLAYER_TWO, UINT32_MAX - 10 + COOP_RESPAWN_DELAY_FRAMES));
+}
+
+UTEST_F(coop_respawn, a_waiting_player_isnt_due_while_the_other_is_dying) {
+  PlayerTwoWaitsFrom(NOW);
+  ONE->state_flags = COOP_DYING_STATE_FLAG;
+  ASSERT_FALSE(CoopRespawnIsDue(COOP_PLAYER_TWO, NOW + COOP_RESPAWN_DELAY_FRAMES));
+}
+
+UTEST_F(coop_respawn, a_player_who_isnt_waiting_isnt_due) {
+  ASSERT_FALSE(CoopRespawnIsDue(COOP_PLAYER_TWO, NOW + COOP_RESPAWN_DELAY_FRAMES));
+}

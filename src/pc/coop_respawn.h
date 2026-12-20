@@ -13,6 +13,7 @@
 
 int CoopRespawnHolds(int respawn_on, gool_object *dead, uint32_t now);
 int CoopRespawnWaits(int idx);
+int CoopRespawnIsDue(int idx, uint32_t now);
 void CoopRespawnsClear(void);
 
 #endif /* _PC_COOP_RESPAWN_H_ */

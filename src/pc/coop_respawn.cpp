@@ -34,6 +34,10 @@ int CoopRespawnWaits(int idx) {
   return waiting[idx];
 }
 
+int CoopRespawnIsDue(int idx, uint32_t now) {
+  return 0;
+}
+
 void CoopRespawnsClear(void) {
   memset(waiting, 0, sizeof(waiting));
 }
