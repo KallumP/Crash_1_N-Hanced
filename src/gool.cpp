@@ -26,6 +26,7 @@
 #include "pc/hyperspin_game.h"
 #include "pc/settings.h"
 #include "pc/coop.h"
+#include "pc/coop_respawn.h"
 #include "pc/death_proof_gems_game.h"
 #include "pc/mapfollow.h"
 #include "pc/widescreen.h"
@@ -889,6 +890,12 @@ void GoolObjectStop(gool_object *obj) {
   obj->speed = 0;
 }
 
+/* a player put somewhere: still, and drawn there, not tweened from where he was */
+static void GoolPlayerSettle(gool_object *player) {
+  GoolObjectStop(player);
+  TweenForget(GoolObjectTweenSlot(player));
+}
+
 static void GoolPlayerTwoStandBesideCrash() {
   gool_object *two;
 
@@ -898,20 +905,19 @@ static void GoolPlayerTwoStandBesideCrash() {
   two->target_rot = crash->target_rot;
   two->scale = crash->scale;
   two->zone = cur_zone;
-  GoolObjectStop(two);
-  TweenForget(GoolObjectTweenSlot(two)); /* placed there, not moved there */
+  GoolPlayerSettle(two);
 }
 
 /* he takes the hog's place in the hog levels, so isn't a crash of his own there */
 void GoolPlacePlayerTwo() {
   if (!crash) { return; }
   if (CoopPlayerTwoCarries(game_settings.two_players, ns.ldat->lid, pbak_state != 0)) {
-    if (CoopPlayerInPlay(COOP_PLAYER_TWO))
+    if (CoopPlayerInLevel(COOP_PLAYER_TWO))
       GoolObjectKill(players[COOP_PLAYER_TWO], 0);
     return;
   }
   if (!GoolPlayerTwoJoins()) { return; }
-  if (!CoopPlayerInPlay(COOP_PLAYER_TWO))
+  if (!CoopPlayerInLevel(COOP_PLAYER_TWO))
     GoolPlayerCreate(COOP_PLAYER_TWO);
   GoolPlayerTwoStandBesideCrash();
   CoopCameraReset(&coop_cam);
@@ -1317,6 +1323,39 @@ static int GoolFindPlayerToAimAt(gool_object *obj) {
 }
 
 //----- (8001DA0C) --------------------------------------------------------
+/* in co-op, a player whose death ends while the other plays on respawns, not restarting the level */
+static int GoolPlayerWaitsToRespawn(gool_object *dead) {
+  if (!CoopRespawnHoldsRestart(game_settings.last_one_standing, dead)) { return 0; }
+  CoopRespawnWait(&respawns, CoopPlayerIndex(dead), frames_elapsed);
+  fade_counter = 0; /* the restart that would have ended his fade to black doesn't run */
+  return 1;
+}
+
+/* a player waiting to respawn, or one of his own objects, which wait with him */
+static int GoolPlayerWaits(gool_object *obj) {
+  gool_object *player;
+
+  player = CoopPlayerOf(obj);
+  return player && CoopRespawnWaits(&respawns, CoopPlayerIndex(player));
+}
+
+static void GoolPlayerRespawn(gool_object *player) {
+  CoopRespawnOnPartner(&respawns, CoopPlayerIndex(player));
+  GoolPlayerSettle(player);
+}
+
+/* a waiting player, and his own objects, run no code until he respawns */
+static int GoolObjectWaitsToRespawn(gool_object *obj, int running) {
+  coop_respawn_step step;
+
+  if (!CoopIsPlayer(obj)) { return GoolPlayerWaits(obj); }
+  step = CoopRespawnStep(&respawns, CoopPlayerIndex(obj), frames_elapsed, running);
+  if (step == COOP_RESPAWN_RESPAWNS) { GoolPlayerRespawn(obj); }
+  if (step != COOP_RESPAWN_WAITS) { return 0; }
+  obj->anim_stamp = frames_elapsed; /* objects only touch crash on a frame his stamp matches theirs */
+  return 1;
+}
+
 int GoolObjectUpdate(gool_object *obj, int flag) {
   gool_header *header;
   gool_state_ref response;
@@ -1334,6 +1373,7 @@ int GoolObjectUpdate(gool_object *obj, int flag) {
     PadUpdate();
     CustomMenuReadPad(); /* before the title's menu reads it */
   }
+  if (GoolObjectWaitsToRespawn(obj, flag)) { return SUCCESS; }
   if (CoopIsPlayer(obj)) {
     CrashJumpGrace(obj);
     DoubleJumpUpdate(obj);
@@ -1420,6 +1460,7 @@ static int GoolObjectIsDisplayed(gool_object *obj, uint32_t status_b) {
   gool_header *header;
 
   if (!obj->anim_seq ||
+      GoolPlayerWaits(obj) ||
       (status_b & GOOL_FLAG_INVISIBLE) ||
       !(cur_display_flags & GOOL_FLAG_DISPLAY))
     return 0;
@@ -3098,6 +3139,7 @@ void GoolOpMisc(gool_object *obj, uint32_t instruction) {
         LevelSaveState(obj, &savestate, 0); /* saveState(obj, &savestate, 0); */
       break;
     case 1: /* load level state */
+      if (GoolPlayerWaitsToRespawn(obj)) { break; }
       LevelRestart(&savestate); /* reloadLevel(savestate); */
       break;
     case 2: { /* add object to handle */

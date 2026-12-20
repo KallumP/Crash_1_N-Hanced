@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-20
+
+### Added
+
+- last one standing: in co-op, a Crash who dies while the other plays on respawns on top of the other 3 seconds later, and both go back to the checkpoint only once both are down, in the Co-op settings (on by default)
+
 ## 2026-12-19
 
 ### Added

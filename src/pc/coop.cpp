@@ -15,6 +15,7 @@ gool_object *players[GOOL_PLAYER_COUNT];
 
 coop_camera coop_cam;
 coop_spinners spun_by; /* cleared with the object pool */
+coop_respawns respawns;
 
 /* which player's slot obj is, or COOP_NOT_A_PLAYER */
 int CoopPlayerIndex(gool_object *obj) {
@@ -30,14 +31,28 @@ int CoopIsPlayer(gool_object *obj) {
   return CoopPlayerIndex(obj) != COOP_NOT_A_PLAYER;
 }
 
-/* the player is in the level: their slot holds a live object */
+/* the player obj is, or whose object it's under (his mask); 0 if none */
+gool_object *CoopPlayerOf(gool_object *obj) {
+  while (obj && obj->handle.subtype == GOOL_OBJECT_SUBTYPE) {
+    if (CoopIsPlayer(obj)) { return obj; }
+    obj = obj->parent;
+  }
+  return 0;
+}
+
+/* the player is in the level and playing: not waiting to respawn */
 int CoopPlayerInPlay(int idx) {
+  return CoopPlayerInLevel(idx) && !respawns.waiting[idx];
+}
+
+/* the player's slot holds a live object, playing or waiting to respawn */
+int CoopPlayerInLevel(int idx) {
   return players[idx]->handle.type != 0;
 }
 
 /* a player isn't unloaded with the zone the camera leaves behind while the other plays on */
 int CoopStaysLoaded(gool_object *obj) {
-  return CoopIsPlayer(obj) && CoopPlayerInPlay(COOP_PLAYER_TWO);
+  return CoopIsPlayer(obj) && CoopPlayerInLevel(COOP_PLAYER_TWO);
 }
 
 /* the zone a player stands in, while both play: the camera's may be too far off to hold his floor */
@@ -68,7 +83,7 @@ gool_object *CoopPlayersOwn(gool_object *obj, gool_object *stored) {
 
   if (!stored
     || !CoopIsPlayer(stored->parent)
-    || !CoopPlayerInPlay(COOP_PLAYER_TWO))
+    || !CoopPlayerInLevel(COOP_PLAYER_TWO))
     return stored;
 
   player = ActingPlayer(obj);
@@ -84,7 +99,7 @@ int CoopKeepsLight(gool_object *holder, gool_object *writer, uint32_t value) {
   if (value
     || !holder
     || writer == holder
-    || !CoopPlayerInPlay(COOP_PLAYER_TWO))
+    || !CoopPlayerInLevel(COOP_PLAYER_TWO))
     return 0;
 
   return CoopIsPlayer(holder->parent) && CoopIsPlayer(writer->parent);
@@ -92,7 +107,7 @@ int CoopKeepsLight(gool_object *holder, gool_object *writer, uint32_t value) {
 
 /* the game draws the dark levels' light round the one mask it keeps; in co-op round the lit one */
 gool_object *CoopLightHolder(gool_object *light, gool_object *kept) {
-  if (light && CoopPlayerInPlay(COOP_PLAYER_TWO)) { return light; }
+  if (light && CoopPlayerInLevel(COOP_PLAYER_TWO)) { return light; }
   return kept;
 }
 
@@ -267,7 +282,7 @@ void CoopAimSliderAtOwnPlayer(gool_object *slider) {
 
 /* with no player two to carry, his slider isn't run: it would move his empty slot */
 int CoopSliderIdles(gool_object *slider) {
-  return SliderIsPlayerTwos(slider) && !CoopPlayerInPlay(COOP_PLAYER_TWO);
+  return SliderIsPlayerTwos(slider) && !CoopPlayerInLevel(COOP_PLAYER_TWO);
 }
 
 /*
@@ -628,7 +643,7 @@ vec CoopPlayerTwoSpawn(const coop_spawn_spot *spots, int count, int lid,
   return player_two_spot;
 }
 
-static int IsDying(gool_object *player) {
+int CoopPlayerIsDying(gool_object *player) {
   if (player->state == COOP_END_PAD_STATE) { return 0; }
   return (player->state_flags & COOP_DYING_STATE_FLAG) != 0;
 }
@@ -640,7 +655,7 @@ int CoopOneDiesWhileAnotherPlays(void) {
   playing = 0;
   for (idx=0;idx<GOOL_PLAYER_COUNT;idx++) {
     if (!CoopPlayerInPlay(idx)) { continue; }
-    if (IsDying(players[idx]))
+    if (CoopPlayerIsDying(players[idx]))
       dying = 1;
     else
       playing = 1;
@@ -653,6 +668,16 @@ uint32_t CoopViewFlags(coop_view *view, uint32_t flags, int one_dies_while_anoth
   if (one_dies_while_another_plays) { return view->before_death; }
   view->before_death = flags;
   return flags;
+}
+
+/* a death fades the screen to black (a negative fade) to cover the level's restart. the death
+   script waits for its fade to end before asking for the restart, so the fade runs, undrawn */
+int CoopHidesFade(int fade, int respawn_on, int one_dies_while_another_plays) {
+  return fade < 0 && respawn_on && one_dies_while_another_plays;
+}
+
+void CoopRespawnsClear(coop_respawns *waits) {
+  memset(waits, 0, sizeof(*waits));
 }
 
 static int IsPoolSlot(int slot) {

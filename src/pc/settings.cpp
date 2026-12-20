@@ -63,6 +63,7 @@ void SettingsReset(pc_settings *s) {
   s->mute = 0;
   s->two_players = 0;
   s->friendly_fire = 1;
+  s->last_one_standing = 1;
   s->death_proof_gems = 0;
   SettingsResetPlayers(s);
   s->boot_level[0] = 0;
@@ -227,6 +228,8 @@ static int SettingsApply(const char *name, const char *value, pc_settings *s) {
     return AppliedOrInvalid(SettingsParseOnOff(value, &s->two_players));
   if (SDL_strcasecmp(name, "friendly_fire") == 0)
     return AppliedOrInvalid(SettingsParseOnOff(value, &s->friendly_fire));
+  if (SDL_strcasecmp(name, "last_one_standing") == 0)
+    return AppliedOrInvalid(SettingsParseOnOff(value, &s->last_one_standing));
   if (SDL_strcasecmp(name, "death_proof_gems") == 0)
     return AppliedOrInvalid(SettingsParseOnOff(value, &s->death_proof_gems));
   if (SDL_strcasecmp(name, "boot_level") == 0)

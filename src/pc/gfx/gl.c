@@ -31,6 +31,7 @@ static PFNGLBLENDEQUATIONPROC pglBlendEquation;
 #include "pc/screen_fit.h"
 #include "pc/enhancedtitle.h"
 #include "pc/coop.h"
+#include "pc/fade.h"
 #include "pc/widescreen.h"
 
 #ifdef CFLAGS_GUI
@@ -938,34 +939,32 @@ static int32_t GLThisFrameTicks() {
   return level_ticks;
 }
 
+static coop_view coop_view_now;
+static int fade_hidden;
+
+static void GLDrawFadeOverlay(int brightness) {
+  if (!fade_hidden) { GLDrawOverlay(brightness); }
+}
+
 /* brightness: draw the fade overlay and move the fade on a step */
 static void GLDrawFade() {
-  if (fade_counter == 0) { return; }
-  if (fade_counter < -2) {
-    fade_counter += fade_step;
-    GLDrawOverlay(fade_counter + 256);
-    if (fade_counter == 0 && !(cur_display_flags & 0x200000))
-      fade_counter = -2;
-  }
-  else if (fade_counter < 0) {
-    GLDrawOverlay(256);
-    fade_counter = -1;
-  }
-  else {
-    fade_counter -= fade_step;
-    GLDrawOverlay(fade_counter);
-  }
+  fade_frame frame;
+
+  frame = FadeStep(fade_counter, fade_step, !(cur_display_flags & 0x200000));
+  fade_counter = frame.counter;
+  if (frame.brightness != FADE_NO_OVERLAY)
+    GLDrawFadeOverlay(frame.brightness);
 }
 
 /* draw the fade overlay as it is, for a frame between game frames */
 static void GLDrawFadeStill() {
   if (fade_counter == 0) { return; }
   if (fade_counter < -2)
-    GLDrawOverlay(fade_counter + 256);
+    GLDrawFadeOverlay(fade_counter + 256);
   else if (fade_counter < 0)
-    GLDrawOverlay(256);
+    GLDrawFadeOverlay(256);
   else
-    GLDrawOverlay(fade_counter);
+    GLDrawFadeOverlay(fade_counter);
 }
 
 /* simulate draw area clipping behavior in orig impl */
@@ -1072,13 +1071,14 @@ static void GLWaitForFrame(int32_t frame_ticks) {
   }
 }
 
-static coop_view coop_view_now;
+/* a crash dying in co-op leaves the level in view for the other, unfaded while he can respawn (coop.h) */
+static void GLShowLevelWhileCoopPlayerDies() {
+  int one_dies_while_another_plays;
 
-/* a crash dying in co-op leaves the level in view for the other (coop.h) */
-static void GLKeepLevelInViewForCoop() {
   if (!players[0]) { return; } /* the player slots are made with the objects */
-  next_display_flags = CoopViewFlags(&coop_view_now, next_display_flags,
-    CoopOneDiesWhileAnotherPlays());
+  one_dies_while_another_plays = CoopOneDiesWhileAnotherPlays();
+  next_display_flags = CoopViewFlags(&coop_view_now, next_display_flags, one_dies_while_another_plays);
+  fade_hidden = CoopHidesFade(fade_counter, game_settings.last_one_standing, one_dies_while_another_plays);
 }
 
 void GLUpdate() {
@@ -1098,7 +1098,7 @@ void GLUpdate() {
 #ifdef CFLAGS_GUI
   ImGui_ImplOpenGL2_NewFrame();
 #endif
-  GLKeepLevelInViewForCoop();
+  GLShowLevelWhileCoopPlayerDies();
   cur_display_flags = next_display_flags;  /* copy display/animate flags */
   if (cur_display_flags & CARD_DISPLAY_FLAG) {
     CardGameUpdate(); /* memory card i/o, as the ps1 game did it each frame a card screen was up */

@@ -228,6 +228,14 @@ UTEST(settings, friendly_fire_is_on_by_default) {
   ASSERT_EQ(1, s.friendly_fire);
 }
 
+UTEST(settings, last_one_standing_is_on_by_default) {
+  pc_settings s;
+
+  memset(&s, 0, sizeof(s));
+  SettingsReset(&s);
+  ASSERT_EQ(1, s.last_one_standing);
+}
+
 UTEST(settings, death_proof_gems_is_off_by_default) {
   pc_settings s;
 

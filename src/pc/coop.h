@@ -72,6 +72,12 @@ typedef struct {
   uint32_t before_death; /* the display flags while no one was dying */
 } coop_view;
 
+/* who waits to respawn (coop_respawn.h) */
+typedef struct {
+  int waiting[GOOL_PLAYER_COUNT];
+  uint32_t due_at[GOOL_PLAYER_COUNT]; /* a frames_elapsed */
+} coop_respawns;
+
 typedef struct {
   vec trans;
   uint32_t status_a;
@@ -91,10 +97,13 @@ typedef struct {
 extern gool_object *players[GOOL_PLAYER_COUNT];
 extern coop_camera coop_cam;
 extern coop_spinners spun_by;
+extern coop_respawns respawns;
 
 extern int CoopPlayerIndex(gool_object *obj);
 extern int CoopIsPlayer(gool_object *obj);
+extern gool_object *CoopPlayerOf(gool_object *obj);
 extern int CoopPlayerInPlay(int idx);
+extern int CoopPlayerInLevel(int idx);
 extern entry *CoopOwnZone(gool_object *obj);
 extern int CoopStaysLoaded(gool_object *obj);
 extern gool_object *CoopPlayersOwn(gool_object *obj, gool_object *stored);
@@ -152,8 +161,11 @@ extern gool_object *CoopFlungTarget(int friendly_fire, const coop_spinners *spin
   int slot, gool_object *flung, int32_t found_dist);
 extern uint32_t CoopFlungEventFor(const coop_spinners *spinners, int sender_slot,
   gool_object *recipient, uint32_t event);
+extern int CoopPlayerIsDying(gool_object *player);
+extern void CoopRespawnsClear(coop_respawns *waits);
 extern int CoopOneDiesWhileAnotherPlays(void);
 extern uint32_t CoopViewFlags(coop_view *view, uint32_t flags, int one_dies_while_another_plays);
+extern int CoopHidesFade(int fade, int respawn_on, int one_dies_while_another_plays);
 
 #ifdef __cplusplus
 }
