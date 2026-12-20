@@ -26,6 +26,7 @@
 #include "pc/hyperspin_game.h"
 #include "pc/settings.h"
 #include "pc/coop.h"
+#include "pc/coop_respawn.h"
 #include "pc/death_proof_gems_game.h"
 #include "pc/mapfollow.h"
 #include "pc/widescreen.h"
@@ -904,6 +905,7 @@ static void GoolPlayerTwoStandBesideCrash() {
 
 /* he takes the hog's place in the hog levels, so isn't a crash of his own there */
 void GoolPlacePlayerTwo() {
+  CoopRespawnsClear(); /* both start again, whoever was waiting */
   if (!crash) { return; }
   if (CoopPlayerTwoCarries(game_settings.two_players, ns.ldat->lid, pbak_state != 0)) {
     if (CoopPlayerInPlay(COOP_PLAYER_TWO))
@@ -1317,6 +1319,31 @@ static int GoolFindPlayerToAimAt(gool_object *obj) {
 }
 
 //----- (8001DA0C) --------------------------------------------------------
+static int GoolPlayerWaits(gool_object *obj) {
+  int idx;
+
+  idx = CoopPlayerIndex(obj);
+  return idx != COOP_NOT_A_PLAYER && CoopRespawnWaits(idx);
+}
+
+static void GoolPlayerRespawn(gool_object *player) {
+  CoopRespawnOnPartner(CoopPlayerIndex(player));
+  GoolObjectStop(player);
+  TweenForget(GoolObjectTweenSlot(player)); /* placed there, not moved there */
+}
+
+/* a player waiting to respawn runs no code until he is due back. his stamp keeps
+   up with the frame: objects work out their bounds only on crash's */
+static int GoolPlayerSitsOut(gool_object *obj) {
+  if (!GoolPlayerWaits(obj)) { return 0; }
+  if (CoopRespawnIsDue(CoopPlayerIndex(obj), frames_elapsed)) {
+    GoolPlayerRespawn(obj);
+    return 0;
+  }
+  obj->anim_stamp = frames_elapsed;
+  return 1;
+}
+
 int GoolObjectUpdate(gool_object *obj, int flag) {
   gool_header *header;
   gool_state_ref response;
@@ -1334,6 +1361,7 @@ int GoolObjectUpdate(gool_object *obj, int flag) {
     PadUpdate();
     CustomMenuReadPad(); /* before the title's menu reads it */
   }
+  if (GoolPlayerSitsOut(obj)) { return SUCCESS; }
   if (CoopIsPlayer(obj)) {
     CrashJumpGrace(obj);
     DoubleJumpUpdate(obj);
@@ -1420,6 +1448,7 @@ static int GoolObjectIsDisplayed(gool_object *obj, uint32_t status_b) {
   gool_header *header;
 
   if (!obj->anim_seq ||
+      GoolPlayerWaits(obj) ||
       (status_b & GOOL_FLAG_INVISIBLE) ||
       !(cur_display_flags & GOOL_FLAG_DISPLAY))
     return 0;
@@ -3098,6 +3127,7 @@ void GoolOpMisc(gool_object *obj, uint32_t instruction) {
         LevelSaveState(obj, &savestate, 0); /* saveState(obj, &savestate, 0); */
       break;
     case 1: /* load level state */
+      if (CoopRespawnHolds(game_settings.coop_respawn, obj, frames_elapsed)) { break; }
       LevelRestart(&savestate); /* reloadLevel(savestate); */
       break;
     case 2: { /* add object to handle */

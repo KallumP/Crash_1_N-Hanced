@@ -25,6 +25,7 @@
 #include "pc/card_game.h"
 #include "pc/standin.h"
 #include "pc/gfx/gl.h"
+#include "pc/coop_respawn.h"
 
 /* .data */
 const ns_subsystem subsys[21] = {
@@ -247,6 +248,7 @@ void CoreLoop(lid_t lid) {
       }
       NSInit(&ns, lid);
       TweenForgetAll(); /* nothing in the new level is tweened from the old one */
+      CoopRespawnsClear(); /* no one waits to come back into the new level */
       CardGameForgetScreen(); /* the old level's card screen texts were freed with it */
       StandInForgetLevel(); /* the model's textures were linked to the old level's pages */
       CoreObjectsCreate();
