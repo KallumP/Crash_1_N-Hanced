@@ -7,7 +7,15 @@
 #define TITLE_STATE_MAIN_MENU 5
 #define TITLE_STATE_MAP       15 /* the island map */
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 extern int TitleMapIsUp();
 extern int TitleMainMenuIsUp();
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _PC_TITLESTATE_H_ */

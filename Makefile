@@ -48,7 +48,7 @@ SRC =	src/ns.c \
 	src/pc/standin_model.c \
 	src/pc/standin_retarget.c \
 	src/pc/standin_walk.c \
-	src/pc/coop_game.c \
+	src/pc/coop_game.cpp \
 	src/pc/mapfollow_game.c \
 	src/pc/titlepair_game.c \
 	src/pc/titlestate_game.c \
