@@ -23,6 +23,7 @@ int GhostOpacity(int frames_waited) {
 
 #define GHOST_ALPHA_BLEND 0 /* GLPrimBlendMode */
 #define GHOST_BLEND_BITS  3
+#define GHOST_UNTEXTURED  -1 /* the texid of a tri drawn in its colours alone */
 
 static uint32_t Share(uint64_t channel, int percent) {
   return (uint32_t)(channel * percent / 100);
@@ -45,6 +46,7 @@ void GhostTri(poly3i *tri, int opacity) {
 
   tri->flags &= ~(GHOST_BLEND_BITS | GL_PRIM_DEPTH); /* see through, so drawn in order */
   tri->flags |= GHOST_ALPHA_BLEND | GL_PRIM_GHOST;
+  tri->texid = GHOST_UNTEXTURED; /* a texture would keep its own colours, as Crash's orange back */
   for (i=0;i<3;i++)
     GhostColor(&tri->colors[i], opacity);
 }

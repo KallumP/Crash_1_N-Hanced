@@ -78,6 +78,14 @@ UTEST(ghost, a_ghost_tri_is_drawn_in_order_not_depth_tested) {
   ASSERT_FALSE(GLPrimDepthTested(tri.flags));
 }
 
+UTEST(ghost, a_ghost_tri_is_drawn_untextured_so_it_takes_the_ghost_colour) {
+  poly3i tri = WhiteTri();
+
+  tri.texid = 7;
+  GhostTri(&tri, GHOST_BRIGHTEST);
+  ASSERT_EQ(-1, tri.texid);
+}
+
 UTEST(ghost, a_ghost_tri_is_as_opaque_as_its_ghost) {
   poly3i tri = WhiteTri();
 
