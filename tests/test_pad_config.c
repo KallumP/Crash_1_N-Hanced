@@ -6,7 +6,7 @@
 
 #define CONFIG_PATH "build/test_controls.cfg"
 
-extern uint8_t keys[512]; /* defined in test_pad.c */
+extern uint8_t keys[512]; /* defined in test_pad.cpp */
 
 /* the buttons held while only the given key is pressed */
 static uint32_t held_for(SDL_Scancode code) {

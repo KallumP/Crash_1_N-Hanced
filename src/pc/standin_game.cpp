@@ -313,7 +313,8 @@ static entry *BuiltWalk(stand_in *s, eid_t name, svtx_frame *pose) {
 
   head = sizeof(entry) + STANDIN_WALK_STEPS*sizeof(uint8_t*);
   frame_size = (sizeof(svtx_frame) + pose->length*sizeof(svtx_vertex) + 3) & ~(size_t)3;
-  if (!(walk = malloc(head + STANDIN_WALK_STEPS*frame_size))) { return 0; }
+  walk = (entry*)malloc(head + STANDIN_WALK_STEPS*frame_size);
+  if (!walk) { return 0; }
   *walk = *s->anim;
   walk->eid = name;
   walk->item_count = STANDIN_WALK_STEPS;

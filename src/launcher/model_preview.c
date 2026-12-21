@@ -50,7 +50,7 @@ static struct {
   ImVec2 at, extent;     /* where it's drawn, and how big, on screen */
 } preview;
 
-/* the game's own entry name encoding (NSStringToEID, NSEIDToString in ns.c, which the launcher doesn't link) */
+/* the game's own entry name encoding (NSStringToEID, NSEIDToString in ns.cpp, which the launcher doesn't link) */
 static eid_t NameToEid(const char *name) {
   const char *letter;
   uint32_t eid;

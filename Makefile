@@ -1,7 +1,7 @@
 # c1 Makefile
 
 # sources
-SRC =	src/ns.c \
+SRC =	src/ns.cpp \
 	src/pad.c \
 	src/math.c \
 	src/audio.c \
@@ -18,7 +18,7 @@ SRC =	src/ns.c \
 	src/main.cpp \
 	src/pc/init.cpp \
 	src/pc/math.c \
-	src/pc/pad.c \
+	src/pc/pad.cpp \
 	src/pc/controls.c \
 	src/pc/gamepad.c \
 	src/pc/config.c \
@@ -30,8 +30,8 @@ SRC =	src/ns.c \
 	src/pc/follow.c \
 	src/pc/tween.c \
 	src/pc/fps.c \
-	src/pc/spin.c \
-	src/pc/jumpgrace.c \
+	src/pc/spin.cpp \
+	src/pc/jumpgrace.cpp \
 	src/pc/doublejump.cpp \
 	src/pc/hyperspin.cpp \
 	src/pc/islandcam.c \
@@ -48,13 +48,13 @@ SRC =	src/ns.c \
 	src/pc/standin_model.c \
 	src/pc/standin_retarget.c \
 	src/pc/standin_walk.c \
-	src/pc/coop_game.c \
+	src/pc/coop_game.cpp \
 	src/pc/mapfollow_game.c \
 	src/pc/titlepair_game.c \
 	src/pc/titlestate_game.c \
 	src/pc/ride_game.c \
 	src/pc/borrow_game.c \
-	src/pc/standin_game.c \
+	src/pc/standin_game.cpp \
 	src/pc/slst_wide.c \
 	src/pc/slst_wide_game.c \
 	src/pc/shadow_outline.c \
@@ -62,7 +62,7 @@ SRC =	src/ns.c \
 	src/pc/firstperson.cpp \
 	src/pc/firstperson_game.cpp \
 	src/pc/thirdperson.cpp \
-	src/pc/levelahead_game.c \
+	src/pc/levelahead_game.cpp \
 	src/pc/widescreen.cpp \
 	src/pc/widescreen_game.cpp \
 	src/pc/levelend.c \
@@ -98,7 +98,7 @@ SRC =	src/ns.c \
 	src/pc/gfx/soft.c \
 	src/pc/gfx/gl.c \
 	src/pc/gfx/ghost_prims.cpp \
-	src/pc/sound/util.c \
+	src/pc/sound/util.cpp \
 	src/pc/sound/midi.cpp \
 	src/pc/sound/stream.c \
 	src/pc/sound/audio.cpp \
@@ -117,14 +117,14 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/preview.c \
 	src/pc/gfx/uvmap.c \
 	src/pc/gfx/texcopy.c \
-	src/ns.c \
+	src/ns.cpp \
 	src/pad.c \
 	src/pbak.c \
 	src/math.c \
 	src/audio.c \
 	src/midi.c \
 	src/pc/math.c \
-	src/pc/pad.c \
+	src/pc/pad.cpp \
 	src/pc/controls.c \
 	src/pc/gamepad.c \
 	src/pc/config.c \
@@ -136,8 +136,8 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/follow.c \
 	src/pc/tween.c \
 	src/pc/fps.c \
-	src/pc/spin.c \
-	src/pc/jumpgrace.c \
+	src/pc/spin.cpp \
+	src/pc/jumpgrace.cpp \
 	src/pc/doublejump.cpp \
 	src/pc/hyperspin.cpp \
 	src/pc/islandcam.c \
@@ -176,7 +176,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/sound/midi.cpp \
 	src/pc/sound/mix.c \
 	src/pc/sound/stream.c \
-	src/pc/sound/util.c \
+	src/pc/sound/util.cpp \
 	src/launcher/process.c \
 	src/launcher/paths.c \
 	src/launcher/game.c \
@@ -221,7 +221,7 @@ LAUNCHER_SRC = src/launcher/main.cpp \
 	src/launcher/model_preview.c \
 	src/launcher/text_file.c \
 	src/launcher/controls_file.c \
-	src/launcher/controls_section.c \
+	src/launcher/controls_section.cpp \
 	src/launcher/settings_section.cpp \
 	src/launcher/levels.cpp \
 	src/launcher/level_title.c \
@@ -250,7 +250,7 @@ LAUNCHER_SRC = src/launcher/main.cpp \
 	src/launcher/announcements_section.cpp \
 	src/launcher/level_updates.c \
 	src/launcher/tool_output.cpp \
-	src/launcher/version_corner.c \
+	src/launcher/version_corner.cpp \
 	src/pc/settings.cpp \
 	src/pc/outfit.c \
 	src/pc/standin.c \
