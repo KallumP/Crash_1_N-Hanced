@@ -86,3 +86,10 @@ void CoopRespawnFollowPartner(int idx) {
   ghost->scale = partner->scale;
   ghost->zone = partner->zone;
 }
+
+void CoopRespawnRuns(coop_respawns *waits, int idx, uint32_t now) {
+}
+
+int CoopGhostOpacity(const coop_respawns *waits, int idx) {
+  return -1;
+}

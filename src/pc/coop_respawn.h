@@ -26,5 +26,7 @@ coop_respawn_step CoopRespawnStep(const coop_respawns *waits, int idx, uint32_t 
 void CoopRespawnOnPartner(coop_respawns *waits, int idx);
 int CoopRespawnFramesWaited(const coop_respawns *waits, int idx, uint32_t now);
 void CoopRespawnFollowPartner(int idx);
+void CoopRespawnRuns(coop_respawns *waits, int idx, uint32_t now);
+int CoopGhostOpacity(const coop_respawns *waits, int idx);
 
 #endif /* _PC_COOP_RESPAWN_H_ */

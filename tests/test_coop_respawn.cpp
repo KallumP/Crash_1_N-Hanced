@@ -2,6 +2,7 @@
 #include "utest.h"
 #include "pc/coop.h"
 #include "pc/coop_respawn.h"
+#include "pc/ghost.h"
 
 #define NOW 5000
 #define ONE (&utest_fixture->slots[COOP_PLAYER_ONE])
@@ -349,6 +350,17 @@ UTEST_F(coop_respawn, a_ghost_faces_his_partners_way) {
   ONE->rot.y = 0x400;
   PlayerTwoFollowsOnce();
   ASSERT_EQ(ONE->rot.y, TWO->rot.y);
+}
+
+UTEST_F(coop_respawn, a_ghost_starts_as_faint_as_his_first_pulse) {
+  PlayerTwoWaitsFrom(NOW);
+  ASSERT_EQ(GhostOpacity(0), CoopGhostOpacity(&respawns, COOP_PLAYER_TWO));
+}
+
+UTEST_F(coop_respawn, a_ghost_is_as_opaque_as_the_last_frame_the_game_ran) {
+  PlayerTwoWaitsFrom(NOW);
+  CoopRespawnRuns(&respawns, COOP_PLAYER_TWO, NOW + 10);
+  ASSERT_EQ(GhostOpacity(10), CoopGhostOpacity(&respawns, COOP_PLAYER_TWO));
 }
 
 UTEST_F(coop_respawn, a_ghost_takes_his_partners_size) {
