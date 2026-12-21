@@ -184,11 +184,13 @@ void SwMidiProcess(int ch, float amp[2], float freq, int len, int16_t *data) {
   }
 }
 
+/* each level calls it, but the synths are made once: MidiKill only unloads a level's songs */
 void SwMidiInit() {
   midi_context_t *context;
   fluid_synth_t *synth;
   int i;
 
+  if (settings) { return; }
   settings = new_fluid_settings();
   loader = new_fluid_defsfloader(settings);
   fluid_sfloader_set_callbacks(loader,
@@ -223,6 +225,7 @@ void SwMidiKill() {
   }
   delete_fluid_sfloader(loader);
   delete_fluid_settings(settings);
+  settings = 0;
 }
 
 /* loads the custom level's audio song, if it has one (once: the level's music reopens as it plays) */
