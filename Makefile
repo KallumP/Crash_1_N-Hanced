@@ -121,6 +121,8 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pad.c \
 	src/pbak.c \
 	src/math.c \
+	src/audio.c \
+	src/midi.c \
 	src/pc/math.c \
 	src/pc/pad.c \
 	src/pc/controls.c \
