@@ -5,7 +5,6 @@
 const ns_subsystem subsys[21] = { 0 };
 int use_cd = 0;
 entry *cur_zone;
-eid_t insts[8];
 int TitleLoading(lid_t lid, uint8_t *image_data, nsd *nsd) { return 0; }
 
 extern ns_struct ns;

@@ -6,6 +6,7 @@
 
 - the game no longer crashes entering a level after about an hour of play
 - replays no longer go out of step in Koala Kong
+- the game no longer crashes at the end of a level after a burst of loud sounds
 
 ## 2026-12-20
 

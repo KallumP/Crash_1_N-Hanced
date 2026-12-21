@@ -12,33 +12,6 @@ typedef struct {
   int right;
 } Volume;
 
-typedef struct {
-  uint32_t flags;
-  uint32_t unknown;
-  gool_object *obj;
-  int8_t delay_counter;
-  int8_t sustain_counter;
-  int16_t amplitude;
-  uint16_t case7val;
-  int16_t pitch;
-  vec r_trans;
-  vec trans;
-  int16_t tgt_amplitude;
-  int16_t tgt_pitch;
-  int32_t ramp_counter;
-  int32_t ramp_step;
-  int32_t glide_counter;
-  int32_t glide_step;
-} audio_voice_params;
-
-typedef struct {
-  int id;
-  union {
-    audio_voice_params;
-    audio_voice_params params;
-  };
-} audio_voice;
-
 /* .sbss */
 int voice_id_ctr;                /* 8005663C; gp[0x90] */
 Volume spatial_vol;              /* 80056640; gp[0x91] */
@@ -216,6 +189,7 @@ int AudioVoiceAlloc() {
 
   min_ttl = 255;
   min_vol = 0x3FFF;
+  idx_min = -1; /* the original left it unset: with every voice at full volume, none is chosen */
   for (i=max_midi_voices;i<24;i++) { /* find a free voice (has flag bit 4 clear) and return its idx */
     voice = &voices[i];
     if (voice->sustain_counter < min_ttl)
