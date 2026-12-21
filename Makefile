@@ -248,7 +248,7 @@ LAUNCHER_SRC = src/launcher/main.cpp \
 	src/launcher/announcements_section.cpp \
 	src/launcher/level_updates.c \
 	src/launcher/tool_output.cpp \
-	src/launcher/version_corner.c \
+	src/launcher/version_corner.cpp \
 	src/pc/settings.cpp \
 	src/pc/outfit.c \
 	src/pc/standin.c \
