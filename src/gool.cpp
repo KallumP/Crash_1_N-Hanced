@@ -1339,6 +1339,23 @@ static int GoolPlayerWaits(gool_object *obj) {
   return player && CoopRespawnWaits(&respawns, CoopPlayerIndex(player));
 }
 
+static void GoolObjectDraw(gool_object *obj) {
+  if (!CoopIsPlayer(obj) || !GoolPlayerWaits(obj)) {
+    WidescreenGameTransform(obj);
+    return;
+  }
+  GLGhostBegin();
+  WidescreenGameTransform(obj);
+  GLGhostEnd(CoopGhostOpacity(&respawns, CoopPlayerIndex(obj)));
+}
+
+static void GoolObjectDrawWaiting(gool_object *obj) {
+  if (!GoolObjectIsDisplayed(obj, obj->status_b)) { return; }
+  cur_obj = obj;
+  GoolObjectDraw(obj);
+  cur_obj = 0;
+}
+
 static void GoolPlayerRespawn(gool_object *player) {
   CoopRespawnOnPartner(&respawns, CoopPlayerIndex(player));
   GoolPlayerSettle(player);
@@ -1352,6 +1369,10 @@ static int GoolObjectWaitsToRespawn(gool_object *obj, int running) {
   step = CoopRespawnStep(&respawns, CoopPlayerIndex(obj), frames_elapsed, running);
   if (step == COOP_RESPAWN_RESPAWNS) { GoolPlayerRespawn(obj); }
   if (step != COOP_RESPAWN_WAITS) { return 0; }
+  if (running) {
+    CoopRespawnRuns(&respawns, CoopPlayerIndex(obj), frames_elapsed);
+    CoopRespawnFollowPartner(CoopPlayerIndex(obj));
+  }
   obj->anim_stamp = frames_elapsed; /* objects only touch crash on a frame his stamp matches theirs */
   return 1;
 }
@@ -1373,7 +1394,10 @@ int GoolObjectUpdate(gool_object *obj, int flag) {
     PadUpdate();
     CustomMenuReadPad(); /* before the title's menu reads it */
   }
-  if (GoolObjectWaitsToRespawn(obj, flag)) { return SUCCESS; }
+  if (GoolObjectWaitsToRespawn(obj, flag)) {
+    GoolObjectDrawWaiting(obj);
+    return SUCCESS;
+  }
   if (CoopIsPlayer(obj)) {
     CrashJumpGrace(obj);
     DoubleJumpUpdate(obj);
@@ -1446,7 +1470,7 @@ int GoolObjectUpdate(gool_object *obj, int flag) {
   if (obj == crash)
     MapFollowerTrack(); /* where his code has put him this frame */
   if (GoolObjectIsDisplayed(obj, status_b))
-    WidescreenGameTransform(obj);
+    GoolObjectDraw(obj);
   cur_obj = 0; /* indicate that there is no 'current object' to display */
   return SUCCESS;
 }
@@ -1456,12 +1480,17 @@ int GoolObjectUpdate(gool_object *obj, int flag) {
  * of GoolObjectUpdate, pc). not if it has no anim sequence, is invisible, or
  * the global display flag (or its category's) is clear
  */
+/* a waiting player is drawn as a ghost though his spawn state sets him invisible; his own objects aren't drawn */
+static int GoolObjectIsHidden(gool_object *obj, uint32_t status_b) {
+  if (GoolPlayerWaits(obj)) { return !CoopIsPlayer(obj); }
+  return (status_b & GOOL_FLAG_INVISIBLE) != 0;
+}
+
 static int GoolObjectIsDisplayed(gool_object *obj, uint32_t status_b) {
   gool_header *header;
 
-  if (!obj->anim_seq ||
-      GoolPlayerWaits(obj) ||
-      (status_b & GOOL_FLAG_INVISIBLE) ||
+  if (!obj->anim_seq) { return 0; }
+  if (GoolObjectIsHidden(obj, status_b) ||
       !(cur_display_flags & GOOL_FLAG_DISPLAY))
     return 0;
   if (((status_b & GOOL_FLAG_FORCE_UPDATE) ||
@@ -1498,7 +1527,7 @@ static int GoolObjectDrawTweened(gool_object *obj, int alpha) {
   GoolObjectTweenedPose(obj, &now, alpha, &drawn);
   GoolSetObjectPose(obj, &drawn);
   cur_obj = obj;
-  WidescreenGameTransform(obj);
+  GoolObjectDraw(obj);
   cur_obj = 0;
   GoolSetObjectPose(obj, &now);
   return SUCCESS;

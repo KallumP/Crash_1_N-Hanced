@@ -48,26 +48,26 @@
 
 # Generic
 - lights out, load in, play the game, lost mask that was got before checkpoint, so no mask on respawn, couldnt progress, back to menu, enter level, crashed
-- react web page on firebase for downloads and version history, should mention the combined view count of the official videos
 - after 1.9 is released: name the release zip crash_1_n-hanced_vx.x_windows.zip and the launcher Crash_1_N-Hanced.exe (1.9 can update to both names; earlier versions can't)
-- option to make crash ride an na miata instead of a hog
 - options page doesnt work on main menu. This could hold game settings, to change on the fly
 - koala kong causes isses with replays (is there a random element to the boss)
 - pit and static pillars in boulder levels render badly. Should be able to generate this terain on load when in first person.
+- react web page on firebase for downloads and version history, should mention the combined view count of the official videos
+- play as models from crash 2 and 3, read from the player's own disc images (the launcher extracts them like crash 1's), converted from their model, animation and texture formats into crash 1's at load
+    - coco: crash 2 and 3, with her own animations
+    - fake crash: crash 2 and 3 (not in crash 1's files)
+- arrow iron crate rendering split in great gate
 
+- option to make crash ride an na miata instead of a hog
 - `npm run tools-exe` on its own makes a build/c1x_tools that can't run on Fedora (its node is a shared libnode); ./rebuild.sh downloads a node it can use, so build with that
 - first and third person: looking far ahead or behind, the level stops and you see black. it should carry on further (the boulder levels already go a bit further than the rest)
 - two player camera needs to bind to the closest player better. Things like jumping triggers it, it should be closest to the point on the floor if possible on front on levels
 - how to make other models work for the hog ride. We already have two crash models working
 - once a replay finishes and hands back to the keyboard, what is played after is not recorded, so a run cannot be carried on from a replay
 - acid rain is still not showing the whole map, second section doesnt show far back
-- play as models from crash 2 and 3, read from the player's own disc images (the launcher extracts them like crash 1's), converted from their model, animation and texture formats into crash 1's at load
-    - coco: crash 2 and 3, with her own animations
-    - fake crash: crash 2 and 3 (not in crash 1's files)
 - europe support
 - tawna bonus 2 (booted straight into) didnt look like it had an ending, maybe none of the bonus rounds do
 - linux download downloads a windows version...
-- arrow iron crate rendering split in great gate
 
 # demos
 - sunset vista demo gameplay doesnt playback properly

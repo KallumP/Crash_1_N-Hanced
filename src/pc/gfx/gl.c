@@ -28,6 +28,8 @@ static PFNGLBLENDEQUATIONPROC pglBlendEquation;
 #include "pc/replay.h"
 #include "pc/pace.h"
 #include "pc/tween.h"
+#include "pc/ghost.h"
+#include "ghost_prims.h"
 #include "pc/screen_fit.h"
 #include "pc/enhancedtitle.h"
 #include "pc/coop.h"
@@ -261,8 +263,28 @@ int GLSetupPrims() {
   return SUCCESS;
 }
 
+static ghost_prims_list ghosts;
+
+void GLGhostBegin() {
+  GhostPrimsBegin(&ghosts, context.prims_tail);
+}
+
+void GLGhostEnd(int opacity) {
+  GhostPrimsEnd(&ghosts, context.prims_tail, opacity);
+}
+
+static void GLMarkGhostTris(void *prim, poly3i *tris, int count) {
+  int opacity, i;
+
+  opacity = GhostPrimsOpacityOf(&ghosts, prim);
+  if (opacity == GHOST_PRIMS_NONE) { return; }
+  for (i=0;i<count;i++)
+    GhostTri(&tris[i], opacity);
+}
+
 void GLResetPrims(gl_context *gc) {
   gc->prims_tail = gc->prims_head;
+  GhostPrimsClear(&ghosts);
   GLResetOT(gc->ot, 2048);
 }
 
@@ -462,7 +484,7 @@ void GLShowImage(dim2 *dim, uint8_t *buf) {
 typedef struct {
   float x, y, z;
   float u, v;
-  rgba color; /* as glColor3ui: full range, alpha unused */
+  rgba color; /* as glColor4ui: full range; alpha is below full only on a ghost */
 } gl_tri_vertex;
 
 static gl_tri_vertex *run_verts = 0;
@@ -472,7 +494,7 @@ static void GLEndTris() {
   if (!run_len) { return; }
   glVertexPointer(3, GL_FLOAT, sizeof(gl_tri_vertex), &run_verts[0].x);
   glTexCoordPointer(2, GL_FLOAT, sizeof(gl_tri_vertex), &run_verts[0].u);
-  glColorPointer(3, GL_UNSIGNED_INT, sizeof(gl_tri_vertex), &run_verts[0].color);
+  glColorPointer(4, GL_UNSIGNED_INT, sizeof(gl_tri_vertex), &run_verts[0].color);
   glDrawArrays(GL_TRIANGLES, 0, run_len);
   run_len = 0;
 }
@@ -524,6 +546,7 @@ typedef struct {
   int texid;    /* bound texture, or -1 for untextured */
   /* tris write their depth as they're drawn, where a texel isn't see through */
   int depth_write;
+  int ghost;    /* coloured as a ghost (1), as their texture (0), or not set yet (-1) */
 } gl_tri_state;
 
 static void GLSetPolygonMode(gl_tri_state *state, int lines) {
@@ -586,6 +609,27 @@ static void GLSetTexture(gl_tri_state *state, int texid) {
     glTexEnvf(GL_TEXTURE_ENV, GL_RGB_SCALE, 2.0f);
   }
   state->texid = texid;
+  state->ghost = -1; /* so the next GLSetGhostColouring sets the whole tex env again */
+}
+
+/*
+ * a ghost's tri takes its colour from his ghost colours alone, but its shape
+ * from its texture's alpha: a sprite keeps its outline, not its square
+ */
+static void GLSetGhostColouring(gl_tri_state *state, int ghost) {
+  if (ghost == state->ghost) { return; }
+  GLEndTris();
+  if (ghost) {
+    glTexEnvf(GL_TEXTURE_ENV, GL_COMBINE_RGB, GL_REPLACE);
+    glTexEnvf(GL_TEXTURE_ENV, GL_SOURCE0_RGB, GL_PRIMARY_COLOR);
+    glTexEnvf(GL_TEXTURE_ENV, GL_RGB_SCALE, 1.0f);
+  }
+  else {
+    glTexEnvf(GL_TEXTURE_ENV, GL_COMBINE_RGB, GL_MODULATE);
+    glTexEnvf(GL_TEXTURE_ENV, GL_SOURCE0_RGB, GL_TEXTURE);
+    glTexEnvf(GL_TEXTURE_ENV, GL_RGB_SCALE, 2.0f);
+  }
+  state->ghost = ghost;
 }
 
 /* drawn tris whose depth is still to be written (see GLWriteTriDepths) */
@@ -714,6 +758,7 @@ void GLDrawPrims(void *data, int count) {
   state.blend = 3;
   state.texid = -1;
   state.depth_write = 0;
+  state.ghost = -1;
   every_polygon = SwDrawsEveryPolygon(&params);
   level_has_depth = GLLevelHasDepth(ns.ldat && ns.ldat->lid == LID_TEST, every_polygon);
   models_have_depth = GLModelsHaveDepth(
@@ -727,6 +772,7 @@ void GLDrawPrims(void *data, int count) {
     GLSetPolygonMode(&state, poly->type == 3);
     GLSetBlendMode(&state, GLPrimBlendMode(poly->flags));
     GLSetTexture(&state, poly->texid);
+    GLSetGhostColouring(&state, (poly->flags & GL_PRIM_GHOST) != 0);
     as_drawn = GLTriWritesDepthAsDrawn(poly, every_polygon);
     GLSetDepthWrite(&state, as_drawn);
     GLDrawTri(poly, depth, GLTriDepthOffset(poly, every_polygon));
@@ -735,6 +781,7 @@ void GLDrawPrims(void *data, int count) {
   }
   GLWriteTriDepths(&state);
   GLSetDepthWrite(&state, 0);
+  GLSetGhostColouring(&state, 0); /* for what's drawn after the prims */
   GLEndPrims();
 }
 
@@ -779,7 +826,7 @@ static void GLConvertToTris(void *ot, poly3i **tris, int *count) {
   size_t size;
   uint8_t *src, *dst;
   int i, j, k;
-  int ot_idx, idx;
+  int ot_idx, idx, tris_before;
 
   if (count)
     *count = 0;
@@ -801,6 +848,7 @@ static void GLConvertToTris(void *ot, poly3i **tris, int *count) {
   dst = (uint8_t*)*tris;
   ot_idx = 0;
   while (src = (uint8_t*)prim) {
+    tris_before = *count;
     if (prim->type == 1) {
       *(poly3i*)dst = *(poly3i*)src;
 #ifdef CFLAGS_GFX_SW_PERSP
@@ -838,13 +886,15 @@ static void GLConvertToTris(void *ot, poly3i **tris, int *count) {
       }
     }
     else if (prim->type == 0) { ot_idx++; }
+    GLMarkGhostTris(src, (poly3i*)*tris + tris_before, *count - tris_before);
     prim = (prim_struct*)PRIM_NEXT(prim);
   }
   dst = (uint8_t*)*tris;
   for (i=0;i<*count;i++) {
     for (j=0;j<3;j++) {
       ((poly3i*)dst)->verts[j].y = -((poly3i*)dst)->verts[j].y;
-      ((poly3i*)dst)->colors[j].a = ~0; /* for now */
+      if (!(((poly3i*)dst)->flags & GL_PRIM_GHOST))
+        ((poly3i*)dst)->colors[j].a = ~0;
     }
     dst += sizeof(poly3i);
   }
@@ -1013,12 +1063,14 @@ static int32_t GLTicksSinceDrawStart() {
 
 /*
  * draw (and show) a frame alpha of the way from the last game frame, into the
- * prims after the game frame's, then put the game frame's ot back
+ * prims after the game frame's, then put the game frame's ot and ghosts back
  */
 static void GLDrawTweenFrame(int32_t alpha) {
   static gl_context game_frame;
+  static ghost_prims_list game_frame_ghosts;
 
   game_frame = context;
+  game_frame_ghosts = ghosts;
   GLResetOT(context.ot, 2048);
   GLClearPicture();
   (*tween_draw)(alpha);
@@ -1033,6 +1085,7 @@ static void GLDrawTweenFrame(int32_t alpha) {
   if (callbacks.post_update)
     (*callbacks.post_update)();
   context = game_frame;
+  ghosts = game_frame_ghosts;
 }
 
 /* how far a frame between started now is from the game frame's own to the next, by when it'll be shown */

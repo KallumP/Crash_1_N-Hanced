@@ -2,6 +2,7 @@
 #define _PC_GFX_GLDEPTH_H_
 
 #include <stdint.h>
+#include "glprim.h"
 
 /*
  * depth of 3d model triangles for the gl depth buffer (pc).
@@ -18,26 +19,16 @@ static inline float GLDepthFromZ(int32_t z) {
   return 1.0f - ((float)GL_DEPTH_NEAR/(float)z);
 }
 
-/* prim flags bit marking a 3d model triangle for depth testing; the low 2 bits are the blend mode */
-#define GL_PRIM_DEPTH 4
-
 static inline int GLPrimDepthTested(int flags) { return (flags & GL_PRIM_DEPTH) != 0; }
-static inline int GLPrimBlendMode(int flags) { return flags & 3; }
-
-/* marked tris write depth unless they are additive (1) or subtractive (2) effects */
-static inline int GLPrimWritesDepth(int flags) {
-  return GLPrimDepthTested(flags) && GLPrimBlendMode(flags) != 1 && GLPrimBlendMode(flags) != 2;
-}
 
 /*
- * prim flags bit marking a level (world) triangle that can write depth.
- * a custom level's sort lists can't order its polygons against the models
- * the way the original levels' hand-made ones do (e.g. a crate just behind
- * a pillar is drawn over it), so in custom levels the level writes depth
- * and models are depth tested against it. the level itself is still drawn
- * in sort list order
+ * marked tris write depth unless they are additive (1) or subtractive (2)
+ * effects, or a ghost's: see through, so what's behind him still draws
  */
-#define GL_PRIM_LEVEL 8
+static inline int GLPrimWritesDepth(int flags) {
+  if (flags & GL_PRIM_GHOST) { return 0; }
+  return GLPrimDepthTested(flags) && GLPrimBlendMode(flags) != 1 && GLPrimBlendMode(flags) != 2;
+}
 
 /* a marked level tri, unless it's an additive (1) or subtractive (2) effect */
 static inline int GLPrimLevelCanWriteDepth(int flags) {

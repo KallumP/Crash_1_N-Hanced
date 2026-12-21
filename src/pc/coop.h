@@ -76,6 +76,7 @@ typedef struct {
 typedef struct {
   int waiting[GOOL_PLAYER_COUNT];
   uint32_t due_at[GOOL_PLAYER_COUNT]; /* a frames_elapsed */
+  uint32_t last_run[GOOL_PLAYER_COUNT]; /* the frames_elapsed of the last frame the game ran while he waited */
 } coop_respawns;
 
 typedef struct {

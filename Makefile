@@ -40,6 +40,7 @@ SRC =	src/ns.c \
 	src/pc/coop.cpp \
 	src/pc/coop_respawn.cpp \
 	src/pc/fade.cpp \
+	src/pc/ghost.cpp \
 	src/pc/ride.c \
 	src/pc/borrow.c \
 	src/pc/outfit.c \
@@ -96,6 +97,7 @@ SRC =	src/ns.c \
 	src/pc/gfx/sheet.c \
 	src/pc/gfx/soft.c \
 	src/pc/gfx/gl.c \
+	src/pc/gfx/ghost_prims.cpp \
 	src/pc/sound/util.c \
 	src/pc/sound/midi.cpp \
 	src/pc/sound/stream.c \
@@ -105,6 +107,7 @@ SRC =	src/ns.c \
 
 # test sources (run with utest.h), plus the game sources they test
 TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
+	src/pc/gfx/ghost_prims.cpp \
 	src/pc/gfx/sheet.c \
 	src/pc/slst_wide.c \
 	src/pc/shadow_outline.c \
@@ -140,6 +143,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/coop.cpp \
 	src/pc/coop_respawn.cpp \
 	src/pc/fade.cpp \
+	src/pc/ghost.cpp \
 	src/pc/ride.c \
 	src/pc/borrow.c \
 	src/pc/outfit.c \

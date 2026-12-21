@@ -2,6 +2,7 @@
 #include "utest.h"
 #include "pc/coop.h"
 #include "pc/coop_respawn.h"
+#include "pc/ghost.h"
 
 #define NOW 5000
 #define ONE (&utest_fixture->slots[COOP_PLAYER_ONE])
@@ -301,4 +302,105 @@ UTEST_F(coop_respawn, a_player_with_no_one_to_respawn_on_stays_waiting) {
   ONE->state_flags = COOP_DYING_STATE_FLAG;
   CoopRespawnOnPartner(&respawns, COOP_PLAYER_TWO);
   ASSERT_TRUE(CoopRespawnWaits(&respawns, COOP_PLAYER_TWO));
+}
+
+static const vec FAR_FROM_PLAYER_ONE = { 0x80000, 0x40000, -0x80000 };
+
+static void PlayerTwoFollowsOnce(void) {
+  PlayerTwoWaitsFrom(NOW);
+  players[COOP_PLAYER_ONE]->trans = AWAY_FROM_THE_START;
+  players[COOP_PLAYER_TWO]->trans = FAR_FROM_PLAYER_ONE;
+  CoopRespawnFollowPartner(COOP_PLAYER_TWO);
+}
+
+UTEST_F(coop_respawn, a_ghost_closes_an_eighth_of_the_gap_across) {
+  PlayerTwoFollowsOnce();
+  ASSERT_EQ(FAR_FROM_PLAYER_ONE.x + (AWAY_FROM_THE_START.x - FAR_FROM_PLAYER_ONE.x) / COOP_GHOST_EASE,
+    TWO->trans.x);
+}
+
+UTEST_F(coop_respawn, a_ghost_closes_an_eighth_of_the_gap_to_above_his_partner) {
+  int32_t above;
+
+  PlayerTwoFollowsOnce();
+  above = AWAY_FROM_THE_START.y + COOP_GHOST_LIFT;
+  ASSERT_EQ(FAR_FROM_PLAYER_ONE.y + (above - FAR_FROM_PLAYER_ONE.y) / COOP_GHOST_EASE, TWO->trans.y);
+}
+
+UTEST_F(coop_respawn, a_ghost_closes_an_eighth_of_the_gap_in_depth) {
+  PlayerTwoFollowsOnce();
+  ASSERT_EQ(FAR_FROM_PLAYER_ONE.z + (AWAY_FROM_THE_START.z - FAR_FROM_PLAYER_ONE.z) / COOP_GHOST_EASE,
+    TWO->trans.z);
+}
+
+UTEST_F(coop_respawn, a_ghost_above_his_partner_stays_there) {
+  vec above;
+
+  PlayerTwoWaitsFrom(NOW);
+  ONE->trans = AWAY_FROM_THE_START;
+  above = AWAY_FROM_THE_START;
+  above.y += COOP_GHOST_LIFT;
+  TWO->trans = above;
+  CoopRespawnFollowPartner(COOP_PLAYER_TWO);
+  ASSERT_EQ(above.y, TWO->trans.y);
+}
+
+UTEST_F(coop_respawn, a_ghost_faces_his_partners_way) {
+  ONE->rot.y = 0x400;
+  PlayerTwoFollowsOnce();
+  ASSERT_EQ(ONE->rot.y, TWO->rot.y);
+}
+
+UTEST_F(coop_respawn, a_ghost_starts_as_faint_as_his_first_pulse) {
+  PlayerTwoWaitsFrom(NOW);
+  ASSERT_EQ(GhostOpacity(0), CoopGhostOpacity(&respawns, COOP_PLAYER_TWO));
+}
+
+UTEST_F(coop_respawn, a_ghost_is_as_opaque_as_the_last_frame_the_game_ran) {
+  PlayerTwoWaitsFrom(NOW);
+  CoopRespawnRuns(&respawns, COOP_PLAYER_TWO, NOW + 10);
+  ASSERT_EQ(GhostOpacity(10), CoopGhostOpacity(&respawns, COOP_PLAYER_TWO));
+}
+
+UTEST_F(coop_respawn, a_ghost_takes_his_partners_size) {
+  ONE->scale.x = 0x800;
+  PlayerTwoFollowsOnce();
+  ASSERT_EQ(ONE->scale.x, TWO->scale.x);
+}
+
+UTEST_F(coop_respawn, a_ghost_goes_into_his_partners_zone) {
+  entry zone;
+
+  ONE->zone = &zone;
+  PlayerTwoFollowsOnce();
+  ASSERT_EQ(ONE->zone, TWO->zone);
+}
+
+UTEST_F(coop_respawn, a_ghost_with_no_partner_stays_put) {
+  PlayerTwoWaitsFrom(NOW);
+  ONE->state_flags = COOP_DYING_STATE_FLAG;
+  TWO->trans = FAR_FROM_PLAYER_ONE;
+  CoopRespawnFollowPartner(COOP_PLAYER_TWO);
+  ASSERT_EQ(FAR_FROM_PLAYER_ONE.x, TWO->trans.x);
+}
+
+UTEST_F(coop_respawn, a_player_who_has_just_died_has_waited_no_frames) {
+  PlayerTwoWaitsFrom(NOW);
+  ASSERT_EQ(0, CoopRespawnFramesWaited(&respawns, COOP_PLAYER_TWO, NOW));
+}
+
+UTEST_F(coop_respawn, a_player_counts_each_frame_he_waits) {
+  PlayerTwoWaitsFrom(NOW);
+  ASSERT_EQ(10, CoopRespawnFramesWaited(&respawns, COOP_PLAYER_TWO, NOW + 10));
+}
+
+UTEST_F(coop_respawn, a_player_still_waiting_past_his_due_frame_has_waited_the_whole_delay) {
+  PlayerTwoWaitsFrom(NOW);
+  ASSERT_EQ(COOP_RESPAWN_DELAY_FRAMES,
+    CoopRespawnFramesWaited(&respawns, COOP_PLAYER_TWO, NOW + COOP_RESPAWN_DELAY_FRAMES + 5));
+}
+
+UTEST_F(coop_respawn, a_player_counts_his_frames_across_the_frame_count_wrapping) {
+  PlayerTwoWaitsFrom(UINT32_MAX - 4);
+  ASSERT_EQ(10, CoopRespawnFramesWaited(&respawns, COOP_PLAYER_TWO, 5));
 }

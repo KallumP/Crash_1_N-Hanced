@@ -9,6 +9,8 @@
  * on the other player. the level restarts once no one plays on
  */
 #define COOP_RESPAWN_DELAY_FRAMES 90 /* game frames he waits: 3 seconds */
+#define COOP_GHOST_LIFT 0x20000 /* how far above his partner a waiting player floats: a little over a box */
+#define COOP_GHOST_EASE 8       /* he closes 1/this of the gap a frame */
 
 typedef enum {
   COOP_RESPAWN_PLAYS,    /* he isn't waiting */
@@ -22,5 +24,9 @@ int CoopRespawnWaits(const coop_respawns *waits, int idx);
 int CoopRespawnIsDue(const coop_respawns *waits, int idx, uint32_t now);
 coop_respawn_step CoopRespawnStep(const coop_respawns *waits, int idx, uint32_t now, int running);
 void CoopRespawnOnPartner(coop_respawns *waits, int idx);
+int CoopRespawnFramesWaited(const coop_respawns *waits, int idx, uint32_t now);
+void CoopRespawnFollowPartner(int idx);
+void CoopRespawnRuns(coop_respawns *waits, int idx, uint32_t now);
+int CoopGhostOpacity(const coop_respawns *waits, int idx);
 
 #endif /* _PC_COOP_RESPAWN_H_ */
