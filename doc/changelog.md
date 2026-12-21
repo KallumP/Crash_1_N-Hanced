@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-21
+
+### Fixed
+
+- with Death-proof gems, an Aku Aku crate broken before the checkpoint comes back after a death, so Lights Out is no longer left without a mask
+
 ## 2026-12-20
 
 ### Added
