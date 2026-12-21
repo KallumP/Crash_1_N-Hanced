@@ -62,7 +62,7 @@ SRC =	src/ns.c \
 	src/pc/firstperson.cpp \
 	src/pc/firstperson_game.cpp \
 	src/pc/thirdperson.cpp \
-	src/pc/levelahead_game.c \
+	src/pc/levelahead_game.cpp \
 	src/pc/widescreen.cpp \
 	src/pc/widescreen_game.cpp \
 	src/pc/levelend.c \
