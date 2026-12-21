@@ -21,6 +21,36 @@ typedef union {
   uint8_t u8;
 } generic;
 
+#define audio_voice_params_FIELDS \
+  uint32_t flags; \
+  uint32_t unknown; \
+  gool_object *obj; \
+  int8_t delay_counter; \
+  int8_t sustain_counter; \
+  int16_t amplitude; \
+  uint16_t case7val; \
+  int16_t pitch; \
+  vec r_trans; \
+  vec trans; \
+  int16_t tgt_amplitude; \
+  int16_t tgt_pitch; \
+  int32_t ramp_counter; \
+  int32_t ramp_step; \
+  int32_t glide_counter; \
+  int32_t glide_step;
+typedef struct { audio_voice_params_FIELDS } audio_voice_params;
+
+typedef struct {
+  int id;
+  union {
+    EMBED(audio_voice_params);
+    audio_voice_params params;
+  };
+} audio_voice;
+
+extern audio_voice voices[24];
+extern audio_voice_params voice_params;
+
 /* the master volume (0 to 0x7F, as SsSetMVol takes it) for a fade volume
    (0 to 0x3FFF) */
 static inline uint32_t AudioFadeMVol(uint32_t fade_vol) {
