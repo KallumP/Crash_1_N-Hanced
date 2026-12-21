@@ -9,6 +9,7 @@
 static char anything;
 static int unloads;
 static int mixed_while_unloading;
+static int synths_made;
 
 template <typename T> static T *Fake() {
   return reinterpret_cast<T *>(&anything);
@@ -37,11 +38,18 @@ int FakeFluidMixedWhileUnloading() {
   return mixed_while_unloading;
 }
 
+int FakeFluidSynthsMade() {
+  return synths_made;
+}
+
 fluid_settings_t *new_fluid_settings() { return Fake<fluid_settings_t>(); }
 void delete_fluid_settings(fluid_settings_t *settings) {}
 fluid_sfloader_t *new_fluid_defsfloader(fluid_settings_t *settings) { return Fake<fluid_sfloader_t>(); }
 void delete_fluid_sfloader(fluid_sfloader_t *loader) {}
-fluid_synth_t *new_fluid_synth(fluid_settings_t *settings) { return Fake<fluid_synth_t>(); }
+fluid_synth_t *new_fluid_synth(fluid_settings_t *settings) {
+  synths_made++;
+  return Fake<fluid_synth_t>();
+}
 void delete_fluid_synth(fluid_synth_t *synth) {}
 void fluid_synth_add_sfloader(fluid_synth_t *synth, fluid_sfloader_t *loader) {}
 int fluid_synth_sfload(fluid_synth_t *synth, const char *filename, int reset_presets) { return SFONT_ID; }

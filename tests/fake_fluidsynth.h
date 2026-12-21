@@ -5,5 +5,6 @@
 extern void FakeFluidReset();
 extern int FakeFluidUnloads();
 extern int FakeFluidMixedWhileUnloading();
+extern int FakeFluidSynthsMade();
 
 #endif /* _TESTS_FAKE_FLUIDSYNTH_H_ */
