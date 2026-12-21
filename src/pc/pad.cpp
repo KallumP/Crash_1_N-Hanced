@@ -198,6 +198,7 @@ static int PadApplyGamepadBinding(uint32_t bits, int control,
  */
 static int PadApplyBinding(char *name, char *value, const char *path,
   int line_num, void *data) {
+  rebound_buttons *rebound = (rebound_buttons*)data;
   const char *button;
   uint32_t bits;
   SDL_Scancode code;
@@ -210,10 +211,10 @@ static int PadApplyBinding(char *name, char *value, const char *path,
     if (PadFindButton(button, &bits) == -1) { return -1; }
     control = PadParseGamepadControl(value);
     if (control == -1) { return -1; }
-    return PadApplyGamepadBinding(bits, control, data, path, line_num);
+    return PadApplyGamepadBinding(bits, control, rebound, path, line_num);
   }
   if (PadParseBinding(button, value, &bits, &code) == -1) { return -1; }
-  return PadApplyKeyBinding(player_idx, bits, code, data, path, line_num);
+  return PadApplyKeyBinding(player_idx, bits, code, rebound, path, line_num);
 }
 
 /*
