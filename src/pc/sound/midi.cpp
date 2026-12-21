@@ -276,58 +276,63 @@ static void SwUnloadMusic(int count) {
   SwAudioRelease();
 }
 
-int16_t SwSepOpen(uint8_t *sep, int vab_id, int count) {
-  midi_context_t *context;
-  fluid_synth_t *synth;
-  fluid_player_t *player;
-  fluid_preset_t *preset;
-  mbuf_t buf;
-  PThd *pthd;
-  size_t sf2_size, seq_size, mid_size;
-  size_t midi_sizes[32];
-  uint8_t *vab, *sf2, *seq, *mid;
-  uint8_t *midi_data;
-  int i, sfid;
+#define SF2_BUFFER_SIZE  0x400000
+#define MIDI_BUFFER_SIZE 0x100000
 
-  SwOpenAudioSong();
-  SwUnloadMusic(count);
-  vab = vabs[vab_id];
-  sf2 = static_cast<uint8_t*>(malloc(0x400000));
-  sf2_size = VabToSf2(vab, sf2);
+static void SwLoadSoundBank(uint8_t *vab, uint8_t *sf2, int count) {
+  mbuf_t buf;
+  int i;
+
   strcpy(buf.dummy, "buf");
   buf.data = sf2;
-  buf.size = sf2_size;
+  buf.size = VabToSf2(vab, sf2);
   for (i=0;i<count;i++) {
-    context = &midi_contexts[i];
-    synth = context->synth;
-    sfid = fluid_synth_sfload(synth, reinterpret_cast<const char*>(&buf), 0);
-    context->sfid = sfid;
+    midi_contexts[i].sfid = fluid_synth_sfload(midi_contexts[i].synth,
+      reinterpret_cast<const char*>(&buf), 0);
   }
-  midi_data = static_cast<uint8_t*>(malloc(0x100000));
+}
+
+static void SwLoadSongs(uint8_t *sep, uint8_t *midi_data, int count) {
+  midi_context_t *context;
+  size_t seq_size, mid_size;
+  size_t midi_sizes[32];
+  uint8_t *seq, *mid;
+  int i;
+
   mid = midi_data;
-  pthd = reinterpret_cast<PThd*>(sep);
-  seq = pthd->data;
+  seq = reinterpret_cast<PThd*>(sep)->data;
   for (i=0;i<count;i++) {
     mid_size = SeqToMid(seq, mid, &seq_size);
     midi_sizes[i] = mid_size;
     mid += mid_size;
     seq += seq_size;
-  } 
-  mid = midi_data;
-  for (i=0;i<count;i++) {
-    mid_size = midi_sizes[i];
-    context = &midi_contexts[i];
-    synth = context->synth;
-    sfid = context->sfid;
-    player = new_fluid_player(synth);
-    fluid_player_add_mem(player, mid, mid_size);
-    fluid_player_stop(player);
-    context->player = player;
-    mid += mid_size;
   }
   mid = midi_data;
+  for (i=0;i<count;i++) {
+    context = &midi_contexts[i];
+    context->player = new_fluid_player(context->synth);
+    fluid_player_add_mem(context->player, mid, midi_sizes[i]);
+    fluid_player_stop(context->player);
+    mid += midi_sizes[i];
+  }
+}
+
+/* the game is 32-bit: short of memory, a level plays without its music rather than crashing */
+int16_t SwSepOpen(uint8_t *sep, int vab_id, int count) {
+  uint8_t *sf2, *midi_data;
+
+  SwOpenAudioSong();
+  SwUnloadMusic(count);
+  sf2 = static_cast<uint8_t*>(malloc(SF2_BUFFER_SIZE));
+  midi_data = static_cast<uint8_t*>(malloc(MIDI_BUFFER_SIZE));
+  if (sf2 && midi_data) {
+    SwLoadSoundBank(vabs[vab_id], sf2, count);
+    SwLoadSongs(sep, midi_data, count);
+  }
+  else
+    fprintf(stderr, "not enough memory for the level's music, so it plays without it\n");
   free(sf2);
-  free(mid);
+  free(midi_data);
   return 0;
 }
 
@@ -343,45 +348,49 @@ void SwSepSetVol(int san, int seq_num, uint32_t voll, uint32_t volr) {
   context->vol[1] = (double)volr/0x7F;
 }
 
+#define PLAY_FOREVER 1 /* SsSeqPlay's play mode that repeats the track */
+
+static int LoopCount(int mode, int loops) {
+  if (mode == PLAY_FOREVER) { return -1; }
+  return loops;
+}
+
+/* a track has no player when there wasn't the memory for the level's music */
 void SwSepPlay(int san, int seq_num, int mode, int loops) {
-  midi_context_t *context;
   fluid_player_t *player;
 
-  context = &midi_contexts[seq_num];
-  player = context->player;
-  fluid_player_set_loop(player, mode==1?-1:loops);
-  fluid_player_seek(player, 0);
-  fluid_player_play(player);
+  player = midi_contexts[seq_num].player;
+  if (player) {
+    fluid_player_set_loop(player, LoopCount(mode, loops));
+    fluid_player_seek(player, 0);
+    fluid_player_play(player);
+  }
   if (has_audio_song && seq_num == 0) { StreamSongPlay(&level_audio_song); }
 }
 
 void SwSepStop(int san, int seq_num) {
-  midi_context_t *context;
   fluid_player_t *player;
 
-  context = &midi_contexts[seq_num];
-  player = context->player;
-  fluid_player_stop(player);
-  fluid_player_seek(player, 0);
+  player = midi_contexts[seq_num].player;
+  if (player) {
+    fluid_player_stop(player);
+    fluid_player_seek(player, 0);
+  }
   if (has_audio_song && seq_num == 0) { StreamSongStop(&level_audio_song); }
 }
 
 void SwSepPause(int san, int seq_num) {
-  midi_context_t *context;
   fluid_player_t *player;
 
-  context = &midi_contexts[seq_num];
-  player = context->player;
-  fluid_player_stop(player);
+  player = midi_contexts[seq_num].player;
+  if (player) { fluid_player_stop(player); }
 }
 
 void SwSepReplay(int san, int seq_num) {
-  midi_context_t *context;
   fluid_player_t *player;
 
-  context = &midi_contexts[seq_num];
-  player = context->player;
-  fluid_player_play(player);
+  player = midi_contexts[seq_num].player;
+  if (player) { fluid_player_play(player); }
 }
 
 void SwSepSetCrescendo(int san, int seq_num, uint32_t vol, int ticks) {
