@@ -269,7 +269,7 @@ static void DrawQualityOfLifeFields(void) {
     "Outline a player's shadow in yellow, to show where he'll land.");
   DrawOnOff("Death-proof gems", &settings.death_proof_gems,
     "Dying doesn't cost the box gem: the boxes broken and switches hit before the last checkpoint "
-    "stay that way. Aku Aku crates still come back.");
+    "stay that way. In the two dark levels, Aku Aku crates still come back.");
   DrawOnOff("Memory card", &settings.memory_card,
     "Lets the game's own save and load screens save your progress, to files in the memory_card folder.");
   DrawGemlessSavingToggle();

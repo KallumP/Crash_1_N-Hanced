@@ -5,7 +5,7 @@
 ### Fixed
 
 - the game no longer crashes entering a level after about an hour of play
-- with Death-proof gems, an Aku Aku crate broken before the checkpoint comes back after a death, so Lights Out is no longer left without a mask
+- with Death-proof gems, Lights Out and Fumbling in the Dark are no longer left without a mask after a death
 
 ## 2026-12-20
 
