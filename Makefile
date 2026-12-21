@@ -98,7 +98,7 @@ SRC =	src/ns.c \
 	src/pc/gfx/soft.c \
 	src/pc/gfx/gl.c \
 	src/pc/gfx/ghost_prims.cpp \
-	src/pc/sound/util.c \
+	src/pc/sound/util.cpp \
 	src/pc/sound/midi.cpp \
 	src/pc/sound/stream.c \
 	src/pc/sound/audio.cpp \
@@ -174,7 +174,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/sound/midi.cpp \
 	src/pc/sound/mix.c \
 	src/pc/sound/stream.c \
-	src/pc/sound/util.c \
+	src/pc/sound/util.cpp \
 	src/launcher/process.c \
 	src/launcher/paths.c \
 	src/launcher/game.c \
