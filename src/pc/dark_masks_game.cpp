@@ -22,15 +22,23 @@ static int DarkMasksOn(void) {
     ns.ldat->lid);
 }
 
-/* at a level's start doctor can still be the last level's aku aku, whose slot another object took */
-static int IsAkuAku(gool_object *obj) {
-  return obj && obj->handle.type && obj->global && obj->global->eid == GOOL_AKU_AKU_EXEC_EID;
+/* not doctor: at a level's start that can still be the last level's aku aku, long freed */
+static gool_object *AkuAkuOf(gool_object *player) {
+  gool_object *child;
+
+  for (child=player->children;child;child=child->sibling) {
+    if (child->global && child->global->eid == GOOL_AKU_AKU_EXEC_EID) { return child; }
+  }
+  return 0;
 }
 
 void DarkMasksSave(void) {
+  gool_object *aku_aku;
+
   saved_count = 0;
-  if (IsAkuAku(doctor))
-    saved_count = doctor->memory[AKU_AKU_COUNT_MEMORY];
+  aku_aku = AkuAkuOf(crash);
+  if (aku_aku)
+    saved_count = aku_aku->memory[AKU_AKU_COUNT_MEMORY];
 }
 
 static void SpawnAkuAkuPickupOnCrash(void) {
