@@ -25,4 +25,8 @@
 
 static inline int GLPrimBlendMode(int flags) { return flags & GL_PRIM_BLEND_BITS; }
 
+static inline int GLPrimIsAddedOrSubtracted(int flags) {
+  return GLPrimBlendMode(flags) == GL_PRIM_ADDITIVE || GLPrimBlendMode(flags) == GL_PRIM_SUBTRACTIVE;
+}
+
 #endif /* _PC_GFX_GLPRIM_H_ */

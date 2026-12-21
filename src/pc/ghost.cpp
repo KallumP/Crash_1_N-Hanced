@@ -37,9 +37,13 @@ static void GhostColor(rgba *color, int opacity) {
   color->a = (uint32_t)((uint64_t)UINT32_MAX * opacity / GHOST_OPAQUE);
 }
 
+#define GHOST_HIDDEN 0
+
 void GhostTri(poly3i *tri, int opacity) {
   int i;
 
+  if (GLPrimIsAddedOrSubtracted(tri->flags))
+    opacity = GHOST_HIDDEN; /* a glow lifted to his pale colour would be a solid patch */
   tri->flags &= ~GL_PRIM_BLEND_BITS;
   tri->flags |= GL_PRIM_ALPHA_BLEND | GL_PRIM_GHOST;
   for (i=0;i<3;i++)
