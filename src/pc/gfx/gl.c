@@ -29,6 +29,7 @@ static PFNGLBLENDEQUATIONPROC pglBlendEquation;
 #include "pc/pace.h"
 #include "pc/tween.h"
 #include "pc/ghost.h"
+#include "ghost_prims.h"
 #include "pc/screen_fit.h"
 #include "pc/enhancedtitle.h"
 #include "pc/coop.h"
@@ -262,52 +263,28 @@ int GLSetupPrims() {
   return SUCCESS;
 }
 
-#define GL_GHOSTS_MAX 4 /* drawn in a frame: a waiting player each, tweened or not */
+static ghost_prims_list ghosts;
 
-typedef struct {
-  uint8_t *from, *to; /* the prims drawn for him */
-  int opacity;
-} gl_ghost;
-
-static gl_ghost ghosts[GL_GHOSTS_MAX];
-static int ghost_count = 0;
-static uint8_t *ghost_from;
-
-/* the prims drawn from here to GLGhostEnd are drawn as a ghost (ghost.h) */
 void GLGhostBegin() {
-  ghost_from = (uint8_t*)context.prims_tail;
+  GhostPrimsBegin(&ghosts, context.prims_tail);
 }
 
 void GLGhostEnd(int opacity) {
-  if (ghost_count == GL_GHOSTS_MAX) { return; }
-  ghosts[ghost_count].from = ghost_from;
-  ghosts[ghost_count].to = (uint8_t*)context.prims_tail;
-  ghosts[ghost_count].opacity = opacity;
-  ghost_count++;
+  GhostPrimsEnd(&ghosts, context.prims_tail, opacity);
 }
 
-/* its ghost's opacity, or -1 if prim isn't a ghost's */
-static int GLGhostOpacity(void *prim) {
-  int i;
+static void GLMarkGhostTris(void *prim, poly3i *tris, int count) {
+  int opacity, i;
 
-  for (i=0;i<ghost_count;i++) {
-    if ((uint8_t*)prim >= ghosts[i].from && (uint8_t*)prim < ghosts[i].to)
-      return ghosts[i].opacity;
-  }
-  return -1;
-}
-
-static void GLGhostTris(poly3i *tris, int count, int opacity) {
-  int i;
-
-  if (opacity < 0) { return; }
+  opacity = GhostPrimsOpacityOf(&ghosts, prim);
+  if (opacity == GHOST_PRIMS_NONE) { return; }
   for (i=0;i<count;i++)
     GhostTri(&tris[i], opacity);
 }
 
 void GLResetPrims(gl_context *gc) {
   gc->prims_tail = gc->prims_head;
-  ghost_count = 0;
+  GhostPrimsClear(&ghosts);
   GLResetOT(gc->ot, 2048);
 }
 
@@ -909,7 +886,7 @@ static void GLConvertToTris(void *ot, poly3i **tris, int *count) {
       }
     }
     else if (prim->type == 0) { ot_idx++; }
-    GLGhostTris((poly3i*)*tris + tris_before, *count - tris_before, GLGhostOpacity(src));
+    GLMarkGhostTris(src, (poly3i*)*tris + tris_before, *count - tris_before);
     prim = (prim_struct*)PRIM_NEXT(prim);
   }
   dst = (uint8_t*)*tris;
@@ -1090,10 +1067,10 @@ static int32_t GLTicksSinceDrawStart() {
  */
 static void GLDrawTweenFrame(int32_t alpha) {
   static gl_context game_frame;
-  int game_frame_ghosts;
+  static ghost_prims_list game_frame_ghosts;
 
   game_frame = context;
-  game_frame_ghosts = ghost_count;
+  game_frame_ghosts = ghosts;
   GLResetOT(context.ot, 2048);
   GLClearPicture();
   (*tween_draw)(alpha);
@@ -1108,7 +1085,7 @@ static void GLDrawTweenFrame(int32_t alpha) {
   if (callbacks.post_update)
     (*callbacks.post_update)();
   context = game_frame;
-  ghost_count = game_frame_ghosts;
+  ghosts = game_frame_ghosts;
 }
 
 /* how far a frame between started now is from the game frame's own to the next, by when it'll be shown */
