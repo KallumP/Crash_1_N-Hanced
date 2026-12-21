@@ -19,7 +19,7 @@ int draw_count;
 extern pbak_header *cur_pbak_header;
 extern pbak_frame *cur_pbak_frame;
 extern pad pads[2];
-extern uint8_t keys[512]; /* test_pad.c's */
+extern uint8_t keys[512]; /* test_pad.cpp's */
 
 static gool_object *event_recipient; /* the last event GoolSendEvent sent, and to whom */
 static uint32_t event_sent;

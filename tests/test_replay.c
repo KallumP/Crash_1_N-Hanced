@@ -11,7 +11,7 @@
 #define OTHER_LEVEL    0x09
 #define RECORDED_SEED  12345
 
-extern uint8_t keys[512]; /* defined in test_pad.c */
+extern uint8_t keys[512]; /* defined in test_pad.cpp */
 
 /* read back a recording's header and up to max frames; returns the frame count */
 static int ReadRecording(replay_header *header, replay_frame *frames, int max) {

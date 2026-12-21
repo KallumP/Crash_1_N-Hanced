@@ -5,7 +5,7 @@
 #include "pc/gamepad.h"
 #include "test_files.h"
 
-extern uint8_t keys[512]; /* defined in test_pad.c */
+extern uint8_t keys[512]; /* defined in test_pad.cpp */
 
 /* the buttons held while only the given controller control is held */
 static uint32_t held_for_control(int control) {
