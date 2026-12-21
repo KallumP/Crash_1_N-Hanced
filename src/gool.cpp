@@ -27,7 +27,6 @@
 #include "pc/settings.h"
 #include "pc/coop.h"
 #include "pc/coop_respawn.h"
-#include "pc/ghost.h"
 #include "pc/death_proof_gems_game.h"
 #include "pc/mapfollow.h"
 #include "pc/widescreen.h"
@@ -1342,16 +1341,13 @@ static int GoolPlayerWaits(gool_object *obj) {
 
 /* a waiting player is drawn as a ghost */
 static void GoolObjectDraw(gool_object *obj) {
-  int idx;
-
-  if (!GoolPlayerWaits(obj)) {
+  if (!CoopIsPlayer(obj) || !GoolPlayerWaits(obj)) {
     WidescreenGameTransform(obj);
     return;
   }
-  idx = CoopPlayerIndex(obj);
   GLGhostBegin();
   WidescreenGameTransform(obj);
-  GLGhostEnd(GhostOpacity(CoopRespawnFramesWaited(&respawns, idx, frames_elapsed)));
+  GLGhostEnd(CoopGhostOpacity(&respawns, CoopPlayerIndex(obj)));
 }
 
 /* a waiting player runs no code, but is still drawn, as a ghost */
@@ -1375,7 +1371,10 @@ static int GoolObjectWaitsToRespawn(gool_object *obj, int running) {
   step = CoopRespawnStep(&respawns, CoopPlayerIndex(obj), frames_elapsed, running);
   if (step == COOP_RESPAWN_RESPAWNS) { GoolPlayerRespawn(obj); }
   if (step != COOP_RESPAWN_WAITS) { return 0; }
-  if (running) { CoopRespawnFollowPartner(CoopPlayerIndex(obj)); }
+  if (running) {
+    CoopRespawnRuns(&respawns, CoopPlayerIndex(obj), frames_elapsed);
+    CoopRespawnFollowPartner(CoopPlayerIndex(obj));
+  }
   obj->anim_stamp = frames_elapsed; /* objects only touch crash on a frame his stamp matches theirs */
   return 1;
 }

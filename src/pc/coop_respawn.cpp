@@ -1,4 +1,5 @@
 #include "coop_respawn.h"
+#include "ghost.h"
 
 static int PlaysOn(int idx) {
   return CoopPlayerInPlay(idx) && !CoopPlayerIsDying(players[idx]);
@@ -29,6 +30,7 @@ int CoopRespawnHoldsRestart(int respawn_on, gool_object *dead) {
 void CoopRespawnWait(coop_respawns *waits, int idx, uint32_t now) {
   waits->waiting[idx] = 1;
   waits->due_at[idx] = now + COOP_RESPAWN_DELAY_FRAMES;
+  waits->last_run[idx] = now;
 }
 
 int CoopRespawnWaits(const coop_respawns *waits, int idx) {
@@ -88,8 +90,10 @@ void CoopRespawnFollowPartner(int idx) {
 }
 
 void CoopRespawnRuns(coop_respawns *waits, int idx, uint32_t now) {
+  waits->last_run[idx] = now;
 }
 
+/* frames_elapsed runs on through a pause, which the wait doesn't count */
 int CoopGhostOpacity(const coop_respawns *waits, int idx) {
-  return -1;
+  return GhostOpacity(CoopRespawnFramesWaited(waits, idx, waits->last_run[idx]));
 }
