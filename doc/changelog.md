@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-21
+
+### Fixed
+
+- the game no longer crashes entering a level after about an hour of play
+
 ## 2026-12-20
 
 ### Added
