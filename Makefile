@@ -31,7 +31,7 @@ SRC =	src/ns.c \
 	src/pc/tween.c \
 	src/pc/fps.c \
 	src/pc/spin.c \
-	src/pc/jumpgrace.c \
+	src/pc/jumpgrace.cpp \
 	src/pc/doublejump.cpp \
 	src/pc/hyperspin.cpp \
 	src/pc/islandcam.c \
@@ -135,7 +135,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/tween.c \
 	src/pc/fps.c \
 	src/pc/spin.c \
-	src/pc/jumpgrace.c \
+	src/pc/jumpgrace.cpp \
 	src/pc/doublejump.cpp \
 	src/pc/hyperspin.cpp \
 	src/pc/islandcam.c \
