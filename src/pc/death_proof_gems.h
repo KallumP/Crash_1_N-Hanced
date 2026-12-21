@@ -12,7 +12,8 @@ extern "C" {
  * death-proof gems (pc): a death doesn't cost the box gem. the original game takes it
  * three ways, and death-proof gems undoes each:
  * - a respawn clears every box's broken and filled-in flags, so a switch hit
- *   before the checkpoint leaves its boxes as outlines
+ *   before the checkpoint leaves its boxes as outlines. an aku aku box is still
+ *   let come back, as the dark levels' only light is his mask
  * - it sets the box count to 0, so the boxes broken before the checkpoint never
  *   count again
  * - at the end pad, WillC gives the gem only if death_count is 0
@@ -25,7 +26,7 @@ extern "C" {
 #define DEATH_PROOF_LID_COUNT          64
 #define DEATH_PROOF_SPAWN_COUNT        304        /* GOOL_SPAWN_COUNT */
 
-enum { DEATH_PROOF_NOT_A_BOX, DEATH_PROOF_BOX, DEATH_PROOF_CHECKPOINT };
+enum { DEATH_PROOF_NOT_A_BOX, DEATH_PROOF_BOX, DEATH_PROOF_CHECKPOINT, DEATH_PROOF_AKU_AKU_BOX };
 
 /* each level's spawn ids, noted as the game spawns them */
 typedef struct {

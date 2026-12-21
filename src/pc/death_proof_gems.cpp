@@ -7,15 +7,23 @@ uint32_t DeathProofGemsDeathsRead(int death_proof, uint32_t reader_eid, uint32_t
   return deaths;
 }
 
+static uint8_t BoxKind(uint32_t subtype) {
+  if (subtype == DEATH_PROOF_CHECKPOINT_SUBTYPE) { return DEATH_PROOF_CHECKPOINT; }
+  if (subtype == DEATH_PROOF_AKU_AKU_SUBTYPE) { return DEATH_PROOF_AKU_AKU_BOX; }
+  return DEATH_PROOF_BOX;
+}
+
 void DeathProofGemsSeeEntity(death_proof_boxes *boxes, uint32_t lid, uint32_t id, uint32_t type,
   uint32_t subtype) {
   if (lid >= DEATH_PROOF_LID_COUNT || id >= DEATH_PROOF_SPAWN_COUNT) { return; }
   if (type != GOOL_BOX_TYPE)
     boxes->kind[lid][id] = DEATH_PROOF_NOT_A_BOX;
-  else if (subtype == DEATH_PROOF_CHECKPOINT_SUBTYPE)
-    boxes->kind[lid][id] = DEATH_PROOF_CHECKPOINT;
   else
-    boxes->kind[lid][id] = DEATH_PROOF_BOX;
+    boxes->kind[lid][id] = BoxKind(subtype);
+}
+
+static int StaysBroken(uint8_t kind) {
+  return kind == DEATH_PROOF_BOX || kind == DEATH_PROOF_CHECKPOINT;
 }
 
 void DeathProofGemsKeepBoxes(int death_proof, const death_proof_boxes *boxes, uint32_t lid,
@@ -24,7 +32,7 @@ void DeathProofGemsKeepBoxes(int death_proof, const death_proof_boxes *boxes, ui
 
   if (!death_proof || lid >= DEATH_PROOF_LID_COUNT) { return; }
   for (id=0;id<DEATH_PROOF_SPAWN_COUNT;id++) {
-    if (boxes->kind[lid][id])
+    if (StaysBroken(boxes->kind[lid][id]))
       spawns[id] |= saved_spawns[id] & (DEATH_PROOF_BROKEN_BIT | DEATH_PROOF_FILL_BIT);
   }
 }
