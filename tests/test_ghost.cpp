@@ -3,8 +3,6 @@
 #include "pc/gfx/gldepth.h"
 #include "pc/coop_respawn.h"
 
-#define ADDITIVE 1
-#define ALPHA_BLEND 0
 #define FULL_CHANNEL 0xFFFFFFFFu
 
 static poly3i WhiteTri(void) {
@@ -65,9 +63,9 @@ UTEST(ghost, a_ghost_tri_is_marked_as_a_ghost) {
 UTEST(ghost, a_ghost_tri_blends_by_its_alpha) {
   poly3i tri = WhiteTri();
 
-  tri.flags = ADDITIVE;
+  tri.flags = GL_PRIM_ADDITIVE;
   GhostTri(&tri, GHOST_BRIGHTEST);
-  ASSERT_EQ(ALPHA_BLEND, GLPrimBlendMode(tri.flags));
+  ASSERT_EQ(GL_PRIM_ALPHA_BLEND, GLPrimBlendMode(tri.flags));
 }
 
 UTEST(ghost, a_ghost_tri_is_drawn_in_order_not_depth_tested) {
