@@ -306,7 +306,6 @@ UTEST_F(coop_respawn, a_player_with_no_one_to_respawn_on_stays_waiting) {
 
 static const vec FAR_FROM_PLAYER_ONE = { 0x80000, 0x40000, -0x80000 };
 
-/* player two waits at FAR_FROM_PLAYER_ONE, and drifts after player one once */
 static void PlayerTwoFollowsOnce(void) {
   PlayerTwoWaitsFrom(NOW);
   players[COOP_PLAYER_ONE]->trans = AWAY_FROM_THE_START;

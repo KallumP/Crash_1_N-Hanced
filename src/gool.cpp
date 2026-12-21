@@ -1339,7 +1339,6 @@ static int GoolPlayerWaits(gool_object *obj) {
   return player && CoopRespawnWaits(&respawns, CoopPlayerIndex(player));
 }
 
-/* a waiting player is drawn as a ghost */
 static void GoolObjectDraw(gool_object *obj) {
   if (!CoopIsPlayer(obj) || !GoolPlayerWaits(obj)) {
     WidescreenGameTransform(obj);
@@ -1350,7 +1349,6 @@ static void GoolObjectDraw(gool_object *obj) {
   GLGhostEnd(CoopGhostOpacity(&respawns, CoopPlayerIndex(obj)));
 }
 
-/* a waiting player runs no code, but is still drawn, as a ghost */
 static void GoolObjectDrawWaiting(gool_object *obj) {
   if (!GoolObjectIsDisplayed(obj, obj->status_b)) { return; }
   cur_obj = obj;

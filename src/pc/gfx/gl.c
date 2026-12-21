@@ -484,7 +484,7 @@ void GLShowImage(dim2 *dim, uint8_t *buf) {
 typedef struct {
   float x, y, z;
   float u, v;
-  rgba color; /* as glColor4ui: full range; alpha only a ghost's (ghost.h) is below full */
+  rgba color; /* as glColor4ui: full range; alpha is below full only on a ghost */
 } gl_tri_vertex;
 
 static gl_tri_vertex *run_verts = 0;
@@ -609,7 +609,7 @@ static void GLSetTexture(gl_tri_state *state, int texid) {
     glTexEnvf(GL_TEXTURE_ENV, GL_RGB_SCALE, 2.0f);
   }
   state->texid = texid;
-  state->ghost = -1; /* binding set the colouring back to the texture's */
+  state->ghost = -1; /* so the next GLSetGhostColouring sets the whole tex env again */
 }
 
 /*

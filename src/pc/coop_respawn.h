@@ -10,7 +10,7 @@
  */
 #define COOP_RESPAWN_DELAY_FRAMES 90 /* game frames he waits: 3 seconds */
 #define COOP_GHOST_LIFT 0x20000 /* how far above his partner a waiting player floats: a little over a box */
-#define COOP_GHOST_EASE 8       /* he closes 1/8 of the gap to there a frame */
+#define COOP_GHOST_EASE 8       /* he closes 1/this of the gap a frame */
 
 typedef enum {
   COOP_RESPAWN_PLAYS,    /* he isn't waiting */
