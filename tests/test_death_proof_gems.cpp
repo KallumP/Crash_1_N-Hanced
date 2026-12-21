@@ -26,14 +26,19 @@ static death_proof_boxes *BoxSeven() {
   return boxes;
 }
 
-/* spawn id 7's bits after a respawn that left it with before, when the respawn point saved it with saved */
-static uint32_t KeptSeven(int death_proof, death_proof_boxes *boxes, uint32_t before, uint32_t saved) {
+/* spawn id 7's bits after a respawn in lid that left it with before, when the respawn point saved it with saved */
+static uint32_t KeptSevenIn(uint32_t lid, int death_proof, death_proof_boxes *boxes, uint32_t before,
+  uint32_t saved) {
   uint32_t spawns[DEATH_PROOF_SPAWN_COUNT] = { 0 }, saved_spawns[DEATH_PROOF_SPAWN_COUNT] = { 0 };
 
   spawns[7] = before;
   saved_spawns[7] = saved;
-  DeathProofGemsKeepBoxes(death_proof, boxes, LEVEL, spawns, saved_spawns);
+  DeathProofGemsKeepBoxes(death_proof, boxes, lid, spawns, saved_spawns);
   return spawns[7];
+}
+
+static uint32_t KeptSeven(int death_proof, death_proof_boxes *boxes, uint32_t before, uint32_t saved) {
+  return KeptSevenIn(LEVEL, death_proof, boxes, before, saved);
 }
 
 UTEST(death_proof_gems, the_gem_check_sees_no_deaths_with_death_proof_gems) {
@@ -125,17 +130,32 @@ UTEST(death_proof_gems, keeping_a_box_takes_no_hit_bit_from_the_respawn_point) {
   ASSERT_EQ(0u, KeptSeven(1, BoxSeven(), 0, DEATH_PROOF_HIT_BIT));
 }
 
-static death_proof_boxes *AkuAkuBoxSeven() {
+static death_proof_boxes *AkuAkuBoxSevenIn(uint32_t lid) {
   death_proof_boxes *boxes;
 
   boxes = NoBoxes();
-  DeathProofGemsSeeEntity(boxes, LEVEL, 7, GOOL_BOX_TYPE, DEATH_PROOF_AKU_AKU_SUBTYPE);
+  DeathProofGemsSeeEntity(boxes, lid, 7, GOOL_BOX_TYPE, DEATH_PROOF_AKU_AKU_SUBTYPE);
   return boxes;
 }
 
-/* as in the original game: the dark levels' only light is his mask */
-UTEST(death_proof_gems, an_aku_aku_box_broken_at_the_respawn_point_comes_back_with_death_proof_gems) {
-  ASSERT_EQ(0u, KeptSeven(1, AkuAkuBoxSeven(), 0, DEATH_PROOF_BROKEN_BIT));
+static death_proof_boxes *AkuAkuBoxSeven() {
+  return AkuAkuBoxSevenIn(LEVEL);
+}
+
+static uint32_t KeptAkuAkuBoxSevenIn(uint32_t lid) {
+  return KeptSevenIn(lid, 1, AkuAkuBoxSevenIn(lid), 0, DEATH_PROOF_BROKEN_BIT);
+}
+
+UTEST(death_proof_gems, an_aku_aku_box_broken_at_the_respawn_point_comes_back_in_lights_out) {
+  ASSERT_EQ(0u, KeptAkuAkuBoxSevenIn(LID_LIGHTSOUT));
+}
+
+UTEST(death_proof_gems, an_aku_aku_box_broken_at_the_respawn_point_comes_back_in_fumbling_in_the_dark) {
+  ASSERT_EQ(0u, KeptAkuAkuBoxSevenIn(LID_FUMBLINGINTHEDARK));
+}
+
+UTEST(death_proof_gems, an_aku_aku_box_broken_at_the_respawn_point_stays_broken_in_a_lit_level) {
+  ASSERT_EQ(static_cast<uint32_t>(DEATH_PROOF_BROKEN_BIT), KeptAkuAkuBoxSevenIn(LEVEL));
 }
 
 UTEST(death_proof_gems, a_box_broken_at_the_respawn_point_comes_back_without_death_proof_gems) {
