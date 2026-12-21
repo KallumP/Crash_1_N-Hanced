@@ -27,6 +27,10 @@ typedef struct {
   uint32_t bits;
 } gamepad_mapping;
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 extern const sw_pad_mapping pad_default_mappings[PAD_DEFAULT_KEY_COUNT];
 extern const sw_pad_mapping pad_p2_default_mappings[PAD_P2_DEFAULT_KEY_COUNT];
 extern const gamepad_mapping gamepad_default_mappings[PAD_BUTTON_COUNT];
@@ -39,5 +43,9 @@ const char *PadBindingButtonName(const char *name, int *player_idx);
 int IsGamepadValue(const char *value);
 int PadParseGamepadControl(const char *value);
 const char *GamepadControlName(int control);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _PC_CONTROLS_H_ */

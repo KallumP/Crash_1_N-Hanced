@@ -219,7 +219,7 @@ LAUNCHER_SRC = src/launcher/main.cpp \
 	src/launcher/model_preview.c \
 	src/launcher/text_file.c \
 	src/launcher/controls_file.c \
-	src/launcher/controls_section.c \
+	src/launcher/controls_section.cpp \
 	src/launcher/settings_section.cpp \
 	src/launcher/levels.cpp \
 	src/launcher/level_title.c \

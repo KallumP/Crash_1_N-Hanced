@@ -44,16 +44,21 @@ static const struct {
 };
 
 /* controller buttons by an xbox controller's names, which SDL's positions follow */
-static const char *const controller_labels[GAMEPAD_CONTROL_COUNT] = {
-  [SDL_CONTROLLER_BUTTON_A] = "A", [SDL_CONTROLLER_BUTTON_B] = "B",
-  [SDL_CONTROLLER_BUTTON_X] = "X", [SDL_CONTROLLER_BUTTON_Y] = "Y",
-  [SDL_CONTROLLER_BUTTON_BACK] = "Back", [SDL_CONTROLLER_BUTTON_GUIDE] = "Guide",
-  [SDL_CONTROLLER_BUTTON_START] = "Start",
-  [SDL_CONTROLLER_BUTTON_LEFTSTICK] = "Left stick", [SDL_CONTROLLER_BUTTON_RIGHTSTICK] = "Right stick",
-  [SDL_CONTROLLER_BUTTON_LEFTSHOULDER] = "LB", [SDL_CONTROLLER_BUTTON_RIGHTSHOULDER] = "RB",
-  [SDL_CONTROLLER_BUTTON_DPAD_UP] = "D-pad up", [SDL_CONTROLLER_BUTTON_DPAD_DOWN] = "D-pad down",
-  [SDL_CONTROLLER_BUTTON_DPAD_LEFT] = "D-pad left", [SDL_CONTROLLER_BUTTON_DPAD_RIGHT] = "D-pad right",
-  [GAMEPAD_LEFT_TRIGGER] = "LT", [GAMEPAD_RIGHT_TRIGGER] = "RT",
+static const struct {
+  int control;
+  const char *label;
+} controller_labels[] = {
+  { SDL_CONTROLLER_BUTTON_A, "A" }, { SDL_CONTROLLER_BUTTON_B, "B" },
+  { SDL_CONTROLLER_BUTTON_X, "X" }, { SDL_CONTROLLER_BUTTON_Y, "Y" },
+  { SDL_CONTROLLER_BUTTON_BACK, "Back" }, { SDL_CONTROLLER_BUTTON_GUIDE, "Guide" },
+  { SDL_CONTROLLER_BUTTON_START, "Start" },
+  { SDL_CONTROLLER_BUTTON_LEFTSTICK, "Left stick" },
+  { SDL_CONTROLLER_BUTTON_RIGHTSTICK, "Right stick" },
+  { SDL_CONTROLLER_BUTTON_LEFTSHOULDER, "LB" }, { SDL_CONTROLLER_BUTTON_RIGHTSHOULDER, "RB" },
+  { SDL_CONTROLLER_BUTTON_DPAD_UP, "D-pad up" }, { SDL_CONTROLLER_BUTTON_DPAD_DOWN, "D-pad down" },
+  { SDL_CONTROLLER_BUTTON_DPAD_LEFT, "D-pad left" },
+  { SDL_CONTROLLER_BUTTON_DPAD_RIGHT, "D-pad right" },
+  { GAMEPAD_LEFT_TRIGGER, "LT" }, { GAMEPAD_RIGHT_TRIGGER, "RT" },
 };
 
 static launcher_controls controls;
@@ -132,15 +137,17 @@ static void SetBindingAt(binding_kind kind, int button, int index, int binding) 
 }
 
 static const char *ControllerLabel(int control) {
-  if (control >= 0 && control < GAMEPAD_CONTROL_COUNT && controller_labels[control]) {
-    return controller_labels[control];
+  size_t i;
+
+  for (i = 0; i < sizeof(controller_labels)/sizeof(controller_labels[0]); i++) {
+    if (controller_labels[i].control == control) { return controller_labels[i].label; }
   }
   return GamepadControlName(control); /* SDL's own name for the rarer ones */
 }
 
 static const char *BindingLabel(binding_kind kind, int binding) {
   if (kind == CONTROLLER) { return ControllerLabel(binding); }
-  return SDL_GetScancodeName(binding);
+  return SDL_GetScancodeName((SDL_Scancode)binding);
 }
 
 static void StopCapture(void) {
