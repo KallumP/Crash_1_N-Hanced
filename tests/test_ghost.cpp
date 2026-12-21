@@ -68,6 +68,22 @@ UTEST(ghost, a_ghost_tri_blends_by_its_alpha) {
   ASSERT_EQ(GL_PRIM_ALPHA_BLEND, GLPrimBlendMode(tri.flags));
 }
 
+UTEST(ghost, an_additive_effect_on_a_ghost_is_hidden) {
+  poly3i tri = WhiteTri();
+
+  tri.flags = GL_PRIM_ADDITIVE;
+  GhostTri(&tri, GHOST_BRIGHTEST);
+  ASSERT_EQ(0u, tri.colors[0].a);
+}
+
+UTEST(ghost, a_subtractive_effect_on_a_ghost_is_hidden) {
+  poly3i tri = WhiteTri();
+
+  tri.flags = GL_PRIM_SUBTRACTIVE;
+  GhostTri(&tri, GHOST_BRIGHTEST);
+  ASSERT_EQ(0u, tri.colors[0].a);
+}
+
 UTEST(ghost, a_ghost_tri_is_depth_tested) {
   poly3i tri = WhiteTri();
 
