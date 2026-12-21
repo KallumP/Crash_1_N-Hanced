@@ -2,9 +2,7 @@
 #include "fake_fluidsynth.h"
 #include "pc/sound/midi.h"
 
-/* each level starts its music again; new synths each time were never freed, and an
-   hour's play ran the game out of memory */
-UTEST(midi_synths, a_new_levels_music_makes_no_more_synths) {
+UTEST(midi_synths, a_new_levels_music_reuses_the_synths) {
   int made;
 
   SwMidiInit();
