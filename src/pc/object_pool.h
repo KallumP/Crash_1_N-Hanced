@@ -9,8 +9,8 @@
  * the heap left there, so a replay could take another path than its recording. filled with one
  * byte, it reads the same every time, and non-zero, as those scripts found it when recorded
  */
-#define OBJECT_POOL_FRESH_BYTE 0xFF
+#define OBJECT_POOL_UNWRITTEN_BYTE 0xFF
 
-extern void ObjectPoolFillFresh(void *pool, size_t bytes);
+extern void ObjectPoolFillUnwritten(void *pool, size_t bytes);
 
 #endif /* _PC_OBJECT_POOL_H_ */

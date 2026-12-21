@@ -4,6 +4,6 @@
 
 UTEST(object_pool, a_new_pools_unwritten_memory_reads_non_zero) {
   uint32_t pool[4] = { 0 };
-  ObjectPoolFillFresh(pool, sizeof(pool));
+  ObjectPoolFillUnwritten(pool, sizeof(pool));
   ASSERT_NE(0u, pool[3]);
 }

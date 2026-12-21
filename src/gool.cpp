@@ -237,7 +237,7 @@ int GoolInitAllocTable() {
   crash   = 0;
   objects = static_cast<gool_object*>(malloc(sizeof(gool_object)*GOOL_OBJECT_COUNT));
   if (!objects || !GoolAllocPlayerSlots()) { return ERROR_MALLOC_FAILED; }
-  ObjectPoolFillFresh(objects, sizeof(gool_object)*GOOL_OBJECT_COUNT);
+  ObjectPoolFillUnwritten(objects, sizeof(gool_object)*GOOL_OBJECT_COUNT);
   cur_obj = 0;
   frames_elapsed = 0;
   free_objects.type = 2;
