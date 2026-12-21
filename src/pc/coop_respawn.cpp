@@ -83,5 +83,6 @@ void CoopRespawnFollowPartner(int idx) {
   ghost->trans.z = EaseTowards(ghost->trans.z, partner->trans.z);
   ghost->rot = partner->rot;
   ghost->target_rot = partner->target_rot;
+  ghost->scale = partner->scale;
   ghost->zone = partner->zone;
 }
