@@ -887,7 +887,6 @@ static void GLConvertToTris(void *ot, poly3i **tris, int *count) {
     GLGhostTris((poly3i*)*tris + tris_before, *count - tris_before, GLGhostOpacity(src));
     prim = (prim_struct*)PRIM_NEXT(prim);
   }
-  ghost_count = 0;
   dst = (uint8_t*)*tris;
   for (i=0;i<*count;i++) {
     for (j=0;j<3;j++) {
@@ -1062,12 +1061,14 @@ static int32_t GLTicksSinceDrawStart() {
 
 /*
  * draw (and show) a frame alpha of the way from the last game frame, into the
- * prims after the game frame's, then put the game frame's ot back
+ * prims after the game frame's, then put the game frame's ot and ghosts back
  */
 static void GLDrawTweenFrame(int32_t alpha) {
   static gl_context game_frame;
+  int game_frame_ghosts;
 
   game_frame = context;
+  game_frame_ghosts = ghost_count;
   GLResetOT(context.ot, 2048);
   GLClearPicture();
   (*tween_draw)(alpha);
@@ -1082,6 +1083,7 @@ static void GLDrawTweenFrame(int32_t alpha) {
   if (callbacks.post_update)
     (*callbacks.post_update)();
   context = game_frame;
+  ghost_count = game_frame_ghosts;
 }
 
 /* how far a frame between started now is from the game frame's own to the next, by when it'll be shown */
