@@ -102,6 +102,7 @@ SRC =	src/ns.c \
 	src/pc/sound/midi.cpp \
 	src/pc/sound/stream.c \
 	src/pc/sound/audio.cpp \
+	src/pc/object_pool.cpp \
 	src/pc/sound/mix.c \
 	src/ext/gui.cpp
 
@@ -169,6 +170,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/replay_speed.cpp \
 	src/pc/death_proof_gems.cpp \
 	src/pc/sound/audio.cpp \
+	src/pc/object_pool.cpp \
 	src/pc/sound/midi.cpp \
 	src/pc/sound/mix.c \
 	src/pc/sound/stream.c \
