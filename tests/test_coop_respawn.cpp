@@ -327,6 +327,12 @@ UTEST_F(coop_respawn, a_ghost_closes_an_eighth_of_the_gap_to_above_his_partner) 
   ASSERT_EQ(FAR_FROM_PLAYER_ONE.y + (above - FAR_FROM_PLAYER_ONE.y) / COOP_GHOST_EASE, TWO->trans.y);
 }
 
+UTEST_F(coop_respawn, a_ghost_closes_an_eighth_of_the_gap_in_depth) {
+  PlayerTwoFollowsOnce();
+  ASSERT_EQ(FAR_FROM_PLAYER_ONE.z + (AWAY_FROM_THE_START.z - FAR_FROM_PLAYER_ONE.z) / COOP_GHOST_EASE,
+    TWO->trans.z);
+}
+
 UTEST_F(coop_respawn, a_ghost_above_his_partner_stays_there) {
   vec above;
 
