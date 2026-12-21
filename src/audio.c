@@ -216,6 +216,7 @@ int AudioVoiceAlloc() {
 
   min_ttl = 255;
   min_vol = 0x3FFF;
+  idx_min = -1; /* the original left it unset: with every voice at full volume, none is chosen */
   for (i=max_midi_voices;i<24;i++) { /* find a free voice (has flag bit 4 clear) and return its idx */
     voice = &voices[i];
     if (voice->sustain_counter < min_ttl)
