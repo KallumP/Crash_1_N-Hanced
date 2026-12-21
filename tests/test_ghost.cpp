@@ -26,7 +26,15 @@ UTEST(ghost, the_pulse_starts_with_no_phase) {
 }
 
 UTEST(ghost, the_first_pulse_takes_about_a_second) {
-  ASSERT_EQ(GHOST_PULSE_CYCLE / 30, PhaseStep(0));
+  ASSERT_EQ(GHOST_PULSE_CYCLE / GHOST_FIRST_PULSE_FRAMES, PhaseStep(0));
+}
+
+UTEST(ghost, a_ghost_pulses_one_and_a_half_times_in_his_first_second) {
+  ASSERT_EQ(GHOST_PULSE_CYCLE * 3 / 2, GhostPulsePhase(GHOST_FIRST_PULSE_FRAMES));
+}
+
+UTEST(ghost, a_ghost_pulses_seven_and_a_half_times_while_he_waits) {
+  ASSERT_EQ(GHOST_PULSE_CYCLE * 15 / 2, GhostPulsePhase(COOP_RESPAWN_DELAY_FRAMES));
 }
 
 UTEST(ghost, the_pulse_quickens_as_the_respawn_nears) {
@@ -43,6 +51,10 @@ UTEST(ghost, a_pulse_is_brightest_halfway) {
 
 UTEST(ghost, a_pulse_is_between_faint_and_bright_a_quarter_in) {
   ASSERT_EQ((GHOST_FAINTEST + GHOST_BRIGHTEST) / 2, GhostPulseBrightness(GHOST_PULSE_CYCLE / 4));
+}
+
+UTEST(ghost, a_pulse_is_between_bright_and_faint_three_quarters_in) {
+  ASSERT_EQ((GHOST_FAINTEST + GHOST_BRIGHTEST) / 2, GhostPulseBrightness(GHOST_PULSE_CYCLE * 3 / 4));
 }
 
 UTEST(ghost, the_next_pulse_starts_at_the_ghosts_faintest) {
