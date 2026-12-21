@@ -147,12 +147,10 @@ UTEST(ghost, a_black_ghost_tri_is_lit_halfway_to_white) {
   ASSERT_EQ(FULL_CHANNEL / 2, tri.colors[0].b);
 }
 
-UTEST(ghost, a_grey_ghost_tri_is_lit_halfway_from_its_grey_to_white) {
+UTEST(ghost, a_coloured_ghost_tri_is_lit_halfway_from_its_average_to_white) {
   poly3i tri = {};
 
-  tri.colors[0].r = 300;
-  tri.colors[0].g = 600;
-  tri.colors[0].b = 0;
+  tri.colors[0].r = 900; /* averages 300 with no green or blue */
   GhostTri(&tri, GHOST_BRIGHTEST);
   ASSERT_EQ(300u + (FULL_CHANNEL - 300u) / 2, tri.colors[0].b);
 }
