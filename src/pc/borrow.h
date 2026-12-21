@@ -4,6 +4,10 @@
 #include "common.h"
 #include "ns.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /*
  * entries borrowed from another level's files: a level's pages are read
  * whole, an entry found in them by name and copied out, its items offsets
@@ -29,5 +33,9 @@ extern int BorrowedSlotOf(page_struct *slots, int count, eid_t eid);
 
 extern uint8_t *BorrowLevelPages(uint32_t lid, size_t *size);
 extern uint8_t *BorrowReadLevelPages(const char *nsd_name, const char *nsf_name, size_t *size);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _PC_BORROW_H_ */
