@@ -12,8 +12,8 @@ extern "C" {
  * death-proof gems (pc): a death doesn't cost the box gem. the original game takes it
  * three ways, and death-proof gems undoes each:
  * - a respawn clears every box's broken and filled-in flags, so a switch hit
- *   before the checkpoint leaves its boxes as outlines. an aku aku box is still
- *   let come back, as the dark levels' only light is his mask
+ *   before the checkpoint leaves its boxes as outlines. in the two dark levels an
+ *   aku aku box comes back all the same, as their only light is his mask
  * - it sets the box count to 0, so the boxes broken before the checkpoint never
  *   count again
  * - at the end pad, WillC gives the gem only if death_count is 0

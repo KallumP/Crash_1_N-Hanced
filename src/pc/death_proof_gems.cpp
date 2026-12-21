@@ -22,7 +22,12 @@ void DeathProofGemsSeeEntity(death_proof_boxes *boxes, uint32_t lid, uint32_t id
     boxes->kind[lid][id] = BoxKind(subtype);
 }
 
-static int StaysBroken(uint8_t kind) {
+static int IsDarkLevel(uint32_t lid) {
+  return lid == LID_LIGHTSOUT || lid == LID_FUMBLINGINTHEDARK;
+}
+
+static int StaysBroken(uint8_t kind, uint32_t lid) {
+  if (kind == DEATH_PROOF_AKU_AKU_BOX) { return !IsDarkLevel(lid); }
   return kind == DEATH_PROOF_BOX || kind == DEATH_PROOF_CHECKPOINT;
 }
 
@@ -32,7 +37,7 @@ void DeathProofGemsKeepBoxes(int death_proof, const death_proof_boxes *boxes, ui
 
   if (!death_proof || lid >= DEATH_PROOF_LID_COUNT) { return; }
   for (id=0;id<DEATH_PROOF_SPAWN_COUNT;id++) {
-    if (StaysBroken(boxes->kind[lid][id]))
+    if (StaysBroken(boxes->kind[lid][id], lid))
       spawns[id] |= saved_spawns[id] & (DEATH_PROOF_BROKEN_BIT | DEATH_PROOF_FILL_BIT);
   }
 }
