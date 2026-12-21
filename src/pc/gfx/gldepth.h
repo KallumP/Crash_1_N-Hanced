@@ -21,8 +21,12 @@ static inline float GLDepthFromZ(int32_t z) {
 
 static inline int GLPrimDepthTested(int flags) { return (flags & GL_PRIM_DEPTH) != 0; }
 
-/* marked tris write depth unless they are additive (1) or subtractive (2) effects */
+/*
+ * marked tris write depth unless they are additive (1) or subtractive (2)
+ * effects, or a ghost's: see through, so what's behind him still draws
+ */
 static inline int GLPrimWritesDepth(int flags) {
+  if (flags & GL_PRIM_GHOST) { return 0; }
   return GLPrimDepthTested(flags) && GLPrimBlendMode(flags) != 1 && GLPrimBlendMode(flags) != 2;
 }
 

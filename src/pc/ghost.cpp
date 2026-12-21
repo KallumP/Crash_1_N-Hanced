@@ -40,7 +40,7 @@ static void GhostColor(rgba *color, int opacity) {
 void GhostTri(poly3i *tri, int opacity) {
   int i;
 
-  tri->flags &= ~(GL_PRIM_BLEND_BITS | GL_PRIM_DEPTH); /* see through, so drawn in order */
+  tri->flags &= ~GL_PRIM_BLEND_BITS;
   tri->flags |= GL_PRIM_ALPHA_BLEND | GL_PRIM_GHOST;
   for (i=0;i<3;i++)
     GhostColor(&tri->colors[i], opacity);
