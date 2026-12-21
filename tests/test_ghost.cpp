@@ -68,12 +68,12 @@ UTEST(ghost, a_ghost_tri_blends_by_its_alpha) {
   ASSERT_EQ(GL_PRIM_ALPHA_BLEND, GLPrimBlendMode(tri.flags));
 }
 
-UTEST(ghost, a_ghost_tri_is_drawn_in_order_not_depth_tested) {
+UTEST(ghost, a_ghost_tri_is_depth_tested) {
   poly3i tri = WhiteTri();
 
   tri.flags = GL_PRIM_DEPTH;
   GhostTri(&tri, GHOST_BRIGHTEST);
-  ASSERT_FALSE(GLPrimDepthTested(tri.flags));
+  ASSERT_TRUE(GLPrimDepthTested(tri.flags));
 }
 
 UTEST(ghost, a_ghost_tri_keeps_its_texture_for_its_outline) {

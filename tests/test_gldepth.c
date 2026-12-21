@@ -57,6 +57,10 @@ UTEST(gldepth, additive_and_subtractive_prims_do_not_write_depth) {
   ASSERT_FALSE(GLPrimWritesDepth(GL_PRIM_DEPTH | BLEND_SUBTRACT));
 }
 
+UTEST(gldepth, a_ghost_prim_does_not_write_depth) {
+  ASSERT_FALSE(GLPrimWritesDepth(GL_PRIM_DEPTH | GL_PRIM_GHOST));
+}
+
 UTEST(gldepth, unmarked_prims_do_not_write_depth) {
   ASSERT_FALSE(GLPrimWritesDepth(BLEND_ADD_QUARTER));
 }
