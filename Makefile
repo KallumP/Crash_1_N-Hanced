@@ -1,7 +1,7 @@
 # c1 Makefile
 
 # sources
-SRC =	src/ns.c \
+SRC =	src/ns.cpp \
 	src/pad.c \
 	src/math.c \
 	src/audio.c \
@@ -117,7 +117,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/preview.c \
 	src/pc/gfx/uvmap.c \
 	src/pc/gfx/texcopy.c \
-	src/ns.c \
+	src/ns.cpp \
 	src/pad.c \
 	src/pbak.c \
 	src/math.c \

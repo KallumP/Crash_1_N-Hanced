@@ -1,7 +1,7 @@
 #include "utest.h"
 #include "ns.h"
 
-/* ns.c references these from the rest of the game */
+/* ns.cpp references these from the rest of the game */
 const ns_subsystem subsys[21] = { 0 };
 int use_cd = 0;
 entry *cur_zone;
@@ -171,7 +171,7 @@ UTEST(ns_pages, entry_in_an_unloaded_page_needs_one_page) {
 
 extern page_struct texture_pages[NS_TEXTURE_PAGE_COUNT];
 
-#define PAGE_FREE 1    /* a page_struct state: free for a page to load into (ns.c) */
+#define PAGE_FREE 1    /* a page_struct state: free for a page to load into (ns.cpp) */
 #define PAGE_LOADED 20 /* a page_struct state: holding a loaded page */
 
 /* the ps1's vram held 16 texture pages; the pc draws from its own copies of

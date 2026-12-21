@@ -169,7 +169,7 @@ These are here for now but will likely moved into code as function comments in t
 - `ShaderParamsUpdateRipple` - update level-specific world shader parameters; for ripple shader only
 
 
-## ns.c
+## ns.cpp
 - `NSEIDToString` - convert an eid to a name/string
 - `NSEIDValToString` - convert an eid or entry pointer to a name/string
 - `NSStringToEID` - convert a name/string to an eid

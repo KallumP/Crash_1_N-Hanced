@@ -15,7 +15,7 @@ It follows the original game. Functions listed in `psx/` files were PS1-specific
     - GpuInit - psx/gpu.c
     - CdReadFileSys - psx/cdr.c
   - CoreLoop - main.cpp
-    - NSInit - ns.c
+    - NSInit - ns.cpp
       - GpuSetupPrims - psx/gpu.c
       - SlstInit - slst.c
       - BinfInit - solid.c
@@ -32,8 +32,8 @@ It follows the original game. Functions listed in `psx/` files were PS1-specific
         - PbakPlay - pbak.c
       - handle changes in current level; if there is a change then
         - GoolSendToColliders - gool.cpp // kill all objects
-        - NSKill - ns.c // unload current level
-        - NSInit - ns.c // load next level
+        - NSKill - ns.cpp // unload current level
+        - NSInit - ns.cpp // load next level
         - CoreObjectsCreate - main.cpp // recreate core objects
         - handle returns from bonus round
           - LevelSpawnObjects - level.c
@@ -51,9 +51,9 @@ It follows the original game. Functions listed in `psx/` files were PS1-specific
                 - RSlstDecodeForward - psx/r3000a.s
                 - RSlstDecodeBackward - psx/r3000a.s
               - ZoneTerminateDifference - level.c
-              - NSZoneUnload - ns.c
-              - NSOpen - ns.c
-              - NSPageOpen - ns.c
+              - NSZoneUnload - ns.cpp
+              - NSOpen - ns.cpp
+              - NSPageOpen - ns.cpp
               - LevelUpdateMisc - level.c
               - ZonePathProgressToLoc - level.c
       - GfxUpdateMatrices - gfx.c
@@ -113,6 +113,6 @@ It follows the original game. Functions listed in `psx/` files were PS1-specific
         - AudioUpdate - audio.c
         - CardUpdate - psx/card.c
     - GpuUpdate - psx/gpu.c
-    - NSKill - ns.c
+    - NSKill - ns.cpp
   - kill - main.cpp
 ```
