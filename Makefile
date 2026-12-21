@@ -4,7 +4,7 @@
 SRC =	src/ns.cpp \
 	src/pad.c \
 	src/math.c \
-	src/audio.c \
+	src/audio.cpp \
 	src/midi.c \
 	src/cam.c \
 	src/solid.c \
@@ -121,7 +121,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pad.c \
 	src/pbak.c \
 	src/math.c \
-	src/audio.c \
+	src/audio.cpp \
 	src/midi.c \
 	src/pc/math.c \
 	src/pc/pad.cpp \

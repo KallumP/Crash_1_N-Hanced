@@ -20,7 +20,7 @@ It follows the original game. Functions listed in `psx/` files were PS1-specific
       - SlstInit - slst.c
       - BinfInit - solid.c
       - GoolInitAllocTable - gool.cpp
-      - AudioInit - audio.c
+      - AudioInit - audio.cpp
       - MidiInit - midi.c
       - TitleInit - title.c
       - PbakInit - pbak.c
@@ -110,7 +110,7 @@ It follows the original game. Functions listed in `psx/` files were PS1-specific
             - GfxTransformFragment - gfx.c
       - TitleUpdate - title.c
       - GpuUpdate - psx/gpu.c
-        - AudioUpdate - audio.c
+        - AudioUpdate - audio.cpp
         - CardUpdate - psx/card.c
     - GpuUpdate - psx/gpu.c
     - NSKill - ns.cpp
