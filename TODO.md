@@ -49,7 +49,6 @@
 # Generic
 - after 1.9 is released: name the release zip crash_1_n-hanced_vx.x_windows.zip and the launcher Crash_1_N-Hanced.exe (1.9 can update to both names; earlier versions can't)
 - options page doesnt work on main menu. This could hold game settings, to change on the fly
-- koala kong causes isses with replays (is there a random element to the boss)
 - pit and static pillars in boulder levels render badly. Should be able to generate this terain on load when in first person.
 - react web page on firebase for downloads and version history, should mention the combined view count of the official videos
 - play as models from crash 2 and 3, read from the player's own disc images (the launcher extracts them like crash 1's), converted from their model, animation and texture formats into crash 1's at load

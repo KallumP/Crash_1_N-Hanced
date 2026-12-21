@@ -5,6 +5,7 @@
 ### Fixed
 
 - the game no longer crashes entering a level after about an hour of play
+- replays no longer go out of step in Koala Kong
 
 ## 2026-12-20
 
