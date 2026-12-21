@@ -125,6 +125,19 @@ UTEST(death_proof_gems, keeping_a_box_takes_no_hit_bit_from_the_respawn_point) {
   ASSERT_EQ(0u, KeptSeven(1, BoxSeven(), 0, DEATH_PROOF_HIT_BIT));
 }
 
+static death_proof_boxes *AkuAkuBoxSeven() {
+  death_proof_boxes *boxes;
+
+  boxes = NoBoxes();
+  DeathProofGemsSeeEntity(boxes, LEVEL, 7, GOOL_BOX_TYPE, DEATH_PROOF_AKU_AKU_SUBTYPE);
+  return boxes;
+}
+
+/* as in the original game: the dark levels' only light is his mask */
+UTEST(death_proof_gems, an_aku_aku_box_broken_at_the_respawn_point_comes_back_with_death_proof_gems) {
+  ASSERT_EQ(0u, KeptSeven(1, AkuAkuBoxSeven(), 0, DEATH_PROOF_BROKEN_BIT));
+}
+
 UTEST(death_proof_gems, a_box_broken_at_the_respawn_point_comes_back_without_death_proof_gems) {
   ASSERT_EQ(0u, KeptSeven(0, BoxSeven(), 0, DEATH_PROOF_BROKEN_BIT));
 }
@@ -220,6 +233,13 @@ UTEST(death_proof_gems, a_box_broken_at_the_respawn_point_doesnt_count_again_wit
   death_proof_boxes *boxes;
 
   boxes = BoxSeven();
+  ASSERT_EQ(0, DeathProofGemsCountOnce(1, CountsFromSeven(boxes, DEATH_PROOF_BROKEN_BIT), boxes, LEVEL, 7));
+}
+
+UTEST(death_proof_gems, an_aku_aku_box_broken_at_the_respawn_point_doesnt_count_again_with_death_proof_gems) {
+  death_proof_boxes *boxes;
+
+  boxes = AkuAkuBoxSeven();
   ASSERT_EQ(0, DeathProofGemsCountOnce(1, CountsFromSeven(boxes, DEATH_PROOF_BROKEN_BIT), boxes, LEVEL, 7));
 }
 

@@ -21,6 +21,7 @@ extern "C" {
 #define DEATH_PROOF_FILL_BIT           0x4        /* a spawn's flag: a switch hit, or a box it filled in */
 #define DEATH_PROOF_HIT_BIT            0x8        /* a spawn's flag: a checkpoint hit */
 #define DEATH_PROOF_CHECKPOINT_SUBTYPE 4
+#define DEATH_PROOF_AKU_AKU_SUBTYPE    9
 #define DEATH_PROOF_LID_COUNT          64
 #define DEATH_PROOF_SPAWN_COUNT        304        /* GOOL_SPAWN_COUNT */
 
