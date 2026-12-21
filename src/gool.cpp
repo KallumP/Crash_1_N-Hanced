@@ -192,6 +192,7 @@ static int GoolAllocPlayerSlots() {
   for (i=0;i<GOOL_PLAYER_COUNT;i++) {
     players[i] = static_cast<gool_object*>(malloc(sizeof(gool_object)+0x100));
     if (!players[i]) { return 0; }
+    ObjectPoolFillUnwritten(players[i], sizeof(gool_object)+0x100);
     GoolEmptyPlayerSlot(players[i]);
   }
   return 1;
