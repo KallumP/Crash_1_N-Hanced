@@ -1482,13 +1482,17 @@ int GoolObjectUpdate(gool_object *obj, int flag) {
  * of GoolObjectUpdate, pc). not if it has no anim sequence, is invisible, or
  * the global display flag (or its category's) is clear
  */
+/* a waiting player is drawn as a ghost though his spawn state sets him invisible; his own objects aren't drawn */
+static int GoolObjectIsHidden(gool_object *obj, uint32_t status_b) {
+  if (GoolPlayerWaits(obj)) { return !CoopIsPlayer(obj); }
+  return (status_b & GOOL_FLAG_INVISIBLE) != 0;
+}
+
 static int GoolObjectIsDisplayed(gool_object *obj, uint32_t status_b) {
   gool_header *header;
 
   if (!obj->anim_seq) { return 0; }
-  if (GoolPlayerWaits(obj)) /* as a ghost, though his spawn state hides him */
-    return CoopIsPlayer(obj) && (cur_display_flags & GOOL_FLAG_DISPLAY);
-  if ((status_b & GOOL_FLAG_INVISIBLE) ||
+  if (GoolObjectIsHidden(obj, status_b) ||
       !(cur_display_flags & GOOL_FLAG_DISPLAY))
     return 0;
   if (((status_b & GOOL_FLAG_FORCE_UPDATE) ||
