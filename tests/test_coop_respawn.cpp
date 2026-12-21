@@ -351,6 +351,12 @@ UTEST_F(coop_respawn, a_ghost_faces_his_partners_way) {
   ASSERT_EQ(ONE->rot.y, TWO->rot.y);
 }
 
+UTEST_F(coop_respawn, a_ghost_takes_his_partners_size) {
+  ONE->scale.x = 0x800;
+  PlayerTwoFollowsOnce();
+  ASSERT_EQ(ONE->scale.x, TWO->scale.x);
+}
+
 UTEST_F(coop_respawn, a_ghost_goes_into_his_partners_zone) {
   entry zone;
 
