@@ -4,8 +4,7 @@
 
 ### Added
 
-- last one standing: in co-op, a Crash who dies while the other plays on respawns on top of the other 3 seconds later, and both go back to the checkpoint only once both are down, in the Co-op settings (on by default)
-- in last one standing, a fallen Crash follows the other as a ghost, pulsing faster as his respawn nears
+- last one standing: in co-op, a Crash who dies while the other plays on follows him as a ghost and respawns on top of him 3 seconds later, and both go back to the checkpoint only once both are down, in the Co-op settings (on by default)
 
 ## 2026-12-19
 
