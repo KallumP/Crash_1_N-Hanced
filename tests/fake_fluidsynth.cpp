@@ -10,6 +10,7 @@ static char anything;
 static int unloads;
 static int mixed_while_unloading;
 static int synths_made;
+static int calls_without_a_player;
 
 template <typename T> static T *Fake() {
   return reinterpret_cast<T *>(&anything);
@@ -28,6 +29,7 @@ static void WatchTheAudioThread() {
 void FakeFluidReset() {
   unloads = 0;
   mixed_while_unloading = 0;
+  calls_without_a_player = 0;
 }
 
 int FakeFluidUnloads() {
@@ -40,6 +42,15 @@ int FakeFluidMixedWhileUnloading() {
 
 int FakeFluidSynthsMade() {
   return synths_made;
+}
+
+int FakeFluidCallsWithoutAPlayer() {
+  return calls_without_a_player;
+}
+
+/* the real calls crash on one */
+static void NoteAMissingPlayer(fluid_player_t *player) {
+  if (!player) { calls_without_a_player++; }
 }
 
 fluid_settings_t *new_fluid_settings() { return Fake<fluid_settings_t>(); }
@@ -72,10 +83,25 @@ void delete_fluid_player(fluid_player_t *player) {
 }
 
 int fluid_player_add_mem(fluid_player_t *player, const void *buffer, size_t len) { return FLUID_OK; }
-int fluid_player_play(fluid_player_t *player) { return FLUID_OK; }
-int fluid_player_stop(fluid_player_t *player) { return FLUID_OK; }
-int fluid_player_seek(fluid_player_t *player, int ticks) { return FLUID_OK; }
-int fluid_player_set_loop(fluid_player_t *player, int loop) { return FLUID_OK; }
+int fluid_player_play(fluid_player_t *player) {
+  NoteAMissingPlayer(player);
+  return FLUID_OK;
+}
+
+int fluid_player_stop(fluid_player_t *player) {
+  NoteAMissingPlayer(player);
+  return FLUID_OK;
+}
+
+int fluid_player_seek(fluid_player_t *player, int ticks) {
+  NoteAMissingPlayer(player);
+  return FLUID_OK;
+}
+
+int fluid_player_set_loop(fluid_player_t *player, int loop) {
+  NoteAMissingPlayer(player);
+  return FLUID_OK;
+}
 
 int fluid_synth_write_s16(fluid_synth_t *synth, int len, void *lout, int loff, int lincr,
   void *rout, int roff, int rincr) {
