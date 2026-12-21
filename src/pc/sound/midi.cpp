@@ -204,30 +204,6 @@ void SwMidiInit() {
   }
 }
 
-void SwMidiKill() {
-  midi_context_t *context;
-  fluid_synth_t *synth;
-  fluid_player_t *player;
-  int i, sfid;
-
-  for (i=0;i<2;i++) {
-    context = &midi_contexts[i];
-    synth = context->synth;
-    player = context->player;
-    sfid = context->sfid;
-    if (player) {
-      fluid_player_stop(player);
-      delete_fluid_player(player);
-    }
-    if (sfid != -1)
-      fluid_synth_sfunload(synth, sfid, 1);
-    delete_fluid_synth(synth);
-  }
-  delete_fluid_sfloader(loader);
-  delete_fluid_settings(settings);
-  settings = 0;
-}
-
 /* loads the custom level's audio song, if it has one (once: the level's music reopens as it plays) */
 static void SwOpenAudioSong() {
   const audio_song *own;
