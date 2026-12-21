@@ -68,23 +68,23 @@ g++ finds `src/`'s headers with `-iquote`, so `#include "pc/boot_level.h"` works
 ### Progress
 | Part | Files | C++ | Still C | Done |
 |---|---|---|---|---|
-| Launcher (`src/launcher/`) | 44 | 15 | 29 | 34% |
-| Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 105 | 33 | 72 | 31% |
+| Launcher (`src/launcher/`) | 44 | 17 | 27 | 39% |
+| Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 105 | 41 | 64 | 39% |
 
 ### What's left to move
 "As is" means g++ takes the file unchanged; "small fixes" means fixes in the file itself; "blocked" means a game header it includes needs fixing first.
 
 | Part | Still C | As is | Small fixes | Blocked |
 |---|---|---|---|---|
-| Launcher (`src/launcher/`) | 29 | 21 | 8 | 0 |
-| Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 72 | 50 | 11 | 11 |
+| Launcher (`src/launcher/`) | 27 | 20 | 7 | 0 |
+| Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 64 | 45 | 8 | 11 |
 
 ### Tests to move
 The tests in `tests/` move the same way. A test file has to be C++ before the `extern "C"` blocks come off the headers it tests.
 
 | Files | C++ | Still C | Done | As is | Small fixes | Blocked |
 |---|---|---|---|---|---|---|
-| 130 | 38 | 92 | 29% | 84 | 5 | 3 |
+| 130 | 48 | 82 | 37% | 75 | 4 | 3 |
 
 ## Formatting
 - 2 space tab size
