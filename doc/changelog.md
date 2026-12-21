@@ -5,6 +5,7 @@
 ### Fixed
 
 - the game no longer crashes entering a level after about an hour of play
+- with Death-proof gems or Gemless saving, Lights Out and Fumbling in the Dark are no longer left without a mask after a death
 
 ## 2026-12-20
 

@@ -47,6 +47,7 @@
 - one player reaching an end pad ends the level even while the other is dying (now the death wins and both go back to the checkpoint)
 
 # Generic
+- during hyper spin, a rolling stone can kill crash without crash being on the track. Maybe to do with the lean?
 - after 1.9 is released: name the release zip crash_1_n-hanced_vx.x_windows.zip and the launcher Crash_1_N-Hanced.exe (1.9 can update to both names; earlier versions can't)
 - options page doesnt work on main menu. This could hold game settings, to change on the fly
 - koala kong causes isses with replays (is there a random element to the boss)

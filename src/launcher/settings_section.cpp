@@ -251,7 +251,8 @@ static void DrawDebugInfoFields(void) {
 
 static const char *GetGemlessSavingTooltip(void) {
   if (!settings.memory_card) { return "Turn on Memory card to use this."; }
-  return "Finishing any level offers the save screen, not just a gem or a bonus round.";
+  return "Finishing any level offers the save screen, not just a gem or a bonus round. "
+    "In the two dark levels, a death gives back up to two of the masks you had at the checkpoint.";
 }
 
 static void DrawGemlessSavingToggle(void) {
@@ -269,7 +270,8 @@ static void DrawQualityOfLifeFields(void) {
     "Outline a player's shadow in yellow, to show where he'll land.");
   DrawOnOff("Death-proof gems", &settings.death_proof_gems,
     "Dying doesn't cost the box gem: the boxes broken and switches hit before the last checkpoint "
-    "stay that way.");
+    "stay that way. In the two dark levels, a death gives back up to two of the masks you had at "
+    "the checkpoint.");
   DrawOnOff("Memory card", &settings.memory_card,
     "Lets the game's own save and load screens save your progress, to files in the memory_card folder.");
   DrawGemlessSavingToggle();
