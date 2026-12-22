@@ -6,7 +6,7 @@
  * use, stood in for by save files in a folder. the game asks for something
  * with CardControl (card_game.c), then watches the card's flags, slot count
  * and slot infos while it's done a step a frame, as the ps1 game's card code
- * did it (src/psx/card.c, before the ps1 build was removed).
+ * did it.
  *
  * this file has none of the game's own state in it, so it can be tested
  */
