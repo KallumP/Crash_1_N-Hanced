@@ -17,7 +17,7 @@
 #include "release_download.h"
 #include "tools.h"
 #include "ui.h"
-#include "version.h"
+#include "pc/release_version.h"
 
 #define LABEL_MAX 64
 #define COMMAND_MAX (PATH_MAX_LEN + 64)

@@ -69,7 +69,7 @@ g++ finds `src/`'s headers with `-iquote`, so `#include "pc/boot_level.h"` works
 | Part | Files | C++ | Still C | Done |
 |---|---|---|---|---|
 | Launcher (`src/launcher/`) | 44 | 17 | 27 | 39% |
-| Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 105 | 42 | 63 | 40% |
+| Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 106 | 43 | 63 | 41% |
 
 ### What's left to move
 "As is" means g++ takes the file unchanged; "small fixes" means fixes in the file itself; "blocked" means a game header it includes needs fixing first.

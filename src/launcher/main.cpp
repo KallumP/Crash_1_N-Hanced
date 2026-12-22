@@ -22,6 +22,7 @@
 #include "version_corner.h"
 #include "ui.h"
 #include "version.h"
+#include "pc/release_version.h"
 #include "pc/gamepad.h"
 
 #define WINDOW_WIDTH  720

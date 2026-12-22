@@ -25,7 +25,7 @@
 #include "pc/fullscreen.h"
 #include "pc/screen_fit.h"
 #include "pc/replay_speed.h"
-#include "launcher/version.h"
+#include "pc/release_version.h"
 
 SDL_Window *window = 0;
 SDL_GLContext ogl_context;
