@@ -18,6 +18,7 @@ const TIDE_RUINS: OnlineLevel = {
   downloads: 42,
   updated: "2026-12-09",
   zipUrl: "",
+  c1xVersion: "1.9",
 };
 
 // runs the command for name with stand-in levels (or why there are none); its exit
@@ -34,28 +35,34 @@ async function listed(levels: OnlineLevel[] | { problem: string }, name = "", us
 }
 
 describe("an online level's line", () => {
-  test("is its id, author, name, downloads and the day it was last updated after the prefix, between tabs", () => {
+  test("is its id, author, name, downloads, update day and c1x version after the prefix, between tabs", () => {
     expect(onlineLevelLine(TIDE_RUINS, null)).toBe(
-      `${ONLINE_LEVEL_PREFIX}17302\tkallum\tTide Ruins\t42\t2026-12-09`,
+      `${ONLINE_LEVEL_PREFIX}17302\tkallum\tTide Ruins\t42\t2026-12-09\t1.9`,
     );
   });
 
   test("has no tabs or line ends in its name or author but those", () => {
     const level = { ...TIDE_RUINS, name: "Tide\tRuins\r\n2", author: "kal\nlum" };
     expect(onlineLevelLine(level, null)).toBe(
-      `${ONLINE_LEVEL_PREFIX}17302\tkal lum\tTide Ruins  2\t42\t2026-12-09`,
+      `${ONLINE_LEVEL_PREFIX}17302\tkal lum\tTide Ruins  2\t42\t2026-12-09\t1.9`,
+    );
+  });
+
+  test("has an empty c1x version when it has none", () => {
+    expect(onlineLevelLine({ ...TIDE_RUINS, c1xVersion: null }, null)).toBe(
+      `${ONLINE_LEVEL_PREFIX}17302\tkallum\tTide Ruins\t42\t2026-12-09\t`,
     );
   });
 
   test("ends with its folder when the signed-in player uploaded it", () => {
     expect(onlineLevelLine(TIDE_RUINS, "user-1")).toBe(
-      `${ONLINE_LEVEL_PREFIX}17302\tkallum\tTide Ruins\t42\t2026-12-09\t1_tide_ruins`,
+      `${ONLINE_LEVEL_PREFIX}17302\tkallum\tTide Ruins\t42\t2026-12-09\t1.9\t1_tide_ruins`,
     );
   });
 
   test("has no folder when another player uploaded it", () => {
     expect(onlineLevelLine(TIDE_RUINS, "user-2")).toBe(
-      `${ONLINE_LEVEL_PREFIX}17302\tkallum\tTide Ruins\t42\t2026-12-09`,
+      `${ONLINE_LEVEL_PREFIX}17302\tkallum\tTide Ruins\t42\t2026-12-09\t1.9`,
     );
   });
 });
@@ -117,6 +124,10 @@ describe("what the launcher reads", () => {
 
   test("is the line the launcher's tests read a level of yours from", () => {
     expect(launcherTestLines()).toContain(onlineLevelLine(TIDE_RUINS, "user-1"));
+  });
+
+  test("is the line the launcher's tests read a level of yours with no c1x version from", () => {
+    expect(launcherTestLines()).toContain(onlineLevelLine({ ...TIDE_RUINS, c1xVersion: null }, "user-1"));
   });
 
   test("starts as the launcher's code says it does", () => {

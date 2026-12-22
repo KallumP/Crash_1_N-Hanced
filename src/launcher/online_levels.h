@@ -7,6 +7,7 @@
  */
 #include <stddef.h>
 #include "days.h"
+#include "level_version.h"
 #include "pc/boot_level.h"
 
 #ifdef __cplusplus
@@ -29,6 +30,7 @@ typedef struct {
   char names[ONLINE_LEVELS_MAX][ONLINE_LEVEL_TEXT_MAX];
   int downloads[ONLINE_LEVELS_MAX];
   char updated[ONLINE_LEVELS_MAX][DAY_TEXT_MAX];
+  char version_labels[ONLINE_LEVELS_MAX][LEVEL_VERSION_LABEL_MAX];
   /* the folder of each level the signed-in player uploaded, or "" */
   char your_folders[ONLINE_LEVELS_MAX][SETTINGS_BOOT_LEVEL_MAX+1];
 } online_levels;
@@ -53,7 +55,7 @@ extern int ListOnlineLevelsCommand(const char *repo, const char *name, char *com
 extern int DownloadLevelCommand(const char *repo, int id, char *command, size_t size);
 
 /* the levels in the list's output, which has a line for each:
-     online level: <id>\t<author>\t<name>\t<downloads>\t<YYYY-MM-DD>[\t<folder>]
+     online level: <id>\t<author>\t<name>\t<downloads>\t<YYYY-MM-DD>[\t<c1x version>[\t<folder>]]
    the folder only for a level the signed-in player uploaded. a line not all there
    yet (the output is read while the list runs) is left out */
 extern void FindOnlineLevels(const char *output, online_levels *levels);

@@ -7,6 +7,7 @@
 #include "replay.h"
 #include "pad.h"
 #include "time.h"
+#include "release_version.h"
 
 /* start recording to path; returns 0 if the file can't be opened */
 int ReplayRecordStart(replay_recorder *r, const char *path,
@@ -67,10 +68,6 @@ void ReplayVersionFile(char *path, size_t size, const char *recording_path) {
   ReplayPathInFolder(path, size, recording_path, REPLAY_VERSION_NAME);
 }
 
-#define DEV_BUILD_VERSION "dev"
-
-/* a dev build's version is "", which the file holds as DEV_BUILD_VERSION, so
-   it isn't mistaken for empty */
 static const char *KeptVersionText(const char *version) {
   if (!version[0]) { return DEV_BUILD_VERSION; }
   return version;

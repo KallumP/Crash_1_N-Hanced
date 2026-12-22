@@ -10,6 +10,6 @@
 #define C1X_VERSION ""
 #endif
 
-const char *ReleaseVersion() {
+const char *ReleaseVersion(void) {
   return C1X_VERSION;
 }

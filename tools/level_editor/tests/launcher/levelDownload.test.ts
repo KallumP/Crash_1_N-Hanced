@@ -28,6 +28,7 @@ const TIDE_RUINS: OnlineLevel = {
   downloads: 0,
   updated: "2026-12-09",
   zipUrl: "https://example.supabase.co/storage/v1/object/public/levels/u/1_tide_ruins/3.zip",
+  c1xVersion: "1.9",
 };
 const ZIP = zipSync({ "1_tide_ruins/tide_ruins.obj": strToU8("o Floor\n") });
 

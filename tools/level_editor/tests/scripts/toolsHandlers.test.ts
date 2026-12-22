@@ -29,6 +29,7 @@ const YOURS: OnlineLevel = {
   downloads: 0,
   updated: "2026-12-09",
   zipUrl: "",
+  c1xVersion: "1.9",
 };
 const ZIP = zipSync({ "1_tide_ruins/tide_ruins.obj": strToU8("o Floor\n") });
 

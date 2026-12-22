@@ -23,7 +23,7 @@ So players with the final build can make [custom levels](custom_levels.md) and u
 Its commands:
 
 - `c1x_tools build-level <name>` builds a level.
-- `c1x_tools editor` serves the editor's page, built by Vite into `build/editor/`, and says where it's running.
+- `c1x_tools editor [version]` serves the editor's page, built by Vite into `build/editor/`, and says where it's running. The launcher gives its own release version, which the editor marks the levels it saves with; without one they're marked `dev`, unless a release already marked them.
 - `c1x_tools check-update <version>` says if GitHub has a release newer than that version, which the launcher asks when it opens (see [Releasing](releasing.md#the-release-version)).
 - `c1x_tools list-announcements` says the newest announcements, which the launcher shows as its news when it opens (see [Posting an announcement](../supabase/README.md#posting-an-announcement)).
 

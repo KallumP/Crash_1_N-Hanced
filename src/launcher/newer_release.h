@@ -12,7 +12,7 @@
 extern "C" {
 #endif
 
-#define RELEASE_VERSION_MAX 16 /* a version's text with its end, such as "1.4" */
+#define RELEASE_VERSION_MAX 16 /* a version's text with its end, such as "1.4"; the levels table caps c1x_version to fit */
 #define VERSION_LABEL_MAX 32
 
 /* github's page for c1x's newest release, whichever that is */

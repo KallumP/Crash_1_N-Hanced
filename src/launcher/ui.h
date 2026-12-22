@@ -2,6 +2,7 @@
 #define _LAUNCHER_UI_H_
 
 #include "command.h"
+#include "level_version.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -10,12 +11,14 @@ extern "C" {
 /* text saying why something can't be done */
 #define PROBLEM_COLOUR ((ImVec4){1.0f, 0.45f, 0.4f, 1.0f})
 #define BUTTON_WIDTH 120.0f
+#define LEVEL_VERSION_HEADER "Made on"
 
 extern void LoadLauncherFonts(void);
 extern void SetLauncherStyle(void);
 extern void DrawHeading(const char *text);
 extern int DrawBigButton(const char *label);
 extern float ButtonWidth(const char *text);
+extern float TextWidth(const char *text);
 extern void DrawTooltip(const char *text);
 extern float RightAlignedIndent(float width);
 extern void BeginLabelled(const char *label, const char *tooltip);
@@ -24,13 +27,26 @@ extern void BeginToggles(void);
 extern int DrawToggle(const char *label, int on, const char *tooltip);
 extern void DrawGroupTitle(const char *title);
 extern void DrawCommandOutput(const char *id, const background_command *c);
-extern int BeginLevelList(const char *id, int columns);
 extern void DrawLevelListGroup(const char *title);
 extern int BeginLevelListRow(void);
 extern void DrawLevelListNote(const char *text);
 extern int DrawDangerButton(const char *label, float width);
 extern int BeginNoticeTab(const char *label, int notice);
-extern void DrawBadge(const char *text, ImVec4 colour, const char *tooltip);
+extern void DrawDot(ImVec4 colour, const char *tooltip);
+extern void DrawStillHeaderRow(void);
+extern void DrawTextShownWholeOnHover(const char *text);
+extern void DrawGreyedTextShownWholeOnHover(const char *text);
+typedef struct {
+  const char *name; /* "##" names a column the header row leaves blank */
+  int flags;        /* ImGuiTableColumnFlags */
+  float (*width)(void); /* 0 for one that stretches */
+} level_list_column;
+
+/* a striped list of levels, a row each, under group titles; returns 0 if there's
+   nothing to draw, else end it with EndLevelList */
+extern int BeginLevelListWithColumns(const char *id, const level_list_column *columns, int count);
+extern float LevelVersionColumnWidth(const char (*labels)[LEVEL_VERSION_LABEL_MAX], int count);
+extern void DrawLevelVersionLabel(const char *label);
 extern void EndLevelList(void);
 extern int BeginCard(int id);
 extern void EndCard(void);

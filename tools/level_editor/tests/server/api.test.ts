@@ -1,8 +1,9 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { levelsApi } from "../../server/api";
+import { DEV_BUILD_VERSION } from "../../scripts/releaseVersion";
+import { levelsApiSavingAs } from "../../server/api";
 
 let repo: string;
 
@@ -14,9 +15,15 @@ beforeEach(() => {
 });
 afterEach(() => { rmSync(repo, { recursive: true, force: true }); });
 
-// a request to the api: its method, its path after /api/levels, and its body
-const request = (method: string, path: string, body = "") => levelsApi(repo, method, path, async () => body);
+const SAVING_AS = "1.9";
+
+// a request to the api of an editor saving levels as SAVING_AS: its method, its path after /api/levels, and its body
+const request = (method: string, path: string, body = "") =>
+  levelsApiSavingAs(SAVING_AS)(repo, method, path, async () => body);
 const text = (body: string | Buffer) => body.toString();
+// the version cave's c1x_version.json says it was made on
+const levelVersion = () =>
+  JSON.parse(readFileSync(join(repo, "level_src", "cave", "c1x_version.json"), "utf8")).version;
 
 describe("the level editor's api", () => {
   test("GET / lists the level sources", async () => {
@@ -57,6 +64,37 @@ describe("the level editor's api", () => {
     expect(JSON.parse(text((await request("GET", "/cave/cfg")).body))).toMatchObject({ turn: 0, scale: 400 });
     expect((await request("PUT", "/cave/cfg", JSON.stringify({ turn: 90, scale: 800 }))).status).toBe(200);
     expect(readFileSync(join(repo, "level_src", "cave", "level.cfg"), "utf8")).toMatch(/turn = 90\nscale = 800/);
+  });
+
+  test("saving its objects marks it with the version the editor saves as", async () => {
+    await request("PUT", "/cave/objects", "[]");
+    expect(levelVersion()).toBe(SAVING_AS);
+  });
+
+  test("saving its settings marks it with the version the editor saves as", async () => {
+    await request("PUT", "/cave/cfg", JSON.stringify({ turn: 90, scale: 800 }));
+    expect(levelVersion()).toBe(SAVING_AS);
+  });
+
+  test("a dev build saving it keeps the release it was made on", async () => {
+    writeFileSync(join(repo, "level_src", "cave", "c1x_version.json"), `{"version":"1.8"}\n`);
+    await levelsApiSavingAs(DEV_BUILD_VERSION)(repo, "PUT", "/cave/objects", async () => "[]");
+    expect(levelVersion()).toBe("1.8");
+  });
+
+  test("saving its objects succeeds when its version file can't be written", async () => {
+    mkdirSync(join(repo, "level_src", "cave", "c1x_version.json"));
+    expect((await request("PUT", "/cave/objects", "[]")).status).toBe(200);
+  });
+
+  test("a refused save of its objects leaves it with no version", async () => {
+    await request("PUT", "/cave/objects", "not json");
+    expect(existsSync(join(repo, "level_src", "cave", "c1x_version.json"))).toBe(false);
+  });
+
+  test("a dev build saving one with no version marks it as dev", async () => {
+    await levelsApiSavingAs(DEV_BUILD_VERSION)(repo, "PUT", "/cave/objects", async () => "[]");
+    expect(levelVersion()).toBe(DEV_BUILD_VERSION);
   });
 
   test("POST /<name>/boot sets settings.cfg to boot into it", async () => {

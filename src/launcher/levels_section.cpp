@@ -26,6 +26,7 @@
 #include "ui.h"
 
 #define STATUS_WIDTH 100.0f
+#define OPTIONS_HEADER "Options"
 #define ROW_BUTTON_MARGIN 12.0f
 #define PLAY "Play"
 #define REBUILD "Rebuild"
@@ -35,7 +36,11 @@
 #define OPEN_LEVELS_FOLDER "Open levels folder"
 #define BUILT_COLOUR       ((ImVec4){0.45f, 0.8f, 0.5f, 1.0f})
 #define OUT_OF_DATE_COLOUR ((ImVec4){0.95f, 0.75f, 0.35f, 1.0f})
-#define TITLE_SCREEN_BADGE_COLOUR ((ImVec4){0.2f, 0.42f, 0.7f, 1.0f})
+#define TITLE_SCREEN_DOT_COLOUR ((ImVec4){0.3f, 0.6f, 1.0f, 1.0f})
+#define TITLE_SCREEN_ROW_COLOUR ((ImVec4){0.2f, 0.42f, 0.7f, 0.3f})
+#define TITLE_SCREEN_TOOLTIP "Select \"CUSTOM LEVEL\" on the title screen to play this level. " \
+  "To play a different level, click Play or Rebuild on it, " \
+  "or choose it as Level on title screen in Settings."
 
 static custom_levels levels;
 static background_command build;
@@ -234,7 +239,6 @@ static float RowButtonWidth(const char *label) {
 
 static float PlayWidth(void) { return RowButtonWidth(PLAY); }
 static float BuildWidth(void) { return RowButtonWidth(REBUILD); }
-static float UpdateWidth(void) { return RowButtonWidth(UPDATE); }
 static float DeleteWidth(void) { return RowButtonWidth(DELETE); }
 
 static void DrawPlayButton(const char *repo, int index) {
@@ -276,80 +280,103 @@ static void DrawDeleteButton(int index) {
 /* while the check runs, its levels may be out of date: one just updated is still listed */
 static void DrawUpdateButton(const char *repo, int index, int update_id) {
   igBeginDisabled(!CanBuildLevels(repo) || IsCheckingLevelUpdates());
-  if (igButton(UPDATE, (ImVec2){UpdateWidth(), 0})) {
+  if (igButton(UPDATE, (ImVec2){ButtonWidth(UPDATE), 0})) {
     StartLevelDownload(repo, update_id, levels.titles[index]);
   }
   igEndDisabled();
-  DrawTooltip("A newer version is online: download and build it. "
+  DrawTooltip("Its maker has uploaded it again: download and build the newer upload. "
     "Changes you've made to this level are lost.");
 }
 
-static void DrawTitleScreenBadge(void) {
-  igSameLine(0, -1);
-  DrawBadge("On title screen", TITLE_SCREEN_BADGE_COLOUR, "CUSTOM LEVEL on the game's title "
-    "screen starts this level. Play or build another to put it there instead.");
+/* a level with a newer upload shows Update where its status would be, until it's being built or updated */
+static void DrawStatusCell(const char *repo, int index, int update_id) {
+  if (update_id && !IsBuildingLevelAt(index) && !IsDownloadingLevel(update_id)) {
+    DrawUpdateButton(repo, index, update_id);
+    return;
+  }
+  DrawStatus(index, update_id);
 }
 
-/* its title, with its folder's name after it when another level has the same
-   title, and tagged if it's on the title screen */
+static int IsOnTitleScreen(int index) {
+  return SDL_strcmp(levels.names[index], TitleScreenLevel()) == 0;
+}
+
+static void DrawTitleScreenTooltip(int index) {
+  if (IsOnTitleScreen(index)) { DrawTooltip(TITLE_SCREEN_TOOLTIP); }
+}
+
+static void DrawTitleScreenDot(void) {
+  igSameLine(0, -1);
+  DrawDot(TITLE_SCREEN_DOT_COLOUR, TITLE_SCREEN_TOOLTIP);
+}
+
 static void DrawLevelName(int index) {
   igText("%s", levels.titles[index]);
+  DrawTitleScreenTooltip(index);
   if (SharesTitle(&levels, index)) {
     igSameLine(0, -1);
     igTextDisabled("%s", levels.names[index]);
   }
-  if (SDL_strcmp(levels.names[index], TitleScreenLevel()) == 0) { DrawTitleScreenBadge(); }
+  if (IsOnTitleScreen(index)) { DrawTitleScreenDot(); }
 }
 
-/* Play, Rebuild and Delete show on the row under the mouse; Update always shows */
-static void DrawLevelRow(const char *repo, int index, int can_build, int has_updates) {
+static void HighlightTitleScreenRow(int index) {
+  if (!IsOnTitleScreen(index)) { return; }
+  igTableSetBgColor(ImGuiTableBgTarget_RowBg0, igGetColorU32_Vec4(TITLE_SCREEN_ROW_COLOUR), -1);
+}
+
+/* Play, Rebuild and Delete show on the row under the mouse */
+static void DrawLevelRow(const char *repo, int index, int can_build) {
   int update_id, is_hovered;
 
   update_id = UpdatableLevelId(&updates, levels.names[index]);
   is_hovered = BeginLevelListRow();
+  HighlightTitleScreenRow(index);
   DrawLevelName(index);
   igTableNextColumn();
-  DrawStatus(index, update_id);
+  DrawLevelVersionLabel(levels.version_labels[index]);
   igTableNextColumn();
   igPushID_Int(index);
+  DrawStatusCell(repo, index, update_id);
+  igTableNextColumn();
   if (is_hovered) { DrawPlayButton(repo, index); }
   igTableNextColumn();
   if (is_hovered) { DrawBuildButton(repo, index, can_build); }
   igTableNextColumn();
   if (is_hovered && CanDelete(index)) { DrawDeleteButton(index); }
-  if (has_updates) { igTableNextColumn(); }
-  if (update_id) { DrawUpdateButton(repo, index, update_id); }
   igPopID();
 }
 
-static int HasAnyUpdate(void) {
-  int i;
-
-  for (i = 0; i < levels.count; i++) {
-    if (UpdatableLevelId(&updates, levels.names[i])) { return 1; }
-  }
-  return 0;
+static float VersionWidth(void) {
+  return LevelVersionColumnWidth(levels.version_labels, levels.count);
 }
 
-/* the Update column is only there when a level has an update */
-static void DrawLevelTable(const char *repo, int can_build) {
-  int has_updates, i;
+/* the first of the buttons' columns, so its header names them all */
+static float OptionsWidth(void) {
+  return SDL_max(PlayWidth(), TextWidth(OPTIONS_HEADER));
+}
 
-  has_updates = HasAnyUpdate();
-  if (!BeginLevelList("custom_levels", has_updates ? 6 : 5)) { return; }
-  igTableSetupColumn("name", ImGuiTableColumnFlags_WidthStretch, 0, 0);
-  igTableSetupColumn("status", ImGuiTableColumnFlags_WidthFixed, STATUS_WIDTH, 0);
-  igTableSetupColumn("play", ImGuiTableColumnFlags_WidthFixed, PlayWidth(), 0);
-  igTableSetupColumn("build", ImGuiTableColumnFlags_WidthFixed, BuildWidth(), 0);
-  igTableSetupColumn("delete", ImGuiTableColumnFlags_WidthFixed, DeleteWidth(), 0);
-  if (has_updates) {
-    igTableSetupColumn("update", ImGuiTableColumnFlags_WidthFixed, UpdateWidth(), 0);
-  }
+static float StatusWidth(void) { return STATUS_WIDTH; }
+static const level_list_column LEVEL_TABLE_COLUMNS[] = {
+  { "Level", ImGuiTableColumnFlags_WidthStretch, 0 },
+  { LEVEL_VERSION_HEADER, ImGuiTableColumnFlags_WidthFixed, VersionWidth },
+  { "Status", ImGuiTableColumnFlags_WidthFixed, StatusWidth },
+  { OPTIONS_HEADER, ImGuiTableColumnFlags_WidthFixed, OptionsWidth },
+  { "##build", ImGuiTableColumnFlags_WidthFixed, BuildWidth },
+  { "##delete", ImGuiTableColumnFlags_WidthFixed, DeleteWidth },
+};
+
+static void DrawLevelTable(const char *repo, int can_build) {
+  int i;
+
+  if (!BeginLevelListWithColumns("custom_levels", LEVEL_TABLE_COLUMNS,
+    (int)SDL_arraysize(LEVEL_TABLE_COLUMNS))) { return; }
   for (i = 0; i < levels.count; i++) {
     if (StartsLevelKind(&levels, i)) {
       DrawLevelListGroup(LevelKindTitle(levels.kinds[i]));
+      DrawStillHeaderRow();
     }
-    DrawLevelRow(repo, i, can_build, has_updates);
+    DrawLevelRow(repo, i, can_build);
   }
   if (levels.count == 0) {
     DrawLevelListNote("No levels yet: download one from Browse online levels, make one in the "
@@ -404,7 +431,7 @@ static void DrawCheckAgainButton(const char *repo) {
     CheckLevelUpdates(repo);
   }
   DrawTooltip("Look for new level sources in level_src/, ones saved since they were built, "
-    "and newer versions of downloaded levels.");
+    "and newer uploads of downloaded levels.");
 }
 
 /* how to use the list, with Check again and Open levels folder on its right */

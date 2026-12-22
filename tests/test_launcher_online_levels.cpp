@@ -76,7 +76,7 @@ UTEST(launcher_online_levels, a_download_runs_from_the_tools_with_the_levels_id)
 UTEST(launcher_online_levels, a_line_is_a_levels_id_author_name_downloads_and_update_day) {
   online_levels levels;
 
-  FindOnlineLevels("online level: 17302\tkallum\tTide Ruins\t42\t2026-12-09\n", &levels);
+  FindOnlineLevels("online level: 17302\tkallum\tTide Ruins\t42\t2026-12-09\t1.9\n", &levels);
   ASSERT_EQ(1, levels.count);
   ASSERT_EQ(17302, levels.ids[0]);
   ASSERT_STREQ("kallum", levels.authors[0]);
@@ -85,18 +85,74 @@ UTEST(launcher_online_levels, a_line_is_a_levels_id_author_name_downloads_and_up
   ASSERT_STREQ("2026-12-09", levels.updated[0]);
 }
 
+/* static, so the label it gives back outlives the call */
+static const char *VersionLabelOfLineEndingIn(const char *ending) {
+  static online_levels levels;
+  char line[256];
+
+  snprintf(line, sizeof(line), "online level: 1\ta\tOne\t0\t2026-12-09%s\n", ending);
+  FindOnlineLevels(line, &levels);
+  return levels.version_labels[0];
+}
+
+UTEST(launcher_online_levels, a_line_says_the_release_its_level_was_made_on) {
+  ASSERT_STREQ("v1.9", VersionLabelOfLineEndingIn("\t1.9"));
+}
+
+UTEST(launcher_online_levels, a_line_says_its_level_was_made_on_a_dev_build) {
+  ASSERT_STREQ("dev build", VersionLabelOfLineEndingIn("\tdev"));
+}
+
+UTEST(launcher_online_levels, a_line_with_an_empty_version_says_none) {
+  ASSERT_STREQ("", VersionLabelOfLineEndingIn("\t"));
+}
+
+UTEST(launcher_online_levels, a_line_without_a_version_says_none) {
+  ASSERT_STREQ("", VersionLabelOfLineEndingIn(""));
+}
+
+UTEST(launcher_online_levels, a_line_with_a_version_that_isnt_a_release_says_unknown) {
+  ASSERT_STREQ("unknown", VersionLabelOfLineEndingIn("\tbanana"));
+}
+
+UTEST(launcher_online_levels, a_line_says_a_release_as_long_as_a_version_can_be) {
+  ASSERT_STREQ("v1.1234567890123", VersionLabelOfLineEndingIn("\t1.1234567890123"));
+}
+
+UTEST(launcher_online_levels, a_line_with_a_version_one_too_long_says_unknown) {
+  ASSERT_STREQ("unknown", VersionLabelOfLineEndingIn("\t1.12345678901234"));
+}
+
+UTEST(launcher_online_levels, a_version_ends_at_its_line_end) {
+  ASSERT_STREQ("v1.9", VersionLabelOfLineEndingIn("\t1.9\r"));
+}
+
+UTEST(launcher_online_levels, a_level_of_yours_says_the_release_it_was_made_on) {
+  online_levels levels;
+
+  FindOnlineLevels("online level: 17302\tkallum\tTide Ruins\t42\t2026-12-09\t1.9\t1_tide_ruins\n", &levels);
+  ASSERT_STREQ("v1.9", levels.version_labels[0]);
+}
+
 UTEST(launcher_online_levels, a_line_ending_in_a_folder_is_a_level_of_yours_in_that_folder) {
   online_levels levels;
 
-  FindOnlineLevels("online level: 17302\tkallum\tTide Ruins\t42\t2026-12-09\t1_tide_ruins\n", &levels);
+  FindOnlineLevels("online level: 17302\tkallum\tTide Ruins\t42\t2026-12-09\t1.9\t1_tide_ruins\n", &levels);
   ASSERT_STREQ("1_tide_ruins", levels.your_folders[0]);
 }
 
 UTEST(launcher_online_levels, a_line_without_a_folder_is_a_level_not_yours) {
   online_levels levels;
 
-  FindOnlineLevels("online level: 1\ta\tOne\t0\t2026-12-09\n", &levels);
+  FindOnlineLevels("online level: 1\ta\tOne\t0\t2026-12-09\t1.9\n", &levels);
   ASSERT_STREQ("", levels.your_folders[0]);
+}
+
+UTEST(launcher_online_levels, a_level_of_yours_with_no_version_is_in_its_folder) {
+  online_levels levels;
+
+  FindOnlineLevels("online level: 17302\tkallum\tTide Ruins\t42\t2026-12-09\t\t1_tide_ruins\n", &levels);
+  ASSERT_STREQ("1_tide_ruins", levels.your_folders[0]);
 }
 
 UTEST(launcher_online_levels, a_folder_as_long_as_a_level_name_is_kept) {
@@ -105,7 +161,7 @@ UTEST(launcher_online_levels, a_folder_as_long_as_a_level_name_is_kept) {
 
   memset(folder, 'f', SETTINGS_BOOT_LEVEL_MAX);
   folder[SETTINGS_BOOT_LEVEL_MAX] = 0;
-  snprintf(line, sizeof(line), "online level: 1\ta\tOne\t0\t2026-12-09\t%s\n", folder);
+  snprintf(line, sizeof(line), "online level: 1\ta\tOne\t0\t2026-12-09\t1.9\t%s\n", folder);
   FindOnlineLevels(line, &levels);
   ASSERT_STREQ(folder, levels.your_folders[0]);
 }
@@ -113,21 +169,21 @@ UTEST(launcher_online_levels, a_folder_as_long_as_a_level_name_is_kept) {
 UTEST(launcher_online_levels, a_folder_ends_at_its_line_end) {
   online_levels levels;
 
-  FindOnlineLevels("online level: 1\ta\tOne\t0\t2026-12-09\tone_folder\r\n", &levels);
+  FindOnlineLevels("online level: 1\ta\tOne\t0\t2026-12-09\t1.9\tone_folder\r\n", &levels);
   ASSERT_STREQ("one_folder", levels.your_folders[0]);
 }
 
 UTEST(launcher_online_levels, a_folder_ends_at_the_next_field) {
   online_levels levels;
 
-  FindOnlineLevels("online level: 1\ta\tOne\t0\t2026-12-09\tone_folder\tmore\n", &levels);
+  FindOnlineLevels("online level: 1\ta\tOne\t0\t2026-12-09\t1.9\tone_folder\tmore\n", &levels);
   ASSERT_STREQ("one_folder", levels.your_folders[0]);
 }
 
 UTEST(launcher_online_levels, an_empty_folder_is_a_level_not_yours) {
   online_levels levels;
 
-  FindOnlineLevels("online level: 1\ta\tOne\t0\t2026-12-09\t\n", &levels);
+  FindOnlineLevels("online level: 1\ta\tOne\t0\t2026-12-09\t1.9\t\n", &levels);
   ASSERT_STREQ("", levels.your_folders[0]);
 }
 
@@ -137,7 +193,7 @@ UTEST(launcher_online_levels, a_folder_longer_than_a_level_name_is_a_level_not_y
 
   memset(folder, 'f', SETTINGS_BOOT_LEVEL_MAX + 1);
   folder[SETTINGS_BOOT_LEVEL_MAX + 1] = 0;
-  snprintf(line, sizeof(line), "online level: 1\ta\tOne\t0\t2026-12-09\t%s\n", folder);
+  snprintf(line, sizeof(line), "online level: 1\ta\tOne\t0\t2026-12-09\t1.9\t%s\n", folder);
   FindOnlineLevels(line, &levels);
   ASSERT_EQ(1, levels.count);
   ASSERT_STREQ("", levels.your_folders[0]);

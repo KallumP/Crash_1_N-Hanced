@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { addressLine, startEditorServer } from "../../server/editorServer";
 
 const FIRST_PORT = 47310; // well away from vite's 5173, so a running editor doesn't get in the way
+const VERSION = "1.9";
 
 let repo: string;
 let page: string;
@@ -27,7 +28,7 @@ afterEach(async () => {
 });
 
 async function started(firstPort = FIRST_PORT) {
-  const editor = await startEditorServer({ repo, pageDir: page, firstPort });
+  const editor = await startEditorServer({ repo, pageDir: page, firstPort, version: VERSION });
   servers.push(editor.server);
   return editor;
 }
@@ -51,6 +52,13 @@ describe("the editor server", () => {
     const levels = await (await fetch(`${address}api/levels`)).json();
     expect(levels.map(({ name }: { name: string }) => name)).toEqual(["cave"]);
     expect(await (await fetch(`${address}api/levels/cave/objects`, { method: "PUT", body: "[]" })).json()).toEqual({});
+  });
+
+  test("saves levels as made on its version", async () => {
+    const { address } = await started();
+    await fetch(`${address}api/levels/cave/objects`, { method: "PUT", body: "[]" });
+    const file = readFileSync(join(repo, "level_src", "cave", "c1x_version.json"), "utf8");
+    expect(JSON.parse(file).version).toBe(VERSION);
   });
 
   test("answers the online levels api under /api/online", async () => {

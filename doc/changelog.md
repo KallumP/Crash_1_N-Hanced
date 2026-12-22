@@ -5,10 +5,15 @@
 ### Added
 
 - a replay says the version it was recorded on
+- the launcher's Levels tab is updated: each custom level, local or online, says the version it was made on, and the level on the title screen is highlighted
 
 ### Changed
 
 - each recording is kept in a folder of its own, and older recordings are moved into one when the launcher opens
+
+### Fixed
+
+- with Death-proof gems, a death in Lights Out or Fumbling in the Dark gives back the mask Crash had at the last checkpoint
 
 ## 2026-12-21
 

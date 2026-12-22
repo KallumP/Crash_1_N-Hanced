@@ -3,13 +3,15 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { extname, relative, resolve, sep } from "node:path";
-import { APIS } from "./apis";
+import type { Api } from "./api";
+import { editorApis } from "./apis";
 import { requestBody, sendApiResponse } from "./http";
 
 export interface EditorServerOptions {
   repo: string;      // the project's folder, with level_src/ and streams/
   pageDir: string;   // the built page: index.html and its assets
   firstPort: number; // the port it tries first; then the next, and so on
+  version: string;   // the c1x version it marks the levels it saves with
 }
 
 const PORTS_TRIED = 20;
@@ -50,9 +52,11 @@ function sendPageFile(res: ServerResponse, pageDir: string, urlPath: string): vo
 const isUnder = (url: string, path: string) =>
   url === path || url.startsWith(`${path}/`) || url.startsWith(`${path}?`);
 
-async function answer(req: IncomingMessage, res: ServerResponse, { repo, pageDir }: EditorServerOptions): Promise<void> {
+type Apis = [string, Api][];
+
+async function answer(req: IncomingMessage, res: ServerResponse, { repo, pageDir }: EditorServerOptions, apis: Apis) {
   const url = req.url ?? "/";
-  const found = APIS.find(([path]) => isUnder(url, path));
+  const found = apis.find(([path]) => isUnder(url, path));
   if (found) {
     const [path, api] = found;
     const apiPath = url.slice(path.length) || "/";
@@ -97,7 +101,8 @@ async function listenFrom(server: Server, firstPort: number): Promise<number> {
 
 // starts the editor; the server, and the address it's at
 export async function startEditorServer(options: EditorServerOptions): Promise<{ server: Server; address: string }> {
-  const server = createServer((req, res) => { answer(req, res, options); });
+  const apis = editorApis(options.version);
+  const server = createServer((req, res) => { answer(req, res, options, apis); });
   const port = await listenFrom(server, options.firstPort);
   return { server, address: `http://localhost:${port}/` };
 }

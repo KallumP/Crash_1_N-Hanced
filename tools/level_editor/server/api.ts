@@ -13,6 +13,7 @@ import { extname, join } from "node:path";
 import { repoFolders } from "../builder/repoFolders";
 import { buildLevel } from "./build";
 import { readLevelCfg, writeLevelCfg } from "./levelCfg";
+import { writeLevelVersion } from "./levelVersion";
 import { levelFileMakingGameTextures, listLevels, readObjects, writeObjects } from "./levels";
 import { bootLevel } from "./settings";
 import { errorMessage } from "../src/errorMessage";
@@ -139,13 +140,45 @@ async function route(repo: string, method: string, parts: string[], readBody: Re
   return NOT_FOUND;
 }
 
-// answers a request to the api in repo: its method, its path after /api/levels
-// (with any query), and its body when it's needed; a request it can't do is a 400 saying why
-export async function levelsApi(repo: string, method: string, path: string, readBody: ReadBody): Promise<ApiResponse> {
-  const parts = decodeURIComponent(path.split("?")[0]).split("/").filter(Boolean);
+const LEVEL_SAVES = ["objects", "cfg"];
+
+// the level a request saves the objects or settings of, or undefined if it saves neither
+function savedLevelName(method: string, parts: string[]): string | undefined {
+  const [name, what, ...rest] = parts;
+  if (method !== "PUT" || rest.length > 0 || !LEVEL_SAVES.includes(what)) {
+    return undefined;
+  }
+  return name;
+}
+
+async function answer(repo: string, method: string, parts: string[], readBody: ReadBody): Promise<ApiResponse> {
   try {
     return await route(repo, method, parts, readBody);
   } catch (error) {
     return refused(errorMessage(error));
+  }
+}
+
+// the api of an editor that marks each level it saves with version: answers a request in
+// repo by its method, its path after /api/levels (with any query), and its body when it's
+// needed; a request it can't do is a 400 saying why
+export function levelsApiSavingAs(version: string): Api {
+  return async (repo, method, path, readBody) => {
+    const parts = decodeURIComponent(path.split("?")[0]).split("/").filter(Boolean);
+    const answered = await answer(repo, method, parts, readBody);
+    const saved = savedLevelName(method, parts);
+    if (saved && answered === SAVED) {
+      markLevelVersion(repo, saved, version);
+    }
+    return answered;
+  };
+}
+
+// the level itself is saved by now, so a version that can't be written only warns
+function markLevelVersion(repo: string, name: string, version: string): void {
+  try {
+    writeLevelVersion(join(repo, "level_src"), name, version);
+  } catch (error) {
+    console.warn(`${name}'s version wasn't saved: ${errorMessage(error)}`);
   }
 }
