@@ -71,6 +71,9 @@ const SETTINGS = [
 ];
 
 const isComment = (line: string) => line === "" || line.startsWith("#");
+
+// the version the editor last saved it on, for the launcher to show; the build doesn't use it
+const isMadeOnVersion = (line: string) => /^c1x_version\s*=/.test(line);
 const isWholeNumber = (value: string) => /^[+-]?\d+$/.test(value);
 
 function readWholeNumber(key: string, value: string, where: string): number {
@@ -197,7 +200,7 @@ export function readLevelCfg(folder: string): LevelCfgSettings {
   const settings: Record<string, number | Rgb | string> = {};
   readFileSync(path, "utf8").split(/\r?\n/).forEach((rawLine, index) => {
     const line = rawLine.trim();
-    if (!isComment(line)) {
+    if (!isComment(line) && !isMadeOnVersion(line)) {
       const [key, value] = readSetting(line, `${path}, line ${index + 1}`, folder);
       settings[key] = value;
     }
