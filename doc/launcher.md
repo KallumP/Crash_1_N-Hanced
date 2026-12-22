@@ -84,12 +84,12 @@ Each is listed by its title, its loading screen's, set under **Level** in the le
 
 Beside each level is whether it's built: `built` in green, `out of date` in amber, `not built` greyed out. It says `out of date` when a file in its source folder was saved after it was built (its `.blend` doesn't count: export the `.obj` again).
 
-**Play**, **Build** and **Delete** show on the row under the mouse; **Update** always shows.
+**Play**, **Build** and **Delete** show on the row under the mouse; **Update** always shows, in place of the level's status.
 
 - **Play** puts that level on the title screen and starts the game. A level that isn't built, or is out of date, is built first.
 - **Build** builds that level, or **Rebuild** for one that's built already. While it builds, its row says `building...`, and how it went shows under the list. Once it's built, it's the level on the title screen. Only one level builds at a time.
 - **Delete**, on a downloaded level or one of your own, deletes the level's folder and its build, once you've said yes. A level that was on the title screen comes off it.
-- **Update** appears beside a downloaded level when its maker has uploaded it again. It downloads the newer upload and builds it, with its row saying `updating...`. Any changes you made to the level are lost.
+- **Update** appears in place of a downloaded level's status when its maker has uploaded it again. It downloads the newer upload and builds it, with its row saying `updating...`. Any changes you made to the level are lost.
 - **Check again**, at the top, looks for level sources added, and ones saved, since the launcher opened, and for newer uploads of downloaded levels.
 - **Open levels folder**, beside it, opens the folder the levels are in, to drop a level into.
 
