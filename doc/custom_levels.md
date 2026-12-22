@@ -91,7 +91,7 @@ See [Objects](../level_src/README.md#objects) for how each box, enemy and obstac
 
 **From the launcher** (no editor needed, as for a level someone sent you: put its folder in `level_src/`): in the **Levels** tab, hover over the level and click **Play**, which builds it if it needs building and starts the game, or **Build** to just build it. Or choose it as the **Level on title screen**, where a level that isn't built yet says `(not built)` and builds when chosen. Once it builds, it's the level the title screen's **CUSTOM LEVEL** starts. Click **Play**, then choose **CUSTOM LEVEL** (under **LOAD GAME**).
 
-The **Levels** tab's **Built for** column, in both **View local levels** and **Browse online levels**, shows the version of Crash 1 N-Hanced each level was last saved on in the editor, such as `v1.9`. A level made on a newer version than yours may use things yours doesn't have. A level last saved, or shared, before v1.9 shows no version, and one whose version can't be read shows `unknown`.
+The **Levels** tab's **Made on** column, in both **View local levels** and **Browse online levels**, shows the version of Crash 1 N-Hanced each level was last saved on in the editor, such as `v1.9`. A level made on a newer version than yours may use things yours doesn't have. A level last saved, or shared, before v1.9 shows no version, and one whose version can't be read shows `unknown`.
 
 **From the level editor:**
 
