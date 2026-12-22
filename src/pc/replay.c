@@ -107,6 +107,21 @@ int ReplayRecordedVersion(const char *recording_path, char *version, size_t size
   return 1;
 }
 
+/* which version a recording was made on, as the replay's label says it */
+void ReplayVersionLabel(const char *recording_path, char *label, size_t size) {
+  char version[32];
+
+  if (!ReplayRecordedVersion(recording_path, version, sizeof(version))) {
+    snprintf(label, size, "recorded before v1.9");
+    return;
+  }
+  if (!version[0]) {
+    snprintf(label, size, "recorded on a dev build");
+    return;
+  }
+  snprintf(label, size, "recorded on v%s", version);
+}
+
 /* find the newest recording in dir; returns 0 if there are none */
 int ReplayNewestFile(const char *dir, char *path, size_t size) {
   DIR *d;
@@ -171,6 +186,7 @@ static uint32_t replay_held[PAD_PLAYER_COUNT] = { 0 };
 static replay_look replayed_look = { 0 };
 static replay_look look_to_record = { 0 };
 static int replay_desynced = 0;
+static char replay_version_label[64] = "";
 
 /*
  * start replaying the recording at path. it must have been made with the
@@ -193,6 +209,7 @@ static int ReplayPlayStart(const char *path, uint32_t lid, uint32_t seed) {
   replay_file = file;
   memset(replay_held, 0, sizeof(replay_held));
   replay_desynced = 0;
+  ReplayVersionLabel(path, replay_version_label, sizeof(replay_version_label));
   TimeSetFixed(1);
   SetTicksElapsed(header.start_ticks);
   return 1;
@@ -272,6 +289,11 @@ int ReplayLook(replay_look *look) {
 /* is a recording being replayed (as opposed to recorded, or finished)? */
 int ReplayIsPlaying() {
   return replay_file != 0;
+}
+
+/* read once when the replay starts, as the corner label shows it every frame */
+const char *ReplayPlayingVersionLabel() {
+  return replay_version_label;
 }
 
 void ReplayStop() {

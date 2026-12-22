@@ -314,7 +314,7 @@ static void StartReplay(const char *path) {
     fprintf(stderr, "could not replay %s\n", path);
     return;
   }
-  fprintf(stderr, "replaying %s\n", path);
+  fprintf(stderr, "replaying %s, %s\n", path, ReplayPlayingVersionLabel());
   TimeSetSpeed(game_settings.replay_speed);
   UseRecordingsCard(path);
 }
