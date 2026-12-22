@@ -383,10 +383,12 @@ static const char *VersionListed(custom_levels *levels, const char *name) {
   return levels->versions[FindCustomLevel(levels, name)];
 }
 
-UTEST(launcher_levels, a_level_source_lists_the_version_its_level_cfg_says) {
+UTEST(launcher_levels, a_level_source_lists_the_version_its_version_file_says) {
   static custom_levels levels;
+  char folder[256];
 
-  MakeTitledLevel("steps", "c1x_version = 1.9\n");
+  MakeSourceIn(TEST_TITLES_REPO, "steps", folder, sizeof(folder));
+  MakeFileSaying(folder, "c1x_version.json", "{\"version\":\"1.9\"}\n");
   ASSERT_STREQ("v1.9", VersionListed(&levels, "steps"));
 }
 
