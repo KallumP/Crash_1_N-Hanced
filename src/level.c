@@ -79,6 +79,7 @@ int LdatInit() {
     memset((void*)&spawns, 0, sizeof(spawns)); /* clear spawn list */
     GoolInitLevelSpawns(ns.lid); /* reset spawn list */
     DeathProofGemsForgetCounts(&death_proof_box_counts, ldat->lid);
+    DarkMasksForget();
     progress_spawn = 0;
     ref_inc = 2;
     if (cur_lid == LID_HOGWILD && cur_lid == LID_WHOLEHOG)
@@ -492,7 +493,7 @@ void LevelSaveState(gool_object *obj, level_state *state, int flag) {
   state->_box_count = box_count;
   for (i=0;i<sizeof(spawns)/sizeof(uint32_t);i++)
     state->spawns[i] = spawns[i];
-  DarkMasksSave();
+  DarkMasksNoteCheckpoint();
 }
 
 STATIC_CHECK(DEATH_PROOF_SPAWN_COUNT == GOOL_SPAWN_COUNT, "death-proof gems notes each spawn id");

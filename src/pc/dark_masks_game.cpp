@@ -13,16 +13,20 @@ extern gool_object *crash;
 #define PICKUP_SUBTYPE       12
 #define AKU_AKU_PICKUP       0x6600 /* the pickup's first argument from an aku aku crate */
 
-static uint32_t saved_count;
+static uint32_t aku_aku_count_at_checkpoint;
 
-void DarkMasksSave(void) {
+void DarkMasksForget(void) {
+  aku_aku_count_at_checkpoint = 0;
+}
+
+void DarkMasksNoteCheckpoint(void) {
   gool_object *aku_aku;
 
-  saved_count = 0;
+  DarkMasksForget();
   /* not doctor: at a level's start that can still be the last level's aku aku, long freed */
   aku_aku = GoolChildRunning(crash, GOOL_AKU_AKU_EXEC_EID);
   if (aku_aku)
-    saved_count = aku_aku->memory[AKU_AKU_COUNT_MEMORY];
+    aku_aku_count_at_checkpoint = aku_aku->memory[AKU_AKU_COUNT_MEMORY];
 }
 
 static void SpawnAkuAkuPickupOnCrash(void) {
@@ -35,6 +39,6 @@ static void SpawnAkuAkuPickupOnCrash(void) {
 }
 
 void DarkMasksGiveBack(void) {
-  if (DarkMasksGivesMaskBack(DeathProofGemsOn(), ns.ldat->lid, saved_count))
+  if (DarkMasksGivesMaskBack(DeathProofGemsOn(), ns.ldat->lid, aku_aku_count_at_checkpoint))
     SpawnAkuAkuPickupOnCrash();
 }

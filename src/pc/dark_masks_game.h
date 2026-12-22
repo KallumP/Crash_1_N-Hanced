@@ -5,7 +5,8 @@
 extern "C" {
 #endif
 
-extern void DarkMasksSave(void);
+extern void DarkMasksForget(void);
+extern void DarkMasksNoteCheckpoint(void);
 extern void DarkMasksGiveBack(void);
 
 #ifdef __cplusplus
