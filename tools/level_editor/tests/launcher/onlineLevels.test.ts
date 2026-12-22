@@ -126,6 +126,10 @@ describe("what the launcher reads", () => {
     expect(launcherTestLines()).toContain(onlineLevelLine(TIDE_RUINS, "user-1"));
   });
 
+  test("is the line the launcher's tests read a level of yours with no c1x version from", () => {
+    expect(launcherTestLines()).toContain(onlineLevelLine({ ...TIDE_RUINS, c1xVersion: null }, "user-1"));
+  });
+
   test("starts as the launcher's code says it does", () => {
     const launcherCode = readFileSync(
       fileURLToPath(new URL("../../../../src/launcher/online_levels.cpp", import.meta.url)),

@@ -170,10 +170,16 @@ describe("adding a level's next version", () => {
     expect(sentJson(requests[1].init)).toMatchObject({ name: "My Level" });
   });
 
-  test("sends its c1x version with it", async () => {
+  test("sends the level's c1x version in its row", async () => {
     const { fetchUrl, requests } = versioned();
     await addLevelVersion(ACCOUNT, OWN_LEVEL, UPLOAD, fetchUrl);
     expect(sentJson(requests[1].init)).toMatchObject({ c1x_version: "1.9" });
+  });
+
+  test("sends no c1x version when it has none", async () => {
+    const { fetchUrl, requests } = versioned();
+    await addLevelVersion(ACCOUNT, OWN_LEVEL, { ...UPLOAD, c1xVersion: null }, fetchUrl);
+    expect(sentJson(requests[1].init)).toMatchObject({ c1x_version: null });
   });
 
   test("sends only the row's name, version and c1x version, the server keeping when it changed", async () => {
@@ -264,7 +270,7 @@ describe("listing the online levels", () => {
     expect(await listOnlineLevels("", fetchUrl)).toEqual([ONLINE_LEVEL]);
   });
 
-  test("is a level last uploaded before its c1x version was kept with none", async () => {
+  test("has no c1x version when its row has none", async () => {
     const { fetchUrl } = answering([{ ...LEVEL_ROW, c1x_version: null }]);
     expect(await listOnlineLevels("", fetchUrl)).toEqual([{ ...ONLINE_LEVEL, c1xVersion: null }]);
   });
