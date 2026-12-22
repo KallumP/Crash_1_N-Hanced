@@ -86,7 +86,9 @@ Each save is a file in the `memory_card` folder, one for each slot the game show
 
 ## Recorded inputs
 
-To help reproduce bugs, every run records the buttons both players pressed, in `build/recorded_inputs`. Each recording is a folder named for the time it started, holding everything it needs to play back the same: its inputs, settings, version and memory card. Move or share the whole folder.
+Every run records the buttons both players pressed, in `build/recorded_inputs`, so it can be played back: to watch or record the run again, or to reproduce a bug. Recordings always stay on your PC and are never uploaded anywhere.
+
+Each recording is a folder named for the time it started, holding everything it needs to play back the same: its inputs, settings, version and memory card. Move or share the whole folder.
 
 Older recordings, made as separate files, are moved into a folder each when the launcher opens.
 
