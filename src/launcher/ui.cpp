@@ -309,8 +309,7 @@ int BeginNoticeTab(const char *label, int notice) {
   return open;
 }
 
-/* a small dot, such as one marking a level as special, on the line the cursor's
-   on, centred on framed text; hover it for tooltip */
+/* on the line the cursor's on, centred on framed text */
 void DrawDot(ImVec4 colour, const char *tooltip) {
   ImVec2 at, size;
   float radius;

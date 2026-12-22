@@ -309,8 +309,6 @@ static void DrawLevelVersion(int index) {
   DrawTooltip("The version of Crash 1 N-Hanced the level editor last saved this level on.");
 }
 
-/* its title, with its folder's name after it when another level has the same
-   title, and a dot after it if it's on the title screen */
 static void DrawLevelName(int index) {
   igText("%s", levels.titles[index]);
   DrawTitleScreenTooltip(index);
@@ -321,7 +319,6 @@ static void DrawLevelName(int index) {
   if (IsOnTitleScreen(index)) { DrawTitleScreenDot(); }
 }
 
-/* the level on the title screen is lit, so it stands out from the rest */
 static void HighlightTitleScreenRow(int index) {
   if (!IsOnTitleScreen(index)) { return; }
   igTableSetBgColor(ImGuiTableBgTarget_RowBg0, igGetColorU32_Vec4(TITLE_SCREEN_ROW_COLOUR), -1);
