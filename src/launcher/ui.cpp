@@ -337,29 +337,36 @@ void DrawLevelListNote(const char *text) {
   igPopClipRect();
 }
 
-/* whether the mouse is over the row whose first cell the cursor is at */
-static int IsMouseOverRow(void) {
+/* how tall a row's lines are, each as tall as a button, with the space between them */
+static float RowLinesHeight(int lines) {
+  return lines * igGetFrameHeight() + (lines - 1) * igGetStyle()->ItemSpacing.y;
+}
+
+/* whether the mouse is over the row, lines tall, whose first cell the cursor is at */
+static int IsMouseOverRow(int lines) {
   ImVec2 at, window;
   float top, bottom;
 
   igGetCursorScreenPos(&at);
   igGetWindowPos(&window);
   top = at.y - LEVEL_LIST_CELL_PADDING.y;
-  bottom = at.y + igGetFrameHeight() + LEVEL_LIST_CELL_PADDING.y;
+  bottom = at.y + RowLinesHeight(lines) + LEVEL_LIST_CELL_PADDING.y;
   /* unclipped, as the clip is only the first cell's; and still hovered while one of the
      row's buttons is held, or the button would vanish before the click lands */
   return igIsWindowHovered(ImGuiHoveredFlags_AllowWhenBlockedByActiveItem)
     && igIsMouseHoveringRect((ImVec2){window.x, top}, (ImVec2){RowRightEdge(), bottom}, false);
 }
 
-/* a level's row, its first cell next, its text lined up with its buttons, lit
-   while the mouse is over it; whether it is */
 int BeginLevelListRow(void) {
+  return BeginLevelListRowOfLines(1);
+}
+
+int BeginLevelListRowOfLines(int lines) {
   int is_hovered;
 
   igTableNextRow(0, 0);
   igTableNextColumn();
-  is_hovered = IsMouseOverRow();
+  is_hovered = IsMouseOverRow(lines);
   if (is_hovered) {
     igTableSetBgColor(ImGuiTableBgTarget_RowBg1,
       igGetColorU32_Col(ImGuiCol_HeaderHovered, 0.35f), -1);

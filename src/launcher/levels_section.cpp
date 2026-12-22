@@ -37,6 +37,7 @@
 #define BUILT_COLOUR       ((ImVec4){0.45f, 0.8f, 0.5f, 1.0f})
 #define OUT_OF_DATE_COLOUR ((ImVec4){0.95f, 0.75f, 0.35f, 1.0f})
 #define TITLE_SCREEN_BADGE_COLOUR ((ImVec4){0.2f, 0.42f, 0.7f, 1.0f})
+#define TITLE_SCREEN_ROW_COLOUR ((ImVec4){0.2f, 0.42f, 0.7f, 0.3f})
 
 static custom_levels levels;
 static background_command build;
@@ -285,8 +286,12 @@ static void DrawUpdateButton(const char *repo, int index, int update_id) {
     "Changes you've made to this level are lost.");
 }
 
+static int IsOnTitleScreen(int index) {
+  return SDL_strcmp(levels.names[index], TitleScreenLevel()) == 0;
+}
+
+/* under its title, so a long title leaves it room */
 static void DrawTitleScreenBadge(void) {
-  igSameLine(0, -1);
   DrawBadge("On title screen", TITLE_SCREEN_BADGE_COLOUR, "CUSTOM LEVEL on the game's title "
     "screen starts this level. Play or build another to put it there instead.");
 }
@@ -298,14 +303,32 @@ static void DrawLevelVersion(int index) {
 }
 
 /* its title, with its folder's name after it when another level has the same
-   title, and tagged if it's on the title screen */
+   title, and tagged under it if it's on the title screen */
 static void DrawLevelName(int index) {
   igText("%s", levels.titles[index]);
   if (SharesTitle(&levels, index)) {
     igSameLine(0, -1);
     igTextDisabled("%s", levels.names[index]);
   }
-  if (SDL_strcmp(levels.names[index], TitleScreenLevel()) == 0) { DrawTitleScreenBadge(); }
+  if (IsOnTitleScreen(index)) { DrawTitleScreenBadge(); }
+}
+
+/* the next cell, its text lined up with the title's, which is with the buttons' */
+static void NextTextColumn(void) {
+  igTableNextColumn();
+  igAlignTextToFramePadding();
+}
+
+/* the level on the title screen has its badge on a second line */
+static int LevelRowLines(int index) {
+  if (IsOnTitleScreen(index)) { return 2; }
+  return 1;
+}
+
+/* the level on the title screen is lit, so it stands out from the rest */
+static void HighlightTitleScreenRow(int index) {
+  if (!IsOnTitleScreen(index)) { return; }
+  igTableSetBgColor(ImGuiTableBgTarget_RowBg0, igGetColorU32_Vec4(TITLE_SCREEN_ROW_COLOUR), -1);
 }
 
 /* Play, Rebuild and Delete show on the row under the mouse; Update always shows */
@@ -313,11 +336,12 @@ static void DrawLevelRow(const char *repo, int index, int can_build, int has_upd
   int update_id, is_hovered;
 
   update_id = UpdatableLevelId(&updates, levels.names[index]);
-  is_hovered = BeginLevelListRow();
+  is_hovered = BeginLevelListRowOfLines(LevelRowLines(index));
+  HighlightTitleScreenRow(index);
   DrawLevelName(index);
-  igTableNextColumn();
+  NextTextColumn();
   DrawLevelVersion(index);
-  igTableNextColumn();
+  NextTextColumn();
   DrawStatus(index, update_id);
   igTableNextColumn();
   igPushID_Int(index);
