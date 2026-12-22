@@ -1,4 +1,5 @@
 #include <string.h>
+#include "launcher/paths.h"
 #include "utest.h"
 #include "pc/replay.h"
 #include "pc/pad.h"
@@ -6,7 +7,8 @@
 #include "pc/pace.h"
 #include "test_files.h"
 
-#define TEST_REPLAY "build/test_replay.inputs"
+#define TEST_RECORDING "build/test_replay"
+#define TEST_RECORDING_INPUTS TEST_RECORDING "/inputs"
 #define RECORDED_LEVEL 0x19 /* any level id; the replay must start in the same one */
 #define OTHER_LEVEL    0x09
 #define RECORDED_SEED  12345
@@ -18,7 +20,7 @@ static int ReadRecording(replay_header *header, replay_frame *frames, int max) {
   FILE *file;
   int count;
 
-  file = fopen(TEST_REPLAY, "rb");
+  file = fopen(TEST_RECORDING_INPUTS, "rb");
   if (!file) { return -1; }
   if (fread(header, sizeof(replay_header), 1, file) != 1) { fclose(file); return -1; }
   count = (int)fread(frames, sizeof(replay_frame), max, file);
@@ -26,8 +28,9 @@ static int ReadRecording(replay_header *header, replay_frame *frames, int max) {
   return count;
 }
 
-/* no replay or recording left open, and no keys held, by a test that failed part way */
+/* the test recording's folder made, and no replay or recording left open or keys held by a test that failed part way */
 static void StartClean() {
+  MakeFolder(TEST_RECORDING);
   ReplayStop();
   memset(keys, 0, sizeof(keys));
   PadResetBindings();
@@ -38,7 +41,7 @@ UTEST(replay, start_recording_fixes_the_clock_and_writes_the_header) {
   replay_frame frames[1];
 
   StartClean();
-  ASSERT_EQ(1, ReplayStart(TEST_REPLAY, REPLAY_RECORD, RECORDED_LEVEL, RECORDED_SEED));
+  ASSERT_EQ(1, ReplayStart(TEST_RECORDING, REPLAY_RECORD, RECORDED_LEVEL, RECORDED_SEED));
   ASSERT_TRUE(TimeIsFixed());
   ReplayStop();
   ASSERT_EQ(0, ReadRecording(&header, frames, 1));
@@ -53,7 +56,7 @@ UTEST(replay, each_update_records_the_clock_and_the_buttons_held) {
   int32_t start;
 
   StartClean();
-  ASSERT_EQ(1, ReplayStart(TEST_REPLAY, REPLAY_RECORD, RECORDED_LEVEL, RECORDED_SEED));
+  ASSERT_EQ(1, ReplayStart(TEST_RECORDING, REPLAY_RECORD, RECORDED_LEVEL, RECORDED_SEED));
   start = GetTicksElapsed();
   keys[SDL_SCANCODE_SPACE] = 1;
   ReplayUpdate();
@@ -74,7 +77,7 @@ UTEST(replay, each_update_records_player_twos_buttons) {
   replay_frame frames[1];
 
   StartClean();
-  ASSERT_EQ(1, ReplayStart(TEST_REPLAY, REPLAY_RECORD, RECORDED_LEVEL, RECORDED_SEED));
+  ASSERT_EQ(1, ReplayStart(TEST_RECORDING, REPLAY_RECORD, RECORDED_LEVEL, RECORDED_SEED));
   keys[SDL_SCANCODE_KP_0] = 1;
   ReplayUpdate();
   keys[SDL_SCANCODE_KP_0] = 0;
@@ -90,7 +93,7 @@ UTEST(replay, each_update_records_the_look_set_for_it) {
   replay_look look = { .yaw = 0x123, .pitch = -0x45 };
 
   StartClean();
-  ASSERT_EQ(1, ReplayStart(TEST_REPLAY, REPLAY_RECORD, RECORDED_LEVEL, RECORDED_SEED));
+  ASSERT_EQ(1, ReplayStart(TEST_RECORDING, REPLAY_RECORD, RECORDED_LEVEL, RECORDED_SEED));
   ReplaySetLook(look);
   ReplayUpdate();
   ReplayStop();
@@ -104,11 +107,11 @@ UTEST(replay, replay_gives_back_the_recorded_look) {
   replay_look replayed = { 0 };
 
   StartClean();
-  ReplayStart(TEST_REPLAY, REPLAY_RECORD, RECORDED_LEVEL, RECORDED_SEED);
+  ReplayStart(TEST_RECORDING, REPLAY_RECORD, RECORDED_LEVEL, RECORDED_SEED);
   ReplaySetLook(look);
   ReplayUpdate();
   ReplayStop();
-  ASSERT_EQ(1, ReplayStart(TEST_REPLAY, REPLAY_PLAY, RECORDED_LEVEL, RECORDED_SEED));
+  ASSERT_EQ(1, ReplayStart(TEST_RECORDING, REPLAY_PLAY, RECORDED_LEVEL, RECORDED_SEED));
   ReplayUpdate();
   ASSERT_TRUE(ReplayLook(&replayed));
   ASSERT_EQ(0x123, replayed.yaw);
@@ -120,7 +123,7 @@ UTEST(replay, theres_no_look_from_a_replay_while_recording) {
   replay_look replayed;
 
   StartClean();
-  ASSERT_EQ(1, ReplayStart(TEST_REPLAY, REPLAY_RECORD, RECORDED_LEVEL, RECORDED_SEED));
+  ASSERT_EQ(1, ReplayStart(TEST_RECORDING, REPLAY_RECORD, RECORDED_LEVEL, RECORDED_SEED));
   ReplayUpdate();
   ASSERT_FALSE(ReplayLook(&replayed));
   ReplayStop();
@@ -128,7 +131,7 @@ UTEST(replay, theres_no_look_from_a_replay_while_recording) {
 
 UTEST(replay, stopping_goes_back_to_the_real_clock) {
   StartClean();
-  ASSERT_EQ(1, ReplayStart(TEST_REPLAY, REPLAY_RECORD, RECORDED_LEVEL, RECORDED_SEED));
+  ASSERT_EQ(1, ReplayStart(TEST_RECORDING, REPLAY_RECORD, RECORDED_LEVEL, RECORDED_SEED));
   ReplayStop();
   ASSERT_FALSE(TimeIsFixed());
 }
@@ -138,7 +141,7 @@ static void Record(uint32_t lid, SDL_Scancode *held, int count) {
   int i;
 
   StartClean();
-  ReplayStart(TEST_REPLAY, REPLAY_RECORD, lid, RECORDED_SEED);
+  ReplayStart(TEST_RECORDING, REPLAY_RECORD, lid, RECORDED_SEED);
   for (i=0;i<count;i++) {
     memset(keys, 0, sizeof(keys));
     if (held[i]) { keys[held[i]] = 1; }
@@ -153,7 +156,7 @@ UTEST(replay, replay_feeds_the_recorded_buttons_instead_of_the_keyboard) {
   SDL_Scancode held[2] = { SDL_SCANCODE_SPACE, 0 };
 
   Record(RECORDED_LEVEL, held, 2);
-  ASSERT_EQ(1, ReplayStart(TEST_REPLAY, REPLAY_PLAY, RECORDED_LEVEL, RECORDED_SEED));
+  ASSERT_EQ(1, ReplayStart(TEST_RECORDING, REPLAY_PLAY, RECORDED_LEVEL, RECORDED_SEED));
   keys[SDL_SCANCODE_LEFT] = 1; /* ignored while replaying */
   ReplayUpdate();
   ASSERT_EQ((uint32_t)PAD_CROSS << 16, SwPadRead(0));
@@ -168,7 +171,7 @@ UTEST(replay, replay_feeds_player_two_the_recorded_buttons_instead_of_the_keyboa
   SDL_Scancode held[2] = { SDL_SCANCODE_KP_0, 0 };
 
   Record(RECORDED_LEVEL, held, 2);
-  ASSERT_EQ(1, ReplayStart(TEST_REPLAY, REPLAY_PLAY, RECORDED_LEVEL, RECORDED_SEED));
+  ASSERT_EQ(1, ReplayStart(TEST_RECORDING, REPLAY_PLAY, RECORDED_LEVEL, RECORDED_SEED));
   keys[SDL_SCANCODE_KP_4] = 1;
   ReplayUpdate();
   ASSERT_EQ((uint32_t)PAD_CROSS, SwPadRead(1));
@@ -184,7 +187,7 @@ UTEST(replay, a_pad_beyond_the_recorded_ones_reads_nothing_from_the_replay) {
   uint32_t replayed;
 
   Record(RECORDED_LEVEL, held, 1);
-  ASSERT_EQ(1, ReplayStart(TEST_REPLAY, REPLAY_PLAY, RECORDED_LEVEL, RECORDED_SEED));
+  ASSERT_EQ(1, ReplayStart(TEST_RECORDING, REPLAY_PLAY, RECORDED_LEVEL, RECORDED_SEED));
   ReplayUpdate();
   ASSERT_FALSE(ReplayHeld(PAD_PLAYER_COUNT, &replayed));
   ReplayStop();
@@ -198,7 +201,7 @@ UTEST(replay, replay_starts_on_the_fixed_clock_at_the_recorded_time) {
   Record(RECORDED_LEVEL, held, 1);
   ASSERT_EQ(1, ReadRecording(&header, frames, 1));
   SetTicksElapsed(header.start_ticks + 1000);
-  ASSERT_EQ(1, ReplayStart(TEST_REPLAY, REPLAY_PLAY, RECORDED_LEVEL, RECORDED_SEED));
+  ASSERT_EQ(1, ReplayStart(TEST_RECORDING, REPLAY_PLAY, RECORDED_LEVEL, RECORDED_SEED));
   ASSERT_TRUE(TimeIsFixed());
   ASSERT_EQ(header.start_ticks, GetTicksElapsed());
   ReplayStop();
@@ -208,7 +211,7 @@ UTEST(replay, keyboard_and_real_clock_take_over_at_the_end_of_the_recording) {
   SDL_Scancode held[1] = { SDL_SCANCODE_SPACE };
 
   Record(RECORDED_LEVEL, held, 1);
-  ASSERT_EQ(1, ReplayStart(TEST_REPLAY, REPLAY_PLAY, RECORDED_LEVEL, RECORDED_SEED));
+  ASSERT_EQ(1, ReplayStart(TEST_RECORDING, REPLAY_PLAY, RECORDED_LEVEL, RECORDED_SEED));
   ReplayUpdate(); /* the only recorded frame */
   ASSERT_EQ((uint32_t)PAD_CROSS << 16, SwPadRead(0));
   TimeWaitFrame(FRAME_TICKS);
@@ -223,7 +226,7 @@ UTEST(replay, ending_a_replay_goes_back_to_normal_speed) {
   SDL_Scancode held[1] = { 0 };
 
   Record(RECORDED_LEVEL, held, 1);
-  ASSERT_EQ(1, ReplayStart(TEST_REPLAY, REPLAY_PLAY, RECORDED_LEVEL, RECORDED_SEED));
+  ASSERT_EQ(1, ReplayStart(TEST_RECORDING, REPLAY_PLAY, RECORDED_LEVEL, RECORDED_SEED));
   TimeSetSpeed(8);
   ReplayUpdate(); /* the only recorded frame */
   ReplayUpdate(); /* past the end */
@@ -235,10 +238,10 @@ UTEST(replay, is_playing_only_while_replaying) {
 
   Record(RECORDED_LEVEL, held, 1);
   ASSERT_FALSE(ReplayIsPlaying());
-  ASSERT_EQ(1, ReplayStart(TEST_REPLAY, REPLAY_RECORD, RECORDED_LEVEL, RECORDED_SEED));
+  ASSERT_EQ(1, ReplayStart(TEST_RECORDING, REPLAY_RECORD, RECORDED_LEVEL, RECORDED_SEED));
   ASSERT_FALSE(ReplayIsPlaying()); /* recording isn't replaying */
   ReplayStop();
-  ASSERT_EQ(1, ReplayStart(TEST_REPLAY, REPLAY_PLAY, RECORDED_LEVEL, RECORDED_SEED));
+  ASSERT_EQ(1, ReplayStart(TEST_RECORDING, REPLAY_PLAY, RECORDED_LEVEL, RECORDED_SEED));
   ASSERT_TRUE(ReplayIsPlaying());
   ReplayUpdate(); /* nothing recorded, so this is past the end */
   ASSERT_FALSE(ReplayIsPlaying());
@@ -248,7 +251,7 @@ UTEST(replay, replay_refuses_a_recording_from_another_boot_level) {
   SDL_Scancode held[1] = { 0 };
 
   Record(RECORDED_LEVEL, held, 1);
-  ASSERT_EQ(0, ReplayStart(TEST_REPLAY, REPLAY_PLAY, OTHER_LEVEL, RECORDED_SEED));
+  ASSERT_EQ(0, ReplayStart(TEST_RECORDING, REPLAY_PLAY, OTHER_LEVEL, RECORDED_SEED));
   ASSERT_FALSE(TimeIsFixed());
 }
 
@@ -258,185 +261,221 @@ UTEST(replay, a_finished_recording_can_be_played) {
   SDL_Scancode held[1] = { 0 };
 
   Record(RECORDED_LEVEL, held, 1);
-  ASSERT_TRUE(ReplayCanPlay(TEST_REPLAY));
+  ASSERT_TRUE(ReplayCanPlay(TEST_RECORDING));
 }
 
 UTEST(replay, an_empty_file_cant_be_played) {
-  WriteWholeFile(TEST_REPLAY, "");
-  ASSERT_FALSE(ReplayCanPlay(TEST_REPLAY));
+  MakeFolder(TEST_RECORDING);
+  WriteWholeFile(TEST_RECORDING_INPUTS, "");
+  ASSERT_FALSE(ReplayCanPlay(TEST_RECORDING));
 }
 
 UTEST(replay, a_recording_in_an_older_format_cant_be_played) {
   replay_header header = { OLD_REPLAY_MAGIC, RECORDED_LEVEL, RECORDED_SEED, 0 };
   FILE *file;
 
-  file = fopen(TEST_REPLAY, "wb");
+  MakeFolder(TEST_RECORDING);
+  file = fopen(TEST_RECORDING_INPUTS, "wb");
   ASSERT_TRUE(file != 0);
   fwrite(&header, sizeof(header), 1, file);
   fclose(file);
-  ASSERT_FALSE(ReplayCanPlay(TEST_REPLAY));
+  ASSERT_FALSE(ReplayCanPlay(TEST_RECORDING));
 }
 
-UTEST(replay, a_missing_file_cant_be_played) {
-  remove("build/no_such_file.inputs");
-  ASSERT_FALSE(ReplayCanPlay("build/no_such_file.inputs"));
+UTEST(replay, a_missing_recording_cant_be_played) {
+  ASSERT_FALSE(ReplayCanPlay("build/no_such_recording"));
 }
 
-UTEST(replay, replay_of_a_missing_file_fails_cleanly) {
-  remove("build/no_such_file.inputs");
-  ASSERT_EQ(0, ReplayStart("build/no_such_file.inputs", REPLAY_PLAY, RECORDED_LEVEL, RECORDED_SEED));
+UTEST(replay, replay_of_a_missing_recording_fails_cleanly) {
+  ASSERT_EQ(0, ReplayStart("build/no_such_recording", REPLAY_PLAY, RECORDED_LEVEL, RECORDED_SEED));
   ASSERT_FALSE(TimeIsFixed());
 }
 
 #define TEST_REC_DIR "build/test_recorded_inputs"
 
-static void TouchFile(const char *name) {
+#define RECORDING_NAMED_FOR_ITS_START "recorded_inputs/2026-10-30_14-05-09"
+
+static void MakeTestRecording(const char *name) {
   char path[256];
 
   snprintf(path, sizeof(path), "%s/%s", TEST_REC_DIR, name);
+  MakeFolder(path);
+  snprintf(path, sizeof(path), "%s/%s/inputs", TEST_REC_DIR, name);
   WriteWholeFile(path, "");
 }
 
-static void RemoveFile(const char *name) {
-  char path[256];
-
-  snprintf(path, sizeof(path), "%s/%s", TEST_REC_DIR, name);
-  remove(path);
-}
-
-UTEST(replay, file_name_starts_with_the_start_time) {
+UTEST(replay, a_recordings_folder_is_named_for_its_start_time) {
   struct tm t = { 0 };
   char name[64];
 
   t.tm_year = 2026 - 1900; t.tm_mon = 9; t.tm_mday = 30;
   t.tm_hour = 14; t.tm_min = 5; t.tm_sec = 9;
-  ReplayFileName(name, sizeof(name), "recorded_inputs", &t);
-  ASSERT_STREQ("recorded_inputs/2026-10-30_14-05-09.inputs", name);
+  ReplayFolderName(name, sizeof(name), "recorded_inputs", &t);
+  ASSERT_STREQ(RECORDING_NAMED_FOR_ITS_START, name);
 }
 
-UTEST(replay, a_recordings_card_folder_is_named_after_it) {
-  char dir[64];
-
-  ReplayCardDir(dir, sizeof(dir), "recorded_inputs/2026-10-30_14-05-09.inputs");
-  ASSERT_STREQ("recorded_inputs/2026-10-30_14-05-09.card", dir);
-}
-
-UTEST(replay, the_card_folder_of_a_file_thats_not_a_recording_is_named_after_all_of_it) {
-  char dir[64];
-
-  ReplayCardDir(dir, sizeof(dir), "recorded_inputs/notes");
-  ASSERT_STREQ("recorded_inputs/notes.card", dir);
-}
-
-UTEST(replay, a_recordings_settings_file_is_named_after_it) {
+UTEST(replay, a_recordings_inputs_are_in_its_folder) {
   char path[64];
 
-  ReplaySettingsFile(path, sizeof(path), "recorded_inputs/2026-10-30_14-05-09.inputs");
-  ASSERT_STREQ("recorded_inputs/2026-10-30_14-05-09.settings", path);
+  ReplayInputsFile(path, sizeof(path), RECORDING_NAMED_FOR_ITS_START);
+  ASSERT_STREQ(RECORDING_NAMED_FOR_ITS_START "/inputs", path);
 }
 
-UTEST(replay, a_recordings_version_file_is_named_after_it) {
+UTEST(replay, a_recordings_card_is_in_its_folder) {
+  char dir[64];
+
+  ReplayCardDir(dir, sizeof(dir), RECORDING_NAMED_FOR_ITS_START);
+  ASSERT_STREQ(RECORDING_NAMED_FOR_ITS_START "/card", dir);
+}
+
+UTEST(replay, a_recordings_settings_are_in_its_folder) {
   char path[64];
 
-  ReplayVersionFile(path, sizeof(path), "recorded_inputs/2026-10-30_14-05-09.inputs");
-  ASSERT_STREQ("recorded_inputs/2026-10-30_14-05-09.version", path);
+  ReplaySettingsFile(path, sizeof(path), RECORDING_NAMED_FOR_ITS_START);
+  ASSERT_STREQ(RECORDING_NAMED_FOR_ITS_START "/settings.cfg", path);
+}
+
+UTEST(replay, a_recordings_version_is_in_its_folder) {
+  char path[64];
+
+  ReplayVersionFile(path, sizeof(path), RECORDING_NAMED_FOR_ITS_START);
+  ASSERT_STREQ(RECORDING_NAMED_FOR_ITS_START "/version", path);
+}
+
+UTEST(replay, recording_into_a_folder_that_isnt_there_fails) {
+  RemoveFileTree("build/no_such_recording");
+  StartClean();
+  ASSERT_EQ(0, ReplayStart("build/no_such_recording", REPLAY_RECORD, RECORDED_LEVEL, RECORDED_SEED));
 }
 
 UTEST(replay, the_version_kept_with_a_recording_reads_back) {
   char version[16];
 
-  ASSERT_TRUE(ReplayKeepVersion(TEST_REPLAY, "1.9"));
-  ASSERT_TRUE(ReplayRecordedVersion(TEST_REPLAY, version, sizeof(version)));
+  MakeFolder(TEST_RECORDING);
+  ASSERT_TRUE(ReplayKeepVersion(TEST_RECORDING, "1.9"));
+  ASSERT_TRUE(ReplayRecordedVersion(TEST_RECORDING, version, sizeof(version)));
   ASSERT_STREQ("1.9", version);
 }
 
 UTEST(replay, a_dev_builds_version_is_kept_as_dev) {
   char version[16];
 
-  ASSERT_TRUE(ReplayKeepVersion(TEST_REPLAY, ""));
-  ASSERT_TRUE(ReplayRecordedVersion(TEST_REPLAY, version, sizeof(version)));
+  MakeFolder(TEST_RECORDING);
+  ASSERT_TRUE(ReplayKeepVersion(TEST_RECORDING, ""));
+  ASSERT_TRUE(ReplayRecordedVersion(TEST_RECORDING, version, sizeof(version)));
   ASSERT_STREQ("dev", version);
 }
 
 UTEST(replay, a_version_longer_than_the_buffer_reads_back_cut_to_fit) {
   char version[4];
 
-  ReplayKeepVersion(TEST_REPLAY, "1.10.2");
-  ASSERT_TRUE(ReplayRecordedVersion(TEST_REPLAY, version, sizeof(version)));
+  MakeFolder(TEST_RECORDING);
+  ReplayKeepVersion(TEST_RECORDING, "1.10.2");
+  ASSERT_TRUE(ReplayRecordedVersion(TEST_RECORDING, version, sizeof(version)));
   ASSERT_STREQ("1.1", version);
 }
 
 UTEST(replay, a_recording_without_a_version_file_has_no_recorded_version) {
   char version[16];
 
-  ASSERT_FALSE(ReplayRecordedVersion("build/no_such_file.inputs", version, sizeof(version)));
+  ASSERT_FALSE(ReplayRecordedVersion("build/no_such_recording", version, sizeof(version)));
 }
 
 UTEST(replay, a_release_recordings_label_names_its_version) {
   char label[64];
 
-  ReplayKeepVersion(TEST_REPLAY, "1.9");
-  ReplayVersionLabel(TEST_REPLAY, label, sizeof(label));
+  MakeFolder(TEST_RECORDING);
+  ASSERT_TRUE(ReplayKeepVersion(TEST_RECORDING, "1.9"));
+  ReplayVersionLabel(TEST_RECORDING, label, sizeof(label));
   ASSERT_STREQ("recorded on v1.9", label);
 }
 
 UTEST(replay, a_dev_build_recordings_label_says_so) {
   char label[64];
 
-  ReplayKeepVersion(TEST_REPLAY, "");
-  ReplayVersionLabel(TEST_REPLAY, label, sizeof(label));
+  MakeFolder(TEST_RECORDING);
+  ASSERT_TRUE(ReplayKeepVersion(TEST_RECORDING, ""));
+  ReplayVersionLabel(TEST_RECORDING, label, sizeof(label));
   ASSERT_STREQ("recorded on a dev build", label);
 }
 
 UTEST(replay, an_empty_version_file_is_a_dev_builds) {
   char path[64], label[64];
 
-  ReplayVersionFile(path, sizeof(path), TEST_REPLAY);
+  MakeFolder(TEST_RECORDING);
+  ReplayVersionFile(path, sizeof(path), TEST_RECORDING);
   WriteWholeFile(path, "");
-  ReplayVersionLabel(TEST_REPLAY, label, sizeof(label));
+  ReplayVersionLabel(TEST_RECORDING, label, sizeof(label));
   ASSERT_STREQ("recorded on a dev build", label);
 }
 
 UTEST(replay, the_label_of_a_recording_without_a_version_says_its_from_before_versions) {
   char label[64];
 
-  ReplayVersionLabel("build/no_such_file.inputs", label, sizeof(label));
+  ReplayVersionLabel("build/no_such_recording", label, sizeof(label));
   ASSERT_STREQ("recorded before v1.9", label);
 }
 
 UTEST(replay, a_playing_replay_gives_its_recordings_version_label) {
   StartClean();
-  ReplayStart(TEST_REPLAY, REPLAY_RECORD, RECORDED_LEVEL, RECORDED_SEED);
+  ReplayStart(TEST_RECORDING, REPLAY_RECORD, RECORDED_LEVEL, RECORDED_SEED);
   ReplayUpdate();
   ReplayStop();
-  ReplayKeepVersion(TEST_REPLAY, "1.9");
-  ASSERT_EQ(1, ReplayStart(TEST_REPLAY, REPLAY_PLAY, RECORDED_LEVEL, RECORDED_SEED));
+  ReplayKeepVersion(TEST_RECORDING, "1.9");
+  ASSERT_EQ(1, ReplayStart(TEST_RECORDING, REPLAY_PLAY, RECORDED_LEVEL, RECORDED_SEED));
   ASSERT_STREQ("recorded on v1.9", ReplayPlayingVersionLabel());
   ReplayStop();
 }
 
-UTEST(replay, newest_file_is_the_latest_start_time) {
+UTEST(replay, the_newest_recording_has_the_latest_start_time) {
   char path[256];
 
-  ASSERT_EQ(1, ReplayMakeDir(TEST_REC_DIR));
-  TouchFile("2026-10-30_14-05-09.inputs");
-  TouchFile("2026-11-02_08-00-00.inputs");
-  TouchFile("2026-10-31_23-59-59.inputs");
-  TouchFile("zzz.txt"); /* not a recording */
-  ASSERT_EQ(1, ReplayNewestFile(TEST_REC_DIR, path, sizeof(path)));
-  ASSERT_STREQ(TEST_REC_DIR "/2026-11-02_08-00-00.inputs", path);
-  RemoveFile("2026-10-30_14-05-09.inputs");
-  RemoveFile("2026-11-02_08-00-00.inputs");
-  RemoveFile("2026-10-31_23-59-59.inputs");
-  RemoveFile("zzz.txt");
+  RemoveFileTree(TEST_REC_DIR);
+  MakeFolder(TEST_REC_DIR);
+  MakeTestRecording("2026-10-30_14-05-09");
+  MakeTestRecording("2026-11-02_08-00-00");
+  MakeTestRecording("2026-10-31_23-59-59");
+  ASSERT_EQ(1, ReplayNewestRecording(TEST_REC_DIR, path, sizeof(path)));
+  ASSERT_STREQ(TEST_REC_DIR "/2026-11-02_08-00-00", path);
 }
 
-UTEST(replay, no_newest_file_in_an_empty_or_missing_folder) {
+UTEST(replay, a_folder_without_inputs_isnt_the_newest_recording) {
   char path[256];
 
-  ASSERT_EQ(1, ReplayMakeDir(TEST_REC_DIR));
-  ASSERT_EQ(0, ReplayNewestFile(TEST_REC_DIR, path, sizeof(path)));
-  ASSERT_EQ(0, ReplayNewestFile("build/no_such_folder", path, sizeof(path)));
+  RemoveFileTree(TEST_REC_DIR);
+  MakeFolder(TEST_REC_DIR);
+  MakeTestRecording("2026-10-30_14-05-09");
+  MakeFolder(TEST_REC_DIR "/_valuable"); /* sorts after every start time */
+  ASSERT_EQ(1, ReplayNewestRecording(TEST_REC_DIR, path, sizeof(path)));
+  ASSERT_STREQ(TEST_REC_DIR "/2026-10-30_14-05-09", path);
+}
+
+UTEST(replay, no_newest_recording_in_an_empty_folder) {
+  char path[256];
+
+  RemoveFileTree(TEST_REC_DIR);
+  MakeFolder(TEST_REC_DIR);
+  ASSERT_EQ(0, ReplayNewestRecording(TEST_REC_DIR, path, sizeof(path)));
+}
+
+UTEST(replay, no_newest_recording_in_a_missing_folder) {
+  char path[256];
+
+  ASSERT_EQ(0, ReplayNewestRecording("build/no_such_folder", path, sizeof(path)));
+}
+
+UTEST(replay, a_loose_inputs_file_is_an_older_recording) {
+  RemoveFileTree(TEST_REC_DIR);
+  MakeFolder(TEST_REC_DIR);
+  WriteWholeFile(TEST_REC_DIR "/2026-10-30_14-05-09.inputs", "");
+  ASSERT_TRUE(ReplayHasLooseRecordings(TEST_REC_DIR));
+}
+
+UTEST(replay, a_recording_folder_isnt_an_older_recording) {
+  RemoveFileTree(TEST_REC_DIR);
+  MakeFolder(TEST_REC_DIR);
+  MakeTestRecording("2026-10-30_14-05-09");
+  ASSERT_FALSE(ReplayHasLooseRecordings(TEST_REC_DIR));
 }
 
 UTEST(replay, making_a_folder_that_exists_is_fine) {
@@ -445,6 +484,6 @@ UTEST(replay, making_a_folder_that_exists_is_fine) {
 }
 
 UTEST(replay, start_fails_cleanly_for_a_bad_path) {
-  ASSERT_EQ(0, ReplayStart("build/no/such/dir/test.inputs", REPLAY_RECORD, RECORDED_LEVEL, RECORDED_SEED));
+  ASSERT_EQ(0, ReplayStart("build/no/such/dir/test", REPLAY_RECORD, RECORDED_LEVEL, RECORDED_SEED));
   ASSERT_FALSE(TimeIsFixed());
 }

@@ -6,6 +6,10 @@
 
 - a replay says the version it was recorded on
 
+### Changed
+
+- each recording is kept in a folder of its own, and older recordings are moved into one when the launcher opens
+
 ## 2026-12-21
 
 ### Fixed

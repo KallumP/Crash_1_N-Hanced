@@ -180,6 +180,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/sound/util.cpp \
 	src/launcher/process.c \
 	src/launcher/paths.c \
+	src/launcher/recording_folders.cpp \
 	src/launcher/game.c \
 	src/launcher/settings_file.cpp \
 	src/launcher/outfit_edit.c \
@@ -212,6 +213,7 @@ LAUNCHER_SRC = src/launcher/main.cpp \
 	src/launcher/version.c \
 	src/launcher/process.c \
 	src/launcher/paths.c \
+	src/launcher/recording_folders.cpp \
 	src/launcher/game.c \
 	src/launcher/game_section.c \
 	src/launcher/help.c \
