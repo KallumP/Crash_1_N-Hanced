@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
@@ -80,6 +80,16 @@ describe("the level editor's api", () => {
     writeFileSync(join(repo, "level_src", "cave", "c1x_version.json"), `{"version":"1.8"}\n`);
     await levelsApiSavingAs(DEV_BUILD_VERSION)(repo, "PUT", "/cave/objects", async () => "[]");
     expect(levelVersion()).toBe("1.8");
+  });
+
+  test("saving its objects succeeds when its version file can't be written", async () => {
+    mkdirSync(join(repo, "level_src", "cave", "c1x_version.json"));
+    expect((await request("PUT", "/cave/objects", "[]")).status).toBe(200);
+  });
+
+  test("a refused save of its objects leaves it with no version", async () => {
+    await request("PUT", "/cave/objects", "not json");
+    expect(existsSync(join(repo, "level_src", "cave", "c1x_version.json"))).toBe(false);
   });
 
   test("a dev build saving one with no version marks it as dev", async () => {
