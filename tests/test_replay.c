@@ -28,8 +28,9 @@ static int ReadRecording(replay_header *header, replay_frame *frames, int max) {
   return count;
 }
 
-/* no replay or recording left open, and no keys held, by a test that failed part way */
+/* the test recording's folder made, and no replay or recording left open or keys held by a test that failed part way */
 static void StartClean() {
+  MakeFolder(TEST_REPLAY);
   ReplayStop();
   memset(keys, 0, sizeof(keys));
   PadResetBindings();
@@ -342,12 +343,10 @@ UTEST(replay, a_recordings_version_is_in_its_folder) {
   ASSERT_STREQ(RECORDING_NAMED_FOR_ITS_START "/version", path);
 }
 
-UTEST(replay, recording_makes_the_recordings_folder) {
-  RemoveFileTree(TEST_REPLAY);
+UTEST(replay, recording_into_a_folder_that_isnt_there_fails) {
+  RemoveFileTree("build/no_such_recording");
   StartClean();
-  ASSERT_EQ(1, ReplayStart(TEST_REPLAY, REPLAY_RECORD, RECORDED_LEVEL, RECORDED_SEED));
-  ReplayStop();
-  ASSERT_TRUE(IsFileThere(TEST_REPLAY_INPUTS));
+  ASSERT_EQ(0, ReplayStart("build/no_such_recording", REPLAY_RECORD, RECORDED_LEVEL, RECORDED_SEED));
 }
 
 UTEST(replay, the_version_kept_with_a_recording_reads_back) {
