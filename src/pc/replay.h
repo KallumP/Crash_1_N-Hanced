@@ -10,7 +10,7 @@
 extern "C" {
 #endif
 
-#define REPLAY_DIR   "recorded_inputs" /* next to the executable; one file per run, named by start time */
+#define REPLAY_DIR   "recorded_inputs" /* next to the executable; one folder per run, named by start time */
 #define REPLAY_MAGIC 0x33434552 /* "REC3" */
 
 /* state needed to start a level the same way again */
@@ -44,10 +44,12 @@ extern void ReplayRecordFrame(replay_recorder *r, int32_t ticks,
   const uint32_t held[PAD_PLAYER_COUNT], replay_look look);
 extern void ReplayRecordStop(replay_recorder *r);
 
-/* recording files */
-extern void ReplayFileName(char *name, size_t size, const char *dir,
+/* a recording is a folder, recording_path, holding its inputs, settings,
+   version and card */
+extern void ReplayFolderName(char *name, size_t size, const char *dir,
   struct tm *start);
-extern int ReplayNewestFile(const char *dir, char *path, size_t size);
+extern int ReplayNewestRecording(const char *dir, char *path, size_t size);
+extern void ReplayInputsFile(char *path, size_t size, const char *recording_path);
 extern void ReplayCardDir(char *dir, size_t size, const char *recording_path);
 extern void ReplaySettingsFile(char *path, size_t size, const char *recording_path);
 extern void ReplayVersionFile(char *path, size_t size, const char *recording_path);

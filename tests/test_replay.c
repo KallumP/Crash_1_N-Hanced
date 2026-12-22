@@ -1,4 +1,5 @@
 #include <string.h>
+#include "launcher/paths.h"
 #include "utest.h"
 #include "pc/replay.h"
 #include "pc/pad.h"
@@ -6,7 +7,8 @@
 #include "pc/pace.h"
 #include "test_files.h"
 
-#define TEST_REPLAY "build/test_replay.inputs"
+#define TEST_REPLAY "build/test_replay" /* a recording: its folder */
+#define TEST_REPLAY_INPUTS TEST_REPLAY "/inputs"
 #define RECORDED_LEVEL 0x19 /* any level id; the replay must start in the same one */
 #define OTHER_LEVEL    0x09
 #define RECORDED_SEED  12345
@@ -18,7 +20,7 @@ static int ReadRecording(replay_header *header, replay_frame *frames, int max) {
   FILE *file;
   int count;
 
-  file = fopen(TEST_REPLAY, "rb");
+  file = fopen(TEST_REPLAY_INPUTS, "rb");
   if (!file) { return -1; }
   if (fread(header, sizeof(replay_header), 1, file) != 1) { fclose(file); return -1; }
   count = (int)fread(frames, sizeof(replay_frame), max, file);
@@ -262,7 +264,8 @@ UTEST(replay, a_finished_recording_can_be_played) {
 }
 
 UTEST(replay, an_empty_file_cant_be_played) {
-  WriteWholeFile(TEST_REPLAY, "");
+  MakeFolder(TEST_REPLAY);
+  WriteWholeFile(TEST_REPLAY_INPUTS, "");
   ASSERT_FALSE(ReplayCanPlay(TEST_REPLAY));
 }
 
@@ -270,7 +273,8 @@ UTEST(replay, a_recording_in_an_older_format_cant_be_played) {
   replay_header header = { OLD_REPLAY_MAGIC, RECORDED_LEVEL, RECORDED_SEED, 0 };
   FILE *file;
 
-  file = fopen(TEST_REPLAY, "wb");
+  MakeFolder(TEST_REPLAY);
+  file = fopen(TEST_REPLAY_INPUTS, "wb");
   ASSERT_TRUE(file != 0);
   fwrite(&header, sizeof(header), 1, file);
   fclose(file);
@@ -278,73 +282,78 @@ UTEST(replay, a_recording_in_an_older_format_cant_be_played) {
 }
 
 UTEST(replay, a_missing_file_cant_be_played) {
-  remove("build/no_such_file.inputs");
-  ASSERT_FALSE(ReplayCanPlay("build/no_such_file.inputs"));
+  ASSERT_FALSE(ReplayCanPlay("build/no_such_recording"));
 }
 
 UTEST(replay, replay_of_a_missing_file_fails_cleanly) {
-  remove("build/no_such_file.inputs");
-  ASSERT_EQ(0, ReplayStart("build/no_such_file.inputs", REPLAY_PLAY, RECORDED_LEVEL, RECORDED_SEED));
+  ASSERT_EQ(0, ReplayStart("build/no_such_recording", REPLAY_PLAY, RECORDED_LEVEL, RECORDED_SEED));
   ASSERT_FALSE(TimeIsFixed());
 }
 
 #define TEST_REC_DIR "build/test_recorded_inputs"
 
-static void TouchFile(const char *name) {
+#define RECORDING_NAMED_FOR_ITS_START "recorded_inputs/2026-10-30_14-05-09"
+
+/* a recording folder in TEST_REC_DIR, with an empty inputs file */
+static void MakeTestRecording(const char *name) {
   char path[256];
 
   snprintf(path, sizeof(path), "%s/%s", TEST_REC_DIR, name);
+  MakeFolder(path);
+  snprintf(path, sizeof(path), "%s/%s/inputs", TEST_REC_DIR, name);
   WriteWholeFile(path, "");
 }
 
-static void RemoveFile(const char *name) {
-  char path[256];
-
-  snprintf(path, sizeof(path), "%s/%s", TEST_REC_DIR, name);
-  remove(path);
-}
-
-UTEST(replay, file_name_starts_with_the_start_time) {
+UTEST(replay, a_recordings_folder_is_named_for_its_start_time) {
   struct tm t = { 0 };
   char name[64];
 
   t.tm_year = 2026 - 1900; t.tm_mon = 9; t.tm_mday = 30;
   t.tm_hour = 14; t.tm_min = 5; t.tm_sec = 9;
-  ReplayFileName(name, sizeof(name), "recorded_inputs", &t);
-  ASSERT_STREQ("recorded_inputs/2026-10-30_14-05-09.inputs", name);
+  ReplayFolderName(name, sizeof(name), "recorded_inputs", &t);
+  ASSERT_STREQ(RECORDING_NAMED_FOR_ITS_START, name);
 }
 
-UTEST(replay, a_recordings_card_folder_is_named_after_it) {
-  char dir[64];
-
-  ReplayCardDir(dir, sizeof(dir), "recorded_inputs/2026-10-30_14-05-09.inputs");
-  ASSERT_STREQ("recorded_inputs/2026-10-30_14-05-09.card", dir);
-}
-
-UTEST(replay, the_card_folder_of_a_file_thats_not_a_recording_is_named_after_all_of_it) {
-  char dir[64];
-
-  ReplayCardDir(dir, sizeof(dir), "recorded_inputs/notes");
-  ASSERT_STREQ("recorded_inputs/notes.card", dir);
-}
-
-UTEST(replay, a_recordings_settings_file_is_named_after_it) {
+UTEST(replay, a_recordings_inputs_are_in_its_folder) {
   char path[64];
 
-  ReplaySettingsFile(path, sizeof(path), "recorded_inputs/2026-10-30_14-05-09.inputs");
-  ASSERT_STREQ("recorded_inputs/2026-10-30_14-05-09.settings", path);
+  ReplayInputsFile(path, sizeof(path), RECORDING_NAMED_FOR_ITS_START);
+  ASSERT_STREQ(RECORDING_NAMED_FOR_ITS_START "/inputs", path);
 }
 
-UTEST(replay, a_recordings_version_file_is_named_after_it) {
+UTEST(replay, a_recordings_card_is_in_its_folder) {
+  char dir[64];
+
+  ReplayCardDir(dir, sizeof(dir), RECORDING_NAMED_FOR_ITS_START);
+  ASSERT_STREQ(RECORDING_NAMED_FOR_ITS_START "/card", dir);
+}
+
+UTEST(replay, a_recordings_settings_are_in_its_folder) {
   char path[64];
 
-  ReplayVersionFile(path, sizeof(path), "recorded_inputs/2026-10-30_14-05-09.inputs");
-  ASSERT_STREQ("recorded_inputs/2026-10-30_14-05-09.version", path);
+  ReplaySettingsFile(path, sizeof(path), RECORDING_NAMED_FOR_ITS_START);
+  ASSERT_STREQ(RECORDING_NAMED_FOR_ITS_START "/settings.cfg", path);
+}
+
+UTEST(replay, a_recordings_version_is_in_its_folder) {
+  char path[64];
+
+  ReplayVersionFile(path, sizeof(path), RECORDING_NAMED_FOR_ITS_START);
+  ASSERT_STREQ(RECORDING_NAMED_FOR_ITS_START "/version", path);
+}
+
+UTEST(replay, recording_makes_the_recordings_folder) {
+  RemoveFileTree(TEST_REPLAY);
+  StartClean();
+  ASSERT_EQ(1, ReplayStart(TEST_REPLAY, REPLAY_RECORD, RECORDED_LEVEL, RECORDED_SEED));
+  ReplayStop();
+  ASSERT_TRUE(IsFileThere(TEST_REPLAY_INPUTS));
 }
 
 UTEST(replay, the_version_kept_with_a_recording_reads_back) {
   char version[16];
 
+  MakeFolder(TEST_REPLAY);
   ASSERT_TRUE(ReplayKeepVersion(TEST_REPLAY, "1.9"));
   ASSERT_TRUE(ReplayRecordedVersion(TEST_REPLAY, version, sizeof(version)));
   ASSERT_STREQ("1.9", version);
@@ -353,6 +362,7 @@ UTEST(replay, the_version_kept_with_a_recording_reads_back) {
 UTEST(replay, a_dev_builds_version_is_kept_as_dev) {
   char version[16];
 
+  MakeFolder(TEST_REPLAY);
   ASSERT_TRUE(ReplayKeepVersion(TEST_REPLAY, ""));
   ASSERT_TRUE(ReplayRecordedVersion(TEST_REPLAY, version, sizeof(version)));
   ASSERT_STREQ("dev", version);
@@ -369,12 +379,13 @@ UTEST(replay, a_version_longer_than_the_buffer_reads_back_cut_to_fit) {
 UTEST(replay, a_recording_without_a_version_file_has_no_recorded_version) {
   char version[16];
 
-  ASSERT_FALSE(ReplayRecordedVersion("build/no_such_file.inputs", version, sizeof(version)));
+  ASSERT_FALSE(ReplayRecordedVersion("build/no_such_recording", version, sizeof(version)));
 }
 
 UTEST(replay, a_release_recordings_label_names_its_version) {
   char label[64];
 
+  MakeFolder(TEST_REPLAY);
   ReplayKeepVersion(TEST_REPLAY, "1.9");
   ReplayVersionLabel(TEST_REPLAY, label, sizeof(label));
   ASSERT_STREQ("recorded on v1.9", label);
@@ -383,6 +394,7 @@ UTEST(replay, a_release_recordings_label_names_its_version) {
 UTEST(replay, a_dev_build_recordings_label_says_so) {
   char label[64];
 
+  MakeFolder(TEST_REPLAY);
   ReplayKeepVersion(TEST_REPLAY, "");
   ReplayVersionLabel(TEST_REPLAY, label, sizeof(label));
   ASSERT_STREQ("recorded on a dev build", label);
@@ -400,7 +412,7 @@ UTEST(replay, an_empty_version_file_is_a_dev_builds) {
 UTEST(replay, the_label_of_a_recording_without_a_version_says_its_from_before_versions) {
   char label[64];
 
-  ReplayVersionLabel("build/no_such_file.inputs", label, sizeof(label));
+  ReplayVersionLabel("build/no_such_recording", label, sizeof(label));
   ASSERT_STREQ("recorded before v1.9", label);
 }
 
@@ -415,28 +427,41 @@ UTEST(replay, a_playing_replay_gives_its_recordings_version_label) {
   ReplayStop();
 }
 
-UTEST(replay, newest_file_is_the_latest_start_time) {
+UTEST(replay, the_newest_recording_has_the_latest_start_time) {
   char path[256];
 
-  ASSERT_EQ(1, ReplayMakeDir(TEST_REC_DIR));
-  TouchFile("2026-10-30_14-05-09.inputs");
-  TouchFile("2026-11-02_08-00-00.inputs");
-  TouchFile("2026-10-31_23-59-59.inputs");
-  TouchFile("zzz.txt"); /* not a recording */
-  ASSERT_EQ(1, ReplayNewestFile(TEST_REC_DIR, path, sizeof(path)));
-  ASSERT_STREQ(TEST_REC_DIR "/2026-11-02_08-00-00.inputs", path);
-  RemoveFile("2026-10-30_14-05-09.inputs");
-  RemoveFile("2026-11-02_08-00-00.inputs");
-  RemoveFile("2026-10-31_23-59-59.inputs");
-  RemoveFile("zzz.txt");
+  RemoveFileTree(TEST_REC_DIR);
+  MakeFolder(TEST_REC_DIR);
+  MakeTestRecording("2026-10-30_14-05-09");
+  MakeTestRecording("2026-11-02_08-00-00");
+  MakeTestRecording("2026-10-31_23-59-59");
+  ASSERT_EQ(1, ReplayNewestRecording(TEST_REC_DIR, path, sizeof(path)));
+  ASSERT_STREQ(TEST_REC_DIR "/2026-11-02_08-00-00", path);
 }
 
-UTEST(replay, no_newest_file_in_an_empty_or_missing_folder) {
+UTEST(replay, a_folder_without_inputs_isnt_the_newest_recording) {
   char path[256];
 
-  ASSERT_EQ(1, ReplayMakeDir(TEST_REC_DIR));
-  ASSERT_EQ(0, ReplayNewestFile(TEST_REC_DIR, path, sizeof(path)));
-  ASSERT_EQ(0, ReplayNewestFile("build/no_such_folder", path, sizeof(path)));
+  RemoveFileTree(TEST_REC_DIR);
+  MakeFolder(TEST_REC_DIR);
+  MakeTestRecording("2026-10-30_14-05-09");
+  MakeFolder(TEST_REC_DIR "/_valuable"); /* sorts after every start time */
+  ASSERT_EQ(1, ReplayNewestRecording(TEST_REC_DIR, path, sizeof(path)));
+  ASSERT_STREQ(TEST_REC_DIR "/2026-10-30_14-05-09", path);
+}
+
+UTEST(replay, no_newest_recording_in_an_empty_folder) {
+  char path[256];
+
+  RemoveFileTree(TEST_REC_DIR);
+  MakeFolder(TEST_REC_DIR);
+  ASSERT_EQ(0, ReplayNewestRecording(TEST_REC_DIR, path, sizeof(path)));
+}
+
+UTEST(replay, no_newest_recording_in_a_missing_folder) {
+  char path[256];
+
+  ASSERT_EQ(0, ReplayNewestRecording("build/no_such_folder", path, sizeof(path)));
 }
 
 UTEST(replay, making_a_folder_that_exists_is_fine) {
@@ -445,6 +470,6 @@ UTEST(replay, making_a_folder_that_exists_is_fine) {
 }
 
 UTEST(replay, start_fails_cleanly_for_a_bad_path) {
-  ASSERT_EQ(0, ReplayStart("build/no/such/dir/test.inputs", REPLAY_RECORD, RECORDED_LEVEL, RECORDED_SEED));
+  ASSERT_EQ(0, ReplayStart("build/no/such/dir/test", REPLAY_RECORD, RECORDED_LEVEL, RECORDED_SEED));
   ASSERT_FALSE(TimeIsFixed());
 }
