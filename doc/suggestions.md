@@ -53,6 +53,8 @@ What players have suggested or reported in the comments on these videos, as of 2
   @imagimation2012
 - Change Crash's speed and size with no limit
   @imagimation2012
+- Metal Crash power-up: hit a green ! box to turn metal for 30 seconds
+  @reallyPG69
 
 ## Levels and editor
 - Custom objects in the editor: models, textures, collectables, enemies and their logic (code or Scratch-style)
@@ -73,6 +75,8 @@ What players have suggested or reported in the comments on these videos, as of 2
   @imagimation2012
 - Invisible walls to keep players inside the level
   @imagimation2012
+- Custom bosses in custom levels
+  @Unknownbonkgd
 
 ## Display
 - Widescreen and true full screen, with no black bars
@@ -103,5 +107,7 @@ What players have suggested or reported in the comments on these videos, as of 2
   @imagimation2012
 - In co-op, when one player steps onto a moving leaf on the water that the other is already on, they fall off
   @imagimation2012
+- Big pieces of a custom map vanish when they go off screen, e.g. walking backwards in Wumpa's Fortress
+  @xZippy,@dankysauce7233,@Kugel_ItsJust
 
 @imagimation2012 asked to be credited for any of their ideas that are used.
