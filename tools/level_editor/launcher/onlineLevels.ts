@@ -9,11 +9,12 @@ import { oneLine } from "./toolLine";
 // online_levels.cpp has the same text, and a test checks the two are the same
 export const ONLINE_LEVEL_PREFIX = "online level: ";
 
-// the prefix, then the level's id, author, name, downloads and the day it was
-// last updated, then its folder if userId uploaded it, with tabs between
+// the prefix, then the level's id, author, name, downloads, the day it was last
+// updated and its c1x version ("" for none), then its folder if userId uploaded
+// it, with tabs between
 export function onlineLevelLine(level: OnlineLevel, userId: string | null): string {
-  const { id, author, name, folder, downloads, updated } = level;
-  const fields = [id, oneLine(author), oneLine(name), downloads, updated];
+  const { id, author, name, folder, downloads, updated, c1xVersion } = level;
+  const fields = [id, oneLine(author), oneLine(name), downloads, updated, c1xVersion ?? ""];
   if (isOwnedBy(level, userId)) {
     fields.push(folder);
   }
