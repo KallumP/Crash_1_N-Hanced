@@ -137,7 +137,6 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/loading.c \
 	src/pc/time.c \
 	src/pc/replay.c \
-	src/pc/release_version.cpp \
 	src/pc/follow.c \
 	src/pc/tween.c \
 	src/pc/fps.c \

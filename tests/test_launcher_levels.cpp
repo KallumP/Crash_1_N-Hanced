@@ -376,18 +376,22 @@ UTEST(launcher_levels, a_level_source_is_titled_as_its_level_cfg_says) {
   ASSERT_STREQ("Sunken Steps", TitleListed(&levels, "steps"));
 }
 
-UTEST(launcher_levels, a_built_level_without_a_source_is_titled_by_its_name) {
-  static custom_levels levels;
-
+/* old_cave, built, beside the level source steps */
+static void MakeBuiltLevelWithoutSource(void) {
   MakeTitledLevel("steps", 0);
   MakeFolder(TEST_TITLES_REPO "/build");
   MakeFolder(TEST_TITLES_REPO "/build/levels");
   MakeEmptyFile(TEST_TITLES_REPO "/build/levels", "old_cave.nsd");
   MakeEmptyFile(TEST_TITLES_REPO "/build/levels", "old_cave.nsf");
+}
+
+UTEST(launcher_levels, a_built_level_without_a_source_is_titled_by_its_name) {
+  static custom_levels levels;
+
+  MakeBuiltLevelWithoutSource();
   ASSERT_STREQ("Old Cave", TitleListed(&levels, "old_cave"));
 }
 
-/* what the launcher lists as the version the level called name was made on */
 static const char *VersionListed(custom_levels *levels, const char *name) {
   ListCustomLevels(TEST_TITLES_REPO, levels);
   return levels->version_labels[FindCustomLevel(levels, name)];
@@ -398,18 +402,14 @@ UTEST(launcher_levels, a_level_source_lists_the_version_its_version_file_says) {
   char folder[256];
 
   MakeSourceIn(TEST_TITLES_REPO, "steps", folder, sizeof(folder));
-  MakeFileSaying(folder, "c1x_version.json", "{\"version\":\"1.9\"}\n");
+  MakeFileSaying(folder, LEVEL_VERSION_FILE, "{\"version\":\"1.9\"}\n");
   ASSERT_STREQ("v1.9", VersionListed(&levels, "steps"));
 }
 
 UTEST(launcher_levels, a_built_level_without_a_source_lists_no_version) {
   static custom_levels levels;
 
-  MakeTitledLevel("steps", 0);
-  MakeFolder(TEST_TITLES_REPO "/build");
-  MakeFolder(TEST_TITLES_REPO "/build/levels");
-  MakeEmptyFile(TEST_TITLES_REPO "/build/levels", "old_cave.nsd");
-  MakeEmptyFile(TEST_TITLES_REPO "/build/levels", "old_cave.nsf");
+  MakeBuiltLevelWithoutSource();
   ASSERT_STREQ("", VersionListed(&levels, "old_cave"));
 }
 

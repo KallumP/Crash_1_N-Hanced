@@ -13,7 +13,6 @@
 #include "help.h"
 #include "paths.h"
 #include "text_file.h"
-#include "level_version.h"
 
 /* whether name is one boot_level takes, by the game's own rules */
 static int IsBootableName(const char *name) {
@@ -337,7 +336,6 @@ static void ReadLevelTitle(const char *repo, const char *name, char *title, size
   SDL_free(cfg);
 }
 
-/* the version the level at index was made on, "" for a built level without a source */
 static void ReadLevelVersionLabel(const char *repo, custom_levels *levels, int index) {
   char path[PATH_MAX_LEN];
   char *file;

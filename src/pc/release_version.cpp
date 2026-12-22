@@ -3,7 +3,6 @@
  * doc/releasing.md). make builds this file again when C1X_VERSION isn't what
  * it was built with
  */
-#include <cstring>
 #include "release_version.h"
 
 /* make always gives C1X_VERSION (see the Makefile); this is for editors, which don't see it */
@@ -11,10 +10,6 @@
 #define C1X_VERSION ""
 #endif
 
-const char *ReleaseVersion() {
+const char *ReleaseVersion(void) {
   return C1X_VERSION;
-}
-
-int IsDevBuildVersion(const char *version) {
-  return !version[0] || std::strcmp(version, DEV_BUILD_VERSION) == 0;
 }
