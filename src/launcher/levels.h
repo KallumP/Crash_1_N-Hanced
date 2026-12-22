@@ -3,6 +3,7 @@
 
 #include "pc/boot_level.h"
 #include "level_title.h"
+#include "level_version.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -24,6 +25,7 @@ typedef struct {
   /* its name: its folder's, and what boot_level says */
   char names[CUSTOM_LEVELS_MAX][SETTINGS_BOOT_LEVEL_MAX+1];
   char titles[CUSTOM_LEVELS_MAX][LEVEL_TITLE_MAX]; /* what the launcher shows it as */
+  char versions[CUSTOM_LEVELS_MAX][LEVEL_VERSION_LABEL_MAX]; /* made on, or "" without a source */
   int built[CUSTOM_LEVELS_MAX];
   int has_source[CUSTOM_LEVELS_MAX]; /* a folder in level_src/ with a map */
   int out_of_date[CUSTOM_LEVELS_MAX]; /* built, but a source was saved since */

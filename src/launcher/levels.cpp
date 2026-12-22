@@ -13,6 +13,7 @@
 #include "help.h"
 #include "paths.h"
 #include "text_file.h"
+#include "level_version.h"
 
 /* whether name is one boot_level takes, by the game's own rules */
 static int IsBootableName(const char *name) {
@@ -324,15 +325,38 @@ static void MarkOutOfDateLevels(const char *repo, custom_levels *levels) {
   }
 }
 
-/* the title of the level called name, by its source's level.cfg if it has one */
-static void ReadLevelTitle(const char *repo, const char *name, char *title, size_t size) {
+/* the text of the level called name's level.cfg (to SDL_free), "" if it has none */
+static char *ReadLevelCfg(const char *repo, const char *name) {
   char path[PATH_MAX_LEN];
-  char *cfg;
 
   LevelSourcePath(repo, name, "level.cfg", path, sizeof(path));
-  cfg = ReadWholeFileOrEmpty(path);
+  return ReadWholeFileOrEmpty(path);
+}
+
+/* the title of the level called name, by its source's level.cfg if it has one */
+static void ReadLevelTitle(const char *repo, const char *name, char *title, size_t size) {
+  char *cfg;
+
+  cfg = ReadLevelCfg(repo, name);
   LevelTitle(name, cfg, title, size);
   SDL_free(cfg);
+}
+
+/* the version the level at index was made on, "" for a built level without a source */
+static void ReadLevelVersion(const char *repo, custom_levels *levels, int index) {
+  char *cfg;
+
+  levels->versions[index][0] = 0;
+  if (!levels->has_source[index]) { return; }
+  cfg = ReadLevelCfg(repo, levels->names[index]);
+  LevelVersionLabel(cfg, levels->versions[index], sizeof(levels->versions[index]));
+  SDL_free(cfg);
+}
+
+static void FindVersions(const char *repo, custom_levels *levels) {
+  int i;
+
+  for (i = 0; i < levels->count; i++) { ReadLevelVersion(repo, levels, i); }
 }
 
 static void FindTitles(const char *repo, custom_levels *levels) {
@@ -355,6 +379,7 @@ void ListCustomLevels(const char *repo, custom_levels *levels) {
   FindKinds(repo, levels);
   SortLevels(levels);
   MarkOutOfDateLevels(repo, levels);
+  FindVersions(repo, levels);
 }
 
 /* the index of the level called name, or -1 if there's none */

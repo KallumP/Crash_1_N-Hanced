@@ -290,14 +290,22 @@ static void DrawTitleScreenBadge(void) {
     "screen starts this level. Play or build another to put it there instead.");
 }
 
+static void DrawLevelVersion(int index) {
+  if (!levels.versions[index][0]) { return; }
+  igSameLine(0, -1);
+  igTextDisabled("%s", levels.versions[index]);
+  DrawTooltip("The version of Crash 1 N-Hanced the level editor last saved this level on.");
+}
+
 /* its title, with its folder's name after it when another level has the same
-   title, and tagged if it's on the title screen */
+   title, then the version it was made on, and tagged if it's on the title screen */
 static void DrawLevelName(int index) {
   igText("%s", levels.titles[index]);
   if (SharesTitle(&levels, index)) {
     igSameLine(0, -1);
     igTextDisabled("%s", levels.names[index]);
   }
+  DrawLevelVersion(index);
   if (SDL_strcmp(levels.names[index], TitleScreenLevel()) == 0) { DrawTitleScreenBadge(); }
 }
 
