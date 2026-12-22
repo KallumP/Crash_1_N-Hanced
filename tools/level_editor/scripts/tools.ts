@@ -52,8 +52,9 @@ export const USAGE = `usage: c1x_tools build-level <level>
   list-online-levels
                lists the 10 most downloaded levels shared online, or those
                with name in theirs, one a line: its id, author, name,
-               downloads and the day it was last updated, then its folder
-               if the signed-in player uploaded it
+               downloads, the day it was last updated and the c1x version
+               it was last saved on, then its folder if the signed-in
+               player uploaded it
   list-announcements
                lists the newest announcements, one a line: its id, the day
                it went up and its message
