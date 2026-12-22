@@ -27,6 +27,7 @@
 
 #define STATUS_WIDTH 100.0f
 #define VERSION_HEADER "Version"
+#define OPTIONS_HEADER "Options"
 #define ROW_BUTTON_MARGIN 12.0f
 #define PLAY "Play"
 #define REBUILD "Rebuild"
@@ -371,6 +372,11 @@ static float VersionWidth(void) {
   return widest;
 }
 
+/* the first of the buttons' columns, so its header names them all */
+static float OptionsWidth(void) {
+  return SDL_max(PlayWidth(), TextWidth(OPTIONS_HEADER));
+}
+
 static float StatusWidth(void) { return STATUS_WIDTH; }
 static float StretchedWidth(void) { return 0; }
 
@@ -384,7 +390,7 @@ static const level_table_column LEVEL_TABLE_COLUMNS[] = {
   { "Level", ImGuiTableColumnFlags_WidthStretch, StretchedWidth },
   { VERSION_HEADER, ImGuiTableColumnFlags_WidthFixed, VersionWidth },
   { "Status", ImGuiTableColumnFlags_WidthFixed, StatusWidth },
-  { "##play", ImGuiTableColumnFlags_WidthFixed, PlayWidth },
+  { OPTIONS_HEADER, ImGuiTableColumnFlags_WidthFixed, OptionsWidth },
   { "##build", ImGuiTableColumnFlags_WidthFixed, BuildWidth },
   { "##delete", ImGuiTableColumnFlags_WidthFixed, DeleteWidth },
 };
