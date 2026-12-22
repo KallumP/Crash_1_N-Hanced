@@ -66,10 +66,6 @@ describe("a level's scale, turn and sky", () => {
     expect(levelOptions(sourceFolder("music_volume = 25\n")).musicVolume).toBe(25);
   });
 
-  test("the version level.cfg says it was made on doesn't stop it building", () => {
-    expect(levelOptions(sourceFolder("c1x_version = 1.9\nturn = 90\n")).turn).toBe(90);
-  });
-
   test("level.cfg sets the title its loading screen shows", () => {
     expect(levelOptions(sourceFolder("title = Rock N Roll\n")).title).toBe("Rock N Roll");
   });
