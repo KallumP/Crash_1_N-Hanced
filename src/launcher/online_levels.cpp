@@ -63,34 +63,26 @@ static int IsDownloadCount(const char *field, size_t length) {
   return length > 0 && length <= DOWNLOADS_DIGITS_MAX && DigitCount(field) == length;
 }
 
+static void ReadVersionLabel(const char *version, char *label) {
+  label[0] = 0;
+  if (version) { BareLevelVersionLabel(version, FieldLength(version), label, LEVEL_VERSION_LABEL_MAX); }
+}
+
 /* the folder after a level line's c1x version, if the level's yours, or "" if it's too long */
-static void ReadOwnFolder(const char *version, size_t version_length, char *folder) {
+static void ReadOwnFolder(const char *version, char *folder) {
   const char *field;
 
   folder[0] = 0;
-  field = FieldAfter(version, version_length);
+  if (!version) { return; }
+  field = FieldAfter(version, FieldLength(version));
   if (field) { CopyWhole(folder, SETTINGS_BOOT_LEVEL_MAX + 1, field, FieldLength(field)); }
-}
-
-/* the c1x version after a level line's update day, then the folder after that */
-static void ReadVersionAndFolder(const char *updated, size_t updated_length,
-  online_levels *levels, int at) {
-  const char *version;
-  size_t version_length;
-
-  version = FieldAfter(updated, updated_length);
-  if (!version) { version = ""; }
-  version_length = FieldLength(version);
-  LevelVersionTextLabel(version, version_length, levels->version_labels[at],
-    LEVEL_VERSION_LABEL_MAX);
-  ReadOwnFolder(version, version_length, levels->your_folders[at]);
 }
 
 /* a level's line, after its prefix, as the next of levels; a line that isn't
    one is skipped */
 static void ReadLevelLine(const char *line, online_levels *levels) {
   size_t id_length, author_length, name_length, downloads_length, updated_length;
-  const char *author, *name, *downloads, *updated;
+  const char *author, *name, *downloads, *updated, *version;
   int id, at;
 
   id = ReadIdAndTab(line, &id_length);
@@ -112,7 +104,9 @@ static void ReadLevelLine(const char *line, online_levels *levels) {
   levels->downloads[at] = SDL_atoi(downloads);
   updated_length = FieldLength(updated);
   CopyCutShort(levels->updated[at], DAY_TEXT_MAX, updated, updated_length);
-  ReadVersionAndFolder(updated, updated_length, levels, at);
+  version = FieldAfter(updated, updated_length);
+  ReadVersionLabel(version, levels->version_labels[at]);
+  ReadOwnFolder(version, levels->your_folders[at]);
   levels->count++;
 }
 

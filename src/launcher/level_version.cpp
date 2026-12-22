@@ -2,6 +2,7 @@
 #include "level_version.h"
 #include "newer_release.h"
 #include "pc/release_version.h"
+#include "tool_output.h"
 
 #define VERSION_KEY "\"version\""
 
@@ -69,18 +70,16 @@ void LevelVersionLabel(const char *file_text, char *label, size_t size) {
   ReleaseOrDevLabel(version, label, size);
 }
 
-void LevelVersionTextLabel(const char *text, size_t length, char *label, size_t size) {
+void BareLevelVersionLabel(const char *text, size_t length, char *label, size_t size) {
   char version[RELEASE_VERSION_MAX];
 
   if (length == 0) {
     SDL_strlcpy(label, "", size);
     return;
   }
-  if (length >= sizeof(version)) {
+  if (!CopyWhole(version, sizeof(version), text, length)) {
     UnknownLabel(label, size);
     return;
   }
-  SDL_memcpy(version, text, length);
-  version[length] = 0;
   ReleaseOrDevLabel(version, label, size);
 }
