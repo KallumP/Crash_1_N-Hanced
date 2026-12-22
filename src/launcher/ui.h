@@ -2,6 +2,7 @@
 #define _LAUNCHER_UI_H_
 
 #include "command.h"
+#include "level_version.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -10,12 +11,14 @@ extern "C" {
 /* text saying why something can't be done */
 #define PROBLEM_COLOUR ((ImVec4){1.0f, 0.45f, 0.4f, 1.0f})
 #define BUTTON_WIDTH 120.0f
+#define LEVEL_VERSION_HEADER "Version"
 
 extern void LoadLauncherFonts(void);
 extern void SetLauncherStyle(void);
 extern void DrawHeading(const char *text);
 extern int DrawBigButton(const char *label);
 extern float ButtonWidth(const char *text);
+extern float TextWidth(const char *text);
 extern void DrawTooltip(const char *text);
 extern float RightAlignedIndent(float width);
 extern void BeginLabelled(const char *label, const char *tooltip);
@@ -32,6 +35,9 @@ extern int DrawDangerButton(const char *label, float width);
 extern int BeginNoticeTab(const char *label, int notice);
 extern void DrawDot(ImVec4 colour, const char *tooltip);
 extern void DrawStillHeaderRow(void);
+/* as wide as the widest of count labels, or its header */
+extern float LevelVersionColumnWidth(const char (*labels)[LEVEL_VERSION_LABEL_MAX], int count);
+extern void DrawLevelVersionLabel(const char *label);
 extern void EndLevelList(void);
 extern int BeginCard(int id);
 extern void EndCard(void);

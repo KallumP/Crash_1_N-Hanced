@@ -115,6 +115,13 @@ int DrawBigButton(const char *label) {
   return pressed;
 }
 
+float TextWidth(const char *text) {
+  ImVec2 size;
+
+  igCalcTextSize(&size, text, 0, false, -1);
+  return size.x;
+}
+
 /* how wide a button showing text is */
 float ButtonWidth(const char *text) {
   ImVec2 text_size;
@@ -370,6 +377,24 @@ void DrawStillHeaderRow(void) {
   igPushStyleColor_U32(ImGuiCol_HeaderActive, header);
   igTableHeadersRow();
   igPopStyleColor(2);
+}
+
+float LevelVersionColumnWidth(const char (*labels)[LEVEL_VERSION_LABEL_MAX], int count) {
+  float widest, width;
+  int i;
+
+  widest = TextWidth(LEVEL_VERSION_HEADER);
+  for (i = 0; i < count; i++) {
+    width = TextWidth(labels[i]);
+    if (width > widest) { widest = width; }
+  }
+  return widest;
+}
+
+void DrawLevelVersionLabel(const char *label) {
+  if (!label[0]) { return; }
+  igTextDisabled("%s", label);
+  DrawTooltip("The version of Crash 1 N-Hanced the level editor last saved this level on.");
 }
 
 void EndLevelList(void) {

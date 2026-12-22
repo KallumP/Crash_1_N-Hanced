@@ -123,9 +123,15 @@ static void DrawUpdatedDay(const char *day) {
   igTextDisabled("%s", text);
 }
 
+static float VersionWidth(void) {
+  return LevelVersionColumnWidth(found.version_labels, found.count);
+}
+
 static void DrawOnlineLevelRow(const char *repo, int index, int can_download) {
   BeginLevelListRow();
   igText("%s", found.names[index]);
+  igTableNextColumn();
+  DrawLevelVersionLabel(found.version_labels[index]);
   igTableNextColumn();
   igTextDisabled("%s", found.authors[index]);
   igTableNextColumn();
@@ -173,8 +179,9 @@ static void DrawOnlineLevelTable(const char *repo) {
 
   if (found.count == 0 && !HasListed()) { return; }
   can_download = !IsListingOrDownloading() && CanBuildLevels(repo);
-  if (!BeginLevelList("online_levels", 5)) { return; }
+  if (!BeginLevelList("online_levels", 6)) { return; }
   igTableSetupColumn("Level", ImGuiTableColumnFlags_WidthStretch, 0, 0);
+  igTableSetupColumn(LEVEL_VERSION_HEADER, ImGuiTableColumnFlags_WidthFixed, VersionWidth(), 0);
   igTableSetupColumn("Made by", ImGuiTableColumnFlags_WidthFixed, AUTHOR_WIDTH, 0);
   igTableSetupColumn("Downloads", ImGuiTableColumnFlags_WidthFixed, DOWNLOADS_WIDTH, 0);
   igTableSetupColumn("Last updated", ImGuiTableColumnFlags_WidthFixed, UPDATED_WIDTH, 0);
