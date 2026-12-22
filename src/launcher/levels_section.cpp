@@ -282,7 +282,7 @@ static void DrawUpdateButton(const char *repo, int index, int update_id) {
     StartLevelDownload(repo, update_id, levels.titles[index]);
   }
   igEndDisabled();
-  DrawTooltip("A newer version is online: download and build it. "
+  DrawTooltip("Its maker has uploaded it again: download and build the newer upload. "
     "Changes you've made to this level are lost.");
 }
 
@@ -426,7 +426,7 @@ static void DrawCheckAgainButton(const char *repo) {
     CheckLevelUpdates(repo);
   }
   DrawTooltip("Look for new level sources in level_src/, ones saved since they were built, "
-    "and newer versions of downloaded levels.");
+    "and newer uploads of downloaded levels.");
 }
 
 /* how to use the list, with Check again and Open levels folder on its right */
