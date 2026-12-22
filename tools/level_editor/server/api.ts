@@ -168,8 +168,17 @@ export function levelsApiSavingAs(version: string): Api {
     const answered = await answer(repo, method, parts, readBody);
     const saved = savedLevelName(method, parts);
     if (saved && answered === SAVED) {
-      writeLevelVersion(join(repo, "level_src"), saved, version);
+      markLevelVersion(repo, saved, version);
     }
     return answered;
   };
+}
+
+// the level itself is saved by now, so a version that can't be written only warns
+function markLevelVersion(repo: string, name: string, version: string): void {
+  try {
+    writeLevelVersion(join(repo, "level_src"), name, version);
+  } catch (error) {
+    console.warn(`${name}'s version wasn't saved: ${errorMessage(error)}`);
+  }
 }
