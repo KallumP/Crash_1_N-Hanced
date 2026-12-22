@@ -56,7 +56,7 @@ describe("the editor server", () => {
 
   test("saves levels as made on its version", async () => {
     const { address } = await started();
-    await fetch(${address}api/levels/cave/objects, { method: "PUT", body: "[]" });
+    await fetch(`${address}api/levels/cave/objects`, { method: "PUT", body: "[]" });
     const file = readFileSync(join(repo, "level_src", "cave", "c1x_version.json"), "utf8");
     expect(JSON.parse(file).version).toBe(VERSION);
   });

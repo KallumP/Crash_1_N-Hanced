@@ -7,7 +7,6 @@ import { join } from "node:path";
 import { buildLevel, levelSourcePath } from "../builder/buildLevel";
 import { repoFolders } from "../builder/repoFolders";
 import { addressLine, startEditorServer } from "../server/editorServer";
-import { setEditorVersion } from "../server/editorVersion";
 import { downloadLevelCommand, type DownloadCalls } from "../launcher/levelDownload";
 import { downloadReleaseCommand } from "../launcher/releaseDownload";
 import { downloadFile } from "../launcher/download";
@@ -105,8 +104,7 @@ async function runEditor(repo: string, version: string): Promise<boolean> {
     console.log(`the level editor's page isn't built in ${editorPageDir}: run make (or npm run build in tools/level_editor)`);
     return false;
   }
-  setEditorVersion(version);
-  const { address } = await startEditorServer({ repo, pageDir: editorPageDir, firstPort: EDITOR_PORT });
+  const { address } = await startEditorServer({ repo, pageDir: editorPageDir, firstPort: EDITOR_PORT, version });
   console.log("Crash 1 N-Hanced level editor");
   console.log(addressLine(address));
   return true;
