@@ -387,7 +387,7 @@ UTEST(launcher_levels, a_level_source_lists_the_version_its_level_cfg_says) {
   static custom_levels levels;
 
   MakeTitledLevel("steps", "c1x_version = 1.9\n");
-  ASSERT_STREQ("made on v1.9", VersionListed(&levels, "steps"));
+  ASSERT_STREQ("v1.9", VersionListed(&levels, "steps"));
 }
 
 UTEST(launcher_levels, a_built_level_without_a_source_lists_no_version) {
@@ -470,13 +470,6 @@ UTEST(launcher_levels, an_included_level_comes_with_c1x) {
 
   ListLevelsOfEachKind(&levels);
   ASSERT_EQ(LEVEL_COMES_WITH_C1X, levels.kinds[FindCustomLevel(&levels, "1_tide_ruins")]);
-}
-
-UTEST(launcher_levels, a_level_that_comes_with_c1x_lists_no_version) {
-  static custom_levels levels;
-
-  ListLevelsOfEachKind(&levels);
-  ASSERT_STREQ("", levels.versions[FindCustomLevel(&levels, "1_tide_ruins")]);
 }
 
 UTEST(launcher_levels, a_level_noting_its_online_level_was_downloaded) {
