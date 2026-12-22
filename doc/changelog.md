@@ -17,7 +17,7 @@
 - the game no longer crashes entering a level after about an hour of play
 - replays no longer go out of step in Koala Kong
 - the game no longer crashes at the end of a level after a burst of loud sounds
-- with Death-proof gems or Gemless saving, Lights Out and Fumbling in the Dark are no longer left without a mask after a death
+- with Death-proof gems, Lights Out and Fumbling in the Dark are no longer left without a mask after a death
 
 ## 2026-12-20
 

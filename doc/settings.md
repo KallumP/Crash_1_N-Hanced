@@ -39,7 +39,7 @@ The custom level that **CUSTOM LEVEL** on the title screen starts (under **LOAD 
 | **Shadow outline** | on | Outline a player's shadow in yellow, to show where he'll land. |
 | **Death-proof gems** | off | Dying doesn't cost the box gem. The boxes Crash broke and the switches he hit before the last checkpoint stay that way, and the box counter keeps counting them. Boxes broken after it come back, to break again. In Lights Out and Fumbling in the Dark, a death gives back up to two of the masks Crash had at the checkpoint. |
 | **Memory card** | off | Let the game's own save and load screens save your progress, as a PS1 memory card does (see below). Off leaves them without a card, as they were. |
-| **Gemless saving** | off | With **Memory card** on, finishing any level, after a death or a boss too, offers the save screen, not just a gem or a bonus round. In Lights Out and Fumbling in the Dark, a death gives back up to two of the masks Crash had at the checkpoint. |
+| **Gemless saving** | off | With **Memory card** on, finishing any level, after a death or a boss too, offers the save screen, not just a gem or a bonus round. |
 | **Skip splash screens** | on | Go straight to the main menu, skipping the Sony, Universal and Naughty Dog screens. |
 | **Skip loading screen** | off | Don't show each level's loading screen while it loads. |
 | **Loading screen time (ms)** | 1000 | Keep the loading screen up for at least this many milliseconds (1000 is a second), as levels load much faster than from the PS1's CD. 0 shows it only while loading. |

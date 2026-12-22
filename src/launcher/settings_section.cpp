@@ -251,8 +251,7 @@ static void DrawDebugInfoFields(void) {
 
 static const char *GetGemlessSavingTooltip(void) {
   if (!settings.memory_card) { return "Turn on Memory card to use this."; }
-  return "Finishing any level offers the save screen, not just a gem or a bonus round. "
-    "In the two dark levels, a death gives back up to two of the masks you had at the checkpoint.";
+  return "Finishing any level offers the save screen, not just a gem or a bonus round.";
 }
 
 static void DrawGemlessSavingToggle(void) {

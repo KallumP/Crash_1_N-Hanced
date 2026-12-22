@@ -1,10 +1,8 @@
 #include "dark_masks_game.h"
 #include "dark_masks.h"
 #include "death_proof_gems_game.h"
-#include "gemless_saving.h"
 #include "globals.h"
 #include "gool.h"
-#include "pc/settings.h"
 
 extern ns_struct ns;
 extern gool_object *crash;
@@ -15,12 +13,6 @@ extern gool_object *crash;
 #define AKU_AKU_PICKUP       0x6600 /* the pickup's first argument from an aku aku crate */
 
 static uint32_t saved_count;
-
-static int DarkMasksOn(void) {
-  if (DeathProofGemsOn()) { return 1; }
-  return IsGemlessSavingOn(game_settings.memory_card, game_settings.gemless_saving, pbak_state,
-    ns.ldat->lid);
-}
 
 /* not doctor: at a level's start that can still be the last level's aku aku, long freed */
 static gool_object *AkuAkuOf(gool_object *player) {
@@ -53,7 +45,7 @@ static void SpawnAkuAkuPickupOnCrash(void) {
 void DarkMasksGiveBack(void) {
   int masks, i;
 
-  masks = DarkMasksToGiveBack(DarkMasksOn(), ns.ldat->lid, saved_count);
+  masks = DarkMasksToGiveBack(DeathProofGemsOn(), ns.ldat->lid, saved_count);
   for (i=0;i<masks;i++)
     SpawnAkuAkuPickupOnCrash();
 }

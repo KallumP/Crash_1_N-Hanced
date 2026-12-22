@@ -5,7 +5,7 @@
 
 /*
  * dark level masks (pc): in Lights Out and Fumbling in the Dark aku aku's mask is the only
- * light, so with death-proof gems or gemless saving a death gives back the masks crash had
+ * light, so with death-proof gems a death gives back the masks crash had
  * at the checkpoint
  */
 #define DARK_MASKS_STEP 0x100 /* aku aku's count goes up this much a mask */
