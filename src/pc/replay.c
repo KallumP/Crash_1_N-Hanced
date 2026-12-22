@@ -107,7 +107,6 @@ int ReplayRecordedVersion(const char *recording_path, char *version, size_t size
   return 1;
 }
 
-/* which version a recording was made on, as the replay's label says it */
 void ReplayVersionLabel(const char *recording_path, char *label, size_t size) {
   char version[32];
 
