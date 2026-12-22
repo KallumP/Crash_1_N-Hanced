@@ -4,11 +4,18 @@
  */
 #include <SDL2/SDL.h>
 #include "level_editor.h"
+#include "newer_release.h"
 #include "tool_output.h"
 #include "tools.h"
 
-int LevelEditorCommand(const char *repo, char *command, size_t size) {
-  return ToolsCommand(repo, "editor", command, size);
+#define LEVEL_EDITOR_SUBCOMMAND "editor"
+
+int LevelEditorCommand(const char *repo, const char *version, char *command,
+  size_t size) {
+  if (!IsReleaseVersion(version)) {
+    return ToolsCommand(repo, LEVEL_EDITOR_SUBCOMMAND, command, size);
+  }
+  return ReleaseToolsCommand(repo, LEVEL_EDITOR_SUBCOMMAND, version, command, size);
 }
 
 #define ADDRESS_START "http://localhost:"

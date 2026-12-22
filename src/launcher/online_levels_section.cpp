@@ -89,7 +89,8 @@ static const char *DownloadButtonLabel(download_state state) {
 
 static void DrawDownloadTooltip(download_state state) {
   if (state == HAS_UPDATE) {
-    DrawTooltip("You have this level, and a newer version is online: download and build it. "
+    DrawTooltip("You have this level, and its maker has uploaded it again: "
+      "download and build the newer upload. "
       "Changes you've made to it are lost.");
   } else if (state == HAS_LATEST) {
     DrawTooltip("You have this level already: it's in the \"View local levels\" tab.");

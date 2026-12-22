@@ -91,6 +91,8 @@ See [Objects](../level_src/README.md#objects) for how each box, enemy and obstac
 
 **From the launcher** (no editor needed, as for a level someone sent you: put its folder in `level_src/`): in the **Levels** tab, hover over the level and click **Play**, which builds it if it needs building and starts the game, or **Build** to just build it. Or choose it as the **Level on title screen**, where a level that isn't built yet says `(not built)` and builds when chosen. Once it builds, it's the level the title screen's **CUSTOM LEVEL** starts. Click **Play**, then choose **CUSTOM LEVEL** (under **LOAD GAME**).
 
+The **Levels** tab's **Version** column shows the version of Crash 1 N-Hanced each level was last saved on in the editor, such as `v1.9`. A level made on a newer version than yours may use things yours doesn't have. A level last saved before v1.9 shows no version, and one whose version can't be read shows `unknown`.
+
 **From the level editor:**
 
 1. Click **Build + boot** at the top right (or press **F5**). It saves your changes, builds the level, then, if the build worked, sets it as the launcher's **Level on title screen**. A bar slides along the bottom of the top bar while it works, and it says `CUSTOM LEVEL on the game's title screen starts my_level` when it's done, or why it failed (hover over the message for the full output).
@@ -136,12 +138,12 @@ To change your creator name, click **Change name** beside **Signed in as** in **
 2. Click **Download** beside the one you want. It goes in `level_src/` and builds. A level you have already says **Downloaded**.
 3. Find it under **Downloaded** in **View local levels**, hover over it and click **Play**, or choose it as the **Level on title screen**. Hovering over it shows **Delete** too, which deletes it once you've said yes.
 
-When the maker uploads a newer version, an **Update** button appears beside the level in the launcher's **Levels** tab. Click it to download and build the new version. Any changes you made to the level are lost, even if you renamed its folder.
+When the maker uploads the level again, an **Update** button appears beside the level in the launcher's **Levels** tab. Click it to download and build the newer upload. Any changes you made to the level are lost, even if you renamed its folder.
 
 If you upload a level you downloaded, it becomes your own: it's listed under **Your own**, and never offered the original's updates.
 
 While you're signed in, downloading a level you shared gets it back as your own: it's listed under **Your own**, and your download isn't counted. While it's still in your levels, its button in **Browse online levels** says **Downloaded**.
 
-A download never replaces your own copy of a level you shared. To get a newer version you uploaded from somewhere else, delete your copy first, then download it.
+A download never replaces your own copy of a level you shared. To get a newer upload you made from somewhere else, delete your copy first, then download it.
 
 A level you made yourself is never replaced: if one has the same folder name, rename yours first.

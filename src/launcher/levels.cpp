@@ -282,8 +282,9 @@ static time_t SavedTime(const char *path) {
   return info.st_mtime;
 }
 
-/* whether the builder reads file_name: blender's own files it doesn't, only the map exported from them */
+/* whether the builder reads file_name: not blender's own files, only the map exported from them, nor the level version */
 static int IsBuildInput(const char *file_name) {
+  if (SDL_strcmp(file_name, LEVEL_VERSION_FILE) == 0) { return 0; }
   return !HasExtension(file_name, ".blend") && !HasExtension(file_name, ".blend1");
 }
 
@@ -335,6 +336,24 @@ static void ReadLevelTitle(const char *repo, const char *name, char *title, size
   SDL_free(cfg);
 }
 
+static void ReadLevelVersionLabel(const char *repo, custom_levels *levels, int index) {
+  char path[PATH_MAX_LEN];
+  char *file;
+
+  levels->version_labels[index][0] = 0;
+  if (!levels->has_source[index]) { return; }
+  LevelSourcePath(repo, levels->names[index], LEVEL_VERSION_FILE, path, sizeof(path));
+  file = ReadWholeFileOrEmpty(path);
+  LevelVersionLabel(file, levels->version_labels[index], sizeof(levels->version_labels[index]));
+  SDL_free(file);
+}
+
+static void FindVersionLabels(const char *repo, custom_levels *levels) {
+  int i;
+
+  for (i = 0; i < levels->count; i++) { ReadLevelVersionLabel(repo, levels, i); }
+}
+
 static void FindTitles(const char *repo, custom_levels *levels) {
   int i;
 
@@ -355,6 +374,7 @@ void ListCustomLevels(const char *repo, custom_levels *levels) {
   FindKinds(repo, levels);
   SortLevels(levels);
   MarkOutOfDateLevels(repo, levels);
+  FindVersionLabels(repo, levels);
 }
 
 /* the index of the level called name, or -1 if there's none */

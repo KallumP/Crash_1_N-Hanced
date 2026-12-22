@@ -12,6 +12,7 @@
 #include "paths.h"
 #include "tools.h"
 #include "ui.h"
+#include "pc/release_version.h"
 
 #define EDITOR_ADDRESS_MAX 64
 
@@ -24,7 +25,7 @@ static void StartEditor(const char *repo) {
 
   editor_address[0] = 0;
   problem[0] = 0;
-  if (!LevelEditorCommand(repo, command, sizeof(command))) {
+  if (!LevelEditorCommand(repo, ReleaseVersion(), command, sizeof(command))) {
     SDL_snprintf(problem, sizeof(problem), "Couldn't run the level editor from %s.", repo);
     return;
   }

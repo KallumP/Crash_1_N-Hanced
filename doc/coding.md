@@ -68,7 +68,7 @@ g++ finds `src/`'s headers with `-iquote`, so `#include "pc/boot_level.h"` works
 ### Progress
 | Part | Files | C++ | Still C | Done |
 |---|---|---|---|---|
-| Launcher (`src/launcher/`) | 45 | 18 | 27 | 40% |
+| Launcher (`src/launcher/`) | 46 | 19 | 27 | 41% |
 | Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 109 | 46 | 63 | 42% |
 
 ### What's left to move
@@ -84,7 +84,7 @@ The tests in `tests/` move the same way. A test file has to be C++ before the `e
 
 | Files | C++ | Still C | Done | As is | Small fixes | Blocked |
 |---|---|---|---|---|---|---|
-| 135 | 54 | 81 | 40% | 75 | 4 | 2 |
+| 136 | 55 | 81 | 40% | 75 | 4 | 2 |
 
 ## Formatting
 - 2 space tab size

@@ -26,6 +26,7 @@
 #include "ui.h"
 
 #define STATUS_WIDTH 100.0f
+#define VERSION_HEADER "Version"
 #define ROW_BUTTON_MARGIN 12.0f
 #define PLAY "Play"
 #define REBUILD "Rebuild"
@@ -280,7 +281,7 @@ static void DrawUpdateButton(const char *repo, int index, int update_id) {
     StartLevelDownload(repo, update_id, levels.titles[index]);
   }
   igEndDisabled();
-  DrawTooltip("A newer version is online: download and build it. "
+  DrawTooltip("Its maker has uploaded it again: download and build the newer upload. "
     "Changes you've made to this level are lost.");
 }
 
@@ -288,6 +289,12 @@ static void DrawTitleScreenBadge(void) {
   igSameLine(0, -1);
   DrawBadge("On title screen", TITLE_SCREEN_BADGE_COLOUR, "CUSTOM LEVEL on the game's title "
     "screen starts this level. Play or build another to put it there instead.");
+}
+
+static void DrawLevelVersion(int index) {
+  if (!levels.version_labels[index][0]) { return; }
+  igTextDisabled("%s", levels.version_labels[index]);
+  DrawTooltip("The version of Crash 1 N-Hanced the level editor last saved this level on.");
 }
 
 /* its title, with its folder's name after it when another level has the same
@@ -308,6 +315,8 @@ static void DrawLevelRow(const char *repo, int index, int can_build, int has_upd
   update_id = UpdatableLevelId(&updates, levels.names[index]);
   is_hovered = BeginLevelListRow();
   DrawLevelName(index);
+  igTableNextColumn();
+  DrawLevelVersion(index);
   igTableNextColumn();
   DrawStatus(index, update_id);
   igTableNextColumn();
@@ -331,20 +340,74 @@ static int HasAnyUpdate(void) {
   return 0;
 }
 
-/* the Update column is only there when a level has an update */
+static float TextWidth(const char *text) {
+  ImVec2 size;
+
+  igCalcTextSize(&size, text, 0, false, -1);
+  return size.x;
+}
+
+static float VersionWidth(void) {
+  float widest, width;
+  int i;
+
+  widest = TextWidth(VERSION_HEADER);
+  for (i = 0; i < levels.count; i++) {
+    width = TextWidth(levels.version_labels[i]);
+    if (width > widest) { widest = width; }
+  }
+  return widest;
+}
+
+static float StatusWidth(void) { return STATUS_WIDTH; }
+static float StretchedWidth(void) { return 0; }
+
+typedef struct {
+  const char *name; /* "##" names a column the header row leaves blank */
+  ImGuiTableColumnFlags flags;
+  float (*width)(void);
+} level_table_column;
+
+static const level_table_column LEVEL_TABLE_COLUMNS[] = {
+  { "Level", ImGuiTableColumnFlags_WidthStretch, StretchedWidth },
+  { VERSION_HEADER, ImGuiTableColumnFlags_WidthFixed, VersionWidth },
+  { "Status", ImGuiTableColumnFlags_WidthFixed, StatusWidth },
+  { "##play", ImGuiTableColumnFlags_WidthFixed, PlayWidth },
+  { "##build", ImGuiTableColumnFlags_WidthFixed, BuildWidth },
+  { "##delete", ImGuiTableColumnFlags_WidthFixed, DeleteWidth },
+};
+/* only there when a level has an update */
+static const level_table_column UPDATE_COLUMN = {
+  "##update", ImGuiTableColumnFlags_WidthFixed, UpdateWidth
+};
+
+static int LevelTableColumnCount(int has_updates) {
+  int count = (int)SDL_arraysize(LEVEL_TABLE_COLUMNS);
+
+  if (has_updates) { return count + 1; }
+  return count;
+}
+
+static void SetUpLevelTableColumn(const level_table_column *column) {
+  igTableSetupColumn(column->name, column->flags, column->width(), 0);
+}
+
+static void SetUpLevelTableColumns(int has_updates) {
+  size_t i;
+
+  for (i = 0; i < SDL_arraysize(LEVEL_TABLE_COLUMNS); i++) {
+    SetUpLevelTableColumn(&LEVEL_TABLE_COLUMNS[i]);
+  }
+  if (has_updates) { SetUpLevelTableColumn(&UPDATE_COLUMN); }
+  igTableHeadersRow();
+}
+
 static void DrawLevelTable(const char *repo, int can_build) {
   int has_updates, i;
 
   has_updates = HasAnyUpdate();
-  if (!BeginLevelList("custom_levels", has_updates ? 6 : 5)) { return; }
-  igTableSetupColumn("name", ImGuiTableColumnFlags_WidthStretch, 0, 0);
-  igTableSetupColumn("status", ImGuiTableColumnFlags_WidthFixed, STATUS_WIDTH, 0);
-  igTableSetupColumn("play", ImGuiTableColumnFlags_WidthFixed, PlayWidth(), 0);
-  igTableSetupColumn("build", ImGuiTableColumnFlags_WidthFixed, BuildWidth(), 0);
-  igTableSetupColumn("delete", ImGuiTableColumnFlags_WidthFixed, DeleteWidth(), 0);
-  if (has_updates) {
-    igTableSetupColumn("update", ImGuiTableColumnFlags_WidthFixed, UpdateWidth(), 0);
-  }
+  if (!BeginLevelList("custom_levels", LevelTableColumnCount(has_updates))) { return; }
+  SetUpLevelTableColumns(has_updates);
   for (i = 0; i < levels.count; i++) {
     if (StartsLevelKind(&levels, i)) {
       DrawLevelListGroup(LevelKindTitle(levels.kinds[i]));
@@ -404,7 +467,7 @@ static void DrawCheckAgainButton(const char *repo) {
     CheckLevelUpdates(repo);
   }
   DrawTooltip("Look for new level sources in level_src/, ones saved since they were built, "
-    "and newer versions of downloaded levels.");
+    "and newer uploads of downloaded levels.");
 }
 
 /* how to use the list, with Check again and Open levels folder on its right */

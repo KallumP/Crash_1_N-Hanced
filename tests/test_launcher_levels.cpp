@@ -141,6 +141,16 @@ UTEST(launcher_levels, a_blend_file_saved_after_the_build_doesnt_count) {
   ASSERT_FALSE(levels.out_of_date[FindCustomLevel(&levels, "tide_ruins")]);
 }
 
+UTEST(launcher_levels, a_version_file_saved_after_the_build_doesnt_count) {
+  custom_levels levels;
+
+  MakeBuiltLevelWithSource();
+  MakeEmptyFile(TEST_SOURCES "/tide_ruins", LEVEL_VERSION_FILE);
+  SetFileTime(TEST_SOURCES "/tide_ruins", LEVEL_VERSION_FILE, EDITED_TIME);
+  ListCustomLevels(TEST_LEVELS_REPO, &levels);
+  ASSERT_FALSE(levels.out_of_date[FindCustomLevel(&levels, "tide_ruins")]);
+}
+
 UTEST(launcher_levels, an_unbuilt_level_isnt_out_of_date) {
   custom_levels levels;
 
@@ -366,15 +376,41 @@ UTEST(launcher_levels, a_level_source_is_titled_as_its_level_cfg_says) {
   ASSERT_STREQ("Sunken Steps", TitleListed(&levels, "steps"));
 }
 
-UTEST(launcher_levels, a_built_level_without_a_source_is_titled_by_its_name) {
-  static custom_levels levels;
-
+/* old_cave, built, beside the level source steps */
+static void MakeBuiltLevelWithoutSource(void) {
   MakeTitledLevel("steps", 0);
   MakeFolder(TEST_TITLES_REPO "/build");
   MakeFolder(TEST_TITLES_REPO "/build/levels");
   MakeEmptyFile(TEST_TITLES_REPO "/build/levels", "old_cave.nsd");
   MakeEmptyFile(TEST_TITLES_REPO "/build/levels", "old_cave.nsf");
+}
+
+UTEST(launcher_levels, a_built_level_without_a_source_is_titled_by_its_name) {
+  static custom_levels levels;
+
+  MakeBuiltLevelWithoutSource();
   ASSERT_STREQ("Old Cave", TitleListed(&levels, "old_cave"));
+}
+
+static const char *VersionListed(custom_levels *levels, const char *name) {
+  ListCustomLevels(TEST_TITLES_REPO, levels);
+  return levels->version_labels[FindCustomLevel(levels, name)];
+}
+
+UTEST(launcher_levels, a_level_source_lists_the_version_its_version_file_says) {
+  static custom_levels levels;
+  char folder[256];
+
+  MakeSourceIn(TEST_TITLES_REPO, "steps", folder, sizeof(folder));
+  MakeFileSaying(folder, LEVEL_VERSION_FILE, "{\"version\":\"1.9\"}\n");
+  ASSERT_STREQ("v1.9", VersionListed(&levels, "steps"));
+}
+
+UTEST(launcher_levels, a_built_level_without_a_source_lists_no_version) {
+  static custom_levels levels;
+
+  MakeBuiltLevelWithoutSource();
+  ASSERT_STREQ("", VersionListed(&levels, "old_cave"));
 }
 
 /* repo, kept apart from the other tests', with a level source for each of names
@@ -446,6 +482,16 @@ UTEST(launcher_levels, an_included_level_comes_with_c1x) {
 
   ListLevelsOfEachKind(&levels);
   ASSERT_EQ(LEVEL_COMES_WITH_C1X, levels.kinds[FindCustomLevel(&levels, "1_tide_ruins")]);
+}
+
+UTEST(launcher_levels, a_level_that_comes_with_c1x_lists_its_version) {
+  static custom_levels levels;
+
+  ListLevelsOfEachKind(&levels);
+  MakeFileSaying(TEST_KINDS_REPO "/level_src/1_tide_ruins", LEVEL_VERSION_FILE,
+    "{\"version\":\"1.0\"}\n");
+  ListCustomLevels(TEST_KINDS_REPO, &levels);
+  ASSERT_STREQ("v1.0", levels.version_labels[FindCustomLevel(&levels, "1_tide_ruins")]);
 }
 
 UTEST(launcher_levels, a_level_noting_its_online_level_was_downloaded) {
