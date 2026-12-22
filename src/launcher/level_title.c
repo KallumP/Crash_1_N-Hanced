@@ -24,6 +24,24 @@ static int IsDrawableTitle(const char *text) {
   return 1;
 }
 
+/* the last title level.cfg's text, cfg, gives into title; whether it gives one */
+static int TitleInLevelCfg(const char *cfg, char *title, size_t size) {
+  char buf[LEVEL_TITLE_MAX];
+  const char *line, *next, *end, *value;
+  int found;
+
+  found = 0;
+  for (line = cfg; *line; line = next) {
+    end = EndOfLine(line, &next);
+    value = ConfigLineValue(line, (size_t)(end - line), "title", buf, sizeof(buf));
+    if (value) {
+      SDL_strlcpy(title, value, size);
+      found = 1;
+    }
+  }
+  return found;
+}
+
 /* how many characters of folder's name word has, to the next _ or the name's end */
 static size_t WordLength(const char *word) {
   size_t length;
@@ -89,7 +107,7 @@ static void FolderTitle(const char *folder, char *title, size_t size) {
 }
 
 void LevelTitle(const char *folder, const char *cfg, char *title, size_t size) {
-  if (LastConfigValue(cfg, "title", title, size) && IsDrawableTitle(title)) { return; }
+  if (TitleInLevelCfg(cfg, title, size) && IsDrawableTitle(title)) { return; }
   FolderTitle(folder, title, size);
   if (!title[0]) { SDL_strlcpy(title, folder, size); }
 }

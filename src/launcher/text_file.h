@@ -19,8 +19,6 @@ extern const char *EndOfLine(const char *line, const char **next);
 extern const char *LineEndingOf(const char *text);
 extern const char *ConfigLineValue(const char *line, size_t len, const char *name,
   char *buf, size_t size);
-/* the value the last line setting name in text gives, into value; whether one does */
-extern int LastConfigValue(const char *text, const char *name, char *value, size_t size);
 extern char *ReadWholeFile(const char *path);
 /* the text of the file at path (to SDL_free), or "" (also to SDL_free) if it
    can't be read, for a file that needn't be there */
