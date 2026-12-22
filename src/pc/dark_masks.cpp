@@ -13,3 +13,7 @@ int DarkMasksToGiveBack(int on, uint32_t lid, uint32_t saved_count) {
   if (masks > DARK_MASKS_MOST) { return DARK_MASKS_MOST; }
   return masks;
 }
+
+int DarkMasksGivesMaskBack(int death_proof, uint32_t lid, uint32_t aku_aku_count) {
+  return -1;
+}
