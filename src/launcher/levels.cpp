@@ -337,22 +337,22 @@ static void ReadLevelTitle(const char *repo, const char *name, char *title, size
 }
 
 /* the version the level at index was made on, "" for a built level without a source */
-static void ReadLevelVersion(const char *repo, custom_levels *levels, int index) {
+static void ReadLevelVersionLabel(const char *repo, custom_levels *levels, int index) {
   char path[PATH_MAX_LEN];
   char *file;
 
-  levels->versions[index][0] = 0;
+  levels->version_labels[index][0] = 0;
   if (!levels->has_source[index]) { return; }
   LevelSourcePath(repo, levels->names[index], LEVEL_VERSION_FILE, path, sizeof(path));
   file = ReadWholeFileOrEmpty(path);
-  LevelVersionLabel(file, levels->versions[index], sizeof(levels->versions[index]));
+  LevelVersionLabel(file, levels->version_labels[index], sizeof(levels->version_labels[index]));
   SDL_free(file);
 }
 
-static void FindVersions(const char *repo, custom_levels *levels) {
+static void FindVersionLabels(const char *repo, custom_levels *levels) {
   int i;
 
-  for (i = 0; i < levels->count; i++) { ReadLevelVersion(repo, levels, i); }
+  for (i = 0; i < levels->count; i++) { ReadLevelVersionLabel(repo, levels, i); }
 }
 
 static void FindTitles(const char *repo, custom_levels *levels) {
@@ -375,7 +375,7 @@ void ListCustomLevels(const char *repo, custom_levels *levels) {
   FindKinds(repo, levels);
   SortLevels(levels);
   MarkOutOfDateLevels(repo, levels);
-  FindVersions(repo, levels);
+  FindVersionLabels(repo, levels);
 }
 
 /* the index of the level called name, or -1 if there's none */

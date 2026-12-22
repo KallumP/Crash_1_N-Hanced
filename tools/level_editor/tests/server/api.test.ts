@@ -23,7 +23,7 @@ afterEach(() => {
 const request = (method: string, path: string, body = "") => levelsApi(repo, method, path, async () => body);
 const text = (body: string | Buffer) => body.toString();
 // the version cave's c1x_version.json says it was made on
-const madeOnVersion = () =>
+const levelVersion = () =>
   JSON.parse(readFileSync(join(repo, "level_src", "cave", "c1x_version.json"), "utf8")).version;
 
 describe("the level editor's api", () => {
@@ -70,13 +70,13 @@ describe("the level editor's api", () => {
   test("saving its objects marks it as made on the editor's version", async () => {
     setEditorVersion("1.9");
     await request("PUT", "/cave/objects", "[]");
-    expect(madeOnVersion()).toBe("1.9");
+    expect(levelVersion()).toBe("1.9");
   });
 
   test("saving its settings marks it as made on the editor's version", async () => {
     setEditorVersion("1.9");
     await request("PUT", "/cave/cfg", JSON.stringify({ turn: 90, scale: 800 }));
-    expect(madeOnVersion()).toBe("1.9");
+    expect(levelVersion()).toBe("1.9");
   });
 
   test("saving its settings keeps the version out of its level.cfg, which older versions can't build", async () => {

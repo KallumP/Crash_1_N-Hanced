@@ -380,7 +380,7 @@ UTEST(launcher_levels, a_built_level_without_a_source_is_titled_by_its_name) {
 /* what the launcher lists as the version the level called name was made on */
 static const char *VersionListed(custom_levels *levels, const char *name) {
   ListCustomLevels(TEST_TITLES_REPO, levels);
-  return levels->versions[FindCustomLevel(levels, name)];
+  return levels->version_labels[FindCustomLevel(levels, name)];
 }
 
 UTEST(launcher_levels, a_level_source_lists_the_version_its_version_file_says) {

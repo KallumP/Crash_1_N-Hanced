@@ -5,9 +5,9 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { levelFolder } from "./levels";
 
-export const MADE_ON_VERSION_FILE = "c1x_version.json";
+export const LEVEL_VERSION_FILE = "c1x_version.json";
 
-export function writeMadeOnVersion(root: string, name: string, version: string): void {
-  const path = join(levelFolder(root, name), MADE_ON_VERSION_FILE);
+export function writeLevelVersion(root: string, name: string, version: string): void {
+  const path = join(levelFolder(root, name), LEVEL_VERSION_FILE);
   writeFileSync(path, `${JSON.stringify({ version })}\n`);
 }

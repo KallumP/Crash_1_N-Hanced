@@ -13,7 +13,7 @@ import { extname, join } from "node:path";
 import { repoFolders } from "../builder/repoFolders";
 import { buildLevel } from "./build";
 import { readLevelCfg, writeLevelCfg } from "./levelCfg";
-import { writeMadeOnVersion } from "./madeOnVersion";
+import { writeLevelVersion } from "./levelVersion";
 import { savingVersion } from "./editorVersion";
 import { levelFileMakingGameTextures, listLevels, readObjects, writeObjects } from "./levels";
 import { bootLevel } from "./settings";
@@ -72,7 +72,7 @@ async function objectsResponse(root: string, name: string, method: string, readB
     const text = await readBody();
     JSON.parse(text); // the editor checks it fully; this only refuses a broken file
     writeObjects(root, name, text);
-    writeMadeOnVersion(root, name, savingVersion());
+    writeLevelVersion(root, name, savingVersion());
     return SAVED;
   }
   return NOT_FOUND;
@@ -91,7 +91,7 @@ async function saveCfg(root: string, name: string, readBody: ReadBody): Promise<
     musicVolume: musicVolume ?? saved.musicVolume,
     title: title ?? saved.title,
   });
-  writeMadeOnVersion(root, name, savingVersion());
+  writeLevelVersion(root, name, savingVersion());
   return SAVED;
 }
 

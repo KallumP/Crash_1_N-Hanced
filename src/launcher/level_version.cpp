@@ -24,11 +24,11 @@ static const char *VersionValueStart(const char *text) {
 }
 
 /* the version a level's version file gives, into version; whether it gives one */
-static int ReadMadeOnVersion(const char *file, char *version, size_t size) {
+static int ParseLevelVersion(const char *file_text, char *version, size_t size) {
   const char *start, *end;
   size_t length;
 
-  start = VersionValueStart(file);
+  start = VersionValueStart(file_text);
   if (!start) { return 0; }
   end = SDL_strchr(start, '"');
   if (!end) { return 0; }
@@ -39,10 +39,10 @@ static int ReadMadeOnVersion(const char *file, char *version, size_t size) {
   return 1;
 }
 
-void LevelVersionLabel(const char *file, char *label, size_t size) {
+void LevelVersionLabel(const char *file_text, char *label, size_t size) {
   char version[RELEASE_VERSION_MAX];
 
-  if (!ReadMadeOnVersion(file, version, sizeof(version))) {
+  if (!ParseLevelVersion(file_text, version, sizeof(version))) {
     SDL_snprintf(label, size, "before v1.9");
     return;
   }

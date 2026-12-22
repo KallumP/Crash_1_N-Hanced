@@ -293,8 +293,8 @@ static void DrawTitleScreenBadge(void) {
 }
 
 static void DrawLevelVersion(int index) {
-  if (!levels.versions[index][0]) { return; }
-  igTextDisabled("%s", levels.versions[index]);
+  if (!levels.version_labels[index][0]) { return; }
+  igTextDisabled("%s", levels.version_labels[index]);
   DrawTooltip("The version of Crash 1 N-Hanced the level editor last saved this level on.");
 }
 
