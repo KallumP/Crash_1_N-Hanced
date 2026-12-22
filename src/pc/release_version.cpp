@@ -5,6 +5,7 @@
  */
 #include "release_version.h"
 
+/* make always gives C1X_VERSION (see the Makefile); this is for editors, which don't see it */
 #ifndef C1X_VERSION
 #define C1X_VERSION ""
 #endif
