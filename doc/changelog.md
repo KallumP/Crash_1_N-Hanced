@@ -5,6 +5,7 @@
 ### Added
 
 - a replay says the version it was recorded on
+- a custom level says the version it was made on
 
 ### Changed
 
