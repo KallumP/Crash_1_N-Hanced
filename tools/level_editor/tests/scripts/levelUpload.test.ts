@@ -133,11 +133,31 @@ describe("uploading a level that's already online", () => {
     expect(sent.versions[0].c1xVersion).toBeNull();
   });
 
-  test("sends no c1x version when its version file's isn't a release or dev", async () => {
+  const sentVersionFor = async (fileText: string) => {
     const { server, sent } = standInServer(ONLINE);
-    writeFileSync(join(root, "my_level", "c1x_version.json"), `{"version":"banana"}\n`);
+    writeFileSync(join(root, "my_level", "c1x_version.json"), fileText);
     await uploadLevel(ACCOUNT, root, "my_level", TITLE, server);
-    expect(sent.versions[0].c1xVersion).toBeNull();
+    return sent.versions[0].c1xVersion;
+  };
+
+  test("sends no c1x version when its version file says something other than a release or dev", async () => {
+    expect(await sentVersionFor(`{"version":"banana"}\n`)).toBeNull();
+  });
+
+  test("sends dev when its version file says a dev build", async () => {
+    expect(await sentVersionFor(`{"version":"dev"}\n`)).toBe("dev");
+  });
+
+  test("sends a release as long as the levels table takes", async () => {
+    expect(await sentVersionFor(`{"version":"1.1234567890123"}\n`)).toBe("1.1234567890123");
+  });
+
+  test("sends no c1x version longer than the levels table takes", async () => {
+    expect(await sentVersionFor(`{"version":"1.12345678901234"}\n`)).toBeNull();
+  });
+
+  test("sends no c1x version when its version file gives a number, not text", async () => {
+    expect(await sentVersionFor(`{"version":1.9}\n`)).toBeNull();
   });
 
   test("is the level at its next version, not said to be new", async () => {
