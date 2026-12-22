@@ -49,6 +49,8 @@ extern void ReplayRecordStop(replay_recorder *r);
 extern void ReplayFolderName(char *name, size_t size, const char *dir,
   struct tm *start);
 extern int ReplayNewestRecording(const char *dir, char *path, size_t size);
+/* recordings made before each had its own folder, which the launcher moves into one */
+extern int ReplayHasLooseRecordings(const char *dir);
 extern void ReplayInputsFile(char *path, size_t size, const char *recording_path);
 extern void ReplayCardDir(char *dir, size_t size, const char *recording_path);
 extern void ReplaySettingsFile(char *path, size_t size, const char *recording_path);

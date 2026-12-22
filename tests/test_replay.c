@@ -465,6 +465,20 @@ UTEST(replay, no_newest_recording_in_a_missing_folder) {
   ASSERT_EQ(0, ReplayNewestRecording("build/no_such_folder", path, sizeof(path)));
 }
 
+UTEST(replay, a_loose_inputs_file_is_an_older_recording) {
+  RemoveFileTree(TEST_REC_DIR);
+  MakeFolder(TEST_REC_DIR);
+  WriteWholeFile(TEST_REC_DIR "/2026-10-30_14-05-09.inputs", "");
+  ASSERT_TRUE(ReplayHasLooseRecordings(TEST_REC_DIR));
+}
+
+UTEST(replay, a_recording_folder_isnt_an_older_recording) {
+  RemoveFileTree(TEST_REC_DIR);
+  MakeFolder(TEST_REC_DIR);
+  MakeTestRecording("2026-10-30_14-05-09");
+  ASSERT_FALSE(ReplayHasLooseRecordings(TEST_REC_DIR));
+}
+
 UTEST(replay, making_a_folder_that_exists_is_fine) {
   ASSERT_EQ(1, ReplayMakeDir(TEST_REC_DIR));
   ASSERT_EQ(1, ReplayMakeDir(TEST_REC_DIR));
