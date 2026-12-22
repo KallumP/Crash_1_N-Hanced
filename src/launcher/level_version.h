@@ -3,15 +3,17 @@
 
 /*
  * the c1x version a custom level was made on: the one the level editor last
- * saved it on, kept in its level.cfg (tools/level_editor/server/levelCfg.ts)
+ * saved it on, kept in a file of its own in its folder
+ * (tools/level_editor/server/madeOnVersion.ts)
  */
 #include <stddef.h>
 
+#define LEVEL_VERSION_FILE "c1x_version.json"
 #define LEVEL_VERSION_LABEL_MAX 32
 
-/* what the launcher shows for the version of the level whose level.cfg's text
-   is cfg ("" for none): "v1.9", "dev build", or "before v1.9" for one saved
-   before the editor kept it */
-extern void LevelVersionLabel(const char *cfg, char *label, size_t size);
+/* what the launcher shows for the version of the level whose LEVEL_VERSION_FILE's
+   text is file ("" for none), such as {"version":"1.9"}: "v1.9", "dev build",
+   or "before v1.9" for one saved before the editor kept it */
+extern void LevelVersionLabel(const char *file, char *label, size_t size);
 
 #endif /* _LAUNCHER_LEVEL_VERSION_H_ */

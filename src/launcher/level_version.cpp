@@ -1,13 +1,48 @@
 #include <SDL2/SDL.h>
 #include "level_version.h"
 #include "newer_release.h"
-#include "text_file.h"
 #include "pc/release_version.h"
 
-void LevelVersionLabel(const char *cfg, char *label, size_t size) {
+#define VERSION_KEY "\"version\""
+
+static const char *SkipSpaces(const char *text) {
+  while (SDL_isspace((unsigned char)*text)) { text++; }
+  return text;
+}
+
+/* the start of the string after text's "version": key, or 0 if it has none */
+static const char *VersionValueStart(const char *text) {
+  const char *at;
+
+  at = SDL_strstr(text, VERSION_KEY);
+  if (!at) { return 0; }
+  at = SkipSpaces(at + SDL_strlen(VERSION_KEY));
+  if (*at != ':') { return 0; }
+  at = SkipSpaces(at + 1);
+  if (*at != '"') { return 0; }
+  return at + 1;
+}
+
+/* the version a level's version file gives, into version; whether it gives one */
+static int ReadMadeOnVersion(const char *file, char *version, size_t size) {
+  const char *start, *end;
+  size_t length;
+
+  start = VersionValueStart(file);
+  if (!start) { return 0; }
+  end = SDL_strchr(start, '"');
+  if (!end) { return 0; }
+  length = (size_t)(end - start);
+  if (length >= size) { return 0; }
+  SDL_memcpy(version, start, length);
+  version[length] = 0;
+  return 1;
+}
+
+void LevelVersionLabel(const char *file, char *label, size_t size) {
   char version[RELEASE_VERSION_MAX];
 
-  if (!LastConfigValue(cfg, "c1x_version", version, sizeof(version))) {
+  if (!ReadMadeOnVersion(file, version, sizeof(version))) {
     SDL_snprintf(label, size, "before v1.9");
     return;
   }

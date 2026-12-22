@@ -325,32 +325,28 @@ static void MarkOutOfDateLevels(const char *repo, custom_levels *levels) {
   }
 }
 
-/* the text of the level called name's level.cfg (to SDL_free), "" if it has none */
-static char *ReadLevelCfg(const char *repo, const char *name) {
-  char path[PATH_MAX_LEN];
-
-  LevelSourcePath(repo, name, "level.cfg", path, sizeof(path));
-  return ReadWholeFileOrEmpty(path);
-}
-
 /* the title of the level called name, by its source's level.cfg if it has one */
 static void ReadLevelTitle(const char *repo, const char *name, char *title, size_t size) {
+  char path[PATH_MAX_LEN];
   char *cfg;
 
-  cfg = ReadLevelCfg(repo, name);
+  LevelSourcePath(repo, name, "level.cfg", path, sizeof(path));
+  cfg = ReadWholeFileOrEmpty(path);
   LevelTitle(name, cfg, title, size);
   SDL_free(cfg);
 }
 
 /* the version the level at index was made on, "" for a built level without a source */
 static void ReadLevelVersion(const char *repo, custom_levels *levels, int index) {
-  char *cfg;
+  char path[PATH_MAX_LEN];
+  char *file;
 
   levels->versions[index][0] = 0;
   if (!levels->has_source[index]) { return; }
-  cfg = ReadLevelCfg(repo, levels->names[index]);
-  LevelVersionLabel(cfg, levels->versions[index], sizeof(levels->versions[index]));
-  SDL_free(cfg);
+  LevelSourcePath(repo, levels->names[index], LEVEL_VERSION_FILE, path, sizeof(path));
+  file = ReadWholeFileOrEmpty(path);
+  LevelVersionLabel(file, levels->versions[index], sizeof(levels->versions[index]));
+  SDL_free(file);
 }
 
 static void FindVersions(const char *repo, custom_levels *levels) {
