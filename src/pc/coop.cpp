@@ -3,6 +3,7 @@
 #include "playablelevel.h"
 #include "boxhud.h"
 #include "fling.h"
+#include "gool_children.h"
 /* the game's, not pc/math.h, which "math.h" would find first. last, as <cmath>,
    which the headers above include, can't be read once sin and cos are its macros */
 #include "../math.h"
@@ -67,28 +68,20 @@ static gool_object *ActingPlayer(gool_object *obj) {
   return obj->player;
 }
 
-static gool_object *ChildRunning(gool_object *parent, entry *program) {
-  gool_object *child;
-
-  for (child=parent->children;child;child=child->sibling) {
-    if (child->global == program) { return child; }
-  }
-  return 0;
-}
-
 /* the game keeps one of some things a crash has, like his mask: in co-op, obj gets
    the one belonging to the player it acts for, not whichever player's was kept */
 gool_object *CoopPlayersOwn(gool_object *obj, gool_object *stored) {
   gool_object *player, *own;
 
   if (!stored
+    || !stored->global
     || !CoopIsPlayer(stored->parent)
     || !CoopPlayerInLevel(COOP_PLAYER_TWO))
     return stored;
 
   player = ActingPlayer(obj);
   if (!CoopIsPlayer(player)) { return stored; }
-  own = ChildRunning(player, stored->global);
+  own = GoolChildRunning(player, stored->global->eid);
   if (!own) { return stored; }
   return own;
 }

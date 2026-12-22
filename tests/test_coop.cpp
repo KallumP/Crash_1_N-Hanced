@@ -1239,6 +1239,7 @@ static void BothWearMasks(gool_object *slots, gool_object *masks, entry *program
   memset(slots, 0, sizeof(gool_object) * GOOL_PLAYER_COUNT);
   memset(masks, 0, sizeof(gool_object) * GOOL_PLAYER_COUNT);
   UsePlayerSlots(slots);
+  program->eid = GOOL_AKU_AKU_EXEC_EID;
   for (idx=0;idx<GOOL_PLAYER_COUNT;idx++) {
     slots[idx].handle.type = 1;
     slots[idx].children = &masks[idx];

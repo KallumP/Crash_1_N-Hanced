@@ -3,6 +3,7 @@
 #include "death_proof_gems_game.h"
 #include "globals.h"
 #include "gool.h"
+#include "gool_children.h"
 
 extern ns_struct ns;
 extern gool_object *crash;
@@ -14,21 +15,12 @@ extern gool_object *crash;
 
 static uint32_t saved_count;
 
-/* not doctor: at a level's start that can still be the last level's aku aku, long freed */
-static gool_object *AkuAkuOf(gool_object *player) {
-  gool_object *child;
-
-  for (child=player->children;child;child=child->sibling) {
-    if (child->global && child->global->eid == GOOL_AKU_AKU_EXEC_EID) { return child; }
-  }
-  return 0;
-}
-
 void DarkMasksSave(void) {
   gool_object *aku_aku;
 
   saved_count = 0;
-  aku_aku = AkuAkuOf(crash);
+  /* not doctor: at a level's start that can still be the last level's aku aku, long freed */
+  aku_aku = GoolChildRunning(crash, GOOL_AKU_AKU_EXEC_EID);
   if (aku_aku)
     saved_count = aku_aku->memory[AKU_AKU_COUNT_MEMORY];
 }
