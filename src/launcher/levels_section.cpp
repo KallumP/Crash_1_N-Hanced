@@ -39,6 +39,9 @@
 #define OUT_OF_DATE_COLOUR ((ImVec4){0.95f, 0.75f, 0.35f, 1.0f})
 #define TITLE_SCREEN_COLOUR ((ImVec4){0.3f, 0.6f, 1.0f, 1.0f})
 #define TITLE_SCREEN_ROW_COLOUR ((ImVec4){0.2f, 0.42f, 0.7f, 0.3f})
+#define TITLE_SCREEN_TOOLTIP "Select \"CUSTOM LEVEL\" on the title screen to play this level. " \
+  "To play a different level, click Play or Rebuild on it, " \
+  "or choose it as Level on title screen in Settings."
 
 static custom_levels levels;
 static background_command build;
@@ -291,10 +294,13 @@ static int IsOnTitleScreen(int index) {
   return SDL_strcmp(levels.names[index], TitleScreenLevel()) == 0;
 }
 
+static void DrawTitleScreenTooltip(int index) {
+  if (IsOnTitleScreen(index)) { DrawTooltip(TITLE_SCREEN_TOOLTIP); }
+}
+
 static void DrawTitleScreenDot(void) {
   igSameLine(0, -1);
-  DrawDot(TITLE_SCREEN_COLOUR, "Select \"CUSTOM LEVEL\" on the title screen to play this level. "
-    "To play a different level, click Play or Rebuild on it.");
+  DrawDot(TITLE_SCREEN_COLOUR, TITLE_SCREEN_TOOLTIP);
 }
 
 static void DrawLevelVersion(int index) {
@@ -307,6 +313,7 @@ static void DrawLevelVersion(int index) {
    title, and a dot after it if it's on the title screen */
 static void DrawLevelName(int index) {
   igText("%s", levels.titles[index]);
+  DrawTitleScreenTooltip(index);
   if (SharesTitle(&levels, index)) {
     igSameLine(0, -1);
     igTextDisabled("%s", levels.names[index]);
