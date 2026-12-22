@@ -2,14 +2,11 @@
 
 Crash 1 N-Hanced (c1x for short) is a port of the game *Crash Bandicoot* to C, upgraded with quality of life improvements and packed with new features, such as custom levels built in Blender.
 
-The code was originally designed to compile for both psx and pc. As of 30 October 2026, this fork no longer supports building for the PS1 and only builds for pc; see [PS1 build](doc/psx-build.md) for why.
-
 This repository is a fork of [wurlyfox/c1](https://github.com/wurlyfox/c1), the original port by wurlyfox (with contributions from others, such as ManDude). The port itself, and the reverse engineering behind it, is their work. The game is built as `Crash_1_N-Hanced_game`, in `build/`, with a launcher, `c1x_launcher`, to start it.
 
 ## Documentation
 
 - [Building](doc/building.md): dependencies, compiling on Linux and Windows, and running the tests
-- [PS1 build](doc/psx-build.md): why building for the PS1 is no longer supported, and what bringing it back would take
 - [Running](doc/running.md): getting the game files from your disc or a disc image, and starting the game
 - [Launcher](doc/launcher.md): a window, built with the game, for starting it, changing its settings and controls, and opening the level editor
 - [Controls](doc/controls.md): the default keys and controller buttons, and changing them in the launcher
