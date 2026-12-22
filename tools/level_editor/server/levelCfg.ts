@@ -1,6 +1,6 @@
 // a level source's level.cfg (see doc/custom_levels.md): the turn, scale, sky,
 // camera, music and title the level is built with (builder/levelCfg.ts reads it for the build),
-// read and set by the editor, and the c1x version the editor last saved it on
+// read and set by the editor
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
@@ -193,15 +193,17 @@ function settingLines(cfg: LevelCfg): [string, string, boolean][] {
   ];
 }
 
-// level.cfg's text with each setting's line changed, or added at the end unless
-// it's its default, keeping its comments, other lines and line endings
-function setSettingLines(text: string, settings: [string, string, boolean][]): string {
+// level.cfg's text with turn, scale, the sky and the camera set: their lines changed, or
+// added at the end (the sky's and camera's only if they aren't the defaults), keeping its
+// comments, other lines and line endings
+export function setLevelCfg(text: string, cfg: LevelCfg): string {
+  checkLevelCfg(cfg);
   const eol = text.includes("\r\n") ? "\r\n" : "\n";
   const lines = text === "" ? [] : text.split(/\r?\n/);
   if (lines[lines.length - 1] === "") {
     lines.pop(); // the newline at the end, which goes back after the last line
   }
-  for (const [key, line, isDefault] of settings) {
+  for (const [key, line, isDefault] of settingLines(cfg)) {
     const existing = lines.findIndex((candidate) => settingLine(key).test(candidate));
     if (existing >= 0) {
       lines[existing] = line;
@@ -212,44 +214,16 @@ function setSettingLines(text: string, settings: [string, string, boolean][]): s
   return [...lines, ""].join(eol);
 }
 
-// level.cfg's text with turn, scale, the sky, camera, music and title set (the sky's,
-// camera's, music's and title's lines only if they aren't the defaults or it has them)
-export function setLevelCfg(text: string, cfg: LevelCfg): string {
-  checkLevelCfg(cfg);
-  return setSettingLines(text, settingLines(cfg));
-}
-
-// level.cfg's text saying the c1x version it was last saved on, which the launcher shows
-export function setMadeOnVersion(text: string, version: string): string {
-  return setSettingLines(text, [["c1x_version", `c1x_version = ${version}`, false]]);
-}
-
 const cfgPath = (root: string, name: string) => join(levelFolder(root, name), "level.cfg");
-
-// level.cfg's text, "" if there isn't one
-function readCfgText(path: string): string {
-  if (!existsSync(path)) {
-    return "";
-  }
-  return readFileSync(path, "utf8");
-}
-
-// level_src/<name>'s level.cfg changed by change, making it if there isn't one
-function changeLevelCfgFile(root: string, name: string, change: (text: string) => string): void {
-  const path = cfgPath(root, name);
-  writeFileSync(path, change(readCfgText(path)));
-}
 
 // turn, scale and sky for level_src/<name>, the defaults without a level.cfg
 export function readLevelCfg(root: string, name: string): LevelCfg {
-  return parseLevelCfg(readCfgText(cfgPath(root, name)));
+  const path = cfgPath(root, name);
+  return parseLevelCfg(existsSync(path) ? readFileSync(path, "utf8") : "");
 }
 
 // sets turn, scale and sky in level_src/<name>'s level.cfg, making it if there isn't one
 export function writeLevelCfg(root: string, name: string, cfg: LevelCfg): void {
-  changeLevelCfgFile(root, name, (text) => setLevelCfg(text, cfg));
-}
-
-export function writeMadeOnVersion(root: string, name: string, version: string): void {
-  changeLevelCfgFile(root, name, (text) => setMadeOnVersion(text, version));
+  const path = cfgPath(root, name);
+  writeFileSync(path, setLevelCfg(existsSync(path) ? readFileSync(path, "utf8") : "", cfg));
 }
