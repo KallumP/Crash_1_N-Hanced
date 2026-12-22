@@ -342,14 +342,12 @@ static void ReadLevelTitle(const char *repo, const char *name, char *title, size
   SDL_free(cfg);
 }
 
-/* the version the level at index was made on, "" for a built level without a
-   source or one that comes with c1x, which is always the version it came with */
+/* the version the level at index was made on, "" for a built level without a source */
 static void ReadLevelVersion(const char *repo, custom_levels *levels, int index) {
   char *cfg;
 
   levels->versions[index][0] = 0;
   if (!levels->has_source[index]) { return; }
-  if (levels->kinds[index] == LEVEL_COMES_WITH_C1X) { return; }
   cfg = ReadLevelCfg(repo, levels->names[index]);
   LevelVersionLabel(cfg, levels->versions[index], sizeof(levels->versions[index]));
   SDL_free(cfg);

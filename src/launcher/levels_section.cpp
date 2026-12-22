@@ -26,6 +26,8 @@
 #include "ui.h"
 
 #define STATUS_WIDTH 100.0f
+#define VERSION_WIDTH 90.0f
+#define LEVEL_TABLE_COLUMNS 6 /* without Update */
 #define ROW_BUTTON_MARGIN 12.0f
 #define PLAY "Play"
 #define REBUILD "Rebuild"
@@ -292,20 +294,18 @@ static void DrawTitleScreenBadge(void) {
 
 static void DrawLevelVersion(int index) {
   if (!levels.versions[index][0]) { return; }
-  igSameLine(0, -1);
   igTextDisabled("%s", levels.versions[index]);
   DrawTooltip("The version of Crash 1 N-Hanced the level editor last saved this level on.");
 }
 
 /* its title, with its folder's name after it when another level has the same
-   title, then the version it was made on, and tagged if it's on the title screen */
+   title, and tagged if it's on the title screen */
 static void DrawLevelName(int index) {
   igText("%s", levels.titles[index]);
   if (SharesTitle(&levels, index)) {
     igSameLine(0, -1);
     igTextDisabled("%s", levels.names[index]);
   }
-  DrawLevelVersion(index);
   if (SDL_strcmp(levels.names[index], TitleScreenLevel()) == 0) { DrawTitleScreenBadge(); }
 }
 
@@ -316,6 +316,8 @@ static void DrawLevelRow(const char *repo, int index, int can_build, int has_upd
   update_id = UpdatableLevelId(&updates, levels.names[index]);
   is_hovered = BeginLevelListRow();
   DrawLevelName(index);
+  igTableNextColumn();
+  DrawLevelVersion(index);
   igTableNextColumn();
   DrawStatus(index, update_id);
   igTableNextColumn();
@@ -340,19 +342,31 @@ static int HasAnyUpdate(void) {
 }
 
 /* the Update column is only there when a level has an update */
+static int LevelTableColumnCount(int has_updates) {
+  if (has_updates) { return LEVEL_TABLE_COLUMNS + 1; }
+  return LEVEL_TABLE_COLUMNS;
+}
+
+/* the columns, under a row naming them; the buttons' columns go unnamed */
+static void SetUpLevelTableColumns(int has_updates) {
+  igTableSetupColumn("Level", ImGuiTableColumnFlags_WidthStretch, 0, 0);
+  igTableSetupColumn("Version", ImGuiTableColumnFlags_WidthFixed, VERSION_WIDTH, 0);
+  igTableSetupColumn("Status", ImGuiTableColumnFlags_WidthFixed, STATUS_WIDTH, 0);
+  igTableSetupColumn("##play", ImGuiTableColumnFlags_WidthFixed, PlayWidth(), 0);
+  igTableSetupColumn("##build", ImGuiTableColumnFlags_WidthFixed, BuildWidth(), 0);
+  igTableSetupColumn("##delete", ImGuiTableColumnFlags_WidthFixed, DeleteWidth(), 0);
+  if (has_updates) {
+    igTableSetupColumn("##update", ImGuiTableColumnFlags_WidthFixed, UpdateWidth(), 0);
+  }
+  igTableHeadersRow();
+}
+
 static void DrawLevelTable(const char *repo, int can_build) {
   int has_updates, i;
 
   has_updates = HasAnyUpdate();
-  if (!BeginLevelList("custom_levels", has_updates ? 6 : 5)) { return; }
-  igTableSetupColumn("name", ImGuiTableColumnFlags_WidthStretch, 0, 0);
-  igTableSetupColumn("status", ImGuiTableColumnFlags_WidthFixed, STATUS_WIDTH, 0);
-  igTableSetupColumn("play", ImGuiTableColumnFlags_WidthFixed, PlayWidth(), 0);
-  igTableSetupColumn("build", ImGuiTableColumnFlags_WidthFixed, BuildWidth(), 0);
-  igTableSetupColumn("delete", ImGuiTableColumnFlags_WidthFixed, DeleteWidth(), 0);
-  if (has_updates) {
-    igTableSetupColumn("update", ImGuiTableColumnFlags_WidthFixed, UpdateWidth(), 0);
-  }
+  if (!BeginLevelList("custom_levels", LevelTableColumnCount(has_updates))) { return; }
+  SetUpLevelTableColumns(has_updates);
   for (i = 0; i < levels.count; i++) {
     if (StartsLevelKind(&levels, i)) {
       DrawLevelListGroup(LevelKindTitle(levels.kinds[i]));

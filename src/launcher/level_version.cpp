@@ -8,12 +8,12 @@ void LevelVersionLabel(const char *cfg, char *label, size_t size) {
   char version[RELEASE_VERSION_MAX];
 
   if (!LastConfigValue(cfg, "c1x_version", version, sizeof(version))) {
-    SDL_snprintf(label, size, "made before v1.9");
+    SDL_snprintf(label, size, "before v1.9");
     return;
   }
   if (IsDevBuildVersion(version)) {
-    SDL_snprintf(label, size, "made on a dev build");
+    SDL_snprintf(label, size, "dev build");
     return;
   }
-  SDL_snprintf(label, size, "made on v%s", version);
+  SDL_snprintf(label, size, "v%s", version);
 }
