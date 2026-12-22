@@ -43,12 +43,12 @@
 - Show the relic list somewhere?
 
 # co-op
-- show both players in the end screens
-- bonus rounds don't work in two player
-- one player reaching an end pad ends the level even while the other is dying (now the death wins and both go back to the checkpoint)
+- (IMPORTANT) show both players in the end screens
+- one player reaching an end pad should end the level even while the other is dying (now the death wins and both go back to the checkpoint)
 - lights out and fumbling in the dark with death-proof gems: player two doesn't get his mask back after a death, and with last one standing player one doesn't either when he respawns on his own
 
 # Generic
+- (IMPORTANT) lights out platforms look dark when standing on them
 - after 1.9 is released: name the release zip crash_1_n-hanced_vx.x_windows.zip and the launcher Crash_1_N-Hanced.exe (1.9 can update to both names; earlier versions can't)
 - options page doesnt work on main menu. This could hold game settings, to change on the fly
 - pit and static pillars in boulder levels render badly. Should be able to generate this terain on load when in first person.
