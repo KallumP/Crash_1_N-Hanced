@@ -5,12 +5,12 @@
 #include <time.h>
 #include "common.h"
 #include "pad.h"
+#include "recording_names.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-#define REPLAY_DIR   "recorded_inputs" /* next to the executable; one folder per run, named by start time */
 #define REPLAY_MAGIC 0x33434552 /* "REC3" */
 
 /* state needed to start a level the same way again */

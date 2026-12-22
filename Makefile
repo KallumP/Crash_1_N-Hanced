@@ -213,6 +213,7 @@ LAUNCHER_SRC = src/launcher/main.cpp \
 	src/launcher/version.c \
 	src/launcher/process.c \
 	src/launcher/paths.c \
+	src/launcher/recording_folders.cpp \
 	src/launcher/game.c \
 	src/launcher/game_section.c \
 	src/launcher/help.c \

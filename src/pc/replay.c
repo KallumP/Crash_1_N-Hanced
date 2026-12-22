@@ -5,7 +5,6 @@
 #include <dirent.h>
 #include <sys/stat.h>
 #include "replay.h"
-#include "recording_names.h"
 #include "pad.h"
 #include "time.h"
 

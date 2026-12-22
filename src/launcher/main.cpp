@@ -22,8 +22,10 @@
 #include "version_corner.h"
 #include "ui.h"
 #include "version.h"
-#include "pc/release_version.h"
+#include "recording_folders.h"
 #include "pc/gamepad.h"
+#include "pc/recording_names.h"
+#include "pc/release_version.h"
 
 #define WINDOW_WIDTH  720
 #define WINDOW_HEIGHT 920 /* the controls tab's 16 rows, its group headings and its tabs */
@@ -166,6 +168,13 @@ static void DrawFrame() {
   SDL_GL_SwapWindow(window);
 }
 
+static void MoveOlderRecordingsIntoFolders(const char *repo) {
+  char recordings_dir[PATH_MAX_LEN];
+
+  JoinPath(recordings_dir, sizeof(recordings_dir), repo, "build/" REPLAY_DIR);
+  MoveLooseRecordingsIntoFolders(recordings_dir);
+}
+
 int main(int argc, char *argv[]) {
   /* c1x_launcher --version prints the version it was built as, and an empty
      line for a build that isn't a release. the release script reads it; on
@@ -178,6 +187,7 @@ int main(int argc, char *argv[]) {
   if (!FindRepoFolder(repo, sizeof(repo))) {
     SDL_strlcpy(repo, ".", sizeof(repo)); /* assume it's run from its own folder, the project's */
   }
+  MoveOlderRecordingsIntoFolders(repo);
   LoadGameSection(repo);
   LoadSettingsSection(repo);
   LoadControlsSection(repo);

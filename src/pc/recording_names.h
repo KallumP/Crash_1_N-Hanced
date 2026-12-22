@@ -1,6 +1,8 @@
 #ifndef _PC_RECORDING_NAMES_H_
 #define _PC_RECORDING_NAMES_H_
 
+#define REPLAY_DIR "recorded_inputs" /* next to the executable; one folder per run, named by start time */
+
 /* what a recording's folder holds; the game records it and the launcher moves
    older recordings, made as files side by side, into this layout */
 #define REPLAY_INPUTS_NAME   "inputs"
