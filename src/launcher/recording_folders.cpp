@@ -13,7 +13,7 @@
 static const char loose_inputs_extension[] = REPLAY_LOOSE_INPUTS_EXTENSION;
 
 /* when file_name is a loose recording's inputs, the recording's name: its start time */
-static int LooseRecordingName(const char *file_name, char *name, size_t size) {
+static int ReadLooseRecordingName(const char *file_name, char *name, size_t size) {
   size_t len, extension_len;
 
   len = SDL_strlen(file_name);
@@ -76,7 +76,7 @@ static void MoveLooseRecording(const char *dir, const char *name) {
 
 /* a recording moved while the folder is read isn't a .inputs file any more,
    so reading on past it, or over it again, moves nothing twice */
-static void MoveLooseRecordingsIn(const char *dir) {
+static void MoveLooseRecordingsInFolder(const char *dir) {
   DIR *folder;
   struct dirent *entry;
   char name[256];
@@ -84,13 +84,13 @@ static void MoveLooseRecordingsIn(const char *dir) {
   folder = opendir(dir);
   if (!folder) { return; }
   while ((entry = readdir(folder))) {
-    if (LooseRecordingName(entry->d_name, name, sizeof(name)))
+    if (ReadLooseRecordingName(entry->d_name, name, sizeof(name)))
       MoveLooseRecording(dir, name);
   }
   closedir(folder);
 }
 
-static void MoveLooseRecordingsInFoldersOf(const char *dir) {
+static void MoveLooseRecordingsInSubfolders(const char *dir) {
   DIR *folder;
   struct dirent *entry;
   char path[PATH_MAX_LEN];
@@ -101,12 +101,12 @@ static void MoveLooseRecordingsInFoldersOf(const char *dir) {
     if (IsDotEntry(entry->d_name)) { continue; }
     JoinPath(path, sizeof(path), dir, entry->d_name);
     if (IsFolder(path))
-      MoveLooseRecordingsIn(path);
+      MoveLooseRecordingsInFolder(path);
   }
   closedir(folder);
 }
 
 void MoveLooseRecordingsIntoFolders(const char *recordings_dir) {
-  MoveLooseRecordingsIn(recordings_dir);
-  MoveLooseRecordingsInFoldersOf(recordings_dir);
+  MoveLooseRecordingsInFolder(recordings_dir);
+  MoveLooseRecordingsInSubfolders(recordings_dir);
 }

@@ -46,7 +46,7 @@ extern void ReplayRecordStop(replay_recorder *r);
 
 /* a recording is a folder, recording_path, holding its inputs, settings,
    version and card */
-extern void ReplayFolderName(char *name, size_t size, const char *dir,
+extern void ReplayFolderName(char *path, size_t size, const char *dir,
   struct tm *start);
 extern int ReplayNewestRecording(const char *dir, char *path, size_t size);
 /* recordings made before each had its own folder, which the launcher moves into one */
@@ -59,13 +59,13 @@ extern int ReplayKeepVersion(const char *recording_path, const char *version);
 extern int ReplayRecordedVersion(const char *recording_path, char *version, size_t size);
 extern void ReplayVersionLabel(const char *recording_path, char *label, size_t size);
 extern int ReplayMakeDir(const char *dir);
-extern int ReplayCanPlay(const char *path);
+extern int ReplayCanPlay(const char *recording_path);
 
 /* game side */
 #define REPLAY_RECORD 1
 #define REPLAY_PLAY   2
 
-extern int ReplayStart(const char *path, int mode, uint32_t lid,
+extern int ReplayStart(const char *recording_path, int mode, uint32_t lid,
   uint32_t seed);
 extern void ReplayUpdate();
 extern int ReplayHeld(int idx, uint32_t *held);

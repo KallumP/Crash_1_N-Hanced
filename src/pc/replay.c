@@ -38,12 +38,12 @@ void ReplayRecordStop(replay_recorder *r) {
 }
 
 /* name a recording's folder by its start time, so names sort oldest to newest */
-void ReplayFolderName(char *name, size_t size, const char *dir,
+void ReplayFolderName(char *path, size_t size, const char *dir,
   struct tm *start) {
   char stamp[32];
 
   strftime(stamp, sizeof(stamp), "%Y-%m-%d_%H-%M-%S", start);
-  snprintf(name, size, "%s/%s", dir, stamp);
+  snprintf(path, size, "%s/%s", dir, stamp);
 }
 
 static void ReplayPathInFolder(char *path, size_t size, const char *recording_path,
@@ -224,37 +224,37 @@ static int replay_desynced = 0;
 static char replay_version_label[64] = "";
 
 /*
- * start replaying the recording at path. it must have been made with the
+ * start replaying the recording at recording_path. it must have been made with the
  * same boot level and random seed, or it would play out differently
  */
-static int ReplayPlayStart(const char *path, uint32_t lid, uint32_t seed) {
+static int ReplayStartPlaying(const char *recording_path, uint32_t lid, uint32_t seed) {
   replay_header header;
   FILE *file;
 
-  file = ReplayOpen(path, &header);
+  file = ReplayOpen(recording_path, &header);
   if (!file) {
-    fprintf(stderr, "%s is not an input recording\n", path);
+    fprintf(stderr, "%s is not an input recording\n", recording_path);
     return 0;
   }
   if (header.lid != lid || header.seed != seed) {
-    fprintf(stderr, "%s was recorded with a different boot level or seed\n", path);
+    fprintf(stderr, "%s was recorded with a different boot level or seed\n", recording_path);
     fclose(file);
     return 0;
   }
   replay_file = file;
   memset(replay_held, 0, sizeof(replay_held));
   replay_desynced = 0;
-  ReplayVersionLabel(path, replay_version_label, sizeof(replay_version_label));
+  ReplayVersionLabel(recording_path, replay_version_label, sizeof(replay_version_label));
   TimeSetFixed(1);
   SetTicksElapsed(header.start_ticks);
   return 1;
 }
 
-static int ReplayRecordingStart(const char *path, uint32_t lid, uint32_t seed) {
+static int ReplayStartRecording(const char *recording_path, uint32_t lid, uint32_t seed) {
   replay_header header;
   char inputs_path[1024];
 
-  ReplayInputsFile(inputs_path, sizeof(inputs_path), path);
+  ReplayInputsFile(inputs_path, sizeof(inputs_path), recording_path);
   TimeSetFixed(1); /* first, so the start time is the one the clock stays at */
   header.lid = lid;
   header.seed = seed;
@@ -267,14 +267,14 @@ static int ReplayRecordingStart(const char *path, uint32_t lid, uint32_t seed) {
 }
 
 /*
- * start recording inputs to the recording folder at path (REPLAY_RECORD) or
+ * start recording inputs to the recording folder at recording_path (REPLAY_RECORD) or
  * replaying them from it (REPLAY_PLAY), on the fixed clock so that every read
  * of game time is the same on replay. returns 0 if the recording can't be used
  */
-int ReplayStart(const char *path, int mode, uint32_t lid, uint32_t seed) {
+int ReplayStart(const char *recording_path, int mode, uint32_t lid, uint32_t seed) {
   if (mode == REPLAY_PLAY)
-    return ReplayPlayStart(path, lid, seed);
-  return ReplayRecordingStart(path, lid, seed);
+    return ReplayStartPlaying(recording_path, lid, seed);
+  return ReplayStartRecording(recording_path, lid, seed);
 }
 
 /*
