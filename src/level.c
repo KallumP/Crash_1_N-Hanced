@@ -54,7 +54,7 @@ extern uint32_t screen_proj;
 #include "pc/rebound.h"
 #include "pc/coop.h"
 #include "pc/death_proof_gems_game.h"
-#include "pc/dark_masks_game.h"
+#include "pc/dark_level_masks_game.h"
 #include "pc/levelahead.h"
 extern sw_transform_struct params;
 
@@ -79,7 +79,7 @@ int LdatInit() {
     memset((void*)&spawns, 0, sizeof(spawns)); /* clear spawn list */
     GoolInitLevelSpawns(ns.lid); /* reset spawn list */
     DeathProofGemsForgetCounts(&death_proof_box_counts, ldat->lid);
-    DarkMasksForget();
+    DarkLevelMasksForget();
     progress_spawn = 0;
     ref_inc = 2;
     if (cur_lid == LID_HOGWILD && cur_lid == LID_WHOLEHOG)
@@ -493,7 +493,7 @@ void LevelSaveState(gool_object *obj, level_state *state, int flag) {
   state->_box_count = box_count;
   for (i=0;i<sizeof(spawns)/sizeof(uint32_t);i++)
     state->spawns[i] = spawns[i];
-  DarkMasksNoteCheckpoint();
+  DarkLevelMasksNoteCheckpoint();
 }
 
 STATIC_CHECK(DEATH_PROOF_SPAWN_COUNT == GOOL_SPAWN_COUNT, "death-proof gems notes each spawn id");
@@ -569,7 +569,7 @@ void LevelRestart(level_state *state) {
   }
   GoolPlacePlayerTwo();
   if (!first_spawn)
-    DarkMasksGiveBack();
+    DarkLevelMasksGiveBack();
   draw_count = 0;
   screen_shake = 0;
   // dword_800566E8 = 0;

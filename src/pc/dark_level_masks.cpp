@@ -1,4 +1,4 @@
-#include "dark_masks.h"
+#include "dark_level_masks.h"
 #include "common.h"
 
 static int IsDarkLevel(uint32_t lid) {

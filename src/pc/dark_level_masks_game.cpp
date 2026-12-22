@@ -1,6 +1,6 @@
 #include <SDL2/SDL.h>
-#include "dark_masks_game.h"
-#include "dark_masks.h"
+#include "dark_level_masks_game.h"
+#include "dark_level_masks.h"
 #include "death_proof_gems_game.h"
 #include "globals.h"
 #include "gool.h"
@@ -17,14 +17,14 @@ extern gool_object *crash;
 
 static uint32_t aku_aku_count_at_checkpoint;
 
-void DarkMasksForget(void) {
+void DarkLevelMasksForget(void) {
   aku_aku_count_at_checkpoint = 0;
 }
 
-void DarkMasksNoteCheckpoint(void) {
+void DarkLevelMasksNoteCheckpoint(void) {
   gool_object *aku_aku;
 
-  DarkMasksForget();
+  DarkLevelMasksForget();
   /* not doctor: at a level's start it can still point at the last level's freed aku aku */
   aku_aku = GoolChildRunning(crash, GOOL_AKU_AKU_EXEC_EID);
   if (aku_aku)
@@ -41,7 +41,7 @@ static void SpawnAkuAkuPickupOnCrash(void) {
     pickup->creator = crash; /* the spawn opcode sets this, GoolObjectCreate leaves it */
 }
 
-void DarkMasksGiveBack(void) {
+void DarkLevelMasksGiveBack(void) {
   if (ShouldGiveMaskBack(DeathProofGemsOn(), ns.ldat->lid, aku_aku_count_at_checkpoint))
     SpawnAkuAkuPickupOnCrash();
 }
