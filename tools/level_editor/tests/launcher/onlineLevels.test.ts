@@ -18,6 +18,7 @@ const TIDE_RUINS: OnlineLevel = {
   downloads: 42,
   updated: "2026-12-09",
   zipUrl: "",
+  c1xVersion: "1.9",
 };
 
 // runs the command for name with stand-in levels (or why there are none); its exit

@@ -33,6 +33,7 @@ const onlineLevel = (id: number, version: number): OnlineLevel => ({
   downloads: 0,
   updated: "2026-12-09",
   zipUrl: "",
+  c1xVersion: "1.9",
 });
 
 // runs the command with stand-in online levels (or why they couldn't be had);
