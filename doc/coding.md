@@ -2,7 +2,7 @@
 ## Where code goes
 - `src/` - the original game's logic, ported from the PS1 game function by function (`gool.cpp`, `level.c`, `ns.cpp`, `cam.c` and so on). [Outline](outline.md) follows the game through these files.
 - `src/formats/` - the layouts of the game's file entries
-- `src/pc/` - everything the PS1 doesn't do for us, and Crash 1 N-Hanced's own features:
+- `src/pc/` - what runs the game on a PC, and Crash 1 N-Hanced's own features:
   - stand-ins for the PS1's hardware and libraries: `gfx/` for the GPU and GTE, `sound/` for the SPU, `pad.cpp` for the controller, `math.c` for the sine tables, `init.cpp` and `time.c`
   - Crash 1 N-Hanced's features, such as replays, settings and controls, the box HUD and the loading screen
 - `src/ext/` - the in-game GUI, and the libraries it uses
@@ -10,7 +10,7 @@
 
 Some names appear in both `src/` and `src/pc/`. They aren't copies: the `src/` file is the original game's code, and it calls into the `src/pc/` one. For example, `src/pad.c` works out which buttons are tapped and held, and gets them from `SwPadRead` in `src/pc/pad.cpp`, which reads the keyboard.
 
-`src/` and `src/pc/` were split this way so the shared code could build for both the PS1 and the PC, with `src/psx/` holding the PS1 side. The PS1 build has been removed (see [PS1 build](psx-build.md)), so the split is now between the original game and what Crash 1 N-Hanced adds. For a new feature, put its code in `src/pc/` and keep its changes to the original game's files to a call or a check, so they stay close to the original.
+For a new feature, put its code in `src/pc/` and keep its changes to the original game's files to a call or a check, so they stay close to the original.
 
 ## Moving a file to C++
 The code is moving to C++ a file at a time. A new file starts as C++, and a C file moves when a feature touches it:
