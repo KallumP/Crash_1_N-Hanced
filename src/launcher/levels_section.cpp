@@ -37,7 +37,7 @@
 #define OPEN_LEVELS_FOLDER "Open levels folder"
 #define BUILT_COLOUR       ((ImVec4){0.45f, 0.8f, 0.5f, 1.0f})
 #define OUT_OF_DATE_COLOUR ((ImVec4){0.95f, 0.75f, 0.35f, 1.0f})
-#define TITLE_SCREEN_COLOUR ((ImVec4){0.3f, 0.6f, 1.0f, 1.0f})
+#define TITLE_SCREEN_DOT_COLOUR ((ImVec4){0.3f, 0.6f, 1.0f, 1.0f})
 #define TITLE_SCREEN_ROW_COLOUR ((ImVec4){0.2f, 0.42f, 0.7f, 0.3f})
 #define TITLE_SCREEN_TOOLTIP "Select \"CUSTOM LEVEL\" on the title screen to play this level. " \
   "To play a different level, click Play or Rebuild on it, " \
@@ -300,7 +300,7 @@ static void DrawTitleScreenTooltip(int index) {
 
 static void DrawTitleScreenDot(void) {
   igSameLine(0, -1);
-  DrawDot(TITLE_SCREEN_COLOUR, TITLE_SCREEN_TOOLTIP);
+  DrawDot(TITLE_SCREEN_DOT_COLOUR, TITLE_SCREEN_TOOLTIP);
 }
 
 static void DrawLevelVersion(int index) {
