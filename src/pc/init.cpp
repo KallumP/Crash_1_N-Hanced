@@ -300,6 +300,8 @@ static int FindReplay(char *path, size_t size) {
   RecordingsDir(dir, sizeof(dir));
   if (!ReplayNewestRecording(dir, path, size)) {
     fprintf(stderr, "no recordings in %s to replay\n", dir);
+    if (ReplayHasLooseRecordings(dir))
+      fprintf(stderr, "it has older recordings; open the launcher once to move them into folders\n");
     return 0;
   }
   if (!ReplayCanPlay(path)) {

@@ -10,4 +10,7 @@
 #define REPLAY_VERSION_NAME  "version"
 #define REPLAY_CARD_NAME     "card"
 
+/* an older recording's inputs, a file beside the others rather than in a folder */
+#define REPLAY_LOOSE_INPUTS_EXTENSION ".inputs"
+
 #endif /* _PC_RECORDING_NAMES_H_ */

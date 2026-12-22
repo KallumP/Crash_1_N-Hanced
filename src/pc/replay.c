@@ -154,6 +154,29 @@ int ReplayNewestRecording(const char *dir, char *path, size_t size) {
   return 1;
 }
 
+static int IsLooseInputsFile(const char *file_name) {
+  size_t len, extension_len;
+
+  len = strlen(file_name);
+  extension_len = strlen(REPLAY_LOOSE_INPUTS_EXTENSION);
+  if (len <= extension_len) { return 0; }
+  return strcmp(&file_name[len - extension_len], REPLAY_LOOSE_INPUTS_EXTENSION) == 0;
+}
+
+int ReplayHasLooseRecordings(const char *dir) {
+  DIR *d;
+  struct dirent *e;
+  int found;
+
+  d = opendir(dir);
+  if (!d) { return 0; }
+  found = 0;
+  while (!found && (e = readdir(d)))
+    found = IsLooseInputsFile(e->d_name);
+  closedir(d);
+  return found;
+}
+
 /* make dir if it doesn't exist; returns 0 if it can't be made */
 int ReplayMakeDir(const char *dir) {
   struct stat st;

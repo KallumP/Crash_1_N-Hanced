@@ -10,7 +10,7 @@
 #include "paths.h"
 #include "pc/recording_names.h"
 
-static const char loose_inputs_extension[] = ".inputs";
+static const char loose_inputs_extension[] = REPLAY_LOOSE_INPUTS_EXTENSION;
 
 /* when file_name is a loose recording's inputs, the recording's name: its start time */
 static int LooseRecordingName(const char *file_name, char *name, size_t size) {
