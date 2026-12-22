@@ -377,6 +377,30 @@ UTEST(launcher_levels, a_built_level_without_a_source_is_titled_by_its_name) {
   ASSERT_STREQ("Old Cave", TitleListed(&levels, "old_cave"));
 }
 
+/* what the launcher lists as the version the level called name was made on */
+static const char *VersionListed(custom_levels *levels, const char *name) {
+  ListCustomLevels(TEST_TITLES_REPO, levels);
+  return levels->versions[FindCustomLevel(levels, name)];
+}
+
+UTEST(launcher_levels, a_level_source_lists_the_version_its_level_cfg_says) {
+  static custom_levels levels;
+
+  MakeTitledLevel("steps", "c1x_version = 1.9\n");
+  ASSERT_STREQ("made on v1.9", VersionListed(&levels, "steps"));
+}
+
+UTEST(launcher_levels, a_built_level_without_a_source_lists_no_version) {
+  static custom_levels levels;
+
+  MakeTitledLevel("steps", 0);
+  MakeFolder(TEST_TITLES_REPO "/build");
+  MakeFolder(TEST_TITLES_REPO "/build/levels");
+  MakeEmptyFile(TEST_TITLES_REPO "/build/levels", "old_cave.nsd");
+  MakeEmptyFile(TEST_TITLES_REPO "/build/levels", "old_cave.nsf");
+  ASSERT_STREQ("", VersionListed(&levels, "old_cave"));
+}
+
 /* repo, kept apart from the other tests', with a level source for each of names
    (ending with 0), titled by its level.cfg as titles says (0 for none), and
    included_levels.txt saying included, if there's one (included isn't 0) */
