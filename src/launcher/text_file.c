@@ -50,6 +50,23 @@ const char *ConfigLineValue(const char *line, size_t len, const char *name,
   return SDL_strcasecmp(line_name, name) == 0 ? line_value : 0;
 }
 
+int LastConfigValue(const char *text, const char *name, char *value, size_t size) {
+  char buf[128];
+  const char *line, *next, *end, *line_value;
+  int found;
+
+  found = 0;
+  for (line = text; *line; line = next) {
+    end = EndOfLine(line, &next);
+    line_value = ConfigLineValue(line, (size_t)(end - line), name, buf, sizeof(buf));
+    if (line_value) {
+      SDL_strlcpy(value, line_value, size);
+      found = 1;
+    }
+  }
+  return found;
+}
+
 /* the text of the file at path (to SDL_free), or 0 if it can't be read */
 char *ReadWholeFile(const char *path) {
   return SDL_LoadFile(path, 0);
