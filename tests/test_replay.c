@@ -388,6 +388,15 @@ UTEST(replay, a_dev_build_recordings_label_says_so) {
   ASSERT_STREQ("recorded on a dev build", label);
 }
 
+UTEST(replay, an_empty_version_file_is_a_dev_builds) {
+  char path[64], label[64];
+
+  ReplayVersionFile(path, sizeof(path), TEST_REPLAY);
+  WriteWholeFile(path, "");
+  ReplayVersionLabel(TEST_REPLAY, label, sizeof(label));
+  ASSERT_STREQ("recorded on a dev build", label);
+}
+
 UTEST(replay, the_label_of_a_recording_without_a_version_says_its_from_before_versions) {
   char label[64];
 
