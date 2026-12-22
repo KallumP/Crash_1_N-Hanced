@@ -46,9 +46,9 @@ void ReplayFolderName(char *path, size_t size, const char *dir,
   snprintf(path, size, "%s/%s", dir, stamp);
 }
 
-static void ReplayPathInFolder(char *path, size_t size, const char *recording_path,
+static void ReplayPathInFolder(char *path, size_t size, const char *folder,
   const char *name) {
-  snprintf(path, size, "%s/%s", recording_path, name);
+  snprintf(path, size, "%s/%s", folder, name);
 }
 
 void ReplayInputsFile(char *path, size_t size, const char *recording_path) {
@@ -129,7 +129,7 @@ static int IsRecordingFolder(const char *dir, const char *name) {
   char recording_path[1024], inputs_path[1024];
   struct stat st;
 
-  snprintf(recording_path, sizeof(recording_path), "%s/%s", dir, name);
+  ReplayPathInFolder(recording_path, sizeof(recording_path), dir, name);
   ReplayInputsFile(inputs_path, sizeof(inputs_path), recording_path);
   return stat(inputs_path, &st) == 0 && S_ISREG(st.st_mode);
 }
@@ -144,13 +144,14 @@ int ReplayNewestRecording(const char *dir, char *path, size_t size) {
   if (!d) { return 0; }
   newest[0] = 0;
   while ((e = readdir(d))) {
-    if (strlen(e->d_name) >= sizeof(newest) || strcmp(e->d_name, newest) <= 0) { continue; }
+    if (strlen(e->d_name) >= sizeof(newest)) { continue; }
+    if (strcmp(e->d_name, newest) <= 0) { continue; }
     if (IsRecordingFolder(dir, e->d_name))
       strcpy(newest, e->d_name);
   }
   closedir(d);
   if (!newest[0]) { return 0; }
-  snprintf(path, size, "%s/%s", dir, newest);
+  ReplayPathInFolder(path, size, dir, newest);
   return 1;
 }
 
