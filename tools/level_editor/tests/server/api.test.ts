@@ -3,6 +3,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { levelsApi } from "../../server/api";
+import { setEditorVersion } from "../../server/editorVersion";
+import { DEV_BUILD_VERSION } from "../../scripts/releaseVersion";
 
 let repo: string;
 
@@ -12,7 +14,10 @@ beforeEach(() => {
   mkdirSync(join(repo, "level_src", "cave"), { recursive: true });
   writeFileSync(join(repo, "level_src", "cave", "cave.obj"), "o Floor\n");
 });
-afterEach(() => { rmSync(repo, { recursive: true, force: true }); });
+afterEach(() => {
+  rmSync(repo, { recursive: true, force: true });
+  setEditorVersion(DEV_BUILD_VERSION);
+});
 
 // a request to the api: its method, its path after /api/levels, and its body
 const request = (method: string, path: string, body = "") => levelsApi(repo, method, path, async () => body);
@@ -57,6 +62,18 @@ describe("the level editor's api", () => {
     expect(JSON.parse(text((await request("GET", "/cave/cfg")).body))).toMatchObject({ turn: 0, scale: 400 });
     expect((await request("PUT", "/cave/cfg", JSON.stringify({ turn: 90, scale: 800 }))).status).toBe(200);
     expect(readFileSync(join(repo, "level_src", "cave", "level.cfg"), "utf8")).toMatch(/turn = 90\nscale = 800/);
+  });
+
+  test("saving its objects marks its level.cfg as made on the editor's version", async () => {
+    setEditorVersion("1.9");
+    await request("PUT", "/cave/objects", "[]");
+    expect(readFileSync(join(repo, "level_src", "cave", "level.cfg"), "utf8")).toBe("c1x_version = 1.9\n");
+  });
+
+  test("saving its settings marks its level.cfg as made on the editor's version", async () => {
+    setEditorVersion("1.9");
+    await request("PUT", "/cave/cfg", JSON.stringify({ turn: 90, scale: 800 }));
+    expect(readFileSync(join(repo, "level_src", "cave", "level.cfg"), "utf8")).toMatch(/^c1x_version = 1\.9$/m);
   });
 
   test("POST /<name>/boot sets settings.cfg to boot into it", async () => {

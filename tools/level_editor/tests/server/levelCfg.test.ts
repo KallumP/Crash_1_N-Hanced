@@ -2,7 +2,14 @@ import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { parseLevelCfg, readLevelCfg, setLevelCfg, writeLevelCfg, type LevelCfg } from "../../server/levelCfg";
+import {
+  parseLevelCfg,
+  readLevelCfg,
+  setLevelCfg,
+  setMadeOnVersion,
+  writeLevelCfg,
+  type LevelCfg,
+} from "../../server/levelCfg";
 import { DEFAULT_CAMERA } from "../../src/camera";
 import { DEFAULT_MUSIC, DEFAULT_MUSIC_VOLUME } from "../../src/music";
 import { DEFAULT_SKY } from "../../src/sky";
@@ -57,6 +64,16 @@ describe("parseLevelCfg", () => {
 
   test("reads a negative turn", () => {
     expect(parseLevelCfg("turn = -90\n").turn).toBe(-90);
+  });
+});
+
+describe("setMadeOnVersion", () => {
+  test("adds the version it was saved on after the rest", () => {
+    expect(setMadeOnVersion("turn = 0\n", "1.9")).toBe("turn = 0\nc1x_version = 1.9\n");
+  });
+
+  test("changes the version it had", () => {
+    expect(setMadeOnVersion("c1x_version = 1.8\r\nturn = 0\r\n", "1.9")).toBe("c1x_version = 1.9\r\nturn = 0\r\n");
   });
 });
 
