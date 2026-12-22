@@ -38,7 +38,7 @@ A release is a zip players download from the repository's GitHub **Releases** pa
 
 ## The launcher's version
 
-`release.bat` sets `C1X_VERSION` to the version for the build, and `make` compiles it into the launcher. Only `src/launcher/version.c` holds it, and `make` builds that file again whenever the version isn't the one it was last built with.
+`release.bat` sets `C1X_VERSION` to the version for the build, and `make` compiles it into the launcher and the game, which keeps it with each recording (see [Settings](settings.md#replays)). Only `src/launcher/version.c` holds it, and `make` builds that file again whenever the version isn't the one it was last built with.
 
 A build without `C1X_VERSION` has no version, which is every build `rebuild.bat` or `rebuild.sh` makes on its own. To try a version while developing, set it yourself: `set C1X_VERSION=1.3` before `rebuild.bat`, or `C1X_VERSION=1.3 ./rebuild.sh`.
 

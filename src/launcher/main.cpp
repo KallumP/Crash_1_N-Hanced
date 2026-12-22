@@ -171,7 +171,7 @@ int main(int argc, char *argv[]) {
      windows it only shows when read by a program or piped (| more), as the
      launcher has no console */
   if (IsVersionAsked(argc, argv)) {
-    printf("%s\n", LauncherVersion());
+    printf("%s\n", ReleaseVersion());
     return 0;
   }
   if (!FindRepoFolder(repo, sizeof(repo))) {

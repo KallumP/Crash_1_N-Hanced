@@ -1,6 +1,7 @@
 /*
- * the launcher's version: the release it was built for (see doc/releasing.md).
- * make builds this file again when C1X_VERSION isn't what it was built with
+ * the launcher's and game's version: the release they were built for (see
+ * doc/releasing.md). make builds this file again when C1X_VERSION isn't what
+ * it was built with
  */
 #include <SDL2/SDL.h>
 #include "version.h"
@@ -9,7 +10,7 @@
 #define C1X_VERSION ""
 #endif
 
-const char *LauncherVersion(void) {
+const char *ReleaseVersion(void) {
   return C1X_VERSION;
 }
 

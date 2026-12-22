@@ -27,6 +27,7 @@ SRC =	src/ns.cpp \
 	src/pc/loading.c \
 	src/pc/time.c \
 	src/pc/replay.c \
+	src/launcher/version.c \
 	src/pc/follow.c \
 	src/pc/tween.c \
 	src/pc/fps.c \
@@ -389,11 +390,11 @@ $(addsuffix .c,$(basename $(filter %.cpp,$(SRC) $(LAUNCHER_SRC) $(TEST_SRC)))):
 
 -include $(wildcard $(call dependencies,$(SRC) $(LAUNCHER_SRC) $(TEST_OBJ)))
 
-# the launcher's version, for a release (see doc/releasing.md). C1X_VERSION comes
-# from the environment, which make reads as its own variables: release.bat sets
-# it before it runs rebuild.bat. Or give it to make: make C1X_VERSION=1.3.
-# Without it the launcher has no version. the stamp holds the version last
-# built, so version.c is only built again when the version changes
+# the launcher's and game's version, for a release (see doc/releasing.md).
+# C1X_VERSION comes from the environment, which make reads as its own variables:
+# release.bat sets it before it runs rebuild.bat. Or give it to make:
+# make C1X_VERSION=1.3. Without it they have no version. the stamp holds the
+# version last built, so version.c is only built again when the version changes
 VERSION_STAMP = build/launcher_version.stamp
 include version_stamp.mk
 
