@@ -292,8 +292,8 @@ static int IsOnTitleScreen(int index) {
 
 static void DrawTitleScreenDot(void) {
   igSameLine(0, -1);
-  DrawDot(TITLE_SCREEN_COLOUR, "On title screen: CUSTOM LEVEL on the game's title "
-    "screen starts this level. Play or build another to put it there instead.");
+  DrawDot(TITLE_SCREEN_COLOUR, "Select \"CUSTOM LEVEL\" on the title screen to play this level. "
+    "To play a different level, click Play or Rebuild on it.");
 }
 
 static void DrawLevelVersion(int index) {
