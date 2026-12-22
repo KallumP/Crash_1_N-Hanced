@@ -139,11 +139,11 @@ export interface OnlineLevel {
   author: string;   // its uploader's creator name
   owner: string;    // its uploader's user id
   folder: string;   // the folder its zip holds
-  version: number;
+  version: number;  // how many times it's been uploaded, not the c1x version it was made on
   downloads: number;
   updated: string;  // the day its newest version went up, as YYYY-MM-DD
   zipUrl: string;   // its newest version's zip
-  c1xVersion: string | null; // the c1x version it was last saved on, if that was kept
+  c1xVersion: string | null; // null for a level last uploaded before versions were kept
 }
 
 export const isOwnedBy = (level: OnlineLevel, userId: string | null) => level.owner === userId;
@@ -159,14 +159,25 @@ export const TOP_LEVELS = 10;
 export const NAME_SEARCH_MAX = 100;
 export const PAGE_MAX = 100; // the most ids asked for in one request
 
-const LISTED = "/rest/v1/online_levels?select=id,name,author,owner,folder,version,downloads,updated_at,"
-  + "c1x_version";
+const LISTED_COLUMNS = [
+  "id",
+  "name",
+  "author",
+  "owner",
+  "folder",
+  "version",
+  "downloads",
+  "updated_at",
+  "c1x_version",
+];
+const LISTED = `/rest/v1/online_levels?select=${LISTED_COLUMNS.join(",")}`;
 
 function onlineLevelOf(row: OnlineLevelRow): OnlineLevel {
   const { id, name, author, version, owner, folder, downloads, updated_at, c1x_version } = row;
   const zipUrl = `${SUPABASE.url}/storage/v1/object/public/levels/${zipPath(owner, folder, version)}`;
   const updated = dayOf(updated_at);
-  return { id, name, author, owner, folder, version, downloads, updated, zipUrl, c1xVersion: c1x_version };
+  const c1xVersion = c1x_version;
+  return { id, name, author, owner, folder, version, downloads, updated, zipUrl, c1xVersion };
 }
 
 async function levelsWhere(query: string, fetchUrl: Fetch): Promise<Answer<OnlineLevel[]>> {
