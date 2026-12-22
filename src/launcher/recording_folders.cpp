@@ -38,14 +38,45 @@ static void MakeRecordingFolder(const char *path) {
 #endif
 }
 
-/* moves dir/<name><extension>, if it's there, into the recording's folder as new_name */
-static void MoveRecordingPiece(const char *dir, const char *name, const char *extension,
-  const char *new_name) {
+typedef struct {
+  const char *loose_extension;
+  const char *name_in_folder;
+} recording_piece;
+
+static const recording_piece loose_inputs = { loose_inputs_extension, REPLAY_INPUTS_NAME };
+
+/* the inputs aren't here: they move last, once these have, as a loose .inputs
+   is what makes the launcher try a recording again */
+static const recording_piece pieces_before_inputs[] = {
+  { ".settings", REPLAY_SETTINGS_NAME },
+  { ".version", REPLAY_VERSION_NAME },
+  { ".card", REPLAY_CARD_NAME },
+};
+
+static int IsAnythingAt(const char *path) {
+  struct stat st;
+
+  return stat(path, &st) == 0;
+}
+
+/* 0 when the piece is there but couldn't be moved */
+static int MoveRecordingPiece(const char *dir, const char *name, const char *folder,
+  recording_piece piece) {
   char from[PATH_MAX_LEN], to[PATH_MAX_LEN];
 
-  SDL_snprintf(from, sizeof(from), "%s/%s%s", dir, name, extension);
-  SDL_snprintf(to, sizeof(to), "%s/%s/%s", dir, name, new_name);
-  rename(from, to);
+  SDL_snprintf(from, sizeof(from), "%s/%s%s", dir, name, piece.loose_extension);
+  JoinPath(to, sizeof(to), folder, piece.name_in_folder);
+  if (rename(from, to) == 0) { return 1; }
+  return !IsAnythingAt(from);
+}
+
+static int MovePiecesBeforeInputs(const char *dir, const char *name, const char *folder) {
+  size_t i;
+  int all_moved = 1;
+
+  for (i = 0; i < SDL_arraysize(pieces_before_inputs); i++)
+    all_moved = MoveRecordingPiece(dir, name, folder, pieces_before_inputs[i]) && all_moved;
+  return all_moved;
 }
 
 static void MoveLooseRecording(const char *dir, const char *name) {
@@ -53,10 +84,8 @@ static void MoveLooseRecording(const char *dir, const char *name) {
 
   JoinPath(folder, sizeof(folder), dir, name);
   MakeRecordingFolder(folder);
-  MoveRecordingPiece(dir, name, loose_inputs_extension, REPLAY_INPUTS_NAME);
-  MoveRecordingPiece(dir, name, ".settings", REPLAY_SETTINGS_NAME);
-  MoveRecordingPiece(dir, name, ".version", REPLAY_VERSION_NAME);
-  MoveRecordingPiece(dir, name, ".card", REPLAY_CARD_NAME);
+  if (MovePiecesBeforeInputs(dir, name, folder))
+    MoveRecordingPiece(dir, name, folder, loose_inputs);
 }
 
 /* a recording moved while the folder is read isn't a .inputs file any more,
