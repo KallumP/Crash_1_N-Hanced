@@ -79,7 +79,21 @@ void ReplayVersionFile(char *path, size_t size, const char *recording_path) {
   ReplayBesidePath(path, size, recording_path, VERSION_FILE_EXTENSION);
 }
 
-/* the version file holds the version's text alone, "" for a dev build */
+#define DEV_BUILD_VERSION "dev"
+
+/* a dev build's version is "", which the file holds as DEV_BUILD_VERSION, so
+   it isn't mistaken for empty */
+static const char *KeptVersionText(const char *version) {
+  if (!version[0]) { return DEV_BUILD_VERSION; }
+  return version;
+}
+
+/* dev builds before DEV_BUILD_VERSION was kept left the version file empty */
+static int IsDevBuildVersion(const char *version) {
+  return !version[0] || strcmp(version, DEV_BUILD_VERSION) == 0;
+}
+
+/* the version file holds the version's text alone */
 int ReplayKeepVersion(const char *recording_path, const char *version) {
   char path[1024];
   FILE *file;
@@ -87,7 +101,7 @@ int ReplayKeepVersion(const char *recording_path, const char *version) {
   ReplayVersionFile(path, sizeof(path), recording_path);
   file = fopen(path, "wb");
   if (!file) { return 0; }
-  fputs(version, file);
+  fputs(KeptVersionText(version), file);
   fclose(file);
   return 1;
 }
@@ -114,7 +128,7 @@ void ReplayVersionLabel(const char *recording_path, char *label, size_t size) {
     snprintf(label, size, "recorded before v1.9");
     return;
   }
-  if (!version[0]) {
+  if (IsDevBuildVersion(version)) {
     snprintf(label, size, "recorded on a dev build");
     return;
   }
