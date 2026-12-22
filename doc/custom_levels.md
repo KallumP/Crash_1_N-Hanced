@@ -91,7 +91,9 @@ See [Objects](../level_src/README.md#objects) for how each box, enemy and obstac
 
 **From the launcher** (no editor needed, as for a level someone sent you: put its folder in `level_src/`): in the **Levels** tab, hover over the level and click **Play**, which builds it if it needs building and starts the game, or **Build** to just build it. Or choose it as the **Level on title screen**, where a level that isn't built yet says `(not built)` and builds when chosen. Once it builds, it's the level the title screen's **CUSTOM LEVEL** starts. Click **Play**, then choose **CUSTOM LEVEL** (under **LOAD GAME**).
 
-The **Levels** tab's **Version** column shows the version of Crash 1 N-Hanced each level was last saved on in the editor, such as `v1.9`. A level made on a newer version than yours may use things yours doesn't have. A level last saved before v1.9 shows no version, and one whose version can't be read shows `unknown`.
+The **Levels** tab's **Made on** column, in both **View local levels** and **Browse online levels**, shows the version of Crash 1 N-Hanced each level was last saved on in the editor, such as `v1.9`. A level made on a newer version than yours may use things yours doesn't have.
+
+A level last saved before v1.9 shows no version, and so does an online level last shared before the launcher showed versions. One whose version can't be read shows `unknown`.
 
 **From the level editor:**
 
@@ -135,14 +137,14 @@ To change your creator name, click **Change name** beside **Signed in as** in **
 **Play someone else's from the launcher:**
 
 1. Open the **Levels** tab, then its **Browse online levels** tab, which lists the most downloaded. To search for one, type part of its name and click **Find levels**.
-2. Click **Download** beside the one you want. It goes in `level_src/` and builds. A level you have already says **Downloaded**.
+2. Click **Download** beside the one you want. It goes in `level_src/` and builds. A level you have already has its **Download** greyed out.
 3. Find it under **Downloaded** in **View local levels**, hover over it and click **Play**, or choose it as the **Level on title screen**. Hovering over it shows **Delete** too, which deletes it once you've said yes.
 
 When the maker uploads the level again, an **Update** button appears beside the level in the launcher's **Levels** tab. Click it to download and build the newer upload. Any changes you made to the level are lost, even if you renamed its folder.
 
 If you upload a level you downloaded, it becomes your own: it's listed under **Your own**, and never offered the original's updates.
 
-While you're signed in, downloading a level you shared gets it back as your own: it's listed under **Your own**, and your download isn't counted. While it's still in your levels, its button in **Browse online levels** says **Downloaded**.
+While you're signed in, downloading a level you shared gets it back as your own: it's listed under **Your own**, and your download isn't counted. While it's still in your levels, its **Download** in **Browse online levels** is greyed out.
 
 A download never replaces your own copy of a level you shared. To get a newer upload you made from somewhere else, delete your copy first, then download it.
 

@@ -80,7 +80,7 @@ The Levels tab has two tabs of its own: **View local levels** and **Browse onlin
 
 **View local levels** lists the custom levels (see [Custom levels](custom_levels.md)) under **Comes with Crash 1 N-Hanced** (the levels that do), **Downloaded** and **Your own**. The **Level on title screen** setting lists them the same way.
 
-Each is listed by its title, its loading screen's, set under **Level** in the level editor. When two levels have the same title, each shows its folder's name after it. Its **Version** is the one the level was last saved on in the level editor, such as `v1.9`. The level that **CUSTOM LEVEL** on the title screen starts is highlighted, with a blue dot after its title.
+Each is listed by its title, its loading screen's, set under **Level** in the level editor. When two levels have the same title, each shows its folder's name after it. Its **Made on** is the version of Crash 1 N-Hanced the level was last saved on in the level editor, such as `v1.9`. The level that **CUSTOM LEVEL** on the title screen starts is highlighted, with a blue dot after its title.
 
 Beside each level is whether it's built: `built` in green, `out of date` in amber, `not built` greyed out. It says `out of date` when a file in its source folder was saved after it was built (its `.blend` doesn't count: export the `.obj` again).
 
@@ -93,11 +93,11 @@ Beside each level is whether it's built: `built` in green, `out of date` in ambe
 - **Check again**, at the top, looks for level sources added, and ones saved, since the launcher opened, and for newer uploads of downloaded levels.
 - **Open levels folder**, beside it, opens the folder the levels are in, to drop a level into.
 
-**Browse online levels** lists the 10 most downloaded levels players have shared (see [Sharing levels](custom_levels.md#sharing-levels)) when you open it. Type part of a name in the box and click **Find levels** to list the levels with that in their name. Each level shows who made it, how many times it's been downloaded and the day it was last updated. Downloading needs no sign-in. Beside each level is:
+**Browse online levels** lists the 10 most downloaded levels players have shared (see [Sharing levels](custom_levels.md#sharing-levels)) when you open it. Type part of a name in the box and click **Find levels** to list the levels with that in their name. Each level shows the version it was made on, who made it, how many times it's been downloaded and the day it was last updated. Downloading needs no sign-in. Beside each level is:
 
 - **Download**, which adds the level and builds it
 - **Downloading...** while it does
-- **Downloaded**, greyed out, for a level you have already, including, while you're signed in, one you shared that's still in your own levels
+- **Download**, greyed out, for a level you have already, including, while you're signed in, one you shared that's still in your own levels
 - **Update**, for a level you have when its maker has uploaded it again
 
 ## Level editor

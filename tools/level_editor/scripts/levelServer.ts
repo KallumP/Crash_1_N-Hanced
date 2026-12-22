@@ -107,12 +107,17 @@ export async function addLevel(
   return added[0];
 }
 
+export interface LevelUpload {
+  title: string;
+  c1xVersion: string | null;
+  zip: Uint8Array;
+}
+
 // each version is its own zip, so a download never gets a cached older one
 export async function addLevelVersion(
   account: Account,
   level: OwnLevel,
-  title: string,
-  zip: Uint8Array,
+  { title, c1xVersion, zip }: LevelUpload,
   fetchUrl: Fetch = fetch,
 ): Promise<Answer<OwnLevel>> {
   const version = level.version + 1;
@@ -120,7 +125,7 @@ export async function addLevelVersion(
   if (isProblem(uploaded)) {
     return uploaded;
   }
-  const request = jsonRequest({ name: title, version }, "PATCH");
+  const request = jsonRequest({ name: title, version, c1x_version: c1xVersion }, "PATCH");
   const raised = await askSupabase(fetchUrl, `/rest/v1/levels?id=eq.${level.id}`, request, account.token);
   if (isProblem(raised)) {
     return raised;
@@ -134,15 +139,19 @@ export interface OnlineLevel {
   author: string;   // its uploader's creator name
   owner: string;    // its uploader's user id
   folder: string;   // the folder its zip holds
-  version: number;
+  version: number;  // how many times it's been uploaded, not the c1x version it was made on
   downloads: number;
   updated: string;  // the day its newest version went up, as YYYY-MM-DD
   zipUrl: string;   // its newest version's zip
+  c1xVersion: string | null; // null for a level last uploaded before versions were kept
 }
 
 export const isOwnedBy = (level: OnlineLevel, userId: string | null) => level.owner === userId;
 
-type OnlineLevelRow = Omit<OnlineLevel, "zipUrl" | "updated"> & { updated_at: string };
+type OnlineLevelRow = Omit<OnlineLevel, "zipUrl" | "updated" | "c1xVersion"> & {
+  updated_at: string;
+  c1x_version: string | null;
+};
 
 // online_levels.h has the same numbers: TOP_LEVELS, and ONLINE_LEVELS_MAX for
 // NAME_SEARCH_MAX, as many as the launcher keeps
@@ -150,12 +159,25 @@ export const TOP_LEVELS = 10;
 export const NAME_SEARCH_MAX = 100;
 export const PAGE_MAX = 100; // the most ids asked for in one request
 
-const LISTED = "/rest/v1/online_levels?select=id,name,author,owner,folder,version,downloads,updated_at";
+const LISTED_COLUMNS = [
+  "id",
+  "name",
+  "author",
+  "owner",
+  "folder",
+  "version",
+  "downloads",
+  "updated_at",
+  "c1x_version",
+];
+const LISTED = `/rest/v1/online_levels?select=${LISTED_COLUMNS.join(",")}`;
 
 function onlineLevelOf(row: OnlineLevelRow): OnlineLevel {
-  const { id, name, author, version, owner, folder, downloads, updated_at } = row;
+  const { id, name, author, version, owner, folder, downloads, updated_at, c1x_version } = row;
   const zipUrl = `${SUPABASE.url}/storage/v1/object/public/levels/${zipPath(owner, folder, version)}`;
-  return { id, name, author, owner, folder, version, downloads, updated: dayOf(updated_at), zipUrl };
+  const updated = dayOf(updated_at);
+  const c1xVersion = c1x_version;
+  return { id, name, author, owner, folder, version, downloads, updated, zipUrl, c1xVersion };
 }
 
 async function levelsWhere(query: string, fetchUrl: Fetch): Promise<Answer<OnlineLevel[]>> {

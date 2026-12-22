@@ -6,7 +6,7 @@ Custom levels are shared through Crash 1 N-Hanced's own [Supabase](https://supab
 - **The database** has a row for each level, each player's creator name, and each announcement the launcher shows.
 - **Storage** holds each version of a level as a zip. The launcher only unzips one that holds just the level's own folder, and keeps only a level's kinds of files from it (`tools/level_editor/launcher/levelUnzip.ts`).
 
-`migrations/` sets all of this up, and `templates/` holds the sign-in email.
+`migrations/` sets all of this up, and `templates/` holds the sign-in email. When a new file is added to `migrations/`, run it in the live project's SQL Editor before the tools that use it are merged: they ask for its new columns, so listing or sharing levels fails until it has run.
 
 ## Setting up a project
 

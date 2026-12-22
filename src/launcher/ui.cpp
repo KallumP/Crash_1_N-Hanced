@@ -115,12 +115,15 @@ int DrawBigButton(const char *label) {
   return pressed;
 }
 
-/* how wide a button showing text is */
-float ButtonWidth(const char *text) {
-  ImVec2 text_size;
+float TextWidth(const char *text) {
+  ImVec2 size;
 
-  igCalcTextSize(&text_size, text, 0, false, -1);
-  return text_size.x + 2 * igGetStyle()->FramePadding.x;
+  igCalcTextSize(&size, text, 0, false, -1);
+  return size.x;
+}
+
+float ButtonWidth(const char *text) {
+  return TextWidth(text) + 2 * igGetStyle()->FramePadding.x;
 }
 
 /* how far right of the cursor something width wide starts, to end at the content's
@@ -231,9 +234,7 @@ int DrawTypedField(const typed_field *field, char *text, size_t size) {
   return clicked && (!field->needs_text || text[0]);
 }
 
-/* a striped list of levels, a row each, under group titles; returns 0 if there's
-   nothing to draw, else end it with EndLevelList */
-int BeginLevelList(const char *id, int columns) {
+static int BeginLevelList(const char *id, int columns) {
   ImGuiTableFlags flags;
 
   flags = ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerH
@@ -363,6 +364,21 @@ int BeginLevelListRow(void) {
 }
 
 /* the header row only names the columns, so it doesn't light up under the mouse */
+static float ColumnWidth(const level_list_column *column) {
+  if (!column->width) { return 0; }
+  return column->width();
+}
+
+int BeginLevelListWithColumns(const char *id, const level_list_column *columns, int count) {
+  int i;
+
+  if (!BeginLevelList(id, count)) { return 0; }
+  for (i = 0; i < count; i++) {
+    igTableSetupColumn(columns[i].name, columns[i].flags, ColumnWidth(&columns[i]), 0);
+  }
+  return 1;
+}
+
 void DrawStillHeaderRow(void) {
   ImU32 header = igGetColorU32_Col(ImGuiCol_TableHeaderBg, 1.0f);
 
@@ -370,6 +386,44 @@ void DrawStillHeaderRow(void) {
   igPushStyleColor_U32(ImGuiCol_HeaderActive, header);
   igTableHeadersRow();
   igPopStyleColor(2);
+}
+
+static void DrawTooltipIfCut(const char *text, float room) {
+  if (TextWidth(text) > room) { DrawTooltip(text); }
+}
+
+void DrawTextShownWholeOnHover(const char *text) {
+  ImVec2 room;
+
+  igGetContentRegionAvail(&room);
+  igTextUnformatted(text, 0);
+  DrawTooltipIfCut(text, room.x);
+}
+
+void DrawGreyedTextShownWholeOnHover(const char *text) {
+  ImVec2 room;
+
+  igGetContentRegionAvail(&room);
+  igTextDisabled("%s", text);
+  DrawTooltipIfCut(text, room.x);
+}
+
+float LevelVersionColumnWidth(const char (*labels)[LEVEL_VERSION_LABEL_MAX], int count) {
+  float widest, width;
+  int i;
+
+  widest = TextWidth(LEVEL_VERSION_HEADER);
+  for (i = 0; i < count; i++) {
+    width = TextWidth(labels[i]);
+    if (width > widest) { widest = width; }
+  }
+  return widest;
+}
+
+void DrawLevelVersionLabel(const char *label) {
+  if (!label[0]) { return; }
+  igTextDisabled("%s", label);
+  DrawTooltip("The version of Crash 1 N-Hanced the level editor last saved this level on.");
 }
 
 void EndLevelList(void) {

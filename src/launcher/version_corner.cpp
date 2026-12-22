@@ -106,13 +106,6 @@ static void OpenButtonLabel(char *label, size_t size) {
   SDL_snprintf(label, size, "Open v%s", newer_version);
 }
 
-static float TextWidth(const char *text) {
-  ImVec2 text_size;
-
-  igCalcTextSize(&text_size, text, 0, false, -1.0f);
-  return text_size.x;
-}
-
 /* what the release part of the corner says, for state, into label */
 static void ReleaseLabel(release_state state, char *label, size_t size) {
   label[0] = 0;

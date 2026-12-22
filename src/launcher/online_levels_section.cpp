@@ -17,9 +17,11 @@
 #include "tools.h"
 #include "ui.h"
 
-#define AUTHOR_WIDTH 140.0f
-#define DOWNLOADS_WIDTH 90.0f
-#define UPDATED_WIDTH 110.0f
+#define AUTHOR_HEADER "Made by"
+#define AUTHOR_WIDTH_MAX 140.0f
+#define DOWNLOADS_HEADER "Downloads"
+#define UPDATED_HEADER "Last updated"
+#define ACTION_HEADER "Action"
 #define SEARCH_WIDTH 200.0f
 #define COMMAND_MAX (PATH_MAX_LEN + 64)
 #define DOWNLOADING "Downloading..."
@@ -63,11 +65,6 @@ void StopOnlineLevelsSection(void) {
   StopBackgroundCommand(&level_list);
 }
 
-/* wide enough to say it's downloading */
-static float DownloadButtonWidth(void) {
-  return SDL_max(BUTTON_WIDTH, ButtonWidth(DOWNLOADING));
-}
-
 typedef enum { CAN_DOWNLOAD, IS_DOWNLOADING, HAS_LATEST, HAS_UPDATE } download_state;
 
 /* a level you uploaded that's still in your own levels counts as having it */
@@ -82,7 +79,6 @@ static const char *DownloadButtonLabel(download_state state) {
   switch (state) {
   case IS_DOWNLOADING: return DOWNLOADING;
   case HAS_UPDATE: return "Update";
-  case HAS_LATEST: return "Downloaded";
   default: return "Download";
   }
 }
@@ -97,6 +93,22 @@ static void DrawDownloadTooltip(download_state state) {
   }
 }
 
+static download_state DownloadStateAt(int index) {
+  return DownloadStateOf(found.ids[index], found.your_folders[index]);
+}
+
+/* as wide as the widest button showing, so the column only widens while one says it's downloading */
+static float DownloadButtonWidth(void) {
+  float widest;
+  int i;
+
+  widest = TextWidth(ACTION_HEADER);
+  for (i = 0; i < found.count; i++) {
+    widest = SDL_max(widest, ButtonWidth(DownloadButtonLabel(DownloadStateAt(i))));
+  }
+  return widest;
+}
+
 static int CanClickDownload(download_state state, int can_download) {
   if (!can_download || state == HAS_LATEST) { return 0; }
   return state != HAS_UPDATE || !IsCheckingLevelUpdates();
@@ -107,7 +119,7 @@ static void DrawDownloadButton(const char *repo, int index, int can_download) {
   download_state state;
 
   id = found.ids[index];
-  state = DownloadStateOf(id, found.your_folders[index]);
+  state = DownloadStateAt(index);
   igBeginDisabled(!CanClickDownload(state, can_download));
   if (igButton(DownloadButtonLabel(state), (ImVec2){DownloadButtonWidth(), 0})) {
     StartLevelDownload(repo, id, found.names[index]);
@@ -116,22 +128,59 @@ static void DrawDownloadButton(const char *repo, int index, int can_download) {
   DrawDownloadTooltip(state);
 }
 
-static void DrawUpdatedDay(const char *day) {
-  char text[READABLE_DAY_MAX];
+typedef void (*cell_text_writer)(int index, char *text, size_t size);
 
-  ReadableDay(day, text, sizeof(text));
-  igTextDisabled("%s", text);
+static void WriteAuthor(int index, char *text, size_t size) {
+  SDL_strlcpy(text, found.authors[index], size);
+}
+
+static void WriteDownloads(int index, char *text, size_t size) {
+  SDL_snprintf(text, size, "%d", found.downloads[index]);
+}
+
+static void WriteUpdatedDay(int index, char *text, size_t size) {
+  ReadableDay(found.updated[index], text, size);
+}
+
+static float WidestCellWidth(const char *header, cell_text_writer write_text) {
+  char text[ONLINE_LEVEL_TEXT_MAX];
+  float widest;
+  int i;
+
+  widest = TextWidth(header);
+  for (i = 0; i < found.count; i++) {
+    write_text(i, text, sizeof(text));
+    widest = SDL_max(widest, TextWidth(text));
+  }
+  return widest;
+}
+
+static void DrawGreyedCell(int index, cell_text_writer write_text) {
+  char text[ONLINE_LEVEL_TEXT_MAX];
+
+  write_text(index, text, sizeof(text));
+  DrawGreyedTextShownWholeOnHover(text);
+}
+
+static float VersionWidth(void) {
+  return LevelVersionColumnWidth(found.version_labels, found.count);
+}
+
+static float AuthorWidth(void) {
+  return SDL_min(AUTHOR_WIDTH_MAX, WidestCellWidth(AUTHOR_HEADER, WriteAuthor));
 }
 
 static void DrawOnlineLevelRow(const char *repo, int index, int can_download) {
   BeginLevelListRow();
-  igText("%s", found.names[index]);
+  DrawTextShownWholeOnHover(found.names[index]);
   igTableNextColumn();
-  igTextDisabled("%s", found.authors[index]);
+  DrawLevelVersionLabel(found.version_labels[index]);
   igTableNextColumn();
-  igTextDisabled("%d", found.downloads[index]);
+  DrawGreyedCell(index, WriteAuthor);
   igTableNextColumn();
-  DrawUpdatedDay(found.updated[index]);
+  DrawGreyedCell(index, WriteDownloads);
+  igTableNextColumn();
+  DrawGreyedCell(index, WriteUpdatedDay);
   igTableNextColumn();
   igPushID_Int(index);
   DrawDownloadButton(repo, index, can_download);
@@ -168,17 +217,30 @@ static void DrawNoLevelsFound(void) {
   DrawLevelListNote(note);
 }
 
+static float DownloadsWidth(void) {
+  return WidestCellWidth(DOWNLOADS_HEADER, WriteDownloads);
+}
+
+static float UpdatedWidth(void) {
+  return WidestCellWidth(UPDATED_HEADER, WriteUpdatedDay);
+}
+
+static const level_list_column ONLINE_TABLE_COLUMNS[] = {
+  { "Level", ImGuiTableColumnFlags_WidthStretch, 0 },
+  { LEVEL_VERSION_HEADER, ImGuiTableColumnFlags_WidthFixed, VersionWidth },
+  { AUTHOR_HEADER, ImGuiTableColumnFlags_WidthFixed, AuthorWidth },
+  { DOWNLOADS_HEADER, ImGuiTableColumnFlags_WidthFixed, DownloadsWidth },
+  { UPDATED_HEADER, ImGuiTableColumnFlags_WidthFixed, UpdatedWidth },
+  { ACTION_HEADER, ImGuiTableColumnFlags_WidthFixed, DownloadButtonWidth },
+};
+
 static void DrawOnlineLevelTable(const char *repo) {
   int can_download, i;
 
   if (found.count == 0 && !HasListed()) { return; }
   can_download = !IsListingOrDownloading() && CanBuildLevels(repo);
-  if (!BeginLevelList("online_levels", 5)) { return; }
-  igTableSetupColumn("Level", ImGuiTableColumnFlags_WidthStretch, 0, 0);
-  igTableSetupColumn("Made by", ImGuiTableColumnFlags_WidthFixed, AUTHOR_WIDTH, 0);
-  igTableSetupColumn("Downloads", ImGuiTableColumnFlags_WidthFixed, DOWNLOADS_WIDTH, 0);
-  igTableSetupColumn("Last updated", ImGuiTableColumnFlags_WidthFixed, UPDATED_WIDTH, 0);
-  igTableSetupColumn("Action", ImGuiTableColumnFlags_WidthFixed, DownloadButtonWidth(), 0);
+  if (!BeginLevelListWithColumns("online_levels", ONLINE_TABLE_COLUMNS,
+    (int)SDL_arraysize(ONLINE_TABLE_COLUMNS))) { return; }
   DrawListedLevelsTitle();
   DrawStillHeaderRow();
   for (i = 0; i < found.count; i++) { DrawOnlineLevelRow(repo, i, can_download); }

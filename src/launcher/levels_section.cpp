@@ -26,7 +26,6 @@
 #include "ui.h"
 
 #define STATUS_WIDTH 100.0f
-#define VERSION_HEADER "Version"
 #define OPTIONS_HEADER "Options"
 #define ROW_BUTTON_MARGIN 12.0f
 #define PLAY "Play"
@@ -311,12 +310,6 @@ static void DrawTitleScreenDot(void) {
   DrawDot(TITLE_SCREEN_DOT_COLOUR, TITLE_SCREEN_TOOLTIP);
 }
 
-static void DrawLevelVersion(int index) {
-  if (!levels.version_labels[index][0]) { return; }
-  igTextDisabled("%s", levels.version_labels[index]);
-  DrawTooltip("The version of Crash 1 N-Hanced the level editor last saved this level on.");
-}
-
 static void DrawLevelName(int index) {
   igText("%s", levels.titles[index]);
   DrawTitleScreenTooltip(index);
@@ -341,7 +334,7 @@ static void DrawLevelRow(const char *repo, int index, int can_build) {
   HighlightTitleScreenRow(index);
   DrawLevelName(index);
   igTableNextColumn();
-  DrawLevelVersion(index);
+  DrawLevelVersionLabel(levels.version_labels[index]);
   igTableNextColumn();
   igPushID_Int(index);
   DrawStatusCell(repo, index, update_id);
@@ -354,23 +347,8 @@ static void DrawLevelRow(const char *repo, int index, int can_build) {
   igPopID();
 }
 
-static float TextWidth(const char *text) {
-  ImVec2 size;
-
-  igCalcTextSize(&size, text, 0, false, -1);
-  return size.x;
-}
-
 static float VersionWidth(void) {
-  float widest, width;
-  int i;
-
-  widest = TextWidth(VERSION_HEADER);
-  for (i = 0; i < levels.count; i++) {
-    width = TextWidth(levels.version_labels[i]);
-    if (width > widest) { widest = width; }
-  }
-  return widest;
+  return LevelVersionColumnWidth(levels.version_labels, levels.count);
 }
 
 /* the first of the buttons' columns, so its header names them all */
@@ -379,44 +357,24 @@ static float OptionsWidth(void) {
 }
 
 static float StatusWidth(void) { return STATUS_WIDTH; }
-static float StretchedWidth(void) { return 0; }
-
-typedef struct {
-  const char *name; /* "##" names a column the header row leaves blank */
-  ImGuiTableColumnFlags flags;
-  float (*width)(void);
-} level_table_column;
-
-static const level_table_column LEVEL_TABLE_COLUMNS[] = {
-  { "Level", ImGuiTableColumnFlags_WidthStretch, StretchedWidth },
-  { VERSION_HEADER, ImGuiTableColumnFlags_WidthFixed, VersionWidth },
+static const level_list_column LEVEL_TABLE_COLUMNS[] = {
+  { "Level", ImGuiTableColumnFlags_WidthStretch, 0 },
+  { LEVEL_VERSION_HEADER, ImGuiTableColumnFlags_WidthFixed, VersionWidth },
   { "Status", ImGuiTableColumnFlags_WidthFixed, StatusWidth },
   { OPTIONS_HEADER, ImGuiTableColumnFlags_WidthFixed, OptionsWidth },
   { "##build", ImGuiTableColumnFlags_WidthFixed, BuildWidth },
   { "##delete", ImGuiTableColumnFlags_WidthFixed, DeleteWidth },
 };
 
-static void SetUpLevelTableColumn(const level_table_column *column) {
-  igTableSetupColumn(column->name, column->flags, column->width(), 0);
-}
-
-static void SetUpLevelTableColumns(void) {
-  size_t i;
-
-  for (i = 0; i < SDL_arraysize(LEVEL_TABLE_COLUMNS); i++) {
-    SetUpLevelTableColumn(&LEVEL_TABLE_COLUMNS[i]);
-  }
-  DrawStillHeaderRow();
-}
-
 static void DrawLevelTable(const char *repo, int can_build) {
   int i;
 
-  if (!BeginLevelList("custom_levels", (int)SDL_arraysize(LEVEL_TABLE_COLUMNS))) { return; }
-  SetUpLevelTableColumns();
+  if (!BeginLevelListWithColumns("custom_levels", LEVEL_TABLE_COLUMNS,
+    (int)SDL_arraysize(LEVEL_TABLE_COLUMNS))) { return; }
   for (i = 0; i < levels.count; i++) {
     if (StartsLevelKind(&levels, i)) {
       DrawLevelListGroup(LevelKindTitle(levels.kinds[i]));
+      DrawStillHeaderRow();
     }
     DrawLevelRow(repo, i, can_build);
   }
