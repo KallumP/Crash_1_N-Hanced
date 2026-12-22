@@ -6,6 +6,7 @@
 #include <SDL2/SDL.h>
 #include <sys/stat.h>
 #include "process.h"
+#include "paths.h"
 #ifdef _WIN32
 #include <windows.h>
 #else
@@ -31,12 +32,6 @@ struct process {
   int output_pipe;
 #endif
 };
-
-static int IsFolder(const char *path) {
-  struct stat info;
-
-  return stat(path, &info) == 0 && S_ISDIR(info.st_mode);
-}
 
 #ifdef _WIN32
 

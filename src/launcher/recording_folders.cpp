@@ -24,20 +24,6 @@ static int LooseRecordingName(const char *file_name, char *name, size_t size) {
   return 1;
 }
 
-static int IsFolder(const char *path) {
-  struct stat st;
-
-  return stat(path, &st) == 0 && S_ISDIR(st.st_mode);
-}
-
-static void MakeRecordingFolder(const char *path) {
-#ifdef _WIN32
-  mkdir(path);
-#else
-  mkdir(path, 0777);
-#endif
-}
-
 typedef struct {
   const char *loose_extension;
   const char *name_in_folder;
@@ -83,7 +69,7 @@ static void MoveLooseRecording(const char *dir, const char *name) {
   char folder[PATH_MAX_LEN];
 
   JoinPath(folder, sizeof(folder), dir, name);
-  MakeRecordingFolder(folder);
+  MakeFolder(folder);
   if (MovePiecesBeforeInputs(dir, name, folder))
     MoveRecordingPiece(dir, name, folder, loose_inputs);
 }
@@ -104,10 +90,6 @@ static void MoveLooseRecordingsIn(const char *dir) {
   closedir(folder);
 }
 
-static int IsFolderItself(const char *name) {
-  return SDL_strcmp(name, ".") == 0 || SDL_strcmp(name, "..") == 0;
-}
-
 static void MoveLooseRecordingsInFoldersOf(const char *dir) {
   DIR *folder;
   struct dirent *entry;
@@ -116,7 +98,7 @@ static void MoveLooseRecordingsInFoldersOf(const char *dir) {
   folder = opendir(dir);
   if (!folder) { return; }
   while ((entry = readdir(folder))) {
-    if (IsFolderItself(entry->d_name)) { continue; }
+    if (IsDotEntry(entry->d_name)) { continue; }
     JoinPath(path, sizeof(path), dir, entry->d_name);
     if (IsFolder(path))
       MoveLooseRecordingsIn(path);

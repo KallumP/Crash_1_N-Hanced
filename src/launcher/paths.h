@@ -28,6 +28,11 @@ extern time_t LauncherBuiltTime(const char *repo);
 /* the place in paths of the first that's a file there, or -1 if none are */
 extern int FirstFileThere(const char **paths, int count);
 extern int IsFileThere(const char *path);
+extern int IsFolder(const char *path);
+/* fine if it's already there */
+extern void MakeFolder(const char *path);
+/* whether a folder entry's name is "." or "..", which a walk of the folder skips */
+extern int IsDotEntry(const char *name);
 /* removes the file or folder at path, with everything in it; one that isn't there is
    gone already. a link is removed itself, never what it points to */
 extern int RemoveFileTree(const char *path);

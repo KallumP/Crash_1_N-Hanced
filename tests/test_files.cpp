@@ -1,19 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <SDL2/SDL.h>
-#include <sys/stat.h>
-#ifdef _WIN32
-#include <io.h>
-#endif
 #include "test_files.h"
-
-void MakeFolder(const char *path) {
-#ifdef _WIN32
-  mkdir(path);
-#else
-  mkdir(path, 0777);
-#endif
-}
 
 static int IsLine(const char *start, const char *end, const char *line) {
   size_t length = (size_t)(end - start);

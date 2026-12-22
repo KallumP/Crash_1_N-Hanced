@@ -7,13 +7,11 @@
  * WriteWholeFile(path, text) and ReadWholeFile(path), whose text is SDL_free'd.
  */
 #include "launcher/text_file.h"
+#include "launcher/paths.h" /* MakeFolder */
 
 #ifdef __cplusplus
 extern "C" {
 #endif
-
-/* make a folder; fine if it already exists */
-extern void MakeFolder(const char *path);
 
 /* whether text has this whole line */
 extern int TextHasLine(const char *text, const char *line);

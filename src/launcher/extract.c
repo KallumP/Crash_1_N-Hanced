@@ -6,10 +6,6 @@
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <sys/stat.h>
-#ifdef _WIN32
-#include <direct.h>
-#endif
 #include "extract.h"
 #include "disc_image.h"
 #include "paths.h"
@@ -70,14 +66,6 @@ static int FindStreamFiles(disc_image *image, const disc_entry *root,
     if (IsStreamFolder(&folders[i]) && !AddStreamFilesIn(image, &folders[i], list)) { return 0; }
   }
   return 1;
-}
-
-static void MakeFolder(const char *path) {
-#ifdef _WIN32
-  _mkdir(path);
-#else
-  mkdir(path, 0777);
-#endif
 }
 
 static void LowerCaseName(const char *name, char *lower, size_t size) {

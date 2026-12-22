@@ -8,6 +8,7 @@
 #include <unistd.h>
 #ifdef _WIN32
 #include <windows.h>
+#include <direct.h>
 #endif
 #include <SDL2/SDL.h>
 #include "paths.h"
@@ -102,8 +103,22 @@ static int RemoveLink(const char *path) {
 }
 #endif
 
-static int IsDotEntry(const char *name) {
+int IsDotEntry(const char *name) {
   return SDL_strcmp(name, ".") == 0 || SDL_strcmp(name, "..") == 0;
+}
+
+int IsFolder(const char *path) {
+  struct stat info;
+
+  return stat(path, &info) == 0 && S_ISDIR(info.st_mode);
+}
+
+void MakeFolder(const char *path) {
+#ifdef _WIN32
+  _mkdir(path);
+#else
+  mkdir(path, 0777);
+#endif
 }
 
 static int RemoveFolderContents(const char *folder) {
