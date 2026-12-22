@@ -25,6 +25,17 @@ function keepsReleaseVersion(path: string, version: string): boolean {
   return version === DEV_BUILD_VERSION && current !== undefined && isReleaseVersion(current);
 }
 
+const isReleaseOrDev = (version: string) => version === DEV_BUILD_VERSION || isReleaseVersion(version);
+
+// what an upload sends: the server only takes a release or dev
+export function uploadableLevelVersion(root: string, name: string): string | null {
+  const version = readLevelVersion(join(levelFolder(root, name), LEVEL_VERSION_FILE));
+  if (version !== undefined && isReleaseOrDev(version)) {
+    return version;
+  }
+  return null;
+}
+
 export function writeLevelVersion(root: string, name: string, version: string): void {
   const path = join(levelFolder(root, name), LEVEL_VERSION_FILE);
   if (keepsReleaseVersion(path, version)) {

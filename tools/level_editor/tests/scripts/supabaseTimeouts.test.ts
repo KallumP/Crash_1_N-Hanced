@@ -17,7 +17,8 @@ const MINUTE_MS = 60 * 1000;
 describe("how long the level server is waited for", () => {
   test("a level's zip is given 10 minutes to upload", async () => {
     timeouts.length = 0;
-    await addLevelVersion(ACCOUNT, OWN_LEVEL, "My Level", new Uint8Array([1]));
+    const upload = { title: "My Level", c1xVersion: null, zip: new Uint8Array([1]) };
+    await addLevelVersion(ACCOUNT, OWN_LEVEL, upload);
     expect(timeouts[0]).toBe(10 * MINUTE_MS);
   });
 

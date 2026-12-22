@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { includedLevels } from "../server/levels";
+import { uploadableLevelVersion } from "../server/levelVersion";
 import { isBootableName } from "../server/settings";
 import { removeLevelNote } from "../launcher/levelNote";
 import { LEVEL_UNZIPPED_MAX } from "../launcher/levelUnzip";
@@ -92,7 +93,8 @@ export async function uploadLevel(
   if (isProblem(found)) {
     return found;
   }
-  const level = await calls.addLevelVersion(account, found.level, title, zip);
+  const c1xVersion = uploadableLevelVersion(root, name);
+  const level = await calls.addLevelVersion(account, found.level, { title, c1xVersion, zip });
   if (isProblem(level)) {
     return level;
   }

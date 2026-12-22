@@ -107,12 +107,17 @@ export async function addLevel(
   return added[0];
 }
 
+export interface LevelUpload {
+  title: string;
+  c1xVersion: string | null;
+  zip: Uint8Array;
+}
+
 // each version is its own zip, so a download never gets a cached older one
 export async function addLevelVersion(
   account: Account,
   level: OwnLevel,
-  title: string,
-  zip: Uint8Array,
+  { title, c1xVersion, zip }: LevelUpload,
   fetchUrl: Fetch = fetch,
 ): Promise<Answer<OwnLevel>> {
   const version = level.version + 1;
@@ -120,7 +125,7 @@ export async function addLevelVersion(
   if (isProblem(uploaded)) {
     return uploaded;
   }
-  const request = jsonRequest({ name: title, version }, "PATCH");
+  const request = jsonRequest({ name: title, version, c1x_version: c1xVersion }, "PATCH");
   const raised = await askSupabase(fetchUrl, `/rest/v1/levels?id=eq.${level.id}`, request, account.token);
   if (isProblem(raised)) {
     return raised;
