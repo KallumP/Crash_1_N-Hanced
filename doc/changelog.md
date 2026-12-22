@@ -5,7 +5,7 @@
 ### Added
 
 - a replay says the version it was recorded on
-- the launcher's Levels tab is updated: each custom level says the version it was made on, and the level on the title screen is highlighted
+- the launcher's Levels tab is updated: each custom level, yours or online, says the version it was made on, and the level on the title screen is highlighted
 
 ### Changed
 
