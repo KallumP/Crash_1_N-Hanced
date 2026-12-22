@@ -86,7 +86,9 @@ Each save is a file in the `memory_card` folder, one for each slot the game show
 
 ## Recorded inputs
 
-To help reproduce bugs, every run records the buttons both players pressed, in `build/recorded_inputs`. Each recording is a folder named for the time it started, holding everything it needs to play back the same: its inputs, settings, version and memory card. Move or share the whole folder. The launcher moves recordings made before they were folders into a folder each when it opens.
+To help reproduce bugs, every run records the buttons both players pressed, in `build/recorded_inputs`. Each recording is a folder named for the time it started, holding everything it needs to play back the same: its inputs, settings, version and memory card. Move or share the whole folder.
+
+Older recordings, made as separate files, are moved into a folder each when the launcher opens.
 
 **Replay inputs** plays the newest recording back, so delete or move newer folders to replay an older run. It only plays back the same way with the same game files, and the same custom level if it started in one. Under **REPLAYING INPUTS** in the corner it says the version the recording was made on, such as `recorded on v1.9`, so you can play it on that version if it goes out of step on yours.
 
