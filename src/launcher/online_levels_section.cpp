@@ -17,9 +17,10 @@
 #include "tools.h"
 #include "ui.h"
 
-#define AUTHOR_WIDTH 140.0f
-#define DOWNLOADS_WIDTH 90.0f
-#define UPDATED_WIDTH 110.0f
+#define AUTHOR_HEADER "Made by"
+#define AUTHOR_WIDTH_MAX 140.0f
+#define DOWNLOADS_HEADER "Downloads"
+#define UPDATED_HEADER "Last updated"
 #define SEARCH_WIDTH 200.0f
 #define COMMAND_MAX (PATH_MAX_LEN + 64)
 #define DOWNLOADING "Downloading..."
@@ -116,28 +117,59 @@ static void DrawDownloadButton(const char *repo, int index, int can_download) {
   DrawDownloadTooltip(state);
 }
 
-static void DrawUpdatedDay(const char *day) {
-  char text[READABLE_DAY_MAX];
+typedef void (*cell_text_writer)(int index, char *text, size_t size);
 
-  ReadableDay(day, text, sizeof(text));
-  igTextDisabled("%s", text);
+static void WriteAuthor(int index, char *text, size_t size) {
+  SDL_strlcpy(text, found.authors[index], size);
+}
+
+static void WriteDownloads(int index, char *text, size_t size) {
+  SDL_snprintf(text, size, "%d", found.downloads[index]);
+}
+
+static void WriteUpdatedDay(int index, char *text, size_t size) {
+  ReadableDay(found.updated[index], text, size);
+}
+
+static float WidestCellWidth(const char *header, cell_text_writer write_text) {
+  char text[ONLINE_LEVEL_TEXT_MAX];
+  float widest;
+  int i;
+
+  widest = TextWidth(header);
+  for (i = 0; i < found.count; i++) {
+    write_text(i, text, sizeof(text));
+    widest = SDL_max(widest, TextWidth(text));
+  }
+  return widest;
+}
+
+static void DrawGreyedCell(int index, cell_text_writer write_text) {
+  char text[ONLINE_LEVEL_TEXT_MAX];
+
+  write_text(index, text, sizeof(text));
+  DrawGreyedTextShownWholeOnHover(text);
 }
 
 static float VersionWidth(void) {
   return LevelVersionColumnWidth(found.version_labels, found.count);
 }
 
+static float AuthorWidth(void) {
+  return SDL_min(AUTHOR_WIDTH_MAX, WidestCellWidth(AUTHOR_HEADER, WriteAuthor));
+}
+
 static void DrawOnlineLevelRow(const char *repo, int index, int can_download) {
   BeginLevelListRow();
-  igText("%s", found.names[index]);
+  DrawTextShownWholeOnHover(found.names[index]);
   igTableNextColumn();
   DrawLevelVersionLabel(found.version_labels[index]);
   igTableNextColumn();
-  igTextDisabled("%s", found.authors[index]);
+  DrawGreyedCell(index, WriteAuthor);
   igTableNextColumn();
-  igTextDisabled("%d", found.downloads[index]);
+  DrawGreyedCell(index, WriteDownloads);
   igTableNextColumn();
-  DrawUpdatedDay(found.updated[index]);
+  DrawGreyedCell(index, WriteUpdatedDay);
   igTableNextColumn();
   igPushID_Int(index);
   DrawDownloadButton(repo, index, can_download);
@@ -182,9 +214,11 @@ static void DrawOnlineLevelTable(const char *repo) {
   if (!BeginLevelList("online_levels", 6)) { return; }
   igTableSetupColumn("Level", ImGuiTableColumnFlags_WidthStretch, 0, 0);
   igTableSetupColumn(LEVEL_VERSION_HEADER, ImGuiTableColumnFlags_WidthFixed, VersionWidth(), 0);
-  igTableSetupColumn("Made by", ImGuiTableColumnFlags_WidthFixed, AUTHOR_WIDTH, 0);
-  igTableSetupColumn("Downloads", ImGuiTableColumnFlags_WidthFixed, DOWNLOADS_WIDTH, 0);
-  igTableSetupColumn("Last updated", ImGuiTableColumnFlags_WidthFixed, UPDATED_WIDTH, 0);
+  igTableSetupColumn(AUTHOR_HEADER, ImGuiTableColumnFlags_WidthFixed, AuthorWidth(), 0);
+  igTableSetupColumn(DOWNLOADS_HEADER, ImGuiTableColumnFlags_WidthFixed,
+    WidestCellWidth(DOWNLOADS_HEADER, WriteDownloads), 0);
+  igTableSetupColumn(UPDATED_HEADER, ImGuiTableColumnFlags_WidthFixed,
+    WidestCellWidth(UPDATED_HEADER, WriteUpdatedDay), 0);
   igTableSetupColumn("Action", ImGuiTableColumnFlags_WidthFixed, DownloadButtonWidth(), 0);
   DrawListedLevelsTitle();
   DrawStillHeaderRow();

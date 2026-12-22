@@ -36,6 +36,8 @@ extern int BeginNoticeTab(const char *label, int notice);
 extern void DrawDot(ImVec4 colour, const char *tooltip);
 extern void DrawStillHeaderRow(void);
 /* as wide as the widest of count labels, or its header */
+extern void DrawTextShownWholeOnHover(const char *text);
+extern void DrawGreyedTextShownWholeOnHover(const char *text);
 extern float LevelVersionColumnWidth(const char (*labels)[LEVEL_VERSION_LABEL_MAX], int count);
 extern void DrawLevelVersionLabel(const char *label);
 extern void EndLevelList(void);

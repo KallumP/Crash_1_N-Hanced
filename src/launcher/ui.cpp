@@ -379,6 +379,26 @@ void DrawStillHeaderRow(void) {
   igPopStyleColor(2);
 }
 
+static void DrawTooltipIfCut(const char *text, float room) {
+  if (TextWidth(text) > room) { DrawTooltip(text); }
+}
+
+void DrawTextShownWholeOnHover(const char *text) {
+  ImVec2 room;
+
+  igGetContentRegionAvail(&room);
+  igTextUnformatted(text, 0);
+  DrawTooltipIfCut(text, room.x);
+}
+
+void DrawGreyedTextShownWholeOnHover(const char *text) {
+  ImVec2 room;
+
+  igGetContentRegionAvail(&room);
+  igTextDisabled("%s", text);
+  DrawTooltipIfCut(text, room.x);
+}
+
 float LevelVersionColumnWidth(const char (*labels)[LEVEL_VERSION_LABEL_MAX], int count) {
   float widest, width;
   int i;
