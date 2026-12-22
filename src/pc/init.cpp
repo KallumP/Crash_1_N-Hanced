@@ -25,6 +25,7 @@
 #include "pc/fullscreen.h"
 #include "pc/screen_fit.h"
 #include "pc/replay_speed.h"
+#include "launcher/version.h"
 
 SDL_Window *window = 0;
 SDL_GLContext ogl_context;
@@ -338,6 +339,8 @@ static void StartRecording(const char *path) {
     return;
   }
   KeepCardWithRecording(path);
+  if (!ReplayKeepVersion(path, ReleaseVersion()))
+    fprintf(stderr, "could not keep the version with %s\n", path);
 }
 
 /* SDL's check returns an SDL_bool; gl.h calls its callback as one returning int */

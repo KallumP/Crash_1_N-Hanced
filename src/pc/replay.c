@@ -50,6 +50,7 @@ void ReplayFileName(char *name, size_t size, const char *dir,
 #define RECORDING_EXTENSION_SIZE (sizeof(RECORDING_EXTENSION)-1)
 #define CARD_DIR_EXTENSION       ".card"
 #define SETTINGS_FILE_EXTENSION  ".settings"
+#define VERSION_FILE_EXTENSION   ".version"
 
 static int IsRecordingName(const char *name, size_t len) {
   return len >= RECORDING_EXTENSION_SIZE
@@ -72,6 +73,38 @@ void ReplayCardDir(char *dir, size_t size, const char *recording_path) {
 
 void ReplaySettingsFile(char *path, size_t size, const char *recording_path) {
   ReplayBesidePath(path, size, recording_path, SETTINGS_FILE_EXTENSION);
+}
+
+void ReplayVersionFile(char *path, size_t size, const char *recording_path) {
+  ReplayBesidePath(path, size, recording_path, VERSION_FILE_EXTENSION);
+}
+
+/* the version file holds the version's text alone, "" for a dev build */
+int ReplayKeepVersion(const char *recording_path, const char *version) {
+  char path[1024];
+  FILE *file;
+
+  ReplayVersionFile(path, sizeof(path), recording_path);
+  file = fopen(path, "wb");
+  if (!file) { return 0; }
+  fputs(version, file);
+  fclose(file);
+  return 1;
+}
+
+/* 0 for a recording kept without a version, as every one before 1.9 was */
+int ReplayRecordedVersion(const char *recording_path, char *version, size_t size) {
+  char path[1024];
+  FILE *file;
+  size_t len;
+
+  ReplayVersionFile(path, sizeof(path), recording_path);
+  file = fopen(path, "rb");
+  if (!file) { return 0; }
+  len = fread(version, 1, size - 1, file);
+  version[len] = 0;
+  fclose(file);
+  return 1;
 }
 
 /* find the newest recording in dir; returns 0 if there are none */
