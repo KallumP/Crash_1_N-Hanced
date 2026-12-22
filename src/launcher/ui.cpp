@@ -122,12 +122,8 @@ float TextWidth(const char *text) {
   return size.x;
 }
 
-/* how wide a button showing text is */
 float ButtonWidth(const char *text) {
-  ImVec2 text_size;
-
-  igCalcTextSize(&text_size, text, 0, false, -1);
-  return text_size.x + 2 * igGetStyle()->FramePadding.x;
+  return TextWidth(text) + 2 * igGetStyle()->FramePadding.x;
 }
 
 /* how far right of the cursor something width wide starts, to end at the content's

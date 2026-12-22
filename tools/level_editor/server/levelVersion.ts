@@ -37,8 +37,10 @@ const isReleaseOrDev = (version: string) => version === DEV_BUILD_VERSION || isR
 const isTakenByLevelsTable = (version: string) =>
   version.length <= LEVELS_TABLE_VERSION_MAX && isReleaseOrDev(version);
 
+const levelVersionPath = (root: string, name: string) => join(levelFolder(root, name), LEVEL_VERSION_FILE);
+
 export function uploadableLevelVersion(root: string, name: string): string | null {
-  const version = readLevelVersion(join(levelFolder(root, name), LEVEL_VERSION_FILE));
+  const version = readLevelVersion(levelVersionPath(root, name));
   if (version !== undefined && isTakenByLevelsTable(version)) {
     return version;
   }
@@ -46,7 +48,7 @@ export function uploadableLevelVersion(root: string, name: string): string | nul
 }
 
 export function writeLevelVersion(root: string, name: string, version: string): void {
-  const path = join(levelFolder(root, name), LEVEL_VERSION_FILE);
+  const path = levelVersionPath(root, name);
   if (keepsReleaseVersion(path, version)) {
     return;
   }
