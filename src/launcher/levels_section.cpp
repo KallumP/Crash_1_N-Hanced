@@ -36,7 +36,7 @@
 #define OPEN_LEVELS_FOLDER "Open levels folder"
 #define BUILT_COLOUR       ((ImVec4){0.45f, 0.8f, 0.5f, 1.0f})
 #define OUT_OF_DATE_COLOUR ((ImVec4){0.95f, 0.75f, 0.35f, 1.0f})
-#define TITLE_SCREEN_BADGE_COLOUR ((ImVec4){0.2f, 0.42f, 0.7f, 1.0f})
+#define TITLE_SCREEN_COLOUR ((ImVec4){0.3f, 0.6f, 1.0f, 1.0f})
 #define TITLE_SCREEN_ROW_COLOUR ((ImVec4){0.2f, 0.42f, 0.7f, 0.3f})
 
 static custom_levels levels;
@@ -290,9 +290,9 @@ static int IsOnTitleScreen(int index) {
   return SDL_strcmp(levels.names[index], TitleScreenLevel()) == 0;
 }
 
-/* under its title, so a long title leaves it room */
-static void DrawTitleScreenBadge(void) {
-  DrawBadge("On title screen", TITLE_SCREEN_BADGE_COLOUR, "CUSTOM LEVEL on the game's title "
+static void DrawTitleScreenDot(void) {
+  igSameLine(0, -1);
+  DrawDot(TITLE_SCREEN_COLOUR, "On title screen: CUSTOM LEVEL on the game's title "
     "screen starts this level. Play or build another to put it there instead.");
 }
 
@@ -303,26 +303,14 @@ static void DrawLevelVersion(int index) {
 }
 
 /* its title, with its folder's name after it when another level has the same
-   title, and tagged under it if it's on the title screen */
+   title, and a dot after it if it's on the title screen */
 static void DrawLevelName(int index) {
   igText("%s", levels.titles[index]);
   if (SharesTitle(&levels, index)) {
     igSameLine(0, -1);
     igTextDisabled("%s", levels.names[index]);
   }
-  if (IsOnTitleScreen(index)) { DrawTitleScreenBadge(); }
-}
-
-/* the next cell, its text lined up with the title's, which is with the buttons' */
-static void NextTextColumn(void) {
-  igTableNextColumn();
-  igAlignTextToFramePadding();
-}
-
-/* the level on the title screen has its badge on a second line */
-static int LevelRowLines(int index) {
-  if (IsOnTitleScreen(index)) { return 2; }
-  return 1;
+  if (IsOnTitleScreen(index)) { DrawTitleScreenDot(); }
 }
 
 /* the level on the title screen is lit, so it stands out from the rest */
@@ -336,12 +324,12 @@ static void DrawLevelRow(const char *repo, int index, int can_build, int has_upd
   int update_id, is_hovered;
 
   update_id = UpdatableLevelId(&updates, levels.names[index]);
-  is_hovered = BeginLevelListRowOfLines(LevelRowLines(index));
+  is_hovered = BeginLevelListRow();
   HighlightTitleScreenRow(index);
   DrawLevelName(index);
-  NextTextColumn();
+  igTableNextColumn();
   DrawLevelVersion(index);
-  NextTextColumn();
+  igTableNextColumn();
   DrawStatus(index, update_id);
   igTableNextColumn();
   igPushID_Int(index);

@@ -16,7 +16,7 @@
 #define BIG_BUTTON_SIZE ((ImVec2){240, 48})
 #define LEVEL_LIST_CELL_PADDING ((ImVec2){10, 5})
 #define LEVEL_LIST_GROUP_COLOUR ((ImVec4){0.16f, 0.29f, 0.48f, 1.0f})
-#define BADGE_PADDING 9.0f /* between a badge's text and its sides */
+#define DOT_SIZE 0.3f /* a dot's radius, as a share of a line of text's height */
 #define LEVEL_LIST_GROUP_GAP 10.0f /* space above every group's title but the first */
 #define DANGER_COLOUR         ((ImVec4){0.6f, 0.22f, 0.2f, 1.0f})
 #define DANGER_HOVERED_COLOUR ((ImVec4){0.75f, 0.28f, 0.25f, 1.0f})
@@ -309,22 +309,17 @@ int BeginNoticeTab(const char *label, int notice) {
   return open;
 }
 
-/* a small rounded label, such as one marking a level as special, on the line
-   the cursor's on, lined up with framed text; hover it for tooltip */
-void DrawBadge(const char *text, ImVec4 colour, const char *tooltip) {
-  ImVec2 at, text_size, size;
-  float inset;
+/* a small dot, such as one marking a level as special, on the line the cursor's
+   on, centred on framed text; hover it for tooltip */
+void DrawDot(ImVec4 colour, const char *tooltip) {
+  ImVec2 at, size;
+  float radius;
 
   igGetCursorScreenPos(&at);
-  igCalcTextSize(&text_size, text, 0, false, -1);
-  inset = igGetStyle()->FramePadding.y / 2;
-  size = (ImVec2){text_size.x + 2 * BADGE_PADDING, igGetFrameHeight()};
-  ImDrawList_AddRectFilled(igGetWindowDrawList(), (ImVec2){at.x, at.y + inset},
-    (ImVec2){at.x + size.x, at.y + size.y - inset}, igGetColorU32_Vec4(colour),
-    size.y / 2, 0);
-  ImDrawList_AddText_Vec2(igGetWindowDrawList(),
-    (ImVec2){at.x + BADGE_PADDING, at.y + igGetStyle()->FramePadding.y},
-    igGetColorU32_Col(ImGuiCol_Text, 1.0f), text, 0);
+  radius = igGetTextLineHeight() * DOT_SIZE;
+  size = (ImVec2){2 * radius, igGetFrameHeight()};
+  ImDrawList_AddCircleFilled(igGetWindowDrawList(), (ImVec2){at.x + radius, at.y + size.y / 2},
+    radius, igGetColorU32_Vec4(colour), 0);
   igDummy(size);
   DrawTooltip(tooltip);
 }
@@ -337,36 +332,29 @@ void DrawLevelListNote(const char *text) {
   igPopClipRect();
 }
 
-/* how tall a row's lines are, each as tall as a button, with the space between them */
-static float RowLinesHeight(int lines) {
-  return lines * igGetFrameHeight() + (lines - 1) * igGetStyle()->ItemSpacing.y;
-}
-
-/* whether the mouse is over the row, lines tall, whose first cell the cursor is at */
-static int IsMouseOverRow(int lines) {
+/* whether the mouse is over the row whose first cell the cursor is at */
+static int IsMouseOverRow(void) {
   ImVec2 at, window;
   float top, bottom;
 
   igGetCursorScreenPos(&at);
   igGetWindowPos(&window);
   top = at.y - LEVEL_LIST_CELL_PADDING.y;
-  bottom = at.y + RowLinesHeight(lines) + LEVEL_LIST_CELL_PADDING.y;
+  bottom = at.y + igGetFrameHeight() + LEVEL_LIST_CELL_PADDING.y;
   /* unclipped, as the clip is only the first cell's; and still hovered while one of the
      row's buttons is held, or the button would vanish before the click lands */
   return igIsWindowHovered(ImGuiHoveredFlags_AllowWhenBlockedByActiveItem)
     && igIsMouseHoveringRect((ImVec2){window.x, top}, (ImVec2){RowRightEdge(), bottom}, false);
 }
 
+/* a level's row, its first cell next, its text lined up with its buttons, lit
+   while the mouse is over it; whether it is */
 int BeginLevelListRow(void) {
-  return BeginLevelListRowOfLines(1);
-}
-
-int BeginLevelListRowOfLines(int lines) {
   int is_hovered;
 
   igTableNextRow(0, 0);
   igTableNextColumn();
-  is_hovered = IsMouseOverRow(lines);
+  is_hovered = IsMouseOverRow();
   if (is_hovered) {
     igTableSetBgColor(ImGuiTableBgTarget_RowBg1,
       igGetColorU32_Col(ImGuiCol_HeaderHovered, 0.35f), -1);

@@ -26,15 +26,11 @@ extern void DrawGroupTitle(const char *title);
 extern void DrawCommandOutput(const char *id, const background_command *c);
 extern int BeginLevelList(const char *id, int columns);
 extern void DrawLevelListGroup(const char *title);
-/* a level's row, its first cell next, its text lined up with its buttons, lit
-   while the mouse is over it; whether it is */
 extern int BeginLevelListRow(void);
-/* the same, for a row lines tall, such as one with a badge under its title */
-extern int BeginLevelListRowOfLines(int lines);
 extern void DrawLevelListNote(const char *text);
 extern int DrawDangerButton(const char *label, float width);
 extern int BeginNoticeTab(const char *label, int notice);
-extern void DrawBadge(const char *text, ImVec4 colour, const char *tooltip);
+extern void DrawDot(ImVec4 colour, const char *tooltip);
 extern void EndLevelList(void);
 extern int BeginCard(int id);
 extern void EndCard(void);

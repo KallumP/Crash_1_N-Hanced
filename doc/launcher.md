@@ -80,7 +80,7 @@ The Levels tab has two tabs of its own: **View local levels** and **Browse onlin
 
 **View local levels** lists the custom levels (see [Custom levels](custom_levels.md)) under **Comes with Crash 1 N-Hanced** (the levels that do), **Downloaded** and **Your own**. The **Level on title screen** setting lists them the same way.
 
-Each is listed by its title, its loading screen's, set under **Level** in the level editor. When two levels have the same title, each shows its folder's name after it. Its **Version** is the one the level was last saved on in the level editor, such as `v1.9`. The level that **CUSTOM LEVEL** on the title screen starts is highlighted, with an **On title screen** badge under its title.
+Each is listed by its title, its loading screen's, set under **Level** in the level editor. When two levels have the same title, each shows its folder's name after it. Its **Version** is the one the level was last saved on in the level editor, such as `v1.9`. The level that **CUSTOM LEVEL** on the title screen starts is highlighted, with a blue dot after its title.
 
 Beside each level is whether it's built: `built` in green, `out of date` in amber, `not built` greyed out. It says `out of date` when a file in its source folder was saved after it was built (its `.blend` doesn't count: export the `.obj` again).
 
