@@ -10,5 +10,7 @@
 
 /* file_text is the LEVEL_VERSION_FILE's text, "" when there's none */
 extern void LevelVersionLabel(const char *file_text, char *label, size_t size);
+/* a bare version, length long, such as an online level's: "" for none */
+extern void LevelVersionTextLabel(const char *text, size_t length, char *label, size_t size);
 
 #endif /* _LAUNCHER_LEVEL_VERSION_H_ */

@@ -43,6 +43,18 @@ static void UnknownLabel(char *label, size_t size) {
   SDL_strlcpy(label, "unknown", size);
 }
 
+static void ReleaseOrDevLabel(const char *version, char *label, size_t size) {
+  if (SDL_strcmp(version, DEV_BUILD_VERSION) == 0) {
+    VersionLabel("", 0, label, size);
+    return;
+  }
+  if (!IsReleaseVersion(version)) {
+    UnknownLabel(label, size);
+    return;
+  }
+  VersionLabel(version, 0, label, size);
+}
+
 void LevelVersionLabel(const char *file_text, char *label, size_t size) {
   char version[RELEASE_VERSION_MAX];
 
@@ -54,13 +66,21 @@ void LevelVersionLabel(const char *file_text, char *label, size_t size) {
     UnknownLabel(label, size);
     return;
   }
-  if (SDL_strcmp(version, DEV_BUILD_VERSION) == 0) {
-    VersionLabel("", 0, label, size);
+  ReleaseOrDevLabel(version, label, size);
+}
+
+void LevelVersionTextLabel(const char *text, size_t length, char *label, size_t size) {
+  char version[RELEASE_VERSION_MAX];
+
+  if (length == 0) {
+    SDL_strlcpy(label, "", size);
     return;
   }
-  if (!IsReleaseVersion(version)) {
+  if (length >= sizeof(version)) {
     UnknownLabel(label, size);
     return;
   }
-  VersionLabel(version, 0, label, size);
+  SDL_memcpy(version, text, length);
+  version[length] = 0;
+  ReleaseOrDevLabel(version, label, size);
 }
