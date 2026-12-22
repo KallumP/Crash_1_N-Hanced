@@ -227,12 +227,10 @@ static int ReplayPlayStart(const char *path, uint32_t lid, uint32_t seed) {
   return 1;
 }
 
-/* start recording into the recording folder at path, making it first */
 static int ReplayRecordingStart(const char *path, uint32_t lid, uint32_t seed) {
   replay_header header;
   char inputs_path[1024];
 
-  ReplayMakeDir(path); /* if it can't be made, the inputs can't be opened below */
   ReplayInputsFile(inputs_path, sizeof(inputs_path), path);
   TimeSetFixed(1); /* first, so the start time is the one the clock stays at */
   header.lid = lid;

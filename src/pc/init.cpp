@@ -319,18 +319,22 @@ static void StartReplay(const char *path) {
   UseRecordingsCard(path);
 }
 
-static int NameRecording(char *path, size_t size) {
+static int MakeFolderToRecordIn(const char *dir) {
+  if (ReplayMakeDir(dir)) { return 1; }
+  fprintf(stderr, "could not make %s to record inputs\n", dir);
+  return 0;
+}
+
+/* a folder named for now, in the recordings folder */
+static int MakeRecordingFolder(char *path, size_t size) {
   char dir[1024];
   time_t now;
 
   RecordingsDir(dir, sizeof(dir));
-  if (!ReplayMakeDir(dir)) {
-    fprintf(stderr, "could not make %s to record inputs\n", dir);
-    return 0;
-  }
+  if (!MakeFolderToRecordIn(dir)) { return 0; }
   now = time(0);
   ReplayFolderName(path, size, dir, localtime(&now));
-  return 1;
+  return MakeFolderToRecordIn(path);
 }
 
 static void StartRecording(const char *path) {
@@ -338,7 +342,6 @@ static void StartRecording(const char *path) {
     fprintf(stderr, "could not open %s to record inputs\n", path);
     return;
   }
-  KeepSettingsWithRecording(path);
   KeepCardWithRecording(path);
   if (!ReplayKeepVersion(path, ReleaseVersion()))
     fprintf(stderr, "could not keep the version with %s\n", path);
@@ -360,9 +363,11 @@ int init() {
   SettingsReset(&game_settings);
   SettingsLoad("settings.cfg"); /* keeps the default settings if missing */
   replaying = game_settings.replay_inputs && FindReplay(recording_path, sizeof(recording_path));
-  recording = !game_settings.replay_inputs && NameRecording(recording_path, sizeof(recording_path));
+  recording = !game_settings.replay_inputs && MakeRecordingFolder(recording_path, sizeof(recording_path));
   if (replaying)
     UseRecordingsSettings(recording_path); /* first, as a recording's settings can change the boot level */
+  if (recording)
+    KeepSettingsWithRecording(recording_path); /* now, as the launcher can change settings.cfg any time */
   SetTicksElapsed(0);
   SDLInit();
   callbacks.pre_update = SDLUpdate;
