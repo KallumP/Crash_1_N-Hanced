@@ -141,6 +141,16 @@ UTEST(launcher_levels, a_blend_file_saved_after_the_build_doesnt_count) {
   ASSERT_FALSE(levels.out_of_date[FindCustomLevel(&levels, "tide_ruins")]);
 }
 
+UTEST(launcher_levels, a_version_file_saved_after_the_build_doesnt_count) {
+  custom_levels levels;
+
+  MakeBuiltLevelWithSource();
+  MakeEmptyFile(TEST_SOURCES "/tide_ruins", LEVEL_VERSION_FILE);
+  SetFileTime(TEST_SOURCES "/tide_ruins", LEVEL_VERSION_FILE, EDITED_TIME);
+  ListCustomLevels(TEST_LEVELS_REPO, &levels);
+  ASSERT_FALSE(levels.out_of_date[FindCustomLevel(&levels, "tide_ruins")]);
+}
+
 UTEST(launcher_levels, an_unbuilt_level_isnt_out_of_date) {
   custom_levels levels;
 
