@@ -25,6 +25,7 @@ const storage = (path: string) => `${SUPABASE.url}/storage/v1/object/levels/${pa
 const ZIP = new Uint8Array([4, 5, 6]);
 const OWN_LEVEL = { id: 7, folder: "my_level", version: 2 };
 const TITLE = "My Level";
+const UPLOAD = { title: TITLE, c1xVersion: "1.9", zip: ZIP };
 
 describe("the player's creator name", () => {
   test("is asked for by their user id, signed in", async () => {
@@ -148,7 +149,7 @@ describe("adding a level's next version", () => {
 
   test("uploads its zip as the next version", async () => {
     const { fetchUrl, requests } = versioned();
-    await addLevelVersion(ACCOUNT, OWN_LEVEL, TITLE, ZIP, fetchUrl);
+    await addLevelVersion(ACCOUNT, OWN_LEVEL, UPLOAD, fetchUrl);
     expect(requests[0].url).toBe(storage("user-1/my_level/3.zip"));
     expect(sentHeader(requests[0].init, "Content-Type")).toBe("application/zip");
     expect(sentHeader(requests[0].init, "x-upsert")).toBe("true");
@@ -157,7 +158,7 @@ describe("adding a level's next version", () => {
 
   test("then raises its row's version", async () => {
     const { fetchUrl, requests } = versioned();
-    await addLevelVersion(ACCOUNT, OWN_LEVEL, TITLE, ZIP, fetchUrl);
+    await addLevelVersion(ACCOUNT, OWN_LEVEL, UPLOAD, fetchUrl);
     expect(requests[1].url).toBe(rest("levels?id=eq.7"));
     expect(requests[1].init?.method).toBe("PATCH");
     expect(sentJson(requests[1].init)).toMatchObject({ version: 3 });
@@ -165,19 +166,25 @@ describe("adding a level's next version", () => {
 
   test("names its row with the level's title", async () => {
     const { fetchUrl, requests } = versioned();
-    await addLevelVersion(ACCOUNT, OWN_LEVEL, TITLE, ZIP, fetchUrl);
+    await addLevelVersion(ACCOUNT, OWN_LEVEL, UPLOAD, fetchUrl);
     expect(sentJson(requests[1].init)).toMatchObject({ name: "My Level" });
   });
 
-  test("sends only the row's name and version, the server keeping when it changed", async () => {
+  test("sends its c1x version with it", async () => {
     const { fetchUrl, requests } = versioned();
-    await addLevelVersion(ACCOUNT, OWN_LEVEL, TITLE, ZIP, fetchUrl);
-    expect(Object.keys(sentJson(requests[1].init)).sort()).toEqual(["name", "version"]);
+    await addLevelVersion(ACCOUNT, OWN_LEVEL, UPLOAD, fetchUrl);
+    expect(sentJson(requests[1].init)).toMatchObject({ c1x_version: "1.9" });
+  });
+
+  test("sends only the row's name, version and c1x version, the server keeping when it changed", async () => {
+    const { fetchUrl, requests } = versioned();
+    await addLevelVersion(ACCOUNT, OWN_LEVEL, UPLOAD, fetchUrl);
+    expect(Object.keys(sentJson(requests[1].init)).sort()).toEqual(["c1x_version", "name", "version"]);
   });
 
   test("is the level at its new version", async () => {
     const { fetchUrl } = versioned();
-    expect(await addLevelVersion(ACCOUNT, OWN_LEVEL, TITLE, ZIP, fetchUrl)).toEqual({
+    expect(await addLevelVersion(ACCOUNT, OWN_LEVEL, UPLOAD, fetchUrl)).toEqual({
       ...OWN_LEVEL,
       version: 3,
     });
@@ -185,7 +192,7 @@ describe("adding a level's next version", () => {
 
   test("leaves the version when the zip's refused", async () => {
     const { fetchUrl, requests } = answering({ message: "Payload too large" }, 413);
-    expect(await addLevelVersion(ACCOUNT, OWN_LEVEL, TITLE, ZIP, fetchUrl)).toEqual({
+    expect(await addLevelVersion(ACCOUNT, OWN_LEVEL, UPLOAD, fetchUrl)).toEqual({
       problem: "Payload too large",
       status: 413,
     });

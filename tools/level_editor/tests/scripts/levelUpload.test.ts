@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { unzipSync } from "fflate";
 import { uploadLevel, type UploadCalls } from "../../scripts/levelUpload";
-import type { Account, NewLevel, OwnLevel } from "../../scripts/levelServer";
+import type { Account, LevelUpload, NewLevel, OwnLevel } from "../../scripts/levelServer";
 
 let root: string; // a stand-in for level_src/
 
@@ -28,7 +28,7 @@ type Refusals = Partial<Record<keyof UploadCalls, { problem: string }>>;
 function standInServer(own: OwnLevel | null, answers: Refusals = {}) {
   const sent = {
     newLevels: [] as NewLevel[],
-    versions: [] as { level: OwnLevel; title: string; zip: Uint8Array }[],
+    versions: [] as (LevelUpload & { level: OwnLevel })[],
     accounts: [] as Account[],
   };
   const server: UploadCalls = {
@@ -41,9 +41,9 @@ function standInServer(own: OwnLevel | null, answers: Refusals = {}) {
       sent.newLevels.push(level);
       return answers.addLevel ?? NEW_LEVEL;
     },
-    addLevelVersion: async (account, level, title, zip) => {
+    addLevelVersion: async (account, level, upload) => {
       sent.accounts.push(account);
-      sent.versions.push({ level, title, zip });
+      sent.versions.push({ ...upload, level });
       return answers.addLevelVersion ?? versionAfter(level);
     },
   };
@@ -118,6 +118,26 @@ describe("uploading a level that's already online", () => {
     const { server, sent } = standInServer(ONLINE);
     await uploadLevel(ACCOUNT, root, "my_level", TITLE, server);
     expect(sent.versions.map((version) => version.title)).toEqual(["My Level"]);
+  });
+
+  test("sends the c1x version its version file says", async () => {
+    const { server, sent } = standInServer(ONLINE);
+    writeFileSync(join(root, "my_level", "c1x_version.json"), `{"version":"1.9"}\n`);
+    await uploadLevel(ACCOUNT, root, "my_level", TITLE, server);
+    expect(sent.versions[0].c1xVersion).toBe("1.9");
+  });
+
+  test("sends no c1x version without a version file", async () => {
+    const { server, sent } = standInServer(ONLINE);
+    await uploadLevel(ACCOUNT, root, "my_level", TITLE, server);
+    expect(sent.versions[0].c1xVersion).toBeNull();
+  });
+
+  test("sends no c1x version when its version file's isn't a release or dev", async () => {
+    const { server, sent } = standInServer(ONLINE);
+    writeFileSync(join(root, "my_level", "c1x_version.json"), `{"version":"banana"}\n`);
+    await uploadLevel(ACCOUNT, root, "my_level", TITLE, server);
+    expect(sent.versions[0].c1xVersion).toBeNull();
   });
 
   test("is the level at its next version, not said to be new", async () => {
