@@ -386,7 +386,7 @@ UTEST(replay, a_release_recordings_label_names_its_version) {
   char label[64];
 
   MakeFolder(TEST_REPLAY);
-  ReplayKeepVersion(TEST_REPLAY, "1.9");
+  ASSERT_TRUE(ReplayKeepVersion(TEST_REPLAY, "1.9"));
   ReplayVersionLabel(TEST_REPLAY, label, sizeof(label));
   ASSERT_STREQ("recorded on v1.9", label);
 }
@@ -395,7 +395,7 @@ UTEST(replay, a_dev_build_recordings_label_says_so) {
   char label[64];
 
   MakeFolder(TEST_REPLAY);
-  ReplayKeepVersion(TEST_REPLAY, "");
+  ASSERT_TRUE(ReplayKeepVersion(TEST_REPLAY, ""));
   ReplayVersionLabel(TEST_REPLAY, label, sizeof(label));
   ASSERT_STREQ("recorded on a dev build", label);
 }
