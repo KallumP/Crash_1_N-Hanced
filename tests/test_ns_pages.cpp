@@ -1,5 +1,6 @@
 #include "utest.h"
 #include "ns.h"
+#include "title.h"
 
 /* ns.cpp references these from the rest of the game */
 const ns_subsystem subsys[21] = { 0 };

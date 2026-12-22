@@ -17,7 +17,7 @@ int voice_id_ctr;                /* 8005663C; gp[0x90] */
 Volume spatial_vol;              /* 80056640; gp[0x91] */
 /* .bss */
 audio_voice voices[24];          /* 80056804 */
-char keys_status[24];            /* 80056E64 */
+uint8_t keys_status[24];         /* 80056E64 */
 audio_voice_params voice_params; /* 80056E7C */
 
 #define master_voice voices[23]
