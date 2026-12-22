@@ -358,6 +358,14 @@ UTEST(replay, a_dev_builds_kept_version_reads_back_empty) {
   ASSERT_STREQ("", version);
 }
 
+UTEST(replay, a_version_longer_than_the_buffer_reads_back_cut_to_fit) {
+  char version[4];
+
+  ReplayKeepVersion(TEST_REPLAY, "1.10.2");
+  ASSERT_TRUE(ReplayRecordedVersion(TEST_REPLAY, version, sizeof(version)));
+  ASSERT_STREQ("1.1", version);
+}
+
 UTEST(replay, a_recording_without_a_version_file_has_no_recorded_version) {
   char version[16];
 
