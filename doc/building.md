@@ -38,7 +38,6 @@ To work on the editor itself:
 
 ## Dependencies
 
-### pc
 - gcc / binutils / glibc
 - GNU make
 - OpenGL 2.0 or higher
@@ -87,9 +86,6 @@ To run the game on another machine, copy:
 - `c1x_launcher.exe` and the `build` directory, with the `streams` directory beside them
 - your `controls.cfg` and `settings.cfg` (if you have them), next to `streams`
 - `level_src`, next to `streams` too, to build custom levels there
-
-### psx
-As of 30 October 2026, Crash 1 N-Hanced no longer supports building for the PS1, and the `PSX` flag and PS1-specific code have been removed (the last version with them is tagged `psx-last`). See [PS1 build](psx-build.md) for why.
 
 ## Tests
 
