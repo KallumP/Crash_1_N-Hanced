@@ -2,6 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import { DEV_BUILD_VERSION } from "../../scripts/releaseVersion";
 import { levelsApiSavingAs } from "../../server/api";
 
 let repo: string;
@@ -73,6 +74,17 @@ describe("the level editor's api", () => {
   test("saving its settings marks it with the version the editor saves as", async () => {
     await request("PUT", "/cave/cfg", JSON.stringify({ turn: 90, scale: 800 }));
     expect(levelVersion()).toBe(SAVING_AS);
+  });
+
+  test("a dev build saving it keeps the release it was made on", async () => {
+    writeFileSync(join(repo, "level_src", "cave", "c1x_version.json"), `{"version":"1.8"}\n`);
+    await levelsApiSavingAs(DEV_BUILD_VERSION)(repo, "PUT", "/cave/objects", async () => "[]");
+    expect(levelVersion()).toBe("1.8");
+  });
+
+  test("a dev build saving one with no version marks it as dev", async () => {
+    await levelsApiSavingAs(DEV_BUILD_VERSION)(repo, "PUT", "/cave/objects", async () => "[]");
+    expect(levelVersion()).toBe(DEV_BUILD_VERSION);
   });
 
   test("POST /<name>/boot sets settings.cfg to boot into it", async () => {
