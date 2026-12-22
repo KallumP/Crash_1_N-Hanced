@@ -350,12 +350,12 @@ UTEST(replay, the_version_kept_with_a_recording_reads_back) {
   ASSERT_STREQ("1.9", version);
 }
 
-UTEST(replay, a_dev_builds_kept_version_reads_back_empty) {
+UTEST(replay, a_dev_builds_version_is_kept_as_dev) {
   char version[16];
 
   ASSERT_TRUE(ReplayKeepVersion(TEST_REPLAY, ""));
   ASSERT_TRUE(ReplayRecordedVersion(TEST_REPLAY, version, sizeof(version)));
-  ASSERT_STREQ("", version);
+  ASSERT_STREQ("dev", version);
 }
 
 UTEST(replay, a_version_longer_than_the_buffer_reads_back_cut_to_fit) {
