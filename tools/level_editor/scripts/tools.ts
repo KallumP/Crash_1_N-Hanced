@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { buildLevel, levelSourcePath } from "../builder/buildLevel";
 import { repoFolders } from "../builder/repoFolders";
 import { addressLine, startEditorServer } from "../server/editorServer";
+import { setEditorVersion } from "../server/editorVersion";
 import { downloadLevelCommand, type DownloadCalls } from "../launcher/levelDownload";
 import { downloadReleaseCommand } from "../launcher/releaseDownload";
 import { downloadFile } from "../launcher/download";
@@ -16,10 +17,11 @@ import { listOnlineLevelsCommand } from "../launcher/onlineLevels";
 import { listAnnouncementsCommand } from "../launcher/announcements";
 import { checkLevelUpdatesCommand } from "../launcher/levelUpdates";
 import { checkUpdate } from "../launcher/updateCheck";
+import { DEV_BUILD_VERSION, isReleaseVersion } from "./releaseVersion";
 
 export type ToolsCommand =
   | { kind: "build-level"; level: string }
-  | { kind: "editor" }
+  | { kind: "editor"; version: string }
   | { kind: "check-update"; version: string }
   | { kind: "list-online-levels"; name: string }
   | { kind: "list-announcements" }
@@ -29,7 +31,7 @@ export type ToolsCommand =
   | { kind: "usage" };
 
 export const USAGE = `usage: c1x_tools build-level <level>
-       c1x_tools editor
+       c1x_tools editor [version]
        c1x_tools check-update <version>
        c1x_tools list-online-levels [name]
        c1x_tools list-announcements
@@ -43,7 +45,9 @@ export const USAGE = `usage: c1x_tools build-level <level>
                source's folder or .obj; its level.cfg and objects.json, which
                the level editor sets, scale, turn and place things in it
   editor       starts the level editor (its page built into build/editor by
-               make, or npm run build), and says where it is
+               make, or npm run build), and says where it is; version is the
+               release it saves levels as made on (two numbers, like 1.9), a
+               dev build's without one
   check-update asks GitHub for c1x's latest release, and says if it's newer
                than version (two numbers, like 1.3), or why it can't tell
   list-online-levels
@@ -95,12 +99,13 @@ function runDownloadLevel(repo: string, levelId: number, calls: OnlineCalls): Pr
 }
 
 // starts the editor, which runs until the process is stopped; whether it started
-async function runEditor(repo: string): Promise<boolean> {
+async function runEditor(repo: string, version: string): Promise<boolean> {
   const { editorPageDir } = repoFolders(repo);
   if (!existsSync(join(editorPageDir, "index.html"))) {
     console.log(`the level editor's page isn't built in ${editorPageDir}: run make (or npm run build in tools/level_editor)`);
     return false;
   }
+  setEditorVersion(version);
   const { address } = await startEditorServer({ repo, pageDir: editorPageDir, firstPort: EDITOR_PORT });
   console.log("Crash 1 N-Hanced level editor");
   console.log(addressLine(address));
@@ -110,7 +115,7 @@ async function runEditor(repo: string): Promise<boolean> {
 // what each command does: whether it worked, or its exit code
 export type ToolsHandlers = {
   buildLevel: (level: string) => boolean;
-  editor: () => Promise<boolean>;
+  editor: (version: string) => Promise<boolean>;
   checkUpdate: (version: string) => Promise<number>;
   listOnlineLevels: (name: string) => Promise<number>;
   listAnnouncements: () => Promise<number>;
@@ -124,7 +129,7 @@ export function toolsHandlers(repo: string, standIns: Partial<OnlineCalls> = {})
   const calls = onlineCalls(repo, standIns);
   return {
     buildLevel: (level) => runBuildLevel(repo, level),
-    editor: () => runEditor(repo),
+    editor: (version) => runEditor(repo, version),
     checkUpdate: (version) => checkUpdate(version, console.log),
     listOnlineLevels: (name) =>
       listOnlineLevelsCommand(name, savedUserId(repo), console.log, calls.listOnlineLevels),
@@ -184,14 +189,25 @@ function downloadLevelOf(id: string): ToolsCommand & { kind: "download-level" } 
   return { kind: "download-level", levelId: Number(id) };
 }
 
+// a dev build's launcher runs the editor without a version
+function editorOf(args: string[]): ToolsCommand & { kind: "editor" } | null {
+  if (args.length === 0) {
+    return { kind: "editor", version: DEV_BUILD_VERSION };
+  }
+  if (args.length !== 1 || !isReleaseVersion(args[0])) {
+    return null;
+  }
+  return { kind: "editor", version: args[0] };
+}
+
 const COMMANDS = new Map<string, CommandEntry>([
   ["build-level", entry(
     oneArgument((level) => ({ kind: "build-level", level })),
     ({ level }, handlers) => Number(!handlers.buildLevel(level)),
   )],
   ["editor", entry(
-    noArguments({ kind: "editor" }),
-    async (_command, handlers) => Number(!(await handlers.editor())),
+    editorOf,
+    async ({ version }, handlers) => Number(!(await handlers.editor(version))),
   )],
   ["check-update", entry(
     oneArgument((version) => ({ kind: "check-update", version })),
