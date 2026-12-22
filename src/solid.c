@@ -915,8 +915,7 @@ int StopAtWalls(vec *trans, int x, int z, int *adj_x, int *adj_z, gool_object *o
   return 0;
 }
 
-/* C versions of functions the original implements in assembly (see
-   src/psx/r3000a.s at the psx-last tag) */
+/* C versions of functions the original implements in assembly */
 static void ZoneQueryOctreeR(
   zone_rect *zone_rect,
   uint16_t node,
