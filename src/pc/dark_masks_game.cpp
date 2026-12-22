@@ -25,7 +25,7 @@ void DarkMasksNoteCheckpoint(void) {
   gool_object *aku_aku;
 
   DarkMasksForget();
-  /* not doctor: at a level's start that can still be the last level's aku aku, long freed */
+  /* not doctor: at a level's start it can still point at the last level's freed aku aku */
   aku_aku = GoolChildRunning(crash, GOOL_AKU_AKU_EXEC_EID);
   if (aku_aku)
     aku_aku_count_at_checkpoint = aku_aku->memory[AKU_AKU_COUNT_MEMORY];
