@@ -11,7 +11,7 @@ extern "C" {
 /* text saying why something can't be done */
 #define PROBLEM_COLOUR ((ImVec4){1.0f, 0.45f, 0.4f, 1.0f})
 #define BUTTON_WIDTH 120.0f
-#define LEVEL_VERSION_HEADER "Version"
+#define LEVEL_VERSION_HEADER "Built for"
 
 extern void LoadLauncherFonts(void);
 extern void SetLauncherStyle(void);
