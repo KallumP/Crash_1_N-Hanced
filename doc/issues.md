@@ -2,7 +2,7 @@
 
 ## General
 
-- colors are slightly different from psx (map differently?)
+- colors are slightly different from the original game (map differently?)
 - some death sequences are cut short (not rechecked since the fix for the instant level end, which had the same symptom)
 - title sequence background images become too bright in some instances
 - it is sometimes (but rarely) possible to jump in mid-air when beside walls
