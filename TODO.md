@@ -7,6 +7,7 @@
 - the floor on frosted doesnt show the shaddow outline
 
 # Editor
+- the rats from lights out arent in the editor
 - ability to edit base levels
 - the level server should refuse a zip at upload that doesn't hold just the level's folder of a level's kinds of files (an edge function doing the upload, with direct storage writes revoked); for now only the launcher's download checks it
 - a kallump/kallum179 user only way to moderate the supabase, maybe a webpage
