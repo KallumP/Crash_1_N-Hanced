@@ -43,9 +43,6 @@ static void SpawnAkuAkuPickupOnCrash(void) {
 }
 
 void DarkMasksGiveBack(void) {
-  int masks, i;
-
-  masks = DarkMasksToGiveBack(DeathProofGemsOn(), ns.ldat->lid, saved_count);
-  for (i=0;i<masks;i++)
+  if (DarkMasksGivesMaskBack(DeathProofGemsOn(), ns.ldat->lid, saved_count))
     SpawnAkuAkuPickupOnCrash();
 }
