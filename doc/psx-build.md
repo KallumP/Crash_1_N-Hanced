@@ -66,7 +66,7 @@ No GCC accepts these. They cause the `parse error before '$'`, `initializer elem
 
 - **Flexible array members**, e.g. `uint8_t data[];` in `ns.h` (15 in 10 headers, 140 errors): C99. The compilers of the era only accept GCC's `data[0]`, which has the same layout.
 - **Binary literals**, e.g. `0b00000000000011111111000000000000,` in `solid.c` (32, `nondigits in number`): a GCC extension from 4.3, standard only in C23. They can be written in hex.
-- **Designated initializers into unnamed members**, e.g. `rect216 tpage_rect = { .x=0,.y=0,.w=256,.h=128 };` in `ns.cpp` (`unknown field`): fixed along with the unnamed members.
+- **Designated initializers into unnamed members**, e.g. `rect216 tpage_rect = { .x=0,.y=0,.w=256,.h=128 };` in `ns.c` (`unknown field`): fixed along with the unnamed members.
 - **Variadic macros** (`...`) in `geom.h`: C99. The check works around this by preprocessing with a modern `cpp`; the original `cpp` rejects them.
 
 ### Missing and misplaced files
@@ -81,7 +81,7 @@ No GCC accepts these. They cause the `parse error before '$'`, `initializer elem
 Code that only the PS1 build compiles has mistakes the PC build never sees:
 
 - undeclared names, e.g. `TransMatrix(&mn_cam_rot, t);` in `gfx.c` (the variable is `trans`) and `RGteTransformWorlds(poly_ids, ...)` in `gfx.c` (there's `cur_poly_ids`)
-- prototypes that don't match: `GfxTransformFontChar` is declared `void` in `gfx.h` but the PS1 version in `gfx.c` returns `int`; `NSUpdate2` is declared as taking a `pgid_t` in `ns.h`, but defined and called with no arguments (`ns.cpp`, `level.c`)
+- prototypes that don't match: `GfxTransformFontChar` is declared `void` in `gfx.h` but the PS1 version in `gfx.c` returns `int`; `NSUpdate2` is declared as taking a `pgid_t` in `ns.h`, but defined and called with no arguments (`ns.c`, `level.c`)
 
 ### The Psy-Q SDK
 
