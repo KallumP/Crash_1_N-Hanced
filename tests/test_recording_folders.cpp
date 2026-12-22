@@ -37,6 +37,14 @@ UTEST(recording_folders, a_loose_recordings_inputs_move_into_its_folder) {
   ASSERT_FALSE(IsFileThere(LOOSE_RECORDING ".inputs"));
 }
 
+UTEST(recording_folders, a_recording_whose_settings_cant_move_keeps_its_inputs_loose_to_try_again) {
+  StartWithALooseRecording();
+  MakeFolder(LOOSE_RECORDING);
+  MakeFolder(LOOSE_RECORDING "/settings.cfg"); /* a folder in the way, so the settings can't move */
+  MoveLooseRecordingsIntoFolders(LOOSE_DIR);
+  ASSERT_TRUE(IsFileThere(LOOSE_RECORDING ".inputs"));
+}
+
 UTEST(recording_folders, a_loose_recordings_settings_move_into_its_folder) {
   StartWithALooseRecording();
   MoveLooseRecordingsIntoFolders(LOOSE_DIR);
