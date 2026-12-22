@@ -22,6 +22,9 @@ extern "C" {
 /* crash's exec (WillC) */
 #define GOOL_CRASH_EXEC_EID 0x7492aacd
 
+/* DoctC */
+#define GOOL_AKU_AKU_EXEC_EID 0x4ec18ecd
+
 /* the code of the fruit, lives and tokens */
 #define GOOL_PICKUP_CODE "FruiC"
 

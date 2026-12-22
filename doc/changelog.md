@@ -10,6 +10,10 @@
 
 - each recording is kept in a folder of its own, and older recordings are moved into one when the launcher opens
 
+### Fixed
+
+- with Death-proof gems, a death in Lights Out or Fumbling in the Dark gives back the mask Crash had at the last checkpoint
+
 ## 2026-12-21
 
 ### Fixed

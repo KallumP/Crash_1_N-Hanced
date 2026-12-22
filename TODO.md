@@ -45,8 +45,10 @@
 - show both players in the end screens
 - bonus rounds don't work in two player
 - one player reaching an end pad ends the level even while the other is dying (now the death wins and both go back to the checkpoint)
+- lights out and fumbling in the dark with death-proof gems: player two doesn't get his mask back after a death, and with last one standing player one doesn't either when he respawns on his own
 
 # Generic
+- during hyper spin, a rolling stone can kill crash without crash being on the track. Maybe to do with the lean?
 - a level should state what version it was from
 - after 1.9 is released: name the release zip crash_1_n-hanced_vx.x_windows.zip and the launcher Crash_1_N-Hanced.exe (1.9 can update to both names; earlier versions can't)
 - options page doesnt work on main menu. This could hold game settings, to change on the fly

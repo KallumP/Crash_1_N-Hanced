@@ -85,6 +85,9 @@ SRC =	src/ns.cpp \
 	src/pc/replay_speed.cpp \
 	src/pc/death_proof_gems.cpp \
 	src/pc/death_proof_gems_game.cpp \
+	src/pc/dark_level_masks.cpp \
+	src/pc/dark_level_masks_game.cpp \
+	src/pc/gool_children.cpp \
 	src/pc/doublejump_game.cpp \
 	src/pc/hyperspin_game.cpp \
 	src/pc/boxhud_game.cpp \
@@ -172,6 +175,8 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/fullscreen.c \
 	src/pc/replay_speed.cpp \
 	src/pc/death_proof_gems.cpp \
+	src/pc/dark_level_masks.cpp \
+	src/pc/gool_children.cpp \
 	src/pc/sound/audio.cpp \
 	src/pc/object_pool.cpp \
 	src/pc/sound/midi.cpp \
