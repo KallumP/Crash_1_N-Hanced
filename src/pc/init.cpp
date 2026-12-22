@@ -298,7 +298,7 @@ static int FindReplay(char *path, size_t size) {
   char dir[1024];
 
   RecordingsDir(dir, sizeof(dir));
-  if (!ReplayNewestFile(dir, path, size)) {
+  if (!ReplayNewestRecording(dir, path, size)) {
     fprintf(stderr, "no recordings in %s to replay\n", dir);
     return 0;
   }
@@ -329,7 +329,7 @@ static int NameRecording(char *path, size_t size) {
     return 0;
   }
   now = time(0);
-  ReplayFileName(path, size, dir, localtime(&now));
+  ReplayFolderName(path, size, dir, localtime(&now));
   return 1;
 }
 
@@ -338,6 +338,7 @@ static void StartRecording(const char *path) {
     fprintf(stderr, "could not open %s to record inputs\n", path);
     return;
   }
+  KeepSettingsWithRecording(path);
   KeepCardWithRecording(path);
   if (!ReplayKeepVersion(path, ReleaseVersion()))
     fprintf(stderr, "could not keep the version with %s\n", path);
@@ -362,8 +363,6 @@ int init() {
   recording = !game_settings.replay_inputs && NameRecording(recording_path, sizeof(recording_path));
   if (replaying)
     UseRecordingsSettings(recording_path); /* first, as a recording's settings can change the boot level */
-  if (recording)
-    KeepSettingsWithRecording(recording_path);
   SetTicksElapsed(0);
   SDLInit();
   callbacks.pre_update = SDLUpdate;

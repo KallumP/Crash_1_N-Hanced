@@ -5,6 +5,7 @@
 #include <dirent.h>
 #include <sys/stat.h>
 #include "replay.h"
+#include "recording_names.h"
 #include "pad.h"
 #include "time.h"
 
@@ -37,46 +38,34 @@ void ReplayRecordStop(replay_recorder *r) {
   r->file = 0;
 }
 
-/* name a recording by its start time, so names sort oldest to newest */
-void ReplayFileName(char *name, size_t size, const char *dir,
+/* name a recording's folder by its start time, so names sort oldest to newest */
+void ReplayFolderName(char *name, size_t size, const char *dir,
   struct tm *start) {
   char stamp[32];
 
   strftime(stamp, sizeof(stamp), "%Y-%m-%d_%H-%M-%S", start);
-  snprintf(name, size, "%s/%s.inputs", dir, stamp);
+  snprintf(name, size, "%s/%s", dir, stamp);
 }
 
-#define RECORDING_EXTENSION      ".inputs"
-#define RECORDING_EXTENSION_SIZE (sizeof(RECORDING_EXTENSION)-1)
-#define CARD_DIR_EXTENSION       ".card"
-#define SETTINGS_FILE_EXTENSION  ".settings"
-#define VERSION_FILE_EXTENSION   ".version"
-
-static int IsRecordingName(const char *name, size_t len) {
-  return len >= RECORDING_EXTENSION_SIZE
-    && strcmp(&name[len-RECORDING_EXTENSION_SIZE], RECORDING_EXTENSION) == 0;
+static void ReplayPathInFolder(char *path, size_t size, const char *recording_path,
+  const char *name) {
+  snprintf(path, size, "%s/%s", recording_path, name);
 }
 
-static void ReplayBesidePath(char *path, size_t size, const char *recording_path,
-  const char *extension) {
-  size_t len;
-
-  len = strlen(recording_path);
-  if (IsRecordingName(recording_path, len))
-    len -= RECORDING_EXTENSION_SIZE;
-  snprintf(path, size, "%.*s%s", (int)len, recording_path, extension);
+void ReplayInputsFile(char *path, size_t size, const char *recording_path) {
+  ReplayPathInFolder(path, size, recording_path, REPLAY_INPUTS_NAME);
 }
 
 void ReplayCardDir(char *dir, size_t size, const char *recording_path) {
-  ReplayBesidePath(dir, size, recording_path, CARD_DIR_EXTENSION);
+  ReplayPathInFolder(dir, size, recording_path, REPLAY_CARD_NAME);
 }
 
 void ReplaySettingsFile(char *path, size_t size, const char *recording_path) {
-  ReplayBesidePath(path, size, recording_path, SETTINGS_FILE_EXTENSION);
+  ReplayPathInFolder(path, size, recording_path, REPLAY_SETTINGS_NAME);
 }
 
 void ReplayVersionFile(char *path, size_t size, const char *recording_path) {
-  ReplayBesidePath(path, size, recording_path, VERSION_FILE_EXTENSION);
+  ReplayPathInFolder(path, size, recording_path, REPLAY_VERSION_NAME);
 }
 
 #define DEV_BUILD_VERSION "dev"
@@ -135,20 +124,29 @@ void ReplayVersionLabel(const char *recording_path, char *label, size_t size) {
   snprintf(label, size, "recorded on v%s", version);
 }
 
+/* a folder in dir is a recording when it has inputs, which a folder such as
+   _valuable, kept for older runs, doesn't */
+static int IsRecordingFolder(const char *dir, const char *name) {
+  char recording_path[1024], inputs_path[1024];
+  struct stat st;
+
+  snprintf(recording_path, sizeof(recording_path), "%s/%s", dir, name);
+  ReplayInputsFile(inputs_path, sizeof(inputs_path), recording_path);
+  return stat(inputs_path, &st) == 0 && S_ISREG(st.st_mode);
+}
+
 /* find the newest recording in dir; returns 0 if there are none */
-int ReplayNewestFile(const char *dir, char *path, size_t size) {
+int ReplayNewestRecording(const char *dir, char *path, size_t size) {
   DIR *d;
   struct dirent *e;
   char newest[256];
-  size_t len;
 
   d = opendir(dir);
   if (!d) { return 0; }
   newest[0] = 0;
   while ((e = readdir(d))) {
-    len = strlen(e->d_name);
-    if (!IsRecordingName(e->d_name, len)) { continue; }
-    if (len < sizeof(newest) && strcmp(e->d_name, newest) > 0)
+    if (strlen(e->d_name) >= sizeof(newest) || strcmp(e->d_name, newest) <= 0) { continue; }
+    if (IsRecordingFolder(dir, e->d_name))
       strcpy(newest, e->d_name);
   }
   closedir(d);
@@ -169,10 +167,12 @@ int ReplayMakeDir(const char *dir) {
   return stat(dir, &st) == 0 && S_ISDIR(st.st_mode);
 }
 
-/* 0 if it isn't a recording in this format */
-static FILE *ReplayOpen(const char *path, replay_header *header) {
+/* the recording's inputs, past the header; 0 if it isn't a recording in this format */
+static FILE *ReplayOpen(const char *recording_path, replay_header *header) {
+  char path[1024];
   FILE *file;
 
+  ReplayInputsFile(path, sizeof(path), recording_path);
   file = fopen(path, "rb");
   if (!file) { return 0; }
   if (fread(header, sizeof(*header), 1, file) != 1 || header->magic != REPLAY_MAGIC) {
@@ -182,11 +182,11 @@ static FILE *ReplayOpen(const char *path, replay_header *header) {
   return file;
 }
 
-int ReplayCanPlay(const char *path) {
+int ReplayCanPlay(const char *recording_path) {
   replay_header header;
   FILE *file;
 
-  file = ReplayOpen(path, &header);
+  file = ReplayOpen(recording_path, &header);
   if (!file) { return 0; }
   fclose(file);
   return 1;
@@ -228,25 +228,33 @@ static int ReplayPlayStart(const char *path, uint32_t lid, uint32_t seed) {
   return 1;
 }
 
-/*
- * start recording inputs to path (REPLAY_RECORD) or replaying them from it
- * (REPLAY_PLAY), on the fixed clock so that every read of game time is the
- * same on replay. returns 0 if the file can't be used
- */
-int ReplayStart(const char *path, int mode, uint32_t lid, uint32_t seed) {
+/* start recording into the recording folder at path, making it first */
+static int ReplayRecordingStart(const char *path, uint32_t lid, uint32_t seed) {
   replay_header header;
+  char inputs_path[1024];
 
-  if (mode == REPLAY_PLAY)
-    return ReplayPlayStart(path, lid, seed);
+  ReplayMakeDir(path); /* if it can't be made, the inputs can't be opened below */
+  ReplayInputsFile(inputs_path, sizeof(inputs_path), path);
   TimeSetFixed(1); /* first, so the start time is the one the clock stays at */
   header.lid = lid;
   header.seed = seed;
   header.start_ticks = GetTicksElapsed();
-  if (!ReplayRecordStart(&recorder, path, &header)) {
+  if (!ReplayRecordStart(&recorder, inputs_path, &header)) {
     TimeSetFixed(0);
     return 0;
   }
   return 1;
+}
+
+/*
+ * start recording inputs to the recording folder at path (REPLAY_RECORD) or
+ * replaying them from it (REPLAY_PLAY), on the fixed clock so that every read
+ * of game time is the same on replay. returns 0 if the recording can't be used
+ */
+int ReplayStart(const char *path, int mode, uint32_t lid, uint32_t seed) {
+  if (mode == REPLAY_PLAY)
+    return ReplayPlayStart(path, lid, seed);
+  return ReplayRecordingStart(path, lid, seed);
 }
 
 /*
