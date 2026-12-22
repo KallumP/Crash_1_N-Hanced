@@ -202,6 +202,7 @@ const LEVEL_ROW = {
   version: 3,
   downloads: 42,
   updated_at: "2026-12-09T18:30:00.123456+00:00",
+  c1x_version: "1.9",
 };
 const ONLINE_LEVEL = {
   id: 7,
@@ -213,8 +214,9 @@ const ONLINE_LEVEL = {
   downloads: 42,
   updated: "2026-12-09",
   zipUrl: `${SUPABASE.url}/storage/v1/object/public/levels/user-1/my_level/3.zip`,
+  c1xVersion: "1.9",
 };
-const LISTED = "online_levels?select=id,name,author,owner,folder,version,downloads,updated_at";
+const LISTED = "online_levels?select=id,name,author,owner,folder,version,downloads,updated_at,c1x_version";
 
 inTimeZone("UTC");
 
@@ -253,6 +255,11 @@ describe("listing the online levels", () => {
   test("is each level, with its downloads, the day it was last updated and its newest version's zip", async () => {
     const { fetchUrl } = answering([LEVEL_ROW]);
     expect(await listOnlineLevels("", fetchUrl)).toEqual([ONLINE_LEVEL]);
+  });
+
+  test("is a level last uploaded before its c1x version was kept with none", async () => {
+    const { fetchUrl } = answering([{ ...LEVEL_ROW, c1x_version: null }]);
+    expect(await listOnlineLevels("", fetchUrl)).toEqual([{ ...ONLINE_LEVEL, c1xVersion: null }]);
   });
 
   test("is why, when they can't be listed", async () => {
