@@ -6,8 +6,12 @@ describe("the tools exe's commands", () => {
     expect(toolsCommand(["build-level", "1_tide_ruins"])).toEqual({ kind: "build-level", level: "1_tide_ruins" });
   });
 
-  test("editor starts the level editor", () => {
-    expect(toolsCommand(["editor"])).toEqual({ kind: "editor" });
+  test("editor starts the level editor as a dev build's", () => {
+    expect(toolsCommand(["editor"])).toEqual({ kind: "editor", version: "dev" });
+  });
+
+  test("editor <version> starts the level editor as that release's", () => {
+    expect(toolsCommand(["editor", "1.9"])).toEqual({ kind: "editor", version: "1.9" });
   });
 
   test("check-update <version> looks for a newer release", () => {
@@ -94,6 +98,12 @@ describe("the launcher's commands reach their own handlers", () => {
     const handlers = standInHandlers();
     expect(await runTools(["check-update", "1.4"], handlers)).toBe(EXIT_CODE);
     expect(handlers.checkUpdate).toHaveBeenCalledWith("1.4");
+  });
+
+  test("editor", async () => {
+    const handlers = standInHandlers();
+    expect(await runTools(["editor", "1.9"], handlers)).toBe(0);
+    expect(handlers.editor).toHaveBeenCalledWith("1.9");
   });
 
   test("list-online-levels", async () => {
