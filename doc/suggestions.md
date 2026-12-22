@@ -1,9 +1,12 @@
 # Suggestions
 
 - [Crash 1 N-Hanced v1.6: The friend slop update](https://www.youtube.com/watch?v=fFUrNKGDQag)
+- [Crash 1 N-Hanced v1.5: Share levels easily](https://www.youtube.com/watch?v=A5f0JDM9PmU)
 - [Crash 1 N-Hanced Official Trailer](https://www.youtube.com/watch?v=v3r5xWvG6LA)
+- [Crash 1 N-Hanced Release + Setup Guide + Level Editor Guide](https://www.youtube.com/watch?v=M7vON0TTWK8)
+- [I added Whomp's Fortress in crash bandicoot? (by @imagimation2012)](https://www.youtube.com/watch?v=gJHXm5V1RSk)
 
-What players have suggested in the comments on these two videos, as of 2026-12-14, grouped by what they're about. Under each suggestion are the usernames of everyone who suggested it, comma separated.
+What players have suggested or reported in the comments on these videos, as of 2026-12-22, grouped by what they're about. Under each suggestion are the usernames of everyone who suggested it, comma separated.
 
 ## Co-op
 - Split-screen mode
@@ -62,6 +65,14 @@ What players have suggested in the comments on these two videos, as of 2026-12-1
   @archivey-h8e
 - Backgrounds and a longer draw distance for custom levels
   @papparaba5504
+- Animated static characters to place in custom levels
+  @imagimation2012
+- Custom speech bubbles
+  @imagimation2012
+- Parts of a custom map that Crash can walk through (no collision)
+  @imagimation2012
+- Invisible walls to keep players inside the level
+  @imagimation2012
 
 ## Display
 - Widescreen and true full screen, with no black bars
@@ -70,8 +81,8 @@ What players have suggested in the comments on these two videos, as of 2026-12-1
   @luggysm64cd
 
 ## Platforms and setup
-- Android version
-  @rodriguezelburro67,@SunWusa,@kalengfirman
+- Android or mobile version
+  @rodriguezelburro67,@SunWusa,@kalengfirman,@AlejoPapu777,@IsaíasBarbosaYT,@MattiaBusub,@Jaydcoolschannel
 - macOS support
   @michelinpachon
 - Support disc versions other than NTSC-US
@@ -83,6 +94,14 @@ What players have suggested in the comments on these two videos, as of 2026-12-1
 - Collecting all 3 Tawna tokens in co-op doesn't take you to the bonus stage
   @imagimation2012
 - Music notes cut off, and bongo instruments play at the wrong pitch (they suggest checking the sound bank conversion)
-  @bayl2329
+  @bayl2329,@FireGuy4110
+- The music has no reverb
+  @outofsight818
+- N. Brio softlocks: once the blobs are gone and he's down to 3 health, he keeps mixing potions instead of turning into his monster form
+  @Creegi64
+- In co-op on level two, player two can't slide off the mossy ground
+  @imagimation2012
+- In co-op, when one player steps onto a moving leaf on the water that the other is already on, they fall off
+  @imagimation2012
 
 @imagimation2012 asked to be credited for any of their ideas that are used.
