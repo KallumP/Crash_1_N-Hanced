@@ -44,12 +44,10 @@ extern void ReplayRecordFrame(replay_recorder *r, int32_t ticks,
   const uint32_t held[PAD_PLAYER_COUNT], replay_look look);
 extern void ReplayRecordStop(replay_recorder *r);
 
-/* a recording is a folder, recording_path, holding its inputs, settings,
-   version and card */
 extern void ReplayFolderName(char *path, size_t size, const char *dir,
   struct tm *start);
 extern int ReplayNewestRecording(const char *dir, char *path, size_t size);
-/* recordings made before each had its own folder, which the launcher moves into one */
+/* older recordings the launcher hasn't moved into folders yet */
 extern int ReplayHasLooseRecordings(const char *dir);
 extern void ReplayInputsFile(char *path, size_t size, const char *recording_path);
 extern void ReplayCardDir(char *dir, size_t size, const char *recording_path);

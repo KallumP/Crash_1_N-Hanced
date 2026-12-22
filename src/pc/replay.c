@@ -123,8 +123,7 @@ void ReplayVersionLabel(const char *recording_path, char *label, size_t size) {
   snprintf(label, size, "recorded on v%s", version);
 }
 
-/* a folder in dir is a recording when it has inputs, which a folder such as
-   _valuable, kept for older runs, doesn't */
+/* other folders, such as one of kept runs, sit beside the recordings */
 static int IsRecordingFolder(const char *dir, const char *name) {
   char recording_path[1024], inputs_path[1024];
   struct stat st;

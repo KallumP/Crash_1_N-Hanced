@@ -1,6 +1,5 @@
 /*
- * moving recordings made before each was a folder into a folder each (see
- * recording_folders.h)
+ * loose recordings moved into a folder each
  */
 #include <SDL2/SDL.h>
 #include <dirent.h>
@@ -12,7 +11,7 @@
 
 static const char loose_inputs_extension[] = REPLAY_LOOSE_INPUTS_EXTENSION;
 
-/* when file_name is a loose recording's inputs, the recording's name: its start time */
+/* 0 when file_name isn't a loose .inputs file */
 static int ReadLooseRecordingName(const char *file_name, char *name, size_t size) {
   size_t len, extension_len;
 

@@ -295,7 +295,6 @@ UTEST(replay, replay_of_a_missing_recording_fails_cleanly) {
 
 #define RECORDING_NAMED_FOR_ITS_START "recorded_inputs/2026-10-30_14-05-09"
 
-/* a recording folder in TEST_REC_DIR, with an empty inputs file */
 static void MakeTestRecording(const char *name) {
   char path[256];
 
