@@ -26,8 +26,7 @@
 #include "ui.h"
 
 #define STATUS_WIDTH 100.0f
-#define VERSION_WIDTH 90.0f
-#define LEVEL_TABLE_COLUMNS 6 /* without Update */
+#define VERSION_HEADER "Version"
 #define ROW_BUTTON_MARGIN 12.0f
 #define PLAY "Play"
 #define REBUILD "Rebuild"
@@ -341,23 +340,65 @@ static int HasAnyUpdate(void) {
   return 0;
 }
 
-/* the Update column is only there when a level has an update */
-static int LevelTableColumnCount(int has_updates) {
-  if (has_updates) { return LEVEL_TABLE_COLUMNS + 1; }
-  return LEVEL_TABLE_COLUMNS;
+static float TextWidth(const char *text) {
+  ImVec2 size;
+
+  igCalcTextSize(&size, text, 0, false, -1);
+  return size.x;
 }
 
-/* the columns, under a row naming them; the buttons' columns go unnamed */
-static void SetUpLevelTableColumns(int has_updates) {
-  igTableSetupColumn("Level", ImGuiTableColumnFlags_WidthStretch, 0, 0);
-  igTableSetupColumn("Version", ImGuiTableColumnFlags_WidthFixed, VERSION_WIDTH, 0);
-  igTableSetupColumn("Status", ImGuiTableColumnFlags_WidthFixed, STATUS_WIDTH, 0);
-  igTableSetupColumn("##play", ImGuiTableColumnFlags_WidthFixed, PlayWidth(), 0);
-  igTableSetupColumn("##build", ImGuiTableColumnFlags_WidthFixed, BuildWidth(), 0);
-  igTableSetupColumn("##delete", ImGuiTableColumnFlags_WidthFixed, DeleteWidth(), 0);
-  if (has_updates) {
-    igTableSetupColumn("##update", ImGuiTableColumnFlags_WidthFixed, UpdateWidth(), 0);
+static float VersionWidth(void) {
+  float widest, width;
+  int i;
+
+  widest = TextWidth(VERSION_HEADER);
+  for (i = 0; i < levels.count; i++) {
+    width = TextWidth(levels.version_labels[i]);
+    if (width > widest) { widest = width; }
   }
+  return widest;
+}
+
+static float StatusWidth(void) { return STATUS_WIDTH; }
+static float StretchedWidth(void) { return 0; }
+
+typedef struct {
+  const char *name; /* "##" names a column the header row leaves blank */
+  ImGuiTableColumnFlags flags;
+  float (*width)(void);
+} level_table_column;
+
+static const level_table_column LEVEL_TABLE_COLUMNS[] = {
+  { "Level", ImGuiTableColumnFlags_WidthStretch, StretchedWidth },
+  { VERSION_HEADER, ImGuiTableColumnFlags_WidthFixed, VersionWidth },
+  { "Status", ImGuiTableColumnFlags_WidthFixed, StatusWidth },
+  { "##play", ImGuiTableColumnFlags_WidthFixed, PlayWidth },
+  { "##build", ImGuiTableColumnFlags_WidthFixed, BuildWidth },
+  { "##delete", ImGuiTableColumnFlags_WidthFixed, DeleteWidth },
+};
+/* only there when a level has an update */
+static const level_table_column UPDATE_COLUMN = {
+  "##update", ImGuiTableColumnFlags_WidthFixed, UpdateWidth
+};
+
+static int LevelTableColumnCount(int has_updates) {
+  int count = (int)SDL_arraysize(LEVEL_TABLE_COLUMNS);
+
+  if (has_updates) { return count + 1; }
+  return count;
+}
+
+static void SetUpLevelTableColumn(const level_table_column *column) {
+  igTableSetupColumn(column->name, column->flags, column->width(), 0);
+}
+
+static void SetUpLevelTableColumns(int has_updates) {
+  size_t i;
+
+  for (i = 0; i < SDL_arraysize(LEVEL_TABLE_COLUMNS); i++) {
+    SetUpLevelTableColumn(&LEVEL_TABLE_COLUMNS[i]);
+  }
+  if (has_updates) { SetUpLevelTableColumn(&UPDATE_COLUMN); }
   igTableHeadersRow();
 }
 
