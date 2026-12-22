@@ -39,16 +39,28 @@ static int ParseLevelVersion(const char *file_text, char *version, size_t size) 
   return 1;
 }
 
+static void UnknownLabel(char *label, size_t size) {
+  SDL_strlcpy(label, "unknown", size);
+}
+
 void LevelVersionLabel(const char *file_text, char *label, size_t size) {
   char version[RELEASE_VERSION_MAX];
 
+  if (!file_text[0]) {
+    SDL_strlcpy(label, "", size);
+    return;
+  }
   if (!ParseLevelVersion(file_text, version, sizeof(version))) {
-    SDL_snprintf(label, size, "before v1.9");
+    UnknownLabel(label, size);
     return;
   }
-  if (IsDevBuildVersion(version)) {
-    SDL_snprintf(label, size, "dev build");
+  if (SDL_strcmp(version, DEV_BUILD_VERSION) == 0) {
+    VersionLabel("", 0, label, size);
     return;
   }
-  SDL_snprintf(label, size, "v%s", version);
+  if (!IsReleaseVersion(version)) {
+    UnknownLabel(label, size);
+    return;
+  }
+  VersionLabel(version, 0, label, size);
 }
