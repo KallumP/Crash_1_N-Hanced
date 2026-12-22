@@ -31,6 +31,7 @@ extern void DrawLevelListNote(const char *text);
 extern int DrawDangerButton(const char *label, float width);
 extern int BeginNoticeTab(const char *label, int notice);
 extern void DrawDot(ImVec4 colour, const char *tooltip);
+extern void DrawStillHeaderRow(void);
 extern void EndLevelList(void);
 extern int BeginCard(int id);
 extern void EndCard(void);

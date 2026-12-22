@@ -414,16 +414,6 @@ static void SetUpLevelTableColumn(const level_table_column *column) {
   igTableSetupColumn(column->name, column->flags, column->width(), 0);
 }
 
-/* the header row only names the columns, so it doesn't light up under the mouse */
-static void DrawStillHeaderRow(void) {
-  ImU32 header = igGetColorU32_Col(ImGuiCol_TableHeaderBg, 1.0f);
-
-  igPushStyleColor_U32(ImGuiCol_HeaderHovered, header);
-  igPushStyleColor_U32(ImGuiCol_HeaderActive, header);
-  igTableHeadersRow();
-  igPopStyleColor(2);
-}
-
 static void SetUpLevelTableColumns(int has_updates) {
   size_t i;
 

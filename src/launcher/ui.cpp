@@ -362,6 +362,16 @@ int BeginLevelListRow(void) {
   return is_hovered;
 }
 
+/* the header row only names the columns, so it doesn't light up under the mouse */
+void DrawStillHeaderRow(void) {
+  ImU32 header = igGetColorU32_Col(ImGuiCol_TableHeaderBg, 1.0f);
+
+  igPushStyleColor_U32(ImGuiCol_HeaderHovered, header);
+  igPushStyleColor_U32(ImGuiCol_HeaderActive, header);
+  igTableHeadersRow();
+  igPopStyleColor(2);
+}
+
 void EndLevelList(void) {
   igEndTable();
   igPopStyleVar(1);
