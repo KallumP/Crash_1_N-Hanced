@@ -357,16 +357,8 @@ static float OptionsWidth(void) {
 }
 
 static float StatusWidth(void) { return STATUS_WIDTH; }
-static float StretchedWidth(void) { return 0; }
-
-typedef struct {
-  const char *name; /* "##" names a column the header row leaves blank */
-  ImGuiTableColumnFlags flags;
-  float (*width)(void);
-} level_table_column;
-
-static const level_table_column LEVEL_TABLE_COLUMNS[] = {
-  { "Level", ImGuiTableColumnFlags_WidthStretch, StretchedWidth },
+static const level_list_column LEVEL_TABLE_COLUMNS[] = {
+  { "Level", ImGuiTableColumnFlags_WidthStretch, 0 },
   { LEVEL_VERSION_HEADER, ImGuiTableColumnFlags_WidthFixed, VersionWidth },
   { "Status", ImGuiTableColumnFlags_WidthFixed, StatusWidth },
   { OPTIONS_HEADER, ImGuiTableColumnFlags_WidthFixed, OptionsWidth },
@@ -374,23 +366,11 @@ static const level_table_column LEVEL_TABLE_COLUMNS[] = {
   { "##delete", ImGuiTableColumnFlags_WidthFixed, DeleteWidth },
 };
 
-static void SetUpLevelTableColumn(const level_table_column *column) {
-  igTableSetupColumn(column->name, column->flags, column->width(), 0);
-}
-
-static void SetUpLevelTableColumns(void) {
-  size_t i;
-
-  for (i = 0; i < SDL_arraysize(LEVEL_TABLE_COLUMNS); i++) {
-    SetUpLevelTableColumn(&LEVEL_TABLE_COLUMNS[i]);
-  }
-}
-
 static void DrawLevelTable(const char *repo, int can_build) {
   int i;
 
-  if (!BeginLevelList("custom_levels", (int)SDL_arraysize(LEVEL_TABLE_COLUMNS))) { return; }
-  SetUpLevelTableColumns();
+  if (!BeginLevelListWithColumns("custom_levels", LEVEL_TABLE_COLUMNS,
+    (int)SDL_arraysize(LEVEL_TABLE_COLUMNS))) { return; }
   for (i = 0; i < levels.count; i++) {
     if (StartsLevelKind(&levels, i)) {
       DrawLevelListGroup(LevelKindTitle(levels.kinds[i]));

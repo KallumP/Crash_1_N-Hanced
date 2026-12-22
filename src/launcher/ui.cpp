@@ -238,9 +238,7 @@ int DrawTypedField(const typed_field *field, char *text, size_t size) {
   return clicked && (!field->needs_text || text[0]);
 }
 
-/* a striped list of levels, a row each, under group titles; returns 0 if there's
-   nothing to draw, else end it with EndLevelList */
-int BeginLevelList(const char *id, int columns) {
+static int BeginLevelList(const char *id, int columns) {
   ImGuiTableFlags flags;
 
   flags = ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerH
@@ -370,6 +368,21 @@ int BeginLevelListRow(void) {
 }
 
 /* the header row only names the columns, so it doesn't light up under the mouse */
+static float ColumnWidth(const level_list_column *column) {
+  if (!column->width) { return 0; }
+  return column->width();
+}
+
+int BeginLevelListWithColumns(const char *id, const level_list_column *columns, int count) {
+  int i;
+
+  if (!BeginLevelList(id, count)) { return 0; }
+  for (i = 0; i < count; i++) {
+    igTableSetupColumn(columns[i].name, columns[i].flags, ColumnWidth(&columns[i]), 0);
+  }
+  return 1;
+}
+
 void DrawStillHeaderRow(void) {
   ImU32 header = igGetColorU32_Col(ImGuiCol_TableHeaderBg, 1.0f);
 

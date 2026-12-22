@@ -27,7 +27,6 @@ extern void BeginToggles(void);
 extern int DrawToggle(const char *label, int on, const char *tooltip);
 extern void DrawGroupTitle(const char *title);
 extern void DrawCommandOutput(const char *id, const background_command *c);
-extern int BeginLevelList(const char *id, int columns);
 extern void DrawLevelListGroup(const char *title);
 extern int BeginLevelListRow(void);
 extern void DrawLevelListNote(const char *text);
@@ -38,6 +37,15 @@ extern void DrawStillHeaderRow(void);
 /* as wide as the widest of count labels, or its header */
 extern void DrawTextShownWholeOnHover(const char *text);
 extern void DrawGreyedTextShownWholeOnHover(const char *text);
+typedef struct {
+  const char *name; /* "##" names a column the header row leaves blank */
+  int flags;        /* ImGuiTableColumnFlags */
+  float (*width)(void); /* 0 for one that stretches */
+} level_list_column;
+
+/* a striped list of levels, a row each, under group titles; returns 0 if there's
+   nothing to draw, else end it with EndLevelList */
+extern int BeginLevelListWithColumns(const char *id, const level_list_column *columns, int count);
 extern float LevelVersionColumnWidth(const char (*labels)[LEVEL_VERSION_LABEL_MAX], int count);
 extern void DrawLevelVersionLabel(const char *label);
 extern void EndLevelList(void);

@@ -217,20 +217,30 @@ static void DrawNoLevelsFound(void) {
   DrawLevelListNote(note);
 }
 
+static float DownloadsWidth(void) {
+  return WidestCellWidth(DOWNLOADS_HEADER, WriteDownloads);
+}
+
+static float UpdatedWidth(void) {
+  return WidestCellWidth(UPDATED_HEADER, WriteUpdatedDay);
+}
+
+static const level_list_column ONLINE_TABLE_COLUMNS[] = {
+  { "Level", ImGuiTableColumnFlags_WidthStretch, 0 },
+  { LEVEL_VERSION_HEADER, ImGuiTableColumnFlags_WidthFixed, VersionWidth },
+  { AUTHOR_HEADER, ImGuiTableColumnFlags_WidthFixed, AuthorWidth },
+  { DOWNLOADS_HEADER, ImGuiTableColumnFlags_WidthFixed, DownloadsWidth },
+  { UPDATED_HEADER, ImGuiTableColumnFlags_WidthFixed, UpdatedWidth },
+  { ACTION_HEADER, ImGuiTableColumnFlags_WidthFixed, DownloadButtonWidth },
+};
+
 static void DrawOnlineLevelTable(const char *repo) {
   int can_download, i;
 
   if (found.count == 0 && !HasListed()) { return; }
   can_download = !IsListingOrDownloading() && CanBuildLevels(repo);
-  if (!BeginLevelList("online_levels", 6)) { return; }
-  igTableSetupColumn("Level", ImGuiTableColumnFlags_WidthStretch, 0, 0);
-  igTableSetupColumn(LEVEL_VERSION_HEADER, ImGuiTableColumnFlags_WidthFixed, VersionWidth(), 0);
-  igTableSetupColumn(AUTHOR_HEADER, ImGuiTableColumnFlags_WidthFixed, AuthorWidth(), 0);
-  igTableSetupColumn(DOWNLOADS_HEADER, ImGuiTableColumnFlags_WidthFixed,
-    WidestCellWidth(DOWNLOADS_HEADER, WriteDownloads), 0);
-  igTableSetupColumn(UPDATED_HEADER, ImGuiTableColumnFlags_WidthFixed,
-    WidestCellWidth(UPDATED_HEADER, WriteUpdatedDay), 0);
-  igTableSetupColumn(ACTION_HEADER, ImGuiTableColumnFlags_WidthFixed, DownloadButtonWidth(), 0);
+  if (!BeginLevelListWithColumns("online_levels", ONLINE_TABLE_COLUMNS,
+    (int)SDL_arraysize(ONLINE_TABLE_COLUMNS))) { return; }
   DrawListedLevelsTitle();
   DrawStillHeaderRow();
   for (i = 0; i < found.count; i++) { DrawOnlineLevelRow(repo, i, can_download); }
