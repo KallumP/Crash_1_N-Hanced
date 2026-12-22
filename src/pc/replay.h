@@ -50,6 +50,9 @@ extern void ReplayFileName(char *name, size_t size, const char *dir,
 extern int ReplayNewestFile(const char *dir, char *path, size_t size);
 extern void ReplayCardDir(char *dir, size_t size, const char *recording_path);
 extern void ReplaySettingsFile(char *path, size_t size, const char *recording_path);
+extern void ReplayVersionFile(char *path, size_t size, const char *recording_path);
+extern int ReplayKeepVersion(const char *recording_path, const char *version);
+extern int ReplayRecordedVersion(const char *recording_path, char *version, size_t size);
 extern int ReplayMakeDir(const char *dir);
 extern int ReplayCanPlay(const char *path);
 

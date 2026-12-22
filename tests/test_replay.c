@@ -335,6 +335,35 @@ UTEST(replay, a_recordings_settings_file_is_named_after_it) {
   ASSERT_STREQ("recorded_inputs/2026-10-30_14-05-09.settings", path);
 }
 
+UTEST(replay, a_recordings_version_file_is_named_after_it) {
+  char path[64];
+
+  ReplayVersionFile(path, sizeof(path), "recorded_inputs/2026-10-30_14-05-09.inputs");
+  ASSERT_STREQ("recorded_inputs/2026-10-30_14-05-09.version", path);
+}
+
+UTEST(replay, the_version_kept_with_a_recording_reads_back) {
+  char version[16];
+
+  ASSERT_TRUE(ReplayKeepVersion(TEST_REPLAY, "1.9"));
+  ASSERT_TRUE(ReplayRecordedVersion(TEST_REPLAY, version, sizeof(version)));
+  ASSERT_STREQ("1.9", version);
+}
+
+UTEST(replay, a_dev_builds_kept_version_reads_back_empty) {
+  char version[16];
+
+  ASSERT_TRUE(ReplayKeepVersion(TEST_REPLAY, ""));
+  ASSERT_TRUE(ReplayRecordedVersion(TEST_REPLAY, version, sizeof(version)));
+  ASSERT_STREQ("", version);
+}
+
+UTEST(replay, a_recording_without_a_version_file_has_no_recorded_version) {
+  char version[16];
+
+  ASSERT_FALSE(ReplayRecordedVersion("build/no_such_file.inputs", version, sizeof(version)));
+}
+
 UTEST(replay, newest_file_is_the_latest_start_time) {
   char path[256];
 
