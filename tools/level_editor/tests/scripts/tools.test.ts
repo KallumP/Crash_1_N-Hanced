@@ -66,6 +66,7 @@ describe("the tools exe's commands", () => {
     [["build-level"]],
     [["build-level", "a", "b"]],
     [["editor", "now"]],
+    [["editor", "1.9", "now"]],
     [["check-update"]],
     [["check-update", "1.4", "1.5"]],
     [["download-release"]],

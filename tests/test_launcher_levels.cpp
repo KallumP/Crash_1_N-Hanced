@@ -484,6 +484,16 @@ UTEST(launcher_levels, an_included_level_comes_with_c1x) {
   ASSERT_EQ(LEVEL_COMES_WITH_C1X, levels.kinds[FindCustomLevel(&levels, "1_tide_ruins")]);
 }
 
+UTEST(launcher_levels, a_level_that_comes_with_c1x_lists_its_version) {
+  static custom_levels levels;
+
+  ListLevelsOfEachKind(&levels);
+  MakeFileSaying(TEST_KINDS_REPO "/level_src/1_tide_ruins", LEVEL_VERSION_FILE,
+    "{\"version\":\"1.0\"}\n");
+  ListCustomLevels(TEST_KINDS_REPO, &levels);
+  ASSERT_STREQ("v1.0", levels.version_labels[FindCustomLevel(&levels, "1_tide_ruins")]);
+}
+
 UTEST(launcher_levels, a_level_noting_its_online_level_was_downloaded) {
   static custom_levels levels;
 
