@@ -178,9 +178,9 @@ static void DrawOnlineLevelTable(const char *repo) {
   igTableSetupColumn("Made by", ImGuiTableColumnFlags_WidthFixed, AUTHOR_WIDTH, 0);
   igTableSetupColumn("Downloads", ImGuiTableColumnFlags_WidthFixed, DOWNLOADS_WIDTH, 0);
   igTableSetupColumn("Last updated", ImGuiTableColumnFlags_WidthFixed, UPDATED_WIDTH, 0);
-  igTableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, DownloadButtonWidth(), 0);
+  igTableSetupColumn("Action", ImGuiTableColumnFlags_WidthFixed, DownloadButtonWidth(), 0);
   DrawListedLevelsTitle();
-  igTableHeadersRow();
+  DrawStillHeaderRow();
   for (i = 0; i < found.count; i++) { DrawOnlineLevelRow(repo, i, can_download); }
   if (found.count == 0) { DrawNoLevelsFound(); }
   EndLevelList();
