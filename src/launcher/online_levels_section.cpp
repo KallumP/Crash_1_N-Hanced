@@ -21,6 +21,7 @@
 #define AUTHOR_WIDTH_MAX 140.0f
 #define DOWNLOADS_HEADER "Downloads"
 #define UPDATED_HEADER "Last updated"
+#define ACTION_HEADER "Action"
 #define SEARCH_WIDTH 200.0f
 #define COMMAND_MAX (PATH_MAX_LEN + 64)
 #define DOWNLOADING "Downloading..."
@@ -64,11 +65,6 @@ void StopOnlineLevelsSection(void) {
   StopBackgroundCommand(&level_list);
 }
 
-/* wide enough to say it's downloading */
-static float DownloadButtonWidth(void) {
-  return SDL_max(BUTTON_WIDTH, ButtonWidth(DOWNLOADING));
-}
-
 typedef enum { CAN_DOWNLOAD, IS_DOWNLOADING, HAS_LATEST, HAS_UPDATE } download_state;
 
 /* a level you uploaded that's still in your own levels counts as having it */
@@ -83,7 +79,6 @@ static const char *DownloadButtonLabel(download_state state) {
   switch (state) {
   case IS_DOWNLOADING: return DOWNLOADING;
   case HAS_UPDATE: return "Update";
-  case HAS_LATEST: return "Downloaded";
   default: return "Download";
   }
 }
@@ -98,6 +93,22 @@ static void DrawDownloadTooltip(download_state state) {
   }
 }
 
+static download_state DownloadStateAt(int index) {
+  return DownloadStateOf(found.ids[index], found.your_folders[index]);
+}
+
+/* as wide as the widest button showing, so the column only widens while one says it's downloading */
+static float DownloadButtonWidth(void) {
+  float widest;
+  int i;
+
+  widest = TextWidth(ACTION_HEADER);
+  for (i = 0; i < found.count; i++) {
+    widest = SDL_max(widest, ButtonWidth(DownloadButtonLabel(DownloadStateAt(i))));
+  }
+  return widest;
+}
+
 static int CanClickDownload(download_state state, int can_download) {
   if (!can_download || state == HAS_LATEST) { return 0; }
   return state != HAS_UPDATE || !IsCheckingLevelUpdates();
@@ -108,7 +119,7 @@ static void DrawDownloadButton(const char *repo, int index, int can_download) {
   download_state state;
 
   id = found.ids[index];
-  state = DownloadStateOf(id, found.your_folders[index]);
+  state = DownloadStateAt(index);
   igBeginDisabled(!CanClickDownload(state, can_download));
   if (igButton(DownloadButtonLabel(state), (ImVec2){DownloadButtonWidth(), 0})) {
     StartLevelDownload(repo, id, found.names[index]);
@@ -219,7 +230,7 @@ static void DrawOnlineLevelTable(const char *repo) {
     WidestCellWidth(DOWNLOADS_HEADER, WriteDownloads), 0);
   igTableSetupColumn(UPDATED_HEADER, ImGuiTableColumnFlags_WidthFixed,
     WidestCellWidth(UPDATED_HEADER, WriteUpdatedDay), 0);
-  igTableSetupColumn("Action", ImGuiTableColumnFlags_WidthFixed, DownloadButtonWidth(), 0);
+  igTableSetupColumn(ACTION_HEADER, ImGuiTableColumnFlags_WidthFixed, DownloadButtonWidth(), 0);
   DrawListedLevelsTitle();
   DrawStillHeaderRow();
   for (i = 0; i < found.count; i++) { DrawOnlineLevelRow(repo, i, can_download); }
