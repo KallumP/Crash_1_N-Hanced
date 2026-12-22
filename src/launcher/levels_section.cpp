@@ -384,7 +384,6 @@ static void SetUpLevelTableColumns(void) {
   for (i = 0; i < SDL_arraysize(LEVEL_TABLE_COLUMNS); i++) {
     SetUpLevelTableColumn(&LEVEL_TABLE_COLUMNS[i]);
   }
-  DrawStillHeaderRow();
 }
 
 static void DrawLevelTable(const char *repo, int can_build) {
@@ -395,6 +394,7 @@ static void DrawLevelTable(const char *repo, int can_build) {
   for (i = 0; i < levels.count; i++) {
     if (StartsLevelKind(&levels, i)) {
       DrawLevelListGroup(LevelKindTitle(levels.kinds[i]));
+      DrawStillHeaderRow();
     }
     DrawLevelRow(repo, i, can_build);
   }
