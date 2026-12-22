@@ -1,3 +1,4 @@
+#include <SDL2/SDL.h>
 #include "dark_masks_game.h"
 #include "dark_masks.h"
 #include "death_proof_gems_game.h"
@@ -8,10 +9,11 @@
 extern ns_struct ns;
 extern gool_object *crash;
 
-#define AKU_AKU_COUNT_MEMORY 11
-#define PICKUP_EXEC          3
-#define PICKUP_SUBTYPE       12
-#define AKU_AKU_PICKUP       0x6600 /* the pickup's first argument from an aku aku crate */
+#define AKU_AKU_COUNT_MEMORY   11
+#define PICKUP_EXEC            3      /* the pickups' exec slot (FruiC) */
+#define AKU_AKU_PICKUP_SUBTYPE 12
+#define AKU_AKU_PICKUP_ARG     0x6600 /* what an aku aku crate passes its pickup */
+#define FREE_ROOM_IF_FULL      1      /* a full pool ends a disposable object for it */
 
 static uint32_t aku_aku_count_at_checkpoint;
 
@@ -30,12 +32,13 @@ void DarkMasksNoteCheckpoint(void) {
 }
 
 static void SpawnAkuAkuPickupOnCrash(void) {
-  uint32_t args[2] = { AKU_AKU_PICKUP, 0 };
+  uint32_t args[] = { AKU_AKU_PICKUP_ARG, 0 };
   gool_object *pickup;
 
-  pickup = GoolObjectCreate(crash, PICKUP_EXEC, PICKUP_SUBTYPE, 2, args, 0);
+  pickup = GoolObjectCreate(crash, PICKUP_EXEC, AKU_AKU_PICKUP_SUBTYPE, SDL_arraysize(args), args,
+    FREE_ROOM_IF_FULL);
   if (!ISERRORCODE(pickup))
-    pickup->creator = crash;
+    pickup->creator = crash; /* the spawn opcode sets this, GoolObjectCreate leaves it */
 }
 
 void DarkMasksGiveBack(void) {
