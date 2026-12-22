@@ -13,7 +13,11 @@ function readLevelVersion(path: string): string | undefined {
     return undefined;
   }
   try {
-    return JSON.parse(readFileSync(path, "utf8")).version;
+    const version: unknown = JSON.parse(readFileSync(path, "utf8")).version;
+    if (typeof version === "string") {
+      return version;
+    }
+    return undefined;
   } catch {
     return undefined;
   }
@@ -25,12 +29,17 @@ function keepsReleaseVersion(path: string, version: string): boolean {
   return version === DEV_BUILD_VERSION && current !== undefined && isReleaseVersion(current);
 }
 
+// the levels table's cap: the launcher keeps a version in 16 bytes, its end included
+const LEVELS_TABLE_VERSION_MAX = 15;
+
 const isReleaseOrDev = (version: string) => version === DEV_BUILD_VERSION || isReleaseVersion(version);
 
-// what an upload sends: the server only takes a release or dev
+const isTakenByLevelsTable = (version: string) =>
+  version.length <= LEVELS_TABLE_VERSION_MAX && isReleaseOrDev(version);
+
 export function uploadableLevelVersion(root: string, name: string): string | null {
   const version = readLevelVersion(join(levelFolder(root, name), LEVEL_VERSION_FILE));
-  if (version !== undefined && isReleaseOrDev(version)) {
+  if (version !== undefined && isTakenByLevelsTable(version)) {
     return version;
   }
   return null;
