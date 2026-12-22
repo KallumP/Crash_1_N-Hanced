@@ -27,6 +27,7 @@ SRC =	src/ns.cpp \
 	src/pc/loading.c \
 	src/pc/time.c \
 	src/pc/replay.c \
+	src/pc/release_version.cpp \
 	src/pc/follow.c \
 	src/pc/tween.c \
 	src/pc/fps.c \
@@ -251,6 +252,7 @@ LAUNCHER_SRC = src/launcher/main.cpp \
 	src/launcher/level_updates.c \
 	src/launcher/tool_output.cpp \
 	src/launcher/version_corner.cpp \
+	src/pc/release_version.cpp \
 	src/pc/settings.cpp \
 	src/pc/outfit.c \
 	src/pc/standin.c \
@@ -389,18 +391,19 @@ $(addsuffix .c,$(basename $(filter %.cpp,$(SRC) $(LAUNCHER_SRC) $(TEST_SRC)))):
 
 -include $(wildcard $(call dependencies,$(SRC) $(LAUNCHER_SRC) $(TEST_OBJ)))
 
-# the launcher's version, for a release (see doc/releasing.md). C1X_VERSION comes
-# from the environment, which make reads as its own variables: release.bat sets
-# it before it runs rebuild.bat. Or give it to make: make C1X_VERSION=1.3.
-# Without it the launcher has no version. the stamp holds the version last
-# built, so version.c is only built again when the version changes
-VERSION_STAMP = build/launcher_version.stamp
+# the launcher's and game's version, for a release (see doc/releasing.md).
+# C1X_VERSION comes from the environment, which make reads as its own variables:
+# release.bat sets it before it runs rebuild.bat. Or give it to make:
+# make C1X_VERSION=1.3. Without it they have no version. the stamp holds the
+# version last built, so release_version.cpp is only built again when the
+# version changes
+VERSION_STAMP = build/release_version.stamp
 include version_stamp.mk
 
-# instead of the .c.o rule above, for this one file: the same, with the version
-# given as a C string
-src/launcher/version.o: src/launcher/version.c $(VERSION_STAMP)
-	$(CC) $(INCLUDE) -c $< -o $@ $(CFLAGS) -DC1X_VERSION='"$(C1X_VERSION)"'
+# instead of the %.o: %.cpp rule above, for this one file: the same, with the
+# version given as a C string
+src/pc/release_version.o: src/pc/release_version.cpp $(VERSION_STAMP)
+	$(CXX) $(CXX_INCLUDE) -c $< -o $@ $(CXXFLAGS) -DC1X_VERSION='"$(C1X_VERSION)"'
 
 res/%_icon.o: res/%.rc res/%.ico
 	windres -F pe-i386 --include-dir res $< -o $@

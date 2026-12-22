@@ -1,6 +1,6 @@
-# the launcher's version stamp (see doc/releasing.md), included by the Makefile:
+# the release version stamp (see doc/releasing.md), included by the Makefile:
 # a file, VERSION_STAMP, holding the version last built, so that what's built
-# from C1X_VERSION (src/launcher/version.o, which depends on the stamp) is
+# from C1X_VERSION (src/pc/release_version.o, which depends on the stamp) is
 # built again when the version changes, and only then. tests/version_stamp.sh
 # tests it on its own.
 #

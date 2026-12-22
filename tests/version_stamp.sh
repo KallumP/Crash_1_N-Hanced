@@ -1,5 +1,5 @@
 #!/bin/sh
-# tests the launcher's version stamp (version_stamp.mk, see doc/releasing.md):
+# tests the release version stamp (version_stamp.mk, see doc/releasing.md):
 # version.o is built again when C1X_VERSION changes, and only then. make test
 # runs it from the project folder.
 #

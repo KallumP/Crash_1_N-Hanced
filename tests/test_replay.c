@@ -335,6 +335,86 @@ UTEST(replay, a_recordings_settings_file_is_named_after_it) {
   ASSERT_STREQ("recorded_inputs/2026-10-30_14-05-09.settings", path);
 }
 
+UTEST(replay, a_recordings_version_file_is_named_after_it) {
+  char path[64];
+
+  ReplayVersionFile(path, sizeof(path), "recorded_inputs/2026-10-30_14-05-09.inputs");
+  ASSERT_STREQ("recorded_inputs/2026-10-30_14-05-09.version", path);
+}
+
+UTEST(replay, the_version_kept_with_a_recording_reads_back) {
+  char version[16];
+
+  ASSERT_TRUE(ReplayKeepVersion(TEST_REPLAY, "1.9"));
+  ASSERT_TRUE(ReplayRecordedVersion(TEST_REPLAY, version, sizeof(version)));
+  ASSERT_STREQ("1.9", version);
+}
+
+UTEST(replay, a_dev_builds_version_is_kept_as_dev) {
+  char version[16];
+
+  ASSERT_TRUE(ReplayKeepVersion(TEST_REPLAY, ""));
+  ASSERT_TRUE(ReplayRecordedVersion(TEST_REPLAY, version, sizeof(version)));
+  ASSERT_STREQ("dev", version);
+}
+
+UTEST(replay, a_version_longer_than_the_buffer_reads_back_cut_to_fit) {
+  char version[4];
+
+  ReplayKeepVersion(TEST_REPLAY, "1.10.2");
+  ASSERT_TRUE(ReplayRecordedVersion(TEST_REPLAY, version, sizeof(version)));
+  ASSERT_STREQ("1.1", version);
+}
+
+UTEST(replay, a_recording_without_a_version_file_has_no_recorded_version) {
+  char version[16];
+
+  ASSERT_FALSE(ReplayRecordedVersion("build/no_such_file.inputs", version, sizeof(version)));
+}
+
+UTEST(replay, a_release_recordings_label_names_its_version) {
+  char label[64];
+
+  ReplayKeepVersion(TEST_REPLAY, "1.9");
+  ReplayVersionLabel(TEST_REPLAY, label, sizeof(label));
+  ASSERT_STREQ("recorded on v1.9", label);
+}
+
+UTEST(replay, a_dev_build_recordings_label_says_so) {
+  char label[64];
+
+  ReplayKeepVersion(TEST_REPLAY, "");
+  ReplayVersionLabel(TEST_REPLAY, label, sizeof(label));
+  ASSERT_STREQ("recorded on a dev build", label);
+}
+
+UTEST(replay, an_empty_version_file_is_a_dev_builds) {
+  char path[64], label[64];
+
+  ReplayVersionFile(path, sizeof(path), TEST_REPLAY);
+  WriteWholeFile(path, "");
+  ReplayVersionLabel(TEST_REPLAY, label, sizeof(label));
+  ASSERT_STREQ("recorded on a dev build", label);
+}
+
+UTEST(replay, the_label_of_a_recording_without_a_version_says_its_from_before_versions) {
+  char label[64];
+
+  ReplayVersionLabel("build/no_such_file.inputs", label, sizeof(label));
+  ASSERT_STREQ("recorded before v1.9", label);
+}
+
+UTEST(replay, a_playing_replay_gives_its_recordings_version_label) {
+  StartClean();
+  ReplayStart(TEST_REPLAY, REPLAY_RECORD, RECORDED_LEVEL, RECORDED_SEED);
+  ReplayUpdate();
+  ReplayStop();
+  ReplayKeepVersion(TEST_REPLAY, "1.9");
+  ASSERT_EQ(1, ReplayStart(TEST_REPLAY, REPLAY_PLAY, RECORDED_LEVEL, RECORDED_SEED));
+  ASSERT_STREQ("recorded on v1.9", ReplayPlayingVersionLabel());
+  ReplayStop();
+}
+
 UTEST(replay, newest_file_is_the_latest_start_time) {
   char path[256];
 

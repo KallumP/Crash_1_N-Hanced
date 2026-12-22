@@ -17,7 +17,7 @@
 #include "release_download.h"
 #include "tools.h"
 #include "ui.h"
-#include "version.h"
+#include "pc/release_version.h"
 
 #define LABEL_MAX 64
 #define COMMAND_MAX (PATH_MAX_LEN + 64)
@@ -44,7 +44,7 @@ void StartReleaseCheck(const char *repo) {
   SDL_strlcpy(tools_repo, repo, sizeof(tools_repo));
   if (!AreToolsBuilt(repo)) { return; }
   /* no command for a dev build, which has no version to compare */
-  if (!NewerReleaseCommand(repo, LauncherVersion(), command, sizeof(command))) { return; }
+  if (!NewerReleaseCommand(repo, ReleaseVersion(), command, sizeof(command))) { return; }
   StartBackgroundCommand(&release_check, repo, command);
 }
 
@@ -192,7 +192,7 @@ void DrawVersionCorner(void) {
 
   state = ReleaseState();
   ReleaseLabel(state, release_label, sizeof(release_label));
-  VersionLabel(LauncherVersion(), launcher_built, version_label, sizeof(version_label));
+  VersionLabel(ReleaseVersion(), launcher_built, version_label, sizeof(version_label));
   width = CornerWidth(state, release_label, version_label);
   igGetCursorPos(&start);
   igSetCursorPosX(start.x + RightAlignedIndent(width));

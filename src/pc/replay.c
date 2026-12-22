@@ -50,6 +50,7 @@ void ReplayFileName(char *name, size_t size, const char *dir,
 #define RECORDING_EXTENSION_SIZE (sizeof(RECORDING_EXTENSION)-1)
 #define CARD_DIR_EXTENSION       ".card"
 #define SETTINGS_FILE_EXTENSION  ".settings"
+#define VERSION_FILE_EXTENSION   ".version"
 
 static int IsRecordingName(const char *name, size_t len) {
   return len >= RECORDING_EXTENSION_SIZE
@@ -72,6 +73,66 @@ void ReplayCardDir(char *dir, size_t size, const char *recording_path) {
 
 void ReplaySettingsFile(char *path, size_t size, const char *recording_path) {
   ReplayBesidePath(path, size, recording_path, SETTINGS_FILE_EXTENSION);
+}
+
+void ReplayVersionFile(char *path, size_t size, const char *recording_path) {
+  ReplayBesidePath(path, size, recording_path, VERSION_FILE_EXTENSION);
+}
+
+#define DEV_BUILD_VERSION "dev"
+
+/* a dev build's version is "", which the file holds as DEV_BUILD_VERSION, so
+   it isn't mistaken for empty */
+static const char *KeptVersionText(const char *version) {
+  if (!version[0]) { return DEV_BUILD_VERSION; }
+  return version;
+}
+
+/* dev builds before DEV_BUILD_VERSION was kept left the version file empty */
+static int IsDevBuildVersion(const char *version) {
+  return !version[0] || strcmp(version, DEV_BUILD_VERSION) == 0;
+}
+
+/* the version file holds the version's text alone */
+int ReplayKeepVersion(const char *recording_path, const char *version) {
+  char path[1024];
+  FILE *file;
+
+  ReplayVersionFile(path, sizeof(path), recording_path);
+  file = fopen(path, "wb");
+  if (!file) { return 0; }
+  fputs(KeptVersionText(version), file);
+  fclose(file);
+  return 1;
+}
+
+/* 0 for a recording kept without a version, as every one before 1.9 was */
+int ReplayRecordedVersion(const char *recording_path, char *version, size_t size) {
+  char path[1024];
+  FILE *file;
+  size_t len;
+
+  ReplayVersionFile(path, sizeof(path), recording_path);
+  file = fopen(path, "rb");
+  if (!file) { return 0; }
+  len = fread(version, 1, size - 1, file);
+  version[len] = 0;
+  fclose(file);
+  return 1;
+}
+
+void ReplayVersionLabel(const char *recording_path, char *label, size_t size) {
+  char version[32];
+
+  if (!ReplayRecordedVersion(recording_path, version, sizeof(version))) {
+    snprintf(label, size, "recorded before v1.9");
+    return;
+  }
+  if (IsDevBuildVersion(version)) {
+    snprintf(label, size, "recorded on a dev build");
+    return;
+  }
+  snprintf(label, size, "recorded on v%s", version);
 }
 
 /* find the newest recording in dir; returns 0 if there are none */
@@ -138,6 +199,7 @@ static uint32_t replay_held[PAD_PLAYER_COUNT] = { 0 };
 static replay_look replayed_look = { 0 };
 static replay_look look_to_record = { 0 };
 static int replay_desynced = 0;
+static char replay_version_label[64] = "";
 
 /*
  * start replaying the recording at path. it must have been made with the
@@ -160,6 +222,7 @@ static int ReplayPlayStart(const char *path, uint32_t lid, uint32_t seed) {
   replay_file = file;
   memset(replay_held, 0, sizeof(replay_held));
   replay_desynced = 0;
+  ReplayVersionLabel(path, replay_version_label, sizeof(replay_version_label));
   TimeSetFixed(1);
   SetTicksElapsed(header.start_ticks);
   return 1;
@@ -239,6 +302,11 @@ int ReplayLook(replay_look *look) {
 /* is a recording being replayed (as opposed to recorded, or finished)? */
 int ReplayIsPlaying() {
   return replay_file != 0;
+}
+
+/* read once when the replay starts, as the corner label shows it every frame */
+const char *ReplayPlayingVersionLabel() {
+  return replay_version_label;
 }
 
 void ReplayStop() {

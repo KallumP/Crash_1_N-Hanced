@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-22
+
+### Added
+
+- a replay says the version it was recorded on
+
 ## 2026-12-21
 
 ### Fixed
