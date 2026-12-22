@@ -42,6 +42,6 @@ static void SpawnAkuAkuPickupOnCrash(void) {
 }
 
 void DarkMasksGiveBack(void) {
-  if (DarkMasksGivesMaskBack(DeathProofGemsOn(), ns.ldat->lid, aku_aku_count_at_checkpoint))
+  if (ShouldGiveMaskBack(DeathProofGemsOn(), ns.ldat->lid, aku_aku_count_at_checkpoint))
     SpawnAkuAkuPickupOnCrash();
 }
