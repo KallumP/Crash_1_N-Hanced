@@ -25,6 +25,7 @@
 #include "pc/fullscreen.h"
 #include "pc/screen_fit.h"
 #include "pc/replay_speed.h"
+#include "pc/release_version.h"
 
 SDL_Window *window = 0;
 SDL_GLContext ogl_context;
@@ -297,8 +298,10 @@ static int FindReplay(char *path, size_t size) {
   char dir[1024];
 
   RecordingsDir(dir, sizeof(dir));
-  if (!ReplayNewestFile(dir, path, size)) {
+  if (!ReplayNewestRecording(dir, path, size)) {
     fprintf(stderr, "no recordings in %s to replay\n", dir);
+    if (ReplayHasLooseRecordings(dir))
+      fprintf(stderr, "it has older recordings; open the launcher once to move them into folders\n");
     return 0;
   }
   if (!ReplayCanPlay(path)) {
@@ -313,23 +316,27 @@ static void StartReplay(const char *path) {
     fprintf(stderr, "could not replay %s\n", path);
     return;
   }
-  fprintf(stderr, "replaying %s\n", path);
+  fprintf(stderr, "replaying %s, %s\n", path, ReplayPlayingVersionLabel());
   TimeSetSpeed(game_settings.replay_speed);
   UseRecordingsCard(path);
 }
 
-static int NameRecording(char *path, size_t size) {
+static int MakeFolderToRecordIn(const char *dir) {
+  if (ReplayMakeDir(dir)) { return 1; }
+  fprintf(stderr, "could not make %s to record inputs\n", dir);
+  return 0;
+}
+
+/* a folder named for now, in the recordings folder */
+static int MakeRecordingFolder(char *path, size_t size) {
   char dir[1024];
   time_t now;
 
   RecordingsDir(dir, sizeof(dir));
-  if (!ReplayMakeDir(dir)) {
-    fprintf(stderr, "could not make %s to record inputs\n", dir);
-    return 0;
-  }
+  if (!MakeFolderToRecordIn(dir)) { return 0; }
   now = time(0);
-  ReplayFileName(path, size, dir, localtime(&now));
-  return 1;
+  ReplayFolderName(path, size, dir, localtime(&now));
+  return MakeFolderToRecordIn(path);
 }
 
 static void StartRecording(const char *path) {
@@ -338,6 +345,8 @@ static void StartRecording(const char *path) {
     return;
   }
   KeepCardWithRecording(path);
+  if (!ReplayKeepVersion(path, ReleaseVersion()))
+    fprintf(stderr, "could not keep the version with %s\n", path);
 }
 
 /* SDL's check returns an SDL_bool; gl.h calls its callback as one returning int */
@@ -356,11 +365,11 @@ int init() {
   SettingsReset(&game_settings);
   SettingsLoad("settings.cfg"); /* keeps the default settings if missing */
   replaying = game_settings.replay_inputs && FindReplay(recording_path, sizeof(recording_path));
-  recording = !game_settings.replay_inputs && NameRecording(recording_path, sizeof(recording_path));
+  recording = !game_settings.replay_inputs && MakeRecordingFolder(recording_path, sizeof(recording_path));
   if (replaying)
     UseRecordingsSettings(recording_path); /* first, as a recording's settings can change the boot level */
   if (recording)
-    KeepSettingsWithRecording(recording_path);
+    KeepSettingsWithRecording(recording_path); /* now, as the launcher can change settings.cfg any time */
   SetTicksElapsed(0);
   SDLInit();
   callbacks.pre_update = SDLUpdate;

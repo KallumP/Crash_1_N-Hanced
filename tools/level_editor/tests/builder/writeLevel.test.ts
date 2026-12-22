@@ -78,7 +78,7 @@ describe("sort lists' identical items", () => {
   });
 
   test("each item's offset points at its data", () => {
-    // the loader makes each item offset a pointer on its own (NSPageStruct in src/ns.c)
+    // the loader makes each item offset a pointer on its own (NSPageStruct in src/ns.cpp)
     const items = [A, B, A, B];
     const data = entryBytes(sortList(items));
     const offsets = Array.from({ length: 5 }, (_, index) => data.readUInt32LE(16 + 4 * index));

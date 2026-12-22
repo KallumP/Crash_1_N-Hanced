@@ -1,6 +1,6 @@
 @echo off
 rem Make the player release zip, release\c1x-<version>.zip beside this script (see doc/releasing.md):
-rem build everything with rebuild.bat (the launcher is built as that version),
+rem build everything with rebuild.bat (the launcher and game are built as that version),
 rem then zip the release with the level editor's release script (npm run release).
 rem
 rem   release.bat 1.3      make the 1.3 release
@@ -26,8 +26,8 @@ if errorlevel 1 (
 )
 
 rem rebuild.bat's make reads C1X_VERSION from the environment and compiles it
-rem into the launcher (see the Makefile), which is how a released launcher
-rem knows its version and can tell when a newer release is out
+rem into the launcher and the game (see the Makefile), which is how a released
+rem launcher can tell when a newer release is out, and a recording keeps its version
 set "C1X_VERSION=%VERSION%"
 call "%~dp0rebuild.bat"
 if errorlevel 1 (

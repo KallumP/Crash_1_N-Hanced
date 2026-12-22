@@ -10,7 +10,7 @@
 #define VAB_SIZE     0x10000
 #define SEQ_HEADER   (sizeof(PThd) + sizeof(SThd))
 
-extern "C" { uint8_t *vabs[16]; }
+extern "C" { extern uint8_t *vabs[16]; }
 
 /* a sound bank of nothing, and one track that ends at once */
 static void OpenEmptySong() {

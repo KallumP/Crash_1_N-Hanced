@@ -23,7 +23,7 @@ static const int game_level_ids[] = {
 
 #define GAME_LEVEL_COUNT (int)(sizeof(game_level_ids) / sizeof(game_level_ids[0]))
 
-/* the level's file name, lowercase as the game opens it (see NSGetFilename in ns.c) */
+/* the level's file name, lowercase as the game opens it (see NSGetFilename in ns.cpp) */
 void StreamFileName(int level_id, const char *extension, char *name, size_t size) {
   SDL_snprintf(name, size, "s%07x.%s", level_id, extension);
 }

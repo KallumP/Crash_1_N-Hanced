@@ -1,10 +1,22 @@
 # Changelog
 
+## 2026-12-22
+
+### Added
+
+- a replay says the version it was recorded on
+
+### Changed
+
+- each recording is kept in a folder of its own, and older recordings are moved into one when the launcher opens
+
 ## 2026-12-21
 
 ### Fixed
 
 - the game no longer crashes entering a level after about an hour of play
+- replays no longer go out of step in Koala Kong
+- the game no longer crashes at the end of a level after a burst of loud sounds
 - with Death-proof gems or Gemless saving, Lights Out and Fumbling in the Dark are no longer left without a mask after a death
 
 ## 2026-12-20

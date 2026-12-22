@@ -1,0 +1,14 @@
+#ifndef _PC_RECORDING_NAMES_H_
+#define _PC_RECORDING_NAMES_H_
+
+#define REPLAY_DIR "recorded_inputs" /* next to the executable; one folder per run, named by start time */
+
+#define REPLAY_INPUTS_NAME   "inputs"
+#define REPLAY_SETTINGS_NAME "settings.cfg"
+#define REPLAY_VERSION_NAME  "version"
+#define REPLAY_CARD_NAME     "card"
+
+/* an older recording's inputs, beside its other files rather than in a folder */
+#define REPLAY_LOOSE_INPUTS_EXTENSION ".inputs"
+
+#endif /* _PC_RECORDING_NAMES_H_ */

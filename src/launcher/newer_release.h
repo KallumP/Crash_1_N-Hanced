@@ -2,7 +2,7 @@
 #define _LAUNCHER_NEWER_RELEASE_H_
 
 /*
- * whether there's a release newer than the launcher's version (version.h),
+ * whether there's a release newer than the launcher's version (pc/release_version.h),
  * asked of github by c1x's tools (tools.h: c1x_tools check-update)
  */
 #include <stddef.h>

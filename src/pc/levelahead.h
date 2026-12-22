@@ -138,7 +138,7 @@ static inline int LevelAheadObjectSteps(int first_person_applies, lid_t lid) {
   return LEVEL_AHEAD_GAMES_OWN_STEPS;
 }
 
-/* in the game (levelahead_game.c): once the eye's own zone's worlds are drawn */
+/* in the game (levelahead_game.cpp): once the eye's own zone's worlds are drawn */
 extern void LevelAheadDraw(void *ot);
 /* once a game frame, after the game makes its own zones' objects */
 extern void LevelAheadMakeObjects(void);

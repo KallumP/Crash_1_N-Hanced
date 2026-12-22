@@ -18,9 +18,9 @@ extern "C" {
 #endif
 
 /* this structure is a combination of values
-   some are the equivalent of GTE state/register values used in the psx implementation
+   some are the equivalent of GTE state/register values used in the original
    the rest are the equivalent of shader parameters passed in scratch memory in
-   the psx implementation
+   the original
 
    it does not include poly ids, ordering table, or pointer to tail of primitive memory */
 typedef struct {

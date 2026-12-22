@@ -901,7 +901,7 @@ void GfxTransformWorldsDark(void *ot) {
   params.far_color2.g = far_color2.g*16;
   params.far_color2.b = far_color2.b*16;
   params.far_t2 = far_t2*16;
-  /* note: psx impl passes these as arguments instead of putting them in the tag */
+  /* note: the original passes these as arguments instead of putting them in the tag */
   for (i=0;i<header->world_count;i++) {
     world=&params.worlds[i];
     world->tag=(shamt<<16)|far; /* tag is unioned with wgeo */

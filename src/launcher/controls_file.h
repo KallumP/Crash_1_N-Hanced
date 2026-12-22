@@ -15,6 +15,10 @@ typedef struct {
   int pads[PAD_BUTTON_COUNT][BUTTON_PADS_MAX];
 } launcher_controls;
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 extern int FindPadButton(const char *name);
 extern void ResetControls(launcher_controls *c);
 extern int ReadControlsFile(const char *path, launcher_controls *c);
@@ -24,5 +28,9 @@ extern char *SetButtonPadLines(const char *text, const char *name, const int *pa
 extern int SaveControlsFile(const char *path, const char *example_path,
   const launcher_controls *c);
 extern int AreControlsEqual(const launcher_controls *a, const launcher_controls *b);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _LAUNCHER_CONTROLS_FILE_H_ */

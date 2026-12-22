@@ -4,23 +4,21 @@ Following is a general outline of the game, starting at the entry point.
 
 The tree omits descendant functions which do not contribute to the 'game flow'.
 
-It follows the original game. Functions listed in `psx/` files were PS1-specific and are no longer in Crash 1 N-Hanced (see [PS1 build](psx-build.md)); they can be found under `src/psx/` at the `psx-last` tag.
+It follows the original game. Where the original drove the PS1's hardware, the tree gives the function in `pc/` that stands in for it.
 
 ```
 - main - main.cpp
-  - init - psx/init.c
-    - CdInit - psx/cdr.c
+  - init - pc/init.cpp
+    - FindDataDir - pc/init.cpp
     - PadInit - pad.c
-    - CardInit - psx/card.c
-    - GpuInit - psx/gpu.c
-    - CdReadFileSys - psx/cdr.c
+    - GLInit - pc/gfx/gl.c
   - CoreLoop - main.cpp
-    - NSInit - ns.c
-      - GpuSetupPrims - psx/gpu.c
+    - NSInit - ns.cpp
+      - GLSetupPrims - pc/gfx/gl.c
       - SlstInit - slst.c
       - BinfInit - solid.c
       - GoolInitAllocTable - gool.cpp
-      - AudioInit - audio.c
+      - AudioInit - audio.cpp
       - MidiInit - midi.c
       - TitleInit - title.c
       - PbakInit - pbak.c
@@ -32,8 +30,8 @@ It follows the original game. Functions listed in `psx/` files were PS1-specific
         - PbakPlay - pbak.c
       - handle changes in current level; if there is a change then
         - GoolSendToColliders - gool.cpp // kill all objects
-        - NSKill - ns.c // unload current level
-        - NSInit - ns.c // load next level
+        - NSKill - ns.cpp // unload current level
+        - NSInit - ns.cpp // load next level
         - CoreObjectsCreate - main.cpp // recreate core objects
         - handle returns from bonus round
           - LevelSpawnObjects - level.c
@@ -48,18 +46,18 @@ It follows the original game. Functions listed in `psx/` files were PS1-specific
           - CamAdjustProgress - cam.c
             - LevelUpdate - level.c
               - SlstUpdate - slst.c
-                - RSlstDecodeForward - psx/r3000a.s
-                - RSlstDecodeBackward - psx/r3000a.s
+                - SlstDecodeForward - slst.c
+                - SlstDecodeBackward - slst.c
               - ZoneTerminateDifference - level.c
-              - NSZoneUnload - ns.c
-              - NSOpen - ns.c
-              - NSPageOpen - ns.c
+              - NSZoneUnload - ns.cpp
+              - NSOpen - ns.cpp
+              - NSPageOpen - ns.cpp
               - LevelUpdateMisc - level.c
               - ZonePathProgressToLoc - level.c
       - GfxUpdateMatrices - gfx.c
         - GfxLoadWorlds - gfx.c
       - GfxTransformWorlds* - gfx.c
-        - RGteTransformWorlds* - psx/r3000a.s
+        - SwTransformWorlds* - pc/gfx/soft.c
       - GoolUpdateObjects - gool.cpp
         - GoolObjectUpdate - gool.cpp
           - PadUpdate - pad.c
@@ -97,22 +95,21 @@ It follows the original game. Functions listed in `psx/` files were PS1-specific
           - GoolObjectTransform - gool.cpp
             - GfxTransformSvtx - gfx.c
               - GfxCalcObjectMatrices - gfx.c
-              - GpuGetPrimsTail - psx/gpu.c
-              - RGteTransformSvtx - psx/r3000a.s
+              - GLGetPrimsTail - pc/gfx/gl.c
+              - SwTransformSvtx - pc/gfx/soft.c
             - GfxTransformCvtx - gfx.c
-              - RGteCalcSpriteRotMatrix - psx/r3000a.s
+              - SwCalcSpriteRotMatrix - pc/gfx/soft.c
               - GfxCalcObjectMatrices - gfx.c
-              - GpuGetPrimsTail - psx/gpu.c
-              - RGteTransformCvtx - psx/r3000a.s
-            - RGteCalcSpriteRotMatrix - psx/r3000a.s
-            - RGteTransformSprite - psx/r3000a.s
+              - GLGetPrimsTail - pc/gfx/gl.c
+              - SwTransformCvtx - pc/gfx/soft.c
+            - SwCalcSpriteRotMatrix - pc/gfx/soft.c
+            - SwTransformSprite - pc/gfx/soft.c
             - GoolTextObjectTransform - gool.cpp
             - GfxTransformFragment - gfx.c
       - TitleUpdate - title.c
-      - GpuUpdate - psx/gpu.c
-        - AudioUpdate - audio.c
-        - CardUpdate - psx/card.c
-    - GpuUpdate - psx/gpu.c
-    - NSKill - ns.c
+      - GLUpdate - pc/gfx/gl.c
+        - AudioUpdate - audio.cpp
+        - CardGameUpdate - pc/card_game.c
+    - NSKill - ns.cpp
   - kill - main.cpp
 ```

@@ -86,9 +86,13 @@ Each save is a file in the `memory_card` folder, one for each slot the game show
 
 ## Recorded inputs
 
-To help reproduce bugs, every run records the buttons both players pressed, in `build/recorded_inputs`. Each recording is three things with the same name, the time it started: a `.inputs` file, a `.settings` file and a `.card` folder. Keep all three together when you move or share a recording, or it won't play back the same.
+Every run records the buttons both players pressed, in `build/recorded_inputs`, so it can be played back: to watch or record the run again, or to reproduce a bug. Recordings always stay on your PC and are never uploaded anywhere.
 
-**Replay inputs** plays the newest recording back, so delete or move newer ones to replay an older run. It only plays back the same way with the same game files, and the same custom level if it started in one.
+Each recording is a folder named for the time it started, holding everything it needs to play back the same: its inputs, settings, version and memory card. Move or share the whole folder.
+
+Older recordings, made as separate files, are moved into a folder each when the launcher opens.
+
+**Replay inputs** plays the newest recording back, so delete or move newer folders to replay an older run. It only plays back the same way with the same game files, and the same custom level if it started in one. Under **REPLAYING INPUTS** in the corner it says the version the recording was made on, such as `recorded on v1.9`, so you can play it on that version if it goes out of step on yours.
 
 A replay plays with the settings it was recorded with, except the ones that only change how you watch it: **Replay inputs**, **Replay speed**, **Target frame rate**, **Fullscreen**, **Widescreen**, **Mute** and the displays (**FPS display**, **Speed display**, **Spin display** and **Box counter**). When it ends you play on from where it stopped, still with its settings, until you restart the game. A replay never changes your own settings or your saves.
 

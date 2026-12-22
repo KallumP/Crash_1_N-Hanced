@@ -37,63 +37,144 @@ void ReplayRecordStop(replay_recorder *r) {
   r->file = 0;
 }
 
-/* name a recording by its start time, so names sort oldest to newest */
-void ReplayFileName(char *name, size_t size, const char *dir,
+/* name a recording's folder by its start time, so names sort oldest to newest */
+void ReplayFolderName(char *path, size_t size, const char *dir,
   struct tm *start) {
   char stamp[32];
 
   strftime(stamp, sizeof(stamp), "%Y-%m-%d_%H-%M-%S", start);
-  snprintf(name, size, "%s/%s.inputs", dir, stamp);
+  snprintf(path, size, "%s/%s", dir, stamp);
 }
 
-#define RECORDING_EXTENSION      ".inputs"
-#define RECORDING_EXTENSION_SIZE (sizeof(RECORDING_EXTENSION)-1)
-#define CARD_DIR_EXTENSION       ".card"
-#define SETTINGS_FILE_EXTENSION  ".settings"
-
-static int IsRecordingName(const char *name, size_t len) {
-  return len >= RECORDING_EXTENSION_SIZE
-    && strcmp(&name[len-RECORDING_EXTENSION_SIZE], RECORDING_EXTENSION) == 0;
+static void ReplayPathInFolder(char *path, size_t size, const char *folder,
+  const char *name) {
+  snprintf(path, size, "%s/%s", folder, name);
 }
 
-static void ReplayBesidePath(char *path, size_t size, const char *recording_path,
-  const char *extension) {
-  size_t len;
-
-  len = strlen(recording_path);
-  if (IsRecordingName(recording_path, len))
-    len -= RECORDING_EXTENSION_SIZE;
-  snprintf(path, size, "%.*s%s", (int)len, recording_path, extension);
+void ReplayInputsFile(char *path, size_t size, const char *recording_path) {
+  ReplayPathInFolder(path, size, recording_path, REPLAY_INPUTS_NAME);
 }
 
 void ReplayCardDir(char *dir, size_t size, const char *recording_path) {
-  ReplayBesidePath(dir, size, recording_path, CARD_DIR_EXTENSION);
+  ReplayPathInFolder(dir, size, recording_path, REPLAY_CARD_NAME);
 }
 
 void ReplaySettingsFile(char *path, size_t size, const char *recording_path) {
-  ReplayBesidePath(path, size, recording_path, SETTINGS_FILE_EXTENSION);
+  ReplayPathInFolder(path, size, recording_path, REPLAY_SETTINGS_NAME);
+}
+
+void ReplayVersionFile(char *path, size_t size, const char *recording_path) {
+  ReplayPathInFolder(path, size, recording_path, REPLAY_VERSION_NAME);
+}
+
+#define DEV_BUILD_VERSION "dev"
+
+/* a dev build's version is "", which the file holds as DEV_BUILD_VERSION, so
+   it isn't mistaken for empty */
+static const char *KeptVersionText(const char *version) {
+  if (!version[0]) { return DEV_BUILD_VERSION; }
+  return version;
+}
+
+/* dev builds before DEV_BUILD_VERSION was kept left the version file empty */
+static int IsDevBuildVersion(const char *version) {
+  return !version[0] || strcmp(version, DEV_BUILD_VERSION) == 0;
+}
+
+/* the version file holds the version's text alone */
+int ReplayKeepVersion(const char *recording_path, const char *version) {
+  char path[1024];
+  FILE *file;
+
+  ReplayVersionFile(path, sizeof(path), recording_path);
+  file = fopen(path, "wb");
+  if (!file) { return 0; }
+  fputs(KeptVersionText(version), file);
+  fclose(file);
+  return 1;
+}
+
+/* 0 for a recording kept without a version, as every one before 1.9 was */
+int ReplayRecordedVersion(const char *recording_path, char *version, size_t size) {
+  char path[1024];
+  FILE *file;
+  size_t len;
+
+  ReplayVersionFile(path, sizeof(path), recording_path);
+  file = fopen(path, "rb");
+  if (!file) { return 0; }
+  len = fread(version, 1, size - 1, file);
+  version[len] = 0;
+  fclose(file);
+  return 1;
+}
+
+void ReplayVersionLabel(const char *recording_path, char *label, size_t size) {
+  char version[32];
+
+  if (!ReplayRecordedVersion(recording_path, version, sizeof(version))) {
+    snprintf(label, size, "recorded before v1.9");
+    return;
+  }
+  if (IsDevBuildVersion(version)) {
+    snprintf(label, size, "recorded on a dev build");
+    return;
+  }
+  snprintf(label, size, "recorded on v%s", version);
+}
+
+/* other folders, such as one of kept runs, sit beside the recordings */
+static int IsRecordingFolder(const char *dir, const char *name) {
+  char recording_path[1024], inputs_path[1024];
+  struct stat st;
+
+  ReplayPathInFolder(recording_path, sizeof(recording_path), dir, name);
+  ReplayInputsFile(inputs_path, sizeof(inputs_path), recording_path);
+  return stat(inputs_path, &st) == 0 && S_ISREG(st.st_mode);
 }
 
 /* find the newest recording in dir; returns 0 if there are none */
-int ReplayNewestFile(const char *dir, char *path, size_t size) {
+int ReplayNewestRecording(const char *dir, char *path, size_t size) {
   DIR *d;
   struct dirent *e;
   char newest[256];
-  size_t len;
 
   d = opendir(dir);
   if (!d) { return 0; }
   newest[0] = 0;
   while ((e = readdir(d))) {
-    len = strlen(e->d_name);
-    if (!IsRecordingName(e->d_name, len)) { continue; }
-    if (len < sizeof(newest) && strcmp(e->d_name, newest) > 0)
+    if (strlen(e->d_name) >= sizeof(newest)) { continue; }
+    if (strcmp(e->d_name, newest) <= 0) { continue; }
+    if (IsRecordingFolder(dir, e->d_name))
       strcpy(newest, e->d_name);
   }
   closedir(d);
   if (!newest[0]) { return 0; }
-  snprintf(path, size, "%s/%s", dir, newest);
+  ReplayPathInFolder(path, size, dir, newest);
   return 1;
+}
+
+static int IsLooseInputsFile(const char *file_name) {
+  size_t len, extension_len;
+
+  len = strlen(file_name);
+  extension_len = strlen(REPLAY_LOOSE_INPUTS_EXTENSION);
+  if (len <= extension_len) { return 0; }
+  return strcmp(&file_name[len - extension_len], REPLAY_LOOSE_INPUTS_EXTENSION) == 0;
+}
+
+int ReplayHasLooseRecordings(const char *dir) {
+  DIR *d;
+  struct dirent *e;
+  int found;
+
+  d = opendir(dir);
+  if (!d) { return 0; }
+  found = 0;
+  while (!found && (e = readdir(d)))
+    found = IsLooseInputsFile(e->d_name);
+  closedir(d);
+  return found;
 }
 
 /* make dir if it doesn't exist; returns 0 if it can't be made */
@@ -108,10 +189,12 @@ int ReplayMakeDir(const char *dir) {
   return stat(dir, &st) == 0 && S_ISDIR(st.st_mode);
 }
 
-/* 0 if it isn't a recording in this format */
-static FILE *ReplayOpen(const char *path, replay_header *header) {
+/* the recording's inputs, past the header; 0 if it isn't a recording in this format */
+static FILE *ReplayOpen(const char *recording_path, replay_header *header) {
+  char path[1024];
   FILE *file;
 
+  ReplayInputsFile(path, sizeof(path), recording_path);
   file = fopen(path, "rb");
   if (!file) { return 0; }
   if (fread(header, sizeof(*header), 1, file) != 1 || header->magic != REPLAY_MAGIC) {
@@ -121,11 +204,11 @@ static FILE *ReplayOpen(const char *path, replay_header *header) {
   return file;
 }
 
-int ReplayCanPlay(const char *path) {
+int ReplayCanPlay(const char *recording_path) {
   replay_header header;
   FILE *file;
 
-  file = ReplayOpen(path, &header);
+  file = ReplayOpen(recording_path, &header);
   if (!file) { return 0; }
   fclose(file);
   return 1;
@@ -138,52 +221,60 @@ static uint32_t replay_held[PAD_PLAYER_COUNT] = { 0 };
 static replay_look replayed_look = { 0 };
 static replay_look look_to_record = { 0 };
 static int replay_desynced = 0;
+static char replay_version_label[64] = "";
 
 /*
- * start replaying the recording at path. it must have been made with the
+ * start replaying the recording at recording_path. it must have been made with the
  * same boot level and random seed, or it would play out differently
  */
-static int ReplayPlayStart(const char *path, uint32_t lid, uint32_t seed) {
+static int ReplayStartPlaying(const char *recording_path, uint32_t lid, uint32_t seed) {
   replay_header header;
   FILE *file;
 
-  file = ReplayOpen(path, &header);
+  file = ReplayOpen(recording_path, &header);
   if (!file) {
-    fprintf(stderr, "%s is not an input recording\n", path);
+    fprintf(stderr, "%s is not an input recording\n", recording_path);
     return 0;
   }
   if (header.lid != lid || header.seed != seed) {
-    fprintf(stderr, "%s was recorded with a different boot level or seed\n", path);
+    fprintf(stderr, "%s was recorded with a different boot level or seed\n", recording_path);
     fclose(file);
     return 0;
   }
   replay_file = file;
   memset(replay_held, 0, sizeof(replay_held));
   replay_desynced = 0;
+  ReplayVersionLabel(recording_path, replay_version_label, sizeof(replay_version_label));
   TimeSetFixed(1);
   SetTicksElapsed(header.start_ticks);
   return 1;
 }
 
-/*
- * start recording inputs to path (REPLAY_RECORD) or replaying them from it
- * (REPLAY_PLAY), on the fixed clock so that every read of game time is the
- * same on replay. returns 0 if the file can't be used
- */
-int ReplayStart(const char *path, int mode, uint32_t lid, uint32_t seed) {
+static int ReplayStartRecording(const char *recording_path, uint32_t lid, uint32_t seed) {
   replay_header header;
+  char inputs_path[1024];
 
-  if (mode == REPLAY_PLAY)
-    return ReplayPlayStart(path, lid, seed);
+  ReplayInputsFile(inputs_path, sizeof(inputs_path), recording_path);
   TimeSetFixed(1); /* first, so the start time is the one the clock stays at */
   header.lid = lid;
   header.seed = seed;
   header.start_ticks = GetTicksElapsed();
-  if (!ReplayRecordStart(&recorder, path, &header)) {
+  if (!ReplayRecordStart(&recorder, inputs_path, &header)) {
     TimeSetFixed(0);
     return 0;
   }
   return 1;
+}
+
+/*
+ * start recording inputs to the recording folder at recording_path (REPLAY_RECORD) or
+ * replaying them from it (REPLAY_PLAY), on the fixed clock so that every read
+ * of game time is the same on replay. returns 0 if the recording can't be used
+ */
+int ReplayStart(const char *recording_path, int mode, uint32_t lid, uint32_t seed) {
+  if (mode == REPLAY_PLAY)
+    return ReplayStartPlaying(recording_path, lid, seed);
+  return ReplayStartRecording(recording_path, lid, seed);
 }
 
 /*
@@ -239,6 +330,11 @@ int ReplayLook(replay_look *look) {
 /* is a recording being replayed (as opposed to recorded, or finished)? */
 int ReplayIsPlaying() {
   return replay_file != 0;
+}
+
+/* read once when the replay starts, as the corner label shows it every frame */
+const char *ReplayPlayingVersionLabel() {
+  return replay_version_label;
 }
 
 void ReplayStop() {

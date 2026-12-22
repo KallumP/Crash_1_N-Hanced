@@ -1,10 +1,10 @@
 # c1 Makefile
 
 # sources
-SRC =	src/ns.c \
+SRC =	src/ns.cpp \
 	src/pad.c \
 	src/math.c \
-	src/audio.c \
+	src/audio.cpp \
 	src/midi.c \
 	src/cam.c \
 	src/solid.c \
@@ -18,7 +18,7 @@ SRC =	src/ns.c \
 	src/main.cpp \
 	src/pc/init.cpp \
 	src/pc/math.c \
-	src/pc/pad.c \
+	src/pc/pad.cpp \
 	src/pc/controls.c \
 	src/pc/gamepad.c \
 	src/pc/config.c \
@@ -27,11 +27,12 @@ SRC =	src/ns.c \
 	src/pc/loading.c \
 	src/pc/time.c \
 	src/pc/replay.c \
+	src/pc/release_version.cpp \
 	src/pc/follow.c \
 	src/pc/tween.c \
 	src/pc/fps.c \
-	src/pc/spin.c \
-	src/pc/jumpgrace.c \
+	src/pc/spin.cpp \
+	src/pc/jumpgrace.cpp \
 	src/pc/doublejump.cpp \
 	src/pc/hyperspin.cpp \
 	src/pc/islandcam.c \
@@ -48,13 +49,13 @@ SRC =	src/ns.c \
 	src/pc/standin_model.c \
 	src/pc/standin_retarget.c \
 	src/pc/standin_walk.c \
-	src/pc/coop_game.c \
+	src/pc/coop_game.cpp \
 	src/pc/mapfollow_game.c \
 	src/pc/titlepair_game.c \
 	src/pc/titlestate_game.c \
 	src/pc/ride_game.c \
 	src/pc/borrow_game.c \
-	src/pc/standin_game.c \
+	src/pc/standin_game.cpp \
 	src/pc/slst_wide.c \
 	src/pc/slst_wide_game.c \
 	src/pc/shadow_outline.c \
@@ -62,7 +63,7 @@ SRC =	src/ns.c \
 	src/pc/firstperson.cpp \
 	src/pc/firstperson_game.cpp \
 	src/pc/thirdperson.cpp \
-	src/pc/levelahead_game.c \
+	src/pc/levelahead_game.cpp \
 	src/pc/widescreen.cpp \
 	src/pc/widescreen_game.cpp \
 	src/pc/levelend.c \
@@ -100,10 +101,11 @@ SRC =	src/ns.c \
 	src/pc/gfx/soft.c \
 	src/pc/gfx/gl.c \
 	src/pc/gfx/ghost_prims.cpp \
-	src/pc/sound/util.c \
+	src/pc/sound/util.cpp \
 	src/pc/sound/midi.cpp \
 	src/pc/sound/stream.c \
 	src/pc/sound/audio.cpp \
+	src/pc/object_pool.cpp \
 	src/pc/sound/mix.c \
 	src/ext/gui.cpp
 
@@ -118,12 +120,14 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/preview.c \
 	src/pc/gfx/uvmap.c \
 	src/pc/gfx/texcopy.c \
-	src/ns.c \
+	src/ns.cpp \
 	src/pad.c \
 	src/pbak.c \
 	src/math.c \
+	src/audio.cpp \
+	src/midi.c \
 	src/pc/math.c \
-	src/pc/pad.c \
+	src/pc/pad.cpp \
 	src/pc/controls.c \
 	src/pc/gamepad.c \
 	src/pc/config.c \
@@ -135,8 +139,8 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/follow.c \
 	src/pc/tween.c \
 	src/pc/fps.c \
-	src/pc/spin.c \
-	src/pc/jumpgrace.c \
+	src/pc/spin.cpp \
+	src/pc/jumpgrace.cpp \
 	src/pc/doublejump.cpp \
 	src/pc/hyperspin.cpp \
 	src/pc/islandcam.c \
@@ -172,12 +176,14 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/death_proof_gems.cpp \
 	src/pc/dark_masks.cpp \
 	src/pc/sound/audio.cpp \
+	src/pc/object_pool.cpp \
 	src/pc/sound/midi.cpp \
 	src/pc/sound/mix.c \
 	src/pc/sound/stream.c \
-	src/pc/sound/util.c \
+	src/pc/sound/util.cpp \
 	src/launcher/process.c \
 	src/launcher/paths.c \
+	src/launcher/recording_folders.cpp \
 	src/launcher/game.c \
 	src/launcher/settings_file.cpp \
 	src/launcher/outfit_edit.c \
@@ -210,6 +216,7 @@ LAUNCHER_SRC = src/launcher/main.cpp \
 	src/launcher/version.c \
 	src/launcher/process.c \
 	src/launcher/paths.c \
+	src/launcher/recording_folders.cpp \
 	src/launcher/game.c \
 	src/launcher/game_section.c \
 	src/launcher/help.c \
@@ -220,7 +227,7 @@ LAUNCHER_SRC = src/launcher/main.cpp \
 	src/launcher/model_preview.c \
 	src/launcher/text_file.c \
 	src/launcher/controls_file.c \
-	src/launcher/controls_section.c \
+	src/launcher/controls_section.cpp \
 	src/launcher/settings_section.cpp \
 	src/launcher/levels.cpp \
 	src/launcher/level_title.c \
@@ -249,7 +256,8 @@ LAUNCHER_SRC = src/launcher/main.cpp \
 	src/launcher/announcements_section.cpp \
 	src/launcher/level_updates.c \
 	src/launcher/tool_output.cpp \
-	src/launcher/version_corner.c \
+	src/launcher/version_corner.cpp \
+	src/pc/release_version.cpp \
 	src/pc/settings.cpp \
 	src/pc/outfit.c \
 	src/pc/standin.c \
@@ -388,18 +396,19 @@ $(addsuffix .c,$(basename $(filter %.cpp,$(SRC) $(LAUNCHER_SRC) $(TEST_SRC)))):
 
 -include $(wildcard $(call dependencies,$(SRC) $(LAUNCHER_SRC) $(TEST_OBJ)))
 
-# the launcher's version, for a release (see doc/releasing.md). C1X_VERSION comes
-# from the environment, which make reads as its own variables: release.bat sets
-# it before it runs rebuild.bat. Or give it to make: make C1X_VERSION=1.3.
-# Without it the launcher has no version. the stamp holds the version last
-# built, so version.c is only built again when the version changes
-VERSION_STAMP = build/launcher_version.stamp
+# the launcher's and game's version, for a release (see doc/releasing.md).
+# C1X_VERSION comes from the environment, which make reads as its own variables:
+# release.bat sets it before it runs rebuild.bat. Or give it to make:
+# make C1X_VERSION=1.3. Without it they have no version. the stamp holds the
+# version last built, so release_version.cpp is only built again when the
+# version changes
+VERSION_STAMP = build/release_version.stamp
 include version_stamp.mk
 
-# instead of the .c.o rule above, for this one file: the same, with the version
-# given as a C string
-src/launcher/version.o: src/launcher/version.c $(VERSION_STAMP)
-	$(CC) $(INCLUDE) -c $< -o $@ $(CFLAGS) -DC1X_VERSION='"$(C1X_VERSION)"'
+# instead of the %.o: %.cpp rule above, for this one file: the same, with the
+# version given as a C string
+src/pc/release_version.o: src/pc/release_version.cpp $(VERSION_STAMP)
+	$(CXX) $(CXX_INCLUDE) -c $< -o $@ $(CXXFLAGS) -DC1X_VERSION='"$(C1X_VERSION)"'
 
 res/%_icon.o: res/%.rc res/%.ico
 	windres -F pe-i386 --include-dir res $< -o $@

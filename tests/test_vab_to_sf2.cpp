@@ -15,7 +15,7 @@ static uint8_t *CreateOneToneVab(uint8_t tone_vol, uint8_t prog_vol) {
   VabB *vb;
   VagAtr *tone;
 
-  va = calloc(1, VAB_BUFFER_SIZE);
+  va = (VabA*)calloc(1, VAB_BUFFER_SIZE);
   memcpy(va->hdr.form, "VABp", 4);
   va->hdr.ps = 1;
   va->hdr.ts = 1;
@@ -38,7 +38,7 @@ static uint8_t *CreateOneToneVab(uint8_t tone_vol, uint8_t prog_vol) {
 static uint8_t *ConvertVab(uint8_t *vab, size_t *size) {
   uint8_t *sf2;
 
-  sf2 = calloc(1, SF2_BUFFER_SIZE);
+  sf2 = (uint8_t*)calloc(1, SF2_BUFFER_SIZE);
   *size = VabToSf2(vab, sf2);
   free(vab);
   return sf2;
@@ -151,7 +151,7 @@ UTEST(vab_to_sf2, a_tone_scales_its_amplitude_linearly_with_velocity) {
     .sfModDestOper = initialAttenuation,
     .modAmount = LINEAR_VELOCITY_ATTENUATION,
     .sfModAmtSrcOper = { .index = noController },
-    .sfModTransOper = 0
+    .sfModTransOper = _linear
   };
   sfInstModList mod;
   uint8_t *sf2;

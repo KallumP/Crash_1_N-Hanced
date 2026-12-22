@@ -16,7 +16,7 @@ A release is a zip players download from the repository's GitHub **Releases** pa
 
    - It checks the version is two numbers, before building anything.
    - It builds everything with `rebuild.bat` (see [Building](building.md)), so the launcher, the game, `c1x_tools.exe` and the level editor's page match `master`. This needs MSYS2 and Node.js (players don't).
-   - The launcher is built as that version (see [The launcher's version](#the-launchers-version)).
+   - The launcher and the game are built as that version (see [The release version](#the-release-version)).
    - It copies the release's files into `release/c1x-1.3/` (in the project folder, beside `release.bat`) and zips that folder to `release/c1x-1.3.zip`.
    - If the build fails, or something the release needs isn't there, it says so and makes no zip.
 
@@ -36,11 +36,11 @@ A release is a zip players download from the repository's GitHub **Releases** pa
 
    With the [GitHub CLI](https://cli.github.com/) instead: `gh release create v1.3 release/c1x-1.3.zip --title "Crash 1 Enhanced v1.3" --notes-file notes.md`.
 
-## The launcher's version
+## The release version
 
-`release.bat` sets `C1X_VERSION` to the version for the build, and `make` compiles it into the launcher. Only `src/launcher/version.c` holds it, and `make` builds that file again whenever the version isn't the one it was last built with.
+`release.bat` sets `C1X_VERSION` to the version for the build, and `make` compiles it into the launcher and the game, which keeps it with each recording (see [Recorded inputs](settings.md#recorded-inputs)). Only `src/pc/release_version.cpp` holds it, and `make` builds that file again whenever the version isn't the one it was last built with.
 
-A build without `C1X_VERSION` has no version, which is every build `rebuild.bat` or `rebuild.sh` makes on its own. To try a version while developing, set it yourself: `set C1X_VERSION=1.3` before `rebuild.bat`, or `C1X_VERSION=1.3 ./rebuild.sh`.
+A build without `C1X_VERSION` has no version, which is every build `rebuild.bat` or `rebuild.sh` makes on its own. Its recordings say `dev` in their `version` file. To try a version while developing, set it yourself: `set C1X_VERSION=1.3` before `rebuild.bat`, or `C1X_VERSION=1.3 ./rebuild.sh`.
 
 `c1x_launcher.exe --version` gives the version, which is how the release script checks the launcher it's about to zip. On Windows the launcher has no console, so typed at a prompt it shows nothing: add `| more` to see it.
 

@@ -33,6 +33,7 @@
 #include "pc/card_game.h" /* CardControl, the memory card as save files */
 #include "pc/gemless_saving_game.h"
 #include "pc/gool_paging.h"
+#include "pc/object_pool.h"
 /* last: <cmath>, which the headers above include, can't be read once sin and cos are its macros */
 #include "math.h"
 
@@ -191,6 +192,7 @@ static int GoolAllocPlayerSlots() {
   for (i=0;i<GOOL_PLAYER_COUNT;i++) {
     players[i] = static_cast<gool_object*>(malloc(sizeof(gool_object)+0x100));
     if (!players[i]) { return 0; }
+    ObjectPoolFillUnwritten(players[i], sizeof(gool_object)+0x100);
     GoolEmptyPlayerSlot(players[i]);
   }
   return 1;
@@ -236,6 +238,7 @@ int GoolInitAllocTable() {
   crash   = 0;
   objects = static_cast<gool_object*>(malloc(sizeof(gool_object)*GOOL_OBJECT_COUNT));
   if (!objects || !GoolAllocPlayerSlots()) { return ERROR_MALLOC_FAILED; }
+  ObjectPoolFillUnwritten(objects, sizeof(gool_object)*GOOL_OBJECT_COUNT);
   cur_obj = 0;
   frames_elapsed = 0;
   free_objects.type = 2;

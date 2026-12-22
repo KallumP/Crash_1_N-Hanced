@@ -24,7 +24,7 @@ Its commands:
 
 - `c1x_tools build-level <name>` builds a level.
 - `c1x_tools editor` serves the editor's page, built by Vite into `build/editor/`, and says where it's running.
-- `c1x_tools check-update <version>` says if GitHub has a release newer than that version, which the launcher asks when it opens (see [Releasing](releasing.md#the-launchers-version)).
+- `c1x_tools check-update <version>` says if GitHub has a release newer than that version, which the launcher asks when it opens (see [Releasing](releasing.md#the-release-version)).
 - `c1x_tools list-announcements` says the newest announcements, which the launcher shows as its news when it opens (see [Posting an announcement](../supabase/README.md#posting-an-announcement)).
 
 Making the tools needs [Node.js](https://nodejs.org/) 18 or later. `make` runs `npm install` in `tools/level_editor/` if it's never been run, then `npm run tools-exe` and `npm run build`, each only when its sources have changed (so `rebuild.bat` keeps them up to date too). The exe is about 85 MB.
@@ -38,7 +38,6 @@ To work on the editor itself:
 
 ## Dependencies
 
-### pc
 - gcc / binutils / glibc
 - GNU make
 - OpenGL 2.0 or higher
@@ -87,9 +86,6 @@ To run the game on another machine, copy:
 - `c1x_launcher.exe` and the `build` directory, with the `streams` directory beside them
 - your `controls.cfg` and `settings.cfg` (if you have them), next to `streams`
 - `level_src`, next to `streams` too, to build custom levels there
-
-### psx
-As of 30 October 2026, Crash 1 N-Hanced no longer supports building for the PS1, and the `PSX` flag and PS1-specific code have been removed (the last version with them is tagged `psx-last`). See [PS1 build](psx-build.md) for why.
 
 ## Tests
 

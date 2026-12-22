@@ -1,6 +1,6 @@
 /*
  * controls files (controls.cfg): the buttons' names, their default keys, and
- * reading a binding line. shared by the game (pad.c) and the launcher
+ * reading a binding line. shared by the game (pad.cpp) and the launcher
  */
 #include <SDL2/SDL.h>
 #include "pc/controls.h"
