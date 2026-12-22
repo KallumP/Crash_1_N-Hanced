@@ -283,8 +283,9 @@ static time_t SavedTime(const char *path) {
   return info.st_mtime;
 }
 
-/* whether the builder reads file_name: blender's own files it doesn't, only the map exported from them */
+/* whether the builder reads file_name: not blender's own files, only the map exported from them, nor the level version */
 static int IsBuildInput(const char *file_name) {
+  if (SDL_strcmp(file_name, LEVEL_VERSION_FILE) == 0) { return 0; }
   return !HasExtension(file_name, ".blend") && !HasExtension(file_name, ".blend1");
 }
 
