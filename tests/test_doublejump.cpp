@@ -140,3 +140,40 @@ UTEST(doublejump, a_fast_fall_reaches_as_far_as_he_falls_in_the_landing_frames) 
   int32_t reach = DoubleJumpLandingReach(FALLING_FAST, FRAME_TICKS);
   ASSERT_EQ(fall_a_frame * DOUBLE_JUMP_LANDING_FRAMES, reach);
 }
+
+#define REACH 100
+
+static bound BoundAt(int32_t x, int32_t bottom, int32_t top) {
+  bound box = {};
+
+  box.p1.x = x - 10;
+  box.p1.y = bottom;
+  box.p1.z = -10;
+  box.p2.x = x + 10;
+  box.p2.y = top;
+  box.p2.z = 10;
+  return box;
+}
+
+static int BoxIsUnderCrashAt(int32_t box_x, int32_t box_top) {
+  bound player = BoundAt(0, 500, 700);
+  bound box = BoundAt(box_x, box_top - 50, box_top);
+
+  return DoubleJumpBoxIsUnderFeet(&player, &box, REACH);
+}
+
+UTEST(doublejump, a_box_within_reach_below_his_feet_is_under_them) {
+  ASSERT_TRUE(BoxIsUnderCrashAt(0, 450));
+}
+
+UTEST(doublejump, a_box_further_below_than_the_reach_is_not_under_his_feet) {
+  ASSERT_FALSE(BoxIsUnderCrashAt(0, 350));
+}
+
+UTEST(doublejump, a_box_off_to_the_side_is_not_under_his_feet) {
+  ASSERT_FALSE(BoxIsUnderCrashAt(30, 450));
+}
+
+UTEST(doublejump, a_box_whose_top_is_above_his_feet_is_not_under_them) {
+  ASSERT_FALSE(BoxIsUnderCrashAt(0, 550));
+}
