@@ -23,10 +23,12 @@ typedef enum {
   NO_PLAYER_PAIR,
   MAIN_MENU_PAIR,
   GAME_OVER_PAIR,
-  LEVEL_END_PAIR
+  LEVEL_END_PAIR,
+  MAIN_MENU_LONE_MODEL /* a lone player who isn't crash: his model, where the middle of the pair would be */
 } player_pair;
 
 extern player_pair PlayerPairFor(int two_players, int lid, int title_screen);
+extern player_pair PlayerPairForLonePlayer(int is_crash, int title_screen);
 extern int32_t PlayerPairGap(player_pair pair);
 extern vec PlayerPairShownAt(player_pair pair, vec trans);
 extern int PlayerPairLiftsModelsToHead(int title_screen);

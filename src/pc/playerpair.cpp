@@ -14,6 +14,12 @@ player_pair PlayerPairFor(int two_players, int lid, int title_screen) {
   return NO_PLAYER_PAIR;
 }
 
+/* the main menu's close-up fits crash's head, not a whole model */
+player_pair PlayerPairForLonePlayer(int is_crash, int title_screen) {
+  if (is_crash || title_screen != TITLE_STATE_MAIN_MENU) { return NO_PLAYER_PAIR; }
+  return MAIN_MENU_LONE_MODEL;
+}
+
 typedef struct {
   int32_t gap; /* player two's, to player one's left */
   vec shift;   /* of both, from where the game puts crash */
@@ -25,6 +31,8 @@ static pair_layout LayoutOf(player_pair pair) {
     return { MAIN_MENU_PAIR_GAP, { MAIN_MENU_PAIR_RIGHT, -MAIN_MENU_PAIR_DOWN, -MAIN_MENU_PAIR_BACK } };
   case GAME_OVER_PAIR: return { GAME_OVER_PAIR_GAP, { GAME_OVER_PAIR_GAP, 0, 0 } };
   case LEVEL_END_PAIR: return { LEVEL_END_PAIR_GAP, { LEVEL_END_PAIR_GAP / 2, 0, 0 } };
+  case MAIN_MENU_LONE_MODEL:
+    return { 0, { MAIN_MENU_PAIR_RIGHT - MAIN_MENU_PAIR_GAP / 2, -MAIN_MENU_PAIR_DOWN, -MAIN_MENU_PAIR_BACK } };
   default: return {};
   }
 }
