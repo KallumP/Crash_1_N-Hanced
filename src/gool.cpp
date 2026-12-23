@@ -2484,6 +2484,8 @@ static uint32_t GoolReadGlobal(gool_object *obj, int idx) {
     return reinterpret_cast<uint32_t>(CoopPlayersOwn(obj, doctor));
   if (idx == GoolGlobalIndex(&death_count))
     return DeathProofGemsDeathsRead(DeathProofGemsOn(), obj->global ? obj->global->eid : 0, death_count);
+  if (idx == GoolGlobalIndex(&level_count))
+    return GemlessSavingReadLevelCount(obj);
   return GoolGlobalWords()[idx];
 }
 
