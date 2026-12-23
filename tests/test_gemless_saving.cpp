@@ -130,6 +130,29 @@ UTEST(gemless_saving, another_execs_state_change_leaves_the_map_progress) {
   ASSERT_FALSE(ShouldKeepMapProgress(1, &obj, LEVELEND_SAVE_SCREEN_STATE));
 }
 
+#define LEVELS_SAVED 3
+#define OTHER_BOX_SUBTYPE 0
+
+UTEST(gemless_saving, a_tawna_token_box_reads_one_level_fewer_saved) {
+  ASSERT_EQ(LEVELS_SAVED - 1, (int)GemlessSavingLevelCountRead(1, TAWNA_TOKEN_BOX_EXEC_EID,
+    TAWNA_TOKEN_BOX_SUBTYPE, LEVELS_SAVED));
+}
+
+UTEST(gemless_saving, without_gemless_saving_a_tawna_token_box_reads_the_levels_saved) {
+  ASSERT_EQ(LEVELS_SAVED, (int)GemlessSavingLevelCountRead(0, TAWNA_TOKEN_BOX_EXEC_EID,
+    TAWNA_TOKEN_BOX_SUBTYPE, LEVELS_SAVED));
+}
+
+UTEST(gemless_saving, another_kind_of_box_reads_the_levels_saved) {
+  ASSERT_EQ(LEVELS_SAVED, (int)GemlessSavingLevelCountRead(1, TAWNA_TOKEN_BOX_EXEC_EID,
+    OTHER_BOX_SUBTYPE, LEVELS_SAVED));
+}
+
+UTEST(gemless_saving, another_exec_reads_the_levels_saved) {
+  ASSERT_EQ(LEVELS_SAVED, (int)GemlessSavingLevelCountRead(1, OTHER_EXEC_EID,
+    TAWNA_TOKEN_BOX_SUBTYPE, LEVELS_SAVED));
+}
+
 UTEST(gemless_saving, is_on_with_the_memory_card_in_the_games_own_levels) {
   ASSERT_TRUE(IsGemlessSavingOn(1, 1, 0, LID_UPSTREAM));
 }
