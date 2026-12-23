@@ -23,7 +23,7 @@ typedef enum {
   LEVEL_END_PAIR
 } player_pair;
 
-extern player_pair PlayerPairFor(int two_players, int main_menu_is_up, int lid);
+extern player_pair PlayerPairFor(int two_players, int lid, int title_screen);
 extern int32_t PlayerPairGap(player_pair pair);
 extern vec PlayerPairShownAt(player_pair pair, vec trans);
 

@@ -1,36 +1,35 @@
 #include "utest.h"
 #include "pc/mapfollow.h"
 #include "pc/playerpair.h"
+#include "pc/titlestate.h"
 
 #define STEP 0x1000
 
 #define ONE_PLAYER 0
 #define TWO_PLAYERS 1
-#define MENU_DOWN 0
-#define MENU_UP 1
 
 UTEST(playerpair, the_main_menu_shows_its_pair_in_co_op) {
-  ASSERT_EQ(MAIN_MENU_PAIR, PlayerPairFor(TWO_PLAYERS, MENU_UP, LID_TITLE));
+  ASSERT_EQ(MAIN_MENU_PAIR, PlayerPairFor(TWO_PLAYERS, LID_TITLE, TITLE_STATE_MAIN_MENU));
 }
 
 UTEST(playerpair, the_main_menu_shows_no_pair_playing_alone) {
-  ASSERT_EQ(NO_PLAYER_PAIR, PlayerPairFor(ONE_PLAYER, MENU_UP, LID_TITLE));
+  ASSERT_EQ(NO_PLAYER_PAIR, PlayerPairFor(ONE_PLAYER, LID_TITLE, TITLE_STATE_MAIN_MENU));
 }
 
-UTEST(playerpair, the_titles_other_screens_show_no_pair) {
-  ASSERT_EQ(NO_PLAYER_PAIR, PlayerPairFor(TWO_PLAYERS, MENU_DOWN, LID_TITLE));
+UTEST(playerpair, the_island_map_shows_no_pair) {
+  ASSERT_EQ(NO_PLAYER_PAIR, PlayerPairFor(TWO_PLAYERS, LID_TITLE, TITLE_STATE_MAP));
 }
 
 UTEST(playerpair, the_level_end_screen_shows_its_pair_in_co_op) {
-  ASSERT_EQ(LEVEL_END_PAIR, PlayerPairFor(TWO_PLAYERS, MENU_DOWN, LID_LEVELEND));
+  ASSERT_EQ(LEVEL_END_PAIR, PlayerPairFor(TWO_PLAYERS, LID_LEVELEND, NO_TITLE_SCREEN));
 }
 
 UTEST(playerpair, the_level_end_screen_shows_no_pair_playing_alone) {
-  ASSERT_EQ(NO_PLAYER_PAIR, PlayerPairFor(ONE_PLAYER, MENU_DOWN, LID_LEVELEND));
+  ASSERT_EQ(NO_PLAYER_PAIR, PlayerPairFor(ONE_PLAYER, LID_LEVELEND, NO_TITLE_SCREEN));
 }
 
 UTEST(playerpair, a_level_shows_no_pair) {
-  ASSERT_EQ(NO_PLAYER_PAIR, PlayerPairFor(TWO_PLAYERS, MENU_DOWN, LID_BOULDERS));
+  ASSERT_EQ(NO_PLAYER_PAIR, PlayerPairFor(TWO_PLAYERS, LID_BOULDERS, NO_TITLE_SCREEN));
 }
 
 static vec At(int32_t x, int32_t y, int32_t z) {

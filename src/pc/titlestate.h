@@ -4,6 +4,7 @@
 /*
  * the title level's screens (pc): which one title_state asks for, and title->state shows
  */
+#define NO_TITLE_SCREEN       0
 #define TITLE_STATE_MAIN_MENU 5
 #define TITLE_STATE_MAP       15 /* the island map */
 
@@ -12,7 +13,7 @@ extern "C" {
 #endif
 
 extern int TitleMapIsUp();
-extern int TitleMainMenuIsUp();
+extern int TitleScreen();
 
 #ifdef __cplusplus
 }

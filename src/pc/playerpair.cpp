@@ -1,9 +1,15 @@
 #include "playerpair.h"
+#include "titlestate.h"
 
-player_pair PlayerPairFor(int two_players, int main_menu_is_up, int lid) {
+static player_pair TitleScreensPair(int title_screen) {
+  if (title_screen == TITLE_STATE_MAIN_MENU) { return MAIN_MENU_PAIR; }
+  return NO_PLAYER_PAIR;
+}
+
+player_pair PlayerPairFor(int two_players, int lid, int title_screen) {
   if (!two_players) { return NO_PLAYER_PAIR; }
-  if (main_menu_is_up) { return MAIN_MENU_PAIR; }
   if (lid == LID_LEVELEND) { return LEVEL_END_PAIR; }
+  if (lid == LID_TITLE) { return TitleScreensPair(title_screen); }
   return NO_PLAYER_PAIR;
 }
 
