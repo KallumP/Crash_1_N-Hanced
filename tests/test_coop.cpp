@@ -112,6 +112,10 @@ UTEST(coop, a_title_screen_not_showing_the_players_doesnt_show_their_looks) {
   ASSERT_FALSE(CoopScreenShowsOutfits(LID_TITLE, TITLE_SHOWS_NO_PLAYERS));
 }
 
+UTEST(coop, the_level_end_screen_shows_the_players_looks) {
+  ASSERT_TRUE(CoopScreenShowsOutfits(LID_LEVELEND, TITLE_SHOWS_NO_PLAYERS));
+}
+
 UTEST(coop, player_one_is_drawn_as_himself) {
   gool_object slots[GOOL_PLAYER_COUNT], follower;
 
