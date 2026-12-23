@@ -9,15 +9,15 @@
 extern ns_struct ns;
 extern gool_object *crash;
 
-static int PlayerOneIsCrash() {
-  return StandInIsCrash(&game_settings.models[COOP_PLAYER_ONE]);
+static players_shown PlayersShown() {
+  if (game_settings.two_players) { return BOTH_PLAYERS; }
+  if (StandInIsCrash(&game_settings.models[COOP_PLAYER_ONE])) { return LONE_CRASH; }
+  return LONE_MODEL;
 }
 
 player_pair PlayerPairOnScreen() {
   if (!ns.ldat) { return NO_PLAYER_PAIR; }
-  if (!game_settings.two_players)
-    return PlayerPairForLonePlayer(PlayerOneIsCrash(), TitleScreenShowing());
-  return PlayerPairFor(game_settings.two_players, ns.ldat->lid, TitleScreenShowing());
+  return PlayerPairFor(PlayersShown(), ns.ldat->lid, TitleScreenShowing());
 }
 
 static int IsCrashOrFollower(gool_object *obj) {

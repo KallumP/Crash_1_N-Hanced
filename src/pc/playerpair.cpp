@@ -7,17 +7,24 @@ static player_pair TitleScreensPair(int title_screen) {
   return NO_PLAYER_PAIR;
 }
 
-player_pair PlayerPairFor(int two_players, int lid, int title_screen) {
-  if (!two_players) { return NO_PLAYER_PAIR; }
+static player_pair BothPlayersPair(int lid, int title_screen) {
   if (lid == LID_LEVELEND) { return LEVEL_END_PAIR; }
   if (lid == LID_TITLE) { return TitleScreensPair(title_screen); }
   return NO_PLAYER_PAIR;
 }
 
 /* the main menu's close-up fits crash's head, not a whole model */
-player_pair PlayerPairForLonePlayer(int is_crash, int title_screen) {
-  if (is_crash || title_screen != TITLE_STATE_MAIN_MENU) { return NO_PLAYER_PAIR; }
-  return MAIN_MENU_LONE_MODEL;
+static player_pair LoneModelsPlace(int lid, int title_screen) {
+  if (lid == LID_TITLE && title_screen == TITLE_STATE_MAIN_MENU) { return MAIN_MENU_LONE_MODEL; }
+  return NO_PLAYER_PAIR;
+}
+
+player_pair PlayerPairFor(players_shown players, int lid, int title_screen) {
+  switch (players) {
+  case BOTH_PLAYERS: return BothPlayersPair(lid, title_screen);
+  case LONE_MODEL: return LoneModelsPlace(lid, title_screen);
+  default: return NO_PLAYER_PAIR;
+  }
 }
 
 typedef struct {
