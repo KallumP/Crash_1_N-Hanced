@@ -4,6 +4,7 @@
 #include "boxhud.h"
 #include "fling.h"
 #include "gool_children.h"
+#include "titlestate.h"
 /* the game's, not pc/math.h, which "math.h" would find first. last, as <cmath>,
    which the headers above include, can't be read once sin and cos are its macros */
 #include "../math.h"
@@ -564,9 +565,18 @@ int CoopDrawnAsPlayer(gool_object *obj, gool_object *follower) {
   return CoopPlayerIndex(obj);
 }
 
-/* the title's other screens show crash as the game's mascot */
-int CoopScreenShowsOutfits(int lid, int title_shows_players) {
-  return IsPlayableLevel(lid) || lid == LID_LEVELEND || title_shows_players;
+static int TitleScreenShowsOutfits(int title_screen, int two_players) {
+  switch (title_screen) {
+  case TITLE_STATE_MAP: return 1;
+  case TITLE_STATE_GAME_OVER: return 1;
+  case TITLE_STATE_MAIN_MENU: return two_players; /* a lone crash there is the game's mascot */
+  default: return 0;
+  }
+}
+
+int CoopScreenShowsOutfits(int lid, int title_screen, int two_players) {
+  if (lid == LID_TITLE) { return TitleScreenShowsOutfits(title_screen, two_players); }
+  return IsPlayableLevel(lid) || lid == LID_LEVELEND;
 }
 
 /* on the hog levels player two takes the hog's place, with player one on his shoulders (see ride.h) */
