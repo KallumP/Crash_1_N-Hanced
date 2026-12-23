@@ -133,8 +133,8 @@ UTEST(gemless_saving, another_execs_state_change_leaves_the_map_progress) {
 #define LEVELS_SAVED 3
 #define OTHER_BOX_SUBTYPE 0
 
-UTEST(gemless_saving, a_tawna_token_box_reads_one_level_fewer_saved) {
-  ASSERT_EQ(LEVELS_SAVED - 1, (int)GemlessSavingLevelCountRead(1, TAWNA_TOKEN_BOX_EXEC_EID,
+UTEST(gemless_saving, a_tawna_token_box_reads_no_levels_saved) {
+  ASSERT_EQ(0, (int)GemlessSavingLevelCountRead(1, TAWNA_TOKEN_BOX_EXEC_EID,
     TAWNA_TOKEN_BOX_SUBTYPE, LEVELS_SAVED));
 }
 
