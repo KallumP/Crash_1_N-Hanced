@@ -42,3 +42,8 @@ vec PlayerPairShownAt(player_pair pair, vec trans) {
   trans.z += shift.z;
   return trans;
 }
+
+/* the main menu's crash is a close-up of his head, which a model on the floor would be below */
+int PlayerPairLiftsModelsToHead(int title_screen) {
+  return title_screen == TITLE_STATE_MAIN_MENU;
+}

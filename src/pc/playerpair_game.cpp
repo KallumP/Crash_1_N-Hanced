@@ -22,22 +22,20 @@ static vec DrawnAt(player_pair pair, gool_object *obj) {
   vec drawn_at;
 
   drawn_at = PlayerPairShownAt(pair, obj->trans);
-  if (pair == MAIN_MENU_PAIR)
+  if (PlayerPairLiftsModelsToHead(TitleScreenShowing()))
     drawn_at.y += StandInLiftToHeadY(CoopShownPlayer(obj));
   return drawn_at;
 }
 
 void PlayerPairTransform(gool_object *obj) {
-  player_pair pair;
   vec placed;
 
-  pair = PlayerPairOnScreen();
-  if (pair == NO_PLAYER_PAIR || !IsCrashOrFollower(obj)) {
+  if (!IsCrashOrFollower(obj)) {
     GoolObjectTransform(obj);
     return;
   }
   placed = obj->trans;
-  obj->trans = DrawnAt(pair, obj);
+  obj->trans = DrawnAt(PlayerPairOnScreen(), obj);
   GoolObjectTransform(obj);
   obj->trans = placed;
 }

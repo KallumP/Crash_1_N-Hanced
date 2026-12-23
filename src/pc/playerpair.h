@@ -29,6 +29,7 @@ typedef enum {
 extern player_pair PlayerPairFor(int two_players, int lid, int title_screen);
 extern int32_t PlayerPairGap(player_pair pair);
 extern vec PlayerPairShownAt(player_pair pair, vec trans);
+extern int PlayerPairLiftsModelsToHead(int title_screen);
 
 extern player_pair PlayerPairOnScreen();
 extern void PlayerPairTransform(gool_object *obj);
