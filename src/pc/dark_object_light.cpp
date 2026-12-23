@@ -1,8 +1,7 @@
 #include "dark_object_light.h"
 #include "pc/math.h"
 
-/* the light is this far above its holder; aimed at the holder himself, a platform he stood on was
-   lit only side-on, and looked dark */
+/* the light sits this far above its holder, as on the PlayStation */
 static const int32_t light_height = 800;
 static const int32_t light_reach = 6000;
 
