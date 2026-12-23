@@ -32,6 +32,7 @@ typedef struct {
 extern void MapTrailReset(map_trail *trail);
 extern void MapTrailRecord(map_trail *trail, vec *trans, ang *rot);
 extern map_trail_spot MapTrailSpotBehind(map_trail *trail, uint32_t distance);
+extern map_trail_spot MapFollowerSpotBeside(vec trans, ang rot, int32_t gap);
 extern void MapFollowerCopyPose(gool_object *follower, gool_object *leader, map_trail_spot spot);
 
 extern void MapFollowerClear();

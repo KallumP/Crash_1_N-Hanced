@@ -1,12 +1,7 @@
 #include "titlepair.h"
 
 map_trail_spot TitlePairSpotBeside(vec trans, ang rot) {
-  map_trail_spot spot;
-
-  spot.trans = trans;
-  spot.trans.x -= TITLE_PAIR_GAP;
-  spot.rot = rot;
-  return spot;
+  return MapFollowerSpotBeside(trans, rot, TITLE_PAIR_GAP);
 }
 
 vec TitlePairShownAt(vec trans) {
