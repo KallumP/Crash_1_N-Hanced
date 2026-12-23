@@ -14,6 +14,8 @@
 #define MAIN_MENU_PAIR_RIGHT 0x18000
 #define MAIN_MENU_PAIR_DOWN  0xC000
 #define MAIN_MENU_PAIR_BACK  0x30000
+/* midway between where the pair stand */
+#define MAIN_MENU_LONE_MODEL_RIGHT (MAIN_MENU_PAIR_RIGHT - MAIN_MENU_PAIR_GAP / 2)
 /* both on player one's pedestal: the other is behind the text, and here each missed box falls on both */
 #define LEVEL_END_PAIR_GAP 0x16000
 /* player two runs where a lone crash would, with player one this far ahead: cortex stays as far behind */

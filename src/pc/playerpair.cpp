@@ -38,7 +38,7 @@ static pair_layout LayoutOf(player_pair pair) {
   case GAME_OVER_PAIR: return { GAME_OVER_PAIR_GAP, { GAME_OVER_PAIR_GAP, 0, 0 } };
   case LEVEL_END_PAIR: return { LEVEL_END_PAIR_GAP, { LEVEL_END_PAIR_GAP / 2, 0, 0 } };
   case MAIN_MENU_LONE_MODEL:
-    return { 0, { MAIN_MENU_PAIR_RIGHT - MAIN_MENU_PAIR_GAP / 2, -MAIN_MENU_PAIR_DOWN, -MAIN_MENU_PAIR_BACK } };
+    return { 0, { MAIN_MENU_LONE_MODEL_RIGHT, -MAIN_MENU_PAIR_DOWN, -MAIN_MENU_PAIR_BACK } };
   default: return {};
   }
 }
