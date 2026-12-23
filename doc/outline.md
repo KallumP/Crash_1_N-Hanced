@@ -34,9 +34,9 @@ It follows the original game. Where the original drove the PS1's hardware, the t
         - NSInit - ns.cpp // load next level
         - CoreObjectsCreate - main.cpp // recreate core objects
         - handle returns from bonus round
-          - LevelSpawnObjects - level.c
-          - LevelRestart - level.c
-      - LevelSpawnObjects - level.c // spawn all objects
+          - LevelSpawnObjects - level.cpp
+          - LevelRestart - level.cpp
+      - LevelSpawnObjects - level.cpp // spawn all objects
       - update shader params if not paused
         - ShaderParamsUpdate - misc.cpp
         - ShaderParamsUpdateRipple - misc.cpp
@@ -44,16 +44,16 @@ It follows the original game. Where the original drove the PS1's hardware, the t
         - CamFollow - cam.c
           - CamGetProgress - cam.c
           - CamAdjustProgress - cam.c
-            - LevelUpdate - level.c
+            - LevelUpdate - level.cpp
               - SlstUpdate - slst.c
                 - SlstDecodeForward - slst.c
                 - SlstDecodeBackward - slst.c
-              - ZoneTerminateDifference - level.c
+              - ZoneTerminateDifference - level.cpp
               - NSZoneUnload - ns.cpp
               - NSOpen - ns.cpp
               - NSPageOpen - ns.cpp
-              - LevelUpdateMisc - level.c
-              - ZonePathProgressToLoc - level.c
+              - LevelUpdateMisc - level.cpp
+              - ZonePathProgressToLoc - level.cpp
       - GfxUpdateMatrices - gfx.c
         - GfxLoadWorlds - gfx.c
       - GfxTransformWorlds* - gfx.c
@@ -74,7 +74,7 @@ It follows the original game. Where the original drove the PS1's hardware, the t
               - TransPullStopAtSolid - solid.cpp
                 - TransStopAtSolid - solid.cpp
                   - StopAtFloor - solid.cpp
-                    - ZoneQueryOctrees - level.c
+                    - ZoneQueryOctrees - level.cpp
                     - FindFloorY - solid.cpp
                     - StopAtHighestObjectBelow - solid.cpp
                       - GoolCollide - gool.cpp

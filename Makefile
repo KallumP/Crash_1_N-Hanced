@@ -9,7 +9,7 @@ SRC =	src/ns.cpp \
 	src/cam.c \
 	src/solid.cpp \
 	src/slst.c \
-	src/level.c \
+	src/level.cpp \
 	src/misc.cpp \
 	src/gfx.c \
 	src/gool.cpp \

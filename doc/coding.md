@@ -1,6 +1,6 @@
 # Coding Standards
 ## Where code goes
-- `src/` - the original game's logic, ported from the PS1 game function by function (`gool.cpp`, `level.c`, `ns.cpp`, `cam.c` and so on). [Outline](outline.md) follows the game through these files.
+- `src/` - the original game's logic, ported from the PS1 game function by function (`gool.cpp`, `level.cpp`, `ns.cpp`, `cam.c` and so on). [Outline](outline.md) follows the game through these files.
 - `src/formats/` - the layouts of the game's file entries
 - `src/pc/` - what runs the game on a PC, and Crash 1 N-Hanced's own features:
   - stand-ins for the PS1's hardware and libraries: `gfx/` for the GPU and GTE, `sound/` for the SPU, `pad.cpp` for the controller, `math.c` for the sine tables, `init.cpp` and `time.c`

@@ -7,8 +7,9 @@
 #include "formats/mdat.h"
 
 /* .data */
-const uint32_t size_map[16] = {  0, -256, -128, -64, -48, -40, -32, -26,   /* 80052CA4 */
-                               -20,  -14,   -8,   8,  16,  24,  32,  64 };
+const uint32_t size_map[16] = { /* 80052CA4 */
+  0, (uint32_t)-256, (uint32_t)-128, (uint32_t)-64, (uint32_t)-48, (uint32_t)-40, (uint32_t)-32, (uint32_t)-26,
+  (uint32_t)-20, (uint32_t)-14, (uint32_t)-8, 8, 16, 24, 32, 64 };
 const uint8_t percent_map[16] = {  2,  16,  30,  44,  58,  72,  86, 100,   /* 80052CE4 */
                                  112, 124, 136, 148, 160, 172, 184, 196 };
 /* .sdata */
@@ -985,6 +986,11 @@ static inline void ZoneColorSeek(int16_t *src, int16_t *dst, int16_t step) {
   *src = *dst;
 }
 
+/* a color's parts are unsigned, and the game seeks them as signed */
+static inline void ZoneColorPartSeek(uint16_t *src, uint16_t *dst, int16_t step) {
+  ZoneColorSeek(reinterpret_cast<int16_t*>(src), reinterpret_cast<int16_t*>(dst), step);
+}
+
 /**
  * scales input [gool] colors per the given node subtype
  * if flag is set, the input obj colors will seek towards the scaled input colors
@@ -999,19 +1005,19 @@ void ZoneColorsScaleSeek(gool_colors *colors, gool_object *obj, int subtype, int
   ZoneColorsScaleByNode(subtype, colors, &dst);
   src = &obj->colors;
   step = flag ? 0x15E : 0;
-  ZoneColorSeek(&src->color.r, &dst.color.r, step);
-  ZoneColorSeek(&src->color.g, &dst.color.g, step);
-  ZoneColorSeek(&src->color.b, &dst.color.b, step);
-  ZoneColorSeek(&src->intensity.r, &dst.intensity.r, step);
-  ZoneColorSeek(&src->intensity.g, &dst.intensity.g, step);
-  ZoneColorSeek(&src->intensity.b, &dst.intensity.b, step);
+  ZoneColorPartSeek(&src->color.r, &dst.color.r, step);
+  ZoneColorPartSeek(&src->color.g, &dst.color.g, step);
+  ZoneColorPartSeek(&src->color.b, &dst.color.b, step);
+  ZoneColorPartSeek(&src->intensity.r, &dst.intensity.r, step);
+  ZoneColorPartSeek(&src->intensity.g, &dst.intensity.g, step);
+  ZoneColorPartSeek(&src->intensity.b, &dst.intensity.b, step);
   for (i=0;i<3;i++) {
     ZoneColorSeek(&src->light_mat.v[i].x, &dst.light_mat.v[i].x, step);
     ZoneColorSeek(&src->light_mat.v[i].y, &dst.light_mat.v[i].y, step);
     ZoneColorSeek(&src->light_mat.v[i].z, &dst.light_mat.v[i].z, step);
-    ZoneColorSeek(&src->color_mat.c[i].r, &dst.color_mat.c[i].r, step);
-    ZoneColorSeek(&src->color_mat.c[i].g, &dst.color_mat.c[i].g, step);
-    ZoneColorSeek(&src->color_mat.c[i].b, &dst.color_mat.c[i].b, step);
+    ZoneColorPartSeek(&src->color_mat.c[i].r, &dst.color_mat.c[i].r, step);
+    ZoneColorPartSeek(&src->color_mat.c[i].g, &dst.color_mat.c[i].g, step);
+    ZoneColorPartSeek(&src->color_mat.c[i].b, &dst.color_mat.c[i].b, step);
   }
 }
 
@@ -1500,7 +1506,7 @@ int ZonePathProgressToLoc(zone_path *path, int progress, gool_vectors *cam) {
 }
 
 // inline code in various funcs
-inline zone_path *ZoneGetNeighborPath(entry *zone, zone_path *path, int idx) {
+zone_path *ZoneGetNeighborPath(entry *zone, zone_path *path, int idx) {
   zone_header *header, *n_header;
   zone_path *n_path;
   zone_neighbor_path neighbor_path;

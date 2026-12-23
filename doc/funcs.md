@@ -93,7 +93,7 @@ These are here for now but will likely moved into code as function comments in t
 - `GoolObjectInterrupt` - interrupt an object
 
 
-## level.c
+## level.cpp
 - `LdatInit` - initialize the level; set current zone and path to initial zone and path as specified in the current nsd
 - `ZdatOnLoad` - onload callback for zdat entries
 - `MdatOnLoad` - onload callback for mdat entries
