@@ -39,7 +39,7 @@ describe("the level version, as the launcher reads it", () => {
   });
 
   test("is saved by the editor the launcher starts", () => {
-    const subcommand = defineIn("src/launcher/level_editor.c", "LEVEL_EDITOR_SUBCOMMAND") ?? "";
+    const subcommand = defineIn("src/launcher/level_editor.cpp", "LEVEL_EDITOR_SUBCOMMAND") ?? "";
     expect(toolsCommand([subcommand]).kind).toBe("editor");
   });
 });
