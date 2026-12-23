@@ -6,6 +6,8 @@
 #include "ns.h"
 #include "title.h"
 
+#define TRANSITION_FADED_OUT 7
+
 extern ns_struct ns;
 extern title_struct *title;
 
@@ -13,6 +15,11 @@ extern title_struct *title;
 int TitleScreenShowing() {
   if (!ns.ldat || ns.ldat->lid != LID_TITLE || !title) { return NO_TITLE_SCREEN; }
   return title->state;
+}
+
+int TitleHasFadedOut() {
+  if (TitleScreenShowing() == NO_TITLE_SCREEN) { return 0; }
+  return title->transition_state == TRANSITION_FADED_OUT;
 }
 
 int TitleMapIsUp() {

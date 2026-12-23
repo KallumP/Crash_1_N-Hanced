@@ -7,6 +7,10 @@
 - a replay's REPLAYING INPUTS label can be turned off with Show replay label in the launcher's replay settings
 - in co-op, both players show on the level end and game over screens
 
+### Changed
+
+- picking Yes on the game over screen after a custom level starts the level again
+
 ### Fixed
 
 - the level end and game over screens show player 1's customization when playing alone too

@@ -26,6 +26,7 @@
 #include "pc/standin.h"
 #include "pc/gfx/gl.h"
 #include "pc/coop.h"
+#include "pc/custom_levels_continue.h"
 
 /* .data */
 const ns_subsystem subsys[21] = {
@@ -223,7 +224,9 @@ void CoreLoop(lid_t lid) {
        || game_state == GAME_STATE_CONTINUE
        || game_state == 0x400))
       next_lid = LID_TITLE;
+    RestartCustomLevelIfYesPicked();
     if (next_lid != -1) {
+      RememberLevelLeft();
       GoolSendToColliders(0, GOOL_EVENT_LEVEL_END, 0, 0, 0);
       if (next_lid == -2) {
         lid = savestate.lid;
