@@ -52,13 +52,17 @@ UTEST(widescreen, a_backdrop_in_a_wide_picture_stretches_to_its_width) {
 }
 
 UTEST(widescreen, the_bridge_levels_mist_on_the_screen_stretches) {
-  ASSERT_TRUE(WidescreenStretchesOnScreen(BRIDGE_EXEC_EID, GOOL_FLAG_2D));
+  ASSERT_TRUE(WidescreenStretchesOnScreen(1, BRIDGE_EXEC_EID, GOOL_FLAG_2D));
 }
 
 UTEST(widescreen, a_bridge_in_the_level_doesnt_stretch) {
-  ASSERT_FALSE(WidescreenStretchesOnScreen(BRIDGE_EXEC_EID, 0));
+  ASSERT_FALSE(WidescreenStretchesOnScreen(1, BRIDGE_EXEC_EID, 0));
 }
 
 UTEST(widescreen, another_object_on_the_screen_doesnt_stretch) {
-  ASSERT_FALSE(WidescreenStretchesOnScreen(GOOL_CRASH_EXEC_EID, GOOL_FLAG_2D));
+  ASSERT_FALSE(WidescreenStretchesOnScreen(1, GOOL_CRASH_EXEC_EID, GOOL_FLAG_2D));
+}
+
+UTEST(widescreen, the_bridge_levels_mist_in_a_level_that_isnt_wide_doesnt_stretch) {
+  ASSERT_FALSE(WidescreenStretchesOnScreen(0, BRIDGE_EXEC_EID, GOOL_FLAG_2D));
 }
