@@ -8,6 +8,8 @@
 #define STANDING 0
 #define FALLING  -136000 /* crash's velocity_y stepping off a ledge */
 #define RISING   939200  /* and just after a jump */
+#define ENDING_A_RISE 136000 /* a frame of gravity before the top of a jump */
+#define FASTEST_FALL  -0x2EE000 /* the game lets him fall no faster */
 
 static int Take(double_jump *jump, int on_floor, int32_t velocity_y, int tapped) {
   return DoubleJumpTakeAirJump(jump, on_floor, velocity_y, tapped);
@@ -107,21 +109,38 @@ UTEST(doublejump, an_air_jump_that_leaves_him_rising_stays_used) {
   ASSERT_FALSE(Take(&jump, IN_AIR, FALLING, TAPPED));
 }
 
-#define FRAME_TICKS 34 /* a 30fps frame */
-#define FALLING_FAST -939200
+#define STEPPING_OFF_A_LEDGE_REACH 67732
+#define TOP_OF_A_JUMP_REACH       45154
+#define ENDING_A_RISE_REACH       22577
+#define FASTEST_FALL_REACH        510000
+#define INT32_MIN_FALL_REACH      71711168
 
-UTEST(doublejump, a_rising_crash_reaches_nothing_below) {
-  ASSERT_EQ(0, DoubleJumpLandingReach(RISING, FRAME_TICKS));
+UTEST(doublejump, a_crash_stepping_off_a_ledge_reaches_5_frames_of_fall_below) {
+  ASSERT_EQ(STEPPING_OFF_A_LEDGE_REACH, DoubleJumpLandingReach(FALLING));
 }
 
-UTEST(doublejump, a_slow_fall_still_reaches_the_least_distance) {
-  ASSERT_EQ(DOUBLE_JUMP_LEAST_REACH, DoubleJumpLandingReach(FALLING, FRAME_TICKS));
+UTEST(doublejump, a_crash_at_the_top_of_his_jump_reaches_5_frames_of_fall_below) {
+  ASSERT_EQ(TOP_OF_A_JUMP_REACH, DoubleJumpLandingReach(STANDING));
 }
 
-UTEST(doublejump, a_fast_fall_reaches_as_far_as_he_falls_in_the_landing_frames) {
-  int32_t fall_a_frame = 939200 * FRAME_TICKS / 1024;
-  int32_t reach = DoubleJumpLandingReach(FALLING_FAST, FRAME_TICKS);
-  ASSERT_EQ(fall_a_frame * DOUBLE_JUMP_LANDING_FRAMES, reach);
+UTEST(doublejump, a_crash_ending_his_rise_reaches_as_far_as_he_is_below_5_frames_on) {
+  ASSERT_EQ(ENDING_A_RISE_REACH, DoubleJumpLandingReach(ENDING_A_RISE));
+}
+
+UTEST(doublejump, a_crash_still_higher_5_frames_on_reaches_nothing_below) {
+  ASSERT_EQ(0, DoubleJumpLandingReach(RISING));
+}
+
+UTEST(doublejump, a_crash_at_his_fastest_fall_reaches_5_frames_of_it_below) {
+  ASSERT_EQ(FASTEST_FALL_REACH, DoubleJumpLandingReach(FASTEST_FALL));
+}
+
+UTEST(doublejump, the_fastest_fall_a_velocity_can_hold_slows_to_his_fastest_after_a_frame) {
+  ASSERT_EQ(INT32_MIN_FALL_REACH, DoubleJumpLandingReach(INT32_MIN));
+}
+
+UTEST(doublejump, the_fastest_rise_a_velocity_can_hold_reaches_nothing_below) {
+  ASSERT_EQ(0, DoubleJumpLandingReach(INT32_MAX));
 }
 
 #define REACH 100
