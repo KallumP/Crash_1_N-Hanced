@@ -26,3 +26,16 @@ int DoubleJumpTakeAirJump(double_jump *jump, int on_floor, int32_t velocity_y, i
   jump->air_jump_tried = 1;
   return 1;
 }
+
+/* the game moves him velocity * ticks / 1024 a frame */
+static int32_t FallInAFrame(int32_t velocity_y, int32_t frame_ticks) {
+  return (int32_t)(-(int64_t)velocity_y * frame_ticks / 1024);
+}
+
+int32_t DoubleJumpLandingReach(int32_t velocity_y, int32_t frame_ticks) {
+  int32_t reach;
+
+  if (velocity_y >= 0) { return 0; }
+  reach = FallInAFrame(velocity_y, frame_ticks) * DOUBLE_JUMP_LANDING_FRAMES;
+  return max(reach, DOUBLE_JUMP_LEAST_REACH);
+}

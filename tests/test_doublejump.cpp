@@ -137,5 +137,6 @@ UTEST(doublejump, a_slow_fall_still_reaches_the_least_distance) {
 
 UTEST(doublejump, a_fast_fall_reaches_as_far_as_he_falls_in_the_landing_frames) {
   int32_t fall_a_frame = 939200 * FRAME_TICKS / 1024;
-  ASSERT_EQ(fall_a_frame * DOUBLE_JUMP_LANDING_FRAMES, DoubleJumpLandingReach(FALLING_FAST, FRAME_TICKS));
+  int32_t reach = DoubleJumpLandingReach(FALLING_FAST, FRAME_TICKS);
+  ASSERT_EQ(fall_a_frame * DOUBLE_JUMP_LANDING_FRAMES, reach);
 }
