@@ -8,11 +8,11 @@ extern lid_t next_lid;
 
 static int level_left;
 
-void CustomContinueLeaveLevel() {
+void RememberLevelLeft() {
   level_left = ns.ldat->lid;
 }
 
-void CustomContinueRestartLevel() {
+void RestartCustomLevelIfYesPicked() {
   if (!TitleHasFadedOut()) { return; }
   if (!YesRestartsCustomLevel(level_left, TitleScreenShowing(), title_state)) { return; }
   title_state = TITLE_STATE_MAIN_MENU; /* where the level goes when it ends */

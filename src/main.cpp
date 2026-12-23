@@ -224,9 +224,9 @@ void CoreLoop(lid_t lid) {
        || game_state == GAME_STATE_CONTINUE
        || game_state == 0x400))
       next_lid = LID_TITLE;
-    CustomContinueRestartLevel();
+    RestartCustomLevelIfYesPicked();
     if (next_lid != -1) {
-      CustomContinueLeaveLevel();
+      RememberLevelLeft();
       GoolSendToColliders(0, GOOL_EVENT_LEVEL_END, 0, 0, 0);
       if (next_lid == -2) {
         lid = savestate.lid;

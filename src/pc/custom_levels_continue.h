@@ -7,7 +7,7 @@
  */
 extern int YesRestartsCustomLevel(int level_left, int title_screen, int next_title_screen);
 
-extern void CustomContinueLeaveLevel();
-extern void CustomContinueRestartLevel();
+extern void RememberLevelLeft();
+extern void RestartCustomLevelIfYesPicked();
 
 #endif /* _PC_CUSTOM_LEVELS_CONTINUE_H_ */
