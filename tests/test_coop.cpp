@@ -6,6 +6,7 @@
 #include "pc/coop.h"
 #include "pc/fling.h"
 #include "pc/pad.h"
+#include "pc/titlestate.h"
 #include "pc/tween.h"
 
 extern pad pads[2];
@@ -97,23 +98,43 @@ UTEST(coop, the_ride_remembers_the_carriers_jump_on_the_frames_before) {
   ASSERT_EQ((uint32_t)PAD_CROSS, ride.held_prev2);
 }
 
-#define TITLE_SHOWS_PLAYERS 1
-#define TITLE_SHOWS_NO_PLAYERS 0
+#define ONE_PLAYER 0
+#define TWO_PLAYERS 1
 
 UTEST(coop, a_level_screen_shows_the_players_looks) {
-  ASSERT_TRUE(CoopScreenShowsOutfits(LID_BOULDERS, TITLE_SHOWS_NO_PLAYERS));
+  ASSERT_TRUE(CoopScreenShowsOutfits(ONE_PLAYER, LID_BOULDERS, NO_TITLE_SCREEN));
 }
 
-UTEST(coop, a_title_screen_showing_the_players_shows_their_looks) {
-  ASSERT_TRUE(CoopScreenShowsOutfits(LID_TITLE, TITLE_SHOWS_PLAYERS));
+UTEST(coop, the_island_map_shows_the_players_looks) {
+  ASSERT_TRUE(CoopScreenShowsOutfits(ONE_PLAYER, LID_TITLE, TITLE_STATE_MAP));
 }
 
-UTEST(coop, a_title_screen_not_showing_the_players_doesnt_show_their_looks) {
-  ASSERT_FALSE(CoopScreenShowsOutfits(LID_TITLE, TITLE_SHOWS_NO_PLAYERS));
+UTEST(coop, the_game_over_screen_shows_the_players_looks_in_co_op) {
+  ASSERT_TRUE(CoopScreenShowsOutfits(TWO_PLAYERS, LID_TITLE, TITLE_STATE_GAME_OVER));
+}
+
+UTEST(coop, the_game_over_screen_shows_player_ones_look_playing_alone) {
+  ASSERT_TRUE(CoopScreenShowsOutfits(ONE_PLAYER, LID_TITLE, TITLE_STATE_GAME_OVER));
+}
+
+UTEST(coop, the_password_screen_shows_no_looks) {
+  ASSERT_FALSE(CoopScreenShowsOutfits(TWO_PLAYERS, LID_TITLE, TITLE_STATE_PASSWORD));
+}
+
+UTEST(coop, the_intro_shows_no_looks) {
+  ASSERT_FALSE(CoopScreenShowsOutfits(TWO_PLAYERS, LID_INTRO, NO_TITLE_SCREEN));
+}
+
+UTEST(coop, the_main_menu_shows_the_players_looks_in_co_op) {
+  ASSERT_TRUE(CoopScreenShowsOutfits(TWO_PLAYERS, LID_TITLE, TITLE_STATE_MAIN_MENU));
+}
+
+UTEST(coop, the_main_menu_shows_crash_as_himself_playing_alone) {
+  ASSERT_FALSE(CoopScreenShowsOutfits(ONE_PLAYER, LID_TITLE, TITLE_STATE_MAIN_MENU));
 }
 
 UTEST(coop, the_level_end_screen_shows_the_players_looks) {
-  ASSERT_TRUE(CoopScreenShowsOutfits(LID_LEVELEND, TITLE_SHOWS_NO_PLAYERS));
+  ASSERT_TRUE(CoopScreenShowsOutfits(ONE_PLAYER, LID_LEVELEND, NO_TITLE_SCREEN));
 }
 
 UTEST(coop, player_one_is_drawn_as_himself) {

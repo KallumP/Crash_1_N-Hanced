@@ -1,36 +1,44 @@
 #include "playerpair.h"
+#include "titlestate.h"
 
-player_pair PlayerPairFor(int two_players, int main_menu_is_up, int lid) {
-  if (!two_players) { return NO_PLAYER_PAIR; }
-  if (main_menu_is_up) { return MAIN_MENU_PAIR; }
-  if (lid == LID_LEVELEND) { return LEVEL_END_PAIR; }
+static player_pair TitleScreensPair(int title_screen) {
+  if (title_screen == TITLE_STATE_MAIN_MENU) { return MAIN_MENU_PAIR; }
+  if (title_screen == TITLE_STATE_GAME_OVER) { return GAME_OVER_PAIR; }
   return NO_PLAYER_PAIR;
 }
 
-int32_t PlayerPairGap(player_pair pair) {
+player_pair PlayerPairFor(int two_players, int lid, int title_screen) {
+  if (!two_players) { return NO_PLAYER_PAIR; }
+  if (lid == LID_LEVELEND) { return LEVEL_END_PAIR; }
+  if (lid == LID_TITLE) { return TitleScreensPair(title_screen); }
+  return NO_PLAYER_PAIR;
+}
+
+typedef struct {
+  int32_t gap; /* player two's, to player one's left */
+  vec shift;   /* of both, from where the game puts crash */
+} pair_layout;
+
+static pair_layout LayoutOf(player_pair pair) {
   switch (pair) {
-  case MAIN_MENU_PAIR: return TITLE_PAIR_GAP;
-  case LEVEL_END_PAIR: return LEVEL_END_PAIR_GAP;
-  default: return 0;
+  case MAIN_MENU_PAIR:
+    return { MAIN_MENU_PAIR_GAP, { MAIN_MENU_PAIR_RIGHT, -MAIN_MENU_PAIR_DOWN, -MAIN_MENU_PAIR_BACK } };
+  case GAME_OVER_PAIR: return { GAME_OVER_PAIR_GAP, { GAME_OVER_PAIR_GAP, 0, 0 } };
+  case LEVEL_END_PAIR: return { LEVEL_END_PAIR_GAP, { LEVEL_END_PAIR_GAP / 2, 0, 0 } };
+  default: return {};
   }
 }
 
-static vec MainMenuShownAt(vec trans) {
-  trans.x += TITLE_PAIR_RIGHT;
-  trans.y -= TITLE_PAIR_DOWN;
-  trans.z -= TITLE_PAIR_BACK;
-  return trans;
-}
-
-static vec LevelEndShownAt(vec trans) {
-  trans.x += LEVEL_END_PAIR_GAP / 2;
-  return trans;
+int32_t PlayerPairGap(player_pair pair) {
+  return LayoutOf(pair).gap;
 }
 
 vec PlayerPairShownAt(player_pair pair, vec trans) {
-  switch (pair) {
-  case MAIN_MENU_PAIR: return MainMenuShownAt(trans);
-  case LEVEL_END_PAIR: return LevelEndShownAt(trans);
-  default: return trans;
-  }
+  vec shift;
+
+  shift = LayoutOf(pair).shift;
+  trans.x += shift.x;
+  trans.y += shift.y;
+  trans.z += shift.z;
+  return trans;
 }

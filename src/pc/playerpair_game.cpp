@@ -11,7 +11,7 @@ extern gool_object *crash;
 
 player_pair PlayerPairOnScreen() {
   if (!ns.ldat) { return NO_PLAYER_PAIR; }
-  return PlayerPairFor(game_settings.two_players, TitleMainMenuIsUp(), ns.ldat->lid);
+  return PlayerPairFor(game_settings.two_players, ns.ldat->lid, TitleScreenShowing());
 }
 
 static int IsCrashOrFollower(gool_object *obj) {
