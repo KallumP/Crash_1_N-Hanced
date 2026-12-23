@@ -243,6 +243,32 @@ UTEST(mapfollow, the_follower_is_lit_as_player_one) {
   ASSERT_EQ(SOME_LIGHT, follower.colors.a[0]);
 }
 
+#define SOME_GAP 0x700
+#define QUARTER_TURN 0x400
+
+UTEST(mapfollow, the_spot_to_the_left_is_the_gap_back_along_x) {
+  ang facing = {};
+
+  ASSERT_EQ(5*STEP - SOME_GAP, MapFollowerSpotToLeft(Spot(5*STEP), facing, SOME_GAP).trans.x);
+}
+
+UTEST(mapfollow, the_spot_to_the_left_is_level_with_player_one) {
+  vec player_one = { 0, 2*STEP, 3*STEP };
+  ang facing = {};
+  map_trail_spot beside;
+
+  beside = MapFollowerSpotToLeft(player_one, facing, SOME_GAP);
+  ASSERT_EQ(2*STEP, beside.trans.y);
+  ASSERT_EQ(3*STEP, beside.trans.z);
+}
+
+UTEST(mapfollow, the_spot_to_the_left_faces_as_player_one) {
+  ang turned = {};
+
+  turned.y = QUARTER_TURN;
+  ASSERT_EQ(QUARTER_TURN, MapFollowerSpotToLeft(Spot(0), turned, SOME_GAP).rot.y);
+}
+
 UTEST(mapfollow, a_fresh_trail_starts_the_follower_the_follow_distance_along_x_from_player_one) {
   map_trail trail;
   vec start = Spot(0);
