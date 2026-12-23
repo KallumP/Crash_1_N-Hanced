@@ -15,12 +15,14 @@
 #include "ns.h"
 #include "pc/reach.h"
 #include "pc/outfit.h"
+#include "pc/widescreen.h"
+#include "pc/screen_fit.h"
 
 extern ns_struct ns;
 
 #define gte_divide(a,b) ((a)/(b))
 
-sw_transform_struct params;
+sw_transform_struct params = { .picture_columns = PICTURE_COLUMNS };
 int32_t terrain_reach = REACH_UNKNOWN;
 
 extern entry *cur_zone;
@@ -774,6 +776,8 @@ static void SwTransformWorldCorner(
   color->b = vert->b;
   if (pre_shader) { pre_shader(vert_id, &u_vert, color, params); }
   SwRotTrans(&u_vert, r_vert, &world->trans, &params->m_rot);
+  if (world->header->is_backdrop)
+    r_vert->x = WidescreenStretchX(r_vert->x, params->picture_columns);
   *v_vert = *r_vert;
 #ifdef CFLAGS_GFX_SW_PERSP
   /* as the gte, so a corner beside or behind the camera goes to the

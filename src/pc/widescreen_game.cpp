@@ -20,16 +20,24 @@ void WidescreenGameDrawSortListsAgain(void) {
   if (WidescreenGameApplies()) { SwDrawSortLists(&params); }
 }
 
-/* moved for the draw, then back where its code keeps it */
-void WidescreenGameTransform(gool_object *obj) {
-  int32_t kept_x;
+static void WidescreenGameFitToPicture(gool_object *obj) {
+  int wide_level;
 
-  if (!WidescreenKeepsHudOffScreen(WidescreenGameApplies(), obj->status_b)) {
-    TitlePairTransform(obj);
-    return;
-  }
+  wide_level = WidescreenGameApplies();
+  if (WidescreenKeepsHudOffScreen(wide_level, obj->status_b))
+    obj->trans.x = WidescreenKeepOffScreen(obj->trans.x);
+  if (WidescreenStretchesOnScreen(wide_level, obj->global->eid, obj->status_b))
+    obj->scale.x = WidescreenStretchX(obj->scale.x, params.picture_columns);
+}
+
+/* moved and stretched for the draw, then back where its code keeps it */
+void WidescreenGameTransform(gool_object *obj) {
+  int32_t kept_x, kept_scale_x;
+
   kept_x = obj->trans.x;
-  obj->trans.x = WidescreenKeepOffScreen(kept_x);
+  kept_scale_x = obj->scale.x;
+  WidescreenGameFitToPicture(obj);
   TitlePairTransform(obj);
   obj->trans.x = kept_x;
+  obj->scale.x = kept_scale_x;
 }

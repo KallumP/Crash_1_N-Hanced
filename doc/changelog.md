@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-23
+
+### Fixed
+
+- the sky in The High Road and Road to Nowhere is no longer too small in widescreen
+
 ## 2026-12-22
 
 ### Added
