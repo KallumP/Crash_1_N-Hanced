@@ -429,6 +429,10 @@ static void GLSetScreenColumns(const screen_area *area) {
   screen.w = columns;
 }
 
+int GLPictureColumns() {
+  return screen.w;
+}
+
 /* the clear before it blacks the whole window, leaving bars around the area */
 static void GLDrawPictureIn(const screen_area *area) {
   glViewport(area->x, area->y, area->w, area->h);
