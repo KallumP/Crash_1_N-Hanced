@@ -62,3 +62,17 @@ int DoubleJumpBoxIsUnderFeet(const bound *footprint, const bound *box, int32_t r
   if (!OverlapAcrossTheFloor(footprint, box)) { return 0; }
   return box_top <= feet + DOUBLE_JUMP_LANDING_STEP_UP && box_top >= feet - reach;
 }
+
+/* tnt, basic, arrow, checkpoint, slatted, life, aku aku, question and iron arrow: he stands on the rest */
+static const int bouncy_box_subtypes[] = { 0, 2, 3, 4, 6, 8, 9, 10, 15 };
+
+static int IsABouncyBoxSubtype(int subtype) {
+  for (int bouncy : bouncy_box_subtypes) {
+    if (subtype == bouncy) { return 1; }
+  }
+  return 0;
+}
+
+int DoubleJumpBoxBouncesHim(int gool_type, int subtype) {
+  return gool_type == GOOL_BOX_TYPE && IsABouncyBoxSubtype(subtype);
+}

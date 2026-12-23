@@ -9,19 +9,19 @@
 
 extern gool_object *objects;
 
-static int IsABoxToLandOn(gool_object *obj) {
+static int IsABoxThatBouncesHim(gool_object *obj) {
   gool_header *header;
 
   if (obj->handle.type != GOOL_OBJECT_HANDLE_TYPE || !obj->global) { return 0; }
   if (!(obj->status_b & GOOL_FLAG_COLLIDABLE)) { return 0; }
   header = reinterpret_cast<gool_header*>(obj->global->items[0]);
-  return header->type == GOOL_BOX_TYPE;
+  return DoubleJumpBoxBouncesHim(header->type, obj->subtype);
 }
 
-static int IsUnderFeet(gool_object *obj, const bound *footprint, int32_t reach) {
+static int IsABouncyBoxUnderFeet(gool_object *obj, const bound *footprint, int32_t reach) {
   bound box_bound;
 
-  if (!IsABoxToLandOn(obj)) { return 0; }
+  if (!IsABoxThatBouncesHim(obj)) { return 0; }
   GoolObjectTurnedBound(obj, &box_bound);
   return DoubleJumpBoxIsUnderFeet(footprint, &box_bound, reach);
 }
@@ -35,7 +35,7 @@ static int LandsOnABoxSoon(gool_object *player) {
   if (reach == 0) { return 0; }
   GoolCalcBound(&test_bound_obj, &player->trans, &footprint);
   for (i=0;i<GOOL_OBJECT_COUNT;i++) {
-    if (IsUnderFeet(&objects[i], &footprint, reach)) { return 1; }
+    if (IsABouncyBoxUnderFeet(&objects[i], &footprint, reach)) { return 1; }
   }
   return 0;
 }

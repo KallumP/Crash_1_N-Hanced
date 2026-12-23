@@ -22,6 +22,7 @@ typedef struct {
 #define DOUBLE_JUMP_LANDING_STEP_UP   62500      /* the game lands him on a top this far above his feet */
 
 extern int32_t DoubleJumpLandingReach(int32_t velocity_y);
+extern int DoubleJumpBoxBouncesHim(int gool_type, int subtype);
 extern int DoubleJumpBoxIsUnderFeet(const bound *footprint, const bound *box, int32_t reach);
 extern int DoubleJumpTakeAirJump(double_jump *jump, int on_floor, int32_t velocity_y, int jump_tapped);
 
