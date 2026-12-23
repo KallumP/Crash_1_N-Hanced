@@ -102,27 +102,27 @@ UTEST(coop, the_ride_remembers_the_carriers_jump_on_the_frames_before) {
 #define TWO_PLAYERS 1
 
 UTEST(coop, a_level_screen_shows_the_players_looks) {
-  ASSERT_TRUE(CoopScreenShowsOutfits(LID_BOULDERS, NO_TITLE_SCREEN, ONE_PLAYER));
+  ASSERT_TRUE(CoopScreenShowsOutfits(ONE_PLAYER, LID_BOULDERS, NO_TITLE_SCREEN));
 }
 
 UTEST(coop, the_island_map_shows_the_players_looks) {
-  ASSERT_TRUE(CoopScreenShowsOutfits(LID_TITLE, TITLE_STATE_MAP, ONE_PLAYER));
+  ASSERT_TRUE(CoopScreenShowsOutfits(ONE_PLAYER, LID_TITLE, TITLE_STATE_MAP));
 }
 
 UTEST(coop, the_game_over_screen_shows_the_players_looks) {
-  ASSERT_TRUE(CoopScreenShowsOutfits(LID_TITLE, TITLE_STATE_GAME_OVER, ONE_PLAYER));
+  ASSERT_TRUE(CoopScreenShowsOutfits(ONE_PLAYER, LID_TITLE, TITLE_STATE_GAME_OVER));
 }
 
 UTEST(coop, the_main_menu_shows_the_players_looks_in_co_op) {
-  ASSERT_TRUE(CoopScreenShowsOutfits(LID_TITLE, TITLE_STATE_MAIN_MENU, TWO_PLAYERS));
+  ASSERT_TRUE(CoopScreenShowsOutfits(TWO_PLAYERS, LID_TITLE, TITLE_STATE_MAIN_MENU));
 }
 
 UTEST(coop, the_main_menu_shows_crash_as_himself_playing_alone) {
-  ASSERT_FALSE(CoopScreenShowsOutfits(LID_TITLE, TITLE_STATE_MAIN_MENU, ONE_PLAYER));
+  ASSERT_FALSE(CoopScreenShowsOutfits(ONE_PLAYER, LID_TITLE, TITLE_STATE_MAIN_MENU));
 }
 
 UTEST(coop, the_level_end_screen_shows_the_players_looks) {
-  ASSERT_TRUE(CoopScreenShowsOutfits(LID_LEVELEND, NO_TITLE_SCREEN, ONE_PLAYER));
+  ASSERT_TRUE(CoopScreenShowsOutfits(ONE_PLAYER, LID_LEVELEND, NO_TITLE_SCREEN));
 }
 
 UTEST(coop, player_one_is_drawn_as_himself) {
