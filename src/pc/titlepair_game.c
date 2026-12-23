@@ -7,21 +7,15 @@
 #include "settings.h"
 #include "titlestate.h"
 
-extern gool_object *crash;
-
 int TitlePairIsUp() {
   return game_settings.two_players && TitleMainMenuIsUp();
-}
-
-static int InPair(gool_object *obj) {
-  return obj == crash || obj == MapFollower();
 }
 
 /* GoolObjectTransform draws obj where obj->trans is: moved there for the draw, then back where its code keeps it */
 void TitlePairTransform(gool_object *obj) {
   vec placed;
 
-  if (!TitlePairIsUp() || !InPair(obj)) {
+  if (!TitlePairIsUp() || !MapFollowerIsInPair(obj)) {
     GoolObjectTransform(obj);
     return;
   }

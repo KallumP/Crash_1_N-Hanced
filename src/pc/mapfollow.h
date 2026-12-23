@@ -10,9 +10,10 @@ extern "C" {
 #endif
 
 /*
- * co-op on the title level (pc): a second crash, drawn as player two, in player
- * one's pose. on the island map he walks player one's path, and only player one
- * controls the map; on the main menu he stands beside him (see titlepair.h)
+ * co-op on the title level and the level end screen (pc): a second crash, drawn
+ * as player two, in player one's pose. on the island map he walks player one's
+ * path, and only player one controls the map; on the main menu and the level end
+ * screen he stands beside him (see titlepair.h and levelendpair.h)
  */
 #define MAP_TRAIL_LENGTH    128     /* spots kept: at the map crash's walking pace, many follow distances */
 #define MAP_FOLLOW_DISTANCE 0x6000  /* the follower's gap from player one: just over the map crash's shoulders */
@@ -40,6 +41,7 @@ extern void MapFollowerForget(gool_object *obj);
 extern void MapFollowerTrack();
 extern int MapFollowerPosed(gool_object *obj);
 extern gool_object *MapFollower();
+extern int MapFollowerIsInPair(gool_object *obj);
 
 #ifdef __cplusplus
 }
