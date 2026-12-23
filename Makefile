@@ -220,12 +220,12 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/launcher/dismissed_announcements.cpp \
 	src/launcher/level_updates.c \
 	src/launcher/tool_output.cpp \
-	src/launcher/version.c \
+	src/launcher/version.cpp \
 	src/launcher/help.c
 
 # the launcher (see doc/launcher.md), plus the game sources it uses
 LAUNCHER_SRC = src/launcher/main.cpp \
-	src/launcher/version.c \
+	src/launcher/version.cpp \
 	src/launcher/process.c \
 	src/launcher/paths.cpp \
 	src/launcher/recording_folders.cpp \
