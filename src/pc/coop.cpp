@@ -4,6 +4,7 @@
 #include "boxhud.h"
 #include "fling.h"
 #include "gool_children.h"
+#include "titlestate.h"
 /* the game's, not pc/math.h, which "math.h" would find first. last, as <cmath>,
    which the headers above include, can't be read once sin and cos are its macros */
 #include "../math.h"
@@ -559,17 +560,23 @@ int CoopPlayerTwoJoins(int two_players, int on_title, int in_demo) {
   return two_players && !on_title && !in_demo;
 }
 
-int CoopDrawnAsPlayer(gool_object *obj, gool_object *title_follower) {
-  if (title_follower && obj == title_follower) { return COOP_PLAYER_TWO; }
+int CoopDrawnAsPlayer(gool_object *obj, gool_object *follower) {
+  if (follower && obj == follower) { return COOP_PLAYER_TWO; }
   return CoopPlayerIndex(obj);
 }
 
-/*
- * a screen that isn't a playable level draws crash, if at all, from other objects: the
- * title's show him as the game's mascot, but for those showing the players
- */
-int CoopScreenShowsOutfits(int lid, int title_shows_players) {
-  return IsPlayableLevel(lid) || title_shows_players;
+static int TitleScreenShowsOutfits(int title_screen) {
+  switch (title_screen) {
+  case TITLE_STATE_MAP: return 1;
+  case TITLE_STATE_GAME_OVER: return 1;
+  case TITLE_STATE_MAIN_MENU: return 1;
+  default: return 0;
+  }
+}
+
+int CoopScreenShowsOutfits(int lid, int title_screen) {
+  if (lid == LID_TITLE) { return TitleScreenShowsOutfits(title_screen); }
+  return IsPlayableLevel(lid) || lid == LID_LEVELEND;
 }
 
 /* on the hog levels player two takes the hog's place, with player one on his shoulders (see ride.h) */

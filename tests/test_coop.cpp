@@ -6,6 +6,7 @@
 #include "pc/coop.h"
 #include "pc/fling.h"
 #include "pc/pad.h"
+#include "pc/titlestate.h"
 #include "pc/tween.h"
 
 extern pad pads[2];
@@ -97,19 +98,32 @@ UTEST(coop, the_ride_remembers_the_carriers_jump_on_the_frames_before) {
   ASSERT_EQ((uint32_t)PAD_CROSS, ride.held_prev2);
 }
 
-#define TITLE_SHOWS_PLAYERS 1
-#define TITLE_SHOWS_NO_PLAYERS 0
-
 UTEST(coop, a_level_screen_shows_the_players_looks) {
-  ASSERT_TRUE(CoopScreenShowsOutfits(LID_BOULDERS, TITLE_SHOWS_NO_PLAYERS));
+  ASSERT_TRUE(CoopScreenShowsOutfits(LID_BOULDERS, NO_TITLE_SCREEN));
 }
 
-UTEST(coop, a_title_screen_showing_the_players_shows_their_looks) {
-  ASSERT_TRUE(CoopScreenShowsOutfits(LID_TITLE, TITLE_SHOWS_PLAYERS));
+UTEST(coop, the_island_map_shows_the_players_looks) {
+  ASSERT_TRUE(CoopScreenShowsOutfits(LID_TITLE, TITLE_STATE_MAP));
 }
 
-UTEST(coop, a_title_screen_not_showing_the_players_doesnt_show_their_looks) {
-  ASSERT_FALSE(CoopScreenShowsOutfits(LID_TITLE, TITLE_SHOWS_NO_PLAYERS));
+UTEST(coop, the_game_over_screen_shows_the_players_looks) {
+  ASSERT_TRUE(CoopScreenShowsOutfits(LID_TITLE, TITLE_STATE_GAME_OVER));
+}
+
+UTEST(coop, the_password_screen_shows_no_looks) {
+  ASSERT_FALSE(CoopScreenShowsOutfits(LID_TITLE, TITLE_STATE_PASSWORD));
+}
+
+UTEST(coop, the_intro_shows_no_looks) {
+  ASSERT_FALSE(CoopScreenShowsOutfits(LID_INTRO, NO_TITLE_SCREEN));
+}
+
+UTEST(coop, the_main_menu_shows_the_players_looks) {
+  ASSERT_TRUE(CoopScreenShowsOutfits(LID_TITLE, TITLE_STATE_MAIN_MENU));
+}
+
+UTEST(coop, the_level_end_screen_shows_the_players_looks) {
+  ASSERT_TRUE(CoopScreenShowsOutfits(LID_LEVELEND, NO_TITLE_SCREEN));
 }
 
 UTEST(coop, player_one_is_drawn_as_himself) {
@@ -119,7 +133,7 @@ UTEST(coop, player_one_is_drawn_as_himself) {
   ASSERT_EQ(COOP_PLAYER_ONE, CoopDrawnAsPlayer(&slots[COOP_PLAYER_ONE], &follower));
 }
 
-UTEST(coop, the_titles_follower_is_drawn_as_player_two) {
+UTEST(coop, the_follower_is_drawn_as_player_two) {
   gool_object slots[GOOL_PLAYER_COUNT], follower;
 
   UsePlayerSlots(slots);

@@ -13,9 +13,9 @@ Some names appear in both `src/` and `src/pc/`. They aren't copies: the `src/` f
 For a new feature, put its code in `src/pc/` and keep its changes to the original game's files to a call or a check, so they stay close to the original.
 
 ## Moving a file to C++
-The code is moving to C++ a file at a time. A new file starts as C++, and a C file moves when a feature touches it:
+The code is moving to C++ a file at a time. A new file starts as C++, and a C file moves after a feature touches it:
 - Finish the feature first, in whichever language its files are in.
-- Once it works and its tests pass, try moving each C file it touched, each in its own commit.
+- Then move the C files it touched on a `refactor/` branch of their own, each in its own commit.
 - A file that's blocked (see below) stays C for now.
 
 To move one:
@@ -69,7 +69,7 @@ g++ finds `src/`'s headers with `-iquote`, so `#include "pc/boot_level.h"` works
 | Part | Files | C++ | Still C | Done |
 |---|---|---|---|---|
 | Launcher (`src/launcher/`) | 46 | 19 | 27 | 41% |
-| Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 111 | 48 | 63 | 43% |
+| Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 114 | 55 | 59 | 48% |
 
 ### What's left to move
 "As is" means g++ takes the file unchanged; "small fixes" means fixes in the file itself; "blocked" means a game header it includes needs fixing first.
@@ -77,14 +77,14 @@ g++ finds `src/`'s headers with `-iquote`, so `#include "pc/boot_level.h"` works
 | Part | Still C | As is | Small fixes | Blocked |
 |---|---|---|---|---|
 | Launcher (`src/launcher/`) | 27 | 20 | 7 | 0 |
-| Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 63 | 45 | 7 | 11 |
+| Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 59 | 41 | 7 | 11 |
 
 ### Tests to move
 The tests in `tests/` move the same way. A test file has to be C++ before the `extern "C"` blocks come off the headers it tests.
 
 | Files | C++ | Still C | Done | As is | Small fixes | Blocked |
 |---|---|---|---|---|---|---|
-| 138 | 57 | 81 | 41% | 75 | 4 | 2 |
+| 140 | 61 | 79 | 44% | 73 | 4 | 2 |
 
 ## Formatting
 - 2 space tab size

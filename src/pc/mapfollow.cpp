@@ -83,11 +83,22 @@ map_trail_spot MapTrailSpotBehind(map_trail *trail, uint32_t distance) {
   return trail->spots[idx];
 }
 
+/* left as a camera looking along -z sees it */
+map_trail_spot MapFollowerSpotToLeft(vec trans, ang rot, int32_t gap) {
+  map_trail_spot spot;
+
+  spot.trans = trans;
+  spot.trans.x -= gap;
+  spot.rot = rot;
+  return spot;
+}
+
 void MapFollowerCopyPose(gool_object *follower, gool_object *leader, map_trail_spot spot) {
   follower->global = leader->global;
   follower->zone = leader->zone;
   follower->colors = leader->colors;
   follower->scale = leader->scale;
+  follower->size = leader->size;
   follower->status_b = leader->status_b & ~GOOL_FLAG_COLLIDABLE;
   follower->anim_seq = leader->anim_seq;
   follower->anim_frame = leader->anim_frame;

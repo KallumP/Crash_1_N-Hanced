@@ -3,7 +3,7 @@
 #include "pc/mapfollow.h"
 
 static vec Spot(int32_t x) {
-  vec spot = { .x = x, .y = 0, .z = 0 };
+  vec spot = { x, 0, 0 };
   return spot;
 }
 
@@ -113,8 +113,9 @@ UTEST(mapfollow, a_trail_walked_along_z_puts_the_follower_the_distance_back_alon
 UTEST(mapfollow, a_trail_keeps_which_way_player_one_faced) {
   map_trail trail;
   vec start = Spot(0), along = Spot(STEP);
-  ang ahead = { 0 }, turned = { .y = 0x400 };
+  ang ahead = { 0 }, turned = { 0 };
 
+  turned.y = 0x400;
   MapTrailReset(&trail);
   MapTrailRecord(&trail, &start, &ahead);
   MapTrailRecord(&trail, &along, &turned);
@@ -133,8 +134,9 @@ static void LeaderAndFollower(gool_object *leader, gool_object *follower, gool_o
 }
 
 static map_trail_spot TrailSpot(int32_t x, int32_t turn) {
-  map_trail_spot spot = { .trans = Spot(x) };
+  map_trail_spot spot = {};
 
+  spot.trans = Spot(x);
   spot.rot.y = turn;
   return spot;
 }
@@ -217,6 +219,18 @@ UTEST(mapfollow, the_follower_is_player_ones_size) {
   ASSERT_EQ(MAP_CRASH_SCALE, follower.scale.x);
 }
 
+#define DRAWN_FORWARD 24u
+
+UTEST(mapfollow, the_follower_is_drawn_as_far_forward_as_player_one) {
+  gool_object leader, follower, parent;
+  map_trail_spot spot = TrailSpot(2*STEP, 0);
+
+  LeaderAndFollower(&leader, &follower, &parent);
+  leader.size = DRAWN_FORWARD;
+  MapFollowerCopyPose(&follower, &leader, spot);
+  ASSERT_EQ(DRAWN_FORWARD, follower.size);
+}
+
 #define SOME_LIGHT 0x123
 
 UTEST(mapfollow, the_follower_is_lit_as_player_one) {
@@ -227,6 +241,32 @@ UTEST(mapfollow, the_follower_is_lit_as_player_one) {
   leader.colors.a[0] = SOME_LIGHT;
   MapFollowerCopyPose(&follower, &leader, spot);
   ASSERT_EQ(SOME_LIGHT, follower.colors.a[0]);
+}
+
+#define SOME_GAP 0x700
+#define QUARTER_TURN 0x400
+
+UTEST(mapfollow, the_spot_to_the_left_is_the_gap_back_along_x) {
+  ang facing = {};
+
+  ASSERT_EQ(5*STEP - SOME_GAP, MapFollowerSpotToLeft(Spot(5*STEP), facing, SOME_GAP).trans.x);
+}
+
+UTEST(mapfollow, the_spot_to_the_left_is_level_with_player_one) {
+  vec player_one = { 0, 2*STEP, 3*STEP };
+  ang facing = {};
+  map_trail_spot beside;
+
+  beside = MapFollowerSpotToLeft(player_one, facing, SOME_GAP);
+  ASSERT_EQ(2*STEP, beside.trans.y);
+  ASSERT_EQ(3*STEP, beside.trans.z);
+}
+
+UTEST(mapfollow, the_spot_to_the_left_faces_as_player_one) {
+  ang turned = {};
+
+  turned.y = QUARTER_TURN;
+  ASSERT_EQ(QUARTER_TURN, MapFollowerSpotToLeft(Spot(0), turned, SOME_GAP).rot.y);
 }
 
 UTEST(mapfollow, a_fresh_trail_starts_the_follower_the_follow_distance_along_x_from_player_one) {

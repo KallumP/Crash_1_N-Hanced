@@ -5,11 +5,19 @@
 ### Added
 
 - a replay's REPLAYING INPUTS label can be turned off with Show replay label in the launcher's replay settings
+- in co-op, both players show on the level end and game over screens
+
+### Changed
+
+- picking Yes on the game over screen after a custom level starts the level again
 
 ### Fixed
 
+- player 1's customization shows on the same screens when playing alone as in co-op
 - the sky in The High Road and Road to Nowhere is no longer too small in widescreen
 - the light in Lights Out and Fumbling in the Dark looks as it does on the PlayStation
+- the game no longer crashes when spinning a gunman in Cortex Power
+- picking No on the game over screen after a custom level goes to the main menu instead of starting the level again
 
 ## 2026-12-22
 

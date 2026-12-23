@@ -773,6 +773,12 @@ int32_t StandInLiftToHeadY(int player_idx) {
   return StandInHeadHeightLiftY(s->top);
 }
 
+/* crash is drawn when a player's model can't be read, or on the hog levels */
+int StandInTakesPlaceOf(int player_idx) {
+  if (!StandInLevelShowsModels(ns.ldat->lid)) { return 0; }
+  return Ready(player_idx) != 0;
+}
+
 /* the model obj is shown as, if it's drawn as one; 0 for crash, or a sprite */
 static stand_in *ShownModel(gool_object *obj) {
   stand_in *s;

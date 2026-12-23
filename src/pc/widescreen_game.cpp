@@ -3,7 +3,7 @@
 #include "ns.h"
 #include "gfx/soft.h"
 #include "gfx/gldepth.h"
-#include "titlepair.h"
+#include "playerlayout.h"
 
 extern ns_struct ns;
 extern sw_transform_struct params;
@@ -37,7 +37,7 @@ void WidescreenGameTransform(gool_object *obj) {
   kept_x = obj->trans.x;
   kept_scale_x = obj->scale.x;
   WidescreenGameFitToPicture(obj);
-  TitlePairTransform(obj);
+  PlayerLayoutTransform(obj);
   obj->trans.x = kept_x;
   obj->scale.x = kept_scale_x;
 }

@@ -43,13 +43,11 @@
 - Show the relic list somewhere?
 
 # co-op
-- show both players in the end screens
 - one player reaching an end pad should end the level even while the other is dying (now the death wins and both go back to the checkpoint)
 - lights out and fumbling in the dark with death-proof gems: player two doesn't get his mask back after a death, and with last one standing player one doesn't either when he respawns on his own
 
 # Generic
 - fur color: hedgehog crash (brown colors), sonic crash (blue colors), mario?, zelda?
-- crash when spinning gunman in cortext power replay: "2026-12-23_01-17-25"
 - stormy ascent in widescreen: the sky ends before the right edge at the start, leaving black
 - the lost city and sunset vista in widescreen: black at the left edge at the start, where the level runs out
 - after 1.9 is released: name the release zip crash_1_n-hanced_vx.x_windows.zip and the launcher Crash_1_N-Hanced.exe (1.9 can update to both names; earlier versions can't)
