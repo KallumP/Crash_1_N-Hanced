@@ -129,8 +129,8 @@ UTEST(coop, the_main_menu_shows_the_players_looks_in_co_op) {
   ASSERT_TRUE(CoopScreenShowsOutfits(TWO_PLAYERS, LID_TITLE, TITLE_STATE_MAIN_MENU));
 }
 
-UTEST(coop, the_main_menu_shows_crash_as_himself_playing_alone) {
-  ASSERT_FALSE(CoopScreenShowsOutfits(ONE_PLAYER, LID_TITLE, TITLE_STATE_MAIN_MENU));
+UTEST(coop, the_main_menu_shows_player_ones_look_playing_alone) {
+  ASSERT_TRUE(CoopScreenShowsOutfits(ONE_PLAYER, LID_TITLE, TITLE_STATE_MAIN_MENU));
 }
 
 UTEST(coop, the_level_end_screen_shows_the_players_looks) {
