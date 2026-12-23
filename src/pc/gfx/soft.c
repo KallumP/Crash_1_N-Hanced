@@ -14,6 +14,7 @@
 #include "everypoly.h"
 #include "ns.h"
 #include "pc/reach.h"
+#include "pc/dark_map_light.h"
 #include "pc/outfit.h"
 #include "pc/widescreen.h"
 #include "pc/screen_fit.h"
@@ -1140,11 +1141,16 @@ static void SwDarkShader(vert_id vert_id, vec *vert, rgb8 *color, sw_transform_s
   SwFogShader(vert_id, vert, color, params);
 }
 
+static int32_t SwDarkAmbient(wgeo_vertex *world_vert, sw_transform_struct *params) {
+  if (world_vert->fx) { return params->amb_fx1; }
+  return params->amb_fx0;
+}
+
 static void SwDark2Shader(vert_id vert_id, vec *vert, rgb8 *color, sw_transform_struct *params) {
   zone_header *header;
   zone_world *world;
   wgeo_vertex *world_vert;
-  vec delta;
+  vec corner;
   srgb c1, c2, cd;
   int32_t t;
   int world_idx;
@@ -1153,13 +1159,11 @@ static void SwDark2Shader(vert_id vert_id, vec *vert, rgb8 *color, sw_transform_
   header=(zone_header*)cur_zone->items[0];
   world=&header->worlds[world_idx];
   world_vert = SwWorldVertex(vert_id);
-  delta.x = vert->x + world->trans.x - params->illum.x;
-  delta.y = vert->y + world->trans.y - params->illum.y;
-  delta.z = vert->z + world->trans.z - params->illum.z;
-  t = abs(delta.x)+abs(delta.y)+abs(delta.z);
-  t += (t >> params->shamt_add) - (t >> params->shamt_sub);
-  t += !world_vert->fx ? params->amb_fx0 : params->amb_fx1;
-  t = limit(t, 0, 4096);
+  corner.x = vert->x + world->trans.x;
+  corner.y = vert->y + world->trans.y;
+  corner.z = vert->z + world->trans.z;
+  t = DarkMapCornerShade(corner, params->illum, SwDarkAmbient(world_vert, params),
+    params->shamt_add, params->shamt_sub);
   /* convert integer-valued color components
   to normalized 12 bit fractional fixed point */
   c1.r = ((int32_t)color->r)<<4;
