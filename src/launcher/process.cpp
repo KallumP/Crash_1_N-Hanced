@@ -143,7 +143,7 @@ static void RunCommandInChild(const char *folder, const char *command, int fds[2
   close(fds[0]);
   close(fds[1]);
   if (chdir(folder) != 0) { _exit(127); }
-  execl("/bin/sh", "sh", "-c", command, (char*)0);
+  execl("/bin/sh", "sh", "-c", command, static_cast<char*>(nullptr));
   _exit(127);
 }
 
@@ -199,7 +199,7 @@ int ProcessStartDetached(const char *folder, const char *program) {
   if (child == 0) {
     /* fork again so the program isn't the launcher's child, and needn't be waited for */
     setsid();
-    if (fork() == 0 && chdir(folder) == 0) { execl(program, program, (char*)0); }
+    if (fork() == 0 && chdir(folder) == 0) { execl(program, program, static_cast<char*>(nullptr)); }
     _exit(0);
   }
   waitpid(child, &status, 0);

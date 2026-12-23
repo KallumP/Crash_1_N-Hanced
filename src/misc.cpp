@@ -274,9 +274,9 @@ void ShaderParamsUpdate(int init) {
       buf[2] += randb(3);
       eid = NSStringToEID(buf);
       pitch = (randb(0x4CC) + 0xD99) >> 3;
-      AudioControl(0, 1, (generic*)&pitch, 0); /* set pitch */
+      AudioControl(0, 1, reinterpret_cast<generic*>(&pitch), 0); /* set pitch */
       val = randb(15) + 1;
-      AudioControl(0, 7, (generic*)&val, 0); /* trigger note on create */
+      AudioControl(0, 7, reinterpret_cast<generic*>(&val), 0); /* trigger note on create */
       vol = randb(100);
       if (vol > 20) { vol += randb(50); }
       AudioVoiceCreate(0, &eid, 0x3FFF*vol/100);
