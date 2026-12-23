@@ -6,14 +6,49 @@
 #include "coop.h"
 #include "globals.h"
 
+extern gool_object *objects;
+
+static int IsABoxToLandOn(gool_object *obj) {
+  gool_header *header;
+
+  if (obj->handle.type != GOOL_OBJECT_HANDLE_TYPE || !obj->global) { return 0; }
+  if (!(obj->status_b & GOOL_FLAG_COLLIDABLE)) { return 0; }
+  header = reinterpret_cast<gool_header*>(obj->global->items[0]);
+  return header->type == GOOL_BOX_TYPE;
+}
+
+static int IsUnderFeet(gool_object *obj, const bound *player_bound, int32_t reach) {
+  bound box_bound;
+
+  if (!IsABoxToLandOn(obj)) { return 0; }
+  GoolObjectTurnedBound(obj, &box_bound);
+  return DoubleJumpBoxIsUnderFeet(player_bound, &box_bound, reach);
+}
+
+static int LandsOnABoxSoon(gool_object *player) {
+  bound player_bound;
+  int32_t reach;
+  int i;
+
+  reach = DoubleJumpLandingReach(player->velocity.y, GoolFrameTicks());
+  if (reach == 0) { return 0; }
+  GoolObjectCalcBound(player, &player_bound);
+  for (i=0;i<GOOL_OBJECT_COUNT;i++) {
+    if (IsUnderFeet(&objects[i], &player_bound, reach)) { return 1; }
+  }
+  return 0;
+}
+
 void DoubleJumpUpdate(gool_object *player) {
   static double_jump jumps[GOOL_PLAYER_COUNT];
   double_jump *jump;
-  int tapped;
+  int on_floor, tapped, landing_soon;
 
   if (!game_settings.double_jump || pbak_state) { return; }
   jump = &jumps[CoopPlayerIndex(player)];
+  on_floor = player->status_a & CRASH_ON_FLOOR;
   tapped = (CoopPlayerPad(player).tapped & PAD_CROSS) != 0;
-  if (DoubleJumpTakeAirJump(jump, player->status_a & CRASH_ON_FLOOR, player->velocity.y, tapped, 0))
+  landing_soon = tapped && LandsOnABoxSoon(player);
+  if (DoubleJumpTakeAirJump(jump, on_floor, player->velocity.y, tapped, landing_soon))
     player->status_a |= CRASH_FLOOR_BITS;
 }
