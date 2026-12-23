@@ -6,7 +6,9 @@
  */
 #define NO_TITLE_SCREEN       0
 #define TITLE_STATE_MAIN_MENU 5
+#define TITLE_STATE_OPTIONS   6
 #define TITLE_STATE_GAME_OVER 12
+#define TITLE_STATE_PASSWORD  13
 #define TITLE_STATE_MAP       15 /* the island map */
 
 #ifdef __cplusplus

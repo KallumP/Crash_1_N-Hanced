@@ -109,8 +109,20 @@ UTEST(coop, the_island_map_shows_the_players_looks) {
   ASSERT_TRUE(CoopScreenShowsOutfits(ONE_PLAYER, LID_TITLE, TITLE_STATE_MAP));
 }
 
-UTEST(coop, the_game_over_screen_shows_the_players_looks) {
+UTEST(coop, the_game_over_screen_shows_the_players_looks_in_co_op) {
+  ASSERT_TRUE(CoopScreenShowsOutfits(TWO_PLAYERS, LID_TITLE, TITLE_STATE_GAME_OVER));
+}
+
+UTEST(coop, the_game_over_screen_shows_player_ones_look_playing_alone) {
   ASSERT_TRUE(CoopScreenShowsOutfits(ONE_PLAYER, LID_TITLE, TITLE_STATE_GAME_OVER));
+}
+
+UTEST(coop, the_password_screen_shows_no_looks) {
+  ASSERT_FALSE(CoopScreenShowsOutfits(TWO_PLAYERS, LID_TITLE, TITLE_STATE_PASSWORD));
+}
+
+UTEST(coop, the_intro_shows_no_looks) {
+  ASSERT_FALSE(CoopScreenShowsOutfits(TWO_PLAYERS, LID_INTRO, NO_TITLE_SCREEN));
 }
 
 UTEST(coop, the_main_menu_shows_the_players_looks_in_co_op) {

@@ -20,6 +20,14 @@ UTEST(playerpair, the_island_map_shows_no_pair) {
   ASSERT_EQ(NO_PLAYER_PAIR, PlayerPairFor(TWO_PLAYERS, LID_TITLE, TITLE_STATE_MAP));
 }
 
+UTEST(playerpair, the_options_screen_shows_no_pair) {
+  ASSERT_EQ(NO_PLAYER_PAIR, PlayerPairFor(TWO_PLAYERS, LID_TITLE, TITLE_STATE_OPTIONS));
+}
+
+UTEST(playerpair, the_password_screen_shows_no_pair) {
+  ASSERT_EQ(NO_PLAYER_PAIR, PlayerPairFor(TWO_PLAYERS, LID_TITLE, TITLE_STATE_PASSWORD));
+}
+
 UTEST(playerpair, the_game_over_screen_shows_its_pair_in_co_op) {
   ASSERT_EQ(GAME_OVER_PAIR, PlayerPairFor(TWO_PLAYERS, LID_TITLE, TITLE_STATE_GAME_OVER));
 }
