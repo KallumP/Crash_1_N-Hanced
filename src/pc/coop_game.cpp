@@ -116,23 +116,22 @@ vec CoopSpawnTwoBeside(vec one) {
     CoopFloorBelow);
 }
 
-/* the island map shows player one playing alone too */
-static int ScreenShowsPlayers() {
-  return TitleMapIsUp() || PlayerPairOnScreen() != NO_PLAYER_PAIR;
+static int TitleShowsPlayers() {
+  return TitleMapIsUp() || PlayerPairOnScreen() == MAIN_MENU_PAIR;
 }
 
 const crash_outfit *CoopOutfitOf(int player_idx) {
   const crash_outfit *outfit;
 
   if (player_idx == COOP_NOT_A_PLAYER) { return 0; }
-  if (!CoopScreenShowsOutfits(ns.ldat->lid, ScreenShowsPlayers())) { return 0; }
+  if (!CoopScreenShowsOutfits(ns.ldat->lid, TitleShowsPlayers())) { return 0; }
   outfit = &game_settings.outfits[player_idx];
   if (OutfitIsCrashsOwn(outfit)) { return 0; }
   return outfit;
 }
 
 int CoopShownPlayer(gool_object *obj) {
-  if (!CoopScreenShowsOutfits(ns.ldat->lid, ScreenShowsPlayers())) { return COOP_NOT_A_PLAYER; }
+  if (!CoopScreenShowsOutfits(ns.ldat->lid, TitleShowsPlayers())) { return COOP_NOT_A_PLAYER; }
   return CoopDrawnAsPlayer(obj, MapFollower());
 }
 
