@@ -24,6 +24,7 @@
 #include "pc/jumpgrace.h"
 #include "pc/doublejump_game.h"
 #include "pc/hyperspin_game.h"
+#include "pc/gool_position.h"
 #include "pc/settings.h"
 #include "pc/coop.h"
 #include "pc/coop_respawn.h"
@@ -2942,7 +2943,7 @@ void GoolOpMisc(gool_object *obj, uint32_t instruction) {
 #define idx r2.idx
   int link_idx;
   gool_object *link;
-  vec *src_trans, *dst_trans;
+  vec src_trans, dst_trans;
 
   G_TRANS_GOPB_IN(obj, instruction, ptr);
   sop1 = (instruction >> 20) & 0xF;
@@ -2959,26 +2960,21 @@ void GoolOpMisc(gool_object *obj, uint32_t instruction) {
   }
   case 1:   /* [euclidian or manhattan] distance from obj(src) to link(dst) */
   case 6: { /* [euclidian or manhattan] distance from vec(src) to link(dst) */
-    vec tmp[2];
     link_idx = (instruction >> 12) & 7;
     link = obj->links[link_idx];
     if (sop1 == 6)
-      src_trans = reinterpret_cast<vec*>(ptr); // ?
+      src_trans = GoolOperandPosition(ptr); // ?
     else
-      src_trans = &obj->trans;
-    dst_trans = &link->trans;
+      src_trans = obj->trans;
+    dst_trans = GoolObjectPosition(link);
     if (sop2 & 2) { /* restricts distance calculations to the XZ plane */
-      tmp[0] = *src_trans;
-      tmp[1] = *dst_trans;
-      tmp[0].y = 0;
-      tmp[1].y = 0;
-      src_trans = &tmp[0];
-      dst_trans = &tmp[1];
+      src_trans.y = 0;
+      dst_trans.y = 0;
     }
     if (sop2 & 1)
-      GoolObjectPush(obj, EucDist(src_trans, dst_trans)); /* eucDist(src_trans, dst_trans)); */
+      GoolObjectPush(obj, EucDist(&src_trans, &dst_trans));
     else
-      GoolObjectPush(obj, ApxDist(src_trans, dst_trans)); /* apxDist(srctrans, dsttrans));*/
+      GoolObjectPush(obj, ApxDist(&src_trans, &dst_trans));
     break;
   }
   case 5: { /* angle between [front face of obj] and link in XZ plane */
@@ -2986,9 +2982,9 @@ void GoolOpMisc(gool_object *obj, uint32_t instruction) {
     int32_t lang_xz;
     link_idx = (instruction >> 12) & 7;
     link = obj->links[link_idx];
-    src_trans = &obj->trans;
-    dst_trans = &link->trans;
-    ang_xz = AngDistXZ(src_trans, dst_trans); /* angleXZ(src_trans, dst_trans); */
+    src_trans = obj->trans;
+    dst_trans = GoolObjectPosition(link);
+    ang_xz = AngDistXZ(&src_trans, &dst_trans);
     lang_xz = (int32_t)ang_xz - angle12(obj->rot.x);
     if (abs(lang_xz) >= 0x800)
       lang_xz = angle12(-lang_xz);
@@ -2998,12 +2994,12 @@ void GoolOpMisc(gool_object *obj, uint32_t instruction) {
   case 2: { /* angle between vec and link vec */
     link_idx = (instruction >> 12) & 7;
     link = obj->links[link_idx];
-    src_trans = &link->trans;
-    dst_trans = reinterpret_cast<vec*>(ptr);
+    src_trans = GoolObjectPosition(link);
+    dst_trans = GoolOperandPosition(ptr);
     if (GoolIsOnScreenPlane(obj->status_b))
-      GoolObjectPush(obj, AngDistXY(src_trans, dst_trans)); /* angleXY(src_trans, dst_trans)); */
+      GoolObjectPush(obj, AngDistXY(&src_trans, &dst_trans));
     else
-      GoolObjectPush(obj, AngDistXZ(src_trans, dst_trans)); /* angleXZ(src_trans, dst_trans)); */
+      GoolObjectPush(obj, AngDistXZ(&src_trans, &dst_trans));
     break;
   }
   case 3: { /* load link register */
@@ -3216,10 +3212,10 @@ void GoolOpMisc(gool_object *obj, uint32_t instruction) {
       int32_t disty, distxz, atan;
       link_idx = (instruction >> 12) & 7;
       link = obj->links[link_idx];
-      src_trans = reinterpret_cast<vec*>(ptr);
-      dst_trans = &link->trans;
-      disty  = dst_trans->y - src_trans->y;
-      distxz = EucDistXZ(dst_trans, src_trans); /* eucdistxz(dst_trans, src_trans); */
+      src_trans = GoolOperandPosition(ptr);
+      dst_trans = GoolObjectPosition(link);
+      disty  = dst_trans.y - src_trans.y;
+      distxz = EucDistXZ(&dst_trans, &src_trans);
       atan = atan2(disty, distxz); /* atan2(disty, distxz); */
       GoolObjectPush(obj, atan);
       break;
