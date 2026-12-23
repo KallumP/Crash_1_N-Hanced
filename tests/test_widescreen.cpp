@@ -1,6 +1,7 @@
 #include "utest.h"
 #include "common.h"
 #include "pc/widescreen.h"
+#include "pc/screen_fit.h"
 
 UTEST(widescreen, a_level_is_wide_with_the_setting_on) {
   ASSERT_TRUE(WidescreenApplies(1, LID_NSANITYBEACH));
@@ -40,4 +41,12 @@ UTEST(widescreen, a_hud_object_in_a_level_that_isnt_wide_is_drawn_where_it_is) {
 
 UTEST(widescreen, an_object_in_the_world_is_drawn_where_it_is) {
   ASSERT_FALSE(WidescreenKeepsHudOffScreen(1, 0));
+}
+
+UTEST(widescreen, a_backdrop_in_a_4_by_3_picture_keeps_its_width) {
+  ASSERT_EQ(-3000, WidescreenBackdropX(-3000, PICTURE_COLUMNS));
+}
+
+UTEST(widescreen, a_backdrop_in_a_wide_picture_stretches_to_its_width) {
+  ASSERT_EQ(-4000, WidescreenBackdropX(-3000, PICTURE_COLUMNS * 4 / 3));
 }
