@@ -49,7 +49,6 @@
 
 # Generic
 - crash when spinning gunman in cortext power replay: "2026-12-23_01-17-25"
-- option to not show the debug values when replaying
 - stormy ascent in widescreen: the sky ends before the right edge at the start, leaving black
 - the lost city and sunset vista in widescreen: black at the left edge at the start, where the level runs out
 - after 1.9 is released: name the release zip crash_1_n-hanced_vx.x_windows.zip and the launcher Crash_1_N-Hanced.exe (1.9 can update to both names; earlier versions can't)

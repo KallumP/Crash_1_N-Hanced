@@ -55,6 +55,7 @@ void SettingsReset(pc_settings *s) {
   s->look_sensitivity = SETTINGS_LOOK_SENSITIVITY_DEFAULT;
   s->replay_inputs = 0;
   s->replay_speed = 1;
+  s->show_replay_label = 1;
   s->frame_rate = 60;
   s->fullscreen = 0;
   s->widescreen = 1;
@@ -211,6 +212,8 @@ static int SettingsApply(const char *name, const char *value, pc_settings *s) {
   if (SDL_strcasecmp(name, "replay_speed") == 0)
     return AppliedOrInvalid(SettingsParseNumber(value, SETTINGS_REPLAY_SPEED_MAX,
       &s->replay_speed));
+  if (SDL_strcasecmp(name, "show_replay_label") == 0)
+    return AppliedOrInvalid(SettingsParseOnOff(value, &s->show_replay_label));
   if (SDL_strcasecmp(name, "frame_rate") == 0)
     return AppliedOrInvalid(SettingsParseNumberFrom(value, SETTINGS_FRAME_RATE_MIN,
       SETTINGS_FRAME_RATE_MAX, &s->frame_rate));
@@ -277,6 +280,7 @@ int SettingsLoad(const char *path) {
 static void SettingsKeepOwnViewing(pc_settings *s, const pc_settings *own) {
   s->replay_inputs = own->replay_inputs;
   s->replay_speed = own->replay_speed;
+  s->show_replay_label = own->show_replay_label;
   s->frame_rate = own->frame_rate;
   s->fullscreen = own->fullscreen;
   s->widescreen = own->widescreen;
