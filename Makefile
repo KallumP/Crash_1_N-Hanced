@@ -38,6 +38,7 @@ SRC =	src/ns.cpp \
 	src/pc/islandcam.c \
 	src/pc/mapfollow.c \
 	src/pc/titlepair.c \
+	src/pc/levelendpair.cpp \
 	src/pc/coop.cpp \
 	src/pc/coop_respawn.cpp \
 	src/pc/fade.cpp \
@@ -150,6 +151,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/islandcam.c \
 	src/pc/mapfollow.c \
 	src/pc/titlepair.c \
+	src/pc/levelendpair.cpp \
 	src/pc/coop.cpp \
 	src/pc/coop_respawn.cpp \
 	src/pc/fade.cpp \
