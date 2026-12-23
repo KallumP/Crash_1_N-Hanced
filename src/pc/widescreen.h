@@ -26,6 +26,12 @@ extern int32_t WidescreenKeepOffScreen(int32_t x);
 extern int WidescreenKeepsHudOffScreen(int wide_level, uint32_t status_b);
 
 /*
+ * a level's backdrop (a sky kept around the camera) is made to fill a 4:3
+ * picture, so in a wider one its corners stretch sideways to fill that
+ */
+extern int32_t WidescreenBackdropX(int32_t x, int picture_columns);
+
+/*
  * in the game (widescreen_game.c). a sort list has only the polygons a 4:3
  * picture shows, so while a level is wide every polygon is drawn instead
  * (gfx/everypoly.h), from WidescreenGameDrawEveryPolygon until

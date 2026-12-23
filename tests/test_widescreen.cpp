@@ -48,5 +48,5 @@ UTEST(widescreen, a_backdrop_in_a_4_by_3_picture_keeps_its_width) {
 }
 
 UTEST(widescreen, a_backdrop_in_a_wide_picture_stretches_to_its_width) {
-  ASSERT_EQ(-4000, WidescreenBackdropX(-3000, PICTURE_COLUMNS * 4 / 3));
+  ASSERT_EQ(-6000, WidescreenBackdropX(-3000, PICTURE_COLUMNS * 2));
 }

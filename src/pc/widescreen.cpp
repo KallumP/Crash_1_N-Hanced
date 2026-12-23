@@ -1,5 +1,6 @@
 #include "widescreen.h"
 #include "playablelevel.h"
+#include "screen_fit.h"
 
 int WidescreenApplies(int setting_on, int lid) {
   return setting_on && IsPlayableLevel(lid);
@@ -12,4 +13,8 @@ int32_t WidescreenKeepOffScreen(int32_t x) {
 
 int WidescreenKeepsHudOffScreen(int wide_level, uint32_t status_b) {
   return wide_level && GoolIsOnScreenPlane(status_b);
+}
+
+int32_t WidescreenBackdropX(int32_t x, int picture_columns) {
+  return (int32_t)(((int64_t)x * picture_columns) / PICTURE_COLUMNS);
 }
