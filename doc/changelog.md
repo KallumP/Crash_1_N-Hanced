@@ -9,8 +9,7 @@
 ### Fixed
 
 - the sky in The High Road and Road to Nowhere is no longer too small in widescreen
-- platforms in Lights Out and Fumbling in the Dark no longer look dark while Crash stands on them
-- the mask's light in Lights Out and Fumbling in the Dark fades out with distance, as on the PlayStation
+- the light in Lights Out and Fumbling in the Dark looks as it does on the PlayStation
 
 ## 2026-12-22
 
