@@ -143,39 +143,80 @@ UTEST(doublejump, the_fastest_rise_a_velocity_can_hold_reaches_nothing_below) {
   ASSERT_EQ(0, DoubleJumpLandingReach(INT32_MAX));
 }
 
-#define REACH 100
+#define FEET            1000
+#define REACH           300
+#define FOOT_HALF_WIDTH 100
+#define BOX_HALF_WIDTH  50
+#define EDGES_TOUCH     (FOOT_HALF_WIDTH + BOX_HALF_WIDTH) /* between his middle and the box's */
+#define STEP_UP         DOUBLE_JUMP_LANDING_STEP_UP
 
-static bound BoundAt(int32_t x, int32_t bottom, int32_t top) {
-  bound box = {};
+static bound SquareAt(int32_t x, int32_t z, int32_t half_width) {
+  bound square = {};
 
-  box.p1.x = x - 10;
-  box.p1.y = bottom;
-  box.p1.z = -10;
-  box.p2.x = x + 10;
-  box.p2.y = top;
-  box.p2.z = 10;
-  return box;
+  square.p1.x = x - half_width;
+  square.p1.z = z - half_width;
+  square.p2.x = x + half_width;
+  square.p2.z = z + half_width;
+  return square;
 }
 
-static int BoxIsUnderCrashAt(int32_t box_x, int32_t box_top) {
-  bound player = BoundAt(0, 500, 700);
-  bound box = BoundAt(box_x, box_top - 50, box_top);
+static int BoxIsUnderFeet(int32_t box_x, int32_t box_z, int32_t box_top) {
+  bound footprint = SquareAt(0, 0, FOOT_HALF_WIDTH);
+  bound box = SquareAt(box_x, box_z, BOX_HALF_WIDTH);
 
-  return DoubleJumpBoxIsUnderFeet(&player, &box, REACH);
+  footprint.p1.y = FEET;
+  box.p2.y = box_top;
+  return DoubleJumpBoxIsUnderFeet(&footprint, &box, REACH);
 }
 
-UTEST(doublejump, a_box_within_reach_below_his_feet_is_under_them) {
-  ASSERT_TRUE(BoxIsUnderCrashAt(0, 450));
+UTEST(doublejump, a_box_with_its_top_at_his_feet_is_under_them) {
+  ASSERT_TRUE(BoxIsUnderFeet(0, 0, FEET));
 }
 
-UTEST(doublejump, a_box_further_below_than_the_reach_is_not_under_his_feet) {
-  ASSERT_FALSE(BoxIsUnderCrashAt(0, 350));
+UTEST(doublejump, a_box_with_its_top_as_far_below_as_the_reach_is_under_his_feet) {
+  ASSERT_TRUE(BoxIsUnderFeet(0, 0, FEET - REACH));
 }
 
-UTEST(doublejump, a_box_off_to_the_side_is_not_under_his_feet) {
-  ASSERT_FALSE(BoxIsUnderCrashAt(30, 450));
+UTEST(doublejump, a_box_with_its_top_just_past_the_reach_is_not_under_his_feet) {
+  ASSERT_FALSE(BoxIsUnderFeet(0, 0, FEET - REACH - 1));
 }
 
-UTEST(doublejump, a_box_whose_top_is_above_his_feet_is_not_under_them) {
-  ASSERT_FALSE(BoxIsUnderCrashAt(0, 550));
+UTEST(doublejump, a_box_with_its_top_as_far_above_his_feet_as_he_steps_up_is_under_them) {
+  ASSERT_TRUE(BoxIsUnderFeet(0, 0, FEET + STEP_UP));
+}
+
+UTEST(doublejump, a_box_with_its_top_too_far_above_his_feet_to_step_up_is_not_under_them) {
+  ASSERT_FALSE(BoxIsUnderFeet(0, 0, FEET + STEP_UP + 1));
+}
+
+UTEST(doublejump, a_box_touching_his_footprint_from_lower_x_is_under_his_feet) {
+  ASSERT_TRUE(BoxIsUnderFeet(-EDGES_TOUCH, 0, FEET));
+}
+
+UTEST(doublejump, a_box_just_clear_of_his_footprint_on_lower_x_is_not_under_his_feet) {
+  ASSERT_FALSE(BoxIsUnderFeet(-EDGES_TOUCH - 1, 0, FEET));
+}
+
+UTEST(doublejump, a_box_touching_his_footprint_from_higher_x_is_not_under_his_feet) {
+  ASSERT_FALSE(BoxIsUnderFeet(EDGES_TOUCH, 0, FEET));
+}
+
+UTEST(doublejump, a_box_just_inside_his_footprint_on_higher_x_is_under_his_feet) {
+  ASSERT_TRUE(BoxIsUnderFeet(EDGES_TOUCH - 1, 0, FEET));
+}
+
+UTEST(doublejump, a_box_touching_his_footprint_from_lower_z_is_under_his_feet) {
+  ASSERT_TRUE(BoxIsUnderFeet(0, -EDGES_TOUCH, FEET));
+}
+
+UTEST(doublejump, a_box_just_clear_of_his_footprint_on_lower_z_is_not_under_his_feet) {
+  ASSERT_FALSE(BoxIsUnderFeet(0, -EDGES_TOUCH - 1, FEET));
+}
+
+UTEST(doublejump, a_box_touching_his_footprint_from_higher_z_is_not_under_his_feet) {
+  ASSERT_FALSE(BoxIsUnderFeet(0, EDGES_TOUCH, FEET));
+}
+
+UTEST(doublejump, a_box_just_inside_his_footprint_on_higher_z_is_under_his_feet) {
+  ASSERT_TRUE(BoxIsUnderFeet(0, EDGES_TOUCH - 1, FEET));
 }
