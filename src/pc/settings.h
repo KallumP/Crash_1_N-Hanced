@@ -43,7 +43,7 @@ typedef struct {
   uint32_t look_sensitivity;      /* how fast the first or third person view turns */
   int replay_inputs;              /* replay the newest recording instead of recording */
   uint32_t replay_speed;          /* times normal speed, 0 = as fast as possible */
-  int show_debug_label;           /* a replay shows its speed and version in the top right */
+  int show_debug_label;           /* a replay shows REPLAYING INPUTS, its speed and version in the top right */
   uint32_t frame_rate;            /* frames drawn a second; the game itself runs at the ps1's 29.97 */
   int fullscreen;                 /* fill the screen instead of a window */
   int widescreen;                 /* levels fill the window's width, not a 4:3 picture */

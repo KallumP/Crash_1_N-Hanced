@@ -643,7 +643,8 @@ static void DrawReplayFields(void) {
     "Play back the newest recording in build/recorded_inputs/, with the settings it was recorded with");
   igBeginDisabled(!settings.replay_inputs);
   DrawOnOff("Show debug label", &settings.show_debug_label,
-    "Show the replay's speed and the version it was recorded on in the top right corner");
+    "Show the REPLAYING INPUTS label in the top right corner, with the replay's speed and the version "
+    "it was recorded on");
   igEndDisabled();
   DrawNumberRow("Replay speed", &settings.replay_speed, 1, SETTINGS_REPLAY_SPEED_MAX,
     settings.replay_inputs, "The speed replays start at: 1 is normal speed, 2 twice as fast, "
