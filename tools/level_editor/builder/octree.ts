@@ -6,8 +6,8 @@ import type { Vec3 } from "./vectors";
 const OCTREE_NODES = 36;   // zone_rect: x y z w h d unk, then root and max depths
 export const LEAF_GROUND = 1;   // leaf (low bit) with value 0: plain solid ground
 export const LEAF_FLOOR = 3;    // leaf of type 1, floor: crash can step up onto it (by up to land_offset in
-                                // src/solid.c, about 244), unlike ground (FindFloorY counts that as a wall)
-export const LEAF_PIT = (11 << 4) | 1; // leaf with subtype 11: kills what falls on it (ProcessNode in src/solid.c)
+                                // src/solid.cpp, about 244), unlike ground (FindFloorY counts that as a wall)
+export const LEAF_PIT = (11 << 4) | 1; // leaf with subtype 11: kills what falls on it (ProcessNode in src/solid.cpp)
 export const FLOOR_CELL_MAX = 1024;    // largest solid cell (zone units): ZoneQueryOctree stores a cell's position
                                        // relative to the query point as int16 (>> 4), so a bigger one is misplaced
 

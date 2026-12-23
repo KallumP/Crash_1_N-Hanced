@@ -227,7 +227,7 @@ These are here for now but will likely moved into code as function comments in t
 - `SlstDecodeBackward` - delta decode a poly id list using slst delta item, for a backward change in progress
 - `SlstWideUpdate` (`pc/slst_wide_game.c`) - apply a custom level's wide change (`SlstWideApply`, `pc/slst_wide.c`), whose places reach past 4095
 
-## solid.c
+## solid.cpp
 - `TransSmoothStopAtSolid` - wrapper for `TransPullStopAtSolid`
 - `TransPullStopAtSolid` - calculate the limited next trans for a given object, zone query, and current trans, by iteratively taking away from velocity, adding to trans, and limiting with `TransStopAtSolid`
 - `TransStopAtSolid` - calculate the actual [limited] next trans for a given object, current trans, and projected change in trans [velocity]; add velocity to current trans and limit the result at the faces/edges of solid floors, ceilings, walls, and zone boundaries

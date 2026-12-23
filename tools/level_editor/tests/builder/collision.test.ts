@@ -64,7 +64,7 @@ describe("collision cells", () => {
 
   test("a wall's top goes to the nearest cell top, like a floor's", () => {
     // a bank 20 units above the water: its wall would otherwise fill the whole cell above, 128 units
-    // over the floor beside it, which crash can't step over (more than 50 up, PlotQueryWalls in src/solid.c)
+    // over the floor beside it, which crash can't step over (more than 50 up, PlotQueryWalls in src/solid.cpp)
     const bank = quadMesh([[512, 0, 0], [512, 276, 0], [512, 276, 256], [512, 0, 256]]); // top 20 into the third cell
     expect(positions(bank)).toEqual(grid([3], upTo(2), upTo(2)));
     const higher = quadMesh([[512, 0, 0], [512, 330, 0], [512, 330, 256], [512, 0, 256]]); // past the third cell's middle
@@ -106,7 +106,7 @@ describe("collision cells", () => {
 
   test("walls hanging in the air are left out", () => {
     // the game blocks crash at any wall cell whose top is above his feet, however
-    // high it hangs (PlotNodeWalls in src/solid.c), so a lintel would close a doorway
+    // high it hangs (PlotNodeWalls in src/solid.cpp), so a lintel would close a doorway
     const lintel = quadMesh([[512, 1024, 0], [512, 1536, 0], [512, 1536, 256], [512, 1024, 256]]);
     expect(kinds(merged(floorMesh(0, 0, 1024, 256, 512), lintel))).toEqual(new Set(["floor"]));
   });
@@ -126,7 +126,7 @@ describe("collision cells", () => {
   });
 
   test("ceilings aren't solid", () => {
-    // the game never stops a jump at the octree (FindCeilY in src/solid.c)
+    // the game never stops a jump at the octree (FindCeilY in src/solid.cpp)
     const ceiling = quadMesh([[0, 1024, 0], [256, 1024, 0], [256, 1024, 256], [0, 1024, 256]]);
     expect(cellsOf(ceiling).size).toBe(0);
   });

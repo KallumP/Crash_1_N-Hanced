@@ -16,7 +16,7 @@ It follows the original game. Where the original drove the PS1's hardware, the t
     - NSInit - ns.cpp
       - GLSetupPrims - pc/gfx/gl.c
       - SlstInit - slst.c
-      - BinfInit - solid.c
+      - BinfInit - solid.cpp
       - GoolInitAllocTable - gool.cpp
       - AudioInit - audio.cpp
       - MidiInit - midi.c
@@ -70,28 +70,28 @@ It follows the original game. Where the original drove the PS1's hardware, the t
           - GoolObjectPhysics - gool.cpp
             - GoolObjectControlDir - gool.cpp
             - GoolObjectOrientOnPath - gool.cpp
-            - TransSmoothStopAtSolid - solid.c
-              - TransPullStopAtSolid - solid.c
-                - TransStopAtSolid - solid.c
-                  - StopAtFloor - solid.c
+            - TransSmoothStopAtSolid - solid.cpp
+              - TransPullStopAtSolid - solid.cpp
+                - TransStopAtSolid - solid.cpp
+                  - StopAtFloor - solid.cpp
                     - ZoneQueryOctrees - level.c
-                    - FindFloorY - solid.c
-                    - StopAtHighestObjectBelow - solid.c
+                    - FindFloorY - solid.cpp
+                    - StopAtHighestObjectBelow - solid.cpp
                       - GoolCollide - gool.cpp
-                  - PlotWalls - solid.c
-                    - PlotQueryWalls - solid.c
-                      - PlotWall - solid.c
-                    - PlotObjWalls - solid.c
-                  - StopAtWalls - solid.c
-                    - TestWall - solid.c
-                    - ReplotWalls - solid.c
-                    - PlotObjWalls - solid.c
-                      - PlotWall - solid.c
-                      - PlotWallB - solid.c
+                  - PlotWalls - solid.cpp
+                    - PlotQueryWalls - solid.cpp
+                      - PlotWall - solid.cpp
+                    - PlotObjWalls - solid.cpp
+                  - StopAtWalls - solid.cpp
+                    - TestWall - solid.cpp
+                    - ReplotWalls - solid.cpp
+                    - PlotObjWalls - solid.cpp
+                      - PlotWall - solid.cpp
+                      - PlotWallB - solid.cpp
                       - GoolCollide - gool.cpp
-                  - StopAtCeil - solid.c
-                    - FindCeilY - solid.c
-                  - StopAtZone - solid.c
+                  - StopAtCeil - solid.cpp
+                    - FindCeilY - solid.cpp
+                  - StopAtZone - solid.cpp
           - GoolObjectTransform - gool.cpp
             - GfxTransformSvtx - gfx.c
               - GfxCalcObjectMatrices - gfx.c

@@ -92,7 +92,7 @@ const isFloorTop = (cells: Cells, [i, j, k]: CellPosition) => cells.get([i, j, k
 // a wall cell that tops its column one cell over the floor beside it is a lip,
 // not a wall: a small rise across a cell's middle puts the floor and the wall
 // a cell apart, though they're a few centimetres apart in the map. the game lets
-// crash step up onto a floor cell (by up to land_offset in src/solid.c, about
+// crash step up onto a floor cell (by up to land_offset in src/solid.cpp, about
 // 244), but not a wall more than 50 over his feet, so it's made floor. decided
 // from the cells as they were, so a wall's cells don't become a stair
 function stepOntoLips(cells: Cells): void {
@@ -114,7 +114,7 @@ function hasGroundWellBelow(cells: Cells, [i, j, k]: CellPosition): boolean {
 }
 
 // walls can't hang over a floor: the game blocks crash at a wall cell whose top
-// is above his feet however high it hangs (PlotNodeWalls in src/solid.c), so a
+// is above his feet however high it hangs (PlotNodeWalls in src/solid.cpp), so a
 // lintel over a doorway would close it
 function removeHangingWalls(cells: Cells): void {
   const lowestFirst = [...cells].sort((first, second) => first.at[1] - second.at[1]);
@@ -131,13 +131,13 @@ function removeHangingWalls(cells: Cells): void {
 // top rounds up to that cell's top. otherwise a wall only just reaching into a
 // cell would fill it: a bank 20 units over the water would be a wall 128 units
 // over the floor beside it, more than crash can step over (50 units, in
-// PlotQueryWalls in src/solid.c), an invisible wall along the bank's edge
+// PlotQueryWalls in src/solid.cpp), an invisible wall along the bank's edge
 const reachesMiddle = ([, j]: CellPosition, top: number, cell: number) => top >= j * cell + cell / 2;
 
 // the cells just behind each face: floor behind faces facing up, pit behind the
 // faces of objects named pit..., and wall behind the rest, except faces facing
 // down: the game never stops a jump at a ceiling in the octree (see FindCeilY in
-// src/solid.c), so crash would jump through it and land on top. pit wins over
+// src/solid.cpp), so crash would jump through it and land on top. pit wins over
 // floor, and floor over wall, where they share a cell. a wall's top goes to
 // the nearest cell top, as a floor's does (reachesMiddle), and a wall a cell
 // over the floor beside it is a lip crash steps onto (stepOntoLips). cells outside the zone

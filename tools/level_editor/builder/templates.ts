@@ -248,7 +248,7 @@ function floorUnderMiddle(track: MapPiece, path: Vec3[]): number {
 
 // how far over a rolling stone's spot its track's floor stands: a box's height
 // (BOX_HEIGHT in entities.ts), more than crash steps up (about 244, land_offset
-// in src/solid.c), so he has to jump up to it
+// in src/solid.cpp), so he has to jump up to it
 export const STONE_TRACK_LIFT = 400;
 
 // the track with its skirts reaching lift further down, for a track lifted by

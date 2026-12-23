@@ -1,9 +1,9 @@
 #include "solid.h"
-#include "math.h"
 #include "geom.h"
 #include "gool.h"
 #include "level.h"
 #include "pc/coop.h"
+#include "math.h" /* last: its sin and cos macros break <cmath> */
 
 /* .data */
 const uint32_t circle_bitmap[32] = {
@@ -99,6 +99,11 @@ extern entry *cur_zone;
 extern gool_bound object_bounds[GOOL_BOUND_COUNT];
 extern int object_bound_count;
 extern int frames_elapsed;
+
+/* a gool_bound starts with a bound's fields */
+static bound *BoundOf(gool_bound *object_bound) {
+  return reinterpret_cast<bound*>(&object_bound->p1);
+}
 
 //----- (8002BE8C) --------------------------------------------------------
 void TransSmoothStopAtSolid(gool_object *obj, vec *velocity, zone_query *query) {
@@ -304,7 +309,7 @@ static int StopAtHighestObjectBelow(gool_object *obj, vec *trans, vec *next_tran
     colliding = 0;
     if ((test_y >= bound->p2.y || (bound->obj->status_b & 0x400000))
       && max_y < bound->p2.y
-      && TestBoundIntersection(&query->collider_bound, &bound->bound)) {
+      && TestBoundIntersection(&query->collider_bound, BoundOf(bound))) {
       found = bound;
       query->i += 4096;
       colliding = 1;
@@ -323,7 +328,7 @@ static int StopAtHighestObjectBelow(gool_object *obj, vec *trans, vec *next_tran
   }
   CoopNoteStoodOn(obj, top); /* which object a player stands on, for a platform to carry him */
   if (found)
-    GoolCollide(obj, &query->collider_bound, found->obj, &found->bound);
+    GoolCollide(obj, &query->collider_bound, found->obj, BoundOf(found));
   return max_y;
 }
 
@@ -421,7 +426,7 @@ static int StopAtCeil(gool_object *obj, vec *next_trans, zone_query *query) {
   for (i=0;i<object_bound_count;i++) {
     bound = &object_bounds[i];
     if (!(bound->obj->status_b & GOOL_FLAG_SOLID_BOTTOM)) { continue; } /* skip objects which are not solid at the bottom */
-    if (TestBoundIntersection(&query->collider_bound, &bound->bound)) {
+    if (TestBoundIntersection(&query->collider_bound, BoundOf(bound))) {
       found = bound;
       if (min_y == -999999999 || bound->p1.y <= min_y)
         min_y = bound->p1.y;
@@ -667,7 +672,7 @@ static void PlotObjWalls(vec *next_trans, gool_object *obj, zone_query *query, i
   for (i=0;i<object_bound_count;i++) {
     bound = &object_bounds[i];
     if (flag && bound->obj == obj->collider && test_bound.p1.y >= bound->p2.y) { continue; }
-    if (!TestBoundIntersection(&test_bound, &bound->bound)) { continue; }
+    if (!TestBoundIntersection(&test_bound, BoundOf(bound))) { continue; }
     node_bound.p1.x = bound->p1.x + bound->obj->hotspot_size;
     node_bound.p1.y = bound->p1.y;
     node_bound.p1.z = bound->p1.z + bound->obj->hotspot_size;
@@ -703,8 +708,8 @@ static void PlotObjWalls(vec *next_trans, gool_object *obj, zone_query *query, i
           PlotWall(x1, ii);
       }
     }
-    if (flag && TestBoundIntersection(&obj_bound, &bound->bound))
-      GoolCollide(obj, &obj_bound, bound->obj, &bound->bound);
+    if (flag && TestBoundIntersection(&obj_bound, BoundOf(bound)))
+      GoolCollide(obj, &obj_bound, bound->obj, BoundOf(bound));
   }
 }
 
@@ -943,7 +948,7 @@ static void ZoneQueryOctreeR(
     (*result_count)++;
     return;
   }
-  children = (uint16_t*)((uint8_t*)zone_rect + node);
+  children = reinterpret_cast<int16_t*>(reinterpret_cast<uint8_t*>(zone_rect) + node);
   flag.x = level < max_depth->x;
   flag.y = level < max_depth->y;
   flag.z = level < max_depth->z;
