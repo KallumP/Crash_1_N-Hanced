@@ -3,6 +3,7 @@
 
 static player_pair TitleScreensPair(int title_screen) {
   if (title_screen == TITLE_STATE_MAIN_MENU) { return MAIN_MENU_PAIR; }
+  if (title_screen == TITLE_STATE_GAME_OVER) { return GAME_OVER_PAIR; }
   return NO_PLAYER_PAIR;
 }
 
@@ -16,6 +17,7 @@ player_pair PlayerPairFor(int two_players, int lid, int title_screen) {
 int32_t PlayerPairGap(player_pair pair) {
   switch (pair) {
   case MAIN_MENU_PAIR: return TITLE_PAIR_GAP;
+  case GAME_OVER_PAIR: return GAME_OVER_PAIR_GAP;
   case LEVEL_END_PAIR: return LEVEL_END_PAIR_GAP;
   default: return 0;
   }
@@ -28,6 +30,11 @@ static vec MainMenuShownAt(vec trans) {
   return trans;
 }
 
+static vec GameOverShownAt(vec trans) {
+  trans.x += GAME_OVER_PAIR_GAP;
+  return trans;
+}
+
 static vec LevelEndShownAt(vec trans) {
   trans.x += LEVEL_END_PAIR_GAP / 2;
   return trans;
@@ -36,6 +43,7 @@ static vec LevelEndShownAt(vec trans) {
 vec PlayerPairShownAt(player_pair pair, vec trans) {
   switch (pair) {
   case MAIN_MENU_PAIR: return MainMenuShownAt(trans);
+  case GAME_OVER_PAIR: return GameOverShownAt(trans);
   case LEVEL_END_PAIR: return LevelEndShownAt(trans);
   default: return trans;
   }

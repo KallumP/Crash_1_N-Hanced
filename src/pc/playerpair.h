@@ -16,10 +16,13 @@
 #define TITLE_PAIR_BACK  0x30000
 /* both on player one's pedestal: the other is behind the text, and here each missed box falls on both */
 #define LEVEL_END_PAIR_GAP 0x16000
+/* player two runs where crash does, player one ahead, so cortex keeps his distance behind them */
+#define GAME_OVER_PAIR_GAP 0x24000
 
 typedef enum {
   NO_PLAYER_PAIR,
   MAIN_MENU_PAIR,
+  GAME_OVER_PAIR,
   LEVEL_END_PAIR
 } player_pair;
 
