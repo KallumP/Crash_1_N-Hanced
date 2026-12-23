@@ -38,8 +38,8 @@ It follows the original game. Where the original drove the PS1's hardware, the t
           - LevelRestart - level.c
       - LevelSpawnObjects - level.c // spawn all objects
       - update shader params if not paused
-        - ShaderParamsUpdate - misc.c
-        - ShaderParamsUpdateRipple - misc.c
+        - ShaderParamsUpdate - misc.cpp
+        - ShaderParamsUpdateRipple - misc.cpp
       - CamUpdate - cam.c
         - CamFollow - cam.c
           - CamGetProgress - cam.c

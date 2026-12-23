@@ -164,7 +164,7 @@ These are here for now but will likely moved into code as function comments in t
 - `MidiClose` - close SEP and VAB
 - `MidiControl` - control midi playback (play, stop, pause, resume, or fade)
 
-## misc.c
+## misc.cpp
 - `ShaderParamsUpdate` - update level-specific world shader parameters
 - `ShaderParamsUpdateRipple` - update level-specific world shader parameters; for ripple shader only
 

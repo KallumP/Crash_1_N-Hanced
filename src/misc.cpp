@@ -1,6 +1,5 @@
 #include "misc.h"
 #include "globals.h"
-#include "math.h"
 #include "ns.h"
 #include "geom.h"
 #include "gool.h"
@@ -9,6 +8,7 @@
 
 #include "pc/time.h"
 #include "pc/coop.h"
+#include "math.h" /* last: its sin and cos macros break <cmath> */
 
 /**
  * below are various 'light sequences' or precomputed sequences
