@@ -12,17 +12,20 @@
 
 #define NO_NEXT_LEVEL   -1
 
-extern ns_struct ns;
 extern pad pads[2];
 extern lid_t next_lid;
 
 static custom_menu menu;
 static int game_row; /* the row the game's cursor is on */
 
+/* not while it fades out, or while the screen before it does */
+static int MainMenuTakesInput(void) {
+  return title_state == TITLE_STATE_MAIN_MENU && TitleScreen() == TITLE_STATE_MAIN_MENU;
+}
+
 /* is the main menu up, with a custom level for it to start? */
 static int IsMenuUp(void) {
-  return NSHasCustomLevel() && ns.ldat && ns.ldat->lid == LID_TITLE
-    && title_state == TITLE_STATE_MAIN_MENU;
+  return NSHasCustomLevel() && MainMenuTakesInput();
 }
 
 static int IsMenuObject(gool_object *obj) {
