@@ -17,6 +17,7 @@ extern "C" {
 
 extern int TitleMapIsUp();
 extern int TitleScreenShowing();
+extern int TitleHasFadedOut();
 
 #ifdef __cplusplus
 }

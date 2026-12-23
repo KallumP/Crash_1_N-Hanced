@@ -97,6 +97,7 @@ SRC =	src/ns.cpp \
 	src/pc/boxhud_game.cpp \
 	src/pc/enhancedtitle_game.c \
 	src/pc/custommenu_game.c \
+	src/pc/customcontinue_game.cpp \
 	src/pc/savepoint_game.cpp \
 	src/pc/cardicon_game.c \
 	src/pc/gfx/tex.c \
