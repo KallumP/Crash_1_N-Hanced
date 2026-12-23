@@ -10,6 +10,8 @@
 extern "C" {
 #endif
 
+extern bound test_bound_obj;
+
 extern void TransSmoothStopAtSolid(gool_object *obj, vec *velocity, zone_query *query);
 extern void TransPullStopAtSolid(gool_object *obj,
 	zone_query *query, vec *trans, vec *velocity);

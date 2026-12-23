@@ -4,6 +4,7 @@
 #include "pad.h"
 #include "settings.h"
 #include "coop.h"
+#include "solid.h"
 #include "globals.h"
 
 extern gool_object *objects;
@@ -17,24 +18,24 @@ static int IsABoxToLandOn(gool_object *obj) {
   return header->type == GOOL_BOX_TYPE;
 }
 
-static int IsUnderFeet(gool_object *obj, const bound *player_bound, int32_t reach) {
+static int IsUnderFeet(gool_object *obj, const bound *footprint, int32_t reach) {
   bound box_bound;
 
   if (!IsABoxToLandOn(obj)) { return 0; }
   GoolObjectTurnedBound(obj, &box_bound);
-  return DoubleJumpBoxIsUnderFeet(player_bound, &box_bound, reach);
+  return DoubleJumpBoxIsUnderFeet(footprint, &box_bound, reach);
 }
 
 static int LandsOnABoxSoon(gool_object *player) {
-  bound player_bound;
+  bound footprint;
   int32_t reach;
   int i;
 
   reach = DoubleJumpLandingReach(player->velocity.y);
   if (reach == 0) { return 0; }
-  GoolObjectCalcBound(player, &player_bound);
+  GoolCalcBound(&test_bound_obj, &player->trans, &footprint);
   for (i=0;i<GOOL_OBJECT_COUNT;i++) {
-    if (IsUnderFeet(&objects[i], &player_bound, reach)) { return 1; }
+    if (IsUnderFeet(&objects[i], &footprint, reach)) { return 1; }
   }
   return 0;
 }

@@ -49,15 +49,16 @@ int32_t DoubleJumpLandingReach(int32_t velocity_y) {
   return (int32_t)-risen;
 }
 
-static int OverlapAcrossTheFloor(const bound *a, const bound *b) {
-  return a->p1.x < b->p2.x && b->p1.x < a->p2.x
-    && a->p1.z < b->p2.z && b->p1.z < a->p2.z;
+/* the edges the game's own TestBoundIntersection counts: one touching from lower x or z, not from higher */
+static int OverlapAcrossTheFloor(const bound *footprint, const bound *box) {
+  return box->p1.x < footprint->p2.x && box->p2.x >= footprint->p1.x
+    && box->p1.z < footprint->p2.z && box->p2.z >= footprint->p1.z;
 }
 
-int DoubleJumpBoxIsUnderFeet(const bound *player, const bound *box, int32_t reach) {
-  int32_t feet = player->p1.y;
+int DoubleJumpBoxIsUnderFeet(const bound *footprint, const bound *box, int32_t reach) {
+  int32_t feet = footprint->p1.y;
   int32_t box_top = box->p2.y;
 
-  if (!OverlapAcrossTheFloor(player, box)) { return 0; }
-  return box_top <= feet && box_top >= feet - reach;
+  if (!OverlapAcrossTheFloor(footprint, box)) { return 0; }
+  return box_top <= feet + DOUBLE_JUMP_LANDING_STEP_UP && box_top >= feet - reach;
 }
