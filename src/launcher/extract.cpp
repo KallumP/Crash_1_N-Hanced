@@ -89,7 +89,7 @@ typedef enum { COPY_DONE, COPY_ENDS_EARLY, COPY_CANT_WRITE } copy_result;
 static copy_result CopyStreamFile(disc_image *image, const disc_entry *file,
   const char *out_folder, char *path, size_t path_size) {
   char name[DISC_NAME_MAX];
-  unsigned char *data = malloc(file->size + 1);
+  unsigned char *data = static_cast<unsigned char*>(malloc(file->size + 1));
   copy_result result = COPY_DONE;
 
   LowerCaseName(file->name, name, sizeof(name));

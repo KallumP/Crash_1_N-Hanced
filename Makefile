@@ -205,7 +205,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/launcher/level_title.c \
 	src/launcher/level_version.cpp \
 	src/launcher/streams.c \
-	src/launcher/extract.c \
+	src/launcher/extract.cpp \
 	src/launcher/disc_image.c \
 	src/launcher/extraction.c \
 	src/launcher/command.c \
@@ -245,7 +245,7 @@ LAUNCHER_SRC = src/launcher/main.cpp \
 	src/launcher/level_title.c \
 	src/launcher/level_version.cpp \
 	src/launcher/streams.c \
-	src/launcher/extract.c \
+	src/launcher/extract.cpp \
 	src/launcher/disc_image.c \
 	src/launcher/extraction.c \
 	src/launcher/extract_section.c \
