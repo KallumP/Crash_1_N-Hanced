@@ -19,6 +19,6 @@ int32_t WidescreenStretchX(int32_t x, int picture_columns) {
   return (int32_t)(((int64_t)x * picture_columns) / PICTURE_COLUMNS);
 }
 
-int WidescreenStretchesOnScreen(uint32_t exec_eid, uint32_t status_b) {
-  return exec_eid == BRIDGE_EXEC_EID && GoolIsOnScreenPlane(status_b);
+int WidescreenStretchesOnScreen(int wide_level, uint32_t exec_eid, uint32_t status_b) {
+  return wide_level && exec_eid == BRIDGE_EXEC_EID && GoolIsOnScreenPlane(status_b);
 }

@@ -33,7 +33,7 @@ extern int WidescreenKeepsHudOffScreen(int wide_level, uint32_t status_b);
 #define BRIDGE_EXEC_EID 0x4ada46cd /* BridC: The High Road's and Road to Nowhere's */
 
 extern int32_t WidescreenStretchX(int32_t x, int picture_columns);
-extern int WidescreenStretchesOnScreen(uint32_t exec_eid, uint32_t status_b);
+extern int WidescreenStretchesOnScreen(int wide_level, uint32_t exec_eid, uint32_t status_b);
 
 /*
  * in the game (widescreen_game.c). a sort list has only the polygons a 4:3

@@ -21,9 +21,12 @@ void WidescreenGameDrawSortListsAgain(void) {
 }
 
 static void WidescreenGameFitToPicture(gool_object *obj) {
-  if (WidescreenKeepsHudOffScreen(WidescreenGameApplies(), obj->status_b))
+  int wide_level;
+
+  wide_level = WidescreenGameApplies();
+  if (WidescreenKeepsHudOffScreen(wide_level, obj->status_b))
     obj->trans.x = WidescreenKeepOffScreen(obj->trans.x);
-  if (WidescreenStretchesOnScreen(obj->global->eid, obj->status_b))
+  if (WidescreenStretchesOnScreen(wide_level, obj->global->eid, obj->status_b))
     obj->scale.x = WidescreenStretchX(obj->scale.x, params.picture_columns);
 }
 
