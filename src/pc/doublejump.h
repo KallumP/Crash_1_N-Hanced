@@ -24,7 +24,6 @@ typedef struct {
 
 extern int32_t DoubleJumpLandingReach(int32_t velocity_y, int32_t frame_ticks);
 extern int DoubleJumpBoxIsUnderFeet(const bound *player, const bound *box, int32_t reach);
-extern int DoubleJumpTakeAirJump(double_jump *jump, int on_floor, int32_t velocity_y, int jump_tapped,
-  int landing_soon);
+extern int DoubleJumpTakeAirJump(double_jump *jump, int on_floor, int32_t velocity_y, int jump_tapped);
 
 #endif /* _PC_DOUBLEJUMP_H_ */

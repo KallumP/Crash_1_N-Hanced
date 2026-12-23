@@ -39,16 +39,22 @@ static int LandsOnABoxSoon(gool_object *player) {
   return 0;
 }
 
+/* a jump tapped just above a box is left to the box: he lands and bounces off it */
+static int TappedForAnAirJump(gool_object *player) {
+  int tapped = (CoopPlayerPad(player).tapped & PAD_CROSS) != 0;
+
+  return tapped && !LandsOnABoxSoon(player);
+}
+
 void DoubleJumpUpdate(gool_object *player) {
   static double_jump jumps[GOOL_PLAYER_COUNT];
   double_jump *jump;
-  int on_floor, tapped, landing_soon;
+  int on_floor, tapped;
 
   if (!game_settings.double_jump || pbak_state) { return; }
   jump = &jumps[CoopPlayerIndex(player)];
   on_floor = player->status_a & CRASH_ON_FLOOR;
-  tapped = (CoopPlayerPad(player).tapped & PAD_CROSS) != 0;
-  landing_soon = tapped && LandsOnABoxSoon(player);
-  if (DoubleJumpTakeAirJump(jump, on_floor, player->velocity.y, tapped, landing_soon))
+  tapped = TappedForAnAirJump(player);
+  if (DoubleJumpTakeAirJump(jump, on_floor, player->velocity.y, tapped))
     player->status_a |= CRASH_FLOOR_BITS;
 }

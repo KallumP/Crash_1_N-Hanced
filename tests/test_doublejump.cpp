@@ -8,15 +8,9 @@
 #define STANDING 0
 #define FALLING  -136000 /* crash's velocity_y stepping off a ledge */
 #define RISING   939200  /* and just after a jump */
-#define LANDING_SOON 1
-#define HIGH_UP      0
 
 static int Take(double_jump *jump, int on_floor, int32_t velocity_y, int tapped) {
-  return DoubleJumpTakeAirJump(jump, on_floor, velocity_y, tapped, HIGH_UP);
-}
-
-static int TapAboveABox(double_jump *jump) {
-  return DoubleJumpTakeAirJump(jump, IN_AIR, FALLING, TAPPED, LANDING_SOON);
+  return DoubleJumpTakeAirJump(jump, on_floor, velocity_y, tapped);
 }
 
 /* crash just jumped from the floor, his air jump not yet used */
@@ -104,17 +98,6 @@ UTEST(doublejump, an_air_jump_that_leaves_him_falling_comes_back) {
   Take(&jump, IN_AIR, FALLING, TAPPED);
   Take(&jump, IN_AIR, FALLING, UNTAPPED);
   ASSERT_TRUE(Take(&jump, IN_AIR, FALLING, TAPPED));
-}
-
-UTEST(doublejump, a_jump_tapped_just_above_a_box_is_not_an_air_jump) {
-  double_jump jump = WalkedOffFor(5);
-  ASSERT_FALSE(TapAboveABox(&jump));
-}
-
-UTEST(doublejump, a_jump_tapped_just_above_a_box_keeps_the_air_jump) {
-  double_jump jump = WalkedOffFor(5);
-  TapAboveABox(&jump);
-  ASSERT_TRUE(Take(&jump, IN_AIR, RISING, TAPPED));
 }
 
 UTEST(doublejump, an_air_jump_that_leaves_him_rising_stays_used) {
