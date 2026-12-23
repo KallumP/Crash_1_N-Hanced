@@ -13,7 +13,7 @@
 
 ### Fixed
 
-- the level end and game over screens show player 1's customization when playing alone too
+- the title, level end and game over screens show player 1's customization when playing alone too
 - the sky in The High Road and Road to Nowhere is no longer too small in widescreen
 - the light in Lights Out and Fumbling in the Dark looks as it does on the PlayStation
 - the game no longer crashes when spinning a gunman in Cortex Power
