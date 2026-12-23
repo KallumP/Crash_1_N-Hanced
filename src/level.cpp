@@ -77,7 +77,7 @@ int LdatInit() {
     crash = 0;
     cur_display_flags = GOOL_FLAG_DISPLAY_WORLDS | GOOL_FLAG_DISPANIM_OBJECTS | GOOL_FLAG_CAM_UPDATE;
     next_display_flags = GOOL_FLAG_DISPLAY_WORLDS | GOOL_FLAG_DISPANIM_OBJECTS | GOOL_FLAG_CAM_UPDATE;
-    memset((void*)&spawns, 0, sizeof(spawns)); /* clear spawn list */
+    memset(&spawns, 0, sizeof(spawns)); /* clear spawn list */
     GoolInitLevelSpawns(ns.lid); /* reset spawn list */
     DeathProofGemsForgetCounts(&death_proof_box_counts, ldat->lid);
     DarkLevelMasksForget();
@@ -105,9 +105,9 @@ int LdatInit() {
     respawn_stamp = 0;
     if (game_state == GAME_STATE_TITLE) /* coming directly from main menu? */
       PbakChoose(&crash_eid); /* load playback demo */
-    header = (zone_header*)zone_spawn->items[0];
+    header = reinterpret_cast<zone_header*>(zone_spawn->items[0]);
     idx = header->paths_idx + ldat->path_idx_spawn;
-    path_spawn = (zone_path*)zone_spawn->items[idx];
+    path_spawn = reinterpret_cast<zone_path*>(zone_spawn->items[idx]);
     LevelUpdate(zone_spawn, path_spawn, progress_spawn, 0);
     NSClose(&ldat->zone_spawn, 1);
   }
@@ -124,15 +124,15 @@ int ZdatOnLoad(entry *zone) {
   zone_entity *entity;
   int i, idx;
 
-  header = (zone_header*)zone->items[0];
+  header = reinterpret_cast<zone_header*>(zone->items[0]);
   for (i=0;i<header->path_count;i++) {
     idx = header->paths_idx + i;
-    path = (zone_path*)zone->items[idx];
+    path = reinterpret_cast<zone_path*>(zone->items[idx]);
     path->parent_zone = zone;
   }
   for (i=0;i<header->entity_count;i++) {
     idx = header->paths_idx + header->path_count + i;
-    entity = (zone_entity*)zone->items[idx];
+    entity = reinterpret_cast<zone_entity*>(zone->items[idx]);
     entity->parent_zone = zone;
   }
   return SUCCESS;
@@ -144,9 +144,9 @@ int MdatOnLoad(entry *mdat) {
   mdat_entity *entity;
   int i;
 
-  header = (mdat_header*)mdat->items[0];
+  header = reinterpret_cast<mdat_header*>(mdat->items[0]);
   for (i=0;i<header->entity_count;i++) {
-    entity = (mdat_entity*)mdat->items[2+i];
+    entity = reinterpret_cast<mdat_entity*>(mdat->items[2+i]);
     entity->parent_zone = mdat;
   }
   return SUCCESS;
@@ -159,10 +159,10 @@ void LevelSpawnObjects() {
   int i;
 
   if (!cur_zone) { return; }
-  header = (zone_header*)cur_zone->items[0];
+  header = reinterpret_cast<zone_header*>(cur_zone->items[0]);
   for (i=0;i<header->neighbor_count;i++) {
     neighbor = NSLookup(&header->neighbors[i]);
-    n_header = (zone_header*)neighbor->items[0];
+    n_header = reinterpret_cast<zone_header*>(neighbor->items[0]);
     if (!(n_header->display_flags & 2)) { continue; }
     LevelSpawnZoneObjects(neighbor);
   }
@@ -174,10 +174,10 @@ void LevelSpawnZoneObjects(entry *zone) {
   zone_entity *entity;
   int i, idx;
 
-  header = (zone_header*)zone->items[0];
+  header = reinterpret_cast<zone_header*>(zone->items[0]);
   for (i=0;i<header->entity_count;i++) {
     idx = header->paths_idx + header->path_count + i;
-    entity = (zone_entity*)zone->items[idx];
+    entity = reinterpret_cast<zone_entity*>(zone->items[idx]);
     if (entity->group == 3)
       GoolObjectSpawn(zone, i);
   }
@@ -190,8 +190,8 @@ static inline void ZoneTerminateDifference(entry *zone) {
   int i, ii, found;
 
   if (!cur_zone) { return; }
-  cur_header = (zone_header*)cur_zone->items[0];
-  header = (zone_header*)zone->items[0];
+  cur_header = reinterpret_cast<zone_header*>(cur_zone->items[0]);
+  header = reinterpret_cast<zone_header*>(zone->items[0]);
   for (i=0;i<cur_header->neighbor_count;i++) {
     cur_neighbor = NSLookup(&cur_header->neighbors[i]);
     found = 0;
@@ -204,7 +204,7 @@ static inline void ZoneTerminateDifference(entry *zone) {
     }
     if (found) /* neighbor found in new zone? */
       continue; /* skip termination */
-    n_header = (zone_header*)cur_neighbor->items[0];
+    n_header = reinterpret_cast<zone_header*>(cur_neighbor->items[0]);
     if (n_header->display_flags & 1) {
       GoolZoneObjectsTerminate(cur_neighbor);
       n_header->display_flags &= 0xFFFFFFFC; /* clear bits 1 & 2 */
@@ -246,7 +246,7 @@ void LevelUpdate(entry *zone, zone_path *path, int32_t progress, uint32_t flags)
   }
   path_len = path->length << 8; /* 8 bit fractional fixed point */
   progress = limit(progress, 0, path_len-1); /* 0.0 to (len-1).9999 */
-  header = (zone_header*)zone->items[0];
+  header = reinterpret_cast<zone_header*>(zone->items[0]);
   pt_idx = progress >> 8;
   cur_pt_idx = cur_progress >> 8;
   change = zone != cur_zone || path != cur_path || pt_idx != cur_pt_idx;
@@ -261,12 +261,12 @@ void LevelUpdate(entry *zone, zone_path *path, int32_t progress, uint32_t flags)
       swap(prev_poly_ids, next_poly_ids);
       mid_pt_idx = path->length / 2;
       if (pt_idx < mid_pt_idx) { /* new pt in first half of path? */
-        raw_list = (slst_item*)slst->items[0];
+        raw_list = reinterpret_cast<slst_item*>(slst->items[0]);
         cur_poly_ids = SlstUpdate(raw_list, cur_poly_ids, next_poly_ids, 1); /* copy raw list for first pt */
         first_pt_idx = 0; /* apply deltas from first pt [to new pt] */
       }
       else { /* new pt in last half */
-        raw_list = (slst_item*)slst->items[path->length];
+        raw_list = reinterpret_cast<slst_item*>(slst->items[path->length]);
         cur_poly_ids = SlstUpdate(raw_list, cur_poly_ids, next_poly_ids, 0); /* copy raw list for last pt */
         first_pt_idx = path->length-1; /* apply deltas from last pt [to new pt] */
       }
@@ -275,11 +275,11 @@ void LevelUpdate(entry *zone, zone_path *path, int32_t progress, uint32_t flags)
     idx = first_pt_idx;
     while (i != 0) { /* apply deltas from first_pt_idx to new pt */
       swap(prev_poly_ids, next_poly_ids);
-      if (i<0) { i++;dir=0;delta=(slst_item*)slst->items[idx--]; }
-      else     { i--;dir=1;delta=(slst_item*)slst->items[++idx]; }
+      if (i<0) { i++;dir=0;delta=reinterpret_cast<slst_item*>(slst->items[idx--]); }
+      else     { i--;dir=1;delta=reinterpret_cast<slst_item*>(slst->items[++idx]); }
       cur_poly_ids = SlstUpdate(delta, cur_poly_ids, next_poly_ids, dir);
     }
-    NSClose((entry*)&path->slst, 1);
+    NSClose(reinterpret_cast<entry*>(&path->slst), 1);
   }
   if (change || !header->world_count) {
     if (zone != cur_zone) { /* change in zone? */
@@ -292,7 +292,7 @@ void LevelUpdate(entry *zone, zone_path *path, int32_t progress, uint32_t flags)
       if (cur_zone) {
         obj_zone = zone; /* TODO: where else is this used. 'next_zone'? */
         flag = flags & 2;
-        cur_header = (zone_header*)cur_zone->items[0];
+        cur_header = reinterpret_cast<zone_header*>(cur_zone->items[0]);
         ZoneTerminateDifference(zone);
       }
       if (flags & 1) {
@@ -313,7 +313,7 @@ void LevelUpdate(entry *zone, zone_path *path, int32_t progress, uint32_t flags)
         NSPageOpen(loadlist->pgids[i], 0, 1, EID_NONE);
       for (i=0;i<header->neighbor_count;i++) {
         neighbor = NSLookup(&header->neighbors[i]);
-        n_header = (zone_header*)neighbor->items[0];
+        n_header = reinterpret_cast<zone_header*>(neighbor->items[0]);
         if (!(n_header->display_flags & 1)) { /* bit 1 clear? */
           prev_box = 0;
           prev_box_entity = 0;
@@ -341,7 +341,7 @@ void LevelUpdate(entry *zone, zone_path *path, int32_t progress, uint32_t flags)
     cur_progress = progress; /* else set the new progress */
   }
   cam_rot_before = cam_rot;
-  ZonePathProgressToLoc(cur_path, -cur_progress, (gool_vectors*)&cam_trans);
+  ZonePathProgressToLoc(cur_path, -cur_progress, reinterpret_cast<gool_vectors*>(&cam_trans));
   if (cur_path->cam_mode == FOLLOW_CAM_MODE) { /* not in orig */
     cam_trans.x += follow_cam_offset; /* the follow camera stays off its path */
     if (follow_cam_y != FOLLOW_CAM_NO_HEIGHT)
@@ -467,7 +467,7 @@ void LevelSaveState(gool_object *obj, level_state *state, int flag) {
   zone_path *path;
   int i, idx;
 
-  header = (zone_header*)cur_zone->items[0];
+  header = reinterpret_cast<zone_header*>(cur_zone->items[0]);
   if (header->flags & 0x2000) { return; } /* do not save state if restricted for zone */
   state->flag = flag;
   state->player_trans = crash->trans;
@@ -485,7 +485,7 @@ void LevelSaveState(gool_object *obj, level_state *state, int flag) {
   state->lid = ns.ldat->lid;
   for (i=0;i<header->path_count;i++) { /* find cur path index */
     idx = header->paths_idx + i;
-    path = (zone_path*)cur_zone->items[idx];
+    path = reinterpret_cast<zone_path*>(cur_zone->items[idx]);
     if (path == cur_path) {
       state->path_idx = i;
       break;
@@ -520,11 +520,11 @@ void LevelRestart(level_state *state) {
   GoolSendToColliders(0, GOOL_EVENT_RESPAWN, 0, 0, 0);
   LevelAheadEndObjects();
   if (cur_zone) {
-    header = (zone_header*)cur_zone->items[0];
-    obj_zone = (entry*)-1;
+    header = reinterpret_cast<zone_header*>(cur_zone->items[0]);
+    obj_zone = reinterpret_cast<entry*>(-1);
     for (i=0;i<header->neighbor_count;i++) {
       neighbor = NSLookup(&header->neighbors[i]);
-      n_header = (zone_header*)neighbor->items[0];
+      n_header = reinterpret_cast<zone_header*>(neighbor->items[0]);
       if (n_header->display_flags & 1) {
         GoolZoneObjectsTerminate(neighbor);
         n_header->display_flags &= 0xFFFFFFFC;
@@ -545,10 +545,10 @@ void LevelRestart(level_state *state) {
       spawns[i] &= ~1;
   }
   zone_eid = state->zone;
-  zone = (entry*)NSOpen(&zone_eid, 1, 1);
-  header = (zone_header*)zone->items[0];
+  zone = NSOpen(&zone_eid, 1, 1);
+  header = reinterpret_cast<zone_header*>(zone->items[0]);
   idx = header->paths_idx + state->path_idx;
-  path = (zone_path*)zone->items[idx];
+  path = reinterpret_cast<zone_path*>(zone->items[idx]);
   LevelUpdate(zone, path, state->progress, first_spawn==0);
   if (!first_spawn)
     DeathProofGemsKeepBoxes(DeathProofGemsOn(), &death_proof_level_boxes, ns.ldat->lid, spawns, state->spawns);
@@ -607,7 +607,7 @@ static inline int TestPointInRect(rect *r, vec *v) {
 /*
 int sub_80026ADC(unk_struct *s, vec *v) {
   rect *r;
-  r = *(rect**)(((uint8_t*)s) + 0x14);
+  r = *reinterpret_cast<rect**>(reinterpret_cast<uint8_t*>(s) + 0x14);
   return TestPointInRect(r, v);
 }
 */
@@ -652,16 +652,16 @@ entry *ZoneFindNeighbor(entry *zone, vec *v) {
   entry *neighbor; // $t2
   int i, last_idx; // $s2, $s0 MAPDST
 
-  header = (zone_header*)zone->items[0];
+  header = reinterpret_cast<zone_header*>(zone->items[0]);
   last_idx = header->neighbor_count - 1;
   for (i=last_idx;i>=0;i--) { /* find the neighbor zone which contains point v */
     neighbor = NSLookup(&header->neighbors[i]);
-    z_rect = (zone_rect*)neighbor->items[1];
-    if (TestPointInRect((rect*)z_rect, v))
+    z_rect = reinterpret_cast<zone_rect*>(neighbor->items[1]);
+    if (TestPointInRect(reinterpret_cast<rect*>(z_rect), v))
       return neighbor;
   }
   if (zone == cur_zone)
-    return (entry*)ERROR_NO_NEIGHBORS_FOUND;
+    return reinterpret_cast<entry*>(ERROR_NO_NEIGHBORS_FOUND);
   return ZoneFindNeighbor(cur_zone, v); /* inlined in the original impl. */
 }
 
@@ -738,7 +738,7 @@ uint16_t ZoneFindNode(zone_rect *zone_rect, uint16_t root, rect _rect, vec *va, 
   }
   else if (node) { /* node is a solid [non-leaf] node? */
     tree = &zone_rect->octree;
-    child_nodes = (uint16_t*)((uint8_t*)zone_rect + node);
+    child_nodes = reinterpret_cast<uint16_t*>(reinterpret_cast<uint8_t*>(zone_rect) + node);
     child_rect = _rect;
     /* subdivide each dimension for which level is below max depth */
     if (level < tree->max_depth_x)
@@ -809,21 +809,21 @@ uint16_t ZoneReboundVector(vec *va, vec *vb) {
   int i, steps;
 
   if (!vb->x && !vb->y && !vb->z) { return 0; }
-  header = (zone_header*)cur_zone->items[0];
+  header = reinterpret_cast<zone_header*>(cur_zone->items[0]);
   i = 0;
   for (steps=0;;steps++) { /* this will loop endlessly while ZoneFindNode returns 0 */
     if (ReboundGivesUp(ns.ldat->lid, steps)) { return 1; }
     i = ReboundSearchFrom(ns.ldat->lid, i);
     while (i<header->neighbor_count) {
       neighbor = NSLookup(&header->neighbors[i]);
-      z_rect = (zone_rect*)neighbor->items[1];
-      if (TestPointInRect((rect*)z_rect, va))
+      z_rect = reinterpret_cast<zone_rect*>(neighbor->items[1]);
+      if (TestPointInRect(reinterpret_cast<rect*>(z_rect), va))
         break;
       i++;
     }
     if (i++==header->neighbor_count) /* did not find a zone that contains va? */
       return 1; /* return */
-    _rect = *((rect*)z_rect);
+    _rect = *reinterpret_cast<rect*>(z_rect);
     _rect.x<<=8;_rect.y<<=8;_rect.z<<=8;
     _rect.w<<=8;_rect.h<<=8;_rect.d<<=8;
     root = z_rect->octree.root;
@@ -1049,7 +1049,7 @@ uint16_t ZoneFindNearestNode(zone_rect *zone_rect, uint16_t root, rect *nrect, v
   }
   else { /* the node is a non-empty non-leaf */
     tree = &zone_rect->octree;
-    child_nodes = (uint16_t*)((uint8_t*)zone_rect + node);
+    child_nodes = reinterpret_cast<uint16_t*>(reinterpret_cast<uint8_t*>(zone_rect) + node);
     child_rect = *nrect;
     ii=0;ij=0;ik=0; /* child [octant] index */
     fi=0;fj=0;fk=0; /* flags set when there is a subdivision */
@@ -1110,21 +1110,21 @@ gool_objnode ZoneFindNearestObjectNode(gool_object *obj, vec *v) {
 
   y_max = -999999999;
   va = *v;
-  header = (zone_header*)cur_zone->items[0];
+  header = reinterpret_cast<zone_header*>(cur_zone->items[0]);
   /* first find the nearest octree node to input vec
    amongst cur zone and neighbors, if any such node */
   while (1) {
     for (i=0;i<header->neighbor_count;i++) {
       neighbor = NSLookup(&header->neighbors[i]);
-      z_rect = (zone_rect*)neighbor->items[1];
-      if (TestPointInRect((rect*)z_rect, v))
+      z_rect = reinterpret_cast<zone_rect*>(neighbor->items[1]);
+      if (TestPointInRect(reinterpret_cast<rect*>(z_rect), v))
         break;
     }
     if (i==header->neighbor_count) {
       res.node = 0;
       break;
     }
-    _rect = *((rect*)z_rect);
+    _rect = *reinterpret_cast<rect*>(z_rect);
     _rect.x<<=8;_rect.y<<=8;_rect.z<<=8;
     _rect.w<<=8;_rect.h<<=8;_rect.d<<=8;
     root = z_rect->octree.root;
@@ -1180,22 +1180,22 @@ gool_objnode ZoneFindNearestObjectNode2(gool_object *obj, vec *v) {
   if (!(obj->status_b & 0x4000000))
     return res;
   y_max = -999999999;
-  header = (zone_header *)cur_zone->items[0];
+  header = reinterpret_cast<zone_header *>(cur_zone->items[0]);
   va = *v; /* orig copies the input vec before the node search moves v->y */
   /* first find the nearest octree node to input vec
      amongst cur zone and neighbors, if any such node */
   while (1) {
     for (i=0;i<header->neighbor_count;i++) {
       neighbor = NSLookup(&header->neighbors[i]);
-      z_rect = (zone_rect*)neighbor->items[1];
-      if (TestPointInRect((rect*)z_rect, v))
+      z_rect = reinterpret_cast<zone_rect*>(neighbor->items[1]);
+      if (TestPointInRect(reinterpret_cast<rect*>(z_rect), v))
         break;
     }
     if (i==header->neighbor_count) {
       res.node = 0;
       break;
     }
-    _rect = *((rect*)z_rect);
+    _rect = *reinterpret_cast<rect*>(z_rect);
     _rect.x<<=8;_rect.y<<=8;_rect.z<<=8;
     _rect.w<<=8;_rect.h<<=8;_rect.d<<=8;
     root = z_rect->octree.root;
@@ -1264,7 +1264,7 @@ gool_objnode ZoneFindNearestObjectNode3(gool_object *obj, vec *v, int flags, int
   if (!(obj->status_b & 0x4000000) || ((flags & 4) && !(obj->parent->status_b & 0x4000000)))
     return res;
   yz_max = -999999999;
-  header = (zone_header *)cur_zone->items[0];
+  header = reinterpret_cast<zone_header *>(cur_zone->items[0]);
   va.x = v->x;
   va.y = v->y + 25000;
   va.z = v->z;
@@ -1274,15 +1274,15 @@ gool_objnode ZoneFindNearestObjectNode3(gool_object *obj, vec *v, int flags, int
   while (1) {
     for (i=0;i<header->neighbor_count;i++) {
       neighbor = NSLookup(&header->neighbors[i]);
-      z_rect = (zone_rect*)neighbor->items[1];
-      if (TestPointInRect((rect*)z_rect, &va))
+      z_rect = reinterpret_cast<zone_rect*>(neighbor->items[1]);
+      if (TestPointInRect(reinterpret_cast<rect*>(z_rect), &va))
         break;
     }
     if (i==header->neighbor_count) {
       res.node = 0;
       break;
     }
-    _rect = *((rect*)z_rect);
+    _rect = *reinterpret_cast<rect*>(z_rect);
     _rect.x<<=8;_rect.y<<=8;_rect.z<<=8;
     _rect.w<<=8;_rect.h<<=8;_rect.d<<=8;
     root = z_rect->octree.root;
@@ -1347,9 +1347,9 @@ gool_objnode ZoneFindNearestObjectNode3(gool_object *obj, vec *v, int flags, int
     }
   }
   if (flags & 4)
-    header = (zone_header*)obj->parent->zone->items[0];
+    header = reinterpret_cast<zone_header*>(obj->parent->zone->items[0]);
   else
-    header = (zone_header*)obj->zone->items[0];
+    header = reinterpret_cast<zone_header*>(obj->zone->items[0]);
   if (CoopIsPlayer(obj) || CoopIsPlayer(obj->parent))
     colors = &header->player_colors;
   else
@@ -1384,7 +1384,7 @@ void ZoneColorsScaleSeekByEntityNode(gool_object *obj) {
   int subtype;
 
   if (!obj->entity) { return; }
-  header = (zone_header*)obj->zone->items[0];
+  header = reinterpret_cast<zone_header*>(obj->zone->items[0]);
   if (CoopIsPlayer(obj) || CoopIsPlayer(obj->parent))
     colors = &header->player_colors;
   else
@@ -1415,15 +1415,15 @@ int ZoneQueryOctrees(vec *v, gool_object *obj, zone_query *query) {
   query->nodes_bound.p2.z = v->z + 76800;
   zone_count = CoopZonesToQuery(obj, zones);
   for (i=0;i<zone_count;i++) {
-    z_rect = (zone_rect*)zones[i]->items[1];
-    if (TestRectIntersectsBound(&query->nodes_bound, (rect*)z_rect)) {
+    z_rect = reinterpret_cast<zone_rect*>(zones[i]->items[1]);
+    if (TestRectIntersectsBound(&query->nodes_bound, reinterpret_cast<rect*>(z_rect))) {
       count = query->result_count;
-      results_tail = (zone_query_results*)&query->results[count];
+      results_tail = reinterpret_cast<zone_query_results*>(&query->results[count]);
       query->result_count += ZoneQueryOctree(z_rect, &query->nodes_bound, results_tail);
     }
   }
   count = query->result_count;
-  *((int32_t*)(&query->results[count])) = -1;
+  *reinterpret_cast<int32_t*>(&query->results[count]) = -1;
   return count;
 }
 
@@ -1446,8 +1446,8 @@ int ZonePathProgressToLoc(zone_path *path, int progress, gool_vectors *cam) {
   int i, neighbor_idx, n_path_idx;
 
   zone = path->parent_zone;
-  header = (zone_header*)zone->items[0];
-  z_rect = (zone_rect*)zone->items[1];
+  header = reinterpret_cast<zone_header*>(zone->items[0]);
+  z_rect = reinterpret_cast<zone_rect*>(zone->items[1]);
   pt_idx = abs(progress) >> 8;
   point = &path->points[pt_idx];
   cam->trans.x = (z_rect->x + point->x) << 8;
@@ -1466,15 +1466,15 @@ int ZonePathProgressToLoc(zone_path *path, int progress, gool_vectors *cam) {
       if (!(neighbor_path->relation & 2)) { continue; } /* skip preceding paths */
       neighbor_idx = neighbor_path->neighbor_zone_idx;
       neighbor = NSLookup(&header->neighbors[neighbor_idx]);
-      n_header = (zone_header*)neighbor->items[0];
+      n_header = reinterpret_cast<zone_header*>(neighbor->items[0]);
       n_path_idx = n_header->paths_idx + neighbor_path->path_idx;
-      n_path = (zone_path*)neighbor->items[n_path_idx];
+      n_path = reinterpret_cast<zone_path*>(neighbor->items[n_path_idx]);
       break;
     }
     if (n_path && n_path->cam_mode != 1) { /* was a following path found? */
       idx_next = (neighbor_path->goal&2) ? n_path->length-1: 0;
       point_next = &n_path->points[idx_next];
-      nz_rect = (zone_rect*)neighbor->items[1];
+      nz_rect = reinterpret_cast<zone_rect*>(neighbor->items[1]);
       cam_next.trans.x = (nz_rect->x + point_next->x) << 8;
       cam_next.trans.y = (nz_rect->y + point_next->y) << 8;
       cam_next.trans.z = (nz_rect->z + point_next->z) << 8;
@@ -1516,10 +1516,10 @@ zone_path *ZoneGetNeighborPath(entry *zone, zone_path *path, int idx) {
   if (path->neighbor_path_count == 0) { return 0; }
   neighbor_path = path->neighbor_paths[idx];
   neighbor_idx = neighbor_path.neighbor_zone_idx;
-  header = (zone_header*)zone->items[0];
+  header = reinterpret_cast<zone_header*>(zone->items[0]);
   neighbor = NSLookup(&header->neighbors[neighbor_idx]);
-  n_header = (zone_header*)neighbor->items[0];
+  n_header = reinterpret_cast<zone_header*>(neighbor->items[0]);
   n_path_idx = n_header->paths_idx + neighbor_path.path_idx;
-  n_path = (zone_path*)neighbor->items[n_path_idx];
+  n_path = reinterpret_cast<zone_path*>(neighbor->items[n_path_idx]);
   return n_path;
 }
