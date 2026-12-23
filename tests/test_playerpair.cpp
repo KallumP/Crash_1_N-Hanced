@@ -5,47 +5,44 @@
 
 #define STEP 0x1000
 
-#define ONE_PLAYER 0
-#define TWO_PLAYERS 1
-
 UTEST(playerpair, the_main_menu_shows_its_pair_in_co_op) {
-  ASSERT_EQ(MAIN_MENU_PAIR, PlayerPairFor(TWO_PLAYERS, LID_TITLE, TITLE_STATE_MAIN_MENU));
+  ASSERT_EQ(MAIN_MENU_PAIR, PlayerPairFor(BOTH_PLAYERS, LID_TITLE, TITLE_STATE_MAIN_MENU));
 }
 
-UTEST(playerpair, the_main_menu_shows_no_pair_playing_alone) {
-  ASSERT_EQ(NO_PLAYER_PAIR, PlayerPairFor(ONE_PLAYER, LID_TITLE, TITLE_STATE_MAIN_MENU));
+UTEST(playerpair, a_lone_crash_keeps_the_main_menus_close_up) {
+  ASSERT_EQ(NO_PLAYER_PAIR, PlayerPairFor(LONE_CRASH, LID_TITLE, TITLE_STATE_MAIN_MENU));
 }
 
 UTEST(playerpair, the_island_map_shows_no_pair) {
-  ASSERT_EQ(NO_PLAYER_PAIR, PlayerPairFor(TWO_PLAYERS, LID_TITLE, TITLE_STATE_MAP));
+  ASSERT_EQ(NO_PLAYER_PAIR, PlayerPairFor(BOTH_PLAYERS, LID_TITLE, TITLE_STATE_MAP));
 }
 
 UTEST(playerpair, the_options_screen_shows_no_pair) {
-  ASSERT_EQ(NO_PLAYER_PAIR, PlayerPairFor(TWO_PLAYERS, LID_TITLE, TITLE_STATE_OPTIONS));
+  ASSERT_EQ(NO_PLAYER_PAIR, PlayerPairFor(BOTH_PLAYERS, LID_TITLE, TITLE_STATE_OPTIONS));
 }
 
 UTEST(playerpair, the_password_screen_shows_no_pair) {
-  ASSERT_EQ(NO_PLAYER_PAIR, PlayerPairFor(TWO_PLAYERS, LID_TITLE, TITLE_STATE_PASSWORD));
+  ASSERT_EQ(NO_PLAYER_PAIR, PlayerPairFor(BOTH_PLAYERS, LID_TITLE, TITLE_STATE_PASSWORD));
 }
 
 UTEST(playerpair, the_game_over_screen_shows_its_pair_in_co_op) {
-  ASSERT_EQ(GAME_OVER_PAIR, PlayerPairFor(TWO_PLAYERS, LID_TITLE, TITLE_STATE_GAME_OVER));
+  ASSERT_EQ(GAME_OVER_PAIR, PlayerPairFor(BOTH_PLAYERS, LID_TITLE, TITLE_STATE_GAME_OVER));
 }
 
 UTEST(playerpair, the_game_over_screen_shows_no_pair_playing_alone) {
-  ASSERT_EQ(NO_PLAYER_PAIR, PlayerPairFor(ONE_PLAYER, LID_TITLE, TITLE_STATE_GAME_OVER));
+  ASSERT_EQ(NO_PLAYER_PAIR, PlayerPairFor(LONE_CRASH, LID_TITLE, TITLE_STATE_GAME_OVER));
 }
 
 UTEST(playerpair, the_level_end_screen_shows_its_pair_in_co_op) {
-  ASSERT_EQ(LEVEL_END_PAIR, PlayerPairFor(TWO_PLAYERS, LID_LEVELEND, NO_TITLE_SCREEN));
+  ASSERT_EQ(LEVEL_END_PAIR, PlayerPairFor(BOTH_PLAYERS, LID_LEVELEND, NO_TITLE_SCREEN));
 }
 
 UTEST(playerpair, the_level_end_screen_shows_no_pair_playing_alone) {
-  ASSERT_EQ(NO_PLAYER_PAIR, PlayerPairFor(ONE_PLAYER, LID_LEVELEND, NO_TITLE_SCREEN));
+  ASSERT_EQ(NO_PLAYER_PAIR, PlayerPairFor(LONE_CRASH, LID_LEVELEND, NO_TITLE_SCREEN));
 }
 
 UTEST(playerpair, a_level_shows_no_pair) {
-  ASSERT_EQ(NO_PLAYER_PAIR, PlayerPairFor(TWO_PLAYERS, LID_BOULDERS, NO_TITLE_SCREEN));
+  ASSERT_EQ(NO_PLAYER_PAIR, PlayerPairFor(BOTH_PLAYERS, LID_BOULDERS, NO_TITLE_SCREEN));
 }
 
 static vec At(int32_t x, int32_t y, int32_t z) {
@@ -75,19 +72,16 @@ UTEST(playerpair, a_lone_player_is_shown_where_the_game_puts_crash) {
   ASSERT_EQ(3*STEP, shown.z);
 }
 
-#define IS_CRASH 1
-#define IS_A_MODEL 0
-
 UTEST(playerpair, a_lone_model_stands_back_on_the_main_menu) {
-  ASSERT_EQ(MAIN_MENU_LONE_MODEL, PlayerPairForLonePlayer(IS_A_MODEL, TITLE_STATE_MAIN_MENU));
-}
-
-UTEST(playerpair, a_lone_crash_keeps_the_main_menus_close_up) {
-  ASSERT_EQ(NO_PLAYER_PAIR, PlayerPairForLonePlayer(IS_CRASH, TITLE_STATE_MAIN_MENU));
+  ASSERT_EQ(MAIN_MENU_LONE_MODEL, PlayerPairFor(LONE_MODEL, LID_TITLE, TITLE_STATE_MAIN_MENU));
 }
 
 UTEST(playerpair, a_lone_model_runs_where_crash_would_on_the_game_over_screen) {
-  ASSERT_EQ(NO_PLAYER_PAIR, PlayerPairForLonePlayer(IS_A_MODEL, TITLE_STATE_GAME_OVER));
+  ASSERT_EQ(NO_PLAYER_PAIR, PlayerPairFor(LONE_MODEL, LID_TITLE, TITLE_STATE_GAME_OVER));
+}
+
+UTEST(playerpair, a_lone_model_stands_where_crash_would_on_the_level_end_screen) {
+  ASSERT_EQ(NO_PLAYER_PAIR, PlayerPairFor(LONE_MODEL, LID_LEVELEND, NO_TITLE_SCREEN));
 }
 
 UTEST(playerpair, a_lone_model_is_shown_as_far_down_and_back_as_the_main_menus_pair) {
