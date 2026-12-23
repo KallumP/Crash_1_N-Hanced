@@ -3,7 +3,6 @@
 #include "ns.h"
 #include "gfx/soft.h"
 #include "gfx/gldepth.h"
-#include "gfx/gl.h"
 #include "titlepair.h"
 
 extern ns_struct ns;
@@ -25,7 +24,7 @@ static void WidescreenGameFitToPicture(gool_object *obj) {
   if (WidescreenKeepsHudOffScreen(WidescreenGameApplies(), obj->status_b))
     obj->trans.x = WidescreenKeepOffScreen(obj->trans.x);
   if (WidescreenStretchesOnScreen(obj->global->eid, obj->status_b))
-    obj->scale.x = WidescreenStretchX(obj->scale.x, GLPictureColumns());
+    obj->scale.x = WidescreenStretchX(obj->scale.x, params.picture_columns);
 }
 
 /* moved and stretched for the draw, then back where its code keeps it */

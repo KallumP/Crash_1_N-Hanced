@@ -50,7 +50,6 @@ extern void GLGhostEnd(int opacity);
 extern void GLResetOT(void *ot, int len);
 extern void GLClear();
 extern void GLFillSky();
-extern int GLPictureColumns();
 extern void GLUpdate();
 extern void GLSetTweenDraw(void (*draw)(int32_t alpha));
 extern int GLCreateTexture(dim2 dim, uint8_t *buf);

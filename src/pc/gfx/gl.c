@@ -427,10 +427,7 @@ static void GLSetScreenColumns(const screen_area *area) {
   columns = PictureColumns(area);
   screen.x = PictureLeftColumn(columns);
   screen.w = columns;
-}
-
-int GLPictureColumns() {
-  return screen.w;
+  params.picture_columns = columns;
 }
 
 /* the clear before it blacks the whole window, leaving bars around the area */
