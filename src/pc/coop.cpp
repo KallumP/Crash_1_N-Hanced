@@ -565,7 +565,7 @@ int CoopDrawnAsPlayer(gool_object *obj, gool_object *follower) {
   return CoopPlayerIndex(obj);
 }
 
-static int TitleScreenShowsOutfits(int two_players, int title_screen) {
+static int TitleScreenShowsOutfits(int title_screen) {
   switch (title_screen) {
   case TITLE_STATE_MAP: return 1;
   case TITLE_STATE_GAME_OVER: return 1;
@@ -574,8 +574,8 @@ static int TitleScreenShowsOutfits(int two_players, int title_screen) {
   }
 }
 
-int CoopScreenShowsOutfits(int two_players, int lid, int title_screen) {
-  if (lid == LID_TITLE) { return TitleScreenShowsOutfits(two_players, title_screen); }
+int CoopScreenShowsOutfits(int lid, int title_screen) {
+  if (lid == LID_TITLE) { return TitleScreenShowsOutfits(title_screen); }
   return IsPlayableLevel(lid) || lid == LID_LEVELEND;
 }
 

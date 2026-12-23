@@ -116,7 +116,7 @@ vec CoopSpawnTwoBeside(vec one) {
 }
 
 static int ScreenShowsOutfits() {
-  return CoopScreenShowsOutfits(game_settings.two_players, ns.ldat->lid, TitleScreenShowing());
+  return CoopScreenShowsOutfits(ns.ldat->lid, TitleScreenShowing());
 }
 
 const crash_outfit *CoopOutfitOf(int player_idx) {
