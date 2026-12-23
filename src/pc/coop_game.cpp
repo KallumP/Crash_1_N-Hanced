@@ -3,8 +3,7 @@
  */
 #include "coop.h"
 #include "mapfollow.h"
-#include "titlepair.h"
-#include "levelendpair.h"
+#include "playerpair.h"
 #include "titlestate.h"
 #include "level.h"
 #include "solid.h"
@@ -119,7 +118,7 @@ vec CoopSpawnTwoBeside(vec one) {
 
 /* the island map shows player one playing alone too */
 static int ScreenShowsPlayers() {
-  return TitleMapIsUp() || TitlePairIsUp() || LevelEndPairIsUp();
+  return TitleMapIsUp() || PlayerPairOnScreen() != NO_PLAYER_PAIR;
 }
 
 const crash_outfit *CoopOutfitOf(int player_idx) {

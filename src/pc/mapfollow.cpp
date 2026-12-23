@@ -83,8 +83,8 @@ map_trail_spot MapTrailSpotBehind(map_trail *trail, uint32_t distance) {
   return trail->spots[idx];
 }
 
-/* gap to player one's left on a screen whose camera looks along -z */
-map_trail_spot MapFollowerSpotBeside(vec trans, ang rot, int32_t gap) {
+/* left as a camera looking along -z sees it */
+map_trail_spot MapFollowerSpotToLeft(vec trans, ang rot, int32_t gap) {
   map_trail_spot spot;
 
   spot.trans = trans;

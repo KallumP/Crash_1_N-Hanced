@@ -37,8 +37,7 @@ SRC =	src/ns.cpp \
 	src/pc/hyperspin.cpp \
 	src/pc/islandcam.c \
 	src/pc/mapfollow.cpp \
-	src/pc/titlepair.cpp \
-	src/pc/levelendpair.cpp \
+	src/pc/playerpair.cpp \
 	src/pc/coop.cpp \
 	src/pc/coop_respawn.cpp \
 	src/pc/fade.cpp \
@@ -52,8 +51,7 @@ SRC =	src/ns.cpp \
 	src/pc/standin_walk.c \
 	src/pc/coop_game.cpp \
 	src/pc/mapfollow_game.cpp \
-	src/pc/titlepair_game.cpp \
-	src/pc/levelendpair_game.cpp \
+	src/pc/playerpair_game.cpp \
 	src/pc/titlestate_game.c \
 	src/pc/ride_game.c \
 	src/pc/borrow_game.c \
@@ -151,8 +149,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/hyperspin.cpp \
 	src/pc/islandcam.c \
 	src/pc/mapfollow.cpp \
-	src/pc/titlepair.cpp \
-	src/pc/levelendpair.cpp \
+	src/pc/playerpair.cpp \
 	src/pc/coop.cpp \
 	src/pc/coop_respawn.cpp \
 	src/pc/fade.cpp \
