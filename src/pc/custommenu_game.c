@@ -20,7 +20,7 @@ static int game_row; /* the row the game's cursor is on */
 
 /* not while it fades out, or while the screen before it does */
 static int MainMenuTakesInput(void) {
-  return title_state == TITLE_STATE_MAIN_MENU && TitleScreen() == TITLE_STATE_MAIN_MENU;
+  return title_state == TITLE_STATE_MAIN_MENU && TitleScreenShowing() == TITLE_STATE_MAIN_MENU;
 }
 
 /* is the main menu up, with a custom level for it to start? */

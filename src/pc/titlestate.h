@@ -16,7 +16,7 @@ extern "C" {
 #endif
 
 extern int TitleMapIsUp();
-extern int TitleScreen();
+extern int TitleScreenShowing();
 
 #ifdef __cplusplus
 }
