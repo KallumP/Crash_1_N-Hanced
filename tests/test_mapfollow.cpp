@@ -3,7 +3,7 @@
 #include "pc/mapfollow.h"
 
 static vec Spot(int32_t x) {
-  vec spot = { .x = x, .y = 0, .z = 0 };
+  vec spot = { x, 0, 0 };
   return spot;
 }
 
@@ -113,8 +113,9 @@ UTEST(mapfollow, a_trail_walked_along_z_puts_the_follower_the_distance_back_alon
 UTEST(mapfollow, a_trail_keeps_which_way_player_one_faced) {
   map_trail trail;
   vec start = Spot(0), along = Spot(STEP);
-  ang ahead = { 0 }, turned = { .y = 0x400 };
+  ang ahead = { 0 }, turned = { 0 };
 
+  turned.y = 0x400;
   MapTrailReset(&trail);
   MapTrailRecord(&trail, &start, &ahead);
   MapTrailRecord(&trail, &along, &turned);
@@ -133,8 +134,9 @@ static void LeaderAndFollower(gool_object *leader, gool_object *follower, gool_o
 }
 
 static map_trail_spot TrailSpot(int32_t x, int32_t turn) {
-  map_trail_spot spot = { .trans = Spot(x) };
+  map_trail_spot spot = {};
 
+  spot.trans = Spot(x);
   spot.rot.y = turn;
   return spot;
 }
