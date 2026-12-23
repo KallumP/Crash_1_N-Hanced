@@ -54,16 +54,16 @@ static vec At(int32_t x, int32_t y, int32_t z) {
 }
 
 UTEST(playerpair, the_main_menus_players_stand_the_menus_gap_apart) {
-  ASSERT_EQ(TITLE_PAIR_GAP, PlayerPairGap(MAIN_MENU_PAIR));
+  ASSERT_EQ(MAIN_MENU_PAIR_GAP, PlayerPairGap(MAIN_MENU_PAIR));
 }
 
 UTEST(playerpair, the_main_menus_pair_is_shown_right_down_and_back_from_where_its_code_puts_it) {
   vec shown;
 
   shown = PlayerPairShownAt(MAIN_MENU_PAIR, At(STEP, 2*STEP, 3*STEP));
-  ASSERT_EQ(STEP + TITLE_PAIR_RIGHT, shown.x);
-  ASSERT_EQ(2*STEP - TITLE_PAIR_DOWN, shown.y);
-  ASSERT_EQ(3*STEP - TITLE_PAIR_BACK, shown.z);
+  ASSERT_EQ(STEP + MAIN_MENU_PAIR_RIGHT, shown.x);
+  ASSERT_EQ(2*STEP - MAIN_MENU_PAIR_DOWN, shown.y);
+  ASSERT_EQ(3*STEP - MAIN_MENU_PAIR_BACK, shown.z);
 }
 
 static vec PlayerTwoShownAt(player_pair pair, vec player_one) {

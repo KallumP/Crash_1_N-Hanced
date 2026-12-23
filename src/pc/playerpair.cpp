@@ -16,7 +16,7 @@ player_pair PlayerPairFor(int two_players, int lid, int title_screen) {
 
 int32_t PlayerPairGap(player_pair pair) {
   switch (pair) {
-  case MAIN_MENU_PAIR: return TITLE_PAIR_GAP;
+  case MAIN_MENU_PAIR: return MAIN_MENU_PAIR_GAP;
   case GAME_OVER_PAIR: return GAME_OVER_PAIR_GAP;
   case LEVEL_END_PAIR: return LEVEL_END_PAIR_GAP;
   default: return 0;
@@ -24,9 +24,9 @@ int32_t PlayerPairGap(player_pair pair) {
 }
 
 static vec MainMenuShownAt(vec trans) {
-  trans.x += TITLE_PAIR_RIGHT;
-  trans.y -= TITLE_PAIR_DOWN;
-  trans.z -= TITLE_PAIR_BACK;
+  trans.x += MAIN_MENU_PAIR_RIGHT;
+  trans.y -= MAIN_MENU_PAIR_DOWN;
+  trans.z -= MAIN_MENU_PAIR_BACK;
   return trans;
 }
 
