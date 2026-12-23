@@ -8,8 +8,37 @@
 #define STANDING 0
 #define FALLING  -136000 /* crash's velocity_y stepping off a ledge */
 #define RISING   939200  /* and just after a jump */
-#define ENDING_A_RISE 136000 /* a frame of gravity before the top of a jump */
+#define ENDING_A_RISE 136000    /* a frame of gravity before the top of a jump */
 #define FASTEST_FALL  -0x2EE000 /* the game lets him fall no faster */
+
+/* how far he is below where he started 5 frames on, a frame being 34 ticks */
+#define STEPPING_OFF_A_LEDGE_REACH 67732
+#define TOP_OF_A_JUMP_REACH        45154
+#define ENDING_A_RISE_REACH        22577
+#define FASTEST_FALL_REACH         510000
+#define INT32_MIN_FALL_REACH       71711168
+
+#define FEET            1000
+#define REACH           300
+#define FOOT_HALF_WIDTH 100
+#define BOX_HALF_WIDTH  50
+#define EDGES_TOUCH     (FOOT_HALF_WIDTH + BOX_HALF_WIDTH) /* between his middle and the box's */
+#define STEP_UP         DOUBLE_JUMP_LANDING_STEP_UP
+
+#define TNT_BOX          0
+#define BASIC_BOX        2
+#define ARROW_BOX        3
+#define CHECKPOINT_BOX   4
+#define IRON_BOX         5
+#define SLATTED_BOX      6
+#define SWITCH_BOX       7
+#define LIFE_BOX         8
+#define AKU_AKU_BOX      9
+#define QUESTION_BOX     10
+#define OUTLINE_BOX      13
+#define IRON_ARROW_BOX   15
+#define IRON_OUTLINE_BOX 19
+#define NOT_A_BOX_TYPE   (GOOL_BOX_TYPE + 1)
 
 static int Take(double_jump *jump, int on_floor, int32_t velocity_y, int tapped) {
   return DoubleJumpTakeAirJump(jump, on_floor, velocity_y, tapped);
@@ -109,12 +138,6 @@ UTEST(doublejump, an_air_jump_that_leaves_him_rising_stays_used) {
   ASSERT_FALSE(Take(&jump, IN_AIR, FALLING, TAPPED));
 }
 
-#define STEPPING_OFF_A_LEDGE_REACH 67732
-#define TOP_OF_A_JUMP_REACH       45154
-#define ENDING_A_RISE_REACH       22577
-#define FASTEST_FALL_REACH        510000
-#define INT32_MIN_FALL_REACH      71711168
-
 UTEST(doublejump, a_crash_stepping_off_a_ledge_reaches_5_frames_of_fall_below) {
   ASSERT_EQ(STEPPING_OFF_A_LEDGE_REACH, DoubleJumpLandingReach(FALLING));
 }
@@ -142,13 +165,6 @@ UTEST(doublejump, the_fastest_fall_a_velocity_can_hold_slows_to_his_fastest_afte
 UTEST(doublejump, the_fastest_rise_a_velocity_can_hold_reaches_nothing_below) {
   ASSERT_EQ(0, DoubleJumpLandingReach(INT32_MAX));
 }
-
-#define FEET            1000
-#define REACH           300
-#define FOOT_HALF_WIDTH 100
-#define BOX_HALF_WIDTH  50
-#define EDGES_TOUCH     (FOOT_HALF_WIDTH + BOX_HALF_WIDTH) /* between his middle and the box's */
-#define STEP_UP         DOUBLE_JUMP_LANDING_STEP_UP
 
 static bound SquareAt(int32_t x, int32_t z, int32_t half_width) {
   bound square = {};
@@ -220,21 +236,6 @@ UTEST(doublejump, a_box_touching_his_footprint_from_higher_z_is_not_under_his_fe
 UTEST(doublejump, a_box_just_inside_his_footprint_on_higher_z_is_under_his_feet) {
   ASSERT_TRUE(BoxIsUnderFeet(0, EDGES_TOUCH - 1, FEET));
 }
-
-#define BASIC_BOX        2
-#define ARROW_BOX        3
-#define CHECKPOINT_BOX   4
-#define IRON_BOX         5
-#define SLATTED_BOX      6
-#define SWITCH_BOX       7
-#define LIFE_BOX         8
-#define AKU_AKU_BOX      9
-#define QUESTION_BOX     10
-#define TNT_BOX          0
-#define OUTLINE_BOX      13
-#define IRON_ARROW_BOX   15
-#define IRON_OUTLINE_BOX 19
-#define NOT_A_BOX_TYPE   (GOOL_BOX_TYPE + 1)
 
 UTEST(doublejump, a_basic_box_bounces_him) {
   ASSERT_TRUE(DoubleJumpBoxBouncesHim(GOOL_BOX_TYPE, BASIC_BOX));

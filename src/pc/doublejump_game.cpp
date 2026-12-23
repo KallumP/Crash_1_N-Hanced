@@ -29,14 +29,13 @@ static int LandsOnABoxSoon(gool_object *player) {
 
   reach = DoubleJumpLandingReach(player->velocity.y);
   if (reach == 0) { return 0; }
-  GoolCalcBound(&test_bound_obj, &player->trans, &footprint);
+  GoolCalcBound(&test_bound_obj, &player->trans, &footprint); /* what the game lands him on objects with */
   for (i=0;i<GOOL_OBJECT_COUNT;i++) {
     if (IsABouncyBoxUnderFeet(&objects[i], &footprint, reach)) { return 1; }
   }
   return 0;
 }
 
-/* a jump tapped just above a box is left to the box: he lands and bounces off it */
 static int TappedForAnAirJump(gool_object *player) {
   int tapped = (CoopPlayerPad(player).tapped & PAD_CROSS) != 0;
 

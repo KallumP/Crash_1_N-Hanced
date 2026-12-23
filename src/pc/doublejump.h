@@ -5,9 +5,11 @@
 #include "jumpgrace.h"
 
 /*
- * double jump (pc): crash can jump once more while in the air. a jump tapped
+ * double jump: crash can jump once more while in the air. a jump tapped
  * off the floor counts him as on it for that frame, so his gool code jumps
- * again, once until he lands
+ * again, once until he lands. a tap in the frames before he lands on a box
+ * that bounces him is left to the box: he bounces off it as he would without
+ * the double jump
  */
 typedef struct {
   jump_grace late_jump; /* walking off a ledge, his gool code jumps for a few frames itself */
@@ -15,7 +17,7 @@ typedef struct {
   int air_jump_tried; /* it was taken last frame */
 } double_jump;
 
-#define DOUBLE_JUMP_LANDING_FRAMES    5
+#define DOUBLE_JUMP_LANDING_FRAMES    5          /* frames before he lands that a tap is left to the box */
 #define DOUBLE_JUMP_FRAME_TICKS       34         /* a frame at 30 a second */
 #define DOUBLE_JUMP_GRAVITY           4000       /* off his velocity a tick, as the game takes it */
 #define DOUBLE_JUMP_FASTEST_FALL      (-0x2EE000) /* the game lets him fall no faster */
