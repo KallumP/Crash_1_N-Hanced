@@ -220,3 +220,74 @@ UTEST(doublejump, a_box_touching_his_footprint_from_higher_z_is_not_under_his_fe
 UTEST(doublejump, a_box_just_inside_his_footprint_on_higher_z_is_under_his_feet) {
   ASSERT_TRUE(BoxIsUnderFeet(0, EDGES_TOUCH - 1, FEET));
 }
+
+#define BASIC_BOX        2
+#define ARROW_BOX        3
+#define CHECKPOINT_BOX   4
+#define IRON_BOX         5
+#define SLATTED_BOX      6
+#define SWITCH_BOX       7
+#define LIFE_BOX         8
+#define AKU_AKU_BOX      9
+#define QUESTION_BOX     10
+#define TNT_BOX          0
+#define OUTLINE_BOX      13
+#define IRON_ARROW_BOX   15
+#define IRON_OUTLINE_BOX 19
+#define NOT_A_BOX_TYPE   (GOOL_BOX_TYPE + 1)
+
+UTEST(doublejump, a_basic_box_bounces_him) {
+  ASSERT_TRUE(DoubleJumpBoxBouncesHim(GOOL_BOX_TYPE, BASIC_BOX));
+}
+
+UTEST(doublejump, an_arrow_box_bounces_him) {
+  ASSERT_TRUE(DoubleJumpBoxBouncesHim(GOOL_BOX_TYPE, ARROW_BOX));
+}
+
+UTEST(doublejump, a_checkpoint_box_bounces_him) {
+  ASSERT_TRUE(DoubleJumpBoxBouncesHim(GOOL_BOX_TYPE, CHECKPOINT_BOX));
+}
+
+UTEST(doublejump, a_slatted_box_bounces_him) {
+  ASSERT_TRUE(DoubleJumpBoxBouncesHim(GOOL_BOX_TYPE, SLATTED_BOX));
+}
+
+UTEST(doublejump, a_life_box_bounces_him) {
+  ASSERT_TRUE(DoubleJumpBoxBouncesHim(GOOL_BOX_TYPE, LIFE_BOX));
+}
+
+UTEST(doublejump, an_aku_aku_box_bounces_him) {
+  ASSERT_TRUE(DoubleJumpBoxBouncesHim(GOOL_BOX_TYPE, AKU_AKU_BOX));
+}
+
+UTEST(doublejump, a_question_box_bounces_him) {
+  ASSERT_TRUE(DoubleJumpBoxBouncesHim(GOOL_BOX_TYPE, QUESTION_BOX));
+}
+
+UTEST(doublejump, a_tnt_box_bounces_him) {
+  ASSERT_TRUE(DoubleJumpBoxBouncesHim(GOOL_BOX_TYPE, TNT_BOX));
+}
+
+UTEST(doublejump, an_iron_arrow_box_bounces_him) {
+  ASSERT_TRUE(DoubleJumpBoxBouncesHim(GOOL_BOX_TYPE, IRON_ARROW_BOX));
+}
+
+UTEST(doublejump, an_iron_box_does_not_bounce_him) {
+  ASSERT_FALSE(DoubleJumpBoxBouncesHim(GOOL_BOX_TYPE, IRON_BOX));
+}
+
+UTEST(doublejump, a_switch_box_does_not_bounce_him) {
+  ASSERT_FALSE(DoubleJumpBoxBouncesHim(GOOL_BOX_TYPE, SWITCH_BOX));
+}
+
+UTEST(doublejump, an_outline_box_does_not_bounce_him) {
+  ASSERT_FALSE(DoubleJumpBoxBouncesHim(GOOL_BOX_TYPE, OUTLINE_BOX));
+}
+
+UTEST(doublejump, an_iron_outline_box_does_not_bounce_him) {
+  ASSERT_FALSE(DoubleJumpBoxBouncesHim(GOOL_BOX_TYPE, IRON_OUTLINE_BOX));
+}
+
+UTEST(doublejump, an_object_that_is_not_a_box_does_not_bounce_him) {
+  ASSERT_FALSE(DoubleJumpBoxBouncesHim(NOT_A_BOX_TYPE, BASIC_BOX));
+}
