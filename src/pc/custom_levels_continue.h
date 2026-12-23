@@ -1,5 +1,5 @@
-#ifndef _PC_CUSTOMCONTINUE_H_
-#define _PC_CUSTOMCONTINUE_H_
+#ifndef _PC_CUSTOM_LEVELS_CONTINUE_H_
+#define _PC_CUSTOM_LEVELS_CONTINUE_H_
 
 /*
  * Yes on the game over screen (pc): after a custom level it starts that level again, where the
@@ -10,4 +10,4 @@ extern int YesRestartsCustomLevel(int level_left, int title_screen, int next_tit
 extern void CustomContinueLeaveLevel();
 extern void CustomContinueRestartLevel();
 
-#endif /* _PC_CUSTOMCONTINUE_H_ */
+#endif /* _PC_CUSTOM_LEVELS_CONTINUE_H_ */

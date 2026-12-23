@@ -26,7 +26,7 @@
 #include "pc/standin.h"
 #include "pc/gfx/gl.h"
 #include "pc/coop.h"
-#include "pc/customcontinue.h"
+#include "pc/custom_levels_continue.h"
 
 /* .data */
 const ns_subsystem subsys[21] = {
