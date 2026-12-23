@@ -93,7 +93,7 @@ Each recording is a folder named for the time it started, holding everything it 
 
 Older recordings, made as separate files, are moved into a folder each when the launcher opens.
 
-**Replay inputs** plays the newest recording back, so delete or move newer folders to replay an older run. It only plays back the same way with the same game files, and the same custom level if it started in one. Under **REPLAYING INPUTS** in the corner it says the version the recording was made on, such as `recorded on v1.9`, so you can play it on that version if it goes out of step on yours.
+**Replay inputs** plays the newest recording back, so delete or move newer folders to replay an older run. It only plays back the same way with the same game files, and the same custom level if it started in one. With **Show debug label** on, under **REPLAYING INPUTS** in the corner it says the version the recording was made on, such as `recorded on v1.9`, so you can play it on that version if it goes out of step on yours.
 
 A replay plays with the settings it was recorded with, except the ones that only change how you watch it: **Replay inputs**, **Replay speed**, **Show debug label**, **Target frame rate**, **Fullscreen**, **Widescreen**, **Mute** and the displays (**FPS display**, **Speed display**, **Spin display** and **Box counter**). When it ends you play on from where it stopped, still with its settings, until you restart the game. A replay never changes your own settings or your saves.
 
