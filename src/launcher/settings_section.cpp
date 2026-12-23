@@ -641,6 +641,11 @@ static void DrawReplayFields(void) {
   BeginToggles();
   DrawOnOff("Replay inputs", &settings.replay_inputs,
     "Play back the newest recording in build/recorded_inputs/, with the settings it was recorded with");
+  igBeginDisabled(!settings.replay_inputs);
+  DrawOnOff("Show replay label", &settings.show_replay_label,
+    "Show the REPLAYING INPUTS label in the top right corner, with the replay's speed and the version "
+    "it was recorded on");
+  igEndDisabled();
   DrawNumberRow("Replay speed", &settings.replay_speed, 1, SETTINGS_REPLAY_SPEED_MAX,
     settings.replay_inputs, "The speed replays start at: 1 is normal speed, 2 twice as fast, "
     "and 0 as fast as possible. While a replay plays, pressing keys 1-9 sets that speed, and 0 as fast as possible.");

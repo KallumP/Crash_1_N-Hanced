@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-23
+
+### Added
+
+- a replay's REPLAYING INPUTS label can be turned off with Show replay label in the launcher's replay settings
+
+### Fixed
+
+- the sky in The High Road and Road to Nowhere is no longer too small in widescreen
+- the light in Lights Out and Fumbling in the Dark looks as it does on the PlayStation
+
 ## 2026-12-22
 
 ### Added
