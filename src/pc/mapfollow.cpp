@@ -98,6 +98,7 @@ void MapFollowerCopyPose(gool_object *follower, gool_object *leader, map_trail_s
   follower->zone = leader->zone;
   follower->colors = leader->colors;
   follower->scale = leader->scale;
+  follower->size = leader->size;
   follower->status_b = leader->status_b & ~GOOL_FLAG_COLLIDABLE;
   follower->anim_seq = leader->anim_seq;
   follower->anim_frame = leader->anim_frame;
