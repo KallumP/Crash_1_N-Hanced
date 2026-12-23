@@ -1,38 +1,38 @@
-#include "playerpair.h"
+#include "playerlayout.h"
 #include "titlestate.h"
 
-static player_pair TitleScreensPair(int title_screen) {
+static player_layout TitleScreensLayout(int title_screen) {
   if (title_screen == TITLE_STATE_MAIN_MENU) { return MAIN_MENU_PAIR; }
   if (title_screen == TITLE_STATE_GAME_OVER) { return GAME_OVER_PAIR; }
-  return NO_PLAYER_PAIR;
+  return NO_PLAYER_LAYOUT;
 }
 
-static player_pair BothPlayersPair(int lid, int title_screen) {
+static player_layout BothPlayersLayout(int lid, int title_screen) {
   if (lid == LID_LEVELEND) { return LEVEL_END_PAIR; }
-  if (lid == LID_TITLE) { return TitleScreensPair(title_screen); }
-  return NO_PLAYER_PAIR;
+  if (lid == LID_TITLE) { return TitleScreensLayout(title_screen); }
+  return NO_PLAYER_LAYOUT;
 }
 
-static player_pair LoneModelsPlace(int lid, int title_screen) {
+static player_layout LoneModelsLayout(int lid, int title_screen) {
   if (lid == LID_TITLE && title_screen == TITLE_STATE_MAIN_MENU) { return MAIN_MENU_LONE_MODEL; }
-  return NO_PLAYER_PAIR;
+  return NO_PLAYER_LAYOUT;
 }
 
-player_pair PlayerPairFor(players_shown players, int lid, int title_screen) {
+player_layout PlayerLayoutFor(players_shown players, int lid, int title_screen) {
   switch (players) {
-  case BOTH_PLAYERS: return BothPlayersPair(lid, title_screen);
-  case LONE_MODEL: return LoneModelsPlace(lid, title_screen);
-  default: return NO_PLAYER_PAIR;
+  case BOTH_PLAYERS: return BothPlayersLayout(lid, title_screen);
+  case LONE_MODEL: return LoneModelsLayout(lid, title_screen);
+  default: return NO_PLAYER_LAYOUT;
   }
 }
 
 typedef struct {
   int32_t gap; /* player two's, to player one's left */
   vec shift;   /* of both, from where the game puts crash */
-} pair_layout;
+} layout_offsets;
 
-static pair_layout LayoutOf(player_pair pair) {
-  switch (pair) {
+static layout_offsets LayoutOf(player_layout layout) {
+  switch (layout) {
   case MAIN_MENU_PAIR:
     return { MAIN_MENU_PAIR_GAP, { MAIN_MENU_PAIR_RIGHT, -MAIN_MENU_PAIR_DOWN, -MAIN_MENU_PAIR_BACK } };
   case GAME_OVER_PAIR: return { GAME_OVER_PAIR_GAP, { GAME_OVER_PAIR_GAP, 0, 0 } };
@@ -43,14 +43,14 @@ static pair_layout LayoutOf(player_pair pair) {
   }
 }
 
-int32_t PlayerPairGap(player_pair pair) {
-  return LayoutOf(pair).gap;
+int32_t PlayerLayoutGap(player_layout layout) {
+  return LayoutOf(layout).gap;
 }
 
-vec PlayerPairShownAt(player_pair pair, vec trans) {
+vec PlayerLayoutShownAt(player_layout layout, vec trans) {
   vec shift;
 
-  shift = LayoutOf(pair).shift;
+  shift = LayoutOf(layout).shift;
   trans.x += shift.x;
   trans.y += shift.y;
   trans.z += shift.z;
@@ -58,6 +58,6 @@ vec PlayerPairShownAt(player_pair pair, vec trans) {
 }
 
 /* the main menu frames crash's head, which a model standing on the floor would be below */
-int PlayerPairLiftsModelsToHead(player_pair pair) {
-  return pair == MAIN_MENU_PAIR || pair == MAIN_MENU_LONE_MODEL;
+int PlayerLayoutLiftsModelsToHead(player_layout layout) {
+  return layout == MAIN_MENU_PAIR || layout == MAIN_MENU_LONE_MODEL;
 }

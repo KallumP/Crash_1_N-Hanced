@@ -1,5 +1,5 @@
-#ifndef _PC_PLAYERPAIR_H_
-#define _PC_PLAYERPAIR_H_
+#ifndef _PC_PLAYERLAYOUT_H_
+#define _PC_PLAYERLAYOUT_H_
 
 #include "common.h"
 #include "geom.h"
@@ -23,12 +23,12 @@
 #define GAME_OVER_PAIR_GAP 0x24000
 
 typedef enum {
-  NO_PLAYER_PAIR,
+  NO_PLAYER_LAYOUT,
   MAIN_MENU_PAIR,
   GAME_OVER_PAIR,
   LEVEL_END_PAIR,
   MAIN_MENU_LONE_MODEL /* a lone player who isn't crash: his model, where the middle of the pair would be */
-} player_pair;
+} player_layout;
 
 typedef enum {
   LONE_CRASH,
@@ -36,12 +36,12 @@ typedef enum {
   BOTH_PLAYERS
 } players_shown;
 
-extern player_pair PlayerPairFor(players_shown players, int lid, int title_screen);
-extern int32_t PlayerPairGap(player_pair pair);
-extern vec PlayerPairShownAt(player_pair pair, vec trans);
-extern int PlayerPairLiftsModelsToHead(player_pair pair);
+extern player_layout PlayerLayoutFor(players_shown players, int lid, int title_screen);
+extern int32_t PlayerLayoutGap(player_layout layout);
+extern vec PlayerLayoutShownAt(player_layout layout, vec trans);
+extern int PlayerLayoutLiftsModelsToHead(player_layout layout);
 
-extern player_pair PlayerPairOnScreen();
-extern void PlayerPairTransform(gool_object *obj);
+extern player_layout PlayerLayoutOnScreen();
+extern void PlayerLayoutTransform(gool_object *obj);
 
-#endif /* _PC_PLAYERPAIR_H_ */
+#endif /* _PC_PLAYERLAYOUT_H_ */
