@@ -1159,9 +1159,9 @@ static void SwDark2Shader(vert_id vert_id, vec *vert, rgb8 *color, sw_transform_
   header=(zone_header*)cur_zone->items[0];
   world=&header->worlds[world_idx];
   world_vert = SwWorldVertex(vert_id);
-  corner.x = vert->x + world->trans.x;
-  corner.y = vert->y + world->trans.y;
-  corner.z = vert->z + world->trans.z;
+  corner.x = vert->x + world->header->trans_x;
+  corner.y = vert->y + world->header->trans_y;
+  corner.z = vert->z + world->header->trans_z;
   t = DarkMapCornerShade(corner, params->illum, SwDarkAmbient(world_vert, params),
     params->shamt_add, params->shamt_sub);
   /* convert integer-valued color components
@@ -1241,5 +1241,6 @@ void SwTransformWorldsDark2(
   int anim_phase,
   void **prims_tail,
   sw_transform_struct *params) {
-  SwTransformAndShadeWorlds(poly_id_list,ot,proj,anim_phase,prims_tail,params,0,SwDark2Shader);
+  /* before the corners are turned to the camera: the light fades by their place in the level */
+  SwTransformAndShadeWorlds(poly_id_list,ot,proj,anim_phase,prims_tail,params,SwDark2Shader,0);
 }
