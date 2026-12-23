@@ -2995,7 +2995,10 @@ void GoolOpMisc(gool_object *obj, uint32_t instruction) {
     link_idx = (instruction >> 12) & 7;
     link = obj->links[link_idx];
     src_trans = GoolObjectPosition(link);
-    dst_trans = GoolOperandPosition(ptr);
+    if (G_OPB(instruction) == GOOL_PLAYER_LINK_POSITION)
+      dst_trans = GoolPlayerLinkPosition(obj);
+    else
+      dst_trans = GoolOperandPosition(ptr);
     if (GoolIsOnScreenPlane(obj->status_b))
       GoolObjectPush(obj, AngDistXY(&src_trans, &dst_trans));
     else

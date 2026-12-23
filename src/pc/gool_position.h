@@ -10,4 +10,7 @@
 extern vec GoolObjectPosition(const gool_object *obj);
 extern vec GoolOperandPosition(const uint32_t *operand);
 
+#define GOOL_PLAYER_LINK_POSITION 0xD48 /* the operand for link 5 (player), register 8 (trans) */
+extern vec GoolPlayerLinkPosition(gool_object *obj);
+
 #endif /* _PC_GOOL_POSITION_H_ */
