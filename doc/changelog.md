@@ -9,6 +9,7 @@
 ### Fixed
 
 - the sky in The High Road and Road to Nowhere is no longer too small in widescreen
+- the light in Lights Out and Fumbling in the Dark looks as it does on the PlayStation
 
 ## 2026-12-22
 

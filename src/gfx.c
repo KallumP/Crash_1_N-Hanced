@@ -32,6 +32,7 @@ static inline void GfxCopyMatrix(mat16 *m_s, mat16 *m_d) {
 #include "pc/slash.h"
 #include "pc/coop.h"
 #include "pc/titlestate.h"
+#include "pc/dark_object_light.h"
 extern sw_transform_struct params;
 
 static rgb Rgb8To32(rgb8 c) {
@@ -291,8 +292,8 @@ static inline int GfxCalcObjectZoneMatrices(
   zone_header *header;
   gool_colors *colors;
   int i,z,val,far;
-  int dist,cdist;
-  vec trans,*obj_trans,dir,cdir;
+  int cdist;
+  vec trans,cdir;
 
   header=(zone_header*)cur_zone->items[0];
   far=header->visibility_depth>>8;
@@ -333,7 +334,6 @@ static inline int GfxCalcObjectZoneMatrices(
       trans=pause_obj->vectors.trans;
     else
       trans=players[0]->vectors.trans; /* TODO: player? or crash? */
-    obj_trans=&obj->vectors.trans;
     colors->color.r = 0;
     colors->color.g = 0;
     colors->color.b = 0;
@@ -346,26 +346,8 @@ static inline int GfxCalcObjectZoneMatrices(
     colors->light_mat.v[2].x = 0;
     colors->light_mat.v[2].y = 0;
     colors->light_mat.v[2].z = 0;
-    dir.x=(obj_trans->x-trans.x)>>8;
-    dir.y=((obj_trans->y-trans.y)>>8)-800;
-    dir.z=(obj_trans->z-trans.z)>>8;
-    dist=sqrt((dir.x*dir.x)+(dir.y*dir.y)+(dir.z*dir.z));
     dark_dist=max(dark_dist, 1);
-    dist=max(dist, 1); /* avoid division by 0 */
-    dir.x=((trans.x-obj_trans->x)<<8)/dist; /* recalc and normalize */
-    dir.y=((trans.y-obj_trans->y)<<8)/dist;
-    dir.z=((trans.z-obj_trans->z)<<8)/dist;
-    cdist=6000-dist; /* complementary distance */
-    if (cdist < 0) {
-      dir.x = 0;
-      dir.z = 0;
-    }
-    cdir.x=((dir.x*cdist)>>8)/dark_dist; /* reversed direction, repositioned 6000 units away */
-    cdir.y=((dir.y*cdist)>>8)/dark_dist;
-    cdir.z=((dir.z*cdist)>>8)/dark_dist;
-    cdir.x=limit(cdir.x, -6000, 6000);
-    cdir.y=limit(cdir.y, -6000, 6000);
-    cdir.z=limit(cdir.z, -6000, 6000);
+    cdir=DarkObjectLight(obj->vectors.trans, trans, dark_dist);
     colors->l[0]=cdir.x;colors->l[1]=cdir.y;colors->l[2]=cdir.z;
     colors->l[3]=cdir.x;colors->l[4]=cdir.y;colors->l[5]=cdir.z;
     colors->l[6]=cdir.x;colors->l[7]=cdir.y;colors->l[8]=cdir.z;

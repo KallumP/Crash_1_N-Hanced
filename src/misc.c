@@ -207,9 +207,9 @@ void ShaderParamsUpdate(int init) {
       break;
     case LID_LIGHTSOUT:
     case LID_FUMBLINGINTHEDARK:
-      far_t2 = 0;
-      dark_shamt_add = 10;
-      dark_amb_fx0 = -14000;
+      dark_shamt_sub = 10;
+      dark_shamt_add = 0;
+      dark_amb_fx1 = -14000;
       prev_light_src_obj = 0;
       dark_afx0_next = 4095;
       dark_dist_next = 2000;
