@@ -123,3 +123,19 @@ UTEST(doublejump, an_air_jump_that_leaves_him_rising_stays_used) {
   Take(&jump, IN_AIR, RISING, UNTAPPED);
   ASSERT_FALSE(Take(&jump, IN_AIR, FALLING, TAPPED));
 }
+
+#define FRAME_TICKS 34 /* a 30fps frame */
+#define FALLING_FAST -939200
+
+UTEST(doublejump, a_rising_crash_reaches_nothing_below) {
+  ASSERT_EQ(0, DoubleJumpLandingReach(RISING, FRAME_TICKS));
+}
+
+UTEST(doublejump, a_slow_fall_still_reaches_the_least_distance) {
+  ASSERT_EQ(DOUBLE_JUMP_LEAST_REACH, DoubleJumpLandingReach(FALLING, FRAME_TICKS));
+}
+
+UTEST(doublejump, a_fast_fall_reaches_as_far_as_he_falls_in_the_landing_frames) {
+  int32_t fall_a_frame = 939200 * FRAME_TICKS / 1024;
+  ASSERT_EQ(fall_a_frame * DOUBLE_JUMP_LANDING_FRAMES, DoubleJumpLandingReach(FALLING_FAST, FRAME_TICKS));
+}
