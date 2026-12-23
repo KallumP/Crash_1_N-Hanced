@@ -4,7 +4,7 @@
 
 ### Added
 
-- the replay label in the corner can be turned off with Show debug label in the launcher's replay settings
+- a replay's REPLAYING INPUTS label can be turned off with Show replay label in the launcher's replay settings
 
 ### Fixed
 
