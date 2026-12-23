@@ -75,6 +75,7 @@ The custom level that **CUSTOM LEVEL** on the title screen starts (under **LOAD 
 |---|---|---|
 | **Replay inputs** | off | Play back the newest recording (see below) instead of recording this run. |
 | **Replay speed** | 1 | How fast a replay plays: this many times normal speed (up to 16), or 0 for as fast as possible. While it plays, <kbd>1</kbd> to <kbd>9</kbd> change it to that many times normal speed and <kbd>0</kbd> to as fast as possible, without changing the setting. The **REPLAYING INPUTS** label in the corner shows the speed, such as `4x`, or `max`. |
+| **Show debug label** | on | Show the **REPLAYING INPUTS** label in the top right corner while a replay plays, with its speed and the version it was recorded on. |
 
 ## Memory card
 
@@ -94,7 +95,7 @@ Older recordings, made as separate files, are moved into a folder each when the 
 
 **Replay inputs** plays the newest recording back, so delete or move newer folders to replay an older run. It only plays back the same way with the same game files, and the same custom level if it started in one. Under **REPLAYING INPUTS** in the corner it says the version the recording was made on, such as `recorded on v1.9`, so you can play it on that version if it goes out of step on yours.
 
-A replay plays with the settings it was recorded with, except the ones that only change how you watch it: **Replay inputs**, **Replay speed**, **Target frame rate**, **Fullscreen**, **Widescreen**, **Mute** and the displays (**FPS display**, **Speed display**, **Spin display** and **Box counter**). When it ends you play on from where it stopped, still with its settings, until you restart the game. A replay never changes your own settings or your saves.
+A replay plays with the settings it was recorded with, except the ones that only change how you watch it: **Replay inputs**, **Replay speed**, **Show debug label**, **Target frame rate**, **Fullscreen**, **Widescreen**, **Mute** and the displays (**FPS display**, **Speed display**, **Spin display** and **Box counter**). When it ends you play on from where it stopped, still with its settings, until you restart the game. A replay never changes your own settings or your saves.
 
 Recordings are never deleted for you (each is about 22 KB a minute).
 
@@ -135,5 +136,6 @@ The launcher keeps the settings in `settings.cfg`, which you can also edit by ha
 | Gemless saving | `gemless_saving` |
 | Replay inputs | `replay_inputs` |
 | Replay speed | `replay_speed` |
+| Show debug label | `show_debug_label` |
 
 On and off settings take `on` or `off`.

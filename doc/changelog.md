@@ -2,6 +2,10 @@
 
 ## 2026-12-23
 
+### Added
+
+- the replay label in the corner can be turned off with Show debug label in the launcher's replay settings
+
 ### Fixed
 
 - the sky in The High Road and Road to Nowhere is no longer too small in widescreen
