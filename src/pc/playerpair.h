@@ -6,8 +6,9 @@
 #include "gool.h"
 
 /*
- * both players on a co-op screen with a fixed camera (pc), player two as player one's
- * follower (mapfollow.h). distances are in world units as seen from that camera
+ * where the players are drawn on a screen with a fixed camera (pc): both in co-op, player two
+ * as player one's follower (mapfollow.h), or a lone player's model. distances are in world
+ * units as seen from that camera
  */
 #define MAIN_MENU_PAIR_GAP   0x1A000 /* shoulder to shoulder */
 /* the main menu's crash is a close-up: moved this far right, down and back, both fit waist up beside the menu */
