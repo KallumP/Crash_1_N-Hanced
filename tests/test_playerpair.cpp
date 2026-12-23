@@ -75,6 +75,36 @@ UTEST(playerpair, a_lone_player_is_shown_where_the_game_puts_crash) {
   ASSERT_EQ(3*STEP, shown.z);
 }
 
+#define IS_CRASH 1
+#define IS_A_MODEL 0
+
+UTEST(playerpair, a_lone_model_stands_back_on_the_main_menu) {
+  ASSERT_EQ(MAIN_MENU_LONE_MODEL, PlayerPairForLonePlayer(IS_A_MODEL, TITLE_STATE_MAIN_MENU));
+}
+
+UTEST(playerpair, a_lone_crash_keeps_the_main_menus_close_up) {
+  ASSERT_EQ(NO_PLAYER_PAIR, PlayerPairForLonePlayer(IS_CRASH, TITLE_STATE_MAIN_MENU));
+}
+
+UTEST(playerpair, a_lone_model_runs_where_crash_would_on_the_game_over_screen) {
+  ASSERT_EQ(NO_PLAYER_PAIR, PlayerPairForLonePlayer(IS_A_MODEL, TITLE_STATE_GAME_OVER));
+}
+
+UTEST(playerpair, a_lone_model_is_shown_as_far_down_and_back_as_the_main_menus_pair) {
+  vec shown;
+
+  shown = PlayerPairShownAt(MAIN_MENU_LONE_MODEL, At(STEP, 2*STEP, 3*STEP));
+  ASSERT_EQ(2*STEP - MAIN_MENU_PAIR_DOWN, shown.y);
+  ASSERT_EQ(3*STEP - MAIN_MENU_PAIR_BACK, shown.z);
+}
+
+UTEST(playerpair, a_lone_model_is_shown_midway_between_where_the_main_menus_pair_stand) {
+  vec shown;
+
+  shown = PlayerPairShownAt(MAIN_MENU_LONE_MODEL, At(STEP, 2*STEP, 3*STEP));
+  ASSERT_EQ(STEP + MAIN_MENU_PAIR_RIGHT - MAIN_MENU_PAIR_GAP/2, shown.x);
+}
+
 UTEST(playerpair, the_main_menu_lifts_a_model_to_crashs_head) {
   ASSERT_TRUE(PlayerPairLiftsModelsToHead(TITLE_STATE_MAIN_MENU));
 }
