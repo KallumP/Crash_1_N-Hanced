@@ -5,7 +5,7 @@
 #define QUARTER_TURN 0x400
 
 static vec At(int32_t x, int32_t y, int32_t z) {
-  vec at = { .x = x, .y = y, .z = z };
+  vec at = { x, y, z };
   return at;
 }
 
@@ -25,8 +25,9 @@ UTEST(titlepair, player_two_stands_level_with_player_one) {
 }
 
 UTEST(titlepair, player_two_faces_as_player_one) {
-  ang turned = { .y = QUARTER_TURN };
+  ang turned = { 0 };
 
+  turned.y = QUARTER_TURN;
   ASSERT_EQ(QUARTER_TURN, TitlePairSpotBeside(At(0, 0, 0), turned).rot.y);
 }
 
