@@ -2084,7 +2084,7 @@ int GoolObjectBound(gool_object *obj) {
 
   bound_idx = object_bound_count++;
   object_bound = &object_bounds[bound_idx]; /* allocate a new bound for this object/frame */
-  box = reinterpret_cast<bound*>(&object_bound->p1); /* a gool_bound starts with a bound's fields */
+  box = GoolBoundBox(object_bound);
   object_bound->obj = obj;
   if (obj->status_a & GOOL_FLAG_LBOUND_INVALID) { /* local bounding volume needs recalc? */
     GoolObjectLocalBound(obj, &obj->scale); /* recalculate */

@@ -100,11 +100,6 @@ extern gool_bound object_bounds[GOOL_BOUND_COUNT];
 extern int object_bound_count;
 extern int frames_elapsed;
 
-/* a gool_bound starts with a bound's fields */
-static bound *BoundOf(gool_bound *object_bound) {
-  return reinterpret_cast<bound*>(&object_bound->p1);
-}
-
 //----- (8002BE8C) --------------------------------------------------------
 void TransSmoothStopAtSolid(gool_object *obj, vec *velocity, zone_query *query) {
   vec cur_trans, cur_velocity;
@@ -288,7 +283,7 @@ static int ProcessNode(gool_object *obj, uint32_t node) {
 static int StopAtHighestObjectBelow(gool_object *obj, vec *trans, vec *next_trans, zone_query *query) {
   entry *exec;
   gool_header *header;
-  gool_bound *bound, *found;
+  gool_bound *object_bound, *found;
   gool_object *top;
   int32_t max_y, test_y, delta_y;
   int i, colliding;
@@ -305,30 +300,30 @@ static int StopAtHighestObjectBelow(gool_object *obj, vec *trans, vec *next_tran
   query->i += 16;
   found=0;
   for (i=0;i<object_bound_count;i++) {
-    bound = &object_bounds[i];
+    object_bound = &object_bounds[i];
     colliding = 0;
-    if ((test_y >= bound->p2.y || (bound->obj->status_b & 0x400000))
-      && max_y < bound->p2.y
-      && TestBoundIntersection(&query->collider_bound, BoundOf(bound))) {
-      found = bound;
+    if ((test_y >= object_bound->p2.y || (object_bound->obj->status_b & 0x400000))
+      && max_y < object_bound->p2.y
+      && TestBoundIntersection(&query->collider_bound, GoolBoundBox(object_bound))) {
+      found = object_bound;
       query->i += 4096;
       colliding = 1;
     }
-    if (colliding && (bound->obj->status_b & GOOL_FLAG_SOLID_TOP)) {
-      exec = bound->obj->global;
+    if (colliding && (object_bound->obj->status_b & GOOL_FLAG_SOLID_TOP)) {
+      exec = object_bound->obj->global;
       header = reinterpret_cast<gool_header*>(exec->items[0]);
       if ((!(obj->state_flags & GOOL_FLAG_FLING_STATE)
        && obj->invincibility_state != 5)
        || header->category != 0x300
-       || ((bound->obj->status_c & 0x1012) && !(bound->obj->state_flags & 10020))) {
-        max_y = bound->p2.y + 1;
-        top = bound->obj;
+       || ((object_bound->obj->status_c & 0x1012) && !(object_bound->obj->state_flags & 10020))) {
+        max_y = object_bound->p2.y + 1;
+        top = object_bound->obj;
       }
     }
   }
   CoopNoteStoodOn(obj, top); /* which object a player stands on, for a platform to carry him */
   if (found)
-    GoolCollide(obj, &query->collider_bound, found->obj, BoundOf(found));
+    GoolCollide(obj, &query->collider_bound, found->obj, GoolBoundBox(found));
   return max_y;
 }
 
@@ -414,7 +409,7 @@ static int StopAtCeil(gool_object *obj, vec *next_trans, zone_query *query) {
   entry *neighbor;
   zone_header *header;
   zone_rect *rect;
-  gool_bound *bound, *found;
+  gool_bound *object_bound, *found;
   vec above_zone;
   int32_t min_y, ceil;
   uint32_t arg;
@@ -424,12 +419,12 @@ static int StopAtCeil(gool_object *obj, vec *next_trans, zone_query *query) {
   found = 0;
   GoolCalcBound(&test_bound_objtop, next_trans, &query->collider_bound);
   for (i=0;i<object_bound_count;i++) {
-    bound = &object_bounds[i];
-    if (!(bound->obj->status_b & GOOL_FLAG_SOLID_BOTTOM)) { continue; } /* skip objects which are not solid at the bottom */
-    if (TestBoundIntersection(&query->collider_bound, BoundOf(bound))) {
-      found = bound;
-      if (min_y == -999999999 || bound->p1.y <= min_y)
-        min_y = bound->p1.y;
+    object_bound = &object_bounds[i];
+    if (!(object_bound->obj->status_b & GOOL_FLAG_SOLID_BOTTOM)) { continue; } /* skip objects which are not solid at the bottom */
+    if (TestBoundIntersection(&query->collider_bound, GoolBoundBox(object_bound))) {
+      found = object_bound;
+      if (min_y == -999999999 || object_bound->p1.y <= min_y)
+        min_y = object_bound->p1.y;
     }
   }
   GoolCalcBound(&test_bound_ceil, next_trans, &query->collider_bound);
@@ -651,7 +646,7 @@ static void PlotWallB(int x1, int z1, int x2, int z2, int op) {
 static void PlotObjWalls(vec *next_trans, gool_object *obj, zone_query *query, int flag) {
   zone_header *header;
   bound obj_bound, test_bound, node_bound;
-  gool_bound *bound;
+  gool_bound *object_bound;
   vec delta;
   uint32_t dist_xz;
   entry *exec;
@@ -670,25 +665,25 @@ static void PlotObjWalls(vec *next_trans, gool_object *obj, zone_query *query, i
   test_bound.p2.y = obj_bound.p2.y;
   test_bound.p2.z = obj_bound.p2.z + (100<<8);
   for (i=0;i<object_bound_count;i++) {
-    bound = &object_bounds[i];
-    if (flag && bound->obj == obj->collider && test_bound.p1.y >= bound->p2.y) { continue; }
-    if (!TestBoundIntersection(&test_bound, BoundOf(bound))) { continue; }
-    node_bound.p1.x = bound->p1.x + bound->obj->hotspot_size;
-    node_bound.p1.y = bound->p1.y;
-    node_bound.p1.z = bound->p1.z + bound->obj->hotspot_size;
-    node_bound.p2.x = bound->p2.x - bound->obj->hotspot_size;
-    node_bound.p2.y = bound->p2.y;
-    node_bound.p2.z = bound->p2.z - bound->obj->hotspot_size;
-    exec = bound->obj->global;
+    object_bound = &object_bounds[i];
+    if (flag && object_bound->obj == obj->collider && test_bound.p1.y >= object_bound->p2.y) { continue; }
+    if (!TestBoundIntersection(&test_bound, GoolBoundBox(object_bound))) { continue; }
+    node_bound.p1.x = object_bound->p1.x + object_bound->obj->hotspot_size;
+    node_bound.p1.y = object_bound->p1.y;
+    node_bound.p1.z = object_bound->p1.z + object_bound->obj->hotspot_size;
+    node_bound.p2.x = object_bound->p2.x - object_bound->obj->hotspot_size;
+    node_bound.p2.y = object_bound->p2.y;
+    node_bound.p2.z = object_bound->p2.z - object_bound->obj->hotspot_size;
+    exec = object_bound->obj->global;
     g_header = reinterpret_cast<gool_header*>(exec->items[0]);
-    if (zone_has_walls && (bound->obj->status_b & 0x10000)
+    if (zone_has_walls && (object_bound->obj->status_b & 0x10000)
       && ((!(obj->state_flags & 0x10) && obj->invincibility_state != 5)
         || g_header->category != 0x300
-        || ((bound->obj->status_c & 0x1012) && !(bound->obj->state_flags & 0x10020)))) {
-      if (bound->p2.y < test_bound.p1.y || test_bound.p2.y <= bound->p1.y) { continue; }
+        || ((object_bound->obj->status_c & 0x1012) && !(object_bound->obj->state_flags & 0x10020)))) {
+      if (object_bound->p2.y < test_bound.p1.y || test_bound.p2.y <= object_bound->p1.y) { continue; }
       if (g_header->type == 11) { /* PoPIC? */
-        delta.x = (next_trans->x - bound->obj->trans.x) >> 8;
-        delta.z = (next_trans->z - bound->obj->trans.z) >> 8;
+        delta.x = (next_trans->x - object_bound->obj->trans.x) >> 8;
+        delta.z = (next_trans->z - object_bound->obj->trans.z) >> 8;
         dist_xz = sqrt((delta.x*delta.x)+(delta.z*delta.z)) << 8;
         if (dist_xz <= 0x19000) { continue; }
       }
@@ -708,8 +703,8 @@ static void PlotObjWalls(vec *next_trans, gool_object *obj, zone_query *query, i
           PlotWall(x1, ii);
       }
     }
-    if (flag && TestBoundIntersection(&obj_bound, BoundOf(bound)))
-      GoolCollide(obj, &obj_bound, bound->obj, BoundOf(bound));
+    if (flag && TestBoundIntersection(&obj_bound, GoolBoundBox(object_bound)))
+      GoolCollide(obj, &obj_bound, object_bound->obj, GoolBoundBox(object_bound));
   }
 }
 
