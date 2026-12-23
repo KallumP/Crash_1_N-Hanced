@@ -6,10 +6,6 @@
 #include "gool.h"
 #include "mapfollow.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /*
  * co-op on the level end screen (pc): both players on player one's pedestal, player two as his
  * follower (mapfollow.h). the other pedestal is behind the screen's text, and on this one each
@@ -22,9 +18,5 @@ extern vec LevelEndPairShownAt(vec trans);
 
 extern int LevelEndPairIsUp();
 extern void LevelEndPairTransform(gool_object *obj);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* _PC_LEVELENDPAIR_H_ */

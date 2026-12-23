@@ -5,10 +5,6 @@
 #include "geom.h"
 #include "gool.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /*
  * co-op on the title level and the level end screen (pc): a second crash, drawn
  * as player two, in player one's pose. on the island map he walks player one's
@@ -42,9 +38,5 @@ extern void MapFollowerTrack();
 extern int MapFollowerPosed(gool_object *obj);
 extern gool_object *MapFollower();
 extern int MapFollowerIsInPair(gool_object *obj);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* _PC_MAPFOLLOW_H_ */

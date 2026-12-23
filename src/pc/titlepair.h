@@ -6,10 +6,6 @@
 #include "gool.h"
 #include "mapfollow.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /*
  * co-op on the title's main menu (pc): both players side by side, player two as the
  * title's follower (mapfollow.h), drawn waist up between the menu and the screen's
@@ -26,9 +22,5 @@ extern vec TitlePairShownAt(vec trans);
 
 extern int TitlePairIsUp();
 extern void TitlePairTransform(gool_object *obj);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* _PC_TITLEPAIR_H_ */
