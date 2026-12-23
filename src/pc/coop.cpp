@@ -559,8 +559,8 @@ int CoopPlayerTwoJoins(int two_players, int on_title, int in_demo) {
   return two_players && !on_title && !in_demo;
 }
 
-int CoopDrawnAsPlayer(gool_object *obj, gool_object *title_follower) {
-  if (title_follower && obj == title_follower) { return COOP_PLAYER_TWO; }
+int CoopDrawnAsPlayer(gool_object *obj, gool_object *follower) {
+  if (follower && obj == follower) { return COOP_PLAYER_TWO; }
   return CoopPlayerIndex(obj);
 }
 

@@ -123,7 +123,7 @@ UTEST(coop, player_one_is_drawn_as_himself) {
   ASSERT_EQ(COOP_PLAYER_ONE, CoopDrawnAsPlayer(&slots[COOP_PLAYER_ONE], &follower));
 }
 
-UTEST(coop, the_titles_follower_is_drawn_as_player_two) {
+UTEST(coop, the_follower_is_drawn_as_player_two) {
   gool_object slots[GOOL_PLAYER_COUNT], follower;
 
   UsePlayerSlots(slots);
