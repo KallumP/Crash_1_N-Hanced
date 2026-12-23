@@ -229,7 +229,7 @@ static void KeepOutput(process *p, const char *buf, size_t size) {
 
 /* reader thread: collect the output, then the exit code once the command ends */
 static int CollectOutput(void *data) {
-  process *p = data;
+  process *p = static_cast<process*>(data);
   char buf[4096];
   int got, exit_code;
 
@@ -252,7 +252,7 @@ process *ProcessRun(const char *folder, const char *command) {
   process *p;
 
   if (!IsFolder(folder)) { return 0; }
-  p = SDL_calloc(1, sizeof(process));
+  p = static_cast<process*>(SDL_calloc(1, sizeof(process)));
   if (!p) { return 0; }
   if (!StartWithOutputPipe(p, folder, command)) {
     SDL_free(p);

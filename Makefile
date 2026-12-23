@@ -192,7 +192,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/sound/mix.c \
 	src/pc/sound/stream.c \
 	src/pc/sound/util.cpp \
-	src/launcher/process.c \
+	src/launcher/process.cpp \
 	src/launcher/paths.cpp \
 	src/launcher/recording_folders.cpp \
 	src/launcher/game.c \
@@ -226,7 +226,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 # the launcher (see doc/launcher.md), plus the game sources it uses
 LAUNCHER_SRC = src/launcher/main.cpp \
 	src/launcher/version.cpp \
-	src/launcher/process.c \
+	src/launcher/process.cpp \
 	src/launcher/paths.cpp \
 	src/launcher/recording_folders.cpp \
 	src/launcher/game.c \
