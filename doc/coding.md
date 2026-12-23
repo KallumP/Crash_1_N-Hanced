@@ -13,9 +13,9 @@ Some names appear in both `src/` and `src/pc/`. They aren't copies: the `src/` f
 For a new feature, put its code in `src/pc/` and keep its changes to the original game's files to a call or a check, so they stay close to the original.
 
 ## Moving a file to C++
-The code is moving to C++ a file at a time. A new file starts as C++, and a C file moves when a feature touches it:
+The code is moving to C++ a file at a time. A new file starts as C++, and a C file moves after a feature touches it:
 - Finish the feature first, in whichever language its files are in.
-- Once it works and its tests pass, try moving each C file it touched, each in its own commit.
+- Then move the C files it touched on a `refactor/` branch of their own, each in its own commit.
 - A file that's blocked (see below) stays C for now.
 
 To move one:
