@@ -25,17 +25,28 @@ int DoubleJumpTakeAirJump(double_jump *jump, int on_floor, int32_t velocity_y, i
   return 1;
 }
 
-/* the game moves him velocity * ticks / 1024 a frame */
-static int32_t FallInAFrame(int32_t velocity_y, int32_t frame_ticks) {
-  return (int32_t)(-(int64_t)velocity_y * frame_ticks / 1024);
+/* the game's own step: it moves him velocity * ticks / 1024, then takes gravity off his velocity */
+static int64_t RiseInAFrame(int32_t velocity_y) {
+  return (int64_t)velocity_y * DOUBLE_JUMP_FRAME_TICKS / 1024;
 }
 
-int32_t DoubleJumpLandingReach(int32_t velocity_y, int32_t frame_ticks) {
-  int32_t reach;
+static int32_t VelocityAFrameOn(int32_t velocity_y) {
+  int64_t slowed = (int64_t)velocity_y - DOUBLE_JUMP_GRAVITY * DOUBLE_JUMP_FRAME_TICKS;
 
-  if (velocity_y >= 0) { return 0; }
-  reach = FallInAFrame(velocity_y, frame_ticks) * DOUBLE_JUMP_LANDING_FRAMES;
-  return max(reach, DOUBLE_JUMP_LEAST_REACH);
+  if (slowed < DOUBLE_JUMP_FASTEST_FALL) { return DOUBLE_JUMP_FASTEST_FALL; }
+  return (int32_t)slowed;
+}
+
+int32_t DoubleJumpLandingReach(int32_t velocity_y) {
+  int64_t risen = 0;
+  int frame;
+
+  for (frame = 0; frame < DOUBLE_JUMP_LANDING_FRAMES; frame++) {
+    risen += RiseInAFrame(velocity_y);
+    velocity_y = VelocityAFrameOn(velocity_y);
+  }
+  if (risen >= 0) { return 0; }
+  return (int32_t)-risen;
 }
 
 static int OverlapAcrossTheFloor(const bound *a, const bound *b) {

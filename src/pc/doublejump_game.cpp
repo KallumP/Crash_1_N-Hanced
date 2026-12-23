@@ -30,7 +30,7 @@ static int LandsOnABoxSoon(gool_object *player) {
   int32_t reach;
   int i;
 
-  reach = DoubleJumpLandingReach(player->velocity.y, GoolFrameTicks());
+  reach = DoubleJumpLandingReach(player->velocity.y);
   if (reach == 0) { return 0; }
   GoolObjectCalcBound(player, &player_bound);
   for (i=0;i<GOOL_OBJECT_COUNT;i++) {

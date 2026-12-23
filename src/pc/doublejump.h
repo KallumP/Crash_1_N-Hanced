@@ -15,14 +15,12 @@ typedef struct {
   int air_jump_tried; /* it was taken last frame */
 } double_jump;
 
-/*
- * a jump tapped just above a box is left to the box: he lands and bounces off it, as he would
- * without the double jump. just above is as far as he falls in the next few frames
- */
-#define DOUBLE_JUMP_LANDING_FRAMES 5
-#define DOUBLE_JUMP_LEAST_REACH    0x6400 /* a slow fall still reaches this far: a quarter of a box */
+#define DOUBLE_JUMP_LANDING_FRAMES    5
+#define DOUBLE_JUMP_FRAME_TICKS       34         /* a frame at 30 a second */
+#define DOUBLE_JUMP_GRAVITY           4000       /* off his velocity a tick, as the game takes it */
+#define DOUBLE_JUMP_FASTEST_FALL      (-0x2EE000) /* the game lets him fall no faster */
 
-extern int32_t DoubleJumpLandingReach(int32_t velocity_y, int32_t frame_ticks);
+extern int32_t DoubleJumpLandingReach(int32_t velocity_y);
 extern int DoubleJumpBoxIsUnderFeet(const bound *player, const bound *box, int32_t reach);
 extern int DoubleJumpTakeAirJump(double_jump *jump, int on_floor, int32_t velocity_y, int jump_tapped);
 
