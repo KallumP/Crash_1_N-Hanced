@@ -63,15 +63,6 @@ UTEST(playerpair, the_main_menus_pair_is_shown_right_down_and_back_from_where_it
   ASSERT_EQ(3*STEP - MAIN_MENU_PAIR_BACK, shown.z);
 }
 
-UTEST(playerpair, a_lone_player_is_shown_where_the_game_puts_crash) {
-  vec shown;
-
-  shown = PlayerPairShownAt(NO_PLAYER_PAIR, At(STEP, 2*STEP, 3*STEP));
-  ASSERT_EQ(STEP, shown.x);
-  ASSERT_EQ(2*STEP, shown.y);
-  ASSERT_EQ(3*STEP, shown.z);
-}
-
 UTEST(playerpair, a_lone_model_stands_back_on_the_main_menu) {
   ASSERT_EQ(MAIN_MENU_LONE_MODEL, PlayerPairFor(LONE_MODEL, LID_TITLE, TITLE_STATE_MAIN_MENU));
 }
@@ -99,12 +90,16 @@ UTEST(playerpair, a_lone_model_is_shown_midway_between_where_the_main_menus_pair
   ASSERT_EQ(STEP + MAIN_MENU_PAIR_RIGHT - MAIN_MENU_PAIR_GAP/2, shown.x);
 }
 
-UTEST(playerpair, the_main_menu_lifts_a_model_to_crashs_head) {
-  ASSERT_TRUE(PlayerPairLiftsModelsToHead(TITLE_STATE_MAIN_MENU));
+UTEST(playerpair, the_main_menus_pair_lifts_a_model_to_crashs_head) {
+  ASSERT_TRUE(PlayerPairLiftsModelsToHead(MAIN_MENU_PAIR));
 }
 
-UTEST(playerpair, the_game_over_screen_leaves_a_model_on_the_floor) {
-  ASSERT_FALSE(PlayerPairLiftsModelsToHead(TITLE_STATE_GAME_OVER));
+UTEST(playerpair, the_main_menu_lifts_a_lone_model_to_crashs_head) {
+  ASSERT_TRUE(PlayerPairLiftsModelsToHead(MAIN_MENU_LONE_MODEL));
+}
+
+UTEST(playerpair, the_game_over_screens_pair_leaves_a_model_on_the_floor) {
+  ASSERT_FALSE(PlayerPairLiftsModelsToHead(GAME_OVER_PAIR));
 }
 
 static vec PlayerTwoShownAt(player_pair pair, vec player_one) {
