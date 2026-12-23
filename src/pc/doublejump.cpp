@@ -39,3 +39,16 @@ int32_t DoubleJumpLandingReach(int32_t velocity_y, int32_t frame_ticks) {
   reach = FallInAFrame(velocity_y, frame_ticks) * DOUBLE_JUMP_LANDING_FRAMES;
   return max(reach, DOUBLE_JUMP_LEAST_REACH);
 }
+
+static int OverlapAcrossTheFloor(const bound *a, const bound *b) {
+  return a->p1.x < b->p2.x && b->p1.x < a->p2.x
+    && a->p1.z < b->p2.z && b->p1.z < a->p2.z;
+}
+
+int DoubleJumpBoxIsUnderFeet(const bound *player, const bound *box, int32_t reach) {
+  int32_t feet = player->p1.y;
+  int32_t box_top = box->p2.y;
+
+  if (!OverlapAcrossTheFloor(player, box)) { return 0; }
+  return box_top <= feet && box_top >= feet - reach;
+}

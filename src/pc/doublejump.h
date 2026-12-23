@@ -1,6 +1,7 @@
 #ifndef _PC_DOUBLEJUMP_H_
 #define _PC_DOUBLEJUMP_H_
 
+#include "geom.h"
 #include "jumpgrace.h"
 
 /*
@@ -22,6 +23,7 @@ typedef struct {
 #define DOUBLE_JUMP_LEAST_REACH    0x6400 /* a slow fall still reaches this far: a quarter of a box */
 
 extern int32_t DoubleJumpLandingReach(int32_t velocity_y, int32_t frame_ticks);
+extern int DoubleJumpBoxIsUnderFeet(const bound *player, const bound *box, int32_t reach);
 extern int DoubleJumpTakeAirJump(double_jump *jump, int on_floor, int32_t velocity_y, int jump_tapped,
   int landing_soon);
 
