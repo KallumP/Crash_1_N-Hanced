@@ -559,17 +559,14 @@ int CoopPlayerTwoJoins(int two_players, int on_title, int in_demo) {
   return two_players && !on_title && !in_demo;
 }
 
-int CoopDrawnAsPlayer(gool_object *obj, gool_object *title_follower) {
-  if (title_follower && obj == title_follower) { return COOP_PLAYER_TWO; }
+int CoopDrawnAsPlayer(gool_object *obj, gool_object *follower) {
+  if (follower && obj == follower) { return COOP_PLAYER_TWO; }
   return CoopPlayerIndex(obj);
 }
 
-/*
- * a screen that isn't a playable level draws crash, if at all, from other objects: the
- * title's show him as the game's mascot, but for those showing the players
- */
+/* the title's other screens show crash as the game's mascot */
 int CoopScreenShowsOutfits(int lid, int title_shows_players) {
-  return IsPlayableLevel(lid) || title_shows_players;
+  return IsPlayableLevel(lid) || lid == LID_LEVELEND || title_shows_players;
 }
 
 /* on the hog levels player two takes the hog's place, with player one on his shoulders (see ride.h) */

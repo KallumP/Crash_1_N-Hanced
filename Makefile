@@ -36,8 +36,8 @@ SRC =	src/ns.cpp \
 	src/pc/doublejump.cpp \
 	src/pc/hyperspin.cpp \
 	src/pc/islandcam.c \
-	src/pc/mapfollow.c \
-	src/pc/titlepair.c \
+	src/pc/mapfollow.cpp \
+	src/pc/playerpair.cpp \
 	src/pc/coop.cpp \
 	src/pc/coop_respawn.cpp \
 	src/pc/fade.cpp \
@@ -50,8 +50,8 @@ SRC =	src/ns.cpp \
 	src/pc/standin_retarget.c \
 	src/pc/standin_walk.c \
 	src/pc/coop_game.cpp \
-	src/pc/mapfollow_game.c \
-	src/pc/titlepair_game.c \
+	src/pc/mapfollow_game.cpp \
+	src/pc/playerpair_game.cpp \
 	src/pc/titlestate_game.c \
 	src/pc/ride_game.c \
 	src/pc/borrow_game.c \
@@ -148,8 +148,8 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/doublejump.cpp \
 	src/pc/hyperspin.cpp \
 	src/pc/islandcam.c \
-	src/pc/mapfollow.c \
-	src/pc/titlepair.c \
+	src/pc/mapfollow.cpp \
+	src/pc/playerpair.cpp \
 	src/pc/coop.cpp \
 	src/pc/coop_respawn.cpp \
 	src/pc/fade.cpp \
@@ -391,18 +391,22 @@ remove-objects:
 $(CIMGUI_OBJ):
 	cd $(CIMGUI_PATH) && $(MAKE)
 
+OBJECT_SRC = $(sort $(SRC) $(LAUNCHER_SRC) $(TEST_SRC))
+
 # each object with a .d file beside it naming the headers it includes (-MMD), so
 # changing a header rebuilds every object that uses it; -MP keeps a deleted header
-# from stopping the build
-.c.o:
+# from stopping the build. each C object names its source, or make would try the
+# .cpp named below for it first
+$(call objects,$(filter %.c,$(OBJECT_SRC))): %.o: %.c
 	$(CC) $(INCLUDE) -MMD -MP -c $< -o $@ $(CFLAGS)
 
 %.o: %.cpp
 	$(CXX) $(CXX_INCLUDE) -MMD -MP -c $< -o $@ $(CXXFLAGS)
 
-# an object built before its source moved to C++ has a .d naming the old .c;
-# with nothing to make that from, make would stop instead of building the .cpp
-$(addsuffix .c,$(basename $(filter %.cpp,$(SRC) $(LAUNCHER_SRC) $(TEST_SRC)))):
+# an object built on the other side of its source's move to C++ has a .d naming the
+# source it had there; with nothing to make that from, make would stop
+$(patsubst %.cpp,%.c,$(filter %.cpp,$(OBJECT_SRC))):
+$(patsubst %.c,%.cpp,$(filter %.c,$(OBJECT_SRC))):
 
 -include $(wildcard $(call dependencies,$(SRC) $(LAUNCHER_SRC) $(TEST_OBJ)))
 

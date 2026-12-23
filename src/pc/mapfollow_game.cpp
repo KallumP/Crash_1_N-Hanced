@@ -1,13 +1,8 @@
-/*
- * player two's follower on the title level, in the game (pc). see mapfollow.h
- */
 #include "mapfollow.h"
-#include "titlepair.h"
-#include "ns.h"
+#include "playerpair.h"
 #include "pc/settings.h"
 #include "pc/titlestate.h"
 
-extern ns_struct ns;
 extern gool_object *crash;
 
 static map_trail trail;
@@ -36,7 +31,8 @@ static void MapFollowerJoin() {
 }
 
 static int FollowerIsUp() {
-  return (game_settings.two_players && TitleMapIsUp()) || TitlePairIsUp();
+  if (!game_settings.two_players) { return 0; }
+  return TitleMapIsUp() || PlayerPairOnScreen() != NO_PLAYER_PAIR;
 }
 
 void MapFollowerTrack() {
@@ -46,12 +42,16 @@ void MapFollowerTrack() {
     MapTrailRecord(&trail, &crash->trans, &crash->rot);
 }
 
-int MapFollowerPosed(gool_object *obj) {
-  map_trail_spot spot;
+static map_trail_spot FollowerSpot() {
+  player_pair pair;
 
+  pair = PlayerPairOnScreen();
+  if (pair == NO_PLAYER_PAIR) { return MapTrailSpotBehind(&trail, MAP_FOLLOW_DISTANCE); }
+  return MapFollowerSpotToLeft(crash->trans, crash->rot, PlayerPairGap(pair));
+}
+
+int MapFollowerPosed(gool_object *obj) {
   if (obj != follower) { return 0; }
-  spot = TitlePairIsUp() ? TitlePairSpotBeside(crash->trans, crash->rot)
-    : MapTrailSpotBehind(&trail, MAP_FOLLOW_DISTANCE);
-  MapFollowerCopyPose(follower, crash, spot);
+  MapFollowerCopyPose(follower, crash, FollowerSpot());
   return 1;
 }

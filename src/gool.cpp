@@ -1409,7 +1409,7 @@ int GoolObjectUpdate(gool_object *obj, int flag) {
   }
   else if (!CoopObjectIsOnHud(obj) /* a hud whose player changes starts its count again */
     && !GoolFindPlayerToAimAt(obj)) { return SUCCESS; }
-  posed = MapFollowerPosed(obj); /* the title's follower runs no code, and is drawn as posed */
+  posed = MapFollowerPosed(obj); /* the follower runs no code, and is drawn as posed */
   cur_obj = obj;
   status_b = obj->status_b;
   if (posed || (cur_display_flags & GOOL_FLAG_ANIMATE) == 0)

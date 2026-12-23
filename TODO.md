@@ -42,12 +42,13 @@
 - Show the relic list somewhere?
 
 # co-op
-- show both players in the end screens
+- the game over screen shows only one Crash running from Cortex
 - bonus rounds don't work in two player
 - one player reaching an end pad ends the level even while the other is dying (now the death wins and both go back to the checkpoint)
 - lights out and fumbling in the dark with death-proof gems: player two doesn't get his mask back after a death, and with last one standing player one doesn't either when he respawns on his own
 
 # Generic
+- title screen doesnt show custom skin on single player mode
 - stormy ascent in widescreen: the sky ends before the right edge at the start, leaving black
 - the lost city and sunset vista in widescreen: black at the left edge at the start, where the level runs out
 - after 1.9 is released: name the release zip crash_1_n-hanced_vx.x_windows.zip and the launcher Crash_1_N-Hanced.exe (1.9 can update to both names; earlier versions can't)
