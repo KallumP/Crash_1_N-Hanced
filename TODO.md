@@ -48,6 +48,7 @@
 - lights out and fumbling in the dark with death-proof gems: player two doesn't get his mask back after a death, and with last one standing player one doesn't either when he respawns on his own
 
 # Generic
+(IMPORTANT) lights out platforms look dark when standing on them
 - crash when spinning gunman in cortext power replay: "2026-12-23_01-17-25"
 - stormy ascent in widescreen: the sky ends before the right edge at the start, leaving black
 - the lost city and sunset vista in widescreen: black at the left edge at the start, where the level runs out
