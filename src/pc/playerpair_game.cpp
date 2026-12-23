@@ -11,8 +11,8 @@ extern gool_object *crash;
 
 static players_shown PlayersShown() {
   if (game_settings.two_players) { return BOTH_PLAYERS; }
-  if (StandInIsCrash(&game_settings.models[COOP_PLAYER_ONE])) { return LONE_CRASH; }
-  return LONE_MODEL;
+  if (StandInTakesPlaceOf(COOP_PLAYER_ONE)) { return LONE_MODEL; }
+  return LONE_CRASH;
 }
 
 player_pair PlayerPairOnScreen() {
