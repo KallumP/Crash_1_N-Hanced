@@ -75,7 +75,7 @@ static void GuiCornerText(const char *text) {
 
 /*
  * text in the top right corner: REPLAYING INPUTS, how fast, and the version it was recorded on
- * while replaying recorded inputs with show_debug_label on,
+ * while replaying recorded inputs with show_replay_label on,
  * the frames drawn a second when fps_display is on in settings.cfg,
  * crash's speed when speed_display is on, and his spins left (and when the next
  * refills) when spin_display is on
@@ -89,7 +89,7 @@ static void GuiCornerOverlay() {
 
   len = 0;
   text[0] = 0;
-  if (ReplayIsPlaying() && game_settings.show_debug_label) {
+  if (ReplayIsPlaying() && game_settings.show_replay_label) {
     ReplaySpeedText(TimeGetSpeed(), replay_speed, sizeof(replay_speed));
     len += snprintf(text, sizeof(text), "REPLAYING INPUTS  %s\n%s", replay_speed,
       ReplayPlayingVersionLabel());

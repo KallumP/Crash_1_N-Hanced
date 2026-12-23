@@ -642,7 +642,7 @@ static void DrawReplayFields(void) {
   DrawOnOff("Replay inputs", &settings.replay_inputs,
     "Play back the newest recording in build/recorded_inputs/, with the settings it was recorded with");
   igBeginDisabled(!settings.replay_inputs);
-  DrawOnOff("Show debug label", &settings.show_debug_label,
+  DrawOnOff("Show replay label", &settings.show_replay_label,
     "Show the REPLAYING INPUTS label in the top right corner, with the replay's speed and the version "
     "it was recorded on");
   igEndDisabled();

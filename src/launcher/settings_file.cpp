@@ -156,7 +156,7 @@ static char *SettingsTextWith(char *text, const pc_settings *s) {
   text = ReplaceOnOffLine(text, "last_one_standing", s->last_one_standing);
   text = ReplaceOnOffLine(text, "replay_inputs", s->replay_inputs);
   text = ReplaceNumberLine(text, "replay_speed", s->replay_speed);
-  text = ReplaceOnOffLine(text, "show_debug_label", s->show_debug_label);
+  text = ReplaceOnOffLine(text, "show_replay_label", s->show_replay_label);
   text = ReplaceNumberLine(text, "frame_rate", s->frame_rate);
   text = ReplaceOnOffLine(text, "fullscreen", s->fullscreen);
   text = ReplaceOnOffLine(text, "widescreen", s->widescreen);
@@ -218,7 +218,7 @@ int AreSettingsEqual(const pc_settings *a, const pc_settings *b) {
     && a->death_proof_gems == b->death_proof_gems
     && a->replay_inputs == b->replay_inputs
     && a->replay_speed == b->replay_speed
-    && a->show_debug_label == b->show_debug_label
+    && a->show_replay_label == b->show_replay_label
     && a->frame_rate == b->frame_rate
     && a->fullscreen == b->fullscreen
     && a->widescreen == b->widescreen
