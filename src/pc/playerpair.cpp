@@ -13,7 +13,6 @@ static player_pair BothPlayersPair(int lid, int title_screen) {
   return NO_PLAYER_PAIR;
 }
 
-/* the main menu's close-up fits crash's head, not a whole model */
 static player_pair LoneModelsPlace(int lid, int title_screen) {
   if (lid == LID_TITLE && title_screen == TITLE_STATE_MAIN_MENU) { return MAIN_MENU_LONE_MODEL; }
   return NO_PLAYER_PAIR;
@@ -58,7 +57,7 @@ vec PlayerPairShownAt(player_pair pair, vec trans) {
   return trans;
 }
 
-/* the main menu's crash is a close-up of his head, which a model on the floor would be below */
-int PlayerPairLiftsModelsToHead(int title_screen) {
-  return title_screen == TITLE_STATE_MAIN_MENU;
+/* the main menu frames crash's head, which a model standing on the floor would be below */
+int PlayerPairLiftsModelsToHead(player_pair pair) {
+  return pair == MAIN_MENU_PAIR || pair == MAIN_MENU_LONE_MODEL;
 }
