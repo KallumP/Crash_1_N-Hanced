@@ -23,6 +23,7 @@ static const struct {
   { "show_snout",           &pc_settings::show_snout },
   { "third_person",         &pc_settings::third_person },
   { "replay_inputs",        &pc_settings::replay_inputs },
+  { "show_debug_label",     &pc_settings::show_debug_label },
   { "fullscreen",           &pc_settings::fullscreen },
   { "widescreen",           &pc_settings::widescreen },
   { "memory_card",          &pc_settings::memory_card },
