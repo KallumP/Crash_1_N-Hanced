@@ -8,7 +8,8 @@
 
 #include "pc/time.h"
 #include "pc/coop.h"
-#include "math.h" /* last: its sin and cos macros break <cmath> */
+/* last: <cmath>, which the headers above include, can't be read once sin and cos are its macros */
+#include "math.h"
 
 /**
  * below are various 'light sequences' or precomputed sequences

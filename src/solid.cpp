@@ -3,7 +3,8 @@
 #include "gool.h"
 #include "level.h"
 #include "pc/coop.h"
-#include "math.h" /* last: its sin and cos macros break <cmath> */
+/* last: <cmath>, which the headers above include, can't be read once sin and cos are its macros */
+#include "math.h"
 
 /* .data */
 const uint32_t circle_bitmap[32] = {
