@@ -185,15 +185,15 @@ UTEST(launcher_settings, last_one_standing_turned_off_reads_back_off) {
   ASSERT_EQ(0, read.last_one_standing);
 }
 
-UTEST(launcher_settings, show_debug_label_turned_off_reads_back_off) {
+UTEST(launcher_settings, show_replay_label_turned_off_reads_back_off) {
   pc_settings s, read;
 
   remove(LAUNCHER_SETTINGS_PATH);
   SettingsReset(&s);
-  s.show_debug_label = 0;
+  s.show_replay_label = 0;
   ASSERT_EQ(1, SaveSettingsFile(LAUNCHER_SETTINGS_PATH, "no_such_example.cfg", &s));
   ASSERT_EQ(1, ReadSettingsFile(LAUNCHER_SETTINGS_PATH, &read));
-  ASSERT_EQ(0, read.show_debug_label);
+  ASSERT_EQ(0, read.show_replay_label);
 }
 
 UTEST(launcher_settings, a_players_model_is_saved_as_its_setting) {

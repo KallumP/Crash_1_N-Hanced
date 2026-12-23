@@ -265,11 +265,11 @@ UTEST(settings, show_snout_is_on_by_default) {
   ASSERT_EQ(1, s.show_snout);
 }
 
-UTEST(settings, show_debug_label_is_on_by_default) {
+UTEST(settings, show_replay_label_is_on_by_default) {
   pc_settings s;
 
   SettingsReset(&s);
-  ASSERT_EQ(1, s.show_debug_label);
+  ASSERT_EQ(1, s.show_replay_label);
 }
 
 UTEST(settings, widescreen_is_on_by_default) {
@@ -636,12 +636,12 @@ UTEST(settings, a_replay_keeps_the_players_own_hud_displays) {
   SettingsReset(&game_settings);
 }
 
-UTEST(settings, a_replay_keeps_the_players_own_debug_label) {
-  WriteWholeFile(TEST_RECORDED_SETTINGS, "show_debug_label = on\n");
+UTEST(settings, a_replay_keeps_the_players_own_replay_label) {
+  WriteWholeFile(TEST_RECORDED_SETTINGS, "show_replay_label = on\n");
   SettingsReset(&game_settings);
-  game_settings.show_debug_label = 0;
+  game_settings.show_replay_label = 0;
   ASSERT_EQ(1, SettingsLoadRecorded(TEST_RECORDED_SETTINGS));
-  ASSERT_EQ(0, game_settings.show_debug_label);
+  ASSERT_EQ(0, game_settings.show_replay_label);
   SettingsReset(&game_settings);
 }
 
