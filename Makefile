@@ -37,7 +37,7 @@ SRC =	src/ns.cpp \
 	src/pc/hyperspin.cpp \
 	src/pc/islandcam.c \
 	src/pc/mapfollow.cpp \
-	src/pc/titlepair.c \
+	src/pc/titlepair.cpp \
 	src/pc/levelendpair.cpp \
 	src/pc/coop.cpp \
 	src/pc/coop_respawn.cpp \
@@ -151,7 +151,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/hyperspin.cpp \
 	src/pc/islandcam.c \
 	src/pc/mapfollow.cpp \
-	src/pc/titlepair.c \
+	src/pc/titlepair.cpp \
 	src/pc/levelendpair.cpp \
 	src/pc/coop.cpp \
 	src/pc/coop_respawn.cpp \
