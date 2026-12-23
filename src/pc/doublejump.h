@@ -19,7 +19,7 @@ typedef struct {
  * a jump tapped just above a box is left to the box: he lands and bounces off it, as he would
  * without the double jump. just above is as far as he falls in the next few frames
  */
-#define DOUBLE_JUMP_LANDING_FRAMES 4
+#define DOUBLE_JUMP_LANDING_FRAMES 5
 #define DOUBLE_JUMP_LEAST_REACH    0x6400 /* a slow fall still reaches this far: a quarter of a box */
 
 extern int32_t DoubleJumpLandingReach(int32_t velocity_y, int32_t frame_ticks);
