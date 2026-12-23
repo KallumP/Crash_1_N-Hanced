@@ -14,6 +14,6 @@ void DoubleJumpUpdate(gool_object *player) {
   if (!game_settings.double_jump || pbak_state) { return; }
   jump = &jumps[CoopPlayerIndex(player)];
   tapped = (CoopPlayerPad(player).tapped & PAD_CROSS) != 0;
-  if (DoubleJumpTakeAirJump(jump, player->status_a & CRASH_ON_FLOOR, player->velocity.y, tapped))
+  if (DoubleJumpTakeAirJump(jump, player->status_a & CRASH_ON_FLOOR, player->velocity.y, tapped, 0))
     player->status_a |= CRASH_FLOOR_BITS;
 }

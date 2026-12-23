@@ -14,6 +14,7 @@ typedef struct {
   int air_jump_tried; /* it was taken last frame */
 } double_jump;
 
-extern int DoubleJumpTakeAirJump(double_jump *jump, int on_floor, int32_t velocity_y, int jump_tapped);
+extern int DoubleJumpTakeAirJump(double_jump *jump, int on_floor, int32_t velocity_y, int jump_tapped,
+  int landing_soon);
 
 #endif /* _PC_DOUBLEJUMP_H_ */
