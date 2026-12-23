@@ -90,6 +90,7 @@ SRC =	src/ns.cpp \
 	src/pc/dark_map_light.cpp \
 	src/pc/dark_level_masks_game.cpp \
 	src/pc/gool_children.cpp \
+	src/pc/gool_position.cpp \
 	src/pc/doublejump_game.cpp \
 	src/pc/hyperspin_game.cpp \
 	src/pc/boxhud_game.cpp \
@@ -181,6 +182,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/dark_object_light.cpp \
 	src/pc/dark_map_light.cpp \
 	src/pc/gool_children.cpp \
+	src/pc/gool_position.cpp \
 	src/pc/sound/audio.cpp \
 	src/pc/object_pool.cpp \
 	src/pc/sound/midi.cpp \
