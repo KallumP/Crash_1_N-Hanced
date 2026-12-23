@@ -52,7 +52,7 @@ SRC =	src/ns.cpp \
 	src/pc/standin_walk.c \
 	src/pc/coop_game.cpp \
 	src/pc/mapfollow_game.cpp \
-	src/pc/titlepair_game.c \
+	src/pc/titlepair_game.cpp \
 	src/pc/levelendpair_game.cpp \
 	src/pc/titlestate_game.c \
 	src/pc/ride_game.c \
