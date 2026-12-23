@@ -5,6 +5,7 @@
 ### Added
 
 - a replay's REPLAYING INPUTS label can be turned off with Show replay label in the launcher's replay settings
+- in co-op, both players show on the level end screen
 
 ### Fixed
 

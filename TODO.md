@@ -42,7 +42,6 @@
 - Show the relic list somewhere?
 
 # co-op
-- show both players in the end screens
 - bonus rounds don't work in two player
 - one player reaching an end pad ends the level even while the other is dying (now the death wins and both go back to the checkpoint)
 - lights out and fumbling in the dark with death-proof gems: player two doesn't get his mask back after a death, and with last one standing player one doesn't either when he respawns on his own
