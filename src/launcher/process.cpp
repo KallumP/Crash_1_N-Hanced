@@ -4,6 +4,8 @@
  * output collected for the launcher to show
  */
 #include <SDL2/SDL.h>
+#include <stdio.h>
+#include <string.h>
 #include <sys/stat.h>
 #include "process.h"
 #include "paths.h"
