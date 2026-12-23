@@ -133,6 +133,7 @@ extern int StandInMoveFrame(int move, int crash_frame, int crash_count, const in
 
 struct _gool_object;
 extern int StandInDraw(entry *crash_anim, int crash_frame, void *ot, struct _gool_object *obj);
+extern int StandInTakesPlaceOf(int player_idx);
 extern int32_t StandInLiftToHeadY(int player_idx);
 extern int32_t StandInShownTopY(struct _gool_object *obj);
 extern int32_t StandInShownMiddleY(struct _gool_object *obj);

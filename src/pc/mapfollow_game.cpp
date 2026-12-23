@@ -1,5 +1,5 @@
 #include "mapfollow.h"
-#include "playerpair.h"
+#include "playerlayout.h"
 #include "pc/settings.h"
 #include "pc/titlestate.h"
 
@@ -32,7 +32,7 @@ static void MapFollowerJoin() {
 
 static int FollowerIsUp() {
   if (!game_settings.two_players) { return 0; }
-  return TitleMapIsUp() || PlayerPairOnScreen() != NO_PLAYER_PAIR;
+  return TitleMapIsUp() || PlayerLayoutOnScreen() != NO_PLAYER_LAYOUT;
 }
 
 void MapFollowerTrack() {
@@ -43,11 +43,11 @@ void MapFollowerTrack() {
 }
 
 static map_trail_spot FollowerSpot() {
-  player_pair pair;
+  player_layout layout;
 
-  pair = PlayerPairOnScreen();
-  if (pair == NO_PLAYER_PAIR) { return MapTrailSpotBehind(&trail, MAP_FOLLOW_DISTANCE); }
-  return MapFollowerSpotToLeft(crash->trans, crash->rot, PlayerPairGap(pair));
+  layout = PlayerLayoutOnScreen();
+  if (layout == NO_PLAYER_LAYOUT) { return MapTrailSpotBehind(&trail, MAP_FOLLOW_DISTANCE); }
+  return MapFollowerSpotToLeft(crash->trans, crash->rot, PlayerLayoutGap(layout));
 }
 
 int MapFollowerPosed(gool_object *obj) {
