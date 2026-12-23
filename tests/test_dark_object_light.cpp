@@ -20,3 +20,8 @@ UTEST(dark_object_light, an_object_out_of_reach_gets_no_light_from_the_side) {
   vec light = DarkObjectLight(WorldPoint(-7000, 0, 0), WorldPoint(0, 0, 0), mask_dark_dist);
   ASSERT_EQ(0, light.x);
 }
+
+UTEST(dark_object_light, a_platform_crash_stands_on_is_lit_from_above) {
+  vec light = DarkObjectLight(WorldPoint(200, 0, 0), WorldPoint(0, 0, 0), mask_dark_dist);
+  ASSERT_EQ(6000, light.y);
+}
