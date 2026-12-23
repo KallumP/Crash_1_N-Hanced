@@ -44,9 +44,21 @@ UTEST(widescreen, an_object_in_the_world_is_drawn_where_it_is) {
 }
 
 UTEST(widescreen, a_backdrop_in_a_4_by_3_picture_keeps_its_width) {
-  ASSERT_EQ(-3000, WidescreenBackdropX(-3000, PICTURE_COLUMNS));
+  ASSERT_EQ(-3000, WidescreenStretchX(-3000, PICTURE_COLUMNS));
 }
 
 UTEST(widescreen, a_backdrop_in_a_wide_picture_stretches_to_its_width) {
-  ASSERT_EQ(-6000, WidescreenBackdropX(-3000, PICTURE_COLUMNS * 2));
+  ASSERT_EQ(-6000, WidescreenStretchX(-3000, PICTURE_COLUMNS * 2));
+}
+
+UTEST(widescreen, the_bridge_levels_mist_on_the_screen_stretches) {
+  ASSERT_TRUE(WidescreenStretchesOnScreen(BRIDGE_EXEC_EID, GOOL_FLAG_2D));
+}
+
+UTEST(widescreen, a_bridge_in_the_level_doesnt_stretch) {
+  ASSERT_FALSE(WidescreenStretchesOnScreen(BRIDGE_EXEC_EID, 0));
+}
+
+UTEST(widescreen, another_object_on_the_screen_doesnt_stretch) {
+  ASSERT_FALSE(WidescreenStretchesOnScreen(GOOL_CRASH_EXEC_EID, GOOL_FLAG_2D));
 }
