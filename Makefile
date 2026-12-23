@@ -424,7 +424,7 @@ include version_stamp.mk
 
 # instead of the %.o: %.cpp rule above, for this one file: the same, with the
 # version given as a C string
-src/pc/release_version.o: src/pc/release_version.cpp $(VERSION_STAMP)
+src/pc/release_version.o: src/pc/release_version.cpp src/pc/release_version.h $(VERSION_STAMP)
 	$(CXX) $(CXX_INCLUDE) -c $< -o $@ $(CXXFLAGS) -DC1X_VERSION='"$(C1X_VERSION)"'
 
 res/%_icon.o: res/%.rc res/%.ico
