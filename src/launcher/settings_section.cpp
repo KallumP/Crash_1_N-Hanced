@@ -298,7 +298,8 @@ static void DrawPowersFields(void) {
   DrawGroupTitle("Powers");
   BeginToggles();
   DrawOnOff("Double jump", &settings.double_jump,
-    "Press jump again in the air to jump once more, until Crash lands.");
+    "Press jump again in the air to jump once more, until Crash lands. "
+    "Just before landing on a box he bounces off, the press is left for the bounce.");
   DrawOnOff("Hyper spin", &settings.hyper_spin,
     "Spam press square while running to speed up Crash. Be careful though, it becomes hard to control.");
 }
