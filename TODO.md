@@ -48,7 +48,6 @@
 - lights out and fumbling in the dark with death-proof gems: player two doesn't get his mask back after a death, and with last one standing player one doesn't either when he respawns on his own
 
 # Generic
-- (IMPORTANT) high road looks bad in widescreen, the background image is too small
 - (IMPORTANT) lights out platforms look dark when standing on them
 - fur color: hedgehog crash (brown colors), sonic crash (blue colors), mario?, zelda?
 - after 1.9 is released: name the release zip crash_1_n-hanced_vx.x_windows.zip and the launcher Crash_1_N-Hanced.exe (1.9 can update to both names; earlier versions can't)
