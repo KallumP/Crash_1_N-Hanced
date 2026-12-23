@@ -4,18 +4,14 @@
 #include "pad.h"
 #include "settings.h"
 #include "coop.h"
+#include "gool_object_kind.h"
 #include "solid.h"
 #include "globals.h"
 
-extern gool_object *objects;
-
 static int IsABoxThatBouncesHim(gool_object *obj) {
-  gool_header *header;
-
-  if (obj->handle.type != GOOL_OBJECT_HANDLE_TYPE || !obj->global) { return 0; }
-  if (!(obj->status_b & GOOL_FLAG_COLLIDABLE)) { return 0; }
-  header = reinterpret_cast<gool_header*>(obj->global->items[0]);
-  return DoubleJumpBoxBouncesHim(header->type, obj->subtype);
+  if (!GoolObjectIsLive(obj)) { return 0; }
+  if (!(obj->status_b & GOOL_FLAG_COLLIDABLE)) { return 0; } /* it touches nothing, so cannot bounce him */
+  return DoubleJumpBoxBouncesHim(GoolObjectHeader(obj)->type, obj->subtype);
 }
 
 static int IsABouncyBoxUnderFeet(gool_object *obj, const bound *footprint, int32_t reach) {

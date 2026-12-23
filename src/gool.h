@@ -444,6 +444,7 @@ typedef int (*gool_ifnptr_t)(gool_object*,int);
 typedef int (*gool_ifnptr2_t)(gool_object*,int,int);
 
 /* exported funcs */
+extern gool_object *objects;
 extern int GoolInitAllocTable();
 extern int GoolKillAllocTable();
 extern int GoolInitLid();
