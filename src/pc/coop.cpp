@@ -569,7 +569,7 @@ static int TitleScreenShowsOutfits(int two_players, int title_screen) {
   switch (title_screen) {
   case TITLE_STATE_MAP: return 1;
   case TITLE_STATE_GAME_OVER: return 1;
-  case TITLE_STATE_MAIN_MENU: return two_players; /* a lone crash there is the game's mascot */
+  case TITLE_STATE_MAIN_MENU: return 1;
   default: return 0;
   }
 }
