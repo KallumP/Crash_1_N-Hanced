@@ -259,7 +259,7 @@ LAUNCHER_SRC = src/launcher/main.cpp \
 	src/launcher/online_levels_section.cpp \
 	src/launcher/level_download_section.cpp \
 	src/launcher/level_delete_section.c \
-	src/launcher/editor_section.c \
+	src/launcher/editor_section.cpp \
 	src/launcher/newer_release.c \
 	src/launcher/release_download.cpp \
 	src/launcher/online_levels.cpp \
