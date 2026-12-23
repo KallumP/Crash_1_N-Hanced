@@ -47,12 +47,12 @@ static int IsTawnaTokenBox(uint32_t exec_eid, int subtype) {
   return exec_eid == TAWNA_TOKEN_BOX_EXEC_EID && subtype == TAWNA_TOKEN_BOX_SUBTYPE;
 }
 
-/* a bonus round's save leaves level_count at its own level; a gemless save puts it at the level
-   it unlocks, whose token boxes would take that for a bonus round already saved */
+/* a gemless save puts level_count past every level finished, bonus round played or not, and
+   their token boxes would take that for a bonus round already saved */
 uint32_t GemlessSavingLevelCountRead(int gemless_saving, uint32_t reader_eid,
   int reader_subtype, uint32_t levels_saved) {
   if (!gemless_saving || !IsTawnaTokenBox(reader_eid, reader_subtype)) { return levels_saved; }
-  return levels_saved - 1;
+  return 0;
 }
 
 /* the save screen only works with the memory card; a save from a custom level would record its
