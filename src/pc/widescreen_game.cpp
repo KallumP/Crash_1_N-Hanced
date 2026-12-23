@@ -3,6 +3,7 @@
 #include "ns.h"
 #include "gfx/soft.h"
 #include "gfx/gldepth.h"
+#include "gfx/gl.h"
 #include "titlepair.h"
 
 extern ns_struct ns;
@@ -20,16 +21,21 @@ void WidescreenGameDrawSortListsAgain(void) {
   if (WidescreenGameApplies()) { SwDrawSortLists(&params); }
 }
 
-/* moved for the draw, then back where its code keeps it */
-void WidescreenGameTransform(gool_object *obj) {
-  int32_t kept_x;
+static void WidescreenGameFitToPicture(gool_object *obj) {
+  if (WidescreenKeepsHudOffScreen(WidescreenGameApplies(), obj->status_b))
+    obj->trans.x = WidescreenKeepOffScreen(obj->trans.x);
+  if (WidescreenStretchesOnScreen(obj->global->eid, obj->status_b))
+    obj->scale.x = WidescreenStretchX(obj->scale.x, GLPictureColumns());
+}
 
-  if (!WidescreenKeepsHudOffScreen(WidescreenGameApplies(), obj->status_b)) {
-    TitlePairTransform(obj);
-    return;
-  }
+/* moved and stretched for the draw, then back where its code keeps it */
+void WidescreenGameTransform(gool_object *obj) {
+  int32_t kept_x, kept_scale_x;
+
   kept_x = obj->trans.x;
-  obj->trans.x = WidescreenKeepOffScreen(kept_x);
+  kept_scale_x = obj->scale.x;
+  WidescreenGameFitToPicture(obj);
   TitlePairTransform(obj);
   obj->trans.x = kept_x;
+  obj->scale.x = kept_scale_x;
 }
