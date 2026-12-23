@@ -1,5 +1,5 @@
 /*
- * extracting the game's files on a thread (see extract.c), so the launcher
+ * extracting the game's files on a thread (see extract.cpp), so the launcher
  * keeps drawing while a disc image is read
  */
 #include "extraction.h"

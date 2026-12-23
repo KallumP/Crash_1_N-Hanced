@@ -45,7 +45,7 @@ extern int CustomMenuItemRow(int game_row);
 extern int CustomMenuCursorRow(const custom_menu *menu, int game_row);
 
 /*
- * the game's main menu (custommenu_game.c). its cursor and items are gool
+ * the game's main menu (custommenu_game.cpp). its cursor and items are gool
  * objects (GamOC subtype 20), placed in the game's 2D units: the cursor at
  * MENU_CURSOR_X, the items at MENU_ITEM_X, a row every MENU_ROW_HEIGHT down
  * from MENU_TOP_ROW_Y (MENU_ROW_SCREEN_HEIGHT on screen)

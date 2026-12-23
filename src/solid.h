@@ -6,10 +6,6 @@
 #include "gool.h"
 #include "level.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 extern bound test_bound_obj;
 
 extern void TransSmoothStopAtSolid(gool_object *obj, vec *velocity, zone_query *query);
@@ -32,9 +28,5 @@ extern void FindFloorY(gool_object *obj, zone_query *query, bound *nodes_bound,
 	int32_t default_y, int (*func)(gool_object*, uint32_t));
 extern int FindCeilY(gool_object *obj, zone_query *query, bound *nodes_bound,
 	bound *collider_bound, int type_a, int type_b, int32_t default_y);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* _SOLID_H_ */

@@ -16,7 +16,7 @@ It follows the original game. Where the original drove the PS1's hardware, the t
     - NSInit - ns.cpp
       - GLSetupPrims - pc/gfx/gl.c
       - SlstInit - slst.c
-      - BinfInit - solid.c
+      - BinfInit - solid.cpp
       - GoolInitAllocTable - gool.cpp
       - AudioInit - audio.cpp
       - MidiInit - midi.c
@@ -34,26 +34,26 @@ It follows the original game. Where the original drove the PS1's hardware, the t
         - NSInit - ns.cpp // load next level
         - CoreObjectsCreate - main.cpp // recreate core objects
         - handle returns from bonus round
-          - LevelSpawnObjects - level.c
-          - LevelRestart - level.c
-      - LevelSpawnObjects - level.c // spawn all objects
+          - LevelSpawnObjects - level.cpp
+          - LevelRestart - level.cpp
+      - LevelSpawnObjects - level.cpp // spawn all objects
       - update shader params if not paused
-        - ShaderParamsUpdate - misc.c
-        - ShaderParamsUpdateRipple - misc.c
+        - ShaderParamsUpdate - misc.cpp
+        - ShaderParamsUpdateRipple - misc.cpp
       - CamUpdate - cam.c
         - CamFollow - cam.c
           - CamGetProgress - cam.c
           - CamAdjustProgress - cam.c
-            - LevelUpdate - level.c
+            - LevelUpdate - level.cpp
               - SlstUpdate - slst.c
                 - SlstDecodeForward - slst.c
                 - SlstDecodeBackward - slst.c
-              - ZoneTerminateDifference - level.c
+              - ZoneTerminateDifference - level.cpp
               - NSZoneUnload - ns.cpp
               - NSOpen - ns.cpp
               - NSPageOpen - ns.cpp
-              - LevelUpdateMisc - level.c
-              - ZonePathProgressToLoc - level.c
+              - LevelUpdateMisc - level.cpp
+              - ZonePathProgressToLoc - level.cpp
       - GfxUpdateMatrices - gfx.c
         - GfxLoadWorlds - gfx.c
       - GfxTransformWorlds* - gfx.c
@@ -70,28 +70,28 @@ It follows the original game. Where the original drove the PS1's hardware, the t
           - GoolObjectPhysics - gool.cpp
             - GoolObjectControlDir - gool.cpp
             - GoolObjectOrientOnPath - gool.cpp
-            - TransSmoothStopAtSolid - solid.c
-              - TransPullStopAtSolid - solid.c
-                - TransStopAtSolid - solid.c
-                  - StopAtFloor - solid.c
-                    - ZoneQueryOctrees - level.c
-                    - FindFloorY - solid.c
-                    - StopAtHighestObjectBelow - solid.c
+            - TransSmoothStopAtSolid - solid.cpp
+              - TransPullStopAtSolid - solid.cpp
+                - TransStopAtSolid - solid.cpp
+                  - StopAtFloor - solid.cpp
+                    - ZoneQueryOctrees - level.cpp
+                    - FindFloorY - solid.cpp
+                    - StopAtHighestObjectBelow - solid.cpp
                       - GoolCollide - gool.cpp
-                  - PlotWalls - solid.c
-                    - PlotQueryWalls - solid.c
-                      - PlotWall - solid.c
-                    - PlotObjWalls - solid.c
-                  - StopAtWalls - solid.c
-                    - TestWall - solid.c
-                    - ReplotWalls - solid.c
-                    - PlotObjWalls - solid.c
-                      - PlotWall - solid.c
-                      - PlotWallB - solid.c
+                  - PlotWalls - solid.cpp
+                    - PlotQueryWalls - solid.cpp
+                      - PlotWall - solid.cpp
+                    - PlotObjWalls - solid.cpp
+                  - StopAtWalls - solid.cpp
+                    - TestWall - solid.cpp
+                    - ReplotWalls - solid.cpp
+                    - PlotObjWalls - solid.cpp
+                      - PlotWall - solid.cpp
+                      - PlotWallB - solid.cpp
                       - GoolCollide - gool.cpp
-                  - StopAtCeil - solid.c
-                    - FindCeilY - solid.c
-                  - StopAtZone - solid.c
+                  - StopAtCeil - solid.cpp
+                    - FindCeilY - solid.cpp
+                  - StopAtZone - solid.cpp
           - GoolObjectTransform - gool.cpp
             - GfxTransformSvtx - gfx.c
               - GfxCalcObjectMatrices - gfx.c

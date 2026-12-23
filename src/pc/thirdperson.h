@@ -80,7 +80,7 @@ extern int ThirdPersonCameraHidesPlayer(const vec *camera, const vec *head);
 #define THIRD_PERSON_LEAF_EVENT_TOO 4
 /* subtypes 1 to this are events, such as pits */
 #define THIRD_PERSON_LAST_EVENT_SUBTYPE 38
-/* solid as Crash's walls take it (PlotQueryWalls in src/solid.c, unflagged) */
+/* solid as Crash's walls take it (PlotQueryWalls in src/solid.cpp, unflagged) */
 extern int ThirdPersonLeafIsSolid(uint16_t leaf);
 
 /* the game's enemy list takes objects of this category (GoolObjectInit in src/gool.cpp) */

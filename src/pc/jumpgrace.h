@@ -4,10 +4,6 @@
 #include "common.h"
 #include "jumpbits.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /*
  * a jump just after leaving the floor (pc): walking off a ledge, crash's
  * gool code still lets him jump for 5 frames, but a spin's jump needs him on
@@ -24,9 +20,5 @@ typedef struct {
 extern void JumpGraceTrackFloor(jump_grace *grace, int on_floor);
 extern int JumpGraceCountsAsFloor(const jump_grace *grace, int32_t velocity_y,
   uint32_t tapped);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* _PC_JUMPGRACE_H_ */

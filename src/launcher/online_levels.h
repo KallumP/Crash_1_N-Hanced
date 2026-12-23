@@ -10,10 +10,6 @@
 #include "level_version.h"
 #include "pc/boot_level.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 #define ONLINE_LEVELS_MAX 100
 /* how many most downloaded levels the tools list without a search. levelServer.ts has
    the same number, and one of its tests checks the two are the same */
@@ -77,9 +73,5 @@ extern void LevelDownloadFailure(const char *output, const char *name,
 /* whether a failed download's output says more than its failure's line: a level
    that downloaded with no game's files to build it from only says that again */
 extern int IsDownloadOutputWorthShowing(const char *output, int has_game_files);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* _LAUNCHER_ONLINE_LEVELS_H_ */

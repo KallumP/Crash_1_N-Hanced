@@ -34,7 +34,7 @@ static char *WithoutColourCodes(const char *text) {
   char *plain;
   size_t i, length;
 
-  plain = SDL_malloc(SDL_strlen(text) + 1);
+  plain = static_cast<char*>(SDL_malloc(SDL_strlen(text) + 1));
   if (!plain) { return 0; }
   for (i = 0; *text; ) {
     length = ColourCodeLength(text);

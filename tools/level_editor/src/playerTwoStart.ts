@@ -1,5 +1,5 @@
 // where player 2 starts beside player 1, as the game picks it (CoopSpawnBeside in
-// src/pc/coop.c), so the editor can warn when that's in a wall
+// src/pc/coop.cpp), so the editor can warn when that's in a wall
 import { boxSize, stoneRolling } from "./coords";
 import type { LevelObject, Vec3 } from "./objects";
 import { floorBelow, reachesIntoLevel, type Triangle } from "./overlaps";

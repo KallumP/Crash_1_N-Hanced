@@ -1,6 +1,6 @@
 /*
  * reading a disc image's ISO9660 file system, as the game's files are
- * extracted from it (see extract.c)
+ * extracted from it (see extract.cpp)
  */
 #include <stdlib.h>
 #include <string.h>

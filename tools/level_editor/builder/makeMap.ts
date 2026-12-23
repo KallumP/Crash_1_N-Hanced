@@ -64,7 +64,7 @@ import { withSky } from "./zones";
 export { LID_TEST } from "./assembleLevel";
 
 export const MAP_SCALE = 400;     // zone units per blender metre: crash is about 665 tall (his bound in
-                                  // StopAtFloor in src/solid.c), so 1.7 m
+                                  // StopAtFloor in src/solid.cpp), so 1.7 m
 const MAP_PIECE = 512;            // the world meshes are sliced along z this often
 const MAP_TILE = 1024;            // and along x and y this often, so textures don't stretch over whole faces
 const MAP_PATH_STEP = 128;        // camera path points; doubled while the sort list doesn't fit in a page

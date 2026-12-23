@@ -36,7 +36,7 @@ extern int32_t WidescreenStretchX(int32_t x, int picture_columns);
 extern int WidescreenStretchesOnScreen(int wide_level, uint32_t exec_eid, uint32_t status_b);
 
 /*
- * in the game (widescreen_game.c). a sort list has only the polygons a 4:3
+ * in the game (widescreen_game.cpp). a sort list has only the polygons a 4:3
  * picture shows, so while a level is wide every polygon is drawn instead
  * (gfx/everypoly.h), from WidescreenGameDrawEveryPolygon until
  * WidescreenGameDrawSortListsAgain
