@@ -219,6 +219,18 @@ UTEST(mapfollow, the_follower_is_player_ones_size) {
   ASSERT_EQ(MAP_CRASH_SCALE, follower.scale.x);
 }
 
+#define DRAWN_FORWARD 24u
+
+UTEST(mapfollow, the_follower_is_drawn_as_far_forward_as_player_one) {
+  gool_object leader, follower, parent;
+  map_trail_spot spot = TrailSpot(2*STEP, 0);
+
+  LeaderAndFollower(&leader, &follower, &parent);
+  leader.size = DRAWN_FORWARD;
+  MapFollowerCopyPose(&follower, &leader, spot);
+  ASSERT_EQ(DRAWN_FORWARD, follower.size);
+}
+
 #define SOME_LIGHT 0x123
 
 UTEST(mapfollow, the_follower_is_lit_as_player_one) {
