@@ -11,10 +11,10 @@ extern "C" {
 #define PATH_MAX_LEN 1024
 
 #ifdef _WIN32
-#define LAUNCHER_FILE_NAME "c1x_launcher.exe"
+#define LAUNCHER_FILE_NAME "Crash_1_N-Hanced.exe"
 #define LAUNCHER_NEXT_FILE_NAME "Crash_1_N-Hanced.exe" /* a later version's launcher may be named this */
 #else
-#define LAUNCHER_FILE_NAME "c1x_launcher"
+#define LAUNCHER_FILE_NAME "Crash_1_N-Hanced"
 #define LAUNCHER_NEXT_FILE_NAME "Crash_1_N-Hanced"
 #endif
 

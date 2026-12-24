@@ -291,7 +291,7 @@ OBJ = $(call objects,$(SRC))
 OUT = build/Crash_1_N-Hanced_game
 TEST_OUT = build/tests
 # the launcher, in the top folder: the first thing a player opens
-LAUNCHER_OUT = c1x_launcher
+LAUNCHER_OUT = Crash_1_N-Hanced
 # c1x's tools with node built in, for the launcher: the level build, the level
 # editor and the check for a newer release (see doc/building.md)
 TOOLS_OUT = build/c1x_tools
@@ -312,7 +312,7 @@ LDLIBS = -lmingw32 -lSDL2main -lSDL2 -lopengl32 -lfluidsynth-3 -lsndfile -lm -ls
 DEFS += -DFLUIDSYNTH_NOT_A_DLL
 OUT = build/Crash_1_N-Hanced_game.exe
 TEST_OUT = build/tests.exe
-LAUNCHER_OUT = c1x_launcher.exe
+LAUNCHER_OUT = Crash_1_N-Hanced.exe
 TOOLS_OUT = build/c1x_tools.exe
 # linked statically, so the launcher needs no dlls beside it in the top folder
 LAUNCHER_LDLIBS = -static -lmingw32 -lSDL2main -lSDL2 -lopengl32 -lws2_32 -lcomdlg32 -lm -lstdc++ -mwindows \

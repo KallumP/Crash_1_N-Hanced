@@ -16,7 +16,7 @@ type Command = { program: string; args: string[] };
 const ONLINE_DOCS = "https://github.com/KallumP/c1x/blob/master";
 // at the top of the release, as they are in the repo
 const LICENSE = "LICENSE";
-const LAUNCHER = "c1x_launcher.exe";
+const LAUNCHER = "Crash_1_N-Hanced.exe";
 const LAUNCHER_TIMEOUT_MS = 10000; // how long it has to say its version
 const TOP_FILES = [LAUNCHER, LICENSE, "settings.example.cfg", "controls.example.cfg", "streams/README.md"];
 const PLAYER_README = "doc/release/README.md";
