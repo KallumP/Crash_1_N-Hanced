@@ -39,6 +39,10 @@ UTEST(title_map, the_stop_back_from_fumbling_in_the_dark_is_on_island_3) {
   ASSERT_STREQ("3a_pZ", TitleMapZone(41));
 }
 
+UTEST(title_map, stop_49_is_on_island_3) {
+  ASSERT_STREQ("3a_pZ", TitleMapZone(49));
+}
+
 UTEST(title_map, whole_hogs_stop_is_on_island_2) {
   ASSERT_STREQ("2b_pZ", TitleMapZone(50));
 }
