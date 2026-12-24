@@ -43,6 +43,18 @@ int ShouldKeepMapProgress(int gemless_saving, gool_object *obj, uint32_t state) 
   return gemless_saving && IsLevelEndScreen(obj) && state == LEVELEND_SAVE_SCREEN_STATE;
 }
 
+static int IsTawnaTokenBox(uint32_t exec_eid, int subtype) {
+  return exec_eid == TAWNA_TOKEN_BOX_EXEC_EID && subtype == TAWNA_TOKEN_BOX_SUBTYPE;
+}
+
+/* a gemless save puts level_count past every level finished, bonus round played or not, and
+   their token boxes would take that for a bonus round already saved */
+uint32_t GemlessSavingLevelCountRead(int gemless_saving, uint32_t reader_eid,
+  int reader_subtype, uint32_t levels_saved) {
+  if (!gemless_saving || !IsTawnaTokenBox(reader_eid, reader_subtype)) { return levels_saved; }
+  return 0;
+}
+
 /* the save screen only works with the memory card; a save from a custom level would record its
    progress as the main game's */
 int IsGemlessSavingOn(int memory_card, int gemless_saving, int playing_demo,
