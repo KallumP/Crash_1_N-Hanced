@@ -1,3 +1,4 @@
+#include <string.h>
 #include "utest.h"
 #include "pc/outfit.h"
 
@@ -154,6 +155,26 @@ UTEST(outfit, the_default_preset_is_named_default) {
 
 UTEST(outfit, the_skunk_preset_is_named_skunk) {
   ASSERT_STREQ("Skunk", outfit_presets[OUTFIT_PRESET_SKUNK].name);
+}
+
+static int preset_named(const char *name) {
+  int i;
+
+  for (i=0;i<outfit_preset_count;i++)
+    if (strcmp(outfit_presets[i].name, name) == 0) { return i; }
+  return OUTFIT_NO_PRESET;
+}
+
+UTEST(outfit, there_is_a_hedgehog_preset) {
+  ASSERT_NE(OUTFIT_NO_PRESET, preset_named("Hedgehog"));
+}
+
+UTEST(outfit, there_is_a_fast_hedgehog_preset) {
+  ASSERT_NE(OUTFIT_NO_PRESET, preset_named("Fast Hedgehog"));
+}
+
+UTEST(outfit, there_is_a_hero_preset) {
+  ASSERT_NE(OUTFIT_NO_PRESET, preset_named("Hero"));
 }
 
 UTEST(outfit, an_outfit_of_a_presets_colours_is_named_after_it) {

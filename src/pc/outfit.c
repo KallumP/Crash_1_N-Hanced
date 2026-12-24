@@ -45,6 +45,10 @@ const outfit_preset outfit_presets[] = {
     .hair = CRASH_HAIR_COLOR, .shorts = CRASH_SHORTS_COLOR, .shoes = CRASH_SHOES_COLOR } },
   [OUTFIT_PRESET_SKUNK] = { "Skunk", { .fur = SKUNK_FUR_COLOR, .belly = SKUNK_BELLY_COLOR,
     .hair = SKUNK_HAIR_COLOR, .shorts = SKUNK_SHORTS_COLOR, .shoes = SKUNK_SHOES_COLOR } },
+  { "Hedgehog", { .fur = 0x7A4E2D, .belly = 0xE8C9A0, .hair = 0x4A2E1A, .shorts = 0x3B5323, .shoes = 0x2A1A10 } },
+  { "Fast Hedgehog", { .fur = 0x1A4FD0, .belly = 0xF2C9A0, .hair = 0x1A3FA8, .shorts = 0x1A4FD0,
+    .shoes = 0xD01818 } },
+  { "Hero", { .fur = 0x2E8B3A, .belly = 0xF0D9A8, .hair = 0xE8C040, .shorts = 0xE8E0D0, .shoes = 0x6B4423 } },
 };
 
 const int outfit_preset_count = sizeof(outfit_presets) / sizeof(outfit_presets[0]);
