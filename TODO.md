@@ -7,6 +7,7 @@
 - the floor on frosted doesnt show the shaddow outline
 
 # Editor
+- the rats from lights out arent in the editor
 - ability to edit base levels
 - the level server should refuse a zip at upload that doesn't hold just the level's folder of a level's kinds of files (an edge function doing the upload, with direct storage writes revoked); for now only the launcher's download checks it
 - a kallump/kallum179 user only way to moderate the supabase, maybe a webpage
@@ -42,11 +43,11 @@
 - Show the relic list somewhere?
 
 # co-op
-- bonus rounds don't work in two player
-- one player reaching an end pad ends the level even while the other is dying (now the death wins and both go back to the checkpoint)
+- one player reaching an end pad should end the level even while the other is dying (now the death wins and both go back to the checkpoint)
 - lights out and fumbling in the dark with death-proof gems: player two doesn't get his mask back after a death, and with last one standing player one doesn't either when he respawns on his own
 
 # Generic
+- fur color: hedgehog crash (brown colors), sonic crash (blue colors), mario?, zelda?
 - crash on "2026-12-23_23-20-42" end of whole hog after gem
 - after 1.9 is released: name the release zip crash_1_n-hanced_vx.x_windows.zip and the launcher Crash_1_N-Hanced.exe (1.9 can update to both names; earlier versions can't)
 - options page doesnt work on main menu. This could hold game settings, to change on the fly
