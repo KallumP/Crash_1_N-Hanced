@@ -1,8 +1,6 @@
 #include "utest.h"
 #include "pc/title_map.h"
 
-#define NO_MAP_LEVEL 99
-
 UTEST(title_map, a_new_game_starts_on_island_1) {
   ASSERT_STREQ("1a_pZ", TitleMapZone(NO_MAP_LEVEL));
 }

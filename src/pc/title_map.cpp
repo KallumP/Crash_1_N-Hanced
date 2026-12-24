@@ -1,6 +1,5 @@
 #include "title_map.h"
 
-#define NO_MAP_LEVEL         99
 #define WHOLE_HOG_MAP_LEVEL  50 /* and 51 on the way back; off stop 15, on island 2 */
 
 const char *TitleMapZone(int map_level) {
