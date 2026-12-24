@@ -169,8 +169,8 @@ UTEST(outfit, there_is_a_hedgehog_preset) {
   ASSERT_NE(OUTFIT_NO_PRESET, preset_named("Hedgehog"));
 }
 
-UTEST(outfit, there_is_a_blue_hedgehog_preset) {
-  ASSERT_NE(OUTFIT_NO_PRESET, preset_named("Blue Hedgehog"));
+UTEST(outfit, there_is_a_fast_hedgehog_preset) {
+  ASSERT_NE(OUTFIT_NO_PRESET, preset_named("Fast Hedgehog"));
 }
 
 UTEST(outfit, there_is_a_hero_preset) {
