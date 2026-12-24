@@ -77,6 +77,7 @@ SRC =	src/ns.cpp \
 	src/pc/cardicon.c \
 	src/pc/card_game.c \
 	src/pc/savepoint.cpp \
+	src/pc/title_map.cpp \
 	src/pc/gemless_saving.cpp \
 	src/pc/gemless_saving_game.cpp \
 	src/pc/gool_paging.cpp \
@@ -173,6 +174,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/card.c \
 	src/pc/cardicon.c \
 	src/pc/savepoint.cpp \
+	src/pc/title_map.cpp \
 	src/pc/gemless_saving.cpp \
 	src/pc/gool_paging.cpp \
 	src/pc/slash.c \
