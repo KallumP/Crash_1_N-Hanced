@@ -176,7 +176,7 @@ static void MoveOlderRecordingsIntoFolders(const char *repo) {
 }
 
 int main(int argc, char *argv[]) {
-  /* c1x_launcher --version prints the version it was built as, and an empty
+  /* Crash_1_N-Hanced --version prints the version it was built as, and an empty
      line for a build that isn't a release. the release script reads it; on
      windows it only shows when read by a program or piped (| more), as the
      launcher has no console */

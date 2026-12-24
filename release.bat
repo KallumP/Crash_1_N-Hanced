@@ -1,5 +1,6 @@
 @echo off
-rem Make the player release zip, release\c1x-<version>.zip beside this script (see doc/releasing.md):
+rem Make the player release zip, release\crash_1_n-hanced_v<version>_windows.zip beside this script
+rem (see doc/releasing.md):
 rem build everything with rebuild.bat (the launcher and game are built as that version),
 rem then zip the release with the level editor's release script (npm run release).
 rem
@@ -43,7 +44,7 @@ popd
 
 echo.
 if "%RESULT%"=="0" (
-  echo Release made: release\c1x-%VERSION%.zip
+  echo Release made: release\crash_1_n-hanced_v%VERSION%_windows.zip
 ) else (
   echo The release failed with exit code %RESULT%.
 )
