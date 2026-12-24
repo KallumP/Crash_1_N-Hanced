@@ -54,7 +54,7 @@ Under **Co-op**, **Player 1 customization** and **Player 2 customization** show 
 - A preview of the picked model is under each tab's models.
 - Many models play their own animations for what Crash is doing. The player still plays as Crash, and on the hog levels he's drawn as Crash.
 - Clicking the **Crash** tab picks Crash. It holds his colours:
-  - **Preset** picks a ready-made set of colours: **Default** (Crash's own), **Skunk**, which player 2 starts as, **Hedgehog**, **Blue Hedgehog**, **Plumber** or **Hero**.
+  - **Preset** picks a ready-made set of colours: **Default** (Crash's own), **Skunk**, which player 2 starts as, **Hedgehog**, **Fast Hedgehog** or **Hero**.
   - The list on the left picks a part (fur, belly, hair, shorts or shoes), and the picker beside it sets that part's colour.
 - **Done** keeps your choices. **Cancel**, or Escape, leaves them as they were.
 

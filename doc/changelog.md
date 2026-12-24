@@ -4,7 +4,7 @@
 
 ### Added
 
-- more outfit presets in the launcher: hedgehog, blue hedgehog, plumber and hero
+- more outfit presets in the launcher: hedgehog, fast hedgehog and hero
 
 ### Fixed
 
