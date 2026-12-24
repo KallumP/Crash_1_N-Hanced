@@ -49,7 +49,7 @@ static int IsTawnaTokenBox(uint32_t exec_eid, int subtype) {
 
 /* a gemless save puts level_count past every level finished, bonus round played or not, and
    their token boxes would take that for a bonus round already saved */
-uint32_t GemlessSavingLevelCountRead(int gemless_saving, uint32_t reader_eid,
+uint32_t GemlessSavingLevelsSavedSeenBy(int gemless_saving, uint32_t reader_eid,
   int reader_subtype, uint32_t levels_saved) {
   if (!gemless_saving || !IsTawnaTokenBox(reader_eid, reader_subtype)) { return levels_saved; }
   return 0;
