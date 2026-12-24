@@ -2,6 +2,10 @@
 
 ## 2026-12-24
 
+### Added
+
+- more outfit presets in the launcher: hedgehog, blue hedgehog, plumber and hero
+
 ### Fixed
 
 - the game no longer crashes going back to the map after Whole Hog
