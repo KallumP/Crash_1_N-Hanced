@@ -12,10 +12,8 @@ extern "C" {
 
 #ifdef _WIN32
 #define LAUNCHER_FILE_NAME "Crash_1_N-Hanced.exe"
-#define LAUNCHER_NEXT_FILE_NAME "Crash_1_N-Hanced.exe" /* a later version's launcher may be named this */
 #else
 #define LAUNCHER_FILE_NAME "Crash_1_N-Hanced"
-#define LAUNCHER_NEXT_FILE_NAME "Crash_1_N-Hanced"
 #endif
 
 extern void RepoFolderFromLauncherFolder(const char *launcher_folder, char *repo, size_t size);
