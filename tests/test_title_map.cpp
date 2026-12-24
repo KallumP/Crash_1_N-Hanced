@@ -15,7 +15,7 @@ UTEST(title_map, the_stop_before_9_is_on_island_1) {
   ASSERT_STREQ("1a_pZ", TitleMapZone(8));
 }
 
-UTEST(title_map, stop_9_is_on_island_1s_far_side) {
+UTEST(title_map, stop_9_has_its_own_island_1_zone) {
   ASSERT_STREQ("1e_pZ", TitleMapZone(9));
 }
 
