@@ -48,7 +48,6 @@ const outfit_preset outfit_presets[] = {
   { "Hedgehog", { .fur = 0x7A4E2D, .belly = 0xE8C9A0, .hair = 0x4A2E1A, .shorts = 0x3B5323, .shoes = 0x2A1A10 } },
   { "Blue Hedgehog", { .fur = 0x1A4FD0, .belly = 0xF2C9A0, .hair = 0x1A3FA8, .shorts = 0x1A4FD0,
     .shoes = 0xD01818 } },
-  { "Plumber", { .fur = 0xD52020, .belly = 0xF5C49C, .hair = 0x4A2A12, .shorts = 0x1C3FB0, .shoes = 0x5A3418 } },
   { "Hero", { .fur = 0x2E8B3A, .belly = 0xF0D9A8, .hair = 0xE8C040, .shorts = 0xE8E0D0, .shoes = 0x6B4423 } },
 };
 
