@@ -1,6 +1,6 @@
 # Running
 
-To run Crash 1 N-Hanced, open the [launcher](launcher.md) (`c1x_launcher.exe`) and click **Play**.
+To run Crash 1 N-Hanced, open the [launcher](launcher.md) (`Crash_1_N-Hanced.exe`) and click **Play**.
 
 ## The game's files
 
