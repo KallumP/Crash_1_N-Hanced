@@ -17,7 +17,7 @@ extern int ShouldKeepMapProgress(int gemless_saving, gool_object *obj, uint32_t 
 #define TAWNA_TOKEN_BOX_EXEC_EID 0x4ac42e4d
 #define TAWNA_TOKEN_BOX_SUBTYPE  10
 
-extern uint32_t GemlessSavingLevelCountRead(int gemless_saving, uint32_t reader_eid,
+extern uint32_t GemlessSavingLevelsSavedSeenBy(int gemless_saving, uint32_t reader_eid,
   int reader_subtype, uint32_t levels_saved);
 
 extern int IsGemlessSavingOn(int memory_card, int gemless_saving, int playing_demo,

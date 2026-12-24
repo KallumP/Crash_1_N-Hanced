@@ -36,7 +36,7 @@ static uint32_t ExecEid(gool_object *obj) {
 }
 
 uint32_t GemlessSavingReadLevelCount(gool_object *reader) {
-  return GemlessSavingLevelCountRead(GemlessSavingOn(), ExecEid(reader), reader->subtype,
+  return GemlessSavingLevelsSavedSeenBy(GemlessSavingOn(), ExecEid(reader), reader->subtype,
     level_count);
 }
 
