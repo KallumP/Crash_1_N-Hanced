@@ -416,6 +416,13 @@ LAYOUT_SIZE(gool_bound, 28);
 LAYOUT_AT(gool_bound, p1, 0);
 LAYOUT_AT(gool_bound, p2, 12);
 
+#ifdef __cplusplus
+/* a gool_bound starts with a bound's fields */
+static inline bound *GoolBoundBox(gool_bound *object_bound) {
+  return reinterpret_cast<bound*>(&object_bound->p1);
+}
+#endif
+
 typedef struct {
   int dir;
   int32_t angle;
@@ -444,6 +451,7 @@ typedef int (*gool_ifnptr_t)(gool_object*,int);
 typedef int (*gool_ifnptr2_t)(gool_object*,int,int);
 
 /* exported funcs */
+extern gool_object *objects;
 extern int GoolInitAllocTable();
 extern int GoolKillAllocTable();
 extern int GoolInitLid();

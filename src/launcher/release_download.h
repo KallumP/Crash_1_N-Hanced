@@ -7,10 +7,6 @@
  */
 #include <stddef.h>
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /* the command downloading the release version, two numbers like 1.5 (run in
    repo); 0 if version isn't one, or the tools' path can't be quoted */
 extern int DownloadReleaseCommand(const char *repo, const char *version, char *command,
@@ -28,9 +24,5 @@ extern void InstalledLauncherPath(const char *folder, char *path, size_t size);
 
 /* starts the new version's launcher in its folder; returns 0 if it can't */
 extern int StartInstalledLauncher(const char *folder);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* _LAUNCHER_RELEASE_DOWNLOAD_H_ */

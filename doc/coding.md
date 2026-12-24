@@ -1,6 +1,6 @@
 # Coding Standards
 ## Where code goes
-- `src/` - the original game's logic, ported from the PS1 game function by function (`gool.cpp`, `level.c`, `ns.cpp`, `cam.c` and so on). [Outline](outline.md) follows the game through these files.
+- `src/` - the original game's logic, ported from the PS1 game function by function (`gool.cpp`, `level.cpp`, `ns.cpp`, `cam.c` and so on). [Outline](outline.md) follows the game through these files.
 - `src/formats/` - the layouts of the game's file entries
 - `src/pc/` - what runs the game on a PC, and Crash 1 N-Hanced's own features:
   - stand-ins for the PS1's hardware and libraries: `gfx/` for the GPU and GTE, `sound/` for the SPU, `pad.cpp` for the controller, `math.c` for the sine tables, `init.cpp` and `time.c`
@@ -68,23 +68,23 @@ g++ finds `src/`'s headers with `-iquote`, so `#include "pc/boot_level.h"` works
 ### Progress
 | Part | Files | C++ | Still C | Done |
 |---|---|---|---|---|
-| Launcher (`src/launcher/`) | 46 | 19 | 27 | 41% |
-| Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 114 | 55 | 59 | 48% |
+| Launcher (`src/launcher/`) | 46 | 25 | 21 | 54% |
+| Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 114 | 61 | 53 | 54% |
 
 ### What's left to move
 "As is" means g++ takes the file unchanged; "small fixes" means fixes in the file itself; "blocked" means a game header it includes needs fixing first.
 
 | Part | Still C | As is | Small fixes | Blocked |
 |---|---|---|---|---|
-| Launcher (`src/launcher/`) | 27 | 20 | 7 | 0 |
-| Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 59 | 41 | 7 | 11 |
+| Launcher (`src/launcher/`) | 21 | 17 | 4 | 0 |
+| Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 53 | 38 | 7 | 8 |
 
 ### Tests to move
 The tests in `tests/` move the same way. A test file has to be C++ before the `extern "C"` blocks come off the headers it tests.
 
 | Files | C++ | Still C | Done | As is | Small fixes | Blocked |
 |---|---|---|---|---|---|---|
-| 140 | 61 | 79 | 44% | 73 | 4 | 2 |
+| 140 | 63 | 77 | 45% | 72 | 3 | 2 |
 
 ## Formatting
 - 2 space tab size

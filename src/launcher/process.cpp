@@ -4,6 +4,8 @@
  * output collected for the launcher to show
  */
 #include <SDL2/SDL.h>
+#include <stdio.h>
+#include <string.h>
 #include <sys/stat.h>
 #include "process.h"
 #include "paths.h"
@@ -143,7 +145,7 @@ static void RunCommandInChild(const char *folder, const char *command, int fds[2
   close(fds[0]);
   close(fds[1]);
   if (chdir(folder) != 0) { _exit(127); }
-  execl("/bin/sh", "sh", "-c", command, (char*)0);
+  execl("/bin/sh", "sh", "-c", command, static_cast<char*>(nullptr));
   _exit(127);
 }
 
@@ -199,7 +201,7 @@ int ProcessStartDetached(const char *folder, const char *program) {
   if (child == 0) {
     /* fork again so the program isn't the launcher's child, and needn't be waited for */
     setsid();
-    if (fork() == 0 && chdir(folder) == 0) { execl(program, program, (char*)0); }
+    if (fork() == 0 && chdir(folder) == 0) { execl(program, program, static_cast<char*>(nullptr)); }
     _exit(0);
   }
   waitpid(child, &status, 0);
@@ -229,7 +231,7 @@ static void KeepOutput(process *p, const char *buf, size_t size) {
 
 /* reader thread: collect the output, then the exit code once the command ends */
 static int CollectOutput(void *data) {
-  process *p = data;
+  process *p = static_cast<process*>(data);
   char buf[4096];
   int got, exit_code;
 
@@ -252,7 +254,7 @@ process *ProcessRun(const char *folder, const char *command) {
   process *p;
 
   if (!IsFolder(folder)) { return 0; }
-  p = SDL_calloc(1, sizeof(process));
+  p = static_cast<process*>(SDL_calloc(1, sizeof(process)));
   if (!p) { return 0; }
   if (!StartWithOutputPipe(p, folder, command)) {
     SDL_free(p);

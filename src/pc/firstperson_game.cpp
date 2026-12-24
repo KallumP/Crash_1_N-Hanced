@@ -22,6 +22,7 @@
 #include "gfx/halo.h"
 #include "standin.h"
 #include "solid.h"
+#include "gool_object_kind.h"
 
 extern ns_struct ns;
 extern entry *cur_zone;
@@ -279,7 +280,7 @@ static third_person_object AsThirdPersonSees(gool_object *obj) {
   seen.view_on = ThirdPersonViewOn();
   seen.is_player = CoopPlayerIndex(obj) != COOP_NOT_A_PLAYER;
   seen.on_screen_plane = GoolIsOnScreenPlane(obj->status_b);
-  seen.category = reinterpret_cast<gool_header*>(obj->global->items[0])->category;
+  seen.category = GoolObjectHeader(obj)->category;
   return seen;
 }
 
@@ -414,7 +415,7 @@ static int DrawsBackOfPillar(gool_object *obj) {
 static int DrawsBackOf(gool_object *obj) {
   gool_header *header;
 
-  header = reinterpret_cast<gool_header*>(obj->global->items[0]);
+  header = GoolObjectHeader(obj);
   if (DrawsBackOfPillar(obj)) { return 1; }
   return FirstPersonDrawsBackOf(manually_controlled_camera, header->type);
 }

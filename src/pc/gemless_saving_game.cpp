@@ -30,6 +30,16 @@ uint32_t GemlessSavingOnStateChange(gool_object *obj, uint32_t state) {
   return next;
 }
 
+static uint32_t ExecEid(gool_object *obj) {
+  if (!obj->global) { return 0; }
+  return obj->global->eid;
+}
+
+uint32_t GemlessSavingReadLevelCount(gool_object *reader) {
+  return GemlessSavingLevelsSavedSeenBy(GemlessSavingOn(), ExecEid(reader), reader->subtype,
+    level_count);
+}
+
 static void GoToLevelEndScreen(void) {
   ended_lid = ns.ldat->lid << 8;
   game_state = GAME_STATE_NEW_GEM; /* GAME_STATE_CONTINUE would skip the level end screen */

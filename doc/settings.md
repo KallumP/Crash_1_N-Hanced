@@ -28,7 +28,7 @@ The custom level that **CUSTOM LEVEL** on the title screen starts (under **LOAD 
 
 | Setting | Starts | What it does |
 |---|---|---|
-| **Double jump** | on | Press jump again in the air to jump once more. Crash gets the jump back when he lands. |
+| **Double jump** | on | Press jump again in the air to jump once more. Crash gets the jump back when he lands. Just before landing on a box he bounces off, the press is left for the bounce. |
 | **Hyper spin** | on | Spam press square while running to speed Crash up. He spins non-stop and never runs out of spins, but gets hard to control. Running into anything ends it. When you stop tapping he finishes his spin and slows back down. |
 
 ### Quality of life
@@ -81,7 +81,7 @@ The custom level that **CUSTOM LEVEL** on the title screen starts (under **LOAD 
 
 With **Memory card** on, the game's own screens save and load your progress: **LOAD GAME** on the title screen, and the save screen after a bonus round or a gem. A save keeps what the PS1 game's does: the levels reached, gems and keys, lives and the sound settings.
 
-With **Gemless saving** on as well, the save screen comes after every level you finish, even after a death, and after the bosses that go back to the map. It doesn't come when you quit a level, or in a custom level. Every save then keeps the levels you've finished; with it off, a gem save keeps only those up to your last bonus round, as on the PS1.
+With **Gemless saving** on as well, the save screen comes after every level you finish, even after a death, and after the bosses that go back to the map. It doesn't come when you quit a level, or in a custom level. Every save then keeps the levels you've finished; with it off, a gem save keeps only those up to your last bonus round, as on the PS1. Every level also keeps its bonus round tokens, so a bonus round can be played again.
 
 Each save is a file in the `memory_card` folder, one for each slot the game shows (up to 15). To back a save up or move it to another PC, copy its file; to delete one, delete its file. Formatting the card on the game's screen deletes them all.
 

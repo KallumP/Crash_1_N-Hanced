@@ -153,7 +153,7 @@ static void Record(uint32_t lid, SDL_Scancode *held, int count) {
 }
 
 UTEST(replay, replay_feeds_the_recorded_buttons_instead_of_the_keyboard) {
-  SDL_Scancode held[2] = { SDL_SCANCODE_SPACE, 0 };
+  SDL_Scancode held[2] = { SDL_SCANCODE_SPACE, SDL_SCANCODE_UNKNOWN };
 
   Record(RECORDED_LEVEL, held, 2);
   ASSERT_EQ(1, ReplayStart(TEST_RECORDING, REPLAY_PLAY, RECORDED_LEVEL, RECORDED_SEED));
@@ -168,7 +168,7 @@ UTEST(replay, replay_feeds_the_recorded_buttons_instead_of_the_keyboard) {
 }
 
 UTEST(replay, replay_feeds_player_two_the_recorded_buttons_instead_of_the_keyboard) {
-  SDL_Scancode held[2] = { SDL_SCANCODE_KP_0, 0 };
+  SDL_Scancode held[2] = { SDL_SCANCODE_KP_0, SDL_SCANCODE_UNKNOWN };
 
   Record(RECORDED_LEVEL, held, 2);
   ASSERT_EQ(1, ReplayStart(TEST_RECORDING, REPLAY_PLAY, RECORDED_LEVEL, RECORDED_SEED));
@@ -194,7 +194,7 @@ UTEST(replay, a_pad_beyond_the_recorded_ones_reads_nothing_from_the_replay) {
 }
 
 UTEST(replay, replay_starts_on_the_fixed_clock_at_the_recorded_time) {
-  SDL_Scancode held[1] = { 0 };
+  SDL_Scancode held[1] = { SDL_SCANCODE_UNKNOWN };
   replay_header header;
   replay_frame frames[1];
 
@@ -223,7 +223,7 @@ UTEST(replay, keyboard_and_real_clock_take_over_at_the_end_of_the_recording) {
 }
 
 UTEST(replay, ending_a_replay_goes_back_to_normal_speed) {
-  SDL_Scancode held[1] = { 0 };
+  SDL_Scancode held[1] = { SDL_SCANCODE_UNKNOWN };
 
   Record(RECORDED_LEVEL, held, 1);
   ASSERT_EQ(1, ReplayStart(TEST_RECORDING, REPLAY_PLAY, RECORDED_LEVEL, RECORDED_SEED));
@@ -234,7 +234,7 @@ UTEST(replay, ending_a_replay_goes_back_to_normal_speed) {
 }
 
 UTEST(replay, is_playing_only_while_replaying) {
-  SDL_Scancode held[1] = { 0 };
+  SDL_Scancode held[1] = { SDL_SCANCODE_UNKNOWN };
 
   Record(RECORDED_LEVEL, held, 1);
   ASSERT_FALSE(ReplayIsPlaying());
@@ -248,7 +248,7 @@ UTEST(replay, is_playing_only_while_replaying) {
 }
 
 UTEST(replay, replay_refuses_a_recording_from_another_boot_level) {
-  SDL_Scancode held[1] = { 0 };
+  SDL_Scancode held[1] = { SDL_SCANCODE_UNKNOWN };
 
   Record(RECORDED_LEVEL, held, 1);
   ASSERT_EQ(0, ReplayStart(TEST_RECORDING, REPLAY_PLAY, OTHER_LEVEL, RECORDED_SEED));
@@ -258,7 +258,7 @@ UTEST(replay, replay_refuses_a_recording_from_another_boot_level) {
 #define OLD_REPLAY_MAGIC 0x32434552 /* "REC2": no look in a frame */
 
 UTEST(replay, a_finished_recording_can_be_played) {
-  SDL_Scancode held[1] = { 0 };
+  SDL_Scancode held[1] = { SDL_SCANCODE_UNKNOWN };
 
   Record(RECORDED_LEVEL, held, 1);
   ASSERT_TRUE(ReplayCanPlay(TEST_RECORDING));

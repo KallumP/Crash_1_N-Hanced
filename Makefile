@@ -7,10 +7,10 @@ SRC =	src/ns.cpp \
 	src/audio.cpp \
 	src/midi.c \
 	src/cam.c \
-	src/solid.c \
+	src/solid.cpp \
 	src/slst.c \
-	src/level.c \
-	src/misc.c \
+	src/level.cpp \
+	src/misc.cpp \
 	src/gfx.c \
 	src/gool.cpp \
 	src/pbak.c \
@@ -26,7 +26,7 @@ SRC =	src/ns.cpp \
 	src/pc/speed.c \
 	src/pc/loading.c \
 	src/pc/time.c \
-	src/pc/replay.c \
+	src/pc/replay.cpp \
 	src/pc/release_version.cpp \
 	src/pc/follow.c \
 	src/pc/tween.c \
@@ -52,7 +52,7 @@ SRC =	src/ns.cpp \
 	src/pc/coop_game.cpp \
 	src/pc/mapfollow_game.cpp \
 	src/pc/playerlayout_game.cpp \
-	src/pc/titlestate_game.c \
+	src/pc/titlestate_game.cpp \
 	src/pc/ride_game.c \
 	src/pc/borrow_game.c \
 	src/pc/standin_game.cpp \
@@ -96,7 +96,7 @@ SRC =	src/ns.cpp \
 	src/pc/hyperspin_game.cpp \
 	src/pc/boxhud_game.cpp \
 	src/pc/enhancedtitle_game.c \
-	src/pc/custommenu_game.c \
+	src/pc/custommenu_game.cpp \
 	src/pc/custom_levels_continue_game.cpp \
 	src/pc/savepoint_game.cpp \
 	src/pc/cardicon_game.c \
@@ -141,7 +141,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/speed.c \
 	src/pc/loading.c \
 	src/pc/time.c \
-	src/pc/replay.c \
+	src/pc/replay.cpp \
 	src/pc/follow.c \
 	src/pc/tween.c \
 	src/pc/fps.c \
@@ -192,8 +192,8 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/sound/mix.c \
 	src/pc/sound/stream.c \
 	src/pc/sound/util.cpp \
-	src/launcher/process.c \
-	src/launcher/paths.c \
+	src/launcher/process.cpp \
+	src/launcher/paths.cpp \
 	src/launcher/recording_folders.cpp \
 	src/launcher/game.c \
 	src/launcher/settings_file.cpp \
@@ -205,11 +205,11 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/launcher/level_title.c \
 	src/launcher/level_version.cpp \
 	src/launcher/streams.c \
-	src/launcher/extract.c \
+	src/launcher/extract.cpp \
 	src/launcher/disc_image.c \
 	src/launcher/extraction.c \
 	src/launcher/command.c \
-	src/launcher/level_editor.c \
+	src/launcher/level_editor.cpp \
 	src/launcher/tools.c \
 	src/launcher/level_build.c \
 	src/launcher/newer_release.c \
@@ -220,14 +220,14 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/launcher/dismissed_announcements.cpp \
 	src/launcher/level_updates.c \
 	src/launcher/tool_output.cpp \
-	src/launcher/version.c \
+	src/launcher/version.cpp \
 	src/launcher/help.c
 
 # the launcher (see doc/launcher.md), plus the game sources it uses
 LAUNCHER_SRC = src/launcher/main.cpp \
-	src/launcher/version.c \
-	src/launcher/process.c \
-	src/launcher/paths.c \
+	src/launcher/version.cpp \
+	src/launcher/process.cpp \
+	src/launcher/paths.cpp \
 	src/launcher/recording_folders.cpp \
 	src/launcher/game.c \
 	src/launcher/game_section.c \
@@ -245,21 +245,21 @@ LAUNCHER_SRC = src/launcher/main.cpp \
 	src/launcher/level_title.c \
 	src/launcher/level_version.cpp \
 	src/launcher/streams.c \
-	src/launcher/extract.c \
+	src/launcher/extract.cpp \
 	src/launcher/disc_image.c \
 	src/launcher/extraction.c \
 	src/launcher/extract_section.c \
 	src/launcher/file_dialog.c \
 	src/launcher/command.c \
 	src/launcher/ui.cpp \
-	src/launcher/level_editor.c \
+	src/launcher/level_editor.cpp \
 	src/launcher/tools.c \
 	src/launcher/level_build.c \
 	src/launcher/levels_section.cpp \
 	src/launcher/online_levels_section.cpp \
 	src/launcher/level_download_section.cpp \
 	src/launcher/level_delete_section.c \
-	src/launcher/editor_section.c \
+	src/launcher/editor_section.cpp \
 	src/launcher/newer_release.c \
 	src/launcher/release_download.cpp \
 	src/launcher/online_levels.cpp \
@@ -424,7 +424,7 @@ include version_stamp.mk
 
 # instead of the %.o: %.cpp rule above, for this one file: the same, with the
 # version given as a C string
-src/pc/release_version.o: src/pc/release_version.cpp $(VERSION_STAMP)
+src/pc/release_version.o: src/pc/release_version.cpp src/pc/release_version.h $(VERSION_STAMP)
 	$(CXX) $(CXX_INCLUDE) -c $< -o $@ $(CXXFLAGS) -DC1X_VERSION='"$(C1X_VERSION)"'
 
 res/%_icon.o: res/%.rc res/%.ico
