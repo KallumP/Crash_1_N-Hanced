@@ -40,6 +40,7 @@ extern lid_t cur_lid;
 #include "pc/enhancedtitle.h"
 #include "pc/custommenu.h"
 #include "pc/standin.h"
+#include "pc/title_map.h"
 extern gl_context context;
 
 //----- (80031BAC) --------------------------------------------------------
@@ -209,13 +210,7 @@ int TitleLoadState() {
     type = 1;
     break;
   case 15: /* world map */
-    if (cur_map_level == 99
-      || cur_map_level < 9) {
-      eid = NSStringToEID("1a_pZ");
-    }
-    else if (cur_map_level == 9) { eid = NSStringToEID("1e_pZ"); }
-    else if (cur_map_level < 18) { eid = NSStringToEID("2b_pZ"); }
-    else if (cur_map_level < 50) { eid = NSStringToEID("3a_pZ"); }
+    eid = NSStringToEID(TitleMapZone(cur_map_level));
     type = 1;
     break;
   default: /* Sony Computer Entertainment America & Universal Interactive screens */

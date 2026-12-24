@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-24
+
+### Fixed
+
+- the game no longer crashes going back to the map after Whole Hog
+
 ## 2026-12-23
 
 ### Added
