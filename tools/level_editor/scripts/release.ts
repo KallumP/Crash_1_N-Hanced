@@ -1,5 +1,5 @@
 // the player release zip (see doc/releasing.md): which of the repo's files go in it,
-// copied into release/c1x-<version>/ (beside release.bat) and zipped there.
+// copied into release/crash_1_n-hanced_v<version>_windows/ (beside release.bat) and zipped there.
 // paths are relative to the repo and to the release folder, with forward slashes
 import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -100,12 +100,12 @@ export function releaseFiles(
   ].map(asReleased);
 }
 
-// repo's release/c1x-<version>, beside release.bat, for a two-number version like 1.3
+// repo's release/crash_1_n-hanced_v<version>_windows, beside release.bat, for a two-number version like 1.3
 export function releaseFolder(repo: string, version: string): string {
   if (!isReleaseVersion(version)) {
     throw new Error(`the version has to be two numbers, like 1.3, not "${version}"`);
   }
-  return join(repo, "release", `c1x-${version}`);
+  return join(repo, "release", `crash_1_n-hanced_v${version}_windows`);
 }
 
 // a link's path, and the place on the page it goes to (with its #), if it has one
@@ -221,7 +221,7 @@ function askLauncherVersion(repo: string): string {
   }
 }
 
-// makes release/c1x-<version>/ and its zip, from a launcher built as version;
+// makes release/crash_1_n-hanced_v<version>_windows/ and its zip, from a launcher built as version;
 // returns the zip's path. askLauncher is a test's stand-in for running the launcher
 export function makeRelease(
   repo: string,
