@@ -1,6 +1,7 @@
 #include "title_map.h"
 
-#define WHOLE_HOG_MAP_LEVEL  50 /* and 51 on the way back; off stop 15, on island 2 */
+/* Whole Hog's path goes stop 15 -> 50 -> 51 -> back to 15, all on island 2 */
+#define WHOLE_HOG_MAP_LEVEL  50
 
 const char *TitleMapZone(int map_level) {
   if (map_level == NO_MAP_LEVEL || map_level < 9) { return "1a_pZ"; }
