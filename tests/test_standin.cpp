@@ -764,8 +764,8 @@ UTEST(standin, crash_3s_coco_hops_as_she_jumps_and_holds_its_top_as_she_falls) {
   ASSERT_STREQ("Si50V:12-12", StandInCharacterAnim("Si10G", STANDIN_MOVE_FALL, 0));
 }
 
-UTEST(standin, crash_3s_coco_kicks_as_she_spins_and_tumbles_as_she_dies) {
-  ASSERT_STREQ("Sd3aV:0-44", StandInCharacterAnim("Si10G", STANDIN_MOVE_SPIN, 0));
+UTEST(standin, crash_3s_coco_twirls_as_she_spins_and_tumbles_as_she_dies) {
+  ASSERT_STREQ("Si60V", StandInCharacterAnim("Si10G", STANDIN_MOVE_SPIN, 0));
   ASSERT_STREQ("Cw6aV", StandInCharacterAnim("Si10G", STANDIN_MOVE_DEATH, 0));
 }
 
