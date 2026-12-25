@@ -178,6 +178,17 @@ UTEST(borrow, a_long_page_of_no_room_takes_a_pages_room) {
   ASSERT_EQ((size_t)PAGE_SIZE, BorrowPageBytes(LongPage(0, 0)));
 }
 
+/* an offset that wraps past 32 bits, plus an entry's size, to a small number */
+UTEST(borrow, an_entry_at_an_offset_wrapping_past_32_bits_isnt_found) {
+  page *pg;
+
+  memset(pages, 0, sizeof(pages));
+  pg = Page(0, 0);
+  pg->entry_count = 1;
+  pg->entry_offsets[0] = 0xFFFFFFF8u;
+  ASSERT_TRUE(BorrowPageEntry(pg, 0, sizeof(entry)) == 0);
+}
+
 /* 65536 pages' room is more than 32 bits can count */
 UTEST(borrow, a_long_page_claiming_65536_pages_takes_a_pages_room) {
   memset(long_pages, 0, sizeof(long_pages));
