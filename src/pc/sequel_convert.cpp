@@ -384,7 +384,7 @@ static int PutFrames(pages_out *out, const converted_model *c, eid_t model, eid_
   int f, a, b;
 
   frame_size = (sizeof(cvtx_frame) + c->corner_count * sizeof(cvtx_vertex) + 3) / 4 * 4;
-  if (group->frame_count < 1) { return 0; }
+  if (group->frame_count < 1 || group->frame_count >= BORROW_LONG_ENTRY_ITEMS_MAX) { return 0; }
   en = NewEntry(out, name, STANDIN_COLOURED_ANIM_TYPE, group->frame_count, frame_size, frame_size);
   if (!en) { return 0; }
   for (f=0;f<group->frame_count;f++) {
