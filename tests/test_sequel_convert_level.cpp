@@ -356,29 +356,30 @@ UTEST(sequel_convert_level, a_converted_crash_3_frames_place_is_a_32nd_of_its_ow
 #define KEY_NONE    0x57
 #define CORNERS_FIT (UINT16_MAX / sizeof(cvtx_vertex) + 1) /* a polygon names its corners by 16-bit offsets */
 
-/* Ma1aG of corners corners, a multiple of 3: KEYED vertices, then each named again in one more colour, in turn; and
-   Ma1aV, its 1 frame */
+/* Ma1aG of items triangle items, a multiple of 3: KEYED vertices, then each named again, in turn, in one more colour
+   if recoloured, or the same; and Ma1aV, its 1 frame */
 static int KeyOf(int vertex) { return vertex < KEY_NONE ? vertex : vertex + 1; }
 
-static void ManyCornersModel(int corners) {
-  static uint32_t polys[3 * KEYED * 16];
-  const size_t sizes[] = { INFO_SIZE, (corners + 1) * sizeof(uint32_t), 4 * (corners / KEYED + 1), SEQUEL_TEXTURE_SIZE, 0 };
+static void ManyItemsModel(int items, int recoloured) {
+  static uint32_t polys[3 * KEYED * 17];
+  const int colours = recoloured ? items / KEYED + 1 : 1;
+  const size_t sizes[] = { INFO_SIZE, (items + 1) * sizeof(uint32_t), 4 * (size_t)colours, SEQUEL_TEXTURE_SIZE, 0 };
   const uint8_t texture[SEQUEL_TEXTURE_SIZE] = { 16, 32, 0, 0, 47, 32, 0, 0, 16, 63 };
   const size_t frame_size[] = { 24 + 3 * KEYED };
   uint8_t *info, *frame;
   entry *en;
   int i;
 
-  for (i=0;i<corners;i++)
-    polys[i] = i < KEYED ? Tri(0, 1, KeyOf(i)) : Again(Tri(i / KEYED, 1, KeyOf(i % KEYED)));
-  polys[corners] = END;
+  for (i=0;i<items;i++)
+    polys[i] = i < KEYED ? Tri(0, 1, KeyOf(i)) : Again(Tri(recoloured ? i / KEYED : 0, 1, KeyOf(i % KEYED)));
+  polys[items] = END;
   en = Entry(4, Name("Ma1aG"), SEQUEL_MODEL_TYPE, sizes, 5);
   info = Item(en, 0);
   Put32(info, 3000); Put32(info + 4, 3100); Put32(info + 8, 3200);
   Put32(info + 0xC, Name("Si1aT")); Put32(info + 0x40, 1);
-  Put32(info + 0x2C, corners + 1); Put32(info + 0x34, 1); Put32(info + 0x38, KEYED);
-  Put32(info + 0x3C, corners / KEYED + 1);
-  memcpy(Item(en, 1), polys, (corners + 1) * sizeof(uint32_t));
+  Put32(info + 0x2C, items + 1); Put32(info + 0x34, 1); Put32(info + 0x38, KEYED);
+  Put32(info + 0x3C, colours);
+  memcpy(Item(en, 1), polys, (items + 1) * sizeof(uint32_t));
   memcpy(Item(en, 3), texture, sizeof(texture));
   frame = Item(Entry(2, Name("Ma1aV"), SEQUEL_ANIM_TYPE, frame_size, 1), 0);
   Put32(frame + 8, KEYED); Put32(frame + 16, Name("Ma1aG")); Put32(frame + 20, 24);
@@ -387,13 +388,27 @@ static void ManyCornersModel(int corners) {
 
 UTEST(sequel_convert_level, a_model_of_more_corners_than_its_polygons_offsets_reach_isnt_converted) {
   Level(STANDIN_CRASH_2, 0);
-  ManyCornersModel(CORNERS_FIT + 3);
+  ManyItemsModel(CORNERS_FIT + 3, 1);
   ASSERT_TRUE(Convert("Ma1aV") == 0);
 }
 
 UTEST(sequel_convert_level, a_model_of_as_many_corners_as_its_polygons_offsets_reach_is_converted) {
   Level(STANDIN_CRASH_2, 0);
-  ManyCornersModel(CORNERS_FIT);
+  ManyItemsModel(CORNERS_FIT, 1);
+  ASSERT_TRUE(Convert("Ma1aV") != 0);
+}
+
+#define TRIANGLES_HELD 4096 /* the converter's */
+
+UTEST(sequel_convert_level, a_model_of_more_triangles_than_the_converter_holds_isnt_converted) {
+  Level(STANDIN_CRASH_2, 0);
+  ManyItemsModel(3 * (TRIANGLES_HELD + 1), 0);
+  ASSERT_TRUE(Convert("Ma1aV") == 0);
+}
+
+UTEST(sequel_convert_level, a_model_of_as_many_triangles_as_the_converter_holds_is_converted) {
+  Level(STANDIN_CRASH_2, 0);
+  ManyItemsModel(3 * TRIANGLES_HELD, 0);
   ASSERT_TRUE(Convert("Ma1aV") != 0);
 }
 
