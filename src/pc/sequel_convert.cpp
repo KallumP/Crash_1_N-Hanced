@@ -271,7 +271,7 @@ static int PutModel(pages_out *out, const converted_model *converted, eid_t name
   int32_t times;
 
   header_size = sizeof(tgeo_header) + converted->info_count * sizeof(texinfo);
-  en = NewEntry(out, name, SEQUEL_CONVERTED_MODEL_TYPE, 2, header_size, converted->poly_count * sizeof(tgeo_polygon));
+  en = NewEntry(out, name, TGEO_ENTRY_TYPE, 2, header_size, converted->poly_count * sizeof(tgeo_polygon));
   if (!en) { return 0; }
   header = (tgeo_header*)((uint8_t*)en + en->item_offsets[0]);
   times = converted->game == STANDIN_CRASH_3 ? CRASH_3_SCALE : 1;

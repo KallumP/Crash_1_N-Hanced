@@ -195,7 +195,7 @@ UTEST(sequel_convert_level, a_converted_level_holds_its_animations_model_by_its_
 UTEST(sequel_convert_level, a_converted_model_is_of_crash_1s_model_type) {
   Level(STANDIN_CRASH_2, 0);
   Convert("Si1aV");
-  ASSERT_EQ(SEQUEL_CONVERTED_MODEL_TYPE, Converted("Si1aG") ? Converted("Si1aG")->type : 0);
+  ASSERT_EQ(TGEO_ENTRY_TYPE, Converted("Si1aG") ? Converted("Si1aG")->type : 0);
 }
 
 UTEST(sequel_convert_level, a_converted_models_polygons_are_its_triangles) {
