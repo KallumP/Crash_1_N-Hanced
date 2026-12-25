@@ -369,6 +369,11 @@ static const model_profile profiles[] = {
   { "Psr5G", { IDLE("Psr5V"), RUN("Psr5V") }, .flags = SPINS }, /* the camera robot */
   { "RV1fG", { IDLE("RV1fV"), RUN("RV1fV"), SPIN("RV2fV", "RV4fV") } }, /* the river plant */
 
+  /* crash 2 and 3's (one model is in both) */
+  { "SW1EG", { IDLE("SW1EV:0-0"), RUN("SW1EV:0-0"), SPIN("SW1EV") }, .size = 80 }, /* coco: her one animation */
+  { "Si12G", { IDLE("Si12V", "Si82V"), RUN("Si22V"), SPIN("Sic2V:4-28") } }, /* crash 3's coco: her menu idles */
+  { "Ch10G", { IDLE("Ch10V"), RUN("Ch30V"), SPIN("Ch60V") } }, /* fake crash: his dance */
+
   /* crates: each loops its own animation */
   { "BT10G", EVERY_MOVE("BT10V", "BT40V", "BT30V", "BT20V"), .pace = 30 }, /* tnt: a number a second, as the game's */
   { "BT20G", .flags = OWN_MODEL }, { "BT30G", .flags = OWN_MODEL }, { "BT40G", .flags = OWN_MODEL }, /* its numbers */
