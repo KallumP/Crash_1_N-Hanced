@@ -465,6 +465,27 @@ UTEST(sequel_convert_level, an_interpolated_animations_in_between_frame_is_halfw
   ASSERT_EQ(10 + 1, FrameOf("Si1aV", 1)->vertices[0].x);
 }
 
+UTEST(sequel_convert_level, an_interpolated_animations_in_between_frame_is_halfway_up) {
+  Level(STANDIN_CRASH_2, 0);
+  Convert("Si1aV");
+  ASSERT_EQ(30 + 1, FrameOf("Si1aV", 1)->vertices[0].y);
+}
+
+UTEST(sequel_convert_level, an_interpolated_animations_in_between_frame_is_halfway_in_depth) {
+  Level(STANDIN_CRASH_2, 0);
+  Convert("Si1aV");
+  ASSERT_EQ(20 + 1, FrameOf("Si1aV", 1)->vertices[0].z);
+}
+
+UTEST(sequel_convert_level, an_animation_shown_as_more_frames_than_its_own_holds_its_last) {
+  Level(STANDIN_CRASH_2, 0);
+  Anim(2, Name("Si3aV"), Name("Si1aG"), 1);
+  Group(Name("Si3aV"), Name("Si1aG"), 3, 0);
+  Convert("Si3aV");
+  ASSERT_EQ(3, Converted("Si3aV") ? Converted("Si3aV")->item_count : 0);
+  ASSERT_EQ(10, FrameOf("Si3aV", 2)->vertices[0].x);
+}
+
 UTEST(sequel_convert_level, an_animations_frames_keep_their_own_movement_moved_with_its_first) {
   Level(STANDIN_CRASH_2, 0);
   Convert("Si1aV");
@@ -494,6 +515,46 @@ UTEST(sequel_convert_level, an_animation_longer_than_a_page_is_in_pages_enough_f
   Level(STANDIN_CRASH_2, 1);
   Convert("Lo1aV");
   ASSERT_EQ(2*LONG_FRAMES - 1, Converted("Lo1aV") ? Converted("Lo1aV")->item_count : 0);
+}
+
+static entry *LevelEntry(const char *name) { return BorrowFindEntry(pages, sizeof(pages), Name(name)); }
+
+UTEST(sequel_convert_level, an_animation_of_a_frame_short_of_its_models_vertices_isnt_converted) {
+  Level(STANDIN_CRASH_2, 0);
+  Put32(Item(LevelEntry("Si1aV"), 0) + 8, VERTICES - 1);
+  ASSERT_TRUE(Convert("Si1aV") == 0);
+}
+
+UTEST(sequel_convert_level, an_animation_converts_whatever_its_models_others_are) {
+  Level(STANDIN_CRASH_2, 0);
+  Put32(Item(LevelEntry("Si1aV"), 0) + 8, VERTICES - 1);
+  ASSERT_TRUE(Convert("Si2aV") != 0);
+}
+
+UTEST(sequel_convert_level, a_model_naming_a_colour_it_hasnt_isnt_converted) {
+  Level(STANDIN_CRASH_2, 0);
+  ((uint32_t*)Item(LevelEntry("Si1aG"), 1))[3] = Again(Tri(COLOURS, 1, 0));
+  ASSERT_TRUE(Convert("Si1aV") == 0);
+}
+
+UTEST(sequel_convert_level, a_model_of_no_triangles_isnt_converted) {
+  Level(STANDIN_CRASH_2, 0);
+  ((uint32_t*)Item(LevelEntry("Si1aG"), 1))[0] = END;
+  ASSERT_TRUE(Convert("Si1aV") == 0);
+}
+
+/* its first triangle's texture 45 texels wide, which crash 1 has no region for; its second untextured */
+UTEST(sequel_convert_level, a_triangle_whose_texture_crash_1_cant_draw_is_left_out) {
+  uint32_t *polys;
+  int k;
+
+  Level(STANDIN_CRASH_2, 0);
+  Item(LevelEntry("Si1aG"), 3)[4] = 16 + 44;
+  polys = (uint32_t*)Item(LevelEntry("Si1aG"), 1);
+  for (k=3;k<6;k++)
+    polys[k] &= ~0x1FFu;
+  Convert("Si1aV");
+  ASSERT_EQ(1u, Header()->poly_count);
 }
 
 UTEST(sequel_convert_level, an_animation_of_no_group_isnt_converted) {
