@@ -17,5 +17,6 @@
 extern int SequelTexinfo(const sequel_model *model, const sequel_triangle *tri, texinfo *info);
 extern eid_t SequelPageName(eid_t page, int game);
 extern uint8_t *SequelConvertLevel(uint8_t *pages, size_t size, int game, eid_t anim, size_t *converted_size);
+extern uint8_t *SequelReadConverted(const char *nsf_path, int game, eid_t anim, size_t *converted_size);
 
 #endif /* _PC_SEQUEL_CONVERT_H_ */

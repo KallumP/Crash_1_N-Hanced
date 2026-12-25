@@ -422,3 +422,17 @@ uint8_t *SequelConvertLevel(uint8_t *pages, size_t size, int game, eid_t anim, s
   *converted_size = out.size;
   return out.data;
 }
+
+/* the level file's chosen animation in crash 1's formats, as SequelConvertLevel gives it */
+uint8_t *SequelReadConverted(const char *nsf_path, int game, eid_t anim, size_t *converted_size) {
+  uint8_t *nsf, *pages, *converted;
+  size_t nsf_size, size;
+
+  if (!(nsf = (uint8_t*)SDL_LoadFile(nsf_path, &nsf_size))) { return 0; }
+  pages = SequelLevelPages(nsf, nsf_size, &size);
+  SDL_free(nsf);
+  if (!pages) { return 0; }
+  converted = SequelConvertLevel(pages, size, game, anim, converted_size);
+  free(pages);
+  return converted;
+}

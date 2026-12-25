@@ -9,6 +9,7 @@
 #include "ride.h"
 #include "borrow.h"
 #include "coop.h"
+#include "sequel_convert.h"
 #include "gfx.h"
 #include "settings.h"
 #include "formats/svtx.h"
@@ -481,11 +482,19 @@ static void SetOnFloor(stand_in *s) {
     LiftFrames(s->anims[i], pose);
 }
 
+/* a crash 2 or 3 model's level, from its disc's files the launcher extracted, converted to crash 1's formats */
+static uint8_t *SequelPages(const player_model *model, size_t *size) {
+  char nsf[64];
+
+  SDL_snprintf(nsf, sizeof(nsf), "streams/crash%d/s%07x.nsf", model->game, model->lid);
+  return SequelReadConverted(nsf, model->game, NSStringToEID((char*)model->anim), size);
+}
+
 static void Read(stand_in *s, const player_model *model) {
   uint8_t *pages;
   size_t size;
 
-  pages = BorrowLevelPages(model->lid, &size);
+  pages = StandInIsSequel(model) ? SequelPages(model, &size) : BorrowLevelPages(model->lid, &size);
   if (!pages) { return; }
   if (StandInIsSprite(model)) {
     ReadSprite(s, model, pages, size);
