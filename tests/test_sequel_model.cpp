@@ -344,3 +344,79 @@ UTEST(sequel_model, no_more_triangles_are_given_than_asked_for) {
 
   ASSERT_EQ(1, SequelTriangles(&model, tris, 1));
 }
+
+UTEST(sequel_model, a_subtype_0_triangle_is_two_sided) {
+  uint32_t polys[] = { Tri(2, 0, 1, 0, 0), Tri(2, 0, 2, 0, 1), Tri(2, 0, 3, 0, 2), END };
+  sequel_triangle tris[8];
+
+  Triangles(polys, 4, tris);
+  ASSERT_TRUE(tris[0].two_sided);
+}
+
+UTEST(sequel_model, a_subtype_2_triangle_is_two_sided) {
+  uint32_t polys[] = { Tri(2, 2, 1, 0, 0), Tri(2, 0, 2, 0, 1), Tri(2, 0, 3, 0, 2), END };
+  sequel_triangle tris[8];
+
+  Triangles(polys, 4, tris);
+  ASSERT_TRUE(tris[0].two_sided);
+}
+
+UTEST(sequel_model, a_subtype_3_triangle_is_one_sided) {
+  uint32_t polys[] = { Tri(2, 3, 1, 0, 0), Tri(2, 0, 2, 0, 1), Tri(2, 0, 3, 0, 2), END };
+  sequel_triangle tris[8];
+
+  Triangles(polys, 4, tris);
+  ASSERT_FALSE(tris[0].two_sided);
+}
+
+UTEST(sequel_model, a_subtype_1_triangle_is_one_sided) {
+  uint32_t polys[] = { Tri(2, 1, 1, 0, 0), Tri(2, 0, 2, 0, 1), Tri(2, 0, 3, 0, 2), END };
+  sequel_triangle tris[8];
+
+  Triangles(polys, 4, tris);
+  ASSERT_FALSE(tris[0].two_sided);
+}
+
+UTEST(sequel_model, a_one_sided_type_2_triangle_is_drawn_back_to_front_its_texture_too) {
+  uint32_t polys[] = { Tri(2, 1, 1, 0, 0), Tri(2, 0, 2, 0, 1), Tri(2, 0, 3, 0, 2), END };
+  sequel_triangle tris[8];
+
+  Triangles(polys, 4, tris);
+  ASSERT_EQ(2, tris[0].vertices[0]);
+  ASSERT_EQ(0, tris[0].vertices[2]);
+  ASSERT_EQ(3, tris[0].colours[0]);
+  ASSERT_EQ(2, tris[0].uv_points[0]);
+  ASSERT_EQ(1, tris[0].uv_points[1]);
+  ASSERT_EQ(0, tris[0].uv_points[2]);
+}
+
+UTEST(sequel_model, a_type_2_subtype_3_triangle_is_drawn_as_it_is) {
+  uint32_t polys[] = { Tri(2, 3, 1, 0, 0), Tri(2, 0, 2, 0, 1), Tri(2, 0, 3, 0, 2), END };
+  sequel_triangle tris[8];
+
+  Triangles(polys, 4, tris);
+  ASSERT_EQ(0, tris[0].vertices[0]);
+  ASSERT_EQ(0, tris[0].uv_points[0]);
+  ASSERT_EQ(2, tris[0].uv_points[2]);
+}
+
+UTEST(sequel_model, a_type_0_subtype_3_triangle_is_drawn_back_to_front_its_texture_as_it_is) {
+  uint32_t polys[] = { Tri(2, 0, 1, 0, 0), Tri(2, 0, 2, 0, 1), Tri(2, 0, 3, 0, 2), Tri(0, 3, 4, 0, 3), END };
+  sequel_triangle tris[8];
+
+  Triangles(polys, 5, tris);
+  ASSERT_EQ(1, tris[1].vertices[0]);
+  ASSERT_EQ(3, tris[1].vertices[2]);
+  ASSERT_EQ(0, tris[1].uv_points[0]);
+  ASSERT_EQ(2, tris[1].uv_points[2]);
+}
+
+UTEST(sequel_model, a_two_sided_type_0_triangle_takes_its_texture_back_to_front) {
+  uint32_t polys[] = { Tri(2, 0, 1, 0, 0), Tri(2, 0, 2, 0, 1), Tri(2, 0, 3, 0, 2), Tri(0, 0, 4, 0, 3), END };
+  sequel_triangle tris[8];
+
+  Triangles(polys, 5, tris);
+  ASSERT_EQ(3, tris[1].vertices[0]);
+  ASSERT_EQ(2, tris[1].uv_points[0]);
+  ASSERT_EQ(0, tris[1].uv_points[2]);
+}
