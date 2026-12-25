@@ -52,8 +52,19 @@ static const uint8_t *Counted(const entry *en, int idx, int32_t count, size_t ea
   size_t size;
 
   item = Item(en, idx, &size);
-  if (count < 0 || size != (size_t)count * each) { return 0; }
+  if (count < 0 || size % each || size / each != (size_t)count) { return 0; }
   return item;
+}
+
+/* its offsets table and each item, in order, in the room after its start */
+static int ItemsFit(const entry *en, size_t room) {
+  int i;
+
+  if (room < sizeof(entry) + (en->item_count + 1) * sizeof(uint32_t)) { return 0; }
+  for (i=0;i<en->item_count;i++) {
+    if (en->item_offsets[i] > en->item_offsets[i + 1]) { return 0; }
+  }
+  return en->item_offsets[en->item_count] <= room;
 }
 
 static int ReadPages(const uint8_t *info, sequel_model *model) {
@@ -75,13 +86,13 @@ static int ReadCompression(const entry *en, const uint8_t *info, sequel_model *m
 }
 
 int SequelReadModel(const entry *en, size_t room, sequel_model *model) {
-  (void)room;
   const uint8_t *info;
   size_t size;
   int i;
 
   memset(model, 0, sizeof(*model));
   if (en->item_count != PLAIN_ITEMS && en->item_count != COMPRESSED_ITEMS) { return 0; }
+  if (!ItemsFit(en, room)) { return 0; }
   info = Item(en, 0, &size);
   if (size < INFO_SIZE || !ReadPages(info, model)) { return 0; }
   for (i=0;i<3;i++)

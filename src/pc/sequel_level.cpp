@@ -154,9 +154,13 @@ static int PageGroup(const page *pg, int game, eid_t anim, sequel_frame_group *g
 /* crash 2's frames name their model */
 static int Crash2Model(uint8_t *pages, size_t size, eid_t anim, sequel_frame_group *group) {
   entry *en;
+  size_t room;
 
   en = BorrowFindEntry(pages, size, anim);
-  if (!en || en->item_count < 1) { return 0; }
+  if (!en) { return 0; }
+  room = (size_t)(pages + size - (uint8_t*)en);
+  if (en->item_count < 1 || room < sizeof(entry) + 2 * sizeof(uint32_t)) { return 0; }
+  if (en->item_offsets[0] > en->item_offsets[1] || en->item_offsets[1] > room) { return 0; }
   group->model = SequelFrameModel((uint8_t*)en + en->item_offsets[0], en->item_offsets[1] - en->item_offsets[0]);
   return group->model != 0;
 }
