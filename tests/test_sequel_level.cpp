@@ -191,14 +191,79 @@ UTEST(sequel_level, a_repeat_from_before_the_page_isnt_read) {
   ASSERT_TRUE(Read(&size) == 0);
 }
 
+static uint8_t long_stream[4096];
+
+/* 2 bytes, then repeats of the byte before until there are bytes of them; the stream's size */
+static size_t RepeatedTo(size_t bytes) {
+  size_t at, left;
+  int span;
+
+  long_stream[0] = 2; long_stream[1] = 0x34; long_stream[2] = 0x12;
+  for (at=3, left=bytes-2;left>0;at+=2, left-=span) {
+    if (left >= 67 || left == 64) { span = 64; }
+    else if (left >= 13) { span = 9; }
+    else if (left >= 10) { span = 5; }
+    else { span = (int)left; }
+    Repeat(&long_stream[at], 1, span);
+  }
+  return at;
+}
+
 UTEST(sequel_level, a_repeat_past_the_page_isnt_read) {
+  size_t size, at;
+
+  Start();
+  at = RepeatedTo(PAGE_SIZE - 2);
+  Repeat(&long_stream[at], 1, 3);
+  CompressedChunk(long_stream, at + 2, PAGE_SIZE, 0, 0);
+  ASSERT_TRUE(Read(&size) == 0);
+}
+
+UTEST(sequel_level, a_repeat_ending_at_the_pages_end_is_read) {
+  uint8_t *pages;
+  size_t size, at;
+
+  Start();
+  at = RepeatedTo(PAGE_SIZE - 3);
+  Repeat(&long_stream[at], 1, 3);
+  CompressedChunk(long_stream, at + 2, PAGE_SIZE, 0, 0);
+  pages = Read(&size);
+  ASSERT_TRUE(pages != 0);
+  free(pages);
+}
+
+UTEST(sequel_level, literal_bytes_past_the_page_arent_read) {
+  size_t size, at;
+
+  Start();
+  at = RepeatedTo(PAGE_SIZE - 1);
+  long_stream[at] = 2;
+  CompressedChunk(long_stream, at + 3, PAGE_SIZE, 0, 0);
+  ASSERT_TRUE(Read(&size) == 0);
+}
+
+UTEST(sequel_level, a_repeat_from_no_way_back_isnt_read) {
   uint8_t stream[5] = { 2, 0x34, 0x12 };
   size_t size;
 
   Start();
-  Repeat(&stream[3], 1, 64);
-  CompressedChunk(stream, sizeof(stream), PAGE_SIZE + 1, 0, 0);
+  Repeat(&stream[3], 0, 3);
+  CompressedChunk(stream, sizeof(stream), 5, 0, 0);
   ASSERT_TRUE(Read(&size) == 0);
+}
+
+UTEST(sequel_level, a_repeat_reaches_back_to_the_pages_first_byte) {
+  uint8_t stream[5] = { 2, 0x34, 0x12 };
+  uint8_t *pages;
+  size_t size;
+
+  Start();
+  Repeat(&stream[3], 2, 3);
+  CompressedChunk(stream, sizeof(stream), 5, 0, 0);
+  pages = Read(&size);
+  ASSERT_TRUE(pages != 0);
+  ASSERT_EQ(0x34, pages[4]);
+  free(pages);
 }
 
 UTEST(sequel_level, a_compressed_length_longer_than_a_page_isnt_read) {
