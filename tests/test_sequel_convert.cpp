@@ -85,6 +85,14 @@ UTEST(sequel_convert, a_textures_colour_mode_is_kept) {
   ASSERT_EQ(2, info.color_mode);
 }
 
+UTEST(sequel_convert, a_texture_in_colour_mode_3_isnt_converted) {
+  texture t = Square();
+  texinfo info;
+
+  t.color_mode = 3;
+  ASSERT_FALSE(Converted(&t, &info));
+}
+
 UTEST(sequel_convert, a_textures_segment_is_kept) {
   texture t = Square();
   texinfo info;
