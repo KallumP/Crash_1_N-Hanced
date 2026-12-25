@@ -7,7 +7,6 @@
 #define SPRITE_SEPARATOR '#'
 #define LEVEL_DIGITS_MAX 2
 #define GAME_SEPARATOR ':' /* after a game's name: Si12V@c3:02 */
-#define SEQUEL_LEVEL_MAX 0xFF
 
 static int IsNameLetter(char c) {
   return SDL_isalnum(c) || c == '_' || c == '!';
@@ -37,23 +36,24 @@ static int ParseLevel(const char *digits, uint32_t *lid) {
 
 /* crash 2's or 3's level file number, after its game's name (c2:, c3:) */
 static int ParseSequelLevel(const char *value, int *game, uint32_t *lid) {
+  const char *digits;
   char *end;
   unsigned long level;
 
   if (SDL_tolower(value[0]) != 'c' || (value[1] != '2' && value[1] != '3')) { return 0; }
   if (value[2] != GAME_SEPARATOR) { return 0; }
-  value += 3;
-  if (*value == 0 || strlen(value) > LEVEL_DIGITS_MAX || !SDL_isxdigit(value[0])) { return 0; }
-  level = strtoul(value, &end, 16);
-  if (*end != 0 || level == 0 || level > SEQUEL_LEVEL_MAX) { return 0; }
-  *game = value[-2] - '0';
+  digits = value + 3;
+  if (*digits == 0 || strlen(digits) > LEVEL_DIGITS_MAX || !SDL_isxdigit(digits[0])) { return 0; }
+  level = strtoul(digits, &end, 16);
+  if (*end != 0 || level == 0) { return 0; }
+  *game = value[1] - '0';
   *lid = level;
   return 1;
 }
 
 /* crash 1's level, or crash 2's or 3's */
-static int ParseGameLevel(const char *value, int sprite, int *game, uint32_t *lid) {
-  if (ParseSequelLevel(value, game, lid)) { return sprite == STANDIN_NO_SPRITE; }
+static int ParseGameLevel(const char *value, int *game, uint32_t *lid) {
+  if (ParseSequelLevel(value, game, lid)) { return 1; }
   *game = STANDIN_CRASH_1;
   return ParseLevel(value, lid);
 }
@@ -99,9 +99,10 @@ int StandInParseModel(const char *value, player_model *model) {
     return 1;
   }
   separator = strchr(value, LEVEL_SEPARATOR);
-  if (!separator || !ParseName(value, separator, &sprite) || !ParseGameLevel(separator + 1, sprite, &game, &lid)) {
+  if (!separator || !ParseName(value, separator, &sprite) || !ParseGameLevel(separator + 1, &game, &lid)) {
     return 0;
   }
+  if (game != STANDIN_CRASH_1 && sprite != STANDIN_NO_SPRITE) { return 0; } /* only crash 1's sprites are drawn */
   memcpy(model->anim, value, STANDIN_NAME_LENGTH);
   model->anim[STANDIN_NAME_LENGTH] = 0;
   model->lid = lid;
