@@ -194,9 +194,10 @@ static int ConvertTriangles(converted_model *c) {
   sequel_triangle *tris;
   int i, count, ok;
 
-  if (!(tris = (sequel_triangle*)malloc(TRIANGLES_MAX * sizeof(*tris)))) { return 0; }
-  count = SequelTriangles(&c->sequel, tris, TRIANGLES_MAX);
-  for (i=0, ok=count>0;i<count && ok;i++)
+  if (!(tris = (sequel_triangle*)malloc((TRIANGLES_MAX + 1) * sizeof(*tris)))) { return 0; }
+  count = SequelTriangles(&c->sequel, tris, TRIANGLES_MAX + 1);
+  ok = count > 0 && count <= TRIANGLES_MAX;
+  for (i=0;i<count && ok;i++)
     ok = AddTriangle(c, &tris[i]);
   free(tris);
   return ok;
