@@ -3,17 +3,38 @@
 #include "utest.h"
 #include "launcher/model_list.h"
 #include "pc/borrow.h"
+#include "pc/sequel_convert.h"
 
 /*
  * the launcher's models against the game's own files (streams/, skipped without them): each is in the level it's
- * listed at, and every animation its character's moves name is in that level too, playing only frames it has
+ * listed at, and every animation its character's moves name is in that level too, playing only frames it has. a
+ * crash 2 or 3 model's level is its disc's extracted files converted, and it's skipped without them
  */
-static uint8_t *LevelPages(uint32_t lid, size_t *size) {
+static uint8_t *LevelPages(const player_model *model, size_t *size) {
   char nsd[64], nsf[64];
 
-  snprintf(nsd, sizeof(nsd), "streams/s%07x.nsd", lid);
-  snprintf(nsf, sizeof(nsf), "streams/s%07x.nsf", lid);
+  if (StandInIsSequel(model)) {
+    snprintf(nsf, sizeof(nsf), "streams/crash%d/s%07x.nsf", model->game, model->lid);
+    return SequelReadConverted(nsf, model->game, NSStringToEID((char*)model->anim), size);
+  }
+  snprintf(nsd, sizeof(nsd), "streams/s%07x.nsd", model->lid);
+  snprintf(nsf, sizeof(nsf), "streams/s%07x.nsf", model->lid);
   return BorrowReadLevelPages(nsd, nsf, size);
+}
+
+static int HaveSequelFiles(const player_model *model) {
+  char nsf[64];
+  FILE *file;
+
+  snprintf(nsf, sizeof(nsf), "streams/crash%d/s%07x.nsf", model->game, model->lid);
+  file = fopen(nsf, "rb");
+  if (!file) { return 0; }
+  fclose(file);
+  return 1;
+}
+
+static int Skipped(const player_model *model) {
+  return StandInIsCrash(model) || (StandInIsSequel(model) && !HaveSequelFiles(model));
 }
 
 static int HaveGameFiles(void) {
@@ -94,8 +115,8 @@ UTEST(model_data, every_listed_model_is_in_its_level) {
   if (!HaveGameFiles()) { UTEST_SKIP("no game files in streams/"); }
   for (i=0;i<model_list_count;i++) {
     ASSERT_TRUE(StandInParseModel(model_list[i].value, &chosen));
-    if (StandInIsCrash(&chosen)) { continue; }
-    ASSERT_TRUE((pages = LevelPages(chosen.lid, &size)) != 0);
+    if (Skipped(&chosen)) { continue; }
+    ASSERT_TRUE((pages = LevelPages(&chosen, &size)) != 0);
     found = StandInIsSprite(&chosen) ? SpriteFound(pages, size, &chosen) : ModelOf(pages, size, chosen.anim, model);
     free(pages);
     EXPECT_TRUE_MSG(found, model_list[i].value);
@@ -113,8 +134,8 @@ UTEST(model_data, every_animation_a_listed_characters_moves_name_is_in_its_level
   if (!HaveGameFiles()) { UTEST_SKIP("no game files in streams/"); }
   for (i=0;i<model_list_count;i++) {
     ASSERT_TRUE(StandInParseModel(model_list[i].value, &chosen));
-    if (StandInIsCrash(&chosen) || StandInIsSprite(&chosen)) { continue; }
-    ASSERT_TRUE((pages = LevelPages(chosen.lid, &size)) != 0);
+    if (Skipped(&chosen) || StandInIsSprite(&chosen)) { continue; }
+    ASSERT_TRUE((pages = LevelPages(&chosen, &size)) != 0);
     missing = ModelOf(pages, size, chosen.anim, model) ? MissingMove(pages, size, model) : 0;
     free(pages);
     EXPECT_TRUE_MSG(missing == 0, missing ? missing : "");
