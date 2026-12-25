@@ -369,10 +369,12 @@ static const model_profile profiles[] = {
   { "Psr5G", { IDLE("Psr5V"), RUN("Psr5V") }, .flags = SPINS }, /* the camera robot */
   { "RV1fG", { IDLE("RV1fV"), RUN("RV1fV"), SPIN("RV2fV", "RV4fV") } }, /* the river plant */
 
-  /* crash 2 and 3's (one model is in both) */
+  /* crash 2 and 3's */
   { "SW1EG", { IDLE("SW1EV:0-0"), RUN("SW1EV:0-0"), SPIN("SW1EV") }, .size = 80 }, /* coco: her one animation */
-  { "Si12G", { IDLE("Si12V", "Si82V"), RUN("Si22V"), SPIN("Sic2V:4-28") } }, /* crash 3's coco: her menu idles */
-  { "Ch10G", { IDLE("Ch10V"), RUN("Ch30V"), SPIN("Ch60V") } }, /* fake crash: his dance */
+  { "Si10G", { IDLE("Si10V"), RUN("Si20V"), JUMP("Si50V"), FALL("Si50V:12-12"), SPIN("Sd3aV:0-44"),
+    DEATH("Cw6aV") } }, /* crash 3's coco: her walk, a hop, a leaping kick and a tumble */
+  { "FC10G", { IDLE("FC10V:144-185"), RUN("FC10V:0-47"), SPIN("FC10V:120-143") } }, /* fake crash: his dance's grin,
+    arm waving, and leap */
 
   /* crates: each loops its own animation */
   { "BT10G", EVERY_MOVE("BT10V", "BT40V", "BT30V", "BT20V"), .pace = 30 }, /* tnt: a number a second, as the game's */
