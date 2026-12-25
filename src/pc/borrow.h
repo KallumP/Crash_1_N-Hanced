@@ -14,6 +14,7 @@ extern "C" {
  * from its start until they're turned to pointers, as the game's own are once
  * their page loads
  */
+extern int BorrowItemsFit(const entry *en, size_t room);
 extern entry *BorrowFindEntry(uint8_t *pages, size_t size, eid_t eid);
 extern entry *BorrowEntry(uint8_t *pages, size_t size, eid_t eid);
 extern entry *BorrowCopyEntry(entry *en);
