@@ -296,11 +296,14 @@ typedef struct {
 
 static sequel_vertex scratch[FRAME_VERTICES_MAX];
 
-static int ReadFrames(const entry *anim, const converted_model *c, own_frames *own) {
+static int ReadFrames(const entry *anim, size_t room, const converted_model *c, own_frames *own) {
   const uint8_t *frame;
   size_t frame_size;
   int i, count;
 
+  own->places = 0;
+  own->vertices = 0;
+  if (!BorrowItemsFit(anim, room)) { return 0; }
   own->count = anim->item_count;
   own->places = (int16_t(*)[3])malloc(own->count * sizeof(*own->places));
   own->vertices = (sequel_vertex*)malloc(own->count * c->vertices_needed * sizeof(sequel_vertex) + 1);
@@ -393,12 +396,12 @@ static int PutFrames(pages_out *out, const converted_model *c, eid_t model, eid_
   return 1;
 }
 
-static int PutAnim(pages_out *out, const converted_model *c, eid_t model, const entry *anim,
+static int PutAnim(pages_out *out, const converted_model *c, eid_t model, const entry *anim, size_t room,
   const sequel_frame_group *group) {
   own_frames own;
   int put;
 
-  put = ReadFrames(anim, c, &own) && PutFrames(out, c, model, anim->eid, &own, group);
+  put = ReadFrames(anim, room, c, &own) && PutFrames(out, c, model, anim->eid, &own, group);
   free(own.places);
   free(own.vertices);
   return put;
@@ -415,6 +418,7 @@ typedef struct {
 static void PutPageAnims(pages_out *out, const page *pg, anims_out *a) {
   sequel_frame_group group;
   const entry *en;
+  size_t room;
   uint32_t i;
 
   for (i=0;i<pg->entry_count && i<PAGE_ENTRIES_MAX;i++) {
@@ -423,7 +427,8 @@ static void PutPageAnims(pages_out *out, const page *pg, anims_out *a) {
     if (!SequelFrameGroup(a->pages, a->size, a->model->game, en->eid, &group) || group.model != a->model_name) {
       continue;
     }
-    if (PutAnim(out, a->model, a->model_name, en, &group) && en->eid == a->chosen)
+    room = BorrowPageBytes(pg) - pg->entry_offsets[i];
+    if (PutAnim(out, a->model, a->model_name, en, room, &group) && en->eid == a->chosen)
       a->chosen_put = 1;
   }
 }

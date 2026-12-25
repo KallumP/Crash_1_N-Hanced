@@ -23,6 +23,7 @@ extern "C" {
 extern size_t BorrowPageBytes(const page *pg);
 extern page *BorrowNextPage(uint8_t *pages, size_t size, size_t *at);
 extern int BorrowIsEntryPage(const page *pg);
+extern int BorrowItemsFit(const entry *en, size_t room);
 extern entry *BorrowPageEntry(const page *pg, uint32_t idx, size_t needed);
 extern entry *BorrowFindEntry(uint8_t *pages, size_t size, eid_t eid);
 extern entry *BorrowEntry(uint8_t *pages, size_t size, eid_t eid);

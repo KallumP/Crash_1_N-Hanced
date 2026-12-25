@@ -29,6 +29,17 @@ int BorrowIsEntryPage(const page *pg) {
   return pg->magic == MAGIC_PAGE && pg->type != TEXTURE_PAGE_TYPE;
 }
 
+/* its offsets table and each item, in order, in the room after its start */
+int BorrowItemsFit(const entry *en, size_t room) {
+  int i;
+
+  if (en->item_count < 0 || room < sizeof(entry) + ((size_t)en->item_count + 1) * sizeof(uint32_t)) { return 0; }
+  for (i=0;i<en->item_count;i++) {
+    if (en->item_offsets[i] > en->item_offsets[i + 1]) { return 0; }
+  }
+  return en->item_offsets[en->item_count] <= room;
+}
+
 /* the page's entry idx, if its first needed bytes are in the page's room; 0 if not */
 entry *BorrowPageEntry(const page *pg, uint32_t idx, size_t needed) {
   size_t offset, bytes;
