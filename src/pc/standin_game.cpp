@@ -169,7 +169,7 @@ static void KeepPage(stand_in *s, uint8_t *pages, size_t size, eid_t name) {
 static void ReadSprite(stand_in *s, const player_model *model, uint8_t *pages, size_t size) {
   entry *code;
 
-  code = BorrowEntry(pages, size, NSStringToEID((char*)model->anim));
+  code = BorrowEntry(pages, size, NSStringToEID(model->anim));
   if (!code) { return; }
   s->code = code;
   BorrowItemsToPointers(code);
@@ -488,7 +488,7 @@ static uint8_t *SequelPages(const player_model *model, size_t *size) {
   uint8_t *pages;
 
   StandInSequelLevelPath(model, nsf, sizeof(nsf));
-  pages = SequelReadConverted(nsf, model->game, NSStringToEID((char*)model->anim), size);
+  pages = SequelReadConverted(nsf, model->game, NSStringToEID(model->anim), size);
   if (!pages)
     fprintf(stderr, "%s is missing or can't be converted, so Crash is drawn\n", nsf);
   return pages;
@@ -505,7 +505,7 @@ static void Read(stand_in *s, const player_model *model) {
     free(pages);
     return;
   }
-  s->anim = BorrowEntry(pages, size, NSStringToEID((char*)model->anim));
+  s->anim = BorrowEntry(pages, size, NSStringToEID(model->anim));
   if (s->anim && !StandInIsAnim(s->anim)) {
     free(s->anim);
     s->anim = 0;

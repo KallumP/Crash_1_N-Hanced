@@ -518,44 +518,66 @@ static ImVec2 TabSize(const char *headings[], int count) {
   return (ImVec2){ TabWidth(), SDL_max(crash, models) + igGetStyle()->WindowPadding.y };
 }
 
-/* the crash 2 or 3 game a heading's models are from, or 0; and whether a level of theirs hasn't been extracted */
-static int FilesMissing(const char *repo, const player_model *model) {
-  char name[64], path[PATH_MAX_LEN];
+#define FILES_RECHECK_MS 1000 /* how long a look for a crash 2 or 3 model's files holds, unless an extraction ends */
 
-  StandInSequelLevelPath(model, name, sizeof(name));
-  JoinPath(path, sizeof(path), repo, name);
-  return !IsFileThere(path);
+/* a look for a model's files, by when it was made */
+typedef struct {
+  player_model model;
+  int missing;
+  Uint32 at;
+  int made;
+} files_look;
+
+static files_look tab_looks[MODEL_LIST_HEADINGS_MAX], summary_looks[2];
+
+static void ForgetFileLooks(void) {
+  SDL_memset(tab_looks, 0, sizeof(tab_looks));
+  SDL_memset(summary_looks, 0, sizeof(summary_looks));
 }
 
-static int SequelMissing(const char *repo, const char *heading, int *game) {
-  player_model model;
-  int i, missing;
+static int FilesMissing(const char *repo, const player_model *model, files_look *look) {
+  char name[64], path[PATH_MAX_LEN];
 
-  for (i=0, *game=0, missing=0;i<model_list_count;i++) {
-    if (SDL_strcmp(model_list[i].group, heading) != 0) { continue; }
-    if (!StandInParseModel(model_list[i].value, &model) || !StandInIsSequel(&model)) { continue; }
-    *game = model.game;
-    missing |= FilesMissing(repo, &model);
+  if (look->made && StandInModelsEqual(&look->model, model) && SDL_GetTicks() - look->at < FILES_RECHECK_MS) {
+    return look->missing;
   }
-  return missing;
+  StandInSequelLevelPath(model, name, sizeof(name));
+  JoinPath(path, sizeof(path), repo, name);
+  look->model = *model;
+  look->missing = !IsFileThere(path);
+  look->at = SDL_GetTicks();
+  look->made = 1;
+  return look->missing;
+}
+
+/* the crash 2 or 3 model listed under a heading first; 0 if there's none */
+static int HeadingSequelModel(const char *heading, player_model *model) {
+  int i;
+
+  for (i=0;i<model_list_count;i++) {
+    if (SDL_strcmp(model_list[i].group, heading) != 0) { continue; }
+    if (StandInParseModel(model_list[i].value, model) && StandInIsSequel(model)) { return 1; }
+  }
+  return 0;
 }
 
 static void DrawSequelMissing(const char *repo, int game) {
   igTextColored(PROBLEM_COLOUR, "Crash %d's files are missing.", game);
-  igTextWrapped("Choose a disc image (.bin or .iso) from your own copy of Crash %d's USA version below and extract "
-    "them.", game);
+  DrawChooseDiscImage(game);
   igSpacing();
-  if (DrawExtractStreams(repo, game))
+  if (DrawExtractStreams(repo, game)) {
     ForgetModelPreview();
+    ForgetFileLooks();
+  }
 }
 
 /* the picked model under a tab's models, as soon as they end; a crash 2 or 3 tab's extraction while its files are
    missing */
-static void DrawModelsTab(const char *repo, const char *heading) {
-  int game;
+static void DrawModelsTab(const char *repo, const char *heading, int idx) {
+  player_model model;
 
-  if (SequelMissing(repo, heading, &game)) {
-    DrawSequelMissing(repo, game);
+  if (HeadingSequelModel(heading, &model) && FilesMissing(repo, &model, &tab_looks[idx])) {
+    DrawSequelMissing(repo, model.game);
     return;
   }
   DrawModelGrid(heading);
@@ -578,7 +600,7 @@ static void DrawModelTab(const char *repo, const char *headings[], int idx, int 
   if (crash_tab)
     DrawCrashTab();
   else
-    DrawModelsTab(repo, headings[idx]);
+    DrawModelsTab(repo, headings[idx], idx);
   igEndChild();
   igEndTabItem();
 }
@@ -629,7 +651,7 @@ static void DrawOutfitSummary(const char *repo, const char *label, int player_id
 
   if (!StandInIsCrash(model)) {
     igTextUnformatted(ModelListName(model, code), 0);
-    if (StandInIsSequel(model) && FilesMissing(repo, model)) {
+    if (StandInIsSequel(model) && FilesMissing(repo, model, &summary_looks[player_idx])) {
       igSameLine(0, -1);
       igTextColored(PROBLEM_COLOUR, "(Crash %d's files are missing, so Crash is drawn)", model->game);
     }

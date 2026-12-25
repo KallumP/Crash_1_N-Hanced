@@ -6,6 +6,7 @@ extern "C" {
 #endif
 
 extern int DrawExtractStreams(const char *repo, int game);
+extern void DrawChooseDiscImage(int game);
 
 #ifdef __cplusplus
 }
