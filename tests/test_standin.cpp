@@ -739,10 +739,13 @@ UTEST(standin, koala_kong_has_an_animation_for_each_other_move) {
   ASSERT_STREQ("KS3xV", StandInCharacterAnim("KS1xG", STANDIN_MOVE_DEATH, 0));
 }
 
-UTEST(standin, fake_crash_dances_as_he_stands_runs_and_spins) {
-  ASSERT_STREQ("Ch10V", StandInCharacterAnim("Ch10G", STANDIN_MOVE_IDLE, 0));
-  ASSERT_STREQ("Ch30V", StandInCharacterAnim("Ch10G", STANDIN_MOVE_RUN, 0));
-  ASSERT_STREQ("Ch60V", StandInCharacterAnim("Ch10G", STANDIN_MOVE_SPIN, 0));
+UTEST(standin, fake_crash_grins_as_he_stands) {
+  ASSERT_STREQ("FC10V:144-185", StandInCharacterAnim("FC10G", STANDIN_MOVE_IDLE, 0));
+}
+
+UTEST(standin, fake_crash_dances_as_he_runs_and_leaps_and_twirls_as_he_spins) {
+  ASSERT_STREQ("FC10V:0-47", StandInCharacterAnim("FC10G", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("FC10V:120-143", StandInCharacterAnim("FC10G", STANDIN_MOVE_SPIN, 0));
 }
 
 UTEST(standin, crash_2s_coco_stands_still_and_flicks_her_hair_as_she_spins) {
@@ -751,14 +754,19 @@ UTEST(standin, crash_2s_coco_stands_still_and_flicks_her_hair_as_she_spins) {
   ASSERT_STREQ("SW1EV", StandInCharacterAnim("SW1EG", STANDIN_MOVE_SPIN, 0));
 }
 
-UTEST(standin, crash_3s_cocos_idle_is_two_of_her_menu_idles) {
-  ASSERT_STREQ("Si12V", StandInCharacterAnim("Si12G", STANDIN_MOVE_IDLE, 0));
-  ASSERT_STREQ("Si82V", StandInCharacterAnim("Si12G", STANDIN_MOVE_IDLE, 1));
+UTEST(standin, crash_3s_coco_walks_as_she_runs) {
+  ASSERT_STREQ("Si10V", StandInCharacterAnim("Si10G", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("Si20V", StandInCharacterAnim("Si10G", STANDIN_MOVE_RUN, 0));
 }
 
-UTEST(standin, crash_3s_coco_steps_as_she_runs_and_somersaults_as_she_spins) {
-  ASSERT_STREQ("Si22V", StandInCharacterAnim("Si12G", STANDIN_MOVE_RUN, 0));
-  ASSERT_STREQ("Sic2V:4-28", StandInCharacterAnim("Si12G", STANDIN_MOVE_SPIN, 0));
+UTEST(standin, crash_3s_coco_hops_as_she_jumps_and_holds_its_top_as_she_falls) {
+  ASSERT_STREQ("Si50V", StandInCharacterAnim("Si10G", STANDIN_MOVE_JUMP, 0));
+  ASSERT_STREQ("Si50V:12-12", StandInCharacterAnim("Si10G", STANDIN_MOVE_FALL, 0));
+}
+
+UTEST(standin, crash_3s_coco_kicks_as_she_spins_and_tumbles_as_she_dies) {
+  ASSERT_STREQ("Sd3aV:0-44", StandInCharacterAnim("Si10G", STANDIN_MOVE_SPIN, 0));
+  ASSERT_STREQ("Cw6aV", StandInCharacterAnim("Si10G", STANDIN_MOVE_DEATH, 0));
 }
 
 UTEST(standin, a_model_with_no_table_has_no_animations_for_moves) {
