@@ -62,11 +62,18 @@ static void Crash3Group(uint8_t *at, int frames, int interpolated, eid_t model, 
   Put32(at + 12, model); Put32(at + 16, anim);
 }
 
-static void Crash2Anim(int idx, eid_t model) {
+#define CRASH_2_MODEL_END 20 /* a crash 2 frame names its model in its bytes 16 to 19 */
+
+static entry *Crash2AnimOf(int idx, eid_t model, size_t frame_size) {
   uint8_t *frame;
 
-  frame = Entry(idx, ANIM, SEQUEL_ANIM_TYPE, 0, 1, 32);
+  frame = Entry(idx, ANIM, SEQUEL_ANIM_TYPE, 0, 1, frame_size);
   Put32(frame + 16, model);
+  return (entry*)&pages[idx * PAGE_SIZE + ((page*)&pages[idx * PAGE_SIZE])->entry_offsets[0]];
+}
+
+static void Crash2Anim(int idx, eid_t model) {
+  Crash2AnimOf(idx, model, 32);
 }
 
 static int Found(int game, sequel_frame_group *group) {
@@ -119,6 +126,50 @@ UTEST(sequel_group, a_crash_2_animation_not_in_the_level_isnt_found) {
   Pages();
   Crash2Group(Groups(0, 12), 21, ANIM, 1);
   ASSERT_FALSE(Found(STANDIN_CRASH_2, &group));
+}
+
+UTEST(sequel_group, a_crash_2_frame_just_long_enough_to_name_its_model_names_it) {
+  sequel_frame_group group;
+
+  Pages();
+  Crash2Group(Groups(0, 12), 21, ANIM, 1);
+  Crash2AnimOf(1, MODEL, CRASH_2_MODEL_END);
+  ASSERT_TRUE(Found(STANDIN_CRASH_2, &group));
+}
+
+UTEST(sequel_group, a_crash_2_frame_too_short_to_name_its_model_isnt_read) {
+  sequel_frame_group group;
+
+  Pages();
+  Crash2Group(Groups(0, 12), 21, ANIM, 1);
+  Crash2AnimOf(1, MODEL, CRASH_2_MODEL_END - 4);
+  ASSERT_FALSE(Found(STANDIN_CRASH_2, &group));
+}
+
+UTEST(sequel_group, a_crash_2_frame_running_past_the_level_isnt_read) {
+  sequel_frame_group group;
+
+  Pages();
+  Crash2Group(Groups(0, 12), 21, ANIM, 1);
+  Crash2AnimOf(1, MODEL, 32)->item_offsets[1] = PAGE_SIZE;
+  ASSERT_FALSE(Found(STANDIN_CRASH_2, &group));
+}
+
+UTEST(sequel_group, a_crash_2_group_a_byte_short_of_its_item_isnt_read) {
+  sequel_frame_group group;
+
+  Pages();
+  Crash2Group(Groups(0, 11), 21, ANIM, 1);
+  Crash2Anim(1, MODEL);
+  ASSERT_FALSE(Found(STANDIN_CRASH_2, &group));
+}
+
+UTEST(sequel_group, a_crash_3_group_a_byte_short_of_its_item_isnt_read) {
+  sequel_frame_group group;
+
+  Pages();
+  Crash3Group(Groups(0, 19), 21, 1, MODEL, ANIM);
+  ASSERT_FALSE(Found(STANDIN_CRASH_3, &group));
 }
 
 UTEST(sequel_group, a_crash_3_animations_model_is_the_one_its_group_names) {
