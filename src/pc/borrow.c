@@ -3,9 +3,12 @@
 #include <string.h>
 #include "borrow.h"
 
+#define LONG_PAGE_PAGES_MOST 0xFFFF /* any more and its room doesn't fit in 32 bits */
+
 /* the room it takes in a level's pages */
 size_t BorrowPageBytes(const page *pg) {
-  if (pg->magic != MAGIC_PAGE || pg->type != BORROW_LONG_PAGE_TYPE || pg->pgid == 0) { return PAGE_SIZE; }
+  if (pg->magic != MAGIC_PAGE || pg->type != BORROW_LONG_PAGE_TYPE) { return PAGE_SIZE; }
+  if (pg->pgid == 0 || pg->pgid > LONG_PAGE_PAGES_MOST) { return PAGE_SIZE; }
   return (size_t)pg->pgid * PAGE_SIZE;
 }
 
