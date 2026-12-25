@@ -44,7 +44,6 @@ static const uint8_t *Item(const entry *en, int idx, size_t *size) {
   return (const uint8_t*)en + en->item_offsets[idx];
 }
 
-/* an item of count elements of each size; 0 if its size isn't that */
 static const uint8_t *Counted(const entry *en, int idx, int32_t count, size_t each) {
   const uint8_t *item;
   size_t size;
@@ -157,7 +156,6 @@ static int TextureShown(const sequel_model *model, uint32_t item, int *texture) 
   return 1;
 }
 
-/* where the strips are as they're read */
 typedef struct {
   const sequel_model *model;
   const uint32_t *items;
@@ -168,7 +166,6 @@ typedef struct {
   int last_single_vertex, last_on_vertex;                    /* triangle items, by their vertex's place */
 } strips;
 
-/* what an item makes */
 typedef enum { BROKEN_MODEL = 0, TRIANGLE_MADE = 1, NO_TRIANGLE = -1 } made_result;
 
 static int ColourAt(const strips *s, int idx, int *colour) {
@@ -252,7 +249,6 @@ static void Corners(uint32_t item, const int *v, const int *c, sequel_triangle *
   }
 }
 
-/* the triangle item idx makes, if any */
 static made_result TriangleOf(strips *s, int idx, int at, sequel_triangle *tri) {
   int v[3], c[3];
   made_result made;

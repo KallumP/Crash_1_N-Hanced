@@ -116,7 +116,7 @@ static const group_layout *GroupLayout(int game) {
   return game == STANDIN_CRASH_3 ? &crash_3_group : &crash_2_group;
 }
 
-/* a group at at, read as the game's own; 0 if it isn't one */
+/* the group at, read as its game's; 0 if there isn't one */
 static int GroupAt(const uint8_t *at, int game, sequel_frame_group *group) {
   const group_layout *layout = GroupLayout(game);
   uint32_t interpolated;

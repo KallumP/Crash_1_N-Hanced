@@ -76,7 +76,6 @@ static int Region(const uint8_t *texture, const sequel_triangle *tri, texinfo *i
   return 0;
 }
 
-/* a texture record's fields */
 static int TexturePage(const uint8_t *t) { return (t[7] >> 2) & 0x3F; }
 static int PaletteRow(const uint8_t *t) { return (t[3] << 2) | (t[2] >> 6); }
 static int PaletteColumn(const uint8_t *t) { return t[2] & 0xF; }
@@ -304,7 +303,7 @@ typedef struct {
   sequel_vertex *vertices;
 } own_frames;
 
-/* each of its frames' places and the vertices its corners use, read through read, room for any frame's */
+/* each frame's place and the vertices its corners use; read holds any one frame's vertices */
 static int ReadEachFrame(const entry *anim, const converted_model *converted, own_frames *own, sequel_vertex *read) {
   const uint8_t *frame;
   size_t frame_size, needed;

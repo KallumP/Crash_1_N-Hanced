@@ -354,7 +354,7 @@ UTEST(sequel_convert_level, a_converted_crash_3_frames_place_is_a_32nd_of_its_ow
 
 #define KEYED       255 /* vertices of a key each: all but the key that names none */
 #define KEY_NONE    0x57
-#define CORNERS_FIT (UINT16_MAX / sizeof(cvtx_vertex) + 1) /* a polygon names its corners by 16-bit offsets */
+#define CORNERS_FIT (UINT16_MAX / sizeof(cvtx_vertex) + 1)
 
 /* Ma1aG of items triangle items, a multiple of 3: KEYED vertices, then each named again, in turn, in one more colour
    if recoloured, or the same; and Ma1aV, its 1 frame */
@@ -398,7 +398,7 @@ UTEST(sequel_convert_level, a_model_of_as_many_corners_as_its_polygons_offsets_r
   ASSERT_TRUE(Convert("Ma1aV") != 0);
 }
 
-#define TRIANGLES_HELD 4096 /* the converter's */
+#define TRIANGLES_HELD 4096
 
 UTEST(sequel_convert_level, a_model_of_more_triangles_than_the_converter_holds_isnt_converted) {
   Level(STANDIN_CRASH_2, 0);
