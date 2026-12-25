@@ -485,9 +485,13 @@ static void SetOnFloor(stand_in *s) {
 /* a crash 2 or 3 model's level, from its disc's files the launcher extracted, converted to crash 1's formats */
 static uint8_t *SequelPages(const player_model *model, size_t *size) {
   char nsf[64];
+  uint8_t *pages;
 
   StandInSequelLevelPath(model, nsf, sizeof(nsf));
-  return SequelReadConverted(nsf, model->game, NSStringToEID((char*)model->anim), size);
+  pages = SequelReadConverted(nsf, model->game, NSStringToEID((char*)model->anim), size);
+  if (!pages)
+    fprintf(stderr, "%s is missing or can't be converted, so Crash is drawn\n", nsf);
+  return pages;
 }
 
 static void Read(stand_in *s, const player_model *model) {

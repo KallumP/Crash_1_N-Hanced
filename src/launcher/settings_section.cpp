@@ -519,8 +519,15 @@ static ImVec2 TabSize(const char *headings[], int count) {
 }
 
 /* the crash 2 or 3 game a heading's models are from, or 0; and whether a level of theirs hasn't been extracted */
-static int SequelMissing(const char *repo, const char *heading, int *game) {
+static int FilesMissing(const char *repo, const player_model *model) {
   char name[64], path[PATH_MAX_LEN];
+
+  StandInSequelLevelPath(model, name, sizeof(name));
+  JoinPath(path, sizeof(path), repo, name);
+  return !IsFileThere(path);
+}
+
+static int SequelMissing(const char *repo, const char *heading, int *game) {
   player_model model;
   int i, missing;
 
@@ -528,9 +535,7 @@ static int SequelMissing(const char *repo, const char *heading, int *game) {
     if (SDL_strcmp(model_list[i].group, heading) != 0) { continue; }
     if (!StandInParseModel(model_list[i].value, &model) || !StandInIsSequel(&model)) { continue; }
     *game = model.game;
-    StandInSequelLevelPath(&model, name, sizeof(name));
-    JoinPath(path, sizeof(path), repo, name);
-    missing |= !IsFileThere(path);
+    missing |= FilesMissing(repo, &model);
   }
   return missing;
 }
@@ -616,12 +621,17 @@ static void OpenOutfitPopup(const char *title, int player_idx, int colour_idx) {
   igOpenPopup_Str(title, 0);
 }
 
-static void DrawOutfitSummary(const char *label, int player_idx) {
+static void DrawOutfitSummary(const char *repo, const char *label, int player_idx) {
+  const player_model *model = &settings.models[player_idx];
   char code[STANDIN_VALUE_MAX];
   int clicked;
 
-  if (!StandInIsCrash(&settings.models[player_idx])) {
-    igTextUnformatted(ModelListName(&settings.models[player_idx], code), 0);
+  if (!StandInIsCrash(model)) {
+    igTextUnformatted(ModelListName(model, code), 0);
+    if (StandInIsSequel(model) && FilesMissing(repo, model)) {
+      igSameLine(0, -1);
+      igTextColored(PROBLEM_COLOUR, "(Crash %d's files are missing, so Crash is drawn)", model->game);
+    }
     return;
   }
   clicked = ClickedOutfitSwatch(&settings.outfits[player_idx]);
@@ -634,7 +644,7 @@ static int DrawOutfit(const char *repo, const char *label, int player_idx) {
 
   BeginLabelled(label, "What this player looks like: Crash in colours of your own, or another model from the game.");
   igPushID_Str(label);
-  DrawOutfitSummary(label, player_idx);
+  DrawOutfitSummary(repo, label, player_idx);
   igSameLine(0, -1);
   if (igSmallButton("Edit")) { OpenOutfitPopup(label, player_idx, OUTFIT_COLOUR_FUR); }
   DrawTooltip("Choose this player's model and colours.");
