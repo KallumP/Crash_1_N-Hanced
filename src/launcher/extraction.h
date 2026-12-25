@@ -12,11 +12,12 @@ typedef struct {
   SDL_atomic_t finished;
   char image[PATH_MAX_LEN];
   char out_folder[PATH_MAX_LEN];
+  int game;           /* 1, 2 or 3: the one whose disc it takes */
   int file_count;     /* once finished: files extracted, or -1 */
   char message[PATH_MAX_LEN + 128]; /* once finished: what was done, or why not */
 } extraction;
 
-extern int StartExtraction(extraction *job, const char *image, const char *out_folder);
+extern int StartExtraction(extraction *job, const char *image, const char *out_folder, int game);
 extern int IsExtractionRunning(const extraction *job);
 
 /* returns 1 on the call the extraction is found finished */

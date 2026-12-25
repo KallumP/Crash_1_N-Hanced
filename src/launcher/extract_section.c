@@ -24,7 +24,7 @@ static void StartExtractingImage(const char *repo) {
     return;
   }
   JoinPath(streams, sizeof(streams), repo, "streams");
-  if (!StartExtraction(&job, image, streams)) {
+  if (!StartExtraction(&job, image, streams, 1)) {
     SDL_strlcpy(problem, "Couldn't start extracting.", sizeof(problem));
   }
 }
