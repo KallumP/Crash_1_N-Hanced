@@ -4,7 +4,7 @@
 
 ### Added
 
-- play as Coco from Crash 2 or Crash 3, under new Crash 2 and Crash 3 tabs of a player's customization, read from your own copies of those games: a tab offers extracting its game's disc image while its files are missing
+- play as Coco from Crash 3, under a new Crash 3 tab of a player's customization, read from your own copy of the game: the tab offers extracting its disc image while its files are missing
 
 ## 2026-12-24
 
