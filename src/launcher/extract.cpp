@@ -183,8 +183,8 @@ static int CopyStreamFiles(disc_image *image, const stream_file_list *list, cons
   return list->count;
 }
 
-/* whether the disc is the game wanted, its usa version if crash 2 or 3; message says why not */
-static int IsWanted(const sequel_disc *sequel, int game, char *message, size_t size) {
+/* whether the disc is game's, its usa version if crash 2 or 3; message says why not */
+static int IsDiscOf(const sequel_disc *sequel, int game, char *message, size_t size) {
   int disc_game = sequel ? sequel->game : CRASH_1;
 
   if (disc_game != game) {
@@ -218,7 +218,7 @@ static int ExtractFromOpenImage(disc_image *image, const char *image_path, const
     return -1;
   }
   sequel = SequelOf(image, &root);
-  if (!IsWanted(sequel, game, message, size)) { return -1; }
+  if (!IsDiscOf(sequel, game, message, size)) { return -1; }
   if (sequel) {
     MakeFolder(out_folder); /* a crash 2 or 3 disc's folder goes inside it */
     SDL_snprintf(name, sizeof(name), "crash%d", sequel->game);
