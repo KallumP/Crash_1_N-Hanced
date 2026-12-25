@@ -127,6 +127,80 @@ UTEST(standin, the_same_model_or_sprite_is_equal_and_another_isnt) {
   ASSERT_FALSE(StandInModelsEqual(&a, &b));
 }
 
+UTEST(standin, a_crash_2_model_names_its_game_and_level) {
+  player_model model;
+
+  ASSERT_EQ(1, StandInParseModel("Ch10V@c2:0d", &model));
+  ASSERT_STREQ("Ch10V", model.anim);
+  ASSERT_EQ(STANDIN_CRASH_2, model.game);
+  ASSERT_EQ(0xDu, model.lid);
+}
+
+UTEST(standin, a_crash_3_model_names_its_game_and_level) {
+  player_model model;
+
+  ASSERT_EQ(1, StandInParseModel("Si12V@C3:2", &model));
+  ASSERT_EQ(STANDIN_CRASH_3, model.game);
+  ASSERT_EQ(0x2u, model.lid);
+}
+
+UTEST(standin, a_model_at_a_level_alone_is_crash_1s) {
+  player_model model;
+
+  StandInParseModel("BD10V@09", &model);
+  ASSERT_EQ(STANDIN_CRASH_1, model.game);
+}
+
+UTEST(standin, crash_is_crash_1s) {
+  player_model model;
+
+  StandInParseModel("Ch10V@c2:0d", &model);
+  StandInParseModel("crash", &model);
+  ASSERT_EQ(STANDIN_CRASH_1, model.game);
+}
+
+UTEST(standin, only_crash_2_and_3_are_named_games) {
+  player_model model;
+
+  ASSERT_FALSE(StandInParseModel("Ch10V@c1:0d", &model));
+  ASSERT_FALSE(StandInParseModel("Ch10V@c4:0d", &model));
+  ASSERT_FALSE(StandInParseModel("Ch10V@x2:0d", &model));
+}
+
+UTEST(standin, a_crash_2_or_3_level_is_one_or_two_hex_digits_above_zero) {
+  player_model model;
+
+  ASSERT_FALSE(StandInParseModel("Ch10V@c2:", &model));
+  ASSERT_FALSE(StandInParseModel("Ch10V@c2:123", &model));
+  ASSERT_FALSE(StandInParseModel("Ch10V@c2:0", &model));
+  ASSERT_FALSE(StandInParseModel("Ch10V@c2:g", &model));
+  ASSERT_FALSE(StandInParseModel("Ch10V@c2", &model));
+  ASSERT_EQ(1, StandInParseModel("Ch10V@c2:ff", &model));
+}
+
+UTEST(standin, a_crash_2_or_3_sprite_isnt_a_model) {
+  player_model model;
+
+  ASSERT_FALSE(StandInParseModel("FruiC#0@c2:02", &model));
+}
+
+UTEST(standin, a_crash_2_or_3_model_is_written_with_its_game) {
+  player_model model;
+  char value[STANDIN_VALUE_MAX];
+
+  StandInParseModel("Si12V@C3:2", &model);
+  StandInFormatModel(&model, value);
+  ASSERT_STREQ("Si12V@c3:02", value);
+}
+
+UTEST(standin, an_animation_of_another_games_isnt_the_same_model) {
+  player_model a, b;
+
+  StandInParseModel("Ch10V@c2:0d", &a);
+  StandInParseModel("Ch10V@c3:0d", &b);
+  ASSERT_FALSE(StandInModelsEqual(&a, &b));
+}
+
 static int Rejected(const char *line) {
   pc_settings s;
 
