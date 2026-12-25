@@ -745,8 +745,11 @@ UTEST(standin, crash_2s_coco_stands_still_and_flicks_her_hair_as_she_spins) {
   ASSERT_STREQ("SW1EV", StandInCharacterAnim("SW1EG", STANDIN_MOVE_SPIN, 0));
 }
 
+UTEST(standin, crash_3s_coco_stands_hands_on_hips_looking_round) {
+  ASSERT_STREQ("Sd4aV", StandInCharacterAnim("Si10G", STANDIN_MOVE_IDLE, 0));
+}
+
 UTEST(standin, crash_3s_coco_walks_as_she_runs) {
-  ASSERT_STREQ("Si10V", StandInCharacterAnim("Si10G", STANDIN_MOVE_IDLE, 0));
   ASSERT_STREQ("Si20V", StandInCharacterAnim("Si10G", STANDIN_MOVE_RUN, 0));
 }
 
