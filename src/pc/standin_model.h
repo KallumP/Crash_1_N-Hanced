@@ -35,6 +35,7 @@ typedef struct {
 extern int StandInParseModel(const char *value, player_model *model);
 extern int StandInIsCrash(const player_model *model);
 extern int StandInIsSprite(const player_model *model);
+extern int StandInIsSequel(const player_model *model);
 extern int StandInModelsEqual(const player_model *a, const player_model *b);
 
 #define STANDIN_VALUE_MAX 16 /* a setting's value: crash, BD10V@09 */
