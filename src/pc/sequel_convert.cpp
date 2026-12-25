@@ -90,3 +90,11 @@ int SequelTexinfo(const sequel_model *model, const sequel_triangle *tri, texinfo
   info->clut_y = palette_row;
   return Region(texture, tri, info);
 }
+
+eid_t SequelPageName(eid_t page, int game) {
+  return 0;
+}
+
+uint8_t *SequelConvertLevel(uint8_t *pages, size_t size, int game, eid_t anim, size_t *converted_size) {
+  return 0;
+}
