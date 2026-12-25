@@ -103,3 +103,7 @@ uint8_t *SequelLevelPages(const uint8_t *nsf, size_t size, size_t *pages_size) {
   *pages_size = count * PAGE_SIZE;
   return pages;
 }
+
+int SequelFrameGroup(uint8_t *pages, size_t size, int game, eid_t anim, sequel_frame_group *group) {
+  return 0;
+}
