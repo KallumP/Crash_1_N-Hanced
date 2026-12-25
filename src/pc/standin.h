@@ -128,6 +128,7 @@ extern int StandInDrawnWithOwnModel(const char *model);
 #define STANDIN_QUARTER_TURN 0x400 /* of a full turn's 0x1000 */
 
 extern uint32_t StandInModelTurn(const char *model);
+extern int StandInTurnColoured(svtx_frame *frame, uint32_t turn);
 extern int StandInMoveFrame(int move, int crash_frame, int crash_count, const int *counts, int run_length,
   uint32_t frames, int *step);
 

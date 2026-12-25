@@ -682,6 +682,10 @@ uint32_t StandInModelTurn(const char *model) {
   return profile ? profile->turn : 0;
 }
 
+int StandInTurnColoured(svtx_frame *frame, uint32_t turn) {
+  return 0;
+}
+
 #define FRAMES_SEPARATOR ':'
 
 /* a move's animation: its name, then the frames it plays if not all, "CS1BV:0-20" */
