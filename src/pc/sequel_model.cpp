@@ -20,6 +20,15 @@
 #define PLAIN_ITEMS      5
 #define COMPRESSED_ITEMS 6 /* and how its frames are compressed */
 
+#define POLY_END  0xFFFFFFFFu
+#define KEY_NONE  0x57 /* a vertex no later item names again */
+#define KEYS      256
+
+/* a strip's triangle types */
+#define STRIP_ON     0 /* its vertex and the two before it */
+#define STRIP_FAN    1 /* its vertex, the one before it, and its strip's start */
+#define STRIP_SINGLE 2 /* three of these in a row are a triangle of their own */
+
 static const uint8_t *Item(const entry *en, int idx, size_t *size) {
   *size = en->item_offsets[idx + 1] - en->item_offsets[idx];
   return (const uint8_t*)en + en->item_offsets[idx];
@@ -77,7 +86,179 @@ int SequelReadModel(const entry *en, size_t room, sequel_model *model) {
   return en->item_count == PLAIN_ITEMS || ReadCompression(en, info, model);
 }
 
+static int IsColourItem(uint32_t item) { return (item & 0xFFFF0000u) == 0; }
+static int ItemColour(uint32_t item) { return (item >> 9) & 0x7F; } /* a colour item's second colour too */
+static int FirstColour(uint32_t item) { return (item >> 2) & 0x7F; }
+static int StripType(uint32_t item) { return (item >> 30) & 3; }
+static int NamesKeyAgain(uint32_t item) { return (item >> 26) & 1; }
+static int Key(uint32_t item) { return (item >> 16) & 0xFF; }
+
+/* where its triangles end: the end item, or its last */
+static int ItemCount(const sequel_model *model) {
+  int i;
+
+  for (i=0;i<model->poly_count && model->polys[i] != POLY_END;i++);
+  return i;
+}
+
+/* each triangle item's vertex, by its order among them: a new one, or the one its key last named; how many, or -1 if
+   one names again a key never named */
+static int NumberVertices(const uint32_t *items, int count, int *vertices) {
+  int keys[KEYS];
+  int i, made, at;
+
+  memset(keys, -1, sizeof(keys));
+  for (i=0, made=0, at=0;i<count;i++) {
+    if (IsColourItem(items[i])) { continue; }
+    if (NamesKeyAgain(items[i])) {
+      if (keys[Key(items[i])] < 0) { return -1; }
+      vertices[at++] = keys[Key(items[i])];
+      continue;
+    }
+    if (Key(items[i]) != KEY_NONE) { keys[Key(items[i])] = made; }
+    vertices[at++] = made++;
+  }
+  return at;
+}
+
+typedef struct {
+  const sequel_model *model;
+  const uint32_t *items;
+  int count;           /* items before the end */
+  const int *vertices; /* each triangle item's */
+  int vertex_count;
+  int last_colour_item, last_not_fan_item, last_triangle_item; /* items, by their place among all */
+  int last_single_vertex, last_on_vertex;                    /* triangle items, by their vertex's place */
+} strips;
+
+typedef enum { BROKEN_MODEL = 0, TRIANGLE_MADE = 1, NO_TRIANGLE = -1 } made_result;
+
+static int ColourAt(const strips *s, int idx, int *colour) {
+  if (idx < 0 || IsColourItem(s->items[idx])) { return 0; }
+  *colour = ItemColour(s->items[idx]);
+  return 1;
+}
+
+static int ColourItemColour(const strips *s, int second, int *colour) {
+  if (s->last_colour_item < 0) { return 0; }
+  *colour = second ? ItemColour(s->items[s->last_colour_item]) : FirstColour(s->items[s->last_colour_item]);
+  return 1;
+}
+
+/* the colour of the corner back from item idx: a colour item just before it gives it, else the item there */
+static int ColourBack(const strips *s, int idx, int back, int *colour) {
+  if (s->last_colour_item + 1 == idx) { return ColourItemColour(s, back == 2, colour); }
+  if (back == 2 && s->last_colour_item + 2 == idx) { return ColourItemColour(s, 0, colour); }
+  return ColourAt(s, idx - back, colour);
+}
+
+static int VertexAt(const strips *s, int at, int *vertex) {
+  if (at < 0 || at >= s->vertex_count) { return 0; }
+  *vertex = s->vertices[at];
+  return 1;
+}
+
+static int OnStrip(strips *s, int idx, int at, int *v, int *c) {
+  s->last_on_vertex = at;
+  s->last_not_fan_item = idx;
+  return VertexAt(s, at, &v[0]) && VertexAt(s, at - 1, &v[1]) && VertexAt(s, at - 2, &v[2])
+    && ColourBack(s, idx, 1, &c[1]) && ColourBack(s, idx, 2, &c[2]);
+}
+
+/* a fan's third corner's colour, by where the last colour item is against the strip's last item not a fan's */
+static int FanColour(const strips *s, int *colour) {
+  int base;
+
+  base = s->last_not_fan_item - 2;
+  if (s->last_colour_item < base) { return ColourAt(s, base, colour); }
+  return ColourItemColour(s, s->last_colour_item != base, colour);
+}
+
+static int OnFan(strips *s, int idx, int at, int *v, int *c) {
+  int start;
+
+  start = s->last_single_vertex > s->last_on_vertex ? s->last_single_vertex : s->last_on_vertex - 2;
+  return VertexAt(s, at, &v[0]) && VertexAt(s, at - 1, &v[1]) && VertexAt(s, start, &v[2])
+    && ColourBack(s, idx, 1, &c[1]) && FanColour(s, &c[2]);
+}
+
+/* the first of three singles in a row is a triangle; none for the others, or one too near the end */
+static made_result Single(strips *s, int idx, int at, int *v, int *c) {
+  int made;
+
+  made = idx + 2 < s->model->poly_count && s->last_triangle_item + 2 < idx;
+  if (made) {
+    s->last_triangle_item = idx;
+    made = VertexAt(s, at, &v[0]) && VertexAt(s, at + 1, &v[1]) && VertexAt(s, at + 2, &v[2])
+      && ColourAt(s, idx + 1, &c[1]) && ColourAt(s, idx + 2, &c[2]);
+    if (!made) { return BROKEN_MODEL; }
+  }
+  s->last_single_vertex = at;
+  s->last_not_fan_item = idx;
+  return made ? TRIANGLE_MADE : NO_TRIANGLE;
+}
+
+/* a triangle's corners, in the order its strip gives them */
+static void Corners(const int *v, const int *c, sequel_triangle *tri) {
+  int k;
+
+  for (k=0;k<3;k++) {
+    tri->vertices[k] = v[k];
+    tri->colours[k] = c[k];
+    tri->uv_points[k] = k;
+  }
+}
+
+static made_result TriangleOf(strips *s, int idx, int at, sequel_triangle *tri) {
+  int v[3], c[3];
+  made_result made;
+
+  c[0] = ItemColour(s->items[idx]);
+  switch (StripType(s->items[idx])) {
+  case STRIP_ON: made = OnStrip(s, idx, at, v, c) ? TRIANGLE_MADE : BROKEN_MODEL; break;
+  case STRIP_FAN: made = OnFan(s, idx, at, v, c) ? TRIANGLE_MADE : BROKEN_MODEL; break;
+  case STRIP_SINGLE: made = Single(s, idx, at, v, c); break;
+  default: return NO_TRIANGLE;
+  }
+  if (made != TRIANGLE_MADE) { return made; }
+  Corners(v, c, tri);
+  tri->texture = SEQUEL_NO_TEXTURE;
+  return TRIANGLE_MADE;
+}
+
+static int ReadStrips(strips *s, sequel_triangle *tris, int most) {
+  int i, at, count;
+  made_result made;
+
+  for (i=0, at=0, count=0;i<s->count && count<most;i++) {
+    if (IsColourItem(s->items[i])) {
+      s->last_colour_item = i;
+      continue;
+    }
+    made = TriangleOf(s, i, at++, &tris[count]);
+    if (made == BROKEN_MODEL) { return -1; }
+    if (made == TRIANGLE_MADE) { count++; }
+  }
+  return count;
+}
+
+/* its triangles, up to most; -1 if its strips are broken */
 int SequelTriangles(const sequel_model *model, sequel_triangle *tris, int most) {
-  (void)model; (void)tris; (void)most;
-  return -1;
+  strips s;
+  int *vertices;
+  int count;
+
+  memset(&s, 0, sizeof(s));
+  s.model = model;
+  s.items = model->polys;
+  s.count = ItemCount(model);
+  s.last_colour_item = s.last_single_vertex = s.last_on_vertex = s.last_not_fan_item = -1;
+  s.last_triangle_item = -3;
+  vertices = (int*)malloc(sizeof(int) * (s.count ? s.count : 1));
+  if (!vertices) { return -1; }
+  s.vertices = vertices;
+  s.vertex_count = NumberVertices(s.items, s.count, vertices);
+  count = s.vertex_count < 0 ? -1 : ReadStrips(&s, tris, most);
+  free(vertices);
+  return count;
 }
