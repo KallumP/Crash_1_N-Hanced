@@ -109,6 +109,24 @@ UTEST(sequel_model, a_model_of_too_many_texture_pages_isnt_read) {
   ASSERT_EQ(0, Read(en, &model));
 }
 
+UTEST(sequel_model, a_model_of_as_many_texture_pages_as_are_held_is_read) {
+  sequel_model model;
+  entry *en;
+
+  en = Laid(Model(1, 5), 0, 0, 0, 0);
+  Put32(m.info + 0x40, SEQUEL_MODEL_PAGES_MAX);
+  ASSERT_EQ(1, Read(en, &model));
+}
+
+UTEST(sequel_model, a_model_of_a_negative_texture_page_count_isnt_read) {
+  sequel_model model;
+  entry *en;
+
+  en = Laid(Model(1, 5), 0, 0, 0, 0);
+  Put32(m.info + 0x40, (uint32_t)-1);
+  ASSERT_EQ(0, Read(en, &model));
+}
+
 UTEST(sequel_model, a_model_of_another_item_count_isnt_read) {
   sequel_model model;
 
@@ -256,6 +274,66 @@ UTEST(sequel_model, a_strip_joining_vertices_before_the_first_is_a_broken_model)
   ASSERT_EQ(-1, Triangles(polys, 2, tris));
 }
 
+UTEST(sequel_model, a_type_1_item_after_singles_joins_to_the_last_single) {
+  uint32_t polys[] = { Tri(2, 0, 1, 0, 0), Tri(2, 0, 2, 0, 1), Tri(2, 0, 3, 0, 2), Tri(1, 0, 4, 0, 3), END };
+  sequel_triangle tris[8];
+
+  ASSERT_EQ(2, Triangles(polys, 5, tris));
+  ASSERT_EQ(2, tris[1].vertices[2]);
+}
+
+UTEST(sequel_model, a_type_1_items_third_colour_is_its_strips_start_item_two_before_its_last_strip_item) {
+  uint32_t polys[] = { Tri(2, 0, 1, 0, 0), Tri(2, 0, 2, 0, 1), Tri(2, 0, 3, 0, 2), Tri(0, 0, 4, 0, 3),
+    Tri(1, 0, 5, 0, 4), END };
+  sequel_triangle tris[8];
+
+  Triangles(polys, 6, tris);
+  ASSERT_EQ(2, tris[2].colours[2]);
+}
+
+UTEST(sequel_model, a_type_1_items_third_colour_is_a_colour_items_second_after_its_strips_start) {
+  uint32_t polys[] = { Tri(2, 0, 1, 0, 0), Tri(2, 0, 2, 0, 1), Tri(2, 0, 3, 0, 2), Colours(8, 9),
+    Tri(0, 0, 4, 0, 3), Tri(1, 0, 5, 0, 4), END };
+  sequel_triangle tris[8];
+
+  ASSERT_EQ(3, Triangles(polys, 7, tris));
+  ASSERT_EQ(9, tris[2].colours[2]);
+}
+
+UTEST(sequel_model, a_type_1_items_third_colour_is_a_colour_items_first_at_its_strips_start) {
+  uint32_t polys[] = { Tri(2, 0, 1, 0, 0), Tri(2, 0, 2, 0, 1), Tri(2, 0, 3, 0, 2), Colours(8, 9),
+    Tri(0, 0, 4, 0, 3), Tri(0, 0, 5, 0, 4), Tri(1, 0, 6, 0, 5), END };
+  sequel_triangle tris[8];
+
+  ASSERT_EQ(4, Triangles(polys, 8, tris));
+  ASSERT_EQ(8, tris[3].colours[2]);
+}
+
+UTEST(sequel_model, a_colour_item_two_before_gives_the_colour_of_the_third_corner) {
+  uint32_t polys[] = { Tri(2, 0, 1, 0, 0), Tri(2, 0, 2, 0, 1), Tri(2, 0, 3, 0, 2), Colours(8, 9),
+    Tri(0, 0, 4, 0, 3), Tri(0, 0, 5, 0, 4), END };
+  sequel_triangle tris[8];
+
+  ASSERT_EQ(3, Triangles(polys, 7, tris));
+  ASSERT_EQ(4, tris[2].colours[1]);
+  ASSERT_EQ(8, tris[2].colours[2]);
+}
+
+UTEST(sequel_model, a_single_with_too_few_items_after_it_to_be_a_triangle_isnt_one) {
+  uint32_t polys[] = { Tri(2, 0, 1, 0, 0), Tri(2, 0, 2, 0, 1), Tri(2, 0, 3, 0, 2), Tri(2, 0, 4, 0, 3), END };
+  sequel_triangle tris[8];
+
+  ASSERT_EQ(1, Triangles(polys, 5, tris));
+}
+
+UTEST(sequel_model, a_triangle_of_singles_past_the_last_vertex_is_a_broken_model) {
+  uint32_t polys[] = { Tri(2, 0, 1, 0, 0), Tri(2, 0, 2, 0, 1), Tri(2, 0, 3, 0, 2), Tri(2, 0, 4, 0, 3),
+    Tri(2, 0, 5, 0, 4), END };
+  sequel_triangle tris[8];
+
+  ASSERT_EQ(-1, Triangles(polys, 6, tris));
+}
+
 UTEST(sequel_model, the_end_item_ends_the_triangles) {
   uint32_t polys[] = { Tri(2, 0, 1, 0, 0), Tri(2, 0, 2, 0, 1), Tri(2, 0, 3, 0, 2), END,
     Tri(2, 0, 4, 0, 3), Tri(2, 0, 5, 0, 4), Tri(2, 0, 6, 0, 5) };
@@ -272,7 +350,15 @@ UTEST(sequel_model, no_more_triangles_are_given_than_asked_for) {
   ASSERT_EQ(1, SequelTriangles(&model, tris, 1));
 }
 
-UTEST(sequel_model, a_subtype_0_or_2_triangle_is_two_sided) {
+UTEST(sequel_model, a_subtype_0_triangle_is_two_sided) {
+  uint32_t polys[] = { Tri(2, 0, 1, 0, 0), Tri(2, 0, 2, 0, 1), Tri(2, 0, 3, 0, 2), END };
+  sequel_triangle tris[8];
+
+  Triangles(polys, 4, tris);
+  ASSERT_TRUE(tris[0].two_sided);
+}
+
+UTEST(sequel_model, a_subtype_2_triangle_is_two_sided) {
   uint32_t polys[] = { Tri(2, 2, 1, 0, 0), Tri(2, 0, 2, 0, 1), Tri(2, 0, 3, 0, 2), END };
   sequel_triangle tris[8];
 
@@ -280,7 +366,15 @@ UTEST(sequel_model, a_subtype_0_or_2_triangle_is_two_sided) {
   ASSERT_TRUE(tris[0].two_sided);
 }
 
-UTEST(sequel_model, a_subtype_1_or_3_triangle_is_one_sided) {
+UTEST(sequel_model, a_subtype_3_triangle_is_one_sided) {
+  uint32_t polys[] = { Tri(2, 3, 1, 0, 0), Tri(2, 0, 2, 0, 1), Tri(2, 0, 3, 0, 2), END };
+  sequel_triangle tris[8];
+
+  Triangles(polys, 4, tris);
+  ASSERT_FALSE(tris[0].two_sided);
+}
+
+UTEST(sequel_model, a_subtype_1_triangle_is_one_sided) {
   uint32_t polys[] = { Tri(2, 1, 1, 0, 0), Tri(2, 0, 2, 0, 1), Tri(2, 0, 3, 0, 2), END };
   sequel_triangle tris[8];
 
@@ -366,6 +460,33 @@ UTEST(sequel_model, an_animated_triangle_by_distance_takes_its_nearest_texture) 
   m.animated[0] = (int32_t)(0x80000000u | (1u << 29) | 1);
   ASSERT_EQ(1, Triangles(polys, 4, tris));
   ASSERT_EQ(1, tris[0].texture);
+}
+
+UTEST(sequel_model, an_animated_triangle_over_time_takes_its_first_frames_texture) {
+  uint32_t polys[] = { Animated(Tri(2, 0, 1, 0, 0)), Tri(2, 0, 2, 0, 1), Tri(2, 0, 3, 0, 2), END };
+  sequel_triangle tris[8];
+
+  memset(&m, 0, sizeof(m));
+  m.animated[0] = (6 << 19) | (3 << 12) | 1;
+  ASSERT_EQ(1, Triangles(polys, 4, tris));
+  ASSERT_EQ(2, tris[0].texture);
+}
+
+UTEST(sequel_model, an_animated_triangle_whose_entry_isnt_in_the_list_isnt_drawn) {
+  uint32_t polys[] = { Animated(Tri(2, 0, 1, 2, 0)), Tri(2, 0, 2, 0, 1), Tri(2, 0, 3, 0, 2), END };
+  sequel_triangle tris[8];
+
+  memset(&m, 0, sizeof(m));
+  ASSERT_EQ(0, Triangles(polys, 4, tris));
+}
+
+UTEST(sequel_model, an_animated_triangle_whose_texture_isnt_in_the_list_isnt_drawn) {
+  uint32_t polys[] = { Animated(Tri(2, 0, 1, 0, 0)), Tri(2, 0, 2, 0, 1), Tri(2, 0, 3, 0, 2), END };
+  sequel_triangle tris[8];
+
+  memset(&m, 0, sizeof(m));
+  m.animated[0] = (int32_t)(0x80000000u | (1u << 29) | 3);
+  ASSERT_EQ(0, Triangles(polys, 4, tris));
 }
 
 UTEST(sequel_model, an_animated_entry_of_no_texture_is_untextured) {
