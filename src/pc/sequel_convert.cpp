@@ -109,7 +109,6 @@ eid_t SequelPageName(eid_t page, int game) {
 #define FRAME_VERTICES_MAX  4096
 #define PAGE_HEADER         20  /* a converted page's, before its one entry */
 #define PLACE_MIDDLE        128
-#define BYTE_MAX            255
 #define CRASH_3_SCALE       8   /* crash 3's vertices are 8 of its model's units each */
 
 /* a converted vertex: a vertex of its model's, in one of its colours */
@@ -307,10 +306,7 @@ static int32_t Place(int16_t first, int16_t second, int game) {
   return PLACE_MIDDLE + ((first + second) >> (game == STANDIN_CRASH_3 ? 6 : 3));
 }
 
-/*
- * halfway between two of its own frames, which can be the same one. crash 2 and 3 keep a vertex's height last; its
- * depth, turned the other way, makes it crash 1's without mirroring it
- */
+/* halfway between two of its own frames, which can be the same one */
 static void PutFrame(cvtx_frame *frame, const converted_model *c, eid_t model, const own_frames *own, int a, int b) {
   const sequel_vertex *va, *vb;
   const uint8_t *colour;
@@ -321,7 +317,7 @@ static void PutFrame(cvtx_frame *frame, const converted_model *c, eid_t model, c
   frame->tgeo = model;
   frame->x = Place(own->places[a][0], own->places[b][0], c->game);
   frame->y = Place(own->places[a][1], own->places[b][1], c->game);
-  frame->z = 2 * PLACE_MIDDLE - BYTE_MAX - Place(own->places[a][2], own->places[b][2], c->game);
+  frame->z = Place(own->places[a][2], own->places[b][2], c->game);
   for (i=0;i<c->corner_count;i++) {
     va = &own->vertices[a * c->vertices_needed + c->corners[i].vertex];
     vb = &own->vertices[b * c->vertices_needed + c->corners[i].vertex];
@@ -329,7 +325,7 @@ static void PutFrame(cvtx_frame *frame, const converted_model *c, eid_t model, c
     v = &frame->vertices[i];
     v->x = (va->x + vb->x) / 2;
     v->y = (va->z + vb->z) / 2;
-    v->z = BYTE_MAX - (va->y + vb->y) / 2;
+    v->z = (va->y + vb->y) / 2;
     v->r = colour[0]; v->g = colour[1]; v->b = colour[2];
   }
 }
