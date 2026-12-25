@@ -2,6 +2,7 @@
 #include <string.h>
 #include <SDL2/SDL.h>
 #include "standin.h"
+#include "borrow.h"
 #include "standin_frame.h"
 
 static int IsTextured(tgeo_texinfo *info) {
@@ -553,11 +554,11 @@ static int DrawsWith(const page *pg, uint32_t offset, eid_t model) {
   const entry *en;
   uint32_t frame_at;
 
-  if (offset + sizeof(entry) + sizeof(uint32_t) > PAGE_SIZE) { return 0; }
+  if (offset + sizeof(entry) + sizeof(uint32_t) > BorrowPageBytes(pg)) { return 0; }
   en = (const entry*)((const uint8_t*)pg + offset);
   if (!StandInIsAnim(en)) { return 0; }
   frame_at = offset + en->item_offsets[0];
-  if (frame_at + sizeof(svtx_frame) > PAGE_SIZE) { return 0; }
+  if (frame_at + sizeof(svtx_frame) > BorrowPageBytes(pg)) { return 0; }
   return ((const svtx_frame*)((const uint8_t*)pg + frame_at))->tgeo == model;
 }
 
@@ -569,8 +570,9 @@ int StandInModelAnims(uint8_t *pages, size_t size, eid_t model, eid_t *anims, in
   int count;
 
   count = 0;
-  for (at=0;at+PAGE_SIZE<=size;at+=PAGE_SIZE) {
+  for (at=0;at+PAGE_SIZE<=size;at+=BorrowPageBytes(pg)) {
     pg = (const page*)&pages[at];
+    if (at + BorrowPageBytes(pg) > size) { break; }
     if (pg->magic != MAGIC_PAGE || pg->type == TEXTURE_PAGE_TYPE) { continue; }
     for (i=0;i<pg->entry_count && i<PAGE_ENTRIES_MAX && count<most;i++) {
       if (DrawsWith(pg, pg->entry_offsets[i], model))

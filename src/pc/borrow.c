@@ -5,8 +5,10 @@
 
 #define TEXTURE_PAGE_TYPE 1
 
+/* the room it takes in a level's pages */
 size_t BorrowPageBytes(const page *pg) {
-  return PAGE_SIZE;
+  if (pg->magic != MAGIC_PAGE || pg->type != BORROW_LONG_PAGE_TYPE || pg->pgid == 0) { return PAGE_SIZE; }
+  return (size_t)pg->pgid * PAGE_SIZE;
 }
 
 static entry *PageEntry(page *pg, eid_t eid) {
@@ -15,7 +17,7 @@ static entry *PageEntry(page *pg, eid_t eid) {
 
   for (i=0;i<pg->entry_count && i<PAGE_ENTRIES_MAX;i++) {
     offset = pg->entry_offsets[i];
-    if (offset + sizeof(entry) > PAGE_SIZE) { continue; }
+    if (offset + sizeof(entry) > BorrowPageBytes(pg)) { continue; }
     en = (entry*)((uint8_t*)pg + offset);
     if (en->eid == eid) { return en; }
   }
@@ -27,8 +29,9 @@ entry *BorrowFindEntry(uint8_t *pages, size_t size, eid_t eid) {
   entry *en;
   size_t at;
 
-  for (at=0;at+PAGE_SIZE<=size;at+=PAGE_SIZE) {
+  for (at=0;at+PAGE_SIZE<=size;at+=BorrowPageBytes(pg)) {
     pg = (page*)&pages[at];
+    if (at + BorrowPageBytes(pg) > size) { break; }
     if (pg->magic != MAGIC_PAGE || pg->type == TEXTURE_PAGE_TYPE) { continue; }
     if ((en = PageEntry(pg, eid))) { return en; }
   }
@@ -71,7 +74,7 @@ tpage *BorrowFindTexturePage(uint8_t *pages, size_t size, eid_t eid) {
   tpage *tp;
   size_t at;
 
-  for (at=0;at+PAGE_SIZE<=size;at+=PAGE_SIZE) {
+  for (at=0;at+PAGE_SIZE<=size;at+=BorrowPageBytes((page*)tp)) {
     tp = (tpage*)&pages[at];
     if (tp->magic == MAGIC_PAGE && tp->type == TEXTURE_PAGE_TYPE && tp->eid == eid) { return tp; }
   }
