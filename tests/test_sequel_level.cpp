@@ -122,7 +122,7 @@ UTEST(sequel_level, a_repeat_of_code_seven_copies_sixty_four_bytes) {
 }
 
 UTEST(sequel_level, a_repeat_reaches_back_up_to_its_seek_of_thirteen_bits) {
-  static uint8_t stream[4 + 300];
+  static uint8_t stream[4 + 300 + 2];
   uint8_t *pages;
   size_t size;
 
