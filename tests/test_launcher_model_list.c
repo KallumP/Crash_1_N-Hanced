@@ -95,26 +95,11 @@ static int HeadingOf(const char *value, const char *headings[]) {
   return ModelListHeadingOf(&model, headings, ModelListHeadings(headings));
 }
 
-UTEST(model_list, crash_2s_coco_is_under_crash_2) {
-  const char *headings[MODEL_LIST_HEADINGS_MAX];
-
-  ASSERT_STREQ("Crash 2", headings[HeadingOf("SW1EV@c2:28", headings)]);
-  ASSERT_STREQ("Coco", Name("SW1EV@c2:28"));
-}
-
 UTEST(model_list, crash_3s_coco_is_under_crash_3) {
   const char *headings[MODEL_LIST_HEADINGS_MAX];
 
   ASSERT_STREQ("Crash 3", headings[HeadingOf("Si10V@c3:0a", headings)]);
   ASSERT_STREQ("Coco", Name("Si10V@c3:0a"));
-}
-
-UTEST(model_list, crash_2_has_only_coco) {
-  int i, count;
-
-  for (i=0, count=0;i<model_list_count;i++)
-    count += strcmp(model_list[i].group, "Crash 2") == 0;
-  ASSERT_EQ(1, count);
 }
 
 UTEST(model_list, crash_3_has_only_coco) {

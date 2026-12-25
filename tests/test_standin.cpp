@@ -739,12 +739,6 @@ UTEST(standin, koala_kong_has_an_animation_for_each_other_move) {
   ASSERT_STREQ("KS3xV", StandInCharacterAnim("KS1xG", STANDIN_MOVE_DEATH, 0));
 }
 
-UTEST(standin, crash_2s_coco_stands_still_and_flicks_her_hair_as_she_spins) {
-  ASSERT_STREQ("SW1EV:0-0", StandInCharacterAnim("SW1EG", STANDIN_MOVE_IDLE, 0));
-  ASSERT_STREQ("SW1EV:0-0", StandInCharacterAnim("SW1EG", STANDIN_MOVE_RUN, 0));
-  ASSERT_STREQ("SW1EV", StandInCharacterAnim("SW1EG", STANDIN_MOVE_SPIN, 0));
-}
-
 UTEST(standin, crash_3s_coco_stands_hands_on_hips_looking_round) {
   ASSERT_STREQ("Sd4aV", StandInCharacterAnim("Si10G", STANDIN_MOVE_IDLE, 0));
 }
@@ -850,10 +844,6 @@ UTEST(standin, mutant_n_brio_is_drawn_smaller_than_his_own_boss_size) {
 UTEST(standin, pinstripe_and_cortex_are_drawn_smaller_than_their_own_size) {
   ASSERT_EQ(70, StandInModelSize("Pin1G"));
   ASSERT_EQ(85, StandInModelSize("CS1BG"));
-}
-
-UTEST(standin, crash_2s_coco_is_drawn_smaller_than_her_own_size) {
-  ASSERT_EQ(80, StandInModelSize("SW1EG"));
 }
 
 UTEST(standin, any_other_model_is_drawn_at_its_own_size) {
