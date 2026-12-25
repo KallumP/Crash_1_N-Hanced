@@ -241,7 +241,7 @@ static entry *NewEntry(pages_out *out, eid_t eid, int type, int count, size_t fi
   if (!(at = Grow(out, pages * PAGE_SIZE))) { return 0; }
   pg = (page*)at;
   pg->magic = MAGIC_PAGE;
-  pg->type = pages > 1 ? BORROW_LONG_PAGE_TYPE : 0;
+  pg->type = pages > 1 || count >= ENTRY_ITEMS_MAX ? BORROW_LONG_PAGE_TYPE : 0;
   pg->pgid = pages;
   pg->entry_count = 1;
   pg->entry_offsets[0] = PAGE_HEADER;
