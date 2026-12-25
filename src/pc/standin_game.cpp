@@ -372,6 +372,10 @@ static void TurnFrames(entry *anim, uint32_t turn) {
   turned = (svtx_frame*)turned_words;
   for (i=0;i<anim->item_count;i++) {
     frame = (svtx_frame*)anim->items[i];
+    if (anim->type == STANDIN_COLOURED_ANIM_TYPE) {
+      StandInTurnColoured(frame, turn);
+      continue;
+    }
     if (RideTurn(frame, turn, turned))
       memcpy(frame, turned, sizeof(svtx_frame) + frame->length*sizeof(svtx_vertex));
   }
