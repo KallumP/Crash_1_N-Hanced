@@ -309,6 +309,15 @@ typedef struct {
 
 #define FRAME_MODEL        16 /* crash 2's */
 #define COLLISION_SIZE     0x28
+#define RESET_BITS         7  /* an axis of these bits starts again from 0 */
+
+/* a compressed vertex's position word: each axis' bits of delta, and where it starts (x in steps of 2) */
+#define POSITION_X_BITS(p)  (((p) >> 6) & 7)
+#define POSITION_Z_BITS(p)  (((p) >> 3) & 7)
+#define POSITION_Y_BITS(p)  ((p) & 7)
+#define POSITION_X_START(p) ((((p) >> 25) & 0x7F) << 1)
+#define POSITION_Z_START(p) (((p) >> 17) & 0xFF)
+#define POSITION_Y_START(p) (((p) >> 9) & 0xFF)
 
 static int Layout(const uint8_t *frame, size_t size, int game, frame_layout *layout) {
   int counts, header_size_at;
@@ -329,10 +338,64 @@ eid_t SequelFrameModel(const uint8_t *frame, size_t size) {
   return (eid_t)SequelRead32(frame, FRAME_MODEL);
 }
 
+/* a frame's bits after its header, each word's top bit first */
+typedef struct {
+  const uint8_t *data;
+  size_t count, at;
+} frame_bits;
+
+static int Bit(frame_bits *bits) {
+  uint32_t word;
+  size_t at;
+
+  at = bits->at++;
+  memcpy(&word, bits->data + (at / 32) * 4, 4);
+  return (word >> (31 - at % 32)) & 1;
+}
+
+/* a delta of count bits after its sign */
+static int Delta(frame_bits *bits, int count) {
+  int value, i;
+
+  value = Bit(bits) ? -(1 << count) : 0;
+  for (i=count-1;i>=0;i--)
+    value |= Bit(bits) << i;
+  return value;
+}
+
+static int PositionBits(uint32_t position) {
+  return 3 + POSITION_X_BITS(position) + POSITION_Z_BITS(position) + POSITION_Y_BITS(position);
+}
+
+/* each vertex a delta from the one before on each axis, from its position's start */
+static int Decompressed(frame_bits *bits, const sequel_model *model, sequel_vertex *vertices) {
+  uint32_t p;
+  int x, y, z, i;
+  size_t needed;
+
+  for (i=0, needed=bits->at;i<model->position_count;i++)
+    needed += PositionBits(model->positions[i]);
+  if (needed > bits->count) { return 0; }
+  for (i=0, x=y=z=0;i<model->position_count;i++) {
+    p = model->positions[i];
+    if (POSITION_X_BITS(p) == RESET_BITS) { x = 0; }
+    if (POSITION_Y_BITS(p) == RESET_BITS) { y = 0; }
+    if (POSITION_Z_BITS(p) == RESET_BITS) { z = 0; }
+    x = (x + Delta(bits, POSITION_X_BITS(p)) + POSITION_X_START(p)) & 0xFF;
+    z = (z + Delta(bits, POSITION_Z_BITS(p)) + POSITION_Z_START(p)) & 0xFF;
+    y = (y + Delta(bits, POSITION_Y_BITS(p)) + POSITION_Y_START(p)) & 0xFF;
+    vertices[i].x = x;
+    vertices[i].y = y;
+    vertices[i].z = z;
+  }
+  return 1;
+}
+
 /* its model's own vertices: x, y and z each a unit of its model; how many, or -1 if it can't be read */
 int SequelFrameVertices(const uint8_t *frame, size_t size, int game, const sequel_model *model,
   int16_t offset[3], sequel_vertex *vertices, int most) {
   frame_layout layout;
+  frame_bits bits;
   size_t own_at;
   int special, count;
 
@@ -341,7 +404,12 @@ int SequelFrameVertices(const uint8_t *frame, size_t size, int game, const seque
   special = (layout.header_size - layout.header_end) / 3;
   count = model->positions ? model->position_count : layout.vertex_count - special;
   if (count < 0 || count > most) { return -1; }
-  if (model->positions) { return -1; }
+  if (model->positions) {
+    bits.data = frame + layout.header_end;
+    bits.count = (size - layout.header_end) / 4 * 32;
+    bits.at = (size_t)special * 24;
+    return Decompressed(&bits, model, vertices) ? count : -1;
+  }
   own_at = layout.header_end + (size_t)special * 3;
   if (own_at + (size_t)count * 3 > size) { return -1; }
   memcpy(vertices, frame + own_at, (size_t)count * 3);
