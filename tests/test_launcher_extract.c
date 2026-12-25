@@ -161,6 +161,27 @@ UTEST(launcher_extract, a_european_or_japanese_crash_2_or_3_disc_is_known_too) {
   ASSERT_TRUE(Extracted(TEST_EXTRACT_OUT "/crash3/s0000009.nsd"));
 }
 
+UTEST(launcher_extract, a_european_crash_3_disc_isnt_extracted) {
+  char message[256];
+
+  ASSERT_EQ(-1, ExtractGameDisc("SCES_014.20", message, sizeof(message)));
+  ASSERT_FALSE(Extracted(TEST_EXTRACT_OUT "/crash3/s0000009.nsd"));
+}
+
+UTEST(launcher_extract, a_japanese_crash_3_disc_isnt_extracted) {
+  char message[256];
+
+  ASSERT_EQ(-1, ExtractGameDisc("SCPS_100.73", message, sizeof(message)));
+  ASSERT_FALSE(Extracted(TEST_EXTRACT_OUT "/crash3/s0000009.nsd"));
+}
+
+UTEST(launcher_extract, a_crash_3_disc_not_of_the_usa_version_says_its_needed) {
+  char message[256];
+
+  ExtractGameDisc("SCES_014.20", message, sizeof(message));
+  ASSERT_STREQ("This is Crash 3's European or Japanese version; choose its USA version.", message);
+}
+
 UTEST(launcher_extract, a_crash_1_discs_files_go_in_streams) {
   char message[256];
 
