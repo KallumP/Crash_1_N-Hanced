@@ -412,6 +412,18 @@ UTEST(sequel_convert_level, a_model_of_as_many_triangles_as_the_converter_holds_
   ASSERT_TRUE(Convert("Ma1aV") != 0);
 }
 
+UTEST(sequel_convert_level, a_converted_animation_of_128_small_frames_is_borrowed) {
+  entry *borrowed;
+
+  Level(STANDIN_CRASH_2, 0);
+  Anim(2, Name("Si3aV"), Name("Si1aG"), 1);
+  Group(Name("Si3aV"), Name("Si1aG"), ENTRY_ITEMS_MAX, 0);
+  Convert("Si3aV");
+  borrowed = converted ? BorrowEntry(converted, converted_size, Name("Si3aV")) : 0;
+  ASSERT_TRUE(borrowed != 0);
+  free(borrowed);
+}
+
 UTEST(sequel_convert_level, an_animation_shown_as_1024_frames_isnt_converted) {
   Level(STANDIN_CRASH_2, 0);
   Anim(2, Name("Si3aV"), Name("Si1aG"), 1);
