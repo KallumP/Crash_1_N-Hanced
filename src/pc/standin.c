@@ -371,7 +371,7 @@ static const model_profile profiles[] = {
 
   /* crash 3's */
   { "Si10G", { IDLE("Sd4aV"), RUN("Si20V"), JUMP("Si50V"), FALL("Si50V:12-12"), SPIN("Si60V"),
-    DEATH("Cw6aV") } }, /* crash 3's coco: hands on hips, her walk, a hop, a twirl and a tumble */
+    DEATH("Sd4aV:0-0") } }, /* crash 3's coco: hands on hips, her walk, a hop and a twirl; still as she dies */
 
   /* crates: each loops its own animation */
   { "BT10G", EVERY_MOVE("BT10V", "BT40V", "BT30V", "BT20V"), .pace = 30 }, /* tnt: a number a second, as the game's */
