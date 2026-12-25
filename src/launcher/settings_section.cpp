@@ -526,8 +526,7 @@ static int SequelMissing(const char *repo, const char *heading, int *game) {
 
   for (i=0, *game=0, missing=0;i<model_list_count;i++) {
     if (SDL_strcmp(model_list[i].group, heading) != 0) { continue; }
-    StandInParseModel(model_list[i].value, &model);
-    if (!StandInIsSequel(&model)) { continue; }
+    if (!StandInParseModel(model_list[i].value, &model) || !StandInIsSequel(&model)) { continue; }
     *game = model.game;
     SDL_snprintf(name, sizeof(name), "streams/crash%d/s%07x.nsf", model.game, model.lid);
     JoinPath(path, sizeof(path), repo, name);

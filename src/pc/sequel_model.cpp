@@ -358,7 +358,7 @@ static int Bit(frame_bits *bits) {
 static int Delta(frame_bits *bits, int count) {
   int value, i;
 
-  value = Bit(bits) ? -1 << count : 0;
+  value = Bit(bits) ? -(1 << count) : 0;
   for (i=count-1;i>=0;i--)
     value |= Bit(bits) << i;
   return value;
