@@ -1,13 +1,302 @@
 /*
  * a crash 2 or 3 model. see sequel_model.h
  */
+#include <stdlib.h>
 #include <string.h>
 #include "sequel_model.h"
 
-int SequelReadModel(const entry *en, sequel_model *model) {
-  return 0;
+#define INFO_SIZE           0x50
+#define INFO_SCALE          0x00
+#define INFO_PAGES          0x0C
+#define INFO_POLY_COUNT     0x2C
+#define INFO_TEXTURE_COUNT  0x34
+#define INFO_VERTEX_COUNT   0x38
+#define INFO_COLOUR_COUNT   0x3C
+#define INFO_PAGE_COUNT     0x40
+#define INFO_ANIMATED_COUNT 0x48
+#define INFO_SPECIAL_COUNT  0x4C
+
+#define PLAIN_ITEMS      5
+#define COMPRESSED_ITEMS 6 /* and how its frames are compressed */
+
+#define POLY_END  0xFFFFFFFFu
+#define KEY_NONE  0x57 /* a vertex no later item names again */
+#define KEYS      256
+
+/* a strip's triangle types */
+#define STRIP_ON     0 /* its vertex and the two before it */
+#define STRIP_FAN    1 /* its vertex, the one before it, and its strip's start */
+#define STRIP_SINGLE 2 /* three of these in a row are a triangle of their own */
+
+#define ANIMATED_OFFSET(a) ((a) & 0x7FF)
+#define ANIMATED_NEAREST(a) (((uint32_t)(a) >> 29) & 3) /* by distance: its nearest texture */
+#define ANIMATED_DELAY(a) (((a) >> 19) & 0x7F)          /* over time: its first frame's texture */
+#define ANIMATED_MASK(a) (((a) >> 12) & 0x7F)
+
+static int32_t Info32(const uint8_t *info, int offset) {
+  int32_t value;
+
+  memcpy(&value, info + offset, sizeof(value));
+  return value;
 }
 
+static const uint8_t *Item(const entry *en, int idx, size_t *size) {
+  *size = en->item_offsets[idx + 1] - en->item_offsets[idx];
+  return (const uint8_t*)en + en->item_offsets[idx];
+}
+
+/* an item of count elements of each size; 0 if its size isn't that */
+static const uint8_t *Counted(const entry *en, int idx, int32_t count, size_t each) {
+  const uint8_t *item;
+  size_t size;
+
+  item = Item(en, idx, &size);
+  if (count < 0 || size != (size_t)count * each) { return 0; }
+  return item;
+}
+
+static int ReadPages(const uint8_t *info, sequel_model *model) {
+  int i;
+
+  model->page_count = Info32(info, INFO_PAGE_COUNT);
+  if (model->page_count < 0 || model->page_count > SEQUEL_MODEL_PAGES_MAX) { return 0; }
+  for (i=0;i<model->page_count;i++)
+    model->pages[i] = (eid_t)Info32(info, INFO_PAGES + 4*i);
+  return 1;
+}
+
+static int ReadCompression(const entry *en, const uint8_t *info, sequel_model *model) {
+  model->special_count = Info32(info, INFO_SPECIAL_COUNT);
+  model->position_count = Info32(info, INFO_VERTEX_COUNT) - model->special_count;
+  model->positions = (const uint32_t*)Counted(en, 5, model->position_count, 4);
+  model->vertex_count = model->position_count;
+  return model->positions != 0;
+}
+
+int SequelReadModel(const entry *en, sequel_model *model) {
+  const uint8_t *info;
+  size_t size;
+  int i;
+
+  memset(model, 0, sizeof(*model));
+  if (en->item_count != PLAIN_ITEMS && en->item_count != COMPRESSED_ITEMS) { return 0; }
+  info = Item(en, 0, &size);
+  if (size < INFO_SIZE || !ReadPages(info, model)) { return 0; }
+  for (i=0;i<3;i++)
+    model->scale[i] = Info32(info, INFO_SCALE + 4*i);
+  model->poly_count = Info32(info, INFO_POLY_COUNT);
+  model->colour_count = Info32(info, INFO_COLOUR_COUNT);
+  model->texture_count = Info32(info, INFO_TEXTURE_COUNT);
+  model->animated_count = Info32(info, INFO_ANIMATED_COUNT);
+  model->vertex_count = Info32(info, INFO_VERTEX_COUNT);
+  model->polys = (const uint32_t*)Counted(en, 1, model->poly_count, 4);
+  model->colours = Counted(en, 2, model->colour_count, 4);
+  model->textures = Counted(en, 3, model->texture_count, SEQUEL_TEXTURE_SIZE);
+  model->animated = (const int32_t*)Counted(en, 4, model->animated_count, 4);
+  if (!model->polys || !model->colours || !model->textures || !model->animated) { return 0; }
+  return en->item_count == PLAIN_ITEMS || ReadCompression(en, info, model);
+}
+
+static int IsColourItem(uint32_t item) { return (item & 0xFFFF0000u) == 0; }
+static int ItemColour(uint32_t item) { return (item >> 9) & 0x7F; }
+static int FirstColour(uint32_t item) { return (item >> 2) & 0x7F; }
+static int SecondColour(uint32_t item) { return (item >> 9) & 0x7F; }
+static int StripType(uint32_t item) { return (item >> 30) & 3; }
+static int Subtype(uint32_t item) { return (item >> 28) & 3; }
+static int NamesKeyAgain(uint32_t item) { return (item >> 26) & 1; }
+static int Key(uint32_t item) { return (item >> 16) & 0xFF; }
+static int TextureOf(uint32_t item) { return item & 0xFF; }
+static int IsAnimated(uint32_t item) { return (item >> 8) & 1; }
+
+/* where its triangles end: the end item, or its last */
+static int ItemCount(const sequel_model *model) {
+  int i;
+
+  for (i=0;i<model->poly_count && model->polys[i] != POLY_END;i++);
+  return i;
+}
+
+/* each triangle item's vertex, by its order among them: a new one, or the one its key last named; how many, or -1 if
+   one names again a key never named */
+static int NumberVertices(const uint32_t *items, int count, int *vertices) {
+  int keys[KEYS];
+  int i, made, at;
+
+  memset(keys, -1, sizeof(keys));
+  for (i=0, made=0, at=0;i<count;i++) {
+    if (IsColourItem(items[i])) { continue; }
+    if (NamesKeyAgain(items[i])) {
+      if (keys[Key(items[i])] < 0) { return -1; }
+      vertices[at++] = keys[Key(items[i])];
+      continue;
+    }
+    if (Key(items[i]) != KEY_NONE) { keys[Key(items[i])] = made; }
+    vertices[at++] = made++;
+  }
+  return at;
+}
+
+/* the texture a triangle item shows, at its first frame or nearest; 0 if it names one the model hasn't */
+static int TextureShown(const sequel_model *model, uint32_t item, int *texture) {
+  int32_t animated;
+  int idx;
+
+  *texture = SEQUEL_NO_TEXTURE;
+  idx = TextureOf(item) - 1;
+  if (!IsAnimated(item)) {
+    if (idx >= model->texture_count) { return 0; }
+    if (idx >= 0) { *texture = idx; }
+    return 1;
+  }
+  if (++idx >= model->animated_count) { return 0; }
+  animated = model->animated[idx];
+  if (!ANIMATED_OFFSET(animated)) { return 1; }
+  idx = ANIMATED_OFFSET(animated) - 1;
+  idx += animated < 0 ? ANIMATED_NEAREST(animated) : ANIMATED_DELAY(animated) & ANIMATED_MASK(animated);
+  if (idx >= model->texture_count) { return 0; }
+  *texture = idx;
+  return 1;
+}
+
+/* where the strips are as they're read */
+typedef struct {
+  const sequel_model *model;
+  const uint32_t *items;
+  int count;           /* items before the end */
+  const int *vertices; /* each triangle item's */
+  int vertex_count;
+  int last_colour, last_single, last_on, last_not_fan, last_triangle;
+} strips;
+
+static int ColourAt(const strips *s, int idx, int *colour) {
+  if (idx < 0 || IsColourItem(s->items[idx])) { return 0; }
+  *colour = ItemColour(s->items[idx]);
+  return 1;
+}
+
+static int ColourItemColour(const strips *s, int second, int *colour) {
+  if (s->last_colour < 0) { return 0; }
+  *colour = second ? SecondColour(s->items[s->last_colour]) : FirstColour(s->items[s->last_colour]);
+  return 1;
+}
+
+/* the colour of the corner back from item idx: a colour item just before it gives it, else the item there */
+static int ColourBack(const strips *s, int idx, int back, int *colour) {
+  if (s->last_colour + 1 == idx) { return ColourItemColour(s, back == 2, colour); }
+  if (back == 2 && s->last_colour + 2 == idx) { return ColourItemColour(s, 0, colour); }
+  return ColourAt(s, idx - back, colour);
+}
+
+static int VertexAt(const strips *s, int at, int *vertex) {
+  if (at < 0 || at >= s->vertex_count) { return 0; }
+  *vertex = s->vertices[at];
+  return 1;
+}
+
+static int OnStrip(strips *s, int idx, int at, int *v, int *c) {
+  s->last_on = at;
+  s->last_not_fan = idx;
+  return VertexAt(s, at, &v[0]) && VertexAt(s, at - 1, &v[1]) && VertexAt(s, at - 2, &v[2])
+    && ColourBack(s, idx, 1, &c[1]) && ColourBack(s, idx, 2, &c[2]);
+}
+
+/* a fan's third corner's colour, by where the last colour item is against the strip's last item not a fan's */
+static int FanColour(const strips *s, int *colour) {
+  int base;
+
+  base = s->last_not_fan - 2;
+  if (s->last_colour < base) { return ColourAt(s, base, colour); }
+  return ColourItemColour(s, s->last_colour != base, colour);
+}
+
+static int OnFan(strips *s, int idx, int at, int *v, int *c) {
+  int start;
+
+  start = s->last_single > s->last_on ? s->last_single : s->last_on - 2;
+  return VertexAt(s, at, &v[0]) && VertexAt(s, at - 1, &v[1]) && VertexAt(s, start, &v[2])
+    && ColourBack(s, idx, 1, &c[1]) && FanColour(s, &c[2]);
+}
+
+/* the first of three singles in a row is a triangle; -1 for the others, or one too near the end */
+static int Single(strips *s, int idx, int at, int *v, int *c) {
+  int made;
+
+  made = idx + 2 < s->model->poly_count && s->last_triangle + 2 < idx;
+  if (made) {
+    s->last_triangle = idx;
+    made = VertexAt(s, at, &v[0]) && VertexAt(s, at + 1, &v[1]) && VertexAt(s, at + 2, &v[2])
+      && ColourAt(s, idx + 1, &c[1]) && ColourAt(s, idx + 2, &c[2]);
+    if (!made) { return 0; }
+  }
+  s->last_single = at;
+  s->last_not_fan = idx;
+  return made ? 1 : -1;
+}
+
+/* a triangle's corners as drawn: some are drawn back to front, their texture with them or not */
+static void Corners(uint32_t item, const int *v, const int *c, sequel_triangle *tri) {
+  int type, subtype, flip, uv_back, k;
+
+  type = StripType(item);
+  subtype = Subtype(item);
+  tri->two_sided = subtype == 0 || subtype == 2;
+  flip = ((type == STRIP_SINGLE) ^ (subtype == 3)) && !tri->two_sided;
+  uv_back = (type != STRIP_SINGLE && !flip) || (type == STRIP_SINGLE && subtype == 1);
+  for (k=0;k<3;k++) {
+    tri->vertices[k] = v[flip ? 2 - k : k];
+    tri->colours[k] = c[flip ? 2 - k : k];
+    tri->uv_points[k] = uv_back ? 2 - k : k;
+  }
+}
+
+/* the triangle item idx makes, if any: 1 if it makes one, -1 if not, 0 if the model's broken */
+static int TriangleOf(strips *s, int idx, int at, sequel_triangle *tri) {
+  int v[3], c[3], made;
+
+  c[0] = ItemColour(s->items[idx]);
+  switch (StripType(s->items[idx])) {
+  case STRIP_ON: made = OnStrip(s, idx, at, v, c); break;
+  case STRIP_FAN: made = OnFan(s, idx, at, v, c); break;
+  case STRIP_SINGLE: made = Single(s, idx, at, v, c); break;
+  default: return -1;
+  }
+  if (made != 1) { return made; }
+  Corners(s->items[idx], v, c, tri);
+  return TextureShown(s->model, s->items[idx], &tri->texture) ? 1 : -1;
+}
+
+static int ReadStrips(strips *s, sequel_triangle *tris, int most) {
+  int i, at, count, made;
+
+  for (i=0, at=0, count=0;i<s->count && count<most;i++) {
+    if (IsColourItem(s->items[i])) {
+      s->last_colour = i;
+      continue;
+    }
+    made = TriangleOf(s, i, at++, &tris[count]);
+    if (!made) { return -1; }
+    if (made > 0) { count++; }
+  }
+  return count;
+}
+
+/* its triangles, up to most; -1 if its strips are broken */
 int SequelTriangles(const sequel_model *model, sequel_triangle *tris, int most) {
-  return -1;
+  strips s;
+  int *vertices;
+  int count;
+
+  memset(&s, 0, sizeof(s));
+  s.model = model;
+  s.items = model->polys;
+  s.count = ItemCount(model);
+  s.last_colour = s.last_single = s.last_on = s.last_not_fan = -1;
+  s.last_triangle = -3;
+  vertices = (int*)malloc(sizeof(int) * (s.count ? s.count : 1));
+  if (!vertices) { return -1; }
+  s.vertices = vertices;
+  s.vertex_count = NumberVertices(s.items, s.count, vertices);
+  count = s.vertex_count < 0 ? -1 : ReadStrips(&s, tris, most);
+  free(vertices);
+  return count;
 }
