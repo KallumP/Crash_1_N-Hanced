@@ -29,15 +29,23 @@ int BorrowIsEntryPage(const page *pg) {
   return pg->magic == MAGIC_PAGE && pg->type != TEXTURE_PAGE_TYPE;
 }
 
+/* the page's entry idx, if its first needed bytes are in the page's room; 0 if not */
+entry *BorrowPageEntry(const page *pg, uint32_t idx, size_t needed) {
+  uint32_t offset;
+
+  if (idx >= pg->entry_count || idx >= PAGE_ENTRIES_MAX) { return 0; }
+  offset = pg->entry_offsets[idx];
+  if (offset + needed > BorrowPageBytes(pg)) { return 0; }
+  return (entry*)((uint8_t*)pg + offset);
+}
+
 static entry *PageEntry(page *pg, eid_t eid) {
   entry *en;
-  uint32_t i, offset;
+  uint32_t i;
 
   for (i=0;i<pg->entry_count && i<PAGE_ENTRIES_MAX;i++) {
-    offset = pg->entry_offsets[i];
-    if (offset + sizeof(entry) > BorrowPageBytes(pg)) { continue; }
-    en = (entry*)((uint8_t*)pg + offset);
-    if (en->eid == eid) { return en; }
+    en = BorrowPageEntry(pg, i, sizeof(entry));
+    if (en && en->eid == eid) { return en; }
   }
   return 0;
 }

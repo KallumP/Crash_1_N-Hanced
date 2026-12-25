@@ -140,13 +140,11 @@ static int EntryGroup(const page *pg, const entry *en, int game, eid_t anim, seq
 
 static int PageGroup(const page *pg, int game, eid_t anim, sequel_frame_group *group) {
   const entry *en;
-  uint32_t i, offset;
+  uint32_t i;
 
   for (i=0;i<pg->entry_count && i<PAGE_ENTRIES_MAX;i++) {
-    offset = pg->entry_offsets[i];
-    if (offset + sizeof(entry) + (SEQUEL_FRAME_GROUPS_ITEM + 2) * 4 > BorrowPageBytes(pg)) { continue; }
-    en = (const entry*)((const uint8_t*)pg + offset);
-    if (EntryGroup(pg, en, game, anim, group)) { return 1; }
+    en = BorrowPageEntry(pg, i, sizeof(entry) + (SEQUEL_FRAME_GROUPS_ITEM + 2) * sizeof(uint32_t));
+    if (en && EntryGroup(pg, en, game, anim, group)) { return 1; }
   }
   return 0;
 }

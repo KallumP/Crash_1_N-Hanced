@@ -415,13 +415,11 @@ typedef struct {
 static void PutPageAnims(pages_out *out, const page *pg, anims_out *a) {
   sequel_frame_group group;
   const entry *en;
-  uint32_t i, offset;
+  uint32_t i;
 
   for (i=0;i<pg->entry_count && i<PAGE_ENTRIES_MAX;i++) {
-    offset = pg->entry_offsets[i];
-    if (offset + sizeof(entry) + 2 * sizeof(uint32_t) > BorrowPageBytes(pg)) { continue; }
-    en = (const entry*)((const uint8_t*)pg + offset);
-    if (en->magic != MAGIC_ENTRY || en->type != SEQUEL_ANIM_TYPE) { continue; }
+    en = BorrowPageEntry(pg, i, sizeof(entry) + 2 * sizeof(uint32_t));
+    if (!en || en->magic != MAGIC_ENTRY || en->type != SEQUEL_ANIM_TYPE) { continue; }
     if (!SequelFrameGroup(a->pages, a->size, a->model->game, en->eid, &group) || group.model != a->model_name) {
       continue;
     }
