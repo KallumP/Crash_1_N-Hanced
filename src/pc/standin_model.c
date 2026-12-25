@@ -143,9 +143,7 @@ int StandInIsSequel(const player_model *model) {
 
 /* its level file, from the repo's folder, where the launcher extracts the player's disc */
 void StandInSequelLevelPath(const player_model *model, char *path, size_t size) {
-  (void)model;
-  if (size)
-    path[0] = 0;
+  SDL_snprintf(path, size, "streams/crash%d/s%07x.nsf", model->game, model->lid);
 }
 
 int StandInIsCrash(const player_model *model) {
