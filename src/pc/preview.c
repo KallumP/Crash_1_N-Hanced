@@ -73,9 +73,9 @@ static void Triangle(const tgeo_header *header, const tgeo_polygon *poly, const 
   corners[1] = Corner(frame, poly->b_idx);
   corners[2] = Corner(frame, poly->c_idx);
   for (k=0;k<3;k++) {
-    tri->pos[k][0] = (float)(frame->x - 128 + corners[k]->x);
-    tri->pos[k][1] = (float)(frame->y - 128 + corners[k]->y);
-    tri->pos[k][2] = (float)(frame->z - 128 + corners[k]->z);
+    tri->pos[k][0] = (float)(frame->x - 128 + corners[k]->x) * header->scale_x;
+    tri->pos[k][1] = (float)(frame->y - 128 + corners[k]->y) * header->scale_y;
+    tri->pos[k][2] = (float)(frame->z - 128 + corners[k]->z) * header->scale_z;
     if (coloured) {
       Coloured(info, corners[k], tri->rgb[k]);
       continue;
