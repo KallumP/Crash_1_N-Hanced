@@ -49,6 +49,7 @@ SRC =	src/ns.cpp \
 	src/pc/standin_model.c \
 	src/pc/standin_retarget.c \
 	src/pc/standin_walk.c \
+	src/pc/sequel_level.cpp \
 	src/pc/coop_game.cpp \
 	src/pc/mapfollow_game.cpp \
 	src/pc/playerlayout_game.cpp \
@@ -164,6 +165,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/standin_model.c \
 	src/pc/standin_retarget.c \
 	src/pc/standin_walk.c \
+	src/pc/sequel_level.cpp \
 	src/pc/levelend.c \
 	src/pc/audiosong.c \
 	src/pc/boxhud.cpp \
@@ -279,6 +281,7 @@ LAUNCHER_SRC = src/launcher/main.cpp \
 	src/pc/standin_model.c \
 	src/pc/standin_retarget.c \
 	src/pc/standin_walk.c \
+	src/pc/sequel_level.cpp \
 	src/pc/controls.c \
 	src/pc/gamepad.c \
 	src/pc/config.c \
