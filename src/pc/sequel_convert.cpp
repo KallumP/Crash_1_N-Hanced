@@ -156,13 +156,25 @@ static int InfoOf(converted_model *c, const texinfo *info) {
   return c->info_count++;
 }
 
+/* crash 1's polygons wind the other way round, as its up and depth are crash 2 and 3's swapped */
+static sequel_triangle Rewound(const sequel_triangle *tri) {
+  sequel_triangle rewound;
+
+  rewound = *tri;
+  rewound.uv_points[1] = tri->uv_points[2];
+  rewound.uv_points[2] = tri->uv_points[1];
+  return rewound;
+}
+
 /* 0 if the model's broken; a triangle crash 1 can't draw the texture of is left out */
 static int AddTriangle(converted_model *c, const sequel_triangle *tri) {
+  sequel_triangle rewound;
   tgeo_polygon *poly;
   texinfo info;
   int corners[3], k;
 
-  if (!SequelTexinfo(&c->sequel, tri, &info)) { return 1; }
+  rewound = Rewound(tri);
+  if (!SequelTexinfo(&c->sequel, &rewound, &info)) { return 1; }
   if (info.type) { info.tpage = SequelPageName(info.tpage, c->game); }
   for (k=0;k<3;k++) {
     if (tri->colours[k] >= c->sequel.colour_count) { return 0; }
@@ -171,8 +183,8 @@ static int AddTriangle(converted_model *c, const sequel_triangle *tri) {
   poly = &c->polys[c->poly_count++];
   memset(poly, 0, sizeof(*poly));
   poly->a_idx = corners[0] * sizeof(cvtx_vertex);
-  poly->b_idx = corners[1] * sizeof(cvtx_vertex);
-  poly->c_idx = corners[2] * sizeof(cvtx_vertex);
+  poly->b_idx = corners[2] * sizeof(cvtx_vertex);
+  poly->c_idx = corners[1] * sizeof(cvtx_vertex);
   poly->texinfo_idx = InfoOf(c, &info) * (sizeof(texinfo) / sizeof(uint32_t));
   return 1;
 }
