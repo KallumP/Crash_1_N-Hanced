@@ -210,7 +210,7 @@ static converted_model *ConvertModel(uint8_t *pages, size_t size, int game, eid_
   if (!en || en->type != SEQUEL_MODEL_TYPE) { return 0; }
   if (!(c = (converted_model*)calloc(1, sizeof(*c)))) { return 0; }
   c->game = game;
-  if (!SequelReadModel(en, &c->sequel) || !ConvertTriangles(c)) {
+  if (!SequelReadModel(en, (size_t)(pages + size - (uint8_t*)en), &c->sequel) || !ConvertTriangles(c)) {
     free(c);
     return 0;
   }

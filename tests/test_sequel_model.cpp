@@ -56,7 +56,15 @@ static entry *Laid(entry *en, int colours, int textures, int animated, int posit
 }
 
 static int Read(entry *en, sequel_model *model) {
-  return SequelReadModel(en, model);
+  return SequelReadModel(en, sizeof(m), model);
+}
+
+UTEST(sequel_model, a_model_whose_items_run_past_its_room_isnt_read) {
+  sequel_model model;
+  entry *en;
+
+  en = Laid(Model(1, 5), 1000, 0, 0, 0); /* its colours' item 4000 bytes long, past the end of m */
+  ASSERT_EQ(0, Read(en, &model));
 }
 
 UTEST(sequel_model, a_model_of_five_items_is_read_uncompressed) {

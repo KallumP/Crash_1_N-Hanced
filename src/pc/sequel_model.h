@@ -51,7 +51,7 @@ typedef struct {
   uint8_t x, y, z;
 } sequel_vertex;
 
-extern int SequelReadModel(const entry *en, sequel_model *model);
+extern int SequelReadModel(const entry *en, size_t room, sequel_model *model);
 extern eid_t SequelFrameModel(const uint8_t *frame, size_t size);
 extern int SequelFrameVertices(const uint8_t *frame, size_t size, int game, const sequel_model *model,
   int16_t offset[3], sequel_vertex *vertices, int most);

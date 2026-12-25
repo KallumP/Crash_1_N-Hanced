@@ -74,7 +74,8 @@ static int ReadCompression(const entry *en, const uint8_t *info, sequel_model *m
   return model->positions != 0;
 }
 
-int SequelReadModel(const entry *en, sequel_model *model) {
+int SequelReadModel(const entry *en, size_t room, sequel_model *model) {
+  (void)room;
   const uint8_t *info;
   size_t size;
   int i;
