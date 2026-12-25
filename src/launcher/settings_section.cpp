@@ -538,7 +538,8 @@ static int SequelMissing(const char *repo, const char *heading, int *game) {
 
 static void DrawSequelMissing(const char *repo, int game) {
   igTextColored(PROBLEM_COLOUR, "Crash %d's files are missing.", game);
-  igTextWrapped("Choose a disc image (.bin or .iso) from your own copy of Crash %d below and extract them.", game);
+  igTextWrapped("Choose a disc image (.bin or .iso) from your own copy of Crash %d's USA version below and extract "
+    "them.", game);
   igSpacing();
   DrawExtractStreams(repo);
 }
