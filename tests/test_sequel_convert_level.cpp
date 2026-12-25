@@ -8,6 +8,7 @@
 #include "pc/borrow.h"
 #include "formats/tgeo.h"
 #include "formats/cvtx.h"
+#include "pc/gfx/uvmap.h"
 
 #define PAGES      5
 #define INFO_SIZE  0x50
@@ -217,18 +218,26 @@ UTEST(sequel_convert_level, a_converted_crash_3_models_scale_is_8_times_its_own)
   ASSERT_EQ(8*3000, Header()->scale_x);
 }
 
-UTEST(sequel_convert_level, a_polygons_corners_are_its_vertices_6_bytes_each) {
+/* crash 1's polygons wind the other way round from crash 2 and 3's, as their up and depth swap */
+UTEST(sequel_convert_level, a_polygons_corners_are_its_vertices_6_bytes_each_wound_the_other_way) {
   Level(STANDIN_CRASH_2, 0);
   Convert("Si1aV");
   ASSERT_EQ(0, Polygons()[0].a_idx);
-  ASSERT_EQ(6, Polygons()[0].b_idx);
-  ASSERT_EQ(12, Polygons()[0].c_idx);
+  ASSERT_EQ(12, Polygons()[0].b_idx);
+  ASSERT_EQ(6, Polygons()[0].c_idx);
+}
+
+UTEST(sequel_convert_level, a_polygons_texture_corners_are_wound_the_other_way_with_it) {
+  Level(STANDIN_CRASH_2, 0);
+  Convert("Si1aV");
+  ASSERT_EQ(31, uv_map[Header()->texinfos[0].uv_idx][1].y);
+  ASSERT_EQ(31, uv_map[Header()->texinfos[0].uv_idx][2].x);
 }
 
 UTEST(sequel_convert_level, a_vertex_of_one_colour_is_one_vertex_its_triangles_share) {
   Level(STANDIN_CRASH_2, 0);
   Convert("Si1aV");
-  ASSERT_EQ(6, Polygons()[1].b_idx);
+  ASSERT_EQ(6, Polygons()[1].c_idx);
 }
 
 UTEST(sequel_convert_level, a_vertex_of_two_colours_is_a_vertex_for_each) {
