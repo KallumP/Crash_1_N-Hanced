@@ -71,6 +71,15 @@ UTEST(standin, a_model_is_written_as_its_animation_at_two_hex_digits_of_level) {
   ASSERT_STREQ("CS1vV@1f", value);
 }
 
+UTEST(standin, a_crash_3_models_level_file_is_in_crash_3s_streams_folder) {
+  player_model model;
+  char path[64];
+
+  StandInParseModel("Si10V@c3:0a", &model);
+  StandInSequelLevelPath(&model, path, sizeof(path));
+  ASSERT_STREQ("streams/crash3/s000000a.nsf", path);
+}
+
 UTEST(standin, a_written_model_reads_back_as_the_same_model) {
   player_model model, read;
   char value[STANDIN_VALUE_MAX];

@@ -141,6 +141,13 @@ int StandInIsSequel(const player_model *model) {
   return model->game == STANDIN_CRASH_2 || model->game == STANDIN_CRASH_3;
 }
 
+/* its level file, from the repo's folder, where the launcher extracts the player's disc */
+void StandInSequelLevelPath(const player_model *model, char *path, size_t size) {
+  (void)model;
+  if (size)
+    path[0] = 0;
+}
+
 int StandInIsCrash(const player_model *model) {
   return model->anim[0] == 0;
 }
