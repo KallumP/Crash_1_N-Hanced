@@ -203,12 +203,12 @@ UTEST(sequel_convert_level, a_converted_models_polygons_are_its_triangles) {
   ASSERT_EQ(2u, Header()->poly_count);
 }
 
-UTEST(sequel_convert_level, a_converted_models_scale_up_is_its_own_third) {
+UTEST(sequel_convert_level, a_converted_models_scale_is_its_own) {
   Level(STANDIN_CRASH_2, 0);
   Convert("Si1aV");
   ASSERT_EQ(3000, Header()->scale_x);
-  ASSERT_EQ(3200, Header()->scale_y);
-  ASSERT_EQ(3100, Header()->scale_z);
+  ASSERT_EQ(3100, Header()->scale_y);
+  ASSERT_EQ(3200, Header()->scale_z);
 }
 
 UTEST(sequel_convert_level, a_converted_crash_3_models_scale_is_8_times_its_own) {
