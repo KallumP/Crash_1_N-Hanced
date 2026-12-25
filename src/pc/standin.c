@@ -554,12 +554,12 @@ int StandInIsAnim(const entry *en) {
 /* whether the animation at offset in the page draws its first frame with model */
 static const entry *DrawnWith(const page *pg, uint32_t idx, eid_t model) {
   const entry *en;
-  uint32_t frame_at;
+  size_t frame_at;
 
   en = BorrowPageEntry(pg, idx, sizeof(entry) + sizeof(uint32_t));
   if (!en || !StandInIsAnim(en)) { return 0; }
-  frame_at = pg->entry_offsets[idx] + en->item_offsets[0];
-  if (frame_at + sizeof(svtx_frame) > BorrowPageBytes(pg)) { return 0; }
+  frame_at = (size_t)pg->entry_offsets[idx] + en->item_offsets[0];
+  if (frame_at > BorrowPageBytes(pg) - sizeof(svtx_frame)) { return 0; }
   return ((const svtx_frame*)((const uint8_t*)pg + frame_at))->tgeo == model ? en : 0;
 }
 
