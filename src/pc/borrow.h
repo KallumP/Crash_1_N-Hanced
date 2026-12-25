@@ -21,6 +21,8 @@ extern "C" {
 #define BORROW_LONG_ENTRY_ITEMS_MAX 1024 /* items an entry of a long page can have (a converted animation's frames) */
 
 extern size_t BorrowPageBytes(const page *pg);
+extern page *BorrowNextPage(uint8_t *pages, size_t size, size_t *at);
+extern int BorrowIsEntryPage(const page *pg);
 extern entry *BorrowFindEntry(uint8_t *pages, size_t size, eid_t eid);
 extern entry *BorrowEntry(uint8_t *pages, size_t size, eid_t eid);
 extern entry *BorrowCopyEntry(entry *en);

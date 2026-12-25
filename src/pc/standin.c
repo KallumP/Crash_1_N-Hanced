@@ -572,10 +572,8 @@ int StandInModelAnims(uint8_t *pages, size_t size, eid_t model, eid_t *anims, in
   int count;
 
   count = 0;
-  for (at=0;at+PAGE_SIZE<=size;at+=BorrowPageBytes(pg)) {
-    pg = (const page*)&pages[at];
-    if (at + BorrowPageBytes(pg) > size) { break; }
-    if (pg->magic != MAGIC_PAGE || pg->type == TEXTURE_PAGE_TYPE) { continue; }
+  for (at=0;(pg = BorrowNextPage(pages, size, &at));) {
+    if (!BorrowIsEntryPage(pg)) { continue; }
     for (i=0;i<pg->entry_count && i<PAGE_ENTRIES_MAX && count<most;i++) {
       if (DrawsWith(pg, pg->entry_offsets[i], model))
         anims[count++] = ((const entry*)((const uint8_t*)pg + pg->entry_offsets[i]))->eid;

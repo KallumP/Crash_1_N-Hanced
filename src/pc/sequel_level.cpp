@@ -166,10 +166,8 @@ int SequelFrameGroup(uint8_t *pages, size_t size, int game, eid_t anim, sequel_f
   const page *pg;
   size_t at;
 
-  for (at=0;at+PAGE_SIZE<=size;at+=BorrowPageBytes(pg)) {
-    pg = (const page*)&pages[at];
-    if (at + BorrowPageBytes(pg) > size) { break; }
-    if (pg->magic != MAGIC_PAGE || pg->type == TEXTURE_PAGE_TYPE) { continue; }
+  for (at=0;(pg = BorrowNextPage(pages, size, &at));) {
+    if (!BorrowIsEntryPage(pg)) { continue; }
     if (PageGroup(pg, game, anim, group)) {
       return game == STANDIN_CRASH_3 || Crash2Model(pages, size, anim, group);
     }

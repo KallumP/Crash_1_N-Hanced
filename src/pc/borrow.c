@@ -12,6 +12,23 @@ size_t BorrowPageBytes(const page *pg) {
   return (size_t)pg->pgid * PAGE_SIZE;
 }
 
+/* the page at *at, *at moved past it; 0 once the pages end, or one runs past them */
+page *BorrowNextPage(uint8_t *pages, size_t size, size_t *at) {
+  page *pg;
+  size_t bytes;
+
+  if (*at > size || size - *at < PAGE_SIZE) { return 0; }
+  pg = (page*)&pages[*at];
+  bytes = BorrowPageBytes(pg);
+  if (bytes > size - *at) { return 0; }
+  *at += bytes;
+  return pg;
+}
+
+int BorrowIsEntryPage(const page *pg) {
+  return pg->magic == MAGIC_PAGE && pg->type != TEXTURE_PAGE_TYPE;
+}
+
 static entry *PageEntry(page *pg, eid_t eid) {
   entry *en;
   uint32_t i, offset;
@@ -28,13 +45,13 @@ static entry *PageEntry(page *pg, eid_t eid) {
 /* the entry, and the page it's in */
 static entry *FindEntry(uint8_t *pages, size_t size, eid_t eid, page **in) {
   entry *en;
+  page *pg;
   size_t at;
 
-  for (at=0;at+PAGE_SIZE<=size;at+=BorrowPageBytes(*in)) {
-    *in = (page*)&pages[at];
-    if (at + BorrowPageBytes(*in) > size) { break; }
-    if ((*in)->magic != MAGIC_PAGE || (*in)->type == TEXTURE_PAGE_TYPE) { continue; }
-    if ((en = PageEntry(*in, eid))) { return en; }
+  for (at=0;(pg = BorrowNextPage(pages, size, &at));) {
+    if (!BorrowIsEntryPage(pg) || !(en = PageEntry(pg, eid))) { continue; }
+    *in = pg;
+    return en;
   }
   return 0;
 }
@@ -83,10 +100,11 @@ void BorrowItemsToPointers(entry *en) {
 
 tpage *BorrowFindTexturePage(uint8_t *pages, size_t size, eid_t eid) {
   tpage *tp;
+  page *pg;
   size_t at;
 
-  for (at=0;at+PAGE_SIZE<=size;at+=BorrowPageBytes((page*)tp)) {
-    tp = (tpage*)&pages[at];
+  for (at=0;(pg = BorrowNextPage(pages, size, &at));) {
+    tp = (tpage*)pg;
     if (tp->magic == MAGIC_PAGE && tp->type == TEXTURE_PAGE_TYPE && tp->eid == eid) { return tp; }
   }
   return 0;

@@ -435,11 +435,9 @@ static int PutAnims(pages_out *out, anims_out *a) {
   const page *pg;
   size_t at;
 
-  for (at=0;at+PAGE_SIZE<=a->size;at+=BorrowPageBytes(pg)) {
-    pg = (const page*)&a->pages[at];
-    if (at + BorrowPageBytes(pg) > a->size) { break; }
-    if (pg->magic != MAGIC_PAGE || pg->type == TEXTURE_PAGE_TYPE) { continue; }
-    PutPageAnims(out, pg, a);
+  for (at=0;(pg = BorrowNextPage(a->pages, a->size, &at));) {
+    if (BorrowIsEntryPage(pg))
+      PutPageAnims(out, pg, a);
   }
   return a->chosen_put;
 }
