@@ -545,7 +545,8 @@ static void DrawSequelMissing(const char *repo, int game) {
   igTextWrapped("Choose a disc image (.bin or .iso) from your own copy of Crash %d's USA version below and extract "
     "them.", game);
   igSpacing();
-  DrawExtractStreams(repo, game);
+  if (DrawExtractStreams(repo, game))
+    ForgetModelPreview();
 }
 
 /* the picked model under a tab's models, as soon as they end; a crash 2 or 3 tab's extraction while its files are
