@@ -106,20 +106,27 @@ UTEST(model_list, crash_2s_coco_is_under_crash_2) {
 UTEST(model_list, crash_3s_coco_is_under_crash_3) {
   const char *headings[MODEL_LIST_HEADINGS_MAX];
 
-  ASSERT_STREQ("Crash 3", headings[HeadingOf("Si12V@c3:02", headings)]);
-  ASSERT_STREQ("Coco", Name("Si12V@c3:02"));
+  ASSERT_STREQ("Crash 3", headings[HeadingOf("Si10V@c3:0a", headings)]);
+  ASSERT_STREQ("Coco", Name("Si10V@c3:0a"));
 }
 
-UTEST(model_list, fake_crash_is_under_crash_2_and_crash_3) {
+UTEST(model_list, fake_crash_is_under_crash_3) {
   const char *headings[MODEL_LIST_HEADINGS_MAX];
 
-  ASSERT_STREQ("Crash 2", headings[HeadingOf("Ch10V@c2:0d", headings)]);
-  ASSERT_STREQ("Crash 3", headings[HeadingOf("Ch10V@c3:16", headings)]);
-  ASSERT_STREQ("Fake Crash", Name("Ch10V@c3:16"));
+  ASSERT_STREQ("Crash 3", headings[HeadingOf("FC10V@c3:0b", headings)]);
+  ASSERT_STREQ("Fake Crash", Name("FC10V@c3:0b"));
 }
 
-UTEST(model_list, an_animation_of_crash_2_isnt_crash_3s_of_the_same_name) {
-  ASSERT_NE(Find("Ch10V@c2:0d"), Find("Ch10V@c3:16"));
+UTEST(model_list, crash_2_has_only_coco) {
+  int i, count;
+
+  for (i=0, count=0;i<model_list_count;i++)
+    count += strcmp(model_list[i].group, "Crash 2") == 0;
+  ASSERT_EQ(1, count);
+}
+
+UTEST(model_list, an_animation_of_crash_3_isnt_crash_2s_of_the_same_name) {
+  ASSERT_EQ(-1, Find("Si10V@c2:0a"));
 }
 
 UTEST(model_list, an_animation_of_crash_2_isnt_crash_1s_of_the_same_name) {
