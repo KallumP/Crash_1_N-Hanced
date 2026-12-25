@@ -299,10 +299,10 @@ UTEST(sequel_convert_level, a_converted_vertex_is_its_own_across_then_up) {
   ASSERT_EQ(60, v->y);
 }
 
-UTEST(sequel_convert_level, a_converted_vertexs_depth_is_its_own_the_other_way) {
+UTEST(sequel_convert_level, a_converted_vertexs_depth_is_its_own) {
   Level(STANDIN_CRASH_2, 0);
   Convert("Si1aV");
-  ASSERT_EQ(255 - 50, FrameOf("Si1aV", 0)->vertices[1].z);
+  ASSERT_EQ(50, FrameOf("Si1aV", 0)->vertices[1].z);
 }
 
 UTEST(sequel_convert_level, a_converted_vertex_has_its_corners_colour) {
@@ -324,10 +324,10 @@ UTEST(sequel_convert_level, a_converted_frames_place_is_a_quarter_of_its_own_abo
   ASSERT_EQ(128 + 80/4, FrameOf("Si1aV", 0)->y);
 }
 
-UTEST(sequel_convert_level, a_converted_frames_depth_is_its_own_the_other_way) {
+UTEST(sequel_convert_level, a_converted_frames_depth_is_a_quarter_of_its_own_about_128) {
   Level(STANDIN_CRASH_2, 0);
   Convert("Si1aV");
-  ASSERT_EQ(128 - 255 + 120/4, FrameOf("Si1aV", 0)->z);
+  ASSERT_EQ(128 - 120/4, FrameOf("Si1aV", 0)->z);
 }
 
 UTEST(sequel_convert_level, a_converted_crash_3_frames_place_is_a_32nd_of_its_own_about_128) {
