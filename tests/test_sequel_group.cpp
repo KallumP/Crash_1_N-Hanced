@@ -172,6 +172,29 @@ UTEST(sequel_group, a_crash_3_group_a_byte_short_of_its_item_isnt_read) {
   ASSERT_FALSE(Found(STANDIN_CRASH_3, &group));
 }
 
+UTEST(sequel_group, every_group_in_the_level_is_listed) {
+  sequel_frame_group groups[4];
+  uint8_t *item;
+
+  Pages();
+  item = Groups(0, 40);
+  Crash3Group(item, 21, 1, MODEL, ANIM);
+  Crash3Group(item + 20, 9, 0, MODEL, OTHER);
+  ASSERT_EQ(2, SequelFrameGroups(pages, sizeof(pages), STANDIN_CRASH_3, groups, 4));
+  ASSERT_EQ((eid_t)OTHER, groups[1].anim);
+}
+
+UTEST(sequel_group, no_more_groups_are_listed_than_asked_for) {
+  sequel_frame_group groups[4];
+  uint8_t *item;
+
+  Pages();
+  item = Groups(0, 40);
+  Crash3Group(item, 21, 1, MODEL, ANIM);
+  Crash3Group(item + 20, 9, 0, MODEL, OTHER);
+  ASSERT_EQ(1, SequelFrameGroups(pages, sizeof(pages), STANDIN_CRASH_3, groups, 1));
+}
+
 UTEST(sequel_group, a_crash_3_animations_model_is_the_one_its_group_names) {
   sequel_frame_group group;
 

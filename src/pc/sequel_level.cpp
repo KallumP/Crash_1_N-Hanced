@@ -116,44 +116,63 @@ static const group_layout *GroupLayout(int game) {
   return game == STANDIN_CRASH_3 ? &crash_3_group : &crash_2_group;
 }
 
-/* a group of the animation's at, read as the game's own */
-static int GroupAt(const uint8_t *at, int game, eid_t anim, sequel_frame_group *group) {
+/* a group at at, read as the game's own; 0 if it isn't one */
+static int GroupAt(const uint8_t *at, int game, sequel_frame_group *group) {
   const group_layout *layout = GroupLayout(game);
   uint32_t interpolated;
 
   interpolated = (uint32_t)SequelRead32(at, layout->interpolated);
-  if (SequelRead16(at, GROUP_KIND) != GROUP_KIND_FRAMES || (eid_t)SequelRead32(at, layout->anim) != anim) { return 0; }
-  if (interpolated > 1) { return 0; }
+  if (SequelRead16(at, GROUP_KIND) != GROUP_KIND_FRAMES || interpolated > 1) { return 0; }
+  group->anim = (eid_t)SequelRead32(at, layout->anim);
   group->frame_count = SequelRead16(at, GROUP_FRAMES);
   group->interpolated = interpolated;
   group->model = layout->model ? (eid_t)SequelRead32(at, layout->model) : 0;
   return 1;
 }
 
-static int EntryGroup(const page *pg, const entry *en, int game, eid_t anim, sequel_frame_group *group) {
+/* groups found, of one animation's or of any (0) */
+typedef struct {
+  eid_t anim;
+  sequel_frame_group *groups;
+  int count, most;
+} group_search;
+
+static int SearchDone(const group_search *search) {
+  return search->count == search->most || (search->anim && search->count > 0);
+}
+
+static void EntryGroups(const page *pg, const entry *en, int game, group_search *search) {
+  sequel_frame_group group;
   uint32_t start, end, at, record;
   size_t room;
 
-  if (en->type != SEQUEL_OBJECT_TYPE || en->item_count <= SEQUEL_FRAME_GROUPS_ITEM) { return 0; }
+  if (en->type != SEQUEL_OBJECT_TYPE || en->item_count <= SEQUEL_FRAME_GROUPS_ITEM) { return; }
   start = en->item_offsets[SEQUEL_FRAME_GROUPS_ITEM];
   end = en->item_offsets[SEQUEL_FRAME_GROUPS_ITEM + 1];
   room = BorrowPageBytes(pg) - (size_t)((const uint8_t*)en - (const uint8_t*)pg);
-  if (end < start || end > room) { return 0; }
+  if (end < start || end > room) { return; }
   record = GroupLayout(game)->size;
-  for (at=start;at+record<=end;at+=4)
-    if (GroupAt((const uint8_t*)en + at, game, anim, group)) { return 1; }
-  return 0;
+  for (at=start;at+record<=end && !SearchDone(search);at+=4) {
+    if (!GroupAt((const uint8_t*)en + at, game, &group)) { continue; }
+    if (!search->anim || group.anim == search->anim)
+      search->groups[search->count++] = group;
+  }
 }
 
-static int PageGroup(const page *pg, int game, eid_t anim, sequel_frame_group *group) {
+static void SearchGroups(uint8_t *pages, size_t size, int game, group_search *search) {
   const entry *en;
+  const page *pg;
+  size_t at;
   uint32_t i;
 
-  for (i=0;i<pg->entry_count && i<PAGE_ENTRIES_MAX;i++) {
-    en = BorrowPageEntry(pg, i, sizeof(entry) + (SEQUEL_FRAME_GROUPS_ITEM + 2) * sizeof(uint32_t));
-    if (en && EntryGroup(pg, en, game, anim, group)) { return 1; }
+  for (at=0;!SearchDone(search) && (pg = BorrowNextPage(pages, size, &at));) {
+    if (!BorrowIsEntryPage(pg)) { continue; }
+    for (i=0;i<pg->entry_count && i<PAGE_ENTRIES_MAX && !SearchDone(search);i++) {
+      en = BorrowPageEntry(pg, i, sizeof(entry) + (SEQUEL_FRAME_GROUPS_ITEM + 2) * sizeof(uint32_t));
+      if (en)
+        EntryGroups(pg, en, game, search);
+    }
   }
-  return 0;
 }
 
 /* crash 2's frames name their model */
@@ -172,14 +191,18 @@ static int Crash2Model(uint8_t *pages, size_t size, eid_t anim, sequel_frame_gro
 
 /* the group of anim's frames in its level's code: 0 if there's none */
 int SequelFrameGroup(uint8_t *pages, size_t size, int game, eid_t anim, sequel_frame_group *group) {
-  const page *pg;
-  size_t at;
+  group_search search = { anim, group, 0, 1 };
 
-  for (at=0;(pg = BorrowNextPage(pages, size, &at));) {
-    if (!BorrowIsEntryPage(pg)) { continue; }
-    if (PageGroup(pg, game, anim, group)) {
-      return game == STANDIN_CRASH_3 || Crash2Model(pages, size, anim, group);
-    }
-  }
-  return 0;
+  if (!anim) { return 0; }
+  SearchGroups(pages, size, game, &search);
+  if (!search.count) { return 0; }
+  return game == STANDIN_CRASH_3 || Crash2Model(pages, size, anim, group);
+}
+
+int SequelFrameGroups(uint8_t *pages, size_t size, int game, sequel_frame_group *groups, int most) {
+  group_search search = { 0, groups, 0, most };
+
+  if (most > 0)
+    SearchGroups(pages, size, game, &search);
+  return search.count;
 }

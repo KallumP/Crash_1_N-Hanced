@@ -415,13 +415,31 @@ static int PutAnim(pages_out *out, const converted_model *c, eid_t model, const 
   return put;
 }
 
+#define GROUPS_MAX 4096
+
 typedef struct {
   uint8_t *pages;
   size_t size;
   const converted_model *model;
   eid_t model_name, chosen;
   int chosen_put;
+  sequel_frame_group *groups; /* the level's */
+  int group_count;
 } anims_out;
+
+/* the animation's group, its model named by its first frame if crash 2's; 0 if it has none */
+static int GroupOf(const anims_out *a, const entry *anim, size_t room, sequel_frame_group *group) {
+  int i;
+
+  for (i=0;i<a->group_count && a->groups[i].anim != anim->eid;i++);
+  if (i == a->group_count) { return 0; }
+  *group = a->groups[i];
+  if (a->model->game == STANDIN_CRASH_3) { return 1; }
+  if (!BorrowItemsFit(anim, room) || anim->item_count < 1) { return 0; }
+  group->model = SequelFrameModel((const uint8_t*)anim + anim->item_offsets[0],
+    anim->item_offsets[1] - anim->item_offsets[0]);
+  return 1;
+}
 
 static void PutPageAnims(pages_out *out, const page *pg, anims_out *a) {
   sequel_frame_group group;
@@ -432,10 +450,8 @@ static void PutPageAnims(pages_out *out, const page *pg, anims_out *a) {
   for (i=0;i<pg->entry_count && i<PAGE_ENTRIES_MAX;i++) {
     en = BorrowPageEntry(pg, i, sizeof(entry) + 2 * sizeof(uint32_t));
     if (!en || en->magic != MAGIC_ENTRY || en->type != SEQUEL_ANIM_TYPE) { continue; }
-    if (!SequelFrameGroup(a->pages, a->size, a->model->game, en->eid, &group) || group.model != a->model_name) {
-      continue;
-    }
     room = BorrowPageBytes(pg) - pg->entry_offsets[i];
+    if (!GroupOf(a, en, room, &group) || group.model != a->model_name) { continue; }
     if (PutAnim(out, a->model, a->model_name, en, room, &group) && en->eid == a->chosen)
       a->chosen_put = 1;
   }
@@ -464,8 +480,11 @@ uint8_t *SequelConvertLevel(uint8_t *pages, size_t size, int game, eid_t anim, s
   if (!SequelFrameGroup(pages, size, game, anim, &group)) { return 0; }
   if (!(c = ConvertModel(pages, size, game, group.model))) { return 0; }
   a.pages = pages; a.size = size; a.model = c; a.model_name = group.model; a.chosen = anim; a.chosen_put = 0;
+  a.groups = (sequel_frame_group*)malloc(GROUPS_MAX * sizeof(*a.groups));
+  a.group_count = a.groups ? SequelFrameGroups(pages, size, game, a.groups, GROUPS_MAX) : 0;
   PutPages(&out, pages, size, c);
-  ok = PutModel(&out, c, group.model) && PutAnims(&out, &a);
+  ok = a.groups && PutModel(&out, c, group.model) && PutAnims(&out, &a);
+  free(a.groups);
   free(c);
   if (!ok) {
     free(out.data);
