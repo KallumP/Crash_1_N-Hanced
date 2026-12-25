@@ -46,14 +46,14 @@ static void PutVolumeDescriptor(unsigned char *sector) {
 
 #define SYSTEM_CNF_SECTOR 24
 
-static void PutRootFolder(unsigned char *sector, int with_s0, int cnf_size) {
+static void PutRootFolder(unsigned char *sector, int with_s0, int cnf_size, int cnf_is_folder) {
   int at;
 
   memset(sector, 0, TEST_DISC_SECTOR);
   at = PutDotRecords(sector, 17);
   if (with_s0) { at += PutNamedRecord(sector + at, "S0", 18, TEST_DISC_SECTOR, 1); }
   at += PutNamedRecord(sector + at, "S9", 19, TEST_DISC_SECTOR, 1);
-  if (cnf_size) { PutNamedRecord(sector + at, "SYSTEM.CNF;1", SYSTEM_CNF_SECTOR, cnf_size, 0); }
+  if (cnf_size) { PutNamedRecord(sector + at, "SYSTEM.CNF;1", SYSTEM_CNF_SECTOR, cnf_size, cnf_is_folder); }
 }
 
 static void PutS0Folder(unsigned char *sector) {
@@ -68,7 +68,7 @@ void MakeTestDisc(test_disc *disc) {
   memset(disc, 0, sizeof(*disc));
   disc->count = TEST_DISC_SECTORS;
   PutVolumeDescriptor(disc->sectors[16]);
-  PutRootFolder(disc->sectors[17], 1, 0);
+  PutRootFolder(disc->sectors[17], 1, 0, 0);
   PutS0Folder(disc->sectors[18]);
   PutDotRecords(disc->sectors[19], 19);
   memcpy(disc->sectors[20], "nsd!!", 5);
@@ -77,14 +77,22 @@ void MakeTestDisc(test_disc *disc) {
 }
 
 void RemoveStreamFolder(test_disc *disc) {
-  PutRootFolder(disc->sectors[17], 0, 0);
+  PutRootFolder(disc->sectors[17], 0, 0, 0);
 }
 
 void SetTestDiscGame(test_disc *disc, const char *exe) {
   char *cnf = (char*)disc->sectors[SYSTEM_CNF_SECTOR];
 
   snprintf(cnf, TEST_DISC_SECTOR, "BOOT = cdrom:\\%s;1\r\nTCB = 4\r\nEVENT = 16\r\nSTACK = 801FFFF0", exe);
-  PutRootFolder(disc->sectors[17], 1, strlen(cnf));
+  PutRootFolder(disc->sectors[17], 1, strlen(cnf), 0);
+}
+
+void SetTestDiscCnfSize(test_disc *disc, unsigned int size) {
+  PutRootFolder(disc->sectors[17], 1, size, 0);
+}
+
+void MakeTestDiscCnfAFolder(test_disc *disc) {
+  PutRootFolder(disc->sectors[17], 1, strlen((char*)disc->sectors[SYSTEM_CNF_SECTOR]), 1);
 }
 
 void WriteTestIso(const test_disc *disc, const char *path) {

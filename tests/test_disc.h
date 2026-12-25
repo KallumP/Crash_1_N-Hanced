@@ -22,6 +22,10 @@ extern void RemoveStreamFolder(test_disc *disc);
 /* a SYSTEM.CNF in the root, booting exe (SCUS_941.54) as a game's disc does */
 extern void SetTestDiscGame(test_disc *disc, const char *exe);
 
+/* its SYSTEM.CNF said to be size bytes long, or listed as a folder */
+extern void SetTestDiscCnfSize(test_disc *disc, unsigned int size);
+extern void MakeTestDiscCnfAFolder(test_disc *disc);
+
 /* write disc as an .iso (2048 byte sectors) or a raw .bin (2352, mode 2) */
 extern void WriteTestIso(const test_disc *disc, const char *path);
 extern void WriteTestBin(const test_disc *disc, const char *path);
