@@ -8,14 +8,14 @@
 static int RunExtraction(void *data) {
   extraction *job = data;
 
-  job->file_count = ExtractStreams(job->image, job->out_folder, job->message,
-    sizeof(job->message));
+  job->file_count = ExtractStreams(job->image, job->out_folder, job->game, job->message, sizeof(job->message));
   SDL_AtomicSet(&job->finished, 1);
   return 0;
 }
 
-int StartExtraction(extraction *job, const char *image, const char *out_folder) {
+int StartExtraction(extraction *job, const char *image, const char *out_folder, int game) {
   if (IsExtractionRunning(job)) { return 0; }
+  job->game = game;
   SDL_strlcpy(job->image, image, sizeof(job->image));
   SDL_strlcpy(job->out_folder, out_folder, sizeof(job->out_folder));
   job->message[0] = 0;

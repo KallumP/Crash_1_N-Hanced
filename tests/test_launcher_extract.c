@@ -38,10 +38,10 @@ static void RemoveExtractedFiles(void) {
   RemoveExtractedFilesIn(TEST_EXTRACT_OUT);
 }
 
-static int ExtractTestDisc(const test_disc *disc, char *message, size_t size) {
+static int ExtractTestDisc(const test_disc *disc, int game, char *message, size_t size) {
   RemoveExtractedFiles();
   WriteTestIso(disc, TEST_EXTRACT_DISC);
-  return ExtractStreams(TEST_EXTRACT_DISC, TEST_EXTRACT_OUT, message, size);
+  return ExtractStreams(TEST_EXTRACT_DISC, TEST_EXTRACT_OUT, game, message, size);
 }
 
 UTEST(launcher_extract, copies_the_stream_files_in_lower_case) {
@@ -51,7 +51,7 @@ UTEST(launcher_extract, copies_the_stream_files_in_lower_case) {
   int length;
 
   MakeTestDisc(&disc);
-  ASSERT_EQ(2, ExtractTestDisc(&disc, message, sizeof(message)));
+  ASSERT_EQ(2, ExtractTestDisc(&disc, 1, message, sizeof(message)));
   ASSERT_TRUE(ReadTestFile(TEST_EXTRACT_OUT "/s0000009.nsd", data, sizeof(data), &length));
   ASSERT_EQ(5, length);
   ASSERT_EQ(0, memcmp("nsd!!", data, 5));
@@ -70,7 +70,7 @@ UTEST(launcher_extract, reads_a_raw_bin) {
   MakeTestDisc(&disc);
   RemoveExtractedFiles();
   WriteTestBin(&disc, TEST_EXTRACT_DISC);
-  ASSERT_EQ(2, ExtractStreams(TEST_EXTRACT_DISC, TEST_EXTRACT_OUT, message, sizeof(message)));
+  ASSERT_EQ(2, ExtractStreams(TEST_EXTRACT_DISC, TEST_EXTRACT_OUT, 1, message, sizeof(message)));
 }
 
 UTEST(launcher_extract, something_that_isnt_a_disc_image_is_an_error) {
@@ -79,7 +79,7 @@ UTEST(launcher_extract, something_that_isnt_a_disc_image_is_an_error) {
 
   memset(&disc, 0, sizeof(disc));
   disc.count = TEST_DISC_SECTORS;
-  ASSERT_EQ(-1, ExtractTestDisc(&disc, message, sizeof(message)));
+  ASSERT_EQ(-1, ExtractTestDisc(&disc, 1, message, sizeof(message)));
   ASSERT_TRUE(strstr(message, "not a recognised disc image") != 0);
 }
 
@@ -89,14 +89,14 @@ UTEST(launcher_extract, a_disc_image_that_ends_early_is_an_error) {
 
   MakeTestDisc(&disc);
   disc.count = 21;
-  ASSERT_EQ(-1, ExtractTestDisc(&disc, message, sizeof(message)));
+  ASSERT_EQ(-1, ExtractTestDisc(&disc, 1, message, sizeof(message)));
   ASSERT_TRUE(strstr(message, "ends early") != 0);
 }
 
 UTEST(launcher_extract, a_missing_disc_image_is_an_error) {
   char message[256];
 
-  ASSERT_EQ(-1, ExtractStreams("build/no_such_disc.iso", TEST_EXTRACT_OUT, message, sizeof(message)));
+  ASSERT_EQ(-1, ExtractStreams("build/no_such_disc.iso", TEST_EXTRACT_OUT, 1, message, sizeof(message)));
   ASSERT_TRUE(strstr(message, "Couldn't open") != 0);
 }
 
@@ -108,7 +108,7 @@ UTEST(launcher_extract, a_disc_without_the_games_files_is_an_error_and_writes_no
 
   MakeTestDisc(&disc);
   RemoveStreamFolder(&disc);
-  ASSERT_EQ(-1, ExtractTestDisc(&disc, message, sizeof(message)));
+  ASSERT_EQ(-1, ExtractTestDisc(&disc, 1, message, sizeof(message)));
   ASSERT_TRUE(strstr(message, ".NSD/.NSF files found") != 0);
   ASSERT_FALSE(ReadTestFile(TEST_EXTRACT_OUT "/s0000009.nsd", data, sizeof(data), &length));
 }
@@ -120,18 +120,18 @@ static int Extracted(const char *path) {
   return ReadTestFile(path, data, sizeof(data), &length);
 }
 
-static int ExtractGameDisc(const char *exe, char *message, size_t size) {
+static int ExtractGameDisc(const char *exe, int game, char *message, size_t size) {
   test_disc disc;
 
   MakeTestDisc(&disc);
   SetTestDiscGame(&disc, exe);
-  return ExtractTestDisc(&disc, message, size);
+  return ExtractTestDisc(&disc, game, message, size);
 }
 
 UTEST(launcher_extract, a_crash_2_discs_files_go_in_their_own_folder) {
   char message[256];
 
-  ASSERT_EQ(2, ExtractGameDisc("SCUS_941.54", message, sizeof(message)));
+  ASSERT_EQ(2, ExtractGameDisc("SCUS_941.54", 2, message, sizeof(message)));
   ASSERT_TRUE(Extracted(TEST_EXTRACT_OUT "/crash2/s0000009.nsd"));
   ASSERT_TRUE(Extracted(TEST_EXTRACT_OUT "/crash2/s0000009.nsf"));
   ASSERT_FALSE(Extracted(TEST_EXTRACT_OUT "/s0000009.nsd"));
@@ -140,7 +140,7 @@ UTEST(launcher_extract, a_crash_2_discs_files_go_in_their_own_folder) {
 UTEST(launcher_extract, a_crash_3_discs_files_go_in_their_own_folder) {
   char message[256];
 
-  ASSERT_EQ(2, ExtractGameDisc("SCUS_942.44", message, sizeof(message)));
+  ASSERT_EQ(2, ExtractGameDisc("SCUS_942.44", 3, message, sizeof(message)));
   ASSERT_TRUE(Extracted(TEST_EXTRACT_OUT "/crash3/s0000009.nsd"));
   ASSERT_FALSE(Extracted(TEST_EXTRACT_OUT "/s0000009.nsd"));
 }
@@ -148,35 +148,56 @@ UTEST(launcher_extract, a_crash_3_discs_files_go_in_their_own_folder) {
 UTEST(launcher_extract, a_crash_2_disc_says_which_game_it_was) {
   char message[256];
 
-  ExtractGameDisc("SCUS_941.54", message, sizeof(message));
+  ExtractGameDisc("SCUS_941.54", 2, message, sizeof(message));
   ASSERT_STREQ("Extracted 2 Crash 2 files to " TEST_EXTRACT_OUT "/crash2.", message);
 }
 
 UTEST(launcher_extract, a_european_crash_3_disc_isnt_extracted) {
   char message[256];
 
-  ASSERT_EQ(-1, ExtractGameDisc("SCES_014.20", message, sizeof(message)));
+  ASSERT_EQ(-1, ExtractGameDisc("SCES_014.20", 3, message, sizeof(message)));
   ASSERT_FALSE(Extracted(TEST_EXTRACT_OUT "/crash3/s0000009.nsd"));
 }
 
 UTEST(launcher_extract, a_japanese_crash_3_disc_isnt_extracted) {
   char message[256];
 
-  ASSERT_EQ(-1, ExtractGameDisc("SCPS_100.73", message, sizeof(message)));
+  ASSERT_EQ(-1, ExtractGameDisc("SCPS_100.73", 3, message, sizeof(message)));
   ASSERT_FALSE(Extracted(TEST_EXTRACT_OUT "/crash3/s0000009.nsd"));
 }
 
 UTEST(launcher_extract, a_crash_3_disc_not_of_the_usa_version_says_its_needed) {
   char message[256];
 
-  ExtractGameDisc("SCES_014.20", message, sizeof(message));
+  ExtractGameDisc("SCES_014.20", 3, message, sizeof(message));
   ASSERT_STREQ("This is Crash 3's European or Japanese version; choose its USA version.", message);
+}
+
+UTEST(launcher_extract, a_crash_1_disc_chosen_for_crash_3_isnt_extracted) {
+  char message[256];
+
+  ASSERT_EQ(-1, ExtractGameDisc("SCUS_949.00", 3, message, sizeof(message)));
+  ASSERT_FALSE(Extracted(TEST_EXTRACT_OUT "/s0000009.nsd"));
+}
+
+UTEST(launcher_extract, a_crash_3_disc_chosen_for_crash_1_isnt_extracted) {
+  char message[256];
+
+  ASSERT_EQ(-1, ExtractGameDisc("SCUS_942.44", 1, message, sizeof(message)));
+  ASSERT_FALSE(Extracted(TEST_EXTRACT_OUT "/crash3/s0000009.nsd"));
+}
+
+UTEST(launcher_extract, a_disc_of_another_game_says_which_game_it_is) {
+  char message[256];
+
+  ExtractGameDisc("SCUS_949.00", 3, message, sizeof(message));
+  ASSERT_STREQ("This is Crash 1's disc; choose Crash 3's USA version.", message);
 }
 
 UTEST(launcher_extract, a_crash_1_discs_files_go_in_streams) {
   char message[256];
 
-  ASSERT_EQ(2, ExtractGameDisc("SCUS_949.00", message, sizeof(message)));
+  ASSERT_EQ(2, ExtractGameDisc("SCUS_949.00", 1, message, sizeof(message)));
   ASSERT_TRUE(Extracted(TEST_EXTRACT_OUT "/s0000009.nsd"));
   ASSERT_STREQ("Extracted 2 files to " TEST_EXTRACT_OUT ".", message);
 }
@@ -199,7 +220,7 @@ UTEST(launcher_extraction, extracts_in_the_background) {
   MakeTestDisc(&disc);
   RemoveExtractedFiles();
   WriteTestIso(&disc, TEST_EXTRACT_DISC);
-  ASSERT_TRUE(StartExtraction(&job, TEST_EXTRACT_DISC, TEST_EXTRACT_OUT));
+  ASSERT_TRUE(StartExtraction(&job, TEST_EXTRACT_DISC, TEST_EXTRACT_OUT, 1));
   ASSERT_TRUE(IsExtractionRunning(&job));
   ASSERT_TRUE(WaitForExtraction(&job));
   ASSERT_FALSE(IsExtractionRunning(&job));
@@ -210,7 +231,7 @@ UTEST(launcher_extraction, extracts_in_the_background) {
 UTEST(launcher_extraction, says_why_it_failed) {
   extraction job = {0};
 
-  ASSERT_TRUE(StartExtraction(&job, "build/no_such_disc.iso", TEST_EXTRACT_OUT));
+  ASSERT_TRUE(StartExtraction(&job, "build/no_such_disc.iso", TEST_EXTRACT_OUT, 1));
   ASSERT_TRUE(WaitForExtraction(&job));
   ASSERT_EQ(-1, job.file_count);
   ASSERT_TRUE(strstr(job.message, "Couldn't open") != 0);
@@ -219,7 +240,7 @@ UTEST(launcher_extraction, says_why_it_failed) {
 UTEST(launcher_extraction, finishing_is_reported_once) {
   extraction job = {0};
 
-  ASSERT_TRUE(StartExtraction(&job, "build/no_such_disc.iso", TEST_EXTRACT_OUT));
+  ASSERT_TRUE(StartExtraction(&job, "build/no_such_disc.iso", TEST_EXTRACT_OUT, 1));
   ASSERT_TRUE(WaitForExtraction(&job));
   ASSERT_FALSE(UpdateExtraction(&job));
 }

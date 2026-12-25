@@ -212,11 +212,11 @@ static int ExtractFromOpenImage(disc_image *image, const char *image_path,
   return CopyStreamFiles(image, &list, sequel, image_path, sequel_folder, message, size);
 }
 
-int ExtractStreams(const char *image_path, const char *out_folder, char *message,
-  size_t size) {
+int ExtractStreams(const char *image_path, const char *out_folder, int game, char *message, size_t size) {
   disc_image image;
   int count;
 
+  (void)game;
   if (!OpenDiscImage(&image, image_path)) {
     SDL_snprintf(message, size, "Couldn't open %s.", image_path);
     return -1;
