@@ -5,6 +5,7 @@
 #include <string.h>
 #include "sequel_model.h"
 #include "borrow.h"
+#include "standin_model.h"
 
 #define INFO_SIZE           0x50
 #define INFO_SCALE          0x00
@@ -301,13 +302,48 @@ int SequelTriangles(const sequel_model *model, sequel_triangle *tris, int most) 
   return count;
 }
 
-eid_t SequelFrameModel(const uint8_t *frame, size_t size) {
-  (void)frame; (void)size;
-  return 0;
+/* where a frame's fields are: crash 3's has 4 more bytes before its counts */
+typedef struct {
+  int vertex_count, collision_count, header_size, header_end;
+} frame_layout;
+
+#define FRAME_MODEL        16 /* crash 2's */
+#define COLLISION_SIZE     0x28
+
+static int Layout(const uint8_t *frame, size_t size, int game, frame_layout *layout) {
+  int counts, header_size_at;
+
+  counts = game == STANDIN_CRASH_3 ? 16 : 8;
+  header_size_at = game == STANDIN_CRASH_3 ? 24 : 20;
+  if (size < (size_t)header_size_at + 4) { return 0; }
+  layout->vertex_count = SequelRead32(frame, counts);
+  layout->collision_count = SequelRead32(frame, counts + 4);
+  layout->header_size = SequelRead32(frame, header_size_at);
+  if (layout->collision_count < 0 || layout->collision_count > (int)(size / COLLISION_SIZE)) { return 0; }
+  layout->header_end = header_size_at + 4 + layout->collision_count * COLLISION_SIZE;
+  return layout->header_size >= layout->header_end && (size_t)layout->header_size <= size;
 }
 
+eid_t SequelFrameModel(const uint8_t *frame, size_t size) {
+  if (size < FRAME_MODEL + 4) { return 0; }
+  return (eid_t)SequelRead32(frame, FRAME_MODEL);
+}
+
+/* its model's own vertices: x, y and z each a unit of its model; how many, or -1 if it can't be read */
 int SequelFrameVertices(const uint8_t *frame, size_t size, int game, const sequel_model *model,
   int16_t offset[3], sequel_vertex *vertices, int most) {
-  (void)frame; (void)size; (void)game; (void)model; (void)offset; (void)vertices; (void)most;
-  return -1;
+  frame_layout layout;
+  size_t own_at;
+  int special, count;
+
+  if (!Layout(frame, size, game, &layout)) { return -1; }
+  memcpy(offset, frame, 3 * sizeof(int16_t));
+  special = (layout.header_size - layout.header_end) / 3;
+  count = model->positions ? model->position_count : layout.vertex_count - special;
+  if (count < 0 || count > most) { return -1; }
+  if (model->positions) { return -1; }
+  own_at = layout.header_end + (size_t)special * 3;
+  if (own_at + (size_t)count * 3 > size) { return -1; }
+  memcpy(vertices, frame + own_at, (size_t)count * 3);
+  return count;
 }
