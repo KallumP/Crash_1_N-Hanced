@@ -5,6 +5,17 @@
 
 #define TEXTURE_PAGE_TYPE 1
 
+/* its offsets table and each item, in order, in the room after its start */
+int BorrowItemsFit(const entry *en, size_t room) {
+  int i;
+
+  if (en->item_count < 0 || room < sizeof(entry) + ((size_t)en->item_count + 1) * sizeof(uint32_t)) { return 0; }
+  for (i=0;i<en->item_count;i++) {
+    if (en->item_offsets[i] > en->item_offsets[i + 1]) { return 0; }
+  }
+  return en->item_offsets[en->item_count] <= room;
+}
+
 static entry *PageEntry(page *pg, eid_t eid) {
   entry *en;
   uint32_t i, offset;
