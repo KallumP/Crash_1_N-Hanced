@@ -1,7 +1,7 @@
 /*
- * extracting the game's files into streams/ from a disc image of your own copy:
- * every .NSD and .NSF in the S0-S3 folders, named in lower case. crash 2's and
- * 3's go in streams/crash2 and streams/crash3, for playing as their characters
+ * extracting a game's files into streams/ from a disc image of your own copy: every .NSD and .NSF in the S0-S3
+ * folders, named in lower case. crash 2's and 3's go in streams/crash2 and streams/crash3, for playing as their
+ * characters, from their usa version only. a disc of another game than the one wanted isn't extracted
  */
 #include <SDL2/SDL.h>
 #include <ctype.h>
@@ -219,11 +219,12 @@ static int ExtractFromOpenImage(disc_image *image, const char *image_path, const
   }
   sequel = SequelOf(image, &root);
   if (!IsWanted(sequel, game, message, size)) { return -1; }
-  if (!sequel) { return CopyStreamFiles(image, &list, 0, image_path, out_folder, message, size); }
-  MakeFolder(out_folder);
-  SDL_snprintf(name, sizeof(name), "crash%d", sequel->game);
-  JoinPath(sequel_folder, sizeof(sequel_folder), out_folder, name);
-  return CopyStreamFiles(image, &list, sequel, image_path, sequel_folder, message, size);
+  if (sequel) {
+    MakeFolder(out_folder); /* a crash 2 or 3 disc's folder goes inside it */
+    SDL_snprintf(name, sizeof(name), "crash%d", sequel->game);
+    JoinPath(sequel_folder, sizeof(sequel_folder), out_folder, name);
+  }
+  return CopyStreamFiles(image, &list, sequel, image_path, sequel ? sequel_folder : out_folder, message, size);
 }
 
 int ExtractStreams(const char *image_path, const char *out_folder, int game, char *message, size_t size) {
