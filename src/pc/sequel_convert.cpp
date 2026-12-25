@@ -19,6 +19,7 @@
 #define WORDS_ACROSS   32 /* in a segment */
 #define ROWS_DOWN      32 /* places a region can start in a page, a place each 4 rows */
 #define PALETTE_ROWS   128
+#define COLOUR_MODE_MOST 2 /* 4-, 8- or 16-bit; 3 names none */
 #define SOLID          3  /* as crash 1 blends a polygon: not at all */
 
 static const int point_at[3] = { 0, 4, 8 };
@@ -96,7 +97,7 @@ int SequelTexinfo(const sequel_model *model, const sequel_triangle *tri, texinfo
   info->color_mode = (texture[6] >> 7) | ((texture[7] << 1) & 2);
   info->clut_x = texture[2] & 0xF;
   info->clut_y = palette_row;
-  return Region(texture, tri, info);
+  return info->color_mode <= COLOUR_MODE_MOST && Region(texture, tri, info);
 }
 
 /* a page renamed for its game: its name's last letter the game's number */
