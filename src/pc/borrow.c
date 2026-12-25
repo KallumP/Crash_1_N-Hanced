@@ -5,6 +5,10 @@
 
 #define TEXTURE_PAGE_TYPE 1
 
+size_t BorrowPageBytes(const page *pg) {
+  return PAGE_SIZE;
+}
+
 static entry *PageEntry(page *pg, eid_t eid) {
   entry *en;
   uint32_t i, offset;

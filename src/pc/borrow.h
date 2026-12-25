@@ -14,6 +14,11 @@ extern "C" {
  * from its start until they're turned to pointers, as the game's own are once
  * their page loads
  */
+/* a page of the pc's own, holding an entry longer than a page (a converted crash 2 or 3 animation): it takes the
+   room of as many pages as its pgid gives */
+#define BORROW_LONG_PAGE_TYPE 0x100
+
+extern size_t BorrowPageBytes(const page *pg);
 extern entry *BorrowFindEntry(uint8_t *pages, size_t size, eid_t eid);
 extern entry *BorrowEntry(uint8_t *pages, size_t size, eid_t eid);
 extern entry *BorrowCopyEntry(entry *en);
