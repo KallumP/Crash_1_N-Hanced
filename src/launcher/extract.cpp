@@ -22,10 +22,11 @@ typedef struct {
   const char *name;
 } sequel_disc;
 
+/* each game's north american (SCUS), european (SCES) and japanese (SCPS) disc */
 static const sequel_disc sequel_discs[] = {
-  { "SCUS_941.54", "crash2", "Crash 2" }, /* north america */
-  { "SCES_009.67", "crash2", "Crash 2" }, /* europe */
-  { "SCPS_100.47", "crash2", "Crash 2" }, /* japan */
+  { "SCUS_941.54", "crash2", "Crash 2" },
+  { "SCES_009.67", "crash2", "Crash 2" },
+  { "SCPS_100.47", "crash2", "Crash 2" },
   { "SCUS_942.44", "crash3", "Crash 3" },
   { "SCES_014.20", "crash3", "Crash 3" },
   { "SCPS_100.73", "crash3", "Crash 3" },
