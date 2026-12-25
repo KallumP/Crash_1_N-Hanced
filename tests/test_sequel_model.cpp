@@ -161,6 +161,10 @@ static uint32_t Again(uint32_t tri) {
   return tri | (1u << 26);
 }
 
+static uint32_t Animated(uint32_t tri) {
+  return tri | (1u << 8);
+}
+
 static uint32_t Colours(int first, int second) {
   return (first << 2) | (second << 9);
 }
@@ -419,4 +423,83 @@ UTEST(sequel_model, a_two_sided_type_0_triangle_takes_its_texture_back_to_front)
   ASSERT_EQ(3, tris[1].vertices[0]);
   ASSERT_EQ(2, tris[1].uv_points[0]);
   ASSERT_EQ(0, tris[1].uv_points[2]);
+}
+
+UTEST(sequel_model, a_triangle_of_texture_0_is_untextured) {
+  uint32_t polys[] = { Tri(2, 0, 1, 0, 0), Tri(2, 0, 2, 0, 1), Tri(2, 0, 3, 0, 2), END };
+  sequel_triangle tris[8];
+
+  Triangles(polys, 4, tris);
+  ASSERT_EQ(SEQUEL_NO_TEXTURE, tris[0].texture);
+}
+
+UTEST(sequel_model, a_triangles_texture_counts_from_1) {
+  uint32_t polys[] = { Tri(2, 0, 1, 2, 0), Tri(2, 0, 2, 0, 1), Tri(2, 0, 3, 0, 2), END };
+  sequel_triangle tris[8];
+
+  Triangles(polys, 4, tris);
+  ASSERT_EQ(1, tris[0].texture);
+}
+
+UTEST(sequel_model, an_animated_triangle_takes_the_texture_its_animated_entry_names_counting_from_1) {
+  uint32_t polys[] = { Animated(Tri(2, 0, 1, 1, 0)), Tri(2, 0, 2, 0, 1), Tri(2, 0, 3, 0, 2), END };
+  sequel_triangle tris[8];
+
+  memset(&m, 0, sizeof(m));
+  m.animated[1] = 3;
+  ASSERT_EQ(1, Triangles(polys, 4, tris));
+  ASSERT_EQ(2, tris[0].texture);
+}
+
+UTEST(sequel_model, an_animated_triangle_by_distance_takes_its_nearest_texture) {
+  uint32_t polys[] = { Animated(Tri(2, 0, 1, 0, 0)), Tri(2, 0, 2, 0, 1), Tri(2, 0, 3, 0, 2), END };
+  sequel_triangle tris[8];
+
+  memset(&m, 0, sizeof(m));
+  m.animated[0] = (int32_t)(0x80000000u | (1u << 29) | 1);
+  ASSERT_EQ(1, Triangles(polys, 4, tris));
+  ASSERT_EQ(1, tris[0].texture);
+}
+
+UTEST(sequel_model, an_animated_triangle_over_time_takes_its_first_frames_texture) {
+  uint32_t polys[] = { Animated(Tri(2, 0, 1, 0, 0)), Tri(2, 0, 2, 0, 1), Tri(2, 0, 3, 0, 2), END };
+  sequel_triangle tris[8];
+
+  memset(&m, 0, sizeof(m));
+  m.animated[0] = (6 << 19) | (3 << 12) | 1;
+  ASSERT_EQ(1, Triangles(polys, 4, tris));
+  ASSERT_EQ(2, tris[0].texture);
+}
+
+UTEST(sequel_model, an_animated_triangle_whose_entry_isnt_in_the_list_isnt_drawn) {
+  uint32_t polys[] = { Animated(Tri(2, 0, 1, 2, 0)), Tri(2, 0, 2, 0, 1), Tri(2, 0, 3, 0, 2), END };
+  sequel_triangle tris[8];
+
+  memset(&m, 0, sizeof(m));
+  ASSERT_EQ(0, Triangles(polys, 4, tris));
+}
+
+UTEST(sequel_model, an_animated_triangle_whose_texture_isnt_in_the_list_isnt_drawn) {
+  uint32_t polys[] = { Animated(Tri(2, 0, 1, 0, 0)), Tri(2, 0, 2, 0, 1), Tri(2, 0, 3, 0, 2), END };
+  sequel_triangle tris[8];
+
+  memset(&m, 0, sizeof(m));
+  m.animated[0] = (int32_t)(0x80000000u | (1u << 29) | 3);
+  ASSERT_EQ(0, Triangles(polys, 4, tris));
+}
+
+UTEST(sequel_model, an_animated_entry_of_no_texture_is_untextured) {
+  uint32_t polys[] = { Animated(Tri(2, 0, 1, 0, 0)), Tri(2, 0, 2, 0, 1), Tri(2, 0, 3, 0, 2), END };
+  sequel_triangle tris[8];
+
+  memset(&m, 0, sizeof(m));
+  ASSERT_EQ(1, Triangles(polys, 4, tris));
+  ASSERT_EQ(SEQUEL_NO_TEXTURE, tris[0].texture);
+}
+
+UTEST(sequel_model, a_triangle_whose_texture_isnt_in_the_list_isnt_drawn) {
+  uint32_t polys[] = { Tri(2, 0, 1, 4, 0), Tri(2, 0, 2, 0, 1), Tri(2, 0, 3, 0, 2), END };
+  sequel_triangle tris[8];
+
+  ASSERT_EQ(0, Triangles(polys, 4, tris));
 }
