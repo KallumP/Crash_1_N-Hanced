@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-25
+
+### Added
+
+- play as Coco or Fake Crash from Crash 2 and Crash 3, under new Crash 2 and Crash 3 tabs of a player's customization, read from your own copies of those games: a tab offers extracting its game's disc image while its files are missing
+
 ## 2026-12-24
 
 ### Added
