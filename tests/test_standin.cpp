@@ -188,6 +188,42 @@ UTEST(standin, a_crash_2_or_3_level_is_one_or_two_hex_digits_above_zero) {
   ASSERT_EQ(1, StandInParseModel("Ch10V@c2:ff", &model));
 }
 
+UTEST(standin, a_crash_3_level_with_a_plus_sign_isnt_a_model) {
+  player_model model;
+
+  ASSERT_FALSE(StandInParseModel("Si10V@c3:+a", &model));
+}
+
+UTEST(standin, a_crash_3_level_after_a_space_isnt_a_model) {
+  player_model model;
+
+  ASSERT_FALSE(StandInParseModel("Si10V@c3: a", &model));
+}
+
+UTEST(standin, a_crash_3_game_without_its_colon_isnt_a_model) {
+  player_model model;
+
+  ASSERT_FALSE(StandInParseModel("Si10V@c3x0a", &model));
+}
+
+UTEST(standin, a_crash_3_level_of_00_isnt_a_model) {
+  player_model model;
+
+  ASSERT_FALSE(StandInParseModel("Si10V@c3:00", &model));
+}
+
+UTEST(standin, a_crash_1_level_with_a_plus_sign_isnt_a_model) {
+  player_model model;
+
+  ASSERT_FALSE(StandInParseModel("BD10V@+9", &model));
+}
+
+UTEST(standin, a_crash_1_level_after_a_space_isnt_a_model) {
+  player_model model;
+
+  ASSERT_FALSE(StandInParseModel("BD10V@ 9", &model));
+}
+
 UTEST(standin, a_crash_2_or_3_sprite_isnt_a_model) {
   player_model model;
 
