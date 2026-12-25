@@ -352,6 +352,20 @@ UTEST(sequel_convert_level, a_converted_crash_3_frames_place_is_a_32nd_of_its_ow
   ASSERT_EQ(128 + 80/32, FrameOf("Si1aV", 0)->y);
 }
 
+UTEST(sequel_convert_level, an_animation_shown_as_1024_frames_isnt_converted) {
+  Level(STANDIN_CRASH_2, 0);
+  Anim(2, Name("Si3aV"), Name("Si1aG"), 1);
+  Group(Name("Si3aV"), Name("Si1aG"), BORROW_LONG_ENTRY_ITEMS_MAX, 0);
+  ASSERT_TRUE(Convert("Si3aV") == 0);
+}
+
+UTEST(sequel_convert_level, an_animation_shown_as_1023_frames_is_converted) {
+  Level(STANDIN_CRASH_2, 0);
+  Anim(2, Name("Si3aV"), Name("Si1aG"), 1);
+  Group(Name("Si3aV"), Name("Si1aG"), BORROW_LONG_ENTRY_ITEMS_MAX - 1, 0);
+  ASSERT_TRUE(Convert("Si3aV") != 0);
+}
+
 UTEST(sequel_convert_level, an_animation_whose_frames_run_past_its_page_isnt_converted) {
   entry *anim;
 
