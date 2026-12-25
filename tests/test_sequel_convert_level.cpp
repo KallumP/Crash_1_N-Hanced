@@ -352,6 +352,15 @@ UTEST(sequel_convert_level, a_converted_crash_3_frames_place_is_a_32nd_of_its_ow
   ASSERT_EQ(128 + 80/32, FrameOf("Si1aV", 0)->y);
 }
 
+UTEST(sequel_convert_level, an_animation_whose_frames_run_past_its_page_isnt_converted) {
+  entry *anim;
+
+  Level(STANDIN_CRASH_2, 0);
+  anim = BorrowFindEntry(pages, sizeof(pages), Name("Si1aV"));
+  anim->item_offsets[2] = 2 * PAGE_SIZE;
+  ASSERT_TRUE(Convert("Si1aV") == 0);
+}
+
 UTEST(sequel_convert_level, an_animation_not_interpolated_has_its_own_frames) {
   Level(STANDIN_CRASH_2, 0);
   Convert("Si2aV");
