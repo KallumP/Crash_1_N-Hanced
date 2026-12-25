@@ -18,6 +18,7 @@ extern "C" {
    room of as many pages as its pgid gives */
 #define BORROW_LONG_PAGE_TYPE 0x100
 #define TEXTURE_PAGE_TYPE     1
+#define BORROW_LONG_ENTRY_ITEMS_MAX 1024 /* items an entry of a long page can have (a converted animation's frames) */
 
 extern size_t BorrowPageBytes(const page *pg);
 extern entry *BorrowFindEntry(uint8_t *pages, size_t size, eid_t eid);

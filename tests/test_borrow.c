@@ -189,6 +189,35 @@ UTEST(borrow, an_entry_longer_than_a_page_is_borrowed_whole_from_a_long_page) {
   free(en);
 }
 
+/* an entry of count items, each a word, in a long page as long as all of them */
+static void LongPageOfItems(int count) {
+  page *pg;
+  entry *en;
+  int i;
+
+  memset(long_pages, 0, sizeof(long_pages));
+  pg = LongPagesPage(0, BORROW_LONG_PAGE_TYPE);
+  pg->pgid = LONG_PAGES;
+  en = Entry(pg, 0x20, "LongV");
+  en->item_count = count;
+  for (i=0;i<=count;i++)
+    en->item_offsets[i] = sizeof(entry) + (count + 1) * sizeof(uint32_t) + i * sizeof(uint32_t);
+}
+
+UTEST(borrow, an_entry_of_a_long_page_can_have_more_items_than_a_crash_1_entry) {
+  entry *en;
+
+  LongPageOfItems(ENTRY_ITEMS_MAX + 60);
+  en = BorrowEntry(long_pages, sizeof(long_pages), NSStringToEID("LongV"));
+  ASSERT_TRUE(en != 0);
+  free(en);
+}
+
+UTEST(borrow, an_entry_of_a_long_page_with_too_many_items_isnt_borrowed) {
+  LongPageOfItems(BORROW_LONG_ENTRY_ITEMS_MAX);
+  ASSERT_EQ((void*)0, (void*)BorrowEntry(long_pages, sizeof(long_pages), NSStringToEID("LongV")));
+}
+
 UTEST(borrow, an_entry_after_a_long_page_is_found) {
   memset(long_pages, 0, sizeof(long_pages));
   LongPage(0, 2);
