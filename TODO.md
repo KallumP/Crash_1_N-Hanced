@@ -50,9 +50,6 @@
 - options page doesnt work on main menu. This could hold game settings, to change on the fly
 - pit and static pillars in boulder levels render badly. Should be able to generate this terain on load when in first person.
 - react web page on firebase for downloads and version history, should mention the combined view count of the official videos
-- play as models from crash 2 and 3, read from the player's own disc images (the launcher extracts them like crash 1's), converted from their model, animation and texture formats into crash 1's at load
-    - coco: crash 2 and 3, with her own animations
-    - fake crash: crash 2 and 3 (not in crash 1's files)
 - arrow iron crate rendering split in great gate
 
 - option to make crash ride an na miata instead of a hog
