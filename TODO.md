@@ -51,6 +51,7 @@
 - pit and static pillars in boulder levels render badly. Should be able to generate this terain on load when in first person.
 - react web page on firebase for downloads and version history, should mention the combined view count of the official videos
 - arrow iron crate rendering split in great gate
+- play as more crash 2 and 3 models, read from the player's own discs like crash 3's coco: fake crash (crash 3), and crash 2's models once one has animations to play (reading crash 2's files is in already)
 
 - option to make crash ride an na miata instead of a hog
 - `npm run tools-exe` on its own makes a build/c1x_tools that can't run on Fedora (its node is a shared libnode); ./rebuild.sh downloads a node it can use, so build with that
