@@ -33,6 +33,11 @@
 #define SUBTYPE_ONE_SIDED  1
 #define SUBTYPE_TURNED     3 /* one-sided, wound the other way from its type's own */
 
+#define ANIMATED_OFFSET(a) ((a) & 0x7FF)
+#define ANIMATED_NEAREST(a) (((uint32_t)(a) >> 29) & 3) /* by distance: its nearest texture */
+#define ANIMATED_DELAY(a) (((a) >> 19) & 0x7F)          /* over time: its first frame's texture */
+#define ANIMATED_MASK(a) (((a) >> 12) & 0x7F)
+
 static const uint8_t *Item(const entry *en, int idx, size_t *size) {
   *size = en->item_offsets[idx + 1] - en->item_offsets[idx];
   return (const uint8_t*)en + en->item_offsets[idx];
@@ -97,6 +102,8 @@ static int StripType(uint32_t item) { return (item >> 30) & 3; }
 static int Subtype(uint32_t item) { return (item >> 28) & 3; }
 static int NamesKeyAgain(uint32_t item) { return (item >> 26) & 1; }
 static int Key(uint32_t item) { return (item >> 16) & 0xFF; }
+static int TextureOf(uint32_t item) { return item & 0xFF; }
+static int IsAnimated(uint32_t item) { return (item >> 8) & 1; }
 
 /* where its triangles end: the end item, or its last */
 static int ItemCount(const sequel_model *model) {
@@ -124,6 +131,28 @@ static int NumberVertices(const uint32_t *items, int count, int *vertices) {
     vertices[at++] = made++;
   }
   return at;
+}
+
+/* the texture a triangle item shows, at its first frame or nearest; 0 if it names one the model hasn't */
+static int TextureShown(const sequel_model *model, uint32_t item, int *texture) {
+  int32_t animated;
+  int idx;
+
+  *texture = SEQUEL_NO_TEXTURE;
+  idx = TextureOf(item) - 1;
+  if (!IsAnimated(item)) {
+    if (idx >= model->texture_count) { return 0; }
+    if (idx >= 0) { *texture = idx; }
+    return 1;
+  }
+  if (++idx >= model->animated_count) { return 0; }
+  animated = model->animated[idx];
+  if (!ANIMATED_OFFSET(animated)) { return 1; }
+  idx = ANIMATED_OFFSET(animated) - 1;
+  idx += animated < 0 ? ANIMATED_NEAREST(animated) : ANIMATED_DELAY(animated) & ANIMATED_MASK(animated);
+  if (idx >= model->texture_count) { return 0; }
+  *texture = idx;
+  return 1;
 }
 
 typedef struct {
@@ -232,8 +261,7 @@ static made_result TriangleOf(strips *s, int idx, int at, sequel_triangle *tri) 
   }
   if (made != TRIANGLE_MADE) { return made; }
   Corners(s->items[idx], v, c, tri);
-  tri->texture = SEQUEL_NO_TEXTURE;
-  return TRIANGLE_MADE;
+  return TextureShown(s->model, s->items[idx], &tri->texture) ? TRIANGLE_MADE : NO_TRIANGLE;
 }
 
 static int ReadStrips(strips *s, sequel_triangle *tris, int most) {
