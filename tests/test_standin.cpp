@@ -739,6 +739,28 @@ UTEST(standin, koala_kong_has_an_animation_for_each_other_move) {
   ASSERT_STREQ("KS3xV", StandInCharacterAnim("KS1xG", STANDIN_MOVE_DEATH, 0));
 }
 
+UTEST(standin, fake_crash_dances_as_he_stands_runs_and_spins) {
+  ASSERT_STREQ("Ch10V", StandInCharacterAnim("Ch10G", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("Ch30V", StandInCharacterAnim("Ch10G", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("Ch60V", StandInCharacterAnim("Ch10G", STANDIN_MOVE_SPIN, 0));
+}
+
+UTEST(standin, crash_2s_coco_stands_still_and_flicks_her_hair_as_she_spins) {
+  ASSERT_STREQ("SW1EV:0-0", StandInCharacterAnim("SW1EG", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("SW1EV:0-0", StandInCharacterAnim("SW1EG", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("SW1EV", StandInCharacterAnim("SW1EG", STANDIN_MOVE_SPIN, 0));
+}
+
+UTEST(standin, crash_3s_cocos_idle_is_two_of_her_menu_idles) {
+  ASSERT_STREQ("Si12V", StandInCharacterAnim("Si12G", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("Si82V", StandInCharacterAnim("Si12G", STANDIN_MOVE_IDLE, 1));
+}
+
+UTEST(standin, crash_3s_coco_steps_as_she_runs_and_somersaults_as_she_spins) {
+  ASSERT_STREQ("Si22V", StandInCharacterAnim("Si12G", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("Sic2V:4-28", StandInCharacterAnim("Si12G", STANDIN_MOVE_SPIN, 0));
+}
+
 UTEST(standin, a_model_with_no_table_has_no_animations_for_moves) {
   ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("WD10G", STANDIN_MOVE_RUN, 0));
 }
@@ -826,6 +848,10 @@ UTEST(standin, mutant_n_brio_is_drawn_smaller_than_his_own_boss_size) {
 UTEST(standin, pinstripe_and_cortex_are_drawn_smaller_than_their_own_size) {
   ASSERT_EQ(70, StandInModelSize("Pin1G"));
   ASSERT_EQ(85, StandInModelSize("CS1BG"));
+}
+
+UTEST(standin, crash_2s_coco_is_drawn_smaller_than_her_own_size) {
+  ASSERT_EQ(80, StandInModelSize("SW1EG"));
 }
 
 UTEST(standin, any_other_model_is_drawn_at_its_own_size) {
