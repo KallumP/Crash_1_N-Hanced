@@ -127,11 +127,13 @@ static int GroupAt(const uint8_t *at, int game, eid_t anim, sequel_frame_group *
 
 static int EntryGroup(const page *pg, const entry *en, int game, eid_t anim, sequel_frame_group *group) {
   uint32_t start, end, at, record;
+  size_t room;
 
   if (en->type != SEQUEL_OBJECT_TYPE || en->item_count <= SEQUEL_FRAME_GROUPS_ITEM) { return 0; }
   start = en->item_offsets[SEQUEL_FRAME_GROUPS_ITEM];
   end = en->item_offsets[SEQUEL_FRAME_GROUPS_ITEM + 1];
-  if (end < start || (const uint8_t*)en + end > (const uint8_t*)pg + BorrowPageBytes(pg)) { return 0; }
+  room = BorrowPageBytes(pg) - (size_t)((const uint8_t*)en - (const uint8_t*)pg);
+  if (end < start || end > room) { return 0; }
   record = game == STANDIN_CRASH_3 ? CRASH_3_GROUP : CRASH_2_GROUP;
   for (at=start;at+record<=end;at+=4)
     if (GroupAt((const uint8_t*)en + at, game, anim, group)) { return 1; }
