@@ -260,6 +260,27 @@ UTEST(borrow, a_texture_page_after_a_long_page_is_found) {
   ASSERT_EQ((void*)tp, (void*)BorrowFindTexturePage(long_pages, sizeof(long_pages), NSStringToEID("WillT")));
 }
 
+UTEST(borrow, a_texture_page_inside_a_long_pages_room_isnt_found) {
+  tpage *tp;
+
+  memset(long_pages, 0, sizeof(long_pages));
+  LongPage(0, 3);
+  tp = (tpage*)LongPagesPage(2, TEXTURE_PAGE);
+  tp->eid = NSStringToEID("WillT");
+  ASSERT_EQ((void*)0, (void*)BorrowFindTexturePage(long_pages, sizeof(long_pages), NSStringToEID("WillT")));
+}
+
+UTEST(borrow, an_entry_past_a_long_pages_first_page_is_found) {
+  page *pg;
+
+  memset(long_pages, 0, sizeof(long_pages));
+  pg = LongPagesPage(0, BORROW_LONG_PAGE_TYPE);
+  pg->pgid = 2;
+  Items(Entry(pg, PAGE_SIZE + 0x20, "PastV"));
+  ASSERT_EQ((void*)&long_pages[PAGE_SIZE + 0x20],
+    (void*)BorrowFindEntry(long_pages, sizeof(long_pages), NSStringToEID("PastV")));
+}
+
 UTEST(borrow, a_long_page_running_past_the_pages_isnt_read) {
   memset(long_pages, 0, sizeof(long_pages));
   LongPage(2, 3);
