@@ -6,6 +6,10 @@
 
 - more outfit presets in the launcher: hedgehog, fast hedgehog, princess and hero
 
+### Changed
+
+- the launcher is now `Crash_1_N-Hanced.exe`, and the release zip `crash_1_n-hanced_v<version>_windows.zip`
+
 ### Fixed
 
 - the game no longer crashes going back to the map after Whole Hog

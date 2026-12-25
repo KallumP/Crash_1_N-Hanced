@@ -164,7 +164,7 @@ describe("the release's names for what make builds", () => {
 
 describe("the release folder", () => {
   test("is named for the version, in release/ beside release.bat", () => {
-    expect(releaseFolder("c1x", "1.3")).toBe(join("c1x", "release", "c1x-1.3"));
+    expect(releaseFolder("c1x", "1.3")).toBe(join("c1x", "release", "crash_1_n-hanced_v1.3_windows"));
   });
 
   test.each(["1.0.0", "v1.3", "1", "", "1.3-beta"])(

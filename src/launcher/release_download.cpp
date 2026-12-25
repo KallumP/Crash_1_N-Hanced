@@ -29,15 +29,9 @@ int FindInstalledRelease(const char *output, char *folder, size_t size) {
   return CopyWhole(folder, size, rest, length);
 }
 
-void InstalledLauncherPath(const char *folder, char *path, size_t size) {
-  JoinPath(path, size, folder, LAUNCHER_NEXT_FILE_NAME);
-  if (IsFileThere(path)) { return; }
-  JoinPath(path, size, folder, LAUNCHER_FILE_NAME);
-}
-
 int StartInstalledLauncher(const char *folder) {
   char path[PATH_MAX_LEN];
 
-  InstalledLauncherPath(folder, path, sizeof(path));
+  JoinPath(path, sizeof(path), folder, LAUNCHER_FILE_NAME);
   return ProcessStartDetached(folder, path);
 }
