@@ -6,6 +6,8 @@
 #define ENEMIES    "Enemies"
 #define CRATES     "Crates"
 #define PICKUPS    "Pickups"
+#define CRASH_2    "Crash 2"
+#define CRASH_3    "Crash 3"
 
 const model_choice model_list[] = {
   { CRASH,      "Crash",                "crash"    },
@@ -64,15 +66,20 @@ const model_choice model_list[] = {
   { PICKUPS,    "Green gem",            "Ge50V@0c" },
   { PICKUPS,    "Yellow gem",           "Ge60V@12" },
   { PICKUPS,    "Key",                  "Gk10V@24" },
+  { CRASH_2,    "Coco",                 "SW1EV@c2:28" },
+  { CRASH_2,    "Fake Crash",           "Ch10V@c2:0d" },
+  { CRASH_3,    "Coco",                 "Si12V@c3:02" },
+  { CRASH_3,    "Fake Crash",           "Ch10V@c3:16" },
 };
 const int model_list_count = sizeof(model_list) / sizeof(model_list[0]);
 
-/* the same animation, or the same object's same sprite, is the same model, whichever level it's taken from */
+/* the same game's same animation, or the same object's same sprite, is the same model, whichever level it's taken
+   from */
 static int SameAnimation(const player_model *model, const char *value) {
   player_model listed;
 
   StandInParseModel(value, &listed);
-  return SDL_strcmp(model->anim, listed.anim) == 0 && model->sprite == listed.sprite;
+  return SDL_strcmp(model->anim, listed.anim) == 0 && model->sprite == listed.sprite && model->game == listed.game;
 }
 
 int ModelListFind(const player_model *model) {
