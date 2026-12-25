@@ -152,6 +152,33 @@ UTEST(launcher_extract, a_crash_2_disc_says_which_game_it_was) {
   ASSERT_STREQ("Extracted 2 Crash 2 files to " TEST_EXTRACT_OUT "/crash2.", message);
 }
 
+UTEST(launcher_extract, a_european_crash_3_disc_isnt_extracted) {
+  char message[256];
+
+  ASSERT_EQ(-1, ExtractGameDisc("SCES_014.20", 3, message, sizeof(message)));
+  ASSERT_FALSE(Extracted(TEST_EXTRACT_OUT "/crash3/s0000009.nsd"));
+}
+
+UTEST(launcher_extract, a_japanese_crash_3_disc_isnt_extracted) {
+  char message[256];
+
+  ASSERT_EQ(-1, ExtractGameDisc("SCPS_100.73", 3, message, sizeof(message)));
+  ASSERT_FALSE(Extracted(TEST_EXTRACT_OUT "/crash3/s0000009.nsd"));
+}
+
+UTEST(launcher_extract, a_crash_3_disc_not_of_the_usa_version_says_its_needed) {
+  char message[256];
+
+  ExtractGameDisc("SCES_014.20", 3, message, sizeof(message));
+  ASSERT_STREQ("This is Crash 3's European or Japanese version; choose its USA version.", message);
+}
+
+UTEST(launcher_extract, a_european_crash_2_disc_isnt_extracted) {
+  char message[256];
+
+  ASSERT_EQ(-1, ExtractGameDisc("SCES_009.67", 2, message, sizeof(message)));
+}
+
 UTEST(launcher_extract, a_system_cnf_longer_than_is_read_is_read_as_far_as_that) {
   test_disc disc;
   char message[256];
@@ -170,6 +197,27 @@ UTEST(launcher_extract, a_folder_named_system_cnf_isnt_read_as_it) {
   SetTestDiscGame(&disc, "SCUS_942.44");
   MakeTestDiscCnfAFolder(&disc);
   ASSERT_EQ(2, ExtractTestDisc(&disc, 1, message, sizeof(message)));
+}
+
+UTEST(launcher_extract, a_crash_1_disc_chosen_for_crash_3_isnt_extracted) {
+  char message[256];
+
+  ASSERT_EQ(-1, ExtractGameDisc("SCUS_949.00", 3, message, sizeof(message)));
+  ASSERT_FALSE(Extracted(TEST_EXTRACT_OUT "/s0000009.nsd"));
+}
+
+UTEST(launcher_extract, a_crash_3_disc_chosen_for_crash_1_isnt_extracted) {
+  char message[256];
+
+  ASSERT_EQ(-1, ExtractGameDisc("SCUS_942.44", 1, message, sizeof(message)));
+  ASSERT_FALSE(Extracted(TEST_EXTRACT_OUT "/crash3/s0000009.nsd"));
+}
+
+UTEST(launcher_extract, a_disc_of_another_game_says_which_game_it_is) {
+  char message[256];
+
+  ExtractGameDisc("SCUS_949.00", 3, message, sizeof(message));
+  ASSERT_STREQ("This is Crash 1's disc; choose Crash 3's USA version.", message);
 }
 
 UTEST(launcher_extract, a_crash_1_discs_files_go_in_streams) {
