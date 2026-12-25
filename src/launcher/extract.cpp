@@ -20,16 +20,17 @@ typedef struct {
   const char *exe;
   const char *folder;
   const char *name;
+  int usa; /* only the usa version's models are listed */
 } sequel_disc;
 
 /* each game's north american (SCUS), european (SCES) and japanese (SCPS) disc */
 static const sequel_disc sequel_discs[] = {
-  { "SCUS_941.54", "crash2", "Crash 2" },
-  { "SCES_009.67", "crash2", "Crash 2" },
-  { "SCPS_100.47", "crash2", "Crash 2" },
-  { "SCUS_942.44", "crash3", "Crash 3" },
-  { "SCES_014.20", "crash3", "Crash 3" },
-  { "SCPS_100.73", "crash3", "Crash 3" },
+  { "SCUS_941.54", "crash2", "Crash 2", 1 },
+  { "SCES_009.67", "crash2", "Crash 2", 0 },
+  { "SCPS_100.47", "crash2", "Crash 2", 0 },
+  { "SCUS_942.44", "crash3", "Crash 3", 1 },
+  { "SCES_014.20", "crash3", "Crash 3", 0 },
+  { "SCPS_100.73", "crash3", "Crash 3", 0 },
 };
 
 /* the stream files found on a disc */
@@ -202,6 +203,10 @@ static int ExtractFromOpenImage(disc_image *image, const char *image_path,
   }
   sequel = SequelOf(image, &root);
   if (!sequel) { return CopyStreamFiles(image, &list, 0, image_path, out_folder, message, size); }
+  if (!sequel->usa) {
+    SDL_snprintf(message, size, "This is %s's European or Japanese version; choose its USA version.", sequel->name);
+    return -1;
+  }
   MakeFolder(out_folder);
   JoinPath(sequel_folder, sizeof(sequel_folder), out_folder, sequel->folder);
   return CopyStreamFiles(image, &list, sequel, image_path, sequel_folder, message, size);

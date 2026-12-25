@@ -152,15 +152,6 @@ UTEST(launcher_extract, a_crash_2_disc_says_which_game_it_was) {
   ASSERT_STREQ("Extracted 2 Crash 2 files to " TEST_EXTRACT_OUT "/crash2.", message);
 }
 
-UTEST(launcher_extract, a_european_or_japanese_crash_2_or_3_disc_is_known_too) {
-  char message[256];
-
-  ExtractGameDisc("SCES_009.67", message, sizeof(message));
-  ASSERT_TRUE(Extracted(TEST_EXTRACT_OUT "/crash2/s0000009.nsd"));
-  ExtractGameDisc("SCPS_100.73", message, sizeof(message));
-  ASSERT_TRUE(Extracted(TEST_EXTRACT_OUT "/crash3/s0000009.nsd"));
-}
-
 UTEST(launcher_extract, a_european_crash_3_disc_isnt_extracted) {
   char message[256];
 
