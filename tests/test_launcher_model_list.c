@@ -80,13 +80,12 @@ UTEST(model_list, crash_has_a_heading_of_its_own_first) {
 UTEST(model_list, the_headings_are_in_the_order_theyre_listed) {
   const char *headings[MODEL_LIST_HEADINGS_MAX];
 
-  ASSERT_EQ(7, ModelListHeadings(headings));
+  ASSERT_EQ(6, ModelListHeadings(headings));
   ASSERT_STREQ("Characters", headings[1]);
   ASSERT_STREQ("Enemies", headings[2]);
   ASSERT_STREQ("Crates", headings[3]);
   ASSERT_STREQ("Pickups", headings[4]);
-  ASSERT_STREQ("Crash 2", headings[5]);
-  ASSERT_STREQ("Crash 3", headings[6]);
+  ASSERT_STREQ("Crash 3", headings[5]);
 }
 
 static int HeadingOf(const char *value, const char *headings[]) {
