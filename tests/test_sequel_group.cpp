@@ -197,6 +197,18 @@ UTEST(sequel_group, a_group_running_past_its_item_isnt_read) {
   ASSERT_FALSE(Found(STANDIN_CRASH_3, &group));
 }
 
+/* the item's end, added to where the entry is, wraps past 32 bits to before the page */
+UTEST(sequel_group, a_group_item_whose_end_wraps_past_32_bits_isnt_read) {
+  sequel_frame_group group;
+  entry *en;
+
+  Pages();
+  Crash3Group(Groups(0, 20), 21, 1, MODEL, ANIM);
+  en = (entry*)&pages[((page*)pages)->entry_offsets[0]];
+  en->item_offsets[SEQUEL_FRAME_GROUPS_ITEM + 1] = 0xFFFFFFF0u;
+  ASSERT_FALSE(Found(STANDIN_CRASH_3, &group));
+}
+
 UTEST(sequel_group, a_group_in_another_item_isnt_read) {
   sequel_frame_group group;
 
