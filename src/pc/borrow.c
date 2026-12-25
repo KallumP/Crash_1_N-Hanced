@@ -22,18 +22,24 @@ static entry *PageEntry(page *pg, eid_t eid) {
   return 0;
 }
 
-entry *BorrowFindEntry(uint8_t *pages, size_t size, eid_t eid) {
-  page *pg;
+/* the entry, and the page it's in */
+static entry *FindEntry(uint8_t *pages, size_t size, eid_t eid, page **in) {
   entry *en;
   size_t at;
 
-  for (at=0;at+PAGE_SIZE<=size;at+=BorrowPageBytes(pg)) {
-    pg = (page*)&pages[at];
-    if (at + BorrowPageBytes(pg) > size) { break; }
-    if (pg->magic != MAGIC_PAGE || pg->type == TEXTURE_PAGE_TYPE) { continue; }
-    if ((en = PageEntry(pg, eid))) { return en; }
+  for (at=0;at+PAGE_SIZE<=size;at+=BorrowPageBytes(*in)) {
+    *in = (page*)&pages[at];
+    if (at + BorrowPageBytes(*in) > size) { break; }
+    if ((*in)->magic != MAGIC_PAGE || (*in)->type == TEXTURE_PAGE_TYPE) { continue; }
+    if ((en = PageEntry(*in, eid))) { return en; }
   }
   return 0;
+}
+
+entry *BorrowFindEntry(uint8_t *pages, size_t size, eid_t eid) {
+  page *in;
+
+  return FindEntry(pages, size, eid, &in);
 }
 
 static size_t EntrySize(entry *en) {
@@ -52,9 +58,13 @@ entry *BorrowCopyEntry(entry *en) {
 entry *BorrowEntry(uint8_t *pages, size_t size, eid_t eid) {
   entry *found;
   uint8_t *end;
+  page *in;
+  int most;
 
-  found = BorrowFindEntry(pages, size, eid);
-  if (!found || found->item_count <= 0 || found->item_count >= ENTRY_ITEMS_MAX) { return 0; }
+  found = FindEntry(pages, size, eid, &in);
+  if (!found) { return 0; }
+  most = in->type == BORROW_LONG_PAGE_TYPE ? BORROW_LONG_ENTRY_ITEMS_MAX : ENTRY_ITEMS_MAX;
+  if (found->item_count <= 0 || found->item_count >= most) { return 0; }
   end = pages + size;
   if ((uint8_t*)&found->item_offsets[found->item_count + 1] > end) { return 0; }
   if ((uint8_t*)found + EntrySize(found) > end) { return 0; }
