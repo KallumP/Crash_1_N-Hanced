@@ -29,6 +29,10 @@
 #define STRIP_FAN    1 /* its vertex, the one before it, and its strip's start */
 #define STRIP_SINGLE 2 /* three of these in a row are a triangle of their own */
 
+/* a triangle's subtypes: the others are two-sided */
+#define SUBTYPE_ONE_SIDED  1
+#define SUBTYPE_TURNED     3 /* one-sided, wound the other way from its type's own */
+
 static const uint8_t *Item(const entry *en, int idx, size_t *size) {
   *size = en->item_offsets[idx + 1] - en->item_offsets[idx];
   return (const uint8_t*)en + en->item_offsets[idx];
@@ -90,6 +94,7 @@ static int IsColourItem(uint32_t item) { return (item & 0xFFFF0000u) == 0; }
 static int ItemColour(uint32_t item) { return (item >> 9) & 0x7F; } /* a colour item's second colour too */
 static int FirstColour(uint32_t item) { return (item >> 2) & 0x7F; }
 static int StripType(uint32_t item) { return (item >> 30) & 3; }
+static int Subtype(uint32_t item) { return (item >> 28) & 3; }
 static int NamesKeyAgain(uint32_t item) { return (item >> 26) & 1; }
 static int Key(uint32_t item) { return (item >> 16) & 0xFF; }
 
@@ -198,14 +203,19 @@ static made_result Single(strips *s, int idx, int at, int *v, int *c) {
   return made ? TRIANGLE_MADE : NO_TRIANGLE;
 }
 
-/* a triangle's corners, in the order its strip gives them */
-static void Corners(const int *v, const int *c, sequel_triangle *tri) {
-  int k;
+/* a triangle's corners as drawn: some are drawn back to front, their texture with them or not */
+static void Corners(uint32_t item, const int *v, const int *c, sequel_triangle *tri) {
+  int type, subtype, flip, uv_back, k;
 
+  type = StripType(item);
+  subtype = Subtype(item);
+  tri->two_sided = subtype != SUBTYPE_ONE_SIDED && subtype != SUBTYPE_TURNED;
+  flip = ((type == STRIP_SINGLE) ^ (subtype == SUBTYPE_TURNED)) && !tri->two_sided;
+  uv_back = (type != STRIP_SINGLE && !flip) || (type == STRIP_SINGLE && subtype == SUBTYPE_ONE_SIDED);
   for (k=0;k<3;k++) {
-    tri->vertices[k] = v[k];
-    tri->colours[k] = c[k];
-    tri->uv_points[k] = k;
+    tri->vertices[k] = v[flip ? 2 - k : k];
+    tri->colours[k] = c[flip ? 2 - k : k];
+    tri->uv_points[k] = uv_back ? 2 - k : k;
   }
 }
 
@@ -221,7 +231,7 @@ static made_result TriangleOf(strips *s, int idx, int at, sequel_triangle *tri) 
   default: return NO_TRIANGLE;
   }
   if (made != TRIANGLE_MADE) { return made; }
-  Corners(v, c, tri);
+  Corners(s->items[idx], v, c, tri);
   tri->texture = SEQUEL_NO_TEXTURE;
   return TRIANGLE_MADE;
 }
