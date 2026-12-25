@@ -4,6 +4,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include "sequel_level.h"
+#include "sequel_model.h"
+#include "standin_model.h"
+#include "borrow.h"
 
 #define COMPRESSED_HEADER_SIZE 12
 #define REPEAT_FLAG        0x80
@@ -104,6 +107,72 @@ uint8_t *SequelLevelPages(const uint8_t *nsf, size_t size, size_t *pages_size) {
   return pages;
 }
 
+#define GROUP_KIND_FRAMES 1
+#define CRASH_2_GROUP     12
+#define CRASH_3_GROUP     20
+
+/* a group of the animation's at, read as the game's own */
+static int GroupAt(const uint8_t *at, int game, eid_t anim, sequel_frame_group *group) {
+  int crash3;
+  uint32_t interpolated;
+
+  crash3 = game == STANDIN_CRASH_3;
+  interpolated = Read32(at + (crash3 ? 4 : 8));
+  if (Read16(at) != GROUP_KIND_FRAMES || Read32(at + (crash3 ? 16 : 4)) != anim || interpolated > 1) { return 0; }
+  group->frame_count = Read16(at + 2);
+  group->interpolated = interpolated;
+  group->model = crash3 ? Read32(at + 12) : 0;
+  return 1;
+}
+
+static int EntryGroup(const page *pg, const entry *en, int game, eid_t anim, sequel_frame_group *group) {
+  uint32_t start, end, at, record;
+
+  if (en->type != SEQUEL_OBJECT_TYPE || en->item_count <= SEQUEL_FRAME_GROUPS_ITEM) { return 0; }
+  start = en->item_offsets[SEQUEL_FRAME_GROUPS_ITEM];
+  end = en->item_offsets[SEQUEL_FRAME_GROUPS_ITEM + 1];
+  if (end < start || (const uint8_t*)en + end > (const uint8_t*)pg + BorrowPageBytes(pg)) { return 0; }
+  record = game == STANDIN_CRASH_3 ? CRASH_3_GROUP : CRASH_2_GROUP;
+  for (at=start;at+record<=end;at+=4)
+    if (GroupAt((const uint8_t*)en + at, game, anim, group)) { return 1; }
+  return 0;
+}
+
+static int PageGroup(const page *pg, int game, eid_t anim, sequel_frame_group *group) {
+  const entry *en;
+  uint32_t i, offset;
+
+  for (i=0;i<pg->entry_count && i<PAGE_ENTRIES_MAX;i++) {
+    offset = pg->entry_offsets[i];
+    if (offset + sizeof(entry) + (SEQUEL_FRAME_GROUPS_ITEM + 2) * 4 > BorrowPageBytes(pg)) { continue; }
+    en = (const entry*)((const uint8_t*)pg + offset);
+    if (EntryGroup(pg, en, game, anim, group)) { return 1; }
+  }
+  return 0;
+}
+
+/* crash 2's frames name their model */
+static int Crash2Model(uint8_t *pages, size_t size, eid_t anim, sequel_frame_group *group) {
+  entry *en;
+
+  en = BorrowFindEntry(pages, size, anim);
+  if (!en || en->item_count < 1) { return 0; }
+  group->model = SequelFrameModel((uint8_t*)en + en->item_offsets[0], en->item_offsets[1] - en->item_offsets[0]);
+  return group->model != 0;
+}
+
+/* the group of anim's frames in its level's code: 0 if there's none */
 int SequelFrameGroup(uint8_t *pages, size_t size, int game, eid_t anim, sequel_frame_group *group) {
+  const page *pg;
+  size_t at;
+
+  for (at=0;at+PAGE_SIZE<=size;at+=BorrowPageBytes(pg)) {
+    pg = (const page*)&pages[at];
+    if (at + BorrowPageBytes(pg) > size) { break; }
+    if (pg->magic != MAGIC_PAGE || pg->type == TEXTURE_PAGE_TYPE) { continue; }
+    if (PageGroup(pg, game, anim, group)) {
+      return game == STANDIN_CRASH_3 || Crash2Model(pages, size, anim, group);
+    }
+  }
   return 0;
 }

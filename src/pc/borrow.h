@@ -17,6 +17,7 @@ extern "C" {
 /* a page of the pc's own, holding an entry longer than a page (a converted crash 2 or 3 animation): it takes the
    room of as many pages as its pgid gives */
 #define BORROW_LONG_PAGE_TYPE 0x100
+#define TEXTURE_PAGE_TYPE     1
 
 extern size_t BorrowPageBytes(const page *pg);
 extern entry *BorrowFindEntry(uint8_t *pages, size_t size, eid_t eid);

@@ -3,8 +3,6 @@
 #include <string.h>
 #include "borrow.h"
 
-#define TEXTURE_PAGE_TYPE 1
-
 /* the room it takes in a level's pages */
 size_t BorrowPageBytes(const page *pg) {
   if (pg->magic != MAGIC_PAGE || pg->type != BORROW_LONG_PAGE_TYPE || pg->pgid == 0) { return PAGE_SIZE; }
