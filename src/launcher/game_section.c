@@ -12,6 +12,7 @@
 #include "controls_section.h"
 #include "streams.h"
 #include "extract_section.h"
+#include "pc/standin_model.h"
 #include "levels_section.h"
 #include "ui.h"
 
@@ -59,7 +60,7 @@ static void DrawStreamsMissing(const char *repo) {
     "below and extract them.");
   igTextWrapped("To add them by hand instead, see doc/running.md.");
   igSpacing();
-  if (DrawExtractStreams(repo)) { LoadGameSection(repo); }
+  if (DrawExtractStreams(repo, STANDIN_CRASH_1)) { LoadGameSection(repo); }
 }
 
 int CanStartGame(const char *repo) {
