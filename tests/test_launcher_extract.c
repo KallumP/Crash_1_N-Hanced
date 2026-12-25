@@ -20,11 +20,22 @@ static int ReadTestFile(const char *path, unsigned char *data, int max, int *len
   return 1;
 }
 
+static void RemoveExtractedFilesIn(const char *folder) {
+  char path[256];
+
+  snprintf(path, sizeof(path), "%s/s0000009.nsd", folder);
+  remove(path);
+  snprintf(path, sizeof(path), "%s/s0000009.nsf", folder);
+  remove(path);
+  snprintf(path, sizeof(path), "%s/readme.txt", folder);
+  remove(path);
+  rmdir(folder);
+}
+
 static void RemoveExtractedFiles(void) {
-  remove(TEST_EXTRACT_OUT "/s0000009.nsd");
-  remove(TEST_EXTRACT_OUT "/s0000009.nsf");
-  remove(TEST_EXTRACT_OUT "/readme.txt");
-  rmdir(TEST_EXTRACT_OUT);
+  RemoveExtractedFilesIn(TEST_EXTRACT_OUT "/crash2");
+  RemoveExtractedFilesIn(TEST_EXTRACT_OUT "/crash3");
+  RemoveExtractedFilesIn(TEST_EXTRACT_OUT);
 }
 
 static int ExtractTestDisc(const test_disc *disc, char *message, size_t size) {
@@ -100,6 +111,62 @@ UTEST(launcher_extract, a_disc_without_the_games_files_is_an_error_and_writes_no
   ASSERT_EQ(-1, ExtractTestDisc(&disc, message, sizeof(message)));
   ASSERT_TRUE(strstr(message, ".NSD/.NSF files found") != 0);
   ASSERT_FALSE(ReadTestFile(TEST_EXTRACT_OUT "/s0000009.nsd", data, sizeof(data), &length));
+}
+
+static int Extracted(const char *path) {
+  unsigned char data[16];
+  int length;
+
+  return ReadTestFile(path, data, sizeof(data), &length);
+}
+
+static int ExtractGameDisc(const char *exe, char *message, size_t size) {
+  test_disc disc;
+
+  MakeTestDisc(&disc);
+  SetTestDiscGame(&disc, exe);
+  return ExtractTestDisc(&disc, message, size);
+}
+
+UTEST(launcher_extract, a_crash_2_discs_files_go_in_their_own_folder) {
+  char message[256];
+
+  ASSERT_EQ(2, ExtractGameDisc("SCUS_941.54", message, sizeof(message)));
+  ASSERT_TRUE(Extracted(TEST_EXTRACT_OUT "/crash2/s0000009.nsd"));
+  ASSERT_TRUE(Extracted(TEST_EXTRACT_OUT "/crash2/s0000009.nsf"));
+  ASSERT_FALSE(Extracted(TEST_EXTRACT_OUT "/s0000009.nsd"));
+}
+
+UTEST(launcher_extract, a_crash_3_discs_files_go_in_their_own_folder) {
+  char message[256];
+
+  ASSERT_EQ(2, ExtractGameDisc("SCUS_942.44", message, sizeof(message)));
+  ASSERT_TRUE(Extracted(TEST_EXTRACT_OUT "/crash3/s0000009.nsd"));
+  ASSERT_FALSE(Extracted(TEST_EXTRACT_OUT "/s0000009.nsd"));
+}
+
+UTEST(launcher_extract, a_crash_2_disc_says_which_game_it_was) {
+  char message[256];
+
+  ExtractGameDisc("SCUS_941.54", message, sizeof(message));
+  ASSERT_STREQ("Extracted 2 Crash 2 files to " TEST_EXTRACT_OUT "/crash2.", message);
+}
+
+UTEST(launcher_extract, a_european_or_japanese_crash_2_or_3_disc_is_known_too) {
+  char message[256];
+
+  ExtractGameDisc("SCES_009.67", message, sizeof(message));
+  ASSERT_TRUE(Extracted(TEST_EXTRACT_OUT "/crash2/s0000009.nsd"));
+  ExtractGameDisc("SCPS_100.73", message, sizeof(message));
+  ASSERT_TRUE(Extracted(TEST_EXTRACT_OUT "/crash3/s0000009.nsd"));
+}
+
+UTEST(launcher_extract, a_crash_1_discs_files_go_in_streams) {
+  char message[256];
+
+  ASSERT_EQ(2, ExtractGameDisc("SCUS_949.00", message, sizeof(message)));
+  ASSERT_TRUE(Extracted(TEST_EXTRACT_OUT "/s0000009.nsd"));
+  ASSERT_STREQ("Extracted 2 files to " TEST_EXTRACT_OUT ".", message);
 }
 
 /* waits for the extraction to finish, up to 5 seconds; whether it did */
