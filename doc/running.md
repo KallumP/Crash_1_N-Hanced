@@ -26,7 +26,7 @@ The models under the **Crash 3** tab of a player's customization come from your 
 
 1. Open the player's customization in the launcher's Settings tab, and click the **Crash 3** tab. While the game's files are missing, it says so.
 2. Click **Browse...** and choose a disc image (`.bin` or `.iso`) of Crash 3's USA version.
-3. Click **Extract**. The tab shows its models once the files are there.
+3. Click **Extract**. The tab shows its models once the files are there. A disc of another game, or of Crash 3's European or Japanese version, isn't extracted, and the tab says which it is.
 
 The files go in the `streams` folder's `crash3` folder. The models are converted to Crash 1's formats each time the game or the launcher reads them.
 
