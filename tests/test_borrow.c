@@ -178,6 +178,12 @@ UTEST(borrow, a_long_page_of_no_room_takes_a_pages_room) {
   ASSERT_EQ((size_t)PAGE_SIZE, BorrowPageBytes(LongPage(0, 0)));
 }
 
+/* 65536 pages' room is more than 32 bits can count */
+UTEST(borrow, a_long_page_claiming_65536_pages_takes_a_pages_room) {
+  memset(long_pages, 0, sizeof(long_pages));
+  ASSERT_EQ((size_t)PAGE_SIZE, BorrowPageBytes(LongPage(0, 0x10000)));
+}
+
 UTEST(borrow, an_entry_longer_than_a_page_is_borrowed_whole_from_a_long_page) {
   entry *en;
 
