@@ -528,7 +528,7 @@ static int SequelMissing(const char *repo, const char *heading, int *game) {
     if (SDL_strcmp(model_list[i].group, heading) != 0) { continue; }
     if (!StandInParseModel(model_list[i].value, &model) || !StandInIsSequel(&model)) { continue; }
     *game = model.game;
-    SDL_snprintf(name, sizeof(name), "streams/crash%d/s%07x.nsf", model.game, model.lid);
+    StandInSequelLevelPath(&model, name, sizeof(name));
     JoinPath(path, sizeof(path), repo, name);
     missing |= !IsFileThere(path);
   }

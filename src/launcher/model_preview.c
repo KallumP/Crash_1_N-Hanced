@@ -148,7 +148,7 @@ static uint8_t *ReadPages(const char *repo, const player_model *model) {
   char nsd[PATH_MAX_LEN], nsf[PATH_MAX_LEN], name[32];
 
   if (StandInIsSequel(model)) {
-    SDL_snprintf(name, sizeof(name), "streams/crash%d/s%07x.nsf", model->game, model->lid);
+    StandInSequelLevelPath(model, name, sizeof(name));
     JoinPath(nsf, sizeof(nsf), repo, name);
     return SequelReadConverted(nsf, model->game, NameToEid(model->anim), &preview.size);
   }

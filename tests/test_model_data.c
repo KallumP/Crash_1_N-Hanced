@@ -14,7 +14,7 @@ static uint8_t *LevelPages(const player_model *model, size_t *size) {
   char nsd[64], nsf[64];
 
   if (StandInIsSequel(model)) {
-    snprintf(nsf, sizeof(nsf), "streams/crash%d/s%07x.nsf", model->game, model->lid);
+    StandInSequelLevelPath(model, nsf, sizeof(nsf));
     return SequelReadConverted(nsf, model->game, NSStringToEID((char*)model->anim), size);
   }
   snprintf(nsd, sizeof(nsd), "streams/s%07x.nsd", model->lid);
@@ -26,7 +26,7 @@ static int HaveSequelFiles(const player_model *model) {
   char nsf[64];
   FILE *file;
 
-  snprintf(nsf, sizeof(nsf), "streams/crash%d/s%07x.nsf", model->game, model->lid);
+  StandInSequelLevelPath(model, nsf, sizeof(nsf));
   file = fopen(nsf, "rb");
   if (!file) { return 0; }
   fclose(file);

@@ -486,7 +486,7 @@ static void SetOnFloor(stand_in *s) {
 static uint8_t *SequelPages(const player_model *model, size_t *size) {
   char nsf[64];
 
-  SDL_snprintf(nsf, sizeof(nsf), "streams/crash%d/s%07x.nsf", model->game, model->lid);
+  StandInSequelLevelPath(model, nsf, sizeof(nsf));
   return SequelReadConverted(nsf, model->game, NSStringToEID((char*)model->anim), size);
 }
 
