@@ -242,7 +242,6 @@ static entry *NewEntry(pages_out *out, eid_t eid, int type, int count, size_t fi
   return en;
 }
 
-/* crash 1's up is its third axis */
 static int PutModel(pages_out *out, const converted_model *c, eid_t name) {
   tgeo_header *header;
   entry *en;
@@ -255,8 +254,8 @@ static int PutModel(pages_out *out, const converted_model *c, eid_t name) {
   times = c->game == STANDIN_CRASH_3 ? CRASH_3_SCALE : 1;
   header->poly_count = c->poly_count;
   header->scale_x = c->sequel.scale[0] * times;
-  header->scale_y = c->sequel.scale[2] * times;
-  header->scale_z = c->sequel.scale[1] * times;
+  header->scale_y = c->sequel.scale[1] * times;
+  header->scale_z = c->sequel.scale[2] * times;
   header->texinfo_count = c->info_count;
   memcpy(header->texinfos, c->infos, c->info_count * sizeof(texinfo));
   memcpy((uint8_t*)en + en->item_offsets[1], c->polys, c->poly_count * sizeof(tgeo_polygon));
