@@ -16,6 +16,7 @@
 #include "outfit_edit.h"
 #include "model_list.h"
 #include "model_preview.h"
+#include "extract_section.h"
 
 #define NUMBER_WIDTH 160.0f
 #define SLIDER_WIDTH 320.0f
@@ -517,8 +518,40 @@ static ImVec2 TabSize(const char *headings[], int count) {
   return (ImVec2){ TabWidth(), SDL_max(crash, models) + igGetStyle()->WindowPadding.y };
 }
 
-/* the picked model under a tab's models, as soon as they end */
+/* the crash 2 or 3 game a heading's models are from, or 0; and whether a level of theirs hasn't been extracted */
+static int SequelMissing(const char *repo, const char *heading, int *game) {
+  char name[64], path[PATH_MAX_LEN];
+  player_model model;
+  int i, missing;
+
+  for (i=0, *game=0, missing=0;i<model_list_count;i++) {
+    if (SDL_strcmp(model_list[i].group, heading) != 0) { continue; }
+    StandInParseModel(model_list[i].value, &model);
+    if (!StandInIsSequel(&model)) { continue; }
+    *game = model.game;
+    SDL_snprintf(name, sizeof(name), "streams/crash%d/s%07x.nsf", model.game, model.lid);
+    JoinPath(path, sizeof(path), repo, name);
+    missing |= !IsFileThere(path);
+  }
+  return missing;
+}
+
+static void DrawSequelMissing(const char *repo, int game) {
+  igTextColored(PROBLEM_COLOUR, "Crash %d's files are missing.", game);
+  igTextWrapped("Choose a disc image (.bin or .iso) from your own copy of Crash %d below and extract them.", game);
+  igSpacing();
+  DrawExtractStreams(repo);
+}
+
+/* the picked model under a tab's models, as soon as they end; a crash 2 or 3 tab's extraction while its files are
+   missing */
 static void DrawModelsTab(const char *repo, const char *heading) {
+  int game;
+
+  if (SequelMissing(repo, heading, &game)) {
+    DrawSequelMissing(repo, game);
+    return;
+  }
   DrawModelGrid(heading);
   if (!StandInIsCrash(&popup_edit.model))
     DrawModelPreview(repo, &popup_edit.model, PREVIEW_HEIGHT);
