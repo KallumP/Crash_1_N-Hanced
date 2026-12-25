@@ -41,7 +41,20 @@ typedef struct {
   int two_sided;
 } sequel_triangle;
 
+/*
+ * an animation (an entry of type 1) is a frame an item: its vertices, in its model's units, about the frame's offset
+ * (a quarter unit each). crash 2's frames name their model; crash 3's, whose vertices are 8 units each, don't
+ */
+#define SEQUEL_ANIM_TYPE 1
+
+typedef struct {
+  uint8_t x, y, z;
+} sequel_vertex;
+
 extern int SequelReadModel(const entry *en, sequel_model *model);
+extern eid_t SequelFrameModel(const uint8_t *frame, size_t size);
+extern int SequelFrameVertices(const uint8_t *frame, size_t size, int game, const sequel_model *model,
+  int16_t offset[3], sequel_vertex *vertices, int most);
 extern int SequelTriangles(const sequel_model *model, sequel_triangle *tris, int most);
 
 #endif /* _PC_SEQUEL_MODEL_H_ */

@@ -300,3 +300,12 @@ int SequelTriangles(const sequel_model *model, sequel_triangle *tris, int most) 
   free(vertices);
   return count;
 }
+
+eid_t SequelFrameModel(const uint8_t *frame, size_t size) {
+  return 0;
+}
+
+int SequelFrameVertices(const uint8_t *frame, size_t size, int game, const sequel_model *model,
+  int16_t offset[3], sequel_vertex *vertices, int most) {
+  return -1;
+}
