@@ -163,6 +163,34 @@ UTEST(sequel_frame, an_axis_of_seven_bits_starts_again_from_0) {
   ASSERT_EQ(20, v[1].x);
 }
 
+UTEST(sequel_frame, an_x_axis_of_seven_bits_starts_again_from_0) {
+  sequel_model model = Compressed(2);
+  sequel_vertex v[4];
+  int16_t offset[3];
+
+  positions[0] = Position(10, 10, 10, 1, 1, 1);
+  positions[1] = Position(3, 0, 0, 7, 1, 1);
+  Crash2Frame(0, 0, 0, 2, 0);
+  Delta(0, 1); Delta(0, 1); Delta(0, 1);
+  Delta(4, 7); Delta(0, 1); Delta(0, 1);
+  SequelFrameVertices(frame, frame_size, STANDIN_CRASH_2, &model, offset, v, 4);
+  ASSERT_EQ(6 + 4, v[1].x);
+}
+
+UTEST(sequel_frame, a_z_axis_of_seven_bits_starts_again_from_0) {
+  sequel_model model = Compressed(2);
+  sequel_vertex v[4];
+  int16_t offset[3];
+
+  positions[0] = Position(10, 10, 10, 1, 1, 1);
+  positions[1] = Position(0, 0, 3, 1, 1, 7);
+  Crash2Frame(0, 0, 0, 2, 0);
+  Delta(0, 1); Delta(0, 1); Delta(0, 1);
+  Delta(0, 1); Delta(4, 7); Delta(0, 1);
+  SequelFrameVertices(frame, frame_size, STANDIN_CRASH_2, &model, offset, v, 4);
+  ASSERT_EQ(3 + 4, v[1].z);
+}
+
 UTEST(sequel_frame, a_compressed_axis_wraps_round_at_a_byte) {
   sequel_model model = Compressed(1);
   sequel_vertex v[4];
@@ -238,6 +266,47 @@ UTEST(sequel_frame, a_frame_of_more_vertices_than_asked_for_isnt_read) {
 
   Crash2Frame(0, 0, 0, 5, 0);
   ASSERT_EQ(-1, SequelFrameVertices(frame, frame_size, STANDIN_CRASH_2, &model, offset, v, 4));
+}
+
+UTEST(sequel_frame, a_frame_of_as_many_vertices_as_asked_for_is_read) {
+  sequel_model model = Plain(4);
+  sequel_vertex v[4];
+  int16_t offset[3];
+
+  Crash2Frame(0, 0, 0, 4, 0);
+  ASSERT_EQ(4, SequelFrameVertices(frame, frame_size, STANDIN_CRASH_2, &model, offset, v, 4));
+}
+
+UTEST(sequel_frame, a_frame_of_a_negative_collision_box_count_isnt_read) {
+  sequel_model model = Plain(1);
+  sequel_vertex v[4];
+  int16_t offset[3];
+
+  Crash3Frame(14, 0);
+  Put32(frame + 20, (uint32_t)-1);
+  ASSERT_EQ(-1, SequelFrameVertices(frame, frame_size, STANDIN_CRASH_3, &model, offset, v, 4));
+}
+
+/* so many their bytes wrap past 32 bits to 24 */
+UTEST(sequel_frame, a_frame_of_more_collision_boxes_than_it_holds_isnt_read) {
+  sequel_model model = Plain(1);
+  sequel_vertex v[4];
+  int16_t offset[3];
+
+  Crash3Frame(1, 0);
+  Put32(frame + 20, 107374183);
+  Put32(frame + 24, 28 + 24);
+  ASSERT_EQ(-1, SequelFrameVertices(frame, frame_size, STANDIN_CRASH_3, &model, offset, v, 4));
+}
+
+UTEST(sequel_frame, a_frame_whose_header_runs_past_it_isnt_read) {
+  sequel_model model = Plain(0);
+  sequel_vertex v[4];
+  int16_t offset[3];
+
+  Crash3Frame((FRAME_MAX + 2 - 28) / 3, 0);
+  Put32(frame + 24, FRAME_MAX + 2);
+  ASSERT_EQ(-1, SequelFrameVertices(frame, frame_size, STANDIN_CRASH_3, &model, offset, v, 4));
 }
 
 UTEST(sequel_frame, a_frame_whose_header_size_is_short_of_its_collision_boxes_isnt_read) {
