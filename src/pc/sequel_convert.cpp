@@ -76,10 +76,18 @@ static int Region(const uint8_t *texture, const sequel_triangle *tri, texinfo *i
   return 0;
 }
 
+/* a texture record's fields */
+static int TexturePage(const uint8_t *t) { return (t[7] >> 2) & 0x3F; }
+static int PaletteRow(const uint8_t *t) { return (t[3] << 2) | (t[2] >> 6); }
+static int PaletteColumn(const uint8_t *t) { return t[2] & 0xF; }
+static int Segment(const uint8_t *t) { return t[6] & 0xF; }
+static int Blending(const uint8_t *t) { return (t[6] >> 5) & 3; }
+static int ColourMode(const uint8_t *t) { return (t[6] >> 7) | ((t[7] << 1) & 2); }
+
 /* a triangle's colour, and its texture's place and how it's drawn: 0 if crash 1 can't draw its texture */
 int SequelTexinfo(const sequel_model *model, const sequel_triangle *tri, texinfo *info) {
   const uint8_t *texture;
-  int page, palette_row;
+  int page;
 
   memset(info, 0, sizeof(*info));
   info->t1 = info->t2 = info->t3 = SEQUEL_TINT;
@@ -87,16 +95,15 @@ int SequelTexinfo(const sequel_model *model, const sequel_triangle *tri, texinfo
   info->semi_trans = SOLID;
   if (tri->texture == SEQUEL_NO_TEXTURE) { return 1; }
   texture = model->textures + tri->texture * SEQUEL_TEXTURE_SIZE;
-  page = (texture[7] >> 2) & 0x3F;
-  palette_row = (texture[3] << 2) | (texture[2] >> 6);
-  if (page >= model->page_count || palette_row >= PALETTE_ROWS || (texture[6] & 0xF) >= SEGMENTS) { return 0; }
+  page = TexturePage(texture);
+  if (page >= model->page_count || PaletteRow(texture) >= PALETTE_ROWS || Segment(texture) >= SEGMENTS) { return 0; }
   info->type = 1;
   info->tpage = model->pages[page];
-  info->semi_trans = (texture[6] >> 5) & 3;
-  info->segment = texture[6] & 0xF;
-  info->color_mode = (texture[6] >> 7) | ((texture[7] << 1) & 2);
-  info->clut_x = texture[2] & 0xF;
-  info->clut_y = palette_row;
+  info->semi_trans = Blending(texture);
+  info->segment = Segment(texture);
+  info->color_mode = ColourMode(texture);
+  info->clut_x = PaletteColumn(texture);
+  info->clut_y = PaletteRow(texture);
   return info->color_mode <= COLOUR_MODE_MOST && Region(texture, tri, info);
 }
 

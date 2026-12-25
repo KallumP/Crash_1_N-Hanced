@@ -101,22 +101,32 @@ uint8_t *SequelLevelPages(const uint8_t *nsf, size_t size, size_t *pages_size) {
 }
 
 #define GROUP_KIND_FRAMES 1
-#define CRASH_2_GROUP     12
-#define CRASH_3_GROUP     20
+#define GROUP_KIND        0 /* where a group says its kind, then its frame count */
+#define GROUP_FRAMES      2
+
+/* where each game's group holds its fields: crash 2's names no model */
+typedef struct {
+  size_t size, interpolated, anim, model;
+} group_layout;
+
+static const group_layout crash_2_group = { 12, 8, 4, 0 };
+static const group_layout crash_3_group = { 20, 4, 16, 12 };
+
+static const group_layout *GroupLayout(int game) {
+  return game == STANDIN_CRASH_3 ? &crash_3_group : &crash_2_group;
+}
 
 /* a group of the animation's at, read as the game's own */
 static int GroupAt(const uint8_t *at, int game, eid_t anim, sequel_frame_group *group) {
-  int crash3;
+  const group_layout *layout = GroupLayout(game);
   uint32_t interpolated;
 
-  crash3 = game == STANDIN_CRASH_3;
-  interpolated = (uint32_t)SequelRead32(at, crash3 ? 4 : 8);
-  if (SequelRead16(at, 0) != GROUP_KIND_FRAMES || (eid_t)SequelRead32(at, crash3 ? 16 : 4) != anim || interpolated > 1) {
-    return 0;
-  }
-  group->frame_count = SequelRead16(at, 2);
+  interpolated = (uint32_t)SequelRead32(at, layout->interpolated);
+  if (SequelRead16(at, GROUP_KIND) != GROUP_KIND_FRAMES || (eid_t)SequelRead32(at, layout->anim) != anim) { return 0; }
+  if (interpolated > 1) { return 0; }
+  group->frame_count = SequelRead16(at, GROUP_FRAMES);
   group->interpolated = interpolated;
-  group->model = crash3 ? (eid_t)SequelRead32(at, 12) : 0;
+  group->model = layout->model ? (eid_t)SequelRead32(at, layout->model) : 0;
   return 1;
 }
 
@@ -129,7 +139,7 @@ static int EntryGroup(const page *pg, const entry *en, int game, eid_t anim, seq
   end = en->item_offsets[SEQUEL_FRAME_GROUPS_ITEM + 1];
   room = BorrowPageBytes(pg) - (size_t)((const uint8_t*)en - (const uint8_t*)pg);
   if (end < start || end > room) { return 0; }
-  record = game == STANDIN_CRASH_3 ? CRASH_3_GROUP : CRASH_2_GROUP;
+  record = GroupLayout(game)->size;
   for (at=start;at+record<=end;at+=4)
     if (GroupAt((const uint8_t*)en + at, game, anim, group)) { return 1; }
   return 0;

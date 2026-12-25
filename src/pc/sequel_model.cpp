@@ -30,6 +30,10 @@
 #define STRIP_FAN    1 /* its vertex, the one before it, and its strip's start */
 #define STRIP_SINGLE 2 /* three of these in a row are a triangle of their own */
 
+/* a triangle's subtypes: the others are two-sided */
+#define SUBTYPE_ONE_SIDED  1
+#define SUBTYPE_TURNED     3 /* one-sided, wound the other way from its type's own */
+
 #define ANIMATED_OFFSET(a) ((a) & 0x7FF)
 #define ANIMATED_NEAREST(a) (((uint32_t)(a) >> 29) & 3) /* by distance: its nearest texture */
 #define ANIMATED_DELAY(a) (((a) >> 19) & 0x7F)          /* over time: its first frame's texture */
@@ -235,9 +239,9 @@ static void Corners(uint32_t item, const int *v, const int *c, sequel_triangle *
 
   type = StripType(item);
   subtype = Subtype(item);
-  tri->two_sided = subtype == 0 || subtype == 2;
-  flip = ((type == STRIP_SINGLE) ^ (subtype == 3)) && !tri->two_sided;
-  uv_back = (type != STRIP_SINGLE && !flip) || (type == STRIP_SINGLE && subtype == 1);
+  tri->two_sided = subtype != SUBTYPE_ONE_SIDED && subtype != SUBTYPE_TURNED;
+  flip = ((type == STRIP_SINGLE) ^ (subtype == SUBTYPE_TURNED)) && !tri->two_sided;
+  uv_back = (type != STRIP_SINGLE && !flip) || (type == STRIP_SINGLE && subtype == SUBTYPE_ONE_SIDED);
   for (k=0;k<3;k++) {
     tri->vertices[k] = v[flip ? 2 - k : k];
     tri->colours[k] = c[flip ? 2 - k : k];
@@ -306,6 +310,14 @@ typedef struct {
 #define COLLISION_SIZE     0x28
 #define RESET_BITS         7  /* an axis of these bits starts again from 0 */
 
+/* a compressed vertex's position word: each axis' bits of delta, and where it starts (x in steps of 2) */
+#define POSITION_X_BITS(p)  (((p) >> 6) & 7)
+#define POSITION_Z_BITS(p)  (((p) >> 3) & 7)
+#define POSITION_Y_BITS(p)  ((p) & 7)
+#define POSITION_X_START(p) ((((p) >> 25) & 0x7F) << 1)
+#define POSITION_Z_START(p) (((p) >> 17) & 0xFF)
+#define POSITION_Y_START(p) (((p) >> 9) & 0xFF)
+
 static int Layout(const uint8_t *frame, size_t size, int game, frame_layout *layout) {
   int counts, header_size_at;
 
@@ -351,7 +363,7 @@ static int Delta(frame_bits *bits, int count) {
 }
 
 static int PositionBits(uint32_t position) {
-  return 3 + ((position >> 6) & 7) + ((position >> 3) & 7) + (position & 7);
+  return 3 + POSITION_X_BITS(position) + POSITION_Z_BITS(position) + POSITION_Y_BITS(position);
 }
 
 /* each vertex a delta from the one before on each axis, from its position's start */
@@ -365,12 +377,12 @@ static int Decompressed(frame_bits *bits, const sequel_model *model, sequel_vert
   if (needed > bits->count) { return 0; }
   for (i=0, x=y=z=0;i<model->position_count;i++) {
     p = model->positions[i];
-    if (((p >> 6) & 7) == RESET_BITS) { x = 0; }
-    if ((p & 7) == RESET_BITS) { y = 0; }
-    if (((p >> 3) & 7) == RESET_BITS) { z = 0; }
-    x = (x + Delta(bits, (p >> 6) & 7) + (((p >> 25) & 0x7F) << 1)) & 0xFF;
-    z = (z + Delta(bits, (p >> 3) & 7) + ((p >> 17) & 0xFF)) & 0xFF;
-    y = (y + Delta(bits, p & 7) + ((p >> 9) & 0xFF)) & 0xFF;
+    if (POSITION_X_BITS(p) == RESET_BITS) { x = 0; }
+    if (POSITION_Y_BITS(p) == RESET_BITS) { y = 0; }
+    if (POSITION_Z_BITS(p) == RESET_BITS) { z = 0; }
+    x = (x + Delta(bits, POSITION_X_BITS(p)) + POSITION_X_START(p)) & 0xFF;
+    z = (z + Delta(bits, POSITION_Z_BITS(p)) + POSITION_Z_START(p)) & 0xFF;
+    y = (y + Delta(bits, POSITION_Y_BITS(p)) + POSITION_Y_START(p)) & 0xFF;
     vertices[i].x = x;
     vertices[i].y = y;
     vertices[i].z = z;
