@@ -26,7 +26,7 @@ static void Start(void) {
 /* a chunk as it is: its magic, then fill */
 static void PlainChunk(uint8_t fill) {
   memset(&nsf[nsf_size], fill, PAGE_SIZE);
-  Put16(&nsf[nsf_size], SEQUEL_CHUNK_MAGIC);
+  Put16(&nsf[nsf_size], MAGIC_PAGE);
   nsf_size += PAGE_SIZE;
 }
 
@@ -41,7 +41,7 @@ static void CompressedChunk(const uint8_t *stream, size_t stream_size, uint32_t 
 
   tail = length < PAGE_SIZE ? PAGE_SIZE - length : 0;
   at = &nsf[nsf_size];
-  Put16(at, SEQUEL_COMPRESSED_CHUNK_MAGIC);
+  Put16(at, MAGIC_COMPRESSED);
   Put16(at + 2, 0);
   Put32(at + 4, length);
   Put32(at + 8, skip);

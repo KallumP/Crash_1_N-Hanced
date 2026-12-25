@@ -1,6 +1,7 @@
 /*
  * a crash 2 or 3 level's pages. see sequel_level.h
  */
+#include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
 #include "sequel_level.h"
@@ -8,19 +9,11 @@
 #include "standin_model.h"
 #include "borrow.h"
 
-#define COMPRESSED_HEADER_SIZE 12
+#define COMPRESSED_HEADER_SIZE offsetof(page_compressed, data)
 #define REPEAT_FLAG        0x80
 #define REPEAT_SPAN_LONG   7  /* a span code for 64 bytes; any other is 3 more than its bytes */
 #define REPEAT_LONG_BYTES  64
 #define REPEAT_SHORTEST    3
-
-static uint32_t Read32(const uint8_t *at) {
-  return at[0] | (at[1] << 8) | (at[2] << 16) | ((uint32_t)at[3] << 24);
-}
-
-static uint16_t Read16(const uint8_t *at) {
-  return at[0] | (at[1] << 8);
-}
 
 /* a repeat: span bytes copied from seek back, the copy running on over what it writes */
 static int Repeat(const uint8_t *code, uint8_t *out, size_t *pos) {
@@ -64,8 +57,8 @@ static size_t CompressedChunk(const uint8_t *at, const uint8_t *end, uint8_t *ou
   size_t streamed, size;
 
   if (end - at < COMPRESSED_HEADER_SIZE) { return 0; }
-  length = Read32(at + 4);
-  skip = Read32(at + 8);
+  length = SequelRead32(at, offsetof(page_compressed, length));
+  skip = SequelRead32(at, offsetof(page_compressed, skip));
   if (length > PAGE_SIZE) { return 0; }
   streamed = Decompress(at + COMPRESSED_HEADER_SIZE, end, length, out);
   if (!streamed && length) { return 0; }
@@ -78,8 +71,8 @@ static size_t CompressedChunk(const uint8_t *at, const uint8_t *end, uint8_t *ou
 /* the chunk at at into out; its size in the file, or 0 if it isn't a whole chunk */
 static size_t Chunk(const uint8_t *at, const uint8_t *end, uint8_t *out) {
   if (end - at < 2) { return 0; }
-  if (Read16(at) == SEQUEL_COMPRESSED_CHUNK_MAGIC) { return CompressedChunk(at, end, out); }
-  if (Read16(at) != SEQUEL_CHUNK_MAGIC || end - at < PAGE_SIZE) { return 0; }
+  if (SequelRead16(at, 0) == MAGIC_COMPRESSED) { return CompressedChunk(at, end, out); }
+  if (SequelRead16(at, 0) != MAGIC_PAGE || end - at < PAGE_SIZE) { return 0; }
   memcpy(out, at, PAGE_SIZE);
   return PAGE_SIZE;
 }
@@ -117,11 +110,13 @@ static int GroupAt(const uint8_t *at, int game, eid_t anim, sequel_frame_group *
   uint32_t interpolated;
 
   crash3 = game == STANDIN_CRASH_3;
-  interpolated = Read32(at + (crash3 ? 4 : 8));
-  if (Read16(at) != GROUP_KIND_FRAMES || Read32(at + (crash3 ? 16 : 4)) != anim || interpolated > 1) { return 0; }
-  group->frame_count = Read16(at + 2);
+  interpolated = (uint32_t)SequelRead32(at, crash3 ? 4 : 8);
+  if (SequelRead16(at, 0) != GROUP_KIND_FRAMES || (eid_t)SequelRead32(at, crash3 ? 16 : 4) != anim || interpolated > 1) {
+    return 0;
+  }
+  group->frame_count = SequelRead16(at, 2);
   group->interpolated = interpolated;
-  group->model = crash3 ? Read32(at + 12) : 0;
+  group->model = crash3 ? (eid_t)SequelRead32(at, 12) : 0;
   return 1;
 }
 

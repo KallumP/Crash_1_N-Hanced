@@ -9,9 +9,6 @@
  * (entries, or a texture page), some compressed. its pages, decompressed, are searched as a crash 1 level's are
  * (BorrowFindEntry)
  */
-#define SEQUEL_CHUNK_MAGIC            0x1234
-#define SEQUEL_COMPRESSED_CHUNK_MAGIC 0x1235
-
 /*
  * an animation's frame group, in its object's code (an entry of type 11): how many frames it shows, whether every
  * other one is halfway between two of its own, and (crash 3's only) the model it moves

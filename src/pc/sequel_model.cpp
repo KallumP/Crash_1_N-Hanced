@@ -35,13 +35,6 @@
 #define ANIMATED_DELAY(a) (((a) >> 19) & 0x7F)          /* over time: its first frame's texture */
 #define ANIMATED_MASK(a) (((a) >> 12) & 0x7F)
 
-static int32_t Info32(const uint8_t *info, int offset) {
-  int32_t value;
-
-  memcpy(&value, info + offset, sizeof(value));
-  return value;
-}
-
 static const uint8_t *Item(const entry *en, int idx, size_t *size) {
   *size = en->item_offsets[idx + 1] - en->item_offsets[idx];
   return (const uint8_t*)en + en->item_offsets[idx];
@@ -60,16 +53,16 @@ static const uint8_t *Counted(const entry *en, int idx, int32_t count, size_t ea
 static int ReadPages(const uint8_t *info, sequel_model *model) {
   int i;
 
-  model->page_count = Info32(info, INFO_PAGE_COUNT);
+  model->page_count = SequelRead32(info, INFO_PAGE_COUNT);
   if (model->page_count < 0 || model->page_count > SEQUEL_MODEL_PAGES_MAX) { return 0; }
   for (i=0;i<model->page_count;i++)
-    model->pages[i] = (eid_t)Info32(info, INFO_PAGES + 4*i);
+    model->pages[i] = (eid_t)SequelRead32(info, INFO_PAGES + 4*i);
   return 1;
 }
 
 static int ReadCompression(const entry *en, const uint8_t *info, sequel_model *model) {
-  model->special_count = Info32(info, INFO_SPECIAL_COUNT);
-  model->position_count = Info32(info, INFO_VERTEX_COUNT) - model->special_count;
+  model->special_count = SequelRead32(info, INFO_SPECIAL_COUNT);
+  model->position_count = SequelRead32(info, INFO_VERTEX_COUNT) - model->special_count;
   model->positions = (const uint32_t*)Counted(en, 5, model->position_count, 4);
   model->vertex_count = model->position_count;
   return model->positions != 0;
@@ -86,12 +79,12 @@ int SequelReadModel(const entry *en, size_t room, sequel_model *model) {
   info = Item(en, 0, &size);
   if (size < INFO_SIZE || !ReadPages(info, model)) { return 0; }
   for (i=0;i<3;i++)
-    model->scale[i] = Info32(info, INFO_SCALE + 4*i);
-  model->poly_count = Info32(info, INFO_POLY_COUNT);
-  model->colour_count = Info32(info, INFO_COLOUR_COUNT);
-  model->texture_count = Info32(info, INFO_TEXTURE_COUNT);
-  model->animated_count = Info32(info, INFO_ANIMATED_COUNT);
-  model->vertex_count = Info32(info, INFO_VERTEX_COUNT);
+    model->scale[i] = SequelRead32(info, INFO_SCALE + 4*i);
+  model->poly_count = SequelRead32(info, INFO_POLY_COUNT);
+  model->colour_count = SequelRead32(info, INFO_COLOUR_COUNT);
+  model->texture_count = SequelRead32(info, INFO_TEXTURE_COUNT);
+  model->animated_count = SequelRead32(info, INFO_ANIMATED_COUNT);
+  model->vertex_count = SequelRead32(info, INFO_VERTEX_COUNT);
   model->polys = (const uint32_t*)Counted(en, 1, model->poly_count, 4);
   model->colours = Counted(en, 2, model->colour_count, 4);
   model->textures = Counted(en, 3, model->texture_count, SEQUEL_TEXTURE_SIZE);
@@ -313,22 +306,15 @@ typedef struct {
 #define COLLISION_SIZE     0x28
 #define RESET_BITS         7  /* an axis of these bits starts again from 0 */
 
-static int32_t Frame32(const uint8_t *frame, int offset) {
-  int32_t value;
-
-  memcpy(&value, frame + offset, sizeof(value));
-  return value;
-}
-
 static int Layout(const uint8_t *frame, size_t size, int game, frame_layout *layout) {
   int counts, header_size_at;
 
   counts = game == STANDIN_CRASH_3 ? 16 : 8;
   header_size_at = game == STANDIN_CRASH_3 ? 24 : 20;
   if (size < (size_t)header_size_at + 4) { return 0; }
-  layout->vertex_count = Frame32(frame, counts);
-  layout->collision_count = Frame32(frame, counts + 4);
-  layout->header_size = Frame32(frame, header_size_at);
+  layout->vertex_count = SequelRead32(frame, counts);
+  layout->collision_count = SequelRead32(frame, counts + 4);
+  layout->header_size = SequelRead32(frame, header_size_at);
   if (layout->collision_count < 0 || layout->collision_count > (int)(size / COLLISION_SIZE)) { return 0; }
   layout->header_end = header_size_at + 4 + layout->collision_count * COLLISION_SIZE;
   return layout->header_size >= layout->header_end && (size_t)layout->header_size <= size;
@@ -336,7 +322,7 @@ static int Layout(const uint8_t *frame, size_t size, int game, frame_layout *lay
 
 eid_t SequelFrameModel(const uint8_t *frame, size_t size) {
   if (size < FRAME_MODEL + 4) { return 0; }
-  return (eid_t)Frame32(frame, FRAME_MODEL);
+  return (eid_t)SequelRead32(frame, FRAME_MODEL);
 }
 
 /* a frame's bits after its header, each word's top bit first */

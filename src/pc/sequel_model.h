@@ -8,6 +8,21 @@
  * a crash 2 or 3 model (an entry of type 2, as its level's pages hold it): its triangles packed into strips, each
  * corner with a colour of its own list and a texture of its own, its frames' vertices perhaps compressed by it
  */
+/* a word at a byte offset of data, however it's aligned */
+static inline int32_t SequelRead32(const uint8_t *data, size_t offset) {
+  int32_t value;
+
+  memcpy(&value, data + offset, sizeof(value));
+  return value;
+}
+
+static inline uint16_t SequelRead16(const uint8_t *data, size_t offset) {
+  uint16_t value;
+
+  memcpy(&value, data + offset, sizeof(value));
+  return value;
+}
+
 #define SEQUEL_MODEL_TYPE      2
 #define SEQUEL_MODEL_PAGES_MAX 8
 #define SEQUEL_NO_TEXTURE      -1
