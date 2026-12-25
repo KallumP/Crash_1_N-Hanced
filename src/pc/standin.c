@@ -303,8 +303,6 @@ typedef struct {
   int flags;
 } model_profile;
 
-#define HALF_TURN (2 * STANDIN_QUARTER_TURN)
-
 #define IDLE(...)  [STANDIN_MOVE_IDLE] = { __VA_ARGS__ }
 #define RUN(...)   [STANDIN_MOVE_RUN] = { __VA_ARGS__ }
 #define JUMP(...)  [STANDIN_MOVE_JUMP] = { __VA_ARGS__ }
@@ -375,8 +373,6 @@ static const model_profile profiles[] = {
   { "SW1EG", { IDLE("SW1EV:0-0"), RUN("SW1EV:0-0"), SPIN("SW1EV") }, .size = 80 }, /* coco: her one animation */
   { "Si10G", { IDLE("Si10V"), RUN("Si20V"), JUMP("Si50V"), FALL("Si50V:12-12"), SPIN("Si60V"),
     DEATH("Cw6aV") } }, /* crash 3's coco: her walk, a hop, a twirl and a tumble */
-  { "FC10G", { IDLE("FC10V:48-71"), RUN("FC10V:0-47"), SPIN("FC10V:120-143") },
-    .turn = HALF_TURN }, /* fake crash: his dance's shuffle, arm waving and leap. it faces away */
 
   /* crates: each loops its own animation */
   { "BT10G", EVERY_MOVE("BT10V", "BT40V", "BT30V", "BT20V"), .pace = 30 }, /* tnt: a number a second, as the game's */
@@ -682,23 +678,6 @@ uint32_t StandInModelTurn(const char *model) {
 
   profile = Profile(model);
   return profile ? profile->turn : 0;
-}
-
-/*
- * a coloured frame (a converted crash 2 or 3 one) turned exactly: only half round, about its model's middle, each
- * vertex's place the other way. its colours are where a frame's normals are, so RideTurn can't turn it
- */
-int StandInTurnColoured(svtx_frame *frame, uint32_t turn) {
-  uint32_t i;
-
-  if (turn != HALF_TURN) { return 0; }
-  frame->x = 1 - frame->x;
-  frame->z = 1 - frame->z;
-  for (i=0;i<frame->length;i++) {
-    frame->vertices[i].x = 255 - frame->vertices[i].x;
-    frame->vertices[i].z = 255 - frame->vertices[i].z;
-  }
-  return 1;
 }
 
 #define FRAMES_SEPARATOR ':'

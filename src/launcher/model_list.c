@@ -68,7 +68,6 @@ const model_choice model_list[] = {
   { PICKUPS,    "Key",                  "Gk10V@24" },
   { CRASH_2,    "Coco",                 "SW1EV@c2:28" },
   { CRASH_3,    "Coco",                 "Si10V@c3:0a" },
-  { CRASH_3,    "Fake Crash",           "FC10V@c3:0b" },
 };
 const int model_list_count = sizeof(model_list) / sizeof(model_list[0]);
 

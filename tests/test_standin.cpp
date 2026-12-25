@@ -739,15 +739,6 @@ UTEST(standin, koala_kong_has_an_animation_for_each_other_move) {
   ASSERT_STREQ("KS3xV", StandInCharacterAnim("KS1xG", STANDIN_MOVE_DEATH, 0));
 }
 
-UTEST(standin, fake_crash_shuffles_as_he_stands) {
-  ASSERT_STREQ("FC10V:48-71", StandInCharacterAnim("FC10G", STANDIN_MOVE_IDLE, 0));
-}
-
-UTEST(standin, fake_crash_dances_as_he_runs_and_leaps_and_twirls_as_he_spins) {
-  ASSERT_STREQ("FC10V:0-47", StandInCharacterAnim("FC10G", STANDIN_MOVE_RUN, 0));
-  ASSERT_STREQ("FC10V:120-143", StandInCharacterAnim("FC10G", STANDIN_MOVE_SPIN, 0));
-}
-
 UTEST(standin, crash_2s_coco_stands_still_and_flicks_her_hair_as_she_spins) {
   ASSERT_STREQ("SW1EV:0-0", StandInCharacterAnim("SW1EG", STANDIN_MOVE_IDLE, 0));
   ASSERT_STREQ("SW1EV:0-0", StandInCharacterAnim("SW1EG", STANDIN_MOVE_RUN, 0));
@@ -869,48 +860,6 @@ UTEST(standin, any_other_model_is_drawn_at_its_own_size) {
 
 UTEST(standin, the_bonus_round_cortex_is_turned_a_quarter_to_face_forward) {
   ASSERT_EQ((uint32_t)STANDIN_QUARTER_TURN, StandInModelTurn("CS1BG"));
-}
-
-UTEST(standin, fake_crash_is_turned_half_round) {
-  ASSERT_EQ((uint32_t)2*STANDIN_QUARTER_TURN, StandInModelTurn("FC10G"));
-}
-
-static uint32_t coloured_words[(sizeof(svtx_frame) + 2*sizeof(svtx_vertex) + 3) / 4];
-static svtx_frame *const coloured = (svtx_frame*)coloured_words;
-
-/* a coloured frame's vertex 1 at 40, 60, 50, coloured 7, 8, 9 (its normal's bytes), the frame at 72, 140, 98 */
-static svtx_frame *ColouredFrame(void) {
-  memset(coloured_words, 0, sizeof(coloured_words));
-  coloured->length = 2;
-  coloured->x = 72; coloured->y = 140; coloured->z = 98;
-  coloured->vertices[1].x = 40; coloured->vertices[1].y = 60; coloured->vertices[1].z = 50;
-  coloured->vertices[1].normal_x = 7; coloured->vertices[1].normal_y = 8; coloured->vertices[1].normal_z = 9;
-  return coloured;
-}
-
-UTEST(standin, a_coloured_frame_turned_half_round_has_its_vertices_across_and_along_the_other_way) {
-  ASSERT_TRUE(StandInTurnColoured(ColouredFrame(), 2*STANDIN_QUARTER_TURN));
-  ASSERT_EQ(255 - 40, coloured->vertices[1].x);
-  ASSERT_EQ(60, coloured->vertices[1].y);
-  ASSERT_EQ(255 - 50, coloured->vertices[1].z);
-}
-
-UTEST(standin, a_coloured_frame_turned_half_round_is_placed_the_other_way_about_its_model) {
-  StandInTurnColoured(ColouredFrame(), 2*STANDIN_QUARTER_TURN);
-  ASSERT_EQ(1 - 72, coloured->x);
-  ASSERT_EQ(140, coloured->y);
-  ASSERT_EQ(1 - 98, coloured->z);
-}
-
-UTEST(standin, a_coloured_frame_turned_half_round_keeps_its_colours) {
-  StandInTurnColoured(ColouredFrame(), 2*STANDIN_QUARTER_TURN);
-  ASSERT_EQ(7, coloured->vertices[1].normal_x);
-  ASSERT_EQ(9, coloured->vertices[1].normal_z);
-}
-
-UTEST(standin, a_coloured_frame_isnt_turned_less_than_half_round) {
-  ASSERT_FALSE(StandInTurnColoured(ColouredFrame(), STANDIN_QUARTER_TURN));
-  ASSERT_EQ(40, coloured->vertices[1].x);
 }
 
 UTEST(standin, any_other_model_isnt_turned) {
