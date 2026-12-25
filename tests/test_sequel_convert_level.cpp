@@ -326,17 +326,24 @@ UTEST(sequel_convert_level, a_converted_vertex_has_its_corners_colour) {
   ASSERT_EQ(92, v->b);
 }
 
-UTEST(sequel_convert_level, a_converted_frames_place_is_a_quarter_of_its_own_about_128) {
+UTEST(sequel_convert_level, a_converted_frames_height_is_a_quarter_of_its_own_about_128) {
   Level(STANDIN_CRASH_2, 0);
   Convert("Si1aV");
-  ASSERT_EQ(128 + 40/4, FrameOf("Si1aV", 0)->x);
   ASSERT_EQ(128 + 80/4, FrameOf("Si1aV", 0)->y);
 }
 
-UTEST(sequel_convert_level, a_converted_frames_depth_is_a_quarter_of_its_own_about_128) {
+/* its vertices 20 to 80 across, at a quarter of its own place about 128 */
+UTEST(sequel_convert_level, an_animations_first_frame_is_moved_to_be_centred_across) {
   Level(STANDIN_CRASH_2, 0);
   Convert("Si1aV");
-  ASSERT_EQ(128 - 120/4, FrameOf("Si1aV", 0)->z);
+  ASSERT_EQ(128 + 40/4 - 50, FrameOf("Si1aV", 0)->x);
+}
+
+/* its vertices -10 to 50 in depth */
+UTEST(sequel_convert_level, an_animations_first_frame_is_moved_to_be_centred_in_depth) {
+  Level(STANDIN_CRASH_2, 0);
+  Convert("Si1aV");
+  ASSERT_EQ(128 - 120/4 - 20, FrameOf("Si1aV", 0)->z);
 }
 
 UTEST(sequel_convert_level, a_converted_crash_3_frames_place_is_a_32nd_of_its_own_about_128) {
@@ -361,7 +368,12 @@ UTEST(sequel_convert_level, an_interpolated_animations_in_between_frame_is_halfw
   Level(STANDIN_CRASH_2, 0);
   Convert("Si1aV");
   ASSERT_EQ(10 + 1, FrameOf("Si1aV", 1)->vertices[0].x);
-  ASSERT_EQ(128 + 44/4, FrameOf("Si1aV", 1)->x);
+}
+
+UTEST(sequel_convert_level, an_animations_frames_keep_their_own_movement_moved_with_its_first) {
+  Level(STANDIN_CRASH_2, 0);
+  Convert("Si1aV");
+  ASSERT_EQ(44/4 - 40/4, FrameOf("Si1aV", 1)->x - FrameOf("Si1aV", 0)->x);
 }
 
 UTEST(sequel_convert_level, an_interpolated_animations_frame_after_its_in_between_is_its_next_own) {
