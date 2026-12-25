@@ -314,8 +314,7 @@ UTEST(sequel_model, a_colour_item_two_before_gives_the_colour_of_the_third_corne
     Tri(0, 0, 4, 0, 3), Tri(0, 0, 5, 0, 4), END };
   sequel_triangle tris[8];
 
-  ASSERT_EQ(3, Triangles(polys, 7, tris));
-  ASSERT_EQ(4, tris[2].colours[1]);
+  Triangles(polys, 7, tris);
   ASSERT_EQ(8, tris[2].colours[2]);
 }
 

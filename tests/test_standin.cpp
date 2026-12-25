@@ -169,22 +169,57 @@ UTEST(standin, crash_is_crash_1s) {
   ASSERT_EQ(STANDIN_CRASH_1, model.game);
 }
 
-UTEST(standin, only_crash_2_and_3_are_named_games) {
+UTEST(standin, crash_1_isnt_a_named_game) {
   player_model model;
 
   ASSERT_FALSE(StandInParseModel("Ch10V@c1:0d", &model));
+}
+
+UTEST(standin, crash_4_isnt_a_named_game) {
+  player_model model;
+
   ASSERT_FALSE(StandInParseModel("Ch10V@c4:0d", &model));
+}
+
+UTEST(standin, a_game_named_by_another_letter_than_c_isnt_one) {
+  player_model model;
+
   ASSERT_FALSE(StandInParseModel("Ch10V@x2:0d", &model));
 }
 
-UTEST(standin, a_crash_2_or_3_level_is_one_or_two_hex_digits_above_zero) {
+UTEST(standin, a_crash_2_or_3_level_of_no_digits_isnt_a_model) {
   player_model model;
 
   ASSERT_FALSE(StandInParseModel("Ch10V@c2:", &model));
+}
+
+UTEST(standin, a_crash_2_or_3_level_of_three_digits_isnt_a_model) {
+  player_model model;
+
   ASSERT_FALSE(StandInParseModel("Ch10V@c2:123", &model));
+}
+
+UTEST(standin, a_crash_2_or_3_level_of_0_isnt_a_model) {
+  player_model model;
+
   ASSERT_FALSE(StandInParseModel("Ch10V@c2:0", &model));
+}
+
+UTEST(standin, a_crash_2_or_3_level_not_in_hex_isnt_a_model) {
+  player_model model;
+
   ASSERT_FALSE(StandInParseModel("Ch10V@c2:g", &model));
+}
+
+UTEST(standin, a_crash_2_or_3_game_without_a_level_isnt_a_model) {
+  player_model model;
+
   ASSERT_FALSE(StandInParseModel("Ch10V@c2", &model));
+}
+
+UTEST(standin, a_crash_2_or_3_level_of_two_hex_digits_is_a_model) {
+  player_model model;
+
   ASSERT_EQ(1, StandInParseModel("Ch10V@c2:ff", &model));
 }
 
@@ -704,10 +739,10 @@ UTEST(standin, a_model_not_in_the_level_has_no_animations) {
   ASSERT_EQ(0, StandInModelAnims(level_pages, sizeof(level_pages), NSStringToEID("KS1xG"), anims, 8));
 }
 
-UTEST(standin, a_models_animation_in_a_long_page_is_found_and_so_is_one_after_it) {
+/* Si12V in a long page of 2, its frame in its second; Si72V inside its room, not a page; Si82V after it */
+static void LongPageLevel(void) {
   page *pg;
   entry *en;
-  eid_t anims[8];
 
   memset(level_pages, 0, sizeof(level_pages));
   LevelEntry(LevelPage(1), 0x100, "Si72V", COLOURED_ANIM_TYPE, "Si12G"); /* inside the long page: not a page */
@@ -720,9 +755,29 @@ UTEST(standin, a_models_animation_in_a_long_page_is_found_and_so_is_one_after_it
   en->item_offsets[1] = en->item_offsets[0] + sizeof(svtx_frame);
   ((svtx_frame*)((uint8_t*)en + en->item_offsets[0]))->tgeo = NSStringToEID("Si12G");
   LevelEntry(LevelPage(2), 0x100, "Si82V", COLOURED_ANIM_TYPE, "Si12G");
-  ASSERT_EQ(2, StandInModelAnims(level_pages, sizeof(level_pages), NSStringToEID("Si12G"), anims, 8));
+}
+
+UTEST(standin, a_models_animation_in_a_long_page_is_found) {
+  eid_t anims[8];
+
+  LongPageLevel();
+  StandInModelAnims(level_pages, sizeof(level_pages), NSStringToEID("Si12G"), anims, 8);
   ASSERT_EQ(NSStringToEID("Si12V"), anims[0]);
+}
+
+UTEST(standin, a_models_animation_after_a_long_page_is_found) {
+  eid_t anims[8];
+
+  LongPageLevel();
+  StandInModelAnims(level_pages, sizeof(level_pages), NSStringToEID("Si12G"), anims, 8);
   ASSERT_EQ(NSStringToEID("Si82V"), anims[1]);
+}
+
+UTEST(standin, an_animation_inside_a_long_pages_room_isnt_found) {
+  eid_t anims[8];
+
+  LongPageLevel();
+  ASSERT_EQ(2, StandInModelAnims(level_pages, sizeof(level_pages), NSStringToEID("Si12G"), anims, 8));
 }
 
 static int CrashMove(char *anim) {

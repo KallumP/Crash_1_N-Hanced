@@ -102,7 +102,7 @@ UTEST(model_list, crash_3s_coco_is_under_crash_3) {
   ASSERT_STREQ("Coco", Name("Si10V@c3:0a"));
 }
 
-UTEST(model_list, crash_3_has_only_coco) {
+UTEST(model_list, crash_3s_heading_lists_one_model) {
   int i, count;
 
   for (i=0, count=0;i<model_list_count;i++)
