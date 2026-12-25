@@ -106,7 +106,7 @@ eid_t SequelPageName(eid_t page, int game) {
 }
 
 #define TRIANGLES_MAX       4096
-#define CORNERS_MAX         (3 * TRIANGLES_MAX)
+#define CORNERS_MAX         (UINT16_MAX / sizeof(cvtx_vertex) + 1) /* a polygon names its corners by 16-bit offsets */
 #define FRAME_VERTICES_MAX  4096
 #define PAGE_HEADER         20  /* a converted page's, before its one entry */
 #define PLACE_MIDDLE        128
