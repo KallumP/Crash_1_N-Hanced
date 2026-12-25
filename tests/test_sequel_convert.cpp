@@ -98,8 +98,16 @@ UTEST(sequel_convert, a_textures_segment_is_kept) {
   texinfo info;
 
   t.segment = 3;
-  Converted(&t, &info);
+  ASSERT_TRUE(Converted(&t, &info));
   ASSERT_EQ(3, info.segment);
+}
+
+UTEST(sequel_convert, a_texture_past_the_last_segment_isnt_converted) {
+  texture t = Square();
+  texinfo info;
+
+  t.segment = 4;
+  ASSERT_FALSE(Converted(&t, &info));
 }
 
 UTEST(sequel_convert, a_textures_left_is_in_words_of_its_colour_mode) {
@@ -259,6 +267,52 @@ UTEST(sequel_convert, a_texture_with_a_palette_below_its_page_isnt_converted) {
   texinfo info;
 
   t.clut_y = 128;
+  ASSERT_FALSE(Converted(&t, &info));
+}
+
+UTEST(sequel_convert, a_texture_with_its_pages_last_palette_is_converted) {
+  texture t = Square();
+  texinfo info;
+
+  t.clut_y = 127;
+  ASSERT_TRUE(Converted(&t, &info));
+}
+
+UTEST(sequel_convert, a_texture_at_its_segments_last_word_is_converted) {
+  texture t = Square();
+  texinfo info;
+
+  t.color_mode = 1;
+  t.u[0] = t.u[2] = 124; t.u[1] = 155;
+  ASSERT_TRUE(Converted(&t, &info));
+  ASSERT_EQ(31, info.offs_x);
+}
+
+UTEST(sequel_convert, a_texture_past_its_segments_last_word_isnt_converted) {
+  texture t = Square();
+  texinfo info;
+
+  t.color_mode = 1;
+  t.u[0] = t.u[2] = 128; t.u[1] = 159;
+  ASSERT_FALSE(Converted(&t, &info));
+}
+
+UTEST(sequel_convert, a_texture_at_its_pages_last_fourth_row_is_converted) {
+  texture t = Square();
+  texinfo info;
+
+  t.v[0] = t.v[1] = 124; t.v[2] = 127;
+  t.u[1] = 19;
+  ASSERT_TRUE(Converted(&t, &info));
+  ASSERT_EQ(31, info.offs_y);
+}
+
+UTEST(sequel_convert, a_texture_past_its_pages_last_fourth_row_isnt_converted) {
+  texture t = Square();
+  texinfo info;
+
+  t.v[0] = t.v[1] = 128; t.v[2] = 131;
+  t.u[1] = 19;
   ASSERT_FALSE(Converted(&t, &info));
 }
 
