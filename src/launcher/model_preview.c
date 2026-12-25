@@ -11,6 +11,7 @@
 #include "paths.h"
 #include "pc/borrow.h"
 #include "pc/preview.h"
+#include "pc/sequel_convert.h"
 #include "pc/gfx/texcopy.h"
 
 #define PREVIEW_MODELS_MAX   4   /* a character's idle can play animations of its other models */
@@ -142,15 +143,25 @@ static int ReadSprite(const player_model *model) {
   return preview.sprite && preview.sprite->length;
 }
 
-static int Read(const char *repo, const player_model *model) {
+/* a crash 1 level's pages, or a crash 2 or 3 one's converted (as the game converts them) */
+static uint8_t *ReadPages(const char *repo, const player_model *model) {
   char nsd[PATH_MAX_LEN], nsf[PATH_MAX_LEN], name[32];
 
-  if (StandInIsCrash(model)) { return 0; }
+  if (StandInIsSequel(model)) {
+    SDL_snprintf(name, sizeof(name), "streams/crash%d/s%07x.nsf", model->game, model->lid);
+    JoinPath(nsf, sizeof(nsf), repo, name);
+    return SequelReadConverted(nsf, model->game, NameToEid(model->anim), &preview.size);
+  }
   SDL_snprintf(name, sizeof(name), "streams/s%07x.nsd", model->lid);
   JoinPath(nsd, sizeof(nsd), repo, name);
   SDL_snprintf(name, sizeof(name), "streams/s%07x.nsf", model->lid);
   JoinPath(nsf, sizeof(nsf), repo, name);
-  if (!(preview.pages = BorrowReadLevelPages(nsd, nsf, &preview.size))) { return 0; }
+  return BorrowReadLevelPages(nsd, nsf, &preview.size);
+}
+
+static int Read(const char *repo, const player_model *model) {
+  if (StandInIsCrash(model)) { return 0; }
+  if (!(preview.pages = ReadPages(repo, model))) { return 0; }
   if (model->sprite != STANDIN_NO_SPRITE) { return ReadSprite(model); }
   if (!(preview.anim = Borrowed(NameToEid(model->anim)))) { return 0; }
   if (!StandInIsAnim(preview.anim)) { return 0; }
