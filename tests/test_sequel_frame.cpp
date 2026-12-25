@@ -37,6 +37,43 @@ static void Crash3Frame(int vertex_count, int collisions) {
   frame_size = FRAME_MAX;
 }
 
+/* bits, first bit first, into little-endian words read from their top bit down */
+static void Bits(uint32_t value, int count) {
+  size_t word_at;
+  uint32_t word;
+  int i;
+
+  for (i=count-1;i>=0;i--, bit_at++) {
+    word_at = header_size + (bit_at / 32) * 4;
+    memcpy(&word, frame + word_at, 4);
+    if ((value >> i) & 1) { word |= 1u << (31 - bit_at % 32); }
+    memcpy(frame + word_at, &word, 4);
+  }
+}
+
+/* a signed delta of bits bits: its sign, then its bits */
+static void Delta(int value, int bits) {
+  Bits(value < 0, 1);
+  Bits((uint32_t)value & ((1u << bits) - 1), bits);
+}
+
+static uint32_t positions[4];
+
+/* how a vertex is compressed: its starts (x halved), and each axis' bits */
+static uint32_t Position(int x, int y, int z, int x_bits, int y_bits, int z_bits) {
+  return ((uint32_t)x << 25) | (z << 17) | (y << 9) | (x_bits << 6) | (z_bits << 3) | y_bits;
+}
+
+static sequel_model Compressed(int count) {
+  sequel_model model;
+
+  memset(&model, 0, sizeof(model));
+  model.positions = positions;
+  model.position_count = count;
+  model.vertex_count = count;
+  return model;
+}
+
 static sequel_model Plain(int count) {
   sequel_model model;
 
@@ -81,6 +118,105 @@ UTEST(sequel_frame, an_uncompressed_frames_vertices_are_bytes_of_x_y_and_z_after
   ASSERT_EQ(0x60, v[1].z);
 }
 
+UTEST(sequel_frame, a_compressed_frames_first_vertex_is_its_start_and_delta) {
+  sequel_model model = Compressed(1);
+  sequel_vertex v[4];
+  int16_t offset[3];
+
+  positions[0] = Position(50, 60, 70, 3, 3, 3);
+  Crash2Frame(0, 0, 0, 1, 0);
+  Delta(2, 3); Delta(-1, 3); Delta(3, 3); /* x, then z, then y */
+  ASSERT_EQ(1, SequelFrameVertices(frame, frame_size, STANDIN_CRASH_2, &model, offset, v, 4));
+  ASSERT_EQ(100 + 2, v[0].x);
+  ASSERT_EQ(60 + 3, v[0].y);
+  ASSERT_EQ(70 - 1, v[0].z);
+}
+
+UTEST(sequel_frame, a_compressed_vertex_adds_on_to_the_one_before) {
+  sequel_model model = Compressed(2);
+  sequel_vertex v[4];
+  int16_t offset[3];
+
+  positions[0] = Position(10, 10, 10, 2, 2, 2);
+  positions[1] = Position(1, 2, 3, 2, 2, 2);
+  Crash2Frame(0, 0, 0, 2, 0);
+  Delta(0, 2); Delta(0, 2); Delta(0, 2);
+  Delta(1, 2); Delta(1, 2); Delta(1, 2);
+  SequelFrameVertices(frame, frame_size, STANDIN_CRASH_2, &model, offset, v, 4);
+  ASSERT_EQ(20 + 2 + 1, v[1].x);
+  ASSERT_EQ(10 + 2 + 1, v[1].y);
+  ASSERT_EQ(10 + 3 + 1, v[1].z);
+}
+
+UTEST(sequel_frame, an_axis_of_seven_bits_starts_again_from_0) {
+  sequel_model model = Compressed(2);
+  sequel_vertex v[4];
+  int16_t offset[3];
+
+  positions[0] = Position(10, 10, 10, 1, 1, 1);
+  positions[1] = Position(0, 5, 0, 1, 7, 1);
+  Crash2Frame(0, 0, 0, 2, 0);
+  Delta(0, 1); Delta(0, 1); Delta(0, 1);
+  Delta(0, 1); Delta(0, 1); Delta(4, 7);
+  SequelFrameVertices(frame, frame_size, STANDIN_CRASH_2, &model, offset, v, 4);
+  ASSERT_EQ(5 + 4, v[1].y);
+  ASSERT_EQ(20, v[1].x);
+}
+
+UTEST(sequel_frame, an_x_axis_of_seven_bits_starts_again_from_0) {
+  sequel_model model = Compressed(2);
+  sequel_vertex v[4];
+  int16_t offset[3];
+
+  positions[0] = Position(10, 10, 10, 1, 1, 1);
+  positions[1] = Position(3, 0, 0, 7, 1, 1);
+  Crash2Frame(0, 0, 0, 2, 0);
+  Delta(0, 1); Delta(0, 1); Delta(0, 1);
+  Delta(4, 7); Delta(0, 1); Delta(0, 1);
+  SequelFrameVertices(frame, frame_size, STANDIN_CRASH_2, &model, offset, v, 4);
+  ASSERT_EQ(6 + 4, v[1].x);
+}
+
+UTEST(sequel_frame, a_z_axis_of_seven_bits_starts_again_from_0) {
+  sequel_model model = Compressed(2);
+  sequel_vertex v[4];
+  int16_t offset[3];
+
+  positions[0] = Position(10, 10, 10, 1, 1, 1);
+  positions[1] = Position(0, 0, 3, 1, 1, 7);
+  Crash2Frame(0, 0, 0, 2, 0);
+  Delta(0, 1); Delta(0, 1); Delta(0, 1);
+  Delta(0, 1); Delta(4, 7); Delta(0, 1);
+  SequelFrameVertices(frame, frame_size, STANDIN_CRASH_2, &model, offset, v, 4);
+  ASSERT_EQ(3 + 4, v[1].z);
+}
+
+UTEST(sequel_frame, a_compressed_axis_wraps_round_at_a_byte) {
+  sequel_model model = Compressed(1);
+  sequel_vertex v[4];
+  int16_t offset[3];
+
+  positions[0] = Position(0, 250, 0, 1, 3, 1);
+  Crash2Frame(0, 0, 0, 1, 0);
+  Delta(0, 1); Delta(0, 1); Delta(7, 3);
+  SequelFrameVertices(frame, frame_size, STANDIN_CRASH_2, &model, offset, v, 4);
+  ASSERT_EQ(1, v[0].y);
+}
+
+UTEST(sequel_frame, a_compressed_frames_bits_start_after_its_special_vertices) {
+  sequel_model model = Compressed(1);
+  sequel_vertex v[4];
+  int16_t offset[3];
+
+  positions[0] = Position(0, 0, 0, 3, 3, 3);
+  Crash2Frame(0, 0, 0, 3, 2);
+  Delta(1, 3); Delta(2, 3); Delta(3, 3);
+  SequelFrameVertices(frame, frame_size, STANDIN_CRASH_2, &model, offset, v, 4);
+  ASSERT_EQ(1, v[0].x);
+  ASSERT_EQ(3, v[0].y);
+  ASSERT_EQ(2, v[0].z);
+}
+
 UTEST(sequel_frame, a_crash_3_frames_header_is_four_bytes_longer) {
   sequel_model model = Plain(1);
   sequel_vertex v[4];
@@ -111,6 +247,16 @@ UTEST(sequel_frame, a_frame_short_of_its_vertices_isnt_read) {
 
   Crash2Frame(0, 0, 0, 2, 0);
   ASSERT_EQ(-1, SequelFrameVertices(frame, 24 + 5, STANDIN_CRASH_2, &model, offset, v, 4));
+}
+
+UTEST(sequel_frame, a_compressed_frame_short_of_its_bits_isnt_read) {
+  sequel_model model = Compressed(1);
+  sequel_vertex v[4];
+  int16_t offset[3];
+
+  positions[0] = Position(0, 0, 0, 7, 7, 7);
+  Crash2Frame(0, 0, 0, 1, 0);
+  ASSERT_EQ(-1, SequelFrameVertices(frame, 24 + 2, STANDIN_CRASH_2, &model, offset, v, 4));
 }
 
 UTEST(sequel_frame, a_frame_of_more_vertices_than_asked_for_isnt_read) {
