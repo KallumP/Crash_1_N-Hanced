@@ -28,12 +28,15 @@ typedef struct {
   char anim[STANDIN_NAME_LENGTH+1]; /* "" for crash himself; the code entry, for a sprite */
   uint32_t lid;
   int sprite;                       /* the object's animation, for a sprite; else STANDIN_NO_SPRITE */
+  int game;                         /* STANDIN_CRASH_1, 2 or 3 */
 } player_model;
 
 extern int StandInParseModel(const char *value, player_model *model);
 extern int StandInIsCrash(const player_model *model);
 extern int StandInIsSprite(const player_model *model);
+extern int StandInIsSequel(const player_model *model);
 extern int StandInModelsEqual(const player_model *a, const player_model *b);
+extern void StandInSequelLevelPath(const player_model *model, char *path, size_t size);
 
 #define STANDIN_VALUE_MAX 16 /* a setting's value: crash, BD10V@09 */
 

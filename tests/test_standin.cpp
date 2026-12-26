@@ -70,6 +70,15 @@ UTEST(standin, a_model_is_written_as_its_animation_at_two_hex_digits_of_level) {
   ASSERT_STREQ("CS1vV@1f", value);
 }
 
+UTEST(standin, a_crash_3_models_level_file_is_in_crash_3s_streams_folder) {
+  player_model model;
+  char path[64];
+
+  StandInParseModel("Si10V@c3:0a", &model);
+  StandInSequelLevelPath(&model, path, sizeof(path));
+  ASSERT_STREQ("streams/crash3/s000000a.nsf", path);
+}
+
 UTEST(standin, a_written_model_reads_back_as_the_same_model) {
   player_model model, read;
   char value[STANDIN_VALUE_MAX];
@@ -124,6 +133,151 @@ UTEST(standin, the_same_model_or_sprite_is_equal_and_another_isnt) {
   StandInParseModel("BD10V@09", &b);
   ASSERT_TRUE(StandInModelsEqual(&a, &b));
   StandInParseModel("BD10V@03", &b);
+  ASSERT_FALSE(StandInModelsEqual(&a, &b));
+}
+
+UTEST(standin, a_crash_2_model_names_its_game_and_level) {
+  player_model model;
+
+  ASSERT_EQ(1, StandInParseModel("Ch10V@c2:0d", &model));
+  ASSERT_STREQ("Ch10V", model.anim);
+  ASSERT_EQ(STANDIN_CRASH_2, model.game);
+  ASSERT_EQ(0xDu, model.lid);
+}
+
+UTEST(standin, a_crash_3_model_names_its_game_and_level) {
+  player_model model;
+
+  ASSERT_EQ(1, StandInParseModel("Si12V@C3:2", &model));
+  ASSERT_EQ(STANDIN_CRASH_3, model.game);
+  ASSERT_EQ(0x2u, model.lid);
+}
+
+UTEST(standin, a_model_at_a_level_alone_is_crash_1s) {
+  player_model model;
+
+  StandInParseModel("BD10V@09", &model);
+  ASSERT_EQ(STANDIN_CRASH_1, model.game);
+}
+
+UTEST(standin, crash_is_crash_1s) {
+  player_model model;
+
+  StandInParseModel("Ch10V@c2:0d", &model);
+  StandInParseModel("crash", &model);
+  ASSERT_EQ(STANDIN_CRASH_1, model.game);
+}
+
+UTEST(standin, crash_1_isnt_a_named_game) {
+  player_model model;
+
+  ASSERT_FALSE(StandInParseModel("Ch10V@c1:0d", &model));
+}
+
+UTEST(standin, crash_4_isnt_a_named_game) {
+  player_model model;
+
+  ASSERT_FALSE(StandInParseModel("Ch10V@c4:0d", &model));
+}
+
+UTEST(standin, a_game_named_by_another_letter_than_c_isnt_one) {
+  player_model model;
+
+  ASSERT_FALSE(StandInParseModel("Ch10V@x2:0d", &model));
+}
+
+UTEST(standin, a_crash_2_or_3_level_of_no_digits_isnt_a_model) {
+  player_model model;
+
+  ASSERT_FALSE(StandInParseModel("Ch10V@c2:", &model));
+}
+
+UTEST(standin, a_crash_2_or_3_level_of_three_digits_isnt_a_model) {
+  player_model model;
+
+  ASSERT_FALSE(StandInParseModel("Ch10V@c2:123", &model));
+}
+
+UTEST(standin, a_crash_2_or_3_level_of_0_isnt_a_model) {
+  player_model model;
+
+  ASSERT_FALSE(StandInParseModel("Ch10V@c2:0", &model));
+}
+
+UTEST(standin, a_crash_2_or_3_level_not_in_hex_isnt_a_model) {
+  player_model model;
+
+  ASSERT_FALSE(StandInParseModel("Ch10V@c2:g", &model));
+}
+
+UTEST(standin, a_crash_2_or_3_game_without_a_level_isnt_a_model) {
+  player_model model;
+
+  ASSERT_FALSE(StandInParseModel("Ch10V@c2", &model));
+}
+
+UTEST(standin, a_crash_2_or_3_level_of_two_hex_digits_is_a_model) {
+  player_model model;
+
+  ASSERT_EQ(1, StandInParseModel("Ch10V@c2:ff", &model));
+}
+
+UTEST(standin, a_crash_3_level_with_a_plus_sign_isnt_a_model) {
+  player_model model;
+
+  ASSERT_FALSE(StandInParseModel("Si10V@c3:+a", &model));
+}
+
+UTEST(standin, a_crash_3_level_after_a_space_isnt_a_model) {
+  player_model model;
+
+  ASSERT_FALSE(StandInParseModel("Si10V@c3: a", &model));
+}
+
+UTEST(standin, a_crash_3_game_without_its_colon_isnt_a_model) {
+  player_model model;
+
+  ASSERT_FALSE(StandInParseModel("Si10V@c3x0a", &model));
+}
+
+UTEST(standin, a_crash_3_level_of_00_isnt_a_model) {
+  player_model model;
+
+  ASSERT_FALSE(StandInParseModel("Si10V@c3:00", &model));
+}
+
+UTEST(standin, a_crash_1_level_with_a_plus_sign_isnt_a_model) {
+  player_model model;
+
+  ASSERT_FALSE(StandInParseModel("BD10V@+9", &model));
+}
+
+UTEST(standin, a_crash_1_level_after_a_space_isnt_a_model) {
+  player_model model;
+
+  ASSERT_FALSE(StandInParseModel("BD10V@ 9", &model));
+}
+
+UTEST(standin, a_crash_2_or_3_sprite_isnt_a_model) {
+  player_model model;
+
+  ASSERT_FALSE(StandInParseModel("FruiC#0@c2:02", &model));
+}
+
+UTEST(standin, a_crash_2_or_3_model_is_written_with_its_game) {
+  player_model model;
+  char value[STANDIN_VALUE_MAX];
+
+  StandInParseModel("Si12V@C3:2", &model);
+  StandInFormatModel(&model, value);
+  ASSERT_STREQ("Si12V@c3:02", value);
+}
+
+UTEST(standin, an_animation_of_another_games_isnt_the_same_model) {
+  player_model a, b;
+
+  StandInParseModel("Ch10V@c2:0d", &a);
+  StandInParseModel("Ch10V@c3:0d", &b);
   ASSERT_FALSE(StandInModelsEqual(&a, &b));
 }
 

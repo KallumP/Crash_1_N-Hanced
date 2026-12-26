@@ -107,3 +107,12 @@ int StandInIsCrash(const player_model *model) {
   return model->anim[0] == 0;
 }
 
+int StandInIsSequel(const player_model *model) {
+  (void)model;
+  return 0;
+}
+
+void StandInSequelLevelPath(const player_model *model, char *path, size_t size) {
+  (void)model;
+  SDL_snprintf(path, size, "");
+}
