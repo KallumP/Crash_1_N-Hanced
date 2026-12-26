@@ -252,6 +252,33 @@ UTEST(sequel_convert_level, triangles_drawn_alike_share_their_texture_info) {
   ASSERT_EQ(0, Polygons()[1].texinfo_idx);
 }
 
+UTEST(sequel_convert_level, a_models_texture_info_names_its_page_renamed) {
+  Level(STANDIN_CRASH_2, 0);
+  Convert("Si1aV");
+  ASSERT_EQ(1, Header()->texinfos[0].type);
+  ASSERT_EQ(SequelPageName(Name("Si1aT"), STANDIN_CRASH_2), Header()->texinfos[0].tpage);
+}
+
+UTEST(sequel_convert_level, a_models_texture_page_is_in_the_level_renamed) {
+  tpage *tp;
+
+  Level(STANDIN_CRASH_2, 0);
+  Convert("Si1aV");
+  tp = converted ? BorrowFindTexturePage(converted, converted_size, SequelPageName(Name("Si1aT"), STANDIN_CRASH_2)) : 0;
+  ASSERT_EQ(0x5A, tp ? tp->data[PAGE_SIZE - 1] : 0);
+}
+
+UTEST(sequel_convert_level, a_models_texture_page_isnt_in_the_level_by_its_own_name) {
+  Level(STANDIN_CRASH_2, 0);
+  Convert("Si1aV");
+  ASSERT_TRUE(converted != 0);
+  ASSERT_TRUE(BorrowFindTexturePage(converted, converted_size, Name("Si1aT")) == 0);
+}
+
+UTEST(sequel_convert_level, a_page_renamed_for_its_game_ends_in_its_number) {
+  ASSERT_EQ(Name("Si1a3"), SequelPageName(Name("Si1aT"), STANDIN_CRASH_3));
+}
+
 #define KEYED       255 /* vertices of a key each: all but the key that names none */
 #define KEY_NONE    0x57
 #define CORNERS_FIT (UINT16_MAX / sizeof(cvtx_vertex) + 1)

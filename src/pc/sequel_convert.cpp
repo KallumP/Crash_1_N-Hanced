@@ -105,6 +105,11 @@ int SequelTexinfo(const sequel_model *model, const sequel_triangle *tri, texinfo
   return info->color_mode <= COLOUR_MODE_MOST && Region(texture, tri, info);
 }
 
+eid_t SequelPageName(eid_t page, int game) {
+  (void)game;
+  return page;
+}
+
 #define TRIANGLES_MAX       4096
 #define CORNERS_MAX         (UINT16_MAX / sizeof(cvtx_vertex) + 1) /* a polygon names its corners by 16-bit offsets */
 #define PAGE_HEADER         20  /* a converted page's, before its one entry */
