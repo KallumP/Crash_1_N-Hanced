@@ -251,19 +251,19 @@ static void InitCustomLevel() {
   AudioSongFind(level, &custom_level_audio_song);
 }
 
-static void KeepSettingsWithRecording(const char *recording_path) {
+static void KeepSettingsWithRecording(const char *from_path, const char *recording_path) {
   char settings_path[1024];
 
   ReplaySettingsFile(settings_path, sizeof(settings_path), recording_path);
-  if (!ConfigCopyFile("settings.cfg", settings_path))
+  if (!ConfigCopyFile(from_path, settings_path))
     fprintf(stderr, "could not keep the settings with %s\n", recording_path);
 }
 
-static void KeepCardWithRecording(const char *recording_path) {
+static void KeepCardWithRecording(const char *from_dir, const char *recording_path) {
   char dir[1024];
 
   ReplayCardDir(dir, sizeof(dir), recording_path);
-  CardCopyFiles(CARD_GAME_DIR, dir);
+  CardCopyFiles(from_dir, dir);
 }
 
 /*
@@ -311,16 +311,6 @@ static int FindReplay(char *path, size_t size) {
   return 1;
 }
 
-static void StartReplay(const char *path) {
-  if (!ReplayStart(path, REPLAY_PLAY, boot_lid, seed_a)) {
-    fprintf(stderr, "could not replay %s\n", path);
-    return;
-  }
-  fprintf(stderr, "replaying %s, %s\n", path, ReplayPlayingVersionLabel());
-  TimeSetSpeed(game_settings.replay_speed);
-  UseRecordingsCard(path);
-}
-
 static int MakeFolderToRecordIn(const char *dir) {
   if (ReplayMakeDir(dir)) { return 1; }
   fprintf(stderr, "could not make %s to record inputs\n", dir);
@@ -339,14 +329,46 @@ static int MakeRecordingFolder(char *path, size_t size) {
   return MakeFolderToRecordIn(path);
 }
 
+static void KeepVersionWithRecording(const char *recording_path) {
+  if (!ReplayKeepVersion(recording_path, ReleaseVersion()))
+    fprintf(stderr, "could not keep the version with %s\n", recording_path);
+}
+
+/*
+ * the run carried on from a replay, in a recording of its own: it starts from the
+ * replayed one's settings and saves, but is played on this version
+ */
+static int MakeCarryOnFolder(const char *replayed_path, char *path, size_t size) {
+  char settings_path[1024], replayed_card[1024];
+
+  if (!MakeRecordingFolder(path, size)) { return 0; }
+  ReplaySettingsFile(settings_path, sizeof(settings_path), replayed_path);
+  KeepSettingsWithRecording(settings_path, path);
+  ReplayCardDir(replayed_card, sizeof(replayed_card), replayed_path);
+  KeepCardWithRecording(replayed_card, path);
+  KeepVersionWithRecording(path);
+  fprintf(stderr, "recording the rest of the run in %s\n", path);
+  return 1;
+}
+
+static void StartReplay(const char *path) {
+  if (!ReplayStart(path, REPLAY_PLAY, boot_lid, seed_a)) {
+    fprintf(stderr, "could not replay %s\n", path);
+    return;
+  }
+  fprintf(stderr, "replaying %s, %s\n", path, ReplayPlayingVersionLabel());
+  TimeSetSpeed(game_settings.replay_speed);
+  UseRecordingsCard(path);
+  ReplayCarryOnIn(MakeCarryOnFolder);
+}
+
 static void StartRecording(const char *path) {
   if (!ReplayStart(path, REPLAY_RECORD, boot_lid, seed_a)) {
     fprintf(stderr, "could not open %s to record inputs\n", path);
     return;
   }
-  KeepCardWithRecording(path);
-  if (!ReplayKeepVersion(path, ReleaseVersion()))
-    fprintf(stderr, "could not keep the version with %s\n", path);
+  KeepCardWithRecording(CARD_GAME_DIR, path);
+  KeepVersionWithRecording(path);
 }
 
 /* SDL's check returns an SDL_bool; gl.h calls its callback as one returning int */
@@ -369,7 +391,7 @@ int init() {
   if (replaying)
     UseRecordingsSettings(recording_path); /* first, as a recording's settings can change the boot level */
   if (recording)
-    KeepSettingsWithRecording(recording_path); /* now, as the launcher can change settings.cfg any time */
+    KeepSettingsWithRecording("settings.cfg", recording_path); /* now, as the launcher can change settings.cfg any time */
   SetTicksElapsed(0);
   SDLInit();
   callbacks.pre_update = SDLUpdate;
