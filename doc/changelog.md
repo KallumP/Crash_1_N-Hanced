@@ -8,6 +8,10 @@
 - play as Fake Crash from Crash 3, in its tab beside Coco
 - carry a run on from a replay: what you play after it ends is recorded too, in a new recording that starts with everything replayed
 
+### Fixed
+
+- breaking a checkpoint no longer sometimes adds extra boxes to the box count, such as 28/26 at the end of The Lost City
+
 ## 2026-12-24
 
 ### Added

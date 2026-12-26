@@ -2489,8 +2489,8 @@ static uint32_t GoolReadGlobal(gool_object *obj, int idx) {
   return GoolGlobalWords()[idx];
 }
 
-/* with death-proof gems a box adds to the count once: after a respawn, the checkpoint counts
-   itself each time it respawns */
+/* with death-proof gems a box adds to the count once: a respawn keeps the count, so the
+   checkpoint mustn't add itself back */
 static int GoolCountBoxOnce(gool_object *obj, uint32_t value) {
   if (value <= (uint32_t)box_count) { return 1; }
   return DeathProofGemsCountOnce(DeathProofGemsOn(), &death_proof_box_counts, &death_proof_level_boxes,

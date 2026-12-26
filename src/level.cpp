@@ -57,6 +57,7 @@ extern uint32_t screen_proj;
 #include "pc/death_proof_gems_game.h"
 #include "pc/dark_level_masks_game.h"
 #include "pc/levelahead.h"
+#include "pc/first_zone.h"
 extern sw_transform_struct params;
 
 //----- (800253A0) --------------------------------------------------------
@@ -281,6 +282,7 @@ void LevelUpdate(entry *zone, zone_path *path, int32_t progress, uint32_t flags)
     }
     NSClose(reinterpret_cast<entry*>(&path->slst), 1);
   }
+  is_first_zone = FirstZoneLasts(is_first_zone, cur_zone, zone);
   if (change || !header->world_count) {
     if (zone != cur_zone) { /* change in zone? */
       flag = 1;
