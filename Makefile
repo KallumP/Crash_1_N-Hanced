@@ -259,7 +259,7 @@ LAUNCHER_SRC = src/launcher/main.cpp \
 	src/launcher/disc_image.c \
 	src/launcher/extraction.c \
 	src/launcher/extract_section.c \
-	src/launcher/file_dialog.c \
+	src/launcher/file_dialog.cpp \
 	src/launcher/command.c \
 	src/launcher/ui.cpp \
 	src/launcher/level_editor.cpp \
