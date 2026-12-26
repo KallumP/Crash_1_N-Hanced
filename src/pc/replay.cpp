@@ -334,6 +334,9 @@ const char *ReplayPlayingVersionLabel() {
   return replay_version_label;
 }
 
+void ReplayCarryOnIn(replay_make_folder make_folder) {
+}
+
 void ReplayStop() {
   ReplayRecordStop(&recorder);
   if (replay_file) {
