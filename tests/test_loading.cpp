@@ -13,7 +13,7 @@ static uint32_t pixels_rgba[512*240];
  * (for the 432x144 level images that leaves 248 other bytes in front)
  */
 static uint16_t *palette_for(uint32_t w, uint32_t h) {
-  return (uint16_t*)&image_data[IMAGE_SIZE - (512 + w*h)];
+  return reinterpret_cast<uint16_t*>(&image_data[IMAGE_SIZE - (512 + w*h)]);
 }
 
 /* set palette entry idx to an opaque ps1 5551 colour */
@@ -31,7 +31,7 @@ UTEST(loading, converts_palette_indices_to_rgba) {
   set_colour(palette, 2, 0, 31, 0);  /* green */
   set_colour(palette, 3, 0, 0, 31);  /* blue */
   set_colour(palette, 4, 31, 31, 31);  /* white */
-  pixels = (uint8_t*)&palette[256];
+  pixels = reinterpret_cast<uint8_t*>(&palette[256]);
   pixels[0] = 1; pixels[1] = 2;
   pixels[2] = 3; pixels[3] = 4;
   ASSERT_EQ(1, LoadingImageConvert(image_data, sizeof(image_data), 2, 2, pixels_rgba, 512*240));
