@@ -133,6 +133,51 @@ UTEST(borrow, an_entry_listed_past_its_page_isnt_found) {
   ASSERT_EQ((void*)0, (void*)BorrowFindEntry(pages, sizeof(pages), NSStringToEID("WiK1V")));
 }
 
+#define LONG_PAGES 4
+static uint8_t long_pages[LONG_PAGES * PAGE_SIZE];
+
+/* a long page at idx, taking span pages' room, with an entry whose second item ends past its first page */
+static page *LongPage(int idx, uint32_t span) {
+  page *pg;
+  entry *en;
+
+  pg = (page*)&long_pages[idx * PAGE_SIZE];
+  pg->magic = MAGIC_PAGE;
+  pg->type = BORROW_LONG_PAGE_TYPE;
+  pg->pgid = span;
+  pg->entry_count = 0;
+  en = Entry(pg, 0x20, "LongV");
+  ItemOffsets(en);
+  en->item_offsets[2] = PAGE_SIZE + 0x100;
+  memset((uint8_t*)en + en->item_offsets[1], 'x', en->item_offsets[2] - en->item_offsets[1]);
+  return pg;
+}
+
+static page *LongPagesPage(int idx, int type) {
+  page *pg;
+
+  pg = (page*)&long_pages[idx * PAGE_SIZE];
+  pg->magic = MAGIC_PAGE;
+  pg->type = type;
+  pg->entry_count = 0;
+  return pg;
+}
+
+UTEST(borrow, a_long_page_takes_the_room_its_pgid_gives) {
+  memset(long_pages, 0, sizeof(long_pages));
+  ASSERT_EQ((size_t)2*PAGE_SIZE, BorrowPageBytes(LongPage(0, 2)));
+}
+
+UTEST(borrow, any_other_page_takes_a_pages_room) {
+  memset(long_pages, 0, sizeof(long_pages));
+  ASSERT_EQ((size_t)PAGE_SIZE, BorrowPageBytes(LongPagesPage(0, ENTRY_PAGE)));
+}
+
+UTEST(borrow, a_long_page_of_no_room_takes_a_pages_room) {
+  memset(long_pages, 0, sizeof(long_pages));
+  ASSERT_EQ((size_t)PAGE_SIZE, BorrowPageBytes(LongPage(0, 0)));
+}
+
 /* an offset that wraps past 32 bits, plus an entry's size, to a small number */
 UTEST(borrow, an_entry_at_an_offset_wrapping_past_32_bits_isnt_found) {
   page *pg;
@@ -142,6 +187,104 @@ UTEST(borrow, an_entry_at_an_offset_wrapping_past_32_bits_isnt_found) {
   pg->entry_count = 1;
   pg->entry_offsets[0] = 0xFFFFFFF8u;
   ASSERT_TRUE(BorrowPageEntry(pg, 0, sizeof(entry)) == 0);
+}
+
+/* 65536 pages' room is more than 32 bits can count */
+UTEST(borrow, a_long_page_claiming_65536_pages_takes_a_pages_room) {
+  memset(long_pages, 0, sizeof(long_pages));
+  ASSERT_EQ((size_t)PAGE_SIZE, BorrowPageBytes(LongPage(0, 0x10000)));
+}
+
+UTEST(borrow, an_entry_longer_than_a_page_is_borrowed_whole_from_a_long_page) {
+  entry *en;
+
+  memset(long_pages, 0, sizeof(long_pages));
+  LongPage(0, 2);
+  en = BorrowEntry(long_pages, sizeof(long_pages), NSStringToEID("LongV"));
+  ASSERT_TRUE(en != 0);
+  ASSERT_EQ((uint8_t)'x', ((uint8_t*)en)[PAGE_SIZE + 0xFF]);
+  free(en);
+}
+
+/* an entry of count items, each a word, in a long page as long as all of them */
+static void LongPageOfItems(int count) {
+  page *pg;
+  entry *en;
+  int i;
+
+  memset(long_pages, 0, sizeof(long_pages));
+  pg = LongPagesPage(0, BORROW_LONG_PAGE_TYPE);
+  pg->pgid = LONG_PAGES;
+  en = Entry(pg, 0x20, "LongV");
+  en->item_count = count;
+  for (i=0;i<=count;i++)
+    en->item_offsets[i] = sizeof(entry) + (count + 1) * sizeof(uint32_t) + i * sizeof(uint32_t);
+}
+
+UTEST(borrow, an_entry_of_a_long_page_can_have_more_items_than_a_crash_1_entry) {
+  entry *en;
+
+  LongPageOfItems(ENTRY_ITEMS_MAX + 60);
+  en = BorrowEntry(long_pages, sizeof(long_pages), NSStringToEID("LongV"));
+  ASSERT_TRUE(en != 0);
+  free(en);
+}
+
+UTEST(borrow, an_entry_of_a_long_page_with_too_many_items_isnt_borrowed) {
+  LongPageOfItems(BORROW_LONG_ENTRY_ITEMS_MAX);
+  ASSERT_EQ((void*)0, (void*)BorrowEntry(long_pages, sizeof(long_pages), NSStringToEID("LongV")));
+}
+
+UTEST(borrow, an_entry_after_a_long_page_is_found) {
+  memset(long_pages, 0, sizeof(long_pages));
+  LongPage(0, 2);
+  Items(Entry(LongPagesPage(2, ENTRY_PAGE), 0x100, "WiWaV"));
+  ASSERT_EQ((void*)&long_pages[2*PAGE_SIZE + 0x100],
+    (void*)BorrowFindEntry(long_pages, sizeof(long_pages), NSStringToEID("WiWaV")));
+}
+
+UTEST(borrow, what_a_long_page_holds_isnt_read_as_pages) {
+  memset(long_pages, 0, sizeof(long_pages));
+  LongPage(0, 3);
+  Items(Entry(LongPagesPage(1, ENTRY_PAGE), 0x100, "WiWaV"));
+  ASSERT_EQ((void*)0, (void*)BorrowFindEntry(long_pages, sizeof(long_pages), NSStringToEID("WiWaV")));
+}
+
+UTEST(borrow, a_texture_page_after_a_long_page_is_found) {
+  tpage *tp;
+
+  memset(long_pages, 0, sizeof(long_pages));
+  LongPage(0, 3);
+  tp = (tpage*)LongPagesPage(3, TEXTURE_PAGE);
+  tp->eid = NSStringToEID("WillT");
+  ASSERT_EQ((void*)tp, (void*)BorrowFindTexturePage(long_pages, sizeof(long_pages), NSStringToEID("WillT")));
+}
+
+UTEST(borrow, a_texture_page_inside_a_long_pages_room_isnt_found) {
+  tpage *tp;
+
+  memset(long_pages, 0, sizeof(long_pages));
+  LongPage(0, 3);
+  tp = (tpage*)LongPagesPage(2, TEXTURE_PAGE);
+  tp->eid = NSStringToEID("WillT");
+  ASSERT_EQ((void*)0, (void*)BorrowFindTexturePage(long_pages, sizeof(long_pages), NSStringToEID("WillT")));
+}
+
+UTEST(borrow, an_entry_past_a_long_pages_first_page_is_found) {
+  page *pg;
+
+  memset(long_pages, 0, sizeof(long_pages));
+  pg = LongPagesPage(0, BORROW_LONG_PAGE_TYPE);
+  pg->pgid = 2;
+  Items(Entry(pg, PAGE_SIZE + 0x20, "PastV"));
+  ASSERT_EQ((void*)&long_pages[PAGE_SIZE + 0x20],
+    (void*)BorrowFindEntry(long_pages, sizeof(long_pages), NSStringToEID("PastV")));
+}
+
+UTEST(borrow, a_long_page_running_past_the_pages_isnt_read) {
+  memset(long_pages, 0, sizeof(long_pages));
+  LongPage(2, 3);
+  ASSERT_EQ((void*)0, (void*)BorrowFindEntry(long_pages, sizeof(long_pages), NSStringToEID("LongV")));
 }
 
 #define LEVEL_NSD "build/test_borrow.nsd"

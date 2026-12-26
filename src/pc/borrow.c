@@ -3,6 +3,11 @@
 #include <string.h>
 #include "borrow.h"
 
+size_t BorrowPageBytes(const page *pg) {
+  (void)pg;
+  return PAGE_SIZE;
+}
+
 /* the page at *at, *at moved past it; 0 once the pages end */
 page *BorrowNextPage(uint8_t *pages, size_t size, size_t *at) {
   page *pg;
