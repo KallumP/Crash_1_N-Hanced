@@ -240,7 +240,7 @@ LAUNCHER_SRC = src/launcher/main.cpp \
 	src/launcher/paths.cpp \
 	src/launcher/recording_folders.cpp \
 	src/launcher/game.c \
-	src/launcher/game_section.c \
+	src/launcher/game_section.cpp \
 	src/launcher/help.c \
 	src/launcher/help_section.c \
 	src/launcher/settings_file.cpp \
