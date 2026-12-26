@@ -4,6 +4,7 @@
 #include "utest.h"
 #include "pc/settings.h"
 #include "pc/standin.h"
+#include "pc/borrow.h"
 
 UTEST(standin, each_player_is_crash_by_default) {
   pc_settings s;
@@ -668,7 +669,7 @@ UTEST(standin, a_models_height_is_rounded_to_the_nearest) {
 }
 
 /* a level's pages: animations drawn with Pinstripe's model and others, and a code entry */
-#define LEVEL_PAGES 2
+#define LEVEL_PAGES 3
 #define ANIM_TYPE 1
 #define COLOURED_ANIM_TYPE 20
 #define CODE_TYPE 11
@@ -736,6 +737,47 @@ UTEST(standin, a_model_not_in_the_level_has_no_animations) {
 
   LevelPages();
   ASSERT_EQ(0, StandInModelAnims(level_pages, sizeof(level_pages), NSStringToEID("KS1xG"), anims, 8));
+}
+
+/* Si12V in a long page of 2, its frame in its second; Si72V inside its room, not a page; Si82V after it */
+static void LongPageLevel(void) {
+  page *pg;
+  entry *en;
+
+  memset(level_pages, 0, sizeof(level_pages));
+  LevelEntry(LevelPage(1), 0x100, "Si72V", COLOURED_ANIM_TYPE, "Si12G"); /* inside the long page: not a page */
+  pg = LevelPage(0);
+  pg->type = BORROW_LONG_PAGE_TYPE;
+  pg->pgid = 2;
+  LevelEntry(pg, 0x100, "Si12V", COLOURED_ANIM_TYPE, "Si12G");
+  en = (entry*)((uint8_t*)pg + 0x100);
+  en->item_offsets[0] = PAGE_SIZE + 0x100; /* its frame in its second page */
+  en->item_offsets[1] = en->item_offsets[0] + sizeof(svtx_frame);
+  ((svtx_frame*)((uint8_t*)en + en->item_offsets[0]))->tgeo = NSStringToEID("Si12G");
+  LevelEntry(LevelPage(2), 0x100, "Si82V", COLOURED_ANIM_TYPE, "Si12G");
+}
+
+UTEST(standin, a_models_animation_in_a_long_page_is_found) {
+  eid_t anims[8];
+
+  LongPageLevel();
+  StandInModelAnims(level_pages, sizeof(level_pages), NSStringToEID("Si12G"), anims, 8);
+  ASSERT_EQ(NSStringToEID("Si12V"), anims[0]);
+}
+
+UTEST(standin, a_models_animation_after_a_long_page_is_found) {
+  eid_t anims[8];
+
+  LongPageLevel();
+  StandInModelAnims(level_pages, sizeof(level_pages), NSStringToEID("Si12G"), anims, 8);
+  ASSERT_EQ(NSStringToEID("Si82V"), anims[1]);
+}
+
+UTEST(standin, an_animation_inside_a_long_pages_room_isnt_found) {
+  eid_t anims[8];
+
+  LongPageLevel();
+  ASSERT_EQ(2, StandInModelAnims(level_pages, sizeof(level_pages), NSStringToEID("Si12G"), anims, 8));
 }
 
 static int CrashMove(char *anim) {
