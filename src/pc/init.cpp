@@ -339,7 +339,7 @@ static void KeepVersionWithRecording(const char *recording_path) {
     fprintf(stderr, "could not keep the version with %s\n", recording_path);
 }
 
-static int MakeCarryOnFolder(const char *replayed_path, char *path, size_t size) {
+static int MakeCarriedOnRecording(const char *replayed_path, char *path, size_t size) {
   if (!MakeRecordingFolder(path, size)) { return 0; }
   if (!NewRecordingCarryOn(path, replayed_path, &settings_replayed, ReleaseVersion()))
     fprintf(stderr, "could not keep the settings and version with %s\n", path);
@@ -354,7 +354,7 @@ static void StartReplay(const char *path) {
   fprintf(stderr, "replaying %s, %s\n", path, ReplayPlayingVersionLabel());
   TimeSetSpeed(game_settings.replay_speed);
   UseRecordingsCard(path);
-  ReplayCarryOnIn(MakeCarryOnFolder);
+  ReplaySetCarryOnFolder(MakeCarriedOnRecording);
 }
 
 static void StartRecording(const char *path) {

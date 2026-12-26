@@ -72,9 +72,9 @@ extern int ReplayHeld(int idx, uint32_t *held);
 extern void ReplaySetLook(replay_look look);
 extern int ReplayLook(replay_look *look);
 extern int ReplayIsPlaying();
-/* makes the folder a finished replay's run is carried on in, giving its path; returns 0 if it can't */
-typedef int (*replay_make_folder)(const char *replayed_path, char *path, size_t size);
-extern void ReplayCarryOnIn(replay_make_folder make_folder);
+/* writes the path of the folder it makes to new_path; returns 0 if it can't be made */
+typedef int (*replay_make_carry_on_folder)(const char *replayed_path, char *new_path, size_t size);
+extern void ReplaySetCarryOnFolder(replay_make_carry_on_folder make_folder);
 extern const char *ReplayPlayingVersionLabel();
 extern void ReplayStop();
 

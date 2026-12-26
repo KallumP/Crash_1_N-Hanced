@@ -224,8 +224,8 @@ static replay_look replayed_look = { 0 };
 static replay_look look_to_record = { 0 };
 static int replay_desynced = 0;
 static char replay_version_label[64] = "";
-static char replayed_path[1024] = "";
-static replay_make_folder make_carry_on_folder = 0;
+static char replayed_recording_path[1024] = "";
+static replay_make_carry_on_folder make_carry_on_folder = 0;
 static replay_header replayed_header;
 static std::vector<replay_frame> run_so_far; /* a replay's frames and those played since, until they're recorded */
 static int waiting_to_carry_on = 0;
@@ -256,7 +256,7 @@ static int ReplayStartPlaying(const char *recording_path, uint32_t lid, uint32_t
   replay_file = file;
   replayed_header = header;
   ForgetRunSoFar();
-  snprintf(replayed_path, sizeof(replayed_path), "%s", recording_path);
+  snprintf(replayed_recording_path, sizeof(replayed_recording_path), "%s", recording_path);
   memset(replay_held, 0, sizeof(replay_held));
   replay_desynced = 0;
   ReplayVersionLabel(recording_path, replay_version_label, sizeof(replay_version_label));
@@ -292,7 +292,6 @@ int ReplayStart(const char *recording_path, int mode, uint32_t lid, uint32_t see
   return ReplayStartRecording(recording_path, lid, seed);
 }
 
-/* returns 0 if any of it couldn't be written */
 static int WriteRunSoFar() {
   size_t count;
 
@@ -304,7 +303,7 @@ static int WriteRunSoFar() {
 static int RecordRunSoFar() {
   char recording_path[1024], inputs_path[1024];
 
-  if (!make_carry_on_folder(replayed_path, recording_path, sizeof(recording_path))) { return 0; }
+  if (!make_carry_on_folder(replayed_recording_path, recording_path, sizeof(recording_path))) { return 0; }
   ReplayInputsFile(inputs_path, sizeof(inputs_path), recording_path);
   if (!ReplayRecordStart(&recorder, inputs_path, &replayed_header)) { return 0; }
   if (!WriteRunSoFar()) {
@@ -340,7 +339,6 @@ static void FinishReplay() {
   if (!waiting_to_carry_on) { TimeSetFixed(0); }
 }
 
-/* returns 0 at the end of the recording */
 static int PlayNextFrame() {
   replay_frame frame;
 
@@ -352,7 +350,7 @@ static int PlayNextFrame() {
   }
   memcpy(replay_held, frame.held, sizeof(replay_held));
   replayed_look = frame.look;
-  look_to_record = frame.look; /* the player's look carries on from it when the replay ends */
+  look_to_record = frame.look; /* kept for the frame a run is carried on from, if nothing sets one */
   frame.ticks = GetTicksElapsed(); /* out of step or not, it's when this run played it */
   run_so_far.push_back(frame);
   return 1;
@@ -397,11 +395,7 @@ static void RecordPlayedFrame() {
   fflush(recorder.file); /* keep what's recorded if the game crashes */
 }
 
-/*
- * record this frame, or read the next frame of the replay; call once per
- * frame, after input is polled. the frame a replay ends on is the player's,
- * so it's recorded
- */
+/* once a frame, after input is polled. the first frame past a replay's end is the player's, so it's recorded */
 void ReplayUpdate() {
   if (replay_file) {
     if (PlayNextFrame()) { return; }
@@ -439,7 +433,7 @@ const char *ReplayPlayingVersionLabel() {
   return replay_version_label;
 }
 
-void ReplayCarryOnIn(replay_make_folder make_folder) {
+void ReplaySetCarryOnFolder(replay_make_carry_on_folder make_folder) {
   make_carry_on_folder = make_folder;
 }
 
