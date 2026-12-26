@@ -329,6 +329,7 @@ static int PlayNextFrame() {
   }
   memcpy(replay_held, frame.held, sizeof(replay_held));
   replayed_look = frame.look;
+  look_to_record = frame.look; /* the player's look carries on from it when the replay ends */
   return 1;
 }
 
