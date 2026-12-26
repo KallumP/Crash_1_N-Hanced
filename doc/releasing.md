@@ -25,6 +25,7 @@ A release is a zip players download from the repository's GitHub **Releases** pa
    - Unzip it into an empty folder (on a PC without MSYS2, if you can) and open `Crash_1_N-Hanced.exe`.
    - Check the top right corner says the version, such as `v1.3`.
    - Extract a disc image, play, and build one of the custom levels.
+   - Extract Crash 3's disc image in a player's customization, and play as Coco.
 
    The link to a newer release can't show yet, as there isn't one. To see the check work, run `build\c1x_tools.exe check-update 1.0` in the unzipped folder: it should say `newer release:` and the latest version.
 5. On GitHub, open **Releases**, then **Draft a new release**:
