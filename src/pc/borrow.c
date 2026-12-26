@@ -3,13 +3,25 @@
 #include <string.h>
 #include "borrow.h"
 
-/* the page at *at, *at moved past it; 0 once the pages end */
+#define LONG_PAGE_PAGES_MOST 0xFFFF /* any more and its room doesn't fit in 32 bits */
+
+/* the room it takes in a level's pages */
+size_t BorrowPageBytes(const page *pg) {
+  if (pg->magic != MAGIC_PAGE || pg->type != BORROW_LONG_PAGE_TYPE) { return PAGE_SIZE; }
+  if (pg->pgid == 0 || pg->pgid > LONG_PAGE_PAGES_MOST) { return PAGE_SIZE; }
+  return (size_t)pg->pgid * PAGE_SIZE;
+}
+
+/* the page at *at, *at moved past it; 0 once the pages end, or one runs past them */
 page *BorrowNextPage(uint8_t *pages, size_t size, size_t *at) {
   page *pg;
+  size_t bytes;
 
   if (*at > size || size - *at < PAGE_SIZE) { return 0; }
   pg = (page*)&pages[*at];
-  *at += PAGE_SIZE;
+  bytes = BorrowPageBytes(pg);
+  if (bytes > size - *at) { return 0; }
+  *at += bytes;
   return pg;
 }
 
@@ -28,13 +40,14 @@ int BorrowItemsFit(const entry *en, size_t room) {
   return en->item_offsets[en->item_count] <= room;
 }
 
-/* the page's entry idx, if its first needed bytes are in its page; 0 if not */
+/* the page's entry idx, if its first needed bytes are in the page's room; 0 if not */
 entry *BorrowPageEntry(const page *pg, uint32_t idx, size_t needed) {
-  size_t offset;
+  size_t offset, bytes;
 
   if (idx >= pg->entry_count || idx >= PAGE_ENTRIES_MAX) { return 0; }
   offset = pg->entry_offsets[idx];
-  if (needed > PAGE_SIZE || offset > PAGE_SIZE - needed) { return 0; }
+  bytes = BorrowPageBytes(pg);
+  if (needed > bytes || offset > bytes - needed) { return 0; }
   return (entry*)((uint8_t*)pg + offset);
 }
 
@@ -49,15 +62,24 @@ static entry *PageEntry(page *pg, eid_t eid) {
   return 0;
 }
 
-entry *BorrowFindEntry(uint8_t *pages, size_t size, eid_t eid) {
+/* the entry, and the page it's in */
+static entry *FindEntry(uint8_t *pages, size_t size, eid_t eid, page **in) {
   entry *en;
   page *pg;
   size_t at;
 
   for (at=0;(pg = BorrowNextPage(pages, size, &at));) {
-    if (BorrowIsEntryPage(pg) && (en = PageEntry(pg, eid))) { return en; }
+    if (!BorrowIsEntryPage(pg) || !(en = PageEntry(pg, eid))) { continue; }
+    *in = pg;
+    return en;
   }
   return 0;
+}
+
+entry *BorrowFindEntry(uint8_t *pages, size_t size, eid_t eid) {
+  page *in;
+
+  return FindEntry(pages, size, eid, &in);
 }
 
 static size_t EntrySize(entry *en) {
@@ -76,9 +98,13 @@ entry *BorrowCopyEntry(entry *en) {
 entry *BorrowEntry(uint8_t *pages, size_t size, eid_t eid) {
   entry *found;
   uint8_t *end;
+  page *in;
+  int most;
 
-  found = BorrowFindEntry(pages, size, eid);
-  if (!found || found->item_count <= 0 || found->item_count >= ENTRY_ITEMS_MAX) { return 0; }
+  found = FindEntry(pages, size, eid, &in);
+  if (!found) { return 0; }
+  most = in->type == BORROW_LONG_PAGE_TYPE ? BORROW_LONG_ENTRY_ITEMS_MAX : ENTRY_ITEMS_MAX;
+  if (found->item_count <= 0 || found->item_count >= most) { return 0; }
   end = pages + size;
   if ((uint8_t*)&found->item_offsets[found->item_count + 1] > end) { return 0; }
   if ((uint8_t*)found + EntrySize(found) > end) { return 0; }
@@ -94,10 +120,11 @@ void BorrowItemsToPointers(entry *en) {
 
 tpage *BorrowFindTexturePage(uint8_t *pages, size_t size, eid_t eid) {
   tpage *tp;
+  page *pg;
   size_t at;
 
-  for (at=0;at+PAGE_SIZE<=size;at+=PAGE_SIZE) {
-    tp = (tpage*)&pages[at];
+  for (at=0;(pg = BorrowNextPage(pages, size, &at));) {
+    tp = (tpage*)pg;
     if (tp->magic == MAGIC_PAGE && tp->type == TEXTURE_PAGE_TYPE && tp->eid == eid) { return tp; }
   }
   return 0;

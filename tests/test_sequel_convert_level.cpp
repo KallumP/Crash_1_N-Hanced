@@ -184,6 +184,7 @@ static uint8_t *ItemOf(const char *name, int idx) {
 
 static tgeo_header *Header(void) { return (tgeo_header*)ItemOf("Si1aG", 0); }
 static tgeo_polygon *Polygons(void) { return (tgeo_polygon*)ItemOf("Si1aG", 1); }
+static cvtx_frame *FrameOf(const char *anim, int idx) { return (cvtx_frame*)ItemOf(anim, idx); }
 
 UTEST(sequel_convert_level, a_converted_level_holds_its_animations_model_by_its_name) {
   Level(STANDIN_CRASH_2, 0);
@@ -279,6 +280,78 @@ UTEST(sequel_convert_level, a_page_renamed_for_its_game_ends_in_its_number) {
   ASSERT_EQ(Name("Si1a3"), SequelPageName(Name("Si1aT"), STANDIN_CRASH_3));
 }
 
+UTEST(sequel_convert_level, a_converted_animation_is_coloured) {
+  Level(STANDIN_CRASH_2, 0);
+  Convert("Si1aV");
+  ASSERT_EQ(STANDIN_COLOURED_ANIM_TYPE, Converted("Si1aV") ? Converted("Si1aV")->type : 0);
+}
+
+UTEST(sequel_convert_level, a_converted_frame_is_drawn_with_its_model) {
+  Level(STANDIN_CRASH_3, 0);
+  Convert("Si1aV");
+  ASSERT_EQ(Name("Si1aG"), FrameOf("Si1aV", 0)->tgeo);
+}
+
+UTEST(sequel_convert_level, a_converted_frames_length_is_its_vertex_count) {
+  Level(STANDIN_CRASH_2, 0);
+  Convert("Si1aV");
+  ASSERT_EQ(4u, FrameOf("Si1aV", 0)->length);
+}
+
+UTEST(sequel_convert_level, a_converted_vertex_is_its_own_across_then_up) {
+  cvtx_vertex *v;
+
+  Level(STANDIN_CRASH_2, 0);
+  Convert("Si1aV");
+  v = &FrameOf("Si1aV", 0)->vertices[1];
+  ASSERT_EQ(40, v->x);
+  ASSERT_EQ(60, v->y);
+}
+
+UTEST(sequel_convert_level, a_converted_vertexs_depth_is_its_own) {
+  Level(STANDIN_CRASH_2, 0);
+  Convert("Si1aV");
+  ASSERT_EQ(50, FrameOf("Si1aV", 0)->vertices[1].z);
+}
+
+UTEST(sequel_convert_level, a_converted_vertex_has_its_corners_colour) {
+  cvtx_vertex *v;
+
+  Level(STANDIN_CRASH_2, 0);
+  Convert("Si1aV");
+  v = &FrameOf("Si1aV", 0)->vertices[3];
+  ASSERT_EQ(10, v->x);
+  ASSERT_EQ(90, v->r);
+  ASSERT_EQ(91, v->g);
+  ASSERT_EQ(92, v->b);
+}
+
+UTEST(sequel_convert_level, a_converted_frames_height_is_a_quarter_of_its_own_about_128) {
+  Level(STANDIN_CRASH_2, 0);
+  Convert("Si1aV");
+  ASSERT_EQ(128 + 80/4, FrameOf("Si1aV", 0)->y);
+}
+
+/* its vertices 20 to 80 across, at a quarter of its own place about 128 */
+UTEST(sequel_convert_level, an_animations_first_frame_is_moved_to_be_centred_across) {
+  Level(STANDIN_CRASH_2, 0);
+  Convert("Si1aV");
+  ASSERT_EQ(128 + 40/4 - 50, FrameOf("Si1aV", 0)->x);
+}
+
+/* its vertices -10 to 50 in depth */
+UTEST(sequel_convert_level, an_animations_first_frame_is_moved_to_be_centred_in_depth) {
+  Level(STANDIN_CRASH_2, 0);
+  Convert("Si1aV");
+  ASSERT_EQ(128 - 120/4 - 20, FrameOf("Si1aV", 0)->z);
+}
+
+UTEST(sequel_convert_level, a_converted_crash_3_frames_place_is_a_32nd_of_its_own_about_128) {
+  Level(STANDIN_CRASH_3, 0);
+  Convert("Si1aV");
+  ASSERT_EQ(128 + 80/32, FrameOf("Si1aV", 0)->y);
+}
+
 #define KEYED       255 /* vertices of a key each: all but the key that names none */
 #define KEY_NONE    0x57
 #define CORNERS_FIT (UINT16_MAX / sizeof(cvtx_vertex) + 1)
@@ -339,7 +412,124 @@ UTEST(sequel_convert_level, a_model_of_as_many_triangles_as_the_converter_holds_
   ASSERT_TRUE(Convert("Ma1aV") != 0);
 }
 
+UTEST(sequel_convert_level, a_converted_animation_of_128_small_frames_is_borrowed) {
+  entry *borrowed;
+
+  Level(STANDIN_CRASH_2, 0);
+  Anim(2, Name("Si3aV"), Name("Si1aG"), 1);
+  Group(Name("Si3aV"), Name("Si1aG"), ENTRY_ITEMS_MAX, 0);
+  Convert("Si3aV");
+  borrowed = converted ? BorrowEntry(converted, converted_size, Name("Si3aV")) : 0;
+  ASSERT_TRUE(borrowed != 0);
+  free(borrowed);
+}
+
+UTEST(sequel_convert_level, an_animation_shown_as_1024_frames_isnt_converted) {
+  Level(STANDIN_CRASH_2, 0);
+  Anim(2, Name("Si3aV"), Name("Si1aG"), 1);
+  Group(Name("Si3aV"), Name("Si1aG"), BORROW_LONG_ENTRY_ITEMS_MAX, 0);
+  ASSERT_TRUE(Convert("Si3aV") == 0);
+}
+
+UTEST(sequel_convert_level, an_animation_shown_as_1023_frames_is_converted) {
+  Level(STANDIN_CRASH_2, 0);
+  Anim(2, Name("Si3aV"), Name("Si1aG"), 1);
+  Group(Name("Si3aV"), Name("Si1aG"), BORROW_LONG_ENTRY_ITEMS_MAX - 1, 0);
+  ASSERT_TRUE(Convert("Si3aV") != 0);
+}
+
+UTEST(sequel_convert_level, an_animation_whose_frames_run_past_its_page_isnt_converted) {
+  entry *anim;
+
+  Level(STANDIN_CRASH_2, 0);
+  anim = BorrowFindEntry(pages, sizeof(pages), Name("Si1aV"));
+  anim->item_offsets[2] = 2 * PAGE_SIZE;
+  ASSERT_TRUE(Convert("Si1aV") == 0);
+}
+
+UTEST(sequel_convert_level, an_animation_not_interpolated_has_its_own_frames) {
+  Level(STANDIN_CRASH_2, 0);
+  Convert("Si2aV");
+  ASSERT_EQ(1, Converted("Si2aV") ? Converted("Si2aV")->item_count : 0);
+}
+
+UTEST(sequel_convert_level, an_interpolated_animation_has_as_many_frames_as_its_group_shows) {
+  Level(STANDIN_CRASH_2, 0);
+  Convert("Si1aV");
+  ASSERT_EQ(3, Converted("Si1aV") ? Converted("Si1aV")->item_count : 0);
+}
+
+UTEST(sequel_convert_level, an_interpolated_animations_in_between_frame_is_halfway) {
+  Level(STANDIN_CRASH_2, 0);
+  Convert("Si1aV");
+  ASSERT_EQ(10 + 1, FrameOf("Si1aV", 1)->vertices[0].x);
+}
+
+UTEST(sequel_convert_level, an_interpolated_animations_in_between_frame_is_halfway_up) {
+  Level(STANDIN_CRASH_2, 0);
+  Convert("Si1aV");
+  ASSERT_EQ(30 + 1, FrameOf("Si1aV", 1)->vertices[0].y);
+}
+
+UTEST(sequel_convert_level, an_interpolated_animations_in_between_frame_is_halfway_in_depth) {
+  Level(STANDIN_CRASH_2, 0);
+  Convert("Si1aV");
+  ASSERT_EQ(20 + 1, FrameOf("Si1aV", 1)->vertices[0].z);
+}
+
+UTEST(sequel_convert_level, an_animation_shown_as_more_frames_than_its_own_holds_its_last) {
+  Level(STANDIN_CRASH_2, 0);
+  Anim(2, Name("Si3aV"), Name("Si1aG"), 1);
+  Group(Name("Si3aV"), Name("Si1aG"), 3, 0);
+  Convert("Si3aV");
+  ASSERT_EQ(3, Converted("Si3aV") ? Converted("Si3aV")->item_count : 0);
+  ASSERT_EQ(10, FrameOf("Si3aV", 2)->vertices[0].x);
+}
+
+UTEST(sequel_convert_level, an_animations_frames_keep_their_own_movement_moved_with_its_first) {
+  Level(STANDIN_CRASH_2, 0);
+  Convert("Si1aV");
+  ASSERT_EQ(44/4 - 40/4, FrameOf("Si1aV", 1)->x - FrameOf("Si1aV", 0)->x);
+}
+
+UTEST(sequel_convert_level, an_interpolated_animations_frame_after_its_in_between_is_its_next_own) {
+  Level(STANDIN_CRASH_2, 0);
+  Convert("Si1aV");
+  ASSERT_EQ(10 + 2, FrameOf("Si1aV", 2)->vertices[0].x);
+}
+
+UTEST(sequel_convert_level, its_models_other_animations_are_converted_too) {
+  Level(STANDIN_CRASH_2, 0);
+  Convert("Si1aV");
+  ASSERT_TRUE(Converted("Si2aV") != 0);
+}
+
+UTEST(sequel_convert_level, another_models_animation_isnt_converted) {
+  Level(STANDIN_CRASH_2, 0);
+  Convert("Si1aV");
+  ASSERT_TRUE(converted != 0);
+  ASSERT_TRUE(Converted("Xx1aV") == 0);
+}
+
+UTEST(sequel_convert_level, an_animation_longer_than_a_page_is_in_pages_enough_for_it) {
+  Level(STANDIN_CRASH_2, 1);
+  Convert("Lo1aV");
+  ASSERT_EQ(2*LONG_FRAMES - 1, Converted("Lo1aV") ? Converted("Lo1aV")->item_count : 0);
+}
+
 static entry *LevelEntry(const char *name) { return BorrowFindEntry(pages, sizeof(pages), Name(name)); }
+
+UTEST(sequel_convert_level, an_animation_of_a_frame_short_of_its_models_vertices_isnt_converted) {
+  Level(STANDIN_CRASH_2, 0);
+  Put32(Item(LevelEntry("Si1aV"), 0) + 8, VERTICES - 1);
+  ASSERT_TRUE(Convert("Si1aV") == 0);
+}
+
+UTEST(sequel_convert_level, an_animation_converts_whatever_its_models_others_are) {
+  Level(STANDIN_CRASH_2, 0);
+  Put32(Item(LevelEntry("Si1aV"), 0) + 8, VERTICES - 1);
+  ASSERT_TRUE(Convert("Si2aV") != 0);
+}
 
 UTEST(sequel_convert_level, a_model_naming_a_colour_it_hasnt_isnt_converted) {
   Level(STANDIN_CRASH_2, 0);

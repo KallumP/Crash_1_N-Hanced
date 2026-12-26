@@ -1,6 +1,12 @@
 #ifndef _PC_BORROW_H_
 #define _PC_BORROW_H_
 
+/*
+ * entries borrowed from another level's files: a level's pages are read
+ * whole, an entry found in them by name and copied out, its items offsets
+ * from its start until they're turned to pointers, as the game's own are once
+ * their page loads
+ */
 #include "common.h"
 #include "ns.h"
 
@@ -8,12 +14,12 @@
 extern "C" {
 #endif
 
-/*
- * entries borrowed from another level's files: a level's pages are read
- * whole, an entry found in them by name and copied out, its items offsets
- * from its start until they're turned to pointers, as the game's own are once
- * their page loads
- */
+/* a page of the pc's own, holding an entry longer than a page (a converted crash 2 or 3 animation): it takes the
+   room of as many pages as its pgid gives */
+#define BORROW_LONG_PAGE_TYPE 0x100
+#define BORROW_LONG_ENTRY_ITEMS_MAX 1024 /* items an entry of a long page can have (a converted animation's frames) */
+
+extern size_t BorrowPageBytes(const page *pg);
 extern page *BorrowNextPage(uint8_t *pages, size_t size, size_t *at);
 extern int BorrowIsEntryPage(const page *pg);
 extern int BorrowItemsFit(const entry *en, size_t room);
