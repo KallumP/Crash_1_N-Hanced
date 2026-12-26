@@ -9,6 +9,6 @@
  * first zone after a respawn, as the respawn set the count to 0. past that zone
  * it's already counted
  */
-extern int FirstZoneLasts(int is_first_zone, const entry *from, const entry *to);
+extern int FirstZoneLasts(int was_first, const entry *from, const entry *to);
 
 #endif /* _PC_FIRST_ZONE_H_ */
