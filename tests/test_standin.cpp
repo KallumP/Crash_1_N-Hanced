@@ -860,6 +860,18 @@ UTEST(standin, crash_3s_coco_stands_still_hands_on_hips_as_she_dies) {
   ASSERT_STREQ("Sd4aV:0-0", StandInCharacterAnim("Si10G", STANDIN_MOVE_DEATH, 0));
 }
 
+UTEST(standin, fake_crash_shuffles_as_he_stands) {
+  ASSERT_STREQ("FC10V:48-71", StandInCharacterAnim("FC10G", STANDIN_MOVE_IDLE, 0));
+}
+
+UTEST(standin, fake_crash_dances_as_he_runs) {
+  ASSERT_STREQ("FC10V:0-47", StandInCharacterAnim("FC10G", STANDIN_MOVE_RUN, 0));
+}
+
+UTEST(standin, fake_crash_leaps_and_twirls_as_he_spins) {
+  ASSERT_STREQ("FC10V:120-143", StandInCharacterAnim("FC10G", STANDIN_MOVE_SPIN, 0));
+}
+
 UTEST(standin, a_model_with_no_table_has_no_animations_for_moves) {
   ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("WD10G", STANDIN_MOVE_RUN, 0));
 }
