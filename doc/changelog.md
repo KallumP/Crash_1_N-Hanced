@@ -11,6 +11,7 @@
 ### Fixed
 
 - breaking a checkpoint no longer sometimes adds extra boxes to the box count, such as 28/26 at the end of The Lost City
+- a third mask no longer freezes the game in The Lost City and Sunset Vista
 
 ## 2026-12-24
 
