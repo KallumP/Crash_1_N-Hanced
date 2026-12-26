@@ -9,7 +9,7 @@
 #define PREVIEW_AMBIENT 0.6f /* the share of a lit polygon's colour it has facing away from the light */
 
 static const svtx_vertex *Corner(const svtx_frame *frame, uint16_t offset) {
-  return (const svtx_vertex*)((const uint8_t*)frame->vertices + offset);
+  return reinterpret_cast<const svtx_vertex*>(reinterpret_cast<const uint8_t*>(frame->vertices) + offset);
 }
 
 /* a lit corner's share of its polygon's colour: the light comes from in front (along z) */
@@ -54,7 +54,7 @@ static uint8_t Tinted(int8_t tint, uint8_t colour) {
 static void Coloured(const tgeo_texinfo *info, const svtx_vertex *corner, uint8_t rgb[3]) {
   const cvtx_vertex *v;
 
-  v = (const cvtx_vertex*)corner;
+  v = reinterpret_cast<const cvtx_vertex*>(corner);
   rgb[0] = Tinted(info->t1, v->r);
   rgb[1] = Tinted(info->t2, v->g);
   rgb[2] = Tinted(info->t3, v->b);
@@ -68,7 +68,7 @@ static void Triangle(const tgeo_header *header, const tgeo_polygon *poly, const 
   int k;
 
   memset(tri, 0, sizeof(*tri));
-  info = (const tgeo_texinfo*)&((const uint32_t*)header->texinfos)[poly->texinfo_idx];
+  info = reinterpret_cast<const tgeo_texinfo*>(&reinterpret_cast<const uint32_t*>(header->texinfos)[poly->texinfo_idx]);
   corners[0] = Corner(frame, poly->a_idx);
   corners[1] = Corner(frame, poly->b_idx);
   corners[2] = Corner(frame, poly->c_idx);

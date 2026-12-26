@@ -128,7 +128,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/shadow_outline.c \
 	src/pc/firstperson.cpp \
 	src/pc/thirdperson.cpp \
-	src/pc/preview.c \
+	src/pc/preview.cpp \
 	src/pc/gfx/uvmap.c \
 	src/pc/gfx/texcopy.c \
 	src/ns.cpp \
@@ -294,7 +294,7 @@ LAUNCHER_SRC = src/launcher/main.cpp \
 	src/pc/gamepad.c \
 	src/pc/config.c \
 	src/pc/borrow.cpp \
-	src/pc/preview.c \
+	src/pc/preview.cpp \
 	src/pc/gfx/uvmap.c \
 	src/pc/gfx/texcopy.c
 

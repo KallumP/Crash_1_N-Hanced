@@ -6,6 +6,10 @@
 #include "formats/tgeo.h"
 #include "formats/svtx.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /*
  * a model drawn outside the game (the launcher's model picker): a frame of it as triangles, each with its corners
  * where the frame has them, its colours, and where its texture is in its texture page
@@ -44,5 +48,9 @@ typedef struct {
 
 extern preview_view PreviewFit(const preview_tri *tris, int count);
 extern void PreviewViewPoint(const preview_view *view, const float pos[3], uint32_t turn, uint32_t lean, float out[3]);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _PC_PREVIEW_H_ */
