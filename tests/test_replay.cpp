@@ -9,6 +9,8 @@
 
 #define TEST_RECORDING "build/test_replay"
 #define TEST_RECORDING_INPUTS TEST_RECORDING "/inputs"
+#define TEST_CARRIED_ON "build/test_replay_carried_on"
+#define TEST_CARRIED_ON_INPUTS TEST_CARRIED_ON "/inputs"
 #define RECORDED_LEVEL 0x19 /* any level id; the replay must start in the same one */
 #define OTHER_LEVEL    0x09
 #define RECORDED_SEED  12345
@@ -35,6 +37,7 @@ static int ReadRecording(replay_header *header, replay_frame *frames, int max) {
 /* the test recording's folder made, and no replay or recording left open or keys held by a test that failed part way */
 static void StartClean() {
   MakeFolder(TEST_RECORDING);
+  RemoveFileTree(TEST_CARRIED_ON);
   ReplayCarryOnIn(0);
   ReplayStop();
   memset(keys, 0, sizeof(keys));
@@ -227,9 +230,6 @@ UTEST(replay, keyboard_and_real_clock_take_over_at_the_end_of_the_recording) {
   keys[SDL_SCANCODE_A] = 0;
 }
 
-#define TEST_CARRIED_ON "build/test_replay_carried_on"
-#define TEST_CARRIED_ON_INPUTS TEST_CARRIED_ON "/inputs"
-
 static char carried_on_from[256];
 
 static int MakeCarriedOnFolder(const char *replayed_path, char *path, size_t size) {
@@ -240,8 +240,7 @@ static int MakeCarriedOnFolder(const char *replayed_path, char *path, size_t siz
   return 1;
 }
 
-/* replay the test recording's frames, then play one more holding left */
-static void ReplayThenPlayLeft(int recorded_count) {
+static void ReplayRecordedFrames(int recorded_count) {
   int i;
 
   ReplayCarryOnIn(MakeCarriedOnFolder);
@@ -250,6 +249,10 @@ static void ReplayThenPlayLeft(int recorded_count) {
     ReplayUpdate();
     TimeAdvance(FRAME_TICKS);
   }
+}
+
+static void ReplayThenPlayLeft(int recorded_count) {
+  ReplayRecordedFrames(recorded_count);
   keys[SDL_SCANCODE_A] = 1;
   ReplayUpdate();
   keys[SDL_SCANCODE_A] = 0;
@@ -360,8 +363,23 @@ UTEST(replay, a_replay_with_no_folder_to_carry_on_in_ends_on_the_real_clock) {
   ReplayCarryOnIn(CantMakeFolder);
   ReplayStart(TEST_RECORDING, REPLAY_PLAY, RECORDED_LEVEL, RECORDED_SEED);
   ReplayUpdate(); /* the only recorded frame */
+  keys[SDL_SCANCODE_A] = 1;
   ReplayUpdate(); /* past the end */
+  keys[SDL_SCANCODE_A] = 0;
   ASSERT_FALSE(TimeIsFixed());
+}
+
+UTEST(replay, watching_a_replay_to_its_end_makes_no_recording) {
+  SDL_Scancode held[1] = { SDL_SCANCODE_SPACE };
+  replay_header header;
+  replay_frame frames[1];
+
+  Record(RECORDED_LEVEL, held, 1);
+  ReplayRecordedFrames(1);
+  ReplayUpdate(); /* past the end, with nothing held */
+  ReplayUpdate();
+  ReplayStop();
+  ASSERT_EQ(-1, ReadInputs(TEST_CARRIED_ON_INPUTS, &header, frames, 1));
 }
 
 UTEST(replay, ending_a_replay_goes_back_to_normal_speed) {
