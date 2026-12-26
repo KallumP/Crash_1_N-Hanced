@@ -110,6 +110,51 @@ UTEST(sequel_group, a_crash_2_group_of_0_isnt_interpolated) {
   ASSERT_EQ(0, group.interpolated);
 }
 
+UTEST(sequel_group, a_crash_2_animations_model_is_the_one_its_first_frame_names) {
+  sequel_frame_group group;
+
+  Pages();
+  Crash2Group(Groups(0, 12), 21, ANIM, 1);
+  Crash2Anim(1, MODEL);
+  Found(STANDIN_CRASH_2, &group);
+  ASSERT_EQ((eid_t)MODEL, group.model);
+}
+
+UTEST(sequel_group, a_crash_2_animation_not_in_the_level_isnt_found) {
+  sequel_frame_group group;
+
+  Pages();
+  Crash2Group(Groups(0, 12), 21, ANIM, 1);
+  ASSERT_FALSE(Found(STANDIN_CRASH_2, &group));
+}
+
+UTEST(sequel_group, a_crash_2_frame_just_long_enough_to_name_its_model_names_it) {
+  sequel_frame_group group;
+
+  Pages();
+  Crash2Group(Groups(0, 12), 21, ANIM, 1);
+  Crash2AnimOf(1, MODEL, CRASH_2_MODEL_END);
+  ASSERT_TRUE(Found(STANDIN_CRASH_2, &group));
+}
+
+UTEST(sequel_group, a_crash_2_frame_too_short_to_name_its_model_isnt_read) {
+  sequel_frame_group group;
+
+  Pages();
+  Crash2Group(Groups(0, 12), 21, ANIM, 1);
+  Crash2AnimOf(1, MODEL, CRASH_2_MODEL_END - 4);
+  ASSERT_FALSE(Found(STANDIN_CRASH_2, &group));
+}
+
+UTEST(sequel_group, a_crash_2_frame_running_past_the_level_isnt_read) {
+  sequel_frame_group group;
+
+  Pages();
+  Crash2Group(Groups(0, 12), 21, ANIM, 1);
+  Crash2AnimOf(1, MODEL, 32)->item_offsets[1] = PAGE_SIZE;
+  ASSERT_FALSE(Found(STANDIN_CRASH_2, &group));
+}
+
 UTEST(sequel_group, a_crash_2_group_a_byte_short_of_its_item_isnt_read) {
   sequel_frame_group group;
 
