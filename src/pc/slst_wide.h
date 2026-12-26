@@ -4,6 +4,10 @@
 #include "common.h"
 #include "formats/slst.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /*
  * a custom level's sort list change (pc): the game's own give places in 12 bits, short of a list of 16383. its words:
  *
@@ -22,5 +26,9 @@
 extern int SlstWideApply(const uint16_t *words, int length, const uint16_t *src, int src_length, uint16_t *dst,
   int most, int dir);
 extern void SlstWideUpdate(slst_item *item, poly_id_list *src, poly_id_list *dst, int dir);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _PC_SLST_WIDE_H_ */
