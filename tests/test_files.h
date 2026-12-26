@@ -9,18 +9,10 @@
 #include "launcher/text_file.h"
 #include "launcher/paths.h" /* MakeFolder */
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /* whether text has this whole line */
 extern int TextHasLine(const char *text, const char *line);
 
 /* whether the project's Makefile has this whole line */
 extern int MakefileHasLine(const char *line);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* _TEST_FILES_H_ */

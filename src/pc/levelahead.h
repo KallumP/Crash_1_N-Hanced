@@ -4,10 +4,6 @@
 #include "common.h"
 #include "ns.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /*
  * the level ahead of a player's look (pc). a zone has only the worlds the
  * game's own camera sees from it: seen through the eye (firstperson.h),
@@ -144,9 +140,5 @@ extern void LevelAheadDraw(void *ot);
 extern void LevelAheadMakeObjects(void);
 /* when the level restarts: the game ends only its own zones' objects */
 extern void LevelAheadEndObjects(void);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* _PC_LEVELAHEAD_H_ */

@@ -4,10 +4,6 @@
 #include <stdint.h>
 #include "common.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /*
  * death-proof gems (pc): a death doesn't cost the box gem. the original game takes it
  * three ways, and death-proof gems undoes each:
@@ -47,9 +43,5 @@ extern void DeathProofGemsRestartCounts(death_proof_counts *counts, const death_
   const uint32_t *saved_spawns);
 extern int DeathProofGemsCountOnce(int death_proof, death_proof_counts *counts,
   const death_proof_boxes *boxes, uint32_t lid, uint32_t id);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* _PC_DEATH_PROOF_GEMS_H_ */
