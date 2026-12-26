@@ -27,7 +27,7 @@ static int write_song(const char *path, int format, int rate, int channels, int 
   info.format = format;
   file = sf_open(path, SFM_WRITE, &info);
   if (!file) { return 0; }
-  samples = (short*)malloc(frames * channels * sizeof(short));
+  samples = static_cast<short*>(malloc(frames * channels * sizeof(short)));
   for (i = 0; i < frames; i++) {
     for (c = 0; c < channels; c++)
       samples[i*channels + c] = (short)(Saw(i) * (c + 1));
@@ -82,7 +82,7 @@ static float *Square(float height, size_t count) {
   float *samples;
   size_t i;
 
-  samples = (float*)malloc(count * sizeof(float));
+  samples = static_cast<float*>(malloc(count * sizeof(float)));
   for (i = 0; i < count; i++) {
     samples[i] = height;
     if (i % 2) { samples[i] = -height; }
