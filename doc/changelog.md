@@ -10,7 +10,7 @@
 
 ### Fixed
 
-- breaking a checkpoint adds one box to the box count, not sometimes two or more, which could end The Lost City on 28/26
+- breaking a checkpoint no longer sometimes adds extra boxes to the box count, such as 28/26 at the end of The Lost City
 
 ## 2026-12-24
 
