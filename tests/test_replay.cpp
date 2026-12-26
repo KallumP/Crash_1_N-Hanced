@@ -330,6 +330,25 @@ UTEST(replay, a_frame_cut_short_by_a_crash_isnt_carried_on) {
   ASSERT_EQ((uint32_t)PAD_LEFT << 16, frames[1].held[PAD_PLAYER_ONE]);
 }
 
+UTEST(replay, the_first_frame_after_a_replay_is_recorded_with_the_replays_last_look) {
+  replay_look recorded = { .yaw = 0x123, .pitch = -0x45 };
+  replay_look other = { 0 };
+  replay_header header;
+  replay_frame frames[2];
+
+  StartClean();
+  ReplayStart(TEST_RECORDING, REPLAY_RECORD, RECORDED_LEVEL, RECORDED_SEED);
+  ReplaySetLook(recorded);
+  ReplayUpdate();
+  ReplayStop();
+  ReplaySetLook(other);
+  ReplayThenPlayLeft(1);
+  ReplayStop();
+  ASSERT_EQ(2, ReadInputs(TEST_CARRIED_ON_INPUTS, &header, frames, 2));
+  ASSERT_EQ(0x123, frames[1].look.yaw);
+  ASSERT_EQ(-0x45, frames[1].look.pitch);
+}
+
 UTEST(replay, ending_a_replay_goes_back_to_normal_speed) {
   SDL_Scancode held[1] = { SDL_SCANCODE_UNKNOWN };
 
