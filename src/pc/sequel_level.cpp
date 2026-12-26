@@ -149,7 +149,7 @@ static void EntryGroups(const page *pg, const entry *en, int game, group_search 
   if (en->type != SEQUEL_OBJECT_TYPE || en->item_count <= SEQUEL_FRAME_GROUPS_ITEM) { return; }
   start = en->item_offsets[SEQUEL_FRAME_GROUPS_ITEM];
   end = en->item_offsets[SEQUEL_FRAME_GROUPS_ITEM + 1];
-  room = PAGE_SIZE - (size_t)((const uint8_t*)en - (const uint8_t*)pg);
+  room = BorrowPageBytes(pg) - (size_t)((const uint8_t*)en - (const uint8_t*)pg);
   if (end < start || end > room) { return; }
   record = GroupLayout(game)->size;
   for (at=start;at+record<=end && !SearchDone(search);at+=4) {
