@@ -369,20 +369,21 @@ static void PutFrame(cvtx_frame *frame, const converted_model *converted, eid_t 
   }
 }
 
-/* each frame its group shows */
+/* each frame its group shows: an interpolated group's every other one halfway between two of its own */
 static int PutFrames(pages_out *out, const converted_model *converted, eid_t model, eid_t name, const own_frames *own,
   const sequel_frame_group *group) {
   size_t frame_size;
   entry *en;
-  int f, a;
+  int f, a, b;
 
   frame_size = (sizeof(cvtx_frame) + converted->corner_count * sizeof(cvtx_vertex) + 3) / 4 * 4;
   if (group->frame_count < 1 || group->frame_count >= BORROW_LONG_ENTRY_ITEMS_MAX) { return 0; }
   en = NewEntry(out, name, STANDIN_COLOURED_ANIM_TYPE, group->frame_count, frame_size, frame_size);
   if (!en) { return 0; }
   for (f=0;f<group->frame_count;f++) {
-    a = SDL_min(f, own->count - 1);
-    PutFrame((cvtx_frame*)((uint8_t*)en + en->item_offsets[f]), converted, model, own, a, a);
+    a = SDL_min(group->interpolated ? f / 2 : f, own->count - 1);
+    b = SDL_min(group->interpolated ? (f + 1) / 2 : f, own->count - 1);
+    PutFrame((cvtx_frame*)((uint8_t*)en + en->item_offsets[f]), converted, model, own, a, b);
   }
   return 1;
 }
