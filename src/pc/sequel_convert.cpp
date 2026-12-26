@@ -105,9 +105,9 @@ int SequelTexinfo(const sequel_model *model, const sequel_triangle *tri, texinfo
   return info->color_mode <= COLOUR_MODE_MOST && Region(texture, tri, info);
 }
 
+/* a page renamed for its game: its name's last letter the game's number */
 eid_t SequelPageName(eid_t page, int game) {
-  (void)game;
-  return page;
+  return (page & ~(0x3Fu << 1)) | ((uint32_t)game << 1);
 }
 
 #define TRIANGLES_MAX       4096
@@ -178,6 +178,7 @@ static int AddTriangle(converted_model *converted, const sequel_triangle *tri) {
 
   rewound = RewoundTexture(tri);
   if (!SequelTexinfo(&converted->sequel, &rewound, &info)) { return 1; }
+  if (info.type) { info.tpage = SequelPageName(info.tpage, converted->game); }
   for (k=0;k<3;k++) {
     if (tri->colours[k] >= converted->sequel.colour_count) { return 0; }
     if ((corners[k] = CornerOf(converted, tri->vertices[k], tri->colours[k])) < 0) { return 0; }
@@ -277,7 +278,19 @@ static int PutModel(pages_out *out, const converted_model *converted, eid_t name
   return 1;
 }
 
-/* the chosen animation's model in crash 1's formats, malloced; 0 if it can't be converted */
+static void PutPages(pages_out *out, uint8_t *pages, size_t size, const converted_model *converted) {
+  tpage *found, *copy;
+  int i;
+
+  for (i=0;i<converted->sequel.page_count;i++) {
+    found = BorrowFindTexturePage(pages, size, converted->sequel.pages[i]);
+    if (!found || !(copy = (tpage*)Grow(out, PAGE_SIZE))) { continue; }
+    memcpy(copy, found, PAGE_SIZE);
+    copy->eid = SequelPageName(found->eid, converted->game);
+  }
+}
+
+/* the chosen animation's model and its texture pages in crash 1's formats, malloced; 0 if it can't be converted */
 uint8_t *SequelConvertLevel(uint8_t *pages, size_t size, int game, eid_t anim, size_t *converted_size) {
   sequel_frame_group group;
   converted_model *converted;
@@ -286,6 +299,7 @@ uint8_t *SequelConvertLevel(uint8_t *pages, size_t size, int game, eid_t anim, s
 
   if (!SequelFrameGroup(pages, size, game, anim, &group)) { return 0; }
   if (!(converted = ConvertModel(pages, size, game, group.model))) { return 0; }
+  PutPages(&out, pages, size, converted);
   ok = PutModel(&out, converted, group.model);
   free(converted);
   if (!ok) {
