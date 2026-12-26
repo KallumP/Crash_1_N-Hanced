@@ -332,6 +332,20 @@ UTEST(sequel_convert_level, a_converted_frames_height_is_a_quarter_of_its_own_ab
   ASSERT_EQ(128 + 80/4, FrameOf("Si1aV", 0)->y);
 }
 
+/* its vertices 20 to 80 across, at a quarter of its own place about 128 */
+UTEST(sequel_convert_level, an_animations_first_frame_is_moved_to_be_centred_across) {
+  Level(STANDIN_CRASH_2, 0);
+  Convert("Si1aV");
+  ASSERT_EQ(128 + 40/4 - 50, FrameOf("Si1aV", 0)->x);
+}
+
+/* its vertices -10 to 50 in depth */
+UTEST(sequel_convert_level, an_animations_first_frame_is_moved_to_be_centred_in_depth) {
+  Level(STANDIN_CRASH_2, 0);
+  Convert("Si1aV");
+  ASSERT_EQ(128 - 120/4 - 20, FrameOf("Si1aV", 0)->z);
+}
+
 UTEST(sequel_convert_level, a_converted_crash_3_frames_place_is_a_32nd_of_its_own_about_128) {
   Level(STANDIN_CRASH_3, 0);
   Convert("Si1aV");
