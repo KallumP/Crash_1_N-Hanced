@@ -19,6 +19,7 @@
 #include "pc/settings.h"
 #include "pc/config.h"
 #include "pc/replay.h"
+#include "pc/new_recording.h"
 #include "pc/card.h"
 #include "pc/card_game.h"
 #include "pc/fps.h"
@@ -278,12 +279,15 @@ static void UseRecordingsCard(const char *recording_path) {
   CardGameUseFolder(CARD_GAME_REPLAY_DIR);
 }
 
+static replayed_settings settings_replayed = { 0, 0 };
+
 static void UseRecordingsSettings(const char *recording_path) {
   char settings_path[1024];
 
   ReplaySettingsFile(settings_path, sizeof(settings_path), recording_path);
   if (!SettingsLoadRecorded(settings_path))
     fprintf(stderr, "no settings kept with %s, replaying with your own\n", recording_path);
+  ReplayedSettingsRead(&settings_replayed, recording_path, "settings.cfg");
 }
 
 static void RecordingsDir(char *dir, size_t size) {
@@ -311,16 +315,6 @@ static int FindReplay(char *path, size_t size) {
   return 1;
 }
 
-static void StartReplay(const char *path) {
-  if (!ReplayStart(path, REPLAY_PLAY, boot_lid, seed_a)) {
-    fprintf(stderr, "could not replay %s\n", path);
-    return;
-  }
-  fprintf(stderr, "replaying %s, %s\n", path, ReplayPlayingVersionLabel());
-  TimeSetSpeed(game_settings.replay_speed);
-  UseRecordingsCard(path);
-}
-
 static int MakeFolderToRecordIn(const char *dir) {
   if (ReplayMakeDir(dir)) { return 1; }
   fprintf(stderr, "could not make %s to record inputs\n", dir);
@@ -335,8 +329,32 @@ static int MakeRecordingFolder(char *path, size_t size) {
   RecordingsDir(dir, sizeof(dir));
   if (!MakeFolderToRecordIn(dir)) { return 0; }
   now = time(0);
-  ReplayFolderName(path, size, dir, localtime(&now));
-  return MakeFolderToRecordIn(path);
+  if (NewRecordingMakeFolder(dir, localtime(&now), path, size)) { return 1; }
+  fprintf(stderr, "could not make a folder in %s to record inputs\n", dir);
+  return 0;
+}
+
+static void KeepVersionWithRecording(const char *recording_path) {
+  if (!ReplayKeepVersion(recording_path, ReleaseVersion()))
+    fprintf(stderr, "could not keep the version with %s\n", recording_path);
+}
+
+static int MakeCarriedOnRecording(const char *replayed_path, char *path, size_t size) {
+  if (!MakeRecordingFolder(path, size)) { return 0; }
+  if (!NewRecordingCarryOn(path, replayed_path, &settings_replayed, ReleaseVersion()))
+    fprintf(stderr, "could not keep the settings and version with %s\n", path);
+  return 1;
+}
+
+static void StartReplay(const char *path) {
+  if (!ReplayStart(path, REPLAY_PLAY, boot_lid, seed_a)) {
+    fprintf(stderr, "could not replay %s\n", path);
+    return;
+  }
+  fprintf(stderr, "replaying %s, %s\n", path, ReplayPlayingVersionLabel());
+  TimeSetSpeed(game_settings.replay_speed);
+  UseRecordingsCard(path);
+  ReplaySetCarryOnFolder(MakeCarriedOnRecording);
 }
 
 static void StartRecording(const char *path) {
@@ -345,8 +363,7 @@ static void StartRecording(const char *path) {
     return;
   }
   KeepCardWithRecording(path);
-  if (!ReplayKeepVersion(path, ReleaseVersion()))
-    fprintf(stderr, "could not keep the version with %s\n", path);
+  KeepVersionWithRecording(path);
 }
 
 /* SDL's check returns an SDL_bool; gl.h calls its callback as one returning int */
@@ -395,6 +412,7 @@ int init() {
 
 int _kill() {
   ReplayStop();
+  ReplayedSettingsFree(&settings_replayed);
   GLKill();
   SDLKill();
   return 0;

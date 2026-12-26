@@ -109,11 +109,12 @@ static void LookAsReplayed(void) {
  * the next's, and it's recorded with them. a replay's look is its recording's
  */
 void FirstPersonGameLookAround(void) {
-  if (!PlayerTurnsLook()) { return; }
-  LookWithMouse();
-  LookWithStick();
-  ThirdPersonKeepLookInRange(&look, &game_settings);
-  ReplaySetLook(LookToRecord());
+  if (PlayerTurnsLook()) {
+    LookWithMouse();
+    LookWithStick();
+    ThirdPersonKeepLookInRange(&look, &game_settings);
+  }
+  if (applies) { ReplaySetLook(LookToRecord()); } /* a replay's too, as the run can be carried on from it */
 }
 
 static int PlayerWasPlaced(void) {

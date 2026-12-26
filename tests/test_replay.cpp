@@ -9,18 +9,20 @@
 
 #define TEST_RECORDING "build/test_replay"
 #define TEST_RECORDING_INPUTS TEST_RECORDING "/inputs"
+#define TEST_CARRIED_ON "build/test_replay_carried_on"
+#define TEST_CARRIED_ON_INPUTS TEST_CARRIED_ON "/inputs"
 #define RECORDED_LEVEL 0x19 /* any level id; the replay must start in the same one */
 #define OTHER_LEVEL    0x09
 #define RECORDED_SEED  12345
 
 extern uint8_t keys[512]; /* defined in test_pad.cpp */
 
-/* read back a recording's header and up to max frames; returns the frame count */
-static int ReadRecording(replay_header *header, replay_frame *frames, int max) {
+/* read back an inputs file's header and up to max frames; returns the frame count */
+static int ReadInputs(const char *path, replay_header *header, replay_frame *frames, int max) {
   FILE *file;
   int count;
 
-  file = fopen(TEST_RECORDING_INPUTS, "rb");
+  file = fopen(path, "rb");
   if (!file) { return -1; }
   if (fread(header, sizeof(replay_header), 1, file) != 1) { fclose(file); return -1; }
   count = (int)fread(frames, sizeof(replay_frame), max, file);
@@ -28,9 +30,15 @@ static int ReadRecording(replay_header *header, replay_frame *frames, int max) {
   return count;
 }
 
+static int ReadTestRecording(replay_header *header, replay_frame *frames, int max) {
+  return ReadInputs(TEST_RECORDING_INPUTS, header, frames, max);
+}
+
 /* the test recording's folder made, and no replay or recording left open or keys held by a test that failed part way */
 static void StartClean() {
   MakeFolder(TEST_RECORDING);
+  RemoveFileTree(TEST_CARRIED_ON);
+  ReplaySetCarryOnFolder(0);
   ReplayStop();
   memset(keys, 0, sizeof(keys));
   PadResetBindings();
@@ -44,7 +52,7 @@ UTEST(replay, start_recording_fixes_the_clock_and_writes_the_header) {
   ASSERT_EQ(1, ReplayStart(TEST_RECORDING, REPLAY_RECORD, RECORDED_LEVEL, RECORDED_SEED));
   ASSERT_TRUE(TimeIsFixed());
   ReplayStop();
-  ASSERT_EQ(0, ReadRecording(&header, frames, 1));
+  ASSERT_EQ(0, ReadTestRecording(&header, frames, 1));
   ASSERT_EQ((uint32_t)REPLAY_MAGIC, header.magic);
   ASSERT_EQ((uint32_t)RECORDED_LEVEL, header.lid);
   ASSERT_EQ((uint32_t)RECORDED_SEED, header.seed);
@@ -64,7 +72,7 @@ UTEST(replay, each_update_records_the_clock_and_the_buttons_held) {
   TimeAdvance(FRAME_TICKS);
   ReplayUpdate();
   ReplayStop();
-  ASSERT_EQ(2, ReadRecording(&header, frames, 3));
+  ASSERT_EQ(2, ReadTestRecording(&header, frames, 3));
   ASSERT_EQ(start, header.start_ticks);
   ASSERT_EQ(start, frames[0].ticks);
   ASSERT_EQ((uint32_t)PAD_CROSS << 16, frames[0].held[PAD_PLAYER_ONE]);
@@ -82,7 +90,7 @@ UTEST(replay, each_update_records_player_twos_buttons) {
   ReplayUpdate();
   keys[SDL_SCANCODE_KP_0] = 0;
   ReplayStop();
-  ASSERT_EQ(1, ReadRecording(&header, frames, 1));
+  ASSERT_EQ(1, ReadTestRecording(&header, frames, 1));
   ASSERT_EQ(0u, frames[0].held[PAD_PLAYER_ONE]);
   ASSERT_EQ((uint32_t)PAD_CROSS, frames[0].held[PAD_PLAYER_TWO]);
 }
@@ -97,7 +105,7 @@ UTEST(replay, each_update_records_the_look_set_for_it) {
   ReplaySetLook(look);
   ReplayUpdate();
   ReplayStop();
-  ASSERT_EQ(1, ReadRecording(&header, frames, 1));
+  ASSERT_EQ(1, ReadTestRecording(&header, frames, 1));
   ASSERT_EQ(0x123, frames[0].look.yaw);
   ASSERT_EQ(-0x45, frames[0].look.pitch);
 }
@@ -199,7 +207,7 @@ UTEST(replay, replay_starts_on_the_fixed_clock_at_the_recorded_time) {
   replay_frame frames[1];
 
   Record(RECORDED_LEVEL, held, 1);
-  ASSERT_EQ(1, ReadRecording(&header, frames, 1));
+  ASSERT_EQ(1, ReadTestRecording(&header, frames, 1));
   SetTicksElapsed(header.start_ticks + 1000);
   ASSERT_EQ(1, ReplayStart(TEST_RECORDING, REPLAY_PLAY, RECORDED_LEVEL, RECORDED_SEED));
   ASSERT_TRUE(TimeIsFixed());
@@ -220,6 +228,315 @@ UTEST(replay, keyboard_and_real_clock_take_over_at_the_end_of_the_recording) {
   ASSERT_EQ((uint32_t)PAD_LEFT << 16, SwPadRead(0));
   ASSERT_FALSE(TimeIsFixed());
   keys[SDL_SCANCODE_A] = 0;
+}
+
+static char carried_on_from[256];
+
+static int MakeCarriedOnFolder(const char *replayed_path, char *path, size_t size) {
+  snprintf(carried_on_from, sizeof(carried_on_from), "%s", replayed_path);
+  RemoveFileTree(TEST_CARRIED_ON);
+  MakeFolder(TEST_CARRIED_ON);
+  snprintf(path, size, "%s", TEST_CARRIED_ON);
+  return 1;
+}
+
+static void ReplayRecordedFrames(int recorded_count) {
+  int i;
+
+  ReplaySetCarryOnFolder(MakeCarriedOnFolder);
+  ReplayStart(TEST_RECORDING, REPLAY_PLAY, RECORDED_LEVEL, RECORDED_SEED);
+  for (i=0;i<recorded_count;i++) {
+    ReplayUpdate();
+    TimeAdvance(FRAME_TICKS);
+  }
+}
+
+static void ReplayThenPlayLeft(int recorded_count) {
+  ReplayRecordedFrames(recorded_count);
+  keys[SDL_SCANCODE_A] = 1;
+  ReplayUpdate();
+  keys[SDL_SCANCODE_A] = 0;
+}
+
+/* a frame with both players' buttons held and the look turned */
+static void RecordFullFrame() {
+  replay_look look = { .yaw = 0x123, .pitch = -0x45 };
+
+  StartClean();
+  ReplayStart(TEST_RECORDING, REPLAY_RECORD, RECORDED_LEVEL, RECORDED_SEED);
+  ReplaySetLook(look);
+  keys[SDL_SCANCODE_SPACE] = 1;
+  keys[SDL_SCANCODE_KP_0] = 1;
+  ReplayUpdate();
+  keys[SDL_SCANCODE_SPACE] = 0;
+  keys[SDL_SCANCODE_KP_0] = 0;
+  ReplayStop();
+}
+
+UTEST(replay, a_carried_on_recording_starts_with_the_replayed_frames) {
+  replay_header header;
+  replay_frame recorded[1], carried_on[2];
+
+  RecordFullFrame();
+  ReplayThenPlayLeft(1);
+  ReplayStop();
+  ASSERT_EQ(1, ReadTestRecording(&header, recorded, 1));
+  ASSERT_EQ(2, ReadInputs(TEST_CARRIED_ON_INPUTS, &header, carried_on, 2));
+  ASSERT_EQ(0, memcmp(&recorded[0], &carried_on[0], sizeof(replay_frame)));
+}
+
+UTEST(replay, buttons_played_after_a_replay_are_recorded_after_the_replayed_ones) {
+  SDL_Scancode held[2] = { SDL_SCANCODE_SPACE, SDL_SCANCODE_UNKNOWN };
+  replay_header header;
+  replay_frame frames[4];
+
+  Record(RECORDED_LEVEL, held, 2);
+  ReplayThenPlayLeft(2);
+  ReplayStop();
+  ASSERT_EQ(3, ReadInputs(TEST_CARRIED_ON_INPUTS, &header, frames, 4));
+  ASSERT_EQ((uint32_t)PAD_LEFT << 16, frames[2].held[PAD_PLAYER_ONE]);
+}
+
+UTEST(replay, the_clock_carries_on_from_a_replay) {
+  SDL_Scancode held[1] = { SDL_SCANCODE_SPACE };
+  replay_header header;
+  replay_frame frames[2];
+
+  Record(RECORDED_LEVEL, held, 1);
+  ReplayThenPlayLeft(1);
+  ReplayStop();
+  ASSERT_EQ(2, ReadInputs(TEST_CARRIED_ON_INPUTS, &header, frames, 2));
+  ASSERT_EQ(frames[0].ticks + FRAME_TICKS, frames[1].ticks);
+}
+
+UTEST(replay, a_carried_on_recording_has_the_replayed_ones_header) {
+  SDL_Scancode held[1] = { SDL_SCANCODE_SPACE };
+  replay_header recorded, carried_on;
+  replay_frame frames[2];
+
+  Record(RECORDED_LEVEL, held, 1);
+  ReplayThenPlayLeft(1);
+  ReplayStop();
+  ASSERT_EQ(1, ReadTestRecording(&recorded, frames, 2));
+  ASSERT_EQ(2, ReadInputs(TEST_CARRIED_ON_INPUTS, &carried_on, frames, 2));
+  ASSERT_EQ(0, memcmp(&recorded, &carried_on, sizeof(replay_header)));
+}
+
+UTEST(replay, a_carried_on_run_stays_on_the_fixed_clock) {
+  SDL_Scancode held[1] = { SDL_SCANCODE_SPACE };
+
+  Record(RECORDED_LEVEL, held, 1);
+  ReplayThenPlayLeft(1);
+  ASSERT_TRUE(TimeIsFixed());
+  ReplayStop();
+}
+
+UTEST(replay, the_folder_to_carry_on_in_is_made_for_the_replayed_recording) {
+  SDL_Scancode held[1] = { SDL_SCANCODE_SPACE };
+
+  carried_on_from[0] = 0;
+  Record(RECORDED_LEVEL, held, 1);
+  ReplayThenPlayLeft(1);
+  ReplayStop();
+  ASSERT_STREQ(TEST_RECORDING, carried_on_from);
+}
+
+UTEST(replay, a_frame_cut_short_by_a_crash_isnt_carried_on) {
+  SDL_Scancode held[1] = { SDL_SCANCODE_SPACE };
+  replay_header header;
+  replay_frame frames[3];
+  FILE *file;
+
+  Record(RECORDED_LEVEL, held, 1);
+  file = fopen(TEST_RECORDING_INPUTS, "ab");
+  ASSERT_TRUE(file != 0);
+  fputs("cut", file);
+  fclose(file);
+  ReplayThenPlayLeft(1);
+  ReplayStop();
+  ASSERT_EQ(2, ReadInputs(TEST_CARRIED_ON_INPUTS, &header, frames, 3));
+  ASSERT_EQ((uint32_t)PAD_LEFT << 16, frames[1].held[PAD_PLAYER_ONE]);
+}
+
+UTEST(replay, the_first_frame_after_a_replay_is_recorded_with_the_replays_last_look) {
+  replay_look recorded = { .yaw = 0x123, .pitch = -0x45 };
+  replay_look other = { 0 };
+  replay_header header;
+  replay_frame frames[2];
+
+  StartClean();
+  ReplayStart(TEST_RECORDING, REPLAY_RECORD, RECORDED_LEVEL, RECORDED_SEED);
+  ReplaySetLook(recorded);
+  ReplayUpdate();
+  ReplayStop();
+  ReplaySetLook(other);
+  ReplayThenPlayLeft(1);
+  ReplayStop();
+  ASSERT_EQ(2, ReadInputs(TEST_CARRIED_ON_INPUTS, &header, frames, 2));
+  ASSERT_EQ(0x123, frames[1].look.yaw);
+  ASSERT_EQ(-0x45, frames[1].look.pitch);
+}
+
+static int CantMakeFolder(const char *, char *, size_t) {
+  return 0;
+}
+
+UTEST(replay, a_replay_with_no_folder_to_carry_on_in_ends_on_the_real_clock) {
+  SDL_Scancode held[1] = { SDL_SCANCODE_UNKNOWN };
+
+  Record(RECORDED_LEVEL, held, 1);
+  ReplaySetCarryOnFolder(CantMakeFolder);
+  ReplayStart(TEST_RECORDING, REPLAY_PLAY, RECORDED_LEVEL, RECORDED_SEED);
+  ReplayUpdate(); /* the only recorded frame */
+  keys[SDL_SCANCODE_A] = 1;
+  ReplayUpdate(); /* past the end */
+  keys[SDL_SCANCODE_A] = 0;
+  ASSERT_FALSE(TimeIsFixed());
+}
+
+UTEST(replay, a_carried_on_recording_has_the_clock_the_replay_reached) {
+  SDL_Scancode held[2] = { SDL_SCANCODE_UNKNOWN, SDL_SCANCODE_UNKNOWN };
+  replay_header header;
+  replay_frame frames[2];
+  int32_t reached;
+
+  Record(RECORDED_LEVEL, held, 2);
+  ReplayRecordedFrames(1);
+  TimeAdvance(FRAME_TICKS); /* a frame out of step with the recording */
+  reached = GetTicksElapsed();
+  ReplayUpdate();
+  keys[SDL_SCANCODE_A] = 1;
+  ReplayUpdate(); /* past the end */
+  keys[SDL_SCANCODE_A] = 0;
+  ReplayStop();
+  ASSERT_EQ(2, ReadInputs(TEST_CARRIED_ON_INPUTS, &header, frames, 2));
+  ASSERT_EQ(reached, frames[1].ticks);
+}
+
+static int NameMissingFolder(const char *, char *path, size_t size) {
+  RemoveFileTree("build/no_such_recording");
+  snprintf(path, size, "build/no_such_recording");
+  return 1;
+}
+
+UTEST(replay, a_replay_whose_run_cant_be_recorded_ends_on_the_real_clock) {
+  SDL_Scancode held[1] = { SDL_SCANCODE_UNKNOWN };
+
+  Record(RECORDED_LEVEL, held, 1);
+  ReplayRecordedFrames(1);
+  ReplaySetCarryOnFolder(NameMissingFolder);
+  keys[SDL_SCANCODE_A] = 1;
+  ReplayUpdate(); /* past the end */
+  keys[SDL_SCANCODE_A] = 0;
+  ASSERT_FALSE(TimeIsFixed());
+}
+
+UTEST(replay, a_carried_on_run_plays_at_normal_speed) {
+  SDL_Scancode held[1] = { SDL_SCANCODE_UNKNOWN };
+
+  Record(RECORDED_LEVEL, held, 1);
+  ReplayRecordedFrames(1);
+  TimeSetSpeed(8);
+  ReplayUpdate(); /* past the end */
+  ASSERT_EQ(1u, TimeGetSpeed());
+  ReplayStop();
+}
+
+UTEST(replay, frames_with_nothing_held_before_a_run_is_carried_on_are_recorded) {
+  SDL_Scancode held[1] = { SDL_SCANCODE_SPACE };
+  replay_header header;
+  replay_frame frames[4];
+
+  Record(RECORDED_LEVEL, held, 1);
+  ReplayRecordedFrames(1);
+  ReplayUpdate(); /* past the end, with nothing held */
+  keys[SDL_SCANCODE_A] = 1;
+  ReplayUpdate();
+  keys[SDL_SCANCODE_A] = 0;
+  ReplayStop();
+  ASSERT_EQ(3, ReadInputs(TEST_CARRIED_ON_INPUTS, &header, frames, 4));
+  ASSERT_EQ(0u, frames[1].held[PAD_PLAYER_ONE]);
+}
+
+UTEST(replay, player_two_can_carry_a_run_on) {
+  SDL_Scancode held[1] = { SDL_SCANCODE_UNKNOWN };
+  replay_header header;
+  replay_frame frames[2];
+
+  Record(RECORDED_LEVEL, held, 1);
+  ReplayRecordedFrames(1);
+  keys[SDL_SCANCODE_KP_0] = 1;
+  ReplayUpdate(); /* past the end */
+  keys[SDL_SCANCODE_KP_0] = 0;
+  ReplayStop();
+  ASSERT_EQ(2, ReadInputs(TEST_CARRIED_ON_INPUTS, &header, frames, 2));
+  ASSERT_EQ((uint32_t)PAD_CROSS, frames[1].held[PAD_PLAYER_TWO]);
+}
+
+UTEST(replay, a_carried_on_frame_is_in_the_file_as_soon_as_its_played) {
+  SDL_Scancode held[1] = { SDL_SCANCODE_UNKNOWN };
+  replay_header header;
+  replay_frame frames[4];
+
+  Record(RECORDED_LEVEL, held, 1);
+  ReplayThenPlayLeft(1);
+  ReplayUpdate();
+  ASSERT_EQ(3, ReadInputs(TEST_CARRIED_ON_INPUTS, &header, frames, 4)); /* before it's closed */
+  ReplayStop();
+}
+
+UTEST(replay, carrying_a_run_on_leaves_the_replayed_inputs_as_they_were) {
+  replay_header before_header, after_header;
+  replay_frame before[2], after[2];
+
+  RecordFullFrame();
+  ASSERT_EQ(1, ReadTestRecording(&before_header, before, 2));
+  ReplayThenPlayLeft(1);
+  ReplayStop();
+  ASSERT_EQ(1, ReadTestRecording(&after_header, after, 2));
+  ASSERT_EQ(0, memcmp(&before[0], &after[0], sizeof(replay_frame)));
+}
+
+UTEST(replay, a_carried_on_recording_replays_what_was_played_after) {
+  SDL_Scancode held[1] = { SDL_SCANCODE_SPACE };
+
+  Record(RECORDED_LEVEL, held, 1);
+  ReplayThenPlayLeft(1);
+  ReplayStop();
+  ASSERT_EQ(1, ReplayStart(TEST_CARRIED_ON, REPLAY_PLAY, RECORDED_LEVEL, RECORDED_SEED));
+  ReplayUpdate();
+  ReplayUpdate();
+  ASSERT_EQ((uint32_t)PAD_LEFT << 16, SwPadRead(PAD_PLAYER_ONE));
+  ReplayStop();
+}
+
+UTEST(replay, the_first_frame_after_a_replay_is_recorded_with_a_look_set_as_it_ended) {
+  replay_look started_again = { .yaw = 0x456, .pitch = 0 };
+  replay_header header;
+  replay_frame frames[2];
+
+  RecordFullFrame();
+  ReplayRecordedFrames(1);
+  ReplaySetLook(started_again);
+  keys[SDL_SCANCODE_A] = 1;
+  ReplayUpdate(); /* past the end */
+  keys[SDL_SCANCODE_A] = 0;
+  ReplayStop();
+  ASSERT_EQ(2, ReadInputs(TEST_CARRIED_ON_INPUTS, &header, frames, 2));
+  ASSERT_EQ(0x456, frames[1].look.yaw);
+}
+
+UTEST(replay, watching_a_replay_to_its_end_makes_no_recording) {
+  SDL_Scancode held[1] = { SDL_SCANCODE_SPACE };
+  replay_header header;
+  replay_frame frames[1];
+
+  Record(RECORDED_LEVEL, held, 1);
+  ReplayRecordedFrames(1);
+  ReplayUpdate(); /* past the end, with nothing held */
+  ReplayUpdate();
+  ReplayStop();
+  ASSERT_EQ(-1, ReadInputs(TEST_CARRIED_ON_INPUTS, &header, frames, 1));
 }
 
 UTEST(replay, ending_a_replay_goes_back_to_normal_speed) {

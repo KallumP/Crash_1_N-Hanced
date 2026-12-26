@@ -57,6 +57,8 @@ extern int ReplayKeepVersion(const char *recording_path, const char *version);
 extern int ReplayRecordedVersion(const char *recording_path, char *version, size_t size);
 extern void ReplayVersionLabel(const char *recording_path, char *label, size_t size);
 extern int ReplayMakeDir(const char *dir);
+/* returns 0 if dir can't be made or is already there */
+extern int ReplayMakeNewDir(const char *dir);
 extern int ReplayCanPlay(const char *recording_path);
 
 /* game side */
@@ -70,6 +72,9 @@ extern int ReplayHeld(int idx, uint32_t *held);
 extern void ReplaySetLook(replay_look look);
 extern int ReplayLook(replay_look *look);
 extern int ReplayIsPlaying();
+/* writes the path of the folder it makes to new_path; returns 0 if it can't be made */
+typedef int (*replay_make_carry_on_folder)(const char *replayed_path, char *new_path, size_t size);
+extern void ReplaySetCarryOnFolder(replay_make_carry_on_folder make_folder);
 extern const char *ReplayPlayingVersionLabel();
 extern void ReplayStop();
 

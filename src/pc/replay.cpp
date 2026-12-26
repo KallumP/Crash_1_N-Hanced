@@ -2,6 +2,7 @@
  * input recording and replay (pc)
  */
 #include <string.h>
+#include <vector>
 #include <dirent.h>
 #include <sys/stat.h>
 #include "replay.h"
@@ -174,15 +175,19 @@ int ReplayHasLooseRecordings(const char *dir) {
   return found;
 }
 
+int ReplayMakeNewDir(const char *dir) {
+#ifdef _WIN32
+  return mkdir(dir) == 0;
+#else
+  return mkdir(dir, 0755) == 0;
+#endif
+}
+
 /* make dir if it doesn't exist; returns 0 if it can't be made */
 int ReplayMakeDir(const char *dir) {
   struct stat st;
 
-#ifdef _WIN32
-  mkdir(dir);
-#else
-  mkdir(dir, 0755);
-#endif
+  ReplayMakeNewDir(dir);
   return stat(dir, &st) == 0 && S_ISDIR(st.st_mode);
 }
 
@@ -219,6 +224,16 @@ static replay_look replayed_look = { 0 };
 static replay_look look_to_record = { 0 };
 static int replay_desynced = 0;
 static char replay_version_label[64] = "";
+static char replayed_recording_path[1024] = "";
+static replay_make_carry_on_folder make_carry_on_folder = 0;
+static replay_header replayed_header;
+static std::vector<replay_frame> run_so_far; /* a replay's frames and those played since, until they're recorded */
+static int waiting_to_carry_on = 0;
+
+static void ForgetRunSoFar() {
+  waiting_to_carry_on = 0;
+  run_so_far.clear();
+}
 
 /*
  * start replaying the recording at recording_path. it must have been made with the
@@ -239,6 +254,9 @@ static int ReplayStartPlaying(const char *recording_path, uint32_t lid, uint32_t
     return 0;
   }
   replay_file = file;
+  replayed_header = header;
+  ForgetRunSoFar();
+  snprintf(replayed_recording_path, sizeof(replayed_recording_path), "%s", recording_path);
   memset(replay_held, 0, sizeof(replay_held));
   replay_desynced = 0;
   ReplayVersionLabel(recording_path, replay_version_label, sizeof(replay_version_label));
@@ -274,35 +292,116 @@ int ReplayStart(const char *recording_path, int mode, uint32_t lid, uint32_t see
   return ReplayStartRecording(recording_path, lid, seed);
 }
 
-/*
- * record this frame, or read the next frame of the replay; call once per
- * frame, after input is polled
- */
-void ReplayUpdate() {
+static int WriteRunSoFar() {
+  size_t count;
+
+  count = run_so_far.size();
+  return fwrite(run_so_far.data(), sizeof(replay_frame), count, recorder.file) == count
+    && fflush(recorder.file) == 0;
+}
+
+static int RecordRunSoFar() {
+  char recording_path[1024], inputs_path[1024];
+
+  if (!make_carry_on_folder(replayed_recording_path, recording_path, sizeof(recording_path))) { return 0; }
+  ReplayInputsFile(inputs_path, sizeof(inputs_path), recording_path);
+  if (!ReplayRecordStart(&recorder, inputs_path, &replayed_header)) { return 0; }
+  if (!WriteRunSoFar()) {
+    ReplayRecordStop(&recorder);
+    remove(inputs_path); /* else it's the newest recording, cut short */
+    return 0;
+  }
+  fprintf(stderr, "recording the rest of the run in %s\n", recording_path);
+  return 1;
+}
+
+static void CarryOnRecording() {
+  if (!RecordRunSoFar()) {
+    fprintf(stderr, "could not record the rest of the run\n");
+    TimeSetFixed(0);
+  }
+  ForgetRunSoFar();
+}
+
+static void StopPlaying() {
+  if (replay_file) {
+    fclose(replay_file);
+    replay_file = 0;
+  }
+  TimeSetSpeed(1);
+}
+
+/* a run that may be carried on keeps the fixed clock, as every recording is made on it */
+static void FinishReplay() {
+  fprintf(stderr, "replay finished, back to the keyboard\n");
+  StopPlaying();
+  waiting_to_carry_on = make_carry_on_folder != 0;
+  if (!waiting_to_carry_on) { TimeSetFixed(0); }
+}
+
+static int PlayNextFrame() {
   replay_frame frame;
-  uint32_t held[PAD_PLAYER_COUNT];
+
+  if (fread(&frame, sizeof(frame), 1, replay_file) != 1) { return 0; }
+  if (frame.ticks != GetTicksElapsed() && !replay_desynced) {
+    fprintf(stderr, "replay out of step at tick %d (recorded at %d)\n",
+      GetTicksElapsed(), frame.ticks);
+    replay_desynced = 1;
+  }
+  memcpy(replay_held, frame.held, sizeof(replay_held));
+  replayed_look = frame.look;
+  look_to_record = frame.look; /* kept for the frame a run is carried on from, if nothing sets one */
+  frame.ticks = GetTicksElapsed(); /* out of step or not, it's when this run played it */
+  run_so_far.push_back(frame);
+  return 1;
+}
+
+static replay_frame PlayedFrame() {
+  replay_frame frame;
   int i;
 
-  if (replay_file) {
-    if (fread(&frame, sizeof(frame), 1, replay_file) != 1) {
-      fprintf(stderr, "replay finished, back to the keyboard\n");
-      ReplayStop();
-      return;
-    }
-    if (frame.ticks != GetTicksElapsed() && !replay_desynced) {
-      fprintf(stderr, "replay out of step at tick %d (recorded at %d)\n",
-        GetTicksElapsed(), frame.ticks);
-      replay_desynced = 1;
-    }
-    memcpy(replay_held, frame.held, sizeof(replay_held));
-    replayed_look = frame.look;
+  frame.ticks = GetTicksElapsed();
+  for (i=0;i<PAD_PLAYER_COUNT;i++)
+    frame.held[i] = SwPadRead(i);
+  frame.look = look_to_record;
+  return frame;
+}
+
+static int IsAnyButtonHeld(const replay_frame *frame) {
+  int i;
+
+  for (i=0;i<PAD_PLAYER_COUNT;i++) {
+    if (frame->held[i]) { return 1; }
+  }
+  return 0;
+}
+
+/* a replay only watched to its end leaves no recording, so the one it played stays the newest */
+static void KeepUntilCarriedOn(const replay_frame *frame) {
+  run_so_far.push_back(*frame);
+  if (IsAnyButtonHeld(frame)) { CarryOnRecording(); }
+}
+
+static void RecordPlayedFrame() {
+  replay_frame frame;
+
+  if (!recorder.file && !waiting_to_carry_on) { return; }
+  frame = PlayedFrame();
+  if (waiting_to_carry_on) {
+    KeepUntilCarriedOn(&frame);
     return;
   }
-  for (i=0;i<PAD_PLAYER_COUNT;i++)
-    held[i] = SwPadRead(i);
-  ReplayRecordFrame(&recorder, GetTicksElapsed(), held, look_to_record);
-  if (recorder.file)
-    fflush(recorder.file); /* keep what's recorded if the game crashes */
+  ReplayRecordFrame(&recorder, frame.ticks, frame.held, frame.look);
+  fflush(recorder.file); /* keep what's recorded if the game crashes */
+}
+
+/* once a frame, after input is polled. the first frame past a replay's end is the player's, so it's recorded */
+void ReplayUpdate() {
+  if (replay_file) {
+    if (PlayNextFrame()) { return; }
+    FinishReplay();
+  }
+  RecordPlayedFrame();
 }
 
 /* 0 when not replaying, or for a pad no recording has */
@@ -334,12 +433,13 @@ const char *ReplayPlayingVersionLabel() {
   return replay_version_label;
 }
 
+void ReplaySetCarryOnFolder(replay_make_carry_on_folder make_folder) {
+  make_carry_on_folder = make_folder;
+}
+
 void ReplayStop() {
   ReplayRecordStop(&recorder);
-  if (replay_file) {
-    fclose(replay_file);
-    replay_file = 0;
-  }
-  TimeSetSpeed(1);
+  ForgetRunSoFar();
+  StopPlaying();
   TimeSetFixed(0);
 }

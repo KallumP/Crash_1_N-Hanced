@@ -47,6 +47,7 @@
 - lights out and fumbling in the dark with death-proof gems: player two doesn't get his mask back after a death, and with last one standing player one doesn't either when he respawns on his own
 
 # Generic
+- investigate normal gameplay having extra box at the end?
 - options page doesnt work on main menu. This could hold game settings, to change on the fly
 - pit and static pillars in boulder levels render badly. Should be able to generate this terain on load when in first person.
 - react web page on firebase for downloads and version history, should mention the combined view count of the official videos
@@ -58,7 +59,6 @@
 - first and third person: looking far ahead or behind, the level stops and you see black. it should carry on further (the boulder levels already go a bit further than the rest)
 - two player camera needs to bind to the closest player better. Things like jumping triggers it, it should be closest to the point on the floor if possible on front on levels
 - how to make other models work for the hog ride. We already have two crash models working
-- once a replay finishes and hands back to the keyboard, what is played after is not recorded, so a run cannot be carried on from a replay
 - acid rain is still not showing the whole map, second section doesnt show far back
 - europe support
 - tawna bonus 2 (booted straight into) didnt look like it had an ending, maybe none of the bonus rounds do
