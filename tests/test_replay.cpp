@@ -349,6 +349,21 @@ UTEST(replay, the_first_frame_after_a_replay_is_recorded_with_the_replays_last_l
   ASSERT_EQ(-0x45, frames[1].look.pitch);
 }
 
+static int CantMakeFolder(const char *, char *, size_t) {
+  return 0;
+}
+
+UTEST(replay, a_replay_with_no_folder_to_carry_on_in_ends_on_the_real_clock) {
+  SDL_Scancode held[1] = { SDL_SCANCODE_UNKNOWN };
+
+  Record(RECORDED_LEVEL, held, 1);
+  ReplayCarryOnIn(CantMakeFolder);
+  ReplayStart(TEST_RECORDING, REPLAY_PLAY, RECORDED_LEVEL, RECORDED_SEED);
+  ReplayUpdate(); /* the only recorded frame */
+  ReplayUpdate(); /* past the end */
+  ASSERT_FALSE(TimeIsFixed());
+}
+
 UTEST(replay, ending_a_replay_goes_back_to_normal_speed) {
   SDL_Scancode held[1] = { SDL_SCANCODE_UNKNOWN };
 
