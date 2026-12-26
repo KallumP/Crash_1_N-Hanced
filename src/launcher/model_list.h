@@ -3,10 +3,6 @@
 
 #include "pc/standin.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /* the models a player can be drawn as, by name, for the launcher's customization popup */
 typedef struct {
   const char *group; /* the heading it's listed under */
@@ -25,9 +21,5 @@ extern int ModelListIsCrashHeading(const char *heading);
 extern int ModelListHeadings(const char *headings[MODEL_LIST_HEADINGS_MAX]);
 extern int ModelListHeadingOf(const player_model *model, const char *headings[], int count);
 extern const char *ModelListName(const player_model *model, char code[STANDIN_VALUE_MAX]);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* _LAUNCHER_MODEL_LIST_H_ */
