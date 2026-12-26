@@ -21,24 +21,6 @@ typedef struct { /* seq header (sep internal) */
   uint8_t data[];
 } __attribute__((packed)) SThd;
 
-/* other seq subchunk structures are identical to those of SMF... */
-typedef MEvt SEvt;
-typedef MEvr SEvr;
-typedef MMed SMed;
-/* ...except for meta-event which does not include length */
-typedef struct {
-  uint8_t delta_time;
-  union {
-    uint16_t hdr;
-    struct {
-      uint8_t status;
-      uint8_t type;
-    };
-    /* no length */
-  };
-  uint8_t data[];
-} __attribute__((packed)) SMev;
-
 #define set3b(d,v) \
 (d)[0]=((v)&0xFF); \
 (d)[1]=((v)&0xFF00)>>8; \

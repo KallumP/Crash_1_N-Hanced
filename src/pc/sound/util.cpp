@@ -103,17 +103,88 @@ size_t ADPCMToPCM16(uint8_t *adpcm, size_t size, uint8_t *pcm, int *loop) {
 #define SeqNext(s,t,d) Next(s,t,d)
 #define MidNext(m,t,d) Next(m,t,d)
 
+static void CopyBytes(uint8_t **seq, uint8_t **mid, int count) {
+  int i;
+
+  for (i=0;i<count;i++)
+    *((*mid)++) = *((*seq)++);
+}
+
+#define DELAY_CONTINUES 0x80 /* on each byte of a delay but its last */
+
+static void CopyDelay(uint8_t **seq, uint8_t **mid) {
+  while (**seq & DELAY_CONTINUES)
+    CopyBytes(seq, mid, 1);
+  CopyBytes(seq, mid, 1);
+}
+
+#define STATUS_META           0xFF
+#define META_END_OF_TRACK     0x2F
+#define META_SET_TEMPO        0x51
+#define META_SMPTE_OFFSET     0x54
+#define META_TIME_SIGNATURE   0x58
+#define META_KEY_SIGNATURE    0x59
+
+static int MetaEventLength(uint8_t type) {
+  switch (type) {
+  case META_SET_TEMPO: return sizeof(MTmp);
+  case META_SMPTE_OFFSET: return 5;
+  case META_TIME_SIGNATURE: return sizeof(MTsg);
+  case META_KEY_SIGNATURE: return sizeof(MKsg);
+  default: return 0;
+  }
+}
+
+/* a seq leaves out a meta event's length, which midi needs */
+static uint8_t CopyMetaEvent(uint8_t **seq, uint8_t **mid) {
+  uint8_t type;
+  int length;
+
+  type = (*seq)[1];
+  length = MetaEventLength(type);
+  CopyBytes(seq, mid, 2);
+  *((*mid)++) = length;
+  CopyBytes(seq, mid, length);
+  return type;
+}
+
+#define EVENT_HAS_STATUS 0x80 /* an event without one uses the last event's */
+#define EVENT_PROGRAM    0xC0
+#define EVENT_PRESSURE   0xD0
+
+static void CopyChannelEvent(uint8_t **seq, uint8_t **mid, uint8_t *status) {
+  int type;
+
+  if (**seq & EVENT_HAS_STATUS) {
+    *status = **seq;
+    CopyBytes(seq, mid, 1);
+  }
+  type = *status & 0xF0;
+  CopyBytes(seq, mid, (type == EVENT_PROGRAM || type == EVENT_PRESSURE) ? 1 : 2);
+}
+
+static void CopyEvents(uint8_t **seq, uint8_t **mid) {
+  uint8_t status, meta;
+
+  status = 0;
+  meta = 0;
+  while (meta != META_END_OF_TRACK) {
+    CopyDelay(seq, mid);
+    if (**seq == STATUS_META)
+      meta = CopyMetaEvent(seq, mid);
+    else
+      CopyChannelEvent(seq, mid, &status);
+  }
+}
+
 size_t SeqToMid(uint8_t *seq, uint8_t *mid, size_t *seq_size) {
   MThd *mthd; SThd *sthd;
   MTrk *mtrk;
-  MMev *mmev; SMev *smev;
-  MEvt *mevt; SEvt *sevt;
-  MEvr *mevr; SEvr *sevr;
+  MMev *mmev;
   MMed m;
   size_t size;
-  int type, length, i;
- 
-  type = 7;
+  int length;
+
   SeqNext(seq, SThd, sthd);
   MidNext(mid, MThd, mthd);
   set4c(mthd->type, "MThd");
@@ -138,61 +209,12 @@ size_t SeqToMid(uint8_t *seq, uint8_t *mid, size_t *seq_size) {
   m.tsg->denom = sthd->tsg_denom;
   m.tsg->cpt = 24;
   m.tsg->npc = 8;
-  length = 0;
-  while (1) { 
-    if (seq[0]==0 && seq[1]==0 && seq[2]==0xFF && seq[3]==0x2F) {
-      *(mid++) = 0;
-      seq++;
-    }
-    SeqNext(seq, SEvt, sevt);
-    if (!sevt->has_status && type < 7) {
-      sevr = (SEvr*)sevt;
-      MidNext(mid, MEvr, mevr);
-      *mevr = *((MEvr*)sevr);
-      length = (type != 4 && type != 5) ? 2: 1;
-      --seq;
-    }
-    else if (sevt->type < 7) {
-      type = sevt->type;
-      MidNext(mid, MEvt, mevt);
-      *mevt = *((MEvt*)sevt);
-      length = (type != 4 && type != 5) ? 2: 1;
-    }
-    else if (sevt->status == 0xFF) {
-      smev = (SMev*)sevt;
-      MidNext(mid, MMev, mmev);
-      switch (smev->type) {
-      case 0x2F:
-        length = 0;
-        break;
-      case 0x51:
-        length = sizeof(MTmp);
-        break;
-      case 0x54:
-        length = 5;
-        break;
-      case 0x58:
-        length = sizeof(MTsg);
-        break;
-      case 0x59:
-        length = sizeof(MKsg);
-        break;
-      }
-      mmev->delta_time = smev->delta_time;
-      mmev->hdr = smev->hdr;
-      mmev->length = length;
-      if (smev->type == 0x2F) { break; }
-    }
-    /* copy data */
-    for (i=0;i<length;i++)
-      *(mid++) = *(seq++);
-  }
-  
+  CopyEvents(&seq, &mid);
   length = mid - mtrk->data;
   mtrk->length = SwapEndian(length, mtrk->length);
   size = mid - (uint8_t*)mthd;
   if (seq_size)
-    *seq_size = (size_t)(seq - (uint8_t*)sthd) + 2;
+    *seq_size = (size_t)(seq - (uint8_t*)sthd) + 1; /* a zero follows the end of track */
   return size;
 }
 

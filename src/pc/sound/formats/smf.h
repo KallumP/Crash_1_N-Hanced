@@ -28,24 +28,6 @@ typedef struct { /* smf track chunk */
   uint8_t data[];
 } __attribute__((packed)) MTrk;
 
-typedef struct {
-  uint8_t delta_time;
-  union {
-    uint8_t status;
-    struct {
-      uint8_t chan:4;
-      uint8_t type:3;
-      uint8_t has_status:1;
-    };
-  };
-  uint8_t data[];
-} MEvt;
-
-typedef struct { /* event with running status */
-  uint8_t delta_time;
-  uint8_t data[];
-} MEvr;
-
 #define MMEV_HDR_END_OF_TRACK   0xFF2F
 #define MMEV_HDR_SET_TEMPO      0xFF51
 #define MMEV_HDR_SMPTE_OFFSET   0xFF54
