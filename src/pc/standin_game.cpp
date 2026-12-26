@@ -9,6 +9,7 @@
 #include "ride.h"
 #include "borrow.h"
 #include "coop.h"
+#include "sequel_convert.h"
 #include "gfx.h"
 #include "settings.h"
 #include "formats/svtx.h"
@@ -168,7 +169,7 @@ static void KeepPage(stand_in *s, uint8_t *pages, size_t size, eid_t name) {
 static void ReadSprite(stand_in *s, const player_model *model, uint8_t *pages, size_t size) {
   entry *code;
 
-  code = BorrowEntry(pages, size, NSStringToEID((char*)model->anim));
+  code = BorrowEntry(pages, size, NSStringToEID(model->anim));
   if (!code) { return; }
   s->code = code;
   BorrowItemsToPointers(code);
@@ -481,18 +482,30 @@ static void SetOnFloor(stand_in *s) {
     LiftFrames(s->anims[i], pose);
 }
 
+/* a crash 2 or 3 model's level, from its disc's files the launcher extracted, converted to crash 1's formats */
+static uint8_t *SequelPages(const player_model *model, size_t *size) {
+  char nsf[64];
+  uint8_t *pages;
+
+  StandInSequelLevelPath(model, nsf, sizeof(nsf));
+  pages = SequelReadConverted(nsf, model->game, NSStringToEID(model->anim), size);
+  if (!pages)
+    fprintf(stderr, "%s is missing or can't be converted, so Crash is drawn\n", nsf);
+  return pages;
+}
+
 static void Read(stand_in *s, const player_model *model) {
   uint8_t *pages;
   size_t size;
 
-  pages = BorrowLevelPages(model->lid, &size);
+  pages = StandInIsSequel(model) ? SequelPages(model, &size) : BorrowLevelPages(model->lid, &size);
   if (!pages) { return; }
   if (StandInIsSprite(model)) {
     ReadSprite(s, model, pages, size);
     free(pages);
     return;
   }
-  s->anim = BorrowEntry(pages, size, NSStringToEID((char*)model->anim));
+  s->anim = BorrowEntry(pages, size, NSStringToEID(model->anim));
   if (s->anim && !StandInIsAnim(s->anim)) {
     free(s->anim);
     s->anim = 0;
