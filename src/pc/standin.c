@@ -541,8 +541,6 @@ int StandInKeptAboveFloor(const char *model) {
   return HasFlag(model, KEPT_ABOVE_FLOOR);
 }
 
-#define TEXTURE_PAGE_TYPE 1
-
 int StandInIsAnim(const entry *en) {
   return en->magic == MAGIC_ENTRY && en->item_count > 0
     && (en->type == STANDIN_ANIM_TYPE || en->type == STANDIN_COLOURED_ANIM_TYPE);

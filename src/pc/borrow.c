@@ -3,8 +3,6 @@
 #include <string.h>
 #include "borrow.h"
 
-#define TEXTURE_PAGE_TYPE 1
-
 /* the page at *at, *at moved past it; 0 once the pages end */
 page *BorrowNextPage(uint8_t *pages, size_t size, size_t *at) {
   page *pg;

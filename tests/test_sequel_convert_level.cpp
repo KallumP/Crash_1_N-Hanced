@@ -1,0 +1,353 @@
+#include <string.h>
+#include <stdlib.h>
+#include "utest.h"
+#include "pc/sequel_convert.h"
+#include "pc/sequel_level.h"
+#include "pc/standin_model.h"
+#include "pc/standin.h"
+#include "pc/borrow.h"
+#include "formats/tgeo.h"
+#include "formats/cvtx.h"
+#include "pc/gfx/uvmap.h"
+
+#define PAGES      5
+#define INFO_SIZE  0x50
+#define END        0xFFFFFFFFu
+#define VERTICES   3
+#define COLOURS    10
+#define LONG_FRAMES 500
+
+static uint8_t pages[PAGES * PAGE_SIZE];
+static size_t page_used[PAGES];
+static int game;
+
+static eid_t Name(const char *name) { return NSStringToEID((char*)name); }
+static void Put16(uint8_t *at, uint16_t value) { memcpy(at, &value, 2); }
+static void Put32(uint8_t *at, uint32_t value) { memcpy(at, &value, 4); }
+
+static uint8_t *Item(entry *en, int idx) { return (uint8_t*)en + en->item_offsets[idx]; }
+
+/* an entry at the end of page idx, its items as long as sizes gives */
+static entry *Entry(int idx, eid_t eid, int type, const size_t *sizes, int count) {
+  page *pg;
+  entry *en;
+  size_t at;
+  int i;
+
+  pg = (page*)&pages[idx * PAGE_SIZE];
+  at = page_used[idx];
+  pg->entry_offsets[pg->entry_count++] = at;
+  en = (entry*)&pages[idx * PAGE_SIZE + at];
+  en->magic = MAGIC_ENTRY;
+  en->eid = eid;
+  en->type = type;
+  en->item_count = count;
+  en->item_offsets[0] = sizeof(entry) + (count + 1) * sizeof(uint32_t);
+  for (i=0;i<count;i++)
+    en->item_offsets[i + 1] = en->item_offsets[i] + (sizes[i] + 3) / 4 * 4;
+  page_used[idx] = at + en->item_offsets[count];
+  return en;
+}
+
+/* a triangle item, as test_sequel_model makes them; Again's names its vertex key again */
+static uint32_t Tri(int colour, int texture, int key) {
+  return (uint32_t)texture | (colour << 9) | (key << 16) | (8u << 28);
+}
+
+static uint32_t Again(uint32_t tri) { return tri | (1u << 26); }
+
+/* two triangles of vertices 0, 1 and 2 and its first texture: the second's vertex 0 of colour 9, not 1 */
+static void Model(eid_t name) {
+  const uint32_t polys[] = { Tri(1, 1, 0), Tri(2, 1, 1), Tri(3, 1, 2),
+    Again(Tri(9, 1, 0)), Again(Tri(2, 1, 1)), Again(Tri(3, 1, 2)), END };
+  const uint8_t texture[SEQUEL_TEXTURE_SIZE] = { 16, 32, 0, 0, 47, 32, 0, 0, 16, 63 };
+  const size_t sizes[] = { INFO_SIZE, sizeof(polys), 4*COLOURS, SEQUEL_TEXTURE_SIZE, 0 };
+  uint8_t *info, *colours;
+  entry *en;
+  int i;
+
+  en = Entry(1, name, SEQUEL_MODEL_TYPE, sizes, 5);
+  info = Item(en, 0);
+  Put32(info, 3000); Put32(info + 4, 3100); Put32(info + 8, 3200);
+  Put32(info + 0xC, Name("Si1aT")); Put32(info + 0x40, 1);
+  Put32(info + 0x2C, 7); Put32(info + 0x34, 1); Put32(info + 0x38, VERTICES); Put32(info + 0x3C, COLOURS);
+  memcpy(Item(en, 1), polys, sizeof(polys));
+  colours = Item(en, 2);
+  for (i=0;i<COLOURS;i++) {
+    colours[i*4] = i*10; colours[i*4 + 1] = i*10 + 1; colours[i*4 + 2] = i*10 + 2;
+  }
+  memcpy(Item(en, 3), texture, sizeof(texture));
+}
+
+static size_t HeaderSize(void) { return game == STANDIN_CRASH_3 ? 28 : 24; }
+
+/* a frame of its model's 3 vertices, each axis of vertex v at its place in the frame and the step after it */
+static void Frame(uint8_t *at, eid_t model, int16_t x, int step) {
+  int v;
+
+  Put16(at, x); Put16(at + 2, 80); Put16(at + 4, -120);
+  if (game == STANDIN_CRASH_3) {
+    Put32(at + 16, VERTICES); Put32(at + 24, 28);
+  } else {
+    Put32(at + 8, VERTICES); Put32(at + 16, model); Put32(at + 20, 24);
+  }
+  for (v=0;v<VERTICES*3;v++)
+    at[HeaderSize() + v] = (v + 1) * 10 + step;
+}
+
+/* an animation of frames of its own, each step 2 on from the one before, its place 8 further across */
+static void Anim(int idx, eid_t name, eid_t model, int frames) {
+  size_t sizes[LONG_FRAMES];
+  entry *en;
+  int i;
+
+  for (i=0;i<frames;i++)
+    sizes[i] = HeaderSize() + VERTICES*3;
+  en = Entry(idx, name, SEQUEL_ANIM_TYPE, sizes, frames);
+  for (i=0;i<frames;i++)
+    Frame(Item(en, i), model, 40 + 8*i, 2*i);
+}
+
+static uint8_t *group_at;
+
+static void Group(eid_t anim, eid_t model, int frames, int interpolated) {
+  if (game == STANDIN_CRASH_3) {
+    Put16(group_at, 1); Put16(group_at + 2, frames); Put32(group_at + 4, interpolated);
+    Put32(group_at + 12, model); Put32(group_at + 16, anim);
+    group_at += 20;
+  } else {
+    Put16(group_at, 1); Put16(group_at + 2, frames); Put32(group_at + 4, anim); Put32(group_at + 8, interpolated);
+    group_at += 12;
+  }
+}
+
+static void TexturePage(void) {
+  tpage *tp;
+
+  tp = (tpage*)&pages[3 * PAGE_SIZE];
+  tp->magic = MAGIC_PAGE;
+  tp->type = TEXTURE_PAGE_TYPE;
+  tp->eid = Name("Si1aT");
+  tp->data[PAGE_SIZE - 1] = 0x5A;
+}
+
+/*
+ * its model, Si1aG; Si1aV, 2 frames shown as 3; Si2aV, 1 frame; Xx1aV, of another model; and Si1aG's texture page.
+ * Lo1aV, LONG_FRAMES frames shown as twice as many, with more
+ */
+static void Level(int of_game, int with_long) {
+  const size_t object_sizes[] = { 0, 0, 0, 0, 0, 80 };
+  int i;
+
+  game = of_game;
+  memset(pages, 0, sizeof(pages));
+  for (i=0;i<PAGES;i++) {
+    ((page*)&pages[i * PAGE_SIZE])->magic = MAGIC_PAGE;
+    page_used[i] = 0x100;
+  }
+  group_at = Item(Entry(0, Name("CocoC"), SEQUEL_OBJECT_TYPE, object_sizes, 6), SEQUEL_FRAME_GROUPS_ITEM);
+  Model(Name("Si1aG"));
+  Model(Name("Xx1aG"));
+  Anim(2, Name("Si1aV"), Name("Si1aG"), 2);
+  Anim(2, Name("Si2aV"), Name("Si1aG"), 1);
+  Anim(2, Name("Xx1aV"), Name("Xx1aG"), 1);
+  Group(Name("Si1aV"), Name("Si1aG"), 3, 1);
+  Group(Name("Si2aV"), Name("Si1aG"), 1, 0);
+  Group(Name("Xx1aV"), Name("Xx1aG"), 1, 0);
+  TexturePage();
+  if (!with_long) { return; }
+  Anim(4, Name("Lo1aV"), Name("Si1aG"), LONG_FRAMES);
+  Group(Name("Lo1aV"), Name("Si1aG"), 2*LONG_FRAMES - 1, 1);
+}
+
+static uint8_t *converted;
+static size_t converted_size;
+
+static uint8_t *Convert(const char *anim) {
+  free(converted);
+  converted = SequelConvertLevel(pages, sizeof(pages), game, Name(anim), &converted_size);
+  return converted;
+}
+
+static entry *Converted(const char *name) {
+  return converted ? BorrowFindEntry(converted, converted_size, Name(name)) : 0;
+}
+
+static uint32_t nothing[64]; /* what's read of an entry the level hasn't */
+
+static uint8_t *ItemOf(const char *name, int idx) {
+  entry *en;
+
+  en = Converted(name);
+  return en && idx < en->item_count ? Item(en, idx) : (uint8_t*)memset(nothing, 0, sizeof(nothing));
+}
+
+static tgeo_header *Header(void) { return (tgeo_header*)ItemOf("Si1aG", 0); }
+static tgeo_polygon *Polygons(void) { return (tgeo_polygon*)ItemOf("Si1aG", 1); }
+
+UTEST(sequel_convert_level, a_converted_level_holds_its_animations_model_by_its_name) {
+  Level(STANDIN_CRASH_2, 0);
+  Convert("Si1aV");
+  ASSERT_TRUE(Converted("Si1aG") != 0);
+}
+
+UTEST(sequel_convert_level, a_converted_model_is_of_crash_1s_model_type) {
+  Level(STANDIN_CRASH_2, 0);
+  Convert("Si1aV");
+  ASSERT_EQ(TGEO_ENTRY_TYPE, Converted("Si1aG") ? Converted("Si1aG")->type : 0);
+}
+
+UTEST(sequel_convert_level, a_converted_models_polygons_are_its_triangles) {
+  Level(STANDIN_CRASH_2, 0);
+  Convert("Si1aV");
+  ASSERT_EQ(2u, Header()->poly_count);
+}
+
+UTEST(sequel_convert_level, a_converted_models_scale_is_its_own) {
+  Level(STANDIN_CRASH_2, 0);
+  Convert("Si1aV");
+  ASSERT_EQ(3000, Header()->scale_x);
+  ASSERT_EQ(3100, Header()->scale_y);
+  ASSERT_EQ(3200, Header()->scale_z);
+}
+
+UTEST(sequel_convert_level, a_converted_crash_3_models_scale_is_8_times_its_own) {
+  Level(STANDIN_CRASH_3, 0);
+  Convert("Si1aV");
+  ASSERT_EQ(8*3000, Header()->scale_x);
+}
+
+/* crash 1's polygons wind the other way round from crash 2 and 3's, as their up and depth swap */
+UTEST(sequel_convert_level, a_polygons_corners_are_its_vertices_6_bytes_each_wound_the_other_way) {
+  Level(STANDIN_CRASH_2, 0);
+  Convert("Si1aV");
+  ASSERT_EQ(0, Polygons()[0].a_idx);
+  ASSERT_EQ(12, Polygons()[0].b_idx);
+  ASSERT_EQ(6, Polygons()[0].c_idx);
+}
+
+UTEST(sequel_convert_level, a_polygons_texture_corners_are_wound_the_other_way_with_it) {
+  Level(STANDIN_CRASH_2, 0);
+  Convert("Si1aV");
+  ASSERT_EQ(31, uv_map[Header()->texinfos[0].uv_idx][1].y);
+  ASSERT_EQ(31, uv_map[Header()->texinfos[0].uv_idx][2].x);
+}
+
+UTEST(sequel_convert_level, a_vertex_of_one_colour_is_one_vertex_its_triangles_share) {
+  Level(STANDIN_CRASH_2, 0);
+  Convert("Si1aV");
+  ASSERT_EQ(6, Polygons()[1].c_idx);
+}
+
+UTEST(sequel_convert_level, a_vertex_of_two_colours_is_a_vertex_for_each) {
+  Level(STANDIN_CRASH_2, 0);
+  Convert("Si1aV");
+  ASSERT_EQ(18, Polygons()[1].a_idx);
+}
+
+UTEST(sequel_convert_level, triangles_drawn_alike_share_their_texture_info) {
+  Level(STANDIN_CRASH_2, 0);
+  Convert("Si1aV");
+  ASSERT_EQ(1u, Header()->texinfo_count);
+  ASSERT_EQ(0, Polygons()[1].texinfo_idx);
+}
+
+#define KEYED       255 /* vertices of a key each: all but the key that names none */
+#define KEY_NONE    0x57
+#define CORNERS_FIT (UINT16_MAX / sizeof(cvtx_vertex) + 1)
+
+/* Ma1aG of items triangle items, a multiple of 3: KEYED vertices, then each named again, in turn, in one more colour
+   if recoloured, or the same; and Ma1aV, its 1 frame */
+static int KeyOf(int vertex) { return vertex < KEY_NONE ? vertex : vertex + 1; }
+
+static void ManyItemsModel(int items, int recoloured) {
+  static uint32_t polys[3 * KEYED * 17];
+  const int colours = recoloured ? items / KEYED + 1 : 1;
+  const size_t sizes[] = { INFO_SIZE, (items + 1) * sizeof(uint32_t), 4 * (size_t)colours, SEQUEL_TEXTURE_SIZE, 0 };
+  const uint8_t texture[SEQUEL_TEXTURE_SIZE] = { 16, 32, 0, 0, 47, 32, 0, 0, 16, 63 };
+  const size_t frame_size[] = { 24 + 3 * KEYED };
+  uint8_t *info, *frame;
+  entry *en;
+  int i;
+
+  for (i=0;i<items;i++)
+    polys[i] = i < KEYED ? Tri(0, 1, KeyOf(i)) : Again(Tri(recoloured ? i / KEYED : 0, 1, KeyOf(i % KEYED)));
+  polys[items] = END;
+  en = Entry(4, Name("Ma1aG"), SEQUEL_MODEL_TYPE, sizes, 5);
+  info = Item(en, 0);
+  Put32(info, 3000); Put32(info + 4, 3100); Put32(info + 8, 3200);
+  Put32(info + 0xC, Name("Si1aT")); Put32(info + 0x40, 1);
+  Put32(info + 0x2C, items + 1); Put32(info + 0x34, 1); Put32(info + 0x38, KEYED);
+  Put32(info + 0x3C, colours);
+  memcpy(Item(en, 1), polys, (items + 1) * sizeof(uint32_t));
+  memcpy(Item(en, 3), texture, sizeof(texture));
+  frame = Item(Entry(2, Name("Ma1aV"), SEQUEL_ANIM_TYPE, frame_size, 1), 0);
+  Put32(frame + 8, KEYED); Put32(frame + 16, Name("Ma1aG")); Put32(frame + 20, 24);
+  Group(Name("Ma1aV"), Name("Ma1aG"), 1, 0);
+}
+
+UTEST(sequel_convert_level, a_model_of_more_corners_than_its_polygons_offsets_reach_isnt_converted) {
+  Level(STANDIN_CRASH_2, 0);
+  ManyItemsModel(CORNERS_FIT + 3, 1);
+  ASSERT_TRUE(Convert("Ma1aV") == 0);
+}
+
+UTEST(sequel_convert_level, a_model_of_as_many_corners_as_its_polygons_offsets_reach_is_converted) {
+  Level(STANDIN_CRASH_2, 0);
+  ManyItemsModel(CORNERS_FIT, 1);
+  ASSERT_TRUE(Convert("Ma1aV") != 0);
+}
+
+#define TRIANGLES_HELD 4096
+
+UTEST(sequel_convert_level, a_model_of_more_triangles_than_the_converter_holds_isnt_converted) {
+  Level(STANDIN_CRASH_2, 0);
+  ManyItemsModel(3 * (TRIANGLES_HELD + 1), 0);
+  ASSERT_TRUE(Convert("Ma1aV") == 0);
+}
+
+UTEST(sequel_convert_level, a_model_of_as_many_triangles_as_the_converter_holds_is_converted) {
+  Level(STANDIN_CRASH_2, 0);
+  ManyItemsModel(3 * TRIANGLES_HELD, 0);
+  ASSERT_TRUE(Convert("Ma1aV") != 0);
+}
+
+static entry *LevelEntry(const char *name) { return BorrowFindEntry(pages, sizeof(pages), Name(name)); }
+
+UTEST(sequel_convert_level, a_model_naming_a_colour_it_hasnt_isnt_converted) {
+  Level(STANDIN_CRASH_2, 0);
+  ((uint32_t*)Item(LevelEntry("Si1aG"), 1))[3] = Again(Tri(COLOURS, 1, 0));
+  ASSERT_TRUE(Convert("Si1aV") == 0);
+}
+
+UTEST(sequel_convert_level, a_model_of_no_triangles_isnt_converted) {
+  Level(STANDIN_CRASH_2, 0);
+  ((uint32_t*)Item(LevelEntry("Si1aG"), 1))[0] = END;
+  ASSERT_TRUE(Convert("Si1aV") == 0);
+}
+
+/* its first triangle's texture 45 texels wide, which crash 1 has no region for; its second untextured */
+UTEST(sequel_convert_level, a_triangle_whose_texture_crash_1_cant_draw_is_left_out) {
+  uint32_t *polys;
+  int k;
+
+  Level(STANDIN_CRASH_2, 0);
+  Item(LevelEntry("Si1aG"), 3)[4] = 16 + 44;
+  polys = (uint32_t*)Item(LevelEntry("Si1aG"), 1);
+  for (k=3;k<6;k++)
+    polys[k] &= ~0x1FFu;
+  Convert("Si1aV");
+  ASSERT_EQ(1u, Header()->poly_count);
+}
+
+UTEST(sequel_convert_level, an_animation_of_no_group_isnt_converted) {
+  Level(STANDIN_CRASH_2, 0);
+  ASSERT_TRUE(Convert("No1aV") == 0);
+}
+
+UTEST(sequel_convert_level, an_animation_whose_model_isnt_in_the_level_isnt_converted) {
+  Level(STANDIN_CRASH_3, 0);
+  Group(Name("Si3aV"), Name("No1aG"), 1, 0);
+  Anim(2, Name("Si3aV"), Name("No1aG"), 1);
+  ASSERT_TRUE(Convert("Si3aV") == 0);
+}

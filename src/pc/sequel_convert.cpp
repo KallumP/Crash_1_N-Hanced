@@ -99,3 +99,8 @@ int SequelTexinfo(const sequel_model *model, const sequel_triangle *tri, texinfo
   info->clut_y = PaletteRow(texture);
   return info->color_mode <= COLOUR_MODE_MOST && Region(texture, tri, info);
 }
+
+uint8_t *SequelConvertLevel(uint8_t *pages, size_t size, int game, eid_t anim, size_t *converted_size) {
+  (void)pages; (void)size; (void)game; (void)anim; (void)converted_size;
+  return 0;
+}

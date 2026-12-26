@@ -36,6 +36,9 @@ typedef uint32_t pgid_t;
 #define MAGIC_COMPRESSED  0x1235
 #define MAGIC_DECOMPESSED 0x8765
 
+#define TEXTURE_PAGE_TYPE 1
+#define TGEO_ENTRY_TYPE   2 /* a model's */
+
 #define PAGE_SIZE         0x10000
 #define PAGE_ENTRIES_MAX  256
 
