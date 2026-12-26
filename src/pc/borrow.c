@@ -5,6 +5,20 @@
 
 #define TEXTURE_PAGE_TYPE 1
 
+/* the page at *at, *at moved past it; 0 once the pages end */
+page *BorrowNextPage(uint8_t *pages, size_t size, size_t *at) {
+  page *pg;
+
+  if (*at > size || size - *at < PAGE_SIZE) { return 0; }
+  pg = (page*)&pages[*at];
+  *at += PAGE_SIZE;
+  return pg;
+}
+
+int BorrowIsEntryPage(const page *pg) {
+  return pg->magic == MAGIC_PAGE && pg->type != TEXTURE_PAGE_TYPE;
+}
+
 /* its offsets table and each item, in order, in the room after its start */
 int BorrowItemsFit(const entry *en, size_t room) {
   int i;
@@ -16,28 +30,34 @@ int BorrowItemsFit(const entry *en, size_t room) {
   return en->item_offsets[en->item_count] <= room;
 }
 
+/* the page's entry idx, if its first needed bytes are in its page; 0 if not */
+entry *BorrowPageEntry(const page *pg, uint32_t idx, size_t needed) {
+  size_t offset;
+
+  if (idx >= pg->entry_count || idx >= PAGE_ENTRIES_MAX) { return 0; }
+  offset = pg->entry_offsets[idx];
+  if (needed > PAGE_SIZE || offset > PAGE_SIZE - needed) { return 0; }
+  return (entry*)((uint8_t*)pg + offset);
+}
+
 static entry *PageEntry(page *pg, eid_t eid) {
   entry *en;
-  uint32_t i, offset;
+  uint32_t i;
 
   for (i=0;i<pg->entry_count && i<PAGE_ENTRIES_MAX;i++) {
-    offset = pg->entry_offsets[i];
-    if (offset + sizeof(entry) > PAGE_SIZE) { continue; }
-    en = (entry*)((uint8_t*)pg + offset);
-    if (en->eid == eid) { return en; }
+    en = BorrowPageEntry(pg, i, sizeof(entry));
+    if (en && en->eid == eid) { return en; }
   }
   return 0;
 }
 
 entry *BorrowFindEntry(uint8_t *pages, size_t size, eid_t eid) {
-  page *pg;
   entry *en;
+  page *pg;
   size_t at;
 
-  for (at=0;at+PAGE_SIZE<=size;at+=PAGE_SIZE) {
-    pg = (page*)&pages[at];
-    if (pg->magic != MAGIC_PAGE || pg->type == TEXTURE_PAGE_TYPE) { continue; }
-    if ((en = PageEntry(pg, eid))) { return en; }
+  for (at=0;(pg = BorrowNextPage(pages, size, &at));) {
+    if (BorrowIsEntryPage(pg) && (en = PageEntry(pg, eid))) { return en; }
   }
   return 0;
 }
