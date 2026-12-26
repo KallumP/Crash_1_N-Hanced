@@ -24,7 +24,7 @@ static Bytes CreateSong(const Bytes &events) {
 /* the midi events SeqToMid makes of a song of events */
 static Bytes ConvertEvents(const Bytes &events) {
   Bytes song = CreateSong(events), mid(0x1000);
-  size_t size = SeqToMid(song.data(), mid.data(), nullptr);
+  size_t size = SeqToMid(song.data(), song.data() + song.size(), mid.data(), nullptr);
 
   return Bytes(mid.begin() + MID_HEADER_SIZE, mid.begin() + size);
 }
@@ -34,8 +34,29 @@ static size_t EventBytesRead(const Bytes &events) {
   Bytes song = CreateSong(events), mid(0x1000);
   size_t read;
 
-  SeqToMid(song.data(), mid.data(), &read);
+  SeqToMid(song.data(), song.data() + song.size(), mid.data(), &read);
   return read - SEQ_HEADER_SIZE;
+}
+
+/* the midi's size when the song data stops after size bytes of a song of events */
+static size_t ConvertedSize(const Bytes &events, size_t size) {
+  Bytes song = CreateSong(events), mid(0x1000);
+
+  return SeqToMid(song.data(), song.data() + size, mid.data(), nullptr);
+}
+
+UTEST(seq_to_mid, song_data_too_short_for_a_song_converts_to_nothing) {
+  ASSERT_EQ(ConvertedSize({0, 0xFF, 0x2F, 0}, SEQ_HEADER_SIZE - 1), (size_t)0);
+}
+
+UTEST(seq_to_mid, song_without_an_end_marker_converts_to_nothing) {
+  Bytes events = {0, 0x90, 60, 100, 0, 0x90, 60, 0};
+
+  ASSERT_EQ(ConvertedSize(events, SEQ_HEADER_SIZE + events.size()), (size_t)0);
+}
+
+UTEST(seq_to_mid, song_cut_off_in_its_end_marker_converts_to_nothing) {
+  ASSERT_EQ(ConvertedSize({0, 0xFF, 0x2F, 0}, SEQ_HEADER_SIZE + 2), (size_t)0);
 }
 
 UTEST(seq_to_mid, song_ends_at_its_end_marker_after_a_two_byte_delay) {

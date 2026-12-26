@@ -8,7 +8,7 @@ extern "C" {
 #endif
 
 extern void SwMidiInit();
-extern int16_t SwSepOpen(uint8_t *sep, int vab_id, int count);
+extern int16_t SwSepOpen(uint8_t *sep, size_t sep_size, int vab_id, int count);
 extern void SwSepClose(int san);
 extern void SwSepSetVol(int san, int seq_num, uint32_t voll, uint32_t volr);
 extern void SwSepPlay(int san, int seq_num, int mode, int loops);

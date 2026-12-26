@@ -20,7 +20,7 @@ static void OpenEmptySong() {
 
   memcpy(sep + SEQ_HEADER, end_of_track, sizeof(end_of_track));
   vabs[VAB_ID] = vab;
-  SwSepOpen(sep, VAB_ID, TRACKS);
+  SwSepOpen(sep, sizeof(sep), VAB_ID, TRACKS);
 }
 
 UTEST(midi_hold, the_audio_thread_mixes_nothing_while_the_music_is_unloaded) {

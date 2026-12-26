@@ -177,7 +177,7 @@ static void CopyEvents(uint8_t **seq, uint8_t **mid) {
   }
 }
 
-size_t SeqToMid(uint8_t *seq, uint8_t *mid, size_t *seq_size) {
+size_t SeqToMid(uint8_t *seq, uint8_t *seq_end, uint8_t *mid, size_t *seq_size) {
   MThd *mthd; SThd *sthd;
   MTrk *mtrk;
   MMev *mmev;
