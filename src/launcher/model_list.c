@@ -67,12 +67,13 @@ const model_choice model_list[] = {
 };
 const int model_list_count = sizeof(model_list) / sizeof(model_list[0]);
 
-/* the same animation, or the same object's same sprite, is the same model, whichever level it's taken from */
+/* the same game's same animation, or the same object's same sprite, is the same model, whichever level it's taken
+   from */
 static int SameAnimation(const player_model *model, const char *value) {
   player_model listed;
 
   StandInParseModel(value, &listed);
-  return SDL_strcmp(model->anim, listed.anim) == 0 && model->sprite == listed.sprite;
+  return SDL_strcmp(model->anim, listed.anim) == 0 && model->sprite == listed.sprite && model->game == listed.game;
 }
 
 int ModelListFind(const player_model *model) {

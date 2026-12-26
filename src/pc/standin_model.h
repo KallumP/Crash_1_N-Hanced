@@ -23,10 +23,11 @@ extern "C" {
 #define STANDIN_CRASH_3 3
 
 /* what a player looks like: crash, an animation, or a sprite (one of an object's animations, named by its code
-   entry: FruiC#0@09), and the level it's from */
+   entry: FruiC#0@09), and the level it's from: one of crash 1's, or of crash 2's or 3's (Si12V@c3:02), read from
+   the player's own discs */
 typedef struct {
   char anim[STANDIN_NAME_LENGTH+1]; /* "" for crash himself; the code entry, for a sprite */
-  uint32_t lid;
+  uint32_t lid;                     /* for crash 2 or 3, its level file's number */
   int sprite;                       /* the object's animation, for a sprite; else STANDIN_NO_SPRITE */
   int game;                         /* STANDIN_CRASH_1, 2 or 3 */
 } player_model;
