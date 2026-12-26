@@ -1,10 +1,6 @@
 #ifndef _LAUNCHER_LEVELS_SECTION_H_
 #define _LAUNCHER_LEVELS_SECTION_H_
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 extern void LoadLevelsSection(const char *repo);
 extern void UpdateLevelsSection(const char *repo);
 extern void DrawLevelsSection(const char *repo);
@@ -37,9 +33,5 @@ extern int HasOnlineLevelUpdate(int id);
 extern int HasOwnLevel(const char *folder);
 /* while the levels are checked for updates, those found before may be out of date */
 extern int IsCheckingLevelUpdates(void);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* _LAUNCHER_LEVELS_SECTION_H_ */

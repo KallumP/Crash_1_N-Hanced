@@ -15,7 +15,7 @@ UTEST(cam_state, is_laid_out_as_the_start_of_gool_vectors) {
 }
 
 UTEST(cam_state, cam_globals_alias_the_cam_struct_fields) {
-  ASSERT_EQ((void*)&cam.trans, (void*)&cam_trans);
-  ASSERT_EQ((void*)&cam.scale, (void*)&cam_scale);
-  ASSERT_EQ((void*)&cam_prev.rot, (void*)&cam_rot_prev);
+  ASSERT_EQ(&cam.trans, &cam_trans);
+  ASSERT_EQ(&cam.scale, &cam_scale);
+  ASSERT_EQ(&cam_prev.rot, &cam_rot_prev);
 }

@@ -55,7 +55,8 @@ UTEST(card, saves_that_differ_have_different_checksums) {
   one = SomeSave();
   other = SomeSave();
   other._item_pool1 ^= 1;
-  ASSERT_NE(CardChecksum((const uint8_t*)&one, sizeof(one)), CardChecksum((const uint8_t*)&other, sizeof(other)));
+  ASSERT_NE(CardChecksum(reinterpret_cast<const uint8_t*>(&one), sizeof(one)),
+    CardChecksum(reinterpret_cast<const uint8_t*>(&other), sizeof(other)));
 }
 
 UTEST(card, progress_has_the_level_count_low_then_gems_then_keys) {

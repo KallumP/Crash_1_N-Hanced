@@ -124,7 +124,7 @@ describe("what the launcher reads", () => {
     addLevel("1_tide_ruins", TIDE_NOTE);
     const { said } = await checked([onlineLevel(17302, 2)]);
     const url = new URL(
-      "../../../../tests/test_launcher_level_updates.c",
+      "../../../../tests/test_launcher_level_updates.cpp",
       import.meta.url,
     );
     const launcherTest = readFileSync(fileURLToPath(url), "utf8");

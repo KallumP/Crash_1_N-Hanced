@@ -39,10 +39,11 @@ UTEST(shield, other_motion_isnt_a_push) {
 
 UTEST(shield, a_native_on_a_path_along_x_pushes_crash_away_along_x) {
   vec native = at(0, 0, 0), start = at(-1000, 0, 0), end = at(1000, 0, 0);
+  vec crash_plus = at(300, 0, 50), crash_minus = at(-300, 0, 50);
   vec way_plus, way_minus;
 
-  way_plus = ShieldPushWay(&native, &(vec){ 300, 0, 50 }, &start, &end);
-  way_minus = ShieldPushWay(&native, &(vec){ -300, 0, 50 }, &start, &end);
+  way_plus = ShieldPushWay(&native, &crash_plus, &start, &end);
+  way_minus = ShieldPushWay(&native, &crash_minus, &start, &end);
 
   ASSERT_GT(way_plus.x, 0);
   ASSERT_EQ(0, way_plus.z);
@@ -52,10 +53,11 @@ UTEST(shield, a_native_on_a_path_along_x_pushes_crash_away_along_x) {
 
 UTEST(shield, a_native_on_a_path_along_z_pushes_crash_away_along_z_from_either_side) {
   vec native = at(0, 0, 0), start = at(0, 0, 1000), end = at(0, 0, -1000);
+  vec crash_ahead = at(50, 0, 300), crash_behind = at(50, 0, -300);
   vec ahead, behind;
 
-  ahead = ShieldPushWay(&native, &(vec){ 50, 0, 300 }, &start, &end);
-  behind = ShieldPushWay(&native, &(vec){ 50, 0, -300 }, &start, &end);
+  ahead = ShieldPushWay(&native, &crash_ahead, &start, &end);
+  behind = ShieldPushWay(&native, &crash_behind, &start, &end);
 
   ASSERT_GT(ahead.z, 0);
   ASSERT_EQ(0, ahead.x);
@@ -64,23 +66,23 @@ UTEST(shield, a_native_on_a_path_along_z_pushes_crash_away_along_z_from_either_s
 }
 
 UTEST(shield, a_native_on_a_slanted_path_pushes_crash_along_it) {
-  vec native = at(0, 0, 0), start = at(-1000, 0, -1000), end = at(1000, 0, 1000);
-  vec way = ShieldPushWay(&native, &(vec){ 300, 0, 200 }, &start, &end);
+  vec native = at(0, 0, 0), start = at(-1000, 0, -1000), end = at(1000, 0, 1000), crash = at(300, 0, 200);
+  vec way = ShieldPushWay(&native, &crash, &start, &end);
 
   ASSERT_GT(way.x, 0);
   ASSERT_EQ(way.x, way.z);
 }
 
 UTEST(shield, a_native_whose_path_has_no_length_pushes_along_x) {
-  vec native = at(0, 0, 0), spot = at(0, 0, 0);
-  vec way = ShieldPushWay(&native, &(vec){ -300, 0, 900 }, &spot, &spot);
+  vec native = at(0, 0, 0), spot = at(0, 0, 0), crash = at(-300, 0, 900);
+  vec way = ShieldPushWay(&native, &crash, &spot, &spot);
 
   ASSERT_LT(way.x, 0);
   ASSERT_EQ(0, way.z);
 }
 
-static shield_motion walking_motion(void) { return (shield_motion){ at(0x1000, 0, 0x2000), WALKING_HEADING }; }
-static shield_motion pushed_motion(void) { return (shield_motion){ pushed(1), SHIELD_HEADING_PLUS_X }; }
+static shield_motion walking_motion(void) { return { at(0x1000, 0, 0x2000), WALKING_HEADING }; }
+static shield_motion pushed_motion(void) { return { pushed(1), SHIELD_HEADING_PLUS_X }; }
 
 UTEST(shield, only_the_crash_whose_motion_became_a_push_is_pushed) {
   shield_motion before[2] = { walking_motion(), walking_motion() };

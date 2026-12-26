@@ -23,7 +23,8 @@ UTEST(shadow_outline, only_a_shadow_is_outlined) {
 #define RING_WORDS ((sizeof(svtx_frame) + SHADOW_OUTLINE_RING_VERTICES*sizeof(svtx_vertex) + 3) / 4)
 
 static uint32_t shadow_words[SHADOW_WORDS], ring_words[RING_WORDS];
-static svtx_frame *shadow = (svtx_frame*)shadow_words, *ring = (svtx_frame*)ring_words;
+static svtx_frame *shadow = reinterpret_cast<svtx_frame*>(shadow_words);
+static svtx_frame *ring = reinterpret_cast<svtx_frame*>(ring_words);
 static tgeo_polygon ring_polys[SHADOW_OUTLINE_RING_POLYS];
 
 static void Shadow(void) {
@@ -81,7 +82,7 @@ UTEST(shadow_outline, the_ring_is_a_faint_yellow_added_to_the_floor_seen_from_bo
   uint32_t words[(sizeof(tgeo_header) + sizeof(tgeo_texinfo) + 3) / 4];
   tgeo_header *header;
 
-  header = (tgeo_header*)words;
+  header = reinterpret_cast<tgeo_header*>(words);
   ShadowOutlineHeader(header, 8000);
   ASSERT_EQ((uint32_t)SHADOW_OUTLINE_RING_POLYS, header->poly_count);
   ASSERT_EQ(8000, header->scale_x);

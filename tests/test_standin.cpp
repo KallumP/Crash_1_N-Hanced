@@ -315,14 +315,14 @@ UTEST(standin, a_sprite_that_isnt_an_objects_animation_at_a_level_is_rejected) {
 /* a model with two textured polygon kinds, on pages WillT and BA10T, and a flat-coloured one between;
    texinfo_count counts their words. what follows them only looks like another */
 static uint32_t model_words[64];
-static tgeo_header *model = (tgeo_header*)model_words;
+static tgeo_header *model = reinterpret_cast<tgeo_header*>(model_words);
 static nsd_pte will_page, box_page;
 static int has_box_page, has_will_page;
 
 static tgeo_texinfo *Textured(uint8_t *at, char *page) {
   tgeo_texinfo *info;
 
-  info = (tgeo_texinfo*)at;
+  info = reinterpret_cast<tgeo_texinfo*>(at);
   info->type = 1;
   info->tpage = NSStringToEID(page);
   return info;
@@ -336,10 +336,10 @@ static void Model() {
 
   memset(model_words, 0, sizeof(model_words));
   model->texinfo_count = (2*sizeof(tgeo_texinfo) + sizeof(tgeo_colinfo)) / sizeof(uint32_t);
-  at = (uint8_t*)model->texinfos;
+  at = reinterpret_cast<uint8_t*>(model->texinfos);
   first = Textured(at, "WillT");
   at += sizeof(tgeo_texinfo);
-  flat = (tgeo_colinfo*)at;
+  flat = reinterpret_cast<tgeo_colinfo*>(at);
   flat->type = 0;
   flat->r = 0x12;
   at += sizeof(tgeo_colinfo);
@@ -426,8 +426,8 @@ static const uint16_t box_polys[BOX_POLYS+2][4] = { /* vertex byte offsets, texi
 };
 
 static uint32_t frame_words[32], box_words[128];
-static svtx_frame *box_frame = (svtx_frame*)frame_words;
-static entry *box = (entry*)box_words;
+static svtx_frame *box_frame = reinterpret_cast<svtx_frame*>(frame_words);
+static entry *box = reinterpret_cast<entry*>(box_words);
 
 static void BoxFrame() {
   int i;
@@ -442,11 +442,11 @@ static void BoxFrame() {
 }
 
 static tgeo_polygon *Polys(entry *en) {
-  return (tgeo_polygon*)((uint8_t*)en + en->item_offsets[1]);
+  return reinterpret_cast<tgeo_polygon*>(reinterpret_cast<uint8_t*>(en) + en->item_offsets[1]);
 }
 
 static tgeo_header *Header(entry *en) {
-  return (tgeo_header*)((uint8_t*)en + en->item_offsets[0]);
+  return reinterpret_cast<tgeo_header*>(reinterpret_cast<uint8_t*>(en) + en->item_offsets[0]);
 }
 
 /* the box as read: its items offsets from its start */
@@ -465,7 +465,7 @@ static void Box(int poly_count) {
   box->item_offsets[2] = box->item_offsets[1] + poly_count*sizeof(tgeo_polygon);
   Header(box)->poly_count = poly_count;
   Header(box)->texinfo_count = BOX_INFO_WORDS;
-  infos = (uint32_t*)Header(box)->texinfos;
+  infos = reinterpret_cast<uint32_t*>(Header(box)->texinfos);
   for (i=0;i<BOX_INFO_WORDS;i++)
     infos[i] = 0x1000 + i;
   polys = Polys(box);
@@ -512,13 +512,13 @@ UTEST(standin, a_closed_box_keeps_its_own_polygons_and_textures) {
 
 UTEST(standin, a_box_with_every_side_isnt_closed) {
   Box(BOX_POLYS+2);
-  ASSERT_EQ((void*)0, (void*)StandInClosedModel(box, box_frame));
+  ASSERT_TRUE(StandInClosedModel(box, box_frame) == 0);
 }
 
 UTEST(standin, a_model_with_no_polygons_on_its_sides_isnt_closed) {
   Box(1);
   box_frame->vertices[0].z = 128; /* the front's first polygon, slanted off it */
-  ASSERT_EQ((void*)0, (void*)StandInClosedModel(box, box_frame));
+  ASSERT_TRUE(StandInClosedModel(box, box_frame) == 0);
 }
 
 UTEST(standin, a_model_misses_no_pages_the_level_has) {
@@ -556,10 +556,10 @@ UTEST(standin, a_model_missing_more_pages_than_it_can_borrow_misses_too_many) {
   int i;
 
   memset(model_words, 0, sizeof(model_words));
-  infos = (tgeo_texinfo*)model->texinfos;
+  infos = reinterpret_cast<tgeo_texinfo*>(model->texinfos);
   for (i=0;i<=STANDIN_PAGES_MAX;i++) {
     sprintf(name, "Pag%dT", i);
-    Textured((uint8_t*)&infos[i], name);
+    Textured(reinterpret_cast<uint8_t*>(&infos[i]), name);
   }
   model->texinfo_count = (STANDIN_PAGES_MAX+1) * sizeof(tgeo_texinfo) / sizeof(uint32_t);
   ASSERT_EQ(-1, StandInMissingPages(model, Probe, missing));
@@ -568,13 +568,13 @@ UTEST(standin, a_model_missing_more_pages_than_it_can_borrow_misses_too_many) {
 /* an object's animations: a model's, a 3-frame sprite, a 2-frame fragment animation of 2 fragments each, a 1-frame
    sprite */
 static uint32_t anim_words[64];
-static uint8_t *anims = (uint8_t*)anim_words;
+static uint8_t *anims = reinterpret_cast<uint8_t*>(anim_words);
 static size_t anims_size;
 
 static gool_anim *AnimAt(size_t at, int type, int frames) {
   gool_anim *anim;
 
-  anim = (gool_anim*)&anims[at];
+  anim = reinterpret_cast<gool_anim*>(&anims[at]);
   anim->type = type;
   anim->length = frames;
   return anim;
@@ -617,31 +617,31 @@ UTEST(standin, an_objects_sprite_is_found_past_models_and_fragments) {
 
 UTEST(standin, an_animation_that_isnt_a_sprite_isnt_one) {
   Anims();
-  ASSERT_EQ((void*)0, (void*)StandInSpriteAnim(anims, anims_size, 0));
-  ASSERT_EQ((void*)0, (void*)StandInSpriteAnim(anims, anims_size, 2));
+  ASSERT_TRUE(StandInSpriteAnim(anims, anims_size, 0) == 0);
+  ASSERT_TRUE(StandInSpriteAnim(anims, anims_size, 2) == 0);
 }
 
 UTEST(standin, a_sprite_of_no_frames_isnt_one) {
   Anims();
   AnimAt(0, GOOL_ANIM_TYPE_SPRITE, 0);
-  ASSERT_EQ((void*)0, (void*)StandInSpriteAnim(anims, anims_size, 0));
+  ASSERT_TRUE(StandInSpriteAnim(anims, anims_size, 0) == 0);
 }
 
 UTEST(standin, an_animation_past_the_last_isnt_found) {
   Anims();
-  ASSERT_EQ((void*)0, (void*)StandInSpriteAnim(anims, anims_size, 4));
-  ASSERT_EQ((void*)0, (void*)StandInSpriteAnim(anims, anims_size - 4, 3)); /* cut short */
+  ASSERT_TRUE(StandInSpriteAnim(anims, anims_size, 4) == 0);
+  ASSERT_TRUE(StandInSpriteAnim(anims, anims_size - 4, 3) == 0); /* cut short */
 }
 
 UTEST(standin, no_animation_is_found_past_one_that_cant_be_walked) {
   Anims();
   AnimAt(sizeof(gool_vertex_anim), GOOL_ANIM_TYPE_TEXT, 3);
-  ASSERT_EQ((void*)0, (void*)StandInSpriteAnim(anims, anims_size, 3));
+  ASSERT_TRUE(StandInSpriteAnim(anims, anims_size, 3) == 0);
 }
 
 /* a frame of two vertices: its low and its high */
 static uint32_t stand_in_words[16];
-static svtx_frame *stand_in_frame = (svtx_frame*)stand_in_words;
+static svtx_frame *stand_in_frame = reinterpret_cast<svtx_frame*>(stand_in_words);
 
 static void TwoVertexFrame(svtx_frame *frame, int32_t y, uint8_t low, uint8_t high) {
   memset(frame, 0, sizeof(svtx_frame) + 2*sizeof(svtx_vertex));
@@ -679,7 +679,7 @@ static uint8_t level_pages[LEVEL_PAGES * PAGE_SIZE];
 static page *LevelPage(int idx) {
   page *pg;
 
-  pg = (page*)&level_pages[idx * PAGE_SIZE];
+  pg = reinterpret_cast<page*>(&level_pages[idx * PAGE_SIZE]);
   pg->magic = MAGIC_PAGE;
   pg->type = 0;
   return pg;
@@ -691,14 +691,14 @@ static void LevelEntry(page *pg, uint32_t offset, char *name, int type, char *mo
   svtx_frame *frame;
 
   pg->entry_offsets[pg->entry_count++] = offset;
-  en = (entry*)((uint8_t*)pg + offset);
+  en = reinterpret_cast<entry*>(reinterpret_cast<uint8_t*>(pg) + offset);
   en->magic = MAGIC_ENTRY;
   en->eid = NSStringToEID(name);
   en->type = type;
   en->item_count = 1;
   en->item_offsets[0] = sizeof(entry) + 2*sizeof(uint32_t);
   en->item_offsets[1] = en->item_offsets[0] + sizeof(svtx_frame);
-  frame = (svtx_frame*)((uint8_t*)en + en->item_offsets[0]);
+  frame = reinterpret_cast<svtx_frame*>(reinterpret_cast<uint8_t*>(en) + en->item_offsets[0]);
   frame->tgeo = NSStringToEID(model);
 }
 
@@ -750,10 +750,10 @@ static void LongPageLevel(void) {
   pg->type = BORROW_LONG_PAGE_TYPE;
   pg->pgid = 2;
   LevelEntry(pg, 0x100, "Si12V", COLOURED_ANIM_TYPE, "Si12G");
-  en = (entry*)((uint8_t*)pg + 0x100);
+  en = reinterpret_cast<entry*>(reinterpret_cast<uint8_t*>(pg) + 0x100);
   en->item_offsets[0] = PAGE_SIZE + 0x100; /* its frame in its second page */
   en->item_offsets[1] = en->item_offsets[0] + sizeof(svtx_frame);
-  ((svtx_frame*)((uint8_t*)en + en->item_offsets[0]))->tgeo = NSStringToEID("Si12G");
+  reinterpret_cast<svtx_frame*>(reinterpret_cast<uint8_t*>(en) + en->item_offsets[0])->tgeo = NSStringToEID("Si12G");
   LevelEntry(LevelPage(2), 0x100, "Si82V", COLOURED_ANIM_TYPE, "Si12G");
 }
 
@@ -820,7 +820,7 @@ UTEST(standin, pinstripe_has_an_animation_for_each_move) {
   ASSERT_STREQ("PiF2V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_FALL, 0));
   ASSERT_STREQ("PiG3V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_SPIN, 0));
   ASSERT_STREQ("PiF2V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_DEATH, 0));
-  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("Pin1G", STANDIN_MOVE_IDLE, 1));
+  ASSERT_TRUE(StandInCharacterAnim("Pin1G", STANDIN_MOVE_IDLE, 1) == 0);
 }
 
 UTEST(standin, koala_kongs_idle_is_his_fights_opening) {
@@ -873,7 +873,7 @@ UTEST(standin, fake_crash_holds_his_arms_out_as_he_spins) {
 }
 
 UTEST(standin, a_model_with_no_table_has_no_animations_for_moves) {
-  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("WD10G", STANDIN_MOVE_RUN, 0));
+  ASSERT_TRUE(StandInCharacterAnim("WD10G", STANDIN_MOVE_RUN, 0) == 0);
 }
 
 static int step;
@@ -981,7 +981,7 @@ UTEST(standin, cortex_in_his_bonus_rounds_plays_his_rise_forward_then_back_for_e
   for (move=0;move<STANDIN_MOVE_COUNT;move++) {
     ASSERT_STREQ("CS1BV:0-10", StandInCharacterAnim("CS1BG", move, 0));
     ASSERT_STREQ("CS1BV:10-0", StandInCharacterAnim("CS1BG", move, 1));
-    ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("CS1BG", move, 2));
+    ASSERT_TRUE(StandInCharacterAnim("CS1BG", move, 2) == 0);
   }
 }
 
@@ -1065,14 +1065,14 @@ UTEST(standin, n_brios_idle_is_his_fights_opening) {
 
   for (i=0;i<5;i++)
     ASSERT_STREQ(idle[i], StandInCharacterAnim("BS1rG", STANDIN_MOVE_IDLE, i));
-  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("BS1rG", STANDIN_MOVE_IDLE, 5));
+  ASSERT_TRUE(StandInCharacterAnim("BS1rG", STANDIN_MOVE_IDLE, 5) == 0);
 }
 
 UTEST(standin, n_brios_other_moves_are_still) {
   int move;
 
   for (move=STANDIN_MOVE_IDLE+1;move<STANDIN_MOVE_COUNT;move++)
-    ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("BS1rG", move, 0));
+    ASSERT_TRUE(StandInCharacterAnim("BS1rG", move, 0) == 0);
 }
 
 UTEST(standin, mutant_n_brio_runs_and_stands_upright_otherwise) {
@@ -1082,7 +1082,7 @@ UTEST(standin, mutant_n_brio_runs_and_stands_upright_otherwise) {
   for (move=0;move<STANDIN_MOVE_COUNT;move++) {
     if (move != STANDIN_MOVE_RUN)
       ASSERT_STREQ("BM8rV:0-0", StandInCharacterAnim("BM1rG", move, 0));
-    ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("BM1rG", move, 1));
+    ASSERT_TRUE(StandInCharacterAnim("BM1rG", move, 1) == 0);
   }
 }
 
@@ -1114,7 +1114,7 @@ UTEST(standin, papu_papus_idle_is_his_fights_staff_slams_without_their_lead_in) 
 
   for (i=0;i<3;i++)
     ASSERT_STREQ(idle[i], StandInCharacterAnim("Che1G", STANDIN_MOVE_IDLE, i));
-  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("Che1G", STANDIN_MOVE_IDLE, 3));
+  ASSERT_TRUE(StandInCharacterAnim("Che1G", STANDIN_MOVE_IDLE, 3) == 0);
 }
 
 UTEST(standin, papu_papu_is_drawn_at_70_percent) {
@@ -1124,9 +1124,9 @@ UTEST(standin, papu_papu_is_drawn_at_70_percent) {
 UTEST(standin, papu_papu_walks_and_spins_with_his_other_models_animations) {
   ASSERT_STREQ("ChI5V", StandInCharacterAnim("Che1G", STANDIN_MOVE_RUN, 0));
   ASSERT_STREQ("ChH3V", StandInCharacterAnim("Che1G", STANDIN_MOVE_SPIN, 0));
-  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("Che1G", STANDIN_MOVE_JUMP, 0));
-  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("Che1G", STANDIN_MOVE_FALL, 0));
-  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("Che1G", STANDIN_MOVE_DEATH, 0));
+  ASSERT_TRUE(StandInCharacterAnim("Che1G", STANDIN_MOVE_JUMP, 0) == 0);
+  ASSERT_TRUE(StandInCharacterAnim("Che1G", STANDIN_MOVE_FALL, 0) == 0);
+  ASSERT_TRUE(StandInCharacterAnim("Che1G", STANDIN_MOVE_DEATH, 0) == 0);
 }
 
 /* a mesh of triangles numbered irregularly, so that only one shift of its vertex numbers matches it */
@@ -1226,8 +1226,9 @@ UTEST(standin, a_mesh_shifted_further_than_the_most_isnt_found) {
 #define RETARGET_WORDS ((sizeof(svtx_frame) + POSE_VERTICES*sizeof(svtx_vertex) + 3) / 4)
 
 static uint32_t pose_words[RETARGET_WORDS], from_words[RETARGET_WORDS], retargeted_words[RETARGET_WORDS];
-static svtx_frame *pose = (svtx_frame*)pose_words, *from = (svtx_frame*)from_words,
-  *retargeted = (svtx_frame*)retargeted_words;
+static svtx_frame *pose = reinterpret_cast<svtx_frame*>(pose_words);
+static svtx_frame *from = reinterpret_cast<svtx_frame*>(from_words);
+static svtx_frame *retargeted = reinterpret_cast<svtx_frame*>(retargeted_words);
 
 static void RetargetFrames(void) {
   memset(pose_words, 0, sizeof(pose_words));
@@ -1305,13 +1306,13 @@ UTEST(standin, ripper_roo_stretches_up_tall_walks_and_spins) {
   ASSERT_STREQ("RS1nV", StandInCharacterAnim("RS1nG", STANDIN_MOVE_IDLE, 0));
   ASSERT_STREQ("RS2nV", StandInCharacterAnim("RS1nG", STANDIN_MOVE_RUN, 0));
   ASSERT_STREQ("RS3nV", StandInCharacterAnim("RS1nG", STANDIN_MOVE_SPIN, 0));
-  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("RS1nG", STANDIN_MOVE_JUMP, 0));
-  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("RS1nG", STANDIN_MOVE_FALL, 0));
-  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("RS1nG", STANDIN_MOVE_DEATH, 0));
+  ASSERT_TRUE(StandInCharacterAnim("RS1nG", STANDIN_MOVE_JUMP, 0) == 0);
+  ASSERT_TRUE(StandInCharacterAnim("RS1nG", STANDIN_MOVE_FALL, 0) == 0);
+  ASSERT_TRUE(StandInCharacterAnim("RS1nG", STANDIN_MOVE_DEATH, 0) == 0);
 }
 
 static uint32_t standing_words[(sizeof(svtx_frame) + 2*sizeof(svtx_vertex) + 3) / 4];
-static svtx_frame *standing = (svtx_frame*)standing_words;
+static svtx_frame *standing = reinterpret_cast<svtx_frame*>(standing_words);
 UTEST(standin, a_frame_that_would_go_below_the_standing_poses_feet_is_lifted_onto_them) {
   TwoVertexFrame(standing, 138, 20, 90); /* feet at 30 */
   TwoVertexFrame(stand_in_frame, 128, 10, 90); /* lowest at 10 */
@@ -1345,7 +1346,8 @@ UTEST(standin, ripper_roo_is_drawn_at_70_percent) {
 
 static tgeo_polygon walker_polys[4];
 static uint32_t walker_words[WALKER_WORDS], walked_words[WALKER_WORDS];
-static svtx_frame *walker = (svtx_frame*)walker_words, *walked = (svtx_frame*)walked_words;
+static svtx_frame *walker = reinterpret_cast<svtx_frame*>(walker_words);
+static svtx_frame *walked = reinterpret_cast<svtx_frame*>(walked_words);
 
 static standin_mesh Walker(int legs, int step_ahead) {
   standin_mesh mesh;
@@ -1426,7 +1428,7 @@ UTEST(standin, tawna_stands_in_her_most_upright_pose_and_walks_with_a_walk_built
 }
 
 UTEST(standin, an_animation_from_the_games_files_isnt_built) {
-  ASSERT_EQ((void*)0, (void*)StandInBuiltWalkPose("ChI5V"));
+  ASSERT_TRUE(StandInBuiltWalkPose("ChI5V") == 0);
 }
 
 UTEST(standin, tawna_is_turned_three_quarters_to_face_the_way_crash_does) {
@@ -1458,7 +1460,8 @@ UTEST(standin, legs_whose_hips_are_one_ahead_of_the_other_are_both_brought_under
 
 static tgeo_polygon footed_walker_polys[6];
 static uint32_t footed_walker_words[FOOTED_WALKER_WORDS], footed_walked_words[FOOTED_WALKER_WORDS];
-static svtx_frame *footed_walker = (svtx_frame*)footed_walker_words, *footed_walked = (svtx_frame*)footed_walked_words;
+static svtx_frame *footed_walker = reinterpret_cast<svtx_frame*>(footed_walker_words);
+static svtx_frame *footed_walked = reinterpret_cast<svtx_frame*>(footed_walked_words);
 
 static standin_mesh FootedWalker(void) {
   standin_mesh mesh;
@@ -1494,7 +1497,7 @@ UTEST(standin, tawna_and_crash_stand_still_and_his_legs_walk_with_a_walk_built_f
   ASSERT_STREQ("Ta1VV:0-0", StandInCharacterAnim("Ta1VG", STANDIN_MOVE_IDLE, 0));
   ASSERT_STREQ("TcWkV", StandInCharacterAnim("Ta1VG", STANDIN_MOVE_RUN, 0));
   ASSERT_STREQ("Ta1VV:0-0", StandInBuiltWalkPose("TcWkV"));
-  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("Ta1VG", STANDIN_MOVE_SPIN, 0));
+  ASSERT_TRUE(StandInCharacterAnim("Ta1VG", STANDIN_MOVE_SPIN, 0) == 0);
 }
 
 UTEST(standin, tawna_and_crash_are_turned_three_quarters_to_face_the_way_crash_does) {
@@ -1509,7 +1512,7 @@ UTEST(standin, the_shield_native_walks_behind_his_shield_and_swings_it_aside_to_
   ASSERT_STREQ("Na1iV:0-0", StandInCharacterAnim("Na1iG", STANDIN_MOVE_IDLE, 0));
   ASSERT_STREQ("Na1iV", StandInCharacterAnim("Na1iG", STANDIN_MOVE_RUN, 0));
   ASSERT_STREQ("Na2iV", StandInCharacterAnim("Na1iG", STANDIN_MOVE_SPIN, 0));
-  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("Na1iG", STANDIN_MOVE_JUMP, 0));
+  ASSERT_TRUE(StandInCharacterAnim("Na1iG", STANDIN_MOVE_JUMP, 0) == 0);
 }
 
 UTEST(standin, the_shield_native_is_kept_above_the_floor_as_his_walk_dips) {
@@ -1696,7 +1699,7 @@ UTEST(standin, the_checkpoint_crate_has_no_animations_for_moves) {
   int move;
 
   for (move=0;move<STANDIN_MOVE_COUNT;move++)
-    ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("BC10G", move, 0));
+    ASSERT_TRUE(StandInCharacterAnim("BC10G", move, 0) == 0);
 }
 
 UTEST(standin, aku_aku_floats_55_percent_of_crashs_height_above_the_floor) {

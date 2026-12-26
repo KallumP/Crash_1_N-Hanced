@@ -1,5 +1,5 @@
 /*
- * test runner. tests in tests/*.c register themselves with UTEST(),
+ * test runner. the tests in tests/ register themselves with UTEST(),
  * so they don't need listing here.
  *
  * utest.h is vendored from https://github.com/sheredom/utest.h

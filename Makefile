@@ -389,7 +389,7 @@ all: $(SRC) $(OUT) $(LAUNCHER_OUT) tools
 clean:
 	rm -r $(OBJ) $(OUT)
 	rm -f $(TEST_OUT) $(LAUNCHER_OUT) $(call objects,$(LAUNCHER_SRC)) \
-		$(call dependencies,$(SRC) $(LAUNCHER_SRC))
+		$(call dependencies,$(SRC) $(LAUNCHER_SRC)) $(TEST_OBJ) $(call dependencies,$(TEST_OBJ))
 ifeq ($(OS),Windows_NT)
 	rm -rf $(dir $(OUT))
 endif

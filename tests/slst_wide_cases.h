@@ -5,7 +5,7 @@
 
 /*
  * wide sort list changes as the level build writes them (tools/level_editor/builder/slst.ts), so the game's tests
- * (test_slst_wide.c) and the build's (tests/builder/slst.test.ts, which reads this file) check the same words.
+ * (test_slst_wide.cpp) and the build's (tests/builder/slst.test.ts, which reads this file) check the same words.
  * the long case's lists start with ids 0 to SLST_WIDE_LONG_PREFIX - 1, then the ids given
  */
 #define SLST_WIDE_LONG_PREFIX 4500

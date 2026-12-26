@@ -5,8 +5,8 @@
 #define ORIGIN 128 /* a frame offset that puts a vertex's own position at its spot */
 
 static uint32_t in_words[RIDE_FRAME_WORDS], out_words[RIDE_FRAME_WORDS];
-static svtx_frame *in = (svtx_frame*)in_words;
-static svtx_frame *out = (svtx_frame*)out_words;
+static svtx_frame *in = reinterpret_cast<svtx_frame*>(in_words);
+static svtx_frame *out = reinterpret_cast<svtx_frame*>(out_words);
 static tgeo_polygon polys[4];
 
 static void Frame(int vertex_count) {
@@ -117,7 +117,7 @@ UTEST(ride, a_vertex_no_polygon_uses_is_no_part_of_the_hog) {
 
 UTEST(ride, the_hog_folds_away_while_he_dips_below_it) {
   static uint32_t first_words[RIDE_FRAME_WORDS];
-  svtx_frame *first = (svtx_frame*)first_words;
+  svtx_frame *first = reinterpret_cast<svtx_frame*>(first_words);
 
   HogUnderRider();
   memcpy(first_words, in_words, sizeof(first_words));

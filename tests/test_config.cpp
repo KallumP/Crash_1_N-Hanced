@@ -66,7 +66,7 @@ static int record_line(char *name, char *value, const char *path,
   int line_num, void *data) {
   recorder *rec;
 
-  rec = (recorder*)data;
+  rec = static_cast<recorder*>(data);
   if (strncmp(name, "bad", 3) == 0) { return -1; }
   if (strncmp(name, "skip", 4) == 0) { return 0; }
   rec->calls++;

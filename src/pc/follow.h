@@ -3,6 +3,10 @@
 
 #include "common.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /*
  * the follow camera (cam_mode 9, for custom levels): it moves along its
  * path as the follow crash camera (cam_mode 5) does, slides sideways from
@@ -29,5 +33,9 @@ extern int32_t FollowCamSlide(int32_t offset, int32_t target, int16_t path_direc
 extern int32_t FollowCamGroundY(int32_t ground, int32_t crash_y, int on_floor);
 extern int32_t FollowCamAbove(uint16_t path_height);
 extern int32_t FollowCamHeight(int32_t height, int32_t ground_y, int32_t path_y, int32_t above);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _PC_FOLLOW_H_ */

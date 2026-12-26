@@ -1,6 +1,10 @@
 #ifndef _PC_GFX_SHEET_H_
 #define _PC_GFX_SHEET_H_
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /*
  * every texture atlas packed into one sheet (one gl texture), so drawing doesn't switch textures between them: in
  * shelves left to right, each atlas inside a border a texel wide (its edge copied out, as clamping an atlas of its
@@ -24,5 +28,9 @@ extern void SheetStart(texture_sheet *sheet, int width, int height);
 extern int SheetAdd(texture_sheet *sheet, int w, int h);
 extern void SheetUv(const texture_sheet *sheet, int idx, float u, float v, float *sheet_u, float *sheet_v);
 extern int SheetUsedHeight(const texture_sheet *sheet);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _PC_GFX_SHEET_H_ */
