@@ -57,6 +57,8 @@ extern int ReplayKeepVersion(const char *recording_path, const char *version);
 extern int ReplayRecordedVersion(const char *recording_path, char *version, size_t size);
 extern void ReplayVersionLabel(const char *recording_path, char *label, size_t size);
 extern int ReplayMakeDir(const char *dir);
+/* returns 0 if dir can't be made or is already there */
+extern int ReplayMakeNewDir(const char *dir);
 extern int ReplayCanPlay(const char *recording_path);
 
 /* game side */

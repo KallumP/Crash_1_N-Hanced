@@ -175,15 +175,19 @@ int ReplayHasLooseRecordings(const char *dir) {
   return found;
 }
 
+int ReplayMakeNewDir(const char *dir) {
+#ifdef _WIN32
+  return mkdir(dir) == 0;
+#else
+  return mkdir(dir, 0755) == 0;
+#endif
+}
+
 /* make dir if it doesn't exist; returns 0 if it can't be made */
 int ReplayMakeDir(const char *dir) {
   struct stat st;
 
-#ifdef _WIN32
-  mkdir(dir);
-#else
-  mkdir(dir, 0755);
-#endif
+  ReplayMakeNewDir(dir);
   return stat(dir, &st) == 0 && S_ISDIR(st.st_mode);
 }
 
