@@ -369,6 +369,25 @@ UTEST(replay, a_replay_with_no_folder_to_carry_on_in_ends_on_the_real_clock) {
   ASSERT_FALSE(TimeIsFixed());
 }
 
+UTEST(replay, a_carried_on_recording_has_the_clock_the_replay_reached) {
+  SDL_Scancode held[2] = { SDL_SCANCODE_UNKNOWN, SDL_SCANCODE_UNKNOWN };
+  replay_header header;
+  replay_frame frames[2];
+  int32_t reached;
+
+  Record(RECORDED_LEVEL, held, 2);
+  ReplayRecordedFrames(1);
+  TimeAdvance(FRAME_TICKS); /* a frame out of step with the recording */
+  reached = GetTicksElapsed();
+  ReplayUpdate();
+  keys[SDL_SCANCODE_A] = 1;
+  ReplayUpdate(); /* past the end */
+  keys[SDL_SCANCODE_A] = 0;
+  ReplayStop();
+  ASSERT_EQ(2, ReadInputs(TEST_CARRIED_ON_INPUTS, &header, frames, 2));
+  ASSERT_EQ(reached, frames[1].ticks);
+}
+
 UTEST(replay, watching_a_replay_to_its_end_makes_no_recording) {
   SDL_Scancode held[1] = { SDL_SCANCODE_SPACE };
   replay_header header;
