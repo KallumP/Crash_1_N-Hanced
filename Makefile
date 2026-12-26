@@ -45,7 +45,7 @@ SRC =	src/ns.cpp \
 	src/pc/ghost.cpp \
 	src/pc/ride.c \
 	src/pc/borrow.c \
-	src/pc/outfit.c \
+	src/pc/outfit.cpp \
 	src/pc/standin.c \
 	src/pc/standin_model.cpp \
 	src/pc/standin_retarget.c \
@@ -164,7 +164,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/ghost.cpp \
 	src/pc/ride.c \
 	src/pc/borrow.c \
-	src/pc/outfit.c \
+	src/pc/outfit.cpp \
 	src/pc/standin.c \
 	src/pc/standin_model.cpp \
 	src/pc/standin_retarget.c \
@@ -282,7 +282,7 @@ LAUNCHER_SRC = src/launcher/main.cpp \
 	src/launcher/version_corner.cpp \
 	src/pc/release_version.cpp \
 	src/pc/settings.cpp \
-	src/pc/outfit.c \
+	src/pc/outfit.cpp \
 	src/pc/standin.c \
 	src/pc/standin_model.cpp \
 	src/pc/standin_retarget.c \
