@@ -315,14 +315,14 @@ UTEST(standin, a_sprite_that_isnt_an_objects_animation_at_a_level_is_rejected) {
 /* a model with two textured polygon kinds, on pages WillT and BA10T, and a flat-coloured one between;
    texinfo_count counts their words. what follows them only looks like another */
 static uint32_t model_words[64];
-static tgeo_header *model = (tgeo_header*)model_words;
+static tgeo_header *model = reinterpret_cast<tgeo_header*>(model_words);
 static nsd_pte will_page, box_page;
 static int has_box_page, has_will_page;
 
 static tgeo_texinfo *Textured(uint8_t *at, char *page) {
   tgeo_texinfo *info;
 
-  info = (tgeo_texinfo*)at;
+  info = reinterpret_cast<tgeo_texinfo*>(at);
   info->type = 1;
   info->tpage = NSStringToEID(page);
   return info;
@@ -336,10 +336,10 @@ static void Model() {
 
   memset(model_words, 0, sizeof(model_words));
   model->texinfo_count = (2*sizeof(tgeo_texinfo) + sizeof(tgeo_colinfo)) / sizeof(uint32_t);
-  at = (uint8_t*)model->texinfos;
+  at = reinterpret_cast<uint8_t*>(model->texinfos);
   first = Textured(at, "WillT");
   at += sizeof(tgeo_texinfo);
-  flat = (tgeo_colinfo*)at;
+  flat = reinterpret_cast<tgeo_colinfo*>(at);
   flat->type = 0;
   flat->r = 0x12;
   at += sizeof(tgeo_colinfo);
@@ -426,8 +426,8 @@ static const uint16_t box_polys[BOX_POLYS+2][4] = { /* vertex byte offsets, texi
 };
 
 static uint32_t frame_words[32], box_words[128];
-static svtx_frame *box_frame = (svtx_frame*)frame_words;
-static entry *box = (entry*)box_words;
+static svtx_frame *box_frame = reinterpret_cast<svtx_frame*>(frame_words);
+static entry *box = reinterpret_cast<entry*>(box_words);
 
 static void BoxFrame() {
   int i;
@@ -442,11 +442,11 @@ static void BoxFrame() {
 }
 
 static tgeo_polygon *Polys(entry *en) {
-  return (tgeo_polygon*)((uint8_t*)en + en->item_offsets[1]);
+  return reinterpret_cast<tgeo_polygon*>(reinterpret_cast<uint8_t*>(en) + en->item_offsets[1]);
 }
 
 static tgeo_header *Header(entry *en) {
-  return (tgeo_header*)((uint8_t*)en + en->item_offsets[0]);
+  return reinterpret_cast<tgeo_header*>(reinterpret_cast<uint8_t*>(en) + en->item_offsets[0]);
 }
 
 /* the box as read: its items offsets from its start */
@@ -465,7 +465,7 @@ static void Box(int poly_count) {
   box->item_offsets[2] = box->item_offsets[1] + poly_count*sizeof(tgeo_polygon);
   Header(box)->poly_count = poly_count;
   Header(box)->texinfo_count = BOX_INFO_WORDS;
-  infos = (uint32_t*)Header(box)->texinfos;
+  infos = reinterpret_cast<uint32_t*>(Header(box)->texinfos);
   for (i=0;i<BOX_INFO_WORDS;i++)
     infos[i] = 0x1000 + i;
   polys = Polys(box);
@@ -556,10 +556,10 @@ UTEST(standin, a_model_missing_more_pages_than_it_can_borrow_misses_too_many) {
   int i;
 
   memset(model_words, 0, sizeof(model_words));
-  infos = (tgeo_texinfo*)model->texinfos;
+  infos = reinterpret_cast<tgeo_texinfo*>(model->texinfos);
   for (i=0;i<=STANDIN_PAGES_MAX;i++) {
     sprintf(name, "Pag%dT", i);
-    Textured((uint8_t*)&infos[i], name);
+    Textured(reinterpret_cast<uint8_t*>(&infos[i]), name);
   }
   model->texinfo_count = (STANDIN_PAGES_MAX+1) * sizeof(tgeo_texinfo) / sizeof(uint32_t);
   ASSERT_EQ(-1, StandInMissingPages(model, Probe, missing));
@@ -568,13 +568,13 @@ UTEST(standin, a_model_missing_more_pages_than_it_can_borrow_misses_too_many) {
 /* an object's animations: a model's, a 3-frame sprite, a 2-frame fragment animation of 2 fragments each, a 1-frame
    sprite */
 static uint32_t anim_words[64];
-static uint8_t *anims = (uint8_t*)anim_words;
+static uint8_t *anims = reinterpret_cast<uint8_t*>(anim_words);
 static size_t anims_size;
 
 static gool_anim *AnimAt(size_t at, int type, int frames) {
   gool_anim *anim;
 
-  anim = (gool_anim*)&anims[at];
+  anim = reinterpret_cast<gool_anim*>(&anims[at]);
   anim->type = type;
   anim->length = frames;
   return anim;
@@ -641,7 +641,7 @@ UTEST(standin, no_animation_is_found_past_one_that_cant_be_walked) {
 
 /* a frame of two vertices: its low and its high */
 static uint32_t stand_in_words[16];
-static svtx_frame *stand_in_frame = (svtx_frame*)stand_in_words;
+static svtx_frame *stand_in_frame = reinterpret_cast<svtx_frame*>(stand_in_words);
 
 static void TwoVertexFrame(svtx_frame *frame, int32_t y, uint8_t low, uint8_t high) {
   memset(frame, 0, sizeof(svtx_frame) + 2*sizeof(svtx_vertex));
@@ -679,7 +679,7 @@ static uint8_t level_pages[LEVEL_PAGES * PAGE_SIZE];
 static page *LevelPage(int idx) {
   page *pg;
 
-  pg = (page*)&level_pages[idx * PAGE_SIZE];
+  pg = reinterpret_cast<page*>(&level_pages[idx * PAGE_SIZE]);
   pg->magic = MAGIC_PAGE;
   pg->type = 0;
   return pg;
@@ -691,14 +691,14 @@ static void LevelEntry(page *pg, uint32_t offset, char *name, int type, char *mo
   svtx_frame *frame;
 
   pg->entry_offsets[pg->entry_count++] = offset;
-  en = (entry*)((uint8_t*)pg + offset);
+  en = reinterpret_cast<entry*>(reinterpret_cast<uint8_t*>(pg) + offset);
   en->magic = MAGIC_ENTRY;
   en->eid = NSStringToEID(name);
   en->type = type;
   en->item_count = 1;
   en->item_offsets[0] = sizeof(entry) + 2*sizeof(uint32_t);
   en->item_offsets[1] = en->item_offsets[0] + sizeof(svtx_frame);
-  frame = (svtx_frame*)((uint8_t*)en + en->item_offsets[0]);
+  frame = reinterpret_cast<svtx_frame*>(reinterpret_cast<uint8_t*>(en) + en->item_offsets[0]);
   frame->tgeo = NSStringToEID(model);
 }
 
@@ -750,10 +750,10 @@ static void LongPageLevel(void) {
   pg->type = BORROW_LONG_PAGE_TYPE;
   pg->pgid = 2;
   LevelEntry(pg, 0x100, "Si12V", COLOURED_ANIM_TYPE, "Si12G");
-  en = (entry*)((uint8_t*)pg + 0x100);
+  en = reinterpret_cast<entry*>(reinterpret_cast<uint8_t*>(pg) + 0x100);
   en->item_offsets[0] = PAGE_SIZE + 0x100; /* its frame in its second page */
   en->item_offsets[1] = en->item_offsets[0] + sizeof(svtx_frame);
-  ((svtx_frame*)((uint8_t*)en + en->item_offsets[0]))->tgeo = NSStringToEID("Si12G");
+  reinterpret_cast<svtx_frame*>(reinterpret_cast<uint8_t*>(en) + en->item_offsets[0])->tgeo = NSStringToEID("Si12G");
   LevelEntry(LevelPage(2), 0x100, "Si82V", COLOURED_ANIM_TYPE, "Si12G");
 }
 
@@ -1226,8 +1226,9 @@ UTEST(standin, a_mesh_shifted_further_than_the_most_isnt_found) {
 #define RETARGET_WORDS ((sizeof(svtx_frame) + POSE_VERTICES*sizeof(svtx_vertex) + 3) / 4)
 
 static uint32_t pose_words[RETARGET_WORDS], from_words[RETARGET_WORDS], retargeted_words[RETARGET_WORDS];
-static svtx_frame *pose = (svtx_frame*)pose_words, *from = (svtx_frame*)from_words,
-  *retargeted = (svtx_frame*)retargeted_words;
+static svtx_frame *pose = reinterpret_cast<svtx_frame*>(pose_words);
+static svtx_frame *from = reinterpret_cast<svtx_frame*>(from_words);
+static svtx_frame *retargeted = reinterpret_cast<svtx_frame*>(retargeted_words);
 
 static void RetargetFrames(void) {
   memset(pose_words, 0, sizeof(pose_words));
@@ -1311,7 +1312,7 @@ UTEST(standin, ripper_roo_stretches_up_tall_walks_and_spins) {
 }
 
 static uint32_t standing_words[(sizeof(svtx_frame) + 2*sizeof(svtx_vertex) + 3) / 4];
-static svtx_frame *standing = (svtx_frame*)standing_words;
+static svtx_frame *standing = reinterpret_cast<svtx_frame*>(standing_words);
 UTEST(standin, a_frame_that_would_go_below_the_standing_poses_feet_is_lifted_onto_them) {
   TwoVertexFrame(standing, 138, 20, 90); /* feet at 30 */
   TwoVertexFrame(stand_in_frame, 128, 10, 90); /* lowest at 10 */
@@ -1345,7 +1346,8 @@ UTEST(standin, ripper_roo_is_drawn_at_70_percent) {
 
 static tgeo_polygon walker_polys[4];
 static uint32_t walker_words[WALKER_WORDS], walked_words[WALKER_WORDS];
-static svtx_frame *walker = (svtx_frame*)walker_words, *walked = (svtx_frame*)walked_words;
+static svtx_frame *walker = reinterpret_cast<svtx_frame*>(walker_words);
+static svtx_frame *walked = reinterpret_cast<svtx_frame*>(walked_words);
 
 static standin_mesh Walker(int legs, int step_ahead) {
   standin_mesh mesh;
@@ -1458,7 +1460,8 @@ UTEST(standin, legs_whose_hips_are_one_ahead_of_the_other_are_both_brought_under
 
 static tgeo_polygon footed_walker_polys[6];
 static uint32_t footed_walker_words[FOOTED_WALKER_WORDS], footed_walked_words[FOOTED_WALKER_WORDS];
-static svtx_frame *footed_walker = (svtx_frame*)footed_walker_words, *footed_walked = (svtx_frame*)footed_walked_words;
+static svtx_frame *footed_walker = reinterpret_cast<svtx_frame*>(footed_walker_words);
+static svtx_frame *footed_walked = reinterpret_cast<svtx_frame*>(footed_walked_words);
 
 static standin_mesh FootedWalker(void) {
   standin_mesh mesh;
