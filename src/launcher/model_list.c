@@ -6,6 +6,7 @@
 #define ENEMIES    "Enemies"
 #define CRATES     "Crates"
 #define PICKUPS    "Pickups"
+#define CRASH_3    "Crash 3"
 
 const model_choice model_list[] = {
   { CRASH,      "Crash",                "crash"    },
@@ -64,6 +65,7 @@ const model_choice model_list[] = {
   { PICKUPS,    "Green gem",            "Ge50V@0c" },
   { PICKUPS,    "Yellow gem",           "Ge60V@12" },
   { PICKUPS,    "Key",                  "Gk10V@24" },
+  { CRASH_3,    "Coco",                 "Si10V@c3:0a" },
 };
 const int model_list_count = sizeof(model_list) / sizeof(model_list[0]);
 
