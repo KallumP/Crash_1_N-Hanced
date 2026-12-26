@@ -175,6 +175,20 @@ static void SearchGroups(uint8_t *pages, size_t size, int game, group_search *se
   }
 }
 
+/* crash 2's frames name their model */
+static int Crash2Model(uint8_t *pages, size_t size, eid_t anim, sequel_frame_group *group) {
+  entry *en;
+  size_t room;
+
+  en = BorrowFindEntry(pages, size, anim);
+  if (!en) { return 0; }
+  room = (size_t)(pages + size - (uint8_t*)en);
+  if (en->item_count < 1 || room < sizeof(entry) + 2 * sizeof(uint32_t)) { return 0; }
+  if (en->item_offsets[0] > en->item_offsets[1] || en->item_offsets[1] > room) { return 0; }
+  group->model = SequelFrameModel((uint8_t*)en + en->item_offsets[0], en->item_offsets[1] - en->item_offsets[0]);
+  return group->model != 0;
+}
+
 /* the group of anim's frames in its level's code: 0 if there's none */
 int SequelFrameGroup(uint8_t *pages, size_t size, int game, eid_t anim, sequel_frame_group *group) {
   group_search search = { anim, group, 0, 1 };
@@ -182,7 +196,7 @@ int SequelFrameGroup(uint8_t *pages, size_t size, int game, eid_t anim, sequel_f
   if (!anim) { return 0; }
   SearchGroups(pages, size, game, &search);
   if (!search.count) { return 0; }
-  return 1;
+  return game == STANDIN_CRASH_3 || Crash2Model(pages, size, anim, group);
 }
 
 int SequelFrameGroups(uint8_t *pages, size_t size, int game, sequel_frame_group *groups, int most) {
