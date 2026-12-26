@@ -16,6 +16,7 @@
 #include "outfit_edit.h"
 #include "model_list.h"
 #include "model_preview.h"
+#include "extract_section.h"
 
 #define NUMBER_WIDTH 160.0f
 #define SLIDER_WIDTH 320.0f
@@ -517,8 +518,68 @@ static ImVec2 TabSize(const char *headings[], int count) {
   return (ImVec2){ TabWidth(), SDL_max(crash, models) + igGetStyle()->WindowPadding.y };
 }
 
-/* the picked model under a tab's models, as soon as they end */
-static void DrawModelsTab(const char *repo, const char *heading) {
+#define FILES_RECHECK_MS 1000 /* how long a look for a crash 2 or 3 model's files holds, unless an extraction ends */
+
+/* a look for a model's files, by when it was made */
+typedef struct {
+  player_model model;
+  int missing;
+  Uint32 at;
+  int made;
+} files_look;
+
+static files_look tab_looks[MODEL_LIST_HEADINGS_MAX], summary_looks[2];
+
+static void ForgetFileLooks(void) {
+  SDL_memset(tab_looks, 0, sizeof(tab_looks));
+  SDL_memset(summary_looks, 0, sizeof(summary_looks));
+}
+
+static int FilesMissing(const char *repo, const player_model *model, files_look *look) {
+  char name[64], path[PATH_MAX_LEN];
+
+  if (look->made && StandInModelsEqual(&look->model, model) && SDL_GetTicks() - look->at < FILES_RECHECK_MS) {
+    return look->missing;
+  }
+  StandInSequelLevelPath(model, name, sizeof(name));
+  JoinPath(path, sizeof(path), repo, name);
+  look->model = *model;
+  look->missing = !IsFileThere(path);
+  look->at = SDL_GetTicks();
+  look->made = 1;
+  return look->missing;
+}
+
+/* the crash 2 or 3 model listed under a heading first; 0 if there's none */
+static int HeadingSequelModel(const char *heading, player_model *model) {
+  int i;
+
+  for (i=0;i<model_list_count;i++) {
+    if (SDL_strcmp(model_list[i].group, heading) != 0) { continue; }
+    if (StandInParseModel(model_list[i].value, model) && StandInIsSequel(model)) { return 1; }
+  }
+  return 0;
+}
+
+static void DrawSequelMissing(const char *repo, int game) {
+  igTextColored(PROBLEM_COLOUR, "Crash %d's files are missing.", game);
+  DrawChooseDiscImage(game);
+  igSpacing();
+  if (DrawExtractStreams(repo, game)) {
+    ForgetModelPreview();
+    ForgetFileLooks();
+  }
+}
+
+/* the picked model under a tab's models, as soon as they end; a crash 2 or 3 tab's extraction while its files are
+   missing */
+static void DrawModelsTab(const char *repo, const char *heading, int idx) {
+  player_model model;
+
+  if (HeadingSequelModel(heading, &model) && FilesMissing(repo, &model, &tab_looks[idx])) {
+    DrawSequelMissing(repo, model.game);
+    return;
+  }
   DrawModelGrid(heading);
   if (!StandInIsCrash(&popup_edit.model))
     DrawModelPreview(repo, &popup_edit.model, PREVIEW_HEIGHT);
@@ -539,7 +600,7 @@ static void DrawModelTab(const char *repo, const char *headings[], int idx, int 
   if (crash_tab)
     DrawCrashTab();
   else
-    DrawModelsTab(repo, headings[idx]);
+    DrawModelsTab(repo, headings[idx], idx);
   igEndChild();
   igEndTabItem();
 }
@@ -583,12 +644,17 @@ static void OpenOutfitPopup(const char *title, int player_idx, int colour_idx) {
   igOpenPopup_Str(title, 0);
 }
 
-static void DrawOutfitSummary(const char *label, int player_idx) {
+static void DrawOutfitSummary(const char *repo, const char *label, int player_idx) {
+  const player_model *model = &settings.models[player_idx];
   char code[STANDIN_VALUE_MAX];
   int clicked;
 
-  if (!StandInIsCrash(&settings.models[player_idx])) {
-    igTextUnformatted(ModelListName(&settings.models[player_idx], code), 0);
+  if (!StandInIsCrash(model)) {
+    igTextUnformatted(ModelListName(model, code), 0);
+    if (StandInIsSequel(model) && FilesMissing(repo, model, &summary_looks[player_idx])) {
+      igSameLine(0, -1);
+      igTextColored(PROBLEM_COLOUR, "(Crash %d's files are missing, so Crash is drawn)", model->game);
+    }
     return;
   }
   clicked = ClickedOutfitSwatch(&settings.outfits[player_idx]);
@@ -601,7 +667,7 @@ static int DrawOutfit(const char *repo, const char *label, int player_idx) {
 
   BeginLabelled(label, "What this player looks like: Crash in colours of your own, or another model from the game.");
   igPushID_Str(label);
-  DrawOutfitSummary(label, player_idx);
+  DrawOutfitSummary(repo, label, player_idx);
   igSameLine(0, -1);
   if (igSmallButton("Edit")) { OpenOutfitPopup(label, player_idx, OUTFIT_COLOUR_FUR); }
   DrawTooltip("Choose this player's model and colours.");

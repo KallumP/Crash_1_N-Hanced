@@ -50,7 +50,8 @@ The Settings tab has a field for each setting (see [Settings](settings.md) for w
 Under **Co-op**, **Player 1 customization** and **Player 2 customization** show each player's colours, or the name of the model they look like instead. Click **Edit**, or one of Crash's colour squares, to choose in a popup:
 
 - **Chosen model** at the top names what the player looks like.
-- The tabs below pick it: **Crash**, **Characters**, **Enemies**, **Crates** and **Pickups**. The popup opens on the player's model's tab.
+- The tabs below pick it: **Crash**, **Characters**, **Enemies**, **Crates**, **Pickups** and **Crash 3**. The popup opens on the player's model's tab.
+- **Crash 3** holds models from that game, read from your own copy of it. While its files are missing, the tab asks for a disc image of it to extract them from instead (see [Running](running.md#crash-3s-files)).
 - A preview of the picked model is under each tab's models.
 - Many models play their own animations for what Crash is doing. The player still plays as Crash, and on the hog levels he's drawn as Crash.
 - Clicking the **Crash** tab picks Crash. It holds his colours:
