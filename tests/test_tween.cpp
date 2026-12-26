@@ -206,8 +206,8 @@ UTEST(tween_pacing, at_30_fps_no_frames_are_drawn_between_game_frames) {
 }
 
 UTEST(tween, lerp_ang_lerps_each_angle) {
-  ang a = { .x = 0xF00, .y = 0, .z = 0x100 };
-  ang b = { .x = 0x100, .y = 0x200, .z = 0x100 };
+  ang a = { .y = 0, .x = 0xF00, .z = 0x100 };
+  ang b = { .y = 0x200, .x = 0x100, .z = 0x100 };
   ang out;
 
   TweenLerpAng(&a, &b, TWEEN_ONE/2, &out);
