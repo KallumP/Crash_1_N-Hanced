@@ -110,6 +110,58 @@ UTEST(sequel_convert, a_texture_past_the_last_segment_isnt_converted) {
   ASSERT_FALSE(Converted(&t, &info));
 }
 
+UTEST(sequel_convert, a_textures_left_is_in_words_of_its_colour_mode) {
+  texture t = Square();
+  texinfo info;
+
+  Converted(&t, &info);
+  ASSERT_EQ(16 / 8, info.offs_x);
+}
+
+UTEST(sequel_convert, a_16_bit_textures_left_is_in_words_of_2_texels) {
+  texture t = Square();
+  texinfo info;
+
+  t.color_mode = 2;
+  t.u[0] = t.u[2] = 6; t.u[1] = 37;
+  Converted(&t, &info);
+  ASSERT_EQ(6 / 2, info.offs_x);
+}
+
+UTEST(sequel_convert, a_textures_top_is_in_fours_of_rows) {
+  texture t = Square();
+  texinfo info;
+
+  Converted(&t, &info);
+  ASSERT_EQ(32 / 4, info.offs_y);
+}
+
+UTEST(sequel_convert, a_textures_corners_are_its_region_and_corner_order) {
+  texture t = Square();
+  texinfo info;
+
+  t.v[2] = 47;
+  Converted(&t, &info);
+  ASSERT_EQ(0, uv_map[info.uv_idx][0].x);
+  ASSERT_EQ(31, uv_map[info.uv_idx][1].x);
+  ASSERT_EQ(15, uv_map[info.uv_idx][2].y);
+  ASSERT_EQ(0, uv_map[info.uv_idx][2].x);
+}
+
+UTEST(sequel_convert, a_triangle_drawn_back_to_front_has_its_corners_back_to_front) {
+  sequel_model model = Model();
+  sequel_triangle tri = Triangle();
+  texture t = Square();
+  texinfo info;
+
+  Put(&t);
+  tri.uv_points[0] = 2; tri.uv_points[2] = 0;
+  SequelTexinfo(&model, &tri, &info);
+  ASSERT_EQ(0, uv_map[info.uv_idx][0].x);
+  ASSERT_EQ(31, uv_map[info.uv_idx][0].y);
+  ASSERT_EQ(0, uv_map[info.uv_idx][2].y);
+}
+
 UTEST(sequel_convert, a_textures_palette_is_kept) {
   texture t = Square();
   texinfo info;
@@ -162,6 +214,46 @@ UTEST(sequel_convert, an_untextured_triangle_is_solid_colour) {
   ASSERT_EQ(SEQUEL_TINT, info.t2);
 }
 
+UTEST(sequel_convert, a_texture_of_a_width_crash_1_has_no_region_for_isnt_converted) {
+  texture t = Square();
+  texinfo info;
+
+  t.u[1] = 45;
+  ASSERT_FALSE(Converted(&t, &info));
+}
+
+UTEST(sequel_convert, a_texture_over_64_texels_wide_isnt_converted) {
+  texture t = Square();
+  texinfo info;
+
+  t.u[0] = t.u[2] = 0; t.u[1] = 127;
+  ASSERT_FALSE(Converted(&t, &info));
+}
+
+UTEST(sequel_convert, a_texture_under_4_texels_tall_isnt_converted) {
+  texture t = Square();
+  texinfo info;
+
+  t.v[2] = 33;
+  ASSERT_FALSE(Converted(&t, &info));
+}
+
+UTEST(sequel_convert, a_texture_off_a_word_isnt_converted) {
+  texture t = Square();
+  texinfo info;
+
+  t.u[0] = t.u[2] = 17; t.u[1] = 48;
+  ASSERT_FALSE(Converted(&t, &info));
+}
+
+UTEST(sequel_convert, a_texture_off_a_fourth_row_isnt_converted) {
+  texture t = Square();
+  texinfo info;
+
+  t.v[0] = t.v[1] = 34; t.v[2] = 65;
+  ASSERT_FALSE(Converted(&t, &info));
+}
+
 UTEST(sequel_convert, a_texture_of_a_page_its_model_hasnt_isnt_converted) {
   texture t = Square();
   texinfo info;
@@ -184,4 +276,54 @@ UTEST(sequel_convert, a_texture_with_its_pages_last_palette_is_converted) {
 
   t.clut_y = 127;
   ASSERT_TRUE(Converted(&t, &info));
+}
+
+UTEST(sequel_convert, a_texture_at_its_segments_last_word_is_converted) {
+  texture t = Square();
+  texinfo info;
+
+  t.color_mode = 1;
+  t.u[0] = t.u[2] = 124; t.u[1] = 155;
+  ASSERT_TRUE(Converted(&t, &info));
+  ASSERT_EQ(31, info.offs_x);
+}
+
+UTEST(sequel_convert, a_texture_past_its_segments_last_word_isnt_converted) {
+  texture t = Square();
+  texinfo info;
+
+  t.color_mode = 1;
+  t.u[0] = t.u[2] = 128; t.u[1] = 159;
+  ASSERT_FALSE(Converted(&t, &info));
+}
+
+UTEST(sequel_convert, a_texture_at_its_pages_last_fourth_row_is_converted) {
+  texture t = Square();
+  texinfo info;
+
+  t.v[0] = t.v[1] = 124; t.v[2] = 127;
+  t.u[1] = 19;
+  ASSERT_TRUE(Converted(&t, &info));
+  ASSERT_EQ(31, info.offs_y);
+}
+
+UTEST(sequel_convert, a_texture_past_its_pages_last_fourth_row_isnt_converted) {
+  texture t = Square();
+  texinfo info;
+
+  t.v[0] = t.v[1] = 128; t.v[2] = 131;
+  t.u[1] = 19;
+  ASSERT_FALSE(Converted(&t, &info));
+}
+
+UTEST(sequel_convert, a_texture_whose_corners_share_one_isnt_converted) {
+  sequel_model model = Model();
+  sequel_triangle tri = Triangle();
+  texture t = Square();
+  texinfo info;
+
+  t.u[2] = 47;
+  t.v[2] = 32;
+  Put(&t);
+  ASSERT_FALSE(SequelTexinfo(&model, &tri, &info));
 }
