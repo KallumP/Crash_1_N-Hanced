@@ -102,12 +102,19 @@ UTEST(model_list, crash_3s_coco_is_under_crash_3) {
   ASSERT_STREQ("Coco", Name("Si10V@c3:0a"));
 }
 
-UTEST(model_list, crash_3s_heading_lists_one_model) {
+UTEST(model_list, crash_3s_fake_crash_is_under_crash_3) {
+  const char *headings[MODEL_LIST_HEADINGS_MAX];
+
+  ASSERT_STREQ("Crash 3", headings[HeadingOf("FC10V@c3:0b", headings)]);
+  ASSERT_STREQ("Fake Crash", Name("FC10V@c3:0b"));
+}
+
+UTEST(model_list, crash_3s_heading_lists_two_models) {
   int i, count;
 
   for (i=0, count=0;i<model_list_count;i++)
     count += strcmp(model_list[i].group, "Crash 3") == 0;
-  ASSERT_EQ(1, count);
+  ASSERT_EQ(2, count);
 }
 
 UTEST(model_list, an_animation_of_crash_3_isnt_crash_2s_of_the_same_name) {
