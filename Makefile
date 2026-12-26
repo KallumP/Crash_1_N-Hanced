@@ -208,7 +208,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/launcher/game.c \
 	src/launcher/settings_file.cpp \
 	src/launcher/outfit_edit.c \
-	src/launcher/model_list.c \
+	src/launcher/model_list.cpp \
 	src/launcher/text_file.c \
 	src/launcher/controls_file.c \
 	src/launcher/levels.cpp \
@@ -245,7 +245,7 @@ LAUNCHER_SRC = src/launcher/main.cpp \
 	src/launcher/help_section.c \
 	src/launcher/settings_file.cpp \
 	src/launcher/outfit_edit.c \
-	src/launcher/model_list.c \
+	src/launcher/model_list.cpp \
 	src/launcher/model_preview.cpp \
 	src/launcher/text_file.c \
 	src/launcher/controls_file.c \
