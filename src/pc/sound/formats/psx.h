@@ -2,7 +2,6 @@
 #define _F_PSX_H_
 
 #include "common.h"
-#include "pc/sound/formats/smf.h"
 
 typedef struct { /* sep header */
   char type[4];
