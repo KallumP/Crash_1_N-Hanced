@@ -349,6 +349,7 @@ static int PlayNextFrame() {
   memcpy(replay_held, frame.held, sizeof(replay_held));
   replayed_look = frame.look;
   look_to_record = frame.look; /* the player's look carries on from it when the replay ends */
+  frame.ticks = GetTicksElapsed(); /* out of step or not, it's when this run played it */
   run_so_far.push_back(frame);
   return 1;
 }
