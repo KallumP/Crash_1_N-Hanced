@@ -246,7 +246,7 @@ LAUNCHER_SRC = src/launcher/main.cpp \
 	src/launcher/settings_file.cpp \
 	src/launcher/outfit_edit.c \
 	src/launcher/model_list.c \
-	src/launcher/model_preview.c \
+	src/launcher/model_preview.cpp \
 	src/launcher/text_file.c \
 	src/launcher/controls_file.c \
 	src/launcher/controls_section.cpp \
