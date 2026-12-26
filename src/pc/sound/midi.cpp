@@ -268,33 +268,29 @@ static void SwLoadSoundBank(uint8_t *vab, uint8_t *sf2, int count) {
   }
 }
 
-static void SwLoadSongs(uint8_t *sep, uint8_t *midi_data, int count) {
-  midi_context_t *context;
+static void SwLoadSong(midi_context_t *context, uint8_t *mid, size_t mid_size) {
+  context->player = new_fluid_player(context->synth);
+  fluid_player_add_mem(context->player, mid, mid_size);
+  fluid_player_stop(context->player);
+}
+
+/* the intro's music says it has two songs but holds one: a missing song gets no player */
+static void SwLoadSongs(uint8_t *sep, size_t sep_size, uint8_t *midi_data, int count) {
   size_t seq_size, mid_size;
-  size_t midi_sizes[32];
-  uint8_t *seq, *mid;
+  uint8_t *seq;
   int i;
 
-  mid = midi_data;
   seq = reinterpret_cast<PThd*>(sep)->data;
   for (i=0;i<count;i++) {
-    mid_size = SeqToMid(seq, mid, &seq_size);
-    midi_sizes[i] = mid_size;
-    mid += mid_size;
+    mid_size = SeqToMid(seq, sep + sep_size, midi_data, &seq_size);
+    if (!mid_size) { return; }
+    SwLoadSong(&midi_contexts[i], midi_data, mid_size);
     seq += seq_size;
-  }
-  mid = midi_data;
-  for (i=0;i<count;i++) {
-    context = &midi_contexts[i];
-    context->player = new_fluid_player(context->synth);
-    fluid_player_add_mem(context->player, mid, midi_sizes[i]);
-    fluid_player_stop(context->player);
-    mid += midi_sizes[i];
   }
 }
 
 /* the game is 32-bit: short of memory, a level plays without its music rather than crashing */
-int16_t SwSepOpen(uint8_t *sep, int vab_id, int count) {
+int16_t SwSepOpen(uint8_t *sep, size_t sep_size, int vab_id, int count) {
   uint8_t *sf2, *midi_data;
 
   SwOpenAudioSong();
@@ -303,7 +299,7 @@ int16_t SwSepOpen(uint8_t *sep, int vab_id, int count) {
   midi_data = static_cast<uint8_t*>(malloc(MIDI_BUFFER_SIZE));
   if (sf2 && midi_data) {
     SwLoadSoundBank(vabs[vab_id], sf2, count);
-    SwLoadSongs(sep, midi_data, count);
+    SwLoadSongs(sep, sep_size, midi_data, count);
   }
   else
     fprintf(stderr, "not enough memory for the level's music, so it plays without it\n");

@@ -103,18 +103,96 @@ size_t ADPCMToPCM16(uint8_t *adpcm, size_t size, uint8_t *pcm, int *loop) {
 #define SeqNext(s,t,d) Next(s,t,d)
 #define MidNext(m,t,d) Next(m,t,d)
 
-size_t SeqToMid(uint8_t *seq, uint8_t *mid, size_t *seq_size) {
-  MThd *mthd; SThd *sthd;
+typedef struct {
+  uint8_t *seq;
+  uint8_t *seq_end;
+  uint8_t *mid;
+} SeqCopy;
+
+static uint8_t NextByte(SeqCopy *copy) {
+  if (copy->seq >= copy->seq_end) { return 0; }
+  return *copy->seq;
+}
+
+static void CopyBytes(SeqCopy *copy, int count) {
+  int i;
+
+  for (i=0;i<count && copy->seq<copy->seq_end;i++)
+    *(copy->mid++) = *(copy->seq++);
+}
+
+#define DELAY_CONTINUES 0x80 /* on each byte of a delay but its last */
+
+static void CopyDelay(SeqCopy *copy) {
+  while (NextByte(copy) & DELAY_CONTINUES)
+    CopyBytes(copy, 1);
+  CopyBytes(copy, 1);
+}
+
+static int MetaDataLength(uint8_t type) {
+  switch (type) {
+  case META_SET_TEMPO: return sizeof(MTmp);
+  case META_SMPTE_OFFSET: return sizeof(MSmp);
+  case META_TIME_SIGNATURE: return sizeof(MTsg);
+  case META_KEY_SIGNATURE: return sizeof(MKsg);
+  default: return 0;
+  }
+}
+
+/* a seq leaves out a meta event's length, which midi needs */
+static uint8_t CopyMetaEvent(SeqCopy *copy) {
+  uint8_t type;
+  int length;
+
+  CopyBytes(copy, 1);
+  type = NextByte(copy);
+  length = MetaDataLength(type);
+  CopyBytes(copy, 1);
+  *(copy->mid++) = length;
+  CopyBytes(copy, length);
+  return type;
+}
+
+#define EVENT_HAS_STATUS       0x80 /* an event without one uses the last channel event's */
+#define EVENT_TYPE_MASK        0xF0 /* the rest of the status is the channel */
+#define EVENT_PROGRAM_CHANGE   0xC0
+#define EVENT_CHANNEL_PRESSURE 0xD0
+
+static int ChannelDataLength(uint8_t status) {
+  switch (status & EVENT_TYPE_MASK) {
+  case EVENT_PROGRAM_CHANGE:
+  case EVENT_CHANNEL_PRESSURE: return 1;
+  default: return 2;
+  }
+}
+
+static void CopyChannelEvent(SeqCopy *copy, uint8_t *last_status) {
+  if (NextByte(copy) & EVENT_HAS_STATUS) {
+    *last_status = NextByte(copy);
+    CopyBytes(copy, 1);
+  }
+  CopyBytes(copy, ChannelDataLength(*last_status));
+}
+
+/* returns 0 if the song has no end marker */
+static int CopyEvents(SeqCopy *copy) {
+  uint8_t last_status;
+
+  last_status = 0;
+  while (copy->seq < copy->seq_end) {
+    CopyDelay(copy);
+    if (NextByte(copy) != STATUS_META)
+      CopyChannelEvent(copy, &last_status);
+    else if (CopyMetaEvent(copy) == META_END_OF_TRACK)
+      return 1;
+  }
+  return 0;
+}
+
+static MTrk *WriteMidHeader(SThd *sthd, uint8_t *mid) {
+  MThd *mthd;
   MTrk *mtrk;
-  MMev *mmev; SMev *smev;
-  MEvt *mevt; SEvt *sevt;
-  MEvr *mevr; SEvr *sevr;
-  MMed m;
-  size_t size;
-  int type, length, i;
- 
-  type = 7;
-  SeqNext(seq, SThd, sthd);
+
   MidNext(mid, MThd, mthd);
   set4c(mthd->type, "MThd");
   mthd->length = SwapEndian(6, mthd->length);
@@ -123,77 +201,52 @@ size_t SeqToMid(uint8_t *seq, uint8_t *mid, size_t *seq_size) {
   mthd->tpqn = sthd->tpqn;
   MidNext(mid, MTrk, mtrk);
   set4c(mtrk->type, "MTrk");
+  return mtrk;
+}
+
+static uint8_t *WriteMetaHeader(uint8_t *mid, uint8_t type) {
+  MMev *mmev;
+
   MidNext(mid, MMev, mmev);
-  mmev->hdr = SwapEndian(MMEV_HDR_SET_TEMPO, mmev->hdr);
-  mmev->length = SwapEndian(sizeof(MTmp), mmev->length);
   mmev->delta_time = 0;
+  mmev->status = STATUS_META;
+  mmev->type = type;
+  mmev->length = MetaDataLength(type);
+  return mid;
+}
+
+static uint8_t *WriteTempoAndTimeSignature(SThd *sthd, uint8_t *mid) {
+  MMed m;
+
+  mid = WriteMetaHeader(mid, META_SET_TEMPO);
   MidNext(mid, MTmp, m.tmp);
   set3b(*m.tmp, sthd->init_tempo);
-  MidNext(mid, MMev, mmev);
-  mmev->hdr = SwapEndian(MMEV_HDR_TIME_SIGNATURE, mmev->hdr);
-  mmev->length = SwapEndian(sizeof(MTsg), mmev->length);
-  mmev->delta_time = 0;
+  mid = WriteMetaHeader(mid, META_TIME_SIGNATURE);
   MidNext(mid, MTsg, m.tsg);
   m.tsg->num = sthd->tsg_num;
   m.tsg->denom = sthd->tsg_denom;
   m.tsg->cpt = 24;
   m.tsg->npc = 8;
-  length = 0;
-  while (1) { 
-    if (seq[0]==0 && seq[1]==0 && seq[2]==0xFF && seq[3]==0x2F) {
-      *(mid++) = 0;
-      seq++;
-    }
-    SeqNext(seq, SEvt, sevt);
-    if (!sevt->has_status && type < 7) {
-      sevr = (SEvr*)sevt;
-      MidNext(mid, MEvr, mevr);
-      *mevr = *((MEvr*)sevr);
-      length = (type != 4 && type != 5) ? 2: 1;
-      --seq;
-    }
-    else if (sevt->type < 7) {
-      type = sevt->type;
-      MidNext(mid, MEvt, mevt);
-      *mevt = *((MEvt*)sevt);
-      length = (type != 4 && type != 5) ? 2: 1;
-    }
-    else if (sevt->status == 0xFF) {
-      smev = (SMev*)sevt;
-      MidNext(mid, MMev, mmev);
-      switch (smev->type) {
-      case 0x2F:
-        length = 0;
-        break;
-      case 0x51:
-        length = sizeof(MTmp);
-        break;
-      case 0x54:
-        length = 5;
-        break;
-      case 0x58:
-        length = sizeof(MTsg);
-        break;
-      case 0x59:
-        length = sizeof(MKsg);
-        break;
-      }
-      mmev->delta_time = smev->delta_time;
-      mmev->hdr = smev->hdr;
-      mmev->length = length;
-      if (smev->type == 0x2F) { break; }
-    }
-    /* copy data */
-    for (i=0;i<length;i++)
-      *(mid++) = *(seq++);
-  }
-  
-  length = mid - mtrk->data;
+  return mid;
+}
+
+/* the midi's size, or 0 if there isn't a whole song before seq_end */
+size_t SeqToMid(uint8_t *seq, uint8_t *seq_end, uint8_t *mid, size_t *seq_size) {
+  SThd *sthd;
+  MTrk *mtrk;
+  SeqCopy copy;
+  int length;
+
+  if (seq_end - seq < (int)sizeof(SThd)) { return 0; }
+  SeqNext(seq, SThd, sthd);
+  mtrk = WriteMidHeader(sthd, mid);
+  copy = { seq, seq_end, WriteTempoAndTimeSignature(sthd, mtrk->data) };
+  if (!CopyEvents(&copy)) { return 0; }
+  length = copy.mid - mtrk->data;
   mtrk->length = SwapEndian(length, mtrk->length);
-  size = mid - (uint8_t*)mthd;
   if (seq_size)
-    *seq_size = (size_t)(seq - (uint8_t*)sthd) + 2;
-  return size;
+    *seq_size = (size_t)(copy.seq - (uint8_t*)sthd) + 1; /* the next song starts after a zero */
+  return copy.mid - mid;
 }
 
 #define Sf2Next(s,t,d) Next(s,t,d)

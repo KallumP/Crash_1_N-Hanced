@@ -10,6 +10,7 @@ static char anything;
 static int unloads;
 static int mixed_while_unloading;
 static int synths_made;
+static int stops;
 static int calls_without_a_player;
 
 template <typename T> static T *Fake() {
@@ -29,6 +30,7 @@ static void WatchTheAudioThread() {
 void FakeFluidReset() {
   unloads = 0;
   mixed_while_unloading = 0;
+  stops = 0;
   calls_without_a_player = 0;
 }
 
@@ -42,6 +44,10 @@ int FakeFluidMixedWhileUnloading() {
 
 int FakeFluidSynthsMade() {
   return synths_made;
+}
+
+int FakeFluidStops() {
+  return stops;
 }
 
 int FakeFluidCallsWithoutAPlayer() {
@@ -89,6 +95,7 @@ int fluid_player_play(fluid_player_t *player) {
 }
 
 int fluid_player_stop(fluid_player_t *player) {
+  stops++;
   NoteAMissingPlayer(player);
   return FLUID_OK;
 }

@@ -235,7 +235,7 @@ int MidiOpenAndPlay(eid_t *eid) {
     vab_id = MidiGetVab(midi);
   }
   sep = midi->items[2]; /* sep data */
-  sep_access_num = SepOpen(sep, vab_id, seq_count); /* open sep data */
+  sep_access_num = SepOpen(sep, midi->items[3] - sep, vab_id, seq_count); /* open sep data */
   if (sep_access_num == -1) /* failed to open sep data? */
     exit(-1); /* abort */
   for (ii=0;ii<seq_count;ii++) { /* init seqs */

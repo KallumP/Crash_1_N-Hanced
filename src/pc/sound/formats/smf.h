@@ -28,44 +28,30 @@ typedef struct { /* smf track chunk */
   uint8_t data[];
 } __attribute__((packed)) MTrk;
 
-typedef struct {
-  uint8_t delta_time;
-  union {
-    uint8_t status;
-    struct {
-      uint8_t chan:4;
-      uint8_t type:3;
-      uint8_t has_status:1;
-    };
-  };
-  uint8_t data[];
-} MEvt;
-
-typedef struct { /* event with running status */
-  uint8_t delta_time;
-  uint8_t data[];
-} MEvr;
-
-#define MMEV_HDR_END_OF_TRACK   0xFF2F
-#define MMEV_HDR_SET_TEMPO      0xFF51
-#define MMEV_HDR_SMPTE_OFFSET   0xFF54
-#define MMEV_HDR_TIME_SIGNATURE 0xFF58
-#define MMEV_HDR_KEY_SIGNATURE  0xFF59
+#define STATUS_META         0xFF
+#define META_END_OF_TRACK   0x2F
+#define META_SET_TEMPO      0x51
+#define META_SMPTE_OFFSET   0x54
+#define META_TIME_SIGNATURE 0x58
+#define META_KEY_SIGNATURE  0x59
 
 typedef struct { /* meta-event */
   uint8_t delta_time;
-  union {
-    uint16_t hdr;
-    struct {
-      uint8_t status; /* 0xFF */
-      uint8_t type;
-    };
-  };
+  uint8_t status; /* STATUS_META */
+  uint8_t type;
   uint8_t length;
   uint8_t data[];
 } __attribute__((packed)) MMev;
 
 typedef uint24_t MTmp;
+
+typedef struct {
+  uint8_t hours;
+  uint8_t minutes;
+  uint8_t seconds;
+  uint8_t frames;
+  uint8_t subframes;
+} MSmp;
 
 typedef struct {
   uint8_t num;
@@ -82,7 +68,6 @@ typedef struct {
 typedef union { /* meta-event data */
   MTmp *tmp;
   MTsg *tsg;
-  MKsg *ksg;
 } MMed;
 
 #endif /* _SMF_H_ */
