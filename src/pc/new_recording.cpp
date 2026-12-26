@@ -21,12 +21,15 @@ int NewRecordingMakeFolder(const char *dir, struct tm *start, char *path, size_t
   return 0;
 }
 
-void ReplayedSettingsRead(replayed_settings *settings, const char *recording_path, const char *own_path) {
+void ReplayedSettingsRead(replayed_settings *settings, const char *replayed_path, const char *own_path) {
+  settings->text = 0;
+  settings->size = 0;
 }
 
-int NewRecordingKeepSettings(const char *recording_path, const replayed_settings *settings) {
+void ReplayedSettingsFree(replayed_settings *settings) {
+}
+
+int NewRecordingCarryOn(const char *recording_path, const char *replayed_path,
+  const replayed_settings *settings, const char *version) {
   return 0;
-}
-
-void NewRecordingKeepCard(const char *recording_path, const char *replayed_path) {
 }

@@ -1,4 +1,5 @@
 #include <string.h>
+#include <SDL2/SDL.h>
 #include "utest.h"
 #include "pc/new_recording.h"
 #include "test_files.h"
@@ -58,4 +59,91 @@ UTEST(new_recording, isnt_made_in_a_missing_folder) {
 
   RemoveFileTree("build/no_such_recordings");
   ASSERT_FALSE(NewRecordingMakeFolder("build/no_such_recordings", &start, path, sizeof(path)));
+}
+
+#define REPLAYED TEST_DIR "/replayed"
+#define CARRIED_ON TEST_DIR "/carried_on"
+#define OWN_SETTINGS TEST_DIR "/own_settings.cfg"
+
+static int FileHasText(const char *path, const char *expected) {
+  char *text;
+  int same;
+
+  text = ReadWholeFile(path);
+  if (!text) { return 0; }
+  same = strcmp(text, expected) == 0;
+  SDL_free(text);
+  return same;
+}
+
+static void MakeReplayedRecording() {
+  StartEmpty();
+  MakeFolder(REPLAYED);
+  MakeFolder(CARRIED_ON);
+  MakeFolder(REPLAYED "/card");
+  WriteWholeFile(REPLAYED "/card/BASCUS-9490000123456", "a save");
+  WriteWholeFile(REPLAYED "/settings.cfg", "double_jump = on\n");
+  WriteWholeFile(REPLAYED "/version", "1.8");
+  WriteWholeFile(OWN_SETTINGS, "two_players = on\n");
+}
+
+static int CarryOn() {
+  replayed_settings settings;
+  int kept;
+
+  ReplayedSettingsRead(&settings, REPLAYED, OWN_SETTINGS);
+  kept = NewRecordingCarryOn(CARRIED_ON, REPLAYED, &settings, "1.9");
+  ReplayedSettingsFree(&settings);
+  return kept;
+}
+
+UTEST(new_recording, a_carried_on_one_has_the_replayed_ones_settings) {
+  MakeReplayedRecording();
+  ASSERT_TRUE(CarryOn());
+  ASSERT_TRUE(FileHasText(CARRIED_ON "/settings.cfg", "double_jump = on\n"));
+}
+
+UTEST(new_recording, a_run_replayed_without_kept_settings_carries_on_with_the_players_own) {
+  MakeReplayedRecording();
+  remove(REPLAYED "/settings.cfg");
+  ASSERT_TRUE(CarryOn());
+  ASSERT_TRUE(FileHasText(CARRIED_ON "/settings.cfg", "two_players = on\n"));
+}
+
+UTEST(new_recording, a_carried_on_one_has_the_settings_as_they_were_when_the_replay_started) {
+  replayed_settings settings;
+
+  MakeReplayedRecording();
+  remove(REPLAYED "/settings.cfg");
+  ReplayedSettingsRead(&settings, REPLAYED, OWN_SETTINGS);
+  WriteWholeFile(OWN_SETTINGS, "two_players = off\n");
+  NewRecordingCarryOn(CARRIED_ON, REPLAYED, &settings, "1.9");
+  ReplayedSettingsFree(&settings);
+  ASSERT_TRUE(FileHasText(CARRIED_ON "/settings.cfg", "two_players = on\n"));
+}
+
+UTEST(new_recording, with_no_settings_anywhere_a_carried_on_one_has_an_empty_settings_file) {
+  MakeReplayedRecording();
+  remove(REPLAYED "/settings.cfg");
+  remove(OWN_SETTINGS);
+  ASSERT_TRUE(CarryOn());
+  ASSERT_TRUE(FileHasText(CARRIED_ON "/settings.cfg", ""));
+}
+
+UTEST(new_recording, a_carried_on_one_has_the_saves_the_replayed_one_started_with) {
+  MakeReplayedRecording();
+  CarryOn();
+  ASSERT_TRUE(FileHasText(CARRIED_ON "/card/BASCUS-9490000123456", "a save"));
+}
+
+UTEST(new_recording, a_carried_on_one_has_the_version_its_played_on) {
+  MakeReplayedRecording();
+  CarryOn();
+  ASSERT_TRUE(FileHasText(CARRIED_ON "/version", "1.9"));
+}
+
+UTEST(new_recording, carrying_on_in_a_missing_folder_fails) {
+  MakeReplayedRecording();
+  RemoveFileTree(CARRIED_ON);
+  ASSERT_FALSE(CarryOn());
 }

@@ -13,8 +13,12 @@ typedef struct {
 /* make a recording's folder in dir, named for its start time; returns 0 if it can't be made */
 extern int NewRecordingMakeFolder(const char *dir, struct tm *start, char *path, size_t size);
 
-extern void ReplayedSettingsRead(replayed_settings *settings, const char *recording_path, const char *own_path);
-extern int NewRecordingKeepSettings(const char *recording_path, const replayed_settings *settings);
-extern void NewRecordingKeepCard(const char *recording_path, const char *replayed_path);
+/* the replayed recording's settings, or the player's own at own_path if it has none; free them after */
+extern void ReplayedSettingsRead(replayed_settings *settings, const char *replayed_path, const char *own_path);
+extern void ReplayedSettingsFree(replayed_settings *settings);
+
+/* returns 0 if the settings or version can't be written */
+extern int NewRecordingCarryOn(const char *recording_path, const char *replayed_path,
+  const replayed_settings *settings, const char *version);
 
 #endif /* _PC_NEW_RECORDING_H_ */
