@@ -80,11 +80,38 @@ UTEST(model_list, crash_has_a_heading_of_its_own_first) {
 UTEST(model_list, the_headings_are_in_the_order_theyre_listed) {
   const char *headings[MODEL_LIST_HEADINGS_MAX];
 
-  ASSERT_EQ(5, ModelListHeadings(headings));
+  ASSERT_EQ(6, ModelListHeadings(headings));
   ASSERT_STREQ("Characters", headings[1]);
   ASSERT_STREQ("Enemies", headings[2]);
   ASSERT_STREQ("Crates", headings[3]);
   ASSERT_STREQ("Pickups", headings[4]);
+  ASSERT_STREQ("Crash 3", headings[5]);
+}
+
+static int HeadingOf(const char *value, const char *headings[]) {
+  player_model model;
+
+  StandInParseModel(value, &model);
+  return ModelListHeadingOf(&model, headings, ModelListHeadings(headings));
+}
+
+UTEST(model_list, crash_3s_coco_is_under_crash_3) {
+  const char *headings[MODEL_LIST_HEADINGS_MAX];
+
+  ASSERT_STREQ("Crash 3", headings[HeadingOf("Si10V@c3:0a", headings)]);
+  ASSERT_STREQ("Coco", Name("Si10V@c3:0a"));
+}
+
+UTEST(model_list, crash_3s_heading_lists_one_model) {
+  int i, count;
+
+  for (i=0, count=0;i<model_list_count;i++)
+    count += strcmp(model_list[i].group, "Crash 3") == 0;
+  ASSERT_EQ(1, count);
+}
+
+UTEST(model_list, an_animation_of_crash_3_isnt_crash_2s_of_the_same_name) {
+  ASSERT_EQ(-1, Find("Si10V@c2:0a"));
 }
 
 UTEST(model_list, an_animation_of_crash_2_isnt_crash_1s_of_the_same_name) {
