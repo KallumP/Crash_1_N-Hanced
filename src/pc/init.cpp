@@ -19,6 +19,7 @@
 #include "pc/settings.h"
 #include "pc/config.h"
 #include "pc/replay.h"
+#include "pc/new_recording.h"
 #include "pc/card.h"
 #include "pc/card_game.h"
 #include "pc/fps.h"
@@ -251,19 +252,19 @@ static void InitCustomLevel() {
   AudioSongFind(level, &custom_level_audio_song);
 }
 
-static void KeepSettingsWithRecording(const char *from_path, const char *recording_path) {
+static void KeepSettingsWithRecording(const char *recording_path) {
   char settings_path[1024];
 
   ReplaySettingsFile(settings_path, sizeof(settings_path), recording_path);
-  if (!ConfigCopyFile(from_path, settings_path))
+  if (!ConfigCopyFile("settings.cfg", settings_path))
     fprintf(stderr, "could not keep the settings with %s\n", recording_path);
 }
 
-static void KeepCardWithRecording(const char *from_dir, const char *recording_path) {
+static void KeepCardWithRecording(const char *recording_path) {
   char dir[1024];
 
   ReplayCardDir(dir, sizeof(dir), recording_path);
-  CardCopyFiles(from_dir, dir);
+  CardCopyFiles(CARD_GAME_DIR, dir);
 }
 
 /*
@@ -278,12 +279,15 @@ static void UseRecordingsCard(const char *recording_path) {
   CardGameUseFolder(CARD_GAME_REPLAY_DIR);
 }
 
+static replayed_settings settings_replayed = { 0, 0 };
+
 static void UseRecordingsSettings(const char *recording_path) {
   char settings_path[1024];
 
   ReplaySettingsFile(settings_path, sizeof(settings_path), recording_path);
   if (!SettingsLoadRecorded(settings_path))
     fprintf(stderr, "no settings kept with %s, replaying with your own\n", recording_path);
+  ReplayedSettingsRead(&settings_replayed, recording_path, "settings.cfg");
 }
 
 static void RecordingsDir(char *dir, size_t size) {
@@ -325,8 +329,9 @@ static int MakeRecordingFolder(char *path, size_t size) {
   RecordingsDir(dir, sizeof(dir));
   if (!MakeFolderToRecordIn(dir)) { return 0; }
   now = time(0);
-  ReplayFolderName(path, size, dir, localtime(&now));
-  return MakeFolderToRecordIn(path);
+  if (NewRecordingMakeFolder(dir, localtime(&now), path, size)) { return 1; }
+  fprintf(stderr, "could not make a folder in %s to record inputs\n", dir);
+  return 0;
 }
 
 static void KeepVersionWithRecording(const char *recording_path) {
@@ -334,20 +339,10 @@ static void KeepVersionWithRecording(const char *recording_path) {
     fprintf(stderr, "could not keep the version with %s\n", recording_path);
 }
 
-/*
- * the run carried on from a replay, in a recording of its own: it starts from the
- * replayed one's settings and saves, but is played on this version
- */
 static int MakeCarryOnFolder(const char *replayed_path, char *path, size_t size) {
-  char settings_path[1024], replayed_card[1024];
-
   if (!MakeRecordingFolder(path, size)) { return 0; }
-  ReplaySettingsFile(settings_path, sizeof(settings_path), replayed_path);
-  KeepSettingsWithRecording(settings_path, path);
-  ReplayCardDir(replayed_card, sizeof(replayed_card), replayed_path);
-  KeepCardWithRecording(replayed_card, path);
-  KeepVersionWithRecording(path);
-  fprintf(stderr, "recording the rest of the run in %s\n", path);
+  if (!NewRecordingCarryOn(path, replayed_path, &settings_replayed, ReleaseVersion()))
+    fprintf(stderr, "could not keep the settings and version with %s\n", path);
   return 1;
 }
 
@@ -367,7 +362,7 @@ static void StartRecording(const char *path) {
     fprintf(stderr, "could not open %s to record inputs\n", path);
     return;
   }
-  KeepCardWithRecording(CARD_GAME_DIR, path);
+  KeepCardWithRecording(path);
   KeepVersionWithRecording(path);
 }
 
@@ -391,7 +386,7 @@ int init() {
   if (replaying)
     UseRecordingsSettings(recording_path); /* first, as a recording's settings can change the boot level */
   if (recording)
-    KeepSettingsWithRecording("settings.cfg", recording_path); /* now, as the launcher can change settings.cfg any time */
+    KeepSettingsWithRecording(recording_path); /* now, as the launcher can change settings.cfg any time */
   SetTicksElapsed(0);
   SDLInit();
   callbacks.pre_update = SDLUpdate;
@@ -417,6 +412,7 @@ int init() {
 
 int _kill() {
   ReplayStop();
+  ReplayedSettingsFree(&settings_replayed);
   GLKill();
   SDLKill();
   return 0;
