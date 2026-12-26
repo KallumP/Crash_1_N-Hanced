@@ -18,7 +18,7 @@ page *BorrowNextPage(uint8_t *pages, size_t size, size_t *at) {
   size_t bytes;
 
   if (*at > size || size - *at < PAGE_SIZE) { return 0; }
-  pg = (page*)&pages[*at];
+  pg = reinterpret_cast<page*>(&pages[*at]);
   bytes = BorrowPageBytes(pg);
   if (bytes > size - *at) { return 0; }
   *at += bytes;
@@ -48,7 +48,7 @@ entry *BorrowPageEntry(const page *pg, uint32_t idx, size_t needed) {
   offset = pg->entry_offsets[idx];
   bytes = BorrowPageBytes(pg);
   if (needed > bytes || offset > bytes - needed) { return 0; }
-  return (entry*)((uint8_t*)pg + offset);
+  return reinterpret_cast<entry*>(reinterpret_cast<uint8_t*>(const_cast<page*>(pg)) + offset);
 }
 
 static entry *PageEntry(page *pg, eid_t eid) {
@@ -89,7 +89,7 @@ static size_t EntrySize(entry *en) {
 entry *BorrowCopyEntry(entry *en) {
   entry *copy;
 
-  copy = (entry*)malloc(EntrySize(en));
+  copy = static_cast<entry*>(malloc(EntrySize(en)));
   if (copy)
     memcpy(copy, en, EntrySize(en));
   return copy;
@@ -106,8 +106,8 @@ entry *BorrowEntry(uint8_t *pages, size_t size, eid_t eid) {
   most = in->type == BORROW_LONG_PAGE_TYPE ? BORROW_LONG_ENTRY_ITEMS_MAX : ENTRY_ITEMS_MAX;
   if (found->item_count <= 0 || found->item_count >= most) { return 0; }
   end = pages + size;
-  if ((uint8_t*)&found->item_offsets[found->item_count + 1] > end) { return 0; }
-  if ((uint8_t*)found + EntrySize(found) > end) { return 0; }
+  if (reinterpret_cast<uint8_t*>(&found->item_offsets[found->item_count + 1]) > end) { return 0; }
+  if (reinterpret_cast<uint8_t*>(found) + EntrySize(found) > end) { return 0; }
   return BorrowCopyEntry(found);
 }
 
@@ -115,7 +115,7 @@ void BorrowItemsToPointers(entry *en) {
   int i;
 
   for (i=0;i<en->item_count;i++)
-    en->items[i] = (uint8_t*)en + en->item_offsets[i];
+    en->items[i] = reinterpret_cast<uint8_t*>(en) + en->item_offsets[i];
 }
 
 tpage *BorrowFindTexturePage(uint8_t *pages, size_t size, eid_t eid) {
@@ -124,7 +124,7 @@ tpage *BorrowFindTexturePage(uint8_t *pages, size_t size, eid_t eid) {
   size_t at;
 
   for (at=0;(pg = BorrowNextPage(pages, size, &at));) {
-    tp = (tpage*)pg;
+    tp = reinterpret_cast<tpage*>(pg);
     if (tp->magic == MAGIC_PAGE && tp->type == TEXTURE_PAGE_TYPE && tp->eid == eid) { return tp; }
   }
   return 0;
@@ -145,11 +145,11 @@ int BorrowTextureSlot(page_struct *slots, int count, tpage *tp, nsd_pte *pte) {
 
   idx = LowestFreeSlot(slots, count);
   if (idx < 0) { return -1; }
-  pte->entry_ptr = (entry*)tp;
+  pte->entry_ptr = reinterpret_cast<entry*>(tp);
   pte->eid = tp->eid;
   slots[idx].state = BORROW_TEXTURE_SLOT_STATE;
   slots[idx].eid = tp->eid;
-  slots[idx].page_ptr = (page*)tp;
+  slots[idx].page_ptr = reinterpret_cast<page*>(tp);
   slots[idx].pte = pte;
   return idx;
 }
@@ -174,7 +174,7 @@ static uint8_t *ReadFile(const char *filename, long offset, size_t *size) {
   end = ftell(file);
   if (end <= offset) { fclose(file); return 0; }
   *size = end - offset;
-  data = (uint8_t*)malloc(*size);
+  data = static_cast<uint8_t*>(malloc(*size));
   if (data) {
     fseek(file, offset, SEEK_SET);
     if (fread(data, 1, *size, file) != *size) { free(data); data = 0; }
@@ -190,7 +190,7 @@ static long PagesOffset(const char *nsd_name) {
 
   data = ReadFile(nsd_name, 0, &size);
   if (!data) { return -1; }
-  offset = size < sizeof(nsd) ? -1 : (long)((nsd*)data)->pages_offset * SECTOR_SIZE;
+  offset = size < sizeof(nsd) ? -1 : (long)reinterpret_cast<nsd*>(data)->pages_offset * SECTOR_SIZE;
   free(data);
   return offset;
 }

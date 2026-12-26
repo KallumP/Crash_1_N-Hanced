@@ -44,7 +44,7 @@ SRC =	src/ns.cpp \
 	src/pc/fade.cpp \
 	src/pc/ghost.cpp \
 	src/pc/ride.c \
-	src/pc/borrow.c \
+	src/pc/borrow.cpp \
 	src/pc/outfit.cpp \
 	src/pc/standin.c \
 	src/pc/standin_model.cpp \
@@ -163,7 +163,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/fade.cpp \
 	src/pc/ghost.cpp \
 	src/pc/ride.c \
-	src/pc/borrow.c \
+	src/pc/borrow.cpp \
 	src/pc/outfit.cpp \
 	src/pc/standin.c \
 	src/pc/standin_model.cpp \
@@ -293,7 +293,7 @@ LAUNCHER_SRC = src/launcher/main.cpp \
 	src/pc/controls.c \
 	src/pc/gamepad.c \
 	src/pc/config.c \
-	src/pc/borrow.c \
+	src/pc/borrow.cpp \
 	src/pc/preview.c \
 	src/pc/gfx/uvmap.c \
 	src/pc/gfx/texcopy.c
