@@ -15,7 +15,7 @@ static uint8_t *LevelPages(const player_model *model, size_t *size) {
 
   if (StandInIsSequel(model)) {
     StandInSequelLevelPath(model, nsf, sizeof(nsf));
-    return SequelReadConverted(nsf, model->game, NSStringToEID((char*)model->anim), size);
+    return SequelReadConverted(nsf, model->game, NSStringToEID(model->anim), size);
   }
   snprintf(nsd, sizeof(nsd), "streams/s%07x.nsd", model->lid);
   snprintf(nsf, sizeof(nsf), "streams/s%07x.nsf", model->lid);
@@ -49,7 +49,7 @@ static int HaveGameFiles(void) {
 static entry *Borrowed(uint8_t *pages, size_t size, const char *name) {
   entry *en;
 
-  en = BorrowEntry(pages, size, NSStringToEID((char*)name));
+  en = BorrowEntry(pages, size, NSStringToEID(name));
   if (en) { BorrowItemsToPointers(en); }
   return en;
 }
@@ -100,7 +100,7 @@ static int ModelOf(uint8_t *pages, size_t size, const char *anim_name, char mode
   entry *anim;
 
   if (!(anim = Borrowed(pages, size, anim_name))) { return 0; }
-  SDL_strlcpy(model, NSEIDToString(((svtx_frame*)anim->items[0])->tgeo), STANDIN_NAME_LENGTH+1);
+  SDL_strlcpy(model, NSEIDToString(reinterpret_cast<svtx_frame*>(anim->items[0])->tgeo), STANDIN_NAME_LENGTH+1);
   free(anim);
   return 1;
 }

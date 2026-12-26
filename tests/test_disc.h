@@ -1,6 +1,10 @@
 #ifndef _TEST_DISC_H_
 #define _TEST_DISC_H_
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /*
  * small hand-made disc images for the extractor's tests: S0 holding
  * S0000009.NSD ("nsd!!"), S0000009.NSF (2048 0xaa bytes then 3 0xbb) and
@@ -29,5 +33,9 @@ extern void MakeTestDiscCnfAFolder(test_disc *disc);
 /* write disc as an .iso (2048 byte sectors) or a raw .bin (2352, mode 2) */
 extern void WriteTestIso(const test_disc *disc, const char *path);
 extern void WriteTestBin(const test_disc *disc, const char *path);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _TEST_DISC_H_ */

@@ -6,7 +6,7 @@
 #include "extract.h"
 
 static int RunExtraction(void *data) {
-  extraction *job = data;
+  extraction *job = static_cast<extraction*>(data);
 
   job->file_count = ExtractStreams(job->image, job->out_folder, job->game, job->message, sizeof(job->message));
   SDL_AtomicSet(&job->finished, 1);

@@ -13,18 +13,9 @@
  */
 #define SEQUEL_TINT 127 /* a coloured vertex's own colour, as crash 1 tints it */
 
-#ifdef __cplusplus
-int SequelTexinfo(const sequel_model *model, const sequel_triangle *tri, texinfo *info);
-eid_t SequelPageName(eid_t page, int game);
-uint8_t *SequelConvertLevel(uint8_t *pages, size_t size, int game, eid_t anim, size_t *converted_size);
-
-extern "C" {
-#endif
-
+extern int SequelTexinfo(const sequel_model *model, const sequel_triangle *tri, texinfo *info);
+extern eid_t SequelPageName(eid_t page, int game);
+extern uint8_t *SequelConvertLevel(uint8_t *pages, size_t size, int game, eid_t anim, size_t *converted_size);
 extern uint8_t *SequelReadConverted(const char *nsf_path, int game, eid_t anim, size_t *converted_size);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* _PC_SEQUEL_CONVERT_H_ */

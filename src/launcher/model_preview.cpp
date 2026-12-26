@@ -20,7 +20,8 @@
 #define PREVIEW_TURN_MS      8000 /* a full turn */
 #define PREVIEW_PAGE_HEIGHT  128
 #define PREVIEW_FULL_TURN    0x1000
-#define RESET_RENDER_STATE   ((ImDrawCallback)(-1)) /* imgui.h's ImDrawCallback_ResetRenderState: cimgui.h hasn't it */
+/* imgui.h's ImDrawCallback_ResetRenderState: cimgui.h hasn't it */
+#define RESET_RENDER_STATE   (reinterpret_cast<ImDrawCallback>(-1))
 
 static const char name_letters[] = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_!";
 
@@ -85,7 +86,7 @@ static entry *Borrowed(eid_t eid) {
 }
 
 static svtx_frame *FrameOf(entry *anim, int idx) {
-  return (svtx_frame*)anim->items[idx];
+  return reinterpret_cast<svtx_frame*>(anim->items[idx]);
 }
 
 void ForgetModelPreview(void) {
@@ -211,7 +212,7 @@ static int SpriteTriangles(void) {
 
   if (preview.tri_room < 2) {
     free(preview.tris);
-    preview.tris = (preview_tri*)malloc(2 * sizeof(preview_tri));
+    preview.tris = static_cast<preview_tri*>(malloc(2 * sizeof(preview_tri)));
     preview.tri_room = preview.tris ? 2 : 0;
   }
   if (!preview.tri_room) { return 0; }
@@ -228,13 +229,13 @@ static int Triangulate(void) {
   if (preview.sprite) { return SpriteTriangles(); }
   frame = ShownFrame(&anim);
   if (!(model = ModelOf(frame))) { return 0; }
-  header = (tgeo_header*)model->items[0];
+  header = reinterpret_cast<tgeo_header*>(model->items[0]);
   if ((int)header->poly_count > preview.tri_room) {
     free(preview.tris);
-    preview.tris = (preview_tri*)malloc(header->poly_count * sizeof(preview_tri));
+    preview.tris = static_cast<preview_tri*>(malloc(header->poly_count * sizeof(preview_tri)));
     preview.tri_room = preview.tris ? (int)header->poly_count : 0;
   }
-  preview.tri_count = PreviewTriangles(header, (tgeo_polygon*)model->items[1], frame,
+  preview.tri_count = PreviewTriangles(header, reinterpret_cast<tgeo_polygon*>(model->items[1]), frame,
     anim->type == STANDIN_COLOURED_ANIM_TYPE, preview.tris,
     preview.tri_room);
   return preview.tri_count > 0;
@@ -261,11 +262,12 @@ static page_texture *TextureOf(const preview_page *key) {
   texture = &preview.textures[preview.texture_count];
   texture->key = *key;
   texture->width = 1024 >> key->color_mode;
-  pixels = (uint32_t*)malloc(texture->width * PREVIEW_PAGE_HEIGHT * sizeof(uint32_t));
+  pixels = static_cast<uint32_t*>(malloc(texture->width * PREVIEW_PAGE_HEIGHT * sizeof(uint32_t)));
   if (!pixels) { return 0; }
   clut.x = key->clut_x;
   clut.y = key->clut_y;
-  TextureCopy((uint8_t*)page, (uint8_t*)pixels, 0, 0, 0, 0, &clut, 1, key->color_mode, key->semi_trans);
+  TextureCopy(reinterpret_cast<uint8_t*>(page), reinterpret_cast<uint8_t*>(pixels), 0, 0, 0, 0,
+    &clut, 1, key->color_mode, key->semi_trans);
   glGenTextures(1, &texture->texture);
   glBindTexture(GL_TEXTURE_2D, texture->texture);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);

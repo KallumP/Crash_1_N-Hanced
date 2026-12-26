@@ -13,18 +13,18 @@ static uint8_t pages[PAGES * PAGE_SIZE];
 static page *Page(int idx, int type) {
   page *pg;
 
-  pg = (page*)&pages[idx * PAGE_SIZE];
+  pg = reinterpret_cast<page*>(&pages[idx * PAGE_SIZE]);
   pg->magic = MAGIC_PAGE;
   pg->type = type;
   pg->entry_count = 0;
   return pg;
 }
 
-static entry *Entry(page *pg, uint32_t offset, char *name) {
+static entry *Entry(page *pg, uint32_t offset, const char *name) {
   entry *en;
 
   pg->entry_offsets[pg->entry_count++] = offset;
-  en = (entry*)((uint8_t*)pg + offset);
+  en = reinterpret_cast<entry*>(reinterpret_cast<uint8_t*>(pg) + offset);
   en->magic = MAGIC_ENTRY;
   en->eid = NSStringToEID(name);
   return en;
@@ -41,8 +41,8 @@ static entry *ItemOffsets(entry *en) {
 
 static entry *Items(entry *en) {
   ItemOffsets(en);
-  memcpy((uint8_t*)en + en->item_offsets[0], "abcd", 4);
-  memcpy((uint8_t*)en + en->item_offsets[1], "efghijkl", 8);
+  memcpy(reinterpret_cast<uint8_t*>(en) + en->item_offsets[0], "abcd", 4);
+  memcpy(reinterpret_cast<uint8_t*>(en) + en->item_offsets[1], "efghijkl", 8);
   return en;
 }
 
@@ -79,7 +79,7 @@ UTEST(borrow, a_borrowed_entry_is_a_copy_of_its_own) {
   Pages();
   en = BorrowEntry(pages, sizeof(pages), NSStringToEID("WiWaV"));
   ASSERT_TRUE(en != 0);
-  ASSERT_TRUE((uint8_t*)en < pages || (uint8_t*)en >= pages + sizeof(pages));
+  ASSERT_TRUE(reinterpret_cast<uint8_t*>(en) < pages || reinterpret_cast<uint8_t*>(en) >= pages + sizeof(pages));
   ASSERT_EQ(NSStringToEID("WiWaV"), en->eid);
   ASSERT_EQ(0, memcmp(&pages[PAGE_SIZE + 0x400], en, en->item_offsets[2]));
   free(en);
@@ -141,7 +141,7 @@ static page *LongPage(int idx, uint32_t span) {
   page *pg;
   entry *en;
 
-  pg = (page*)&long_pages[idx * PAGE_SIZE];
+  pg = reinterpret_cast<page*>(&long_pages[idx * PAGE_SIZE]);
   pg->magic = MAGIC_PAGE;
   pg->type = BORROW_LONG_PAGE_TYPE;
   pg->pgid = span;
@@ -149,14 +149,14 @@ static page *LongPage(int idx, uint32_t span) {
   en = Entry(pg, 0x20, "LongV");
   ItemOffsets(en);
   en->item_offsets[2] = PAGE_SIZE + 0x100;
-  memset((uint8_t*)en + en->item_offsets[1], 'x', en->item_offsets[2] - en->item_offsets[1]);
+  memset(reinterpret_cast<uint8_t*>(en) + en->item_offsets[1], 'x', en->item_offsets[2] - en->item_offsets[1]);
   return pg;
 }
 
 static page *LongPagesPage(int idx, int type) {
   page *pg;
 
-  pg = (page*)&long_pages[idx * PAGE_SIZE];
+  pg = reinterpret_cast<page*>(&long_pages[idx * PAGE_SIZE]);
   pg->magic = MAGIC_PAGE;
   pg->type = type;
   pg->entry_count = 0;
@@ -202,7 +202,7 @@ UTEST(borrow, an_entry_longer_than_a_page_is_borrowed_whole_from_a_long_page) {
   LongPage(0, 2);
   en = BorrowEntry(long_pages, sizeof(long_pages), NSStringToEID("LongV"));
   ASSERT_TRUE(en != 0);
-  ASSERT_EQ((uint8_t)'x', ((uint8_t*)en)[PAGE_SIZE + 0xFF]);
+  ASSERT_EQ((uint8_t)'x', reinterpret_cast<uint8_t*>(en)[PAGE_SIZE + 0xFF]);
   free(en);
 }
 
@@ -255,7 +255,7 @@ UTEST(borrow, a_texture_page_after_a_long_page_is_found) {
 
   memset(long_pages, 0, sizeof(long_pages));
   LongPage(0, 3);
-  tp = (tpage*)LongPagesPage(3, TEXTURE_PAGE);
+  tp = reinterpret_cast<tpage*>(LongPagesPage(3, TEXTURE_PAGE));
   tp->eid = NSStringToEID("WillT");
   ASSERT_EQ((void*)tp, (void*)BorrowFindTexturePage(long_pages, sizeof(long_pages), NSStringToEID("WillT")));
 }
@@ -265,7 +265,7 @@ UTEST(borrow, a_texture_page_inside_a_long_pages_room_isnt_found) {
 
   memset(long_pages, 0, sizeof(long_pages));
   LongPage(0, 3);
-  tp = (tpage*)LongPagesPage(2, TEXTURE_PAGE);
+  tp = reinterpret_cast<tpage*>(LongPagesPage(2, TEXTURE_PAGE));
   tp->eid = NSStringToEID("WillT");
   ASSERT_EQ((void*)0, (void*)BorrowFindTexturePage(long_pages, sizeof(long_pages), NSStringToEID("WillT")));
 }
@@ -296,13 +296,13 @@ static void LevelFiles(uint32_t sectors) {
   nsd *header;
   uint8_t *skipped;
 
-  header = (nsd*)calloc(1, sizeof(nsd));
+  header = static_cast<nsd*>(calloc(1, sizeof(nsd)));
   header->pages_offset = sectors;
   file = fopen(LEVEL_NSD, "wb");
   fwrite(header, sizeof(nsd), 1, file);
   fclose(file);
   free(header);
-  skipped = (uint8_t*)calloc(sectors, SECTOR_SIZE);
+  skipped = static_cast<uint8_t*>(calloc(sectors, SECTOR_SIZE));
   Pages();
   file = fopen(LEVEL_NSF, "wb");
   fwrite(skipped, SECTOR_SIZE, sectors, file);
@@ -323,10 +323,10 @@ UTEST(borrow, a_levels_pages_are_read_from_the_sector_its_nsd_gives) {
   free(read);
 }
 
-static tpage *TexturePage(int idx, char *name) {
+static tpage *TexturePage(int idx, const char *name) {
   tpage *tp;
 
-  tp = (tpage*)Page(idx, TEXTURE_PAGE);
+  tp = reinterpret_cast<tpage*>(Page(idx, TEXTURE_PAGE));
   tp->eid = NSStringToEID(name);
   return tp;
 }
@@ -345,7 +345,8 @@ UTEST(borrow, a_texture_page_not_in_the_pages_isnt_found) {
 
 UTEST(borrow, only_texture_pages_are_found_as_texture_pages) {
   Pages();
-  ((tpage*)&pages[PAGE_SIZE])->eid = NSStringToEID("WillT"); /* an entry page whose pgid reads as the name */
+  /* an entry page whose pgid reads as the name */
+  reinterpret_cast<tpage*>(&pages[PAGE_SIZE])->eid = NSStringToEID("WillT");
   ASSERT_EQ((void*)0, (void*)BorrowFindTexturePage(pages, sizeof(pages), NSStringToEID("WillT")));
 }
 

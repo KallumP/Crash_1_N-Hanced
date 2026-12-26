@@ -37,7 +37,7 @@ static const size_t colour_offsets[OUTFIT_COLOUR_COUNT] = {
 };
 
 uint32_t *OutfitColour(crash_outfit *outfit, int colour_idx) {
-  return (uint32_t*)((char*)outfit + colour_offsets[colour_idx]);
+  return reinterpret_cast<uint32_t*>(reinterpret_cast<char*>(outfit) + colour_offsets[colour_idx]);
 }
 
 const outfit_preset outfit_presets[] = {

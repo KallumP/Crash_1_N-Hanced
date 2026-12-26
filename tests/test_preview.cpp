@@ -6,8 +6,8 @@
 #define PREVIEW_HEADER_WORDS ((sizeof(tgeo_header) + 2*sizeof(tgeo_texinfo) + 3) / 4)
 
 static uint32_t frame_words[PREVIEW_FRAME_WORDS], header_words[PREVIEW_HEADER_WORDS];
-static svtx_frame *frame = (svtx_frame*)frame_words;
-static tgeo_header *header = (tgeo_header*)header_words;
+static svtx_frame *frame = reinterpret_cast<svtx_frame*>(frame_words);
+static tgeo_header *header = reinterpret_cast<tgeo_header*>(header_words);
 static tgeo_polygon polys[2];
 
 static void Vertex(int idx, uint8_t x, uint8_t y, uint8_t z, int8_t nx, int8_t ny, int8_t nz) {

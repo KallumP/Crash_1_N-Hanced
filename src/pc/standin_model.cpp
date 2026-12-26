@@ -76,7 +76,7 @@ static int ParseSprite(const char *start, const char *end, int *sprite) {
 static int ParseName(const char *value, const char *end, int *sprite) {
   const char *hash;
 
-  hash = memchr(value, SPRITE_SEPARATOR, end - value);
+  hash = static_cast<const char*>(memchr(value, SPRITE_SEPARATOR, end - value));
   if (!hash) {
     *sprite = STANDIN_NO_SPRITE;
     return IsEntryName(value, end - value, STANDIN_ANIM_SUFFIX);

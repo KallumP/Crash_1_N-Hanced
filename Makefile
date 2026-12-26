@@ -44,10 +44,10 @@ SRC =	src/ns.cpp \
 	src/pc/fade.cpp \
 	src/pc/ghost.cpp \
 	src/pc/ride.c \
-	src/pc/borrow.c \
-	src/pc/outfit.c \
+	src/pc/borrow.cpp \
+	src/pc/outfit.cpp \
 	src/pc/standin.c \
-	src/pc/standin_model.c \
+	src/pc/standin_model.cpp \
 	src/pc/standin_retarget.c \
 	src/pc/standin_walk.c \
 	src/pc/sequel_convert.cpp \
@@ -128,7 +128,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/shadow_outline.c \
 	src/pc/firstperson.cpp \
 	src/pc/thirdperson.cpp \
-	src/pc/preview.c \
+	src/pc/preview.cpp \
 	src/pc/gfx/uvmap.c \
 	src/pc/gfx/texcopy.c \
 	src/ns.cpp \
@@ -163,10 +163,10 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/fade.cpp \
 	src/pc/ghost.cpp \
 	src/pc/ride.c \
-	src/pc/borrow.c \
-	src/pc/outfit.c \
+	src/pc/borrow.cpp \
+	src/pc/outfit.cpp \
 	src/pc/standin.c \
-	src/pc/standin_model.c \
+	src/pc/standin_model.cpp \
 	src/pc/standin_retarget.c \
 	src/pc/standin_walk.c \
 	src/pc/sequel_convert.cpp \
@@ -208,7 +208,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/launcher/game.c \
 	src/launcher/settings_file.cpp \
 	src/launcher/outfit_edit.c \
-	src/launcher/model_list.c \
+	src/launcher/model_list.cpp \
 	src/launcher/text_file.c \
 	src/launcher/controls_file.c \
 	src/launcher/levels.cpp \
@@ -217,7 +217,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/launcher/streams.c \
 	src/launcher/extract.cpp \
 	src/launcher/disc_image.c \
-	src/launcher/extraction.c \
+	src/launcher/extraction.cpp \
 	src/launcher/command.c \
 	src/launcher/level_editor.cpp \
 	src/launcher/tools.c \
@@ -240,13 +240,13 @@ LAUNCHER_SRC = src/launcher/main.cpp \
 	src/launcher/paths.cpp \
 	src/launcher/recording_folders.cpp \
 	src/launcher/game.c \
-	src/launcher/game_section.c \
+	src/launcher/game_section.cpp \
 	src/launcher/help.c \
 	src/launcher/help_section.c \
 	src/launcher/settings_file.cpp \
 	src/launcher/outfit_edit.c \
-	src/launcher/model_list.c \
-	src/launcher/model_preview.c \
+	src/launcher/model_list.cpp \
+	src/launcher/model_preview.cpp \
 	src/launcher/text_file.c \
 	src/launcher/controls_file.c \
 	src/launcher/controls_section.cpp \
@@ -257,9 +257,9 @@ LAUNCHER_SRC = src/launcher/main.cpp \
 	src/launcher/streams.c \
 	src/launcher/extract.cpp \
 	src/launcher/disc_image.c \
-	src/launcher/extraction.c \
-	src/launcher/extract_section.c \
-	src/launcher/file_dialog.c \
+	src/launcher/extraction.cpp \
+	src/launcher/extract_section.cpp \
+	src/launcher/file_dialog.cpp \
 	src/launcher/command.c \
 	src/launcher/ui.cpp \
 	src/launcher/level_editor.cpp \
@@ -282,9 +282,9 @@ LAUNCHER_SRC = src/launcher/main.cpp \
 	src/launcher/version_corner.cpp \
 	src/pc/release_version.cpp \
 	src/pc/settings.cpp \
-	src/pc/outfit.c \
+	src/pc/outfit.cpp \
 	src/pc/standin.c \
-	src/pc/standin_model.c \
+	src/pc/standin_model.cpp \
 	src/pc/standin_retarget.c \
 	src/pc/standin_walk.c \
 	src/pc/sequel_convert.cpp \
@@ -293,8 +293,8 @@ LAUNCHER_SRC = src/launcher/main.cpp \
 	src/pc/controls.c \
 	src/pc/gamepad.c \
 	src/pc/config.c \
-	src/pc/borrow.c \
-	src/pc/preview.c \
+	src/pc/borrow.cpp \
+	src/pc/preview.cpp \
 	src/pc/gfx/uvmap.c \
 	src/pc/gfx/texcopy.c
 
