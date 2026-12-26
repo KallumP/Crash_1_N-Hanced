@@ -73,7 +73,7 @@ The custom level that **CUSTOM LEVEL** on the title screen starts (under **LOAD 
 
 | Setting | Starts | What it does |
 |---|---|---|
-| **Replay inputs** | off | Play back the newest recording (see below) instead of recording this run. |
+| **Replay inputs** | off | Play back the newest recording (see below), then hand over to you. Your run is recorded from there if you play on. |
 | **Replay speed** | 1 | How fast a replay plays: this many times normal speed (up to 16), or 0 for as fast as possible. While it plays, <kbd>1</kbd> to <kbd>9</kbd> change it to that many times normal speed and <kbd>0</kbd> to as fast as possible, without changing the setting. The **REPLAYING INPUTS** label in the corner shows the speed, such as `4x`, or `max`. |
 | **Show replay label** | on | Show the **REPLAYING INPUTS** label in the top right corner while a replay plays, with its speed and the version it was recorded on. |
 
@@ -93,11 +93,13 @@ Each recording is a folder named for the time it started, holding everything it 
 
 Older recordings, made as separate files, are moved into a folder each when the launcher opens.
 
-**Replay inputs** plays the newest recording back, so delete or move newer folders to replay an older run. It only plays back the same way with the same game files, and the same custom level if it started in one. With **Show replay label** on, under **REPLAYING INPUTS** in the corner it says the version the recording was made on, such as `recorded on v1.9`, so you can play it on that version if it goes out of step on yours.
+**Replay inputs** plays the newest recording back, so delete or move newer folders to replay an older run. The newest is the last by name, so a folder you rename to start with a letter plays before any named for its time. It only plays back the same way with the same game files, and the same custom level if it started in one. With **Show replay label** on, under **REPLAYING INPUTS** in the corner it says the version the recording was made on, such as `recorded on v1.9`, so you can play it on that version if it goes out of step on yours.
 
 A replay plays with the settings it was recorded with, except the ones that only change how you watch it: **Replay inputs**, **Replay speed**, **Show replay label**, **Target frame rate**, **Fullscreen**, **Widescreen**, **Mute** and the displays (**FPS display**, **Speed display**, **Spin display** and **Box counter**). When it ends you play on from where it stopped, still with its settings, until you restart the game. A replay never changes your own settings or your saves.
 
-What you play on after a replay is recorded too, in a new recording that starts with everything replayed. So you can carry a run on from a replay, then replay the whole of it. The recording you replayed stays as it was.
+To carry a run on from a replay, play on when it ends. From your first button press, the whole run is kept as a new recording: everything replayed, then what you play. The recording you replayed stays as it was, and only watching a replay makes no new one.
+
+Saves you make while carrying a run on aren't kept in your own memory card.
 
 Recordings are never deleted for you (each is about 22 KB a minute).
 
