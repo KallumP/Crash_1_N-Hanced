@@ -34,6 +34,7 @@ static void Model(void) {
   Vertex(0, 0, 0, 0, 0, 0, 127); Vertex(1, 10, 0, 0, 0, 0, 127);
   Vertex(2, 0, 20, 0, 0, 0, 127); Vertex(3, 30, 40, 50, 0, 0, 127);
   header->poly_count = 2;
+  header->scale_x = header->scale_y = header->scale_z = 1;
   header->texinfo_count = 2;
   header->texinfos[0].type = 0;
   header->texinfos[0].r = 10; header->texinfos[0].g = 20; header->texinfos[0].b = 30;
@@ -63,6 +64,17 @@ UTEST(preview, a_models_frame_is_a_triangle_for_each_polygon_where_its_vertices_
   ASSERT_EQ(40.0f, tris[1].pos[2][0]);
   ASSERT_EQ(40.0f, tris[1].pos[2][1]);
   ASSERT_EQ(40.0f, tris[1].pos[2][2]);
+}
+
+UTEST(preview, a_triangles_corners_are_scaled_axis_by_axis_by_its_models_scale) {
+  preview_tri tris[2];
+
+  Model();
+  header->scale_x = 2; header->scale_y = 3; header->scale_z = 4;
+  PreviewTriangles(header, polys, frame, 0, tris, 2);
+  ASSERT_EQ(2*40.0f, tris[1].pos[2][0]);
+  ASSERT_EQ(3*40.0f, tris[1].pos[2][1]);
+  ASSERT_EQ(4*40.0f, tris[1].pos[2][2]);
 }
 
 UTEST(preview, a_flat_shaded_untextured_polygon_is_its_colour_all_over) {
