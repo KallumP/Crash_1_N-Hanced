@@ -87,6 +87,10 @@ UTEST(model_list, the_headings_are_in_the_order_theyre_listed) {
   ASSERT_STREQ("Pickups", headings[4]);
 }
 
+UTEST(model_list, an_animation_of_crash_2_isnt_crash_1s_of_the_same_name) {
+  ASSERT_EQ(-1, Find("ChA1V@c2:0a"));
+}
+
 UTEST(model_list, a_model_is_under_its_heading) {
   const char *headings[MODEL_LIST_HEADINGS_MAX];
   player_model model;

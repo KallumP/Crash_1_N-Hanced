@@ -4,6 +4,7 @@
 #include "utest.h"
 #include "pc/settings.h"
 #include "pc/standin.h"
+#include "pc/borrow.h"
 
 UTEST(standin, each_player_is_crash_by_default) {
   pc_settings s;
@@ -70,6 +71,15 @@ UTEST(standin, a_model_is_written_as_its_animation_at_two_hex_digits_of_level) {
   ASSERT_STREQ("CS1vV@1f", value);
 }
 
+UTEST(standin, a_crash_3_models_level_file_is_in_crash_3s_streams_folder) {
+  player_model model;
+  char path[64];
+
+  StandInParseModel("Si10V@c3:0a", &model);
+  StandInSequelLevelPath(&model, path, sizeof(path));
+  ASSERT_STREQ("streams/crash3/s000000a.nsf", path);
+}
+
 UTEST(standin, a_written_model_reads_back_as_the_same_model) {
   player_model model, read;
   char value[STANDIN_VALUE_MAX];
@@ -124,6 +134,151 @@ UTEST(standin, the_same_model_or_sprite_is_equal_and_another_isnt) {
   StandInParseModel("BD10V@09", &b);
   ASSERT_TRUE(StandInModelsEqual(&a, &b));
   StandInParseModel("BD10V@03", &b);
+  ASSERT_FALSE(StandInModelsEqual(&a, &b));
+}
+
+UTEST(standin, a_crash_2_model_names_its_game_and_level) {
+  player_model model;
+
+  ASSERT_EQ(1, StandInParseModel("Ch10V@c2:0d", &model));
+  ASSERT_STREQ("Ch10V", model.anim);
+  ASSERT_EQ(STANDIN_CRASH_2, model.game);
+  ASSERT_EQ(0xDu, model.lid);
+}
+
+UTEST(standin, a_crash_3_model_names_its_game_and_level) {
+  player_model model;
+
+  ASSERT_EQ(1, StandInParseModel("Si12V@C3:2", &model));
+  ASSERT_EQ(STANDIN_CRASH_3, model.game);
+  ASSERT_EQ(0x2u, model.lid);
+}
+
+UTEST(standin, a_model_at_a_level_alone_is_crash_1s) {
+  player_model model;
+
+  StandInParseModel("BD10V@09", &model);
+  ASSERT_EQ(STANDIN_CRASH_1, model.game);
+}
+
+UTEST(standin, crash_is_crash_1s) {
+  player_model model;
+
+  StandInParseModel("Ch10V@c2:0d", &model);
+  StandInParseModel("crash", &model);
+  ASSERT_EQ(STANDIN_CRASH_1, model.game);
+}
+
+UTEST(standin, crash_1_isnt_a_named_game) {
+  player_model model;
+
+  ASSERT_FALSE(StandInParseModel("Ch10V@c1:0d", &model));
+}
+
+UTEST(standin, crash_4_isnt_a_named_game) {
+  player_model model;
+
+  ASSERT_FALSE(StandInParseModel("Ch10V@c4:0d", &model));
+}
+
+UTEST(standin, a_game_named_by_another_letter_than_c_isnt_one) {
+  player_model model;
+
+  ASSERT_FALSE(StandInParseModel("Ch10V@x2:0d", &model));
+}
+
+UTEST(standin, a_crash_2_or_3_level_of_no_digits_isnt_a_model) {
+  player_model model;
+
+  ASSERT_FALSE(StandInParseModel("Ch10V@c2:", &model));
+}
+
+UTEST(standin, a_crash_2_or_3_level_of_three_digits_isnt_a_model) {
+  player_model model;
+
+  ASSERT_FALSE(StandInParseModel("Ch10V@c2:123", &model));
+}
+
+UTEST(standin, a_crash_2_or_3_level_of_0_isnt_a_model) {
+  player_model model;
+
+  ASSERT_FALSE(StandInParseModel("Ch10V@c2:0", &model));
+}
+
+UTEST(standin, a_crash_2_or_3_level_not_in_hex_isnt_a_model) {
+  player_model model;
+
+  ASSERT_FALSE(StandInParseModel("Ch10V@c2:g", &model));
+}
+
+UTEST(standin, a_crash_2_or_3_game_without_a_level_isnt_a_model) {
+  player_model model;
+
+  ASSERT_FALSE(StandInParseModel("Ch10V@c2", &model));
+}
+
+UTEST(standin, a_crash_2_or_3_level_of_two_hex_digits_is_a_model) {
+  player_model model;
+
+  ASSERT_EQ(1, StandInParseModel("Ch10V@c2:ff", &model));
+}
+
+UTEST(standin, a_crash_3_level_with_a_plus_sign_isnt_a_model) {
+  player_model model;
+
+  ASSERT_FALSE(StandInParseModel("Si10V@c3:+a", &model));
+}
+
+UTEST(standin, a_crash_3_level_after_a_space_isnt_a_model) {
+  player_model model;
+
+  ASSERT_FALSE(StandInParseModel("Si10V@c3: a", &model));
+}
+
+UTEST(standin, a_crash_3_game_without_its_colon_isnt_a_model) {
+  player_model model;
+
+  ASSERT_FALSE(StandInParseModel("Si10V@c3x0a", &model));
+}
+
+UTEST(standin, a_crash_3_level_of_00_isnt_a_model) {
+  player_model model;
+
+  ASSERT_FALSE(StandInParseModel("Si10V@c3:00", &model));
+}
+
+UTEST(standin, a_crash_1_level_with_a_plus_sign_isnt_a_model) {
+  player_model model;
+
+  ASSERT_FALSE(StandInParseModel("BD10V@+9", &model));
+}
+
+UTEST(standin, a_crash_1_level_after_a_space_isnt_a_model) {
+  player_model model;
+
+  ASSERT_FALSE(StandInParseModel("BD10V@ 9", &model));
+}
+
+UTEST(standin, a_crash_2_or_3_sprite_isnt_a_model) {
+  player_model model;
+
+  ASSERT_FALSE(StandInParseModel("FruiC#0@c2:02", &model));
+}
+
+UTEST(standin, a_crash_2_or_3_model_is_written_with_its_game) {
+  player_model model;
+  char value[STANDIN_VALUE_MAX];
+
+  StandInParseModel("Si12V@C3:2", &model);
+  StandInFormatModel(&model, value);
+  ASSERT_STREQ("Si12V@c3:02", value);
+}
+
+UTEST(standin, an_animation_of_another_games_isnt_the_same_model) {
+  player_model a, b;
+
+  StandInParseModel("Ch10V@c2:0d", &a);
+  StandInParseModel("Ch10V@c3:0d", &b);
   ASSERT_FALSE(StandInModelsEqual(&a, &b));
 }
 
@@ -514,7 +669,7 @@ UTEST(standin, a_models_height_is_rounded_to_the_nearest) {
 }
 
 /* a level's pages: animations drawn with Pinstripe's model and others, and a code entry */
-#define LEVEL_PAGES 2
+#define LEVEL_PAGES 3
 #define ANIM_TYPE 1
 #define COLOURED_ANIM_TYPE 20
 #define CODE_TYPE 11
@@ -584,6 +739,47 @@ UTEST(standin, a_model_not_in_the_level_has_no_animations) {
   ASSERT_EQ(0, StandInModelAnims(level_pages, sizeof(level_pages), NSStringToEID("KS1xG"), anims, 8));
 }
 
+/* Si12V in a long page of 2, its frame in its second; Si72V inside its room, not a page; Si82V after it */
+static void LongPageLevel(void) {
+  page *pg;
+  entry *en;
+
+  memset(level_pages, 0, sizeof(level_pages));
+  LevelEntry(LevelPage(1), 0x100, "Si72V", COLOURED_ANIM_TYPE, "Si12G"); /* inside the long page: not a page */
+  pg = LevelPage(0);
+  pg->type = BORROW_LONG_PAGE_TYPE;
+  pg->pgid = 2;
+  LevelEntry(pg, 0x100, "Si12V", COLOURED_ANIM_TYPE, "Si12G");
+  en = (entry*)((uint8_t*)pg + 0x100);
+  en->item_offsets[0] = PAGE_SIZE + 0x100; /* its frame in its second page */
+  en->item_offsets[1] = en->item_offsets[0] + sizeof(svtx_frame);
+  ((svtx_frame*)((uint8_t*)en + en->item_offsets[0]))->tgeo = NSStringToEID("Si12G");
+  LevelEntry(LevelPage(2), 0x100, "Si82V", COLOURED_ANIM_TYPE, "Si12G");
+}
+
+UTEST(standin, a_models_animation_in_a_long_page_is_found) {
+  eid_t anims[8];
+
+  LongPageLevel();
+  StandInModelAnims(level_pages, sizeof(level_pages), NSStringToEID("Si12G"), anims, 8);
+  ASSERT_EQ(NSStringToEID("Si12V"), anims[0]);
+}
+
+UTEST(standin, a_models_animation_after_a_long_page_is_found) {
+  eid_t anims[8];
+
+  LongPageLevel();
+  StandInModelAnims(level_pages, sizeof(level_pages), NSStringToEID("Si12G"), anims, 8);
+  ASSERT_EQ(NSStringToEID("Si82V"), anims[1]);
+}
+
+UTEST(standin, an_animation_inside_a_long_pages_room_isnt_found) {
+  eid_t anims[8];
+
+  LongPageLevel();
+  ASSERT_EQ(2, StandInModelAnims(level_pages, sizeof(level_pages), NSStringToEID("Si12G"), anims, 8));
+}
+
 static int CrashMove(char *anim) {
   return StandInCrashMove(anim);
 }
@@ -641,6 +837,27 @@ UTEST(standin, koala_kong_has_an_animation_for_each_other_move) {
   ASSERT_STREQ("KS3xV", StandInCharacterAnim("KS1xG", STANDIN_MOVE_JUMP, 0));
   ASSERT_STREQ("KS3xV", StandInCharacterAnim("KS1xG", STANDIN_MOVE_FALL, 0));
   ASSERT_STREQ("KS3xV", StandInCharacterAnim("KS1xG", STANDIN_MOVE_DEATH, 0));
+}
+
+UTEST(standin, crash_3s_coco_stands_hands_on_hips_looking_round) {
+  ASSERT_STREQ("Sd4aV", StandInCharacterAnim("Si10G", STANDIN_MOVE_IDLE, 0));
+}
+
+UTEST(standin, crash_3s_coco_walks_as_she_runs) {
+  ASSERT_STREQ("Si20V", StandInCharacterAnim("Si10G", STANDIN_MOVE_RUN, 0));
+}
+
+UTEST(standin, crash_3s_coco_hops_as_she_jumps_and_holds_its_top_as_she_falls) {
+  ASSERT_STREQ("Si50V", StandInCharacterAnim("Si10G", STANDIN_MOVE_JUMP, 0));
+  ASSERT_STREQ("Si50V:12-12", StandInCharacterAnim("Si10G", STANDIN_MOVE_FALL, 0));
+}
+
+UTEST(standin, crash_3s_coco_twirls_as_she_spins) {
+  ASSERT_STREQ("Si60V", StandInCharacterAnim("Si10G", STANDIN_MOVE_SPIN, 0));
+}
+
+UTEST(standin, crash_3s_coco_stands_still_hands_on_hips_as_she_dies) {
+  ASSERT_STREQ("Sd4aV:0-0", StandInCharacterAnim("Si10G", STANDIN_MOVE_DEATH, 0));
 }
 
 UTEST(standin, a_model_with_no_table_has_no_animations_for_moves) {
