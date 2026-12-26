@@ -7,6 +7,10 @@
 #include <SDL2/SDL.h>
 #include "paths.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct {
   SDL_Thread *thread; /* while it runs */
   SDL_atomic_t finished;
@@ -22,5 +26,9 @@ extern int IsExtractionRunning(const extraction *job);
 
 /* returns 1 on the call the extraction is found finished */
 extern int UpdateExtraction(extraction *job);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _LAUNCHER_EXTRACTION_H_ */
