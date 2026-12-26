@@ -50,3 +50,39 @@ UTEST(seq_to_mid, tempo_change_after_a_two_byte_delay_gets_its_length) {
 
   ASSERT_TRUE(ConvertEvents(events) == expected);
 }
+
+UTEST(seq_to_mid, song_ends_at_its_end_marker_after_a_one_byte_delay) {
+  Bytes events = {0, 0x90, 60, 100, 0x7F, 0x96, 36, 0, 0, 0xFF, 0x2F, 0};
+
+  ASSERT_EQ(EventBytesRead(events), events.size());
+}
+
+UTEST(seq_to_mid, song_ends_at_its_end_marker_after_a_four_byte_delay) {
+  Bytes events = {0, 0x90, 60, 100, 0x81, 0x80, 0x80, 0, 36, 0, 0, 0xFF, 0x2F, 0};
+
+  ASSERT_EQ(EventBytesRead(events), events.size());
+}
+
+UTEST(seq_to_mid, song_ends_at_an_end_marker_with_a_two_byte_delay) {
+  Bytes events = {0, 0x90, 60, 100, 0x81, 0x16, 0xFF, 0x2F, 0};
+
+  ASSERT_EQ(EventBytesRead(events), events.size());
+}
+
+UTEST(seq_to_mid, program_change_has_one_data_byte) {
+  Bytes events = {0, 0xC2, 5, 0, 0xFF, 0x2F, 0};
+
+  ASSERT_EQ(EventBytesRead(events), events.size());
+}
+
+UTEST(seq_to_mid, event_without_a_status_is_as_long_as_the_last_event) {
+  Bytes events = {0, 0xC2, 5, 0, 6, 0, 0xFF, 0x2F, 0};
+
+  ASSERT_EQ(EventBytesRead(events), events.size());
+}
+
+UTEST(seq_to_mid, note_is_copied_as_it_is) {
+  Bytes events = {0, 0x90, 60, 100, 0, 0xFF, 0x2F, 0};
+
+  ASSERT_TRUE(ConvertEvents(events) == events);
+}
