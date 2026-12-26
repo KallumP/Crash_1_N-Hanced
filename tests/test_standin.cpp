@@ -512,13 +512,13 @@ UTEST(standin, a_closed_box_keeps_its_own_polygons_and_textures) {
 
 UTEST(standin, a_box_with_every_side_isnt_closed) {
   Box(BOX_POLYS+2);
-  ASSERT_EQ((void*)0, (void*)StandInClosedModel(box, box_frame));
+  ASSERT_TRUE(StandInClosedModel(box, box_frame) == 0);
 }
 
 UTEST(standin, a_model_with_no_polygons_on_its_sides_isnt_closed) {
   Box(1);
   box_frame->vertices[0].z = 128; /* the front's first polygon, slanted off it */
-  ASSERT_EQ((void*)0, (void*)StandInClosedModel(box, box_frame));
+  ASSERT_TRUE(StandInClosedModel(box, box_frame) == 0);
 }
 
 UTEST(standin, a_model_misses_no_pages_the_level_has) {
@@ -617,26 +617,26 @@ UTEST(standin, an_objects_sprite_is_found_past_models_and_fragments) {
 
 UTEST(standin, an_animation_that_isnt_a_sprite_isnt_one) {
   Anims();
-  ASSERT_EQ((void*)0, (void*)StandInSpriteAnim(anims, anims_size, 0));
-  ASSERT_EQ((void*)0, (void*)StandInSpriteAnim(anims, anims_size, 2));
+  ASSERT_TRUE(StandInSpriteAnim(anims, anims_size, 0) == 0);
+  ASSERT_TRUE(StandInSpriteAnim(anims, anims_size, 2) == 0);
 }
 
 UTEST(standin, a_sprite_of_no_frames_isnt_one) {
   Anims();
   AnimAt(0, GOOL_ANIM_TYPE_SPRITE, 0);
-  ASSERT_EQ((void*)0, (void*)StandInSpriteAnim(anims, anims_size, 0));
+  ASSERT_TRUE(StandInSpriteAnim(anims, anims_size, 0) == 0);
 }
 
 UTEST(standin, an_animation_past_the_last_isnt_found) {
   Anims();
-  ASSERT_EQ((void*)0, (void*)StandInSpriteAnim(anims, anims_size, 4));
-  ASSERT_EQ((void*)0, (void*)StandInSpriteAnim(anims, anims_size - 4, 3)); /* cut short */
+  ASSERT_TRUE(StandInSpriteAnim(anims, anims_size, 4) == 0);
+  ASSERT_TRUE(StandInSpriteAnim(anims, anims_size - 4, 3) == 0); /* cut short */
 }
 
 UTEST(standin, no_animation_is_found_past_one_that_cant_be_walked) {
   Anims();
   AnimAt(sizeof(gool_vertex_anim), GOOL_ANIM_TYPE_TEXT, 3);
-  ASSERT_EQ((void*)0, (void*)StandInSpriteAnim(anims, anims_size, 3));
+  ASSERT_TRUE(StandInSpriteAnim(anims, anims_size, 3) == 0);
 }
 
 /* a frame of two vertices: its low and its high */
@@ -820,7 +820,7 @@ UTEST(standin, pinstripe_has_an_animation_for_each_move) {
   ASSERT_STREQ("PiF2V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_FALL, 0));
   ASSERT_STREQ("PiG3V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_SPIN, 0));
   ASSERT_STREQ("PiF2V", StandInCharacterAnim("Pin1G", STANDIN_MOVE_DEATH, 0));
-  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("Pin1G", STANDIN_MOVE_IDLE, 1));
+  ASSERT_TRUE(StandInCharacterAnim("Pin1G", STANDIN_MOVE_IDLE, 1) == 0);
 }
 
 UTEST(standin, koala_kongs_idle_is_his_fights_opening) {
@@ -873,7 +873,7 @@ UTEST(standin, fake_crash_holds_his_arms_out_as_he_spins) {
 }
 
 UTEST(standin, a_model_with_no_table_has_no_animations_for_moves) {
-  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("WD10G", STANDIN_MOVE_RUN, 0));
+  ASSERT_TRUE(StandInCharacterAnim("WD10G", STANDIN_MOVE_RUN, 0) == 0);
 }
 
 static int step;
@@ -981,7 +981,7 @@ UTEST(standin, cortex_in_his_bonus_rounds_plays_his_rise_forward_then_back_for_e
   for (move=0;move<STANDIN_MOVE_COUNT;move++) {
     ASSERT_STREQ("CS1BV:0-10", StandInCharacterAnim("CS1BG", move, 0));
     ASSERT_STREQ("CS1BV:10-0", StandInCharacterAnim("CS1BG", move, 1));
-    ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("CS1BG", move, 2));
+    ASSERT_TRUE(StandInCharacterAnim("CS1BG", move, 2) == 0);
   }
 }
 
@@ -1065,14 +1065,14 @@ UTEST(standin, n_brios_idle_is_his_fights_opening) {
 
   for (i=0;i<5;i++)
     ASSERT_STREQ(idle[i], StandInCharacterAnim("BS1rG", STANDIN_MOVE_IDLE, i));
-  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("BS1rG", STANDIN_MOVE_IDLE, 5));
+  ASSERT_TRUE(StandInCharacterAnim("BS1rG", STANDIN_MOVE_IDLE, 5) == 0);
 }
 
 UTEST(standin, n_brios_other_moves_are_still) {
   int move;
 
   for (move=STANDIN_MOVE_IDLE+1;move<STANDIN_MOVE_COUNT;move++)
-    ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("BS1rG", move, 0));
+    ASSERT_TRUE(StandInCharacterAnim("BS1rG", move, 0) == 0);
 }
 
 UTEST(standin, mutant_n_brio_runs_and_stands_upright_otherwise) {
@@ -1082,7 +1082,7 @@ UTEST(standin, mutant_n_brio_runs_and_stands_upright_otherwise) {
   for (move=0;move<STANDIN_MOVE_COUNT;move++) {
     if (move != STANDIN_MOVE_RUN)
       ASSERT_STREQ("BM8rV:0-0", StandInCharacterAnim("BM1rG", move, 0));
-    ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("BM1rG", move, 1));
+    ASSERT_TRUE(StandInCharacterAnim("BM1rG", move, 1) == 0);
   }
 }
 
@@ -1114,7 +1114,7 @@ UTEST(standin, papu_papus_idle_is_his_fights_staff_slams_without_their_lead_in) 
 
   for (i=0;i<3;i++)
     ASSERT_STREQ(idle[i], StandInCharacterAnim("Che1G", STANDIN_MOVE_IDLE, i));
-  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("Che1G", STANDIN_MOVE_IDLE, 3));
+  ASSERT_TRUE(StandInCharacterAnim("Che1G", STANDIN_MOVE_IDLE, 3) == 0);
 }
 
 UTEST(standin, papu_papu_is_drawn_at_70_percent) {
@@ -1124,9 +1124,9 @@ UTEST(standin, papu_papu_is_drawn_at_70_percent) {
 UTEST(standin, papu_papu_walks_and_spins_with_his_other_models_animations) {
   ASSERT_STREQ("ChI5V", StandInCharacterAnim("Che1G", STANDIN_MOVE_RUN, 0));
   ASSERT_STREQ("ChH3V", StandInCharacterAnim("Che1G", STANDIN_MOVE_SPIN, 0));
-  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("Che1G", STANDIN_MOVE_JUMP, 0));
-  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("Che1G", STANDIN_MOVE_FALL, 0));
-  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("Che1G", STANDIN_MOVE_DEATH, 0));
+  ASSERT_TRUE(StandInCharacterAnim("Che1G", STANDIN_MOVE_JUMP, 0) == 0);
+  ASSERT_TRUE(StandInCharacterAnim("Che1G", STANDIN_MOVE_FALL, 0) == 0);
+  ASSERT_TRUE(StandInCharacterAnim("Che1G", STANDIN_MOVE_DEATH, 0) == 0);
 }
 
 /* a mesh of triangles numbered irregularly, so that only one shift of its vertex numbers matches it */
@@ -1305,9 +1305,9 @@ UTEST(standin, ripper_roo_stretches_up_tall_walks_and_spins) {
   ASSERT_STREQ("RS1nV", StandInCharacterAnim("RS1nG", STANDIN_MOVE_IDLE, 0));
   ASSERT_STREQ("RS2nV", StandInCharacterAnim("RS1nG", STANDIN_MOVE_RUN, 0));
   ASSERT_STREQ("RS3nV", StandInCharacterAnim("RS1nG", STANDIN_MOVE_SPIN, 0));
-  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("RS1nG", STANDIN_MOVE_JUMP, 0));
-  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("RS1nG", STANDIN_MOVE_FALL, 0));
-  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("RS1nG", STANDIN_MOVE_DEATH, 0));
+  ASSERT_TRUE(StandInCharacterAnim("RS1nG", STANDIN_MOVE_JUMP, 0) == 0);
+  ASSERT_TRUE(StandInCharacterAnim("RS1nG", STANDIN_MOVE_FALL, 0) == 0);
+  ASSERT_TRUE(StandInCharacterAnim("RS1nG", STANDIN_MOVE_DEATH, 0) == 0);
 }
 
 static uint32_t standing_words[(sizeof(svtx_frame) + 2*sizeof(svtx_vertex) + 3) / 4];
@@ -1426,7 +1426,7 @@ UTEST(standin, tawna_stands_in_her_most_upright_pose_and_walks_with_a_walk_built
 }
 
 UTEST(standin, an_animation_from_the_games_files_isnt_built) {
-  ASSERT_EQ((void*)0, (void*)StandInBuiltWalkPose("ChI5V"));
+  ASSERT_TRUE(StandInBuiltWalkPose("ChI5V") == 0);
 }
 
 UTEST(standin, tawna_is_turned_three_quarters_to_face_the_way_crash_does) {
@@ -1494,7 +1494,7 @@ UTEST(standin, tawna_and_crash_stand_still_and_his_legs_walk_with_a_walk_built_f
   ASSERT_STREQ("Ta1VV:0-0", StandInCharacterAnim("Ta1VG", STANDIN_MOVE_IDLE, 0));
   ASSERT_STREQ("TcWkV", StandInCharacterAnim("Ta1VG", STANDIN_MOVE_RUN, 0));
   ASSERT_STREQ("Ta1VV:0-0", StandInBuiltWalkPose("TcWkV"));
-  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("Ta1VG", STANDIN_MOVE_SPIN, 0));
+  ASSERT_TRUE(StandInCharacterAnim("Ta1VG", STANDIN_MOVE_SPIN, 0) == 0);
 }
 
 UTEST(standin, tawna_and_crash_are_turned_three_quarters_to_face_the_way_crash_does) {
@@ -1509,7 +1509,7 @@ UTEST(standin, the_shield_native_walks_behind_his_shield_and_swings_it_aside_to_
   ASSERT_STREQ("Na1iV:0-0", StandInCharacterAnim("Na1iG", STANDIN_MOVE_IDLE, 0));
   ASSERT_STREQ("Na1iV", StandInCharacterAnim("Na1iG", STANDIN_MOVE_RUN, 0));
   ASSERT_STREQ("Na2iV", StandInCharacterAnim("Na1iG", STANDIN_MOVE_SPIN, 0));
-  ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("Na1iG", STANDIN_MOVE_JUMP, 0));
+  ASSERT_TRUE(StandInCharacterAnim("Na1iG", STANDIN_MOVE_JUMP, 0) == 0);
 }
 
 UTEST(standin, the_shield_native_is_kept_above_the_floor_as_his_walk_dips) {
@@ -1696,7 +1696,7 @@ UTEST(standin, the_checkpoint_crate_has_no_animations_for_moves) {
   int move;
 
   for (move=0;move<STANDIN_MOVE_COUNT;move++)
-    ASSERT_EQ((void*)0, (void*)StandInCharacterAnim("BC10G", move, 0));
+    ASSERT_TRUE(StandInCharacterAnim("BC10G", move, 0) == 0);
 }
 
 UTEST(standin, aku_aku_floats_55_percent_of_crashs_height_above_the_floor) {

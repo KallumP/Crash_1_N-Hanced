@@ -54,23 +54,24 @@ static void Pages() {
 
 UTEST(borrow, an_entry_is_found_by_name_in_a_levels_pages) {
   Pages();
-  ASSERT_EQ((void*)&pages[PAGE_SIZE + 0x400], (void*)BorrowFindEntry(pages, sizeof(pages), NSStringToEID("WiWaV")));
+  ASSERT_EQ(static_cast<void*>(&pages[PAGE_SIZE + 0x400]),
+    BorrowFindEntry(pages, sizeof(pages), NSStringToEID("WiWaV")));
 }
 
 UTEST(borrow, an_entry_not_in_the_pages_isnt_found) {
   Pages();
-  ASSERT_EQ((void*)0, (void*)BorrowFindEntry(pages, sizeof(pages), NSStringToEID("WiK1V")));
+  ASSERT_TRUE(BorrowFindEntry(pages, sizeof(pages), NSStringToEID("WiK1V")) == 0);
 }
 
 UTEST(borrow, a_texture_page_holds_no_entries) {
   Pages();
   Page(1, TEXTURE_PAGE);
-  ASSERT_EQ((void*)0, (void*)BorrowFindEntry(pages, sizeof(pages), NSStringToEID("WiWaV")));
+  ASSERT_TRUE(BorrowFindEntry(pages, sizeof(pages), NSStringToEID("WiWaV")) == 0);
 }
 
 UTEST(borrow, pages_cut_short_are_not_read_past) {
   Pages();
-  ASSERT_EQ((void*)0, (void*)BorrowFindEntry(pages, PAGE_SIZE + 0x200, NSStringToEID("WiWaV")));
+  ASSERT_TRUE(BorrowFindEntry(pages, PAGE_SIZE + 0x200, NSStringToEID("WiWaV")) == 0);
 }
 
 UTEST(borrow, a_borrowed_entry_is_a_copy_of_its_own) {
@@ -100,19 +101,19 @@ UTEST(borrow, a_borrowed_entrys_items_are_pointers_into_it_once_turned) {
 UTEST(borrow, an_entry_running_past_the_pages_isnt_borrowed) {
   Pages();
   ItemOffsets(Entry(Page(1, ENTRY_PAGE), PAGE_SIZE - sizeof(entry) - 4*sizeof(uint32_t), "WiK1V"));
-  ASSERT_EQ((void*)0, (void*)BorrowEntry(pages, sizeof(pages), NSStringToEID("WiK1V")));
+  ASSERT_TRUE(BorrowEntry(pages, sizeof(pages), NSStringToEID("WiK1V")) == 0);
 }
 
 UTEST(borrow, an_entry_with_no_items_isnt_borrowed) {
   Pages();
   Entry(Page(1, ENTRY_PAGE), 0x800, "WiK1V");
-  ASSERT_EQ((void*)0, (void*)BorrowEntry(pages, sizeof(pages), NSStringToEID("WiK1V")));
+  ASSERT_TRUE(BorrowEntry(pages, sizeof(pages), NSStringToEID("WiK1V")) == 0);
 }
 
 UTEST(borrow, an_entry_with_too_many_items_isnt_borrowed) {
   Pages();
   Items(Entry(Page(1, ENTRY_PAGE), 0x800, "WiK1V"))->item_count = ENTRY_ITEMS_MAX;
-  ASSERT_EQ((void*)0, (void*)BorrowEntry(pages, sizeof(pages), NSStringToEID("WiK1V")));
+  ASSERT_TRUE(BorrowEntry(pages, sizeof(pages), NSStringToEID("WiK1V")) == 0);
 }
 
 UTEST(borrow, an_entry_whose_item_offsets_run_past_the_pages_isnt_borrowed) {
@@ -121,7 +122,7 @@ UTEST(borrow, an_entry_whose_item_offsets_run_past_the_pages_isnt_borrowed) {
   Pages();
   en = Entry(Page(1, ENTRY_PAGE), PAGE_SIZE - sizeof(entry), "WiK1V");
   en->item_count = 2;
-  ASSERT_EQ((void*)0, (void*)BorrowEntry(pages, sizeof(pages), NSStringToEID("WiK1V")));
+  ASSERT_TRUE(BorrowEntry(pages, sizeof(pages), NSStringToEID("WiK1V")) == 0);
 }
 
 UTEST(borrow, an_entry_listed_past_its_page_isnt_found) {
@@ -130,7 +131,7 @@ UTEST(borrow, an_entry_listed_past_its_page_isnt_found) {
   Pages();
   pg = Page(1, ENTRY_PAGE);
   pg->entry_offsets[pg->entry_count++] = PAGE_SIZE - 4;
-  ASSERT_EQ((void*)0, (void*)BorrowFindEntry(pages, sizeof(pages), NSStringToEID("WiK1V")));
+  ASSERT_TRUE(BorrowFindEntry(pages, sizeof(pages), NSStringToEID("WiK1V")) == 0);
 }
 
 #define LONG_PAGES 4
@@ -232,22 +233,22 @@ UTEST(borrow, an_entry_of_a_long_page_can_have_more_items_than_a_crash_1_entry) 
 
 UTEST(borrow, an_entry_of_a_long_page_with_too_many_items_isnt_borrowed) {
   LongPageOfItems(BORROW_LONG_ENTRY_ITEMS_MAX);
-  ASSERT_EQ((void*)0, (void*)BorrowEntry(long_pages, sizeof(long_pages), NSStringToEID("LongV")));
+  ASSERT_TRUE(BorrowEntry(long_pages, sizeof(long_pages), NSStringToEID("LongV")) == 0);
 }
 
 UTEST(borrow, an_entry_after_a_long_page_is_found) {
   memset(long_pages, 0, sizeof(long_pages));
   LongPage(0, 2);
   Items(Entry(LongPagesPage(2, ENTRY_PAGE), 0x100, "WiWaV"));
-  ASSERT_EQ((void*)&long_pages[2*PAGE_SIZE + 0x100],
-    (void*)BorrowFindEntry(long_pages, sizeof(long_pages), NSStringToEID("WiWaV")));
+  ASSERT_EQ(static_cast<void*>(&long_pages[2*PAGE_SIZE + 0x100]),
+    BorrowFindEntry(long_pages, sizeof(long_pages), NSStringToEID("WiWaV")));
 }
 
 UTEST(borrow, what_a_long_page_holds_isnt_read_as_pages) {
   memset(long_pages, 0, sizeof(long_pages));
   LongPage(0, 3);
   Items(Entry(LongPagesPage(1, ENTRY_PAGE), 0x100, "WiWaV"));
-  ASSERT_EQ((void*)0, (void*)BorrowFindEntry(long_pages, sizeof(long_pages), NSStringToEID("WiWaV")));
+  ASSERT_TRUE(BorrowFindEntry(long_pages, sizeof(long_pages), NSStringToEID("WiWaV")) == 0);
 }
 
 UTEST(borrow, a_texture_page_after_a_long_page_is_found) {
@@ -257,7 +258,7 @@ UTEST(borrow, a_texture_page_after_a_long_page_is_found) {
   LongPage(0, 3);
   tp = reinterpret_cast<tpage*>(LongPagesPage(3, TEXTURE_PAGE));
   tp->eid = NSStringToEID("WillT");
-  ASSERT_EQ((void*)tp, (void*)BorrowFindTexturePage(long_pages, sizeof(long_pages), NSStringToEID("WillT")));
+  ASSERT_EQ(tp, BorrowFindTexturePage(long_pages, sizeof(long_pages), NSStringToEID("WillT")));
 }
 
 UTEST(borrow, a_texture_page_inside_a_long_pages_room_isnt_found) {
@@ -267,7 +268,7 @@ UTEST(borrow, a_texture_page_inside_a_long_pages_room_isnt_found) {
   LongPage(0, 3);
   tp = reinterpret_cast<tpage*>(LongPagesPage(2, TEXTURE_PAGE));
   tp->eid = NSStringToEID("WillT");
-  ASSERT_EQ((void*)0, (void*)BorrowFindTexturePage(long_pages, sizeof(long_pages), NSStringToEID("WillT")));
+  ASSERT_TRUE(BorrowFindTexturePage(long_pages, sizeof(long_pages), NSStringToEID("WillT")) == 0);
 }
 
 UTEST(borrow, an_entry_past_a_long_pages_first_page_is_found) {
@@ -277,14 +278,14 @@ UTEST(borrow, an_entry_past_a_long_pages_first_page_is_found) {
   pg = LongPagesPage(0, BORROW_LONG_PAGE_TYPE);
   pg->pgid = 2;
   Items(Entry(pg, PAGE_SIZE + 0x20, "PastV"));
-  ASSERT_EQ((void*)&long_pages[PAGE_SIZE + 0x20],
-    (void*)BorrowFindEntry(long_pages, sizeof(long_pages), NSStringToEID("PastV")));
+  ASSERT_EQ(static_cast<void*>(&long_pages[PAGE_SIZE + 0x20]),
+    BorrowFindEntry(long_pages, sizeof(long_pages), NSStringToEID("PastV")));
 }
 
 UTEST(borrow, a_long_page_running_past_the_pages_isnt_read) {
   memset(long_pages, 0, sizeof(long_pages));
   LongPage(2, 3);
-  ASSERT_EQ((void*)0, (void*)BorrowFindEntry(long_pages, sizeof(long_pages), NSStringToEID("LongV")));
+  ASSERT_TRUE(BorrowFindEntry(long_pages, sizeof(long_pages), NSStringToEID("LongV")) == 0);
 }
 
 #define LEVEL_NSD "build/test_borrow.nsd"
@@ -334,26 +335,26 @@ static tpage *TexturePage(int idx, const char *name) {
 UTEST(borrow, a_texture_page_is_found_by_name_in_a_levels_pages) {
   Pages();
   TexturePage(1, "WillT");
-  ASSERT_EQ((void*)&pages[PAGE_SIZE], (void*)BorrowFindTexturePage(pages, sizeof(pages), NSStringToEID("WillT")));
+  ASSERT_EQ(static_cast<void*>(&pages[PAGE_SIZE]), BorrowFindTexturePage(pages, sizeof(pages), NSStringToEID("WillT")));
 }
 
 UTEST(borrow, a_texture_page_not_in_the_pages_isnt_found) {
   Pages();
   TexturePage(1, "WillT");
-  ASSERT_EQ((void*)0, (void*)BorrowFindTexturePage(pages, sizeof(pages), NSStringToEID("BA10T")));
+  ASSERT_TRUE(BorrowFindTexturePage(pages, sizeof(pages), NSStringToEID("BA10T")) == 0);
 }
 
 UTEST(borrow, only_texture_pages_are_found_as_texture_pages) {
   Pages();
   /* an entry page whose pgid reads as the name */
   reinterpret_cast<tpage*>(&pages[PAGE_SIZE])->eid = NSStringToEID("WillT");
-  ASSERT_EQ((void*)0, (void*)BorrowFindTexturePage(pages, sizeof(pages), NSStringToEID("WillT")));
+  ASSERT_TRUE(BorrowFindTexturePage(pages, sizeof(pages), NSStringToEID("WillT")) == 0);
 }
 
 UTEST(borrow, a_texture_page_cut_short_isnt_found) {
   Pages();
   TexturePage(1, "WillT");
-  ASSERT_EQ((void*)0, (void*)BorrowFindTexturePage(pages, PAGE_SIZE + 0x200, NSStringToEID("WillT")));
+  ASSERT_TRUE(BorrowFindTexturePage(pages, PAGE_SIZE + 0x200, NSStringToEID("WillT")) == 0);
 }
 
 #define SLOTS 4
@@ -380,7 +381,7 @@ UTEST(borrow, a_borrowed_texture_page_takes_a_free_slot) {
   Slots(2);
   ASSERT_EQ(2, BorrowTextureSlot(slots, SLOTS, will_page, &borrowed_pte));
   ASSERT_EQ(NSStringToEID("WillT"), slots[2].eid);
-  ASSERT_EQ((void*)will_page, (void*)slots[2].page_ptr);
+  ASSERT_EQ(static_cast<void*>(will_page), slots[2].page_ptr);
 }
 
 UTEST(borrow, a_borrowed_texture_page_takes_the_lowest_free_slot) {
@@ -408,8 +409,8 @@ UTEST(borrow, a_borrowed_texture_page_is_found_by_its_page_table_entry) {
   Slots(0);
   BorrowTextureSlot(slots, SLOTS, will_page, &borrowed_pte);
   ASSERT_EQ(NSStringToEID("WillT"), borrowed_pte.eid);
-  ASSERT_EQ((void*)will_page, (void*)borrowed_pte.entry_ptr);
-  ASSERT_EQ((void*)&borrowed_pte, (void*)slots[0].pte);
+  ASSERT_EQ(static_cast<void*>(will_page), borrowed_pte.entry_ptr);
+  ASSERT_EQ(&borrowed_pte, slots[0].pte);
 }
 
 UTEST(borrow, a_borrowed_slot_holding_a_page_is_found) {
