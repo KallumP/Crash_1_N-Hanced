@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-26
+
+### Added
+
+- play as Coco from Crash 3, under a new Crash 3 tab of a player's customization, read from your own copy of the game: the tab offers extracting its disc image while its files are missing
+
 ## 2026-12-24
 
 ### Added
