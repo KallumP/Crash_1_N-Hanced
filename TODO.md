@@ -58,7 +58,6 @@
 - first and third person: looking far ahead or behind, the level stops and you see black. it should carry on further (the boulder levels already go a bit further than the rest)
 - two player camera needs to bind to the closest player better. Things like jumping triggers it, it should be closest to the point on the floor if possible on front on levels
 - how to make other models work for the hog ride. We already have two crash models working
-- once a replay finishes and hands back to the keyboard, what is played after is not recorded, so a run cannot be carried on from a replay
 - acid rain is still not showing the whole map, second section doesnt show far back
 - europe support
 - tawna bonus 2 (booted straight into) didnt look like it had an ending, maybe none of the bonus rounds do

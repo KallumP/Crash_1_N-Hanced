@@ -6,6 +6,7 @@
 
 - play as Coco from Crash 3, under a new Crash 3 tab of a player's customization, read from your own copy of the game: the tab offers extracting its disc image while its files are missing
 - play as Fake Crash from Crash 3, in its tab beside Coco
+- carry a run on from a replay: what you play after it ends is recorded too, in a new recording that starts with everything replayed
 
 ## 2026-12-24
 

@@ -97,6 +97,8 @@ Older recordings, made as separate files, are moved into a folder each when the 
 
 A replay plays with the settings it was recorded with, except the ones that only change how you watch it: **Replay inputs**, **Replay speed**, **Show replay label**, **Target frame rate**, **Fullscreen**, **Widescreen**, **Mute** and the displays (**FPS display**, **Speed display**, **Spin display** and **Box counter**). When it ends you play on from where it stopped, still with its settings, until you restart the game. A replay never changes your own settings or your saves.
 
+What you play on after a replay is recorded too, in a new recording that starts with everything replayed. So you can carry a run on from a replay, then replay the whole of it. The recording you replayed stays as it was.
+
 Recordings are never deleted for you (each is about 22 KB a minute).
 
 ## Editing the settings file
