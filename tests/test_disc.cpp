@@ -81,7 +81,7 @@ void RemoveStreamFolder(test_disc *disc) {
 }
 
 void SetTestDiscGame(test_disc *disc, const char *exe) {
-  char *cnf = (char*)disc->sectors[SYSTEM_CNF_SECTOR];
+  char *cnf = reinterpret_cast<char*>(disc->sectors[SYSTEM_CNF_SECTOR]);
 
   snprintf(cnf, TEST_DISC_SECTOR, "BOOT = cdrom:\\%s;1\r\nTCB = 4\r\nEVENT = 16\r\nSTACK = 801FFFF0", exe);
   PutRootFolder(disc->sectors[17], 1, strlen(cnf), 0);
@@ -92,7 +92,7 @@ void SetTestDiscCnfSize(test_disc *disc, unsigned int size) {
 }
 
 void MakeTestDiscCnfAFolder(test_disc *disc) {
-  PutRootFolder(disc->sectors[17], 1, strlen((char*)disc->sectors[SYSTEM_CNF_SECTOR]), 1);
+  PutRootFolder(disc->sectors[17], 1, strlen(reinterpret_cast<char*>(disc->sectors[SYSTEM_CNF_SECTOR])), 1);
 }
 
 void WriteTestIso(const test_disc *disc, const char *path) {
