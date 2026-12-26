@@ -14,5 +14,7 @@
 #define SEQUEL_TINT 127 /* a coloured vertex's own colour, as crash 1 tints it */
 
 int SequelTexinfo(const sequel_model *model, const sequel_triangle *tri, texinfo *info);
+eid_t SequelPageName(eid_t page, int game);
+uint8_t *SequelConvertLevel(uint8_t *pages, size_t size, int game, eid_t anim, size_t *converted_size);
 
 #endif /* _PC_SEQUEL_CONVERT_H_ */

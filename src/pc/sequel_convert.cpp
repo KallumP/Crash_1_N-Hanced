@@ -6,6 +6,11 @@
 #include <string.h>
 #include <SDL2/SDL.h>
 #include "gfx/uvmap.h"
+#include "sequel_level.h"
+#include "standin_model.h"
+#include "borrow.h"
+#include "formats/tgeo.h"
+#include "formats/cvtx.h"
 
 #define REGION_SIZES   5  /* 4 to 64 texels, on each side */
 #define REGION_ORDERS  24 /* the orders a region's corners can be in */
@@ -98,4 +103,209 @@ int SequelTexinfo(const sequel_model *model, const sequel_triangle *tri, texinfo
   info->clut_x = PaletteColumn(texture);
   info->clut_y = PaletteRow(texture);
   return info->color_mode <= COLOUR_MODE_MOST && Region(texture, tri, info);
+}
+
+/* a page renamed for its game: its name's last letter the game's number */
+eid_t SequelPageName(eid_t page, int game) {
+  return (page & ~(0x3Fu << 1)) | ((uint32_t)game << 1);
+}
+
+#define TRIANGLES_MAX       4096
+#define CORNERS_MAX         (UINT16_MAX / sizeof(cvtx_vertex) + 1) /* a polygon names its corners by 16-bit offsets */
+#define PAGE_HEADER         20  /* a converted page's, before its one entry */
+#define CRASH_3_SCALE       8   /* crash 3's vertices are 8 of its model's units each */
+
+/* a converted vertex: a vertex of its model's, in one of its colours */
+typedef struct {
+  int vertex, colour;
+} corner;
+
+typedef struct {
+  sequel_model sequel;
+  int game;
+  corner corners[CORNERS_MAX];
+  int corner_count;
+  tgeo_polygon polys[TRIANGLES_MAX];
+  int poly_count;
+  texinfo infos[TRIANGLES_MAX];
+  int info_count;
+} converted_model;
+
+typedef struct {
+  uint8_t *data;
+  size_t size;
+} pages_out;
+
+static int CornerOf(converted_model *converted, int vertex, int colour) {
+  int i;
+
+  for (i=0;i<converted->corner_count;i++) {
+    if (converted->corners[i].vertex == vertex && converted->corners[i].colour == colour) { return i; }
+  }
+  if (converted->corner_count == CORNERS_MAX) { return -1; }
+  converted->corners[i].vertex = vertex;
+  converted->corners[i].colour = colour;
+  return converted->corner_count++;
+}
+
+static int InfoOf(converted_model *converted, const texinfo *info) {
+  int i;
+
+  for (i=0;i<converted->info_count;i++) {
+    if (!memcmp(&converted->infos[i], info, sizeof(*info))) { return i; }
+  }
+  converted->infos[i] = *info;
+  return converted->info_count++;
+}
+
+/* crash 1's polygons wind the other way round, as its up and depth are crash 2 and 3's swapped: a triangle's texture
+   corners rewound, as AddTriangle writes its corners */
+static sequel_triangle RewoundTexture(const sequel_triangle *tri) {
+  sequel_triangle rewound;
+
+  rewound = *tri;
+  rewound.uv_points[1] = tri->uv_points[2];
+  rewound.uv_points[2] = tri->uv_points[1];
+  return rewound;
+}
+
+/* 0 if the model's broken; a triangle crash 1 can't draw the texture of is left out */
+static int AddTriangle(converted_model *converted, const sequel_triangle *tri) {
+  sequel_triangle rewound;
+  tgeo_polygon *poly;
+  texinfo info;
+  int corners[3], k;
+
+  rewound = RewoundTexture(tri);
+  if (!SequelTexinfo(&converted->sequel, &rewound, &info)) { return 1; }
+  if (info.type) { info.tpage = SequelPageName(info.tpage, converted->game); }
+  for (k=0;k<3;k++) {
+    if (tri->colours[k] >= converted->sequel.colour_count) { return 0; }
+    if ((corners[k] = CornerOf(converted, tri->vertices[k], tri->colours[k])) < 0) { return 0; }
+  }
+  poly = &converted->polys[converted->poly_count++];
+  memset(poly, 0, sizeof(*poly));
+  poly->a_idx = corners[0] * sizeof(cvtx_vertex);
+  poly->b_idx = corners[2] * sizeof(cvtx_vertex);
+  poly->c_idx = corners[1] * sizeof(cvtx_vertex);
+  poly->texinfo_idx = InfoOf(converted, &info) * (sizeof(texinfo) / sizeof(uint32_t));
+  return 1;
+}
+
+static int ConvertTriangles(converted_model *converted) {
+  sequel_triangle *tris;
+  int i, count, ok;
+
+  if (!(tris = (sequel_triangle*)malloc((TRIANGLES_MAX + 1) * sizeof(*tris)))) { return 0; }
+  count = SequelTriangles(&converted->sequel, tris, TRIANGLES_MAX + 1);
+  ok = count > 0 && count <= TRIANGLES_MAX;
+  for (i=0;i<count && ok;i++)
+    ok = AddTriangle(converted, &tris[i]);
+  free(tris);
+  return ok;
+}
+
+static converted_model *ConvertModel(uint8_t *pages, size_t size, int game, eid_t name) {
+  converted_model *converted;
+  entry *en;
+
+  en = BorrowFindEntry(pages, size, name);
+  if (!en || en->type != SEQUEL_MODEL_TYPE) { return 0; }
+  if (!(converted = (converted_model*)calloc(1, sizeof(*converted)))) { return 0; }
+  converted->game = game;
+  if (!SequelReadModel(en, (size_t)(pages + size - (uint8_t*)en), &converted->sequel) || !ConvertTriangles(converted)) {
+    free(converted);
+    return 0;
+  }
+  return converted;
+}
+
+static uint8_t *Grow(pages_out *out, size_t more) {
+  uint8_t *grown;
+
+  if (!(grown = (uint8_t*)realloc(out->data, out->size + more))) { return 0; }
+  memset(grown + out->size, 0, more);
+  out->data = grown;
+  out->size += more;
+  return grown + out->size - more;
+}
+
+/* a page of one entry: its first item first_size long, each other rest_size; 0 if they don't fit it */
+static entry *NewEntry(pages_out *out, eid_t eid, int type, int count, size_t first_size, size_t rest_size) {
+  size_t head;
+  uint8_t *at;
+  page *pg;
+  entry *en;
+  int i;
+
+  head = sizeof(entry) + (count + 1) * sizeof(uint32_t);
+  if (PAGE_HEADER + head + first_size + (count - 1) * rest_size > PAGE_SIZE) { return 0; }
+  if (!(at = Grow(out, PAGE_SIZE))) { return 0; }
+  pg = (page*)at;
+  pg->magic = MAGIC_PAGE;
+  pg->pgid = 1;
+  pg->entry_count = 1;
+  pg->entry_offsets[0] = PAGE_HEADER;
+  en = (entry*)(at + PAGE_HEADER);
+  en->magic = MAGIC_ENTRY;
+  en->eid = eid;
+  en->type = type;
+  en->item_count = count;
+  en->item_offsets[0] = head;
+  for (i=0;i<count;i++)
+    en->item_offsets[i + 1] = en->item_offsets[i] + (i ? rest_size : first_size);
+  return en;
+}
+
+static int PutModel(pages_out *out, const converted_model *converted, eid_t name) {
+  tgeo_header *header;
+  size_t header_size;
+  entry *en;
+  int32_t times;
+
+  header_size = sizeof(tgeo_header) + converted->info_count * sizeof(texinfo);
+  en = NewEntry(out, name, TGEO_ENTRY_TYPE, 2, header_size, converted->poly_count * sizeof(tgeo_polygon));
+  if (!en) { return 0; }
+  header = (tgeo_header*)((uint8_t*)en + en->item_offsets[0]);
+  times = converted->game == STANDIN_CRASH_3 ? CRASH_3_SCALE : 1;
+  header->poly_count = converted->poly_count;
+  header->scale_x = converted->sequel.scale[0] * times;
+  header->scale_y = converted->sequel.scale[1] * times;
+  header->scale_z = converted->sequel.scale[2] * times;
+  header->texinfo_count = converted->info_count;
+  memcpy(header->texinfos, converted->infos, converted->info_count * sizeof(texinfo));
+  memcpy((uint8_t*)en + en->item_offsets[1], converted->polys, converted->poly_count * sizeof(tgeo_polygon));
+  return 1;
+}
+
+static void PutPages(pages_out *out, uint8_t *pages, size_t size, const converted_model *converted) {
+  tpage *found, *copy;
+  int i;
+
+  for (i=0;i<converted->sequel.page_count;i++) {
+    found = BorrowFindTexturePage(pages, size, converted->sequel.pages[i]);
+    if (!found || !(copy = (tpage*)Grow(out, PAGE_SIZE))) { continue; }
+    memcpy(copy, found, PAGE_SIZE);
+    copy->eid = SequelPageName(found->eid, converted->game);
+  }
+}
+
+/* the chosen animation's model and its texture pages in crash 1's formats, malloced; 0 if it can't be converted */
+uint8_t *SequelConvertLevel(uint8_t *pages, size_t size, int game, eid_t anim, size_t *converted_size) {
+  sequel_frame_group group;
+  converted_model *converted;
+  pages_out out = { 0, 0 };
+  int ok;
+
+  if (!SequelFrameGroup(pages, size, game, anim, &group)) { return 0; }
+  if (!(converted = ConvertModel(pages, size, game, group.model))) { return 0; }
+  PutPages(&out, pages, size, converted);
+  ok = PutModel(&out, converted, group.model);
+  free(converted);
+  if (!ok) {
+    free(out.data);
+    return 0;
+  }
+  *converted_size = out.size;
+  return out.data;
 }
