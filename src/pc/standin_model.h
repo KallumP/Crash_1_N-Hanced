@@ -18,6 +18,10 @@ extern "C" {
 #define STANDIN_NO_SPRITE   -1
 #define STANDIN_SPRITE_MAX  99
 
+#define STANDIN_CRASH_1 1
+#define STANDIN_CRASH_2 2
+#define STANDIN_CRASH_3 3
+
 /* what a player looks like: crash, an animation, or a sprite (one of an object's animations, named by its code
    entry: FruiC#0@09), and the level it's from */
 typedef struct {
