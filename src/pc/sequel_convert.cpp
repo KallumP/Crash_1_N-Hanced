@@ -8,6 +8,7 @@
 #include "gfx/uvmap.h"
 #include "sequel_level.h"
 #include "standin_model.h"
+#include "standin.h"
 #include "borrow.h"
 #include "formats/tgeo.h"
 #include "formats/cvtx.h"
@@ -112,7 +113,9 @@ eid_t SequelPageName(eid_t page, int game) {
 
 #define TRIANGLES_MAX       4096
 #define CORNERS_MAX         (UINT16_MAX / sizeof(cvtx_vertex) + 1) /* a polygon names its corners by 16-bit offsets */
+#define FRAME_VERTICES_MAX  4096
 #define PAGE_HEADER         20  /* a converted page's, before its one entry */
+#define PLACE_MIDDLE        128
 #define CRASH_3_SCALE       8   /* crash 3's vertices are 8 of its model's units each */
 
 /* a converted vertex: a vertex of its model's, in one of its colours */
@@ -125,6 +128,7 @@ typedef struct {
   int game;
   corner corners[CORNERS_MAX];
   int corner_count;
+  int vertices_needed; /* each frame must have this many */
   tgeo_polygon polys[TRIANGLES_MAX];
   int poly_count;
   texinfo infos[TRIANGLES_MAX];
@@ -145,6 +149,7 @@ static int CornerOf(converted_model *converted, int vertex, int colour) {
   if (converted->corner_count == CORNERS_MAX) { return -1; }
   converted->corners[i].vertex = vertex;
   converted->corners[i].colour = colour;
+  converted->vertices_needed = SDL_max(converted->vertices_needed, vertex + 1);
   return converted->corner_count++;
 }
 
@@ -230,20 +235,21 @@ static uint8_t *Grow(pages_out *out, size_t more) {
   return grown + out->size - more;
 }
 
-/* a page of one entry: its first item first_size long, each other rest_size; 0 if they don't fit it */
+/* a page, or as many as it needs, of one entry: its first item first_size long, each other rest_size */
 static entry *NewEntry(pages_out *out, eid_t eid, int type, int count, size_t first_size, size_t rest_size) {
-  size_t head;
+  size_t head, pages;
   uint8_t *at;
   page *pg;
   entry *en;
   int i;
 
   head = sizeof(entry) + (count + 1) * sizeof(uint32_t);
-  if (PAGE_HEADER + head + first_size + (count - 1) * rest_size > PAGE_SIZE) { return 0; }
-  if (!(at = Grow(out, PAGE_SIZE))) { return 0; }
+  pages = (PAGE_HEADER + head + first_size + (count - 1) * rest_size + PAGE_SIZE - 1) / PAGE_SIZE;
+  if (!(at = Grow(out, pages * PAGE_SIZE))) { return 0; }
   pg = (page*)at;
   pg->magic = MAGIC_PAGE;
-  pg->pgid = 1;
+  pg->type = pages > 1 || count >= ENTRY_ITEMS_MAX ? BORROW_LONG_PAGE_TYPE : 0;
+  pg->pgid = pages;
   pg->entry_count = 1;
   pg->entry_offsets[0] = PAGE_HEADER;
   en = (entry*)(at + PAGE_HEADER);
@@ -290,17 +296,183 @@ static void PutPages(pages_out *out, uint8_t *pages, size_t size, const converte
   }
 }
 
-/* the chosen animation's model and its texture pages in crash 1's formats, malloced; 0 if it can't be converted */
+/* an animation's own frames: each one's place, and the vertices its model's triangles need */
+typedef struct {
+  int count;
+  int16_t (*places)[3];
+  sequel_vertex *vertices;
+} own_frames;
+
+/* each frame's place and the vertices its corners use; read holds any one frame's vertices */
+static int ReadEachFrame(const entry *anim, const converted_model *converted, own_frames *own, sequel_vertex *read) {
+  const uint8_t *frame;
+  size_t frame_size, needed;
+  int i, count;
+
+  needed = converted->vertices_needed * sizeof(sequel_vertex);
+  for (i=0;i<own->count;i++) {
+    frame = (const uint8_t*)anim + anim->item_offsets[i];
+    frame_size = anim->item_offsets[i + 1] - anim->item_offsets[i];
+    count = SequelFrameVertices(frame, frame_size, converted->game, &converted->sequel, own->places[i], read,
+      FRAME_VERTICES_MAX);
+    if (count < converted->vertices_needed) { return 0; }
+    memcpy(&own->vertices[i * converted->vertices_needed], read, needed);
+  }
+  return 1;
+}
+
+static int ReadFrames(const entry *anim, size_t room, const converted_model *converted, own_frames *own) {
+  sequel_vertex *read;
+  size_t vertices_size;
+  int ok;
+
+  own->places = 0;
+  own->vertices = 0;
+  if (!BorrowItemsFit(anim, room) || anim->item_count < 1) { return 0; }
+  own->count = anim->item_count;
+  vertices_size = (size_t)own->count * converted->vertices_needed * sizeof(sequel_vertex);
+  own->places = (int16_t(*)[3])malloc(own->count * sizeof(*own->places));
+  own->vertices = (sequel_vertex*)malloc(vertices_size ? vertices_size : 1);
+  read = (sequel_vertex*)malloc(FRAME_VERTICES_MAX * sizeof(*read));
+  ok = own->places && own->vertices && read && ReadEachFrame(anim, converted, own, read);
+  free(read);
+  return ok;
+}
+
+/* the two places' middle, in crash 1's units: a quarter of crash 2's, or a 32nd of crash 3's, its scale 8 times */
+static int32_t Place(int16_t first, int16_t second, int game) {
+  return PLACE_MIDDLE + ((first + second) >> (game == STANDIN_CRASH_3 ? 6 : 3));
+}
+
+/* halfway between two of its own frames, which can be the same one */
+static void PutFrame(cvtx_frame *frame, const converted_model *converted, eid_t model, const own_frames *own, int a,
+  int b) {
+  const sequel_vertex *va, *vb;
+  const uint8_t *colour;
+  cvtx_vertex *v;
+  int i;
+
+  frame->length = converted->corner_count;
+  frame->tgeo = model;
+  frame->x = Place(own->places[a][0], own->places[b][0], converted->game);
+  frame->y = Place(own->places[a][1], own->places[b][1], converted->game);
+  frame->z = Place(own->places[a][2], own->places[b][2], converted->game);
+  for (i=0;i<converted->corner_count;i++) {
+    va = &own->vertices[a * converted->vertices_needed + converted->corners[i].vertex];
+    vb = &own->vertices[b * converted->vertices_needed + converted->corners[i].vertex];
+    colour = converted->sequel.colours + converted->corners[i].colour * 4;
+    v = &frame->vertices[i];
+    v->x = (va->x + vb->x) / 2;
+    v->y = (va->z + vb->z) / 2; /* crash 1's up is their depth, and its depth their up */
+    v->z = (va->y + vb->y) / 2;
+    v->r = colour[0]; v->g = colour[1]; v->b = colour[2];
+  }
+}
+
+/* each frame its group shows */
+static int PutFrames(pages_out *out, const converted_model *converted, eid_t model, eid_t name, const own_frames *own,
+  const sequel_frame_group *group) {
+  size_t frame_size;
+  entry *en;
+  int f, a;
+
+  frame_size = (sizeof(cvtx_frame) + converted->corner_count * sizeof(cvtx_vertex) + 3) / 4 * 4;
+  if (group->frame_count < 1 || group->frame_count >= BORROW_LONG_ENTRY_ITEMS_MAX) { return 0; }
+  en = NewEntry(out, name, STANDIN_COLOURED_ANIM_TYPE, group->frame_count, frame_size, frame_size);
+  if (!en) { return 0; }
+  for (f=0;f<group->frame_count;f++) {
+    a = SDL_min(f, own->count - 1);
+    PutFrame((cvtx_frame*)((uint8_t*)en + en->item_offsets[f]), converted, model, own, a, a);
+  }
+  return 1;
+}
+
+static int PutAnim(pages_out *out, const converted_model *converted, eid_t model, const entry *anim, size_t room,
+  const sequel_frame_group *group) {
+  own_frames own;
+  int put;
+
+  put = ReadFrames(anim, room, converted, &own) && PutFrames(out, converted, model, anim->eid, &own, group);
+  free(own.places);
+  free(own.vertices);
+  return put;
+}
+
+#define GROUPS_MAX 4096
+
+typedef struct {
+  uint8_t *pages;
+  size_t size;
+  const converted_model *model;
+  eid_t model_name, chosen;
+  int chosen_put;
+  sequel_frame_group *groups; /* the level's */
+  int group_count;
+} anim_search;
+
+/* the animation's group, its model named by its first frame if crash 2's; 0 if it has none */
+static int GroupOf(const anim_search *search, const entry *anim, size_t room, sequel_frame_group *group) {
+  int i;
+
+  for (i=0;i<search->group_count && search->groups[i].anim != anim->eid;i++);
+  if (i == search->group_count) { return 0; }
+  *group = search->groups[i];
+  if (search->model->game == STANDIN_CRASH_3) { return 1; }
+  if (!BorrowItemsFit(anim, room) || anim->item_count < 1) { return 0; }
+  group->model = SequelFrameModel((const uint8_t*)anim + anim->item_offsets[0],
+    anim->item_offsets[1] - anim->item_offsets[0]);
+  return 1;
+}
+
+static void PutPageAnims(pages_out *out, const page *pg, anim_search *search) {
+  sequel_frame_group group;
+  const entry *en;
+  size_t room;
+  uint32_t i;
+
+  for (i=0;i<pg->entry_count && i<PAGE_ENTRIES_MAX;i++) {
+    en = BorrowPageEntry(pg, i, sizeof(entry) + 2 * sizeof(uint32_t));
+    if (!en || en->magic != MAGIC_ENTRY || en->type != SEQUEL_ANIM_TYPE) { continue; }
+    room = BorrowPageBytes(pg) - pg->entry_offsets[i];
+    if (!GroupOf(search, en, room, &group) || group.model != search->model_name) { continue; }
+    if (PutAnim(out, search->model, search->model_name, en, room, &group) && en->eid == search->chosen)
+      search->chosen_put = 1;
+  }
+}
+
+/* every animation of the model: 0 if the chosen one isn't among them */
+static int PutAnims(pages_out *out, anim_search *search) {
+  const page *pg;
+  size_t at;
+
+  for (at=0;(pg = BorrowNextPage(search->pages, search->size, &at));) {
+    if (BorrowIsEntryPage(pg))
+      PutPageAnims(out, pg, search);
+  }
+  return search->chosen_put;
+}
+
+/* the chosen animation's level in crash 1's formats, malloced; 0 if its model or it can't be converted */
 uint8_t *SequelConvertLevel(uint8_t *pages, size_t size, int game, eid_t anim, size_t *converted_size) {
   sequel_frame_group group;
   converted_model *converted;
   pages_out out = { 0, 0 };
+  anim_search search;
   int ok;
 
   if (!SequelFrameGroup(pages, size, game, anim, &group)) { return 0; }
   if (!(converted = ConvertModel(pages, size, game, group.model))) { return 0; }
+  search.pages = pages;
+  search.size = size;
+  search.model = converted;
+  search.model_name = group.model;
+  search.chosen = anim;
+  search.chosen_put = 0;
+  search.groups = (sequel_frame_group*)malloc(GROUPS_MAX * sizeof(*search.groups));
+  search.group_count = search.groups ? SequelFrameGroups(pages, size, game, search.groups, GROUPS_MAX) : 0;
   PutPages(&out, pages, size, converted);
-  ok = PutModel(&out, converted, group.model);
+  ok = search.groups && PutModel(&out, converted, group.model) && PutAnims(&out, &search);
+  free(search.groups);
   free(converted);
   if (!ok) {
     free(out.data);
