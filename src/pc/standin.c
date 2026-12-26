@@ -2,6 +2,7 @@
 #include <string.h>
 #include <SDL2/SDL.h>
 #include "standin.h"
+#include "borrow.h"
 #include "standin_frame.h"
 
 static int IsTextured(tgeo_texinfo *info) {
@@ -547,32 +548,31 @@ int StandInIsAnim(const entry *en) {
 }
 
 /* whether the animation at offset in the page draws its first frame with model */
-static int DrawsWith(const page *pg, uint32_t offset, eid_t model) {
+static const entry *DrawnWith(const page *pg, uint32_t idx, eid_t model) {
   const entry *en;
-  uint32_t frame_at;
+  size_t frame_at;
 
-  if (offset + sizeof(entry) + sizeof(uint32_t) > PAGE_SIZE) { return 0; }
-  en = (const entry*)((const uint8_t*)pg + offset);
-  if (!StandInIsAnim(en)) { return 0; }
-  frame_at = offset + en->item_offsets[0];
-  if (frame_at + sizeof(svtx_frame) > PAGE_SIZE) { return 0; }
-  return ((const svtx_frame*)((const uint8_t*)pg + frame_at))->tgeo == model;
+  en = BorrowPageEntry(pg, idx, sizeof(entry) + sizeof(uint32_t));
+  if (!en || !StandInIsAnim(en)) { return 0; }
+  frame_at = (size_t)pg->entry_offsets[idx] + en->item_offsets[0];
+  if (frame_at > BorrowPageBytes(pg) - sizeof(svtx_frame)) { return 0; }
+  return ((const svtx_frame*)((const uint8_t*)pg + frame_at))->tgeo == model ? en : 0;
 }
 
 /* the animations in a level's pages drawn with model, in the order found, up to most */
 int StandInModelAnims(uint8_t *pages, size_t size, eid_t model, eid_t *anims, int most) {
+  const entry *en;
   const page *pg;
   size_t at;
   uint32_t i;
   int count;
 
   count = 0;
-  for (at=0;at+PAGE_SIZE<=size;at+=PAGE_SIZE) {
-    pg = (const page*)&pages[at];
-    if (pg->magic != MAGIC_PAGE || pg->type == TEXTURE_PAGE_TYPE) { continue; }
+  for (at=0;(pg = BorrowNextPage(pages, size, &at));) {
+    if (!BorrowIsEntryPage(pg)) { continue; }
     for (i=0;i<pg->entry_count && i<PAGE_ENTRIES_MAX && count<most;i++) {
-      if (DrawsWith(pg, pg->entry_offsets[i], model))
-        anims[count++] = ((const entry*)((const uint8_t*)pg + pg->entry_offsets[i]))->eid;
+      if ((en = DrawnWith(pg, i, model)))
+        anims[count++] = en->eid;
     }
   }
   return count;
