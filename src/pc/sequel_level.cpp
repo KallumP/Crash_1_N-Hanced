@@ -6,6 +6,8 @@
 #include <string.h>
 #include "sequel_level.h"
 #include "sequel_model.h"
+#include "standin_model.h"
+#include "borrow.h"
 
 #define COMPRESSED_HEADER_SIZE offsetof(page_compressed, data)
 #define REPEAT_FLAG        0x80
@@ -96,4 +98,14 @@ uint8_t *SequelLevelPages(const uint8_t *nsf, size_t size, size_t *pages_size) {
   }
   *pages_size = count * PAGE_SIZE;
   return pages;
+}
+
+int SequelFrameGroup(uint8_t *pages, size_t size, int game, eid_t anim, sequel_frame_group *group) {
+  (void)pages; (void)size; (void)game; (void)anim; (void)group;
+  return 0;
+}
+
+int SequelFrameGroups(uint8_t *pages, size_t size, int game, sequel_frame_group *groups, int most) {
+  (void)pages; (void)size; (void)game; (void)groups; (void)most;
+  return 0;
 }
