@@ -861,7 +861,7 @@ UTEST(standin, crash_3s_coco_stands_still_hands_on_hips_as_she_dies) {
 }
 
 UTEST(standin, fake_crash_shuffles_as_he_stands) {
-  ASSERT_STREQ("FC10V:48-71", StandInCharacterAnim("FC10G", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("FC10V:48-120", StandInCharacterAnim("FC10G", STANDIN_MOVE_IDLE, 0));
 }
 
 UTEST(standin, fake_crash_dances_as_he_runs) {
