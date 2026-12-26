@@ -369,6 +369,37 @@ static void PutFrame(cvtx_frame *frame, const converted_model *converted, eid_t 
   }
 }
 
+/* the middle of its vertices on one axis, about its model's middle */
+static int32_t VerticesMiddle(const cvtx_frame *frame, uint8_t cvtx_vertex::*axis) {
+  int32_t low, high;
+  uint32_t i;
+
+  low = INT32_MAX;
+  high = INT32_MIN;
+  for (i=0;i<frame->length;i++) {
+    low = SDL_min(low, frame->vertices[i].*axis);
+    high = SDL_max(high, frame->vertices[i].*axis);
+  }
+  return (low + high) / 2 - PLACE_MIDDLE;
+}
+
+/* each frame moved the same, its first centred: each animation is placed where it is in its own scene */
+static void CentreFrames(entry *en) {
+  cvtx_frame *frame;
+  int32_t across, depth;
+  int f;
+
+  frame = (cvtx_frame*)((uint8_t*)en + en->item_offsets[0]);
+  if (!frame->length) { return; }
+  across = frame->x + VerticesMiddle(frame, &cvtx_vertex::x);
+  depth = frame->z + VerticesMiddle(frame, &cvtx_vertex::z);
+  for (f=0;f<en->item_count;f++) {
+    frame = (cvtx_frame*)((uint8_t*)en + en->item_offsets[f]);
+    frame->x -= across;
+    frame->z -= depth;
+  }
+}
+
 /* each frame its group shows: an interpolated group's every other one halfway between two of its own */
 static int PutFrames(pages_out *out, const converted_model *converted, eid_t model, eid_t name, const own_frames *own,
   const sequel_frame_group *group) {
@@ -385,6 +416,7 @@ static int PutFrames(pages_out *out, const converted_model *converted, eid_t mod
     b = SDL_min(group->interpolated ? (f + 1) / 2 : f, own->count - 1);
     PutFrame((cvtx_frame*)((uint8_t*)en + en->item_offsets[f]), converted, model, own, a, b);
   }
+  CentreFrames(en);
   return 1;
 }
 
