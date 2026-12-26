@@ -445,6 +445,24 @@ UTEST(sequel_convert_level, an_interpolated_animation_has_as_many_frames_as_its_
   ASSERT_EQ(3, Converted("Si1aV") ? Converted("Si1aV")->item_count : 0);
 }
 
+UTEST(sequel_convert_level, an_interpolated_animations_in_between_frame_is_halfway) {
+  Level(STANDIN_CRASH_2, 0);
+  Convert("Si1aV");
+  ASSERT_EQ(10 + 1, FrameOf("Si1aV", 1)->vertices[0].x);
+}
+
+UTEST(sequel_convert_level, an_interpolated_animations_in_between_frame_is_halfway_up) {
+  Level(STANDIN_CRASH_2, 0);
+  Convert("Si1aV");
+  ASSERT_EQ(30 + 1, FrameOf("Si1aV", 1)->vertices[0].y);
+}
+
+UTEST(sequel_convert_level, an_interpolated_animations_in_between_frame_is_halfway_in_depth) {
+  Level(STANDIN_CRASH_2, 0);
+  Convert("Si1aV");
+  ASSERT_EQ(20 + 1, FrameOf("Si1aV", 1)->vertices[0].z);
+}
+
 UTEST(sequel_convert_level, an_animation_shown_as_more_frames_than_its_own_holds_its_last) {
   Level(STANDIN_CRASH_2, 0);
   Anim(2, Name("Si3aV"), Name("Si1aG"), 1);
@@ -452,6 +470,12 @@ UTEST(sequel_convert_level, an_animation_shown_as_more_frames_than_its_own_holds
   Convert("Si3aV");
   ASSERT_EQ(3, Converted("Si3aV") ? Converted("Si3aV")->item_count : 0);
   ASSERT_EQ(10, FrameOf("Si3aV", 2)->vertices[0].x);
+}
+
+UTEST(sequel_convert_level, an_animations_frames_keep_their_own_movement_moved_with_its_first) {
+  Level(STANDIN_CRASH_2, 0);
+  Convert("Si1aV");
+  ASSERT_EQ(44/4 - 40/4, FrameOf("Si1aV", 1)->x - FrameOf("Si1aV", 0)->x);
 }
 
 UTEST(sequel_convert_level, an_interpolated_animations_frame_after_its_in_between_is_its_next_own) {
