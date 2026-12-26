@@ -868,8 +868,8 @@ UTEST(standin, fake_crash_dances_as_he_runs) {
   ASSERT_STREQ("FC10V:0-47", StandInCharacterAnim("FC10G", STANDIN_MOVE_RUN, 0));
 }
 
-UTEST(standin, fake_crash_leaps_and_twirls_as_he_spins) {
-  ASSERT_STREQ("FC10V:120-143", StandInCharacterAnim("FC10G", STANDIN_MOVE_SPIN, 0));
+UTEST(standin, fake_crash_holds_his_arms_out_as_he_spins) {
+  ASSERT_STREQ("FC10V:100-104", StandInCharacterAnim("FC10G", STANDIN_MOVE_SPIN, 0));
 }
 
 UTEST(standin, a_model_with_no_table_has_no_animations_for_moves) {
