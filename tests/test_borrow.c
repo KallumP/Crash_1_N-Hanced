@@ -133,6 +133,17 @@ UTEST(borrow, an_entry_listed_past_its_page_isnt_found) {
   ASSERT_EQ((void*)0, (void*)BorrowFindEntry(pages, sizeof(pages), NSStringToEID("WiK1V")));
 }
 
+/* an offset that wraps past 32 bits, plus an entry's size, to a small number */
+UTEST(borrow, an_entry_at_an_offset_wrapping_past_32_bits_isnt_found) {
+  page *pg;
+
+  memset(pages, 0, sizeof(pages));
+  pg = Page(0, 0);
+  pg->entry_count = 1;
+  pg->entry_offsets[0] = 0xFFFFFFF8u;
+  ASSERT_TRUE(BorrowPageEntry(pg, 0, sizeof(entry)) == 0);
+}
+
 #define LEVEL_NSD "build/test_borrow.nsd"
 #define LEVEL_NSF "build/test_borrow.nsf"
 

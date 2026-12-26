@@ -16,6 +16,21 @@ int BorrowItemsFit(const entry *en, size_t room) {
   return en->item_offsets[en->item_count] <= room;
 }
 
+page *BorrowNextPage(uint8_t *pages, size_t size, size_t *at) {
+  (void)pages; (void)size; (void)at;
+  return 0;
+}
+
+int BorrowIsEntryPage(const page *pg) {
+  (void)pg;
+  return 0;
+}
+
+entry *BorrowPageEntry(const page *pg, uint32_t idx, size_t needed) {
+  (void)needed;
+  return (entry*)((uint8_t*)pg + pg->entry_offsets[idx]);
+}
+
 static entry *PageEntry(page *pg, eid_t eid) {
   entry *en;
   uint32_t i, offset;
