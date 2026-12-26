@@ -1,6 +1,6 @@
 /*
- * extracting the game's files from a disc image, from the launcher's game
- * section: a disc image field, Browse, and Extract saying how it went
+ * extracting a game's files from a disc image, from the launcher's game section or a crash 2 or 3 models tab: a disc
+ * image field, Browse, and Extract saying how it went, each game's its own
  */
 #include <SDL2/SDL.h>
 #define CIMGUI_DEFINE_ENUMS_AND_STRUCTS
@@ -11,64 +11,86 @@
 #include "paths.h"
 #include "ui.h"
 
-static char image[PATH_MAX_LEN];
-static extraction job;
-static char problem[PATH_MAX_LEN + 64]; /* why the extraction couldn't start, or "" */
+#define GAMES 3
 
-static void StartExtractingImage(const char *repo) {
+typedef struct {
+  char image[PATH_MAX_LEN];
+  extraction job;
+  char problem[PATH_MAX_LEN + 64]; /* why the extraction couldn't start, or "" */
+} extractor;
+
+static extractor extractors[GAMES];
+
+static void StartExtractingImage(extractor *e, const char *repo, int game) {
   char streams[PATH_MAX_LEN];
 
-  problem[0] = 0;
-  if (!image[0]) {
-    SDL_strlcpy(problem, "Choose a disc image first.", sizeof(problem));
+  e->problem[0] = 0;
+  if (!e->image[0]) {
+    SDL_strlcpy(e->problem, "Choose a disc image first.", sizeof(e->problem));
     return;
   }
   JoinPath(streams, sizeof(streams), repo, "streams");
-  if (!StartExtraction(&job, image, streams, 1)) {
-    SDL_strlcpy(problem, "Couldn't start extracting.", sizeof(problem));
+  if (!StartExtraction(&e->job, e->image, streams, game)) {
+    SDL_strlcpy(e->problem, "Couldn't start extracting.", sizeof(e->problem));
   }
 }
 
-static void DrawImageField(void) {
+static void DrawImageField(extractor *e) {
   igSetNextItemWidth(-(CanChooseFiles() ? 90.0f : 1.0f));
-  igInputText("##disc_image", image, sizeof(image), 0, 0, 0);
+  igInputText("##disc_image", e->image, sizeof(e->image), 0, 0, 0);
   if (!CanChooseFiles()) { return; }
   igSameLine(0, -1);
   if (igButton("Browse...", (ImVec2){-1, 0})) {
-    ChooseDiscImage(image, sizeof(image));
+    ChooseDiscImage(e->image, sizeof(e->image));
   }
 }
 
-static void DrawExtractButton(const char *repo) {
-  int running = IsExtractionRunning(&job);
+static void DrawExtractButton(extractor *e, const char *repo, int game) {
+  int running = IsExtractionRunning(&e->job);
   const char *label = "Extract";
 
   if (running) { label = "Extracting..."; }
   igBeginDisabled(running);
-  if (igButton(label, (ImVec2){120, 0})) { StartExtractingImage(repo); }
+  if (igButton(label, (ImVec2){120, 0})) { StartExtractingImage(e, repo, game); }
   igEndDisabled();
 }
 
-static void DrawExtractionResult(void) {
-  if (problem[0]) {
-    igTextColored(PROBLEM_COLOUR, "%s", problem);
-  } else if (!IsExtractionRunning(&job) && job.message[0]) {
-    if (job.file_count < 0) {
-      igTextColored(PROBLEM_COLOUR, "%s", job.message);
+static void DrawExtractionResult(const extractor *e) {
+  if (e->problem[0]) {
+    igTextColored(PROBLEM_COLOUR, "%s", e->problem);
+  } else if (!IsExtractionRunning(&e->job) && e->job.message[0]) {
+    if (e->job.file_count < 0) {
+      igTextColored(PROBLEM_COLOUR, "%s", e->job.message);
     } else {
-      igTextWrapped("%s", job.message);
+      igTextWrapped("%s", e->job.message);
     }
   }
 }
 
-/* returns 1 when an extraction has just finished, so the files can be checked again */
-int DrawExtractStreams(const char *repo) {
+/* what to do when game's (1, 2 or 3) files are missing */
+void DrawChooseDiscImage(int game) {
+  if (game == 1) {
+    igTextWrapped("Choose a disc image (.bin or .iso) from your own copy of the game's USA version below and extract "
+      "them.");
+  } else {
+    igTextWrapped("Choose a disc image (.bin or .iso) from your own copy of Crash %d's USA version below and extract "
+      "them.", game);
+  }
+}
+
+/* game's (1, 2 or 3); returns 1 when an extraction has just finished, so the files can be checked again */
+int DrawExtractStreams(const char *repo, int game) {
+  extractor *e;
   int finished;
 
+  if (game < 1 || game > GAMES) { return 0; }
+  e = &extractors[game - 1];
+  igPushID_Int(game);
   igText("Disc image (.bin or .iso):");
-  DrawImageField();
-  DrawExtractButton(repo);
-  finished = UpdateExtraction(&job);
-  DrawExtractionResult();
-  return finished && job.file_count > 0;
+  DrawImageField(e);
+  DrawExtractButton(e, repo, game);
+  finished = UpdateExtraction(&e->job);
+  DrawExtractionResult(e);
+  igPopID();
+  return finished && e->job.file_count > 0;
 }
