@@ -710,6 +710,16 @@ nsd_pte *NSProbeSafe(eid_t eid) {
   return --pte;
 }
 
+void NSLoadOnlyToDraw(int on) {
+}
+
+void NSForgetLoadedByGame(void) {
+}
+
+int NSLoadedByGame(const nsd_pte *pte) {
+  return 0;
+}
+
 static inline entry *NSResolve(nsd_pte *pte) {
   if (pte->pgid & 1) {
     NSPagePhysical(pte->pgid, pte->eid);

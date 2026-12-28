@@ -293,6 +293,10 @@ extern nsd_pte *NSProbe(eid_t eid);
 // extern nsd_pte *NSProbeSafe(eid_t eid); /* proto only */
 // extern entry *NSResolve(nsd_pte *pte); /* proto only */
 extern entry *NSLookup(void *ref);
+/* while on, what's loaded is only to draw it (pc): it doesn't count as loaded by the game */
+extern void NSLoadOnlyToDraw(int on);
+extern int NSLoadedByGame(const nsd_pte *pte);
+extern void NSForgetLoadedByGame(void);
 extern void NSInit(ns_struct *nss, uint32_t lid);
 extern int NSKill(ns_struct *nss);
 extern void NSKillPage(ns_struct *nss, int idx);

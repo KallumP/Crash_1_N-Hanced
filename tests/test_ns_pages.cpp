@@ -221,3 +221,73 @@ UTEST(ns_pages, a_loaded_entry_has_its_own_type) {
   table[0].entry_ptr = &loaded;
   ASSERT_EQ(ZONE_ENTRY_TYPE, NSEIDType(&table[0]));
 }
+
+/* two loaded pages, an entry at the start of each and another further into the first */
+static page loaded_pages[2];
+static nsd_pte first_entry, same_pages_entry, other_pages_entry;
+
+static void LoadedPages() {
+  int i;
+
+  for (i = 0; i < 2; i++) {
+    ns.physical_pages[i].page_ptr = &loaded_pages[i];
+  }
+  ns.physical_page_count = 2;
+  first_entry.entry_ptr = (entry*)&loaded_pages[0].data[64];
+  same_pages_entry.entry_ptr = (entry*)&loaded_pages[0].data[512];
+  other_pages_entry.entry_ptr = (entry*)&loaded_pages[1].data[64];
+  NSForgetLoadedByGame();
+}
+
+static void LookUp(nsd_pte *pte) {
+  entry_ref ref;
+
+  ref.pte = pte;
+  NSLookup(&ref);
+}
+
+static void LookUpOnlyToDraw(nsd_pte *pte) {
+  NSLoadOnlyToDraw(1);
+  LookUp(pte);
+  NSLoadOnlyToDraw(0);
+}
+
+UTEST(ns_pages, an_entry_the_game_looks_up_is_loaded_by_it) {
+  LoadedPages();
+  LookUp(&first_entry);
+  ASSERT_TRUE(NSLoadedByGame(&first_entry));
+}
+
+UTEST(ns_pages, an_entry_in_the_page_of_one_the_game_looks_up_is_loaded_by_it) {
+  LoadedPages();
+  LookUp(&first_entry);
+  ASSERT_TRUE(NSLoadedByGame(&same_pages_entry));
+}
+
+UTEST(ns_pages, an_entry_in_another_page_isnt_loaded_by_the_game) {
+  LoadedPages();
+  LookUp(&first_entry);
+  ASSERT_FALSE(NSLoadedByGame(&other_pages_entry));
+}
+
+UTEST(ns_pages, an_entry_looked_up_only_to_draw_isnt_loaded_by_the_game) {
+  LoadedPages();
+  LookUpOnlyToDraw(&first_entry);
+  ASSERT_FALSE(NSLoadedByGame(&first_entry));
+}
+
+UTEST(ns_pages, an_entry_drawn_before_the_game_looks_it_up_is_loaded_by_it) {
+  LoadedPages();
+  LookUpOnlyToDraw(&first_entry);
+  LookUp(&first_entry);
+  ASSERT_TRUE(NSLoadedByGame(&first_entry));
+}
+
+UTEST(ns_pages, an_entry_whose_page_isnt_loaded_isnt_loaded_by_the_game) {
+  nsd_pte unloaded = { 0 };
+
+  LoadedPages();
+  LookUp(&first_entry);
+  unloaded.pgid = 1;
+  ASSERT_FALSE(NSLoadedByGame(&unloaded));
+}
