@@ -96,7 +96,7 @@ int NSEIDType(nsd_pte *pte) {
   case 'S': return 4;
   case 'T': return 5;
   case 'L': return 6;
-  case 'Z': return 7;
+  case 'Z': return ZONE_ENTRY_TYPE;
   case 'C': return 11;
   case 'A': return 12;
   case 'M': return 13;

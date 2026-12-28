@@ -116,7 +116,10 @@ void CoreObjectsCreate() {
 }
 
 
-/* draw the terrain: the current zone's worlds and, through a player's eyes, the rest of the level's. split out of CoreLoop (pc) */
+/*
+ * draw the terrain: the current zone's worlds and, through a player's eyes, the
+ * rest of the level's. split out of CoreLoop (pc)
+ */
 static void CoreDrawWorlds(void *ot) {
   zone_header *header;
 

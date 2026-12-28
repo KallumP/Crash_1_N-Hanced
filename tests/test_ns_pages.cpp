@@ -215,11 +215,11 @@ UTEST(ns_pages, an_entry_not_loaded_has_the_type_its_name_ends_with) {
 
 UTEST(ns_pages, a_loaded_entry_has_its_own_type) {
   entry loaded = { 0 };
-  nsd_pte table[2] = { 0 };
+  nsd_pte pte = { 0 };
 
   loaded.type = ZONE_ENTRY_TYPE;
-  table[0].entry_ptr = &loaded;
-  ASSERT_EQ(ZONE_ENTRY_TYPE, NSEIDType(&table[0]));
+  pte.entry_ptr = &loaded;
+  ASSERT_EQ(ZONE_ENTRY_TYPE, NSEIDType(&pte));
 }
 
 /* two loaded pages, an entry at the start of each and another further into the first */
