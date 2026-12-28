@@ -38,7 +38,10 @@ static inline int EveryPolygonIds(
 
 /* the ot index of a polygon that isn't a backdrop's, its corners' depths adding up to z_sum */
 static inline int EveryPolygonOtIndex(int32_t far, int32_t z_sum) {
-  return 0;
+  int z_idx;
+
+  z_idx = far - z_sum/32;
+  return limit(z_idx, EVERY_POLYGON_OT_BACK + 1, EVERY_POLYGON_OT_FRONT);
 }
 
 #endif /* _PC_GFX_EVERYPOLY_H_ */

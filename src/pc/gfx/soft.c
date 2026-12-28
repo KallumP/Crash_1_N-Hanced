@@ -918,8 +918,6 @@ static int SwClipWorldPolygon(
   return count;
 }
 
-#define SW_OT_BACK 0 /* the ot index behind everything */
-
 /* seen from a player's eyes a polygon is drawn from behind too (worldcull.h) */
 static int SwWorldPolygonCulledByDepth(
   sw_world_prims *prims, wgeo_polygon *poly, vec *seen, sw_transform_struct *params) {
@@ -950,12 +948,12 @@ static void SwAddWorldPolygonByDepth(
   texid = SwWorldPolygonTexture(world, poly, anim_counter, &info, &uvs);
   count = SwClipWorldPolygon(v_verts, colors, uvs, params, kept, seen);
   flags = info.semi_trans;
-  z_idx = SW_OT_BACK;
+  z_idx = EVERY_POLYGON_OT_BACK;
   if (!world->header->is_backdrop) {
     if (SwWorldPolygonCulledByDepth(prims, poly, seen, params)) { return; }
     terrain_reach = ReachWithPolygon(terrain_reach, seen);
     flags |= GL_PRIM_LEVEL;
-    z_idx = SwWorldOtIndex(prims, v_verts);
+    z_idx = EveryPolygonOtIndex(prims->far, v_verts[0].z+v_verts[1].z+v_verts[2].z);
   }
   for (i=1;i+1<count;i++)
     SwAddWorldFanPrim(prims, kept, seen, i, texid, flags, z_idx);
