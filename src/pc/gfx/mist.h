@@ -45,4 +45,9 @@ static inline float MistSolidity(float share) {
   return (1 - share) / (1 - MIST_THINS_FROM);
 }
 
+/* a vertex's alpha out of alpha, its own */
+static inline uint32_t MistAlpha(uint32_t alpha, float share, int only_writes_depth) {
+  return (uint32_t)((double)alpha * MistSolidity(share));
+}
+
 #endif /* _PC_GFX_MIST_H_ */

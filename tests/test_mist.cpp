@@ -1,6 +1,8 @@
 #include "utest.h"
 #include "pc/gfx/mist.h"
 
+#define DRAWN 0
+#define ONLY_WRITES_DEPTH 1
 #define START    6000
 #define COMPLETE (START + MIST_FOG_DEPTH)
 #define HALF_WAY (START + MIST_FOG_DEPTH / 2)
@@ -111,4 +113,16 @@ UTEST(mist, a_thing_thins_out_evenly_from_there) {
 
 UTEST(mist, a_thing_in_complete_mist_is_gone) {
   ASSERT_EQ(0.0f, MistSolidity(1.0f));
+}
+
+UTEST(mist, a_thing_drawn_out_of_mist_keeps_all_its_alpha) {
+  ASSERT_EQ(0xFFFFFFFFu, MistAlpha(0xFFFFFFFFu, 0, DRAWN));
+}
+
+UTEST(mist, a_thing_drawn_in_complete_mist_has_no_alpha) {
+  ASSERT_EQ(0u, MistAlpha(0xFFFFFFFFu, 1, DRAWN));
+}
+
+UTEST(mist, a_thing_deep_in_the_mist_hides_whats_behind_it) {
+  ASSERT_EQ(0xFFFFFFFFu, MistAlpha(0xFFFFFFFFu, 0.9f, ONLY_WRITES_DEPTH));
 }
