@@ -3,6 +3,7 @@
 
 #define SPAWNED_GROUP 3
 #define FLAT_MAP      0x2C
+#define OPTIONS_ROW   0x30
 #define BOX           0x22
 
 static zone_entity Entity(int type, int subtype, int id) {
@@ -59,4 +60,16 @@ UTEST(main_entity, a_flat_maps_other_subtypes_are_not_main) {
   zone_entity stop = Entity(FLAT_MAP, 1, 48);
 
   ASSERT_FALSE(EntityIsMain(&stop));
+}
+
+UTEST(main_entity, the_options_pages_first_row_is_main) {
+  zone_entity effects_volume = Entity(OPTIONS_ROW, 0, 12);
+
+  ASSERT_TRUE(EntityIsMain(&effects_volume));
+}
+
+UTEST(main_entity, the_options_pages_other_rows_are_not_main) {
+  zone_entity music_volume = Entity(OPTIONS_ROW, 1, 10);
+
+  ASSERT_FALSE(EntityIsMain(&music_volume));
 }
