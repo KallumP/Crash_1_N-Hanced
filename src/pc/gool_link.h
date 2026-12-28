@@ -3,7 +3,8 @@
 
 #include "gool.h"
 
-/* a script can read from a link that isn't set yet: the ps1 reads whatever is in low memory, a pc crashes */
+/* a script can use a link that isn't set yet: the ps1 reads or writes low memory, a pc crashes */
 extern uint32_t GoolLinkRegister(const gool_object *link, uint32_t register_idx);
+extern void GoolLinkSetRegister(gool_object *link, uint32_t register_idx, uint32_t value);
 
 #endif /* _PC_GOOL_LINK_H_ */
