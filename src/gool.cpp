@@ -25,6 +25,7 @@
 #include "pc/doublejump_game.h"
 #include "pc/hyperspin_game.h"
 #include "pc/gool_position.h"
+#include "pc/main_entity.h"
 #include "pc/settings.h"
 #include "pc/coop.h"
 #include "pc/coop_respawn.h"
@@ -720,10 +721,7 @@ gool_object *GoolObjectSpawn(entry *zone, int entity_idx) {
     entity = reinterpret_cast<zone_entity*>(zone->items[2+entity_idx]);
   else
     entity = reinterpret_cast<zone_entity*>(zone->items[entity_idx]);
-  is_main = entity->group == 3 && (entity->type == 0
-             || (entity->id > 0 && entity->id < 5)
-             || (entity->type == 0x2C && entity->subtype == 0)
-             || entity->type == 0x30);
+  is_main = EntityIsMain(entity);
   // if (!is_main) { return ERROR; }
   if (is_main && main_obj) /* trying to spawn the main obj (crash, etc.) but already spawned? */
     return reinterpret_cast<gool_object*>(ERROR); /* return error */
