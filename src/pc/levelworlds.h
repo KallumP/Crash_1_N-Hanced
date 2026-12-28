@@ -122,8 +122,8 @@ static inline void LevelWorldsChoose(
 }
 
 static inline int32_t LevelWorldsDepthMax(const mist_range *mist) {
-  if (!MistIsIn(mist)) { return LEVEL_WORLDS_DEPTH_MAX; }
-  return min(mist->complete, LEVEL_WORLDS_DEPTH_MAX);
+  if (!MistExists(mist)) { return LEVEL_WORLDS_DEPTH_MAX; }
+  return min(mist->complete_depth, LEVEL_WORLDS_DEPTH_MAX);
 }
 
 static inline int LevelWorldIsNearEnough(int32_t depth, int32_t radius, int32_t depth_max) {

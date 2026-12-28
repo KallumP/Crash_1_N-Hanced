@@ -25,10 +25,10 @@
 /* a ghost's triangle: see through by its colours' alpha */
 #define GL_PRIM_GHOST 16
 
-/* a backdrop's triangle: a painted sky, which mist doesn't cover */
+/* a painted sky, which mist doesn't cover */
 #define GL_PRIM_BACKDROP 32
 
-/* a gem's triangle in mist: tinted glass, as light added over white doesn't show */
+/* a gem's additive triangle in mist, as tinted glass: light added over white doesn't show */
 #define GL_PRIM_GLASS 64
 #define GL_GLASS_ALPHA 0xC0000000u /* of 0xFFFFFFFF */
 
@@ -38,9 +38,9 @@ static inline int GLPrimIsAddedOrSubtracted(int flags) {
   return GLPrimBlendMode(flags) == GL_PRIM_ADDITIVE || GLPrimBlendMode(flags) == GL_PRIM_SUBTRACTIVE;
 }
 
-/* a model triangle's flags, from its blend mode */
 static inline int GLModelPrimFlags(int blend_mode, int is_gem_in_mist) {
-  if (is_gem_in_mist && blend_mode == GL_PRIM_ADDITIVE) { return GL_PRIM_ALPHA_BLEND | GL_PRIM_GLASS | GL_PRIM_DEPTH; }
+  if (is_gem_in_mist && blend_mode == GL_PRIM_ADDITIVE)
+    return GL_PRIM_ALPHA_BLEND | GL_PRIM_GLASS | GL_PRIM_DEPTH;
   return blend_mode | GL_PRIM_DEPTH;
 }
 

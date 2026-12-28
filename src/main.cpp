@@ -124,7 +124,7 @@ static void CoreDrawWorlds(void *ot) {
   zone_header *header;
 
   header = reinterpret_cast<zone_header*>(cur_zone->items[0]);
-  GfxFindMist();
+  GfxSetMist();
   terrain_reach = REACH_UNKNOWN; /* until the terrain is drawn, below */
   if (!(cur_display_flags & GOOL_FLAG_DISPLAY_WORLDS)) { return; }
   if (!header->world_count || wgeom_disabled) { return; }

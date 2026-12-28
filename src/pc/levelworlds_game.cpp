@@ -222,7 +222,7 @@ static void DrawRestOfLevel(void *ot) {
   level_worlds_chosen chosen;
 
   if (!level_is_listed) { ListLevelsWorlds(); }
-  params.depth_max = LevelWorldsDepthMax(&params.mist);
+  params.depth_max = LevelWorldsDepthMax(&params.zone_mist);
   here = WorldsHere(ZoneHeader(cur_zone));
   LevelWorldsChoose(&level, &here, IsInView, &chosen);
   DrawInPasses(cur_zone, &chosen.names, ot);

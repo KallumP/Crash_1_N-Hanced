@@ -9,7 +9,7 @@ static const mist_range no_mist = { 0 };
 static int is_misty(rgb8 color) {
   const mist_range range = MistFromFog(color, 6000, 10000);
 
-  return MistIsIn(&range);
+  return MistExists(&range);
 }
 
 UTEST(mist, fog_to_white_is_mist) {
@@ -21,11 +21,11 @@ UTEST(mist, fog_to_black_is_not_mist) {
 }
 
 UTEST(mist, mist_is_complete_where_its_fog_is) {
-  ASSERT_EQ(10000, MistFromFog(white, 6000, 10000).complete);
+  ASSERT_EQ(10000, MistFromFog(white, 6000, 10000).complete_depth);
 }
 
 UTEST(mist, mist_starts_where_its_fog_does) {
-  ASSERT_EQ(6000, MistFromFog(white, 6000, 10000).start);
+  ASSERT_EQ(6000, MistFromFog(white, 6000, 10000).start_depth);
 }
 
 UTEST(mist, mist_is_its_fogs_colour) {

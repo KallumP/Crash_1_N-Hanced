@@ -487,21 +487,21 @@ void GLShowImage(dim2 *dim, uint8_t *buf) {
 typedef struct {
   float x, y, z;
   float u, v;
-  rgba color; /* as glColor4ui: full range; alpha is below full on a ghost, glass, or deep in mist */
-  float mist; /* share of its colour that's the mist's */
+  rgba color; /* as glColor4ui: full range */
+  float mist_share;
 } gl_tri_vertex;
 
 static gl_tri_vertex *run_verts = 0;
 static int run_len = 0, run_size = 0;
-static int is_misty = 0; /* the prims being drawn are in mist */
+static int draws_mist = 0;
 
 static void GLEndTris() {
   if (!run_len) { return; }
   glVertexPointer(3, GL_FLOAT, sizeof(gl_tri_vertex), &run_verts[0].x);
   glTexCoordPointer(2, GL_FLOAT, sizeof(gl_tri_vertex), &run_verts[0].u);
   glColorPointer(4, GL_UNSIGNED_INT, sizeof(gl_tri_vertex), &run_verts[0].color);
-  if (is_misty)
-    (*pglFogCoordPointer)(GL_FLOAT, sizeof(gl_tri_vertex), &run_verts[0].mist);
+  if (draws_mist)
+    (*pglFogCoordPointer)(GL_FLOAT, sizeof(gl_tri_vertex), &run_verts[0].mist_share);
   glDrawArrays(GL_TRIANGLES, 0, run_len);
   run_len = 0;
 }
@@ -519,11 +519,11 @@ static void GLMakeRoomForTris(int count) {
   run_size = size;
 }
 
-static void GLPutInMist(gl_tri_vertex *vert, int32_t depth, int flags) {
-  vert->mist = 0;
-  if (!is_misty || (flags & GL_PRIM_BACKDROP)) { return; }
-  vert->mist = MistShareAt(&params.mist, depth);
-  vert->color.a = (uint32_t)((double)vert->color.a * MistSolidity(vert->mist));
+static void GLFadeIntoMist(gl_tri_vertex *vert, int32_t depth, int flags) {
+  vert->mist_share = 0;
+  if (!draws_mist || (flags & GL_PRIM_BACKDROP)) { return; }
+  vert->mist_share = MistShareAt(&params.zone_mist, depth);
+  vert->color.a = (uint32_t)((double)vert->color.a * MistSolidity(vert->mist_share));
 }
 
 /* draw a tri; model tris (depth != 0) are placed at the gl depth of their vertex depths plus z_offs */
@@ -538,7 +538,7 @@ static void GLDrawTri(poly3i *poly, int depth, int z_offs) {
   for (ii=0;ii<3;ii++) {
     vert = &run_verts[run_len++];
     vert->color = poly->colors[ii];
-    GLPutInMist(vert, poly->verts[ii].z, poly->flags);
+    GLFadeIntoMist(vert, poly->verts[ii].z, poly->flags);
     u = poly->texid == -1 ? 0.5f : poly->uvs[ii].x;
     v = poly->texid == -1 ? 0.5f : poly->uvs[ii].y;
     vert->u = u;
@@ -562,7 +562,7 @@ typedef struct {
   /* tris write their depth as they're drawn, where a texel isn't see through */
   int depth_write;
   int ghost;    /* coloured as a ghost (1), as their texture (0), or not set yet (-1) */
-  int adds_mist; /* tris go to the mist's colour (1), to black (0), or not set yet (-1) */
+  int fades_to_black; /* in mist (1), to the mist's colour (0), or not set yet (-1) */
 } gl_tri_state;
 
 static void GLSetPolygonMode(gl_tri_state *state, int lines) {
@@ -595,18 +595,18 @@ static void GLSetBlendMode(gl_tri_state *state, int mode) {
   state->blend = mode;
 }
 
-/* what's added or subtracted goes to black in mist: it leaves what's behind it as it is */
-static void GLSetMistColor(gl_tri_state *state, int adds_mist) {
+/* added or subtracted tris fade to black, which adds and subtracts nothing */
+static void GLSetMistColor(gl_tri_state *state, int fades_to_black) {
   const GLfloat black[4] = { 0 };
   GLfloat color[4] = { 0 };
 
-  if (!is_misty || adds_mist == state->adds_mist) { return; }
+  if (!draws_mist || fades_to_black == state->fades_to_black) { return; }
   GLEndTris();
-  color[0] = params.mist.color.r / 255.0f;
-  color[1] = params.mist.color.g / 255.0f;
-  color[2] = params.mist.color.b / 255.0f;
-  glFogfv(GL_FOG_COLOR, adds_mist ? color : black);
-  state->adds_mist = adds_mist;
+  color[0] = params.zone_mist.color.r / 255.0f;
+  color[1] = params.zone_mist.color.g / 255.0f;
+  color[2] = params.zone_mist.color.b / 255.0f;
+  glFogfv(GL_FOG_COLOR, fades_to_black ? black : color);
+  state->fades_to_black = fades_to_black;
 }
 
 static void GLSetDepthWrite(gl_tri_state *state, int depth_write) {
@@ -745,10 +745,10 @@ static int GLTriDepthOffset(poly3i *poly, int every_polygon) {
   return 0;
 }
 
-/* gl's fog goes over the texture as well as the colour under it */
+/* gl's fog covers the texture too, unlike the game's */
 static void GLBeginMist() {
-  is_misty = MistIsIn(&params.mist) && pglFogCoordPointer;
-  if (!is_misty) { return; }
+  draws_mist = MistExists(&params.zone_mist) && pglFogCoordPointer;
+  if (!draws_mist) { return; }
   glEnable(GL_FOG);
   glFogi(GL_FOG_COORD_SRC, GL_FOG_COORD);
   glFogi(GL_FOG_MODE, GL_LINEAR);
@@ -758,10 +758,10 @@ static void GLBeginMist() {
 }
 
 static void GLEndMist() {
-  if (!is_misty) { return; }
+  if (!draws_mist) { return; }
   glDisableClientState(GL_FOG_COORD_ARRAY);
   glDisable(GL_FOG);
-  is_misty = 0;
+  draws_mist = 0;
 }
 
 static void GLBeginPrims() {
@@ -810,7 +810,7 @@ void GLDrawPrims(void *data, int count) {
   state.texid = -1;
   state.depth_write = 0;
   state.ghost = -1;
-  state.adds_mist = -1;
+  state.fades_to_black = -1;
   every_polygon = SwDrawsEveryPolygon(&params);
   level_has_depth = GLLevelHasDepth(ns.ldat && ns.ldat->lid == LID_TEST, every_polygon);
   models_have_depth = GLModelsHaveDepth(
@@ -823,7 +823,7 @@ void GLDrawPrims(void *data, int count) {
       GLWriteTriDepths(&state);
     GLSetPolygonMode(&state, poly->type == 3);
     GLSetBlendMode(&state, GLPrimBlendMode(poly->flags));
-    GLSetMistColor(&state, !GLPrimIsAddedOrSubtracted(poly->flags));
+    GLSetMistColor(&state, GLPrimIsAddedOrSubtracted(poly->flags));
     GLSetTexture(&state, poly->texid);
     GLSetGhostColouring(&state, (poly->flags & GL_PRIM_GHOST) != 0);
     as_drawn = GLTriWritesDepthAsDrawn(poly, every_polygon);

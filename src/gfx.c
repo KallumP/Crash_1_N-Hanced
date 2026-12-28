@@ -505,7 +505,7 @@ void GfxTransformCvtx(cvtx_frame *frame, void *ot, gool_object *obj) {
     res = GfxCalcObjectMatrices((svtx_frame*)frame, header, obj, 0, &z_dist);
   if (res) {
     prims_tail = GLGetPrimsTail();
-    params.is_gem = GfxIsGem(obj);
+    params.cvtx_is_gem = GfxIsGem(obj);
     SwTransformCvtx(
       frame,
       ot,
@@ -517,6 +517,7 @@ void GfxTransformCvtx(cvtx_frame *frame, void *ot, gool_object *obj) {
       (rect28*)uv_map,
       z_dist,
       &params);
+    params.cvtx_is_gem = 0;
   }
 }
 
@@ -770,19 +771,18 @@ static inline void GfxGetFar(int *far, int *shamt) {
   *shamt=_shamt;
 }
 
-/* the current zone's mist, for what's drawn next (pc) */
-void GfxFindMist(void) {
+void GfxSetMist(void) {
   const mist_range no_mist = { 0 };
   zone_header *header;
   int far,shamt;
 
   header=(zone_header*)cur_zone->items[0];
-  params.mist = no_mist;
+  params.zone_mist = no_mist;
   if (!(header->flags & ZONE_FLAG_FOG)) { return; }
   if (header->flags & (ZONE_FLAG_DARK2 | ZONE_FLAG_LIGHTNING)) { return; }
   /* only in fog: it sets a global that the last boss's scripts keep a flag of theirs in */
   GfxGetFar(&far, &shamt);
-  params.mist = MistFromFog(header->far_color, far, far + (4096 >> shamt));
+  params.zone_mist = MistFromFog(header->far_color, far, far + (4096 >> shamt));
 }
 
 //----- (80019BCC) --------------------------------------------------------
