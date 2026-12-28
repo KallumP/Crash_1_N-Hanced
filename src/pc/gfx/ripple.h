@@ -7,7 +7,7 @@
 #define RIPPLE_GIVES_WAY_TO (ZONE_FLAG_DARK2 | ZONE_FLAG_FOG)
 
 static inline int RippleIsZonesEffect(uint32_t zone_flags) {
-  return 0;
+  return (zone_flags & ZONE_FLAG_RIPPLE) && !(zone_flags & RIPPLE_GIVES_WAY_TO);
 }
 
 #endif /* _PC_GFX_RIPPLE_H_ */

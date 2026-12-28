@@ -62,6 +62,7 @@ extern void GfxTransform(vec *in, mat16 *mat, vec *out);
 extern void GfxLoadWorlds(zone_header *header);
 extern void GfxTransformWorlds(void *ot);
 extern void GfxTransformWorldsFog(void *ot);
+extern void GfxMoveRipple(void);
 extern void GfxTransformWorldsRipple(void *ot);
 extern void GfxTransformWorldsLightning(void *ot);
 extern void GfxTransformWorldsDark(void *ot);
