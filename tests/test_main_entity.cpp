@@ -63,13 +63,13 @@ UTEST(main_entity, a_flat_maps_other_subtypes_are_not_main) {
 }
 
 UTEST(main_entity, the_options_pages_first_row_is_main) {
-  zone_entity effects_volume = Entity(OPTIONS_ROW, 0, 12);
+  zone_entity effects_volume = Entity(OPTIONS_ROW, 0, 40);
 
   ASSERT_TRUE(EntityIsMain(&effects_volume));
 }
 
 UTEST(main_entity, the_options_pages_other_rows_are_not_main) {
-  zone_entity music_volume = Entity(OPTIONS_ROW, 1, 10);
+  zone_entity music_volume = Entity(OPTIONS_ROW, 1, 40);
 
   ASSERT_FALSE(EntityIsMain(&music_volume));
 }
