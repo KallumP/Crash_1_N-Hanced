@@ -116,7 +116,7 @@ static inline void LevelAheadListLeftBehind(
 
 /* whether any of a world, radius round a point that deep, is near enough to draw */
 static inline int LevelAheadReaches(int32_t depth, int32_t radius) {
-  return 0;
+  return depth - radius <= LEVEL_AHEAD_DEPTH_MAX;
 }
 
 /* how many of count worlds the pass starting at the one at first draws */
