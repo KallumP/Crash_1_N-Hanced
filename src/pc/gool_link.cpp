@@ -9,3 +9,10 @@ void GoolLinkSetRegister(gool_object *link, uint32_t register_idx, uint32_t valu
   if (!link) { return; }
   link->regs[register_idx] = value;
 }
+
+uint32_t GoolLinkColor(const gool_object *link, uint32_t color_idx) {
+  return UINT32_MAX;
+}
+
+void GoolLinkSetColor(gool_object *link, uint32_t color_idx, uint32_t value) {
+}
