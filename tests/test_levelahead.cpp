@@ -176,3 +176,15 @@ UTEST(levelahead, a_backdrop_of_a_near_zone_is_shown) {
 UTEST(levelahead, a_backdrop_of_a_zone_far_off_isnt_shown) {
   ASSERT_FALSE(LevelAheadShowsWorld(FAR_ZONE, BACKDROP));
 }
+
+UTEST(levelahead, a_world_as_deep_as_the_level_is_drawn_is_near_enough) {
+  ASSERT_TRUE(LevelAheadReaches(LEVEL_AHEAD_DEPTH_MAX, 0));
+}
+
+UTEST(levelahead, a_world_past_that_is_too_far) {
+  ASSERT_FALSE(LevelAheadReaches(LEVEL_AHEAD_DEPTH_MAX + 1, 0));
+}
+
+UTEST(levelahead, a_world_reaching_back_to_that_is_near_enough) {
+  ASSERT_TRUE(LevelAheadReaches(LEVEL_AHEAD_DEPTH_MAX + 500, 500));
+}

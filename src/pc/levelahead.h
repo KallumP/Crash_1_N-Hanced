@@ -107,6 +107,18 @@ static inline void LevelAheadListLeftBehind(
   }
 }
 
+/*
+ * how deep in front of the eye the level is drawn: as deep as an object can be
+ * (SwRotTrans), 160 crates. past that it's a few pixels, and the longest levels
+ * go on for another 500 crates
+ */
+#define LEVEL_AHEAD_DEPTH_MAX 0xFFFF
+
+/* whether any of a world, radius round a point that deep, is near enough to draw */
+static inline int LevelAheadReaches(int32_t depth, int32_t radius) {
+  return 0;
+}
+
 /* how many of count worlds the pass starting at the one at first draws */
 static inline int LevelAheadPassSize(int count, int first) {
   if (count - first > LEVEL_AHEAD_PASS_WORLDS) { return LEVEL_AHEAD_PASS_WORLDS; }
