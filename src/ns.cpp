@@ -83,12 +83,10 @@ eid_t NSStringToEID(const char* str) {
 
 //----- (800126C0) --------------------------------------------------------
 int NSEIDType(nsd_pte *pte) {
-  entry *en;
   char *eid_str;
 
-  if (!(pte->value & 3)) { /* not a pte? */
-    en = (entry*)pte;
-    return en->type; /* entry pointer; return type */
+  if (!(pte->value & 3)) { /* loaded? */
+    return pte->entry_ptr->type;
   }
   eid_str = NSEIDToString(pte->eid);
   switch (eid_str[4]) {
