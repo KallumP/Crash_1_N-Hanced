@@ -12,6 +12,10 @@ static vec at(int32_t x, int32_t y, int32_t z) {
   return v;
 }
 
+static vec on_screen(int32_t x, int32_t y) {
+  return at(x, y, 1);
+}
+
 static int misses_triangle(vec a, vec b, vec c) {
   const vec seen[3] = { a, b, c };
 
@@ -25,43 +29,75 @@ static int misses_sphere(vec middle, int32_t radius) {
 }
 
 UTEST(picturecull, a_triangle_in_the_picture_isnt_missed) {
-  ASSERT_FALSE(misses_triangle(at(0, 0, 9), at(10, 0, 9), at(0, 10, 9)));
+  ASSERT_FALSE(misses_triangle(on_screen(0, 0), on_screen(10, 0), on_screen(0, 10)));
 }
 
 UTEST(picturecull, a_triangle_past_the_left_is_missed) {
-  ASSERT_TRUE(misses_triangle(at(-257, 0, 9), at(-300, 0, 9), at(-300, 10, 9)));
+  ASSERT_TRUE(misses_triangle(on_screen(-257, 0), on_screen(-300, 0), on_screen(-300, 10)));
 }
 
 UTEST(picturecull, a_triangle_past_the_right_is_missed) {
-  ASSERT_TRUE(misses_triangle(at(257, 0, 9), at(300, 0, 9), at(300, 10, 9)));
+  ASSERT_TRUE(misses_triangle(on_screen(257, 0), on_screen(300, 0), on_screen(300, 10)));
 }
 
 UTEST(picturecull, a_triangle_above_is_missed) {
-  ASSERT_TRUE(misses_triangle(at(0, -121, 9), at(9, -121, 9), at(0, -130, 9)));
+  ASSERT_TRUE(misses_triangle(on_screen(0, -121), on_screen(9, -121), on_screen(0, -130)));
 }
 
 UTEST(picturecull, a_triangle_below_is_missed) {
-  ASSERT_TRUE(misses_triangle(at(0, 121, 9), at(9, 121, 9), at(0, 130, 9)));
+  ASSERT_TRUE(misses_triangle(on_screen(0, 121), on_screen(9, 121), on_screen(0, 130)));
 }
 
-UTEST(picturecull, a_triangle_touching_the_pictures_edge_isnt_missed) {
-  ASSERT_FALSE(misses_triangle(at(256, 0, 9), at(300, 0, 9), at(300, 10, 9)));
+UTEST(picturecull, a_triangle_touching_the_left_edge_isnt_missed) {
+  ASSERT_FALSE(misses_triangle(on_screen(-256, 0), on_screen(-300, 0), on_screen(-300, 10)));
+}
+
+UTEST(picturecull, a_triangle_touching_the_right_edge_isnt_missed) {
+  ASSERT_FALSE(misses_triangle(on_screen(256, 0), on_screen(300, 0), on_screen(300, 10)));
+}
+
+UTEST(picturecull, a_triangle_touching_the_top_edge_isnt_missed) {
+  ASSERT_FALSE(misses_triangle(on_screen(0, -120), on_screen(9, -121), on_screen(0, -130)));
+}
+
+UTEST(picturecull, a_triangle_touching_the_bottom_edge_isnt_missed) {
+  ASSERT_FALSE(misses_triangle(on_screen(0, 120), on_screen(9, 121), on_screen(0, 130)));
 }
 
 UTEST(picturecull, a_triangle_reaching_across_the_whole_picture_isnt_missed) {
-  ASSERT_FALSE(misses_triangle(at(-900, 0, 9), at(900, -900, 9), at(900, 900, 9)));
+  ASSERT_FALSE(misses_triangle(on_screen(-900, 0), on_screen(900, -900), on_screen(900, 900)));
 }
 
-UTEST(picturecull, a_triangle_on_one_pixel_is_flat) {
-  const vec corner = at(5, 5, 9);
-
-  ASSERT_TRUE(PictureTriangleIsFlat(&corner, &corner, &corner));
+UTEST(picturecull, a_triangle_from_above_to_below_the_picture_isnt_missed) {
+  ASSERT_FALSE(misses_triangle(on_screen(0, -900), on_screen(9, -900), on_screen(0, 900)));
 }
 
-UTEST(picturecull, a_triangle_covering_half_a_pixel_isnt_flat) {
-  const vec a = at(5, 5, 9), b = at(6, 5, 9), c = at(5, 6, 9);
+static int covers_nothing(vec a, vec b, vec c) {
+  return PictureTriangleCoversNothing(&a, &b, &c);
+}
 
-  ASSERT_FALSE(PictureTriangleIsFlat(&a, &b, &c));
+UTEST(picturecull, a_triangle_on_one_pixel_covers_nothing) {
+  ASSERT_TRUE(covers_nothing(on_screen(5, 5), on_screen(5, 5), on_screen(5, 5)));
+}
+
+UTEST(picturecull, a_triangle_with_its_corners_in_a_line_covers_nothing) {
+  ASSERT_TRUE(covers_nothing(on_screen(0, 0), on_screen(2, 1), on_screen(4, 2)));
+}
+
+UTEST(picturecull, a_triangle_half_a_pixel_big_covers_something) {
+  ASSERT_FALSE(covers_nothing(on_screen(5, 5), on_screen(6, 5), on_screen(5, 6)));
+}
+
+UTEST(picturecull, a_triangle_with_its_corners_clockwise_covers_something) {
+  ASSERT_FALSE(covers_nothing(on_screen(0, 0), on_screen(7, 2), on_screen(3, 8)));
+}
+
+UTEST(picturecull, a_triangle_with_its_corners_anticlockwise_covers_something) {
+  ASSERT_FALSE(covers_nothing(on_screen(0, 0), on_screen(3, 8), on_screen(7, 2)));
+}
+
+UTEST(picturecull, a_triangle_whose_area_is_past_32_bits_covers_something) {
+  ASSERT_FALSE(covers_nothing(on_screen(0, 0), on_screen(65536, 0), on_screen(0, 65536)));
 }
 
 UTEST(picturecull, a_sphere_ahead_isnt_missed) {
@@ -76,16 +112,30 @@ UTEST(picturecull, a_sphere_behind_is_missed) {
   ASSERT_TRUE(misses_sphere(at(0, 0, -5000), 4999));
 }
 
-UTEST(picturecull, a_sphere_far_to_the_side_is_missed) {
-  ASSERT_TRUE(misses_sphere(at(-10000, 0, 5000), 1000));
+UTEST(picturecull, a_sphere_behind_reaching_level_with_the_eye_isnt_missed) {
+  ASSERT_FALSE(misses_sphere(at(0, 0, -5000), 5000));
 }
 
-UTEST(picturecull, a_sphere_far_above_is_missed) {
-  ASSERT_TRUE(misses_sphere(at(0, -10000, 5000), 1000));
+/* its middle is 780.9 from what the picture's sides take in */
+#define BESIDE at(-5000, 0, 5000)
+
+UTEST(picturecull, a_sphere_just_short_of_the_side_is_missed) {
+  ASSERT_TRUE(misses_sphere(BESIDE, 780));
 }
 
-UTEST(picturecull, a_sphere_reaching_in_from_the_side_isnt_missed) {
-  ASSERT_FALSE(misses_sphere(at(5000, 0, 5000), 1000));
+UTEST(picturecull, a_sphere_just_reaching_in_from_the_side_isnt_missed) {
+  ASSERT_FALSE(misses_sphere(BESIDE, 781));
+}
+
+/* its middle is 1053.4 from what the picture's top takes in */
+#define ABOVE at(0, -3000, 5000)
+
+UTEST(picturecull, a_sphere_just_short_of_the_top_is_missed) {
+  ASSERT_TRUE(misses_sphere(ABOVE, 1053));
+}
+
+UTEST(picturecull, a_sphere_just_reaching_in_from_the_top_isnt_missed) {
+  ASSERT_FALSE(misses_sphere(ABOVE, 1054));
 }
 
 static const picture_view view = { half, 100, 10000, PROJ, { 0, 0 } };

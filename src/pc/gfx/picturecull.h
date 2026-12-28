@@ -44,7 +44,7 @@ static inline int PictureMissesPolygon(const vec *seen, int count, const picture
 }
 
 /* whether a triangle's screen corners are in a line, as a small one's far off are: it covers no pixels */
-static inline int PictureTriangleIsFlat(const vec *a, const vec *b, const vec *c) {
+static inline int PictureTriangleCoversNothing(const vec *a, const vec *b, const vec *c) {
   return (int64_t)(b->x - a->x) * (c->y - a->y) == (int64_t)(c->x - a->x) * (b->y - a->y);
 }
 
@@ -86,7 +86,7 @@ static inline int PictureHidesTriangle(const vec *corners, const picture_view *v
   }
   return too_deep == 3
     || PictureMissesPolygon(seen, 3, &view->half)
-    || PictureTriangleIsFlat(&seen[0], &seen[1], &seen[2]);
+    || PictureTriangleCoversNothing(&seen[0], &seen[1], &seen[2]);
 }
 
 #endif /* _PC_GFX_PICTURECULL_H_ */
