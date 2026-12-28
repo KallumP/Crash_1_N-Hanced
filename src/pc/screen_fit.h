@@ -11,6 +11,7 @@ typedef struct {
 } screen_area;
 
 #define PICTURE_COLUMNS 512 /* the game's, across a 4:3 picture */
+#define PICTURE_ROWS    240 /* however wide the picture is */
 
 /* the window, when it doesn't fill the screen: 4:3, or 16:9 to the nearest pixel */
 #define WINDOW_HEIGHT     768

@@ -162,8 +162,7 @@ static int WorldCanShow(entry *world) {
   from_eye.z = header->trans_z + sphere.middle.z - (cam.trans.z >> 8);
   GfxTransform(&from_eye, &ms_cam_rot, &sphere.middle);
   if (!LevelAheadReaches(sphere.middle.z, sphere.radius)) { return 0; }
-  half.x = params.picture_columns / 2;
-  half.y = PICTURE_CULL_ROWS / 2;
+  half = PictureHalf(params.picture_columns);
   return !PictureMissesSphere(&sphere, &half, params.screen_proj);
 }
 

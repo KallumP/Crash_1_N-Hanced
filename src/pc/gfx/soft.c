@@ -937,21 +937,15 @@ static int SwWorldPolygonCulledByDepth(
   return WorldPolygonCulled(seen, prims->custom_level, poly->two_sided);
 }
 
-/* one crossing the near plane may show: where it's seen isn't known until it's cut */
-static int SwWorldPolygonCantShow(vec *v_verts, sw_transform_struct *params) {
-  picture_half half;
-  vec seen[3];
-  int i;
+static picture_view SwPictureView(const sw_transform_struct *params) {
+  picture_view view;
 
-  if (!params->seen_from_a_players_eyes) { return 0; }
-  for (i=0;i<3;i++) {
-    if (v_verts[i].z < params->near_clip) { return 0; }
-    seen[i] = NearClipProject(&v_verts[i], params->screen_proj, &params->screen);
-  }
-  half.x = params->picture_columns / 2;
-  half.y = PICTURE_CULL_ROWS / 2;
-  return PictureMissesPolygon(seen, 3, &half)
-    || PictureTriangleIsFlat(&seen[0], &seen[1], &seen[2]);
+  view.half = PictureHalf(params->picture_columns);
+  view.near_clip = params->near_clip;
+  view.depth_max = params->depth_max;
+  view.proj = params->screen_proj;
+  view.screen = params->screen;
+  return view;
 }
 
 /*
@@ -967,6 +961,7 @@ static void SwAddWorldPolygonByDepth(
   rgb8 *colors,
   int anim_counter,
   sw_transform_struct *params) {
+  picture_view view;
   near_clip_vertex kept[NEAR_CLIP_VERTICES_MAX];
   vec seen[NEAR_CLIP_VERTICES_MAX];
   texinfo info;
@@ -974,7 +969,8 @@ static void SwAddWorldPolygonByDepth(
   int i, count, texid, flags, z_idx;
 
   if (SwWhollyNearer(v_verts, params->near_clip)) { return; }
-  if (SwWorldPolygonCantShow(v_verts, params)) { return; }
+  view = SwPictureView(params);
+  if (params->seen_from_a_players_eyes && PictureHidesTriangle(v_verts, &view)) { return; }
   texid = SwWorldPolygonTexture(world, poly, anim_counter, &info, &uvs);
   count = SwClipWorldPolygon(v_verts, colors, uvs, params, kept, seen);
   flags = info.semi_trans;

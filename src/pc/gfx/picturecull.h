@@ -3,19 +3,26 @@
 
 #include "geom.h"
 #include "nearclip.h"
+#include "pc/screen_fit.h"
 
 /*
  * what of the level can't show in the picture (pc). seen from a player's
  * look (firstperson.h) the whole level is there to draw, most of it off the
  * picture or too small to see: leaving that out changes nothing on screen
  */
-#define PICTURE_CULL_ROWS 240
-
 /* how far the picture reaches each side of the screen's middle */
 typedef struct {
   int32_t x;
   int32_t y;
 } picture_half;
+
+static inline picture_half PictureHalf(int columns) {
+  picture_half half;
+
+  half.x = columns / 2;
+  half.y = PICTURE_ROWS / 2;
+  return half;
+}
 
 typedef struct {
   vec middle; /* in camera space */
@@ -68,7 +75,18 @@ typedef struct {
 } picture_view;
 
 static inline int PictureHidesTriangle(const vec *corners, const picture_view *view) {
-  return 0;
+  vec seen[3];
+  int i, too_deep;
+
+  too_deep = 0;
+  for (i=0;i<3;i++) {
+    if (corners[i].z < view->near_clip) { return 0; } /* where it's seen isn't known until it's cut */
+    too_deep += corners[i].z > view->depth_max;
+    seen[i] = NearClipProject(&corners[i], view->proj, &view->screen);
+  }
+  return too_deep == 3
+    || PictureMissesPolygon(seen, 3, &view->half)
+    || PictureTriangleIsFlat(&seen[0], &seen[1], &seen[2]);
 }
 
 #endif /* _PC_GFX_PICTURECULL_H_ */
