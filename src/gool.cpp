@@ -2788,7 +2788,7 @@ static int GoolObjectInterpretCode(gool_object *obj, uint32_t flags, gool_state_
       link_idx = (instruction >> 12) & 7;
       color_idx = (instruction >> 15) & 0x3F;
       link = obj->links[link_idx];
-      color = link->colors_i[color_idx];
+      color = GoolLinkColor(link, color_idx);
       GoolObjectPush(obj, color);
       break;
     }
@@ -2800,7 +2800,7 @@ static int GoolObjectInterpretCode(gool_object *obj, uint32_t flags, gool_state_
       link_idx = (instruction >> 12) & 7;
       color_idx = (instruction >> 15) & 0x3F;
       link = obj->links[link_idx];
-      link->colors_i[color_idx] = color;
+      GoolLinkSetColor(link, color_idx, color);
       break;
     }
     case 0x27: {
