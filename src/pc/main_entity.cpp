@@ -11,6 +11,6 @@ int EntityIsMain(const zone_entity *entity) {
   if (entity->group != MAIN_GROUP) { return 0; }
   if (entity->type == TYPE_CRASH) { return 1; }
   if (entity->id >= MAIN_ID_MIN && entity->id <= MAIN_ID_MAX) { return 1; }
-  if (entity->type == TYPE_FLAT_MAP) { return entity->subtype == 0; }
-  return entity->type == TYPE_OPTIONS_ROW;
+  if (entity->type != TYPE_FLAT_MAP && entity->type != TYPE_OPTIONS_ROW) { return 0; }
+  return entity->subtype == 0;
 }
