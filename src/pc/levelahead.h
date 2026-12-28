@@ -61,7 +61,7 @@ static inline int LevelAheadWorldIsDrawn(int custom_level, int in_memory) {
 
 /* whether a world is drawn when that many polygons already are */
 static inline int LevelAheadWorldFits(uint32_t polygons, uint32_t world_polygons) {
-  return 0;
+  return polygons + world_polygons <= LEVEL_AHEAD_POLYGONS_MAX;
 }
 
 /*
@@ -69,7 +69,7 @@ static inline int LevelAheadWorldFits(uint32_t polygons, uint32_t world_polygons
  * wherever the eye is, so another part of the level's would show here too
  */
 static inline int LevelAheadShowsWorld(int zone_is_near, int is_backdrop) {
-  return 0;
+  return zone_is_near || !is_backdrop;
 }
 
 #define LEVEL_AHEAD_NEIGHBORS_MAX 8
