@@ -747,7 +747,7 @@ static int GLTriDepthOffset(poly3i *poly, int every_polygon) {
 
 /* gl's fog goes over the texture as well as the colour under it */
 static void GLBeginMist() {
-  is_misty = params.seen_from_a_players_eyes && MistIsIn(&params.mist) && pglFogCoordPointer;
+  is_misty = MistIsIn(&params.mist) && pglFogCoordPointer;
   if (!is_misty) { return; }
   glEnable(GL_FOG);
   glFogi(GL_FOG_COORD_SRC, GL_FOG_COORD);

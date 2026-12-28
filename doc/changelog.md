@@ -7,7 +7,7 @@
 - OPTIONS on the main menu opens the options page, to set the effects and music volume and mono or stereo, instead of crashing the game
 - in first and third person the level carries on far ahead of and behind you, instead of stopping in black
 - in first and third person rippling water keeps to its own speed, whichever way you look
-- in first and third person on Road to Nowhere and The High Road, everything fades into the mist: temples, crates, enemies and extra lives come out of it gradually, instead of showing through it or appearing in pieces
+- on Road to Nowhere and The High Road everything fades into the mist: temples, crates, enemies and extra lives come out of it gradually, instead of showing through it, popping up or appearing in pieces
 - the red gem platforms on Road to Nowhere show up red against the mist, instead of being almost invisible
 
 ## 2026-12-26

@@ -1033,8 +1033,8 @@ static void SwAddWorldPolygonInListOrder(
   }
   texid = SwWorldPolygonTexture(world, poly, anim_counter, &info, &uvs);
   flags = info.semi_trans;
-  if (!is_backdrop
-    && GLLevelTriHasDepth(r_verts[0].z, r_verts[1].z, r_verts[2].z, params->screen_proj))
+  if (is_backdrop) { flags |= GL_PRIM_BACKDROP; }
+  else if (GLLevelTriHasDepth(r_verts[0].z, r_verts[1].z, r_verts[2].z, params->screen_proj))
     flags |= GL_PRIM_LEVEL; /* can write depth (custom levels) */
   z_idx = SwWorldOtIndexInListOrder(prims, r_verts);
   SwAddTriPrim(prims->ot, prims->prims_tail, z_idx, r_verts, colors, uvs, texid, flags);
