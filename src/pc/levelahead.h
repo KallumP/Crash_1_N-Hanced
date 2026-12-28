@@ -5,13 +5,12 @@
 #include "ns.h"
 
 /*
- * the level ahead of a player's look (pc). a zone has only the worlds the
- * game's own camera sees from it: seen through the eye (firstperson.h),
- * looking another way, the level stops where those do. so the rest of the
- * level's worlds are drawn too
+ * the objects of the level ahead of a player's look (pc). the game makes those
+ * of the zones next to the current one: on a level with short zones, seen
+ * through the eye (firstperson.h), they'd appear a few steps away
  */
-#define LEVEL_AHEAD_NAMES_MAX   64 /* the worlds, or the zones, near the eye's */
-#define LEVEL_AHEAD_PASS_WORLDS 8  /* a polygon's id has 3 bits for its world */
+#define LEVEL_AHEAD_NAMES_MAX 64 /* the most a level has is 39 worlds and 63 zones */
+#define LEVEL_AHEAD_PASS_WORLDS 8 /* a polygon's id has 3 bits for its world */
 
 /* the names of worlds, or of zones */
 typedef struct {
@@ -26,6 +25,10 @@ static inline int LevelAheadHasName(const eid_t *names, int count, eid_t name) {
     if (names[i] == name) { return 1; }
   }
   return 0;
+}
+
+static inline int LevelAheadIsListed(const level_ahead_list *list, eid_t name) {
+  return LevelAheadHasName(list->names, list->count, name);
 }
 
 /* adds the names that aren't already known or listed, each once */
@@ -43,6 +46,10 @@ static inline void LevelAheadAddNew(
     if (LevelAheadHasName(list->names, list->count, names[i])) { continue; }
     list->names[list->count++] = names[i];
   }
+}
+
+static inline void LevelAheadAddName(level_ahead_list *list, eid_t name) {
+  LevelAheadAddNew(list, 0, 0, &name, 1);
 }
 
 /* the polygons drawn through the eye have a buffer of a fixed size: room in it for the biggest level, and its objects */
