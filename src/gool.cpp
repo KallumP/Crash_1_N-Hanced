@@ -24,6 +24,7 @@
 #include "pc/jumpgrace.h"
 #include "pc/doublejump_game.h"
 #include "pc/hyperspin_game.h"
+#include "pc/gool_link.h"
 #include "pc/gool_position.h"
 #include "pc/main_entity.h"
 #include "pc/settings.h"
@@ -3010,7 +3011,7 @@ void GoolOpMisc(gool_object *obj, uint32_t instruction) {
     link_idx = (instruction >> 12) & 7;
     link = obj->links[link_idx];
     reg_idx = *(ptr) >> 8;
-    data = link->regs[reg_idx];
+    data = GoolLinkRegister(link, reg_idx);
     GoolObjectPush(obj, data);
     break;
   }
