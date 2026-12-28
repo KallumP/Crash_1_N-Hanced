@@ -36,9 +36,9 @@ UTEST(everypoly, a_polygons_place_in_the_draw_order_is_a_32nd_of_its_corners_dep
 }
 
 UTEST(everypoly, a_polygon_however_far_off_is_in_front_of_the_backdrop) {
-  ASSERT_GT(EveryPolygonOtIndex(OT_FAR, 3 * 200000), EVERY_POLYGON_OT_BACK);
+  ASSERT_GT(EveryPolygonOtIndex(OT_FAR, 3 * 200000), OT_BACK);
 }
 
 UTEST(everypoly, a_polygon_at_the_eye_is_no_further_forward_than_the_draw_orders_front) {
-  ASSERT_EQ(EVERY_POLYGON_OT_FRONT, EveryPolygonOtIndex(EVERY_POLYGON_OT_FRONT + 1, 0));
+  ASSERT_EQ(OT_FRONT, EveryPolygonOtIndex(OT_FRONT + 1, 0));
 }

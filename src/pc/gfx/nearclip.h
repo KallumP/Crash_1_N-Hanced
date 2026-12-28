@@ -70,14 +70,11 @@ static inline int NearClipTriangle(
   return count;
 }
 
-/*
- * where on the screen a point past the near plane is seen, proj from the eye;
- * z stays its depth. the biggest level's furthest point times proj fits in 32
- * bits, and dividing 64 is several times slower in a 32 bit program
- */
+/* where on the screen a point past the near plane is seen, proj from the eye; z stays its depth */
 static inline vec NearClipProject(const vec *pos, int32_t proj, const vec2 *screen) {
   vec seen;
 
+  /* 32 bits hold the longest level's, and a 64 bit divide is far slower in a 32 bit program */
   seen.x = screen->x + pos->x * proj / pos->z;
   seen.y = screen->y + pos->y * proj / pos->z;
   seen.z = pos->z;
