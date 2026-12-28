@@ -12,6 +12,7 @@
 #include "nearclip.h"
 #include "halo.h"
 #include "everypoly.h"
+#include "picturecull.h"
 #include "ns.h"
 #include "pc/reach.h"
 #include "pc/dark_map_light.h"
@@ -753,6 +754,16 @@ static inline wgeo_vertex *SwWorldVertex(vert_id vert_id) {
   return vert;
 }
 
+/* where a world's vertex is, from the world's own place */
+vec SwWorldVertexPosition(const wgeo_vertex *vert) {
+  vec pos;
+
+  pos.x = (int16_t)(vert->x*8);
+  pos.y = (int16_t)(vert->y*8);
+  pos.z = (int16_t)((vert->z8+(vert->z2<<8)+(vert->z3<<10))*8);
+  return pos;
+}
+
 /*
  * a world polygon's corner (vert) on screen and its colour, through the
  * shaders, and in camera space (v_vert), before it's projected
@@ -769,9 +780,7 @@ static void SwTransformWorldCorner(
   rgb8 *color) {
   vec u_vert;
 
-  u_vert.x = (int16_t)(vert->x*8);
-  u_vert.y = (int16_t)(vert->y*8);
-  u_vert.z = (int16_t)((vert->z8+(vert->z2<<8)+(vert->z3<<10))*8);
+  u_vert = SwWorldVertexPosition(vert);
   color->r = vert->r;
   color->g = vert->g;
   color->b = vert->b;
@@ -928,6 +937,23 @@ static int SwWorldPolygonCulledByDepth(
   return WorldPolygonCulled(seen, prims->custom_level, poly->two_sided);
 }
 
+/* one crossing the near plane may show: where it's seen isn't known until it's cut */
+static int SwWorldPolygonCantShow(vec *v_verts, sw_transform_struct *params) {
+  picture_half half;
+  vec seen[3];
+  int i;
+
+  if (!params->seen_from_a_players_eyes) { return 0; }
+  for (i=0;i<3;i++) {
+    if (v_verts[i].z < params->near_clip) { return 0; }
+    seen[i] = NearClipProject(&v_verts[i], params->screen_proj, &params->screen);
+  }
+  half.x = params->picture_columns / 2;
+  half.y = PICTURE_CULL_ROWS / 2;
+  return PictureMissesPolygon(seen, 3, &half)
+    || PictureTriangleIsFlat(&seen[0], &seen[1], &seen[2]);
+}
+
 /*
  * a world polygon with every one drawn: the part of it past the near plane,
  * with its depth and at its own place in the ot, as there's no sort list to
@@ -948,6 +974,7 @@ static void SwAddWorldPolygonByDepth(
   int i, count, texid, flags, z_idx;
 
   if (SwWhollyNearer(v_verts, params->near_clip)) { return; }
+  if (SwWorldPolygonCantShow(v_verts, params)) { return; }
   texid = SwWorldPolygonTexture(world, poly, anim_counter, &info, &uvs);
   count = SwClipWorldPolygon(v_verts, colors, uvs, params, kept, seen);
   flags = info.semi_trans;

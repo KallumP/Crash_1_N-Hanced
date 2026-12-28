@@ -72,6 +72,7 @@ static inline void SwDrawSortLists(sw_transform_struct *params) {
   params->seen_from_a_players_eyes = 0;
 }
 
+extern vec SwWorldVertexPosition(const wgeo_vertex *vert);
 extern int SwRot(vec *in, vec *out, mat16 *m_rot);
 extern int SwRotTrans(vec *in, vec *out, vec *trans, mat16 *m_rot);
 extern int SwRotTransPers(vec *in, vec *out, vec *trans, mat16 *m_rot,
