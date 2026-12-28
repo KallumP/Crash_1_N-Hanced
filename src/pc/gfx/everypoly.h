@@ -33,4 +33,12 @@ static inline int EveryPolygonIds(
   return count;
 }
 
+#define EVERY_POLYGON_OT_BACK  0 /* the ot index behind everything: a backdrop's */
+#define EVERY_POLYGON_OT_FRONT 0x7FF
+
+/* the ot index of a polygon that isn't a backdrop's, its corners' depths adding up to z_sum */
+static inline int EveryPolygonOtIndex(int32_t far, int32_t z_sum) {
+  return 0;
+}
+
 #endif /* _PC_GFX_EVERYPOLY_H_ */
