@@ -167,3 +167,33 @@ UTEST(levelahead, an_original_levels_world_not_in_memory_isnt_drawn) {
 UTEST(levelahead, a_custom_levels_world_not_in_memory_is_drawn) {
   ASSERT_TRUE(LevelAheadWorldIsDrawn(1, 0));
 }
+
+#define BIGGEST_LEVEL_POLYGONS 61890 /* castle machinery's */
+#define NEAR_ZONE 1
+#define FAR_ZONE 0
+#define BACKDROP 1
+#define TERRAIN 0
+
+UTEST(levelahead, every_world_of_the_biggest_level_fits) {
+  ASSERT_TRUE(LevelAheadWorldFits(BIGGEST_LEVEL_POLYGONS - 4000, 4000));
+}
+
+UTEST(levelahead, a_world_reaching_the_most_polygons_fits) {
+  ASSERT_TRUE(LevelAheadWorldFits(LEVEL_AHEAD_POLYGONS_MAX - 100, 100));
+}
+
+UTEST(levelahead, a_world_one_polygon_past_the_most_doesnt_fit) {
+  ASSERT_FALSE(LevelAheadWorldFits(LEVEL_AHEAD_POLYGONS_MAX - 100, 101));
+}
+
+UTEST(levelahead, terrain_far_off_is_shown) {
+  ASSERT_TRUE(LevelAheadShowsWorld(FAR_ZONE, TERRAIN));
+}
+
+UTEST(levelahead, a_backdrop_of_a_near_zone_is_shown) {
+  ASSERT_TRUE(LevelAheadShowsWorld(NEAR_ZONE, BACKDROP));
+}
+
+UTEST(levelahead, a_backdrop_of_a_zone_far_off_isnt_shown) {
+  ASSERT_FALSE(LevelAheadShowsWorld(FAR_ZONE, BACKDROP));
+}

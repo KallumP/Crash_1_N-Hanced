@@ -56,6 +56,22 @@ static inline int LevelAheadWorldIsDrawn(int custom_level, int in_memory) {
   return custom_level || in_memory;
 }
 
+/* the polygons drawn through the eye have a buffer of a fixed size: room in it for the biggest level, and its objects */
+#define LEVEL_AHEAD_POLYGONS_MAX 72000
+
+/* whether a world is drawn when that many polygons already are */
+static inline int LevelAheadWorldFits(uint32_t polygons, uint32_t world_polygons) {
+  return 0;
+}
+
+/*
+ * whether a world is drawn through the eye. a backdrop is behind everything
+ * wherever the eye is, so another part of the level's would show here too
+ */
+static inline int LevelAheadShowsWorld(int zone_is_near, int is_backdrop) {
+  return 0;
+}
+
 #define LEVEL_AHEAD_NEIGHBORS_MAX 8
 
 /* fills names with a zone's neighbours, itself among them; returns how many */
