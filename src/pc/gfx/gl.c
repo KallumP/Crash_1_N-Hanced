@@ -186,7 +186,7 @@ static void GLStartTextures() {
  * scale a speed by it when they spawn (a native near the spawn) don't get 0 */
 gl_context context = { .ticks_per_frame = 34 };
 gl_callbacks callbacks = { 0 };
-rect2 screen = { .x = -PICTURE_COLUMNS/2, .y = -120, .w = PICTURE_COLUMNS, .h = 240 };
+rect2 screen = { .x = -PICTURE_COLUMNS/2, .y = -PICTURE_ROWS/2, .w = PICTURE_COLUMNS, .h = PICTURE_ROWS };
 prim_struct prim_links[2048];
 int image_texid = 0;
 
@@ -227,9 +227,9 @@ int GLInit(gl_callbacks *_callbacks) {
   GLStartTextures();
   textures_inited=1;
   screen.x = -PICTURE_COLUMNS/2;
-  screen.y = -120;
+  screen.y = -PICTURE_ROWS/2;
   screen.w = PICTURE_COLUMNS;
-  screen.h = 240;
+  screen.h = PICTURE_ROWS;
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
   return SUCCESS;
 }
@@ -258,7 +258,7 @@ int GLSetupPrims() {
     textures_inited=1;
   }
   if (!context.prims_head) // not in orig
-    context.prims_head = calloc(1,0x800000);
+    context.prims_head = calloc(1,GL_PRIMS_SIZE);
   GLResetPrims(&context);
   return SUCCESS;
 }
@@ -842,7 +842,7 @@ static void GLConvertToTris(void *ot, poly3i **tris, int *count) {
     prim = (prim_struct*)PRIM_NEXT(prim);
   }
   if (trimem==0)
-    trimem=calloc(1,0x800000);
+    trimem=calloc(1,GL_PRIMS_SIZE);
   *tris=trimem;
   prim = (prim_struct*)src;
   src = (uint8_t*)prim;
@@ -922,7 +922,7 @@ int GLRoundTicks(int ticks) {
 }
 
 #define GL_PICTURE_TOP  12  /* the rows above and below are borders */
-#define GL_PICTURE_ROWS 216
+#define GL_PICTURE_ROWS (PICTURE_ROWS - 2*GL_PICTURE_TOP)
 
 static void GLFillPictureRows(int first_row, int rows, rgb8 fill) {
   GLDrawRect(0, GL_PICTURE_TOP+first_row, screen.w, rows, fill.r, fill.g, fill.b);

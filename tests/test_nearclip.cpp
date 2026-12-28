@@ -103,3 +103,13 @@ UTEST(nearclip, a_seen_point_keeps_its_depth_and_is_moved_by_the_screens_offset)
   ASSERT_EQ(-33, seen.y);
   ASSERT_EQ(400, seen.z);
 }
+
+UTEST(nearclip, a_point_at_the_far_side_of_the_longest_level_is_seen_where_it_is) {
+  vec point = { .x = 266000, .y = -266000, .z = 200 };
+  vec2 screen = { .x = 0, .y = 0 };
+  vec seen;
+
+  seen = NearClipProject(&point, 320, &screen);
+  ASSERT_EQ(425600, seen.x);
+  ASSERT_EQ(-425600, seen.y);
+}

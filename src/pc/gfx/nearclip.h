@@ -74,8 +74,9 @@ static inline int NearClipTriangle(
 static inline vec NearClipProject(const vec *pos, int32_t proj, const vec2 *screen) {
   vec seen;
 
-  seen.x = screen->x + (int32_t)((int64_t)pos->x * proj / pos->z);
-  seen.y = screen->y + (int32_t)((int64_t)pos->y * proj / pos->z);
+  /* 32 bits hold the longest level's, and a 64 bit divide is far slower in a 32 bit program */
+  seen.x = screen->x + pos->x * proj / pos->z;
+  seen.y = screen->y + pos->y * proj / pos->z;
   seen.z = pos->z;
   return seen;
 }

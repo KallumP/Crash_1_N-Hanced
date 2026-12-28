@@ -5,13 +5,11 @@
 #include "ns.h"
 
 /*
- * the level ahead of a player's look (pc). a zone has only the worlds the
- * game's own camera sees from it: seen through the eye (firstperson.h),
- * looking another way, the level stops where those do. so the worlds of the
- * zones near the eye's are drawn too
+ * the objects of the level ahead of a player's look (pc). the game makes those
+ * of the zones next to the current one: on a level with short zones, seen
+ * through the eye (firstperson.h), they'd appear a few steps away
  */
-#define LEVEL_AHEAD_NAMES_MAX   64 /* the worlds, or the zones, near the eye's */
-#define LEVEL_AHEAD_PASS_WORLDS 8  /* a polygon's id has 3 bits for its world */
+#define LEVEL_AHEAD_NAMES_MAX 64 /* the most a level has is 39 worlds and 63 zones */
 
 /* the names of worlds, or of zones */
 typedef struct {
@@ -26,6 +24,10 @@ static inline int LevelAheadHasName(const eid_t *names, int count, eid_t name) {
     if (names[i] == name) { return 1; }
   }
   return 0;
+}
+
+static inline int LevelAheadIsListed(const level_ahead_list *list, eid_t name) {
+  return LevelAheadHasName(list->names, list->count, name);
 }
 
 /* adds the names that aren't already known or listed, each once */
@@ -45,15 +47,8 @@ static inline void LevelAheadAddNew(
   }
 }
 
-/*
- * whether a world of a zone near the eye's is drawn. an original level's is
- * only if it and its textures are in memory, as looking them up would load
- * them from the disc. a custom level's worlds are always drawn: the zone
- * behind the eye's has worlds no zone the game's own camera was in lists, so
- * they were never looked up
- */
-static inline int LevelAheadWorldIsDrawn(int custom_level, int in_memory) {
-  return custom_level || in_memory;
+static inline void LevelAheadAddName(level_ahead_list *list, eid_t name) {
+  LevelAheadAddNew(list, 0, 0, &name, 1);
 }
 
 #define LEVEL_AHEAD_NEIGHBORS_MAX 8
@@ -102,40 +97,19 @@ static inline void LevelAheadListLeftBehind(
   }
 }
 
-/* how many of count worlds the pass starting at the one at first draws */
-static inline int LevelAheadPassSize(int count, int first) {
-  if (count - first > LEVEL_AHEAD_PASS_WORLDS) { return LEVEL_AHEAD_PASS_WORLDS; }
-  return count - first;
-}
-
 static inline int LevelAheadIsBoulderLevel(lid_t lid) {
   return lid == LID_BOULDERS || lid == LID_BOULDERDASH;
-}
-
-/*
- * how far the worlds and the objects reach, below. the boulder levels' zones
- * are short and their own camera looks back at the player: through the eye,
- * looking ahead, the level would end and crates appear a few steps away. so
- * there both reach further than on other levels
- */
-
-/* how many zones away from the eye's the worlds drawn through it reach */
-static inline int LevelAheadWorldSteps(lid_t lid) {
-  if (LevelAheadIsBoulderLevel(lid)) { return 2; }
-  return 1;
 }
 
 /* the game itself makes the objects of the zones next to the current one */
 #define LEVEL_AHEAD_GAMES_OWN_STEPS 1
 
-/* how many zones away from the current one objects are made */
+/* the boulder levels' zones are short, and their own camera looks back at the player */
 static inline int LevelAheadObjectSteps(int first_person_applies, lid_t lid) {
   if (first_person_applies && LevelAheadIsBoulderLevel(lid)) { return 3; }
   return LEVEL_AHEAD_GAMES_OWN_STEPS;
 }
 
-/* in the game (levelahead_game.cpp): once the eye's own zone's worlds are drawn */
-extern void LevelAheadDraw(void *ot);
 /* once a game frame, after the game makes its own zones' objects */
 extern void LevelAheadMakeObjects(void);
 /* when the level restarts: the game ends only its own zones' objects */

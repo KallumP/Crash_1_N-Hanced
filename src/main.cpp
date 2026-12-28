@@ -21,6 +21,7 @@
 #include "pc/boxhud.h"
 #include "pc/firstperson.h"
 #include "pc/levelahead.h"
+#include "pc/levelworlds.h"
 #include "pc/widescreen.h"
 #include "pc/card_game.h"
 #include "pc/standin.h"
@@ -115,7 +116,10 @@ void CoreObjectsCreate() {
 }
 
 
-/* draw the terrain: the current zone's worlds and, through a player's eyes, those ahead. split out of CoreLoop (pc) */
+/*
+ * draw the terrain: the current zone's worlds and, through a player's eyes, the
+ * rest of the level's. split out of CoreLoop (pc)
+ */
 static void CoreDrawWorlds(void *ot) {
   zone_header *header;
 
@@ -123,8 +127,9 @@ static void CoreDrawWorlds(void *ot) {
   terrain_reach = REACH_UNKNOWN; /* until the terrain is drawn, below */
   if (!(cur_display_flags & GOOL_FLAG_DISPLAY_WORLDS)) { return; }
   if (!header->world_count || wgeom_disabled) { return; }
+  GfxMoveRipple();
   GfxTransformCurZoneWorlds(ot);
-  LevelAheadDraw(ot);
+  LevelWorldsDraw(ot);
 }
 
 static void CoreSetCamera(tween_pose *pose) {
@@ -253,6 +258,7 @@ void CoreLoop(lid_t lid) {
       TweenForgetAll(); /* nothing in the new level is tweened from the old one */
       CoopRespawnsClear(&respawns);
       CardGameForgetScreen(); /* the old level's card screen texts were freed with it */
+      LevelWorldsForgetLevel();
       StandInForgetLevel(); /* the model's textures were linked to the old level's pages */
       CoreObjectsCreate();
       if (bonus_return2) {

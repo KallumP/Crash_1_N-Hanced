@@ -33,4 +33,18 @@ static inline int EveryPolygonIds(
   return count;
 }
 
+#define OT_BACK  0 /* with every polygon drawn, only a backdrop's */
+#define OT_FRONT 0x7FF
+
+static inline int OtIndexAtDepth(int32_t far, int32_t corner_depths_sum, int back) {
+  int z_idx;
+
+  z_idx = far - corner_depths_sum/32;
+  return limit(z_idx, back, OT_FRONT);
+}
+
+static inline int EveryPolygonOtIndex(int32_t far, int32_t corner_depths_sum) {
+  return OtIndexAtDepth(far, corner_depths_sum, OT_BACK + 1);
+}
+
 #endif /* _PC_GFX_EVERYPOLY_H_ */

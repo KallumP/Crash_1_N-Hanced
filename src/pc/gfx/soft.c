@@ -12,6 +12,7 @@
 #include "nearclip.h"
 #include "halo.h"
 #include "everypoly.h"
+#include "picturecull.h"
 #include "ns.h"
 #include "pc/reach.h"
 #include "pc/dark_map_light.h"
@@ -59,7 +60,7 @@ int SwRot(vec *in, vec *out, mat16 *m_rot) {
   res = 1;
   if (r_vert.x > 0x7FFF || r_vert.x < -0x8000
    || r_vert.y > 0x7FFF || r_vert.y < -0x8000
-   || r_vert.z > 0xFFFF || r_vert.z < 0)
+   || r_vert.z > GTE_SZ_MAX || r_vert.z < 0)
     res = 0;
   *out=r_vert;
   return res;
@@ -81,7 +82,7 @@ int SwRotTrans(vec *in, vec *out, vec *trans, mat16 *m_rot) {
   res = 1;
   if (r_vert.x > 0x7FFF || r_vert.x < -0x8000
    || r_vert.y > 0x7FFF || r_vert.y < -0x8000
-   || r_vert.z > 0xFFFF || r_vert.z < 0)
+   || r_vert.z > GTE_SZ_MAX || r_vert.z < 0)
     res = 0;
   *out=r_vert;
   return res;
@@ -753,6 +754,15 @@ static inline wgeo_vertex *SwWorldVertex(vert_id vert_id) {
   return vert;
 }
 
+vec SwWorldVertexPosition(const wgeo_vertex *vert) {
+  vec pos;
+
+  pos.x = (int16_t)(vert->x*8);
+  pos.y = (int16_t)(vert->y*8);
+  pos.z = (int16_t)((vert->z8+(vert->z2<<8)+(vert->z3<<10))*8);
+  return pos;
+}
+
 /*
  * a world polygon's corner (vert) on screen and its colour, through the
  * shaders, and in camera space (v_vert), before it's projected
@@ -769,9 +779,7 @@ static void SwTransformWorldCorner(
   rgb8 *color) {
   vec u_vert;
 
-  u_vert.x = (int16_t)(vert->x*8);
-  u_vert.y = (int16_t)(vert->y*8);
-  u_vert.z = (int16_t)((vert->z8+(vert->z2<<8)+(vert->z3<<10))*8);
+  u_vert = SwWorldVertexPosition(vert);
   color->r = vert->r;
   color->g = vert->g;
   color->b = vert->b;
@@ -781,16 +789,23 @@ static void SwTransformWorldCorner(
     r_vert->x = WidescreenStretchX(r_vert->x, params->picture_columns);
   *v_vert = *r_vert;
 #ifdef CFLAGS_GFX_SW_PERSP
-  /* as the gte, so a corner beside or behind the camera goes to the
-     edge of its range instead of being mirrored across the screen */
-  GtePerspectiveAt(r_vert->x, r_vert->y, r_vert->z,
-    params->screen_proj, params->screen.x, params->screen.y,
-    &r_vert->x, &r_vert->y, &r_vert->z);
+  if (SwDrawsEveryPolygon(params)) {
+    /* only the fog reads this, for its depth: it's projected after it's cut off (nearclip.h) */
+    r_vert->z = GteLimit(r_vert->z, 0, GTE_SZ_MAX);
+  }
+  else {
+    /* as the gte, so a corner beside or behind the camera goes to the
+       edge of its range instead of being mirrored across the screen */
+    GtePerspectiveAt(r_vert->x, r_vert->y, r_vert->z,
+      params->screen_proj, params->screen.x, params->screen.y,
+      &r_vert->x, &r_vert->y, &r_vert->z);
+  }
 #endif
   if (post_shader) { post_shader(vert_id, r_vert, color, params); }
 }
 
-/* a world polygon's 3 corners on screen (r_verts), in camera space (v_verts) and their colours */
+/* a world polygon's 3 corners' colours, and where they are in camera space (v_verts) and on screen (r_verts, which
+   with every polygon drawn have only their depths: SwTransformWorldCorner) */
 static void SwTransformWorldPolygon(
   poly_id poly_id,
   zone_world *world,
@@ -854,10 +869,7 @@ typedef struct {
 } sw_world_prims;
 
 static int SwWorldOtIndex(sw_world_prims *prims, vec *verts) {
-  int z_idx;
-
-  z_idx = prims->far - ((verts[0].z+verts[1].z+verts[2].z)/32);
-  return limit(z_idx, 0, 0x7FF);
+  return OtIndexAtDepth(prims->far, verts[0].z+verts[1].z+verts[2].z, OT_BACK);
 }
 
 /* no nearer the ot's front than the triangle before: the sort list's order holds */
@@ -918,13 +930,22 @@ static int SwClipWorldPolygon(
   return count;
 }
 
-#define SW_OT_BACK 0 /* the ot index behind everything */
-
 /* seen from a player's eyes a polygon is drawn from behind too (worldcull.h) */
 static int SwWorldPolygonCulledByDepth(
   sw_world_prims *prims, wgeo_polygon *poly, vec *seen, sw_transform_struct *params) {
   if (params->seen_from_a_players_eyes) { return 0; }
   return WorldPolygonCulled(seen, prims->custom_level, poly->two_sided);
+}
+
+static picture_view SwPictureView(const sw_transform_struct *params) {
+  picture_view view;
+
+  view.half = PictureHalf(params->picture_columns);
+  view.near_clip = params->near_clip;
+  view.depth_max = params->depth_max;
+  view.proj = params->screen_proj;
+  view.screen = params->screen;
+  return view;
 }
 
 /*
@@ -940,6 +961,7 @@ static void SwAddWorldPolygonByDepth(
   rgb8 *colors,
   int anim_counter,
   sw_transform_struct *params) {
+  picture_view view;
   near_clip_vertex kept[NEAR_CLIP_VERTICES_MAX];
   vec seen[NEAR_CLIP_VERTICES_MAX];
   texinfo info;
@@ -947,15 +969,17 @@ static void SwAddWorldPolygonByDepth(
   int i, count, texid, flags, z_idx;
 
   if (SwWhollyNearer(v_verts, params->near_clip)) { return; }
+  view = SwPictureView(params);
+  if (params->seen_from_a_players_eyes && PictureHidesTriangle(v_verts, &view)) { return; }
   texid = SwWorldPolygonTexture(world, poly, anim_counter, &info, &uvs);
   count = SwClipWorldPolygon(v_verts, colors, uvs, params, kept, seen);
   flags = info.semi_trans;
-  z_idx = SW_OT_BACK;
+  z_idx = OT_BACK;
   if (!world->header->is_backdrop) {
     if (SwWorldPolygonCulledByDepth(prims, poly, seen, params)) { return; }
     terrain_reach = ReachWithPolygon(terrain_reach, seen);
     flags |= GL_PRIM_LEVEL;
-    z_idx = SwWorldOtIndex(prims, v_verts);
+    z_idx = EveryPolygonOtIndex(prims->far, v_verts[0].z+v_verts[1].z+v_verts[2].z);
   }
   for (i=1;i+1<count;i++)
     SwAddWorldFanPrim(prims, kept, seen, i, texid, flags, z_idx);
@@ -1036,7 +1060,7 @@ static void SwTransformAndShadeWorlds(
   prims.ot = ot;
   prims.prims_tail = prims_tail;
   prims.far = far;
-  prims.min_z_idx = 0x7FF;
+  prims.min_z_idx = OT_FRONT;
   prims.custom_level = ns.ldat && ns.ldat->lid == LID_TEST;
   for (i=poly_count-1;i>=0;i--) {
     id = poly_ids[i];

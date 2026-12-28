@@ -41,14 +41,6 @@ UTEST(levelahead, worlds_there_is_no_more_room_for_are_left_out) {
   ASSERT_EQ(LEVEL_AHEAD_NAMES_MAX, ahead.count);
 }
 
-UTEST(levelahead, a_pass_draws_as_many_worlds_as_a_zone_has_room_for) {
-  ASSERT_EQ(LEVEL_AHEAD_PASS_WORLDS, LevelAheadPassSize(19, 8));
-}
-
-UTEST(levelahead, the_last_pass_draws_the_worlds_that_are_left) {
-  ASSERT_EQ(3, LevelAheadPassSize(19, 16));
-}
-
 #define FIRST_PERSON_DOESNT_APPLY 0
 #define FIRST_PERSON_APPLIES  1
 
@@ -62,15 +54,6 @@ UTEST(levelahead, boulder_dash_is_a_boulder_level) {
 
 UTEST(levelahead, jungle_rollers_isnt_a_boulder_level) {
   ASSERT_FALSE(LevelAheadIsBoulderLevel(LID_JUNGLEROLLERS));
-}
-
-UTEST(levelahead, on_boulders_the_worlds_two_zones_away_are_drawn) {
-  ASSERT_EQ(2, LevelAheadWorldSteps(LID_BOULDERS));
-}
-
-
-UTEST(levelahead, on_another_level_only_the_next_zones_worlds_are_drawn) {
-  ASSERT_EQ(1, LevelAheadWorldSteps(LID_JUNGLEROLLERS));
 }
 
 UTEST(levelahead, in_first_person_on_boulders_objects_three_zones_away_are_made) {
@@ -154,16 +137,4 @@ UTEST(levelahead, a_zone_no_longer_far_off_or_near_has_its_objects_ended) {
   LevelAheadListLeftBehind(&left, &made, &none, &none);
   ASSERT_EQ(1, left.count);
   ASSERT_EQ(31u, left.names[0]);
-}
-
-UTEST(levelahead, an_original_levels_world_in_memory_is_drawn) {
-  ASSERT_TRUE(LevelAheadWorldIsDrawn(0, 1));
-}
-
-UTEST(levelahead, an_original_levels_world_not_in_memory_isnt_drawn) {
-  ASSERT_FALSE(LevelAheadWorldIsDrawn(0, 0));
-}
-
-UTEST(levelahead, a_custom_levels_world_not_in_memory_is_drawn) {
-  ASSERT_TRUE(LevelAheadWorldIsDrawn(1, 0));
 }

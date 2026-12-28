@@ -5,6 +5,9 @@
 #include "geom.h"
 #include "pcgfx.h"
 
+/* in bytes, of each of the two buffers polygons go through to be drawn */
+#define GL_PRIMS_SIZE 0x2000000
+
 #ifdef __cplusplus
 extern "C" {
 #endif

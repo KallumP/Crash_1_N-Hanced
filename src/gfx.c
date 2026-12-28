@@ -28,6 +28,7 @@ static inline void GfxCopyMatrix(mat16 *m_s, mat16 *m_d) {
 #include "pc/gfx/soft.h"
 #include "pc/gfx/tex.h"
 #include "pc/gfx/gl.h"
+#include "pc/gfx/ripple.h"
 #include "pc/gfx/uvmap.h"
 #include "pc/slash.h"
 #include "pc/coop.h"
@@ -762,6 +763,18 @@ static inline void GfxGetFar(int *far, int *shamt) {
   *shamt=_shamt;
 }
 
+/* how deep the current zone's fog leaves nothing of a polygon's own colour (pc); 0 without fog */
+int32_t GfxFogCompleteDepth(void) {
+  zone_header *header;
+  int far,shamt;
+
+  header=(zone_header*)cur_zone->items[0];
+  if (!(header->flags & ZONE_FLAG_FOG)) { return 0; }
+  if (header->flags & (ZONE_FLAG_DARK2 | ZONE_FLAG_LIGHTNING)) { return 0; }
+  GfxGetFar(&far, &shamt);
+  return far + (4096 >> shamt);
+}
+
 //----- (80019BCC) --------------------------------------------------------
 void GfxTransformWorldsFog(void *ot) {
   zone_header *header;
@@ -792,6 +805,23 @@ void GfxTransformWorldsFog(void *ot) {
   SwTransformWorldsFog(cur_poly_ids,ot,0x800-(screen_proj/2),draw_count,prims_tail,&params);
 }
 
+/*
+ * split out of GfxTransformWorldsRipple (pc): through the eye that draws the
+ * worlds a few at a time, and the wave moves on once a game frame
+ */
+void GfxMoveRipple(void) {
+  zone_header *header;
+  int i;
+
+  header=(zone_header*)cur_zone->items[0];
+  if (paused || !cur_poly_ids->len || !RippleIsZonesEffect(header->flags)) { return; }
+  for (i=0;i<16;i++) {
+    tri_wave[i]+=ripple_speed;
+    if (tri_wave[i]>ripple_period)
+      tri_wave[i]=-(ripple_period-1); /* restart after reaching the peak */
+  }
+}
+
 //----- (80019DE0) --------------------------------------------------------
 void GfxTransformWorldsRipple(void *ot) {
   zone_header *header;
@@ -809,13 +839,6 @@ void GfxTransformWorldsRipple(void *ot) {
     return;
   }
   if (!cur_poly_ids->len) { return; }
-  if (!paused) {
-    for (i=0;i<16;i++) {
-      tri_wave[i]+=ripple_speed;
-      if (tri_wave[i]>ripple_period)
-        tri_wave[i]=-(ripple_period-1); /* restart after reaching the peak */
-    }
-  }
   header=(zone_header*)cur_zone->items[0];
   worlds=header->worlds;
   size=sizeof(header->worlds);
