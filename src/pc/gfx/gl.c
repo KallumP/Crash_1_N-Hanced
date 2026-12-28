@@ -494,6 +494,7 @@ typedef struct {
 static gl_tri_vertex *run_verts = 0;
 static int run_len = 0, run_size = 0;
 static int draws_mist = 0;
+static int only_writes_depth = 0; /* see GLWriteTriDepths */
 
 static void GLEndTris() {
   if (!run_len) { return; }
@@ -523,7 +524,7 @@ static void GLFadeIntoMist(gl_tri_vertex *vert, int32_t depth, int flags) {
   vert->mist_share = 0;
   if (!draws_mist || !GLPrimIsMisted(flags)) { return; }
   vert->mist_share = MistShareAt(&params.zone_mist, depth);
-  vert->color.a = (uint32_t)((double)vert->color.a * MistSolidity(vert->mist_share));
+  vert->color.a = MistAlpha(vert->color.a, vert->mist_share, only_writes_depth);
 }
 
 /* draw a tri; model tris (depth != 0) are placed at the gl depth of their vertex depths plus z_offs */
@@ -698,11 +699,13 @@ static void GLWriteTriDepths(gl_tri_state *state) {
   glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
   glDepthMask(GL_TRUE);
   glEnable(GL_ALPHA_TEST);
+  only_writes_depth = 1;
   for (i=0;i<depth_len;i++) {
     GLSetTexture(state, depth_tris[i]->texid); /* alpha tested against its texels */
     GLDrawTri(depth_tris[i], 1, GL_DEPTH_TOLERANCE);
   }
   GLEndTris();
+  only_writes_depth = 0;
   glDisable(GL_ALPHA_TEST);
   glDepthMask(GL_FALSE);
   glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);

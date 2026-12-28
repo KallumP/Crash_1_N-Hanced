@@ -45,8 +45,9 @@ static inline float MistSolidity(float share) {
   return (1 - share) / (1 - MIST_THINS_FROM);
 }
 
-/* a vertex's alpha out of alpha, its own */
+/* a thinned out vertex writes its depth in full, or a model's far side would show through its near one */
 static inline uint32_t MistAlpha(uint32_t alpha, float share, int only_writes_depth) {
+  if (only_writes_depth) { return alpha; }
   return (uint32_t)((double)alpha * MistSolidity(share));
 }
 
