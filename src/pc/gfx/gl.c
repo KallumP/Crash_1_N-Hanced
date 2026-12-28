@@ -521,7 +521,7 @@ static void GLMakeRoomForTris(int count) {
 
 static void GLFadeIntoMist(gl_tri_vertex *vert, int32_t depth, int flags) {
   vert->mist_share = 0;
-  if (!draws_mist || (flags & GL_PRIM_BACKDROP)) { return; }
+  if (!draws_mist || !GLPrimIsMisted(flags)) { return; }
   vert->mist_share = MistShareAt(&params.zone_mist, depth);
   vert->color.a = (uint32_t)((double)vert->color.a * MistSolidity(vert->mist_share));
 }

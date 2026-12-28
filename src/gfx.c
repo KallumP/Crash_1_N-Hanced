@@ -2,6 +2,7 @@
 #include "ns.h"
 #include "math.h"
 #include "slst.h"
+#include "pc/gem_object.h"
 #include "pc/reach.h"
 #include "pc/firstperson.h"
 #include "level.h"
@@ -470,12 +471,6 @@ void GfxTransformSvtxInOutfit(svtx_frame *frame, void *ot, gool_object *obj, con
   }
 }
 
-#define GEM_OBJECT_TYPE 58 /* GemsC: the gems, and the platforms they make */
-
-static int GfxIsGem(gool_object *obj) {
-  return ((gool_header*)obj->global->items[0])->type == GEM_OBJECT_TYPE;
-}
-
 //----- (80018A40) --------------------------------------------------------
 void GfxTransformCvtx(cvtx_frame *frame, void *ot, gool_object *obj) {
   entry *tgeo; // $s3
@@ -505,7 +500,7 @@ void GfxTransformCvtx(cvtx_frame *frame, void *ot, gool_object *obj) {
     res = GfxCalcObjectMatrices((svtx_frame*)frame, header, obj, 0, &z_dist);
   if (res) {
     prims_tail = GLGetPrimsTail();
-    params.cvtx_is_gem = GfxIsGem(obj);
+    params.cvtx_is_gem = ExecIsGems((gool_header*)obj->global->items[0]);
     SwTransformCvtx(
       frame,
       ot,
@@ -778,11 +773,10 @@ void GfxSetMist(void) {
 
   header=(zone_header*)cur_zone->items[0];
   params.zone_mist = no_mist;
-  if (!(header->flags & ZONE_FLAG_FOG)) { return; }
-  if (header->flags & (ZONE_FLAG_DARK2 | ZONE_FLAG_LIGHTNING)) { return; }
+  if (!MistZoneIsFoggy(header->flags)) { return; }
   /* only in fog: it sets a global that the last boss's scripts keep a flag of theirs in */
   GfxGetFar(&far, &shamt);
-  params.zone_mist = MistFromFog(header->far_color, far, far + (4096 >> shamt));
+  params.zone_mist = MistFromFog(header->far_color, far, shamt);
 }
 
 //----- (80019BCC) --------------------------------------------------------

@@ -162,7 +162,10 @@ UTEST(levelworlds, a_level_with_worlds_left_out_has_them_left_out_of_whats_chose
 }
 
 static mist_range mist_complete_at(int32_t depth) {
-  return MistFromFog({ { 255, 255, 255 } }, 0, depth);
+  mist_range mist = { 0 };
+
+  mist.complete_depth = depth;
+  return mist;
 }
 
 UTEST(levelworlds, in_mist_the_level_is_drawn_as_deep_as_the_mist_is_complete) {

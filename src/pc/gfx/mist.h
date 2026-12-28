@@ -2,6 +2,7 @@
 #define _PC_GFX_MIST_H_
 
 #include "geom.h"
+#include "formats/zdat.h"
 
 /* fog to a colour other than black. the game's own fades a polygon's colour but not its texture */
 typedef struct {
@@ -12,12 +13,20 @@ typedef struct {
 
 static inline int MistExists(const mist_range *mist) { return mist->complete_depth != 0; }
 
-static inline mist_range MistFromFog(rgb8 color, int32_t start_depth, int32_t complete_depth) {
+/* lightning and the dark have shaders of their own, which come before fog's */
+static inline int MistZoneIsFoggy(uint32_t zone_flags) {
+  return (zone_flags & ZONE_FLAG_FOG) && !(zone_flags & (ZONE_FLAG_DARK2 | ZONE_FLAG_LIGHTNING));
+}
+
+#define MIST_FOG_DEPTH 4096 /* the game's fog is 12 bit fixed point, a step for each unit of depth */
+
+/* each nearness halves how deep the fog is */
+static inline mist_range MistFromFog(rgb8 color, int32_t start_depth, int nearness) {
   mist_range mist = { 0 };
 
   if (!color.r && !color.g && !color.b) { return mist; }
   mist.start_depth = start_depth;
-  mist.complete_depth = complete_depth;
+  mist.complete_depth = start_depth + (MIST_FOG_DEPTH >> nearness);
   mist.color = color;
   return mist;
 }

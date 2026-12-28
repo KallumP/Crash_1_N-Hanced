@@ -8,6 +8,7 @@
 #define GL_PRIM_ALPHA_BLEND 0 /* by the prim's alpha; the ps1's half and half, as its alpha is full */
 #define GL_PRIM_ADDITIVE    1
 #define GL_PRIM_SUBTRACTIVE 2
+#define GL_PRIM_SOLID       3
 
 /* a 3d model triangle, for depth testing */
 #define GL_PRIM_DEPTH 4
@@ -38,12 +39,15 @@ static inline int GLPrimIsAddedOrSubtracted(int flags) {
   return GLPrimBlendMode(flags) == GL_PRIM_ADDITIVE || GLPrimBlendMode(flags) == GL_PRIM_SUBTRACTIVE;
 }
 
-static inline int GLModelPrimFlags(int blend_mode, int is_gem_in_mist) {
-  if (is_gem_in_mist && blend_mode == GL_PRIM_ADDITIVE)
+static inline int GLModelPrimFlags(int blend_mode, int is_gem, int in_mist) {
+  if (is_gem && in_mist && blend_mode == GL_PRIM_ADDITIVE)
     return GL_PRIM_ALPHA_BLEND | GL_PRIM_GLASS | GL_PRIM_DEPTH;
   return blend_mode | GL_PRIM_DEPTH;
 }
 
+static inline int GLPrimIsMisted(int flags) { return (flags & GL_PRIM_BACKDROP) == 0; }
+
+/* a ghost's is in its colours */
 static inline uint32_t GLPrimAlpha(int flags) {
   if (flags & GL_PRIM_GLASS) { return GL_GLASS_ALPHA; }
   return 0xFFFFFFFF;
