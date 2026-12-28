@@ -1,42 +1,35 @@
 #include "utest.h"
 #include "pc/gfx/mist.h"
 
-#define IN_FOG 1
-#define NOT_IN_FOG 0
-
 static const rgb8 white = { { 255, 255, 255 } };
 static const rgb8 black = { { 0, 0, 0 } };
 static const mist_range mist = { 6000, 10000, { { 255, 255, 255 } } };
 static const mist_range no_mist = { 0 };
 
-static int is_misty(int in_fog, rgb8 color) {
-  const mist_range range = MistFromFog(in_fog, color, 6000, 10000);
+static int is_misty(rgb8 color) {
+  const mist_range range = MistFromFog(color, 6000, 10000);
 
   return MistIsIn(&range);
 }
 
 UTEST(mist, fog_to_white_is_mist) {
-  ASSERT_TRUE(is_misty(IN_FOG, white));
+  ASSERT_TRUE(is_misty(white));
 }
 
 UTEST(mist, fog_to_black_is_not_mist) {
-  ASSERT_FALSE(is_misty(IN_FOG, black));
-}
-
-UTEST(mist, a_zone_without_fog_has_no_mist) {
-  ASSERT_FALSE(is_misty(NOT_IN_FOG, white));
+  ASSERT_FALSE(is_misty(black));
 }
 
 UTEST(mist, mist_is_complete_where_its_fog_is) {
-  ASSERT_EQ(10000, MistFromFog(IN_FOG, white, 6000, 10000).complete);
+  ASSERT_EQ(10000, MistFromFog(white, 6000, 10000).complete);
 }
 
 UTEST(mist, mist_starts_where_its_fog_does) {
-  ASSERT_EQ(6000, MistFromFog(IN_FOG, white, 6000, 10000).start);
+  ASSERT_EQ(6000, MistFromFog(white, 6000, 10000).start);
 }
 
 UTEST(mist, mist_is_its_fogs_colour) {
-  ASSERT_EQ(255, MistFromFog(IN_FOG, white, 6000, 10000).color.g);
+  ASSERT_EQ(255, MistFromFog(white, 6000, 10000).color.g);
 }
 
 UTEST(mist, a_thing_nearer_than_the_mist_has_none_of_its_colour) {

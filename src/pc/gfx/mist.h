@@ -12,10 +12,10 @@ typedef struct {
 
 static inline int MistIsIn(const mist_range *mist) { return mist->complete != 0; }
 
-static inline mist_range MistFromFog(int in_fog, rgb8 color, int32_t start, int32_t complete) {
+static inline mist_range MistFromFog(rgb8 color, int32_t start, int32_t complete) {
   mist_range mist = { 0 };
 
-  if (!in_fog || (!color.r && !color.g && !color.b)) { return mist; }
+  if (!color.r && !color.g && !color.b) { return mist; }
   mist.start = start;
   mist.complete = complete;
   mist.color = color;
