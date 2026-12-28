@@ -38,6 +38,7 @@ typedef uint32_t pgid_t;
 
 #define TEXTURE_PAGE_TYPE 1
 #define TGEO_ENTRY_TYPE   2 /* a model's */
+#define ZONE_ENTRY_TYPE   7
 
 #define PAGE_SIZE         0x10000
 #define PAGE_ENTRIES_MAX  256
@@ -260,6 +261,7 @@ extern const ns_subsystem subsys[21]; /* each entry type's, in main.cpp */
 
 extern void NSInitTexturePages(ns_struct *nss, uint32_t lid);
 extern char *NSEIDToString(eid_t eid);
+extern int NSEIDType(nsd_pte *pte);
 extern char *NSEIDValToString(eid_t eid);
 extern eid_t NSStringToEID(const char *str);
 extern char NSAlphaNumChar(int idx);
