@@ -1,6 +1,8 @@
 #ifndef _PC_GFX_GLPRIM_H_
 #define _PC_GFX_GLPRIM_H_
 
+#include <stdint.h>
+
 /* a prim's flags: its blend mode in the low 2 bits, then the marks below */
 #define GL_PRIM_BLEND_BITS  3
 #define GL_PRIM_ALPHA_BLEND 0 /* by the prim's alpha; the ps1's half and half, as its alpha is full */
@@ -26,10 +28,19 @@
 /* a backdrop's triangle: a painted sky, which mist doesn't cover */
 #define GL_PRIM_BACKDROP 32
 
+/* a gem's triangle in mist: tinted glass, as light added over white doesn't show */
+#define GL_PRIM_GLASS 64
+#define GL_GLASS_ALPHA 0xC0000000u /* of 0xFFFFFFFF */
+
 static inline int GLPrimBlendMode(int flags) { return flags & GL_PRIM_BLEND_BITS; }
 
 static inline int GLPrimIsAddedOrSubtracted(int flags) {
   return GLPrimBlendMode(flags) == GL_PRIM_ADDITIVE || GLPrimBlendMode(flags) == GL_PRIM_SUBTRACTIVE;
 }
+
+/* a model triangle's flags, from its blend mode */
+static inline int GLModelPrimFlags(int blend_mode, int in_mist) { return 0; }
+
+static inline uint32_t GLPrimAlpha(int flags) { return 0; }
 
 #endif /* _PC_GFX_GLPRIM_H_ */
