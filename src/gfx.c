@@ -763,6 +763,18 @@ static inline void GfxGetFar(int *far, int *shamt) {
   *shamt=_shamt;
 }
 
+/* how deep the current zone's fog leaves nothing of a polygon's own colour (pc); 0 without fog */
+int32_t GfxFogCompleteDepth(void) {
+  zone_header *header;
+  int far,shamt;
+
+  header=(zone_header*)cur_zone->items[0];
+  if (!(header->flags & ZONE_FLAG_FOG)) { return 0; }
+  if (header->flags & (ZONE_FLAG_DARK2 | ZONE_FLAG_LIGHTNING)) { return 0; }
+  GfxGetFar(&far, &shamt);
+  return far + (4096 >> shamt);
+}
+
 //----- (80019BCC) --------------------------------------------------------
 void GfxTransformWorldsFog(void *ot) {
   zone_header *header;

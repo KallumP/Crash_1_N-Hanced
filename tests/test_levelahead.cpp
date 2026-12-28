@@ -41,14 +41,6 @@ UTEST(levelahead, worlds_there_is_no_more_room_for_are_left_out) {
   ASSERT_EQ(LEVEL_AHEAD_NAMES_MAX, ahead.count);
 }
 
-UTEST(levelahead, a_pass_draws_as_many_worlds_as_a_zone_has_room_for) {
-  ASSERT_EQ(LEVEL_AHEAD_PASS_WORLDS, LevelAheadPassSize(19, 8));
-}
-
-UTEST(levelahead, the_last_pass_draws_the_worlds_that_are_left) {
-  ASSERT_EQ(3, LevelAheadPassSize(19, 16));
-}
-
 #define FIRST_PERSON_DOESNT_APPLY 0
 #define FIRST_PERSON_APPLIES  1
 
@@ -145,46 +137,4 @@ UTEST(levelahead, a_zone_no_longer_far_off_or_near_has_its_objects_ended) {
   LevelAheadListLeftBehind(&left, &made, &none, &none);
   ASSERT_EQ(1, left.count);
   ASSERT_EQ(31u, left.names[0]);
-}
-
-#define BIGGEST_LEVEL_POLYGONS 61890 /* castle machinery's */
-#define NEAR_ZONE 1
-#define FAR_ZONE 0
-#define BACKDROP 1
-#define TERRAIN 0
-
-UTEST(levelahead, every_world_of_the_biggest_level_fits) {
-  ASSERT_TRUE(LevelAheadWorldFits(BIGGEST_LEVEL_POLYGONS - 4000, 4000));
-}
-
-UTEST(levelahead, a_world_reaching_the_most_polygons_fits) {
-  ASSERT_TRUE(LevelAheadWorldFits(LEVEL_AHEAD_POLYGONS_MAX - 100, 100));
-}
-
-UTEST(levelahead, a_world_one_polygon_past_the_most_doesnt_fit) {
-  ASSERT_FALSE(LevelAheadWorldFits(LEVEL_AHEAD_POLYGONS_MAX - 100, 101));
-}
-
-UTEST(levelahead, terrain_far_off_is_shown) {
-  ASSERT_TRUE(LevelAheadShowsWorld(FAR_ZONE, TERRAIN));
-}
-
-UTEST(levelahead, a_backdrop_of_a_near_zone_is_shown) {
-  ASSERT_TRUE(LevelAheadShowsWorld(NEAR_ZONE, BACKDROP));
-}
-
-UTEST(levelahead, a_backdrop_of_a_zone_far_off_isnt_shown) {
-  ASSERT_FALSE(LevelAheadShowsWorld(FAR_ZONE, BACKDROP));
-}
-
-UTEST(levelahead, a_world_as_deep_as_the_level_is_drawn_is_near_enough) {
-  ASSERT_TRUE(LevelAheadReaches(LEVEL_AHEAD_DEPTH_MAX, 0));
-}
-
-UTEST(levelahead, a_world_past_that_is_too_far) {
-  ASSERT_FALSE(LevelAheadReaches(LEVEL_AHEAD_DEPTH_MAX + 1, 0));
-}
-
-UTEST(levelahead, a_world_reaching_back_to_that_is_near_enough) {
-  ASSERT_TRUE(LevelAheadReaches(LEVEL_AHEAD_DEPTH_MAX + 500, 500));
 }

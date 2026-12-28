@@ -10,7 +10,6 @@
  * through the eye (firstperson.h), they'd appear a few steps away
  */
 #define LEVEL_AHEAD_NAMES_MAX 64 /* the most a level has is 39 worlds and 63 zones */
-#define LEVEL_AHEAD_PASS_WORLDS 8 /* a polygon's id has 3 bits for its world */
 
 /* the names of worlds, or of zones */
 typedef struct {
@@ -50,22 +49,6 @@ static inline void LevelAheadAddNew(
 
 static inline void LevelAheadAddName(level_ahead_list *list, eid_t name) {
   LevelAheadAddNew(list, 0, 0, &name, 1);
-}
-
-/* the polygons drawn through the eye have a buffer of a fixed size: room in it for the biggest level, and its objects */
-#define LEVEL_AHEAD_POLYGONS_MAX 72000
-
-/* whether a world is drawn when that many polygons already are */
-static inline int LevelAheadWorldFits(uint32_t polygons, uint32_t world_polygons) {
-  return polygons + world_polygons <= LEVEL_AHEAD_POLYGONS_MAX;
-}
-
-/*
- * whether a world is drawn through the eye. a backdrop is behind everything
- * wherever the eye is, so another part of the level's would show here too
- */
-static inline int LevelAheadShowsWorld(int zone_is_near, int is_backdrop) {
-  return zone_is_near || !is_backdrop;
 }
 
 #define LEVEL_AHEAD_NEIGHBORS_MAX 8
@@ -114,24 +97,6 @@ static inline void LevelAheadListLeftBehind(
   }
 }
 
-/*
- * how deep in front of the eye the level is drawn: as deep as an object can be
- * (SwRotTrans), 160 crates. past that it's a few pixels, and the longest levels
- * go on for another 500 crates
- */
-#define LEVEL_AHEAD_DEPTH_MAX 0xFFFF
-
-/* whether any of a world, radius round a point that deep, is near enough to draw */
-static inline int LevelAheadReaches(int32_t depth, int32_t radius) {
-  return depth - radius <= LEVEL_AHEAD_DEPTH_MAX;
-}
-
-/* how many of count worlds the pass starting at the one at first draws */
-static inline int LevelAheadPassSize(int count, int first) {
-  if (count - first > LEVEL_AHEAD_PASS_WORLDS) { return LEVEL_AHEAD_PASS_WORLDS; }
-  return count - first;
-}
-
 static inline int LevelAheadIsBoulderLevel(lid_t lid) {
   return lid == LID_BOULDERS || lid == LID_BOULDERDASH;
 }
@@ -139,20 +104,12 @@ static inline int LevelAheadIsBoulderLevel(lid_t lid) {
 /* the game itself makes the objects of the zones next to the current one */
 #define LEVEL_AHEAD_GAMES_OWN_STEPS 1
 
-/*
- * how many zones away from the current one objects are made. the boulder
- * levels' zones are short and their own camera looks back at the player:
- * looking ahead, crates would appear a few steps away
- */
+/* the boulder levels' zones are short, and their own camera looks back at the player */
 static inline int LevelAheadObjectSteps(int first_person_applies, lid_t lid) {
   if (first_person_applies && LevelAheadIsBoulderLevel(lid)) { return 3; }
   return LEVEL_AHEAD_GAMES_OWN_STEPS;
 }
 
-/* in the game (levelahead_game.cpp): once the eye's own zone's worlds are drawn */
-extern void LevelAheadDraw(void *ot);
-/* when another level loads */
-extern void LevelAheadForgetLevel(void);
 /* once a game frame, after the game makes its own zones' objects */
 extern void LevelAheadMakeObjects(void);
 /* when the level restarts: the game ends only its own zones' objects */

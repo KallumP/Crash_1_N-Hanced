@@ -17,8 +17,8 @@ extern "C" {
  * first person (pc): with the first_person setting on, a level is drawn from
  * player one's eyes; with third_person, from behind his head (thirdperson.h).
  * either way it's seen through the eye: his look is the camera. the game keeps
- * its own camera for everything else: which part of the level is loaded and
- * drawn, and what its objects do
+ * its own camera for everything else: which part of the level is loaded, and
+ * what its objects do
  */
 /* above his feet: 2.1 boxes, just over his head fur */
 #define FIRST_PERSON_EYE_HEIGHT 0x34800
