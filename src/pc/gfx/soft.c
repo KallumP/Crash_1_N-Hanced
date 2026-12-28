@@ -975,7 +975,8 @@ static void SwAddWorldPolygonByDepth(
   count = SwClipWorldPolygon(v_verts, colors, uvs, params, kept, seen);
   flags = info.semi_trans;
   z_idx = OT_BACK;
-  if (!world->header->is_backdrop) {
+  if (world->header->is_backdrop) { flags |= GL_PRIM_BACKDROP; }
+  else {
     if (SwWorldPolygonCulledByDepth(prims, poly, seen, params)) { return; }
     terrain_reach = ReachWithPolygon(terrain_reach, seen);
     flags |= GL_PRIM_LEVEL;

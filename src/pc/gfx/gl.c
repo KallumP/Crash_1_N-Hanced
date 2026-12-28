@@ -10,6 +10,7 @@ static PFNGLBLENDEQUATIONPROC pglBlendEquation;
 #define glActiveTexture pglActiveTexture
 #define glBlendEquation pglBlendEquation
 #endif
+static PFNGLFOGCOORDPOINTERPROC pglFogCoordPointer = 0;
 #include "gl.h"
 #include "pcgfx.h"
 #include "globals.h"
@@ -217,6 +218,7 @@ int GLInit(gl_callbacks *_callbacks) {
   int i;
 
   callbacks = *_callbacks;
+  pglFogCoordPointer = (PFNGLFOGCOORDPOINTERPROC)callbacks.proc_addr("glFogCoordPointer");
 #ifdef _WIN32
   pglActiveTexture = (PFNGLACTIVETEXTUREPROC)callbacks.proc_addr("glActiveTexture");
   pglBlendEquation = (PFNGLBLENDEQUATIONPROC)callbacks.proc_addr("glBlendEquation");
@@ -485,17 +487,21 @@ void GLShowImage(dim2 *dim, uint8_t *buf) {
 typedef struct {
   float x, y, z;
   float u, v;
-  rgba color; /* as glColor4ui: full range; alpha is below full only on a ghost */
+  rgba color; /* as glColor4ui: full range; alpha is below full on a ghost, or deep in mist */
+  float mist; /* share of its colour that's the mist's */
 } gl_tri_vertex;
 
 static gl_tri_vertex *run_verts = 0;
 static int run_len = 0, run_size = 0;
+static int is_misty = 0; /* the prims being drawn are in mist */
 
 static void GLEndTris() {
   if (!run_len) { return; }
   glVertexPointer(3, GL_FLOAT, sizeof(gl_tri_vertex), &run_verts[0].x);
   glTexCoordPointer(2, GL_FLOAT, sizeof(gl_tri_vertex), &run_verts[0].u);
   glColorPointer(4, GL_UNSIGNED_INT, sizeof(gl_tri_vertex), &run_verts[0].color);
+  if (is_misty)
+    (*pglFogCoordPointer)(GL_FLOAT, sizeof(gl_tri_vertex), &run_verts[0].mist);
   glDrawArrays(GL_TRIANGLES, 0, run_len);
   run_len = 0;
 }
@@ -513,6 +519,13 @@ static void GLMakeRoomForTris(int count) {
   run_size = size;
 }
 
+static void GLPutInMist(gl_tri_vertex *vert, int32_t depth, int flags) {
+  vert->mist = 0;
+  if (!is_misty || (flags & GL_PRIM_BACKDROP)) { return; }
+  vert->mist = MistShareAt(&params.mist, depth);
+  vert->color.a = (uint32_t)((double)vert->color.a * MistSolidity(vert->mist));
+}
+
 /* draw a tri; model tris (depth != 0) are placed at the gl depth of their vertex depths plus z_offs */
 static void GLDrawTri(poly3i *poly, int depth, int z_offs) {
   gl_tri_vertex *vert;
@@ -525,6 +538,7 @@ static void GLDrawTri(poly3i *poly, int depth, int z_offs) {
   for (ii=0;ii<3;ii++) {
     vert = &run_verts[run_len++];
     vert->color = poly->colors[ii];
+    GLPutInMist(vert, poly->verts[ii].z, poly->flags);
     u = poly->texid == -1 ? 0.5f : poly->uvs[ii].x;
     v = poly->texid == -1 ? 0.5f : poly->uvs[ii].y;
     vert->u = u;
@@ -548,6 +562,7 @@ typedef struct {
   /* tris write their depth as they're drawn, where a texel isn't see through */
   int depth_write;
   int ghost;    /* coloured as a ghost (1), as their texture (0), or not set yet (-1) */
+  int adds_mist; /* tris go to the mist's colour (1), to black (0), or not set yet (-1) */
 } gl_tri_state;
 
 static void GLSetPolygonMode(gl_tri_state *state, int lines) {
@@ -578,6 +593,20 @@ static void GLSetBlendMode(gl_tri_state *state, int mode) {
     break;
   }
   state->blend = mode;
+}
+
+/* what's added or subtracted goes to black in mist: it leaves what's behind it as it is */
+static void GLSetMistColor(gl_tri_state *state, int adds_mist) {
+  const GLfloat black[4] = { 0 };
+  GLfloat color[4] = { 0 };
+
+  if (!is_misty || adds_mist == state->adds_mist) { return; }
+  GLEndTris();
+  color[0] = params.mist.color.r / 255.0f;
+  color[1] = params.mist.color.g / 255.0f;
+  color[2] = params.mist.color.b / 255.0f;
+  glFogfv(GL_FOG_COLOR, adds_mist ? color : black);
+  state->adds_mist = adds_mist;
 }
 
 static void GLSetDepthWrite(gl_tri_state *state, int depth_write) {
@@ -716,7 +745,27 @@ static int GLTriDepthOffset(poly3i *poly, int every_polygon) {
   return 0;
 }
 
+/* gl's fog goes over the texture as well as the colour under it */
+static void GLBeginMist() {
+  is_misty = params.seen_from_a_players_eyes && MistIsIn(&params.mist) && pglFogCoordPointer;
+  if (!is_misty) { return; }
+  glEnable(GL_FOG);
+  glFogi(GL_FOG_COORD_SRC, GL_FOG_COORD);
+  glFogi(GL_FOG_MODE, GL_LINEAR);
+  glFogf(GL_FOG_START, 0.0f);
+  glFogf(GL_FOG_END, 1.0f);
+  glEnableClientState(GL_FOG_COORD_ARRAY);
+}
+
+static void GLEndMist() {
+  if (!is_misty) { return; }
+  glDisableClientState(GL_FOG_COORD_ARRAY);
+  glDisable(GL_FOG);
+  is_misty = 0;
+}
+
 static void GLBeginPrims() {
+  GLBeginMist();
   glEnableClientState(GL_VERTEX_ARRAY);
   glEnableClientState(GL_TEXTURE_COORD_ARRAY);
   glEnableClientState(GL_COLOR_ARRAY);
@@ -737,6 +786,7 @@ static void GLBeginPrims() {
 
 static void GLEndPrims() {
   GLEndTris();
+  GLEndMist();
   glDisableClientState(GL_VERTEX_ARRAY);
   glDisableClientState(GL_TEXTURE_COORD_ARRAY);
   glDisableClientState(GL_COLOR_ARRAY);
@@ -760,6 +810,7 @@ void GLDrawPrims(void *data, int count) {
   state.texid = -1;
   state.depth_write = 0;
   state.ghost = -1;
+  state.adds_mist = -1;
   every_polygon = SwDrawsEveryPolygon(&params);
   level_has_depth = GLLevelHasDepth(ns.ldat && ns.ldat->lid == LID_TEST, every_polygon);
   models_have_depth = GLModelsHaveDepth(
@@ -772,6 +823,7 @@ void GLDrawPrims(void *data, int count) {
       GLWriteTriDepths(&state);
     GLSetPolygonMode(&state, poly->type == 3);
     GLSetBlendMode(&state, GLPrimBlendMode(poly->flags));
+    GLSetMistColor(&state, !GLPrimIsAddedOrSubtracted(poly->flags));
     GLSetTexture(&state, poly->texid);
     GLSetGhostColouring(&state, (poly->flags & GL_PRIM_GHOST) != 0);
     as_drawn = GLTriWritesDepthAsDrawn(poly, every_polygon);
@@ -852,12 +904,6 @@ static void GLConvertToTris(void *ot, poly3i **tris, int *count) {
     tris_before = *count;
     if (prim->type == 1) {
       *(poly3i*)dst = *(poly3i*)src;
-#ifdef CFLAGS_GFX_SW_PERSP
-      if (!GLPrimDepthTested(((poly3i*)src)->flags)
-        && !(((poly3i*)src)->flags & GL_PRIM_LEVEL)) /* model and level tris keep their depth */
-        for (i=0;i<3;i++)
-          ((poly3i*)dst)->verts[i].z = -1;
-#endif
       dst += sizeof(poly3i);
       ++(*count);
     }
@@ -869,9 +915,6 @@ static void GLConvertToTris(void *ot, poly3i **tris, int *count) {
           tri.type = prim->type == 2 ? 1: 3;
           tri.next = 0;
           tri.verts[k] = ((poly4i*)src)->verts[idx];
-#ifdef CFLAGS_GFX_SW_PERSP
-          tri.verts[k].z = -1;
-#endif
           tri.colors[k] = ((poly4i*)src)->colors[idx];
           tri.texid = ((poly4i*)src)->texid;
           if (prim->type == 3) {

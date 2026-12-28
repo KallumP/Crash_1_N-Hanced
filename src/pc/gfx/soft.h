@@ -11,6 +11,7 @@
 #include "formats/slst.h"
 #include "formats/zdat.h"
 #include "pc/gfx/magnitude.h"
+#include "pc/gfx/mist.h"
 #include "pc/outfit.h"
 
 #ifdef __cplusplus
@@ -48,6 +49,7 @@ typedef struct {
   int32_t near_clip; /* how near the camera every polygon is cut off (nearclip.h) */
   int32_t depth_max; /* no polygon wholly deeper is drawn, with every one drawn */
   int seen_from_a_players_eyes; /* polygons are drawn from behind too (worldcull.h) */
+  mist_range mist; /* of the current zone */
   int picture_columns; /* how wide the picture is (screen_fit.h) */
   /* which of a model's polygons SwTransformSvtx draws; 0 for all of them */
   int (*draws_polygon)(const svtx_frame *frame, const tgeo_polygon *polygon);

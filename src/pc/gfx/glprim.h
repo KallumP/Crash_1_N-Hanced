@@ -23,6 +23,9 @@
 /* a ghost's triangle: see through by its colours' alpha */
 #define GL_PRIM_GHOST 16
 
+/* a backdrop's triangle: a painted sky, which mist doesn't cover */
+#define GL_PRIM_BACKDROP 32
+
 static inline int GLPrimBlendMode(int flags) { return flags & GL_PRIM_BLEND_BITS; }
 
 static inline int GLPrimIsAddedOrSubtracted(int flags) {
