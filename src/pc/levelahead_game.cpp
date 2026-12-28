@@ -31,7 +31,7 @@ static uint32_t pass_zone_words[(sizeof(entry) + sizeof(uint8_t*) + 3) / 4];
 static entry *pass_zone = (entry*)pass_zone_words;
 static zone_header pass_header;
 
-/* 0 unless it's in memory: looking it up would load it */
+/* 0 unless the game has loaded it itself: looking it up would load it */
 static nsd_pte *EntryInMemory(void *en_ref) {
   entry_ref *ref;
   nsd_pte *pte;
@@ -39,7 +39,7 @@ static nsd_pte *EntryInMemory(void *en_ref) {
   ref = (entry_ref*)en_ref;
   pte = ref->pte;
   if (ref->is_eid) { pte = NSProbeSafe(ref->eid); }
-  if (ISERRORCODE(pte) || (pte->pgid & 1)) { return 0; }
+  if (ISERRORCODE(pte) || !NSLoadedByGame(pte)) { return 0; }
   return pte;
 }
 
@@ -283,12 +283,14 @@ void LevelAheadDraw(void *ot) {
 
   if (!FirstPersonGameManuallyControlledCamera()) { return; }
   own_zone = cur_zone;
+  NSLoadOnlyToDraw(1);
   ListWorldsAhead(own_zone, &drawn);
   pass_zone->item_count = 1;
   pass_zone->items[0] = (uint8_t*)&pass_header;
   cur_zone = pass_zone;
   DrawAhead((zone_header*)own_zone->items[0], &drawn.ahead, ot);
   cur_zone = own_zone;
+  NSLoadOnlyToDraw(0);
   if (!drawn.some_left_out) { terrain_reach = REACH_UNKNOWN; } /* no object is past the end of what's drawn */
 }
 

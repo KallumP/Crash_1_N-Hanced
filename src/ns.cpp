@@ -471,11 +471,49 @@ void NSZoneUnload(ns_loadlist* loadlist) {
     NSPageClose(loadlist->pgids[i], 1);
 }
 
+static int loads_only_to_draw;
+static uint8_t pages_loaded_by_game[NS_PHYSICAL_PAGE_COUNT];
+
+void NSLoadOnlyToDraw(int on) {
+  loads_only_to_draw = on;
+}
+
+void NSForgetLoadedByGame(void) {
+  memset(pages_loaded_by_game, 0, sizeof(pages_loaded_by_game));
+}
+
+/* the pages are in one block, from the first; -1 for an entry not loaded, or a texture, copied out of its page */
+static int NSLoadedPageIdx(const nsd_pte *pte) {
+  uint8_t *pages, *entry;
+
+  if (pte->pgid & 1) { return -1; }
+  pages = ns.physical_pages[0].page_ptr->data;
+  entry = reinterpret_cast<uint8_t*>(pte->entry_ptr);
+  if (entry < pages || entry >= pages + ns.physical_page_count*PAGE_SIZE) { return -1; }
+  return (entry - pages) / PAGE_SIZE;
+}
+
+static void NSNoteLoad(const nsd_pte *pte) {
+  int idx;
+
+  if (loads_only_to_draw) { return; }
+  idx = NSLoadedPageIdx(pte);
+  if (idx != -1) { pages_loaded_by_game[idx] = 1; }
+}
+
+int NSLoadedByGame(const nsd_pte *pte) {
+  int idx;
+
+  idx = NSLoadedPageIdx(pte);
+  return idx != -1 && pages_loaded_by_game[idx];
+}
+
 static page_struct *NSPagePhysical(int pgid, eid_t eid) {
   page_struct *ps;
 
   ps = ns.page_map[pgid >> 1];
   if ((int)ps == SUCCESS) { return ps; }
+  if (!loads_only_to_draw) { pages_loaded_by_game[pgid >> 1] = 1; }
   if (ps->state == 3)
     NSPageTranslate(ps);
   if (ps->state == 4) {
@@ -593,6 +631,7 @@ entry *NSOpen(void *en_ref, int flag, int count) {
       NSPageOpen(pgid, flag, count, eid);
     }
   }
+  NSNoteLoad(pte);
   return pte->entry_ptr;
 }
 
@@ -710,21 +749,12 @@ nsd_pte *NSProbeSafe(eid_t eid) {
   return --pte;
 }
 
-void NSLoadOnlyToDraw(int on) {
-}
-
-void NSForgetLoadedByGame(void) {
-}
-
-int NSLoadedByGame(const nsd_pte *pte) {
-  return 0;
-}
-
 static inline entry *NSResolve(nsd_pte *pte) {
   if (pte->pgid & 1) {
     NSPagePhysical(pte->pgid, pte->eid);
     if (pte->pgid & 1) { return (entry*)ERROR_INVALID_REF; }
   }
+  NSNoteLoad(pte);
   return pte->entry_ptr;
 }
 
@@ -930,6 +960,7 @@ void NSInit(ns_struct *nss, uint32_t lid) {
   pagemem = (page*)NSFileReadFrom(filename, nsd->pages_offset*SECTOR_SIZE, &pagemem_size);
   pagemem = (page*)realloc(pagemem, physical_page_count*PAGE_SIZE);
   nss->physical_page_count = physical_page_count;
+  NSForgetLoadedByGame();
   /* init physical page structs */
   ps = &nss->physical_pages[0];
   for (i=0;i<nss->physical_page_count;i++, ps++) {
