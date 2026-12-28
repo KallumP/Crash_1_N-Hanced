@@ -253,6 +253,7 @@ void CoreLoop(lid_t lid) {
       TweenForgetAll(); /* nothing in the new level is tweened from the old one */
       CoopRespawnsClear(&respawns);
       CardGameForgetScreen(); /* the old level's card screen texts were freed with it */
+      LevelAheadForgetLevel();
       StandInForgetLevel(); /* the model's textures were linked to the old level's pages */
       CoreObjectsCreate();
       if (bonus_return2) {
