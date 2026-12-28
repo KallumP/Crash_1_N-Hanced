@@ -783,9 +783,12 @@ static void SwTransformWorldCorner(
 #ifdef CFLAGS_GFX_SW_PERSP
   /* as the gte, so a corner beside or behind the camera goes to the
      edge of its range instead of being mirrored across the screen */
-  GtePerspectiveAt(r_vert->x, r_vert->y, r_vert->z,
-    params->screen_proj, params->screen.x, params->screen.y,
-    &r_vert->x, &r_vert->y, &r_vert->z);
+  if (SwDrawsEveryPolygon(params)) /* projected once it's cut off (nearclip.h): only the shaders read this, for its depth */
+    r_vert->z = GteLimit(r_vert->z, 0, GTE_SZ_MAX);
+  else
+    GtePerspectiveAt(r_vert->x, r_vert->y, r_vert->z,
+      params->screen_proj, params->screen.x, params->screen.y,
+      &r_vert->x, &r_vert->y, &r_vert->z);
 #endif
   if (post_shader) { post_shader(vert_id, r_vert, color, params); }
 }
