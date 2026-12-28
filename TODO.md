@@ -41,13 +41,14 @@
 - Some boxes pause timer (i will define what box from each level)
 - The end should show what relic was gotten (i define the time bands, bronze, gold plat)
 - Show the relic list somewhere?
+- a time set for with and without hyper spin
 
 # co-op
 - one player reaching an end pad should end the level even while the other is dying (now the death wins and both go back to the checkpoint)
 - lights out and fumbling in the dark with death-proof gems: player two doesn't get his mask back after a death, and with last one standing player one doesn't either when he respawns on his own
 
 # Generic
-- options page doesnt work on main menu. This could hold game settings, to change on the fly
+- options page on the main menu could hold game settings, to change on the fly
 - pit and static pillars in boulder levels render badly. Should be able to generate this terain on load when in first person.
 - react web page on firebase for downloads and version history, should mention the combined view count of the official videos
 - arrow iron crate rendering split in great gate

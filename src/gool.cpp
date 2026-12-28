@@ -24,7 +24,9 @@
 #include "pc/jumpgrace.h"
 #include "pc/doublejump_game.h"
 #include "pc/hyperspin_game.h"
+#include "pc/gool_link.h"
 #include "pc/gool_position.h"
+#include "pc/main_entity.h"
 #include "pc/settings.h"
 #include "pc/coop.h"
 #include "pc/coop_respawn.h"
@@ -720,10 +722,7 @@ gool_object *GoolObjectSpawn(entry *zone, int entity_idx) {
     entity = reinterpret_cast<zone_entity*>(zone->items[2+entity_idx]);
   else
     entity = reinterpret_cast<zone_entity*>(zone->items[entity_idx]);
-  is_main = entity->group == 3 && (entity->type == 0
-             || (entity->id > 0 && entity->id < 5)
-             || (entity->type == 0x2C && entity->subtype == 0)
-             || entity->type == 0x30);
+  is_main = EntityIsMain(entity);
   // if (!is_main) { return ERROR; }
   if (is_main && main_obj) /* trying to spawn the main obj (crash, etc.) but already spawned? */
     return reinterpret_cast<gool_object*>(ERROR); /* return error */
@@ -2789,7 +2788,7 @@ static int GoolObjectInterpretCode(gool_object *obj, uint32_t flags, gool_state_
       link_idx = (instruction >> 12) & 7;
       color_idx = (instruction >> 15) & 0x3F;
       link = obj->links[link_idx];
-      color = link->colors_i[color_idx];
+      color = GoolLinkColor(link, color_idx);
       GoolObjectPush(obj, color);
       break;
     }
@@ -2801,7 +2800,7 @@ static int GoolObjectInterpretCode(gool_object *obj, uint32_t flags, gool_state_
       link_idx = (instruction >> 12) & 7;
       color_idx = (instruction >> 15) & 0x3F;
       link = obj->links[link_idx];
-      link->colors_i[color_idx] = color;
+      GoolLinkSetColor(link, color_idx, color);
       break;
     }
     case 0x27: {
@@ -3012,7 +3011,7 @@ void GoolOpMisc(gool_object *obj, uint32_t instruction) {
     link_idx = (instruction >> 12) & 7;
     link = obj->links[link_idx];
     reg_idx = *(ptr) >> 8;
-    data = link->regs[reg_idx];
+    data = GoolLinkRegister(link, reg_idx);
     GoolObjectPush(obj, data);
     break;
   }
@@ -3022,7 +3021,7 @@ void GoolOpMisc(gool_object *obj, uint32_t instruction) {
     link = obj->links[link_idx];
     reg_idx = *(ptr) >> 8;
     data = GoolObjectPop(obj);
-    link->regs[reg_idx] = data;
+    GoolLinkSetRegister(link, reg_idx, data);
     break;
   }
   case 7: { /* find [spawned] obj with id */

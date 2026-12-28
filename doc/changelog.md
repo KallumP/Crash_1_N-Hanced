@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-28
+
+### Fixed
+
+- OPTIONS on the main menu opens the options page, to set the effects and music volume and mono or stereo, instead of crashing the game
+
 ## 2026-12-26
 
 ### Added
