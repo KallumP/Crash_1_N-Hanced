@@ -23,10 +23,10 @@ static inline int GLPrimDepthTested(int flags) { return (flags & GL_PRIM_DEPTH) 
 
 /*
  * marked tris write depth unless they are additive (1) or subtractive (2)
- * effects, or a ghost's: see through, so what's behind him still draws
+ * effects, a ghost's or glass: see through, so what's behind still draws
  */
 static inline int GLPrimWritesDepth(int flags) {
-  if (flags & GL_PRIM_GHOST) { return 0; }
+  if (flags & (GL_PRIM_GHOST | GL_PRIM_GLASS)) { return 0; }
   return GLPrimDepthTested(flags) && GLPrimBlendMode(flags) != 1 && GLPrimBlendMode(flags) != 2;
 }
 

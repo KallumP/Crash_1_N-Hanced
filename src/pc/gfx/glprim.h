@@ -39,8 +39,14 @@ static inline int GLPrimIsAddedOrSubtracted(int flags) {
 }
 
 /* a model triangle's flags, from its blend mode */
-static inline int GLModelPrimFlags(int blend_mode, int in_mist) { return 0; }
+static inline int GLModelPrimFlags(int blend_mode, int is_gem_in_mist) {
+  if (is_gem_in_mist && blend_mode == GL_PRIM_ADDITIVE) { return GL_PRIM_ALPHA_BLEND | GL_PRIM_GLASS | GL_PRIM_DEPTH; }
+  return blend_mode | GL_PRIM_DEPTH;
+}
 
-static inline uint32_t GLPrimAlpha(int flags) { return 0; }
+static inline uint32_t GLPrimAlpha(int flags) {
+  if (flags & GL_PRIM_GLASS) { return GL_GLASS_ALPHA; }
+  return 0xFFFFFFFF;
+}
 
 #endif /* _PC_GFX_GLPRIM_H_ */

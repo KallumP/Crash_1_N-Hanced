@@ -551,7 +551,7 @@ void SwTransformCvtx(
       prim->uvs[ii]=uvs[ii];
     }
     prim->texid = texid;
-    prim->flags = info.semi_trans | GL_PRIM_DEPTH;
+    prim->flags = GLModelPrimFlags(info.semi_trans, params->is_gem && MistIsIn(&params->mist));
     z_sum = r_verts[0].z+r_verts[1].z+r_verts[2].z;
     z_idx = far - ((z_sum/32)+idx_adj);
     z_idx = limit(z_idx, 0, 0x7FF);

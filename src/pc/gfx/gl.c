@@ -487,7 +487,7 @@ void GLShowImage(dim2 *dim, uint8_t *buf) {
 typedef struct {
   float x, y, z;
   float u, v;
-  rgba color; /* as glColor4ui: full range; alpha is below full on a ghost, or deep in mist */
+  rgba color; /* as glColor4ui: full range; alpha is below full on a ghost, glass, or deep in mist */
   float mist; /* share of its colour that's the mist's */
 } gl_tri_vertex;
 
@@ -938,7 +938,7 @@ static void GLConvertToTris(void *ot, poly3i **tris, int *count) {
     for (j=0;j<3;j++) {
       ((poly3i*)dst)->verts[j].y = -((poly3i*)dst)->verts[j].y;
       if (!(((poly3i*)dst)->flags & GL_PRIM_GHOST))
-        ((poly3i*)dst)->colors[j].a = ~0;
+        ((poly3i*)dst)->colors[j].a = GLPrimAlpha(((poly3i*)dst)->flags);
     }
     dst += sizeof(poly3i);
   }
