@@ -258,7 +258,7 @@ int GLSetupPrims() {
     textures_inited=1;
   }
   if (!context.prims_head) // not in orig
-    context.prims_head = calloc(1,0x800000);
+    context.prims_head = calloc(1,GL_PRIMS_SIZE);
   GLResetPrims(&context);
   return SUCCESS;
 }
@@ -842,7 +842,7 @@ static void GLConvertToTris(void *ot, poly3i **tris, int *count) {
     prim = (prim_struct*)PRIM_NEXT(prim);
   }
   if (trimem==0)
-    trimem=calloc(1,0x800000);
+    trimem=calloc(1,GL_PRIMS_SIZE);
   *tris=trimem;
   prim = (prim_struct*)src;
   src = (uint8_t*)prim;
