@@ -87,3 +87,35 @@ UTEST(picturecull, a_sphere_far_above_is_missed) {
 UTEST(picturecull, a_sphere_reaching_in_from_the_side_isnt_missed) {
   ASSERT_FALSE(misses_sphere(at(5000, 0, 5000), 1000));
 }
+
+static const picture_view view = { half, 100, 10000, PROJ, { 0, 0 } };
+
+static int hides_triangle(vec a, vec b, vec c) {
+  const vec corners[3] = { a, b, c };
+
+  return PictureHidesTriangle(corners, &view);
+}
+
+UTEST(picturecull, a_triangle_in_view_isnt_hidden) {
+  ASSERT_FALSE(hides_triangle(at(0, 0, 500), at(100, 0, 500), at(0, 100, 500)));
+}
+
+UTEST(picturecull, a_triangle_off_to_the_side_is_hidden) {
+  ASSERT_TRUE(hides_triangle(at(900, 0, 500), at(990, 0, 500), at(900, 100, 500)));
+}
+
+UTEST(picturecull, a_triangle_crossing_the_near_plane_isnt_hidden) {
+  ASSERT_FALSE(hides_triangle(at(900, 0, 500), at(990, 0, 500), at(900, 100, 99)));
+}
+
+UTEST(picturecull, a_triangle_too_far_to_cover_a_pixel_is_hidden) {
+  ASSERT_TRUE(hides_triangle(at(0, 0, 9000), at(9, 0, 9000), at(0, 9, 9000)));
+}
+
+UTEST(picturecull, a_triangle_deeper_than_the_view_is_hidden) {
+  ASSERT_TRUE(hides_triangle(at(0, 0, 10001), at(1000, 0, 10001), at(0, 1000, 10001)));
+}
+
+UTEST(picturecull, a_triangle_with_a_corner_in_the_views_depth_isnt_hidden) {
+  ASSERT_FALSE(hides_triangle(at(0, 0, 10000), at(1000, 0, 10001), at(0, 1000, 10001)));
+}

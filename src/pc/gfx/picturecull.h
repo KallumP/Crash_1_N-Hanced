@@ -2,6 +2,7 @@
 #define _PC_GFX_PICTURECULL_H_
 
 #include "geom.h"
+#include "nearclip.h"
 
 /*
  * what of the level can't show in the picture (pc). seen from a player's
@@ -55,6 +56,19 @@ static inline int PictureMissesSphere(const picture_sphere *sphere, const pictur
   return middle->z < -sphere->radius
     || PictureSideMissesSphere(middle->x, middle->z, sphere->radius, half->x, proj)
     || PictureSideMissesSphere(middle->y, middle->z, sphere->radius, half->y, proj);
+}
+
+/* what of the space in front of the eye the picture shows */
+typedef struct {
+  picture_half half;
+  int32_t near_clip;
+  int32_t depth_max;
+  int32_t proj;
+  vec2 screen;
+} picture_view;
+
+static inline int PictureHidesTriangle(const vec *corners, const picture_view *view) {
+  return 0;
 }
 
 #endif /* _PC_GFX_PICTURECULL_H_ */
