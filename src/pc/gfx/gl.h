@@ -5,8 +5,8 @@
 #include "geom.h"
 #include "pcgfx.h"
 
-/* the triangles queued to draw in a frame, in bytes */
-#define GL_PRIMS_SIZE 0x1000000
+/* in bytes, of each of the two buffers polygons go through to be drawn */
+#define GL_PRIMS_SIZE 0x2000000
 
 #ifdef __cplusplus
 extern "C" {
