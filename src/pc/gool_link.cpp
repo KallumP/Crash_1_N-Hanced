@@ -6,4 +6,6 @@ uint32_t GoolLinkRegister(const gool_object *link, uint32_t register_idx) {
 }
 
 void GoolLinkSetRegister(gool_object *link, uint32_t register_idx, uint32_t value) {
+  if (!link) { return; }
+  link->regs[register_idx] = value;
 }

@@ -3021,7 +3021,7 @@ void GoolOpMisc(gool_object *obj, uint32_t instruction) {
     link = obj->links[link_idx];
     reg_idx = *(ptr) >> 8;
     data = GoolObjectPop(obj);
-    link->regs[reg_idx] = data;
+    GoolLinkSetRegister(link, reg_idx, data);
     break;
   }
   case 7: { /* find [spawned] obj with id */
