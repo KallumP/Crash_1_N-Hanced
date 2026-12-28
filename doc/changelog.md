@@ -5,6 +5,7 @@
 ### Fixed
 
 - OPTIONS on the main menu opens the options page, to set the effects and music volume and mono or stereo, instead of crashing the game
+- in first and third person the level carries on far ahead of and behind you, instead of stopping in black
 
 ## 2026-12-26
 
