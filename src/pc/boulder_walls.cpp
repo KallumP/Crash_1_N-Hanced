@@ -138,6 +138,10 @@ static int32_t InSnaps(int32_t length) {
   return (int32_t)std::lround((double)length / SNAP);
 }
 
+level_polygons BoulderPitCorners(const boulder_pit *pit, const level_polygons &level) {
+  return level_polygons();
+}
+
 static wgeo_vertex VertexAt(const wgeo_header *header, const vec &corner, const rgb8 &color) {
   wgeo_vertex vertex = { 0 };
   int32_t z;

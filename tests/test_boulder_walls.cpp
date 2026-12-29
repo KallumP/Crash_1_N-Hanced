@@ -136,6 +136,52 @@ UTEST(boulder_walls, a_pit_without_its_far_lip_gets_no_wall) {
   ASSERT_EQ(0u, BoulderPitFarWall(&PIT, { near_floor(), near_wall() }).size());
 }
 
+/* 2000 across, both lips level */
+static const boulder_pit WIDE_PIT = { { 1000, 0, 2000, 600 }, { 3000, 0, 2000, 300 } };
+
+static level_polygons wide_pit_with(level_polygon wall) {
+  const level_polygon near_edge = triangle({ 0, 600, 1000 }, { 2000, 600, 1000 }, { 0, 600, 600 });
+  const level_polygon far_edge = triangle({ 0, 300, 3000 }, { 2000, 300, 3000 }, { 0, 300, 3400 });
+
+  return { near_edge, far_edge, wall };
+}
+
+UTEST(boulder_walls, a_pits_left_corner_goes_back_from_its_far_wall) {
+  const level_polygon left = triangle({ 0, 600, 1000 }, { 400, 600, 1000 }, { 400, 100, 1000 });
+  const level_polygons corners = BoulderPitCorners(&WIDE_PIT, wide_pit_with(left));
+
+  ASSERT_EQ(1u, corners.size());
+  ASSERT_EQ(-BOULDER_CORNER_BEHIND, corners[0].corners[1].x);
+  ASSERT_EQ(3000 + BOULDER_LIP_OVERHANG - 400, corners[0].corners[1].z);
+}
+
+UTEST(boulder_walls, a_pits_right_corner_goes_back_from_its_far_wall) {
+  const level_polygon right = triangle({ 2000, 600, 1000 }, { 1600, 600, 1000 }, { 1600, 100, 1000 });
+  const level_polygons corners = BoulderPitCorners(&WIDE_PIT, wide_pit_with(right));
+
+  ASSERT_EQ(1u, corners.size());
+  ASSERT_EQ(2000 + BOULDER_CORNER_BEHIND, corners[0].corners[1].x);
+  ASSERT_EQ(3000 + BOULDER_LIP_OVERHANG - 400, corners[0].corners[1].z);
+}
+
+UTEST(boulder_walls, a_pits_corner_is_as_deep_as_its_near_wall) {
+  const level_polygon left = triangle({ 0, 600, 1000 }, { 400, 600, 1000 }, { 400, 100, 1000 });
+  const level_polygons corners = BoulderPitCorners(&WIDE_PIT, wide_pit_with(left));
+
+  ASSERT_EQ(1u, corners.size());
+  ASSERT_EQ(300, corners[0].corners[0].y);
+  ASSERT_EQ(-200, corners[0].corners[2].y);
+}
+
+UTEST(boulder_walls, the_middle_of_a_pits_near_wall_is_in_neither_corner) {
+  const level_polygon left = triangle({ 0, 600, 1000 }, { 400, 600, 1000 }, { 400, 100, 1000 });
+  const level_polygon middle = triangle({ 800, 600, 1000 }, { 1200, 600, 1000 }, { 800, 100, 1000 });
+  level_polygons level = wide_pit_with(left);
+
+  level.push_back(middle);
+  ASSERT_EQ(1u, BoulderPitCorners(&WIDE_PIT, level).size());
+}
+
 /* where the game draws a world's vertex (SwWorldVertexPosition) */
 static vec drawn_at(boulder_world *world, int vertex_idx) {
   const wgeo_header *header = BoulderWorldHeader(world);
