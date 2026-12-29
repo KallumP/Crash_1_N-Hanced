@@ -248,6 +248,11 @@ describe("murky swamp", () => {
     expect(cornersOffTheGrid(mapTriangles())).toEqual([]);
   });
 
+  test("the water reaches the end wall, for the sky shows between them", () => {
+    const furthest = Math.max(...mapTriangles("pit_water").flat().map(([, y]) => y));
+    expect(furthest).toBe(LEVEL_END);
+  });
+
   test("no water lies under a floor, where it could be drawn over it", () => {
     expect(waterUnderFloors(mapTriangles("terrain"), mapTriangles("pit_water"))).toEqual([]);
   });
