@@ -171,7 +171,7 @@ static level_polygons sides_behind(const level_polygons &sides) {
 
 /* 200 deep, and lower further on */
 static level_polygon left_side() {
-  return triangle({ 0, 700, 1000 }, { 0, 660, 1400 }, { 0, 500, 1000 });
+  return triangle({ 0, 700, 1000 }, { 0, 500, 1000 }, { 0, 660, 1400 });
 }
 
 UTEST(boulder_walls, a_pits_side_is_as_deep_as_its_near_wall) {
@@ -205,8 +205,15 @@ UTEST(boulder_walls, a_pits_right_side_is_just_right_of_the_one_there) {
   ASSERT_EQ(2400 + BOULDER_SIDE_BEHIND, behind[0].corners[0].x);
 }
 
+UTEST(boulder_walls, a_pits_left_side_right_of_its_middle_gets_one_left_of_it) {
+  const level_polygons behind = sides_behind({ triangle({ 1600, 700, 600 }, { 1600, 500, 600 }, { 1600, 700, 1000 }) });
+
+  ASSERT_EQ(1u, behind.size());
+  ASSERT_EQ(1600 - BOULDER_SIDE_BEHIND, behind[0].corners[0].x);
+}
+
 UTEST(boulder_walls, a_pits_side_of_many_polygons_gets_one_behind_it) {
-  const level_polygon lower = triangle({ 0, 500, 1000 }, { 0, 660, 1400 }, { 0, 460, 1400 });
+  const level_polygon lower = triangle({ 0, 500, 1000 }, { 0, 460, 1400 }, { 0, 660, 1400 });
 
   ASSERT_EQ(1u, sides_behind({ left_side(), lower }).size());
 }
