@@ -1,4 +1,6 @@
 #include "boulder_walls.h"
+#include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdlib>
 #include <iterator>
@@ -11,6 +13,9 @@
 /* a lip's floor is in two worlds, and uneven */
 #define LIP_SLACK_ALONG 30
 #define LIP_SLACK_UP    500
+#define HALF_PILLAR_RADIUS   600
+#define SIDE_FROM_MIDDLE_MAX 1800 /* the path is 2400 across */
+#define TILE_WIDTH_MAX       512 /* most are 400, and the cave's 504 */
 
 static bool IsFlat(const level_polygon &polygon) {
   const vec *corners = polygon.corners;
@@ -149,9 +154,159 @@ level_polygons BoulderPitFarWall(const boulder_pit *pit, const level_polygons &l
   return parts.copied_wall;
 }
 
+/* the wall standing on a line of the ground, however many polygons it's of */
+typedef struct {
+  vec tops[2]; /* at the line's ends, the nearer the pit's start first */
+  int32_t bottom;
+} pit_side;
+
+typedef std::array<int32_t, 2> ground_point; /* z, x */
+typedef std::map<std::array<ground_point, 2>, pit_side> pit_sides;
+
+static void AddSide(pit_sides *sides, const level_polygon &polygon) {
+  std::map<ground_point, int32_t> tops;
+  pit_sides::iterator found;
+  pit_side side;
+  int32_t bottom;
+  int end;
+
+  bottom = INT32_MAX;
+  for (const vec &corner : polygon.corners) {
+    const ground_point at = { corner.z, corner.x };
+    tops[at] = tops.count(at) ? std::max(tops[at], corner.y) : corner.y;
+    bottom = std::min(bottom, corner.y);
+  }
+  if (tops.size() != 2) { return; }
+  end = 0;
+  for (const auto &top : tops)
+    side.tops[end++] = { top.first[1], top.second, top.first[0] };
+  side.bottom = bottom;
+  found = sides->insert({ { tops.begin()->first, tops.rbegin()->first }, side }).first;
+  for (end=0;end<2;end++)
+    found->second.tops[end].y = std::max(found->second.tops[end].y, side.tops[end].y);
+  found->second.bottom = std::min(found->second.bottom, bottom);
+}
+
+static bool IsWithin(const boulder_pillar &pillar, const pit_side &side) {
+  for (const vec &top : side.tops) {
+    if (std::hypot(top.x - pillar.middle.x, top.z - pillar.middle.z) > pillar.radius + RIM_SLACK) { return false; }
+  }
+  return true;
+}
+
+static int32_t LipMiddle(const boulder_lip &lip) {
+  return (lip.left + lip.right) / 2;
+}
+
+/* the pillars in a pit, and the half of one that can stand against its near wall */
+static std::vector<boulder_pillar> PitsPillars(
+    const boulder_pit *pit, const std::vector<boulder_pillar> &pillars) {
+  std::vector<boulder_pillar> own;
+
+  own.push_back({ { LipMiddle(pit->near_lip), pit->near_lip.y, pit->near_lip.z }, HALF_PILLAR_RADIUS });
+  for (const boulder_pillar &pillar : pillars) {
+    if (pillar.middle.z > pit->near_lip.z && pillar.middle.z < pit->far_lip.z) { own.push_back(pillar); }
+  }
+  return own;
+}
+
+/* from its near lip to its far one, by way of its pillars */
+static vec MiddleOfPathAt(const boulder_pit *pit, const std::vector<boulder_pillar> &pillars, int32_t z) {
+  std::map<int32_t, vec> middles;
+  std::map<int32_t, vec>::iterator before, after;
+  vec middle;
+  double share;
+
+  for (const boulder_pillar &pillar : pillars)
+    middles[pillar.middle.z] = pillar.middle;
+  middles[pit->far_lip.z] = { LipMiddle(pit->far_lip), pit->far_lip.y, pit->far_lip.z };
+  after = middles.upper_bound(z);
+  if (after == middles.end()) { return middles.rbegin()->second; }
+  if (after == middles.begin()) { return after->second; }
+  before = std::prev(after);
+  share = (double)(z - before->first) / (after->first - before->first);
+  middle.x = Between(before->second.x, after->second.x, share);
+  middle.y = Between(before->second.y, after->second.y, share);
+  middle.z = z;
+  return middle;
+}
+
+static bool IsPitsSide(
+    const boulder_pit *pit, const std::vector<boulder_pillar> &pillars, const pit_side &side, const vec &path) {
+  int32_t along, across;
+
+  if (side.tops[0].z < pit->near_lip.z - SNAP || side.tops[1].z > pit->far_lip.z + SNAP) { return false; }
+  if (side.bottom >= path.y || std::abs(side.tops[0].x - path.x) > SIDE_FROM_MIDDLE_MAX) { return false; }
+  along = side.tops[1].z - side.tops[0].z;
+  across = std::abs(side.tops[1].x - side.tops[0].x);
+  if (across > 2 * along) { return false; }
+  for (const boulder_pillar &pillar : pillars) {
+    if (IsWithin(pillar, side)) { return false; }
+  }
+  return true;
+}
+
+typedef struct {
+  level_polygons polygons;
+  int32_t width;
+} wall_tile;
+
+/* the first of a wall's, from its lip down */
+static wall_tile FirstTile(const boulder_pit *pit, const pit_parts &parts) {
+  wall_tile tile;
+  int32_t polygons_width;
+
+  tile.width = 0;
+  for (const level_polygon &polygon : parts.copied_wall) {
+    polygons_width = 0;
+    for (const vec &corner : polygon.corners)
+      polygons_width = std::max(polygons_width, corner.x - pit->copied_lip.left);
+    if (polygons_width > TILE_WIDTH_MAX) { continue; }
+    tile.polygons.push_back(polygon);
+    tile.width = std::max(tile.width, polygons_width);
+  }
+  return tile;
+}
+
+static level_polygon HungBehind(
+    const pit_side &side, int32_t outwards, const boulder_pit *pit, const pit_parts &parts,
+    const level_polygon &polygon, int32_t tile_width) {
+  level_polygon hung;
+  double share;
+  int32_t under_lip;
+
+  hung = polygon;
+  for (vec &corner : hung.corners) {
+    share = (double)(corner.x - pit->copied_lip.left) / tile_width;
+    under_lip = HeightAt(parts.copied_heights, corner.x) - corner.y;
+    corner.x = Between(side.tops[0].x, side.tops[1].x, share) + outwards;
+    corner.y = Between(side.tops[0].y, side.tops[1].y, share) - under_lip;
+    corner.z = Between(side.tops[0].z, side.tops[1].z, share);
+  }
+  return hung;
+}
+
 level_polygons BoulderPitSides(
     const boulder_pit *pit, const std::vector<boulder_pillar> &pillars, const level_polygons &level) {
-  return level_polygons();
+  const std::vector<boulder_pillar> own_pillars = PitsPillars(pit, pillars);
+  const pit_parts parts = PitParts(pit, level);
+  const wall_tile tile = FirstTile(pit, parts);
+  pit_sides sides;
+  level_polygons behind;
+  vec path;
+  int32_t outwards;
+
+  for (const level_polygon &polygon : level)
+    AddSide(&sides, polygon);
+  for (const auto &placed : sides) {
+    const pit_side &side = placed.second;
+    path = MiddleOfPathAt(pit, own_pillars, (side.tops[0].z + side.tops[1].z) / 2);
+    if (!IsPitsSide(pit, own_pillars, side, path)) { continue; }
+    outwards = side.tops[0].x < path.x ? -BOULDER_SIDE_BEHIND : BOULDER_SIDE_BEHIND;
+    for (const level_polygon &polygon : tile.polygons)
+      behind.push_back(HungBehind(side, outwards, pit, parts, polygon, tile.width));
+  }
+  return behind;
 }
 
 static int32_t InSnaps(int32_t length) {
