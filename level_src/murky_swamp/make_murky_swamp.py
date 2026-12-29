@@ -484,7 +484,7 @@ LOG_BARK = 2.5
 LOG_ROOF = 1.5  # how much taller than round its upper half is, hollow and bark: headroom, and more of a way in for the camera
 LOG_FLARE = 0.45
 LOG_FLARE_LENGTH = 4.0
-LOG_OPEN = 60  # degrees either side of its top the funnels are rotted open, so the camera sees in: the builder leaves out any face pointing further down than this
+LOG_OPEN = 60  # degrees either side of its top the funnels are rotted open, so the camera sees in
 LOG_ANGLES = [22.5 * k for k in range(17)]  # round the log from its top, its last corner its first again
 
 
