@@ -273,8 +273,8 @@ static void DrawAllThroughPassZone(const level_ahead_list *worlds, void *ot) {
   pass_zone->item_count = 1;
   pass_zone->items[0] = reinterpret_cast<uint8_t*>(&pass_header);
   cur_zone = pass_zone;
-  DrawMadeWorlds(ot);
   DrawLevelsWorlds(worlds, ot);
+  DrawMadeWorlds(ot); /* what's added last is drawn first: they go behind the level's own */
   cur_zone = own_zone;
 }
 
