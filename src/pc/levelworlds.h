@@ -4,6 +4,7 @@
 #include <cmath>
 #include "levelahead.h"
 #include "gfx/gte.h"
+#include "gfx/mist.h"
 #include "gfx/picturecull.h"
 
 /*
@@ -120,16 +121,9 @@ static inline void LevelWorldsChoose(
   }
 }
 
-/*
- * mist whitens a polygon's colour and not its texture, so past where it's
- * complete the level would show through it. fog to black hides both
- */
-static inline int32_t LevelWorldsDepthMax(int in_fog, const rgb8 *fog_color, int32_t fog_complete_depth) {
-  int is_black;
-
-  is_black = !fog_color->r && !fog_color->g && !fog_color->b;
-  if (!in_fog || is_black) { return LEVEL_WORLDS_DEPTH_MAX; }
-  return min(fog_complete_depth, LEVEL_WORLDS_DEPTH_MAX);
+static inline int32_t LevelWorldsDepthMax(const mist_range *mist) {
+  if (!MistExists(mist)) { return LEVEL_WORLDS_DEPTH_MAX; }
+  return min(mist->complete_depth, LEVEL_WORLDS_DEPTH_MAX);
 }
 
 static inline int LevelWorldIsNearEnough(int32_t depth, int32_t radius, int32_t depth_max) {

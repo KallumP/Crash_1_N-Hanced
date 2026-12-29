@@ -63,7 +63,7 @@ extern void GfxLoadWorlds(zone_header *header);
 extern void GfxTransformWorlds(void *ot);
 extern void GfxTransformWorldsFog(void *ot);
 extern void GfxMoveRipple(void);
-extern int32_t GfxFogCompleteDepth(void);
+extern void GfxSetMist(void);
 extern void GfxTransformWorldsRipple(void *ot);
 extern void GfxTransformWorldsLightning(void *ot);
 extern void GfxTransformWorldsDark(void *ot);

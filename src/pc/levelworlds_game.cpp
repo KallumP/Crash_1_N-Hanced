@@ -189,13 +189,6 @@ static int IsInView(const level_world *world) {
   return !PictureMissesSphere(&sphere, &half, params.screen_proj);
 }
 
-static int32_t DepthMax(void) {
-  int32_t fog_complete_depth;
-
-  fog_complete_depth = GfxFogCompleteDepth();
-  return LevelWorldsDepthMax(fog_complete_depth != 0, &params.far_color, fog_complete_depth);
-}
-
 static void SetPassWorlds(const eid_t *worlds, int count) {
   int i;
 
@@ -229,7 +222,7 @@ static void DrawRestOfLevel(void *ot) {
   level_worlds_chosen chosen;
 
   if (!level_is_listed) { ListLevelsWorlds(); }
-  params.depth_max = DepthMax();
+  params.depth_max = LevelWorldsDepthMax(&params.zone_mist);
   here = WorldsHere(ZoneHeader(cur_zone));
   LevelWorldsChoose(&level, &here, IsInView, &chosen);
   DrawInPasses(cur_zone, &chosen.names, ot);

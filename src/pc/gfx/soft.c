@@ -449,7 +449,7 @@ void SwTransformSvtx(
       prim->uvs[ii]=uvs[ii];
     }
     prim->texid = texid;
-    prim->flags = info.semi_trans | GL_PRIM_DEPTH;
+    prim->flags = GLModelPrimFlags(info.semi_trans, 0, 0);
     if (flag) {
       z_min=min(min(r_verts[0].z,r_verts[1].z),r_verts[2].z);
       z_max=max(max(r_verts[0].z,r_verts[1].z),r_verts[2].z);
@@ -551,7 +551,7 @@ void SwTransformCvtx(
       prim->uvs[ii]=uvs[ii];
     }
     prim->texid = texid;
-    prim->flags = info.semi_trans | GL_PRIM_DEPTH;
+    prim->flags = GLModelPrimFlags(info.semi_trans, params->cvtx_is_gem, MistExists(&params->zone_mist));
     z_sum = r_verts[0].z+r_verts[1].z+r_verts[2].z;
     z_idx = far - ((z_sum/32)+idx_adj);
     z_idx = limit(z_idx, 0, 0x7FF);
@@ -975,7 +975,8 @@ static void SwAddWorldPolygonByDepth(
   count = SwClipWorldPolygon(v_verts, colors, uvs, params, kept, seen);
   flags = info.semi_trans;
   z_idx = OT_BACK;
-  if (!world->header->is_backdrop) {
+  if (world->header->is_backdrop) { flags |= GL_PRIM_BACKDROP; }
+  else {
     if (SwWorldPolygonCulledByDepth(prims, poly, seen, params)) { return; }
     terrain_reach = ReachWithPolygon(terrain_reach, seen);
     flags |= GL_PRIM_LEVEL;
@@ -1032,8 +1033,8 @@ static void SwAddWorldPolygonInListOrder(
   }
   texid = SwWorldPolygonTexture(world, poly, anim_counter, &info, &uvs);
   flags = info.semi_trans;
-  if (!is_backdrop
-    && GLLevelTriHasDepth(r_verts[0].z, r_verts[1].z, r_verts[2].z, params->screen_proj))
+  if (is_backdrop) { flags |= GL_PRIM_BACKDROP; }
+  else if (GLLevelTriHasDepth(r_verts[0].z, r_verts[1].z, r_verts[2].z, params->screen_proj))
     flags |= GL_PRIM_LEVEL; /* can write depth (custom levels) */
   z_idx = SwWorldOtIndexInListOrder(prims, r_verts);
   SwAddTriPrim(prims->ot, prims->prims_tail, z_idx, r_verts, colors, uvs, texid, flags);

@@ -2,6 +2,7 @@
 #include "ns.h"
 #include "math.h"
 #include "slst.h"
+#include "pc/gem_object.h"
 #include "pc/reach.h"
 #include "pc/firstperson.h"
 #include "level.h"
@@ -499,6 +500,7 @@ void GfxTransformCvtx(cvtx_frame *frame, void *ot, gool_object *obj) {
     res = GfxCalcObjectMatrices((svtx_frame*)frame, header, obj, 0, &z_dist);
   if (res) {
     prims_tail = GLGetPrimsTail();
+    params.cvtx_is_gem = ExecIsGems((gool_header*)obj->global->items[0]);
     SwTransformCvtx(
       frame,
       ot,
@@ -510,6 +512,7 @@ void GfxTransformCvtx(cvtx_frame *frame, void *ot, gool_object *obj) {
       (rect28*)uv_map,
       z_dist,
       &params);
+    params.cvtx_is_gem = 0;
   }
 }
 
@@ -763,16 +766,17 @@ static inline void GfxGetFar(int *far, int *shamt) {
   *shamt=_shamt;
 }
 
-/* how deep the current zone's fog leaves nothing of a polygon's own colour (pc); 0 without fog */
-int32_t GfxFogCompleteDepth(void) {
+void GfxSetMist(void) {
+  const mist_range no_mist = { 0 };
   zone_header *header;
   int far,shamt;
 
   header=(zone_header*)cur_zone->items[0];
-  if (!(header->flags & ZONE_FLAG_FOG)) { return 0; }
-  if (header->flags & (ZONE_FLAG_DARK2 | ZONE_FLAG_LIGHTNING)) { return 0; }
+  params.zone_mist = no_mist;
+  if (!MistZoneIsFoggy(header->flags)) { return; }
+  /* only in fog: it sets a global that the last boss's scripts keep a flag of theirs in */
   GfxGetFar(&far, &shamt);
-  return far + (4096 >> shamt);
+  params.zone_mist = MistFromFog(header->far_color, far, shamt);
 }
 
 //----- (80019BCC) --------------------------------------------------------

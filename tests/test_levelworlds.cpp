@@ -161,26 +161,29 @@ UTEST(levelworlds, a_level_with_worlds_left_out_has_them_left_out_of_whats_chose
   ASSERT_TRUE(chosen_from(level_of(LEVEL_AHEAD_NAMES_MAX + 1, 10), 0, &no_worlds).some_left_out);
 }
 
-#define IN_FOG 1
-#define NOT_IN_FOG 0
+static mist_range mist_complete_at(int32_t depth) {
+  mist_range mist = { 0 };
 
-static const rgb8 white = { { 255, 255, 255 } };
-static const rgb8 black = { { 0, 0, 0 } };
+  mist.complete_depth = depth;
+  return mist;
+}
 
 UTEST(levelworlds, in_mist_the_level_is_drawn_as_deep_as_the_mist_is_complete) {
-  ASSERT_EQ(10000, LevelWorldsDepthMax(IN_FOG, &white, 10000));
+  const mist_range mist = mist_complete_at(10000);
+
+  ASSERT_EQ(10000, LevelWorldsDepthMax(&mist));
 }
 
 UTEST(levelworlds, in_mist_complete_past_the_deepest_an_object_can_be_the_level_stops_there) {
-  ASSERT_EQ(LEVEL_WORLDS_DEPTH_MAX, LevelWorldsDepthMax(IN_FOG, &white, LEVEL_WORLDS_DEPTH_MAX + 1));
+  const mist_range mist = mist_complete_at(LEVEL_WORLDS_DEPTH_MAX + 1);
+
+  ASSERT_EQ(LEVEL_WORLDS_DEPTH_MAX, LevelWorldsDepthMax(&mist));
 }
 
-UTEST(levelworlds, in_fog_to_black_the_level_is_drawn_to_its_full_depth) {
-  ASSERT_EQ(LEVEL_WORLDS_DEPTH_MAX, LevelWorldsDepthMax(IN_FOG, &black, 10000));
-}
+UTEST(levelworlds, out_of_mist_the_level_is_drawn_to_its_full_depth) {
+  const mist_range no_mist = { 0 };
 
-UTEST(levelworlds, out_of_fog_the_level_is_drawn_to_its_full_depth) {
-  ASSERT_EQ(LEVEL_WORLDS_DEPTH_MAX, LevelWorldsDepthMax(NOT_IN_FOG, &white, 10000));
+  ASSERT_EQ(LEVEL_WORLDS_DEPTH_MAX, LevelWorldsDepthMax(&no_mist));
 }
 
 UTEST(levelworlds, a_world_as_deep_as_is_drawn_is_near_enough) {
