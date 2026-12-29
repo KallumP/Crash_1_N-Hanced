@@ -242,6 +242,32 @@ UTEST(boulder_walls, a_half_pillar_against_the_near_wall_gets_none_behind_it) {
   ASSERT_EQ(1u, sides_behind({ half_pillars, left_side() }).size());
 }
 
+/* a tile further on than left_side ends, and one to the right */
+static level_polygon left_side_past_a_step() {
+  return triangle({ 400, 700, 1800 }, { 400, 500, 1800 }, { 400, 700, 2200 });
+}
+
+UTEST(boulder_walls, a_pits_sides_a_tile_apart_are_joined) {
+  const level_polygons behind = sides_behind({ left_side(), left_side_past_a_step() });
+
+  ASSERT_EQ(3u, behind.size());
+  ASSERT_EQ(0 - BOULDER_SIDE_BEHIND, behind[2].corners[0].x);
+  ASSERT_EQ(660, behind[2].corners[0].y);
+  ASSERT_EQ(1400, behind[2].corners[0].z);
+  ASSERT_EQ(400 - BOULDER_SIDE_BEHIND, behind[2].corners[1].x);
+  ASSERT_EQ(700, behind[2].corners[1].y);
+  ASSERT_EQ(1800, behind[2].corners[1].z);
+}
+
+UTEST(boulder_walls, a_pits_last_side_is_joined_to_its_far_lip) {
+  const level_polygons behind = sides_behind({ triangle({ 0, 700, 3200 }, { 0, 500, 3200 }, { 0, 700, 3600 }) });
+
+  ASSERT_EQ(2u, behind.size());
+  ASSERT_EQ(3600, behind[1].corners[0].z);
+  ASSERT_EQ(4000, behind[1].corners[1].z);
+  ASSERT_EQ(600, behind[1].corners[1].y);
+}
+
 /* where the game draws a world's vertex (SwWorldVertexPosition) */
 static vec drawn_at(boulder_world *world, int vertex_idx) {
   const wgeo_header *header = BoulderWorldHeader(world);
