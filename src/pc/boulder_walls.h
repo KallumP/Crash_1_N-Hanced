@@ -2,7 +2,7 @@
 #define _PC_BOULDER_WALLS_H_
 
 #include <vector>
-#include "boulder_places.h"
+#include "boulder_pits_and_pillars.h"
 #include "level_polygon.h"
 
 /*

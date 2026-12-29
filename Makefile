@@ -70,7 +70,7 @@ SRC =	src/ns.cpp \
 	src/pc/levelahead_game.cpp \
 	src/pc/levelworlds_game.cpp \
 	src/pc/level_polygon.cpp \
-	src/pc/boulder_places.cpp \
+	src/pc/boulder_pits_and_pillars.cpp \
 	src/pc/boulder_walls.cpp \
 	src/pc/widescreen.cpp \
 	src/pc/widescreen_game.cpp \
@@ -136,7 +136,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/firstperson.cpp \
 	src/pc/thirdperson.cpp \
 	src/pc/level_polygon.cpp \
-	src/pc/boulder_places.cpp \
+	src/pc/boulder_pits_and_pillars.cpp \
 	src/pc/boulder_walls.cpp \
 	src/pc/preview.cpp \
 	src/pc/gfx/uvmap.c \

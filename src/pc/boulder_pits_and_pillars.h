@@ -1,5 +1,5 @@
-#ifndef _PC_BOULDER_PLACES_H_
-#define _PC_BOULDER_PLACES_H_
+#ifndef _PC_BOULDER_PITS_AND_PILLARS_H_
+#define _PC_BOULDER_PITS_AND_PILLARS_H_
 
 #include <vector>
 #include "ns.h"
@@ -29,4 +29,4 @@ typedef struct {
 extern const std::vector<boulder_pit> &BoulderPits(lid_t lid);
 extern const std::vector<boulder_pillar> &BoulderPillars(lid_t lid);
 
-#endif /* _PC_BOULDER_PLACES_H_ */
+#endif /* _PC_BOULDER_PITS_AND_PILLARS_H_ */

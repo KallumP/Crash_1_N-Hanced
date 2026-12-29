@@ -1,4 +1,4 @@
-#include "boulder_places.h"
+#include "boulder_pits_and_pillars.h"
 
 /*
  * read from the levels' own polygons. most near walls miss a tile their own camera never
