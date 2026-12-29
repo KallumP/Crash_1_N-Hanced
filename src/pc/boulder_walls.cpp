@@ -16,6 +16,7 @@
 #define HALF_PILLAR_RADIUS   600
 #define SIDE_FROM_MIDDLE_MAX 2700 /* the path is 2400 across, and bends up to 1500 from its middle */
 #define MEET_SLACK           48
+#define ABOVE_PATH_MAX       700 /* a bank's side is up to 670 above it, and a high wall's 1150 or more */
 #define JOIN_DROP_MAX        800
 #define TILE_WIDTH_MAX       512 /* most are 400, and the cave's 504 */
 
@@ -323,6 +324,20 @@ static bool IsUnderAnother(const pit_side &side, const std::vector<pit_side> &si
   return false;
 }
 
+/* the cave's walls go up to its roof: from there, a pit's depth of wall would end above the path */
+static pit_side LoweredToPath(
+    const boulder_pit *pit, const std::vector<boulder_pillar> &pillars, const pit_side &side) {
+  pit_side lowered;
+  vec path;
+
+  lowered = side;
+  for (vec &top : lowered.tops) {
+    path = MiddleOfPathAt(pit, pillars, top.z);
+    if (top.y > path.y + ABOVE_PATH_MAX) { top.y = path.y; }
+  }
+  return lowered;
+}
+
 static std::vector<pit_side> PitsSides(
     const boulder_pit *pit, const std::vector<boulder_pillar> &pillars, const level_polygons &level) {
   const std::vector<boulder_pillar> own_pillars = PitsPillars(pit, pillars);
@@ -338,7 +353,7 @@ static std::vector<pit_side> PitsSides(
     if (IsPitsSide(pit, own_pillars, side, path)) { own.push_back(side); }
   }
   for (const pit_side &side : own) {
-    if (!IsUnderAnother(side, own)) { uppermost.push_back(side); }
+    if (!IsUnderAnother(side, own)) { uppermost.push_back(LoweredToPath(pit, own_pillars, side)); }
   }
   return uppermost;
 }
