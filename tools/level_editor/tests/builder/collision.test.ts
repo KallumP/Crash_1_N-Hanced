@@ -1,4 +1,7 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
+import { MAP_CELL } from "../../builder/assembleLevel";
 import { addFloor, solidCells, type CellKind } from "../../builder/collision";
 import type { Mesh } from "../../builder/obj";
 import type { Vec3 } from "../../builder/vectors";
@@ -163,4 +166,11 @@ describe("collision cells", () => {
     const line = meshOf([[0, 512, 0], [256, 512, 0], [512, 512, 0]], [{ corners: [0, 1, 2], object: null, material: null }]);
     expect(cellsOf(line).size).toBe(0);
   });
+});
+
+test("the game draws a shadow over a floor up to half a cell above it", () => {
+  // SHADOW_FLOOR_OVER_IT in src/pc/shadow_depth.h: a floor's cells go to the cell top nearest it
+  const shadowDepthH = readFileSync(fileURLToPath(new URL("../../../../src/pc/shadow_depth.h", import.meta.url)), "utf8");
+  const [, floorOverIt] = shadowDepthH.match(/^#define SHADOW_FLOOR_OVER_IT (\d+)/m)!;
+  expect(Number(floorOverIt)).toBe(MAP_CELL / 2);
 });

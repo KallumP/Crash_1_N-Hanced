@@ -18,8 +18,9 @@ UTEST(shadow_depth, is_its_own_seen_from_below) {
   ASSERT_EQ(1000, ShadowDepth(1000, -500));
 }
 
-UTEST(shadow_depth, of_the_furthest_shadow_fits) {
-  ASSERT_EQ(750000, ShadowDepth(1000000, 4 * SHADOW_FLOOR_OVER_IT));
+UTEST(shadow_depth, is_worked_out_in_more_than_32_bits) {
+  /* 1000000 times the camera's height is over 32 bits */
+  ASSERT_EQ(990000, ShadowDepth(1000000, 100 * SHADOW_FLOOR_OVER_IT));
 }
 
 UTEST(shadow_depth, a_custom_levels_shadow_is_sunk) {
