@@ -275,12 +275,20 @@ static int ThirdPersonViewOn(void) {
   return manually_controlled_camera && ThirdPersonIsOn(&game_settings);
 }
 
+static int ModelIsMissing(gool_object *obj) {
+  gool_anim *anim;
+
+  anim = obj->anim_seq;
+  return anim->type == GOOL_ANIM_TYPE_VTX && ISERRORCODE(NSLookup(&anim->v.eid));
+}
+
 static third_person_object AsThirdPersonSees(gool_object *obj) {
   third_person_object seen;
 
   seen.view_on = ThirdPersonViewOn();
   seen.is_player = CoopPlayerIndex(obj) != COOP_NOT_A_PLAYER;
   seen.on_screen_plane = GoolIsOnScreenPlane(obj->status_b);
+  seen.model_missing = ModelIsMissing(obj);
   seen.category = GoolObjectHeader(obj)->category;
   return seen;
 }
