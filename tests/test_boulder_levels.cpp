@@ -77,6 +77,53 @@ UTEST(boulder_levels, every_pit_in_boulder_dash_has_a_far_wall) {
   ASSERT_EQ(0, pit_without_far_wall(LID_BOULDERDASH));
 }
 
+/* whether a wall that runs across the path covers a point of it, seen from in front */
+static bool is_covering(const level_polygon &polygon, int32_t x, int32_t y) {
+  bool is_left_of_an_edge = false, is_right_of_an_edge = false;
+
+  for (int i=0;i<3;i++) {
+    const vec &from = polygon.corners[i], &to = polygon.corners[(i + 1) % 3];
+    const int64_t side = int64_t(to.x - from.x) * (y - from.y) - int64_t(to.y - from.y) * (x - from.x);
+    is_left_of_an_edge |= side > 0;
+    is_right_of_an_edge |= side < 0;
+  }
+  return !(is_left_of_an_edge && is_right_of_an_edge);
+}
+
+/* the far walls' tops are uneven, and their bottoms fade to black */
+#define SOLID_FROM_DEPTH 400
+#define SOLID_TO_DEPTH 1200
+
+static bool has_hole(const level_polygons &far_wall, const boulder_lip &lip) {
+  for (int32_t depth=SOLID_FROM_DEPTH;depth<=SOLID_TO_DEPTH;depth+=100) {
+    for (int32_t across=50;across<BOULDER_PATH_WIDTH;across+=100) {
+      const bool is_covered = std::any_of(far_wall.begin(), far_wall.end(), [&](const level_polygon &polygon) {
+        return is_covering(polygon, lip.left + across, lip.y - depth);
+      });
+      if (!is_covered) { return true; }
+    }
+  }
+  return false;
+}
+
+/* where along the level the first pit with a hole in its far wall starts, or 0 */
+static int32_t pit_with_a_hole_in_its_far_wall(lid_t lid) {
+  for (const boulder_pit &pit : BoulderPits(lid)) {
+    if (has_hole(walls_of(pit, lid).far_wall, pit.far_lip)) { return pit.near_lip.z; }
+  }
+  return 0;
+}
+
+UTEST(boulder_levels, no_far_wall_in_boulders_has_a_hole) {
+  SKIP_WITHOUT_FILES(LID_BOULDERS);
+  ASSERT_EQ(0, pit_with_a_hole_in_its_far_wall(LID_BOULDERS));
+}
+
+UTEST(boulder_levels, no_far_wall_in_boulder_dash_has_a_hole) {
+  SKIP_WITHOUT_FILES(LID_BOULDERDASH);
+  ASSERT_EQ(0, pit_with_a_hole_in_its_far_wall(LID_BOULDERDASH));
+}
+
 static int32_t pit_without_sides(lid_t lid) {
   for (const boulder_pit &pit : BoulderPits(lid)) {
     if (walls_of(pit, lid).sides.empty()) { return pit.near_lip.z; }
