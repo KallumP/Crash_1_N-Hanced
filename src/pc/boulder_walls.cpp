@@ -133,3 +133,12 @@ level_polygons BoulderPitFarWall(const boulder_pit *pit, const level_polygons &l
   }
   return wall;
 }
+
+boulder_world BoulderWorldOf(const level_polygons &polygons) {
+  boulder_world world;
+
+  world.header.resize((sizeof(wgeo_header) + polygons.size() * sizeof(wgeo_texinfo)) / sizeof(uint32_t));
+  world.polygons.resize(polygons.size());
+  world.vertices.resize(polygons.size() * 3);
+  return world;
+}

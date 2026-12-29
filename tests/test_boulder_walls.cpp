@@ -135,3 +135,73 @@ UTEST(boulder_walls, a_pits_side_wall_is_not_its_near_one) {
 UTEST(boulder_walls, a_pit_without_its_far_lip_gets_no_wall) {
   ASSERT_EQ(0u, BoulderPitFarWall(&PIT, { near_floor(), near_wall() }).size());
 }
+
+/* where the game draws a world's vertex (SwWorldVertexPosition) */
+static vec drawn_at(boulder_world *world, int vertex_idx) {
+  const wgeo_header *header = BoulderWorldHeader(world);
+  const wgeo_vertex *vertex = &world->vertices[vertex_idx];
+  vec at;
+
+  at.x = header->trans_x + vertex->x * 8;
+  at.y = header->trans_y + vertex->y * 8;
+  at.z = header->trans_z + (vertex->z8 + (vertex->z2 << 8) + (vertex->z3 << 10)) * 8;
+  return at;
+}
+
+static const wgeo_texinfo *drawn_texture(boulder_world *world, int polygon_idx) {
+  const uint32_t *words = reinterpret_cast<uint32_t*>(BoulderWorldHeader(world)->texinfos);
+
+  return reinterpret_cast<const wgeo_texinfo*>(&words[world->polygons[polygon_idx].tinf_idx]);
+}
+
+static level_polygon second_polygon() {
+  level_polygon polygon = triangle({ 8279, 33486, -64830 }, { 7479, 31486, -68030 }, { 8279, 33486, -58430 });
+
+  polygon.colors[1].g = 99;
+  polygon.texture.b = 88;
+  polygon.texture_page = 22;
+  return polygon;
+}
+
+static boulder_world world_of_two() {
+  level_polygon first = triangle({ 8279, 33486, -64830 }, { 8287, 33486, -64830 }, { 8279, 33494, -64830 });
+
+  first.texture_page = 11;
+  return BoulderWorldOf({ first, second_polygon() });
+}
+
+UTEST(boulder_walls, a_made_worlds_corners_are_drawn_where_they_were) {
+  boulder_world world = world_of_two();
+  const vec behind = drawn_at(&world, world.polygons[1].b_idx);
+  const vec ahead = drawn_at(&world, world.polygons[1].c_idx);
+
+  ASSERT_EQ(7479, behind.x);
+  ASSERT_EQ(31486, behind.y);
+  ASSERT_EQ(-68030, behind.z);
+  ASSERT_EQ(-58430, ahead.z);
+}
+
+UTEST(boulder_walls, a_made_worlds_corners_keep_their_colors) {
+  boulder_world world = world_of_two();
+
+  ASSERT_EQ(99, world.vertices[world.polygons[1].b_idx].g);
+}
+
+UTEST(boulder_walls, a_made_worlds_polygons_keep_their_textures) {
+  boulder_world world = world_of_two();
+
+  ASSERT_EQ(88, drawn_texture(&world, 1)->b);
+  ASSERT_EQ(22u, BoulderWorldHeader(&world)->tpags[world.polygons[1].tpag_idx]);
+}
+
+UTEST(boulder_walls, a_made_worlds_polygons_share_a_texture_page) {
+  boulder_world world = BoulderWorldOf({ second_polygon(), second_polygon() });
+
+  ASSERT_EQ(1u, BoulderWorldHeader(&world)->tpag_count);
+}
+
+UTEST(boulder_walls, a_made_world_counts_its_polygons) {
+  boulder_world world = world_of_two();
+
+  ASSERT_EQ(2u, BoulderWorldHeader(&world)->poly_count);
+}
