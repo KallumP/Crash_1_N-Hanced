@@ -89,7 +89,7 @@ typedef struct {
   int view_on; /* the third person camera is the camera just now */
   int is_player;
   int on_screen_plane;
-  int model_missing; /* a level can leave out an invisible object's model, so where it is isn't known */
+  int model_missing; /* a level can leave out an invisible object's model, so its box isn't known */
   uint32_t category;
 } third_person_object;
 /* when it's between the camera and him; what can hurt him stays drawn */
