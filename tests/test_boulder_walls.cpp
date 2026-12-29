@@ -199,7 +199,8 @@ UTEST(boulder_walls, a_pits_left_side_is_just_left_of_the_one_there) {
 }
 
 UTEST(boulder_walls, a_pits_right_side_is_just_right_of_the_one_there) {
-  const level_polygons behind = sides_behind({ triangle({ 2400, 700, 1000 }, { 2400, 700, 1400 }, { 2400, 500, 1000 }) });
+  const level_polygon right_side = triangle({ 2400, 700, 1000 }, { 2400, 700, 1400 }, { 2400, 500, 1000 });
+  const level_polygons behind = sides_behind({ right_side });
 
   ASSERT_EQ(1u, behind.size());
   ASSERT_EQ(2400 + BOULDER_SIDE_BEHIND, behind[0].corners[0].x);

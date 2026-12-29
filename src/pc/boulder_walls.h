@@ -44,8 +44,8 @@ typedef struct {
 extern level_polygons BoulderPitFarWall(const boulder_pit *pit, const level_polygons &level);
 
 /*
- * its side walls go only as deep as the level's own camera sees, less where the path
- * bends and by the far lip: these are whole ones, just behind them
+ * its side walls go only as deep as the level's own camera sees, and are missing where
+ * the path steps across: these are whole ones, just behind them and in the gaps
  */
 #define BOULDER_SIDE_BEHIND 16
 extern level_polygons BoulderPitSides(
