@@ -43,6 +43,10 @@ typedef struct {
 extern level_polygons BoulderPitFarWall(const boulder_pit *pit, const level_polygons &level);
 extern level_polygons BoulderPillarBack(const boulder_pillar *pillar, const level_polygons &level);
 
+/* none in any other level */
+extern const std::vector<boulder_pit> &BoulderPits(lid_t lid);
+extern const std::vector<boulder_pillar> &BoulderPillars(lid_t lid);
+
 /* polygons as a world of the level's own (formats/wgeo.h), to be drawn as those are */
 typedef struct {
   std::vector<uint32_t> header; /* a wgeo_header, then its textures */
