@@ -300,3 +300,10 @@ UTEST(boulder_walls, a_pits_near_lip_is_joined_to_its_first_side) {
   ASSERT_EQ(700, behind[1].corners[1].y);
   ASSERT_EQ(400, behind[1].corners[1].z);
 }
+
+UTEST(boulder_walls, a_side_under_a_high_wall_hangs_from_the_paths_height) {
+  const level_polygons behind = sides_behind({ triangle({ 0, 3000, 1000 }, { 0, 100, 1000 }, { 0, 3000, 1400 }) });
+
+  ASSERT_EQ(1u, behind.size());
+  ASSERT_EQ(600, behind[0].corners[0].y);
+}

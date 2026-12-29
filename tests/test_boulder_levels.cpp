@@ -90,6 +90,25 @@ UTEST(boulder_levels, every_pit_in_boulder_dash_has_sides) {
   ASSERT_EQ(0, pit_without_sides(LID_BOULDERDASH));
 }
 
+#define FAR_ABOVE 700
+
+/* where along the level the first pit with a piece of side wall far above it starts, or 0 */
+static int32_t pit_with_a_side_above_it(lid_t lid) {
+  for (const boulder_pit &pit : BoulderPits(lid)) {
+    const int32_t higher_lip = std::max(pit.near_lip.y, pit.far_lip.y);
+    for (const level_polygon &polygon : BoulderPitSides(&pit, BoulderPillars(lid), level_of(lid))) {
+      const vec *corners = polygon.corners;
+      if (std::min({ corners[0].y, corners[1].y, corners[2].y }) > higher_lip + FAR_ABOVE) { return pit.near_lip.z; }
+    }
+  }
+  return 0;
+}
+
+UTEST(boulder_levels, no_side_in_boulder_dash_hangs_above_its_pit) {
+  SKIP_WITHOUT_FILES(LID_BOULDERDASH);
+  ASSERT_EQ(0, pit_with_a_side_above_it(LID_BOULDERDASH));
+}
+
 /* whether a wall crosses the line out from the pillar's middle at an angle, in degrees */
 static bool is_wall_at(const boulder_pillar &pillar, const level_polygon &polygon, int angle) {
   const double radians = angle * M_PI / 180;
