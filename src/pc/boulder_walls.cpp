@@ -9,7 +9,7 @@
 /* the level's corners are on a grid of 8 */
 #define SNAP      8
 /* a small pillar's corners are up to this far off a circle */
-#define RIM_SLACK 64
+#define RIM_SLACK 80
 /* a lip's floor is in two worlds, and uneven */
 #define LIP_SLACK_ALONG 30
 #define LIP_SLACK_UP    500
@@ -30,13 +30,22 @@ static bool IsOnRim(const boulder_pillar *pillar, const vec &corner) {
   double from_middle;
 
   if (corner.y > pillar->middle.y + SNAP) { return false; }
-  if (corner.z < pillar->middle.z - SNAP) { return false; } /* a shaft's wall, round the side it's missing */
   from_middle = std::hypot(corner.x - pillar->middle.x, corner.z - pillar->middle.z);
   return std::fabs(from_middle - pillar->radius) <= RIM_SLACK;
 }
 
+static bool FacesAway(const boulder_pillar *pillar, const level_polygon &polygon) {
+  const vec &first = polygon.corners[0], &second = polygon.corners[1], &third = polygon.corners[2];
+  const vec to_second = { second.x - first.x, second.y - first.y, second.z - first.z };
+  const vec to_third = { third.x - first.x, third.y - first.y, third.z - first.z };
+  const int64_t facing_x = (int64_t)to_second.z * to_third.y - (int64_t)to_second.y * to_third.z;
+  const int64_t facing_z = (int64_t)to_second.y * to_third.x - (int64_t)to_second.x * to_third.y;
+
+  return facing_x * (first.x - pillar->middle.x) + facing_z * (first.z - pillar->middle.z) > 0;
+}
+
 static bool IsPillarsSide(const boulder_pillar *pillar, const level_polygon &polygon) {
-  if (IsFlat(polygon)) { return false; }
+  if (IsFlat(polygon) || !FacesAway(pillar, polygon)) { return false; }
   for (const vec &corner : polygon.corners) {
     if (!IsOnRim(pillar, corner)) { return false; }
   }
