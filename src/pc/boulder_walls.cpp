@@ -15,6 +15,9 @@
 #define LIP_SLACK_UP    500
 #define HALF_PILLAR_RADIUS   600
 #define SIDE_FROM_MIDDLE_MAX 2700 /* the path is 2400 across, and bends up to 1500 from its middle */
+#define MEET_SLACK           16
+#define JOIN_MAX             450
+#define JOIN_DROP_MAX        800
 #define TILE_WIDTH_MAX       512 /* most are 400, and the cave's 504 */
 
 static bool IsFlat(const level_polygon &polygon) {
@@ -297,13 +300,11 @@ static level_polygon HungBehind(
   return hung;
 }
 
-level_polygons BoulderPitSides(
+static std::vector<pit_side> PitsSides(
     const boulder_pit *pit, const std::vector<boulder_pillar> &pillars, const level_polygons &level) {
   const std::vector<boulder_pillar> own_pillars = PitsPillars(pit, pillars);
-  const pit_parts parts = PitParts(pit, level);
-  const wall_tile tile = FirstTile(pit, parts);
   pit_sides sides;
-  level_polygons behind;
+  std::vector<pit_side> own;
   vec path;
 
   for (const level_polygon &polygon : level)
@@ -311,7 +312,55 @@ level_polygons BoulderPitSides(
   for (const auto &placed : sides) {
     const pit_side &side = placed.second;
     path = MiddleOfPathAt(pit, own_pillars, (side.tops[0].z + side.tops[1].z) / 2);
-    if (!IsPitsSide(pit, own_pillars, side, path)) { continue; }
+    if (IsPitsSide(pit, own_pillars, side, path)) { own.push_back(side); }
+  }
+  return own;
+}
+
+static bool Meets(const vec &end, const vec &start) {
+  return std::abs(end.x - start.x) <= MEET_SLACK && std::abs(end.z - start.z) <= MEET_SLACK;
+}
+
+/* at most a tile further on, with no more of a drop than a path has */
+static bool IsNext(const vec &end, const vec &start) {
+  return start.z >= end.z && start.z - end.z <= JOIN_MAX && std::abs(start.x - end.x) <= JOIN_MAX
+      && std::abs(start.y - end.y) <= JOIN_DROP_MAX;
+}
+
+/* where the path steps across, the level has no wall if it'd face away from the game's own camera */
+static std::vector<pit_side> Joins(const boulder_pit *pit, const std::vector<pit_side> &sides) {
+  std::vector<pit_side> joins;
+  std::vector<vec> starts;
+  const vec *next;
+  bool is_joined;
+
+  for (const pit_side &side : sides) {
+    const vec &end = side.tops[1];
+    starts = { { side.outwards < 0 ? pit->far_lip.left : pit->far_lip.right, pit->far_lip.y, pit->far_lip.z } };
+    for (const pit_side &other : sides) {
+      if (other.outwards == side.outwards) { starts.push_back(other.tops[0]); }
+    }
+    next = nullptr;
+    is_joined = false;
+    for (const vec &start : starts) {
+      is_joined |= Meets(end, start);
+      if (IsNext(end, start) && (!next || start.z < next->z)) { next = &start; }
+    }
+    if (next && !is_joined) { joins.push_back({ { end, *next }, side.bottom, side.outwards }); }
+  }
+  return joins;
+}
+
+level_polygons BoulderPitSides(
+    const boulder_pit *pit, const std::vector<boulder_pillar> &pillars, const level_polygons &level) {
+  const pit_parts parts = PitParts(pit, level);
+  const wall_tile tile = FirstTile(pit, parts);
+  std::vector<pit_side> sides = PitsSides(pit, pillars, level);
+  const std::vector<pit_side> joins = Joins(pit, sides);
+  level_polygons behind;
+
+  sides.insert(sides.end(), joins.begin(), joins.end());
+  for (const pit_side &side : sides) {
     for (const level_polygon &polygon : tile.polygons)
       behind.push_back(HungBehind(side, pit, parts, polygon, tile.width));
   }
