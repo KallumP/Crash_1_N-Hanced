@@ -218,6 +218,14 @@ UTEST(boulder_walls, a_pits_side_of_many_polygons_gets_one_behind_it) {
   ASSERT_EQ(1u, sides_behind({ left_side(), lower }).size());
 }
 
+UTEST(boulder_walls, a_pits_side_in_two_parts_gets_one_behind_the_upper) {
+  const level_polygon lower_part = triangle({ 0, 500, 1008 }, { 0, 300, 1008 }, { 0, 500, 1408 });
+  const level_polygons behind = sides_behind({ left_side(), lower_part });
+
+  ASSERT_EQ(1u, behind.size());
+  ASSERT_EQ(700, behind[0].corners[0].y);
+}
+
 UTEST(boulder_walls, a_wall_above_the_path_gets_none_behind_it) {
   const level_polygon bank = triangle({ 0, 1200, 1800 }, { 0, 1200, 2200 }, { 0, 700, 1800 });
 
