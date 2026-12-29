@@ -14,7 +14,7 @@
 #define LIP_SLACK_ALONG 30
 #define LIP_SLACK_UP    500
 #define HALF_PILLAR_RADIUS   600
-#define SIDE_FROM_MIDDLE_MAX 1800 /* the path is 2400 across */
+#define SIDE_FROM_MIDDLE_MAX 2700 /* the path is 2400 across, and bends up to 1500 from its middle */
 #define TILE_WIDTH_MAX       512 /* most are 400, and the cave's 504 */
 
 static bool IsFlat(const level_polygon &polygon) {
@@ -158,10 +158,20 @@ level_polygons BoulderPitFarWall(const boulder_pit *pit, const level_polygons &l
 typedef struct {
   vec tops[2]; /* at the line's ends, the nearer the pit's start first */
   int32_t bottom;
+  int32_t outwards; /* -1 left, 1 right */
 } pit_side;
 
 typedef std::array<int32_t, 2> ground_point; /* z, x */
 typedef std::map<std::array<ground_point, 2>, pit_side> pit_sides;
+
+/* a wall is only seen from the side its corners go round clockwise on, which is a pit's inside */
+static int32_t Outwards(const level_polygon &polygon) {
+  const vec &first = polygon.corners[0], &second = polygon.corners[1], &third = polygon.corners[2];
+  const int64_t facing = (int64_t)(second.y - first.y) * (third.z - first.z)
+                       - (int64_t)(second.z - first.z) * (third.y - first.y);
+
+  return facing > 0 ? 1 : -1;
+}
 
 static void AddSide(pit_sides *sides, const level_polygon &polygon) {
   std::map<ground_point, int32_t> tops;
@@ -181,6 +191,7 @@ static void AddSide(pit_sides *sides, const level_polygon &polygon) {
   for (const auto &top : tops)
     side.tops[end++] = { top.first[1], top.second, top.first[0] };
   side.bottom = bottom;
+  side.outwards = Outwards(polygon);
   found = sides->insert({ { tops.begin()->first, tops.rbegin()->first }, side }).first;
   for (end=0;end<2;end++)
     found->second.tops[end].y = std::max(found->second.tops[end].y, side.tops[end].y);
@@ -269,7 +280,7 @@ static wall_tile FirstTile(const boulder_pit *pit, const pit_parts &parts) {
 }
 
 static level_polygon HungBehind(
-    const pit_side &side, int32_t outwards, const boulder_pit *pit, const pit_parts &parts,
+    const pit_side &side, const boulder_pit *pit, const pit_parts &parts,
     const level_polygon &polygon, int32_t tile_width) {
   level_polygon hung;
   double share;
@@ -279,7 +290,7 @@ static level_polygon HungBehind(
   for (vec &corner : hung.corners) {
     share = (double)(corner.x - pit->copied_lip.left) / tile_width;
     under_lip = HeightAt(parts.copied_heights, corner.x) - corner.y;
-    corner.x = Between(side.tops[0].x, side.tops[1].x, share) + outwards;
+    corner.x = Between(side.tops[0].x, side.tops[1].x, share) + side.outwards * BOULDER_SIDE_BEHIND;
     corner.y = Between(side.tops[0].y, side.tops[1].y, share) - under_lip;
     corner.z = Between(side.tops[0].z, side.tops[1].z, share);
   }
@@ -294,7 +305,6 @@ level_polygons BoulderPitSides(
   pit_sides sides;
   level_polygons behind;
   vec path;
-  int32_t outwards;
 
   for (const level_polygon &polygon : level)
     AddSide(&sides, polygon);
@@ -302,9 +312,8 @@ level_polygons BoulderPitSides(
     const pit_side &side = placed.second;
     path = MiddleOfPathAt(pit, own_pillars, (side.tops[0].z + side.tops[1].z) / 2);
     if (!IsPitsSide(pit, own_pillars, side, path)) { continue; }
-    outwards = side.tops[0].x < path.x ? -BOULDER_SIDE_BEHIND : BOULDER_SIDE_BEHIND;
     for (const level_polygon &polygon : tile.polygons)
-      behind.push_back(HungBehind(side, outwards, pit, parts, polygon, tile.width));
+      behind.push_back(HungBehind(side, pit, parts, polygon, tile.width));
   }
   return behind;
 }
