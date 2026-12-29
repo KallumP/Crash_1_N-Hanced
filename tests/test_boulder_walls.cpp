@@ -69,6 +69,12 @@ UTEST(boulder_walls, an_uneven_pillar_has_a_back) {
   ASSERT_EQ(1u, BoulderPillarBack(&UNEVEN_PILLAR, { uneven_pillar_front() }).size());
 }
 
+UTEST(boulder_walls, the_shaft_round_a_pillars_missing_side_is_not_the_pillars) {
+  const level_polygon shaft = triangle({ 9597, -2714, 109513 }, { 9693, -2714, 109593 }, { 9597, -3058, 109513 });
+
+  ASSERT_EQ(1u, BoulderPillarBack(&UNEVEN_PILLAR, { shaft, uneven_pillar_front() }).size());
+}
+
 /* its far lip is 100 to the right of its near one, and lower: from 400 down to 300 */
 static const boulder_pit PIT = { { 1000, 0, 800, 600 }, { 3000, 100, 900, 350 } };
 

@@ -4,9 +4,10 @@
 #include <iterator>
 #include <map>
 
-/* the level's corners are on a grid of 8, and a rim's aren't quite on a circle */
+/* the level's corners are on a grid of 8 */
 #define SNAP      8
-#define RIM_SLACK 24
+/* a small pillar's corners are up to this far off a circle */
+#define RIM_SLACK 64
 /* a lip's floor is in two worlds, and uneven */
 #define LIP_SLACK_ALONG 30
 #define LIP_SLACK_UP    500
@@ -21,6 +22,7 @@ static bool IsOnRim(const boulder_pillar *pillar, const vec &corner) {
   double from_middle;
 
   if (corner.y > pillar->middle.y + SNAP) { return false; }
+  if (corner.z < pillar->middle.z - SNAP) { return false; } /* a shaft's wall, round the side it's missing */
   from_middle = std::hypot(corner.x - pillar->middle.x, corner.z - pillar->middle.z);
   return std::fabs(from_middle - pillar->radius) <= RIM_SLACK;
 }
