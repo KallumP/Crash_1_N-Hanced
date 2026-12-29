@@ -7,6 +7,7 @@
  */
 static const boulder_lip whole_boulders_wall = { -50007, 8799, 30300 };
 static const boulder_lip whole_boulder_dash_wall = { -28804, 5994, 26700 };
+static const boulder_lip whole_cave_wall = { 117599, 9061, -3160 };
 
 static boulder_pit PitWithWholeWall(boulder_lip near_lip, boulder_lip far_lip) {
   return { near_lip, near_lip, far_lip };
@@ -20,10 +21,14 @@ static boulder_pit PitInBoulderDash(boulder_lip near_lip, boulder_lip far_lip) {
   return { whole_boulder_dash_wall, near_lip, far_lip };
 }
 
+static boulder_pit PitInCave(boulder_lip near_lip, boulder_lip far_lip) {
+  return { whole_cave_wall, near_lip, far_lip };
+}
+
 static const std::vector<boulder_pit> boulders_pits = {
   PitWithWholeWall({ -72800, 5999, 32600 }, { -72000, 5999, 32600 }),
   PitInBoulders({ -68806, 7199, 31690 }, { -68006, 7199, 31480 }),
-  PitWithWholeWall({ -58003, 8399, 31500 }, { -57203, 8399, 31450 }),
+  PitInBoulders({ -58003, 8399, 31500 }, { -57203, 8399, 31450 }),
   PitInBoulders({ -54803, 9199, 31500 }, { -54003, 9199, 31380 }),
   PitWithWholeWall({ -52403, 9199, 30700 }, { -51603, 9199, 30270 }),
   PitInBoulders({ -50007, 8799, 30300 }, { -48807, 8799, 29990 }),
@@ -45,8 +50,8 @@ static const std::vector<boulder_pit> boulder_dash_pits = {
   PitWithWholeWall({ 91200, 6400, 8900 }, { 92394, 6396, 8650 }),
   PitWithWholeWall({ 94794, 5996, 8300 }, { 95994, 5996, 7570 }),
   PitWithWholeWall({ 97994, 6396, 7500 }, { 99194, 6396, 7360 }),
-  PitWithWholeWall({ 112799, 9061, -2370 }, { 113999, 9197, -2420 }),
-  PitWithWholeWall({ 117599, 9061, -3160 }, { 118782, 8691, -3560 }),
+  PitInCave({ 112799, 9061, -2370 }, { 113999, 9197, -2420 }),
+  PitInCave({ 117599, 9061, -3160 }, { 118782, 8691, -3560 }),
   PitInBoulderDash({ 119978, 8267, -3691 }, { 123594, 7595, 3950 }),
 };
 
