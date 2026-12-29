@@ -1,6 +1,7 @@
 /*
  * the level's worlds, in the game. see levelworlds.h
  */
+#include <functional>
 #include "levelworlds.h"
 #include "boulder_walls.h"
 #include "firstperson.h"
@@ -136,24 +137,6 @@ static level_polygons LevelsPolygons(void) {
   return polygons;
 }
 
-static void MakeWorld(const level_polygons &polygons) {
-  if (!polygons.empty()) { made_worlds.push_back(MadeWorldOf(polygons)); }
-}
-
-static void MakeMissingWalls(void) {
-  level_polygons polygons;
-
-  made_worlds.clear();
-  if (!LevelAheadIsBoulderLevel(ns.ldat->lid)) { return; }
-  polygons = LevelsPolygons();
-  for (const boulder_pit &pit : BoulderPits(ns.ldat->lid)) {
-    MakeWorld(BoulderPitFarWall(&pit, polygons));
-    MakeWorld(BoulderPitSides(&pit, BoulderPillars(ns.ldat->lid), polygons));
-  }
-  for (const boulder_pillar &pillar : BoulderPillars(ns.ldat->lid))
-    MakeWorld(BoulderPillarBack(&pillar, polygons));
-}
-
 /* zones aren't found by their neighbours: some levels' list only the ones ahead of them */
 static void ListLevelsWorlds(void) {
   entry *zone;
@@ -166,7 +149,8 @@ static void ListLevelsWorlds(void) {
     zone = EntryNamed(ns.page_table[i].eid);
     if (zone) { ListZonesWorlds(zone); }
   }
-  MakeMissingWalls();
+  made_worlds.clear();
+  if (LevelAheadIsBoulderLevel(ns.ldat->lid)) { made_worlds = BoulderMissingWalls(ns.ldat->lid, LevelsPolygons()); }
   level_is_listed = 1;
 }
 
@@ -255,31 +239,33 @@ static void SetPassMadeWorlds(made_world *worlds, int count) {
   }
 }
 
+/* sets the pass zone's worlds to some of those to draw: the first, and how many */
+typedef std::function<void(int, int)> set_pass;
+
 /*
  * from the last world to the first, as each pass goes through its own: polygons
  * far off share a place in the draw order, where they go in the order they're
  * added, which mustn't change with how the worlds in view fall into passes
  */
-static void DrawInPasses(const level_ahead_list *worlds, void *ot) {
+static void DrawInPasses(int world_count, const set_pass &SetPass, void *ot) {
   int pass;
 
-  for (pass=LevelWorldsPassCount(worlds->count)-1;pass>=0;pass--) {
-    SetPassWorlds(&worlds->names[pass*LEVEL_WORLDS_PASS_MAX], LevelWorldsPassSize(worlds->count, pass));
+  for (pass=LevelWorldsPassCount(world_count)-1;pass>=0;pass--) {
+    SetPass(pass*LEVEL_WORLDS_PASS_MAX, LevelWorldsPassSize(world_count, pass));
     GfxTransformCurZoneWorlds(ot);
   }
 }
 
-static void DrawMadeInPasses(void *ot) {
-  int pass, count;
-
-  count = made_worlds.size();
-  for (pass=LevelWorldsPassCount(count)-1;pass>=0;pass--) {
-    SetPassMadeWorlds(&made_worlds[pass*LEVEL_WORLDS_PASS_MAX], LevelWorldsPassSize(count, pass));
-    GfxTransformCurZoneWorlds(ot);
-  }
+static void DrawLevelsWorlds(const level_ahead_list *worlds, void *ot) {
+  DrawInPasses(worlds->count, [&](int first, int count) { SetPassWorlds(&worlds->names[first], count); }, ot);
 }
 
-static void DrawThroughPassZone(const level_ahead_list *worlds, void *ot) {
+static void DrawMadeWorlds(void *ot) {
+  DrawInPasses(
+    made_worlds.size(), [](int first, int count) { SetPassMadeWorlds(&made_worlds[first], count); }, ot);
+}
+
+static void DrawAllThroughPassZone(const level_ahead_list *worlds, void *ot) {
   entry *own_zone;
 
   own_zone = cur_zone;
@@ -287,8 +273,8 @@ static void DrawThroughPassZone(const level_ahead_list *worlds, void *ot) {
   pass_zone->item_count = 1;
   pass_zone->items[0] = reinterpret_cast<uint8_t*>(&pass_header);
   cur_zone = pass_zone;
-  DrawMadeInPasses(ot);
-  DrawInPasses(worlds, ot);
+  DrawMadeWorlds(ot);
+  DrawLevelsWorlds(worlds, ot);
   cur_zone = own_zone;
 }
 
@@ -300,7 +286,7 @@ static void DrawRestOfLevel(void *ot) {
   params.depth_max = LevelWorldsDepthMax(&params.zone_mist);
   here = WorldsHere(ZoneHeader(cur_zone));
   LevelWorldsChoose(&level, &here, IsInView, &chosen);
-  DrawThroughPassZone(&chosen.names, ot);
+  DrawAllThroughPassZone(&chosen.names, ot);
   if (!chosen.some_left_out) { terrain_reach = max(terrain_reach, params.depth_max); }
   params.depth_max = INT32_MAX;
 }

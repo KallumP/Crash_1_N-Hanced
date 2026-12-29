@@ -45,20 +45,24 @@ static level_polygons read_level(lid_t lid) {
   return polygons;
 }
 
-static const level_polygons &level_of(lid_t lid) {
-  static const level_polygons boulders = read_level(LID_BOULDERS);
-  static const level_polygons boulder_dash = read_level(LID_BOULDERDASH);
+static const boulder_level &level_of(lid_t lid) {
+  static const boulder_level boulders = BoulderLevelOf(read_level(LID_BOULDERS));
+  static const boulder_level boulder_dash = BoulderLevelOf(read_level(LID_BOULDERDASH));
 
   return lid == LID_BOULDERS ? boulders : boulder_dash;
 }
 
 #define SKIP_WITHOUT_FILES(lid) \
-  if (level_of(lid).empty()) { UTEST_SKIP("no streams/"); }
+  if (level_of(lid).polygons.empty()) { UTEST_SKIP("no streams/"); }
+
+static boulder_pit_walls walls_of(const boulder_pit &pit, lid_t lid) {
+  return BoulderPitWalls(&pit, BoulderPillars(lid), level_of(lid));
+}
 
 /* where along the level the first pit with no far wall starts, or 0 */
 static int32_t pit_without_far_wall(lid_t lid) {
   for (const boulder_pit &pit : BoulderPits(lid)) {
-    if (BoulderPitFarWall(&pit, level_of(lid)).empty()) { return pit.near_lip.z; }
+    if (walls_of(pit, lid).far_wall.empty()) { return pit.near_lip.z; }
   }
   return 0;
 }
@@ -75,7 +79,7 @@ UTEST(boulder_levels, every_pit_in_boulder_dash_has_a_far_wall) {
 
 static int32_t pit_without_sides(lid_t lid) {
   for (const boulder_pit &pit : BoulderPits(lid)) {
-    if (BoulderPitSides(&pit, BoulderPillars(lid), level_of(lid)).empty()) { return pit.near_lip.z; }
+    if (walls_of(pit, lid).sides.empty()) { return pit.near_lip.z; }
   }
   return 0;
 }
@@ -96,7 +100,7 @@ UTEST(boulder_levels, every_pit_in_boulder_dash_has_sides) {
 static int32_t pit_with_a_side_above_it(lid_t lid) {
   for (const boulder_pit &pit : BoulderPits(lid)) {
     const int32_t higher_lip = std::max(pit.near_lip.y, pit.far_lip.y);
-    for (const level_polygon &polygon : BoulderPitSides(&pit, BoulderPillars(lid), level_of(lid))) {
+    for (const level_polygon &polygon : walls_of(pit, lid).sides) {
       const vec *corners = polygon.corners;
       if (std::min({ corners[0].y, corners[1].y, corners[2].y }) > higher_lip + FAR_ABOVE) { return pit.near_lip.z; }
     }
@@ -125,7 +129,7 @@ static bool is_wall_at(const boulder_pillar &pillar, const level_polygon &polygo
 
 /* how many of the 180 degrees behind a pillar have a wall */
 static int degrees_walled_behind(const boulder_pillar &pillar, lid_t lid) {
-  const level_polygons back = BoulderPillarBack(&pillar, level_of(lid));
+  const level_polygons back = BoulderPillarBack(&pillar, level_of(lid).polygons);
   int walled = 0;
 
   for (int angle=-180;angle<0;angle++) {
@@ -155,6 +159,13 @@ UTEST(boulder_levels, every_pillar_in_boulders_is_walled_all_the_way_round) {
 UTEST(boulder_levels, every_pillar_in_boulder_dash_is_walled_all_the_way_round) {
   SKIP_WITHOUT_FILES(LID_BOULDERDASH);
   ASSERT_EQ(0, pillar_without_back(LID_BOULDERDASH));
+}
+
+UTEST(boulder_levels, every_wall_in_boulders_makes_a_world) {
+  const size_t pits = BoulderPits(LID_BOULDERS).size(), pillars = BoulderPillars(LID_BOULDERS).size();
+
+  SKIP_WITHOUT_FILES(LID_BOULDERS);
+  ASSERT_EQ(pits * 2 + pillars, BoulderMissingWalls(LID_BOULDERS, level_of(LID_BOULDERS).polygons).size());
 }
 
 UTEST(boulder_levels, another_level_has_no_pits) {

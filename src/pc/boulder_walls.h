@@ -2,48 +2,40 @@
 #define _PC_BOULDER_WALLS_H_
 
 #include <vector>
+#include "boulder_places.h"
 #include "level_polygon.h"
 
 /*
- * the walls the boulder levels are missing (pc). their own camera only looks
- * back at the player, so a pit has no far wall and its round pillars no back:
- * seen from a player's look they're holes. both are made from the walls there
+ * the boulder levels' own camera only looks back at the player, so the walls facing away
+ * from it are missing: these are made by copying ones that are there
  */
-typedef struct {
-  vec middle; /* of its top */
-  int32_t radius;
-} boulder_pillar;
 
-/* an edge of the path where a pit starts or ends: it runs across the path, at one z */
+/* all the polygons above one line on the ground */
 typedef struct {
-  int32_t z;
-  int32_t left;
-  int32_t right;
-  int32_t y; /* about: it's uneven */
-} boulder_lip;
+  vec tops[2]; /* at the line's ends, the nearer the level's start first */
+  int32_t bottom;
+  int64_t facing; /* a pit's left side's is below 0, and its right side's above */
+} upright_wall;
 
 typedef struct {
-  boulder_lip copied_lip; /* a near one with a whole wall under it, its own or another pit's */
-  boulder_lip near_lip;
-  boulder_lip far_lip;
-} boulder_pit;
+  level_polygons polygons;
+  std::vector<upright_wall> walls;
+} boulder_level;
 
-/* a lip's texture is see-through along its ragged edge, so a wall's top is this far under it */
+typedef struct {
+  level_polygons far_wall;
+  level_polygons sides;
+} boulder_pit_walls;
+
+/* a lip's edge is see-through in places, so the far wall's top is this far back (z) under it */
 #define BOULDER_LIP_OVERHANG 48
+/* the level's own side walls stop as deep as its camera sees: whole ones go this far behind them */
+#define BOULDER_SIDE_BEHIND  16
 
-extern level_polygons BoulderPitFarWall(const boulder_pit *pit, const level_polygons &level);
-
-/*
- * its side walls go only as deep as the level's own camera sees, and are missing where
- * the path steps across: these are whole ones, just behind them and in the gaps
- */
-#define BOULDER_SIDE_BEHIND 16
-extern level_polygons BoulderPitSides(
-  const boulder_pit *pit, const std::vector<boulder_pillar> &pillars, const level_polygons &level);
+extern boulder_level BoulderLevelOf(const level_polygons &polygons);
+extern boulder_pit_walls BoulderPitWalls(
+  const boulder_pit *pit, const std::vector<boulder_pillar> &pillars, const boulder_level &level);
 extern level_polygons BoulderPillarBack(const boulder_pillar *pillar, const level_polygons &level);
-
-/* none in any other level */
-extern const std::vector<boulder_pit> &BoulderPits(lid_t lid);
-extern const std::vector<boulder_pillar> &BoulderPillars(lid_t lid);
+extern std::vector<made_world> BoulderMissingWalls(lid_t lid, const level_polygons &polygons);
 
 #endif /* _PC_BOULDER_WALLS_H_ */
