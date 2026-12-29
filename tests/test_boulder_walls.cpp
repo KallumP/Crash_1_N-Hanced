@@ -12,9 +12,8 @@ static level_polygon triangle(vec a, vec b, vec c) {
 
 static const boulder_pillar PILLAR = { { 1000, 500, 2000 }, 600 };
 
-/* on the front of PILLAR's side, which faces the level's own camera */
 static level_polygon pillar_front() {
-  return triangle({ 1600, 500, 2000 }, { 1488, 500, 2352 }, { 1600, -200, 2000 });
+  return triangle({ 1600, -200, 2000 }, { 1488, 500, 2352 }, { 1600, 500, 2000 });
 }
 
 UTEST(boulder_walls, a_pillars_back_is_its_front_turned_half_way_round) {
@@ -47,13 +46,13 @@ UTEST(boulder_walls, a_pillars_top_has_no_back) {
 }
 
 UTEST(boulder_walls, a_wall_away_from_the_pillars_rim_is_not_the_pillars) {
-  const level_polygon beside = triangle({ 1900, 500, 2000 }, { 1900, 500, 2400 }, { 1900, -200, 2000 });
+  const level_polygon beside = triangle({ 1900, -200, 2000 }, { 1900, 500, 2400 }, { 1900, 500, 2000 });
 
   ASSERT_EQ(1u, BoulderPillarBack(&PILLAR, { beside, pillar_front() }).size());
 }
 
 UTEST(boulder_walls, a_wall_above_the_pillar_is_not_the_pillars) {
-  const level_polygon above = triangle({ 1600, 900, 2000 }, { 1488, 900, 2352 }, { 1600, 500, 2000 });
+  const level_polygon above = triangle({ 1600, 500, 2000 }, { 1488, 900, 2352 }, { 1600, 900, 2000 });
 
   ASSERT_EQ(1u, BoulderPillarBack(&PILLAR, { above, pillar_front() }).size());
 }
@@ -69,10 +68,16 @@ UTEST(boulder_walls, an_uneven_pillar_has_a_back) {
   ASSERT_EQ(1u, BoulderPillarBack(&UNEVEN_PILLAR, { uneven_pillar_front() }).size());
 }
 
-UTEST(boulder_walls, the_shaft_round_a_pillars_missing_side_is_not_the_pillars) {
-  const level_polygon shaft = triangle({ 9597, -2714, 109513 }, { 9693, -2714, 109593 }, { 9597, -3058, 109513 });
+UTEST(boulder_walls, a_shafts_wall_facing_the_pillar_is_not_the_pillars) {
+  const level_polygon shaft = triangle({ 1600, 500, 2000 }, { 1488, 500, 2352 }, { 1600, -200, 2000 });
 
-  ASSERT_EQ(1u, BoulderPillarBack(&UNEVEN_PILLAR, { shaft, uneven_pillar_front() }).size());
+  ASSERT_EQ(0u, BoulderPillarBack(&PILLAR, { shaft }).size());
+}
+
+UTEST(boulder_walls, a_pillars_front_can_start_a_little_behind_its_middle) {
+  const level_polygon front = triangle({ 1600, -200, 1970 }, { 1488, 500, 2352 }, { 1600, 500, 1970 });
+
+  ASSERT_EQ(1u, BoulderPillarBack(&PILLAR, { front }).size());
 }
 
 /* its far lip is 100 to the right of its near one, and lower: from 400 down to 300 */

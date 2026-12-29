@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include "utest.h"
@@ -87,6 +88,54 @@ UTEST(boulder_levels, every_pit_in_boulders_has_sides) {
 UTEST(boulder_levels, every_pit_in_boulder_dash_has_sides) {
   SKIP_WITHOUT_FILES(LID_BOULDERDASH);
   ASSERT_EQ(0, pit_without_sides(LID_BOULDERDASH));
+}
+
+/* whether a wall crosses the line out from the pillar's middle at an angle, in degrees */
+static bool is_wall_at(const boulder_pillar &pillar, const level_polygon &polygon, int angle) {
+  const double radians = angle * M_PI / 180;
+  double least = 360, most = -360;
+
+  for (const vec &corner : polygon.corners) {
+    const double x = corner.x - pillar.middle.x, z = corner.z - pillar.middle.z;
+    const double turn = atan2(x * sin(radians) - z * cos(radians), x * cos(radians) + z * sin(radians));
+    least = std::min(least, turn);
+    most = std::max(most, turn);
+  }
+  return least <= 0 && most >= 0 && most - least < M_PI / 2;
+}
+
+/* how many of the 180 degrees behind a pillar have a wall */
+static int degrees_walled_behind(const boulder_pillar &pillar, lid_t lid) {
+  const level_polygons back = BoulderPillarBack(&pillar, level_of(lid));
+  int walled = 0;
+
+  for (int angle=-180;angle<0;angle++) {
+    for (const level_polygon &polygon : back) {
+      if (is_wall_at(pillar, polygon, angle)) { walled++; break; }
+    }
+  }
+  return walled;
+}
+
+/* boulder dash's last: its front is missing a panel, where its shaft touches it */
+#define LEAST_DEGREES_WALLED 140
+
+/* where along the level the first pillar with a hole behind it is, or 0 */
+static int32_t pillar_without_back(lid_t lid) {
+  for (const boulder_pillar &pillar : BoulderPillars(lid)) {
+    if (degrees_walled_behind(pillar, lid) < LEAST_DEGREES_WALLED) { return pillar.middle.z; }
+  }
+  return 0;
+}
+
+UTEST(boulder_levels, every_pillar_in_boulders_is_walled_all_the_way_round) {
+  SKIP_WITHOUT_FILES(LID_BOULDERS);
+  ASSERT_EQ(0, pillar_without_back(LID_BOULDERS));
+}
+
+UTEST(boulder_levels, every_pillar_in_boulder_dash_is_walled_all_the_way_round) {
+  SKIP_WITHOUT_FILES(LID_BOULDERDASH);
+  ASSERT_EQ(0, pillar_without_back(LID_BOULDERDASH));
 }
 
 UTEST(boulder_levels, another_level_has_no_pits) {
