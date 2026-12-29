@@ -267,6 +267,13 @@ UTEST(boulder_walls, a_pits_sides_a_tile_apart_are_joined) {
   ASSERT_EQ(1800, behind[2].corners[1].z);
 }
 
+UTEST(boulder_walls, a_pits_sides_overlapping_a_little_are_not_joined) {
+  const level_polygon overlapping = triangle({ 0, 660, 1368 }, { 0, 460, 1368 }, { 0, 660, 1800 });
+  const level_polygon further = triangle({ 0, 660, 1800 }, { 0, 460, 1800 }, { 0, 660, 2200 });
+
+  ASSERT_EQ(3u, sides_behind({ left_side(), overlapping, further }).size());
+}
+
 UTEST(boulder_walls, a_pits_last_side_is_joined_to_its_far_lip) {
   const level_polygons behind = sides_behind({ triangle({ 0, 700, 3200 }, { 0, 500, 3200 }, { 0, 700, 3600 }) });
 
