@@ -112,34 +112,86 @@ static int32_t AcrossFarLip(const boulder_pit *pit, int32_t x) {
     (double)(x - near_lip.left) / (near_lip.right - near_lip.left));
 }
 
+typedef struct {
+  lip_heights near_heights;
+  lip_heights far_heights;
+  level_polygons near_wall;
+} pit_parts;
+
+/* no near wall without both lips */
+static pit_parts PitParts(const boulder_pit *pit, const level_polygons &level) {
+  pit_parts parts;
+
+  parts.near_heights = LipHeights(pit->near_lip, level);
+  parts.far_heights = LipHeights(pit->far_lip, level);
+  if (parts.near_heights.empty() || parts.far_heights.empty()) { return parts; }
+  for (const level_polygon &polygon : level) {
+    if (IsNearWall(pit->near_lip, parts.near_heights, polygon)) { parts.near_wall.push_back(polygon); }
+  }
+  return parts;
+}
+
 level_polygons BoulderPitFarWall(const boulder_pit *pit, const level_polygons &level) {
-  const lip_heights near_heights = LipHeights(pit->near_lip, level);
-  const lip_heights far_heights = LipHeights(pit->far_lip, level);
-  level_polygons wall;
-  level_polygon hung;
+  pit_parts parts;
   int32_t under_lip;
 
-  if (near_heights.empty() || far_heights.empty()) { return wall; }
-  for (const level_polygon &polygon : level) {
-    if (!IsNearWall(pit->near_lip, near_heights, polygon)) { continue; }
-    hung = polygon;
-    for (vec &corner : hung.corners) {
-      under_lip = HeightAt(near_heights, corner.x) - corner.y;
+  parts = PitParts(pit, level);
+  for (level_polygon &polygon : parts.near_wall) {
+    for (vec &corner : polygon.corners) {
+      under_lip = HeightAt(parts.near_heights, corner.x) - corner.y;
       corner.x = AcrossFarLip(pit, corner.x);
-      corner.y = HeightAt(far_heights, corner.x) - under_lip;
+      corner.y = HeightAt(parts.far_heights, corner.x) - under_lip;
       corner.z = pit->far_lip.z + (under_lip <= SNAP ? BOULDER_LIP_OVERHANG : 0);
     }
-    wall.push_back(hung);
   }
-  return wall;
+  return parts.near_wall;
+}
+
+typedef struct {
+  int32_t near_x; /* the end of the near wall it's copied from */
+  int32_t far_x;
+  int32_t outwards; /* -1 to the left, 1 to the right */
+} pit_corner;
+
+static bool IsInCorner(const pit_corner &corner, const level_polygon &polygon) {
+  for (const vec &at : polygon.corners) {
+    if (std::abs(at.x - corner.near_x) > BOULDER_CORNER_LENGTH + SNAP) { return false; }
+  }
+  return true;
+}
+
+static void AddCorner(
+    level_polygons *corners, const boulder_pit *pit, const pit_parts &parts, const pit_corner &corner) {
+  level_polygon turned;
+  int32_t from_end, under_lip;
+
+  for (const level_polygon &polygon : parts.near_wall) {
+    if (!IsInCorner(corner, polygon)) { continue; }
+    turned = polygon;
+    for (vec &at : turned.corners) {
+      from_end = std::abs(at.x - corner.near_x);
+      under_lip = HeightAt(parts.near_heights, at.x) - at.y;
+      at.x = corner.far_x + corner.outwards * BOULDER_CORNER_BEHIND;
+      at.y = HeightAt(parts.far_heights, corner.far_x) - under_lip;
+      at.z = pit->far_lip.z + BOULDER_LIP_OVERHANG - from_end;
+    }
+    corners->push_back(turned);
+  }
+}
+
+level_polygons BoulderPitCorners(const boulder_pit *pit, const level_polygons &level) {
+  const pit_corner left = { pit->near_lip.left, pit->far_lip.left, -1 };
+  const pit_corner right = { pit->near_lip.right, pit->far_lip.right, 1 };
+  const pit_parts parts = PitParts(pit, level);
+  level_polygons corners;
+
+  AddCorner(&corners, pit, parts, left);
+  AddCorner(&corners, pit, parts, right);
+  return corners;
 }
 
 static int32_t InSnaps(int32_t length) {
   return (int32_t)std::lround((double)length / SNAP);
-}
-
-level_polygons BoulderPitCorners(const boulder_pit *pit, const level_polygons &level) {
-  return level_polygons();
 }
 
 static wgeo_vertex VertexAt(const wgeo_header *header, const vec &corner, const rgb8 &color) {
