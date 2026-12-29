@@ -300,11 +300,24 @@ static level_polygon HungBehind(
   return hung;
 }
 
+static bool Meets(const vec &end, const vec &start) {
+  return std::abs(end.x - start.x) <= MEET_SLACK && std::abs(end.z - start.z) <= MEET_SLACK;
+}
+
+/* the level has some walls in two parts, whose ends don't quite line up */
+static bool IsUnderAnother(const pit_side &side, const std::vector<pit_side> &sides) {
+  for (const pit_side &other : sides) {
+    if (other.outwards == side.outwards && other.tops[0].y > side.tops[0].y
+     && Meets(side.tops[0], other.tops[0]) && Meets(side.tops[1], other.tops[1])) { return true; }
+  }
+  return false;
+}
+
 static std::vector<pit_side> PitsSides(
     const boulder_pit *pit, const std::vector<boulder_pillar> &pillars, const level_polygons &level) {
   const std::vector<boulder_pillar> own_pillars = PitsPillars(pit, pillars);
   pit_sides sides;
-  std::vector<pit_side> own;
+  std::vector<pit_side> own, uppermost;
   vec path;
 
   for (const level_polygon &polygon : level)
@@ -314,11 +327,10 @@ static std::vector<pit_side> PitsSides(
     path = MiddleOfPathAt(pit, own_pillars, (side.tops[0].z + side.tops[1].z) / 2);
     if (IsPitsSide(pit, own_pillars, side, path)) { own.push_back(side); }
   }
-  return own;
-}
-
-static bool Meets(const vec &end, const vec &start) {
-  return std::abs(end.x - start.x) <= MEET_SLACK && std::abs(end.z - start.z) <= MEET_SLACK;
+  for (const pit_side &side : own) {
+    if (!IsUnderAnother(side, own)) { uppermost.push_back(side); }
+  }
+  return uppermost;
 }
 
 /* at most a tile further on, with no more of a drop than a path has */
