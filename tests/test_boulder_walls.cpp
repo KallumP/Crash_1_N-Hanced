@@ -58,6 +58,17 @@ UTEST(boulder_walls, a_wall_above_the_pillar_is_not_the_pillars) {
   ASSERT_EQ(1u, BoulderPillarBack(&PILLAR, { above, pillar_front() }).size());
 }
 
+/* one of boulder dash's cave's: a side's corners are 420 and 365 from its middle */
+static const boulder_pillar UNEVEN_PILLAR = { { 9289, -2586, 109793 }, 420 };
+
+static level_polygon uneven_pillar_front() {
+  return triangle({ 8869, -2586, 109793 }, { 9021, -2586, 110041 }, { 8869, -2986, 109793 });
+}
+
+UTEST(boulder_walls, an_uneven_pillar_has_a_back) {
+  ASSERT_EQ(1u, BoulderPillarBack(&UNEVEN_PILLAR, { uneven_pillar_front() }).size());
+}
+
 /* its far lip is 100 to the right of its near one, and lower: from 400 down to 300 */
 static const boulder_pit PIT = { { 1000, 0, 800, 600 }, { 3000, 100, 900, 350 } };
 
