@@ -573,6 +573,7 @@ static third_person_object ACrateInView(void) {
   crate.view_on = 1;
   crate.is_player = 0;
   crate.on_screen_plane = 0;
+  crate.model_missing = 0;
   crate.category = CRATE_CATEGORY;
   return crate;
 }
@@ -613,5 +614,13 @@ UTEST(thirdperson, an_enemy_isnt_left_out) {
 
   object = ACrateInView();
   object.category = THIRD_PERSON_ENEMY_CATEGORY;
+  ASSERT_FALSE(ThirdPersonMayLeaveOut(&object));
+}
+
+UTEST(thirdperson, an_object_without_its_model_isnt_left_out) {
+  third_person_object object;
+
+  object = ACrateInView();
+  object.model_missing = 1;
   ASSERT_FALSE(ThirdPersonMayLeaveOut(&object));
 }

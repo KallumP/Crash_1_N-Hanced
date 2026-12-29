@@ -175,6 +175,7 @@ int ThirdPersonLeafIsSolid(uint16_t leaf) {
 
 int ThirdPersonMayLeaveOut(const third_person_object *object) {
   if (!object->view_on || object->is_player || object->on_screen_plane) { return 0; }
+  if (object->model_missing) { return 0; }
   return object->category != THIRD_PERSON_ENEMY_CATEGORY;
 }
 
