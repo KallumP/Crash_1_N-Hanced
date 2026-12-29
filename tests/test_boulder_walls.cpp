@@ -76,7 +76,7 @@ UTEST(boulder_walls, the_shaft_round_a_pillars_missing_side_is_not_the_pillars) 
 }
 
 /* its far lip is 100 to the right of its near one, and lower: from 400 down to 300 */
-static const boulder_pit PIT = { { 1000, 0, 800, 600 }, { 3000, 100, 900, 350 } };
+static const boulder_pit PIT = { { 1000, 0, 800, 600 }, { 1000, 0, 800, 600 }, { 3000, 100, 900, 350 } };
 
 static level_polygon near_floor() {
   return triangle({ 0, 600, 1000 }, { 800, 600, 1000 }, { 0, 600, 600 });
@@ -154,7 +154,7 @@ UTEST(boulder_walls, a_pit_without_its_far_lip_gets_no_wall) {
 }
 
 /* 2000 across, both lips level */
-static const boulder_pit WIDE_PIT = { { 1000, 0, 2000, 600 }, { 3000, 0, 2000, 300 } };
+static const boulder_pit WIDE_PIT = { { 1000, 0, 2000, 600 }, { 1000, 0, 2000, 600 }, { 3000, 0, 2000, 300 } };
 
 static level_polygons wide_pit_with(level_polygon wall) {
   const level_polygon near_edge = triangle({ 0, 600, 1000 }, { 2000, 600, 1000 }, { 0, 600, 600 });

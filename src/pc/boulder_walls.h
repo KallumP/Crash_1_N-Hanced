@@ -33,7 +33,8 @@ typedef struct {
 } boulder_lip;
 
 typedef struct {
-  boulder_lip near_lip; /* the one with a wall under it */
+  boulder_lip copied_lip; /* a near one with a whole wall under it, its own or another pit's */
+  boulder_lip near_lip;
   boulder_lip far_lip;
 } boulder_pit;
 

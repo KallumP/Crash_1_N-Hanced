@@ -100,7 +100,7 @@ static int32_t HeightAt(const lip_heights &heights, int32_t x) {
   return Between(before->second, after->second, (double)(x - before->first) / (after->first - before->first));
 }
 
-static bool IsNearWall(const boulder_lip &lip, const lip_heights &heights, const level_polygon &polygon) {
+static bool IsUnderLip(const boulder_lip &lip, const lip_heights &heights, const level_polygon &polygon) {
   for (const vec &corner : polygon.corners) {
     if (!IsAtLip(lip, corner) || corner.y > HeightAt(heights, corner.x) + SNAP) { return false; }
   }
@@ -108,27 +108,27 @@ static bool IsNearWall(const boulder_lip &lip, const lip_heights &heights, const
 }
 
 static int32_t AcrossFarLip(const boulder_pit *pit, int32_t x) {
-  const boulder_lip &near_lip = pit->near_lip;
+  const boulder_lip &copied = pit->copied_lip;
 
   return Between(pit->far_lip.left, pit->far_lip.right,
-    (double)(x - near_lip.left) / (near_lip.right - near_lip.left));
+    (double)(x - copied.left) / (copied.right - copied.left));
 }
 
 typedef struct {
-  lip_heights near_heights;
+  lip_heights copied_heights;
   lip_heights far_heights;
-  level_polygons near_wall;
+  level_polygons copied_wall;
 } pit_parts;
 
-/* no near wall without both lips */
+/* no wall without both lips */
 static pit_parts PitParts(const boulder_pit *pit, const level_polygons &level) {
   pit_parts parts;
 
-  parts.near_heights = LipHeights(pit->near_lip, level);
+  parts.copied_heights = LipHeights(pit->copied_lip, level);
   parts.far_heights = LipHeights(pit->far_lip, level);
-  if (parts.near_heights.empty() || parts.far_heights.empty()) { return parts; }
+  if (parts.copied_heights.empty() || parts.far_heights.empty()) { return parts; }
   for (const level_polygon &polygon : level) {
-    if (IsNearWall(pit->near_lip, parts.near_heights, polygon)) { parts.near_wall.push_back(polygon); }
+    if (IsUnderLip(pit->copied_lip, parts.copied_heights, polygon)) { parts.copied_wall.push_back(polygon); }
   }
   return parts;
 }
@@ -138,15 +138,15 @@ level_polygons BoulderPitFarWall(const boulder_pit *pit, const level_polygons &l
   int32_t under_lip;
 
   parts = PitParts(pit, level);
-  for (level_polygon &polygon : parts.near_wall) {
+  for (level_polygon &polygon : parts.copied_wall) {
     for (vec &corner : polygon.corners) {
-      under_lip = HeightAt(parts.near_heights, corner.x) - corner.y;
+      under_lip = HeightAt(parts.copied_heights, corner.x) - corner.y;
       corner.x = AcrossFarLip(pit, corner.x);
       corner.y = HeightAt(parts.far_heights, corner.x) - under_lip;
       corner.z = pit->far_lip.z + (under_lip <= SNAP ? BOULDER_LIP_OVERHANG : 0);
     }
   }
-  return parts.near_wall;
+  return parts.copied_wall;
 }
 
 typedef struct {
@@ -167,12 +167,12 @@ static void AddCorner(
   level_polygon turned;
   int32_t from_end, under_lip;
 
-  for (const level_polygon &polygon : parts.near_wall) {
+  for (const level_polygon &polygon : parts.copied_wall) {
     if (!IsInCorner(corner, polygon)) { continue; }
     turned = polygon;
     for (vec &at : turned.corners) {
       from_end = std::abs(at.x - corner.near_x);
-      under_lip = HeightAt(parts.near_heights, at.x) - at.y;
+      under_lip = HeightAt(parts.copied_heights, at.x) - at.y;
       at.x = corner.far_x + corner.outwards * BOULDER_CORNER_BEHIND;
       at.y = HeightAt(parts.far_heights, corner.far_x) - under_lip;
       at.z = pit->far_lip.z + BOULDER_LIP_OVERHANG - from_end;
@@ -182,8 +182,8 @@ static void AddCorner(
 }
 
 level_polygons BoulderPitCorners(const boulder_pit *pit, const level_polygons &level) {
-  const pit_corner left = { pit->near_lip.left, pit->far_lip.left, -1 };
-  const pit_corner right = { pit->near_lip.right, pit->far_lip.right, 1 };
+  const pit_corner left = { pit->copied_lip.left, pit->far_lip.left, -1 };
+  const pit_corner right = { pit->copied_lip.right, pit->far_lip.right, 1 };
   const pit_parts parts = PitParts(pit, level);
   level_polygons corners;
 
@@ -261,37 +261,40 @@ boulder_world BoulderWorldOf(const level_polygons &polygons) {
 
 /*
  * read from the levels' own polygons: a near lip has a wall under it, and a far one is an
- * edge with none. where a half pillar stands against a pit's near wall there's no wall
- * behind it, so its far one is copied from another pit's
+ * edge with none. most near walls miss a tile their own camera never saw, so theirs is
+ * copied from a whole one
  */
+static const boulder_lip whole_boulders_wall = { -50007, 8799, 11199, 30300 };
+static const boulder_lip whole_boulder_dash_wall = { -28804, 5994, 8394, 26700 };
+
 static const std::vector<boulder_pit> boulders_pits = {
-  { { -72800, 5999, 8399, 32600 }, { -72000, 5999, 8399, 32600 } },
-  { { -68806, 7199, 9599, 31690 }, { -68006, 7199, 9599, 31480 } },
-  { { -58003, 8399, 10799, 31500 }, { -57203, 8399, 10799, 31450 } },
-  { { -54803, 9199, 11599, 31500 }, { -54003, 9199, 11599, 31380 } },
-  { { -52403, 9199, 11599, 30700 }, { -51603, 9199, 11599, 30270 } },
-  { { -50007, 8799, 11199, 30300 }, { -48807, 8799, 11199, 29990 } },
-  { { -47207, 7999, 10399, 29300 }, { -46007, 7999, 10399, 29150 } },
-  { { -50007, 8799, 11199, 30300 }, { -13604, 8794, 11194, 25760 } },
-  { { -50007, 8799, 11199, 30300 }, { -6404, 8799, 11199, 24280 } },
-  { { -50007, 8799, 11199, 30300 }, { -1604, 7599, 9999, 23110 } },
-  { { -50007, 8799, 11199, 30300 }, { 30396, 9198, 11598, 18160 } },
-  { { -50007, 8799, 11199, 30300 }, { 40399, 7596, 9996, 16000 } },
+  { { -72800, 5999, 8399, 32600 }, { -72800, 5999, 8399, 32600 }, { -72000, 5999, 8399, 32600 } },
+  { whole_boulders_wall, { -68806, 7199, 9599, 31690 }, { -68006, 7199, 9599, 31480 } },
+  { { -58003, 8399, 10799, 31500 }, { -58003, 8399, 10799, 31500 }, { -57203, 8399, 10799, 31450 } },
+  { whole_boulders_wall, { -54803, 9199, 11599, 31500 }, { -54003, 9199, 11599, 31380 } },
+  { { -52403, 9199, 11599, 30700 }, { -52403, 9199, 11599, 30700 }, { -51603, 9199, 11599, 30270 } },
+  { whole_boulders_wall, { -50007, 8799, 11199, 30300 }, { -48807, 8799, 11199, 29990 } },
+  { whole_boulders_wall, { -47207, 7999, 10399, 29300 }, { -46007, 7999, 10399, 29150 } },
+  { whole_boulders_wall, { -16807, 7594, 9994, 26790 }, { -13604, 8794, 11194, 25760 } },
+  { whole_boulders_wall, { -9604, 9194, 11594, 24990 }, { -6404, 8799, 11199, 24280 } },
+  { whole_boulders_wall, { -4804, 8399, 10799, 23790 }, { -1604, 7599, 9999, 23110 } },
+  { whole_boulders_wall, { 24799, 7595, 9995, 19590 }, { 30396, 9198, 11598, 18160 } },
+  { whole_boulders_wall, { 31996, 9198, 11598, 17790 }, { 40399, 7596, 9996, 16000 } },
 };
 
 static const std::vector<boulder_pit> boulder_dash_pits = {
-  { { -28804, 5994, 8394, 26700 }, { -47207, 7999, 10399, 29370 } },
-  { { -35207, 6398, 8798, 28000 }, { -34407, 6398, 8798, 27760 } },
-  { { -28804, 5994, 8394, 26700 }, { -27604, 6394, 8794, 26600 } },
-  { { -28804, 5994, 8394, 26700 }, { -1604, 7599, 9999, 23150 } },
-  { { -28804, 5994, 8394, 26700 }, { 37599, 7996, 10396, 15950 } },
-  { { -28804, 5994, 8394, 26700 }, { 81600, 7598, 9998, 10000 } },
-  { { 91200, 6400, 8800, 8900 }, { 92394, 6396, 8796, 8650 } },
-  { { 94794, 5996, 8396, 8300 }, { 95994, 5996, 8396, 7570 } },
-  { { 97994, 6396, 8796, 7500 }, { 99194, 6396, 8796, 7360 } },
-  { { 112799, 9061, 11461, -2370 }, { 113999, 9197, 11597, -2420 } },
-  { { 117599, 9061, 11461, -3160 }, { 118782, 8691, 11091, -3560 } },
-  { { -28804, 5994, 8394, 26700 }, { 123594, 7595, 9995, 3950 } },
+  { whole_boulder_dash_wall, { -60003, 7599, 9999, 31590 }, { -47207, 7999, 10399, 29370 } },
+  { whole_boulder_dash_wall, { -35207, 6398, 8798, 28000 }, { -34407, 6398, 8798, 27760 } },
+  { whole_boulder_dash_wall, { -28804, 5994, 8394, 26700 }, { -27604, 6394, 8794, 26600 } },
+  { whole_boulder_dash_wall, { -16807, 7594, 9994, 26790 }, { -1604, 7599, 9999, 23150 } },
+  { whole_boulder_dash_wall, { 24799, 7595, 9995, 19590 }, { 37599, 7996, 10396, 15950 } },
+  { whole_boulder_dash_wall, { 66396, 7595, 9995, 13590 }, { 81600, 7598, 9998, 10000 } },
+  { { 91200, 6400, 8800, 8900 }, { 91200, 6400, 8800, 8900 }, { 92394, 6396, 8796, 8650 } },
+  { { 94794, 5996, 8396, 8300 }, { 94794, 5996, 8396, 8300 }, { 95994, 5996, 8396, 7570 } },
+  { { 97994, 6396, 8796, 7500 }, { 97994, 6396, 8796, 7500 }, { 99194, 6396, 8796, 7360 } },
+  { { 112799, 9061, 11461, -2370 }, { 112799, 9061, 11461, -2370 }, { 113999, 9197, 11597, -2420 } },
+  { { 117599, 9061, 11461, -3160 }, { 117599, 9061, 11461, -3160 }, { 118782, 8691, 11091, -3560 } },
+  { whole_boulder_dash_wall, { 119978, 8267, 10667, -3691 }, { 123594, 7595, 9995, 3950 } },
 };
 
 static const std::vector<boulder_pillar> boulders_pillars = {
