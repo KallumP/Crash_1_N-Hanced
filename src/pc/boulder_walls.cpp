@@ -48,3 +48,7 @@ level_polygons BoulderPillarBack(const boulder_pillar *pillar, const level_polyg
   }
   return back;
 }
+
+level_polygons BoulderPitFarWall(const boulder_pit *pit, const level_polygons &level) {
+  return level_polygons();
+}

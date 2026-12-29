@@ -24,6 +24,23 @@ typedef struct {
   int32_t radius;
 } boulder_pillar;
 
+/* an edge of the path where a pit starts or ends: it runs across the path, at one z */
+typedef struct {
+  int32_t z;
+  int32_t left;
+  int32_t right;
+  int32_t y; /* about: it's uneven */
+} boulder_lip;
+
+typedef struct {
+  boulder_lip near_lip; /* the one with a wall under it */
+  boulder_lip far_lip;
+} boulder_pit;
+
+/* a lip's texture is see-through along its ragged edge, so a wall's top is this far under it */
+#define BOULDER_LIP_OVERHANG 48
+
+extern level_polygons BoulderPitFarWall(const boulder_pit *pit, const level_polygons &level);
 extern level_polygons BoulderPillarBack(const boulder_pillar *pillar, const level_polygons &level);
 
 #endif /* _PC_BOULDER_WALLS_H_ */

@@ -57,3 +57,77 @@ UTEST(boulder_walls, a_wall_above_the_pillar_is_not_the_pillars) {
 
   ASSERT_EQ(1u, BoulderPillarBack(&PILLAR, { above, pillar_front() }).size());
 }
+
+/* its far lip is 100 to the right of its near one, and lower: from 400 down to 300 */
+static const boulder_pit PIT = { { 1000, 0, 800, 600 }, { 3000, 100, 900, 350 } };
+
+static level_polygon near_floor() {
+  return triangle({ 0, 600, 1000 }, { 800, 600, 1000 }, { 0, 600, 600 });
+}
+
+static level_polygon far_floor() {
+  return triangle({ 100, 400, 3000 }, { 900, 300, 3000 }, { 100, 400, 3400 });
+}
+
+static level_polygon near_wall() {
+  return triangle({ 0, 600, 1000 }, { 400, 600, 1000 }, { 400, 100, 1000 });
+}
+
+static level_polygons far_wall_with(level_polygon polygon) {
+  return BoulderPitFarWall(&PIT, { near_floor(), far_floor(), near_wall(), polygon });
+}
+
+UTEST(boulder_walls, a_pits_far_wall_hangs_from_its_far_lip) {
+  const level_polygons wall = BoulderPitFarWall(&PIT, { near_floor(), far_floor(), near_wall() });
+
+  ASSERT_EQ(1u, wall.size());
+  ASSERT_EQ(100, wall[0].corners[0].x);
+  ASSERT_EQ(400, wall[0].corners[0].y);
+}
+
+UTEST(boulder_walls, a_pits_far_wall_follows_its_far_lips_slope) {
+  const level_polygons wall = BoulderPitFarWall(&PIT, { near_floor(), far_floor(), near_wall() });
+
+  ASSERT_EQ(1u, wall.size());
+  ASSERT_EQ(500, wall[0].corners[1].x);
+  ASSERT_EQ(350, wall[0].corners[1].y);
+}
+
+UTEST(boulder_walls, a_pits_far_wall_is_as_deep_as_its_near_one) {
+  const level_polygons wall = BoulderPitFarWall(&PIT, { near_floor(), far_floor(), near_wall() });
+
+  ASSERT_EQ(1u, wall.size());
+  ASSERT_EQ(500, wall[0].corners[1].y - wall[0].corners[2].y);
+  ASSERT_EQ(3000, wall[0].corners[2].z);
+}
+
+UTEST(boulder_walls, a_pits_far_walls_top_is_under_the_lips_ragged_edge) {
+  const level_polygons wall = BoulderPitFarWall(&PIT, { near_floor(), far_floor(), near_wall() });
+
+  ASSERT_EQ(1u, wall.size());
+  ASSERT_EQ(3000 + BOULDER_LIP_OVERHANG, wall[0].corners[0].z);
+}
+
+UTEST(boulder_walls, a_pits_far_wall_looks_like_its_near_one) {
+  level_polygon painted = near_wall();
+  level_polygons wall;
+
+  painted.colors[0].b = 55;
+  painted.texture_page = 66;
+  wall = BoulderPitFarWall(&PIT, { near_floor(), far_floor(), painted });
+  ASSERT_EQ(1u, wall.size());
+  ASSERT_EQ(55, wall[0].colors[0].b);
+  ASSERT_EQ(66u, wall[0].texture_page);
+}
+
+UTEST(boulder_walls, a_wall_beside_the_path_is_not_the_pits) {
+  ASSERT_EQ(1u, far_wall_with(triangle({ 800, 600, 1000 }, { 1200, 600, 1000 }, { 800, 100, 1000 })).size());
+}
+
+UTEST(boulder_walls, a_wall_above_the_near_lip_is_not_the_pits) {
+  ASSERT_EQ(1u, far_wall_with(triangle({ 0, 1200, 1000 }, { 400, 1200, 1000 }, { 0, 600, 1000 })).size());
+}
+
+UTEST(boulder_walls, a_pits_side_wall_is_not_its_near_one) {
+  ASSERT_EQ(1u, far_wall_with(triangle({ 0, 600, 1000 }, { 0, 600, 1400 }, { 0, 100, 1000 })).size());
+}
