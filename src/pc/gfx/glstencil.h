@@ -16,7 +16,13 @@ typedef enum {
 static inline gl_stencil_use GLStencilUseOf(int flags) {
   if (flags & GL_PRIM_SHADOW_ON_FLOOR) { return GL_STENCIL_OFF_MODELS; }
   if (flags & GL_PRIM_SHADOW_ON_MODELS) { return GL_STENCIL_ON_MODELS; }
-  return (flags & GL_PRIM_LEVEL) ? GL_STENCIL_MARKS_LEVEL : GL_STENCIL_MARKS_MODEL;
+  if (GLPrimLevelCanWriteDepth(flags)) { return GL_STENCIL_MARKS_LEVEL; }
+  if (GLPrimWritesDepth(flags)) { return GL_STENCIL_MARKS_MODEL; }
+  return GL_STENCIL_UNUSED;
+}
+
+static inline int GLStencilIsMarked(gl_stencil_use use) {
+  return use == GL_STENCIL_MARKS_MODEL || use == GL_STENCIL_MARKS_LEVEL;
 }
 
 #endif /* _PC_GFX_GLSTENCIL_H_ */
