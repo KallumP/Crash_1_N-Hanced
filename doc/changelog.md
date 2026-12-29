@@ -5,6 +5,8 @@
 ### Fixed
 
 - in first and third person the pits on Boulders and Boulder Dash have walls all the way round, and their round pillars have a back, instead of black holes
+- Murky Swamp: its stumps, tussocks and boulders have a back, seen in first and third person, and there's no strip of sky along the foot of its end wall
+- custom levels: your shadow and the ring round it show on every floor, instead of being hidden on some, as on Frosted Fork's checkpoint plateau and one of Murky Swamp's islands
 
 ## 2026-12-28
 

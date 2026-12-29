@@ -5,6 +5,7 @@
 #include "pcgfx.h"
 #include "tex.h"
 #include "gldepth.h"
+#include "pc/shadow_depth.h"
 #include "math.h"
 #include "gte.h"
 #include "gpu.h"
@@ -344,6 +345,43 @@ static int SwTexture(tgeo_texinfo *info, fvec (*uvs)[4], const crash_outfit *out
   return TextureLoad((texinfo*)info, uvs);
 }
 
+/* the prim is the one at the tail */
+static void SwAddModelPrim(poly3i *prim, void *ot, uint32_t far, void **prims_tail, int flag) {
+  const vec *verts = prim->verts;
+  int32_t z_min, z_max, z_sum;
+  int z_idx;
+
+  if (flag) {
+    z_min=min(min(verts[0].z,verts[1].z),verts[2].z);
+    z_max=max(max(verts[0].z,verts[1].z),verts[2].z);
+    z_sum=(3*(z_min+z_max))/2;
+  }
+  else
+    z_sum = verts[0].z+verts[1].z+verts[2].z;
+  z_idx = far - (z_sum/32);
+  z_idx = limit(z_idx, 0, 0x7FF);
+  prim->next = ((poly3i**)ot)[z_idx];
+  prim->type = 1;
+  ((poly3i**)ot)[z_idx] = prim;
+  *prims_tail+=sizeof(poly3i);
+}
+
+/* draw a sunk shadow's triangle in its two parts (glprim.h) */
+static void SwAddSunkShadowPrim(
+  poly3i *prim, void *ot, uint32_t far, void **prims_tail, int flag, int32_t camera_height) {
+  poly3i *on_floor;
+  int i;
+
+  on_floor = prim + 1;
+  *on_floor = *prim;
+  on_floor->flags |= GL_PRIM_SHADOW_ON_FLOOR;
+  for (i=0;i<3;i++)
+    on_floor->verts[i].z = ShadowDepth(prim->verts[i].z, camera_height);
+  prim->flags |= GL_PRIM_SHADOW_ON_MODELS;
+  SwAddModelPrim(prim, ot, far, prims_tail, flag);
+  SwAddModelPrim(on_floor, ot, far, prims_tail, flag);
+}
+
 void SwTransformSvtx(
   svtx_frame *frame,
   void *ot,
@@ -363,10 +401,9 @@ void SwTransformSvtx(
   mat16_t lm, cm;
   rgb8 color, bc;
   srgb color16;
-  poly3i *prim, *next;
+  poly3i *prim;
   int32_t ndot;
-  int32_t z_min, z_max, z_sum;
-  int i,ii,texid,z_idx,res;
+  int i,ii,texid,res;
 
   SwCopyMat(lm, params->m_light.m);
   SwCopyMat(cm, params->m_color.m);
@@ -450,20 +487,10 @@ void SwTransformSvtx(
     }
     prim->texid = texid;
     prim->flags = GLModelPrimFlags(info.semi_trans, 0, 0);
-    if (flag) {
-      z_min=min(min(r_verts[0].z,r_verts[1].z),r_verts[2].z);
-      z_max=max(max(r_verts[0].z,r_verts[1].z),r_verts[2].z);
-      z_sum=(3*(z_min+z_max))/2;
-    }
+    if (params->is_sunk_shadow)
+      SwAddSunkShadowPrim(prim, ot, far, prims_tail, flag, params->camera_height);
     else
-      z_sum = r_verts[0].z+r_verts[1].z+r_verts[2].z;
-    z_idx = far - (z_sum/32);
-    z_idx = limit(z_idx, 0, 0x7FF);
-    next = ((poly3i**)ot)[z_idx];
-    prim->next = next;
-    prim->type = 1;
-    ((poly3i**)ot)[z_idx] = prim;
-    *prims_tail+=sizeof(poly3i);
+      SwAddModelPrim(prim, ot, far, prims_tail, flag);
   }
 }
 

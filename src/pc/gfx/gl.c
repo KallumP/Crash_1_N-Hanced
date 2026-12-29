@@ -31,6 +31,8 @@ static PFNGLFOGCOORDPOINTERPROC pglFogCoordPointer = 0;
 #include "pc/tween.h"
 #include "pc/ghost.h"
 #include "ghost_prims.h"
+#include "glstencil.h"
+#include "shadow_order.h"
 #include "pc/screen_fit.h"
 #include "pc/enhancedtitle.h"
 #include "pc/coop.h"
@@ -560,10 +562,11 @@ typedef struct {
   int lines;    /* polygon mode: lines (1), filled (0), or not set yet (-1) */
   int blend;    /* GLPrimBlendMode */
   int texid;    /* bound texture, or -1 for untextured */
-  /* tris write their depth as they're drawn, where a texel isn't see through */
-  int depth_write;
+  int depth_write; /* tris write their depth as they're drawn */
+  int skips_clear_texels;
   int ghost;    /* coloured as a ghost (1), as their texture (0), or not set yet (-1) */
   int fades_to_black; /* in mist (1), to the mist's colour (0), or not set yet (-1) */
+  gl_stencil_use stencil;
 } gl_tri_state;
 
 static void GLSetPolygonMode(gl_tri_state *state, int lines) {
@@ -613,17 +616,45 @@ static void GLSetMistColor(gl_tri_state *state, int fades_to_black) {
 static void GLSetDepthWrite(gl_tri_state *state, int depth_write) {
   if (depth_write == state->depth_write) { return; }
   GLEndTris();
-  if (depth_write) {
-    glDepthMask(GL_TRUE);
+  glDepthMask(depth_write ? GL_TRUE : GL_FALSE);
+  state->depth_write = depth_write;
+}
+
+/* leave out see through texels, which draw nothing but would write a depth or mark the stencil */
+static void GLSetSkipsClearTexels(gl_tri_state *state, int skips) {
+  if (skips == state->skips_clear_texels) { return; }
+  GLEndTris();
+  if (skips) {
     glAlphaFunc(GL_GREATER, 0.0f);
     glEnable(GL_ALPHA_TEST);
   }
   else {
-    glDepthMask(GL_FALSE);
     glDisable(GL_ALPHA_TEST);
     glAlphaFunc(GL_GEQUAL, 1.0f);
   }
-  state->depth_write = depth_write;
+  state->skips_clear_texels = skips;
+}
+
+static void GLSetStencil(gl_tri_state *state, gl_stencil_use use) {
+  if (use == state->stencil) { return; }
+  GLEndTris();
+  if (use == GL_STENCIL_UNUSED) { glDisable(GL_STENCIL_TEST); }
+  else { glEnable(GL_STENCIL_TEST); }
+  switch (use) {
+  case GL_STENCIL_UNUSED:
+    break;
+  case GL_STENCIL_MARKS_MODEL:
+  case GL_STENCIL_MARKS_LEVEL:
+    glStencilFunc(GL_ALWAYS, use == GL_STENCIL_MARKS_MODEL, 0xFF);
+    glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
+    break;
+  case GL_STENCIL_OFF_MODELS:
+  case GL_STENCIL_ON_MODELS:
+    glStencilFunc(GL_EQUAL, use == GL_STENCIL_ON_MODELS, 0xFF);
+    glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);
+    break;
+  }
+  state->stencil = use;
 }
 
 static void GLSetTexture(gl_tri_state *state, int texid) {
@@ -695,6 +726,8 @@ static void GLWriteTriDepths(gl_tri_state *state) {
   if (!depth_len) { return; }
   GLEndTris();
   GLSetDepthWrite(state, 0);
+  GLSetSkipsClearTexels(state, 0);
+  GLSetStencil(state, GL_STENCIL_UNUSED);
   GLSetPolygonMode(state, 0);
   glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
   glDepthMask(GL_TRUE);
@@ -805,17 +838,21 @@ static void GLEndPrims() {
 
 void GLDrawPrims(void *data, int count) {
   gl_tri_state state;
+  gl_stencil_use stencil;
   poly3i *poly;
-  int i, depth, level_has_depth, models_have_depth, every_polygon, as_drawn;
+  int i, depth, level_has_depth, models_have_depth, every_polygon, as_drawn, custom_level;
 
   state.lines = -1;
   state.blend = 3;
   state.texid = -1;
   state.depth_write = 0;
+  state.skips_clear_texels = 0;
   state.ghost = -1;
   state.fades_to_black = -1;
+  custom_level = ns.ldat && ns.ldat->lid == LID_TEST;
+  state.stencil = GL_STENCIL_UNUSED;
   every_polygon = SwDrawsEveryPolygon(&params);
-  level_has_depth = GLLevelHasDepth(ns.ldat && ns.ldat->lid == LID_TEST, every_polygon);
+  level_has_depth = GLLevelHasDepth(custom_level, every_polygon);
   models_have_depth = GLModelsHaveDepth(
     game_settings.fix_model_draw_order, every_polygon);
   poly = (poly3i*)data;
@@ -831,12 +868,17 @@ void GLDrawPrims(void *data, int count) {
     GLSetGhostColouring(&state, (poly->flags & GL_PRIM_GHOST) != 0);
     as_drawn = GLTriWritesDepthAsDrawn(poly, every_polygon);
     GLSetDepthWrite(&state, as_drawn);
+    stencil = custom_level ? GLStencilUseOf(poly->flags) : GL_STENCIL_UNUSED;
+    GLSetStencil(&state, stencil);
+    GLSetSkipsClearTexels(&state, as_drawn || GLStencilIsMarked(stencil));
     GLDrawTri(poly, depth, GLTriDepthOffset(poly, every_polygon));
     if (!as_drawn && GLTriWritesDepth(poly, depth, level_has_depth, models_have_depth))
       GLQueueTriDepth(poly);
   }
   GLWriteTriDepths(&state);
   GLSetDepthWrite(&state, 0);
+  GLSetSkipsClearTexels(&state, 0);
+  GLSetStencil(&state, GL_STENCIL_UNUSED);
   GLSetGhostColouring(&state, 0); /* for what's drawn after the prims */
   GLEndPrims();
 }
@@ -952,6 +994,7 @@ static void GLDraw(void *ot) {
   int count;
 
   GLConvertToTris(ot, &tris, &count);
+  ShadowsAfterTheirFloor(tris, count);
   GLDrawPrims(tris, count);
 }
 
@@ -992,7 +1035,7 @@ void GLFillSky() {
 }
 
 static void GLClearPicture() {
-  glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+  glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
   glLoadIdentity();
   GLFitLevelPicture();
   glMatrixMode(GL_PROJECTION);

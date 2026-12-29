@@ -42,9 +42,6 @@ WORN = "worn"      # a strip's cap worn ragged by the water
 
 
 WORN_DEPTH = 0.8   # how far past its end a worn cap reaches, at most
-# how far along the route a wall can face before the builder leaves it out
-# (FACING in its faces.ts, 0.5), and a little over, as snapping to the grid turns a wall a little
-FAR_WALL = 0.6
 
 
 # a face's own uvs, all on its image: projected onto the plane it most faces,
@@ -249,13 +246,7 @@ def floe(cx, cy, radius, z, top="moss", side="mud", bottom=FLOOR_BOTTOM, sides=1
         (x0, y0), (x1, y1) = ring[k], ring[(k + 1) % sides]
         MESH.face("terrain", top, [(cx, cy, z), middle(x0, y0), middle(x1, y1)])
         quad("terrain", top, middle(x0, y0), (x0, y0, z), (x1, y1, z), middle(x1, y1))
-        # the builder draws no wall facing well away from the camera, along the
-        # route, so there's none. one facing only a little away has to be there:
-        # off to the side of the route the camera sees round to it, and with no
-        # wall, through the hole in the water under the top to the sky
-        faces_along_the_route = (x0 - x1) / math.hypot(x1 - x0, y1 - y0)
-        if faces_along_the_route <= FAR_WALL:
-            quad("terrain", side, (x0, y0, z), (x0, y0, bottom), (x1, y1, bottom), (x1, y1, z))
+        quad("terrain", side, (x0, y0, z), (x0, y0, bottom), (x1, y1, bottom), (x1, y1, z))
     return ring
 
 
@@ -382,7 +373,8 @@ def water():
     for triangle in tops:
         for x, y, _ in triangle:
             corners_at.setdefault(y, set()).add(x)
-    lines = sorted(y for y in corners_at if LEVEL_START <= y <= LEVEL_END)
+    # corners are on the grid, a rounding error away from the level's ends
+    lines = sorted(y for y in corners_at if LEVEL_START - GRID / 2 < y < LEVEL_END + GRID / 2)
     open_spans = {}
     for y0, y1 in zip(lines, lines[1:]):
         middle = (y0 + y1) / 2
@@ -492,7 +484,7 @@ LOG_BARK = 2.5
 LOG_ROOF = 1.5  # how much taller than round its upper half is, hollow and bark: headroom, and more of a way in for the camera
 LOG_FLARE = 0.45
 LOG_FLARE_LENGTH = 4.0
-LOG_OPEN = 60  # degrees either side of its top the funnels are rotted open, so the camera sees in: the builder leaves out any face pointing further down than this
+LOG_OPEN = 60  # degrees either side of its top the funnels are rotted open, so the camera sees in
 LOG_ANGLES = [22.5 * k for k in range(17)]  # round the log from its top, its last corner its first again
 
 

@@ -32,6 +32,7 @@ static inline void GfxCopyMatrix(mat16 *m_s, mat16 *m_d) {
 #include "pc/gfx/ripple.h"
 #include "pc/gfx/uvmap.h"
 #include "pc/slash.h"
+#include "pc/shadow_depth.h"
 #include "pc/coop.h"
 #include "pc/titlestate.h"
 #include "pc/dark_object_light.h"
@@ -438,6 +439,11 @@ int GfxCalcObjectMatrices(svtx_frame *frame, tgeo_header *t_header,
   return 1;
 }
 
+static int GfxIsSunkShadow(gool_object *obj) {
+  if (!obj->global) { return 0; }
+  return ShadowIsSunk(NSEIDToString(obj->global->eid), ns.ldat->lid == LID_TEST && NSHasCustomLevel());
+}
+
 //----- (80018964) --------------------------------------------------------
 void GfxTransformSvtx(svtx_frame *frame, void *ot, gool_object *obj) {
   GfxTransformSvtxInOutfit(frame, ot, obj, CoopPlayerOutfit(obj));
@@ -457,6 +463,8 @@ void GfxTransformSvtxInOutfit(svtx_frame *frame, void *ot, gool_object *obj, con
   if (res) {
     prims_tail = GLGetPrimsTail();
     params.outfit = outfit;
+    params.is_sunk_shadow = GfxIsSunkShadow(obj);
+    params.camera_height = (cam_trans_prev.y - obj->trans.y) >> 8;
     SwTransformSvtx(
       frame,
       ot,

@@ -14,7 +14,7 @@ import {
   mapTriangles as mapAt,
   overlappingTops,
   placeOf,
-  rimsWithoutAWall,
+  rimEdgesWithoutAWall,
   topCornersPartwayAlongTops,
   topCornersPartwayAlongWalls,
   topsFacingDown,
@@ -27,6 +27,7 @@ const STREAMS = fileURLToPath(new URL("../../../../streams", import.meta.url));
 const hasStreams = ["s0000009"].every((file) => existsSync(join(STREAMS, `${file}.nsd`)));
 
 const WATER_Z = -1.2; // WATER_Z in make_murky_swamp.py
+const LEVEL_END = 440.4; // LEVEL_END in make_murky_swamp.py
 const BANK_FOOT_LEAST = 10; // where the banks' feet come nearest the route, BANK_INNER less its wave in make_murky_swamp.py
 const LOG = [194, 214]; // where the hollow log starts and ends, LOG in make_murky_swamp.py
 // the open waters left for obstacles to cross, each from and to where along the route, clear of its shores' worn edges
@@ -237,12 +238,19 @@ describe("murky swamp", () => {
     expect(topCornersPartwayAlongWalls(mapTriangles(), WATER_Z)).toEqual([]);
   });
 
-  test("every top's edge over the water has a wall under it unless the builder would leave it out, for the sky shows behind it", () => {
-    expect(rimsWithoutAWall(mapTriangles("terrain"), WATER_Z)).toEqual([]);
+  test("every top's edge over the water has a wall under it, its far side seen in first and third person", () => {
+    const isOnTheEndWall = ([, y]: Vec3) => y === LEVEL_END;
+    const open = rimEdgesWithoutAWall(mapTriangles("terrain"), WATER_Z).filter((edge) => !edge.every(isOnTheEndWall));
+    expect(open).toEqual([]);
   });
 
   test("every corner is on the builder's grid, so building moves none and opens no gap between faces", () => {
     expect(cornersOffTheGrid(mapTriangles())).toEqual([]);
+  });
+
+  test("the water reaches the end wall, for the sky shows between them", () => {
+    const furthest = Math.max(...mapTriangles("pit_water").flat().map(([, y]) => y));
+    expect(furthest).toBe(LEVEL_END);
   });
 
   test("no water lies under a floor, where it could be drawn over it", () => {

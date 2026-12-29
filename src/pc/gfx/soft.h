@@ -51,6 +51,8 @@ typedef struct {
   int seen_from_a_players_eyes; /* polygons are drawn from behind too (worldcull.h) */
   mist_range zone_mist;
   int cvtx_is_gem;
+  int is_sunk_shadow; /* the model is a shadow a custom level's floor can be over (shadow_depth.h) */
+  int32_t camera_height; /* over that shadow */
   int picture_columns; /* how wide the picture is (screen_fit.h) */
   /* which of a model's polygons SwTransformSvtx draws; 0 for all of them */
   int (*draws_polygon)(const svtx_frame *frame, const tgeo_polygon *polygon);

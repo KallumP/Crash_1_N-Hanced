@@ -33,6 +33,13 @@
 #define GL_PRIM_GLASS 64
 #define GL_GLASS_ALPHA 0xC0000000u /* of 0xFFFFFFFF */
 
+/*
+ * a shadow a custom level's floor can be over (shadow_depth.h) is drawn twice: at that floor's depth where the
+ * level's drawn, and at its own where a model is, so it's under a player's feet but on top of a crate
+ */
+#define GL_PRIM_SHADOW_ON_FLOOR  128
+#define GL_PRIM_SHADOW_ON_MODELS 256
+
 static inline int GLPrimBlendMode(int flags) { return flags & GL_PRIM_BLEND_BITS; }
 
 static inline int GLPrimIsAddedOrSubtracted(int flags) {
