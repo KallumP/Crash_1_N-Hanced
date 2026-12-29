@@ -5,6 +5,7 @@
 #include "pcgfx.h"
 #include "tex.h"
 #include "gldepth.h"
+#include "pc/shadow_depth.h"
 #include "math.h"
 #include "gte.h"
 #include "gpu.h"
@@ -393,6 +394,8 @@ void SwTransformSvtx(
       res = SwRotTrans(&u_vert, &r_verts[ii], &params->trans, &params->m_rot);
 #endif
       if (!res) { break; }
+      if (params->is_sunk_shadow)
+        r_verts[ii].z=ShadowDepth(r_verts[ii].z, params->camera_height);
     }
     if (!res) { continue; }
     if (!info.no_cull) {
