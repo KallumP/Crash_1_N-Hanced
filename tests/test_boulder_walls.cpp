@@ -153,50 +153,86 @@ UTEST(boulder_walls, a_pit_without_its_far_lip_gets_no_wall) {
   ASSERT_EQ(0u, BoulderPitFarWall(&PIT, { near_floor(), near_wall() }).size());
 }
 
-/* 2000 across, both lips level */
-static const boulder_pit WIDE_PIT = { { 1000, 0, 2000, 600 }, { 1000, 0, 2000, 600 }, { 3000, 0, 2000, 300 } };
+/* 2400 across, its lips level with each other */
+static const boulder_pit LONG_PIT = { { 0, 0, 2400, 600 }, { 0, 0, 2400, 600 }, { 4000, 0, 2400, 600 } };
+static const boulder_pillar LONG_PITS_PILLAR = { { 1200, 600, 2000 }, 600 };
 
-static level_polygons wide_pit_with(level_polygon wall) {
-  const level_polygon near_edge = triangle({ 0, 600, 1000 }, { 2000, 600, 1000 }, { 0, 600, 600 });
-  const level_polygon far_edge = triangle({ 0, 300, 3000 }, { 2000, 300, 3000 }, { 0, 300, 3400 });
-
-  return { near_edge, far_edge, wall };
+/* with a wall 500 deep under its near lip */
+static level_polygons long_pit_with(level_polygons sides) {
+  sides.push_back(triangle({ 0, 600, 0 }, { 2400, 600, 0 }, { 0, 600, -400 }));
+  sides.push_back(triangle({ 0, 600, 4000 }, { 2400, 600, 4000 }, { 0, 600, 4400 }));
+  sides.push_back(triangle({ 0, 600, 0 }, { 400, 600, 0 }, { 400, 100, 0 }));
+  return sides;
 }
 
-UTEST(boulder_walls, a_pits_left_corner_goes_back_from_its_far_wall) {
-  const level_polygon left = triangle({ 0, 600, 1000 }, { 400, 600, 1000 }, { 400, 100, 1000 });
-  const level_polygons corners = BoulderPitCorners(&WIDE_PIT, wide_pit_with(left));
-
-  ASSERT_EQ(1u, corners.size());
-  ASSERT_EQ(-BOULDER_CORNER_BEHIND, corners[0].corners[1].x);
-  ASSERT_EQ(3000 + BOULDER_LIP_OVERHANG - 400, corners[0].corners[1].z);
+static level_polygons sides_behind(const level_polygons &sides) {
+  return BoulderPitSides(&LONG_PIT, { LONG_PITS_PILLAR }, long_pit_with(sides));
 }
 
-UTEST(boulder_walls, a_pits_right_corner_goes_back_from_its_far_wall) {
-  const level_polygon right = triangle({ 2000, 600, 1000 }, { 1600, 600, 1000 }, { 1600, 100, 1000 });
-  const level_polygons corners = BoulderPitCorners(&WIDE_PIT, wide_pit_with(right));
-
-  ASSERT_EQ(1u, corners.size());
-  ASSERT_EQ(2000 + BOULDER_CORNER_BEHIND, corners[0].corners[1].x);
-  ASSERT_EQ(3000 + BOULDER_LIP_OVERHANG - 400, corners[0].corners[1].z);
+/* 200 deep, and lower further on */
+static level_polygon left_side() {
+  return triangle({ 0, 700, 1000 }, { 0, 660, 1400 }, { 0, 500, 1000 });
 }
 
-UTEST(boulder_walls, a_pits_corner_is_as_deep_as_its_near_wall) {
-  const level_polygon left = triangle({ 0, 600, 1000 }, { 400, 600, 1000 }, { 400, 100, 1000 });
-  const level_polygons corners = BoulderPitCorners(&WIDE_PIT, wide_pit_with(left));
+UTEST(boulder_walls, a_pits_side_is_as_deep_as_its_near_wall) {
+  const level_polygons behind = sides_behind({ left_side() });
 
-  ASSERT_EQ(1u, corners.size());
-  ASSERT_EQ(300, corners[0].corners[0].y);
-  ASSERT_EQ(-200, corners[0].corners[2].y);
+  ASSERT_EQ(1u, behind.size());
+  ASSERT_EQ(500, behind[0].corners[1].y - behind[0].corners[2].y);
 }
 
-UTEST(boulder_walls, the_middle_of_a_pits_near_wall_is_in_neither_corner) {
-  const level_polygon left = triangle({ 0, 600, 1000 }, { 400, 600, 1000 }, { 400, 100, 1000 });
-  const level_polygon middle = triangle({ 800, 600, 1000 }, { 1200, 600, 1000 }, { 800, 100, 1000 });
-  level_polygons level = wide_pit_with(left);
+UTEST(boulder_walls, a_pits_side_follows_the_top_of_the_one_there) {
+  const level_polygons behind = sides_behind({ left_side() });
 
-  level.push_back(middle);
-  ASSERT_EQ(1u, BoulderPitCorners(&WIDE_PIT, level).size());
+  ASSERT_EQ(1u, behind.size());
+  ASSERT_EQ(700, behind[0].corners[0].y);
+  ASSERT_EQ(1000, behind[0].corners[0].z);
+  ASSERT_EQ(660, behind[0].corners[1].y);
+  ASSERT_EQ(1400, behind[0].corners[1].z);
+}
+
+UTEST(boulder_walls, a_pits_left_side_is_just_left_of_the_one_there) {
+  const level_polygons behind = sides_behind({ left_side() });
+
+  ASSERT_EQ(1u, behind.size());
+  ASSERT_EQ(-BOULDER_SIDE_BEHIND, behind[0].corners[0].x);
+}
+
+UTEST(boulder_walls, a_pits_right_side_is_just_right_of_the_one_there) {
+  const level_polygons behind = sides_behind({ triangle({ 2400, 700, 1000 }, { 2400, 700, 1400 }, { 2400, 500, 1000 }) });
+
+  ASSERT_EQ(1u, behind.size());
+  ASSERT_EQ(2400 + BOULDER_SIDE_BEHIND, behind[0].corners[0].x);
+}
+
+UTEST(boulder_walls, a_pits_side_of_many_polygons_gets_one_behind_it) {
+  const level_polygon lower = triangle({ 0, 500, 1000 }, { 0, 660, 1400 }, { 0, 460, 1400 });
+
+  ASSERT_EQ(1u, sides_behind({ left_side(), lower }).size());
+}
+
+UTEST(boulder_walls, a_wall_above_the_path_gets_none_behind_it) {
+  const level_polygon bank = triangle({ 0, 1200, 1800 }, { 0, 1200, 2200 }, { 0, 700, 1800 });
+
+  ASSERT_EQ(1u, sides_behind({ bank, left_side() }).size());
+}
+
+UTEST(boulder_walls, a_wall_past_the_pit_gets_none_behind_it) {
+  const level_polygon past = triangle({ 0, 700, 4000 }, { 0, 700, 4400 }, { 0, 500, 4000 });
+
+  ASSERT_EQ(1u, sides_behind({ past, left_side() }).size());
+}
+
+UTEST(boulder_walls, a_pillars_side_gets_none_behind_it) {
+  const level_polygon pillars = triangle({ 1800, 600, 2000 }, { 1688, 600, 2352 }, { 1800, -200, 2000 });
+
+  ASSERT_EQ(1u, sides_behind({ pillars, left_side() }).size());
+}
+
+UTEST(boulder_walls, a_half_pillar_against_the_near_wall_gets_none_behind_it) {
+  const level_polygon half_pillars = triangle({ 1800, 600, 0 }, { 1688, 600, 352 }, { 1800, -200, 0 });
+
+  ASSERT_EQ(1u, sides_behind({ half_pillars, left_side() }).size());
 }
 
 /* where the game draws a world's vertex (SwWorldVertexPosition) */

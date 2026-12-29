@@ -149,47 +149,9 @@ level_polygons BoulderPitFarWall(const boulder_pit *pit, const level_polygons &l
   return parts.copied_wall;
 }
 
-typedef struct {
-  int32_t near_x; /* the end of the near wall it's copied from */
-  int32_t far_x;
-  int32_t outwards; /* -1 to the left, 1 to the right */
-} pit_corner;
-
-static bool IsInCorner(const pit_corner &corner, const level_polygon &polygon) {
-  for (const vec &at : polygon.corners) {
-    if (std::abs(at.x - corner.near_x) > BOULDER_CORNER_LENGTH + SNAP) { return false; }
-  }
-  return true;
-}
-
-static void AddCorner(
-    level_polygons *corners, const boulder_pit *pit, const pit_parts &parts, const pit_corner &corner) {
-  level_polygon turned;
-  int32_t from_end, under_lip;
-
-  for (const level_polygon &polygon : parts.copied_wall) {
-    if (!IsInCorner(corner, polygon)) { continue; }
-    turned = polygon;
-    for (vec &at : turned.corners) {
-      from_end = std::abs(at.x - corner.near_x);
-      under_lip = HeightAt(parts.copied_heights, at.x) - at.y;
-      at.x = corner.far_x + corner.outwards * BOULDER_CORNER_BEHIND;
-      at.y = HeightAt(parts.far_heights, corner.far_x) - under_lip;
-      at.z = pit->far_lip.z + BOULDER_LIP_OVERHANG - from_end;
-    }
-    corners->push_back(turned);
-  }
-}
-
-level_polygons BoulderPitCorners(const boulder_pit *pit, const level_polygons &level) {
-  const pit_corner left = { pit->copied_lip.left, pit->far_lip.left, -1 };
-  const pit_corner right = { pit->copied_lip.right, pit->far_lip.right, 1 };
-  const pit_parts parts = PitParts(pit, level);
-  level_polygons corners;
-
-  AddCorner(&corners, pit, parts, left);
-  AddCorner(&corners, pit, parts, right);
-  return corners;
+level_polygons BoulderPitSides(
+    const boulder_pit *pit, const std::vector<boulder_pillar> &pillars, const level_polygons &level) {
+  return level_polygons();
 }
 
 static int32_t InSnaps(int32_t length) {

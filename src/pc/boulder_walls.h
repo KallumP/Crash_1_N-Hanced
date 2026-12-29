@@ -43,10 +43,13 @@ typedef struct {
 
 extern level_polygons BoulderPitFarWall(const boulder_pit *pit, const level_polygons &level);
 
-/* its side walls are shallow by its far lip: these go back from the far wall's ends, just behind them */
-#define BOULDER_CORNER_LENGTH 800
-#define BOULDER_CORNER_BEHIND 16
-extern level_polygons BoulderPitCorners(const boulder_pit *pit, const level_polygons &level);
+/*
+ * its side walls go only as deep as the level's own camera sees, less where the path
+ * bends and by the far lip: these are whole ones, just behind them
+ */
+#define BOULDER_SIDE_BEHIND 16
+extern level_polygons BoulderPitSides(
+  const boulder_pit *pit, const std::vector<boulder_pillar> &pillars, const level_polygons &level);
 extern level_polygons BoulderPillarBack(const boulder_pillar *pillar, const level_polygons &level);
 
 /* none in any other level */

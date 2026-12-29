@@ -168,7 +168,7 @@ static void MakeMissingWalls(void) {
   polygons = LevelsPolygons();
   for (const boulder_pit &pit : BoulderPits(ns.ldat->lid)) {
     MakeWorld(BoulderPitFarWall(&pit, polygons));
-    MakeWorld(BoulderPitCorners(&pit, polygons));
+    MakeWorld(BoulderPitSides(&pit, BoulderPillars(ns.ldat->lid), polygons));
   }
   for (const boulder_pillar &pillar : BoulderPillars(ns.ldat->lid))
     MakeWorld(BoulderPillarBack(&pillar, polygons));
