@@ -754,15 +754,6 @@ static inline wgeo_vertex *SwWorldVertex(vert_id vert_id) {
   return vert;
 }
 
-vec SwWorldVertexPosition(const wgeo_vertex *vert) {
-  vec pos;
-
-  pos.x = (int16_t)(vert->x*8);
-  pos.y = (int16_t)(vert->y*8);
-  pos.z = (int16_t)((vert->z8+(vert->z2<<8)+(vert->z3<<10))*8);
-  return pos;
-}
-
 /*
  * a world polygon's corner (vert) on screen and its colour, through the
  * shaders, and in camera space (v_vert), before it's projected
@@ -779,7 +770,7 @@ static void SwTransformWorldCorner(
   rgb8 *color) {
   vec u_vert;
 
-  u_vert = SwWorldVertexPosition(vert);
+  u_vert = WorldVertexPosition(vert);
   color->r = vert->r;
   color->g = vert->g;
   color->b = vert->b;

@@ -682,7 +682,7 @@ void GfxTransform(vec *in, mat16 *mat, vec *out) {
 #undef m
 }
 
-/* split out of GfxLoadWorlds (pc), for a world made at run time (pc/boulder_walls.h) */
+/* split out of GfxLoadWorlds (pc) */
 void GfxPlaceWorld(zone_world *world, wgeo_header *w_header) {
   vec trans;
   int i;

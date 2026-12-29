@@ -2,23 +2,13 @@
 #define _PC_BOULDER_WALLS_H_
 
 #include <vector>
-#include "geom.h"
-#include "formats/wgeo.h"
+#include "level_polygon.h"
 
 /*
  * the walls the boulder levels are missing (pc). their own camera only looks
  * back at the player, so a pit has no far wall and its round pillars no back:
  * seen from a player's look they're holes. both are made from the walls there
  */
-typedef struct {
-  vec corners[3]; /* in the level */
-  rgb8 colors[3];
-  wgeo_texinfo texture;
-  eid_t texture_page;
-} level_polygon;
-
-typedef std::vector<level_polygon> level_polygons;
-
 typedef struct {
   vec middle; /* of its top */
   int32_t radius;
@@ -55,18 +45,5 @@ extern level_polygons BoulderPillarBack(const boulder_pillar *pillar, const leve
 /* none in any other level */
 extern const std::vector<boulder_pit> &BoulderPits(lid_t lid);
 extern const std::vector<boulder_pillar> &BoulderPillars(lid_t lid);
-
-/* polygons as a world of the level's own (formats/wgeo.h), to be drawn as those are */
-typedef struct {
-  std::vector<uint32_t> header; /* a wgeo_header, then its textures */
-  std::vector<wgeo_polygon> polygons;
-  std::vector<wgeo_vertex> vertices;
-} boulder_world;
-
-static inline wgeo_header *BoulderWorldHeader(boulder_world *world) {
-  return reinterpret_cast<wgeo_header*>(world->header.data());
-}
-
-extern boulder_world BoulderWorldOf(const level_polygons &polygons);
 
 #endif /* _PC_BOULDER_WALLS_H_ */

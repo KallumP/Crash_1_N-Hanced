@@ -38,7 +38,7 @@ static zone_header pass_header;
 
 static level_worlds level;
 static int level_is_listed;
-static std::vector<boulder_world> made_worlds;
+static std::vector<made_world> made_worlds;
 
 static zone_header *ZoneHeader(entry *zone) {
   return reinterpret_cast<zone_header*>(zone->items[0]);
@@ -73,9 +73,9 @@ static level_box WorldBox(entry *world) {
   uint32_t i;
 
   vertices = reinterpret_cast<wgeo_vertex*>(world->items[2]);
-  box.low = box.high = SwWorldVertexPosition(&vertices[0]);
+  box.low = box.high = WorldVertexPosition(&vertices[0]);
   for (i=1;i<WorldHeader(world)->vert_count;i++) {
-    at = SwWorldVertexPosition(&vertices[i]);
+    at = WorldVertexPosition(&vertices[i]);
     LevelBoxTakeIn(&box, &at);
   }
   return box;
@@ -113,35 +113,11 @@ static void ListZonesWorlds(entry *zone) {
   }
 }
 
-static level_polygon LevelPolygon(entry *world, const wgeo_polygon *polygon) {
-  wgeo_header *header;
-  const wgeo_vertex *vertices, *vertex;
-  level_polygon read;
-  int corners[3], i;
-
-  header = WorldHeader(world);
-  vertices = reinterpret_cast<wgeo_vertex*>(world->items[2]);
-  corners[0] = polygon->a_idx;
-  corners[1] = polygon->b_idx;
-  corners[2] = polygon->c_idx;
-  for (i=0;i<3;i++) {
-    vertex = &vertices[corners[i]];
-    read.corners[i] = SwWorldVertexPosition(vertex);
-    read.corners[i].x += header->trans_x;
-    read.corners[i].y += header->trans_y;
-    read.corners[i].z += header->trans_z;
-    read.colors[i].r = vertex->r;
-    read.colors[i].g = vertex->g;
-    read.colors[i].b = vertex->b;
-  }
-  read.texture = *reinterpret_cast<wgeo_texinfo*>(&reinterpret_cast<uint32_t*>(header->texinfos)[polygon->tinf_idx]);
-  read.texture_page = EntryName(&header->tpags[polygon->tpag_idx]);
-  return read;
-}
-
 static level_polygons LevelsPolygons(void) {
   const wgeo_polygon *world_polygons;
   level_polygons polygons;
+  level_polygon polygon;
+  wgeo_header *header;
   entry *world;
   uint32_t i;
   int world_idx;
@@ -149,15 +125,19 @@ static level_polygons LevelsPolygons(void) {
   for (world_idx=0;world_idx<level.count;world_idx++) {
     world = EntryNamed(level.worlds[world_idx].name);
     if (!world || level.worlds[world_idx].is_backdrop) { continue; }
+    header = WorldHeader(world);
     world_polygons = reinterpret_cast<wgeo_polygon*>(world->items[1]);
-    for (i=0;i<WorldHeader(world)->poly_count;i++)
-      polygons.push_back(LevelPolygon(world, &world_polygons[i]));
+    for (i=0;i<header->poly_count;i++) {
+      polygon = LevelPolygonOf(header, reinterpret_cast<wgeo_vertex*>(world->items[2]), &world_polygons[i]);
+      polygon.texture_page = EntryName(&header->tpags[world_polygons[i].tpag_idx]);
+      polygons.push_back(polygon);
+    }
   }
   return polygons;
 }
 
 static void MakeWorld(const level_polygons &polygons) {
-  if (!polygons.empty()) { made_worlds.push_back(BoulderWorldOf(polygons)); }
+  if (!polygons.empty()) { made_worlds.push_back(MadeWorldOf(polygons)); }
 }
 
 static void MakeMissingWalls(void) {
@@ -262,7 +242,7 @@ static void SetPassWorlds(const eid_t *worlds, int count) {
   GfxLoadWorlds(&pass_header); /* places them by the camera, the eye */
 }
 
-static void SetPassMadeWorlds(boulder_world *worlds, int count) {
+static void SetPassMadeWorlds(made_world *worlds, int count) {
   zone_world *placed;
   int i;
 
@@ -271,7 +251,7 @@ static void SetPassMadeWorlds(boulder_world *worlds, int count) {
     placed = &pass_header.worlds[i];
     placed->polygons = worlds[i].polygons.data();
     placed->vertices = worlds[i].vertices.data();
-    GfxPlaceWorld(placed, BoulderWorldHeader(&worlds[i]));
+    GfxPlaceWorld(placed, MadeWorldHeader(&worlds[i]));
   }
 }
 
