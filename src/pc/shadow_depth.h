@@ -14,6 +14,9 @@ extern "C" {
  */
 #define SHADOW_FLOOR_OVER_IT 64
 
+/* whether an object (of code's) is a shadow a floor can be over */
+extern int ShadowIsSunk(const char *code, int in_custom_level);
+
 /* where the line of sight to a shadow, z deep, meets a floor that far over it */
 extern int32_t ShadowDepth(int32_t z, int32_t camera_height);
 

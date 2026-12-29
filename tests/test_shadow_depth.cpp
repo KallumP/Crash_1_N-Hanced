@@ -21,3 +21,15 @@ UTEST(shadow_depth, is_its_own_seen_from_below) {
 UTEST(shadow_depth, of_the_furthest_shadow_fits) {
   ASSERT_EQ(750000, ShadowDepth(1000000, 4 * SHADOW_FLOOR_OVER_IT));
 }
+
+UTEST(shadow_depth, a_custom_levels_shadow_is_sunk) {
+  ASSERT_TRUE(ShadowIsSunk("ShadC", 1));
+}
+
+UTEST(shadow_depth, an_original_levels_shadow_isnt_sunk) {
+  ASSERT_FALSE(ShadowIsSunk("ShadC", 0));
+}
+
+UTEST(shadow_depth, only_a_shadow_is_sunk) {
+  ASSERT_FALSE(ShadowIsSunk("WillC", 1));
+}
