@@ -131,3 +131,7 @@ UTEST(boulder_walls, a_wall_above_the_near_lip_is_not_the_pits) {
 UTEST(boulder_walls, a_pits_side_wall_is_not_its_near_one) {
   ASSERT_EQ(1u, far_wall_with(triangle({ 0, 600, 1000 }, { 0, 600, 1400 }, { 0, 100, 1000 })).size());
 }
+
+UTEST(boulder_walls, a_pit_without_its_far_lip_gets_no_wall) {
+  ASSERT_EQ(0u, BoulderPitFarWall(&PIT, { near_floor(), near_wall() }).size());
+}
