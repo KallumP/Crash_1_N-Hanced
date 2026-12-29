@@ -15,7 +15,7 @@
 #define LIP_SLACK_UP    500
 #define HALF_PILLAR_RADIUS   600
 #define SIDE_FROM_MIDDLE_MAX 2700 /* the path is 2400 across, and bends up to 1500 from its middle */
-#define MEET_SLACK           16
+#define MEET_SLACK           48
 #define JOIN_MAX             450
 #define JOIN_DROP_MAX        800
 #define TILE_WIDTH_MAX       512 /* most are 400, and the cave's 504 */
