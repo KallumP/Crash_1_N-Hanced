@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-29
+
+### Fixed
+
+- in first and third person the pits on Boulders and Boulder Dash have walls all the way round, and their round pillars have a back, instead of black holes
+
 ## 2026-12-28
 
 ### Fixed

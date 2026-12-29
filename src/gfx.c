@@ -682,39 +682,43 @@ void GfxTransform(vec *in, mat16 *mat, vec *out) {
 #undef m
 }
 
+/* split out of GfxLoadWorlds (pc) */
+void GfxPlaceWorld(zone_world *world, wgeo_header *w_header) {
+  vec trans;
+  int i;
+
+  if (w_header->is_backdrop) {
+    world->trans.x=0;
+    world->trans.y=0;
+    world->trans.z=0;
+  }
+  else {
+    trans.x=w_header->trans_x-(cam_trans.x>>8);
+    trans.y=w_header->trans_y-(cam_trans.y>>8);
+    trans.z=w_header->trans_z-(cam_trans.z>>8);
+    world->trans.x=(ms_cam_rot.m[0][0]*trans.x+ms_cam_rot.m[0][1]*trans.y+ms_cam_rot.m[0][2]*trans.z)>>12;
+    world->trans.y=(ms_cam_rot.m[1][0]*trans.x+ms_cam_rot.m[1][1]*trans.y+ms_cam_rot.m[1][2]*trans.z)>>12;
+    world->trans.z=(ms_cam_rot.m[2][0]*trans.x+ms_cam_rot.m[2][1]*trans.y+ms_cam_rot.m[2][2]*trans.z)>>12;
+  }
+  world->header=w_header;
+  world->texinfos=w_header->texinfos;
+  for (i=0;i<w_header->tpag_count;i++)
+    NSLookup(&w_header->tpags[i]);
+}
+
 //----- (80018964) --------------------------------------------------------
 void GfxLoadWorlds(zone_header *header) {
   zone_world *world;
-  wgeo_header *w_header;
-  entry *wgeo,*tpag;
-  vec trans;
-  int i, ii;
+  entry *wgeo;
+  int i;
 
   for (i=0;i<header->world_count;i++) {
     world=&header->worlds[i];
     wgeo=NSLookup(&world->eid);
     if (ISERRORCODE(wgeo)) { continue; }
-    w_header=(wgeo_header*)wgeo->items[0];
-    if (w_header->is_backdrop) {
-      world->trans.x=0;
-      world->trans.y=0;
-      world->trans.z=0;
-    }
-    else {
-      trans.x=w_header->trans_x-(cam_trans.x>>8);
-      trans.y=w_header->trans_y-(cam_trans.y>>8);
-      trans.z=w_header->trans_z-(cam_trans.z>>8);
-      world->trans.x=(ms_cam_rot.m[0][0]*trans.x+ms_cam_rot.m[0][1]*trans.y+ms_cam_rot.m[0][2]*trans.z)>>12;
-      world->trans.y=(ms_cam_rot.m[1][0]*trans.x+ms_cam_rot.m[1][1]*trans.y+ms_cam_rot.m[1][2]*trans.z)>>12;
-      world->trans.z=(ms_cam_rot.m[2][0]*trans.x+ms_cam_rot.m[2][1]*trans.y+ms_cam_rot.m[2][2]*trans.z)>>12;
-    }
-    world->header=w_header;
     world->polygons=(wgeo_polygon*)wgeo->items[1];
     world->vertices=(wgeo_vertex*)wgeo->items[2];
-    world->texinfos=w_header->texinfos;
-    for (ii=0;ii<w_header->tpag_count;ii++) {
-      tpag=NSLookup(&w_header->tpags[ii]);
-    }
+    GfxPlaceWorld(world, (wgeo_header*)wgeo->items[0]);
   }
   if (ns.ldat->lid == LID_TITLE && title_state == TITLE_STATE_MAP)
     GfxAnimMapPaths(map_level_links, map_key_links); /* animate path */

@@ -1,7 +1,9 @@
 /*
  * the level's worlds, in the game. see levelworlds.h
  */
+#include <functional>
 #include "levelworlds.h"
+#include "boulder_walls.h"
 #include "firstperson.h"
 #include "gfx.h"
 #include "formats/zdat.h"
@@ -37,6 +39,7 @@ static zone_header pass_header;
 
 static level_worlds level;
 static int level_is_listed;
+static std::vector<made_world> made_worlds;
 
 static zone_header *ZoneHeader(entry *zone) {
   return reinterpret_cast<zone_header*>(zone->items[0]);
@@ -71,9 +74,9 @@ static level_box WorldBox(entry *world) {
   uint32_t i;
 
   vertices = reinterpret_cast<wgeo_vertex*>(world->items[2]);
-  box.low = box.high = SwWorldVertexPosition(&vertices[0]);
+  box.low = box.high = WorldVertexPosition(&vertices[0]);
   for (i=1;i<WorldHeader(world)->vert_count;i++) {
-    at = SwWorldVertexPosition(&vertices[i]);
+    at = WorldVertexPosition(&vertices[i]);
     LevelBoxTakeIn(&box, &at);
   }
   return box;
@@ -111,6 +114,29 @@ static void ListZonesWorlds(entry *zone) {
   }
 }
 
+static level_polygons LevelsPolygons(void) {
+  const wgeo_polygon *world_polygons;
+  level_polygons polygons;
+  level_polygon polygon;
+  wgeo_header *header;
+  entry *world;
+  uint32_t i;
+  int world_idx;
+
+  for (world_idx=0;world_idx<level.count;world_idx++) {
+    world = EntryNamed(level.worlds[world_idx].name);
+    if (!world || level.worlds[world_idx].is_backdrop) { continue; }
+    header = WorldHeader(world);
+    world_polygons = reinterpret_cast<wgeo_polygon*>(world->items[1]);
+    for (i=0;i<header->poly_count;i++) {
+      polygon = LevelPolygonOf(header, reinterpret_cast<wgeo_vertex*>(world->items[2]), &world_polygons[i]);
+      polygon.texture_page = EntryName(&header->tpags[world_polygons[i].tpag_idx]);
+      polygons.push_back(polygon);
+    }
+  }
+  return polygons;
+}
+
 /* zones aren't found by their neighbours: some levels' list only the ones ahead of them */
 static void ListLevelsWorlds(void) {
   entry *zone;
@@ -123,6 +149,8 @@ static void ListLevelsWorlds(void) {
     zone = EntryNamed(ns.page_table[i].eid);
     if (zone) { ListZonesWorlds(zone); }
   }
+  made_worlds.clear();
+  if (LevelAheadIsBoulderLevel(ns.ldat->lid)) { made_worlds = BoulderMissingWalls(ns.ldat->lid, LevelsPolygons()); }
   level_is_listed = 1;
 }
 
@@ -198,22 +226,55 @@ static void SetPassWorlds(const eid_t *worlds, int count) {
   GfxLoadWorlds(&pass_header); /* places them by the camera, the eye */
 }
 
+static void SetPassMadeWorlds(made_world *worlds, int count) {
+  zone_world *placed;
+  int i;
+
+  pass_header.world_count = count;
+  for (i=0;i<count;i++) {
+    placed = &pass_header.worlds[i];
+    placed->polygons = worlds[i].polygons.data();
+    placed->vertices = worlds[i].vertices.data();
+    GfxPlaceWorld(placed, MadeWorldHeader(&worlds[i]));
+  }
+}
+
+/* sets the pass zone's worlds to some of those to draw: the first, and how many */
+typedef std::function<void(int, int)> set_pass;
+
 /*
  * from the last world to the first, as each pass goes through its own: polygons
  * far off share a place in the draw order, where they go in the order they're
  * added, which mustn't change with how the worlds in view fall into passes
  */
-static void DrawInPasses(entry *own_zone, const level_ahead_list *worlds, void *ot) {
+static void DrawInPasses(int world_count, const set_pass &SetPass, void *ot) {
   int pass;
 
+  for (pass=LevelWorldsPassCount(world_count)-1;pass>=0;pass--) {
+    SetPass(pass*LEVEL_WORLDS_PASS_MAX, LevelWorldsPassSize(world_count, pass));
+    GfxTransformCurZoneWorlds(ot);
+  }
+}
+
+static void DrawLevelsWorlds(const level_ahead_list *worlds, void *ot) {
+  DrawInPasses(worlds->count, [&](int first, int count) { SetPassWorlds(&worlds->names[first], count); }, ot);
+}
+
+static void DrawMadeWorlds(void *ot) {
+  DrawInPasses(
+    made_worlds.size(), [](int first, int count) { SetPassMadeWorlds(&made_worlds[first], count); }, ot);
+}
+
+static void DrawAllThroughPassZone(const level_ahead_list *worlds, void *ot) {
+  entry *own_zone;
+
+  own_zone = cur_zone;
   pass_header = *ZoneHeader(own_zone);
   pass_zone->item_count = 1;
   pass_zone->items[0] = reinterpret_cast<uint8_t*>(&pass_header);
   cur_zone = pass_zone;
-  for (pass=LevelWorldsPassCount(worlds->count)-1;pass>=0;pass--) {
-    SetPassWorlds(&worlds->names[pass*LEVEL_WORLDS_PASS_MAX], LevelWorldsPassSize(worlds->count, pass));
-    GfxTransformCurZoneWorlds(ot);
-  }
+  DrawLevelsWorlds(worlds, ot);
+  DrawMadeWorlds(ot); /* what's added last is drawn first: they go behind the level's own */
   cur_zone = own_zone;
 }
 
@@ -225,7 +286,7 @@ static void DrawRestOfLevel(void *ot) {
   params.depth_max = LevelWorldsDepthMax(&params.zone_mist);
   here = WorldsHere(ZoneHeader(cur_zone));
   LevelWorldsChoose(&level, &here, IsInView, &chosen);
-  DrawInPasses(cur_zone, &chosen.names, ot);
+  DrawAllThroughPassZone(&chosen.names, ot);
   if (!chosen.some_left_out) { terrain_reach = max(terrain_reach, params.depth_max); }
   params.depth_max = INT32_MAX;
 }

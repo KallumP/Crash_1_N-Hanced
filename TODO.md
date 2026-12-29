@@ -49,7 +49,6 @@
 
 # Generic
 - options page on the main menu could hold game settings, to change on the fly
-- pit and static pillars in boulder levels render badly. Should be able to generate this terain on load when in first person.
 - react web page on firebase for downloads and version history, should mention the combined view count of the official videos
 - arrow iron crate rendering split in great gate
 - play as more crash 2 and 3 models, similar to how coco and fake crash are done

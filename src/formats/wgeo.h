@@ -49,4 +49,14 @@ BITFIELDS_05(
 )
 } wgeo_vertex;
 
+/* where a vertex is from its world's own position (pc) */
+static inline vec WorldVertexPosition(const wgeo_vertex *vertex) {
+  vec position;
+
+  position.x = (int16_t)(vertex->x*8);
+  position.y = (int16_t)(vertex->y*8);
+  position.z = (int16_t)((vertex->z8+(vertex->z2<<8)+(vertex->z3<<10))*8);
+  return position;
+}
+
 #endif /* _F_WGEO_H_ */
