@@ -373,7 +373,8 @@ def water():
     for triangle in tops:
         for x, y, _ in triangle:
             corners_at.setdefault(y, set()).add(x)
-    lines = sorted(y for y in corners_at if LEVEL_START <= y <= LEVEL_END)
+    # corners are on the grid, a rounding error away from the level's ends
+    lines = sorted(y for y in corners_at if LEVEL_START - GRID / 2 < y < LEVEL_END + GRID / 2)
     open_spans = {}
     for y0, y1 in zip(lines, lines[1:]):
         middle = (y0 + y1) / 2
