@@ -172,23 +172,8 @@ export function topCornersPartwayAlongWalls(triangles: Triangle[], waterZ: numbe
   return [...partway];
 }
 
-// the game's camera draws no wall facing further away from it, along the route, than this (FACING in builder/faces.ts)
-const FACING_AWAY = 0.5;
-
 const cornerName = (corner: Vec3) => corner.join();
 const edgeName = (a: Vec3, b: Vec3) => [a, b].map(cornerName).sort().join("|");
-
-// how far the outside of a top's edge faces along the route, the top's corners going anticlockwise seen from above
-const facesAlongTheRoute = ([a, b]: Vec3[]) => -(b[0] - a[0]) / Math.hypot(b[0] - a[0], b[1] - a[1]);
-
-// a top's edge over the water with nothing beside it needs a wall under it,
-// unless it faces too far away for the camera to draw one: off to the side of
-// the route the camera sees round to it, and with no wall there, through to the sky
-export function rimsWithoutAWall(triangles: Triangle[], waterZ: number): string[] {
-  return rimEdgesWithoutAWall(triangles, waterZ)
-    .filter((edge) => facesAlongTheRoute(edge) <= FACING_AWAY)
-    .map(([a, b]) => `${pointPlace(a)} to ${pointPlace(b)} at ${a[2]}`);
-}
 
 // the edges of tops over the water with nothing beside them and no wall under them, whichever way they face
 export function rimEdgesWithoutAWall(triangles: Triangle[], waterZ: number): Vec3[][] {
