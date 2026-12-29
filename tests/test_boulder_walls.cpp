@@ -288,3 +288,15 @@ UTEST(boulder_walls, a_pits_last_side_is_joined_to_its_far_lip) {
   ASSERT_EQ(4000, behind[1].corners[1].z);
   ASSERT_EQ(600, behind[1].corners[1].y);
 }
+
+UTEST(boulder_walls, a_pits_near_lip_is_joined_to_its_first_side) {
+  const level_polygons behind = sides_behind({ triangle({ 400, 700, 400 }, { 400, 500, 400 }, { 400, 700, 800 }) });
+
+  ASSERT_EQ(2u, behind.size());
+  ASSERT_EQ(0 - BOULDER_SIDE_BEHIND, behind[1].corners[0].x);
+  ASSERT_EQ(600, behind[1].corners[0].y);
+  ASSERT_EQ(0, behind[1].corners[0].z);
+  ASSERT_EQ(400 - BOULDER_SIDE_BEHIND, behind[1].corners[1].x);
+  ASSERT_EQ(700, behind[1].corners[1].y);
+  ASSERT_EQ(400, behind[1].corners[1].z);
+}
