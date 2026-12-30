@@ -767,14 +767,15 @@ static stand_in *Ready(int player_idx) {
   return ReadyAs(player_idx, &game_settings.models[player_idx]);
 }
 
-/* the model a player who plays as crash is drawn as while he waits to respawn; 0 if his ghost is crash himself */
+/* what a player waiting to respawn is drawn as; 0 if that's just as he is when he plays, or it can't be drawn */
 static stand_in *CrashGhost(int player_idx) {
   const player_model *own;
   player_model ghost;
 
+  if (!CoopRespawnWaits(&respawns, player_idx)) { return 0; }
   own = &game_settings.models[player_idx];
-  if (!StandInIsCrash(own) || !CoopRespawnWaits(&respawns, player_idx)) { return 0; }
   ghost = StandInGhostModel(own);
+  if (StandInModelsEqual(&ghost, own)) { return 0; }
   return ReadyAs(CRASH_GHOST, &ghost);
 }
 
