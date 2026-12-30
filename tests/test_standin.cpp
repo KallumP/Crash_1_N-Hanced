@@ -1563,8 +1563,11 @@ UTEST(standin, the_spit_roast_hog_is_drawn_at_50_percent) {
   ASSERT_EQ(50, StandInModelSize("NS1hG"));
 }
 
-UTEST(standin, the_lab_assistant_stands_walks_and_looks_around_to_spin) {
-  ASSERT_STREQ("LW3FV", StandInCharacterAnim("Ls1FG", STANDIN_MOVE_IDLE, 0));
+UTEST(standin, the_lab_assistant_stands_still_on_both_feet) {
+  ASSERT_STREQ("LW3FV:1-1", StandInCharacterAnim("Ls1FG", STANDIN_MOVE_IDLE, 0));
+}
+
+UTEST(standin, the_lab_assistant_walks_and_looks_around_to_spin) {
   ASSERT_STREQ("LW1FV", StandInCharacterAnim("Ls1FG", STANDIN_MOVE_RUN, 0));
   ASSERT_STREQ("LW2FV", StandInCharacterAnim("Ls1FG", STANDIN_MOVE_SPIN, 0));
 }

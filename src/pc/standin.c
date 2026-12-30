@@ -369,7 +369,7 @@ static const model_profile profiles[] = {
     .size = 80, .turn = 3*STANDIN_QUARTER_TURN }, /* tawna, bonus rounds: her most upright pose, and a walk built */
   { "Ta1VG", { IDLE("Ta1VV:0-0"), RUN("TcWkV") },
     .size = 65, .turn = 3*STANDIN_QUARTER_TURN }, /* tawna and crash, the ending: crash at his own height */
-  { "Ls1FG", { IDLE("LW3FV"), RUN("LW1FV"), SPIN("LW2FV") }, .size = 80 }, /* the lab assistant */
+  { "Ls1FG", { IDLE("LW3FV:1-1"), RUN("LW1FV"), SPIN("LW2FV") }, .size = 80 }, /* the lab assistant: both feet down */
   { "LW1EG", { IDLE("LW2EV"), RUN("LW2EV"), SPIN("LW1EV") }, .size = 80 }, /* stormy ascent's lab assistant */
   { "Fat1G", EVERY_MOVE("FaS2V:15-15"), .size = 70 }, /* the toxic waste worker: as he lifts a barrel, most upright */
   { "Na1iG", { IDLE("Na1iV:0-0"), RUN("Na1iV"), SPIN("Na2iV") },
