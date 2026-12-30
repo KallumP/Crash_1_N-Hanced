@@ -32,4 +32,4 @@ The `TextureLoad` function is used to create and/or lookup existing uv coordinat
 
 Only the part of a destination texture that changed since it was last uploaded is uploaded again (`TextureChangedArea` in `texcopy.c`).
 
-The OpenGL backend (`gl.c`) packs every destination texture into one texture, the sheet (`sheet.c`), so drawing doesn't switch textures between them; a destination texture that doesn't fit, as the sheet is no bigger than the graphics card's largest texture, gets a texture of its own.
+The OpenGL backend (`gl.cpp`) packs every destination texture into one texture, the sheet (`sheet.c`), so drawing doesn't switch textures between them; a destination texture that doesn't fit, as the sheet is no bigger than the graphics card's largest texture, gets a texture of its own.

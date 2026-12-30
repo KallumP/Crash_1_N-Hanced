@@ -17,7 +17,7 @@ export function withBothSidesDrawn(model: Entry): Entry {
   return { ...model, items: model.items.map((item, index) => (index === HEADER ? header : item)) };
 }
 
-// how long a texture info is, from its colour word (src/gfx.c's TgeoOnLoad):
+// how long a texture info is, from its colour word (src/gfx.cpp's TgeoOnLoad):
 // its texture page and region too if it's textured
 function texinfoBytes(colour: number): number {
   if (colour & TEXTURED) {

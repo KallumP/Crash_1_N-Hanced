@@ -11,10 +11,10 @@ It follows the original game. Where the original drove the PS1's hardware, the t
   - init - pc/init.cpp
     - FindDataDir - pc/init.cpp
     - PadInit - pad.c
-    - GLInit - pc/gfx/gl.c
+    - GLInit - pc/gfx/gl.cpp
   - CoreLoop - main.cpp
     - NSInit - ns.cpp
-      - GLSetupPrims - pc/gfx/gl.c
+      - GLSetupPrims - pc/gfx/gl.cpp
       - SlstInit - slst.c
       - BinfInit - solid.cpp
       - GoolInitAllocTable - gool.cpp
@@ -54,10 +54,10 @@ It follows the original game. Where the original drove the PS1's hardware, the t
               - NSPageOpen - ns.cpp
               - LevelUpdateMisc - level.cpp
               - ZonePathProgressToLoc - level.cpp
-      - GfxUpdateMatrices - gfx.c
-        - GfxLoadWorlds - gfx.c
-      - GfxTransformWorlds* - gfx.c
-        - SwTransformWorlds* - pc/gfx/soft.c
+      - GfxUpdateMatrices - gfx.cpp
+        - GfxLoadWorlds - gfx.cpp
+      - GfxTransformWorlds* - gfx.cpp
+        - SwTransformWorlds* - pc/gfx/soft.cpp
       - GoolUpdateObjects - gool.cpp
         - GoolObjectUpdate - gool.cpp
           - PadUpdate - pad.c
@@ -93,21 +93,21 @@ It follows the original game. Where the original drove the PS1's hardware, the t
                     - FindCeilY - solid.cpp
                   - StopAtZone - solid.cpp
           - GoolObjectTransform - gool.cpp
-            - GfxTransformSvtx - gfx.c
-              - GfxCalcObjectMatrices - gfx.c
-              - GLGetPrimsTail - pc/gfx/gl.c
-              - SwTransformSvtx - pc/gfx/soft.c
-            - GfxTransformCvtx - gfx.c
-              - SwCalcSpriteRotMatrix - pc/gfx/soft.c
-              - GfxCalcObjectMatrices - gfx.c
-              - GLGetPrimsTail - pc/gfx/gl.c
-              - SwTransformCvtx - pc/gfx/soft.c
-            - SwCalcSpriteRotMatrix - pc/gfx/soft.c
-            - SwTransformSprite - pc/gfx/soft.c
+            - GfxTransformSvtx - gfx.cpp
+              - GfxCalcObjectMatrices - gfx.cpp
+              - GLGetPrimsTail - pc/gfx/gl.cpp
+              - SwTransformSvtx - pc/gfx/soft.cpp
+            - GfxTransformCvtx - gfx.cpp
+              - SwCalcSpriteRotMatrix - pc/gfx/soft.cpp
+              - GfxCalcObjectMatrices - gfx.cpp
+              - GLGetPrimsTail - pc/gfx/gl.cpp
+              - SwTransformCvtx - pc/gfx/soft.cpp
+            - SwCalcSpriteRotMatrix - pc/gfx/soft.cpp
+            - SwTransformSprite - pc/gfx/soft.cpp
             - GoolTextObjectTransform - gool.cpp
-            - GfxTransformFragment - gfx.c
+            - GfxTransformFragment - gfx.cpp
       - TitleUpdate - title.c
-      - GLUpdate - pc/gfx/gl.c
+      - GLUpdate - pc/gfx/gl.cpp
         - AudioUpdate - audio.cpp
         - CardGameUpdate - pc/card_game.c
     - NSKill - ns.cpp

@@ -40,6 +40,8 @@ The game's headers read the same from C++ as from C:
 - C embeds a struct with `-fplan9-extensions`: a member that's just a type, such as `colinfo;`. C++ has nothing like it.
 - So an embedded struct's fields are in a `_FIELDS` macro, and `EMBED` puts them in: the type itself in C, an anonymous struct of the same fields in C++. `EMBED_UNION` does the same for a union.
 - C can name an embedded struct by its type, as `frag->texinfo.colinfo`; C++ can't, so a C++ file uses the fields themselves.
+- For the same reason, a `texinfo`'s colours and region are set with `TexinfoSetColinfo` and `TexinfoSetRgninfo`.
+- A function that says it returns something but doesn't is fine in C and breaks in C++, which drops the code after it. The build stops on one (`-Werror=return-type`): make it `void`, or return something.
 - `min` and `max` are functions in C++, macros in C. C turns a bitfield into an `int`, but the function keeps its unsigned type, so a file moving to C++ writes `+` before a bitfield it passes: `min(+info.uv_idx, n)`.
 - `swap` is `std::swap` in C++, and a macro in C.
 - No field has its type's name, which C++ rejects: `entry_ptr`, `page_ptr`, `nsd_ptr` and `collision_box`; the rect types say `location` and `dimension`.
@@ -56,10 +58,7 @@ To embed a struct:
 3. After the struct it goes in, pin that struct's size and each embedded field's offset with `LAYOUT_SIZE` and `LAYOUT_AT`. They fail the build, in C and C++, if a field moves.
 4. A bitfield can't be pinned that way, so its bits get a test in `tests/test_struct_bits.cpp`.
 
-What still blocks a file is in a game header it includes:
-- `pc/gfx/tex.h` names a parameter `delete`, so any file that includes it is blocked.
-- `pc/gfx/pcgfx.h`'s `PRIM_NEXT` uses a `void *` as another pointer without a cast. It blocks a file that uses the macro, not one that only includes the header.
-- `src/math.h` defines `sin`, `cos`, `atan2` and `sqrt` as macros, which break `<cmath>` when it's read after them. It blocks a file that includes it before a header that includes `<cmath>`.
+What still blocks a file is in a game header it includes: `src/math.h` defines `sin`, `cos`, `atan2` and `sqrt` as macros, which break `<cmath>` when it's read after them. It blocks a file that includes it before a header that includes `<cmath>`.
 
 A file that needs `src/math.h` can include it last, after every header that includes `<cmath>`, as `firstperson.cpp` does. Without it the file still compiles, with the standard library's `sin` and `cos` in place of the game's.
 
@@ -69,7 +68,7 @@ g++ finds `src/`'s headers with `-iquote`, so `#include "pc/boot_level.h"` works
 | Part | Files | C++ | Still C | Done |
 |---|---|---|---|---|
 | Launcher (`src/launcher/`) | 46 | 31 | 15 | 67% |
-| Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 128 | 83 | 45 | 65% |
+| Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 128 | 86 | 42 | 67% |
 
 ### What's left to move
 "As is" means g++ takes the file unchanged; "small fixes" means fixes in the file itself; "blocked" means a game header it includes needs fixing first.
@@ -77,14 +76,14 @@ g++ finds `src/`'s headers with `-iquote`, so `#include "pc/boot_level.h"` works
 | Part | Still C | As is | Small fixes | Blocked |
 |---|---|---|---|---|
 | Launcher (`src/launcher/`) | 15 | 12 | 3 | 0 |
-| Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 45 | 32 | 6 | 7 |
+| Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 42 | 33 | 8 | 1 |
 
 ### Tests to move
 The tests in `tests/` move the same way. A test file has to be C++ before the `extern "C"` blocks come off the headers it tests.
 
 | Files | C++ | Still C | Done | As is | Small fixes | Blocked |
 |---|---|---|---|---|---|---|
-| 164 | 162 | 2 | 99% | 0 | 0 | 2 |
+| 164 | 162 | 2 | 99% | 1 | 0 | 1 |
 
 ## Formatting
 - 2 space tab size
@@ -184,7 +183,7 @@ The tests in `tests/` move the same way. A test file has to be C++ before the `e
 - global matrix, scaled - `mat<subtype> [*]ms_<name>`
 - graphics primitive buffer - `void **prims_tail`
 - local graphics primitive - `<typename> *prim`
-- screen proj (global) - `int32_t screen_proj` (gfx.c)
+- screen proj (global) - `int32_t screen_proj` (gfx.cpp)
 - screen proj (local) - `int32_t proj`
 - sin/cos results - `int16_t [s,c][x,y,z]`
 - point difference - `vec<subtype> delta`
