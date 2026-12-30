@@ -27,6 +27,10 @@ extern "C" {
 #define RIDE_HOG_HEAD_Z   10 /* its head is in front of this, its back behind */
 #define RIDE_HOG_BACK_Y   122400 /* the hog's back above the floor, in world units: 51 of its model's, at its scale */
 
+#define RIDE_SEATED_MIDDLE_Y 48 /* crash's middle on the hog, as its death animation (WHahV) starts to fling him off */
+#define RIDE_SEATED_MIDDLE_Z 22
+#define RIDE_FLUNG_DOWN_Y 103200 /* how far below his seat he lands, in world units: 43 of his model's, at its scale */
+
 #define RIDE_SEATED       0x1000 /* a seat share of all of the lift onto the shoulders */
 
 extern int RideRiderFrame(const svtx_frame *ridden, const svtx_frame *first,
@@ -43,6 +47,15 @@ extern int RideHogFrame(const svtx_frame *ridden, const svtx_frame *first,
 extern void RideSeatRider(svtx_frame *rider, int32_t above_back, uint32_t seat_share);
 extern uint32_t RideSeatShare(int stage, int frame_idx, int frame_count);
 extern int32_t RideLiftY(int32_t mount_top, uint32_t seat_share);
+/* how far crash is flung from his seat on the hog, in his model's units */
+typedef struct {
+  int32_t up;
+  int32_t forward;
+} ride_fling;
+
+extern ride_fling RideFlung(const svtx_frame *ridden, const svtx_frame *first,
+  const tgeo_polygon *polys, uint32_t poly_count);
+extern int32_t RideFallY(int32_t up, int32_t mount_top);
 extern int32_t RideRiderScale(int32_t scale, int32_t height);
 extern int RideTurn(const svtx_frame *from, uint32_t angle, svtx_frame *to);
 extern int32_t RideHogBackY(const svtx_frame *ridden, const svtx_frame *first,

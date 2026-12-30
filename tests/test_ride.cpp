@@ -256,6 +256,57 @@ UTEST(ride, boulders_isnt_a_hog_level) {
   ASSERT_FALSE(RideIsHogLevel(LID_BOULDERS));
 }
 
+/* the rider's middle at (x, y, z), the hog as it is */
+static void RiderAbout(int x, int y, int z) {
+  HogUnderRider();
+  Vertex(3, x - 10, y - 20, z - 30);
+  Vertex(4, x + 10, y + 20, z);
+  Vertex(5, x, y, z + 30);
+}
+
+UTEST(ride, a_seated_rider_isnt_flung_up) {
+  RiderAbout(100, RIDE_SEATED_MIDDLE_Y, 100);
+  ASSERT_EQ(0, RideFlung(in, in, polys, 2).up);
+}
+
+UTEST(ride, a_seated_rider_isnt_flung_forward) {
+  RiderAbout(100, 50, 30 + RIDE_SEATED_MIDDLE_Z);
+  in->z -= 30;
+  ASSERT_EQ(0, RideFlung(in, in, polys, 2).forward);
+}
+
+UTEST(ride, a_rider_is_flung_up_by_how_far_his_middle_is_above_his_seat) {
+  RiderAbout(100, RIDE_SEATED_MIDDLE_Y + 90, 100);
+  ASSERT_EQ(90, RideFlung(in, in, polys, 2).up);
+}
+
+UTEST(ride, a_rider_is_flung_forward_by_how_far_his_middle_is_in_front_of_his_seat) {
+  RiderAbout(100, 50, RIDE_SEATED_MIDDLE_Z + 110);
+  ASSERT_EQ(110, RideFlung(in, in, polys, 2).forward);
+}
+
+UTEST(ride, a_model_too_big_to_split_flings_no_one) {
+  RiderAbout(100, RIDE_SEATED_MIDDLE_Y + 90, RIDE_SEATED_MIDDLE_Z + 110);
+  in->length = RIDE_MAX_VERTICES + 1;
+  ASSERT_EQ(0, RideFlung(in, in, polys, 2).up);
+  ASSERT_EQ(0, RideFlung(in, in, polys, 2).forward);
+}
+
+#define FLUNG_UP 200000
+#define TALL_MOUNT_TOP 400000
+
+UTEST(ride, a_rider_is_flung_as_high_above_any_mount) {
+  ASSERT_EQ(FLUNG_UP, RideFallY(FLUNG_UP, TALL_MOUNT_TOP));
+}
+
+UTEST(ride, a_rider_flung_off_the_tallest_mount_lands_on_the_floor) {
+  ASSERT_EQ(-TALL_MOUNT_TOP, RideFallY(-RIDE_FLUNG_DOWN_Y, TALL_MOUNT_TOP));
+}
+
+UTEST(ride, a_rider_half_way_down_is_half_the_mounts_height_up) {
+  ASSERT_EQ(-TALL_MOUNT_TOP / 2, RideFallY(-RIDE_FLUNG_DOWN_Y / 2, TALL_MOUNT_TOP));
+}
+
 #define BACK_Y 40
 #define HEAD_Y 60
 

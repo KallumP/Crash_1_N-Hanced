@@ -154,6 +154,20 @@ int32_t RideHogBackY(
   return back;
 }
 
+ride_fling RideFlung(
+  const svtx_frame *ridden,
+  const svtx_frame *first,
+  const tgeo_polygon *polys,
+  uint32_t poly_count) {
+  ride_fling flung = { 0, 0 };
+
+  return flung;
+}
+
+int32_t RideFallY(int32_t up, int32_t mount_top) {
+  return 0;
+}
+
 int RideIsHogLevel(uint32_t lid) {
   return lid == LID_HOGWILD || lid == LID_WHOLEHOG;
 }
