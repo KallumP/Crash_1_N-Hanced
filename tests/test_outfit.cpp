@@ -505,6 +505,44 @@ UTEST(outfit, crash_2s_shorts_take_the_shorts_colour) {
   ASSERT_EQ(0x7A, shorts.r);
 }
 
+static int IsCrash2Recoloured(int r, int g, int b) {
+  rgb8 color = Crash2Recoloured(r, g, b);
+
+  return color.r != r || color.g != g || color.b != b;
+}
+
+UTEST(outfit, crash_2s_darkest_fur_is_fur) {
+  ASSERT_TRUE(IsCrash2Recoloured(0x46, 10, 0));
+}
+
+UTEST(outfit, crash_2s_browns_darker_than_his_fur_stay_as_they_are) {
+  ASSERT_FALSE(IsCrash2Recoloured(0x45, 10, 0));
+}
+
+UTEST(outfit, crash_2s_darkest_shorts_are_shorts) {
+  ASSERT_TRUE(IsCrash2Recoloured(0, 0, 0x40));
+}
+
+UTEST(outfit, crash_2s_blues_darker_than_his_shorts_stay_as_they_are) {
+  ASSERT_FALSE(IsCrash2Recoloured(0, 0, 0x3F));
+}
+
+UTEST(outfit, crash_2s_shorts_have_up_to_a_third_as_much_red_as_blue) {
+  ASSERT_TRUE(IsCrash2Recoloured(50, 0, 150));
+}
+
+UTEST(outfit, crash_2s_blues_with_more_red_stay_as_they_are) {
+  ASSERT_FALSE(IsCrash2Recoloured(51, 0, 150));
+}
+
+UTEST(outfit, crash_2s_shorts_have_up_to_two_thirds_as_much_green_as_blue) {
+  ASSERT_TRUE(IsCrash2Recoloured(0, 100, 150));
+}
+
+UTEST(outfit, crash_2s_blues_with_more_green_stay_as_they_are) {
+  ASSERT_FALSE(IsCrash2Recoloured(0, 101, 150));
+}
+
 UTEST(outfit, crash_2s_whites_stay_white) {
   rgb8 white = Crash2Recoloured(243, 243, 243);
 
