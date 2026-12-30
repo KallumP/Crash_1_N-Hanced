@@ -47,6 +47,21 @@ typedef struct {
 
 #define SEQUEL_TEXTURE_SIZE 12
 
+#define SEQUEL_SEGMENTS         4 /* a texture page's, across */
+#define SEQUEL_PALETTE_ROWS     128
+#define SEQUEL_COLOUR_MODE_MOST 2 /* 4-, 8- or 16-bit; 3 names none */
+
+/* a texture's fields: its page by its place in its model's list, its palette's place, and how it's drawn */
+static inline int SequelTexturePage(const uint8_t *t) { return (t[7] >> 2) & 0x3F; }
+static inline int SequelPaletteRow(const uint8_t *t) { return (t[3] << 2) | (t[2] >> 6); }
+static inline int SequelPaletteColumn(const uint8_t *t) { return t[2] & 0xF; }
+static inline int SequelSegment(const uint8_t *t) { return t[6] & 0xF; }
+static inline int SequelBlending(const uint8_t *t) { return (t[6] >> 5) & 3; }
+static inline int SequelColourMode(const uint8_t *t) { return (t[6] >> 7) | ((t[7] << 1) & 2); }
+
+/* where a texture holds each of its three points, across then down */
+static inline const uint8_t *SequelTexturePoint(const uint8_t *t, int point) { return t + 4*point; }
+
 /* a triangle: each corner's vertex, colour and point of its texture, in the order it's drawn */
 typedef struct {
   int vertices[3];
