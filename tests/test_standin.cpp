@@ -929,6 +929,7 @@ UTEST(standin, crash_3s_frog_stands_still_and_hops_as_it_runs) {
 }
 
 UTEST(standin, a_run_much_longer_than_crashs_is_timed_by_its_own_clock) {
+  EXPECT_EQ(STANDIN_MOVE_IDLE, StandInTimedMove("Frob3", STANDIN_MOVE_RUN));
   EXPECT_EQ(STANDIN_MOVE_IDLE, StandInTimedMove("Wa103", STANDIN_MOVE_RUN));
   EXPECT_EQ(STANDIN_MOVE_IDLE, StandInTimedMove("Mu1A3", STANDIN_MOVE_RUN));
 }
