@@ -154,21 +154,48 @@ static void DrawCarrier(entry *svtx, int frame_idx, svtx_frame *mount, void *ot,
     GfxTransformSvtxInOutfit(mount, ot, obj, CoopOutfitOf(COOP_PLAYER_TWO));
 }
 
-/* there from the level's start, as it can't stand by the hog and climb on */
+static int Dying(entry *svtx) {
+  return StandInCrashMove(NSEIDToString(svtx->eid)) == STANDIN_MOVE_DEATH;
+}
+
+/* how far crash is flung from his seat in this frame, in world units */
+static ride_fling Flung(entry *svtx, int frame_idx) {
+  svtx_frame *frame;
+  tgeo_header *header;
+  entry *tgeo;
+  ride_fling flung = { 0, 0 };
+
+  if (!Dying(svtx)) { return flung; }
+  frame = (svtx_frame*)svtx->items[frame_idx];
+  tgeo = NSLookup(&frame->tgeo);
+  header = (tgeo_header*)tgeo->items[0];
+  flung = RideFlung(frame, (svtx_frame*)svtx->items[0], (tgeo_polygon*)tgeo->items[1], header->poly_count);
+  flung.up = flung.up * (int32_t)header->scale_y / STANDIN_WORLD_UNIT;
+  flung.forward = flung.forward * (int32_t)header->scale_z / STANDIN_WORLD_UNIT;
+  return flung;
+}
+
+/* there from the level's start, as it can't stand by the hog and climb on; flung off as crash is */
 static void DrawModelRiding(int32_t mount_top, entry *svtx, int frame_idx, void *ot, gool_object *obj) {
-  int32_t bottom, height, lift;
-  vec full_scale;
+  int32_t bottom, height, forward;
+  vec full_scale, seat;
+  ride_fling flung;
 
   full_scale = obj->scale;
+  seat = obj->trans;
+  flung = Flung(svtx, frame_idx);
   bottom = StandInRiderBottomY(COOP_PLAYER_ONE);
   height = StandInPlayerTopY(COOP_PLAYER_ONE) - bottom;
   obj->scale.x = RideRiderScale(full_scale.x, height);
   obj->scale.y = RideRiderScale(full_scale.y, height);
   obj->scale.z = RideRiderScale(full_scale.z, height);
-  lift = StandInAtScale(mount_top, full_scale.y) - StandInAtScale(bottom, obj->scale.y);
-  obj->trans.y += lift;
+  forward = StandInAtScale(flung.forward, full_scale.z);
+  obj->trans.x += (int32_t)((int64_t)forward * msin(obj->rot.x) >> 12);
+  obj->trans.z += (int32_t)((int64_t)forward * mcos(obj->rot.x) >> 12);
+  obj->trans.y += StandInAtScale(mount_top, full_scale.y) - StandInAtScale(bottom, obj->scale.y);
+  obj->trans.y += StandInAtScale(RideFallY(flung.up, mount_top), full_scale.y);
   StandInDrawRiding(COOP_PLAYER_ONE, svtx, frame_idx, ot, obj);
-  obj->trans.y -= lift;
+  obj->trans = seat;
   obj->scale = full_scale;
 }
 
@@ -235,10 +262,12 @@ static int32_t HogBackTopY(entry *svtx, svtx_frame *frame, entry *tgeo) {
 /* playing alone, his model on the hog; 0 if he's crash, who's one model with it */
 static int DrawModelOnHog(entry *svtx, int frame_idx, entry *tgeo, void *ot, gool_object *obj) {
   svtx_frame *frame;
+  int32_t mount_top;
 
   if (CoopShownPlayer(obj) != COOP_PLAYER_ONE || !StandInTakesPlaceOf(COOP_PLAYER_ONE)) { return 0; }
   frame = (svtx_frame*)svtx->items[frame_idx];
-  DrawModelRiding(HogBackTopY(svtx, frame, tgeo), svtx, frame_idx, ot, obj);
+  mount_top = Dying(svtx) ? RIDE_HOG_BACK_Y : HogBackTopY(svtx, frame, tgeo); /* flung from where it sat */
+  DrawModelRiding(mount_top, svtx, frame_idx, ot, obj);
   DrawHogAlone(svtx, frame, tgeo, ot, obj);
   return 1;
 }
