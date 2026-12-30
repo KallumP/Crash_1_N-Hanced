@@ -901,6 +901,43 @@ UTEST(standin, fake_crash_holds_his_arms_out_as_he_spins) {
   ASSERT_STREQ("FC10V:100-104", StandInCharacterAnim("FC103", STANDIN_MOVE_SPIN, 0));
 }
 
+UTEST(standin, crash_2s_crash_runs_with_his_own_run) {
+  ASSERT_STREQ("CrR0V", StandInCharacterAnim("Cr102", STANDIN_MOVE_RUN, 0));
+}
+
+UTEST(standin, crash_2s_penguin_flaps_as_it_jumps) {
+  ASSERT_STREQ("Pe3eV:7-21", StandInCharacterAnim("Pe2e2", STANDIN_MOVE_JUMP, 0));
+}
+
+UTEST(standin, crash_2s_monkey_juggles_as_it_stands_not_as_crash_1s_does) {
+  ASSERT_STREQ("Mo1fV", StandInCharacterAnim("Mo1f2", STANDIN_MOVE_IDLE, 0));
+}
+
+UTEST(standin, tiny_tiger_stands_in_three_animations_in_turn) {
+  EXPECT_STREQ("Tz23V", StandInCharacterAnim("Tz132", STANDIN_MOVE_IDLE, 0));
+  EXPECT_STREQ("Tz33V", StandInCharacterAnim("Tz132", STANDIN_MOVE_IDLE, 1));
+  EXPECT_STREQ("Tz43V", StandInCharacterAnim("Tz132", STANDIN_MOVE_IDLE, 2));
+}
+
+UTEST(standin, dingodile_leans_back_as_he_spins) {
+  ASSERT_STREQ("Dio3V", StandInCharacterAnim("Di133", STANDIN_MOVE_SPIN, 0));
+}
+
+UTEST(standin, crash_3s_frog_stands_still_and_hops_as_it_runs) {
+  EXPECT_STREQ("FrobV:0-0", StandInCharacterAnim("Frob3", STANDIN_MOVE_IDLE, 0));
+  EXPECT_STREQ("FrobV", StandInCharacterAnim("Frob3", STANDIN_MOVE_RUN, 0));
+}
+
+UTEST(standin, crash_2_and_3s_big_models_are_shrunk_nearer_crashs_height) {
+  EXPECT_EQ(28, StandInModelSize("Or1t2"));
+  EXPECT_EQ(33, StandInModelSize("Goa03"));
+}
+
+UTEST(standin, crash_2_and_3s_aku_akus_float_as_crash_1s_does) {
+  EXPECT_EQ(StandInFloatHeightY("WD10G"), StandInFloatHeightY("WD102"));
+  EXPECT_EQ(StandInFloatHeightY("WD10G"), StandInFloatHeightY("WD103"));
+}
+
 UTEST(standin, a_model_with_no_table_has_no_animations_for_moves) {
   ASSERT_TRUE(StandInCharacterAnim("WD10G", STANDIN_MOVE_RUN, 0) == 0);
 }

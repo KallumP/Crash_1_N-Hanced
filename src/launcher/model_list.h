@@ -8,6 +8,7 @@ typedef struct {
   const char *group; /* the heading it's listed under */
   const char *name;
   const char *value; /* its setting's value (StandInParseModel) */
+  const char *kind;  /* what it is, for a heading of another game's models: a tab of its own under it. 0 for none */
 } model_choice;
 
 extern const model_choice model_list[];
@@ -20,6 +21,10 @@ extern int ModelListFind(const player_model *model);
 extern int ModelListIsCrashHeading(const char *heading);
 extern int ModelListHeadings(const char *headings[MODEL_LIST_HEADINGS_MAX]);
 extern int ModelListHeadingOf(const player_model *model, const char *headings[], int count);
+#define MODEL_LIST_KINDS_MAX 4
+
+extern int ModelListKinds(const char *heading, const char *kinds[MODEL_LIST_KINDS_MAX]);
+extern const char *ModelListKindOf(const player_model *model);
 extern const char *ModelListName(const player_model *model, char code[STANDIN_VALUE_MAX]);
 
 #endif /* _LAUNCHER_MODEL_LIST_H_ */

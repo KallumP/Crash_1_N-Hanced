@@ -134,3 +134,6 @@ int ModelListHeadingOf(const player_model *model, const char *headings[], int co
   if (idx < 0) { return -1; }
   return HeadingIdx(model_list[idx].group, headings, count);
 }
+
+int ModelListKinds(const char *heading, const char *kinds[MODEL_LIST_KINDS_MAX]) { return 0; }
+const char *ModelListKindOf(const player_model *model) { return 0; }
