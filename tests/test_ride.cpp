@@ -260,3 +260,30 @@ UTEST(ride, a_model_on_its_own_has_nothing_beneath_it) {
 UTEST(ride, crash_has_nothing_beneath_him_on_other_levels) {
   ASSERT_FALSE(RideHasMount(LID_BOULDERS, 0, 0));
 }
+
+#define BACK_Y 40
+#define HEAD_Y 60
+
+/* a hog whose head is higher than its back, under a rider higher still */
+static void HogWithHead() {
+  Frame(7);
+  Vertex(0, 0, 0, 0);
+  Vertex(1, 10, BACK_Y, 0);
+  Vertex(2, 0, HEAD_Y, 60);
+  Vertex(3, 0, 80, 0);
+  Vertex(4, 5, 90, 0);
+  Vertex(5, 0, 90, 5);
+  Polygon(0, 0, 1, 2);
+  Polygon(1, 3, 4, 5);
+}
+
+UTEST(ride, the_hogs_back_is_its_highest_point_behind_its_head) {
+  HogWithHead();
+  ASSERT_EQ(BACK_Y, RideHogBackY(in, in, polys, 2));
+}
+
+UTEST(ride, the_hogs_back_rises_with_its_frame) {
+  HogWithHead();
+  in->y += 7;
+  ASSERT_EQ(BACK_Y + 7, RideHogBackY(in, in, polys, 2));
+}

@@ -815,6 +815,14 @@ UTEST(standin, crash_dies_as_he_and_the_hog_crash) {
   ASSERT_EQ(STANDIN_MOVE_DEATH, CrashMove("WHbhV"));
 }
 
+UTEST(standin, a_model_riding_the_hog_sits_idle) {
+  ASSERT_EQ(STANDIN_MOVE_IDLE, StandInRiderMove("WH1hV"));
+}
+
+UTEST(standin, a_model_riding_the_hog_dies_with_it) {
+  ASSERT_EQ(STANDIN_MOVE_DEATH, StandInRiderMove("WHahV"));
+}
+
 UTEST(standin, crash_is_idle_in_any_other_animation) {
   ASSERT_EQ(STANDIN_MOVE_IDLE, CrashMove("WiS1V"));
   ASSERT_EQ(STANDIN_MOVE_IDLE, CrashMove("WiI3V"));

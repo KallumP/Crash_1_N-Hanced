@@ -128,6 +128,14 @@ int RideHogFrame(
   return 1;
 }
 
+int32_t RideHogBackY(
+  const svtx_frame *ridden,
+  const svtx_frame *first,
+  const tgeo_polygon *polys,
+  uint32_t poly_count) {
+  return 0;
+}
+
 int RideIsHogLevel(uint32_t lid) {
   return lid == LID_HOGWILD || lid == LID_WHOLEHOG;
 }

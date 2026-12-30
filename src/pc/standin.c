@@ -623,6 +623,10 @@ int StandInCrashMove(const char *crash_anim) {
   return STANDIN_MOVE_IDLE;
 }
 
+int StandInRiderMove(const char *crash_anim) {
+  return StandInCrashMove(crash_anim);
+}
+
 /* the character's step'th animation for a move of crash's; 0 past the last, or for a model with no table */
 const char *StandInCharacterAnim(const char *model, int move, int step) {
   const model_profile *profile;
