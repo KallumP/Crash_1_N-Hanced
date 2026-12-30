@@ -344,7 +344,7 @@ static int PutModel(pages_out *out, const converted_model *converted, eid_t name
   header->scale_x = converted->sequel.scale[0] * times;
   header->scale_y = converted->sequel.scale[1] * times;
   header->scale_z = converted->sequel.scale[2] * times;
-  header->texinfo_count = converted->info_count;
+  header->texinfo_count = converted->info_count * (sizeof(texinfo) / sizeof(uint32_t)); /* the words they take */
   memcpy(header->texinfos, converted->infos, converted->info_count * sizeof(texinfo));
   memcpy((uint8_t*)en + en->item_offsets[1], converted->polys, converted->poly_count * sizeof(tgeo_polygon));
   return 1;
