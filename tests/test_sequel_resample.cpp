@@ -181,6 +181,23 @@ UTEST(sequel_resample, a_texture_a_full_page_has_no_room_for_is_on_another) {
   ASSERT_EQ(2, own.count);
 }
 
+UTEST(sequel_resample, a_texture_whose_palette_doesnt_fit_a_page_takes_none_of_it) {
+  static uint8_t taken[SEQUEL_BLOCK_ROWS][SEQUEL_BLOCKS_ACROSS];
+  sequel_own_page *first = &own.pages[0];
+
+  Source();
+  Points(10, 20, 23, 20, 10, 25);
+  ASSERT_TRUE(Resample());
+  memset(first->palette_taken[0], 1, 4*sizeof(first->palette_taken[0])); /* the row of blocks for palettes, full */
+  first->taken[1][0] = 1; /* and the next has a texture, so is none's */
+  memcpy(taken, first->taken, sizeof(taken));
+  source.data[PALETTE_ROW*ROW_BYTES + 32]++; /* another palette */
+  Points(30, 21, 43, 21, 30, 26);
+  ASSERT_TRUE(Resample());
+  EXPECT_EQ(SequelOwnPageName(own.model, own.game, 1), info.tpage);
+  EXPECT_EQ(0, memcmp(taken, first->taken, sizeof(taken)));
+}
+
 UTEST(sequel_resample, a_texture_isnt_resampled_once_every_page_is_full) {
   int i;
 

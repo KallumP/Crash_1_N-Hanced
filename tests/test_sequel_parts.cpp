@@ -33,6 +33,13 @@ UTEST(sequel_parts, a_vertex_no_triangle_has_is_no_part) {
   ASSERT_EQ(0, SequelKeepPart(tris, 1, 9));
 }
 
+UTEST(sequel_parts, a_triangle_naming_a_vertex_past_the_most_a_frame_has_is_no_part) {
+  sequel_triangle tris[] = { Triangle(5, 6, SEQUEL_FRAME_VERTICES_MAX), Triangle(5, 6, 7) };
+
+  ASSERT_EQ(1, SequelKeepPart(tris, 2, 6));
+  ASSERT_EQ(7, tris[0].vertices[2]);
+}
+
 UTEST(sequel_parts, a_face_towards_the_light_is_brighter_than_one_away) {
   static const uint8_t up[3] = { 128, 128, 255 }, down[3] = { 128, 128, 0 };
   uint8_t lit[3], dark[3];

@@ -117,7 +117,6 @@ eid_t SequelPageName(eid_t page, int game) {
 
 #define TRIANGLES_MAX       4096
 #define CORNERS_MAX         (UINT16_MAX / sizeof(cvtx_vertex) + 1) /* a polygon names its corners by 16-bit offsets */
-#define FRAME_VERTICES_MAX  4096
 #define PAGE_HEADER         20  /* a converted page's, before its one entry */
 #define PLACE_MIDDLE        128
 #define CRASH_3_SCALE       8   /* crash 3's vertices are 8 of its model's units each */
@@ -386,7 +385,7 @@ static int ReadEachFrame(const entry *anim, const converted_model *converted, ow
     frame = (const uint8_t*)anim + anim->item_offsets[i];
     frame_size = anim->item_offsets[i + 1] - anim->item_offsets[i];
     count = SequelFrameVertices(frame, frame_size, converted->game, &converted->sequel, own->places[i], read,
-      FRAME_VERTICES_MAX);
+      SEQUEL_FRAME_VERTICES_MAX);
     if (count < converted->vertices_needed) { return 0; }
     memcpy(&own->vertices[i * converted->vertices_needed], read, needed);
   }
@@ -405,7 +404,7 @@ static int ReadFrames(const entry *anim, size_t room, const converted_model *con
   vertices_size = (size_t)own->count * converted->vertices_needed * sizeof(sequel_vertex);
   own->places = (int16_t(*)[3])malloc(own->count * sizeof(*own->places));
   own->vertices = (sequel_vertex*)malloc(vertices_size ? vertices_size : 1);
-  read = (sequel_vertex*)malloc(FRAME_VERTICES_MAX * sizeof(*read));
+  read = (sequel_vertex*)malloc(SEQUEL_FRAME_VERTICES_MAX * sizeof(*read));
   ok = own->places && own->vertices && read && ReadEachFrame(anim, converted, own, read);
   free(read);
   return ok;
