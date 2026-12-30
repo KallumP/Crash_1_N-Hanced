@@ -134,6 +134,7 @@ typedef struct {
   uint32_t now;
 } standin_clock;
 
+extern int StandInMoveInAir(const char *model, int move, const char *crash_anim, int on_floor);
 extern int StandInHasOwnClock(const char *model, int move);
 extern void StandInClockTick(standin_clock *clock, int move, int rising, uint32_t now);
 extern int StandInAirFrame(const standin_clock *clock, int jump_frames, int fall_frames, int *move);

@@ -987,6 +987,8 @@ int StandInTimedMove(const char *model, int move) {
   return move;
 }
 
+int StandInMoveInAir(const char *model, int move, const char *crash_anim, int on_floor) { return move; }
+
 /* crash 1's animations hold and repeat frames, so a crash 2 or 3 model following them hangs, then hurries */
 int StandInHasOwnClock(const char *model, int move) {
   return IsSequelModel(model) && StandInTimedMove(model, move) != STANDIN_MOVE_IDLE;
