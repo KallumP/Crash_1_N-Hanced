@@ -225,6 +225,8 @@ static uint8_t VertexByte(int32_t pos, int32_t frame_pos) {
   return Clamped(pos - (frame_pos - 128), 0, 255);
 }
 
+int RideTurnPlaces(const svtx_frame *from, uint32_t angle, svtx_frame *to) { return 0; }
+
 int RideTurn(const svtx_frame *from, uint32_t angle, svtx_frame *to) {
   const svtx_vertex *v;
   int32_t sin, cos, x, z;
