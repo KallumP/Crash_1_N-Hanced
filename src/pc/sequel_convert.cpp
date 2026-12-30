@@ -119,7 +119,8 @@ typedef struct {
   int game;
   uint8_t *pages; /* its level's */
   size_t size;
-  sequel_own_pages own; /* the textures crash 1 has no region for */
+  sequel_own_pages own; /* the textures crash 1 has no region for, or all of them */
+  int all_own;
   corner corners[CORNERS_MAX];
   int corner_count;
   int vertices_needed; /* each frame must have this many */
@@ -173,7 +174,7 @@ static int TriangleTexture(converted_model *converted, const sequel_triangle *tr
   const tpage *from;
   int page;
 
-  if (SequelTexinfo(&converted->sequel, tri, info)) {
+  if (SequelTexinfo(&converted->sequel, tri, info) && !(converted->all_own && info->type)) {
     if (info->type) { info->tpage = SequelPageName(info->tpage, converted->game); }
     return 1;
   }
@@ -223,7 +224,7 @@ static void FreeModel(converted_model *converted) {
   free(converted);
 }
 
-static converted_model *ConvertModel(uint8_t *pages, size_t size, int game, eid_t name) {
+static converted_model *ConvertModelAs(uint8_t *pages, size_t size, int game, eid_t name, int all_own) {
   converted_model *converted;
   entry *en;
 
@@ -232,6 +233,7 @@ static converted_model *ConvertModel(uint8_t *pages, size_t size, int game, eid_
   if (!(converted = (converted_model*)calloc(1, sizeof(*converted)))) { return 0; }
   converted->game = converted->own.game = game;
   converted->own.model = name;
+  converted->all_own = all_own;
   converted->pages = pages;
   converted->size = size;
   if (!SequelReadModel(en, (size_t)(pages + size - (uint8_t*)en), &converted->sequel) || !ConvertTriangles(converted)) {
@@ -239,6 +241,38 @@ static converted_model *ConvertModel(uint8_t *pages, size_t size, int game, eid_
     return 0;
   }
   return converted;
+}
+
+static int IsPageDrawn(const converted_model *converted, eid_t page) {
+  int i;
+
+  for (i=0;i<converted->info_count;i++) {
+    if (converted->infos[i].type && converted->infos[i].tpage == SequelPageName(page, converted->game)) { return 1; }
+  }
+  return 0;
+}
+
+static int DrawnPageCount(const converted_model *converted) {
+  int i, count;
+
+  count = converted->own.count;
+  for (i=0;i<converted->sequel.page_count;i++)
+    count += IsPageDrawn(converted, converted->sequel.pages[i]);
+  return count;
+}
+
+/* a level has few free texture slots: a model with a page of its own has every texture on it, if that's fewer pages */
+static converted_model *ConvertModel(uint8_t *pages, size_t size, int game, eid_t name) {
+  converted_model *mixed, *all_own;
+
+  mixed = ConvertModelAs(pages, size, game, name, 0);
+  if (!mixed || !mixed->own.count || !(all_own = ConvertModelAs(pages, size, game, name, 1))) { return mixed; }
+  if (all_own->poly_count < mixed->poly_count || DrawnPageCount(all_own) >= DrawnPageCount(mixed)) {
+    FreeModel(all_own);
+    return mixed;
+  }
+  FreeModel(mixed);
+  return all_own;
 }
 
 static uint8_t *Grow(pages_out *out, size_t more) {
@@ -298,15 +332,6 @@ static int PutModel(pages_out *out, const converted_model *converted, eid_t name
   memcpy(header->texinfos, converted->infos, converted->info_count * sizeof(texinfo));
   memcpy((uint8_t*)en + en->item_offsets[1], converted->polys, converted->poly_count * sizeof(tgeo_polygon));
   return 1;
-}
-
-static int IsPageDrawn(const converted_model *converted, eid_t page) {
-  int i;
-
-  for (i=0;i<converted->info_count;i++) {
-    if (converted->infos[i].type && converted->infos[i].tpage == SequelPageName(page, converted->game)) { return 1; }
-  }
-  return 0;
 }
 
 /* the pages its triangles are drawn from: its own, then its level's, renamed */
