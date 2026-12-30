@@ -624,7 +624,7 @@ static void DrawChosenModel(void) {
   char code[STANDIN_VALUE_MAX];
 
   igText("Chosen model: %s", ModelListName(&popup_edit.model, code));
-  DrawTooltip("What this player looks like. He still plays as Crash. On the hog levels a model takes the place of Crash and his hog.");
+  DrawTooltip("What this player looks like. He still plays as Crash. On the hog levels a model rides the hog.");
 }
 
 /* whether it's open */
