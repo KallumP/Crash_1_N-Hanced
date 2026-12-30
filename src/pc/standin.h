@@ -45,6 +45,7 @@ extern uint32_t StandInSpriteTurn(const char *crash_anim, int crash_frame, int c
 #define STANDIN_SPIN_FLOAT_PERCENT 30 /* of crash's height, a spinning model floats clear of the floor */
 #define STANDIN_PART_ONE 0x1000 /* a whole frame, as part of one (TWEEN_ONE) */
 
+extern int32_t StandInSpriteFloatY(const char *code);
 extern int32_t StandInBobY(const char *model, uint32_t frame, int32_t part);
 #define STANDIN_SPIN_FRAMES 32 /* a spinning model's full turn, in frames: about a second */
 #define STANDIN_TUMBLE_FRAMES 48 /* its turn end over end, in frames */

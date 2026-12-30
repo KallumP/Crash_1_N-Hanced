@@ -275,3 +275,15 @@ UTEST(ride, the_hogs_back_rises_with_its_frame) {
   in->y += 7;
   ASSERT_EQ(BACK_Y + 7, RideHogBackY(in, in, polys, 2));
 }
+
+UTEST(ride, a_rider_as_tall_as_crash_keeps_its_size) {
+  ASSERT_EQ(0x1000, RideRiderScale(0x1000, RIDE_RIDER_HEIGHT_Y));
+}
+
+UTEST(ride, a_rider_twice_as_tall_as_crash_is_halved) {
+  ASSERT_EQ(0x800, RideRiderScale(0x1000, RIDE_RIDER_HEIGHT_Y * 2));
+}
+
+UTEST(ride, a_small_rider_isnt_enlarged) {
+  ASSERT_EQ(0x1000, RideRiderScale(0x1000, RIDE_RIDER_HEIGHT_Y / 2));
+}

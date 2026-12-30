@@ -1964,6 +1964,10 @@ UTEST(standin, an_unlisted_model_doesnt_float) {
   ASSERT_EQ(0, StandInFloatHeightY("PinSV"));
 }
 
+UTEST(standin, a_sprites_bottom_floats_lower_than_its_middle_by_half_its_height) {
+  ASSERT_EQ(StandInFloatHeightY("FruiC") - STANDIN_CRASH_HEIGHT_Y/4, StandInSpriteFloatY("FruiC"));
+}
+
 UTEST(standin, a_model_topping_out_below_crashs_head_is_lifted_to_it) {
   ASSERT_EQ(STANDIN_CRASH_HEIGHT_Y/4, StandInHeadHeightLiftY(STANDIN_CRASH_HEIGHT_Y*3/4));
 }

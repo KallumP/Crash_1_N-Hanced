@@ -445,6 +445,10 @@ int32_t StandInFloatHeightY(const char *model) {
   return (int32_t)RoundedDiv((int64_t)STANDIN_CRASH_HEIGHT_Y * profile->float_percent, 100);
 }
 
+int32_t StandInSpriteFloatY(const char *code) {
+  return 0;
+}
+
 #define CRASH_SPIN_ANIM "WiBlV" /* his spin, without its end */
 
 int StandInCrashSpins(const char *crash_anim) {
