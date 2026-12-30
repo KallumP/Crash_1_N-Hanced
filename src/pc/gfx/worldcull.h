@@ -13,7 +13,7 @@
  * anticlockwise on screen (y down). the builder marks as two sided the pieces
  * it takes from the original levels' maps (the end pad's base, a rolling
  * stone's track), which are wound either way: those are drawn from behind too.
- * so is every polygon seen from a player's eyes (soft.c): depth hides
+ * so is every polygon seen from a player's eyes (soft.cpp): depth hides
  * what's behind another there, and a shape left open on the side the game's
  * camera never sees, such as a tree's crown from below, would be seen through
  */

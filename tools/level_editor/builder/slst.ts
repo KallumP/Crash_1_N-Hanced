@@ -130,7 +130,7 @@ function listAt(
 // those within the farthest reach that fits.
 //
 // the game draws a list in order with no depth test (SwTransformAndShadeWorlds
-// in src/pc/gfx/soft.c), so each is farthest first by the polygons' middles
+// in src/pc/gfx/soft.cpp), so each is farthest first by the polygons' middles
 // (worldZmid, laid out like worldZmax; their largest z if not given), which
 // zoneSlst takes along the camera's view.
 //

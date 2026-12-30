@@ -13,7 +13,7 @@ These are here for now but will likely moved into code as function comments in t
   - in a custom level's follow camera (mode 9) behind the players, it slides across to between both of them, no further from the one it follows than a share of its distance from him (`CoopFramedX` in `src/pc/coop.cpp`)
 - `CamDeath` - update camera during the spinning death sequence
 
-## gfx.c
+## gfx.cpp
 - `TgeoOnLoad` - probe for tpages referenced by texinfos in a tgeo entry upon load
 - `GfxScreenProj` - return the corresponding H value for a given fov (field of view)
 - `GfxInitMatrices` - initialize all global matrices used for transformations

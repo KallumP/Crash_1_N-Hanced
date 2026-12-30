@@ -2,7 +2,7 @@
 // the game loads into vram, and the texture infos that put a part of a tile on
 // a polygon. see src/pc/gfx/tex.c for how the game reads them
 
-export const TILE = 64;    // tiles are TILE x TILE pixels, the largest texture region (uv_map in src/gfx.c)
+export const TILE = 64;    // tiles are TILE x TILE pixels, the largest texture region (uv_map in src/gfx.cpp)
 export const COLOURS = 16; // 4 bit textures: each tile has a palette of 16 colours
 
 export type Rgb = [number, number, number];
@@ -109,7 +109,7 @@ export function texturePage(eid: number, tiles: Tile[]): { page: Buffer; places:
 
 // texture infos (texinfo2 in src/geom.h, 8 bytes in a world mesh's header): a
 // region of a texture page and which of its corners go on a triangle's three
-// corners. LAYOUTS are uv_map's 24 orders (src/gfx.c): every ordered pick of 3
+// corners. LAYOUTS are uv_map's 24 orders (src/gfx.cpp): every ordered pick of 3
 // of the region's 4 corners, as (x, y) with 0 left/top, 1 right/bottom
 type Corner = [number, number];
 

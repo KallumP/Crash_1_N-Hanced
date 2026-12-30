@@ -1,5 +1,5 @@
 // a level's sky: a top colour filling the screen down to split (of SKY_ROWS
-// rows), and a bottom colour below it (GLRender in src/pc/gfx/gl.c). set in
+// rows), and a bottom colour below it (GLRender in src/pc/gfx/gl.cpp). set in
 // a level source's level.cfg as sky_top, sky_bottom and sky_split
 export type Rgb = [number, number, number];
 

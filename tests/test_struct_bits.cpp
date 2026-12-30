@@ -89,3 +89,53 @@ UTEST(struct_bits, poly3i_type_is_the_low_2_bits_of_next) {
   poly.type = 3;
   ASSERT_EQ(0x00000003u, PrimWord(poly));
 }
+
+/* a texinfo2 with every field's bits set, over a texinfo with none */
+static texinfo2 FullTexinfo2() {
+  texinfo2 full;
+
+  memset(&full, 0xFF, sizeof(full));
+  return full;
+}
+
+UTEST(struct_bits, a_texinfo_takes_a_texinfo2s_colours) {
+  texinfo2 from = FullTexinfo2();
+  texinfo to = {};
+
+  TexinfoSetColinfo(&to, &from);
+  ASSERT_EQ(0xFF, to.r);
+  ASSERT_EQ(0xFF, to.g);
+  ASSERT_EQ(0xFF, to.b);
+  ASSERT_EQ(3, to.semi_trans);
+  ASSERT_EQ(0xF, to.clut_x);
+}
+
+UTEST(struct_bits, a_texinfos_page_and_region_are_kept_as_it_takes_colours) {
+  texinfo2 from = FullTexinfo2();
+  texinfo to = {};
+
+  TexinfoSetColinfo(&to, &from);
+  ASSERT_EQ(0u, to.tpage);
+  ASSERT_EQ(0, to.uv_idx);
+}
+
+UTEST(struct_bits, a_texinfo_takes_a_region) {
+  texinfo2 from = FullTexinfo2();
+  texinfo to = {};
+
+  TexinfoSetRgninfo(&to, &from.rgninfos[0]);
+  ASSERT_EQ(0x3FF, to.uv_idx);
+  ASSERT_EQ(3, to.segment);
+  ASSERT_EQ(0x1F, to.offs_x);
+  ASSERT_EQ(0x1F, to.offs_y);
+  ASSERT_EQ(0x7F, to.clut_y);
+}
+
+UTEST(struct_bits, a_texinfos_colours_and_page_are_kept_as_it_takes_a_region) {
+  texinfo2 from = FullTexinfo2();
+  texinfo to = {};
+
+  TexinfoSetRgninfo(&to, &from.rgninfos[0]);
+  ASSERT_EQ(0, to.r);
+  ASSERT_EQ(0u, to.tpage);
+}

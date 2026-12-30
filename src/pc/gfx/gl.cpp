@@ -48,7 +48,7 @@ static PFNGLFOGCOORDPOINTERPROC pglFogCoordPointer = 0;
 #endif
 
 int GLCreateTexture(dim2 dim, uint8_t *buf) {
-  int texid;
+  GLuint texid;
 
   glGenTextures(1, &texid);
   glActiveTexture(GL_TEXTURE0);
@@ -64,7 +64,9 @@ int GLCreateTexture(dim2 dim, uint8_t *buf) {
 }
 
 static void GLDeleteTexture(int texid) {
-  glDeleteTextures(1, &texid);
+  GLuint name = texid;
+
+  glDeleteTextures(1, &name);
 }
 
 static void GLUpdateTexture(int texid, rect2 rect, uint8_t *buf) {
@@ -182,7 +184,7 @@ static void GLStartTextures() {
   flat_texid = GLIsSheetRegion(texid) ? texid : -1;
   if (flat_texid == -1) { return; }
   rect.x = 0; rect.y = 0; rect.dimension = texel;
-  GLUpdateSheetRegion(flat_texid, rect, (uint8_t*)&grey);
+  GLUpdateSheetRegion(flat_texid, rect, reinterpret_cast<uint8_t*>(&grey));
 }
 
 /* a frame's worth of ticks before the first frame is timed, so objects that
@@ -516,7 +518,7 @@ static void GLMakeRoomForTris(int count) {
 
   if (run_len + count <= run_size) { return; }
   size = (run_size + count) * 2;
-  verts = realloc(run_verts, size * sizeof(gl_tri_vertex));
+  verts = static_cast<gl_tri_vertex*>(realloc(run_verts, size * sizeof(gl_tri_vertex)));
   if (!verts) { return; }
   run_verts = verts;
   run_size = size;
@@ -704,7 +706,7 @@ static void GLQueueTriDepth(poly3i *poly) {
 
   if (depth_len == depth_size) {
     size = (depth_size + 1) * 2;
-    tris = realloc(depth_tris, size * sizeof(poly3i*));
+    tris = static_cast<poly3i**>(realloc(depth_tris, size * sizeof(poly3i*)));
     if (!tris) { return; }
     depth_tris = tris;
     depth_size = size;
@@ -855,7 +857,7 @@ void GLDrawPrims(void *data, int count) {
   level_has_depth = GLLevelHasDepth(custom_level, every_polygon);
   models_have_depth = GLModelsHaveDepth(
     game_settings.fix_model_draw_order, every_polygon);
-  poly = (poly3i*)data;
+  poly = static_cast<poly3i*>(data);
   GLBeginPrims();
   for (i=0;i<count;i++,poly++) {
     depth = GLTriDepthTested(poly, level_has_depth, models_have_depth, every_polygon);
@@ -891,7 +893,7 @@ void GLResetOT(void *ot, int len) {
   prim_struct *link;
   int i;
 
-  link = (prim_struct*)ot;
+  link = static_cast<prim_struct*>(ot);
   for (i=0;i<len;i++,link++) {
     link->type = 0;
     link->next = link+1;
@@ -901,9 +903,9 @@ void GLResetOT(void *ot, int len) {
 void GLAddPrim(void *prim, int idx) {
   prim_struct *ps, *it, *next;
 
-  ps = (prim_struct*)prim;
+  ps = static_cast<prim_struct*>(prim);
   if (!context.ot[idx]) { return; }
-  for (it=context.ot[idx];(next=PRIM_NEXT(it))&&next->type;it=next);
+  for (it=static_cast<prim_struct*>(context.ot[idx]);(next=PRIM_NEXT(it))&&next->type;it=next);
   PRIM_SETNEXT(it,ps);
   PRIM_SETNEXT(ps,next);
 }
@@ -930,25 +932,25 @@ static void GLConvertToTris(void *ot, poly3i **tris, int *count) {
     *count = 0;
   context.prims_tail = context.prims_head;
   /* iterate ot and compute total size of converted tris */
-  src = (uint8_t*)ot;
-  prim = (prim_struct*)src;
+  src = static_cast<uint8_t*>(ot);
+  prim = reinterpret_cast<prim_struct*>(src);
   size = 0;
   while (prim) {
     if (prim->type == 1) { size += sizeof(poly3i); }
     else if (prim->type >= 2) { size += sizeof(poly3i)*2; }
-    prim = (prim_struct*)PRIM_NEXT(prim);
+    prim = PRIM_NEXT(prim);
   }
   if (trimem==0)
     trimem=calloc(1,GL_PRIMS_SIZE);
-  *tris=trimem;
-  prim = (prim_struct*)src;
-  src = (uint8_t*)prim;
-  dst = (uint8_t*)*tris;
+  *tris=static_cast<poly3i*>(trimem);
+  prim = reinterpret_cast<prim_struct*>(src);
+  src = reinterpret_cast<uint8_t*>(prim);
+  dst = reinterpret_cast<uint8_t*>(*tris);
   ot_idx = 0;
-  while (src = (uint8_t*)prim) {
+  while (src = reinterpret_cast<uint8_t*>(prim)) {
     tris_before = *count;
     if (prim->type == 1) {
-      *(poly3i*)dst = *(poly3i*)src;
+      *reinterpret_cast<poly3i*>(dst) = *reinterpret_cast<poly3i*>(src);
       dst += sizeof(poly3i);
       ++(*count);
     }
@@ -959,31 +961,31 @@ static void GLConvertToTris(void *ot, poly3i **tris, int *count) {
           idx = idxs[((j*2)+k)%4];
           tri.type = prim->type == 2 ? 1: 3;
           tri.next = 0;
-          tri.verts[k] = ((poly4i*)src)->verts[idx];
-          tri.colors[k] = ((poly4i*)src)->colors[idx];
-          tri.texid = ((poly4i*)src)->texid;
+          tri.verts[k] = reinterpret_cast<poly4i*>(src)->verts[idx];
+          tri.colors[k] = reinterpret_cast<poly4i*>(src)->colors[idx];
+          tri.texid = reinterpret_cast<poly4i*>(src)->texid;
           if (prim->type == 3) {
             tri.texid = -1;
             tri.type = 3;
           }
-          tri.flags = ((poly4i*)src)->flags;
-          tri.uvs[k] = ((poly4i*)src)->uvs[idx];
+          tri.flags = reinterpret_cast<poly4i*>(src)->flags;
+          tri.uvs[k] = reinterpret_cast<poly4i*>(src)->uvs[idx];
         }
-        *(poly3i*)dst = tri;
+        *reinterpret_cast<poly3i*>(dst) = tri;
         dst += sizeof(poly3i);
         ++(*count);
       }
     }
     else if (prim->type == 0) { ot_idx++; }
-    GLMarkGhostTris(src, (poly3i*)*tris + tris_before, *count - tris_before);
-    prim = (prim_struct*)PRIM_NEXT(prim);
+    GLMarkGhostTris(src, *tris + tris_before, *count - tris_before);
+    prim = PRIM_NEXT(prim);
   }
-  dst = (uint8_t*)*tris;
+  dst = reinterpret_cast<uint8_t*>(*tris);
   for (i=0;i<*count;i++) {
     for (j=0;j<3;j++) {
-      ((poly3i*)dst)->verts[j].y = -((poly3i*)dst)->verts[j].y;
-      if (!(((poly3i*)dst)->flags & GL_PRIM_GHOST))
-        ((poly3i*)dst)->colors[j].a = GLPrimAlpha(((poly3i*)dst)->flags);
+      reinterpret_cast<poly3i*>(dst)->verts[j].y = -reinterpret_cast<poly3i*>(dst)->verts[j].y;
+      if (!(reinterpret_cast<poly3i*>(dst)->flags & GL_PRIM_GHOST))
+        reinterpret_cast<poly3i*>(dst)->colors[j].a = GLPrimAlpha(reinterpret_cast<poly3i*>(dst)->flags);
     }
     dst += sizeof(poly3i);
   }
@@ -1028,7 +1030,7 @@ void GLFillSky() {
     GLFillPictureRows(0, GL_PICTURE_ROWS, black);
     return;
   }
-  header = (zone_header*)cur_zone->items[0];
+  header = reinterpret_cast<zone_header*>(cur_zone->items[0]);
   split = FirstPersonGameSkySplitRow(header->vram_fill_height, GL_PICTURE_ROWS);
   GLFillPictureRows(0, split, vram_fill_color);
   GLFillPictureRows(split, GL_PICTURE_ROWS-split, header->vram_fill);

@@ -472,7 +472,7 @@ const onItsNodes = (obstacle: LevelObject) => obstacle.path !== undefined || ["s
 const FULL_TURN = 4096;
 
 // entity with a gate's rotation (degrees) as its turn; any other object's as
-// it is. the game draws it turned Ry(C) Rx(A) Ry(B - C) (src/pc/gfx/soft.c):
+// it is. the game draws it turned Ry(C) Rx(A) Ry(B - C) (src/pc/gfx/soft.cpp):
 // its turn in B alone stood it turned, but its fall (tipping A over) stayed
 // towards the camera; in B and C both, it stands the same and falls the way it faces
 function withGateTurn(entity: Buffer, object: LevelObject): Buffer {

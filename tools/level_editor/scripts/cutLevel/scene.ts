@@ -174,7 +174,7 @@ function facesAwayFromCamera({ corners: [a, b, c] }: SceneFace): boolean {
 }
 
 // a face as the builder should take it. the game draws world polygons from
-// both sides (SwTransformAndShadeWorlds in src/pc/gfx/soft.c doesn't cull),
+// both sides (SwTransformAndShadeWorlds in src/pc/gfx/soft.cpp doesn't cull),
 // so a cut level's winding says nothing: a floor or slope faces up (the camera
 // looks down on it), and a wall faces back along the route, towards the
 // camera, so no side the camera sees is left out of its sort lists (a wall beside the

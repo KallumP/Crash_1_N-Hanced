@@ -8,12 +8,16 @@
 #include "pc/outfit.h"
 #include "texcopy.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef int (*tex_create_callback_t)(dim2, uint8_t*);
 typedef void (*tex_delete_callback_t)(int);
 typedef void (*tex_subimage_callback_t)(int, rect2, uint8_t*);
 
 extern void TexturesInit(tex_create_callback_t create,
-  tex_delete_callback_t delete, tex_subimage_callback_t subimage);
+  tex_delete_callback_t destroy, tex_subimage_callback_t subimage);
 extern void TexturesKill();
 extern void TexturesUpdate();
 extern int TextureId();
@@ -50,4 +54,9 @@ static inline float TextureUvOfTexel(int texel) {
 extern int TextureLoadForOutfit(texinfo *texinfo, fvec(*uvs)[4], const crash_outfit *outfit);
 extern void TexturePageChanged(eid_t eid);
 // extern int TexturePageGlobal(tpage *tpage);
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif /* _TEX_H_ */

@@ -1,6 +1,7 @@
 #ifndef _GEOM_H_
 #define _GEOM_H_
 
+#include <string.h>
 #include "common.h"
 
 /*
@@ -612,6 +613,15 @@ LAYOUT_AT(texinfo2, r, 0);
 LAYOUT_AT(texinfo2, g, 1);
 LAYOUT_AT(texinfo2, b, 2);
 LAYOUT_AT(texinfo2, rgninfos, 4);
+
+static inline void TexinfoSetColinfo(texinfo *to, const texinfo2 *from) {
+  memcpy(to, from, sizeof(colinfo));
+}
+
+/* the region is a texinfo's last word */
+static inline void TexinfoSetRgninfo(texinfo *to, const rgninfo *from) {
+  memcpy((uint8_t*)to + sizeof(texinfo) - sizeof(rgninfo), from, sizeof(rgninfo));
+}
 
 /* vector operations */
 

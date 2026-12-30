@@ -3,7 +3,7 @@
 #include "gfx.h"
 #include "gool.h"
 
-cam_state cam, cam_prev; /* gfx.c's, which the tests don't build */
+cam_state cam, cam_prev; /* gfx.cpp's, which the tests don't build */
 
 /* the game reads the camera's position, rotation and scale as a
    gool_vectors, so they have to be laid out as its first three */

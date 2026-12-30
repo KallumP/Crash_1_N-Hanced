@@ -71,7 +71,7 @@ const hasTempleRuins = existsSync(`${STREAMS}/s000001c.nsd`); // temple ruins (0
 const hasHeavyMachinery = existsSync(`${STREAMS}/s0000006.nsd`); // heavy machinery (0x6)
 const hasTheLab = existsSync(`${STREAMS}/s0000029.nsd`); // the lab (0x29)
 
-// a model's texture infos, after its header's poly count, scale and texinfo count (src/gfx.c's
+// a model's texture infos, after its header's poly count, scale and texinfo count (src/gfx.cpp's
 // TgeoOnLoad): a textured one (colour word bit 31) is its colour, texture page and region, else its colour
 function textureInfos(model: Entry): { colour: number; page?: number }[] {
   const header = model.items[0];

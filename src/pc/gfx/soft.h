@@ -14,10 +14,6 @@
 #include "pc/gfx/mist.h"
 #include "pc/outfit.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /* this structure is a combination of values
    some are the equivalent of GTE state/register values used in the original
    the rest are the equivalent of shader parameters passed in scratch memory in
@@ -97,11 +93,11 @@ extern int SwCalcSpriteRotMatrix(gool_vectors *obj_vectors,
   int32_t depth, int32_t max_depth, sw_transform_struct *params);
 extern void SwTransformSvtx(svtx_frame *frame, void *ot,
   tgeo_polygon *polys, tgeo_header *header, int32_t cull_face,
-  uint32_t far, void **prims_tail, rect28 *regions, int flag,
+  uint32_t far, void **prims_tail, const rect28 *regions, int flag,
   sw_transform_struct *params);
 extern void SwTransformCvtx(cvtx_frame *frame, void *ot,
   tgeo_polygon *polys, tgeo_header *header, int32_t cull_face,
-  uint32_t far, void **prims_tail, rect28 *regions, int shamt,
+  uint32_t far, void **prims_tail, const rect28 *regions, int shamt,
   sw_transform_struct *params);
 extern void SwTransformSprite(void *ot, texinfo2 *info, eid_t tpag,
   int size, uint32_t far, void **prims_tail, const rect28 *regions,
@@ -122,9 +118,5 @@ extern void SwTransformWorldsDark(poly_id_list *poly_id_list, void *ot,
   int32_t proj, int anim_phase, void **prims_tail, sw_transform_struct *params);
 extern void SwTransformWorldsDark2(poly_id_list *poly_id_list, void *ot,
   int32_t proj, int anim_phase, void **prims_tail, sw_transform_struct *params);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* _SOFT_H_ */

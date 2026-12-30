@@ -11,7 +11,7 @@ SRC =	src/ns.cpp \
 	src/slst.c \
 	src/level.cpp \
 	src/misc.cpp \
-	src/gfx.c \
+	src/gfx.cpp \
 	src/gool.cpp \
 	src/pbak.c \
 	src/title.c \
@@ -117,8 +117,8 @@ SRC =	src/ns.cpp \
 	src/pc/gfx/texcopy.c \
 	src/pc/gfx/uvmap.c \
 	src/pc/gfx/sheet.c \
-	src/pc/gfx/soft.c \
-	src/pc/gfx/gl.c \
+	src/pc/gfx/soft.cpp \
+	src/pc/gfx/gl.cpp \
 	src/pc/gfx/ghost_prims.cpp \
 	src/pc/gfx/shadow_order.cpp \
 	src/pc/sound/util.cpp \
