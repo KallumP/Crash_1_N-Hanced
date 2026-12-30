@@ -471,3 +471,51 @@ UTEST(outfit, a_pixel_recoloured_black_keeps_a_trace_of_red_so_its_drawn) {
   outfit.fur = BLACK;
   ASSERT_EQ(0x0001, OutfitRecolorPixel(PIXEL_FUR, &outfit));
 }
+
+/* colours of crash 2's crash (Cr10G): darker than his own, and his shorts a greener blue */
+static rgb8 Crash2Recoloured(int r, int g, int b) {
+  rgb8 color = { (uint8_t)r, (uint8_t)g, (uint8_t)b };
+
+  return OutfitRecolorCrash2(color, &outfit_presets[OUTFIT_PRESET_SKUNK].outfit);
+}
+
+UTEST(outfit, crash_2s_fur_takes_the_fur_colour) {
+  rgb8 fur = Crash2Recoloured(185, 36, 0);
+
+  EXPECT_EQ(0x33 * 185 / 255, fur.r);
+  EXPECT_EQ(0x33 * 185 / 255, fur.g);
+  EXPECT_EQ(0x3A * 185 / 255, fur.b);
+}
+
+UTEST(outfit, crash_2s_reddest_fur_is_fur_too) {
+  rgb8 fur = Crash2Recoloured(116, 5, 0);
+
+  ASSERT_EQ(0x33 * 116 / 255, fur.g);
+}
+
+UTEST(outfit, crash_2s_belly_takes_the_belly_colour) {
+  rgb8 belly = Crash2Recoloured(185, 86, 0);
+
+  ASSERT_EQ(0xF0 * 185 / 255, belly.b);
+}
+
+UTEST(outfit, crash_2s_shorts_take_the_shorts_colour) {
+  rgb8 shorts = Crash2Recoloured(0, 54, 163);
+
+  ASSERT_EQ(0x7A, shorts.r);
+}
+
+UTEST(outfit, crash_2s_whites_stay_white) {
+  rgb8 white = Crash2Recoloured(243, 243, 243);
+
+  EXPECT_EQ(243, white.r);
+  EXPECT_EQ(243, white.b);
+}
+
+UTEST(outfit, crash_2s_shorts_stay_as_they_are_in_crashs_own_outfit) {
+  rgb8 shorts = { 0, 54, 163 };
+
+  shorts = OutfitRecolorCrash2(shorts, &outfit_presets[OUTFIT_PRESET_DEFAULT].outfit);
+  EXPECT_EQ(54, shorts.g);
+  EXPECT_EQ(163, shorts.b);
+}

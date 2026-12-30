@@ -235,6 +235,10 @@ rgb8 OutfitRecolor(rgb8 color, const crash_outfit *outfit) {
   return color;
 }
 
+rgb8 OutfitRecolorCrash2(rgb8 color, const crash_outfit *outfit) {
+  return color;
+}
+
 static uint16_t PackedPixel(rgb8 color) {
   return (color.r >> 3) | ((color.g >> 3) << 5) | ((color.b >> 3) << 10);
 }
