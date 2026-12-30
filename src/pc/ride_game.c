@@ -154,14 +154,14 @@ static void DrawCarrier(entry *svtx, int frame_idx, svtx_frame *mount, void *ot,
     GfxTransformSvtxInOutfit(mount, ot, obj, CoopOutfitOf(COOP_PLAYER_TWO));
 }
 
-/* player one's model rests on the carrier's top, from the start: it can't stand by him and climb on */
-static void DrawModelRiding(entry *svtx, int frame_idx, void *ot, gool_object *obj) {
-  int32_t up, lift;
+/* player one's model resting on what carries it, whose top is mount_top above the floor; it's there from the
+   start, as it can't stand by it and climb on */
+static void DrawModelRiding(int32_t mount_top, entry *svtx, int frame_idx, void *ot, gool_object *obj) {
+  int32_t lift;
 
-  up = StandInPlayerTopY(COOP_PLAYER_TWO) - StandInPlayerFloatY(COOP_PLAYER_ONE);
-  lift = StandInAtScale(up, obj->scale.y);
+  lift = StandInAtScale(mount_top - StandInPlayerFloatY(COOP_PLAYER_ONE), obj->scale.y);
   obj->trans.y += lift;
-  StandInDrawAs(COOP_PLAYER_ONE, svtx, frame_idx, ot, obj);
+  StandInDrawRiding(COOP_PLAYER_ONE, svtx, frame_idx, ot, obj);
   obj->trans.y -= lift;
 }
 
@@ -191,25 +191,6 @@ static int DrawCrashRiding(entry *svtx, int frame_idx, entry *tgeo, void *ot, go
   return 1;
 }
 
-/* player one on the hog, drawn on player two as he runs, each as his own model; 0 if he isn't on it */
-int RideDraw(entry *svtx, int frame_idx, void *ot, gool_object *obj) {
-  svtx_frame *frame, *mount;
-  entry *tgeo;
-
-  if (!CoopIsCarried(obj)) { return 0; }
-  frame = (svtx_frame*)svtx->items[frame_idx];
-  tgeo = NSLookup(&frame->tgeo);
-  if (ISERRORCODE(tgeo) || !IsHogModel(tgeo)) { return 0; }
-  mount = (svtx_frame*)mount_words;
-  if (!CarrierReady(svtx, frame_idx, mount)) { return 0; }
-  if (StandInTakesPlaceOf(COOP_PLAYER_ONE))
-    DrawModelRiding(svtx, frame_idx, ot, obj);
-  else if (!DrawCrashRiding(svtx, frame_idx, tgeo, ot, obj))
-    return 0;
-  DrawCarrier(svtx, frame_idx, mount, ot, obj);
-  return 1;
-}
-
 static void DrawHogAlone(
   entry *svtx,
   svtx_frame *frame,
@@ -226,6 +207,47 @@ static void DrawHogAlone(
   polys = (tgeo_polygon*)tgeo->items[1];
   if (RideHogFrame(frame, first, polys, header->poly_count, hog_alone))
     GfxTransformSvtx(hog_alone, ot, obj);
+}
+
+static int32_t HogBackTopY(entry *svtx, svtx_frame *frame, entry *tgeo) {
+  tgeo_header *header;
+  int32_t back;
+
+  header = (tgeo_header*)tgeo->items[0];
+  back = RideHogBackY(frame, (svtx_frame*)svtx->items[0], (tgeo_polygon*)tgeo->items[1], header->poly_count);
+  return back * header->scale_y / STANDIN_WORLD_UNIT;
+}
+
+/* playing alone, his model on the hog; 0 if he's crash, who's one model with it */
+static int DrawModelOnHog(entry *svtx, int frame_idx, entry *tgeo, void *ot, gool_object *obj) {
+  svtx_frame *frame;
+
+  if (CoopShownPlayer(obj) != COOP_PLAYER_ONE || !StandInTakesPlaceOf(COOP_PLAYER_ONE)) { return 0; }
+  frame = (svtx_frame*)svtx->items[frame_idx];
+  DrawModelRiding(HogBackTopY(svtx, frame, tgeo), svtx, frame_idx, ot, obj);
+  DrawHogAlone(svtx, frame, tgeo, ot, obj);
+  return 1;
+}
+
+/* player one on the hog, his model on it if he has one, or in co-op on player two as he runs, each as his own model;
+   0 if he isn't on it, or he's crash alone on it */
+int RideDraw(entry *svtx, int frame_idx, void *ot, gool_object *obj) {
+  svtx_frame *frame, *mount;
+  entry *tgeo;
+
+  if (!RideIsHogLevel(ns.ldat->lid) || CoopPlayerIndex(obj) != COOP_PLAYER_ONE) { return 0; }
+  frame = (svtx_frame*)svtx->items[frame_idx];
+  tgeo = NSLookup(&frame->tgeo);
+  if (ISERRORCODE(tgeo) || !IsHogModel(tgeo)) { return 0; }
+  if (!CoopIsCarried(obj)) { return DrawModelOnHog(svtx, frame_idx, tgeo, ot, obj); }
+  mount = (svtx_frame*)mount_words;
+  if (!CarrierReady(svtx, frame_idx, mount)) { return 0; }
+  if (StandInTakesPlaceOf(COOP_PLAYER_ONE))
+    DrawModelRiding(StandInPlayerTopY(COOP_PLAYER_TWO), svtx, frame_idx, ot, obj);
+  else if (!DrawCrashRiding(svtx, frame_idx, tgeo, ot, obj))
+    return 0;
+  DrawCarrier(svtx, frame_idx, mount, ot, obj);
+  return 1;
 }
 
 static void DrawCarrierAlone(entry *svtx, int frame_idx, void *ot, gool_object *obj) {

@@ -245,20 +245,8 @@ UTEST(ride, whole_hog_is_a_hog_level) {
   ASSERT_TRUE(RideIsHogLevel(LID_WHOLEHOG));
 }
 
-UTEST(ride, crash_has_his_hog_beneath_him) {
-  ASSERT_TRUE(RideHasMount(LID_HOGWILD, 0, 0));
-}
-
-UTEST(ride, a_model_carried_by_player_two_has_him_beneath_it) {
-  ASSERT_TRUE(RideHasMount(LID_HOGWILD, 1, 1));
-}
-
-UTEST(ride, a_model_on_its_own_has_nothing_beneath_it) {
-  ASSERT_FALSE(RideHasMount(LID_HOGWILD, 0, 1));
-}
-
-UTEST(ride, crash_has_nothing_beneath_him_on_other_levels) {
-  ASSERT_FALSE(RideHasMount(LID_BOULDERS, 0, 0));
+UTEST(ride, boulders_isnt_a_hog_level) {
+  ASSERT_FALSE(RideIsHogLevel(LID_BOULDERS));
 }
 
 #define BACK_Y 40

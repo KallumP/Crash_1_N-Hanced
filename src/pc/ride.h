@@ -45,7 +45,6 @@ extern int RideTurn(const svtx_frame *from, uint32_t angle, svtx_frame *to);
 extern int32_t RideHogBackY(const svtx_frame *ridden, const svtx_frame *first,
   const tgeo_polygon *polys, uint32_t poly_count);
 extern int RideIsHogLevel(uint32_t lid);
-extern int RideHasMount(uint32_t lid, int carried, int shown_as_model);
 extern int RideRunFrame(int hog_frame_idx, int hog_frame_count, int run_frame_count);
 
 extern int RideDraw(entry *svtx, int frame_idx, void *ot, gool_object *obj);

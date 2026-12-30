@@ -714,13 +714,12 @@ static void MoveRun(stand_in *s, int move, entry *anims[STANDIN_RUN_MAX], standi
  * the animation shown and its frame: the character's for crash's move (StandInMoveFrame), or
  * else the chosen one's first frame
  */
-static entry *ShownAnim(stand_in *s, entry *crash_anim, int crash_frame, svtx_frame **frame) {
+static entry *ShownAnim(stand_in *s, int move, entry *crash_anim, int crash_frame, svtx_frame **frame) {
   entry *anims[STANDIN_RUN_MAX];
   standin_run run;
   char model[STANDIN_NAME_LENGTH+1];
-  int move, item, step;
+  int item, step;
 
-  move = StandInCrashMove(NSEIDToString(crash_anim->eid));
   MoveRun(s, move, anims, &run);
   if (run.length) {
     SDL_strlcpy(model, NSEIDToString(s->model->eid), sizeof(model));
@@ -746,7 +745,7 @@ static void DrawSprite(stand_in *s, entry *crash_anim, int crash_frame, void *ot
   obj->rot.x = facing;
 }
 
-static void DrawShown(stand_in *s, entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
+static void DrawShown(stand_in *s, int move, entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
   svtx_frame *frame;
   entry *anim;
   standin_spin spin;
@@ -757,7 +756,7 @@ static void DrawShown(stand_in *s, entry *crash_anim, int crash_frame, void *ot,
     DrawSprite(s, crash_anim, crash_frame, ot, obj);
     return;
   }
-  anim = ShownAnim(s, crash_anim, crash_frame, &frame);
+  anim = ShownAnim(s, move, crash_anim, crash_frame, &frame);
   at = DrawnFrame(&part);
   up = StandInAtScale(StandInBobY(NSEIDToString(s->model->eid), at, part) + s->lift, obj->scale.y);
   spin = StandInSpin(NSEIDToString(s->model->eid), at, part);
@@ -834,14 +833,23 @@ int32_t StandInShownMiddleY(gool_object *obj) {
   return StandInModelMiddleY(s->top, StandInFloatHeightY(NSEIDToString(s->model->eid)), s->lift);
 }
 
-/* player_idx's model, where obj is, whichever player obj is; only for one that takes his place */
-void StandInDrawAs(int player_idx, entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
+static void DrawAs(int player_idx, int move, entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
   int32_t scale_x;
 
   scale_x = obj->scale.x;
   obj->scale.x = abs(scale_x); /* the game flips crash for some moves, for his animations, not another model's */
-  DrawShown(Ready(player_idx), crash_anim, crash_frame, ot, obj);
+  DrawShown(Ready(player_idx), move, crash_anim, crash_frame, ot, obj);
   obj->scale.x = scale_x;
+}
+
+/* player_idx's model, where obj is, whichever player obj is; only for one that takes his place */
+void StandInDrawAs(int player_idx, entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
+  DrawAs(player_idx, StandInCrashMove(NSEIDToString(crash_anim->eid)), crash_anim, crash_frame, ot, obj);
+}
+
+/* the same, carried by something else */
+void StandInDrawRiding(int player_idx, entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
+  DrawAs(player_idx, StandInRiderMove(NSEIDToString(crash_anim->eid)), crash_anim, crash_frame, ot, obj);
 }
 
 /* the player drawn as his model, where crash would be, doing what crash is if it can; 0 if he's crash, or it can't
