@@ -484,8 +484,8 @@ static const model_profile profiles[] = {
   { "Sc1a2", { IDLE("Sc1aV"), RUN("Sc1aV"), SPIN("Sc2aV") } }, /* the robot bug */
 
   { "Ba102", EVERY_MOVE("Ba10V") }, { "Bs102", EVERY_MOVE("Bs10V") }, { "BS202", EVERY_MOVE("BS20V") }, /* crates */
-  { "WD102", .float_percent = 55, .bob_percent = 8 }, { "WD302", .float_percent = 55, .bob_percent = 8 }, /* aku aku, and gold */
-      { "WD102", .float_percent = 55, .bob_percent = 8 }, { "WD302", .float_percent = 55, .bob_percent = 8 }, /* aku aku, and gold */
+  { "WD102", .float_percent = 55, .bob_percent = 8 }, /* aku aku */
+  { "WD302", .float_percent = 55, .bob_percent = 8 }, /* aku aku, gold */
   { "Cry12", .size = 60, .float_percent = 30, .bob_percent = 8 }, /* the crystal */
 
   /* crash 3's */
