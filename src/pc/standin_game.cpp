@@ -754,12 +754,13 @@ static int MoveFrames(stand_in *s, int move) {
 
 /* the frame of a move that starts afresh; in the air, move is made the jump or the fall */
 static int FreshFrame(stand_in *s, const char *model, int *move) {
-  int fall_frames;
+  int fall_frames, pace;
 
-  if (*move == STANDIN_MOVE_SPIN) { return StandInSpinFrame(s->clock.frames, MoveFrames(s, *move)); }
-  if (*move == STANDIN_MOVE_DEATH) { return StandInOnceFrame(s->clock.frames, MoveFrames(s, *move)); }
+  pace = StandInModelPace(model);
+  if (*move == STANDIN_MOVE_SPIN) { return StandInSpinFrame(s->clock.frames, MoveFrames(s, *move), pace); }
+  if (*move == STANDIN_MOVE_DEATH) { return StandInOnceFrame(s->clock.frames, MoveFrames(s, *move), pace); }
   fall_frames = StandInHasOwnFall(model) ? MoveFrames(s, STANDIN_MOVE_FALL) : 0;
-  return StandInAirFrame(&s->clock, MoveFrames(s, STANDIN_MOVE_JUMP), fall_frames, move);
+  return StandInAirFrame(&s->clock, MoveFrames(s, STANDIN_MOVE_JUMP), fall_frames, pace, move);
 }
 
 /* the move it's shown doing, its clock moved on: once a game frame, however often it's asked */

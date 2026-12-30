@@ -1001,7 +1001,7 @@ static int AirFrame(standin_clock *clock, int move, int rising, int from, int ga
 
   for (i=0;i<game_frames;i++)
     StandInClockTick(clock, move, rising, from + i, 0);
-  return StandInAirFrame(clock, 5, 15, shown);
+  return StandInAirFrame(clock, 5, 15, 1, shown);
 }
 
 UTEST(standin, a_jump_plays_a_frame_each_game_frame_from_its_start) {
@@ -1054,7 +1054,7 @@ UTEST(standin, a_model_with_no_fall_holds_the_end_of_its_jump) {
   int shown;
 
   AirFrame(&clock, STANDIN_MOVE_JUMP, 1, 100, 30, &shown);
-  EXPECT_EQ(4, StandInAirFrame(&clock, 5, 0, &shown));
+  EXPECT_EQ(4, StandInAirFrame(&clock, 5, 0, 1, &shown));
   EXPECT_EQ(STANDIN_MOVE_JUMP, shown);
 }
 
@@ -1067,6 +1067,28 @@ UTEST(standin, a_clock_read_twice_in_a_game_frame_moves_on_once) {
   ASSERT_EQ(1, clock.frames);
 }
 
+UTEST(standin, a_slowed_models_jump_holds_each_frame) {
+  standin_clock clock = {};
+  int shown;
+
+  AirFrame(&clock, STANDIN_MOVE_JUMP, 1, 100, 8, &shown); /* 7 game frames in */
+  EXPECT_EQ(3, StandInAirFrame(&clock, 5, 15, 2, &shown));
+  EXPECT_EQ(STANDIN_MOVE_JUMP, shown);
+}
+
+UTEST(standin, a_slowed_models_death_holds_each_frame) {
+  ASSERT_EQ(3, StandInOnceFrame(7, 20, 2));
+}
+
+UTEST(standin, a_slowed_models_spin_holds_each_frame) {
+  ASSERT_EQ(3, StandInSpinFrame(7, 6, 2));
+}
+
+UTEST(standin, a_slowed_spin_is_done_as_crash_spins) {
+  EXPECT_EQ(13, StandInSpinFrame(16, 14, 2));
+  EXPECT_EQ(0, StandInSpinFrame(17, 14, 2));
+}
+
 UTEST(standin, a_paused_models_clock_stands_still) {
   standin_clock clock = {};
 
@@ -1077,19 +1099,19 @@ UTEST(standin, a_paused_models_clock_stands_still) {
 }
 
 UTEST(standin, a_short_spin_goes_round_and_round) {
-  EXPECT_EQ(11, StandInSpinFrame(11, 12));
-  EXPECT_EQ(0, StandInSpinFrame(12, 12));
+  EXPECT_EQ(11, StandInSpinFrame(11, 12, 1));
+  EXPECT_EQ(0, StandInSpinFrame(12, 12, 1));
 }
 
 UTEST(standin, a_long_spin_is_done_once_as_crash_spins) {
-  EXPECT_EQ(0, StandInSpinFrame(0, 34));
-  EXPECT_EQ(32, StandInSpinFrame(16, 34));
-  EXPECT_EQ(0, StandInSpinFrame(17, 34));
+  EXPECT_EQ(0, StandInSpinFrame(0, 34, 1));
+  EXPECT_EQ(32, StandInSpinFrame(16, 34, 1));
+  EXPECT_EQ(0, StandInSpinFrame(17, 34, 1));
 }
 
 UTEST(standin, a_death_plays_once_and_holds_its_last_frame) {
-  EXPECT_EQ(3, StandInOnceFrame(3, 20));
-  EXPECT_EQ(19, StandInOnceFrame(50, 20));
+  EXPECT_EQ(3, StandInOnceFrame(3, 20, 1));
+  EXPECT_EQ(19, StandInOnceFrame(50, 20, 1));
 }
 
 UTEST(standin, a_frame_of_a_run_of_animations_is_found_in_the_one_it_falls_in) {
