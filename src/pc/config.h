@@ -7,6 +7,9 @@
 extern "C" {
 #endif
 
+/* the longest line read, with its line end and terminating 0: a longer one is read as two */
+#define CONFIG_LINE_SIZE 128
+
 /*
  * handler for one "name = value" line of a config file.
  * returns 1 if the line was applied, 0 if it was skipped (having reported
