@@ -9,6 +9,7 @@
 #include "ride.h"
 #include "borrow.h"
 #include "coop.h"
+#include "coop_respawn.h"
 #include "sequel_convert.h"
 #include "jumpbits.h"
 #include "gfx.h"
@@ -55,7 +56,10 @@ typedef struct {
 
 #define REST_POSES_MAX 512
 
-static stand_in stand_ins[SETTINGS_PLAYER_COUNT];
+#define CRASH_GHOST    SETTINGS_PLAYER_COUNT /* the stand-in either player's ghost is, if he plays as crash */
+#define STANDIN_COUNT  (SETTINGS_PLAYER_COUNT + 1)
+
+static stand_in stand_ins[STANDIN_COUNT];
 static int32_t drawn_part = STANDIN_PART_ONE; /* how far from the last game frame to this one a frame is drawn */
 
 /* a frame drawn between game frames is part of the way from the last to this one: a spin or bob moves smoothly */
@@ -593,18 +597,31 @@ static void Read(stand_in *s, const player_model *model) {
   }
 }
 
-/* the player's model, borrowed once for each setting it's given */
-static stand_in *Borrowed(int player_idx) {
-  stand_in *s;
-  const player_model *model;
+static int IsExtracted(const player_model *model) {
+  char nsf[64];
+  FILE *file;
 
-  s = &stand_ins[player_idx];
-  model = &game_settings.models[player_idx];
+  StandInSequelLevelPath(model, nsf, sizeof(nsf));
+  if (!(file = fopen(nsf, "rb"))) { return 0; }
+  fclose(file);
+  return 1;
+}
+
+/* crash's ghost is only the angel for a player who has crash 2: without it, there's nothing to read or complain of */
+static int IsReadable(int idx, const player_model *model) {
+  return !StandInIsCrash(model) && (idx != CRASH_GHOST || IsExtracted(model));
+}
+
+/* borrowed once for each model it's given */
+static stand_in *BorrowedAs(int idx, const player_model *model) {
+  stand_in *s;
+
+  s = &stand_ins[idx];
   if (s->tried && StandInModelsEqual(&s->read_for, model)) { return s; }
   Forget(s);
   s->tried = 1;
   s->read_for = *model;
-  if (!StandInIsCrash(model))
+  if (IsReadable(idx, model))
     Read(s, model);
   return s;
 }
@@ -708,7 +725,7 @@ static void Link(stand_in *s) {
 void StandInForgetLevel(void) {
   int i;
 
-  for (i=0;i<SETTINGS_PLAYER_COUNT;i++) {
+  for (i=0;i<STANDIN_COUNT;i++) {
     ForgetLinks(&stand_ins[i]);
     stand_ins[i].link_tried = 0;
     stand_ins[i].sprite_ready = 0;
@@ -721,7 +738,7 @@ void StandInForgetScreen(void) {
   int i;
 
   StandInForgetLevel();
-  for (i=0;i<SETTINGS_PLAYER_COUNT;i++)
+  for (i=0;i<STANDIN_COUNT;i++)
     GiveBackSlots(&stand_ins[i]);
 }
 
@@ -732,10 +749,11 @@ static int SpriteReady(stand_in *s) {
   return s->sprite_ready;
 }
 
-static stand_in *Ready(int player_idx) {
+/* 0 if it can't be drawn in this level */
+static stand_in *ReadyAs(int idx, const player_model *model) {
   stand_in *s;
 
-  s = Borrowed(player_idx);
+  s = BorrowedAs(idx, model);
   if (s->sprite) { return SpriteReady(s) ? s : 0; }
   if (!s->anim || !s->model) { return 0; }
   if (!s->link_tried) {
@@ -743,6 +761,22 @@ static stand_in *Ready(int player_idx) {
     Link(s);
   }
   return s->linked ? s : 0;
+}
+
+static stand_in *Ready(int player_idx) {
+  return ReadyAs(player_idx, &game_settings.models[player_idx]);
+}
+
+/* what a player waiting to respawn is drawn as; 0 if that's just as he is when he plays, or it can't be drawn */
+static stand_in *CrashGhost(int player_idx) {
+  const player_model *own;
+  player_model ghost;
+
+  if (!CoopRespawnWaits(&respawns, player_idx)) { return 0; }
+  own = &game_settings.models[player_idx];
+  ghost = StandInGhostModel(own);
+  if (StandInModelsEqual(&ghost, own)) { return 0; }
+  return ReadyAs(CRASH_GHOST, &ghost);
 }
 
 static int MoveFrames(stand_in *s, int move) {
@@ -821,14 +855,13 @@ static int32_t RaisedY(stand_in *s) {
   return StandInBobY(NSEIDToString(s->model->eid), at, part) + s->lift;
 }
 
-static void DrawShown(stand_in *s, int move, entry *crash_anim, void *ot, gool_object *obj) {
+static void DrawShown(stand_in *s, int move, void *ot, gool_object *obj) {
   svtx_frame *frame;
   entry *anim;
   standin_spin spin;
   int32_t up, part;
   uint32_t at;
 
-  move = TickMove(s, move, crash_anim, obj);
   if (s->sprite) {
     DrawSprite(s, move, ot, obj);
     return;
@@ -924,13 +957,25 @@ int32_t StandInShownMiddleY(gool_object *obj) {
   return StandInModelMiddleY(s->top, StandInFloatHeightY(NSEIDToString(s->model->eid)), s->lift);
 }
 
-static void DrawAs(int player_idx, int move, entry *crash_anim, void *ot, gool_object *obj) {
+static void DrawUnflipped(stand_in *s, int move, void *ot, gool_object *obj) {
   int32_t scale_x;
 
   scale_x = obj->scale.x;
   obj->scale.x = abs(scale_x); /* the game flips crash for some moves, for his animations, not another model's */
-  DrawShown(Ready(player_idx), move, crash_anim, ot, obj);
+  DrawShown(s, move, ot, obj);
   obj->scale.x = scale_x;
+}
+
+static void DrawAs(int player_idx, int move, entry *crash_anim, void *ot, gool_object *obj) {
+  stand_in *s = Ready(player_idx);
+
+  DrawUnflipped(s, TickMove(s, move, crash_anim, obj), ot, obj);
+}
+
+/* it only flaps: crash's own animation is the one he died in */
+static void DrawCrashGhost(stand_in *s, void *ot, gool_object *obj) {
+  StandInClockTick(&s->clock, STANDIN_MOVE_IDLE, 0, frames_elapsed, paused);
+  DrawUnflipped(s, STANDIN_MOVE_IDLE, ot, obj);
 }
 
 /* only for a player whose model takes his place (StandInTakesPlaceOf) */
@@ -942,13 +987,19 @@ void StandInDrawRiding(int player_idx, entry *crash_anim, void *ot, gool_object 
   DrawAs(player_idx, StandInRiderMove(NSEIDToString(crash_anim->eid)), crash_anim, ot, obj);
 }
 
-/* the player drawn as his model, where crash would be, doing what crash is if it can; 0 if he's crash, or it can't
-   be drawn here */
+/* the player drawn as his model, or his ghost's, where crash would be, doing what crash is if it can; 0 if crash's
+   own should be drawn */
 int StandInDraw(entry *crash_anim, void *ot, gool_object *obj) {
+  stand_in *ghost;
   int player_idx;
 
   player_idx = CoopShownPlayer(obj);
-  if (player_idx == COOP_NOT_A_PLAYER || !StandInTakesPlaceOf(player_idx)) { return 0; }
+  if (player_idx == COOP_NOT_A_PLAYER) { return 0; }
+  if ((ghost = CrashGhost(player_idx))) {
+    DrawCrashGhost(ghost, ot, obj);
+    return 1;
+  }
+  if (!StandInTakesPlaceOf(player_idx)) { return 0; }
   StandInDrawAs(player_idx, crash_anim, ot, obj);
   return 1;
 }

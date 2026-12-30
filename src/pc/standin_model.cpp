@@ -7,6 +7,8 @@
 #define SPRITE_SEPARATOR '#'
 #define LEVEL_DIGITS_MAX 2
 #define GAME_SEPARATOR ':' /* after a game's name: Si12V@c3:02 */
+#define ANGEL_CRASH "CdA0V@c2:03" /* crash 2's, with wings */
+#define SEQUEL_CRASH_ANIM "Cr10V" /* crash himself, in crash 2 and in 3 */
 
 static int IsNameLetter(char c) {
   return SDL_isalnum(c) || c == '_' || c == '!';
@@ -146,3 +148,16 @@ int StandInIsCrash(const player_model *model) {
   return model->anim[0] == 0;
 }
 
+/* any of the three games' */
+static int IsAnyCrash(const player_model *model) {
+  return StandInIsCrash(model) || (StandInIsSequel(model) && SDL_strcmp(model->anim, SEQUEL_CRASH_ANIM) == 0);
+}
+
+/* what a player waiting to respawn in co-op is drawn as */
+player_model StandInGhostModel(const player_model *own) {
+  player_model angel;
+
+  if (!IsAnyCrash(own)) { return *own; }
+  StandInParseModel(ANGEL_CRASH, &angel);
+  return angel;
+}

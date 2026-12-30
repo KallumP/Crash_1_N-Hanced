@@ -2346,3 +2346,41 @@ UTEST(standin, crash_isnt_spinning_once_his_spins_end_shows) {
   ASSERT_FALSE(StandInCrashSpins("WiGSV"));
 }
 
+static player_model GhostOf(const char *value) {
+  player_model own;
+
+  StandInParseModel(value, &own);
+  return StandInGhostModel(&own);
+}
+
+UTEST(standin, crashs_ghost_is_crash_2s_angel) {
+  char ghost[STANDIN_VALUE_MAX];
+  player_model model = GhostOf("crash");
+
+  StandInFormatModel(&model, ghost);
+  ASSERT_STREQ("CdA0V@c2:03", ghost);
+}
+
+UTEST(standin, crash_2s_crashs_ghost_is_the_angel) {
+  char ghost[STANDIN_VALUE_MAX];
+  player_model model = GhostOf("Cr10V@c2:20");
+
+  StandInFormatModel(&model, ghost);
+  ASSERT_STREQ("CdA0V@c2:03", ghost);
+}
+
+UTEST(standin, crash_3s_crashs_ghost_is_the_angel) {
+  char ghost[STANDIN_VALUE_MAX];
+  player_model model = GhostOf("Cr10V@c3:02");
+
+  StandInFormatModel(&model, ghost);
+  ASSERT_STREQ("CdA0V@c2:03", ghost);
+}
+
+UTEST(standin, another_models_ghost_is_itself) {
+  char ghost[STANDIN_VALUE_MAX];
+  player_model model = GhostOf("BD10V@09");
+
+  StandInFormatModel(&model, ghost);
+  ASSERT_STREQ("BD10V@09", ghost);
+}
