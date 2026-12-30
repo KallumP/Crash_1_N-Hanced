@@ -21,6 +21,7 @@
 #include "gfx/gl.h"
 #include "gfx/halo.h"
 #include "standin.h"
+#include "ride.h"
 #include "solid.h"
 #include "gool_object_kind.h"
 
@@ -259,16 +260,17 @@ int FirstPersonGameSkySplitRow(int levels_own_row, int rows) {
     rows);
 }
 
-/* on the hog levels */
-static int PlayersModelHasHog(void) {
-  return !StandInLevelShowsModels(ns.ldat->lid);
+/* player one, on the hog levels */
+static int HasMount(gool_object *obj) {
+  if (CoopPlayerIndex(obj) != COOP_PLAYER_ONE) { return 0; }
+  return RideHasMount(ns.ldat->lid, CoopIsCarried(obj), StandInTakesPlaceOf(COOP_PLAYER_ONE));
 }
 
 int FirstPersonGameHidesPlayer(gool_object *obj) {
   int player_idx;
 
   player_idx = CoopPlayerIndex(obj);
-  return FirstPersonHidesPlayer(FirstPersonCameraOn(), player_idx, PlayersModelHasHog());
+  return FirstPersonHidesPlayer(FirstPersonCameraOn(), player_idx, HasMount(obj));
 }
 
 static int ThirdPersonViewOn(void) {
@@ -410,7 +412,7 @@ int FirstPersonGameDrawsOnlyMount(gool_object *obj) {
   int player_idx;
 
   player_idx = CoopPlayerIndex(obj);
-  if (!PlayersModelHasHog()) { return 0; }
+  if (!HasMount(obj)) { return 0; }
   return FirstPersonCameraFollows(FirstPersonCameraOn(), player_idx);
 }
 

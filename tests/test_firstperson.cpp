@@ -7,8 +7,8 @@
 #define THROUGH_THE_EYE 1
 
 /* whether the player's model is the one with his hog in it */
-#define MODEL_WITHOUT_HOG 0
-#define MODEL_WITH_HOG    1
+#define WITHOUT_MOUNT 0
+#define WITH_MOUNT    1
 
 UTEST(firstperson, the_eye_is_above_the_players_feet_at_his_head) {
   vec feet = { .x = 1000, .y = 2000, .z = 3000 };
@@ -256,19 +256,19 @@ UTEST(firstperson, the_stick_turns_the_look_further_at_a_higher_sensitivity) {
 }
 
 UTEST(firstperson, the_player_seen_through_isnt_drawn) {
-  ASSERT_TRUE(FirstPersonHidesPlayer(THROUGH_THE_EYE, COOP_PLAYER_ONE, MODEL_WITHOUT_HOG));
+  ASSERT_TRUE(FirstPersonHidesPlayer(THROUGH_THE_EYE, COOP_PLAYER_ONE, WITHOUT_MOUNT));
 }
 
 UTEST(firstperson, the_player_seen_through_is_drawn_when_his_model_has_his_hog_in_it) {
-  ASSERT_FALSE(FirstPersonHidesPlayer(THROUGH_THE_EYE, COOP_PLAYER_ONE, MODEL_WITH_HOG));
+  ASSERT_FALSE(FirstPersonHidesPlayer(THROUGH_THE_EYE, COOP_PLAYER_ONE, WITH_MOUNT));
 }
 
 UTEST(firstperson, the_other_player_is_drawn) {
-  ASSERT_FALSE(FirstPersonHidesPlayer(THROUGH_THE_EYE, COOP_PLAYER_TWO, MODEL_WITHOUT_HOG));
+  ASSERT_FALSE(FirstPersonHidesPlayer(THROUGH_THE_EYE, COOP_PLAYER_TWO, WITHOUT_MOUNT));
 }
 
 UTEST(firstperson, player_one_is_drawn_when_the_view_isnt_through_his_eyes) {
-  ASSERT_FALSE(FirstPersonHidesPlayer(GAMES_CAMERA, COOP_PLAYER_ONE, MODEL_WITHOUT_HOG));
+  ASSERT_FALSE(FirstPersonHidesPlayer(GAMES_CAMERA, COOP_PLAYER_ONE, WITHOUT_MOUNT));
 }
 
 UTEST(firstperson, the_player_seen_through_moves_the_way_he_looks) {

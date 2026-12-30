@@ -91,7 +91,7 @@ extern int FirstPersonCameraFollows(int manually_controlled_camera, int player_i
 extern int FirstPersonHidesPlayer(
   int first_person_camera,
   int player_idx,
-  int model_has_hog);
+  int has_mount);
 
 /*
  * his snout: in place of his model, the snout of his standing one is drawn

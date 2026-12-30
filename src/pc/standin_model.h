@@ -43,8 +43,6 @@ extern void StandInSequelLevelPath(const player_model *model, char *path, size_t
 
 extern void StandInFormatModel(const player_model *model, char value[STANDIN_VALUE_MAX]);
 
-extern int StandInLevelShowsModels(uint32_t lid);
-
 #ifdef __cplusplus
 }
 #endif

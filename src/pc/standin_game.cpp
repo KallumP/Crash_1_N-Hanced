@@ -14,7 +14,6 @@
 #include "settings.h"
 #include "formats/svtx.h"
 
-extern ns_struct ns;
 extern int frames_elapsed;
 extern page_struct texture_pages[NS_TEXTURE_PAGE_COUNT];
 
@@ -786,9 +785,8 @@ int32_t StandInLiftToHeadY(int player_idx) {
   return StandInHeadHeightLiftY(s->top);
 }
 
-/* crash is drawn when a player's model can't be read, or on the hog levels */
+/* crash is drawn when a player's model can't be read */
 int StandInTakesPlaceOf(int player_idx) {
-  if (!StandInLevelShowsModels(ns.ldat->lid)) { return 0; }
   return Ready(player_idx) != 0;
 }
 
@@ -799,7 +797,6 @@ static stand_in *ShownModel(gool_object *obj) {
 
   player_idx = CoopShownPlayer(obj);
   if (player_idx == COOP_NOT_A_PLAYER) { return 0; }
-  if (!StandInLevelShowsModels(ns.ldat->lid)) { return 0; }
   s = Ready(player_idx);
   if (!s || s->sprite) { return 0; }
   return s;
@@ -830,7 +827,6 @@ int StandInDraw(entry *crash_anim, int crash_frame, void *ot, gool_object *obj) 
 
   player_idx = CoopShownPlayer(obj);
   if (player_idx == COOP_NOT_A_PLAYER) { return 0; }
-  if (!StandInLevelShowsModels(ns.ldat->lid)) { return 0; }
   s = Ready(player_idx);
   if (!s) { return 0; }
   scale_x = obj->scale.x;
