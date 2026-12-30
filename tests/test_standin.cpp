@@ -877,7 +877,7 @@ UTEST(standin, crash_3s_coco_walks_as_she_runs) {
 }
 
 UTEST(standin, crash_3s_coco_hops_as_she_jumps_and_holds_its_top_as_she_falls) {
-  ASSERT_STREQ("Si50V", StandInCharacterAnim("Si103", STANDIN_MOVE_JUMP, 0));
+  ASSERT_STREQ("Si50V:0-12", StandInCharacterAnim("Si103", STANDIN_MOVE_JUMP, 0));
   ASSERT_STREQ("Si50V:12-12", StandInCharacterAnim("Si103", STANDIN_MOVE_FALL, 0));
 }
 
@@ -966,8 +966,113 @@ UTEST(standin, a_crash_2_or_3_models_run_is_timed_by_its_own_clock) {
   EXPECT_EQ(STANDIN_MOVE_IDLE, StandInTimedMove("Frob3", STANDIN_MOVE_RUN));
 }
 
-UTEST(standin, a_spin_follows_crashs_whatever_its_models_run_does) {
-  ASSERT_EQ(STANDIN_MOVE_SPIN, StandInTimedMove("Mu1A3", STANDIN_MOVE_SPIN));
+UTEST(standin, a_crash_2_or_3_models_moves_have_a_clock_of_their_own) {
+  EXPECT_TRUE(StandInHasOwnClock("Cr102", STANDIN_MOVE_JUMP));
+  EXPECT_TRUE(StandInHasOwnClock("Cr103", STANDIN_MOVE_SPIN));
+  EXPECT_FALSE(StandInHasOwnClock("Cr102", STANDIN_MOVE_IDLE));
+  EXPECT_FALSE(StandInHasOwnClock("Pin1G", STANDIN_MOVE_JUMP));
+}
+
+UTEST(standin, a_crate_carries_on_as_it_idles_through_every_move) {
+  ASSERT_FALSE(StandInHasOwnClock("Ba102", STANDIN_MOVE_JUMP));
+}
+
+/* the move and frame shown after some game frames of one move, 5 frames of jump and 15 of fall */
+static int AirFrame(standin_clock *clock, int move, int rising, int from, int game_frames, int *shown) {
+  int i;
+
+  for (i=0;i<game_frames;i++)
+    StandInClockTick(clock, move, rising, from + i);
+  return StandInAirFrame(clock, 5, 15, shown);
+}
+
+UTEST(standin, a_jump_plays_a_frame_each_game_frame_from_its_start) {
+  standin_clock clock = {};
+  int shown;
+
+  EXPECT_EQ(0, AirFrame(&clock, STANDIN_MOVE_JUMP, 1, 100, 1, &shown));
+  EXPECT_EQ(4, AirFrame(&clock, STANDIN_MOVE_JUMP, 1, 101, 4, &shown));
+  EXPECT_EQ(STANDIN_MOVE_JUMP, shown);
+}
+
+UTEST(standin, a_jump_runs_on_into_the_fall_and_holds_its_last_frame) {
+  standin_clock clock = {};
+  int shown;
+
+  EXPECT_EQ(0, AirFrame(&clock, STANDIN_MOVE_JUMP, 1, 100, 6, &shown));
+  EXPECT_EQ(STANDIN_MOVE_FALL, shown);
+  EXPECT_EQ(14, AirFrame(&clock, STANDIN_MOVE_JUMP, 0, 106, 40, &shown));
+}
+
+UTEST(standin, a_running_jump_springs_though_crash_plays_his_fall_first) {
+  standin_clock clock = {};
+  int shown;
+
+  EXPECT_EQ(3, AirFrame(&clock, STANDIN_MOVE_FALL, 1, 100, 4, &shown));
+  EXPECT_EQ(STANDIN_MOVE_JUMP, shown);
+  EXPECT_EQ(4, AirFrame(&clock, STANDIN_MOVE_JUMP, 1, 104, 1, &shown));
+}
+
+UTEST(standin, walking_off_a_ledge_falls_without_a_spring) {
+  standin_clock clock = {};
+  int shown;
+
+  EXPECT_EQ(0, AirFrame(&clock, STANDIN_MOVE_FALL, 0, 100, 1, &shown));
+  EXPECT_EQ(STANDIN_MOVE_FALL, shown);
+}
+
+UTEST(standin, a_bounce_in_the_air_springs_from_the_start) {
+  standin_clock clock = {};
+  int shown;
+
+  AirFrame(&clock, STANDIN_MOVE_JUMP, 1, 100, 10, &shown);
+  AirFrame(&clock, STANDIN_MOVE_JUMP, 0, 110, 10, &shown);
+  EXPECT_EQ(0, AirFrame(&clock, STANDIN_MOVE_JUMP, 1, 120, 1, &shown));
+  EXPECT_EQ(STANDIN_MOVE_JUMP, shown);
+}
+
+UTEST(standin, a_model_with_no_fall_holds_the_end_of_its_jump) {
+  standin_clock clock = {};
+  int shown;
+
+  AirFrame(&clock, STANDIN_MOVE_JUMP, 1, 100, 30, &shown);
+  EXPECT_EQ(4, StandInAirFrame(&clock, 5, 0, &shown));
+  EXPECT_EQ(STANDIN_MOVE_JUMP, shown);
+}
+
+UTEST(standin, a_clock_read_twice_in_a_game_frame_moves_on_once) {
+  standin_clock clock = {};
+
+  StandInClockTick(&clock, STANDIN_MOVE_SPIN, 0, 100);
+  StandInClockTick(&clock, STANDIN_MOVE_SPIN, 0, 101);
+  StandInClockTick(&clock, STANDIN_MOVE_SPIN, 0, 101);
+  ASSERT_EQ(1, clock.at);
+}
+
+UTEST(standin, a_short_spin_goes_round_and_round) {
+  EXPECT_EQ(11, StandInSpinFrame(11, 12));
+  EXPECT_EQ(0, StandInSpinFrame(12, 12));
+}
+
+UTEST(standin, a_long_spin_is_done_once_as_crash_spins) {
+  EXPECT_EQ(0, StandInSpinFrame(0, 34));
+  EXPECT_EQ(32, StandInSpinFrame(16, 34));
+  EXPECT_EQ(0, StandInSpinFrame(17, 34));
+}
+
+UTEST(standin, a_death_plays_once_and_holds_its_last_frame) {
+  EXPECT_EQ(3, StandInOnceFrame(3, 20));
+  EXPECT_EQ(19, StandInOnceFrame(50, 20));
+}
+
+UTEST(standin, a_frame_of_a_run_of_animations_is_found_in_the_one_it_falls_in) {
+  standin_run run = { 2, { 3, 4 }, { 10, 6 }, { 1, -1 } };
+  int step;
+
+  EXPECT_EQ(12, StandInRunItem(&run, 2, &step));
+  EXPECT_EQ(0, step);
+  EXPECT_EQ(5, StandInRunItem(&run, 4, &step));
+  EXPECT_EQ(1, step);
 }
 
 UTEST(standin, crash_2s_polar_stands_swaying_there_and_back) {

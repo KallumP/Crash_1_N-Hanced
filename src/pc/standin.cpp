@@ -979,6 +979,14 @@ int StandInTimedMove(const char *model, int move) {
   return move;
 }
 
+int StandInHasOwnClock(const char *model, int move) { return 0; }
+void StandInClockTick(standin_clock *clock, int move, int rising, uint32_t now) { }
+int StandInAirFrame(const standin_clock *clock, int jump_frames, int fall_frames, int *move) { return -1; }
+int StandInSpinFrame(int at, int frames) { return -1; }
+int StandInOnceFrame(int at, int frames) { return -1; }
+int StandInRunItem(const standin_run *run, int at, int *step) { return -1; }
+int StandInRunLength(const standin_run *run) { return 0; }
+
 static int NameListed(char names[][STANDIN_NAME_LENGTH+1], int count, const char *name) {
   int i;
 

@@ -128,6 +128,17 @@ extern int StandInRetargetFrame(standin_mesh to, standin_mesh from, int shift, c
 extern void StandInAnimName(const char *anim, char name[STANDIN_NAME_LENGTH+1]);
 extern int StandInAnimFrames(const char *anim, int count, int *first, int *step);
 extern int StandInTimedMove(const char *model, int move);
+/* how long a model's been at a move, in game frames: a jump and a fall are one move, in the air */
+typedef struct {
+  int move, at, rising, sprang;
+  uint32_t now;
+} standin_clock;
+
+extern int StandInHasOwnClock(const char *model, int move);
+extern void StandInClockTick(standin_clock *clock, int move, int rising, uint32_t now);
+extern int StandInAirFrame(const standin_clock *clock, int jump_frames, int fall_frames, int *move);
+extern int StandInSpinFrame(int at, int frames);
+extern int StandInOnceFrame(int at, int frames);
 extern int StandInModelSize(const char *model);
 extern int StandInModelPace(const char *model);
 extern int StandInDrawnWithOwnModel(const char *model);
@@ -159,6 +170,8 @@ typedef struct {
 
 extern int StandInShownItem(int move, int crash_frame, int crash_count, const standin_run *run, uint32_t frames,
   int *step);
+extern int StandInRunItem(const standin_run *run, int at, int *step);
+extern int StandInRunLength(const standin_run *run);
 extern void StandInForgetLevel(void);
 extern void StandInForgetScreen(void);
 extern int StandInIsAnim(const entry *en);
