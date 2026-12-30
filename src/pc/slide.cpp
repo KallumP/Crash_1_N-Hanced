@@ -42,9 +42,14 @@ slide_step SlideStep(crash_slide *slide, const slide_player *player) {
 }
 
 int32_t SlideKickedSpeed(int32_t speed) {
-  return speed;
+  return min(speed + SLIDE_KICK, SLIDE_SPEED_MAX);
+}
+
+static int32_t OverTicks(int32_t a_second, int32_t ticks) {
+  return (int32_t)((int64_t)a_second * ticks / 1024);
 }
 
 int32_t SlideSpeed(int32_t speed, int steered, int32_t ticks) {
-  return speed;
+  if (steered) { return min(speed + OverTicks(SLIDE_ACCEL, ticks), SLIDE_SPEED_MAX); }
+  return max(speed - OverTicks(SLIDE_DECEL, ticks), 0);
 }
