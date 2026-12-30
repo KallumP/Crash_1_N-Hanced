@@ -3,7 +3,7 @@
 #include "spin.h"
 
 #define PAD_DIRECTIONS (PAD_UP | PAD_RIGHT | PAD_DOWN | PAD_LEFT)
-#define PAD_SPIN       (PAD_SQUARE | PAD_CIRCLE)
+#define PAD_SLIDE      (PAD_R1 | PAD_CIRCLE)
 
 static int CanSlideFrom(uint32_t state) {
   return state == CRASH_RUN_STATE || state == CRASH_STAND_STATE || state == CRASH_GROUND_SPIN_END_STATE;
@@ -23,7 +23,7 @@ static int IsNearFloor(const crash_slide *slide) {
 
 /* kept through a slide or a ground spin, and otherwise only good for the frame it's made */
 static void SeeTap(crash_slide *slide, const slide_player *player) {
-  if (player->tapped & PAD_R1)
+  if (player->tapped & PAD_SLIDE)
     slide->tap_frames_left = SLIDE_TAP_FRAMES + 1; /* this frame, and those after it */
   else if (!IsInGroundSpin(player->state))
     slide->tap_frames_left = 0;
@@ -35,6 +35,11 @@ static int IsAskedFor(const crash_slide *slide, const slide_player *player) {
   return slide->tap_frames_left > 0 && IsNearFloor(slide) && (player->held & PAD_DIRECTIONS);
 }
 
+static int IsSpinAskedFor(const slide_player *player) {
+  if (player->tapped & PAD_SQUARE) { return 1; }
+  return (player->tapped & PAD_CIRCLE) && !(player->held & PAD_DIRECTIONS);
+}
+
 static slide_step Begin(crash_slide *slide) {
   slide->phase = SLIDE_ON;
   slide->tap_frames_left = 0;
@@ -44,7 +49,7 @@ static slide_step Begin(crash_slide *slide) {
 
 static slide_step StepWhileOn(const crash_slide *slide, const slide_player *player) {
   if ((player->tapped & PAD_CROSS) && player->on_floor) { return SLIDE_JUMPS; }
-  if ((player->tapped & PAD_SPIN) && player->spins_left > 0) { return SLIDE_SPINS; }
+  if (IsSpinAskedFor(player) && player->spins_left > 0) { return SLIDE_SPINS; }
   if (slide->frames < SLIDE_FRAMES) { return SLIDE_CARRIES_ON; }
   if (IsAskedFor(slide, player)) { return SLIDE_BEGINS; }
   return IsNearFloor(slide) ? SLIDE_ENDS_RUNNING : SLIDE_ENDS_FALLING;
