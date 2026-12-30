@@ -63,6 +63,8 @@ extern int32_t StandInMiddleY(const svtx_frame *pose);
 extern int32_t StandInSpinLiftY(int32_t half_height, int32_t model_scale);
 extern int32_t StandInHeightY(const svtx_frame *pose, int32_t model_scale);
 #define STANDIN_OBJECT_SCALE 0x1000 /* an object drawn at its own size, as crash is in a level */
+#define STANDIN_SEAT_REACH 38400 /* how far from a carrier's middle a rider sits, in world units: half the hitbox's width */
+extern int32_t StandInSeatY(const svtx_frame *pose, int32_t model_scale);
 extern int32_t StandInAtScale(int32_t world_y, int32_t object_scale);
 extern int32_t StandInTopY(int32_t height, int32_t float_y, int32_t spin_lift);
 extern int32_t StandInModelMiddleY(int32_t top, int32_t float_y, int32_t spin_lift);
@@ -139,6 +141,7 @@ extern int StandInTakesPlaceOf(int player_idx);
 extern void StandInDrawAs(int player_idx, entry *crash_anim, int crash_frame, void *ot, struct _gool_object *obj);
 extern void StandInDrawRiding(int player_idx, entry *crash_anim, int crash_frame, void *ot, struct _gool_object *obj);
 extern int32_t StandInPlayerTopY(int player_idx);
+extern int32_t StandInCarrierTopY(int player_idx, entry *crash_anim, int crash_frame);
 extern int32_t StandInPlayerFloatY(int player_idx);
 extern int32_t StandInLiftToHeadY(int player_idx);
 extern int32_t StandInShownTopY(struct _gool_object *obj);

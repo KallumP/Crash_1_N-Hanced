@@ -1916,6 +1916,27 @@ UTEST(standin, a_flipped_objects_lift_goes_by_its_size) {
   ASSERT_EQ(CRASHS_HEIGHT_AT_MAP_SCALE, StandInAtScale(STANDIN_CRASH_HEIGHT_Y, -MAP_CRASH_SCALE));
 }
 
+/* a head at the middle, and a hand raised above it, hand_z to the front */
+static void HeadAndHandFrame(int head_z, int hand_z) {
+  TwoVertexFrame(stand_in_frame, 128, 60, 90);
+  stand_in_frame->x = stand_in_frame->z = 128;
+  stand_in_frame->vertices[0].x = stand_in_frame->vertices[1].x = 0;
+  stand_in_frame->vertices[0].z = hand_z;
+  stand_in_frame->vertices[1].z = head_z;
+}
+
+#define BEYOND_REACH (STANDIN_SEAT_REACH*STANDIN_WORLD_UNIT/HALF_CRASHS_SCALE + 1)
+
+UTEST(standin, a_rider_sits_on_the_highest_point_near_the_middle) {
+  HeadAndHandFrame(0, BEYOND_REACH);
+  ASSERT_EQ(60*HALF_CRASHS_SCALE/STANDIN_WORLD_UNIT, StandInSeatY(stand_in_frame, HALF_CRASHS_SCALE));
+}
+
+UTEST(standin, a_rider_sits_on_the_highest_point_of_all_when_none_is_near_the_middle) {
+  HeadAndHandFrame(BEYOND_REACH, BEYOND_REACH);
+  ASSERT_EQ(90*HALF_CRASHS_SCALE/STANDIN_WORLD_UNIT, StandInSeatY(stand_in_frame, HALF_CRASHS_SCALE));
+}
+
 UTEST(standin, a_pose_with_no_vertices_has_no_height) {
   TwoVertexFrame(stand_in_frame, 128, 10, 90);
   stand_in_frame->length = 0;
