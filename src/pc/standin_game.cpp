@@ -773,7 +773,7 @@ static int TickMove(stand_in *s, int move, entry *crash_anim, const gool_object 
   return move;
 }
 
-/* the animation shown and its frame: the character's for move, or else the chosen one's first frame */
+/* the animation shown and its frame: the character's for move, or else its standing pose */
 static entry *ShownAnim(stand_in *s, int move, svtx_frame **frame) {
   entry *anims[STANDIN_RUN_MAX];
   standin_run run;
@@ -783,7 +783,7 @@ static entry *ShownAnim(stand_in *s, int move, svtx_frame **frame) {
   SDL_strlcpy(model, NSEIDToString(s->model->eid), sizeof(model));
   MoveRun(s, move, anims, &run);
   if (!run.length) {
-    *frame = FirstFrame(s->anim);
+    *frame = StandingPose(s);
     return s->anim;
   }
   if (StandInStartsAfresh(model, move)) {
