@@ -304,6 +304,9 @@ static void DrawPowersFields(void) {
     "Press jump again in the air to jump once more, until Crash lands.");
   DrawOnOff("Hyper spin", &settings.hyper_spin,
     "Spam press square while running to speed up Crash. Be careful though, it becomes hard to control.");
+  DrawOnOff("Slide", &settings.slide,
+    "Tap R1 while moving to slide along the ground, as in Crash 2. Jump out of it to jump higher. "
+    "Needs Crash 2's files, extracted from your own disc.");
 }
 
 static const char turn_off_coop_message[] = "Turn off couch co-op to use this.";
