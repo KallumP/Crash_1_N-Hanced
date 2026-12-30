@@ -63,7 +63,7 @@ typedef struct {
   tex_atlas atlases[TEX_TPAGE_COUNT*6];
   uint8_t data[TEX_TPAGE_MEMSIZE];
   tex_create_callback_t create;
-  tex_delete_callback_t delete;
+  tex_delete_callback_t destroy;
   tex_subimage_callback_t subimage;
   /*
   int global_count;
@@ -78,7 +78,7 @@ extern page_struct texture_pages[NS_TEXTURE_PAGE_COUNT];
 
 void TexturesInit(
   tex_create_callback_t create,
-  tex_delete_callback_t delete,
+  tex_delete_callback_t destroy,
   tex_subimage_callback_t subimage) {
   tex_atlas *atlas;
   dim2 outfit_dim;
@@ -87,7 +87,7 @@ void TexturesInit(
   int idx, i, j;
 
   cache.create = create;
-  cache.delete = delete;
+  cache.destroy = destroy;
   cache.subimage = subimage;
   memset(cache.table, 0, sizeof(cache.table));
   memset(cache.eids, 0, sizeof(cache.eids));
@@ -121,10 +121,10 @@ void TexturesKill() {
 
   for (i=0;i<TEX_TPAGE_COUNT*6;i++) {
     atlas = &cache.atlases[i];
-    (*cache.delete)(atlas->texid);
+    (*cache.destroy)(atlas->texid);
   }
   for (i=0;i<TEX_OUTFIT_ATLAS_COUNT;i++)
-    (*cache.delete)(outfit_atlases[i].texid);
+    (*cache.destroy)(outfit_atlases[i].texid);
 }
 
 /* the pages changed, so the copies are made again when next drawn */
