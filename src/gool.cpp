@@ -1645,7 +1645,7 @@ void GoolObjectTransform(gool_object *obj) {
     else if (en->type != 20) {
       HyperSpinBeforeDraw(obj);
       svtx = NSLookup(&anim->v.eid);
-      if (!RideDraw(svtx, frame_idx, ot, obj) && !StandInDraw(svtx, frame_idx, ot, obj)) {
+      if (!RideDraw(svtx, frame_idx, ot, obj) && !StandInDraw(svtx, ot, obj)) {
         GfxTransformSvtx(reinterpret_cast<svtx_frame*>(svtx->items[frame_idx]), ot, obj);
         FirstPersonGameDrawBackOf(reinterpret_cast<svtx_frame*>(svtx->items[frame_idx]), ot, obj);
         ShadowOutlineDraw(svtx, frame_idx, ot, obj);

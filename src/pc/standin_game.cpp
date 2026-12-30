@@ -767,7 +767,7 @@ static int FreshFrame(stand_in *s, const char *model, int *move) {
 static int TickMove(stand_in *s, int move, entry *crash_anim, const gool_object *obj) {
   char model[STANDIN_NAME_LENGTH+1];
 
-  SDL_strlcpy(model, NSEIDToString(s->model->eid), sizeof(model));
+  SDL_strlcpy(model, NSEIDToString(s->sprite ? s->code->eid : s->model->eid), sizeof(model));
   move = StandInShownMove(model, move, NSEIDToString(crash_anim->eid), obj->status_a & CRASH_ON_FLOOR);
   StandInClockTick(&s->clock, move, obj->velocity.y > 0, frames_elapsed, paused);
   return move;
@@ -797,16 +797,16 @@ static entry *ShownAnim(stand_in *s, int move, svtx_frame **frame) {
 }
 
 /* a sprite is flat, so it faces the camera rather than the way crash does, or it'd be edge on in a side-scroll level */
-static void DrawSprite(stand_in *s, entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
+static void DrawSprite(stand_in *s, int move, void *ot, gool_object *obj) {
   int32_t up;
   ang rot;
 
   up = StandInAtScale(StandInFloatHeightY(NSEIDToString(s->code->eid)), obj->scale.y);
   rot = obj->rot;
   obj->rot.y = obj->rot.z = 0; /* on the hog, rot.z is the way he's going, not a roll */
-  obj->rot.x = StandInSpriteTurn(NSEIDToString(crash_anim->eid), crash_frame, crash_anim->item_count);
+  obj->rot.x = StandInSpriteTurn(move, s->clock.frames);
   obj->trans.y += up;
-  GoolSpriteTransform(obj, s->sprite, frames_elapsed % s->sprite->length, ot);
+  GoolSpriteTransform(obj, s->sprite, s->clock.now % s->sprite->length, ot);
   obj->trans.y -= up;
   obj->rot = rot;
 }
@@ -820,18 +820,19 @@ static int32_t RaisedY(stand_in *s) {
   return StandInBobY(NSEIDToString(s->model->eid), at, part) + s->lift;
 }
 
-static void DrawShown(stand_in *s, int move, entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
+static void DrawShown(stand_in *s, int move, entry *crash_anim, void *ot, gool_object *obj) {
   svtx_frame *frame;
   entry *anim;
   standin_spin spin;
   int32_t up, part;
   uint32_t at;
 
+  move = TickMove(s, move, crash_anim, obj);
   if (s->sprite) {
-    DrawSprite(s, crash_anim, crash_frame, ot, obj);
+    DrawSprite(s, move, ot, obj);
     return;
   }
-  anim = ShownAnim(s, TickMove(s, move, crash_anim, obj), &frame);
+  anim = ShownAnim(s, move, &frame);
   at = DrawnFrame(&part);
   up = StandInAtScale(RaisedY(s), obj->scale.y);
   spin = StandInSpin(NSEIDToString(s->model->eid), at, part);
@@ -922,31 +923,31 @@ int32_t StandInShownMiddleY(gool_object *obj) {
   return StandInModelMiddleY(s->top, StandInFloatHeightY(NSEIDToString(s->model->eid)), s->lift);
 }
 
-static void DrawAs(int player_idx, int move, entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
+static void DrawAs(int player_idx, int move, entry *crash_anim, void *ot, gool_object *obj) {
   int32_t scale_x;
 
   scale_x = obj->scale.x;
   obj->scale.x = abs(scale_x); /* the game flips crash for some moves, for his animations, not another model's */
-  DrawShown(Ready(player_idx), move, crash_anim, crash_frame, ot, obj);
+  DrawShown(Ready(player_idx), move, crash_anim, ot, obj);
   obj->scale.x = scale_x;
 }
 
 /* only for a player whose model takes his place (StandInTakesPlaceOf) */
-void StandInDrawAs(int player_idx, entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
-  DrawAs(player_idx, StandInCrashMove(NSEIDToString(crash_anim->eid)), crash_anim, crash_frame, ot, obj);
+void StandInDrawAs(int player_idx, entry *crash_anim, void *ot, gool_object *obj) {
+  DrawAs(player_idx, StandInCrashMove(NSEIDToString(crash_anim->eid)), crash_anim, ot, obj);
 }
 
-void StandInDrawRiding(int player_idx, entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
-  DrawAs(player_idx, StandInRiderMove(NSEIDToString(crash_anim->eid)), crash_anim, crash_frame, ot, obj);
+void StandInDrawRiding(int player_idx, entry *crash_anim, void *ot, gool_object *obj) {
+  DrawAs(player_idx, StandInRiderMove(NSEIDToString(crash_anim->eid)), crash_anim, ot, obj);
 }
 
 /* the player drawn as his model, where crash would be, doing what crash is if it can; 0 if he's crash, or it can't
    be drawn here */
-int StandInDraw(entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
+int StandInDraw(entry *crash_anim, void *ot, gool_object *obj) {
   int player_idx;
 
   player_idx = CoopShownPlayer(obj);
   if (player_idx == COOP_NOT_A_PLAYER || !StandInTakesPlaceOf(player_idx)) { return 0; }
-  StandInDrawAs(player_idx, crash_anim, crash_frame, ot, obj);
+  StandInDrawAs(player_idx, crash_anim, ot, obj);
   return 1;
 }

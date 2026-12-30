@@ -152,7 +152,7 @@ static int PrepareCarrier(entry *svtx, int frame_idx, svtx_frame *mount) {
 
 static void DrawCarrier(entry *svtx, int frame_idx, svtx_frame *mount, void *ot, gool_object *obj) {
   if (StandInTakesPlaceOf(COOP_PLAYER_TWO))
-    StandInDrawAs(COOP_PLAYER_TWO, svtx, frame_idx, ot, obj);
+    StandInDrawAs(COOP_PLAYER_TWO, svtx, ot, obj);
   else
     GfxTransformSvtxInOutfit(mount, ot, obj, CoopOutfitOf(COOP_PLAYER_TWO));
 }
@@ -200,7 +200,7 @@ static void DrawModelRiding(int32_t mount_top, entry *svtx, int frame_idx, void 
   obj->trans.z += (int32_t)((int64_t)forward * mcos(obj->rot.x) >> 12);
   obj->trans.y += StandInAtScale(mount_top, full_scale.y) - StandInAtScale(bottom, obj->scale.y);
   obj->trans.y += StandInAtScale(RideFallY(flung.up, mount_top), full_scale.y);
-  StandInDrawRiding(COOP_PLAYER_ONE, svtx, frame_idx, ot, obj);
+  StandInDrawRiding(COOP_PLAYER_ONE, svtx, ot, obj);
   obj->trans = seat;
   obj->scale = full_scale;
 }

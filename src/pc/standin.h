@@ -42,7 +42,7 @@ extern int StandInLeapsLow(const char *model);
 extern int StandInCentreShift(const char *model, const svtx_frame *pose, int32_t *dx, int32_t *dz);
 extern int32_t StandInFloatY(const char *model, int32_t model_scale);
 extern int32_t StandInFloatHeightY(const char *model);
-extern uint32_t StandInSpriteTurn(const char *crash_anim, int crash_frame, int crash_frames);
+extern uint32_t StandInSpriteTurn(int move, int frames);
 #define STANDIN_BOB_FRAMES 64 /* a bob up and down, in frames */
 #define STANDIN_SPIN_FLOAT_PERCENT 30 /* of crash's height, a spinning model floats clear of the floor */
 #define STANDIN_PART_ONE 0x1000 /* a whole frame, as part of one (TWEEN_ONE) */
@@ -153,10 +153,10 @@ extern int StandInDrawnWithOwnModel(const char *model);
 extern uint32_t StandInModelTurn(const char *model);
 
 struct _gool_object;
-extern int StandInDraw(entry *crash_anim, int crash_frame, void *ot, struct _gool_object *obj);
+extern int StandInDraw(entry *crash_anim, void *ot, struct _gool_object *obj);
 extern int StandInTakesPlaceOf(int player_idx);
-extern void StandInDrawAs(int player_idx, entry *crash_anim, int crash_frame, void *ot, struct _gool_object *obj);
-extern void StandInDrawRiding(int player_idx, entry *crash_anim, int crash_frame, void *ot, struct _gool_object *obj);
+extern void StandInDrawAs(int player_idx, entry *crash_anim, void *ot, struct _gool_object *obj);
+extern void StandInDrawRiding(int player_idx, entry *crash_anim, void *ot, struct _gool_object *obj);
 extern int32_t StandInPlayerTopY(int player_idx);
 extern int32_t StandInCarrierSeatY(int player_idx, entry *crash_anim, const struct _gool_object *obj);
 extern int32_t StandInRiderBottomY(int player_idx);

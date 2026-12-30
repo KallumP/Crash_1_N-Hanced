@@ -1946,17 +1946,17 @@ UTEST(standin, a_sprite_on_the_floor_doesnt_float) {
 }
 
 UTEST(standin, a_sprite_faces_the_camera_whichever_way_crash_faces) {
-  ASSERT_EQ(0u, StandInSpriteTurn("WiS", 0, 10));
-  ASSERT_EQ(0u, StandInSpriteTurn("WiWaV", 5, 10));
-  ASSERT_EQ(0u, StandInSpriteTurn("WiJuV", 3, 10));
+  ASSERT_EQ(0u, StandInSpriteTurn(STANDIN_MOVE_IDLE, 5));
+  ASSERT_EQ(0u, StandInSpriteTurn(STANDIN_MOVE_RUN, 5));
+  ASSERT_EQ(0u, StandInSpriteTurn(STANDIN_MOVE_JUMP, 5));
 }
 
-UTEST(standin, a_sprite_turns_once_round_over_crashs_spin) {
-  ASSERT_EQ(0u, StandInSpriteTurn("WiBlV", 0, 16));
-  ASSERT_EQ(0x400u, StandInSpriteTurn("WiBlV", 4, 16));
-  ASSERT_EQ(0x800u, StandInSpriteTurn("WiBlV", 8, 16));
+UTEST(standin, a_sprite_turns_once_round_over_crashs_17_frame_spin) {
+  ASSERT_EQ(0u, StandInSpriteTurn(STANDIN_MOVE_SPIN, 0));
+  ASSERT_EQ(0x1000u * 8 / 17, StandInSpriteTurn(STANDIN_MOVE_SPIN, 8));
+  ASSERT_EQ(0x1000u * 16 / 17, StandInSpriteTurn(STANDIN_MOVE_SPIN, 16));
+  ASSERT_EQ(0u, StandInSpriteTurn(STANDIN_MOVE_SPIN, 17));
 }
-
 
 UTEST(standin, the_spiked_robot_floats_50_percent_of_crashs_height_above_the_floor) {
   ASSERT_EQ(122, StandInFloatY("PRE1G", 3200));
