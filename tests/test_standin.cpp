@@ -937,6 +937,15 @@ UTEST(standin, a_spin_follows_crashs_whatever_its_models_run_does) {
   ASSERT_EQ(STANDIN_MOVE_SPIN, StandInTimedMove("Frob3", STANDIN_MOVE_SPIN));
 }
 
+UTEST(standin, crash_2s_polar_runs) {
+  ASSERT_STREQ("Cf1tV", StandInCharacterAnim("Cb1t2", STANDIN_MOVE_RUN, 0));
+}
+
+UTEST(standin, crash_2_and_3s_crystals_float_and_bob_as_aku_aku_does) {
+  EXPECT_GT(StandInFloatHeightY("Cry12"), 0);
+  EXPECT_GT(StandInFloatHeightY("Cry13"), 0);
+}
+
 UTEST(standin, crash_2_and_3s_big_models_are_shrunk_nearer_crashs_height) {
   EXPECT_EQ(28, StandInModelSize("Or1t2"));
   EXPECT_EQ(33, StandInModelSize("Goa03"));

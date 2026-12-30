@@ -70,6 +70,20 @@ UTEST(model_list, a_model_is_found_by_its_animation_whichever_level_its_from) {
   ASSERT_STREQ("Aku Aku crate", Name("BD10V@09"));
 }
 
+static int IsCrate(const model_choice *choice) {
+  return !strcmp(choice->group, "Crates") || (choice->kind && !strcmp(choice->kind, "Crates"));
+}
+
+UTEST(model_list, each_crate_is_listed_for_one_game) {
+  int i, k;
+
+  for (i=0;i<model_list_count;i++) {
+    for (k=0;k<i;k++) {
+      if (IsCrate(&model_list[i]) && IsCrate(&model_list[k])) { EXPECT_STRNE(model_list[k].name, model_list[i].name); }
+    }
+  }
+}
+
 UTEST(model_list, no_two_models_of_a_heading_and_kind_share_a_name) {
   int i, k;
 
@@ -127,7 +141,8 @@ UTEST(model_list, crash_2s_models_are_named_by_the_list) {
   EXPECT_STREQ("Gorilla", Name("Go3fV@c2:0f"));
   EXPECT_STREQ("Rat", Name("Sw2bV@c2:1e"));
   EXPECT_STREQ("Nitro crate", Name("Bn10V@c2:03"));
-  EXPECT_STREQ("Crystal", Name("Cry2V@c2:02"));
+  EXPECT_STREQ("Crystal", Name("Cry1V@c2:02"));
+  EXPECT_STREQ("Polar", Name("Cf1tV@c2:1d"));
 }
 
 UTEST(model_list, crash_3s_models_are_named_by_the_list) {
