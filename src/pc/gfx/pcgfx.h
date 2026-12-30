@@ -4,10 +4,10 @@
 #include "geom.h"
 
 /* gfx primitive types */
-#define PRIM_NEXT(p) (void*)((int)((p)->next) & ~3)
+#define PRIM_NEXT(p) reinterpret_cast<prim_struct*>(reinterpret_cast<uintptr_t>((p)->next) & ~3)
 #define PRIM_SETNEXT(p,n) { \
 int type; prim_struct *prim; \
-prim = (prim_struct*)p; \
+prim = p; \
 type = prim->type; \
 prim->next = n; \
 prim->type = type; \

@@ -118,7 +118,7 @@ SRC =	src/ns.cpp \
 	src/pc/gfx/uvmap.c \
 	src/pc/gfx/sheet.c \
 	src/pc/gfx/soft.cpp \
-	src/pc/gfx/gl.c \
+	src/pc/gfx/gl.cpp \
 	src/pc/gfx/ghost_prims.cpp \
 	src/pc/gfx/shadow_order.cpp \
 	src/pc/sound/util.cpp \
