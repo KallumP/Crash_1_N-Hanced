@@ -7,6 +7,7 @@
 #include "borrow.h"
 #include "coop.h"
 #include "jumpbits.h"
+#include "playerlook_game.h"
 #include "sequel_level.h"
 #include "settings.h"
 #include "spin.h"
@@ -158,11 +159,9 @@ void SlideSteer(gool_object *player, int is_held, int32_t way, int32_t ticks) {
     player->speed = SlideSpinSpeed(player->speed, hold, ticks);
 }
 
-/* leant by his pitch, with rot.z at the way he goes, as a hyper spin leans him (LeanForward) */
 void SlideLeanSpin(gool_object *obj) {
-  if (!IsInSlideSpin(obj)) { return; }
-  obj->rot.z = obj->target_rot.x;
-  obj->rot.y += SLIDE_SPIN_TILT;
+  if (IsInSlideSpin(obj))
+    PlayerLookLean(obj, obj->target_rot.x, SLIDE_SPIN_TILT);
 }
 
 static int IsSpinSound(eid_t *adio) {

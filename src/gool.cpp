@@ -24,6 +24,7 @@
 #include "pc/jumpgrace.h"
 #include "pc/doublejump_game.h"
 #include "pc/hyperspin_game.h"
+#include "pc/playerlook_game.h"
 #include "pc/slide_game.h"
 #include "pc/gool_link.h"
 #include "pc/gool_position.h"
@@ -1645,7 +1646,8 @@ void GoolObjectTransform(gool_object *obj) {
       if (en->type != 20) { RideDrawMountAlone(en, frame_idx, ot, obj); }
     }
     else if (en->type != 20) {
-      HyperSpinBeforeDraw(obj); /* HyperSpinAfterDraw puts his rot back */
+      PlayerLookKeep(obj);
+      HyperSpinChangeLook(obj);
       SlideLeanSpin(obj);
       svtx = NSLookup(&anim->v.eid);
       if (!RideDraw(svtx, frame_idx, ot, obj) && !StandInDraw(svtx, ot, obj)) {
@@ -1653,7 +1655,8 @@ void GoolObjectTransform(gool_object *obj) {
         FirstPersonGameDrawBackOf(reinterpret_cast<svtx_frame*>(svtx->items[frame_idx]), ot, obj);
         ShadowOutlineDraw(svtx, frame_idx, ot, obj);
       }
-      HyperSpinAfterDraw(obj, ot);
+      PlayerLookPutBack(obj);
+      HyperSpinDrawHalo(obj, ot);
     }
     else {
       cvtx = NSLookup(&anim->v.eid);
