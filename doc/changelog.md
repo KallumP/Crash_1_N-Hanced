@@ -9,6 +9,7 @@
 
 ### Fixed
 
+- playing as another model, its jump, fall, spin and death play smoothly at their own speed: it hung in the air before it sprang, stood up before it landed, and spun forwards, backwards and forwards
 - playing as a crate, what's written on it reads the right way round from behind, on every level: a TNT crate's numbers and a ? crate's question mark were backwards
 
 ## 2026-12-29
