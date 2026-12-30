@@ -10,6 +10,8 @@
 ### Fixed
 
 - playing as another model, its run, jump, fall, spin and death play smoothly at their own speed: it skipped frames as it ran, hung in the air before it sprang, stood up before it landed, and spun forwards, backwards and forwards
+- playing as another model, it stands still while the game's paused, instead of carrying on running, jumping or idling
+- playing as a fruit, a life or a token, it turns once round as you spin, instead of round and back
 - playing as a crate, what's written on it reads the right way round from behind, on every level: a TNT crate's numbers and a ? crate's question mark were backwards
 
 ## 2026-12-29
