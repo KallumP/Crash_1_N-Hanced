@@ -8,10 +8,6 @@
  * it is a high one. it's played as his ground spin's state, which boxes and enemies know as an attack, with crash 2's
  * speed, length, animation and sound. circle slides in crash 2 too, but in crash 1 it already spins
  */
-#define CRASH_RUN_STATE   1
-#define CRASH_STAND_STATE 2
-#define CRASH_JUMP_STATE  4 /* a jump from a run */
-
 #define SLIDE_FRAMES 9 /* as long as crash 2's animation of it */
 
 /* speeds as his gool code's, from crash 2's own: its crash's state 19, and its executable's movement table */
@@ -23,8 +19,6 @@
 #define SLIDE_STEERED_MOST 0x400 /* a quarter turn: a direction further round than this doesn't steer him */
 
 /* a spin out of it: crash 2's state 22, which is leant the way he goes until he's back on his feet */
-#define CRASH_SPIN_CHARGE_STATE  15 /* takes a spin's charge, then spins */
-#define CRASH_AIR_SPIN_END_STATE 20
 #define SLIDE_SPIN_TILT      0x155    /* how far he leans: 0x1000 is a whole turn */
 #define SLIDE_SPIN_SPEED_MAX 0xaae60  /* any spin's, while a direction is held */
 #define SLIDE_SPIN_ACCEL     0x190000

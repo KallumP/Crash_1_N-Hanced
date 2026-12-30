@@ -176,7 +176,7 @@ UTEST(slide, a_second_one_lasts_as_long_as_the_first) {
 }
 
 #define FRAME_TICKS 34
-#define RUN_SPEED   819200
+#define RUN_SPEED   614400 /* crash 1's, on the ground */
 
 UTEST(slide, it_kicks_him_off_from_standing) {
   ASSERT_EQ(SLIDE_KICK, SlideKickedSpeed(0));

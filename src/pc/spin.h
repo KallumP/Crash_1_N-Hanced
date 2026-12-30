@@ -13,11 +13,16 @@
 #define SPIN_STAMP_MEMORY 14   /* his spin stamp: memory[14] */
 #define SPIN_START_MEMORY 11   /* the frame his spin started, which times its end: memory[11] */
 
-/* his spin states, and the states they end in */
-#define CRASH_GROUND_SPIN_STATE     17
-#define CRASH_GROUND_SPIN_END_STATE 19 /* the animation that winds it down */
-#define CRASH_AIR_SPIN_STATE        18
+/* his gool code's states: the ones he spins from and in, and that a spin ends in */
+#define CRASH_STAND_STATE           1
+#define CRASH_RUN_STATE             2
+#define CRASH_JUMP_STATE            4  /* a jump from a run */
 #define CRASH_FALL_STATE            11
+#define CRASH_SPIN_CHARGE_STATE     15 /* takes a spin's charge, then spins */
+#define CRASH_GROUND_SPIN_STATE     17
+#define CRASH_AIR_SPIN_STATE        18
+#define CRASH_GROUND_SPIN_END_STATE 19 /* the animation that winds it down */
+#define CRASH_AIR_SPIN_END_STATE    20
 
 /* his ground spin at a full run, in his gool code's speed units, as measured in the game */
 #define CRASH_SPIN_SPEED 894140
