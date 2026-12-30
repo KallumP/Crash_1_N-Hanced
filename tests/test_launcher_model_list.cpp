@@ -125,6 +125,7 @@ UTEST(model_list, crash_2s_models_are_named_by_the_list) {
   EXPECT_STREQ("Crash", Name("Cr10V@c2:20"));
   EXPECT_STREQ("Komodo Moe", Name("Km58V@c2:08"));
   EXPECT_STREQ("Gorilla", Name("Go3fV@c2:0f"));
+  EXPECT_STREQ("Rat", Name("Sw2bV@c2:1e"));
   EXPECT_STREQ("Nitro crate", Name("Bn10V@c2:03"));
   EXPECT_STREQ("Crystal", Name("Cry2V@c2:02"));
 }

@@ -1845,6 +1845,28 @@ UTEST(standin, the_spit_roast_hog_is_centred_over_crash_by_its_standing_pose) {
   ASSERT_EQ(-100, dz);
 }
 
+UTEST(standin, crash_3s_cobra_and_vase_carrier_are_centred_over_crash) {
+  int32_t dx, dz;
+
+  Walker(1, 0);
+  EXPECT_TRUE(StandInCentreShift("CbrA3", walker, &dx, &dz));
+  EXPECT_TRUE(StandInCentreShift("VA1m3", walker, &dx, &dz));
+}
+
+UTEST(standin, crash_3s_cobra_sways_there_and_back_whether_it_stands_or_runs) {
+  EXPECT_STREQ("Cb1AV:36-48", StandInCharacterAnim("CbrA3", STANDIN_MOVE_IDLE, 0));
+  EXPECT_STREQ("Cb1AV:48-36", StandInCharacterAnim("CbrA3", STANDIN_MOVE_IDLE, 1));
+  EXPECT_STREQ("Cb1AV:36-48", StandInCharacterAnim("CbrA3", STANDIN_MOVE_RUN, 0));
+}
+
+UTEST(standin, crash_3s_cobra_is_turned_half_way_round_to_face_forward) {
+  ASSERT_EQ((uint32_t)2*STANDIN_QUARTER_TURN, StandInModelTurn("CbrA3"));
+}
+
+UTEST(standin, crash_3s_crocodile_is_turned_a_quarter_to_face_forward) {
+  ASSERT_EQ((uint32_t)STANDIN_QUARTER_TURN, StandInModelTurn("CroA3"));
+}
+
 UTEST(standin, a_model_not_listed_keeps_its_own_middle) {
   int32_t dx, dz;
 
