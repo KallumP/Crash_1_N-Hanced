@@ -460,7 +460,7 @@ static const model_profile profiles[] = {
   { "Cr1F2", { IDLE("Cr1FV"), RUN("Cr1FV") } }, /* the crab */
   { "Pb1c2", { IDLE("Pb1cV:0-0"), RUN("Pb1cV") }, .size = 120 }, /* the mouse */
   { "Ra1a2", { IDLE("Ra1aV"), RUN("Ra3aV"), SPIN("Ra2aV") }, .size = 130 }, /* the horned rat */
-  { "Sw1b2", { IDLE("Sw2bV"), RUN("Sw2bV") }, .size = 150 }, /* the mole */
+  { "Sw1b2", { IDLE("Sw2bV"), RUN("Sw2bV") }, .size = 150 }, /* the rat */
   { "Di1b2", { IDLE("Di1bV"), RUN("Di1bV") }, .size = 60, .float_percent = 40 }, /* the vulture */
   { "Be1l2", { IDLE("Be1lV"), RUN("Be1lV") }, .size = 150, .float_percent = 50 }, /* the bee */
   { "JuBb2", { IDLE("JuBbV"), RUN("JuBbV") }, .size = 300, .pace = 2, .float_percent = 60 }, /* the butterfly */
@@ -490,7 +490,6 @@ static const model_profile profiles[] = {
   { "BR1E3", { IDLE("BR2EV"), RUN("BR1EV"), SPIN("BR3EV") }, .size = 150, .flags = KEPT_ABOVE_FLOOR }, /* polar */
   { "Dc1c3", { IDLE("Dc8cV"), RUN("Dc9cV"), SPIN("Dc7cV"), DEATH("Dc3cV") }, .flags = KEPT_ABOVE_FLOOR }, /* baby t */
 
-  { "AB123", { IDLE("AB12V:0-40"), RUN("AB12V:0-40") }, .size = 72 }, /* the lab assistant, before he throws */
   { "WA1f3", { IDLE("WA1fV"), RUN("WA1fV"), SPIN("WA4fV") }, .size = 70 }, /* the wizard */
   { "Kn103", { IDLE("Kn10V"), RUN("Kn10V"), SPIN("Kn20V", "Kn30V"), DEATH("Kn40V") }, .size = 75 }, /* the knight */
   { "Frob3", { IDLE("FrobV:0-0"), RUN("FrobV"), JUMP("Fd6bV"), FALL("Fd6bV:4-4"), SPIN("FrobV") } }, /* the frog */
@@ -503,14 +502,15 @@ static const model_profile profiles[] = {
   { "Sw1m3", { IDLE("Sw1mV:0-0"), RUN("Sw1mV:0-0"), SPIN("Sw1mV:20-50") }, .size = 75 }, /* the swordsman */
   { "Guam3", { IDLE("Gu6mV"), RUN("Gu3mV"), SPIN("Gu1mV") }, .size = 75 }, /* the scimitar guard */
   { "Giab3", { IDLE("GiabV:0-0"), RUN("GiabV:0-0"), SPIN("GiabV") }, .size = 60 }, /* the giant with a club */
-  { "VA1m3", { IDLE("VA1mV"), RUN("VA1mV") }, .size = 60 }, /* the vase carrier */
+  { "VA1m3", { IDLE("VA1mV"), RUN("VA1mV") }, .size = 60, .flags = CENTRED }, /* the vase carrier */
   { "VA2m3", { IDLE("VA4mV"), RUN("VA4mV") } }, /* the vase monkey, his vases broken */
   { "Scom3", { IDLE("ScomV:0-0"), RUN("ScomV") }, .flags = KEPT_ABOVE_FLOOR }, /* the scorpion */
   { "SwAi3", { IDLE("SA2iV"), RUN("SA2iV"), SPIN("SA1iV") }, .size = 75 }, /* the egyptian lab assistant */
   { "Mu1A3", { IDLE("Mu1AV:0-0"), RUN("Mu1AV"), SPIN("Mu2AV") }, .size = 75 }, /* the mummy */
   { "Ga1A3", { IDLE("Ga1AV"), RUN("Ga1AV") }, .size = 60 }, /* the mummy in a spiked tomb */
-  { "CbrA3", { IDLE("Cb1AV"), RUN("Cb1AV") } }, /* the cobra */
-  { "CroA3", .size = 60 }, /* the crocodile: its one animation leaps right over */
+  { "CbrA3", { IDLE("Cb1AV:36-48", "Cb1AV:48-36"), RUN("Cb1AV:36-48", "Cb1AV:48-36") },
+    .size = 60, .turn = 2*STANDIN_QUARTER_TURN, .flags = CENTRED }, /* the cobra, reared up: it circles as it slithers */
+  { "CroA3", .size = 60, .turn = STANDIN_QUARTER_TURN }, /* the crocodile: its one animation leaps right over */
   { "TSw63", { IDLE("TS36V"), RUN("TSw6V"), SPIN("TS26V") }, .size = 75, .flags = KEPT_ABOVE_FLOOR }, /* the lion */
   { "Tctc3", { IDLE("TS4cV:0-0"), RUN("TctcV"), SPIN("TS7cV") },
     .size = 45, .flags = KEPT_ABOVE_FLOOR }, /* the triceratops */
