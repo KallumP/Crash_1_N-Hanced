@@ -967,14 +967,14 @@ void StandInClockTick(standin_clock *clock, int move, int rising, uint32_t now, 
 }
 
 int StandInOnceFrame(int at, int frames, int pace) {
-  return SDL_min(at, frames - 1);
+  return SDL_min(at / pace, frames - 1);
 }
 
 /* the jump, only if he sprang, then the fall. crash's own animation can't tell: his running jump starts with his fall */
 int StandInAirFrame(const standin_clock *clock, int jump_frames, int fall_frames, int pace, int *move) {
   int fallen;
 
-  fallen = clock->sprang ? clock->frames - jump_frames : clock->frames;
+  fallen = clock->sprang ? clock->frames - jump_frames * pace : clock->frames;
   *move = fall_frames && fallen >= 0 ? STANDIN_MOVE_FALL : STANDIN_MOVE_JUMP;
   if (*move == STANDIN_MOVE_FALL) { return StandInOnceFrame(fallen, fall_frames, pace); }
   return StandInOnceFrame(clock->frames, jump_frames, pace);
@@ -984,8 +984,10 @@ int StandInAirFrame(const standin_clock *clock, int jump_frames, int fall_frames
 
 /* a spin longer than crash's is sped up to last as long as his */
 int StandInSpinFrame(int at, int frames, int pace) {
-  if (frames <= CRASH_SPIN_FRAMES) { return at % frames; }
-  return at % CRASH_SPIN_FRAMES * frames / CRASH_SPIN_FRAMES;
+  int length;
+
+  length = SDL_min(frames * pace, CRASH_SPIN_FRAMES);
+  return at % length * frames / length;
 }
 
 int StandInRunFrames(const standin_run *run) {
