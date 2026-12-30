@@ -7,10 +7,6 @@
  */
 #include <stdio.h>
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 #define DISC_NAME_MAX 32
 
 /* an open disc image, and where its sectors' user data is */
@@ -41,9 +37,5 @@ extern int ReadRootFolder(disc_image *image, disc_entry *root);
 /* the folder's entries, without . and .., up to max; -1 if it can't be read */
 extern int ReadFolderEntries(disc_image *image, const disc_entry *folder,
   disc_entry *entries, int max);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* _LAUNCHER_DISC_IMAGE_H_ */
