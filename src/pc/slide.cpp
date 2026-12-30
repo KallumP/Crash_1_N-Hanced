@@ -14,10 +14,22 @@ static int Begins(const slide_player *player) {
     && (player->tapped & PAD_R1) && (player->held & PAD_DIRECTIONS);
 }
 
+static slide_step Begin(crash_slide *slide) {
+  slide->is_on = 1;
+  slide->is_tapped = 0;
+  slide->frames = 0;
+  return SLIDE_BEGINS;
+}
+
+static int BeginsAnother(const crash_slide *slide, const slide_player *player) {
+  return slide->is_tapped && player->on_floor && (player->held & PAD_DIRECTIONS);
+}
+
 static slide_step StepWhileOn(const crash_slide *slide, const slide_player *player) {
   if ((player->tapped & PAD_CROSS) && player->on_floor) { return SLIDE_JUMPS; }
   if ((player->tapped & PAD_SPIN) && player->spins_left > 0) { return SLIDE_SPINS; }
   if (slide->frames < SLIDE_FRAMES) { return SLIDE_CARRIES_ON; }
+  if (BeginsAnother(slide, player)) { return SLIDE_BEGINS; }
   return player->on_floor ? SLIDE_ENDS_RUNNING : SLIDE_ENDS_FALLING;
 }
 
@@ -55,16 +67,17 @@ slide_step SlideStep(crash_slide *slide, const slide_player *player) {
   if (!slide->is_on) {
     SeeSpin(slide, player);
     if (!Begins(player)) { return SLIDE_CARRIES_ON; }
-    slide->is_on = 1;
-    slide->frames = 0;
-    return SLIDE_BEGINS;
+    return Begin(slide);
   }
   if (player->state != CRASH_GROUND_SPIN_STATE) { /* something else took him out of it, such as dying */
     slide->is_on = 0;
     return SLIDE_CARRIES_ON;
   }
   slide->frames++;
+  if (player->tapped & PAD_R1)
+    slide->is_tapped = 1;
   step = StepWhileOn(slide, player);
+  if (step == SLIDE_BEGINS) { return Begin(slide); }
   if (step != SLIDE_CARRIES_ON)
     slide->is_on = 0;
   if (step == SLIDE_SPINS)
