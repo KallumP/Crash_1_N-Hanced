@@ -86,7 +86,8 @@ int SequelTexinfo(const sequel_model *model, const sequel_triangle *tri, texinfo
   if (tri->texture == SEQUEL_NO_TEXTURE) { return 1; }
   texture = model->textures + tri->texture * SEQUEL_TEXTURE_SIZE;
   page = SequelTexturePage(texture);
-  if (page >= model->page_count || SequelPaletteRow(texture) >= SEQUEL_PALETTE_ROWS || SequelSegment(texture) >= SEQUEL_SEGMENTS) { return 0; }
+  if (page >= model->page_count || SequelPaletteRow(texture) >= SEQUEL_PALETTE_ROWS
+    || SequelSegment(texture) >= SEQUEL_SEGMENTS) { return 0; }
   info->type = 1;
   info->tpage = model->pages[page];
   info->semi_trans = SequelBlending(texture);
