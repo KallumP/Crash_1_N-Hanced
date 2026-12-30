@@ -597,6 +597,21 @@ static void Read(stand_in *s, const player_model *model) {
   }
 }
 
+static int IsExtracted(const player_model *model) {
+  char nsf[64];
+  FILE *file;
+
+  StandInSequelLevelPath(model, nsf, sizeof(nsf));
+  if (!(file = fopen(nsf, "rb"))) { return 0; }
+  fclose(file);
+  return 1;
+}
+
+/* crash's ghost is only the angel for a player who has crash 2: without it, there's nothing to read or complain of */
+static int IsReadable(int idx, const player_model *model) {
+  return !StandInIsCrash(model) && (idx != CRASH_GHOST || IsExtracted(model));
+}
+
 /* borrowed once for each model it's given */
 static stand_in *BorrowedAs(int idx, const player_model *model) {
   stand_in *s;
@@ -606,7 +621,7 @@ static stand_in *BorrowedAs(int idx, const player_model *model) {
   Forget(s);
   s->tried = 1;
   s->read_for = *model;
-  if (!StandInIsCrash(model))
+  if (IsReadable(idx, model))
     Read(s, model);
   return s;
 }
@@ -752,16 +767,6 @@ static stand_in *Ready(int player_idx) {
   return ReadyAs(player_idx, &game_settings.models[player_idx]);
 }
 
-static int IsExtracted(const player_model *model) {
-  char nsf[64];
-  FILE *file;
-
-  StandInSequelLevelPath(model, nsf, sizeof(nsf));
-  if (!(file = fopen(nsf, "rb"))) { return 0; }
-  fclose(file);
-  return 1;
-}
-
 /* the model a player who plays as crash is drawn as while he waits to respawn; 0 if his ghost is crash himself */
 static stand_in *CrashGhost(int player_idx) {
   const player_model *own;
@@ -770,7 +775,7 @@ static stand_in *CrashGhost(int player_idx) {
   own = &game_settings.models[player_idx];
   if (!StandInIsCrash(own) || !CoopRespawnWaits(&respawns, player_idx)) { return 0; }
   ghost = StandInGhostModel(own);
-  return IsExtracted(&ghost) ? ReadyAs(CRASH_GHOST, &ghost) : 0;
+  return ReadyAs(CRASH_GHOST, &ghost);
 }
 
 static int MoveFrames(stand_in *s, int move) {
