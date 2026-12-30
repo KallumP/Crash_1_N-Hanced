@@ -958,6 +958,12 @@ UTEST(standin, crash_3s_frog_stands_still_and_hops_as_it_runs) {
   EXPECT_STREQ("FrobV:10-28", StandInCharacterAnim("Frob3", STANDIN_MOVE_RUN, 0));
 }
 
+UTEST(standin, crash_3s_cobra_faces_forward_as_it_jumps_spins_and_dies) {
+  EXPECT_STREQ("Cb1AV:44-44", StandInCharacterAnim("CbrA3", STANDIN_MOVE_JUMP, 0));
+  EXPECT_STREQ("Cb1AV:44-44", StandInCharacterAnim("CbrA3", STANDIN_MOVE_SPIN, 0));
+  EXPECT_STREQ("Cb1AV:44-44", StandInCharacterAnim("CbrA3", STANDIN_MOVE_DEATH, 0));
+}
+
 UTEST(standin, a_jump_or_spin_starts_from_its_first_frame) {
   EXPECT_TRUE(StandInStartsAfresh("Cr102", STANDIN_MOVE_JUMP));
   EXPECT_TRUE(StandInStartsAfresh("Cr103", STANDIN_MOVE_SPIN));
