@@ -987,19 +987,22 @@ int StandInTimedMove(const char *model, int move) {
   return move;
 }
 
-int StandInHasOwnFall(const char *model) { return 1; }
+/* 0 for one with none, or the same as its jump, which holds its end as it falls */
+int StandInHasOwnFall(const char *model) {
+  return StandInCharacterAnim(model, STANDIN_MOVE_FALL, 0) && !SameRun(model, STANDIN_MOVE_FALL, STANDIN_MOVE_JUMP);
+}
 
 #define CRASH_LAND_ANIM "WiC0V"
 
-/* crash braces to land while he's still falling, which would stand a crash 2 or 3 model up in the air */
+/* crash braces to land while he's still falling, which would stand a model up in the air */
 int StandInMoveInAir(const char *model, int move, const char *crash_anim, int on_floor) {
-  if (on_floor || !IsSequelModel(model) || SDL_strcmp(crash_anim, CRASH_LAND_ANIM) != 0) { return move; }
-  return STANDIN_MOVE_FALL;
+  if (!on_floor && SDL_strcmp(crash_anim, CRASH_LAND_ANIM) == 0) { move = STANDIN_MOVE_FALL; }
+  return move == STANDIN_MOVE_FALL && !StandInHasOwnFall(model) ? STANDIN_MOVE_JUMP : move;
 }
 
-/* crash 1's animations hold and repeat frames, so a crash 2 or 3 model following them hangs, then hurries */
+/* crash's animations hold and repeat frames, so a model following them hangs, then hurries; not as he runs */
 int StandInHasOwnClock(const char *model, int move) {
-  return IsSequelModel(model) && StandInTimedMove(model, move) != STANDIN_MOVE_IDLE;
+  return move != STANDIN_MOVE_RUN && StandInTimedMove(model, move) != STANDIN_MOVE_IDLE;
 }
 
 /* rising is whether crash is on his way up: a bounce, as he turns from falling, starts his jump afresh */

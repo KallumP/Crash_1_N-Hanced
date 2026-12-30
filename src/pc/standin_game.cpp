@@ -745,13 +745,15 @@ static stand_in *Ready(int player_idx) {
 static int OwnClockFrame(stand_in *s, int *move) {
   entry *anims[STANDIN_RUN_MAX];
   standin_run run, fall;
+  int fall_frames;
 
   MoveRun(s, *move, anims, &run);
   if (*move == STANDIN_MOVE_SPIN) { return StandInSpinFrame(s->clock.at, StandInRunLength(&run)); }
   if (*move == STANDIN_MOVE_DEATH) { return StandInOnceFrame(s->clock.at, StandInRunLength(&run)); }
   MoveRun(s, STANDIN_MOVE_JUMP, anims, &run);
   MoveRun(s, STANDIN_MOVE_FALL, anims, &fall);
-  return StandInAirFrame(&s->clock, StandInRunLength(&run), StandInRunLength(&fall), move);
+  fall_frames = StandInHasOwnFall(NSEIDToString(s->model->eid)) ? StandInRunLength(&fall) : 0;
+  return StandInAirFrame(&s->clock, StandInRunLength(&run), fall_frames, move);
 }
 
 /*
