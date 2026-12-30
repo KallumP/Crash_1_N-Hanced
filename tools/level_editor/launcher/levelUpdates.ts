@@ -7,7 +7,7 @@ import { listOnlineLevelsById, type OnlineLevel } from "../scripts/levelServer";
 import { readLevelNote, type LevelNote } from "./levelNote";
 
 // what's said before each level's line, which the launcher looks for.
-// level_updates.c has the same text, and a test checks the two are the same
+// level_updates.cpp has the same text, and a test checks the two are the same
 export const LEVEL_UPDATE_PREFIX = "level update: ";
 
 interface DownloadedLevel extends LevelNote {

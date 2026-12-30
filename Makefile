@@ -222,33 +222,33 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/launcher/process.cpp \
 	src/launcher/paths.cpp \
 	src/launcher/recording_folders.cpp \
-	src/launcher/game.c \
+	src/launcher/game.cpp \
 	src/launcher/settings_file.cpp \
-	src/launcher/outfit_edit.c \
+	src/launcher/outfit_edit.cpp \
 	src/launcher/model_list.cpp \
-	src/launcher/text_file.c \
-	src/launcher/controls_file.c \
+	src/launcher/text_file.cpp \
+	src/launcher/controls_file.cpp \
 	src/launcher/levels.cpp \
-	src/launcher/level_title.c \
+	src/launcher/level_title.cpp \
 	src/launcher/level_version.cpp \
-	src/launcher/streams.c \
+	src/launcher/streams.cpp \
 	src/launcher/extract.cpp \
-	src/launcher/disc_image.c \
+	src/launcher/disc_image.cpp \
 	src/launcher/extraction.cpp \
-	src/launcher/command.c \
+	src/launcher/command.cpp \
 	src/launcher/level_editor.cpp \
-	src/launcher/tools.c \
-	src/launcher/level_build.c \
-	src/launcher/newer_release.c \
+	src/launcher/tools.cpp \
+	src/launcher/level_build.cpp \
+	src/launcher/newer_release.cpp \
 	src/launcher/release_download.cpp \
 	src/launcher/online_levels.cpp \
 	src/launcher/days.cpp \
 	src/launcher/announcements.cpp \
 	src/launcher/dismissed_announcements.cpp \
-	src/launcher/level_updates.c \
+	src/launcher/level_updates.cpp \
 	src/launcher/tool_output.cpp \
 	src/launcher/version.cpp \
-	src/launcher/help.c
+	src/launcher/help.cpp
 
 # the launcher (see doc/launcher.md), plus the game sources it uses
 LAUNCHER_SRC = src/launcher/main.cpp \
@@ -256,45 +256,45 @@ LAUNCHER_SRC = src/launcher/main.cpp \
 	src/launcher/process.cpp \
 	src/launcher/paths.cpp \
 	src/launcher/recording_folders.cpp \
-	src/launcher/game.c \
+	src/launcher/game.cpp \
 	src/launcher/game_section.cpp \
-	src/launcher/help.c \
-	src/launcher/help_section.c \
+	src/launcher/help.cpp \
+	src/launcher/help_section.cpp \
 	src/launcher/settings_file.cpp \
-	src/launcher/outfit_edit.c \
+	src/launcher/outfit_edit.cpp \
 	src/launcher/model_list.cpp \
 	src/launcher/model_preview.cpp \
-	src/launcher/text_file.c \
-	src/launcher/controls_file.c \
+	src/launcher/text_file.cpp \
+	src/launcher/controls_file.cpp \
 	src/launcher/controls_section.cpp \
 	src/launcher/settings_section.cpp \
 	src/launcher/levels.cpp \
-	src/launcher/level_title.c \
+	src/launcher/level_title.cpp \
 	src/launcher/level_version.cpp \
-	src/launcher/streams.c \
+	src/launcher/streams.cpp \
 	src/launcher/extract.cpp \
-	src/launcher/disc_image.c \
+	src/launcher/disc_image.cpp \
 	src/launcher/extraction.cpp \
 	src/launcher/extract_section.cpp \
 	src/launcher/file_dialog.cpp \
-	src/launcher/command.c \
+	src/launcher/command.cpp \
 	src/launcher/ui.cpp \
 	src/launcher/level_editor.cpp \
-	src/launcher/tools.c \
-	src/launcher/level_build.c \
+	src/launcher/tools.cpp \
+	src/launcher/level_build.cpp \
 	src/launcher/levels_section.cpp \
 	src/launcher/online_levels_section.cpp \
 	src/launcher/level_download_section.cpp \
-	src/launcher/level_delete_section.c \
+	src/launcher/level_delete_section.cpp \
 	src/launcher/editor_section.cpp \
-	src/launcher/newer_release.c \
+	src/launcher/newer_release.cpp \
 	src/launcher/release_download.cpp \
 	src/launcher/online_levels.cpp \
 	src/launcher/days.cpp \
 	src/launcher/announcements.cpp \
 	src/launcher/dismissed_announcements.cpp \
 	src/launcher/announcements_section.cpp \
-	src/launcher/level_updates.c \
+	src/launcher/level_updates.cpp \
 	src/launcher/tool_output.cpp \
 	src/launcher/version_corner.cpp \
 	src/pc/release_version.cpp \

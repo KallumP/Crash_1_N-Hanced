@@ -3,10 +3,6 @@
 
 #include <stddef.h>
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /* text built up a piece at a time; data is SDL_free'd by whoever keeps it */
 typedef struct {
   char *data;
@@ -24,9 +20,5 @@ extern char *ReadWholeFile(const char *path);
    can't be read, for a file that needn't be there */
 extern char *ReadWholeFileOrEmpty(const char *path);
 extern int WriteWholeFile(const char *path, const char *text);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* _LAUNCHER_TEXT_FILE_H_ */

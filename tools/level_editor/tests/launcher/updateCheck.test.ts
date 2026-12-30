@@ -58,7 +58,7 @@ describe("a release is newer than a version", () => {
 describe("what the launcher reads", () => {
   test("starts as the launcher's code says it does", () => {
     const launcherCode = readFileSync(
-      fileURLToPath(new URL("../../../../src/launcher/newer_release.c", import.meta.url)),
+      fileURLToPath(new URL("../../../../src/launcher/newer_release.cpp", import.meta.url)),
       "utf8",
     );
     expect(/#define NEWER_RELEASE "(.*)"/.exec(launcherCode)?.[1]).toBe(NEWER_RELEASE_PREFIX);

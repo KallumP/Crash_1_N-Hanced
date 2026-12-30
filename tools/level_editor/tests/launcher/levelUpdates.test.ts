@@ -133,7 +133,7 @@ describe("what the launcher reads", () => {
 
   test("starts as the launcher's code says it does", () => {
     const launcherCode = readFileSync(
-      fileURLToPath(new URL("../../../../src/launcher/level_updates.c", import.meta.url)),
+      fileURLToPath(new URL("../../../../src/launcher/level_updates.cpp", import.meta.url)),
       "utf8",
     );
     expect(/#define LEVEL_UPDATE_PREFIX "(.*)"/.exec(launcherCode)?.[1]).toBe(

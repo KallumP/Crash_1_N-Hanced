@@ -127,7 +127,7 @@ static int ReadEntriesFrom(const unsigned char *data, unsigned int size,
 
 int ReadFolderEntries(disc_image *image, const disc_entry *folder,
   disc_entry *entries, int max) {
-  unsigned char *data = malloc(folder->size);
+  unsigned char *data = static_cast<unsigned char*>(malloc(folder->size));
   int count = -1;
 
   if (!data) { return -1; }
