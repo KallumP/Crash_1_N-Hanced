@@ -5,6 +5,7 @@
 #include <time.h>
 #include "common.h"
 #include "pad.h"
+#include "recording_files.h"
 #include "recording_names.h"
 
 #ifdef __cplusplus
@@ -46,13 +47,8 @@ extern void ReplayRecordStop(replay_recorder *r);
 
 extern void ReplayFolderName(char *path, size_t size, const char *dir,
   struct tm *start);
-extern int ReplayNewestRecording(const char *dir, char *path, size_t size);
 /* older recordings the launcher hasn't moved into folders yet */
 extern int ReplayHasLooseRecordings(const char *dir);
-extern void ReplayInputsFile(char *path, size_t size, const char *recording_path);
-extern void ReplayCardDir(char *dir, size_t size, const char *recording_path);
-extern void ReplaySettingsFile(char *path, size_t size, const char *recording_path);
-extern void ReplayVersionFile(char *path, size_t size, const char *recording_path);
 extern int ReplayKeepVersion(const char *recording_path, const char *version);
 extern int ReplayRecordedVersion(const char *recording_path, char *version, size_t size);
 extern void ReplayVersionLabel(const char *recording_path, char *label, size_t size);
