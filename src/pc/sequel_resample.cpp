@@ -145,11 +145,11 @@ static int BlocksFree(const sequel_own_page *page, int x, int y, int across, int
   return 1;
 }
 
-static void TakeBlocks(sequel_own_page *page, int x, int y, int across, int down) {
+static void SetTaken(sequel_own_page *page, int x, int y, int across, int down, int taken) {
   int j;
 
   for (j=y;j<y+down;j++)
-    memset(&page->taken[j][x], 1, across);
+    memset(&page->taken[j][x], taken, across);
 }
 
 /* room for a region, from the page's bottom up: palettes come from its top down */
@@ -213,7 +213,7 @@ static int PlacePalette(sequel_own_page *page, const uint8_t *palette, texinfo *
   if (!FindPalette(page, palette, width, &column, &row)) { return 0; }
   memcpy(PaletteAt(page->page, column, row), palette, width*PALETTE_BYTES);
   memset(&page->palette_taken[row][column], 1, width);
-  TakeBlocks(page, 0, row / BLOCK_LINES, SEQUEL_BLOCKS_ACROSS, 1);
+  SetTaken(page, 0, row / BLOCK_LINES, SEQUEL_BLOCKS_ACROSS, 1, 1);
   info->clut_x = column;
   info->clut_y = row;
   return 1;
@@ -248,8 +248,11 @@ static int PlaceOnPage(sequel_own_page *page, const sequel_points *p, texinfo *i
   across = (wide + BlockTexels(p->color_mode) - 1) / BlockTexels(p->color_mode);
   down = tall / BLOCK_LINES;
   if (!FindBlocks(page, across, down, &x, &y)) { return 0; }
-  TakeBlocks(page, x, y, across, down);
-  if (!PlacePalette(page, p->palette, info)) { return 0; }
+  SetTaken(page, x, y, across, down, 1); /* first, so its palette isn't put there */
+  if (!PlacePalette(page, p->palette, info)) {
+    SetTaken(page, x, y, across, down, 0);
+    return 0;
+  }
   DrawRegion(p, page->page->data, x*BlockTexels(p->color_mode), y*BLOCK_LINES, wide, tall);
   info->segment = x / SEGMENT_BLOCKS;
   info->offs_x = x % SEGMENT_BLOCKS;

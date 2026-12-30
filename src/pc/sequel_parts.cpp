@@ -31,20 +31,30 @@ int SequelCentredFrame(eid_t anim) {
   return anim == EntryNameToEid(POLAR_STANDS) ? POLAR_STANDS_STILL : 0;
 }
 
-static int Joined(const sequel_triangle *tri, const uint8_t *in_part) {
+static int IsBroken(const sequel_triangle *tri) {
+  int k;
+
+  for (k=0;k<3;k++) {
+    if (tri->vertices[k] >= SEQUEL_FRAME_VERTICES_MAX) { return 1; }
+  }
+  return 0;
+}
+
+static int IsJoined(const sequel_triangle *tri, const uint8_t *in_part) {
+  if (IsBroken(tri)) { return 0; }
   return in_part[tri->vertices[0]] || in_part[tri->vertices[1]] || in_part[tri->vertices[2]];
 }
 
-/* tris cut to those joined to the vertex, by the vertices they share, in their order; how many */
+/* only the triangles joined to the vertex, through the vertices they share; returns how many are left */
 int SequelKeepPart(sequel_triangle *tris, int count, int vertex) {
-  static uint8_t in_part[UINT16_MAX + 1];
+  static uint8_t in_part[SEQUEL_FRAME_VERTICES_MAX];
   int i, k, kept, grew;
 
   memset(in_part, 0, sizeof(in_part));
   in_part[vertex] = 1;
   do {
     for (i=0, grew=0;i<count;i++) {
-      if (!Joined(&tris[i], in_part)) { continue; }
+      if (!IsJoined(&tris[i], in_part)) { continue; }
       for (k=0;k<3;k++) {
         grew |= !in_part[tris[i].vertices[k]];
         in_part[tris[i].vertices[k]] = 1;
@@ -52,7 +62,7 @@ int SequelKeepPart(sequel_triangle *tris, int count, int vertex) {
     }
   } while (grew);
   for (i=0, kept=0;i<count;i++) {
-    if (Joined(&tris[i], in_part)) { tris[kept++] = tris[i]; }
+    if (IsJoined(&tris[i], in_part)) { tris[kept++] = tris[i]; }
   }
   return kept;
 }
