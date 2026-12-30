@@ -180,12 +180,16 @@ int ModelListFind(const player_model *model) {
   return -1;
 }
 
-/* the list's name for it, or else its code, written into code */
+/* the list's name for it, with its game if it isn't crash 1's, or else its code; text is there to write it in */
 const char *ModelListName(const player_model *model, char text[MODEL_LIST_NAME_MAX]) {
   int idx;
 
   idx = ModelListFind(model);
-  if (idx >= 0) { return model_list[idx].name; }
+  if (idx >= 0 && !model_list[idx].kind) { return model_list[idx].name; }
+  if (idx >= 0) {
+    SDL_snprintf(text, MODEL_LIST_NAME_MAX, "%s (%s)", model_list[idx].name, model_list[idx].group);
+    return text;
+  }
   StandInFormatModel(model, text);
   return text;
 }
@@ -227,7 +231,7 @@ int ModelListHeadingOf(const player_model *model, const char *headings[], int co
   return HeadingIdx(model_list[idx].group, headings, count);
 }
 
-/* the kinds of a heading's models, each once, in the order they're first listed */
+/* in the order they're first listed */
 int ModelListKinds(const char *heading, const char *kinds[MODEL_LIST_KINDS_MAX]) {
   int i, count;
 

@@ -8,7 +8,7 @@ typedef struct {
   const char *group; /* the heading it's listed under */
   const char *name;
   const char *value; /* its setting's value (StandInParseModel) */
-  const char *kind;  /* what it is, for a heading of another game's models: a tab of its own under it. 0 for none */
+  const char *kind;  /* the tab it's on under its heading; 0 if the heading has none */
 } model_choice;
 
 extern const model_choice model_list[];
