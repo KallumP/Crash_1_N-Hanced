@@ -350,6 +350,7 @@ typedef struct {
   move_anims fall;
   move_anims spin;
   move_anims death;
+  move_anims slide;
 } model_moves;
 
 /* everything a model is drawn with, beyond its own model: 0 for anything that's as it is */
@@ -370,8 +371,9 @@ typedef struct {
 #define FALL(...)  .fall = { __VA_ARGS__ }
 #define SPIN(...)  .spin = { __VA_ARGS__ }
 #define DEATH(...) .death = { __VA_ARGS__ }
+#define SLIDE(...) .slide = { __VA_ARGS__ }
 #define EVERY_MOVE(...) { IDLE(__VA_ARGS__), RUN(__VA_ARGS__), JUMP(__VA_ARGS__), FALL(__VA_ARGS__), \
-  SPIN(__VA_ARGS__), DEATH(__VA_ARGS__) }
+  SPIN(__VA_ARGS__), DEATH(__VA_ARGS__), SLIDE(__VA_ARGS__) }
 
 /*
  * a move with no animations holds the standing pose. "NAME:a-b" plays frames a to b ("n-n" holds
@@ -432,7 +434,7 @@ static const model_profile profiles[] = {
 
   /* crash 2's, each named for its game as SequelModelName does */
   { "Cr102", { IDLE("Cr10V"), RUN("CrR0V"), JUMP("CJS1V"), FALL("CJU1V"), SPIN("WiBlV"),
-    DEATH("CfS1V:5-5") } }, /* crash */
+    DEATH("CfS1V:5-5"), SLIDE("CrS1V") } }, /* crash */
   { "WiBl2", .flags = OWN_MODEL }, /* his spin, a whirlwind */
   { "Co572", { IDLE("Co57V:0-0"), RUN("Co57V:0-0"), SPIN("Co57V") }, .size = 80 }, /* cortex: but upright, he tumbles */
   { "NI1s2", { IDLE("NI1sV"), RUN("NI1sV") }, .size = 90 }, /* n. gin */
@@ -853,6 +855,7 @@ static const move_anims *MoveAnims(const model_moves *moves, int move) {
   case STANDIN_MOVE_FALL:  return &moves->fall;
   case STANDIN_MOVE_SPIN:  return &moves->spin;
   case STANDIN_MOVE_DEATH: return &moves->death;
+  case STANDIN_MOVE_SLIDE: return &moves->slide;
   }
   return &moves->idle;
 }
@@ -947,9 +950,10 @@ int StandInHasOwnFall(const char *model) {
 
 #define CRASH_LAND_ANIM "WiC0V"
 
-/* crash braces to land while he's still falling, which would stand a model up in the air; and a model with no fall of
-   its own holds the end of its jump */
+/* crash braces to land while he's still falling, which would stand a model up in the air; a model with no fall of
+   its own holds the end of its jump; and one with no slide runs */
 int StandInShownMove(const char *model, int move, const char *crash_anim, int on_floor) {
+  if (move == STANDIN_MOVE_SLIDE && !StandInCharacterAnim(model, STANDIN_MOVE_SLIDE, 0)) { return STANDIN_MOVE_RUN; }
   if (!on_floor && SDL_strcmp(crash_anim, CRASH_LAND_ANIM) == 0) { move = STANDIN_MOVE_FALL; }
   return move == STANDIN_MOVE_FALL && !StandInHasOwnFall(model) ? STANDIN_MOVE_JUMP : move;
 }

@@ -8,6 +8,7 @@
 #define LEVEL_DIGITS_MAX 2
 #define GAME_SEPARATOR ':' /* after a game's name: Si12V@c3:02 */
 #define ANGEL_CRASH "CdA0V@c2:03" /* crash 2's, with wings */
+#define CRASH_2S_CRASH "Cr10V@c2:20"
 #define SEQUEL_CRASH_ANIM "Cr10V" /* crash himself, in crash 2 and in 3 */
 
 static int IsNameLetter(char c) {
@@ -148,8 +149,13 @@ int StandInIsCrash(const player_model *model) {
   return model->anim[0] == 0;
 }
 
+/* what a player is drawn as while he slides: crash 1's crash has no slide of his own */
 player_model StandInSlideModel(const player_model *own) {
-  return *own;
+  player_model crash_2s;
+
+  if (!StandInIsCrash(own)) { return *own; }
+  StandInParseModel(CRASH_2S_CRASH, &crash_2s);
+  return crash_2s;
 }
 
 /* any of the three games' */

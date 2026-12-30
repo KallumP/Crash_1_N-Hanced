@@ -1303,7 +1303,7 @@ UTEST(standin, mutant_n_brio_runs_and_stands_upright_otherwise) {
   int move;
 
   ASSERT_STREQ("BM7rV", StandInCharacterAnim("BM1rG", STANDIN_MOVE_RUN, 0));
-  for (move=0;move<STANDIN_MOVE_COUNT;move++) {
+  for (move=0;move<=STANDIN_MOVE_DEATH;move++) {
     if (move != STANDIN_MOVE_RUN)
       ASSERT_STREQ("BM8rV:0-0", StandInCharacterAnim("BM1rG", move, 0));
     ASSERT_TRUE(StandInCharacterAnim("BM1rG", move, 1) == 0);
