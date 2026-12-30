@@ -146,7 +146,7 @@ UTEST(model_list, crash_2s_models_are_named_by_the_list) {
 }
 
 UTEST(model_list, crash_3s_models_are_named_by_the_list) {
-  EXPECT_STREQ("Crash", Name("Cr10V@c3:1e"));
+  EXPECT_STREQ("Crash", Name("Cr10V@c3:02"));
   EXPECT_STREQ("N. Tropy", Name("Nn54V@c3:04"));
   EXPECT_STREQ("Dingodile", Name("DS13V@c3:03"));
   EXPECT_STREQ("Wizard", Name("WA1fV@c3:0f"));

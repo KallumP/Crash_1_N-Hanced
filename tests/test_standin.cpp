@@ -901,6 +901,13 @@ UTEST(standin, fake_crash_holds_his_arms_out_as_he_spins) {
   ASSERT_STREQ("FC10V:100-104", StandInCharacterAnim("FC103", STANDIN_MOVE_SPIN, 0));
 }
 
+UTEST(standin, crash_2_and_3s_crashes_spin_as_a_whirlwind_drawn_with_a_model_of_its_own) {
+  EXPECT_STREQ("WiBlV", StandInCharacterAnim("Cr102", STANDIN_MOVE_SPIN, 0));
+  EXPECT_STREQ("WiBlV", StandInCharacterAnim("Cr103", STANDIN_MOVE_SPIN, 0));
+  EXPECT_TRUE(StandInDrawnWithOwnModel("WiBl2"));
+  EXPECT_TRUE(StandInDrawnWithOwnModel("WiBl3"));
+}
+
 UTEST(standin, crash_2s_crash_runs_with_his_own_run) {
   ASSERT_STREQ("CrR0V", StandInCharacterAnim("Cr102", STANDIN_MOVE_RUN, 0));
 }

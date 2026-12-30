@@ -651,6 +651,31 @@ UTEST(sequel_convert_level, a_model_with_a_page_of_its_own_has_every_texture_on_
   ASSERT_EQ(1, TexturePages());
 }
 
+static void CrashAndHisSpin(int with_spin) {
+  Level(STANDIN_CRASH_2, 0);
+  Model(Name("Cr10G"));
+  Anim(2, Name("Cr10V"), Name("Cr10G"), 1);
+  Group(Name("Cr10V"), Name("Cr10G"), 1, 0);
+  if (!with_spin) { return; }
+  Model(Name("WiBlG"));
+  Anim(2, Name("WiBlV"), Name("WiBlG"), 1);
+  Group(Name("WiBlV"), Name("WiBlG"), 1, 0);
+}
+
+UTEST(sequel_convert_level, crashs_converted_level_has_his_spin_and_its_own_model) {
+  CrashAndHisSpin(1);
+  Convert("Cr10V");
+  EXPECT_TRUE(Converted("Cr102") != 0);
+  EXPECT_TRUE(Converted("WiBl2") != 0);
+  EXPECT_EQ(Name("WiBl2"), FrameOf("WiBlV", 0)->tgeo);
+}
+
+UTEST(sequel_convert_level, crash_is_converted_from_a_level_without_his_spin) {
+  CrashAndHisSpin(0);
+  Convert("Cr10V");
+  EXPECT_TRUE(Converted("Cr102") != 0);
+}
+
 static nsd_pte linked_page;
 
 static nsd_pte *LinkedPage(eid_t page) {
