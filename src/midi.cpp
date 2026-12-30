@@ -153,24 +153,24 @@ static inline int MidiGetVab(entry *midi) {
   vh_size = midi->items[2] - midi->items[1];
   size = vh_size;
   for (i=0;i<7;i++) {
-    header = (midi_header*)midi->items[0];
+    header = reinterpret_cast<midi_header*>(midi->items[0]);
     inst_eid = header->insts[i];
     if (inst_eid == EID_NONE) { continue; }
     inst = NSOpen(&inst_eid, 1, 1);
-    i_header = (inst_header*)inst->items[0];
+    i_header = reinterpret_cast<inst_header*>(inst->items[0]);
     size += i_header->len;
   }
-  vab = (uint8_t*)malloc(size);
+  vab = static_cast<uint8_t*>(malloc(size));
   vd = vab;
-  vh = (uint8_t*)midi->items[1];
+  vh = midi->items[1];
   for (i=0;i<vh_size;i++)
     *(vd++) = *(vh++);
   for (i=0;i<7;i++) {
     inst_eid = header->insts[i];
     if (inst_eid == EID_NONE) { continue; }
     inst = NSOpen(&inst_eid, 1, 1);
-    i_header = (inst_header*)inst->items[0];
-    vb = (uint8_t*)inst->items[1];
+    i_header = reinterpret_cast<inst_header*>(inst->items[0]);
+    vb = inst->items[1];
     for (ii=0;ii<i_header->len;ii++)
       *(vd++) = *(vb++);
   }
@@ -212,7 +212,7 @@ int MidiOpenAndPlay(eid_t *eid) {
       return 0; /* return */
     }
     midi = NSOpen(eid, 1, 1); /* open the new midi entry */
-    header = (midi_header*)midi->items[0];
+    header = reinterpret_cast<midi_header*>(midi->items[0]);
     cur_midi_eid = midi->eid; /* set the current midi eid */
     for (i=0;i<7;i++) { /* pre-load inst entries */
       inst_eid = header->insts[i];
@@ -224,7 +224,7 @@ int MidiOpenAndPlay(eid_t *eid) {
   midi = NSOpen(eid, 1, 0); /* open the new midi entry */
   next_midi = 0; /* clear transition midi eid? */
   for (i=0;i<7;i++) {
-    header = (midi_header*)midi->items[0];
+    header = reinterpret_cast<midi_header*>(midi->items[0]);
     inst_eid = header->insts[i];
     if (inst_eid != EID_NONE && !NSClose(&header->insts[i], 0)) /* failed to close inst entry? */
       return 0; /* return */
@@ -264,7 +264,7 @@ void MidiSetStateStopped() {
 void MidiUpdate(void *en_ref) {
   entry_ref *ref;
 
-  ref = (entry_ref*)en_ref;
+  ref = static_cast<entry_ref*>(en_ref);
   if (midi_state == 0) { return; }
   /* fading and fade counter has reached 0? */
   if (midi_state == 4 && (midi_fade_counter == 0 || (--midi_fade_counter) == 0)) /* decrement fade counter! */

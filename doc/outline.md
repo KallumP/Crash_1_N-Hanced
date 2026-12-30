@@ -19,7 +19,7 @@ It follows the original game. Where the original drove the PS1's hardware, the t
       - BinfInit - solid.cpp
       - GoolInitAllocTable - gool.cpp
       - AudioInit - audio.cpp
-      - MidiInit - midi.c
+      - MidiInit - midi.cpp
       - TitleInit - title.c
       - PbakInit - pbak.c
     - CoreObjectsCreate - main.cpp

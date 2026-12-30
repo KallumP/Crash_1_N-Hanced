@@ -8,10 +8,6 @@
 
 #include "pc/sound/midi.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 typedef struct {
   int16_t num;
   int16_t unk_2;
@@ -33,9 +29,5 @@ extern int MidiKill();
 extern void MidiSeqInit(midi_seq *seq, uint32_t vol, int16_t seq_num);
 extern void MidiClose(int16_t _sep_access_num, int close_vab);
 extern void MidiControl(midi_seq *seq, int op, uint32_t arg);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* _MIDI_H_ */

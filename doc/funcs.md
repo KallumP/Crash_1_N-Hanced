@@ -150,7 +150,7 @@ These are here for now but will likely moved into code as function comments in t
 - `randb` - get pseudo-random number from generator b
 - `absdiff` - get the absolute difference of 2 values
 
-## midi.c
+## midi.cpp
 - `MidiResetSeqVol` - reset volume of the playback sequence
 - `MidiInit` - initialize the midi playback engine
 - `MidiResetFadeStep` - reset step value for volume fade counters
