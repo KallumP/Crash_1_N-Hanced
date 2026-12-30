@@ -404,3 +404,22 @@ UTEST_F(coop_respawn, a_player_counts_his_frames_across_the_frame_count_wrapping
   PlayerTwoWaitsFrom(UINT32_MAX - 4);
   ASSERT_EQ(10, CoopRespawnFramesWaited(&respawns, COOP_PLAYER_TWO, 5));
 }
+
+static gool_anim standing, running;
+
+UTEST_F(coop_respawn, a_ghost_without_an_animation_takes_his_partners) {
+  ONE->anim_seq = &running;
+  ONE->anim_frame = 0x300;
+  PlayerTwoWaitsFrom(NOW);
+  CoopRespawnFollowPartner(COOP_PLAYER_TWO);
+  ASSERT_TRUE(TWO->anim_seq == &running);
+  ASSERT_EQ(0x300, TWO->anim_frame);
+}
+
+UTEST_F(coop_respawn, a_ghost_with_an_animation_keeps_it) {
+  ONE->anim_seq = &running;
+  TWO->anim_seq = &standing;
+  PlayerTwoWaitsFrom(NOW);
+  CoopRespawnFollowPartner(COOP_PLAYER_TWO);
+  ASSERT_TRUE(TWO->anim_seq == &standing);
+}
