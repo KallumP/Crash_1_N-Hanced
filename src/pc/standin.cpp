@@ -493,7 +493,8 @@ static const model_profile profiles[] = {
 
   { "WA1f3", { IDLE("WA1fV"), RUN("WA1fV"), SPIN("WA4fV") }, .size = 70 }, /* the wizard */
   { "Kn103", { IDLE("Kn10V"), RUN("Kn10V"), SPIN("Kn20V", "Kn30V"), DEATH("Kn40V") }, .size = 75 }, /* the knight */
-  { "Frob3", { IDLE("FrobV:0-0"), RUN("FrobV"), JUMP("Fd6bV"), FALL("Fd6bV:4-4"), SPIN("FrobV") }, .flags = OWN_PACE }, /* the frog */
+  { "Frob3", { IDLE("FrobV:0-0"), RUN("FrobV:10-28"), JUMP("Fd6bV"), FALL("Fd6bV:4-4"),
+    SPIN("FrobV:10-28") } }, /* the frog: it sits still for the rest of FrobV */
   { "Fr2b3", { IDLE("Fd7bV"), RUN("Fd7bV") }, .size = 80 }, /* the frog prince */
   { "Goa03", { IDLE("Goa0V:0-0"), RUN("Goa0V"), SPIN("Go30V") }, .size = 33 }, /* the goat */
   { "CRDb3", { IDLE("CRDbV:0-0"), RUN("CRDbV") } }, /* the chicken */
