@@ -802,6 +802,22 @@ static stand_in *ShownModel(gool_object *obj) {
   return s;
 }
 
+/* the top of player_idx's model above the floor, in world units: crash's height for crash, and near it for a sprite */
+int32_t StandInPlayerTopY(int player_idx) {
+  stand_in *s = Ready(player_idx);
+
+  if (!s || s->sprite) { return STANDIN_CRASH_HEIGHT_Y; }
+  return s->top;
+}
+
+/* how far player_idx's model floats above the floor, in world units; 0 for crash, or a sprite */
+int32_t StandInPlayerFloatY(int player_idx) {
+  stand_in *s = Ready(player_idx);
+
+  if (!s || s->sprite) { return 0; }
+  return StandInFloatHeightY(NSEIDToString(s->model->eid));
+}
+
 /* the top of the model obj is shown as, above the floor in world units: crash's height, when he's crash */
 int32_t StandInShownTopY(gool_object *obj) {
   stand_in *s = ShownModel(obj);
@@ -818,20 +834,23 @@ int32_t StandInShownMiddleY(gool_object *obj) {
   return StandInModelMiddleY(s->top, StandInFloatHeightY(NSEIDToString(s->model->eid)), s->lift);
 }
 
+/* player_idx's model, where obj is, whichever player obj is; only for one that takes his place */
+void StandInDrawAs(int player_idx, entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
+  int32_t scale_x;
+
+  scale_x = obj->scale.x;
+  obj->scale.x = abs(scale_x); /* the game flips crash for some moves, for his animations, not another model's */
+  DrawShown(Ready(player_idx), crash_anim, crash_frame, ot, obj);
+  obj->scale.x = scale_x;
+}
+
 /* the player drawn as his model, where crash would be, doing what crash is if it can; 0 if he's crash, or it can't
    be drawn here */
 int StandInDraw(entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
-  stand_in *s;
-  int32_t scale_x;
   int player_idx;
 
   player_idx = CoopShownPlayer(obj);
-  if (player_idx == COOP_NOT_A_PLAYER) { return 0; }
-  s = Ready(player_idx);
-  if (!s) { return 0; }
-  scale_x = obj->scale.x;
-  obj->scale.x = abs(scale_x); /* the game flips crash for some moves, for his animations, not another model's */
-  DrawShown(s, crash_anim, crash_frame, ot, obj);
-  obj->scale.x = scale_x;
+  if (player_idx == COOP_NOT_A_PLAYER || !StandInTakesPlaceOf(player_idx)) { return 0; }
+  StandInDrawAs(player_idx, crash_anim, crash_frame, ot, obj);
   return 1;
 }

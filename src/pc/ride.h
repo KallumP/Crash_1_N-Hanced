@@ -12,7 +12,7 @@ extern "C" {
 #endif
 
 /*
- * in co-op on the hog levels player two takes the hog's place: player one's
+ * in co-op on the hog levels player two takes the hog's place, each player as his own model. as crash, player one's
  * riding crash, with the hog folded away, sits on player two's shoulders, and
  * player two runs beneath him with crash's own run.
  * positions are in a model's own units: (frame x - 128 + vertex x), and so on

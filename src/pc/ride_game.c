@@ -10,6 +10,7 @@
 #include "gfx.h"
 #include "ns.h"
 #include "settings.h"
+#include "standin.h"
 
 #define RIDE_HOG_MODEL     "WH1hG" /* crash on the hog */
 #define HOG_STANDING_BY_1  "WH5hV" /* crash standing by the hog at the level's start */
@@ -141,29 +142,71 @@ static int Mount(int stage, int hog_frame_idx, int hog_frame_count, svtx_frame *
   return Running(hog_frame_idx, hog_frame_count, mount);
 }
 
-/* player one on the hog, drawn on player two's shoulders as he runs; 0 if he isn't on it */
-int RideDraw(entry *svtx, int frame_idx, void *ot, gool_object *obj) {
-  svtx_frame *frame, *rider, *mount;
-  entry *tgeo;
+/* what carries player one can be drawn: player two's model, or the frame of crash's in mount */
+static int CarrierReady(entry *svtx, int frame_idx, svtx_frame *mount) {
+  return StandInTakesPlaceOf(COOP_PLAYER_TWO) || Mount(Stage(svtx), frame_idx, svtx->item_count, mount);
+}
+
+static void DrawCarrier(entry *svtx, int frame_idx, svtx_frame *mount, void *ot, gool_object *obj) {
+  if (StandInTakesPlaceOf(COOP_PLAYER_TWO))
+    StandInDrawAs(COOP_PLAYER_TWO, svtx, frame_idx, ot, obj);
+  else
+    GfxTransformSvtxInOutfit(mount, ot, obj, CoopOutfitOf(COOP_PLAYER_TWO));
+}
+
+/* player one's model rests on the carrier's top, from the start: it can't stand by him and climb on */
+static void DrawModelRiding(entry *svtx, int frame_idx, void *ot, gool_object *obj) {
+  int32_t up, lift;
+
+  up = StandInPlayerTopY(COOP_PLAYER_TWO) - StandInPlayerFloatY(COOP_PLAYER_ONE);
+  lift = StandInAtScale(up, obj->scale.y);
+  obj->trans.y += lift;
+  StandInDrawAs(COOP_PLAYER_ONE, svtx, frame_idx, ot, obj);
+  obj->trans.y -= lift;
+}
+
+/* crash without his hog: on crash's shoulders, or the top of player two's model */
+static int DrawCrashRiding(entry *svtx, int frame_idx, entry *tgeo, void *ot, gool_object *obj) {
+  svtx_frame *frame, *first, *rider;
   tgeo_header *header;
-  tgeo_polygon *polys;
-  uint32_t seat_share;
-  int stage;
+  uint32_t seat_share, shoulders_share;
+  int32_t lift;
+
+  frame = (svtx_frame*)svtx->items[frame_idx];
+  first = (svtx_frame*)svtx->items[0];
+  rider = (svtx_frame*)rider_words;
+  header = (tgeo_header*)tgeo->items[0];
+  seat_share = RideSeatShare(Stage(svtx), frame_idx, svtx->item_count);
+  shoulders_share = seat_share;
+  lift = 0;
+  if (StandInTakesPlaceOf(COOP_PLAYER_TWO)) {
+    shoulders_share = 0;
+    lift = StandInAtScale(RideLiftY(StandInPlayerTopY(COOP_PLAYER_TWO), seat_share), obj->scale.y);
+  }
+  if (!RideRiderFrame(frame, first, (tgeo_polygon*)tgeo->items[1], header->poly_count, shoulders_share, rider))
+    return 0;
+  obj->trans.y += lift;
+  GfxTransformSvtxInOutfit(rider, ot, obj, CoopOutfitOf(COOP_PLAYER_ONE));
+  obj->trans.y -= lift;
+  return 1;
+}
+
+/* player one on the hog, drawn on player two as he runs, each as his own model; 0 if he isn't on it */
+int RideDraw(entry *svtx, int frame_idx, void *ot, gool_object *obj) {
+  svtx_frame *frame, *mount;
+  entry *tgeo;
 
   if (!CoopIsCarried(obj)) { return 0; }
   frame = (svtx_frame*)svtx->items[frame_idx];
   tgeo = NSLookup(&frame->tgeo);
   if (ISERRORCODE(tgeo) || !IsHogModel(tgeo)) { return 0; }
-  rider = (svtx_frame*)rider_words;
   mount = (svtx_frame*)mount_words;
-  header = (tgeo_header*)tgeo->items[0];
-  polys = (tgeo_polygon*)tgeo->items[1];
-  stage = Stage(svtx);
-  seat_share = RideSeatShare(stage, frame_idx, svtx->item_count);
-  if (!RideRiderFrame(frame, (svtx_frame*)svtx->items[0], polys, header->poly_count, seat_share, rider)) { return 0; }
-  if (!Mount(stage, frame_idx, svtx->item_count, mount)) { return 0; }
-  GfxTransformSvtxInOutfit(rider, ot, obj, CoopOutfitOf(COOP_PLAYER_ONE));
-  GfxTransformSvtxInOutfit(mount, ot, obj, CoopOutfitOf(COOP_PLAYER_TWO));
+  if (!CarrierReady(svtx, frame_idx, mount)) { return 0; }
+  if (StandInTakesPlaceOf(COOP_PLAYER_ONE))
+    DrawModelRiding(svtx, frame_idx, ot, obj);
+  else if (!DrawCrashRiding(svtx, frame_idx, tgeo, ot, obj))
+    return 0;
+  DrawCarrier(svtx, frame_idx, mount, ot, obj);
   return 1;
 }
 
@@ -189,8 +232,8 @@ static void DrawCarrierAlone(entry *svtx, int frame_idx, void *ot, gool_object *
   svtx_frame *mount;
 
   mount = (svtx_frame*)mount_words;
-  if (Mount(Stage(svtx), frame_idx, svtx->item_count, mount))
-    GfxTransformSvtxInOutfit(mount, ot, obj, CoopOutfitOf(COOP_PLAYER_TWO));
+  if (CarrierReady(svtx, frame_idx, mount))
+    DrawCarrier(svtx, frame_idx, mount, ot, obj);
 }
 
 /*
