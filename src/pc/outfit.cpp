@@ -18,6 +18,7 @@
 #define MUZZLE_DARKEST           0x60
 #define MUZZLE_GREEN_PERCENT_MIN 40
 #define MUZZLE_GREEN_PERCENT_MAX 65   /* his shoes' soles and his teeth are paler */
+#define CRASH_2_FUR_DARKEST      0x46 /* crash 2's crash's: his browns are darker */
 #define CRASH_MUZZLE_COLOR       0xDF7F7F
 
 const outfit_colour outfit_colours[OUTFIT_COLOUR_COUNT] = {
@@ -235,8 +236,29 @@ rgb8 OutfitRecolor(rgb8 color, const crash_outfit *outfit) {
   return color;
 }
 
-rgb8 OutfitRecolorCrash2(rgb8 color, const crash_outfit *outfit) {
+static int IsCrash2Fur(rgb8 color) {
+  return color.b == 0 && color.g > 0 && color.r >= CRASH_2_FUR_DARKEST
+    && GreenPercent(color) <= FUR_GREEN_PERCENT_MAX;
+}
+
+static int IsCrash2Shorts(rgb8 color) {
+  return color.b >= SHORTS_DARKEST && color.r * 3 <= color.b && color.g * 3 <= color.b * 2;
+}
+
+/* the colour crash 1's crash has where crash 2's has this one, as bright */
+static rgb8 AsCrash1s(rgb8 color) {
+  if (IsCrash2Fur(color)) {
+    color.r = max(color.r, FUR_DARKEST);
+    color.g = max(color.g, (color.r * FUR_GREEN_PERCENT_MIN + 99) / 100);
+  } else if (IsCrash2Shorts(color))
+    color.r = color.g = 0;
   return color;
+}
+
+/* crash 2's crash is in shades of his own, a little off crash 1's */
+rgb8 OutfitRecolorCrash2(rgb8 color, const crash_outfit *outfit) {
+  if (OutfitIsCrashsOwn(outfit)) { return color; }
+  return OutfitRecolor(AsCrash1s(color), outfit);
 }
 
 static uint16_t PackedPixel(rgb8 color) {
