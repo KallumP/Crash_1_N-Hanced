@@ -143,7 +143,7 @@ extern void StandInDrawAs(int player_idx, entry *crash_anim, int crash_frame, vo
 extern void StandInDrawRiding(int player_idx, entry *crash_anim, int crash_frame, void *ot, struct _gool_object *obj);
 extern int32_t StandInPlayerTopY(int player_idx);
 extern int32_t StandInCarrierTopY(int player_idx, entry *crash_anim, int crash_frame);
-extern int32_t StandInPlayerFloatY(int player_idx);
+extern int32_t StandInRiderBottomY(int player_idx);
 extern int32_t StandInLiftToHeadY(int player_idx);
 extern int32_t StandInShownTopY(struct _gool_object *obj);
 extern int32_t StandInShownMiddleY(struct _gool_object *obj);

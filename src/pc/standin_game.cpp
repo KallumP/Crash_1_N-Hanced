@@ -47,7 +47,10 @@ typedef struct {
   int other_count;
   int32_t lift;          /* a spinning model's, turning about its middle, in world units (StandInSpinLiftY) */
   int32_t top;           /* its standing pose's highest point above the floor, in world units (StandInTopY) */
+  int32_t rest;          /* where it rests on what carries it, above its own floor in world units (StandInRestY) */
 } stand_in;
+
+#define REST_POSES_MAX 512
 
 static stand_in stand_ins[SETTINGS_PLAYER_COUNT];
 static int32_t drawn_part = STANDIN_PART_ONE; /* how far from the last game frame to this one a frame is drawn */
@@ -493,6 +496,48 @@ static uint8_t *SequelPages(const player_model *model, size_t *size) {
   return pages;
 }
 
+static entry *Anim(stand_in *s, eid_t name) {
+  int i;
+
+  for (i=0;i<s->anim_count;i++) {
+    if (s->anims[i]->eid == name) { return s->anims[i]; }
+  }
+  return 0;
+}
+
+/* the character's run of animations for what crash is doing, with the frames each plays; 0 long for a model with no
+   table, or one missing an animation */
+static void MoveRun(stand_in *s, int move, entry *anims[STANDIN_RUN_MAX], standin_run *run) {
+  char model[STANDIN_NAME_LENGTH+1], name[STANDIN_NAME_LENGTH+1];
+  const char *anim;
+  int i;
+
+  SDL_strlcpy(model, NSEIDToString(s->model->eid), sizeof(model));
+  run->length = 0;
+  for (i=0;i<STANDIN_RUN_MAX && (anim = StandInCharacterAnim(model, move, i));i++) {
+    StandInAnimName(anim, name);
+    if (!(anims[i] = Anim(s, NSStringToEID(name)))) { return; }
+    run->counts[i] = StandInAnimFrames(anim, anims[i]->item_count, &run->firsts[i], &run->steps[i]);
+  }
+  run->length = i;
+}
+
+/* the average lowest point of its idle, which it plays as it rides, above the floor in world units */
+static int32_t RestY(stand_in *s) {
+  static const svtx_frame *poses[REST_POSES_MAX];
+  entry *anims[STANDIN_RUN_MAX];
+  standin_run run;
+  int i, j, count;
+
+  MoveRun(s, STANDIN_MOVE_IDLE, anims, &run);
+  for (i=0, count=0;i<run.length;i++) {
+    for (j=0;j<run.counts[i] && count<REST_POSES_MAX;j++)
+      poses[count++] = (svtx_frame*)anims[i]->items[run.firsts[i] + j*run.steps[i]];
+  }
+  if (!count) { poses[count++] = FirstFrame(s->anim); }
+  return StandInRestY(poses, count, ModelScale(s)) + s->lift;
+}
+
 static void Read(stand_in *s, const player_model *model) {
   uint8_t *pages;
   size_t size;
@@ -530,6 +575,7 @@ static void Read(stand_in *s, const player_model *model) {
       SetOnFloor(s);
     s->top = StandInTopY(StandInHeightY(StandingPose(s), ModelScale(s)),
       StandInFloatHeightY(NSEIDToString(s->model->eid)), s->lift);
+    s->rest = RestY(s);
   }
 }
 
@@ -684,32 +730,6 @@ static stand_in *Ready(int player_idx) {
   return s->linked ? s : 0;
 }
 
-static entry *Anim(stand_in *s, eid_t name) {
-  int i;
-
-  for (i=0;i<s->anim_count;i++) {
-    if (s->anims[i]->eid == name) { return s->anims[i]; }
-  }
-  return 0;
-}
-
-/* the character's run of animations for what crash is doing, with the frames each plays; 0 long for a model with no
-   table, or one missing an animation */
-static void MoveRun(stand_in *s, int move, entry *anims[STANDIN_RUN_MAX], standin_run *run) {
-  char model[STANDIN_NAME_LENGTH+1], name[STANDIN_NAME_LENGTH+1];
-  const char *anim;
-  int i;
-
-  SDL_strlcpy(model, NSEIDToString(s->model->eid), sizeof(model));
-  run->length = 0;
-  for (i=0;i<STANDIN_RUN_MAX && (anim = StandInCharacterAnim(model, move, i));i++) {
-    StandInAnimName(anim, name);
-    if (!(anims[i] = Anim(s, NSStringToEID(name)))) { return; }
-    run->counts[i] = StandInAnimFrames(anim, anims[i]->item_count, &run->firsts[i], &run->steps[i]);
-  }
-  run->length = i;
-}
-
 /*
  * the animation shown and its frame: the character's for crash's move (StandInMoveFrame), or
  * else the chosen one's first frame
@@ -825,13 +845,13 @@ int32_t StandInCarrierTopY(int player_idx, entry *crash_anim, int crash_frame) {
   return StandInSeatY(frame, ModelScale(s));
 }
 
-/* how far player_idx's model floats above the floor, in world units; 0 for crash */
-int32_t StandInPlayerFloatY(int player_idx) {
+/* the bottom of player_idx's model as something else carries it, above its own floor in world units; 0 for crash */
+int32_t StandInRiderBottomY(int player_idx) {
   stand_in *s = Ready(player_idx);
 
   if (!s) { return 0; }
   if (s->sprite) { return StandInSpriteFloatY(NSEIDToString(s->code->eid)); }
-  return StandInFloatHeightY(NSEIDToString(s->model->eid));
+  return s->rest;
 }
 
 /* the top of the model obj is shown as, above the floor in world units: crash's height, when he's crash */

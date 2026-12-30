@@ -535,8 +535,17 @@ int32_t StandInSeatY(const svtx_frame *pose, int32_t model_scale) {
   return (seat == INT32_MIN ? highest : seat) * model_scale / STANDIN_WORLD_UNIT;
 }
 
+/* what a rider's poses rest on what carries it by: a flapping wing goes far below its first pose, or far above */
 int32_t StandInRestY(const svtx_frame *const *poses, int count, int32_t model_scale) {
-  return 0;
+  int32_t low, high;
+  int64_t sum;
+  int i;
+
+  for (i=0, sum=0;i<count;i++) {
+    LowestAndHighest(poses[i], &low, &high);
+    sum += low;
+  }
+  return (int32_t)(sum * model_scale / STANDIN_WORLD_UNIT / count);
 }
 
 int32_t StandInAtScale(int32_t world_y, int32_t object_scale) {
