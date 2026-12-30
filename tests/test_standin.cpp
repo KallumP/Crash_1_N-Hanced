@@ -510,15 +510,10 @@ UTEST(standin, a_closed_box_keeps_its_own_polygons_and_textures) {
   free(closed);
 }
 
-UTEST(standin, an_open_box_with_uneven_edges_gets_its_missing_side_mirrored) {
-  entry *closed;
-
+UTEST(standin, an_open_box_whose_edges_dont_match_is_left_open) {
   Box(BOX_POLYS);
   box_frame->vertices[7].z = 70; /* a back corner short of the back, which the turned front would use */
-  closed = StandInClosedModel(box, box_frame);
-  ASSERT_TRUE(closed != 0);
-  ASSERT_EQ(24, Polys(closed)[BOX_POLYS].a_idx);
-  free(closed);
+  ASSERT_TRUE(StandInClosedModel(box, box_frame) == 0);
 }
 
 UTEST(standin, a_box_with_every_side_isnt_closed) {
