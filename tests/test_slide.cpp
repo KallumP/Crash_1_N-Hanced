@@ -275,3 +275,61 @@ UTEST(slide, a_slide_spin_steered_is_no_faster_than_any_spin) {
 UTEST(slide, a_slide_spin_held_back_slows_down) {
   ASSERT_EQ(500000 - SLIDE_SPIN_DECEL * FRAME_TICKS / 1024, SlideSpinSpeed(500000, SLIDE_HELD_BACK, FRAME_TICKS));
 }
+
+/* r1 tapped `frames` frames into it, then `last` on its last frame */
+static slide_step LastStepHavingTapped(int frames, slide_player last) {
+  crash_slide slide = SlidFor(frames);
+  slide_player tapping = Sliding(), sliding = Sliding();
+  int i;
+
+  tapping.tapped = PAD_R1;
+  SlideStep(&slide, &tapping);
+  for (i = frames + 1; i < SLIDE_FRAMES - 1; i++)
+    SlideStep(&slide, &sliding);
+  return SlideStep(&slide, &last);
+}
+
+UTEST(slide, r1_during_it_begins_another_as_it_ends) {
+  ASSERT_EQ(SLIDE_BEGINS, LastStepHavingTapped(3, Sliding()));
+}
+
+UTEST(slide, r1_on_its_last_frame_begins_another) {
+  slide_player player = Sliding();
+
+  player.tapped = PAD_R1;
+  ASSERT_EQ(SLIDE_BEGINS, StepAfter(SLIDE_FRAMES - 1, player));
+}
+
+UTEST(slide, r1_during_it_doesnt_cut_it_short) {
+  slide_player player = Sliding();
+
+  player.tapped = PAD_R1;
+  ASSERT_EQ(SLIDE_CARRIES_ON, StepAfter(3, player));
+}
+
+UTEST(slide, r1_during_it_with_no_direction_held_at_its_end_ends_it) {
+  slide_player player = Sliding();
+
+  player.held = 0;
+  ASSERT_EQ(SLIDE_ENDS_RUNNING, LastStepHavingTapped(3, player));
+}
+
+UTEST(slide, r1_during_one_off_a_ledge_ends_it_in_a_fall) {
+  slide_player player = Sliding();
+
+  player.on_floor = 0;
+  ASSERT_EQ(SLIDE_ENDS_FALLING, LastStepHavingTapped(3, player));
+}
+
+UTEST(slide, r1_during_it_begins_only_one_more) {
+  crash_slide slide = SlidFor(3);
+  slide_player tapping = Sliding(), sliding = Sliding();
+  slide_step step = SLIDE_CARRIES_ON;
+  int i;
+
+  tapping.tapped = PAD_R1;
+  SlideStep(&slide, &tapping);
+  for (i = 4; i < 2 * SLIDE_FRAMES; i++)
+    step = SlideStep(&slide, &sliding);
+  ASSERT_EQ(SLIDE_ENDS_RUNNING, step);
+}
