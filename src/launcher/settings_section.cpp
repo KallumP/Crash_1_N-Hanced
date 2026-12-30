@@ -719,7 +719,8 @@ static void DrawCoopFields(const char *repo) {
     "An enemy one Crash spins hurts the other if it flies into him.");
   DrawOnOff("Last one standing", &settings.last_one_standing,
     "When one Crash dies, the other keeps playing. The fallen one follows him as a ghost until "
-    "he respawns on him 3 seconds later. You only go back to the checkpoint if both die.");
+    "he respawns on him 3 seconds later. You only go back to the checkpoint if both die. "
+    "With Crash 2's files extracted, his ghost is Crash 2's Angel Crash.");
   igEndDisabled();
   open = DrawOutfit(repo, "Player 1 customization", 0);
   open = DrawOutfit(repo, "Player 2 customization", 1) || open;

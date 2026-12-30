@@ -49,7 +49,6 @@
 
 # Generic
 - bring slide from crash 2
-- in ghost mode, if playing as crash and c2 file is available then use the angel crash model for the ghost
 - options page on the main menu could hold game settings, to change on the fly
 - react web page on firebase for downloads and version history, should mention the combined view count of the official videos
 - arrow iron crate rendering split in great gate
