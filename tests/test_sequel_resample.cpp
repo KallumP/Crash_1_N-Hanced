@@ -204,6 +204,37 @@ UTEST(sequel_resample, a_texture_drawn_twice_is_placed_once) {
   ASSERT_EQ(0, memcmp(&first, &info, sizeof(info)));
 }
 
+UTEST(sequel_resample, a_texture_just_over_a_size_is_shrunk_to_it) {
+  Source();
+  Points(10, 20, 26, 20, 10, 25);
+  ASSERT_TRUE(Resample());
+  ASSERT_EQ(15, uv_map[info.uv_idx][1].x);
+}
+
+UTEST(sequel_resample, a_squares_two_halves_share_its_place) {
+  texinfo first;
+
+  Source();
+  Points(10, 20, 23, 20, 10, 25);
+  ASSERT_TRUE(Resample());
+  first = info;
+  Points(23, 25, 10, 25, 23, 20);
+  ASSERT_TRUE(Resample());
+  EXPECT_EQ(first.segment*32 + first.offs_x, info.segment*32 + info.offs_x);
+  EXPECT_EQ(first.offs_y, info.offs_y);
+}
+
+UTEST(sequel_resample, a_squares_other_half_shows_its_own_corners) {
+  Source();
+  Points(10, 20, 23, 20, 10, 25);
+  Resample();
+  Points(23, 25, 10, 25, 23, 20);
+  Resample();
+  EXPECT_EQ(SourceTexel(23, 25), CornerTexel(0));
+  EXPECT_EQ(SourceTexel(10, 25), CornerTexel(1));
+  EXPECT_EQ(SourceTexel(23, 20), CornerTexel(2));
+}
+
 UTEST(sequel_resample, a_texture_in_colour_mode_3_isnt_resampled) {
   Source();
   Points(10, 20, 23, 20, 10, 25);
