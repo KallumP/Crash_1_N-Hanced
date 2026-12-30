@@ -10,6 +10,7 @@
 #include "borrow.h"
 #include "coop.h"
 #include "sequel_convert.h"
+#include "jumpbits.h"
 #include "gfx.h"
 #include "settings.h"
 #include "formats/svtx.h"
@@ -764,8 +765,9 @@ static entry *ShownAnim(stand_in *s, int move, entry *crash_anim, int crash_fram
   char model[STANDIN_NAME_LENGTH+1];
   int item, step;
 
-  StandInClockTick(&s->clock, move, obj->velocity.y > 0, frames_elapsed);
   SDL_strlcpy(model, NSEIDToString(s->model->eid), sizeof(model));
+  move = StandInMoveInAir(model, move, NSEIDToString(crash_anim->eid), obj->status_a & CRASH_ON_FLOOR);
+  StandInClockTick(&s->clock, move, obj->velocity.y > 0, frames_elapsed);
   MoveRun(s, move, anims, &run);
   if (run.length && StandInHasOwnClock(model, move)) {
     item = OwnClockFrame(s, &move);

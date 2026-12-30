@@ -987,7 +987,13 @@ int StandInTimedMove(const char *model, int move) {
   return move;
 }
 
-int StandInMoveInAir(const char *model, int move, const char *crash_anim, int on_floor) { return move; }
+#define CRASH_LAND_ANIM "WiC0V"
+
+/* crash braces to land while he's still falling, which would stand a crash 2 or 3 model up in the air */
+int StandInMoveInAir(const char *model, int move, const char *crash_anim, int on_floor) {
+  if (on_floor || !IsSequelModel(model) || SDL_strcmp(crash_anim, CRASH_LAND_ANIM) != 0) { return move; }
+  return STANDIN_MOVE_FALL;
+}
 
 /* crash 1's animations hold and repeat frames, so a crash 2 or 3 model following them hangs, then hurries */
 int StandInHasOwnClock(const char *model, int move) {
