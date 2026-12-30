@@ -516,8 +516,21 @@ int32_t StandInHeightY(const svtx_frame *pose, int32_t model_scale) {
   return (high - low) * model_scale / STANDIN_WORLD_UNIT;
 }
 
+/* the highest point of pose near its middle, above the floor: a raised arm or a staff can be higher. of all of it,
+   if nothing's near its middle */
 int32_t StandInSeatY(const svtx_frame *pose, int32_t model_scale) {
-  return 0;
+  int32_t at[3], reach, highest, seat;
+  int v;
+
+  if (!pose->length) { return 0; }
+  reach = STANDIN_SEAT_REACH * STANDIN_WORLD_UNIT / model_scale;
+  highest = seat = INT32_MIN;
+  for (v=0;v<(int)pose->length;v++) {
+    StandInAbsolute(pose, v, at);
+    highest = SDL_max(highest, at[1]);
+    if (abs(at[0]) <= reach && abs(at[2]) <= reach) { seat = SDL_max(seat, at[1]); }
+  }
+  return (seat == INT32_MIN ? highest : seat) * model_scale / STANDIN_WORLD_UNIT;
 }
 
 int32_t StandInAtScale(int32_t world_y, int32_t object_scale) {

@@ -178,7 +178,7 @@ static int DrawCrashRiding(entry *svtx, int frame_idx, entry *tgeo, void *ot, go
   svtx_frame *frame, *first, *rider;
   tgeo_header *header;
   uint32_t seat_share, shoulders_share;
-  int32_t lift;
+  int32_t lift, mount_top;
 
   frame = (svtx_frame*)svtx->items[frame_idx];
   first = (svtx_frame*)svtx->items[0];
@@ -189,7 +189,8 @@ static int DrawCrashRiding(entry *svtx, int frame_idx, entry *tgeo, void *ot, go
   lift = 0;
   if (StandInTakesPlaceOf(COOP_PLAYER_TWO)) {
     shoulders_share = 0;
-    lift = StandInAtScale(RideLiftY(StandInPlayerTopY(COOP_PLAYER_TWO), seat_share), obj->scale.y);
+    mount_top = StandInCarrierTopY(COOP_PLAYER_TWO, svtx, frame_idx);
+    lift = StandInAtScale(RideLiftY(mount_top, seat_share), obj->scale.y);
   }
   if (!RideRiderFrame(frame, first, (tgeo_polygon*)tgeo->items[1], header->poly_count, shoulders_share, rider))
     return 0;
@@ -252,7 +253,7 @@ int RideDraw(entry *svtx, int frame_idx, void *ot, gool_object *obj) {
   mount = (svtx_frame*)mount_words;
   if (!CarrierReady(svtx, frame_idx, mount)) { return 0; }
   if (StandInTakesPlaceOf(COOP_PLAYER_ONE))
-    DrawModelRiding(StandInPlayerTopY(COOP_PLAYER_TWO), svtx, frame_idx, ot, obj);
+    DrawModelRiding(StandInCarrierTopY(COOP_PLAYER_TWO, svtx, frame_idx), svtx, frame_idx, ot, obj);
   else if (!DrawCrashRiding(svtx, frame_idx, tgeo, ot, obj))
     return 0;
   DrawCarrier(svtx, frame_idx, mount, ot, obj);

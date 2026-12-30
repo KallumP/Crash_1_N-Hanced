@@ -811,6 +811,20 @@ int32_t StandInPlayerTopY(int player_idx) {
   return s->top;
 }
 
+/* the top of player_idx's model where a rider sits, as it's shown while crash is at crash_frame of crash_anim: a
+   character's as it runs, which can be far from its standing height */
+int32_t StandInCarrierTopY(int player_idx, entry *crash_anim, int crash_frame) {
+  stand_in *s = Ready(player_idx);
+  svtx_frame *frame;
+  int move;
+
+  if (!s || s->sprite) { return StandInPlayerTopY(player_idx); }
+  move = StandInCrashMove(NSEIDToString(crash_anim->eid));
+  if (!StandInCharacterAnim(NSEIDToString(s->model->eid), move, 0)) { return s->top; }
+  ShownAnim(s, move, crash_anim, crash_frame, &frame);
+  return StandInSeatY(frame, ModelScale(s));
+}
+
 /* how far player_idx's model floats above the floor, in world units; 0 for crash */
 int32_t StandInPlayerFloatY(int player_idx) {
   stand_in *s = Ready(player_idx);
