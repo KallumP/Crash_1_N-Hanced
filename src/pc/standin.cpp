@@ -433,8 +433,8 @@ static const model_profile profiles[] = {
   { "Ro262", { IDLE("Ro66V"), RUN("Ro86V"), SPIN("Rod6V") }, .size = 55 }, /* ripper roo, on his cane */
   { "Kj182", .size = 75 }, /* komodo joe */
   { "Km382", { IDLE("Km58V:0-0"), RUN("Km58V:0-0"), SPIN("Km58V") }, .size = 85 }, /* komodo moe */
-  { "Cb1t2", { IDLE("Cb9tV:0-5", "Cb9tV:5-0"), RUN("Cf1tV"), JUMP("CbetV"), FALL("CbetV:6-6"), SPIN("CbctV", "CbctV:6-0"),
-    DEATH("Cb2tV:12-12") }, .size = 130, .flags = KEPT_ABOVE_FLOOR }, /* polar (sequel_parts.h) */
+  { "Cb1t2", { IDLE("Cb9tV:42-54", "Cb9tV:54-42"), RUN("Cf1tV"), JUMP("CbetV"), FALL("CbetV:6-6"), SPIN("CbctV", "CbctV:6-0"),
+    DEATH("Cb2tV:12-12") }, .size = 130, .pace = 2, .flags = KEPT_ABOVE_FLOOR }, /* polar (sequel_parts.h) */
   { "Cda02", { IDLE("CdA0V:12-40"), RUN("CdA0V:12-40") }, .float_percent = 20 }, /* crash's angel, its wings out */
 
   { "LJ1l2", { IDLE("LJ1lV:0-0"), RUN("LJ1lV"), SPIN("LJ3lV") }, .size = 75 }, /* the lumberjack */

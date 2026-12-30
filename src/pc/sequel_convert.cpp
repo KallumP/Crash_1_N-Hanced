@@ -461,13 +461,13 @@ static int32_t VerticesMiddle(const cvtx_frame *frame, uint8_t cvtx_vertex::*axi
   return (low + high) / 2 - PLACE_MIDDLE;
 }
 
-/* each frame moved the same, its first centred: each animation is placed where it is in its own scene */
-static void CentreFrames(entry *en) {
+/* each frame moved the same, centred by one of them: each animation is placed where it is in its own scene */
+static void CentreFrames(entry *en, int by) {
   cvtx_frame *frame;
   int32_t across, depth;
   int f;
 
-  frame = (cvtx_frame*)((uint8_t*)en + en->item_offsets[0]);
+  frame = (cvtx_frame*)((uint8_t*)en + en->item_offsets[SDL_min(by, en->item_count - 1)]);
   if (!frame->length) { return; }
   across = frame->x + VerticesMiddle(frame, &cvtx_vertex::x);
   depth = frame->z + VerticesMiddle(frame, &cvtx_vertex::z);
@@ -494,7 +494,7 @@ static int PutFrames(pages_out *out, const converted_model *converted, eid_t mod
     b = SDL_min(group->interpolated ? (f + 1) / 2 : f, own->count - 1);
     PutFrame((cvtx_frame*)((uint8_t*)en + en->item_offsets[f]), converted, model, own, a, b);
   }
-  CentreFrames(en);
+  CentreFrames(en, SequelCentredFrame(name));
   return 1;
 }
 

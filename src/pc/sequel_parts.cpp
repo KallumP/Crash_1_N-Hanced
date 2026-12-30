@@ -23,7 +23,13 @@ const sequel_change *SequelChange(eid_t model) {
   return 0;
 }
 
-int SequelCentredFrame(eid_t anim) { return 0; }
+#define POLAR_STANDS       "Cb9tV" /* he gets up and walks before he stands still */
+#define POLAR_STANDS_STILL 48
+
+/* the frame an animation is centred by: its first, unless it only stands where it's shown later on */
+int SequelCentredFrame(eid_t anim) {
+  return anim == EntryNameToEid(POLAR_STANDS) ? POLAR_STANDS_STILL : 0;
+}
 
 static int Joined(const sequel_triangle *tri, const uint8_t *in_part) {
   return in_part[tri->vertices[0]] || in_part[tri->vertices[1]] || in_part[tri->vertices[2]];
