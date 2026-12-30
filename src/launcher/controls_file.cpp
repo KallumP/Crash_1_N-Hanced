@@ -137,15 +137,15 @@ int ReadControlsFile(const char *path, launcher_controls *c) {
   return 1;
 }
 
-static int AreBindingsEqual(const int *a, int a_count, const int *b, int b_count) {
-  return a_count == b_count && SDL_memcmp(a, b, a_count * sizeof(*a)) == 0;
+/* keys or controller buttons: an int each, either way */
+static int AreBindingsEqual(const void *a, int a_count, const void *b, int b_count) {
+  return a_count == b_count && SDL_memcmp(a, b, a_count * sizeof(int)) == 0;
 }
 
 static int AreButtonKeysEqual(const launcher_controls *a, const launcher_controls *b,
   int player_idx, int button) {
-  return AreBindingsEqual((const int *)a->keys[player_idx][button],
-    a->key_count[player_idx][button], (const int *)b->keys[player_idx][button],
-    b->key_count[player_idx][button]);
+  return AreBindingsEqual(a->keys[player_idx][button], a->key_count[player_idx][button],
+    b->keys[player_idx][button], b->key_count[player_idx][button]);
 }
 
 static int AreButtonPadsEqual(const launcher_controls *a, const launcher_controls *b,
@@ -182,7 +182,7 @@ static int ParseBindingValue(const char *value, line_kind kind) {
 /* a binding as a line's value: "Space", or "pad:a" */
 static void BindingValueText(int binding, line_kind kind, char *buf, size_t size) {
   if (kind == PAD_LINES) { SDL_snprintf(buf, size, "pad:%s", GamepadControlName(binding)); }
-  else { SDL_strlcpy(buf, SDL_GetScancodeName(binding), size); }
+  else { SDL_strlcpy(buf, SDL_GetScancodeName(static_cast<SDL_Scancode>(binding)), size); }
 }
 
 /* the value of line (len long) if it's a kind line for the button called name, else NULL */
