@@ -36,20 +36,20 @@ typedef struct {
 #define GOOL_ANIM_TYPE_FRAG   5
 
 /* TODO: defined constants for category, header type, */
-#define gool_anim_header struct { \
+#define gool_anim_header_FIELDS \
   uint8_t type; \
   uint8_t unused; \
   uint8_t length; \
-  uint8_t unused_2; \
-}
+  uint8_t unused_2;
+typedef struct { gool_anim_header_FIELDS } gool_anim_header;
 
 typedef struct {
-  gool_anim_header;
+  EMBED(gool_anim_header);
   eid_t eid;
 } gool_vertex_anim;
 
 typedef struct {
-  gool_anim_header;
+  EMBED(gool_anim_header);
   eid_t tpage;
   texinfo2 texinfos[];
 } gool_sprite_anim;
@@ -72,7 +72,7 @@ typedef struct {
 } gool_frag;
 
 typedef struct {
-  gool_anim_header;
+  EMBED(gool_anim_header);
   eid_t tpage;
   gool_glyph glyphs[63];
   union {
@@ -82,14 +82,14 @@ typedef struct {
 } gool_font;
 
 typedef struct {
-  gool_anim_header;
+  EMBED(gool_anim_header);
   uint32_t unk_0x4;
   uint32_t glyphs_offset;
   char strings[];
 } gool_text;
 
 typedef struct {
-  gool_anim_header;
+  EMBED(gool_anim_header);
   eid_t tpage;
   uint32_t frag_count; /* per frame */
   gool_frag frags[];
@@ -97,7 +97,7 @@ typedef struct {
 
 typedef union {
   struct {
-    gool_anim_header;
+    EMBED(gool_anim_header);
     eid_t eid;
     uint8_t data[];
   };
@@ -107,6 +107,15 @@ typedef union {
   gool_text t;
   gool_frag_anim r;
 } gool_anim;
+
+LAYOUT_SIZE(gool_anim_header, 4);
+LAYOUT_SIZE(gool_vertex_anim, 8);
+LAYOUT_AT(gool_vertex_anim, eid, 4);
+LAYOUT_AT(gool_sprite_anim, tpage, 4);
+LAYOUT_AT(gool_font, tpage, 4);
+LAYOUT_AT(gool_text, unk_0x4, 4);
+LAYOUT_AT(gool_frag_anim, tpage, 4);
+LAYOUT_AT(gool_anim, eid, 4);
 
 #define gool_colors_FIELDS \
   struct { \
