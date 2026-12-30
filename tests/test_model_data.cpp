@@ -141,3 +141,37 @@ UTEST(model_data, every_animation_a_listed_characters_moves_name_is_in_its_level
     EXPECT_TRUE_MSG(missing == 0, missing ? missing : "");
   }
 }
+
+/* the listed crash 2 and 3 models that are drawn as they are: skeleton crash, and crates of one frame */
+static int NeedsNoProfile(const char *model) {
+  static const char *const models[] = { "Cdko2", "Bn102", "Bo103" };
+  size_t i;
+
+  for (i=0;i<sizeof(models)/sizeof(models[0]);i++) {
+    if (SDL_strcmp(models[i], model) == 0) { return 1; }
+  }
+  return 0;
+}
+
+static int HasProfile(const char *model) {
+  return StandInCharacterAnim(model, STANDIN_MOVE_IDLE, 0) || StandInModelSize(model) != 100
+    || StandInFloatHeightY(model);
+}
+
+UTEST(model_data, every_listed_crash_2_or_3_model_has_its_moves_size_or_float) {
+  char model[STANDIN_NAME_LENGTH+1];
+  player_model chosen;
+  uint8_t *pages;
+  size_t size;
+  int i, found;
+
+  for (i=0;i<model_list_count;i++) {
+    ASSERT_TRUE(StandInParseModel(model_list[i].value, &chosen));
+    if (!StandInIsSequel(&chosen) || Skipped(&chosen)) { continue; }
+    ASSERT_TRUE((pages = LevelPages(&chosen, &size)) != 0);
+    found = ModelOf(pages, size, chosen.anim, model);
+    free(pages);
+    ASSERT_TRUE(found);
+    EXPECT_TRUE_MSG(HasProfile(model) || NeedsNoProfile(model), model);
+  }
+}

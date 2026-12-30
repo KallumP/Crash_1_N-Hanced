@@ -233,6 +233,15 @@ UTEST(ride, turning_a_coloured_frame_takes_what_is_in_front_to_the_side) {
   ASSERT_EQ(0, TurnedZ(IN_FRONT));
 }
 
+UTEST(ride, turning_a_coloured_frame_takes_what_is_at_the_side_behind) {
+  Frame(1);
+  in->x = in->y = in->z = 0;
+  Vertex(0, 128 + 40, 128, 128);
+  ASSERT_TRUE(RideTurnPlaces(in, QUARTER_TURN, out));
+  EXPECT_EQ(0, TurnedX(0));
+  EXPECT_EQ(-40, TurnedZ(0));
+}
+
 UTEST(ride, turning_a_coloured_frame_keeps_its_colours) {
   InFront();
   in->vertices[IN_FRONT].normal_x = 40; /* a coloured frame's red and blue */

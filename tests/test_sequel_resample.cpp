@@ -64,6 +64,15 @@ static int CornerTexel(int corner) {
 
 static int SourceTexel(int x, int y) { return (x + y) & 0xF; }
 
+/* the same, for a texture of texel_bytes a texel: its first byte's place on its new page */
+static const uint8_t *CornerBytes(int corner, int texel_bytes) {
+  int x, y;
+
+  x = (info.segment*32 + info.offs_x) * 4 + uv_map[info.uv_idx][corner].x*texel_bytes;
+  y = info.offs_y*4 + uv_map[info.uv_idx][corner].y;
+  return &own.pages[0].page->data[y*ROW_BYTES + x];
+}
+
 UTEST(sequel_resample, a_texture_is_as_wide_as_the_next_size_up) {
   Source();
   Points(10, 20, 23, 20, 10, 25);
@@ -117,6 +126,49 @@ UTEST(sequel_resample, a_texture_in_a_later_segment_is_read_from_it) {
   source.data[3*ROW_BYTES + (256 + 12)/2] = 0x0B;
   Resample();
   ASSERT_EQ(0xB, CornerTexel(0));
+}
+
+UTEST(sequel_resample, an_8_bit_textures_corners_show_their_own_texels) {
+  Source();
+  Points(10, 20, 23, 20, 10, 25);
+  texture[6] = 1 << 7;
+  source.data[20*ROW_BYTES + 23] = 0xC7;
+  source.data[25*ROW_BYTES + 10] = 0x3E;
+  ASSERT_TRUE(Resample());
+  EXPECT_EQ(0xC7, *CornerBytes(1, 1));
+  EXPECT_EQ(0x3E, *CornerBytes(2, 1));
+}
+
+UTEST(sequel_resample, an_8_bit_textures_whole_palette_goes_with_it) {
+  Source();
+  Points(10, 20, 23, 20, 10, 25);
+  texture[6] = 1 << 7;
+  source.data[PALETTE_ROW*ROW_BYTES + ROW_BYTES - 1] = 0xA5;
+  ASSERT_TRUE(Resample());
+  ASSERT_EQ(0, memcmp(&source.data[PALETTE_ROW*ROW_BYTES], &own.pages[0].page->data[info.clut_y*ROW_BYTES], ROW_BYTES));
+}
+
+UTEST(sequel_resample, a_16_bit_textures_corners_show_their_own_texels) {
+  const uint8_t texel[2] = { 0x34, 0x12 };
+
+  Source();
+  Points(10, 20, 23, 20, 10, 25);
+  texture[7] = 1;
+  memcpy(&source.data[20*ROW_BYTES + 2*23], texel, sizeof(texel));
+  ASSERT_TRUE(Resample());
+  ASSERT_EQ(0, memcmp(texel, CornerBytes(1, 2), sizeof(texel)));
+}
+
+UTEST(sequel_resample, a_texture_drawn_in_another_palette_has_that_one) {
+  uint16_t colour = 0x7ABC;
+
+  Source();
+  Points(10, 20, 23, 20, 10, 25);
+  ASSERT_TRUE(Resample());
+  texture[2] = 2 | ((PALETTE_ROW & 3) << 6); /* the next 16 colours along */
+  memcpy(&source.data[PALETTE_ROW*ROW_BYTES + 64], &colour, sizeof(colour));
+  ASSERT_TRUE(Resample());
+  ASSERT_EQ(0, memcmp(&colour, &own.pages[0].page->data[info.clut_y*ROW_BYTES + info.clut_x*32], sizeof(colour)));
 }
 
 UTEST(sequel_resample, its_palette_goes_with_it) {

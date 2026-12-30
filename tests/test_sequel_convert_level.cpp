@@ -676,6 +676,55 @@ UTEST(sequel_convert_level, crash_is_converted_from_a_level_without_his_spin) {
   EXPECT_TRUE(Converted("Cr102") != 0);
 }
 
+UTEST(sequel_convert_level, another_models_level_hasnt_crashs_spin) {
+  CrashAndHisSpin(1);
+  Convert("Si1aV");
+  EXPECT_TRUE(Converted("Si1a2") != 0);
+  EXPECT_TRUE(Converted("WiBl2") == 0);
+}
+
+#define RIDDEN_POLAR_VERTICES 402 /* triangles of 3 of their own, the last polar's: vertices 399 to 401 */
+
+/* crash riding polar, Cb1tG, and Cb1tV, its 1 frame */
+static void RiddenPolar(void) {
+  static uint32_t polys[RIDDEN_POLAR_VERTICES + 1];
+  const size_t sizes[] = { INFO_SIZE, sizeof(polys), 4*COLOURS, SEQUEL_TEXTURE_SIZE, 0 };
+  const size_t frame_size[] = { 24 + 3*RIDDEN_POLAR_VERTICES };
+  uint8_t *info, *frame;
+  entry *en;
+  int i;
+
+  for (i=0;i<RIDDEN_POLAR_VERTICES;i++)
+    polys[i] = Tri(1, 0, i % 3);
+  polys[RIDDEN_POLAR_VERTICES] = END;
+  en = Entry(4, Name("Cb1tG"), SEQUEL_MODEL_TYPE, sizes, 5);
+  info = Item(en, 0);
+  Put32(info + 0x2C, RIDDEN_POLAR_VERTICES + 1); Put32(info + 0x38, RIDDEN_POLAR_VERTICES);
+  Put32(info + 0x3C, COLOURS); Put32(info + 0x34, 1);
+  memcpy(Item(en, 1), polys, sizeof(polys));
+  frame = Item(Entry(4, Name("Cb1tV"), SEQUEL_ANIM_TYPE, frame_size, 1), 0);
+  Put32(frame + 8, RIDDEN_POLAR_VERTICES); Put32(frame + 16, Name("Cb1tG")); Put32(frame + 20, 24);
+  Group(Name("Cb1tV"), Name("Cb1tG"), 1, 0);
+}
+
+UTEST(sequel_convert_level, polar_is_cut_from_under_crash) {
+  Level(STANDIN_CRASH_2, 0);
+  RiddenPolar();
+  ASSERT_TRUE(Convert("Cb1tV") != 0);
+  ASSERT_EQ(1u, ((tgeo_header*)ItemOf("Cb1t2", 0))->poly_count);
+}
+
+/* its vertices across are 10 to 70 at first, each frame 2 on */
+UTEST(sequel_convert_level, polars_idle_is_centred_across_where_he_stands_still) {
+  const int still = 48;
+
+  Level(STANDIN_CRASH_2, 0);
+  Anim(4, Name("Cb9tV"), Name("Si1aG"), still + 2);
+  Group(Name("Cb9tV"), Name("Si1aG"), still + 2, 0);
+  Convert("Cb9tV");
+  ASSERT_EQ(128 - (40 + 2*still), FrameOf("Cb9tV", still)->x);
+}
+
 static nsd_pte linked_page;
 
 static nsd_pte *LinkedPage(eid_t page) {
