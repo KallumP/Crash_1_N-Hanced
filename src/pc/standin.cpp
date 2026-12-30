@@ -325,6 +325,8 @@ int32_t StandInAboveFloorY(const svtx_frame *frame, const svtx_frame *standing) 
   return lowest < feet ? frame->y + feet - lowest : frame->y;
 }
 
+int32_t StandInLowLeapY(const svtx_frame *frame, const svtx_frame *standing) { return frame->y; }
+
 #define KEPT_ABOVE_FLOOR 1 /* each frame kept above the floor, not just its standing pose */
 #define SPINS            2 /* turns round, tumbles and rolls as it's drawn (StandInSpin) */
 #define CENTRED          4 /* drawn to one side of its middle, so moved over crash (StandInCentreShift) */
@@ -735,6 +737,8 @@ int StandInCentreShift(const char *model, const svtx_frame *pose, int32_t *dx, i
   *dz = -(low[1] + high[1]) / 2;
   return 1;
 }
+
+int StandInLeapsLow(const char *model) { return 0; }
 
 int StandInKeptAboveFloor(const char *model) {
   return HasFlag(model, KEPT_ABOVE_FLOOR);

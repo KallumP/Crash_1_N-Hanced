@@ -913,6 +913,31 @@ UTEST(standin, crash_2s_monkey_juggles_as_it_stands_not_as_crash_1s_does) {
   ASSERT_STREQ("Mo1fV", StandInCharacterAnim("Mo1f2", STANDIN_MOVE_IDLE, 0));
 }
 
+UTEST(standin, crash_2s_tiny_leaps_along_as_he_runs) {
+  EXPECT_STREQ("Tj13V", StandInCharacterAnim("Tz132", STANDIN_MOVE_RUN, 0));
+  EXPECT_EQ(STANDIN_MOVE_IDLE, StandInTimedMove("Tz132", STANDIN_MOVE_RUN));
+}
+
+UTEST(standin, crash_3s_tiny_crouches_leaps_and_lands_as_he_runs) {
+  EXPECT_STREQ("Tj26V", StandInCharacterAnim("TT163", STANDIN_MOVE_RUN, 0));
+  EXPECT_STREQ("Tj36V", StandInCharacterAnim("TT163", STANDIN_MOVE_RUN, 1));
+  EXPECT_STREQ("Tj46V", StandInCharacterAnim("TT163", STANDIN_MOVE_RUN, 2));
+  EXPECT_EQ(STANDIN_MOVE_IDLE, StandInTimedMove("TT163", STANDIN_MOVE_RUN));
+}
+
+UTEST(standin, each_tiny_springs_up_as_he_jumps_and_holds_its_top_as_he_falls) {
+  EXPECT_STREQ("Tj13V:10-24", StandInCharacterAnim("Tz132", STANDIN_MOVE_JUMP, 0));
+  EXPECT_STREQ("Tj13V:24-24", StandInCharacterAnim("Tz132", STANDIN_MOVE_FALL, 0));
+  EXPECT_STREQ("Tj36V:12-22", StandInCharacterAnim("TT163", STANDIN_MOVE_JUMP, 0));
+  EXPECT_STREQ("Tj36V:22-22", StandInCharacterAnim("TT163", STANDIN_MOVE_FALL, 0));
+}
+
+UTEST(standin, each_tinys_leaps_are_low) {
+  EXPECT_TRUE(StandInLeapsLow("Tz132"));
+  EXPECT_TRUE(StandInLeapsLow("TT163"));
+  EXPECT_FALSE(StandInLeapsLow("Frob3"));
+}
+
 UTEST(standin, tiny_tiger_stands_in_three_animations_in_turn) {
   EXPECT_STREQ("Tz23V", StandInCharacterAnim("Tz132", STANDIN_MOVE_IDLE, 0));
   EXPECT_STREQ("Tz33V", StandInCharacterAnim("Tz132", STANDIN_MOVE_IDLE, 1));
@@ -1413,6 +1438,18 @@ UTEST(standin, a_frame_above_the_standing_poses_feet_stays_where_it_is) {
   TwoVertexFrame(standing, 138, 20, 90);
   TwoVertexFrame(stand_in_frame, 128, 40, 90);
   ASSERT_EQ(128, StandInAboveFloorY(stand_in_frame, standing));
+}
+
+UTEST(standin, a_low_leap_is_a_quarter_as_far_above_the_standing_poses_feet) {
+  TwoVertexFrame(standing, 138, 20, 90); /* feet at 30 */
+  TwoVertexFrame(stand_in_frame, 158, 40, 90); /* lowest at 70 */
+  ASSERT_EQ(158 - 30, StandInLowLeapY(stand_in_frame, standing));
+}
+
+UTEST(standin, a_low_leap_that_would_go_below_the_standing_poses_feet_is_lifted_onto_them) {
+  TwoVertexFrame(standing, 138, 20, 90);
+  TwoVertexFrame(stand_in_frame, 128, 10, 90);
+  ASSERT_EQ(128 + 20, StandInLowLeapY(stand_in_frame, standing));
 }
 
 UTEST(standin, ripper_roo_is_kept_above_the_floor_as_his_idle_stretches_his_feet_down) {
