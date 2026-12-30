@@ -4,7 +4,7 @@
 
 ### Added
 
-- on Hog Wild and Whole Hog, a player picked as another model rides the hog in Crash's place. In co-op player 1 rides on player 2, whatever each of them looks like
+- on Hog Wild and Whole Hog, a player picked as another model rides the hog in Crash's place, and is flung off as he is in a crash. In co-op player 1 rides on player 2, whatever each of them looks like
 
 ### Fixed
 
