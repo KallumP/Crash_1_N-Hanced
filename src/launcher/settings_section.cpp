@@ -550,6 +550,11 @@ static int FilesMissing(const char *repo, const player_model *model, files_look 
   return look->missing;
 }
 
+/* one unfinished has perhaps put the model's own file there already */
+static int NeedsExtraction(const char *repo, const player_model *model) {
+  return IsStreamsExtractionUnfinished(model->game) || FilesMissing(repo, model, &tab_looks[model->game]);
+}
+
 static void DrawSequelMissing(const char *repo, int game) {
   igTextColored(PROBLEM_COLOUR, "Crash %d's files are missing.", game);
   DrawChooseDiscImage(game);
@@ -571,7 +576,7 @@ static void DrawGameModels(const char *repo, const char *heading, int game) {
   SDL_snprintf(title, sizeof(title), "Crash %d", game);
   DrawGroupTitle(title);
   igPushID_Int(game);
-  if (StandInIsSequel(&first) && FilesMissing(repo, &first, &tab_looks[game]))
+  if (StandInIsSequel(&first) && NeedsExtraction(repo, &first))
     DrawSequelMissing(repo, game);
   else
     DrawModelGrid(heading, game);

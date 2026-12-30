@@ -29,7 +29,10 @@ int IsExtractionRunning(const extraction *job) {
   return job->thread != 0;
 }
 
-int IsExtractionUnfinished(const extraction *job) { return 0; }
+/* running, or the last one failed: only some of the files may be there */
+int IsExtractionUnfinished(const extraction *job) {
+  return IsExtractionRunning(job) || job->file_count < 0;
+}
 
 int UpdateExtraction(extraction *job) {
   if (!job->thread || !SDL_AtomicGet(&job->finished)) { return 0; }

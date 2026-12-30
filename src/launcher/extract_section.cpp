@@ -94,3 +94,7 @@ int DrawExtractStreams(const char *repo, int game) {
   igPopID();
   return finished && e->job.file_count > 0;
 }
+
+int IsStreamsExtractionUnfinished(int game) {
+  return game >= 1 && game <= GAMES && IsExtractionUnfinished(&extractors[game - 1].job);
+}
