@@ -390,7 +390,7 @@ void SwTransformSvtx(
   int32_t cull_face,
   uint32_t far,
   void **prims_tail,
-  rect28 *regions,
+  const rect28 *regions,
   int flag,
   sw_transform_struct *params) {
   svtx_vertex *verts, *vert, *poly_verts[3];
@@ -502,7 +502,7 @@ void SwTransformCvtx(
   int32_t cull_face,
   uint32_t far,
   void **prims_tail,
-  rect28 *regions,
+  const rect28 *regions,
   int shamt,
   sw_transform_struct *params) {
   cvtx_vertex *verts, *vert, *poly_verts[3];

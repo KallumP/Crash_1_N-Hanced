@@ -1,6 +1,5 @@
 #include "globals.h"
 #include "ns.h"
-#include "math.h"
 #include "slst.h"
 #include "pc/gem_object.h"
 #include "pc/reach.h"
@@ -22,7 +21,7 @@ static inline void GfxFillMatrix(mat16 *m, uint16_t val) {
 static inline void GfxCopyMatrix(mat16 *m_s, mat16 *m_d) {
   int i;
   for (i=0;i<9;i++)
-    ((uint16_t*)((m_d)->m))[i]=((uint16_t*)((m_s)->m))[i];
+    reinterpret_cast<uint16_t*>((m_d)->m)[i]=reinterpret_cast<uint16_t*>((m_s)->m)[i];
 }
 
 #include "pc/gfx/pcgfx.h"
@@ -36,6 +35,8 @@ static inline void GfxCopyMatrix(mat16 *m_s, mat16 *m_d) {
 #include "pc/coop.h"
 #include "pc/titlestate.h"
 #include "pc/dark_object_light.h"
+/* last: <cmath>, which the headers above include, can't be read once sin and cos are its macros */
+#include "math.h"
 extern sw_transform_struct params;
 
 static rgb Rgb8To32(rgb8 c) {
@@ -56,7 +57,7 @@ static rgba Rgb8ToA32(rgb8 c) {
 }
 
 /* .data */
-const vec v_zero = { 0, 0, 0 };
+vec v_zero = { 0, 0, 0 };
 
 /* .bss */
 mat16 mn_trans;        /* 8005726C */
@@ -109,11 +110,11 @@ int TgeoOnLoad(entry *tgeo) {
   uint8_t *info_p;
   int i;
 
-  header = (tgeo_header*)tgeo->items[0];
-  info_p = (uint8_t*)header->texinfos;
+  header = reinterpret_cast<tgeo_header*>(tgeo->items[0]);
+  info_p = reinterpret_cast<uint8_t*>(header->texinfos);
   if (cur_lid != LID_TITLE && cur_lid != LID_INTRO) {
     for (i=0;i<header->texinfo_count;i++) {
-      info = (tgeo_texinfo*)info_p;
+      info = reinterpret_cast<tgeo_texinfo*>(info_p);
       if (info->type == 1 && (info->tpage & 1))
         info->tpage = (uint32_t)NSProbe(info->tpage); /* TODO: union? */
       info_p += info->type == 1 ? sizeof(tgeo_texinfo) : sizeof(tgeo_colinfo);
@@ -121,7 +122,7 @@ int TgeoOnLoad(entry *tgeo) {
   }
   else {
     for (i=0;i<header->texinfo_count;i++) {
-      info = (tgeo_texinfo*)info_p;
+      info = reinterpret_cast<tgeo_texinfo*>(info_p);
       if (info->type == 1 && (info->tpage & 1))
         NSOpen(&info->tpage, 0, 1); /* TODO: union? */
       info_p += info->type == 1 ? sizeof(tgeo_texinfo) : sizeof(tgeo_colinfo);
@@ -142,7 +143,7 @@ inline static int GfxScreenProj(int fov) {
 }
 
 //----- (80017790) --------------------------------------------------------
-int GfxInitMatrices() {
+void GfxInitMatrices() {
   GfxResetCam(&cam_trans);
   GfxFillMatrix(&mn_color, 512);
   GfxSetScreenProj(GfxScreenProj(ns.ldat->fov));
@@ -200,22 +201,22 @@ void GfxUpdateMatrices() {
   m[0][0]=c;m[0][1]=-s;m[0][2]=     0;
   m[1][0]=s;m[1][1]= c;m[1][2]=     0;
   m[2][0]=0;m[2][1]= 0;m[2][2]=0x1000;
-  GfxCopyMatrix((mat16*)m, &mn_cam_rot);
+  GfxCopyMatrix(reinterpret_cast<mat16*>(m), &mn_cam_rot);
   s=sin(-cam_rot.y);
   c=cos(-cam_rot.y);
   m[0][0]=0x1000;m[0][1]=0;m[0][2]= 0;
   m[1][0]=     0;m[1][1]=c;m[1][2]=-s;
   m[2][0]=     0;m[2][1]=s;m[2][2]= c;
-  GfxCopyMatrix((mat16*)m, &m1);
+  GfxCopyMatrix(reinterpret_cast<mat16*>(m), &m1);
   SwMulMatrix(&mn_cam_rot, &m1);
   s = sin(-cam_rot.x);
   c = cos(-cam_rot.x);
   m[0][0]= c;m[0][1]=     0;m[0][2]=s;
   m[1][0]= 0;m[1][1]=0x1000;m[1][2]=0;
   m[2][0]=-s;m[2][1]=     0;m[2][2]=c;
-  GfxCopyMatrix((mat16*)m, &m1);
+  GfxCopyMatrix(reinterpret_cast<mat16*>(m), &m1);
   SwMulMatrix(&mn_cam_rot, &m1);
-  header = (zone_header*)cur_zone->items[0];
+  header = reinterpret_cast<zone_header*>(cur_zone->items[0]);
   far_color = header->far_color;
   params.far_color = far_color;
   trans.x = cam_trans.x >> 8;
@@ -223,11 +224,11 @@ void GfxUpdateMatrices() {
   trans.z = cam_trans.z >> 8;
   mn_cam_rot.t = trans;
   /* 5/8 scaled y */
-  GfxCopyMatrix(&mn_cam_rot, (mat16*)m);
+  GfxCopyMatrix(&mn_cam_rot, reinterpret_cast<mat16*>(m));
   mb[0][0]=        m[0][0];mb[0][1]=        m[0][1];mb[0][2]=        m[0][2];
   mb[1][0]=(-5*m[1][0])>>3;mb[1][1]=(-5*m[1][1])>>3;mb[1][2]=(-5*m[1][2])>>3;
   mb[2][0]=       -m[2][0];mb[2][1]=       -m[2][1];mb[2][2]=       -m[2][2];
-  GfxCopyMatrix((mat16*)mb, &ms_cam_rot);
+  GfxCopyMatrix(reinterpret_cast<mat16*>(mb), &ms_cam_rot);
   GfxCopyMatrix(&ms_cam_rot, &ms_cam_rot2);
   if (header->flags & 0x1000) {
     /* linearly ramp cam up and down approx. every 4 seconds or 128 draws */
@@ -238,7 +239,7 @@ void GfxUpdateMatrices() {
     m[0][0]=0x1000;m[0][1]=0;m[0][2]= 0;
     m[1][0]=     0;m[1][1]=c;m[1][2]=-s;
     m[2][0]=     0;m[2][1]=s;m[2][2]= c;
-    GfxCopyMatrix((mat16*)m, &mn_rot);
+    GfxCopyMatrix(reinterpret_cast<mat16*>(m), &mn_rot);
     /*
     mb=&ms_rot.m;
     mb[0][0]=0x1000;mb[0][1]=              0;mb[0][2]=              0;
@@ -248,7 +249,7 @@ void GfxUpdateMatrices() {
     m[0][0]=0x1000;m[0][1]=        0;m[0][2]=       0;
     m[1][0]=     0;m[1][1]=(-5*c)>>3;m[1][2]=(5*s)>>3;
     m[2][0]=     0;m[2][1]=       -s;m[2][2]=      -c;
-    GfxCopyMatrix((mat16*)m, &ms_rot);
+    GfxCopyMatrix(reinterpret_cast<mat16*>(m), &ms_rot);
   }
   else {
     mn_rot = mn_cam_rot;
@@ -275,11 +276,11 @@ void GfxUpdateMatrices() {
 }
 
 //----- (800180A0) --------------------------------------------------------
-int GfxResetCam(vec *trans) {
+void GfxResetCam(vec *trans) {
   ang *rot;
   vec *scale;
 
-  rot=(ang*)(trans+1);
+  rot=reinterpret_cast<ang*>(trans+1);
   scale=trans+2;
   trans->x=     0;trans->y=     0;trans->z=     0;
   rot->x=       0;rot->y=       0;rot->z=       0;
@@ -298,7 +299,7 @@ static inline int GfxCalcObjectZoneMatrices(
   int cdist;
   vec trans,cdir;
 
-  header=(zone_header*)cur_zone->items[0];
+  header=reinterpret_cast<zone_header*>(cur_zone->items[0]);
   far=header->visibility_depth>>8;
   colors=&obj->colors;
   switch (header->unknown_a) { /* TODO: rename 'unknown_a' to 'shader'? */
@@ -400,7 +401,7 @@ int GfxCalcObjectMatrices(svtx_frame *frame, tgeo_header *t_header,
   u_trans.z = (vectors->trans.z - cam_trans_prev.z) >> 8;
   SwRotTrans(&u_trans, r_trans, &mn_trans.t, &ms_rot);
   if (!(cur_display_flags & 0x10000)) {
-    header=(zone_header*)cur_zone->items[0];
+    header=reinterpret_cast<zone_header*>(cur_zone->items[0]);
     far=header->visibility_depth>>8;
     //if (r_trans->z > (far?far:12000)) { return 0; }
     if (ReachHidesObject(ns.ldat->lid, terrain_reach, r_trans->z)) { return 0; }
@@ -418,7 +419,7 @@ int GfxCalcObjectMatrices(svtx_frame *frame, tgeo_header *t_header,
       else {
         /* weird code in original impl would set col to &frame->col
            for either branch of a check of a4 */
-        col=(vec*)&frame->col_x;
+        col=reinterpret_cast<vec*>(&frame->col_x);
         SwProjectBound(&obj->collision_box, col, &vectors->trans, &cam_trans_prev, &extents);
         //if (extents.p1.x < -256 && extents.p2.x < -256) { return 0; }
         //if (extents.p1.x >  256 && extents.p2.x >  256) { return 0; }
@@ -457,8 +458,8 @@ void GfxTransformSvtxInOutfit(svtx_frame *frame, void *ot, gool_object *obj, con
   int res; // $v0
 
   tgeo = NSLookup(&frame->tgeo);
-  header = (tgeo_header*)tgeo->items[0];
-  polys = (tgeo_polygon*)tgeo->items[1];
+  header = reinterpret_cast<tgeo_header*>(tgeo->items[0]);
+  polys = reinterpret_cast<tgeo_polygon*>(tgeo->items[1]);
   res = GfxCalcObjectMatrices(frame, header, obj, 1, 0);
   if (res) {
     prims_tail = GLGetPrimsTail();
@@ -473,7 +474,7 @@ void GfxTransformSvtxInOutfit(svtx_frame *frame, void *ot, gool_object *obj, con
       obj->scale.x,
       obj->size + 0x800-(screen_proj/2),
       prims_tail,
-      (rect28*)uv_map,
+      reinterpret_cast<const rect28*>(uv_map),
       0, /* orig passes 0 (sort by sum of vert zs) */
       &params);
   }
@@ -489,14 +490,14 @@ void GfxTransformCvtx(cvtx_frame *frame, void *ot, gool_object *obj) {
   int res, z_dist; // $v0
 
   tgeo = NSLookup(&frame->tgeo);
-  header = (tgeo_header*)tgeo->items[0];
-  polys = (tgeo_polygon*)tgeo->items[1];
+  header = reinterpret_cast<tgeo_header*>(tgeo->items[0]);
+  polys = reinterpret_cast<tgeo_polygon*>(tgeo->items[1]);
   z_dist = 0;
   if (obj->status_b & 0x200) {
-    z_header = (zone_header*)cur_zone->items[0];
+    z_header = reinterpret_cast<zone_header*>(cur_zone->items[0]);
     res = SwCalcSpriteRotMatrix(
       &obj->vectors,
-      (gool_vectors*)&cam_trans_prev,
+      reinterpret_cast<gool_vectors*>(&cam_trans_prev),
       1,
       0,
       &ms_rot,
@@ -505,10 +506,10 @@ void GfxTransformCvtx(cvtx_frame *frame, void *ot, gool_object *obj) {
       &params);
   }
   else
-    res = GfxCalcObjectMatrices((svtx_frame*)frame, header, obj, 0, &z_dist);
+    res = GfxCalcObjectMatrices(reinterpret_cast<svtx_frame*>(frame), header, obj, 0, &z_dist);
   if (res) {
     prims_tail = GLGetPrimsTail();
-    params.cvtx_is_gem = ExecIsGems((gool_header*)obj->global->items[0]);
+    params.cvtx_is_gem = ExecIsGems(reinterpret_cast<gool_header*>(obj->global->items[0]));
     SwTransformCvtx(
       frame,
       ot,
@@ -517,7 +518,7 @@ void GfxTransformCvtx(cvtx_frame *frame, void *ot, gool_object *obj) {
       obj->scale.x,
       obj->size + 0x800 - (screen_proj/2),
       prims_tail,
-      (rect28*)uv_map,
+      reinterpret_cast<const rect28*>(uv_map),
       z_dist,
       &params);
     params.cvtx_is_gem = 0;
@@ -552,9 +553,9 @@ void GfxTransformFragment(gool_frag *frag, int32_t z, eid_t tpag,
   }
   // if (_$A2 < 0) { return 0; } /* return on fail */ // TODO!
   prims_tail=GLGetPrimsTail();
-  prim=(poly4i*)(*prims_tail);
-  info.colinfo = frag->texinfo.colinfo;
-  info.rgninfo = frag->texinfo.rgninfo;
+  prim=static_cast<poly4i*>(*prims_tail);
+  TexinfoSetColinfo(&info, &frag->texinfo);
+  TexinfoSetRgninfo(&info, &frag->texinfo.rgninfos[0]);
   info.tpage = tpag;
   texid=TextureLoad(&info, &uvs);
   for (i=0;i<4;i++) {
@@ -569,10 +570,10 @@ void GfxTransformFragment(gool_frag *frag, int32_t z, eid_t tpag,
   z_dist=z+(0x800-screen_proj/2); /* far??? */
   z_idx=z_dist-(z_sum/32);
   z_idx=limit(z_idx, 0, 0x7FF);
-  next=((poly4i**)ot)[z_idx];
+  next=static_cast<poly4i**>(ot)[z_idx];
   prim->next=next;
   prim->type=2;
-  ((poly4i**)ot)[z_idx]=prim;
+  static_cast<poly4i**>(ot)[z_idx]=prim;
   *prims_tail+=sizeof(poly4i);
 }
 
@@ -607,7 +608,7 @@ static void GfxAddFontCharPrim(gool_object *obj, texinfo *info, vec *r_verts,
   int i, z_idx;
 
   prims_tail=GLGetPrimsTail();
-  prim=(poly4i*)*prims_tail;
+  prim=static_cast<poly4i*>(*prims_tail);
   for (i=0;i<4;i++) {
     prim->verts[i]=r_verts[i];
     if (gouraud) {
@@ -628,10 +629,10 @@ static void GfxAddFontCharPrim(gool_object *obj, texinfo *info, vec *r_verts,
   z_dist=z+(0x800-screen_proj/2); /* far??? */
   z_idx=z_dist-(z_sum/32);
   z_idx=limit(z_idx, 0, 0x7FF);
-  next=((poly4i**)ot)[z_idx];
+  next=static_cast<poly4i**>(ot)[z_idx];
   prim->next=next;
   prim->type=2;
-  ((poly4i**)ot)[z_idx]=prim;
+  static_cast<poly4i**>(ot)[z_idx]=prim;
   *prims_tail+=sizeof(poly4i);
 }
 
@@ -644,8 +645,8 @@ void GfxTransformFontChar(gool_object *obj, gool_glyph *glyph, int32_t z,
   int texid;
 
   GfxFontCharVerts(bound, r_verts);
-  info.colinfo = glyph->texinfo.colinfo;
-  info.rgninfo = glyph->texinfo.rgninfo;
+  TexinfoSetColinfo(&info, &glyph->texinfo);
+  TexinfoSetRgninfo(&info, &glyph->texinfo.rgninfos[0]);
   info.tpage = tpag;
   texid=TextureLoad(&info, &uvs);
   GfxAddFontCharPrim(obj, &info, r_verts, uvs, texid, z, ot, gouraud);
@@ -676,7 +677,7 @@ void GfxTransformFontSlash(gool_object *obj, gool_glyph *like_glyph, int32_t z,
   texinfo info;
 
   GfxFontCharVerts(bound, r_verts);
-  info.colinfo = like_glyph->texinfo.colinfo;
+  TexinfoSetColinfo(&info, &like_glyph->texinfo);
   GfxAddFontCharPrim(obj, &info, r_verts, uvs, GfxSlashTexture(), z, ot, gouraud);
 }
 
@@ -724,9 +725,9 @@ void GfxLoadWorlds(zone_header *header) {
     world=&header->worlds[i];
     wgeo=NSLookup(&world->eid);
     if (ISERRORCODE(wgeo)) { continue; }
-    world->polygons=(wgeo_polygon*)wgeo->items[1];
-    world->vertices=(wgeo_vertex*)wgeo->items[2];
-    GfxPlaceWorld(world, (wgeo_header*)wgeo->items[0]);
+    world->polygons=reinterpret_cast<wgeo_polygon*>(wgeo->items[1]);
+    world->vertices=reinterpret_cast<wgeo_vertex*>(wgeo->items[2]);
+    GfxPlaceWorld(world, reinterpret_cast<wgeo_header*>(wgeo->items[0]));
   }
   if (ns.ldat->lid == LID_TITLE && title_state == TITLE_STATE_MAP)
     GfxAnimMapPaths(map_level_links, map_key_links); /* animate path */
@@ -740,10 +741,10 @@ void GfxTransformWorlds(void *ot) {
   void **prims_tail;
 
   if (!cur_poly_ids->len) { return; }
-  header=(zone_header*)cur_zone->items[0];
-  worlds=(zone_world*)header->worlds;
+  header=reinterpret_cast<zone_header*>(cur_zone->items[0]);
+  worlds=header->worlds;
   size=sizeof(header->worlds);
-  memcpy((void*)params.worlds,(void*)worlds,size);
+  memcpy(params.worlds,worlds,size);
   params.trans=cam_trans;
   params.m_rot=ms_cam_rot;
   params.m_light=mn_light;
@@ -759,7 +760,7 @@ static inline void GfxGetFar(int *far, int *shamt) {
   int lid,visibility_depth;
   int _far,_shamt;
 
-  header=(zone_header*)cur_zone->items[0];
+  header=reinterpret_cast<zone_header*>(cur_zone->items[0]);
   visibility_depth=header->visibility_depth;
   lid=ns.ldat->lid;
   if (lid == LID_ROADTONOWHERE || lid == LID_THEHIGHROAD) {
@@ -783,7 +784,7 @@ void GfxSetMist(void) {
   zone_header *header;
   int far,shamt;
 
-  header=(zone_header*)cur_zone->items[0];
+  header=reinterpret_cast<zone_header*>(cur_zone->items[0]);
   params.zone_mist = no_mist;
   if (!MistZoneIsFoggy(header->flags)) { return; }
   /* only in fog: it sets a global that the last boss's scripts keep a flag of theirs in */
@@ -801,10 +802,10 @@ void GfxTransformWorldsFog(void *ot) {
   int i,far,shamt,val,is_backdrop;
 
   if (!cur_poly_ids) { return; }
-  header=(zone_header*)cur_zone->items[0];
+  header=reinterpret_cast<zone_header*>(cur_zone->items[0]);
   worlds=header->worlds;
   size=sizeof(zone_world)*header->world_count;
-  memcpy((void*)params.worlds,(void*)worlds,size);
+  memcpy(params.worlds,worlds,size);
   params.trans=cam_trans;
   params.m_rot=ms_cam_rot;
   params.m_light=mn_light;
@@ -829,7 +830,7 @@ void GfxMoveRipple(void) {
   zone_header *header;
   int i;
 
-  header=(zone_header*)cur_zone->items[0];
+  header=reinterpret_cast<zone_header*>(cur_zone->items[0]);
   if (paused || !cur_poly_ids->len || !RippleIsZonesEffect(header->flags)) { return; }
   for (i=0;i<16;i++) {
     tri_wave[i]+=ripple_speed;
@@ -855,12 +856,12 @@ void GfxTransformWorldsRipple(void *ot) {
     return;
   }
   if (!cur_poly_ids->len) { return; }
-  header=(zone_header*)cur_zone->items[0];
+  header=reinterpret_cast<zone_header*>(cur_zone->items[0]);
   worlds=header->worlds;
   size=sizeof(header->worlds);
   for (i=0;i<16;i++)
     params.tri_wave[i] = abs(tri_wave[i]);
-  memcpy((void*)params.worlds,(void*)worlds,size);
+  memcpy(params.worlds,worlds,size);
   params.trans=cam_trans;
   params.m_rot=ms_cam_rot;
   params.m_light=mn_light;
@@ -877,10 +878,10 @@ void GfxTransformWorldsLightning(void *ot) {
   void **prims_tail;
 
   if (!cur_poly_ids->len) { return; }
-  header=(zone_header*)cur_zone->items[0];
+  header=reinterpret_cast<zone_header*>(cur_zone->items[0]);
   worlds=header->worlds;
   size=sizeof(header->worlds);
-  memcpy((void*)params.worlds,(void*)worlds,size);
+  memcpy(params.worlds,worlds,size);
   params.trans=cam_trans;
   params.m_rot=ms_cam_rot;
   params.m_light=mn_light;
@@ -906,11 +907,11 @@ void GfxTransformWorldsDark(void *ot) {
   int i,shamt;
 
   if (!cur_poly_ids->len) { return; }
-  header=(zone_header*)cur_zone->items[0];
+  header=reinterpret_cast<zone_header*>(cur_zone->items[0]);
   worlds=header->worlds;
   size=sizeof(header->worlds);
   GfxGetFar(&far, &shamt);
-  memcpy((void*)params.worlds,(void*)worlds,size);
+  memcpy(params.worlds,worlds,size);
   params.trans=cam_trans;
   params.m_rot=ms_cam_rot;
   params.m_light=mn_light;
@@ -940,10 +941,10 @@ void GfxTransformWorldsDark2(void *ot) {
   int i;
 
   if (!cur_poly_ids->len) { return; }
-  header=(zone_header*)cur_zone->items[0];
+  header=reinterpret_cast<zone_header*>(cur_zone->items[0]);
   worlds=header->worlds;
   size=sizeof(header->worlds);
-  memcpy((void*)params.worlds,(void*)worlds,size);
+  memcpy(params.worlds,worlds,size);
   params.trans=cam_trans;
   params.m_rot=ms_cam_rot;
   params.m_light=mn_light;
@@ -987,13 +988,13 @@ void GfxAnimMapPaths(uint32_t flags_a, uint32_t flags_b) {
   int poly_idx, poly_idx2, bit_idx;
   int i,ii,len;
 
-  header = (zone_header *)cur_zone->items[0];
+  header = reinterpret_cast<zone_header*>(cur_zone->items[0]);
   worlds = header->worlds;
   for (i=0;i<header->world_count;i++) {
     wgeo = NSLookup(&worlds[i].eid);
     if (wgeo->item_count < 4) { continue; }
-    w_header = (wgeo_header*)wgeo->items[0];
-    id_list = (poly_id_list*)wgeo->items[3];
+    w_header = reinterpret_cast<wgeo_header*>(wgeo->items[0]);
+    id_list = reinterpret_cast<poly_id_list*>(wgeo->items[3]);
     len = id_list->len;
     for (ii=0;ii<len;ii++) {
       poly_id = id_list->ids[ii-1];
@@ -1003,7 +1004,7 @@ void GfxAnimMapPaths(uint32_t flags_a, uint32_t flags_b) {
         continue;
       }
       if (poly_idx >= w_header->poly_count) { continue; }
-      polys = (wgeo_polygon*)wgeo->items[1];
+      polys = reinterpret_cast<wgeo_polygon*>(wgeo->items[1]);
       poly = &polys[poly_idx];
       bit_idx = poly_idx2 % 32;
       mask = (1 << bit_idx);
@@ -1020,7 +1021,7 @@ void GfxAnimMapPaths(uint32_t flags_a, uint32_t flags_b) {
 void GfxTransformCurZoneWorlds(void *ot) {
   zone_header *header;
 
-  header = (zone_header*)cur_zone->items[0];
+  header = reinterpret_cast<zone_header*>(cur_zone->items[0]);
   if (header->flags & ZONE_FLAG_DARK2)
     GfxTransformWorldsDark2(ot);
   else if ((header->flags & ZONE_FLAG_FOG_LIGHTNING) == ZONE_FLAG_FOG_LIGHTNING)

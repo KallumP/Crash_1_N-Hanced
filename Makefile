@@ -11,7 +11,7 @@ SRC =	src/ns.cpp \
 	src/slst.c \
 	src/level.cpp \
 	src/misc.cpp \
-	src/gfx.c \
+	src/gfx.cpp \
 	src/gool.cpp \
 	src/pbak.c \
 	src/title.c \
