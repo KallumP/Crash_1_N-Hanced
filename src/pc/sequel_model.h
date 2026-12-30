@@ -26,6 +26,7 @@ static inline uint16_t SequelRead16(const uint8_t *data, size_t offset) {
 #define SEQUEL_MODEL_TYPE      2
 #define SEQUEL_MODEL_PAGES_MAX 8
 #define SEQUEL_NO_TEXTURE      -1
+#define SEQUEL_TINT 127 /* a coloured vertex's own colour, as crash 1 tints it */
 
 typedef struct {
   int32_t scale[3];

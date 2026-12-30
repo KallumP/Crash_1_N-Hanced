@@ -21,12 +21,18 @@ typedef struct {
   uint8_t palette_taken[SEQUEL_BLOCK_ROWS * 4][16]; /* 16 colours each, in rows of blocks taken for palettes */
 } sequel_own_page;
 
-/* a triangle's texture already on one of its model's own pages */
+/* three points of a page: a region's top left, top right and bottom left; and the palette they're drawn with */
 typedef struct {
-  uint8_t texture[SEQUEL_TEXTURE_SIZE];
-  int uv_points[3];
-  int two_sided;
-  texinfo info;
+  const uint8_t *data;
+  const uint8_t *palette;
+  int x[3], y[3]; /* in texels, from the page's left and top */
+  int color_mode;
+} sequel_points;
+
+/* points already on one of its model's own pages, and where: as texinfo gives a region's place, size and palette */
+typedef struct {
+  sequel_points points;
+  texinfo place;
 } sequel_resampled;
 
 #define SEQUEL_RESAMPLED_MAX 1024

@@ -11,8 +11,6 @@
  * coloured one (its in-between frames made), and the model's texture pages, renamed for their game, so that none is
  * taken for a crash 1 level's own
  */
-#define SEQUEL_TINT 127 /* a coloured vertex's own colour, as crash 1 tints it */
-
 extern int SequelTexinfo(const sequel_model *model, const sequel_triangle *tri, texinfo *info);
 extern eid_t SequelPageName(eid_t page, int game);
 extern uint8_t *SequelConvertLevel(uint8_t *pages, size_t size, int game, eid_t anim, size_t *converted_size);

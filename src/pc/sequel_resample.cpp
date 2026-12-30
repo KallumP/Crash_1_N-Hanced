@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <SDL2/SDL.h>
+#include "gfx/uvmap.h"
 
 #define ROW_BYTES         512
 #define PAGE_ROWS         128
@@ -14,17 +15,10 @@
 #define SIDE_SMALLEST     4  /* a region's sides, in texels */
 #define SIDE_LARGEST      64
 #define REGION_SIZES      5
+#define REGION_ORDERS     24 /* the orders a region's corners can be in */
 #define PALETTE_BYTES     32 /* 16 colours, 2 bytes each */
 #define PALETTES_A_ROW    16
 #define PAGE_NAMES_A_GAME 10 /* a page's name's last letter: its game's tens, then which it is */
-#define TINT              127
-
-/* a texture as it's in its page: its three points, in texels from the page's left, and how it's read */
-typedef struct {
-  const uint8_t *data;
-  int x[3], y[3];
-  int color_mode;
-} points;
 
 eid_t SequelOwnPageName(eid_t model, int game, int idx) {
   return (model & ~(0x3Fu << 1)) | ((uint32_t)(game * PAGE_NAMES_A_GAME + idx) << 1);
@@ -60,14 +54,17 @@ static void PutTexel(uint8_t *data, int color_mode, int x, int y, int texel) {
   }
 }
 
-static int ReadPoints(const tpage *from, const uint8_t *texture, const int uv_points[3], points *p) {
+static int ReadPoints(const tpage *from, const uint8_t *texture, const int uv_points[3], sequel_points *p) {
   const uint8_t *point;
   int k;
 
   if (SequelColourMode(texture) > SEQUEL_COLOUR_MODE_MOST || SequelSegment(texture) >= SEQUEL_SEGMENTS
     || SequelPaletteRow(texture) >= SEQUEL_PALETTE_ROWS) { return 0; }
+  memset(p, 0, sizeof(*p));
   p->data = from->data;
   p->color_mode = SequelColourMode(texture);
+  p->palette = from->data + SequelPaletteRow(texture)*ROW_BYTES;
+  if (p->color_mode == 0) { p->palette += SequelPaletteColumn(texture)*PALETTE_BYTES; }
   for (k=0;k<3;k++) {
     point = SequelTexturePoint(texture, uv_points[k]);
     p->x[k] = SequelSegment(texture) * SEGMENT_BLOCKS * BlockTexels(p->color_mode) + point[0];
@@ -76,12 +73,48 @@ static int ReadPoints(const tpage *from, const uint8_t *texture, const int uv_po
   return 1;
 }
 
-/* the region size that holds an edge, as crash 1 numbers them: the longer way along it, or the largest */
-static int EdgeSize(const points *p, int to) {
+static void Bounds(const int at[3], int *low, int *high) {
+  *low = SDL_min(at[0], SDL_min(at[1], at[2]));
+  *high = SDL_max(at[0], SDL_max(at[1], at[2]));
+}
+
+/* the order of a region's corners, as crash 1's table numbers them, that three corners of a box are in; -1 if they
+   aren't three of its corners */
+static int BoxOrder(const sequel_points *p) {
+  int left, right, top, bottom, order, k;
+
+  Bounds(p->x, &left, &right);
+  Bounds(p->y, &top, &bottom);
+  if (left == right || top == bottom) { return -1; }
+  for (order=0;order<REGION_ORDERS;order++) {
+    const quad28_t &corners = uv_map[order * REGION_SIZES * REGION_SIZES];
+
+    for (k=0;k<3 && p->x[k] == (corners[k].x ? right : left) && p->y[k] == (corners[k].y ? bottom : top);k++);
+    if (k == 3) { return order; }
+  }
+  return -1;
+}
+
+/* the whole box, so that both halves of a square are drawn from one place */
+static void WholeBox(sequel_points *p) {
+  int left, right, top, bottom;
+
+  Bounds(p->x, &left, &right);
+  Bounds(p->y, &top, &bottom);
+  p->x[0] = p->x[2] = left;
+  p->x[1] = right;
+  p->y[0] = p->y[1] = top;
+  p->y[2] = bottom;
+}
+
+#define SHRUNK_MOST(side) ((side) + (side) / 4) /* texels a side of side can show, a few shrunk away */
+
+/* the region size for an edge, as crash 1 numbers them: the longer way along it, or the largest */
+static int EdgeSize(const sequel_points *p, int to) {
   int texels, size;
 
   texels = SDL_max(abs(p->x[to] - p->x[0]), abs(p->y[to] - p->y[0])) + 1;
-  for (size=0;size<REGION_SIZES-1 && SIDE_SMALLEST << size < texels;size++);
+  for (size=0;size<REGION_SIZES-1 && SHRUNK_MOST(SIDE_SMALLEST << size) < texels;size++);
   return size;
 }
 
@@ -195,7 +228,7 @@ static int Along(const int at[3], int a, int b, int width, int height) {
 
 /* each texel of the region from where it is between the three points: the region's first corner, its right and its
    bottom */
-static void DrawRegion(const points *p, uint8_t *data, int left, int top, int width, int height) {
+static void DrawRegion(const sequel_points *p, uint8_t *data, int left, int top, int width, int height) {
   int a, b, x, y;
 
   for (b=0;b<height;b++) {
@@ -207,7 +240,7 @@ static void DrawRegion(const points *p, uint8_t *data, int left, int top, int wi
   }
 }
 
-static int PlaceOnPage(sequel_own_page *page, const points *p, const uint8_t *palette, texinfo *info) {
+static int PlaceOnPage(sequel_own_page *page, const sequel_points *p, texinfo *info) {
   int across, down, x, y, wide, tall;
 
   wide = SIDE_SMALLEST << EdgeSize(p, 1);
@@ -216,7 +249,7 @@ static int PlaceOnPage(sequel_own_page *page, const points *p, const uint8_t *pa
   down = tall / BLOCK_LINES;
   if (!FindBlocks(page, across, down, &x, &y)) { return 0; }
   TakeBlocks(page, x, y, across, down);
-  if (!PlacePalette(page, palette, info)) { return 0; }
+  if (!PlacePalette(page, p->palette, info)) { return 0; }
   DrawRegion(p, page->page->data, x*BlockTexels(p->color_mode), y*BLOCK_LINES, wide, tall);
   info->segment = x / SEGMENT_BLOCKS;
   info->offs_x = x % SEGMENT_BLOCKS;
@@ -226,62 +259,52 @@ static int PlaceOnPage(sequel_own_page *page, const points *p, const uint8_t *pa
   return 1;
 }
 
-static const sequel_resampled *Placed(const sequel_own_pages *own, const uint8_t *texture,
-  const sequel_triangle *tri) {
-  const sequel_resampled *placed;
-  int i;
-
-  for (i=0;i<own->placed_count;i++) {
-    placed = &own->placed[i];
-    if (!memcmp(placed->texture, texture, SEQUEL_TEXTURE_SIZE) && placed->two_sided == tri->two_sided
-      && !memcmp(placed->uv_points, tri->uv_points, sizeof(tri->uv_points))) { return placed; }
-  }
-  return 0;
-}
-
-static void Remember(sequel_own_pages *own, const uint8_t *texture, const sequel_triangle *tri, const texinfo *info) {
-  sequel_resampled *placed;
-
-  if (own->placed_count == SEQUEL_RESAMPLED_MAX) { return; }
-  placed = &own->placed[own->placed_count++];
-  memcpy(placed->texture, texture, SEQUEL_TEXTURE_SIZE);
-  memcpy(placed->uv_points, tri->uv_points, sizeof(tri->uv_points));
-  placed->two_sided = tri->two_sided;
-  placed->info = *info;
-}
-
-static int Place(sequel_own_pages *own, const points *p, const uint8_t *palette, texinfo *info) {
+static int PlaceOnAnyPage(sequel_own_pages *own, const sequel_points *p, texinfo *place) {
   int i;
 
   for (i=0;i<own->count;i++) {
-    if (PlaceOnPage(&own->pages[i], p, palette, info)) { return 1; }
+    if (PlaceOnPage(&own->pages[i], p, place)) { return 1; }
   }
-  return StartPage(own) && PlaceOnPage(&own->pages[own->count - 1], p, palette, info);
+  return StartPage(own) && PlaceOnPage(&own->pages[own->count - 1], p, place);
+}
+
+/* where the points are on the model's own pages, put there the first time */
+static int PlaceOf(sequel_own_pages *own, const sequel_points *p, texinfo *place) {
+  int i;
+
+  for (i=0;i<own->placed_count;i++) {
+    if (!memcmp(&own->placed[i].points, p, sizeof(*p))) {
+      *place = own->placed[i].place;
+      return 1;
+    }
+  }
+  memset(place, 0, sizeof(*place));
+  place->t1 = place->t2 = place->t3 = SEQUEL_TINT;
+  place->type = 1;
+  place->color_mode = p->color_mode;
+  if (!PlaceOnAnyPage(own, p, place)) { return 0; }
+  if (own->placed_count < SEQUEL_RESAMPLED_MAX) {
+    own->placed[own->placed_count].points = *p;
+    own->placed[own->placed_count++].place = *place;
+  }
+  return 1;
 }
 
 /* the triangle's texture, from its page, on one of its model's own: 0 if it's broken, or there's no room left */
 int SequelResample(sequel_own_pages *own, const tpage *from, const sequel_model *model, const sequel_triangle *tri,
   texinfo *info) {
-  const sequel_resampled *placed;
-  const uint8_t *texture, *palette;
-  points p;
+  const uint8_t *texture;
+  sequel_points p;
+  int order;
 
   texture = model->textures + tri->texture * SEQUEL_TEXTURE_SIZE;
-  if ((placed = Placed(own, texture, tri))) {
-    *info = placed->info;
-    return 1;
-  }
   if (!ReadPoints(from, texture, tri->uv_points, &p)) { return 0; }
-  memset(info, 0, sizeof(*info));
-  info->t1 = info->t2 = info->t3 = TINT;
-  info->type = 1;
+  order = BoxOrder(&p);
+  if (order >= 0) { WholeBox(&p); }
+  if (!PlaceOf(own, &p, info)) { return 0; }
+  if (order > 0) { info->uv_idx += order * REGION_SIZES * REGION_SIZES; }
   info->no_cull = tri->two_sided;
   info->semi_trans = SequelBlending(texture);
-  info->color_mode = p.color_mode;
-  palette = from->data + SequelPaletteRow(texture)*ROW_BYTES;
-  if (p.color_mode == 0) { palette += SequelPaletteColumn(texture)*PALETTE_BYTES; }
-  if (!Place(own, &p, palette, info)) { return 0; }
-  Remember(own, texture, tri, info);
   return 1;
 }
 
