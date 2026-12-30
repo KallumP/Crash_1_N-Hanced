@@ -960,10 +960,12 @@ UTEST(standin, crash_3s_frog_stands_still_and_hops_as_it_runs) {
   EXPECT_STREQ("FrobV:10-28", StandInCharacterAnim("Frob3", STANDIN_MOVE_RUN, 0));
 }
 
-UTEST(standin, a_crash_2_or_3_models_run_is_timed_by_its_own_clock) {
+UTEST(standin, a_models_run_is_timed_by_its_own_clock) {
   EXPECT_EQ(STANDIN_MOVE_IDLE, StandInTimedMove("Cr102", STANDIN_MOVE_RUN));
   EXPECT_EQ(STANDIN_MOVE_IDLE, StandInTimedMove("Cr103", STANDIN_MOVE_RUN));
   EXPECT_EQ(STANDIN_MOVE_IDLE, StandInTimedMove("Frob3", STANDIN_MOVE_RUN));
+  EXPECT_EQ(STANDIN_MOVE_IDLE, StandInTimedMove("Pin1G", STANDIN_MOVE_RUN));
+  EXPECT_EQ(STANDIN_MOVE_IDLE, StandInTimedMove("LizgG", STANDIN_MOVE_RUN));
 }
 
 UTEST(standin, a_models_jump_and_spin_have_a_clock_of_their_own) {
@@ -974,7 +976,7 @@ UTEST(standin, a_models_jump_and_spin_have_a_clock_of_their_own) {
   EXPECT_TRUE(StandInHasOwnClock("KS1xG", STANDIN_MOVE_SPIN));
 }
 
-UTEST(standin, a_crash_1_models_run_follows_crashs) {
+UTEST(standin, a_run_goes_round_as_an_idle_does) {
   ASSERT_FALSE(StandInHasOwnClock("Pin1G", STANDIN_MOVE_RUN));
 }
 
@@ -1306,7 +1308,6 @@ UTEST(standin, a_move_playing_the_idles_animations_is_timed_as_the_idle) {
 }
 
 UTEST(standin, a_move_with_animations_of_its_own_is_timed_as_itself) {
-  ASSERT_EQ(STANDIN_MOVE_RUN, StandInTimedMove("Pin1G", STANDIN_MOVE_RUN));
   ASSERT_EQ(STANDIN_MOVE_SPIN, StandInTimedMove("KS1xG", STANDIN_MOVE_SPIN));
   ASSERT_EQ(STANDIN_MOVE_IDLE, StandInTimedMove("KS1xG", STANDIN_MOVE_IDLE));
 }
