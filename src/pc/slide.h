@@ -22,12 +22,23 @@
 #define SLIDE_TURN      0x800    /* how fast he turns, as an angular velocity */
 #define SLIDE_STEERED_MOST 0x400 /* a quarter turn: a direction further round than this doesn't steer him */
 
+/* a spin out of it: crash 2's state 22, which is leant the way he goes until he's back on his feet */
+#define CRASH_SPIN_CHARGE_STATE  15 /* takes a spin's charge, then spins */
+#define CRASH_AIR_SPIN_END_STATE 20
+#define SLIDE_SPIN_TILT      0x155    /* how far he leans: 0x1000 is a whole turn */
+#define SLIDE_SPIN_SPEED_MAX 0xaae60  /* any spin's, while a direction is held */
+#define SLIDE_SPIN_ACCEL     0x190000
+#define SLIDE_SPIN_DECEL     0x19000
+
 /* added to a jump out of it, so that it reaches the 3.4 boxes high crash 2's does, with jump held */
 #define SLIDE_JUMP_EXTRA 212000
 
 typedef struct {
   int is_on;
   int frames; /* since it began */
+  int is_spinning; /* the spin he's in came out of a slide */
+  int has_spun;    /* and has been seen to start */
+  uint32_t spin_started;
 } crash_slide;
 
 /* a player this frame */
@@ -37,6 +48,7 @@ typedef struct {
   uint32_t held;
   int on_floor;
   int spins_left;
+  uint32_t spin_started; /* the frame his last spin did */
 } slide_player;
 
 typedef enum {
@@ -48,8 +60,15 @@ typedef enum {
   SLIDE_ENDS_FALLING,
 } slide_step;
 
+typedef enum {
+  SLIDE_LET_GO,    /* no direction held */
+  SLIDE_STEERED,   /* one near the way he goes */
+  SLIDE_HELD_BACK, /* one further round than SLIDE_STEERED_MOST */
+} slide_hold;
+
 extern slide_step SlideStep(crash_slide *slide, const slide_player *player);
 extern int32_t SlideKickedSpeed(int32_t speed);
 extern int32_t SlideSpeed(int32_t speed, int steered, int32_t ticks);
+extern int32_t SlideSpinSpeed(int32_t speed, slide_hold hold, int32_t ticks);
 
 #endif /* _PC_SLIDE_H_ */

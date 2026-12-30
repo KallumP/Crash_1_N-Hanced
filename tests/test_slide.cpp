@@ -201,3 +201,77 @@ UTEST(slide, let_go_it_slows_down) {
 UTEST(slide, let_go_it_slows_no_further_than_a_stop) {
   ASSERT_EQ(0, SlideSpeed(1, 0, FRAME_TICKS));
 }
+
+#define SPIN_STARTED 100
+
+static slide_player SlideSpinning(uint32_t state) {
+  slide_player player = Sliding();
+
+  player.state = state;
+  player.spin_started = SPIN_STARTED;
+  return player;
+}
+
+/* slid, spun out of it, and seen once in `state` */
+static crash_slide SpunInto(uint32_t state) {
+  crash_slide slide = SlidFor(3);
+  slide_player tapping = Sliding(), spinning = SlideSpinning(state);
+
+  tapping.tapped = PAD_SQUARE;
+  SlideStep(&slide, &tapping);
+  SlideStep(&slide, &spinning);
+  return slide;
+}
+
+UTEST(slide, a_spin_out_of_it_is_a_slide_spin) {
+  ASSERT_TRUE(SpunInto(CRASH_GROUND_SPIN_STATE).is_spinning);
+}
+
+UTEST(slide, a_spin_from_a_run_isnt_a_slide_spin) {
+  crash_slide slide = {};
+  slide_player spinning = SlideSpinning(CRASH_GROUND_SPIN_STATE);
+
+  SlideStep(&slide, &spinning);
+  ASSERT_FALSE(slide.is_spinning);
+}
+
+UTEST(slide, a_slide_spin_carries_on_while_its_charge_is_taken) {
+  ASSERT_TRUE(SpunInto(CRASH_SPIN_CHARGE_STATE).is_spinning);
+}
+
+UTEST(slide, a_slide_spin_carries_on_off_a_ledge) {
+  ASSERT_TRUE(SpunInto(CRASH_AIR_SPIN_STATE).is_spinning);
+}
+
+UTEST(slide, a_slide_spin_carries_on_as_it_winds_down) {
+  ASSERT_TRUE(SpunInto(CRASH_GROUND_SPIN_END_STATE).is_spinning);
+}
+
+UTEST(slide, a_slide_spin_ends_once_hes_running) {
+  ASSERT_FALSE(SpunInto(CRASH_RUN_STATE).is_spinning);
+}
+
+UTEST(slide, a_spin_after_a_slide_spin_isnt_one) {
+  crash_slide slide = SpunInto(CRASH_GROUND_SPIN_STATE);
+  slide_player next = SlideSpinning(CRASH_GROUND_SPIN_STATE);
+
+  next.spin_started = SPIN_STARTED + 12;
+  SlideStep(&slide, &next);
+  ASSERT_FALSE(slide.is_spinning);
+}
+
+UTEST(slide, a_slide_spin_let_go_keeps_the_slides_speed) {
+  ASSERT_EQ(SLIDE_SPEED_MAX, SlideSpinSpeed(SLIDE_SPEED_MAX, SLIDE_LET_GO, FRAME_TICKS));
+}
+
+UTEST(slide, a_slide_spin_steered_speeds_up) {
+  ASSERT_EQ(500000 + SLIDE_SPIN_ACCEL * FRAME_TICKS / 1024, SlideSpinSpeed(500000, SLIDE_STEERED, FRAME_TICKS));
+}
+
+UTEST(slide, a_slide_spin_steered_is_no_faster_than_any_spin) {
+  ASSERT_EQ(SLIDE_SPIN_SPEED_MAX, SlideSpinSpeed(SLIDE_SPEED_MAX, SLIDE_STEERED, FRAME_TICKS));
+}
+
+UTEST(slide, a_slide_spin_held_back_slows_down) {
+  ASSERT_EQ(500000 - SLIDE_SPIN_DECEL * FRAME_TICKS / 1024, SlideSpinSpeed(500000, SLIDE_HELD_BACK, FRAME_TICKS));
+}

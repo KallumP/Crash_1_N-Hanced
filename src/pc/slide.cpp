@@ -53,3 +53,7 @@ int32_t SlideSpeed(int32_t speed, int steered, int32_t ticks) {
   if (steered) { return min(speed + OverTicks(SLIDE_ACCEL, ticks), SLIDE_SPEED_MAX); }
   return max(speed - OverTicks(SLIDE_DECEL, ticks), 0);
 }
+
+int32_t SlideSpinSpeed(int32_t speed, slide_hold hold, int32_t ticks) {
+  return 0;
+}
