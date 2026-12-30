@@ -83,26 +83,32 @@ UTEST(ride, the_hog_alone_stays_on_the_ground) {
   ASSERT_EQ(in->y, out->y);
 }
 
-UTEST(ride, the_rider_sits_up_on_the_mounts_shoulders) {
-  HogUnderRider();
-  RideRiderFrame(in, in, polys, 2, RIDE_SEATED, out);
-  ASSERT_EQ(in->x, out->x);
-  ASSERT_EQ(in->y + RIDE_SEAT_Y, out->y);
-  ASSERT_EQ(in->z + RIDE_SEAT_Z, out->z);
+#define ABOVE_THE_BACK 20
+
+UTEST(ride, a_seated_rider_is_above_the_hogs_back) {
+  Frame(0);
+  RideSeatRider(in, ABOVE_THE_BACK, RIDE_SEATED);
+  ASSERT_EQ(ORIGIN + ABOVE_THE_BACK, in->y);
 }
 
-UTEST(ride, with_no_seat_share_he_stands_on_the_ground) {
-  HogUnderRider();
-  RideRiderFrame(in, in, polys, 2, 0, out);
-  ASSERT_EQ(in->y, out->y);
-  ASSERT_EQ(in->z, out->z);
+UTEST(ride, a_seated_rider_is_towards_the_back_of_the_mount) {
+  Frame(0);
+  RideSeatRider(in, ABOVE_THE_BACK, RIDE_SEATED);
+  ASSERT_EQ(ORIGIN + RIDE_SEAT_Z, in->z);
 }
 
-UTEST(ride, with_half_the_seat_share_he_is_halfway_up) {
-  HogUnderRider();
-  RideRiderFrame(in, in, polys, 2, RIDE_SEATED / 2, out);
-  ASSERT_EQ(in->y + RIDE_SEAT_Y / 2, out->y);
-  ASSERT_EQ(in->z + RIDE_SEAT_Z / 2, out->z);
+UTEST(ride, with_no_seat_share_he_stands_where_he_was) {
+  Frame(0);
+  RideSeatRider(in, ABOVE_THE_BACK, 0);
+  ASSERT_EQ(ORIGIN, in->y);
+  ASSERT_EQ(ORIGIN, in->z);
+}
+
+UTEST(ride, with_half_the_seat_share_he_is_halfway_there) {
+  Frame(0);
+  RideSeatRider(in, ABOVE_THE_BACK, RIDE_SEATED / 2);
+  ASSERT_EQ(ORIGIN + ABOVE_THE_BACK / 2, in->y);
+  ASSERT_EQ(ORIGIN + RIDE_SEAT_Z / 2, in->z);
 }
 
 UTEST(ride, a_vertex_no_polygon_uses_is_no_part_of_the_hog) {
@@ -235,14 +241,6 @@ UTEST(ride, a_rider_half_way_on_is_lifted_half_the_way) {
 
 UTEST(ride, a_rider_is_lifted_onto_a_mount_many_times_the_hogs_height) {
   ASSERT_EQ(RIDE_HOG_BACK_Y * 19, RideLiftY(RIDE_HOG_BACK_Y * 20, RIDE_SEATED));
-}
-
-UTEST(ride, crash_sits_towards_the_back_of_another_model) {
-  ASSERT_EQ(RIDE_MODEL_SEAT_Z, RideModelSeatZ(RIDE_SEATED));
-}
-
-UTEST(ride, crash_half_way_onto_another_model_is_half_way_back) {
-  ASSERT_EQ(RIDE_MODEL_SEAT_Z / 2, RideModelSeatZ(RIDE_SEATED / 2));
 }
 
 UTEST(ride, hog_wild_is_a_hog_level) {

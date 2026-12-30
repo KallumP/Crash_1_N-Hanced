@@ -43,6 +43,7 @@ extern int RideHogFrame(const svtx_frame *ridden, const svtx_frame *first,
 #define RIDE_CLIMBING_ON  1 /* jumping on (WH7hV) */
 #define RIDE_RIDING       2
 
+extern void RideSeatRider(svtx_frame *rider, int32_t above_back, uint32_t seat_share);
 extern uint32_t RideSeatShare(int stage, int frame_idx, int frame_count);
 extern int32_t RideLiftY(int32_t mount_top, uint32_t seat_share);
 /* how far crash is moved forward, in his model's units, to sit on another model */

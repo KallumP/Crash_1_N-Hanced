@@ -114,6 +114,9 @@ int RideRiderFrame(
   return 1;
 }
 
+void RideSeatRider(svtx_frame *rider, int32_t above_back, uint32_t seat_share) {
+}
+
 int RideHogFrame(
   const svtx_frame *ridden,
   const svtx_frame *first,
