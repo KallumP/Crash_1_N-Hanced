@@ -186,6 +186,18 @@ UTEST(settings, example_settings_file_matches_defaults) {
   SettingsReset(&game_settings);
 }
 
+UTEST(settings, every_line_of_the_example_file_is_read_whole) {
+  char line[CONFIG_LINE_SIZE];
+  FILE *file;
+
+  file = fopen("settings.example.cfg", "rb");
+  ASSERT_TRUE(file != NULL);
+  while (fgets(line, sizeof(line), file)) {
+    EXPECT_TRUE_MSG(strchr(line, '\n') != NULL, line);
+  }
+  fclose(file);
+}
+
 UTEST(settings, the_loading_screen_shows_by_default) {
   pc_settings s;
 

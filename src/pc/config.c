@@ -46,7 +46,7 @@ int ConfigParseLine(const char *line, char *buf, size_t size,
 int ConfigLoad(const char *path, const char *what, const char *expected,
   config_line_t handle, void *data) {
   FILE *file;
-  char line[128], buf[128], *name, *value;
+  char line[CONFIG_LINE_SIZE], buf[CONFIG_LINE_SIZE], *name, *value;
   int res, line_num, applied;
 
   file = fopen(path, "rb");
