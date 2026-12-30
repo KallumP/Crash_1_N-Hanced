@@ -3,6 +3,7 @@
 #include "utest.h"
 #include "pc/sequel_convert.h"
 #include "pc/sequel_level.h"
+#include "pc/sequel_parts.h"
 #include "pc/sequel_resample.h"
 #include "pc/standin_model.h"
 #include "pc/standin.h"
@@ -551,6 +552,23 @@ UTEST(sequel_convert_level, a_model_of_no_triangles_isnt_converted) {
   Level(STANDIN_CRASH_2, 0);
   ((uint32_t*)Item(LevelEntry("Si1aG"), 1))[0] = END;
   ASSERT_TRUE(Convert("Si1aV") == 0);
+}
+
+UTEST(sequel_convert_level, a_crystals_colours_are_its_light_not_its_own) {
+  uint8_t lit[3];
+  cvtx_vertex *v;
+
+  Level(STANDIN_CRASH_2, 0);
+  Model(Name("Cry1G"));
+  Anim(2, Name("Cry1V"), Name("Cry1G"), 1);
+  Group(Name("Cry1V"), Name("Cry1G"), 1, 0);
+  Convert("Cry1V");
+  ASSERT_TRUE(SequelChange(Name("Cry1G")) != 0);
+  v = &FrameOf("Cry1V", 0)->vertices[0];
+  SequelLitColour(Item(LevelEntry("Cry1G"), 2) + 4*1, SequelChange(Name("Cry1G"))->light, lit);
+  EXPECT_EQ(lit[0], v->r);
+  EXPECT_EQ(lit[1], v->g);
+  EXPECT_EQ(lit[2], v->b);
 }
 
 /* its first triangle's texture given its second point's place across, and its last two fields; its second
