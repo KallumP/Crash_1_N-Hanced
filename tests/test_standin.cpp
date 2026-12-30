@@ -922,14 +922,12 @@ UTEST(standin, crash_2s_monkey_juggles_as_it_stands_not_as_crash_1s_does) {
 
 UTEST(standin, crash_2s_tiny_leaps_along_as_he_runs) {
   EXPECT_STREQ("Tj13V", StandInCharacterAnim("Tz132", STANDIN_MOVE_RUN, 0));
-  EXPECT_EQ(STANDIN_MOVE_IDLE, StandInTimedMove("Tz132", STANDIN_MOVE_RUN));
 }
 
 UTEST(standin, crash_3s_tiny_crouches_leaps_and_lands_as_he_runs) {
   EXPECT_STREQ("Tj26V", StandInCharacterAnim("TT163", STANDIN_MOVE_RUN, 0));
   EXPECT_STREQ("Tj36V", StandInCharacterAnim("TT163", STANDIN_MOVE_RUN, 1));
   EXPECT_STREQ("Tj46V", StandInCharacterAnim("TT163", STANDIN_MOVE_RUN, 2));
-  EXPECT_EQ(STANDIN_MOVE_IDLE, StandInTimedMove("TT163", STANDIN_MOVE_RUN));
 }
 
 UTEST(standin, each_tiny_springs_up_as_he_jumps_and_holds_its_top_as_he_falls) {
@@ -960,14 +958,6 @@ UTEST(standin, crash_3s_frog_stands_still_and_hops_as_it_runs) {
   EXPECT_STREQ("FrobV:10-28", StandInCharacterAnim("Frob3", STANDIN_MOVE_RUN, 0));
 }
 
-UTEST(standin, a_models_run_is_timed_by_its_own_clock) {
-  EXPECT_EQ(STANDIN_MOVE_IDLE, StandInTimedMove("Cr102", STANDIN_MOVE_RUN));
-  EXPECT_EQ(STANDIN_MOVE_IDLE, StandInTimedMove("Cr103", STANDIN_MOVE_RUN));
-  EXPECT_EQ(STANDIN_MOVE_IDLE, StandInTimedMove("Frob3", STANDIN_MOVE_RUN));
-  EXPECT_EQ(STANDIN_MOVE_IDLE, StandInTimedMove("Pin1G", STANDIN_MOVE_RUN));
-  EXPECT_EQ(STANDIN_MOVE_IDLE, StandInTimedMove("LizgG", STANDIN_MOVE_RUN));
-}
-
 UTEST(standin, a_models_jump_and_spin_have_a_clock_of_their_own) {
   EXPECT_TRUE(StandInHasOwnClock("Cr102", STANDIN_MOVE_JUMP));
   EXPECT_TRUE(StandInHasOwnClock("Cr103", STANDIN_MOVE_SPIN));
@@ -981,7 +971,8 @@ UTEST(standin, a_run_goes_round_as_an_idle_does) {
 }
 
 UTEST(standin, a_crate_carries_on_as_it_idles_through_every_move) {
-  ASSERT_FALSE(StandInHasOwnClock("Ba102", STANDIN_MOVE_JUMP));
+  EXPECT_FALSE(StandInHasOwnClock("Ba102", STANDIN_MOVE_JUMP));
+  EXPECT_FALSE(StandInHasOwnClock("CS1BG", STANDIN_MOVE_SPIN));
 }
 
 UTEST(standin, a_model_falls_till_it_lands_though_crash_braces_early) {
@@ -1132,76 +1123,6 @@ UTEST(standin, a_model_with_no_table_has_no_animations_for_moves) {
 
 static int step;
 
-static int MoveFrame(int move, int crash_frame, int crash_count, const int *counts, int run_length, uint32_t frames) {
-  return StandInMoveFrame(move, crash_frame, crash_count, counts, run_length, frames, &step);
-}
-
-UTEST(standin, a_moves_frame_follows_crashs_through_his_animation) {
-  static const int counts[] = { 24 };
-
-  ASSERT_EQ(0, MoveFrame(STANDIN_MOVE_RUN, 0, 10, counts, 1, 99));
-  ASSERT_EQ(12, MoveFrame(STANDIN_MOVE_RUN, 5, 10, counts, 1, 99));
-  ASSERT_EQ(21, MoveFrame(STANDIN_MOVE_RUN, 9, 10, counts, 1, 99));
-  ASSERT_EQ(0, step);
-}
-
-UTEST(standin, a_shorter_moves_frame_follows_crashs_too) {
-  static const int counts[] = { 7 };
-
-  ASSERT_EQ(3, MoveFrame(STANDIN_MOVE_SPIN, 5, 10, counts, 1, 99));
-  ASSERT_EQ(6, MoveFrame(STANDIN_MOVE_SPIN, 9, 10, counts, 1, 99));
-}
-
-UTEST(standin, an_idle_plays_on_its_own_clock_whatever_frame_crash_holds) {
-  static const int counts[] = { 24 };
-
-  ASSERT_EQ(5, MoveFrame(STANDIN_MOVE_IDLE, 0, 13, counts, 1, 5));
-  ASSERT_EQ(6, MoveFrame(STANDIN_MOVE_IDLE, 0, 13, counts, 1, 6));
-  ASSERT_EQ(2, MoveFrame(STANDIN_MOVE_IDLE, 0, 13, counts, 1, 26));
-}
-
-UTEST(standin, an_idle_plays_each_animation_of_its_run_in_turn) {
-  static const int counts[] = { 4, 3, 5 }; /* 12 frames in all */
-
-  ASSERT_EQ(2, MoveFrame(STANDIN_MOVE_IDLE, 0, 13, counts, 3, 2));
-  ASSERT_EQ(0, step);
-  ASSERT_EQ(1, MoveFrame(STANDIN_MOVE_IDLE, 0, 13, counts, 3, 5));
-  ASSERT_EQ(1, step);
-  ASSERT_EQ(4, MoveFrame(STANDIN_MOVE_IDLE, 0, 13, counts, 3, 11));
-  ASSERT_EQ(2, step);
-}
-
-UTEST(standin, an_idle_starts_its_run_again_after_the_last) {
-  static const int counts[] = { 4, 3, 5 };
-
-  ASSERT_EQ(1, MoveFrame(STANDIN_MOVE_IDLE, 0, 13, counts, 3, 13));
-  ASSERT_EQ(0, step);
-}
-
-UTEST(standin, a_moves_frame_at_the_end_of_an_animation_is_the_next_ones_first) {
-  static const int counts[] = { 4, 6 }; /* 10 frames in all */
-
-  ASSERT_EQ(0, MoveFrame(STANDIN_MOVE_RUN, 4, 10, counts, 2, 99));
-  ASSERT_EQ(1, step);
-}
-
-UTEST(standin, any_other_move_follows_crash_through_its_whole_run) {
-  static const int counts[] = { 4, 6 }; /* 10 frames in all */
-
-  ASSERT_EQ(3, MoveFrame(STANDIN_MOVE_RUN, 3, 10, counts, 2, 99));
-  ASSERT_EQ(0, step);
-  ASSERT_EQ(2, MoveFrame(STANDIN_MOVE_RUN, 6, 10, counts, 2, 99));
-  ASSERT_EQ(1, step);
-}
-
-UTEST(standin, a_moves_frame_is_its_first_for_an_animation_of_none) {
-  static const int counts[] = { 7 };
-  static const int none[] = { 0 };
-
-  ASSERT_EQ(0, MoveFrame(STANDIN_MOVE_RUN, 3, 0, counts, 1, 99));
-  ASSERT_EQ(0, MoveFrame(STANDIN_MOVE_IDLE, 3, 13, none, 1, 99));
-}
-
 UTEST(standin, koala_kong_is_drawn_smaller_than_his_own_boss_size) {
   ASSERT_EQ(55, StandInModelSize("KS1xG"));
 }
@@ -1300,16 +1221,6 @@ UTEST(standin, a_moves_frames_can_run_backwards) {
   ASSERT_EQ(11, StandInAnimFrames("CS1BV:10-0", 24, &first, &step));
   ASSERT_EQ(10, first);
   ASSERT_EQ(-1, step);
-}
-
-UTEST(standin, a_move_playing_the_idles_animations_is_timed_as_the_idle) {
-  ASSERT_EQ(STANDIN_MOVE_IDLE, StandInTimedMove("CS1BG", STANDIN_MOVE_RUN));
-  ASSERT_EQ(STANDIN_MOVE_IDLE, StandInTimedMove("Pin1G", STANDIN_MOVE_SPIN));
-}
-
-UTEST(standin, a_move_with_animations_of_its_own_is_timed_as_itself) {
-  ASSERT_EQ(STANDIN_MOVE_SPIN, StandInTimedMove("KS1xG", STANDIN_MOVE_SPIN));
-  ASSERT_EQ(STANDIN_MOVE_IDLE, StandInTimedMove("KS1xG", STANDIN_MOVE_IDLE));
 }
 
 UTEST(standin, n_brios_idle_is_his_fights_opening) {
@@ -2338,22 +2249,24 @@ static standin_run Run(void) {
   return run;
 }
 
-UTEST(standin, a_move_shows_the_item_of_its_animation_its_frame_is_at) {
+UTEST(standin, a_looped_move_plays_each_animation_in_turn_a_frame_each_game_frame) {
   standin_run run;
   int step;
 
   run = Run();
-  ASSERT_EQ(2, StandInShownItem(STANDIN_MOVE_RUN, 2, 10, &run, 0, &step));
-  ASSERT_EQ(0, step);
+  EXPECT_EQ(2, StandInLoopedItem(&run, 2, &step));
+  EXPECT_EQ(0, step);
+  EXPECT_EQ(8, StandInLoopedItem(&run, 5, &step)); /* a frame into the second, back from 9 */
+  EXPECT_EQ(1, step);
 }
 
-UTEST(standin, a_move_run_backwards_shows_its_items_counting_down) {
+UTEST(standin, a_looped_move_goes_round_to_its_first_frame) {
   standin_run run;
   int step;
 
   run = Run();
-  ASSERT_EQ(8, StandInShownItem(STANDIN_MOVE_RUN, 5, 10, &run, 0, &step)); /* a frame into the second, back from 9 */
-  ASSERT_EQ(1, step);
+  ASSERT_EQ(0, StandInLoopedItem(&run, 10, &step));
+  ASSERT_EQ(0, step);
 }
 
 UTEST(standin, crash_is_spinning_while_his_spin_animation_shows) {

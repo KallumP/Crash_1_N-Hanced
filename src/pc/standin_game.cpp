@@ -756,36 +756,29 @@ static int OwnClockFrame(stand_in *s, int *move) {
   return StandInAirFrame(&s->clock, StandInRunLength(&run), fall_frames, move);
 }
 
-/*
- * the animation shown and its frame: the character's for move, by its own clock or crash's animation
- * (StandInMoveFrame), or else the chosen one's first frame
- */
-static entry *ShownAnim(stand_in *s, int move, entry *crash_anim, int crash_frame, const gool_object *obj,
-  svtx_frame **frame) {
+/* the animation shown and its frame: the character's for move, or else the chosen one's first frame */
+static entry *ShownAnim(stand_in *s, int move, entry *crash_anim, const gool_object *obj, svtx_frame **frame) {
   entry *anims[STANDIN_RUN_MAX];
   standin_run run;
   char model[STANDIN_NAME_LENGTH+1];
-  int item, step;
+  int at, item, step;
 
   SDL_strlcpy(model, NSEIDToString(s->model->eid), sizeof(model));
   move = StandInMoveInAir(model, move, NSEIDToString(crash_anim->eid), obj->status_a & CRASH_ON_FLOOR);
   StandInClockTick(&s->clock, move, obj->velocity.y > 0, frames_elapsed);
   MoveRun(s, move, anims, &run);
-  if (run.length && StandInHasOwnClock(model, move)) {
-    item = OwnClockFrame(s, &move);
+  if (!run.length) {
+    *frame = FirstFrame(s->anim);
+    return s->anim;
+  }
+  if (StandInHasOwnClock(model, move)) {
+    at = OwnClockFrame(s, &move);
     MoveRun(s, move, anims, &run);
-    item = StandInRunItem(&run, item, &step);
-    *frame = (svtx_frame*)anims[step]->items[item];
-    return anims[step];
-  }
-  if (run.length) {
-    item = StandInShownItem(StandInTimedMove(model, move), crash_frame, crash_anim->item_count, &run,
-      frames_elapsed / StandInModelPace(model), &step);
-    *frame = (svtx_frame*)anims[step]->items[item];
-    return anims[step];
-  }
-  *frame = FirstFrame(s->anim);
-  return s->anim;
+    item = StandInRunItem(&run, at, &step);
+  } else
+    item = StandInLoopedItem(&run, frames_elapsed / StandInModelPace(model), &step);
+  *frame = (svtx_frame*)anims[step]->items[item];
+  return anims[step];
 }
 
 /* a sprite is flat, so it faces the camera rather than the way crash does, or it'd be edge on in a side-scroll level */
@@ -823,7 +816,7 @@ static void DrawShown(stand_in *s, int move, entry *crash_anim, int crash_frame,
     DrawSprite(s, crash_anim, crash_frame, ot, obj);
     return;
   }
-  anim = ShownAnim(s, move, crash_anim, crash_frame, obj, &frame);
+  anim = ShownAnim(s, move, crash_anim, obj, &frame);
   at = DrawnFrame(&part);
   up = StandInAtScale(RaisedY(s), obj->scale.y);
   spin = StandInSpin(NSEIDToString(s->model->eid), at, part);
@@ -878,14 +871,14 @@ int32_t StandInPlayerTopY(int player_idx) {
 
 /* where a rider sits on player_idx's model, above the floor in world units: a character's as it runs can be far from
    its standing height */
-int32_t StandInCarrierSeatY(int player_idx, entry *crash_anim, int crash_frame, const gool_object *obj) {
+int32_t StandInCarrierSeatY(int player_idx, entry *crash_anim, const gool_object *obj) {
   stand_in *s = Ready(player_idx);
   svtx_frame *frame;
   int move;
 
   if (!s || s->sprite) { return StandInPlayerTopY(player_idx); }
   move = StandInCrashMove(NSEIDToString(crash_anim->eid));
-  ShownAnim(s, move, crash_anim, crash_frame, obj, &frame);
+  ShownAnim(s, move, crash_anim, obj, &frame);
   return StandInSeatY(frame, ModelScale(s)) + RaisedY(s);
 }
 

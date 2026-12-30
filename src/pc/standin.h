@@ -127,7 +127,6 @@ extern int StandInRetargetFrame(standin_mesh to, standin_mesh from, int shift, c
 
 extern void StandInAnimName(const char *anim, char name[STANDIN_NAME_LENGTH+1]);
 extern int StandInAnimFrames(const char *anim, int count, int *first, int *step);
-extern int StandInTimedMove(const char *model, int move);
 /* how long a model's been at a move, in game frames: a jump and a fall are one move, in the air */
 typedef struct {
   int move, at, rising, sprang;
@@ -148,8 +147,6 @@ extern int StandInDrawnWithOwnModel(const char *model);
 #define STANDIN_QUARTER_TURN 0x400 /* of a full turn's 0x1000 */
 
 extern uint32_t StandInModelTurn(const char *model);
-extern int StandInMoveFrame(int move, int crash_frame, int crash_count, const int *counts, int run_length,
-  uint32_t frames, int *step);
 
 struct _gool_object;
 extern int StandInDraw(entry *crash_anim, int crash_frame, void *ot, struct _gool_object *obj);
@@ -157,8 +154,7 @@ extern int StandInTakesPlaceOf(int player_idx);
 extern void StandInDrawAs(int player_idx, entry *crash_anim, int crash_frame, void *ot, struct _gool_object *obj);
 extern void StandInDrawRiding(int player_idx, entry *crash_anim, int crash_frame, void *ot, struct _gool_object *obj);
 extern int32_t StandInPlayerTopY(int player_idx);
-extern int32_t StandInCarrierSeatY(int player_idx, entry *crash_anim, int crash_frame,
-  const struct _gool_object *obj);
+extern int32_t StandInCarrierSeatY(int player_idx, entry *crash_anim, const struct _gool_object *obj);
 extern int32_t StandInRiderBottomY(int player_idx);
 extern int32_t StandInLiftToHeadY(int player_idx);
 extern int32_t StandInShownTopY(struct _gool_object *obj);
@@ -171,8 +167,7 @@ typedef struct {
   int steps[STANDIN_RUN_MAX];
 } standin_run;
 
-extern int StandInShownItem(int move, int crash_frame, int crash_count, const standin_run *run, uint32_t frames,
-  int *step);
+extern int StandInLoopedItem(const standin_run *run, uint32_t frames, int *step);
 extern int StandInRunItem(const standin_run *run, int at, int *step);
 extern int StandInRunLength(const standin_run *run);
 extern void StandInForgetLevel(void);

@@ -188,7 +188,7 @@ static svtx_frame *ShownFrame(entry **anim) {
     return FrameOf(preview.anim, 0);
   }
   frames = SDL_GetTicks() / PREVIEW_FRAME_MS / StandInModelPace(preview.model);
-  item = StandInShownItem(STANDIN_MOVE_IDLE, 0, 1, &preview.run, frames, &step);
+  item = StandInLoopedItem(&preview.run, frames, &step);
   *anim = preview.idle[step];
   return FrameOf(preview.idle[step], item);
 }

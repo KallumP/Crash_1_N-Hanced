@@ -209,7 +209,7 @@ static void DrawModelRiding(int32_t mount_top, entry *svtx, int frame_idx, void 
 static int32_t SeatCrashOnModel(svtx_frame *rider, uint32_t seat_share, entry *svtx, int frame_idx, gool_object *obj) {
   int32_t mount_top;
 
-  mount_top = StandInCarrierSeatY(COOP_PLAYER_TWO, svtx, frame_idx, obj);
+  mount_top = StandInCarrierSeatY(COOP_PLAYER_TWO, svtx, obj);
   RideSeatRider(rider, 0, seat_share);
   return StandInAtScale(RideLiftY(mount_top, seat_share), obj->scale.y);
 }
@@ -291,7 +291,7 @@ static int DrawPlayerOneCarried(entry *svtx, int frame_idx, entry *tgeo, void *o
   mount = reinterpret_cast<svtx_frame*>(mount_words);
   if (!PrepareCarrier(svtx, frame_idx, mount)) { return DrawModelOnHog(svtx, frame_idx, tgeo, ot, obj); }
   if (StandInTakesPlaceOf(COOP_PLAYER_ONE))
-    DrawModelRiding(StandInCarrierSeatY(COOP_PLAYER_TWO, svtx, frame_idx, obj), svtx, frame_idx, ot, obj);
+    DrawModelRiding(StandInCarrierSeatY(COOP_PLAYER_TWO, svtx, obj), svtx, frame_idx, ot, obj);
   else if (!DrawCrashRiding(svtx, frame_idx, tgeo, ot, obj))
     return 0;
   DrawCarrier(svtx, frame_idx, mount, ot, obj);
