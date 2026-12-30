@@ -6,7 +6,6 @@
 #define GAMES_CAMERA    0
 #define THROUGH_THE_EYE 1
 
-/* whether the player's model is the one with his hog in it */
 #define WITHOUT_MOUNT 0
 #define WITH_MOUNT    1
 
@@ -259,7 +258,7 @@ UTEST(firstperson, the_player_seen_through_isnt_drawn) {
   ASSERT_TRUE(FirstPersonHidesPlayer(THROUGH_THE_EYE, COOP_PLAYER_ONE, WITHOUT_MOUNT));
 }
 
-UTEST(firstperson, the_player_seen_through_is_drawn_when_his_model_has_his_hog_in_it) {
+UTEST(firstperson, the_player_seen_through_is_drawn_when_he_has_a_mount) {
   ASSERT_FALSE(FirstPersonHidesPlayer(THROUGH_THE_EYE, COOP_PLAYER_ONE, WITH_MOUNT));
 }
 

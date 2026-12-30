@@ -283,6 +283,43 @@ UTEST(ride, the_hogs_back_rises_with_its_frame) {
   ASSERT_EQ(BACK_Y + 7, RideHogBackY(in, in, polys, 2));
 }
 
+UTEST(ride, the_hogs_back_is_the_highest_of_several_points_behind_its_head) {
+  HogWithHead();
+  in->vertices[0].y = BACK_Y + 5;
+  in->vertices[2].y = 0; /* the head is the lowest, for it to be the hog's */
+  ASSERT_EQ(BACK_Y + 5, RideHogBackY(in, in, polys, 2));
+}
+
+UTEST(ride, the_hogs_head_starts_where_its_back_ends) {
+  HogWithHead();
+  in->vertices[2].z = RIDE_HOG_HEAD_Z;
+  ASSERT_EQ(BACK_Y, RideHogBackY(in, in, polys, 2));
+}
+
+UTEST(ride, a_frame_further_forward_takes_the_hogs_back_with_it) {
+  HogWithHead();
+  in->vertices[2].z = RIDE_HOG_HEAD_Z + 5;
+  in->z -= 10;
+  ASSERT_EQ(HEAD_Y, RideHogBackY(in, in, polys, 2));
+}
+
+UTEST(ride, the_hogs_back_is_the_hogs_while_its_rider_dips_below_it) {
+  static uint32_t first_words[RIDE_FRAME_WORDS];
+  svtx_frame *first = reinterpret_cast<svtx_frame*>(first_words);
+
+  HogWithHead();
+  memcpy(first_words, in_words, sizeof(first_words));
+  in->vertices[0].y = 10;
+  in->vertices[3].y = 0;
+  ASSERT_EQ(BACK_Y, RideHogBackY(in, first, polys, 2));
+}
+
+UTEST(ride, a_model_too_big_to_split_has_no_hogs_back) {
+  HogWithHead();
+  in->length = RIDE_MAX_VERTICES + 1;
+  ASSERT_EQ(0, RideHogBackY(in, in, polys, 2));
+}
+
 UTEST(ride, a_rider_as_tall_as_crash_keeps_its_size) {
   ASSERT_EQ(0x1000, RideRiderScale(0x1000, STANDIN_CRASH_HEIGHT_Y));
 }
