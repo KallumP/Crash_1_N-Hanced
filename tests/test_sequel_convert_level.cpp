@@ -585,6 +585,45 @@ UTEST(sequel_convert_level, a_models_own_page_is_in_the_level) {
     != 0);
 }
 
+/* Tw1aG, two triangles of a texture each; and Tw1aV, its 1 frame */
+static void TwoTextures(const uint8_t textures[2][SEQUEL_TEXTURE_SIZE]) {
+  const uint32_t polys[] = { Tri(1, 1, 0), Tri(2, 1, 1), Tri(3, 1, 2),
+    Again(Tri(1, 2, 0)), Again(Tri(2, 2, 1)), Again(Tri(3, 2, 2)), END };
+  const size_t sizes[] = { INFO_SIZE, sizeof(polys), 4*COLOURS, 2*SEQUEL_TEXTURE_SIZE, 0 };
+  uint8_t *info;
+  entry *en;
+
+  en = Entry(4, Name("Tw1aG"), SEQUEL_MODEL_TYPE, sizes, 5);
+  info = Item(en, 0);
+  Put32(info + 0xC, Name("Si1aT")); Put32(info + 0x40, 1);
+  Put32(info + 0x2C, 7); Put32(info + 0x34, 2); Put32(info + 0x38, VERTICES); Put32(info + 0x3C, COLOURS);
+  memcpy(Item(en, 1), polys, sizeof(polys));
+  memcpy(Item(en, 3), textures, 2*SEQUEL_TEXTURE_SIZE);
+  Anim(4, Name("Tw1aV"), Name("Tw1aG"), 1);
+  Group(Name("Tw1aV"), Name("Tw1aG"), 1, 0);
+}
+
+static int TexturePages(void) {
+  size_t at;
+  int count;
+
+  for (at=0, count=0;at<converted_size;at+=PAGE_SIZE)
+    count += ((page*)&converted[at])->type == TEXTURE_PAGE_TYPE;
+  return count;
+}
+
+/* its first triangle's texture one crash 1 has no region for, its second's one it has */
+UTEST(sequel_convert_level, a_model_with_a_page_of_its_own_has_every_texture_on_it_if_thats_fewer_pages) {
+  const uint8_t textures[2][SEQUEL_TEXTURE_SIZE] = { { 16, 32, 0, 0, 60, 32, 0, 0, 16, 63 },
+    { 16, 32, 0, 0, 47, 32, 0, 0, 16, 63 } };
+
+  Level(STANDIN_CRASH_2, 0);
+  TwoTextures(textures);
+  Convert("Tw1aV");
+  ASSERT_TRUE(converted != 0);
+  ASSERT_EQ(1, TexturePages());
+}
+
 UTEST(sequel_convert_level, an_animation_of_no_group_isnt_converted) {
   Level(STANDIN_CRASH_2, 0);
   ASSERT_TRUE(Convert("No1aV") == 0);
