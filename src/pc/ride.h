@@ -7,10 +7,6 @@
 #include "gool.h"
 #include "ns.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /*
  * on the hog levels a player shown as another model rides the hog in crash's place. in co-op player
  * two takes the hog's place, each player as his own model: when both are crash, player one's riding
@@ -65,9 +61,5 @@ extern int RideRunFrame(int hog_frame_idx, int hog_frame_count, int run_frame_co
 
 extern int RideDraw(entry *svtx, int frame_idx, void *ot, gool_object *obj);
 extern void RideDrawMountAlone(entry *svtx, int frame_idx, void *ot, gool_object *obj);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* _PC_RIDE_H_ */

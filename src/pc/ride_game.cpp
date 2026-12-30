@@ -8,6 +8,7 @@
 #include "coop.h"
 #include "globals.h"
 #include "gfx.h"
+#include "math.h"
 #include "ns.h"
 #include "settings.h"
 #include "standin.h"
@@ -118,10 +119,12 @@ static int CopyFrame(svtx_frame *from, svtx_frame *to) {
 
 static int Running(int hog_frame_idx, int hog_frame_count, svtx_frame *mount) {
   entry *run;
+  int frame_idx;
 
   run = Borrowed()->run;
   if (!run) { return 0; }
-  return CopyFrame((svtx_frame*)run->items[RideRunFrame(hog_frame_idx, hog_frame_count, run->item_count)], mount);
+  frame_idx = RideRunFrame(hog_frame_idx, hog_frame_count, run->item_count);
+  return CopyFrame(reinterpret_cast<svtx_frame*>(run->items[frame_idx]), mount);
 }
 
 static int Spinning(svtx_frame *mount) {
@@ -130,7 +133,7 @@ static int Spinning(svtx_frame *mount) {
 
   spin = Borrowed()->spin;
   if (!spin || !SpinModel()) { return 0; }
-  frame = (svtx_frame*)spin->items[frames_elapsed % spin->item_count];
+  frame = reinterpret_cast<svtx_frame*>(spin->items[frames_elapsed % spin->item_count]);
   if (!RideTurn(frame, frames_elapsed * RIDE_SPIN_STEP, mount)) { return 0; }
   mount->tgeo = (eid_t)&spin_model.pte;
   return 1;
@@ -160,16 +163,19 @@ static int Dying(entry *svtx) {
 
 /* how far crash is flung from his seat in this frame, in world units */
 static ride_fling Flung(entry *svtx, int frame_idx) {
-  svtx_frame *frame;
+  svtx_frame *frame, *first;
   tgeo_header *header;
+  tgeo_polygon *polys;
   entry *tgeo;
   ride_fling flung = { 0, 0 };
 
   if (!Dying(svtx)) { return flung; }
-  frame = (svtx_frame*)svtx->items[frame_idx];
+  frame = reinterpret_cast<svtx_frame*>(svtx->items[frame_idx]);
+  first = reinterpret_cast<svtx_frame*>(svtx->items[0]);
   tgeo = NSLookup(&frame->tgeo);
-  header = (tgeo_header*)tgeo->items[0];
-  flung = RideFlung(frame, (svtx_frame*)svtx->items[0], (tgeo_polygon*)tgeo->items[1], header->poly_count);
+  header = reinterpret_cast<tgeo_header*>(tgeo->items[0]);
+  polys = reinterpret_cast<tgeo_polygon*>(tgeo->items[1]);
+  flung = RideFlung(frame, first, polys, header->poly_count);
   flung.up = flung.up * (int32_t)header->scale_y / STANDIN_WORLD_UNIT;
   flung.forward = flung.forward * (int32_t)header->scale_z / STANDIN_WORLD_UNIT;
   return flung;
@@ -212,14 +218,16 @@ static int32_t SeatCrashOnModel(svtx_frame *rider, uint32_t seat_share, entry *s
 static int DrawCrashRiding(entry *svtx, int frame_idx, entry *tgeo, void *ot, gool_object *obj) {
   svtx_frame *frame, *first, *rider;
   tgeo_header *header;
+  tgeo_polygon *polys;
   uint32_t seat_share;
   int32_t lift;
 
-  frame = (svtx_frame*)svtx->items[frame_idx];
-  first = (svtx_frame*)svtx->items[0];
-  rider = (svtx_frame*)rider_words;
-  header = (tgeo_header*)tgeo->items[0];
-  if (!RideRiderFrame(frame, first, (tgeo_polygon*)tgeo->items[1], header->poly_count, rider)) { return 0; }
+  frame = reinterpret_cast<svtx_frame*>(svtx->items[frame_idx]);
+  first = reinterpret_cast<svtx_frame*>(svtx->items[0]);
+  rider = reinterpret_cast<svtx_frame*>(rider_words);
+  header = reinterpret_cast<tgeo_header*>(tgeo->items[0]);
+  polys = reinterpret_cast<tgeo_polygon*>(tgeo->items[1]);
+  if (!RideRiderFrame(frame, first, polys, header->poly_count, rider)) { return 0; }
   seat_share = RideSeatShare(Stage(svtx), frame_idx, svtx->item_count);
   lift = 0;
   if (StandInTakesPlaceOf(COOP_PLAYER_TWO))
@@ -242,20 +250,24 @@ static void DrawHogAlone(
   tgeo_header *header;
   tgeo_polygon *polys;
 
-  hog_alone = (svtx_frame*)mount_words;
-  first = (svtx_frame*)svtx->items[0];
-  header = (tgeo_header*)tgeo->items[0];
-  polys = (tgeo_polygon*)tgeo->items[1];
+  hog_alone = reinterpret_cast<svtx_frame*>(mount_words);
+  first = reinterpret_cast<svtx_frame*>(svtx->items[0]);
+  header = reinterpret_cast<tgeo_header*>(tgeo->items[0]);
+  polys = reinterpret_cast<tgeo_polygon*>(tgeo->items[1]);
   if (RideHogFrame(frame, first, polys, header->poly_count, hog_alone))
     GfxTransformSvtx(hog_alone, ot, obj);
 }
 
 static int32_t HogBackTopY(entry *svtx, svtx_frame *frame, entry *tgeo) {
+  svtx_frame *first;
   tgeo_header *header;
+  tgeo_polygon *polys;
   int32_t back;
 
-  header = (tgeo_header*)tgeo->items[0];
-  back = RideHogBackY(frame, (svtx_frame*)svtx->items[0], (tgeo_polygon*)tgeo->items[1], header->poly_count);
+  first = reinterpret_cast<svtx_frame*>(svtx->items[0]);
+  header = reinterpret_cast<tgeo_header*>(tgeo->items[0]);
+  polys = reinterpret_cast<tgeo_polygon*>(tgeo->items[1]);
+  back = RideHogBackY(frame, first, polys, header->poly_count);
   return back * header->scale_y / STANDIN_WORLD_UNIT;
 }
 
@@ -265,7 +277,7 @@ static int DrawModelOnHog(entry *svtx, int frame_idx, entry *tgeo, void *ot, goo
   int32_t mount_top;
 
   if (CoopShownPlayer(obj) != COOP_PLAYER_ONE || !StandInTakesPlaceOf(COOP_PLAYER_ONE)) { return 0; }
-  frame = (svtx_frame*)svtx->items[frame_idx];
+  frame = reinterpret_cast<svtx_frame*>(svtx->items[frame_idx]);
   mount_top = Dying(svtx) ? RIDE_HOG_BACK_Y : HogBackTopY(svtx, frame, tgeo); /* flung from where it sat */
   DrawModelRiding(mount_top, svtx, frame_idx, ot, obj);
   DrawHogAlone(svtx, frame, tgeo, ot, obj);
@@ -276,7 +288,7 @@ static int DrawModelOnHog(entry *svtx, int frame_idx, entry *tgeo, void *ot, goo
 static int DrawPlayerOneCarried(entry *svtx, int frame_idx, entry *tgeo, void *ot, gool_object *obj) {
   svtx_frame *mount;
 
-  mount = (svtx_frame*)mount_words;
+  mount = reinterpret_cast<svtx_frame*>(mount_words);
   if (!PrepareCarrier(svtx, frame_idx, mount)) { return DrawModelOnHog(svtx, frame_idx, tgeo, ot, obj); }
   if (StandInTakesPlaceOf(COOP_PLAYER_ONE))
     DrawModelRiding(StandInCarrierSeatY(COOP_PLAYER_TWO, svtx, frame_idx), svtx, frame_idx, ot, obj);
@@ -292,7 +304,7 @@ int RideDraw(entry *svtx, int frame_idx, void *ot, gool_object *obj) {
   entry *tgeo;
 
   if (!RideIsHogLevel(ns.ldat->lid) || CoopPlayerIndex(obj) != COOP_PLAYER_ONE) { return 0; }
-  frame = (svtx_frame*)svtx->items[frame_idx];
+  frame = reinterpret_cast<svtx_frame*>(svtx->items[frame_idx]);
   tgeo = NSLookup(&frame->tgeo);
   if (ISERRORCODE(tgeo) || !IsHogModel(tgeo)) { return 0; }
   if (CoopIsCarried(obj)) { return DrawPlayerOneCarried(svtx, frame_idx, tgeo, ot, obj); }
@@ -302,7 +314,7 @@ int RideDraw(entry *svtx, int frame_idx, void *ot, gool_object *obj) {
 static int DrawCarrierAlone(entry *svtx, int frame_idx, void *ot, gool_object *obj) {
   svtx_frame *mount;
 
-  mount = (svtx_frame*)mount_words;
+  mount = reinterpret_cast<svtx_frame*>(mount_words);
   if (!PrepareCarrier(svtx, frame_idx, mount)) { return 0; }
   DrawCarrier(svtx, frame_idx, mount, ot, obj);
   return 1;
@@ -317,7 +329,7 @@ void RideDrawMountAlone(entry *svtx, int frame_idx, void *ot, gool_object *obj) 
   svtx_frame *frame;
   entry *tgeo;
 
-  frame = (svtx_frame*)svtx->items[frame_idx];
+  frame = reinterpret_cast<svtx_frame*>(svtx->items[frame_idx]);
   tgeo = NSLookup(&frame->tgeo);
   if (ISERRORCODE(tgeo) || !IsHogModel(tgeo)) { return; }
   if (CoopIsCarried(obj) && DrawCarrierAlone(svtx, frame_idx, ot, obj)) { return; }
