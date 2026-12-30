@@ -1645,7 +1645,8 @@ void GoolObjectTransform(gool_object *obj) {
       if (en->type != 20) { RideDrawMountAlone(en, frame_idx, ot, obj); }
     }
     else if (en->type != 20) {
-      HyperSpinBeforeDraw(obj);
+      HyperSpinBeforeDraw(obj); /* HyperSpinAfterDraw puts his rot back */
+      SlideLeanSpin(obj);
       svtx = NSLookup(&anim->v.eid);
       if (!RideDraw(svtx, frame_idx, ot, obj) && !StandInDraw(svtx, ot, obj)) {
         GfxTransformSvtx(reinterpret_cast<svtx_frame*>(svtx->items[frame_idx]), ot, obj);
@@ -2121,7 +2122,7 @@ static inline int32_t GoolObjectControlDir(gool_object *obj, int scale) {
     accel_state = &accel_states[3];
   dir = (CoopPlayerPad(obj).held >> 12) & 0xF; /* directional buttons */
   move_state = &move_states[dir];
-  if (SlideIsOn(obj)) {
+  if (SlideSteers(obj)) {
     SlideSteer(obj, move_state->dir != 8,
       angle12(move_state->angle + FirstPersonGameControlYaw(obj, cam_rot_xz)), scale);
     return move_state->speed_scale;

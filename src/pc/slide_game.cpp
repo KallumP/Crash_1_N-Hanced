@@ -79,6 +79,7 @@ static slide_player PlayerNow(gool_object *player) {
   now.tapped = controller.tapped;
   now.held = controller.held;
   now.on_floor = (player->status_a & CRASH_ON_FLOOR) != 0;
+  now.spin_started = player->memory[SPIN_START_MEMORY];
   now.spins_left = SpinsLeft(frames_elapsed, player->memory[SPIN_STAMP_MEMORY]);
   return now;
 }
@@ -104,7 +105,7 @@ static void Take(gool_object *player, int idx, slide_step step) {
     GoolObjectChangeState(player, CRASH_JUMP_STATE, 0, 0);
     jumped_out[idx] = 1; /* his gool code sets the jump's own speed this frame */
     return;
-  case SLIDE_SPINS: /* his run sees the tap, and spins */
+  case SLIDE_SPINS: GoolObjectChangeState(player, CRASH_SPIN_CHARGE_STATE, 0, 0); return;
   case SLIDE_ENDS_RUNNING: GoolObjectChangeState(player, CRASH_RUN_STATE, 0, 0); return;
   case SLIDE_ENDS_FALLING: GoolObjectChangeState(player, CRASH_FALL_STATE, 0, 0); return;
   }
@@ -132,12 +133,36 @@ int SlideFrame(gool_object *obj) {
   return slides[CoopPlayerIndex(obj)].frames;
 }
 
-void SlideSteer(gool_object *player, int is_held, int32_t way, int32_t ticks) {
-  int steered = is_held && abs(GoolAngDiff(player->target_rot.x, way)) <= SLIDE_STEERED_MOST;
+static int IsSlideSpinning(gool_object *obj) {
+  return CoopIsPlayer(obj) && slides[CoopPlayerIndex(obj)].is_spinning;
+}
 
-  if (steered)
+int SlideSteers(gool_object *obj) {
+  return SlideIsOn(obj) || (IsSlideSpinning(obj) && obj->state == CRASH_GROUND_SPIN_STATE);
+}
+
+static slide_hold HoldOf(gool_object *player, int is_held, int32_t way) {
+  if (!is_held) { return SLIDE_LET_GO; }
+  if (abs(GoolAngDiff(player->target_rot.x, way)) <= SLIDE_STEERED_MOST) { return SLIDE_STEERED; }
+  return SLIDE_HELD_BACK;
+}
+
+void SlideSteer(gool_object *player, int is_held, int32_t way, int32_t ticks) {
+  slide_hold hold = HoldOf(player, is_held, way);
+
+  if (hold == SLIDE_STEERED)
     player->target_rot.x = GoolObjectRotate(player->target_rot.x, way, SLIDE_TURN, 0);
-  player->speed = SlideSpeed(player->speed, steered, ticks);
+  if (SlideIsOn(player))
+    player->speed = SlideSpeed(player->speed, hold == SLIDE_STEERED, ticks);
+  else
+    player->speed = SlideSpinSpeed(player->speed, hold, ticks);
+}
+
+/* leant by his pitch, with rot.z at the way he goes, as a hyper spin leans him (LeanForward) */
+void SlideLeanSpin(gool_object *obj) {
+  if (!IsSlideSpinning(obj)) { return; }
+  obj->rot.z = obj->target_rot.x;
+  obj->rot.y += SLIDE_SPIN_TILT;
 }
 
 static int IsSpinSound(eid_t *adio) {
