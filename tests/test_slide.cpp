@@ -72,6 +72,25 @@ UTEST(slide, running_alone_doesnt_begin_it) {
   ASSERT_EQ(SLIDE_CARRIES_ON, FirstStep(Running()));
 }
 
+static slide_step FirstStepHolding(uint32_t direction) {
+  slide_player player = TappingSlide();
+
+  player.held = direction;
+  return FirstStep(player);
+}
+
+UTEST(slide, r1_and_left_begins_it) {
+  ASSERT_EQ(SLIDE_BEGINS, FirstStepHolding(PAD_LEFT));
+}
+
+UTEST(slide, r1_and_right_begins_it) {
+  ASSERT_EQ(SLIDE_BEGINS, FirstStepHolding(PAD_RIGHT));
+}
+
+UTEST(slide, r1_and_down_begins_it) {
+  ASSERT_EQ(SLIDE_BEGINS, FirstStepHolding(PAD_DOWN));
+}
+
 UTEST(slide, r1_with_no_direction_held_doesnt_begin_it) {
   slide_player player = TappingSlide();
 
@@ -150,6 +169,20 @@ UTEST(slide, circle_leaves_it_for_a_spin) {
   ASSERT_EQ(SLIDE_SPINS, StepAfter(3, player));
 }
 
+UTEST(slide, jump_on_its_last_frame_leaves_it_for_a_jump) {
+  slide_player player = Sliding();
+
+  player.tapped = PAD_CROSS;
+  ASSERT_EQ(SLIDE_JUMPS, StepAfter(SLIDE_FRAMES - 1, player));
+}
+
+UTEST(slide, square_on_its_last_frame_leaves_it_for_a_spin) {
+  slide_player player = Sliding();
+
+  player.tapped = PAD_SQUARE;
+  ASSERT_EQ(SLIDE_SPINS, StepAfter(SLIDE_FRAMES - 1, player));
+}
+
 UTEST(slide, spin_with_no_spins_left_doesnt_leave_it) {
   slide_player player = Sliding();
 
@@ -158,16 +191,16 @@ UTEST(slide, spin_with_no_spins_left_doesnt_leave_it) {
   ASSERT_EQ(SLIDE_CARRIES_ON, StepAfter(3, player));
 }
 
-UTEST(slide, dying_puts_it_off) {
+UTEST(slide, it_is_off_once_hes_out_of_its_state) {
   crash_slide slide = SlidFor(3);
-  slide_player dying = Sliding();
+  slide_player falling = Sliding();
 
-  dying.state = 23;
-  SlideStep(&slide, &dying);
+  falling.state = CRASH_FALL_STATE;
+  SlideStep(&slide, &falling);
   ASSERT_FALSE(slide.is_on);
 }
 
-UTEST(slide, a_second_one_lasts_as_long_as_the_first) {
+UTEST(slide, a_second_one_begins_at_its_first_frame) {
   crash_slide slide = SlidFor(SLIDE_FRAMES);
   slide_player tapping = TappingSlide();
 
@@ -251,11 +284,30 @@ UTEST(slide, a_slide_spin_ends_once_hes_running) {
   ASSERT_FALSE(SpunInto(CRASH_RUN_STATE).is_spinning);
 }
 
+UTEST(slide, a_slide_spin_carries_on_in_the_air_as_it_winds_down) {
+  ASSERT_TRUE(SpunInto(CRASH_AIR_SPIN_END_STATE).is_spinning);
+}
+
+/* his gool code notes when a spin started only once it's past taking its charge */
+UTEST(slide, a_slide_spin_carries_on_once_its_charge_is_taken) {
+  crash_slide slide = SlidFor(3);
+  slide_player tapping = Sliding(), charging = SlideSpinning(CRASH_SPIN_CHARGE_STATE);
+  slide_player spinning = SlideSpinning(CRASH_GROUND_SPIN_STATE);
+
+  tapping.tapped = PAD_SQUARE;
+  charging.spin_started = 0;
+  SlideStep(&slide, &tapping);
+  SlideStep(&slide, &charging);
+  SlideStep(&slide, &spinning);
+  SlideStep(&slide, &spinning);
+  ASSERT_TRUE(slide.is_spinning);
+}
+
 UTEST(slide, a_spin_after_a_slide_spin_isnt_one) {
   crash_slide slide = SpunInto(CRASH_GROUND_SPIN_STATE);
   slide_player next = SlideSpinning(CRASH_GROUND_SPIN_STATE);
 
-  next.spin_started = SPIN_STARTED + 12;
+  next.spin_started = SPIN_STARTED + 1;
   SlideStep(&slide, &next);
   ASSERT_FALSE(slide.is_spinning);
 }
@@ -274,6 +326,10 @@ UTEST(slide, a_slide_spin_steered_is_no_faster_than_any_spin) {
 
 UTEST(slide, a_slide_spin_held_back_slows_down) {
   ASSERT_EQ(500000 - SLIDE_SPIN_DECEL * FRAME_TICKS / 1024, SlideSpinSpeed(500000, SLIDE_HELD_BACK, FRAME_TICKS));
+}
+
+UTEST(slide, a_slide_spin_held_back_slows_no_further_than_a_stop) {
+  ASSERT_EQ(0, SlideSpinSpeed(1, SLIDE_HELD_BACK, FRAME_TICKS));
 }
 
 /* r1 tapped `frames` frames into it, then `last` on its last frame */
@@ -321,6 +377,13 @@ UTEST(slide, r1_during_one_off_a_ledge_ends_it_in_a_fall) {
   ASSERT_EQ(SLIDE_ENDS_FALLING, LastStepHavingTapped(3, player));
 }
 
+UTEST(slide, r1_during_it_then_jump_on_its_last_frame_leaves_it_for_a_jump) {
+  slide_player player = Sliding();
+
+  player.tapped = PAD_CROSS;
+  ASSERT_EQ(SLIDE_JUMPS, LastStepHavingTapped(3, player));
+}
+
 UTEST(slide, r1_during_it_begins_only_one_more) {
   crash_slide slide = SlidFor(3);
   slide_player tapping = Sliding(), sliding = Sliding();
@@ -353,6 +416,15 @@ static slide_step StepHavingTappedInASpin(slide_player next) {
 
 UTEST(slide, r1_as_a_spin_winds_down_begins_it) {
   ASSERT_EQ(SLIDE_BEGINS, FirstStep(InState(CRASH_GROUND_SPIN_END_STATE, PAD_R1)));
+}
+
+UTEST(slide, r1_as_a_spins_charge_is_taken_begins_it_as_the_spin_winds_down) {
+  crash_slide slide = {};
+  slide_player charging = InState(CRASH_SPIN_CHARGE_STATE, PAD_R1);
+  slide_player winding_down = InState(CRASH_GROUND_SPIN_END_STATE, 0);
+
+  SlideStep(&slide, &charging);
+  ASSERT_EQ(SLIDE_BEGINS, SlideStep(&slide, &winding_down));
 }
 
 UTEST(slide, r1_during_a_spin_begins_it_as_the_spin_winds_down) {
