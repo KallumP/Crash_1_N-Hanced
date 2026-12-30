@@ -248,7 +248,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/launcher/level_updates.c \
 	src/launcher/tool_output.cpp \
 	src/launcher/version.cpp \
-	src/launcher/help.c
+	src/launcher/help.cpp
 
 # the launcher (see doc/launcher.md), plus the game sources it uses
 LAUNCHER_SRC = src/launcher/main.cpp \
@@ -258,7 +258,7 @@ LAUNCHER_SRC = src/launcher/main.cpp \
 	src/launcher/recording_folders.cpp \
 	src/launcher/game.c \
 	src/launcher/game_section.cpp \
-	src/launcher/help.c \
+	src/launcher/help.cpp \
 	src/launcher/help_section.c \
 	src/launcher/settings_file.cpp \
 	src/launcher/outfit_edit.c \
