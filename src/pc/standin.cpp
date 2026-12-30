@@ -10,12 +10,16 @@ static int IsTextured(tgeo_texinfo *info) {
 }
 
 static uint32_t InfoWords(uint32_t *at) {
-  return (IsTextured((tgeo_texinfo*)at) ? sizeof(tgeo_texinfo) : sizeof(tgeo_colinfo)) / sizeof(uint32_t);
+  size_t size;
+
+  size = IsTextured(reinterpret_cast<tgeo_texinfo*>(at)) ? sizeof(tgeo_texinfo) : sizeof(tgeo_colinfo);
+  return size / sizeof(uint32_t);
 }
 
 /* texinfo_count is how many words they take, not how many there are */
 #define EACH_INFO(header, at, word) \
-  for (word=0, at=(uint32_t*)(header)->texinfos; word<(header)->texinfo_count; word+=InfoWords(at), at+=InfoWords(at))
+  for (word=0, at=reinterpret_cast<uint32_t*>((header)->texinfos); word<(header)->texinfo_count; \
+    word+=InfoWords(at), at+=InfoWords(at))
 
 /* textures still name their page (odd, as names are) until they're linked */
 static int NamesItsPage(tgeo_texinfo *info) {
@@ -23,10 +27,12 @@ static int NamesItsPage(tgeo_texinfo *info) {
 }
 
 static int HasEveryPage(tgeo_header *header, standin_probe probe) {
+  tgeo_texinfo *info;
   uint32_t *at, word;
 
   EACH_INFO(header, at, word) {
-    if (NamesItsPage((tgeo_texinfo*)at) && !probe(((tgeo_texinfo*)at)->tpage)) { return 0; }
+    info = reinterpret_cast<tgeo_texinfo*>(at);
+    if (NamesItsPage(info) && !probe(info->tpage)) { return 0; }
   }
   return 1;
 }
@@ -38,7 +44,7 @@ int StandInLinkTextures(tgeo_header *header, standin_probe probe) {
 
   if (!HasEveryPage(header, probe)) { return 0; }
   EACH_INFO(header, at, word) {
-    info = (tgeo_texinfo*)at;
+    info = reinterpret_cast<tgeo_texinfo*>(at);
     if (NamesItsPage(info))
       info->tpage = (uint32_t)probe(info->tpage);
   }
@@ -51,7 +57,7 @@ void StandInDrawBothSides(tgeo_header *header) {
   uint32_t *at, word;
 
   EACH_INFO(header, at, word)
-    ((tgeo_colinfo*)at)->no_cull = 1;
+    reinterpret_cast<tgeo_colinfo*>(at)->no_cull = 1;
 }
 
 #define AXES 3
@@ -203,22 +209,22 @@ entry *StandInClosedModel(entry *model, const svtx_frame *frame) {
   uint32_t i, count, extra, copied;
 
   if (model->item_count != MODEL_ITEMS) { return 0; }
-  header = (tgeo_header*)((uint8_t*)model + model->item_offsets[0]);
-  polys = (tgeo_polygon*)((uint8_t*)model + model->item_offsets[1]);
+  header = reinterpret_cast<tgeo_header*>(reinterpret_cast<uint8_t*>(model) + model->item_offsets[0]);
+  polys = reinterpret_cast<tgeo_polygon*>(reinterpret_cast<uint8_t*>(model) + model->item_offsets[1]);
   count = header->poly_count;
   if (!OpenSide(polys, count, frame, &side)) { return 0; }
   HalfTurn(frame, &side);
   if (!SideTurns(polys, count, frame, &side)) { return 0; }
   copied = PolysOnSide(polys, count, frame, side.axis, side.covered);
-  closed = (entry*)malloc(EntrySize(model) + copied*sizeof(tgeo_polygon));
+  closed = static_cast<entry*>(malloc(EntrySize(model) + copied*sizeof(tgeo_polygon)));
   if (!closed) { return 0; }
   memcpy(closed, model, EntrySize(model));
-  added = (tgeo_polygon*)((uint8_t*)closed + model->item_offsets[2]);
+  added = reinterpret_cast<tgeo_polygon*>(reinterpret_cast<uint8_t*>(closed) + model->item_offsets[2]);
   for (i=0, extra=0;i<count;i++) {
     if (PolyOnSide(&polys[i], frame, side.axis, side.covered))
       PolyAcross(&polys[i], frame, &side, &added[extra++]);
   }
-  ((tgeo_header*)((uint8_t*)closed + closed->item_offsets[0]))->poly_count += extra;
+  reinterpret_cast<tgeo_header*>(reinterpret_cast<uint8_t*>(closed) + closed->item_offsets[0])->poly_count += extra;
   closed->item_offsets[2] += extra*sizeof(tgeo_polygon);
   return closed;
 }
@@ -240,7 +246,7 @@ int StandInMissingPages(tgeo_header *header, standin_probe probe, eid_t missing[
 
   count = 0;
   EACH_INFO(header, at, word) {
-    info = (tgeo_texinfo*)at;
+    info = reinterpret_cast<tgeo_texinfo*>(at);
     if (!NamesItsPage(info) || probe(info->tpage) || Named(missing, count, info->tpage)) { continue; }
     if (count == STANDIN_PAGES_MAX) { return -1; }
     missing[count++] = info->tpage;
@@ -266,7 +272,7 @@ gool_sprite_anim *StandInSpriteAnim(uint8_t *anims, size_t size, int idx) {
   int i;
 
   for (i=0, at=0;at+sizeof(gool_anim_header)<=size;i++, at+=length) {
-    anim = (gool_anim*)&anims[at];
+    anim = reinterpret_cast<gool_anim*>(&anims[at]);
     length = AnimSize(anim, size - at);
     if (length == NO_SIZE || at + length > size) { return 0; }
     if (i == idx) { return anim->type == GOOL_ANIM_TYPE_SPRITE && anim->length > 0 ? &anim->s : 0; }
@@ -324,10 +330,21 @@ int32_t StandInAboveFloorY(const svtx_frame *frame, const svtx_frame *standing) 
 #define CENTRED          4 /* drawn to one side of its middle, so moved over crash (StandInCentreShift) */
 #define OWN_MODEL        8 /* drawn with its own model, not retargeted onto a chosen one's mesh */
 
+typedef const char *move_anims[STANDIN_RUN_MAX]; /* played in turn */
+
+typedef struct {
+  move_anims idle;
+  move_anims run;
+  move_anims jump;
+  move_anims fall;
+  move_anims spin;
+  move_anims death;
+} model_moves;
+
 /* everything a model is drawn with, beyond its own model: 0 for anything that's as it is */
 typedef struct {
   const char *model;  /* or a sprite's object's code */
-  const char *moves[STANDIN_MOVE_COUNT][STANDIN_RUN_MAX]; /* each move's animations, played in turn */
+  model_moves moves;
   int size;           /* a percentage of its own; 0 for 100 */
   int pace;           /* game frames to each frame of its animations; 0 for 1 */
   uint32_t turn;      /* how far round it's turned to face the way crash does */
@@ -336,12 +353,12 @@ typedef struct {
   int flags;
 } model_profile;
 
-#define IDLE(...)  [STANDIN_MOVE_IDLE] = { __VA_ARGS__ }
-#define RUN(...)   [STANDIN_MOVE_RUN] = { __VA_ARGS__ }
-#define JUMP(...)  [STANDIN_MOVE_JUMP] = { __VA_ARGS__ }
-#define FALL(...)  [STANDIN_MOVE_FALL] = { __VA_ARGS__ }
-#define SPIN(...)  [STANDIN_MOVE_SPIN] = { __VA_ARGS__ }
-#define DEATH(...) [STANDIN_MOVE_DEATH] = { __VA_ARGS__ }
+#define IDLE(...)  .idle = { __VA_ARGS__ }
+#define RUN(...)   .run = { __VA_ARGS__ }
+#define JUMP(...)  .jump = { __VA_ARGS__ }
+#define FALL(...)  .fall = { __VA_ARGS__ }
+#define SPIN(...)  .spin = { __VA_ARGS__ }
+#define DEATH(...) .death = { __VA_ARGS__ }
 #define EVERY_MOVE(...) { IDLE(__VA_ARGS__), RUN(__VA_ARGS__), JUMP(__VA_ARGS__), FALL(__VA_ARGS__), \
   SPIN(__VA_ARGS__), DEATH(__VA_ARGS__) }
 
@@ -701,13 +718,24 @@ int StandInRiderMove(const char *crash_anim) {
   return move == STANDIN_MOVE_RUN ? STANDIN_MOVE_IDLE : move;
 }
 
+static const move_anims *MoveAnims(const model_moves *moves, int move) {
+  switch (move) {
+  case STANDIN_MOVE_RUN:   return &moves->run;
+  case STANDIN_MOVE_JUMP:  return &moves->jump;
+  case STANDIN_MOVE_FALL:  return &moves->fall;
+  case STANDIN_MOVE_SPIN:  return &moves->spin;
+  case STANDIN_MOVE_DEATH: return &moves->death;
+  }
+  return &moves->idle;
+}
+
 /* the character's step'th animation for a move of crash's; 0 past the last, or for a model with no table */
 const char *StandInCharacterAnim(const char *model, int move, int step) {
   const model_profile *profile;
 
   if (move < 0 || move >= STANDIN_MOVE_COUNT || step < 0 || step >= STANDIN_RUN_MAX) { return 0; }
   profile = Profile(model);
-  return profile ? profile->moves[move][step] : 0;
+  return profile ? (*MoveAnims(&profile->moves, move))[step] : 0;
 }
 
 static int RunFrames(const int *counts, int run_length) {

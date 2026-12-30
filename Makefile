@@ -5,7 +5,7 @@ SRC =	src/ns.cpp \
 	src/pad.c \
 	src/math.c \
 	src/audio.cpp \
-	src/midi.c \
+	src/midi.cpp \
 	src/cam.c \
 	src/solid.cpp \
 	src/slst.c \
@@ -43,10 +43,10 @@ SRC =	src/ns.cpp \
 	src/pc/coop_respawn.cpp \
 	src/pc/fade.cpp \
 	src/pc/ghost.cpp \
-	src/pc/ride.c \
+	src/pc/ride.cpp \
 	src/pc/borrow.cpp \
 	src/pc/outfit.cpp \
-	src/pc/standin.c \
+	src/pc/standin.cpp \
 	src/pc/standin_model.cpp \
 	src/pc/standin_retarget.c \
 	src/pc/standin_walk.c \
@@ -57,7 +57,7 @@ SRC =	src/ns.cpp \
 	src/pc/mapfollow_game.cpp \
 	src/pc/playerlayout_game.cpp \
 	src/pc/titlestate_game.cpp \
-	src/pc/ride_game.c \
+	src/pc/ride_game.cpp \
 	src/pc/borrow_game.c \
 	src/pc/standin_game.cpp \
 	src/pc/slst_wide.c \
@@ -150,7 +150,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pbak.c \
 	src/math.c \
 	src/audio.cpp \
-	src/midi.c \
+	src/midi.cpp \
 	src/pc/math.c \
 	src/pc/pad.cpp \
 	src/pc/controls.c \
@@ -176,10 +176,10 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/coop_respawn.cpp \
 	src/pc/fade.cpp \
 	src/pc/ghost.cpp \
-	src/pc/ride.c \
+	src/pc/ride.cpp \
 	src/pc/borrow.cpp \
 	src/pc/outfit.cpp \
-	src/pc/standin.c \
+	src/pc/standin.cpp \
 	src/pc/standin_model.cpp \
 	src/pc/standin_retarget.c \
 	src/pc/standin_walk.c \
@@ -300,7 +300,7 @@ LAUNCHER_SRC = src/launcher/main.cpp \
 	src/pc/release_version.cpp \
 	src/pc/settings.cpp \
 	src/pc/outfit.cpp \
-	src/pc/standin.c \
+	src/pc/standin.cpp \
 	src/pc/standin_model.cpp \
 	src/pc/standin_retarget.c \
 	src/pc/standin_walk.c \

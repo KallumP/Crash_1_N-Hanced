@@ -33,6 +33,7 @@ To move one:
     ```
 3. Fix what g++ won't take, such as a field with its type's name (`process *process`), a `void *` used as another pointer without a cast, or designated initialisers out of order.
    - Cast pointers the C++ way (see [Types](#types)).
+   - C++ has no array initialisers by index that skip an entry (`[STANDIN_MOVE_RUN] = ...`). Name the entries as a struct's fields instead, as `standin.cpp`'s `model_moves` does.
 4. Take the `extern "C"` block off a header once every file that calls into it is C++: its own source, its callers, and its test in `tests/`. If a C caller was missed, the link fails and names it. A header one of the game's C files includes, such as a `src/pc/` file the launcher builds, keeps it while the game is C.
 
 The game's headers read the same from C++ as from C:
@@ -58,7 +59,6 @@ To embed a struct:
 What still blocks a file is in a game header it includes:
 - `pc/gfx/tex.h` names a parameter `delete`, so any file that includes it is blocked.
 - `pc/gfx/pcgfx.h`'s `PRIM_NEXT` uses a `void *` as another pointer without a cast. It blocks a file that uses the macro, not one that only includes the header.
-- `formats/gool.h`'s `gool_anim_header` is a macro that writes out a struct, which C++ won't take inside `sizeof`. It blocks a file that takes its size.
 - `src/math.h` defines `sin`, `cos`, `atan2` and `sqrt` as macros, which break `<cmath>` when it's read after them. It blocks a file that includes it before a header that includes `<cmath>`.
 
 A file that needs `src/math.h` can include it last, after every header that includes `<cmath>`, as `firstperson.cpp` does. Without it the file still compiles, with the standard library's `sin` and `cos` in place of the game's.
@@ -69,7 +69,7 @@ g++ finds `src/`'s headers with `-iquote`, so `#include "pc/boot_level.h"` works
 | Part | Files | C++ | Still C | Done |
 |---|---|---|---|---|
 | Launcher (`src/launcher/`) | 46 | 31 | 15 | 67% |
-| Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 128 | 79 | 49 | 62% |
+| Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 128 | 83 | 45 | 65% |
 
 ### What's left to move
 "As is" means g++ takes the file unchanged; "small fixes" means fixes in the file itself; "blocked" means a game header it includes needs fixing first.
@@ -77,7 +77,7 @@ g++ finds `src/`'s headers with `-iquote`, so `#include "pc/boot_level.h"` works
 | Part | Still C | As is | Small fixes | Blocked |
 |---|---|---|---|---|
 | Launcher (`src/launcher/`) | 15 | 12 | 3 | 0 |
-| Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 49 | 35 | 6 | 8 |
+| Game (`src/`, `src/pc/`, `src/ext/gui.cpp`) | 45 | 32 | 6 | 7 |
 
 ### Tests to move
 The tests in `tests/` move the same way. A test file has to be C++ before the `extern "C"` blocks come off the headers it tests.

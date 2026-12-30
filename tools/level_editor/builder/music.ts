@@ -1,7 +1,7 @@
 // a custom level's music (level.cfg's music, see src/music.ts): copied in from
 // the game's level it's named after. a music entry holds its tracks and its
 // instruments' header, and names up to 7 instrument entries, each on a page of
-// instruments (src/midi.c). every zone names the music it plays (ZONE_MIDI)
+// instruments (src/midi.cpp). every zone names the music it plays (ZONE_MIDI)
 import { DEFAULT_MUSIC, isAudioSongName, soundtrack } from "../src/music";
 import { EID_NONE } from "./entryIds";
 import { entriesById, PAGE_ENTRIES, type Entry, type Level, type Page } from "./levelFiles";
