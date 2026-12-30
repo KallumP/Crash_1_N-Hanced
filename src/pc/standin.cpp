@@ -433,7 +433,8 @@ static const model_profile profiles[] = {
   { "Ro262", { IDLE("Ro66V"), RUN("Ro86V"), SPIN("Rod6V") }, .size = 55 }, /* ripper roo, on his cane */
   { "Kj182", .size = 75 }, /* komodo joe */
   { "Km382", { IDLE("Km58V:0-0"), RUN("Km58V:0-0"), SPIN("Km58V") }, .size = 85 }, /* komodo moe */
-  { "Be1t2", { IDLE("Be1tV"), RUN("Be2tV"), SPIN("Be3tV"), DEATH("Be4tV:0-0") }, .size = 130 }, /* polar */
+  { "Cb1t2", { IDLE("Cb9tV:0-5", "Cb9tV:5-0"), RUN("Cf1tV"), JUMP("CbetV"), FALL("CbetV:6-6"), SPIN("CbctV", "CbctV:6-0"),
+    DEATH("Cb2tV:12-12") }, .size = 130, .flags = KEPT_ABOVE_FLOOR }, /* polar (sequel_parts.h) */
   { "Cda02", { IDLE("CdA0V:12-40"), RUN("CdA0V:12-40") }, .float_percent = 20 }, /* crash's angel, its wings out */
 
   { "LJ1l2", { IDLE("LJ1lV:0-0"), RUN("LJ1lV"), SPIN("LJ3lV") }, .size = 75 }, /* the lumberjack */
@@ -469,10 +470,9 @@ static const model_profile profiles[] = {
   { "Rw1g2", { IDLE("Rw1gV:0-0"), RUN("Rw1gV") }, .size = 65, .flags = KEPT_ABOVE_FLOOR | OWN_PACE }, /* the walking robot */
   { "Sc1a2", { IDLE("Sc1aV"), RUN("Sc1aV"), SPIN("Sc2aV") } }, /* the robot bug */
 
-  { "BF102", EVERY_MOVE("BF10V") }, { "BS102", EVERY_MOVE("BS10V") }, { "BA102", EVERY_MOVE("BA10V") },
   { "Ba102", EVERY_MOVE("Ba10V") }, { "Bs102", EVERY_MOVE("Bs10V") }, { "BS202", EVERY_MOVE("BS20V") }, /* crates */
   { "WD102", .float_percent = 55, .bob_percent = 8 }, { "WD302", .float_percent = 55, .bob_percent = 8 },
-  { "Cry22", .size = 45, .float_percent = 30, .bob_percent = 8 }, /* the crystal */
+  { "Cry12", .size = 60, .float_percent = 30, .bob_percent = 8 }, /* the crystal */
 
   /* crash 3's */
   { "Cr103", { IDLE("Cr10V"), RUN("CrR0V"), JUMP("CJS1V"), FALL("CJU1V"), SPIN("CJF1V"), DEATH("Cd1iV") } }, /* crash */
@@ -526,9 +526,8 @@ static const model_profile profiles[] = {
   { "Uf1r3", { IDLE("Uf1rV"), RUN("Uf1rV") }, .float_percent = 50, .bob_percent = 8 }, /* the flying saucer */
   { "Cp1k3", { IDLE("Cp1kV"), RUN("Cp1kV") }, .size = 60 }, /* the police car */
 
-  { "BS103", EVERY_MOVE("BS10V") }, { "BA103", EVERY_MOVE("BA10V") }, { "Bs103", EVERY_MOVE("Bs10V") }, /* crates */
   { "WD103", .float_percent = 55, .bob_percent = 8 },
-  { "Cry23", .size = 45, .float_percent = 30, .bob_percent = 8 },
+  { "Cry13", .size = 60, .float_percent = 30, .bob_percent = 8 },
 
   /* crates: each loops its own animation */
   { "BT10G", EVERY_MOVE("BT10V", "BT40V", "BT30V", "BT20V"), .pace = 30 }, /* tnt: a number a second, as the game's */
