@@ -7,6 +7,7 @@
 #include <SDL2/SDL.h>
 #include "gfx/uvmap.h"
 #include "sequel_level.h"
+#include "sequel_parts.h"
 #include "sequel_resample.h"
 #include "standin_model.h"
 #include "standin.h"
@@ -130,6 +131,7 @@ typedef struct {
   int game;
   uint8_t *pages; /* its level's */
   size_t size;
+  const sequel_change *change; /* how it's drawn other than as it's stored; 0 if it isn't */
   sequel_own_pages own; /* the textures crash 1 has no region for, or all of them */
   int all_own;
   corner corners[CORNERS_MAX];
@@ -224,6 +226,8 @@ static int ConvertTriangles(converted_model *converted) {
   if (!(tris = (sequel_triangle*)malloc((TRIANGLES_MAX + 1) * sizeof(*tris)))) { return 0; }
   count = SequelTriangles(&converted->sequel, tris, TRIANGLES_MAX + 1);
   ok = count > 0 && count <= TRIANGLES_MAX;
+  if (ok && converted->change && converted->change->part != SEQUEL_WHOLE)
+    count = SequelKeepPart(tris, count, converted->change->part);
   for (i=0;i<count && ok;i++)
     ok = AddTriangle(converted, &tris[i]);
   free(tris);
@@ -245,6 +249,7 @@ static converted_model *ConvertModelAs(uint8_t *pages, size_t size, int game, ei
   converted->game = converted->own.game = game;
   converted->own.model = name;
   converted->all_own = all_own;
+  converted->change = SequelChange(name);
   converted->pages = pages;
   converted->size = size;
   if (!SequelReadModel(en, (size_t)(pages + size - (uint8_t*)en), &converted->sequel) || !ConvertTriangles(converted)) {
@@ -410,11 +415,19 @@ static int32_t Place(int16_t first, int16_t second, int game) {
   return PLACE_MIDDLE + ((first + second) >> (game == STANDIN_CRASH_3 ? 6 : 3));
 }
 
+static void PutColour(cvtx_vertex *v, const converted_model *converted, const uint8_t *own) {
+  uint8_t colour[3];
+
+  memcpy(colour, own, sizeof(colour));
+  if (converted->change && converted->change->part == SEQUEL_WHOLE)
+    SequelLitColour(own, converted->change->light, colour);
+  v->r = colour[0]; v->g = colour[1]; v->b = colour[2];
+}
+
 /* halfway between two of its own frames, which can be the same one */
 static void PutFrame(cvtx_frame *frame, const converted_model *converted, eid_t model, const own_frames *own, int a,
   int b) {
   const sequel_vertex *va, *vb;
-  const uint8_t *colour;
   cvtx_vertex *v;
   int i;
 
@@ -426,12 +439,11 @@ static void PutFrame(cvtx_frame *frame, const converted_model *converted, eid_t 
   for (i=0;i<converted->corner_count;i++) {
     va = &own->vertices[a * converted->vertices_needed + converted->corners[i].vertex];
     vb = &own->vertices[b * converted->vertices_needed + converted->corners[i].vertex];
-    colour = converted->sequel.colours + converted->corners[i].colour * 4;
     v = &frame->vertices[i];
     v->x = (va->x + vb->x) / 2;
     v->y = (va->z + vb->z) / 2; /* crash 1's up is their depth, and its depth their up */
     v->z = (va->y + vb->y) / 2;
-    v->r = colour[0]; v->g = colour[1]; v->b = colour[2];
+    PutColour(v, converted, converted->sequel.colours + converted->corners[i].colour * 4);
   }
 }
 

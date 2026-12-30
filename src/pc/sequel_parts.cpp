@@ -2,7 +2,61 @@
  * the crash 2 and 3 models not drawn as they're stored. see sequel_parts.h
  */
 #include "sequel_parts.h"
+#include <string.h>
+#include <SDL2/SDL.h>
+#include "standin.h"
 
-const sequel_change *SequelChange(eid_t model) { return 0; }
-int SequelKeepPart(sequel_triangle *tris, int count, int vertex) { return count; }
-void SequelLitColour(const uint8_t facing[3], const uint8_t light[3], uint8_t colour[3]) { }
+#define FACING_MIDDLE 128 /* a facing's three numbers are this far above -1 to 1's -128 to 127 */
+#define LIT_LEAST     90  /* of 255: how lit a face the light isn't on is */
+
+static const sequel_change changes[] = {
+  { "Cb1tG", 400, { 0, 0, 0 } }, /* crash 2's crash riding polar: polar alone, whose last vertex this is */
+  { "Cry1G", SEQUEL_WHOLE, { 255, 70, 215 } }, /* the crystal, the colour its glow (Cry2G) is, and paler */
+};
+
+const sequel_change *SequelChange(eid_t model) {
+  size_t i;
+
+  for (i=0;i<sizeof(changes)/sizeof(changes[0]);i++) {
+    if (NSStringToEID(changes[i].model) == model) { return &changes[i]; }
+  }
+  return 0;
+}
+
+static int Joined(const sequel_triangle *tri, const uint8_t *in_part) {
+  return in_part[tri->vertices[0]] || in_part[tri->vertices[1]] || in_part[tri->vertices[2]];
+}
+
+/* tris cut to those joined to the vertex, by the vertices they share, in their order; how many */
+int SequelKeepPart(sequel_triangle *tris, int count, int vertex) {
+  static uint8_t in_part[UINT16_MAX + 1];
+  int i, k, kept, grew;
+
+  memset(in_part, 0, sizeof(in_part));
+  in_part[vertex] = 1;
+  do {
+    for (i=0, grew=0;i<count;i++) {
+      if (!Joined(&tris[i], in_part)) { continue; }
+      for (k=0;k<3;k++) {
+        grew |= !in_part[tris[i].vertices[k]];
+        in_part[tris[i].vertices[k]] = 1;
+      }
+    }
+  } while (grew);
+  for (i=0, kept=0;i<count;i++) {
+    if (Joined(&tris[i], in_part)) { tris[kept++] = tris[i]; }
+  }
+  return kept;
+}
+
+/* the colour of a face lit from above, in front and to one side */
+void SequelLitColour(const uint8_t facing[3], const uint8_t light[3], uint8_t colour[3]) {
+  static const int towards[3] = { 3, 5, 6 }; /* about 8 long */
+  int k, lit;
+
+  for (k=0, lit=0;k<3;k++)
+    lit += (facing[k] - FACING_MIDDLE) * towards[k];
+  lit = LIT_LEAST + SDL_max(lit, 0) * (255 - LIT_LEAST) / (8 * FACING_MIDDLE);
+  for (k=0;k<3;k++)
+    colour[k] = light[k] * SDL_min(lit, 255) / 255;
+}
