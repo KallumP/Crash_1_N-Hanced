@@ -341,8 +341,8 @@ static void SwOutfitColor(tgeo_texinfo *info, const crash_outfit *outfit) {
 
 static int SwTexture(tgeo_texinfo *info, fvec (*uvs)[4], const crash_outfit *outfit) {
   if (info->type != 1) { return -1; } /* not a textured poly? */
-  if (outfit) { return TextureLoadForOutfit((texinfo*)info, uvs, outfit); }
-  return TextureLoad((texinfo*)info, uvs);
+  if (outfit) { return TextureLoadForOutfit(info, uvs, outfit); }
+  return TextureLoad(info, uvs);
 }
 
 /* the prim is the one at the tail */
@@ -360,9 +360,9 @@ static void SwAddModelPrim(poly3i *prim, void *ot, uint32_t far, void **prims_ta
     z_sum = verts[0].z+verts[1].z+verts[2].z;
   z_idx = far - (z_sum/32);
   z_idx = limit(z_idx, 0, 0x7FF);
-  prim->next = ((poly3i**)ot)[z_idx];
+  prim->next = static_cast<poly3i**>(ot)[z_idx];
   prim->type = 1;
-  ((poly3i**)ot)[z_idx] = prim;
+  static_cast<poly3i**>(ot)[z_idx] = prim;
   *prims_tail+=sizeof(poly3i);
 }
 
@@ -413,11 +413,11 @@ void SwTransformSvtx(
   for (i=0;i<header->poly_count;i++) {
     poly=&polys[i];
     if (params->draws_polygon && !params->draws_polygon(frame, poly)) { continue; }
-    info=*(tgeo_texinfo*)&((uint32_t*)texinfos)[poly->texinfo_idx];
+    info=*reinterpret_cast<tgeo_texinfo*>(&reinterpret_cast<uint32_t*>(texinfos)[poly->texinfo_idx]);
     SwOutfitColor(&info, params->outfit);
-    poly_verts[0]=(svtx_vertex*)((uint8_t*)verts+poly->a_idx);
-    poly_verts[1]=(svtx_vertex*)((uint8_t*)verts+poly->b_idx);
-    poly_verts[2]=(svtx_vertex*)((uint8_t*)verts+poly->c_idx);
+    poly_verts[0]=reinterpret_cast<svtx_vertex*>(reinterpret_cast<uint8_t*>(verts)+poly->a_idx);
+    poly_verts[1]=reinterpret_cast<svtx_vertex*>(reinterpret_cast<uint8_t*>(verts)+poly->b_idx);
+    poly_verts[2]=reinterpret_cast<svtx_vertex*>(reinterpret_cast<uint8_t*>(verts)+poly->c_idx);
     for (ii=0;ii<3;ii++) {
       vert=poly_verts[ii];
       u_vert.x=((frame->x-128)+vert->x)*4;
@@ -438,7 +438,7 @@ void SwTransformSvtx(
            - (r_verts[1].x*r_verts[0].y) - (r_verts[2].x*r_verts[1].y);
       if (ndot == 0 || (ndot ^ cull_face) < 0) { continue; }
     }
-    prim=(poly3i*)*prims_tail;
+    prim=static_cast<poly3i*>(*prims_tail);
     if (poly->is_flat_shaded) {
       color.r=info.r;
       color.g=info.g;
@@ -527,10 +527,10 @@ void SwTransformCvtx(
   texinfos = header->texinfos;
   for (i=0;i<header->poly_count;i++) {
     poly=&polys[i];
-    info=*(tgeo_texinfo*)&((uint32_t*)texinfos)[poly->texinfo_idx];
-    poly_verts[0]=(cvtx_vertex*)((uint8_t*)verts+poly->a_idx);
-    poly_verts[1]=(cvtx_vertex*)((uint8_t*)verts+poly->b_idx);
-    poly_verts[2]=(cvtx_vertex*)((uint8_t*)verts+poly->c_idx);
+    info=*reinterpret_cast<tgeo_texinfo*>(&reinterpret_cast<uint32_t*>(texinfos)[poly->texinfo_idx]);
+    poly_verts[0]=reinterpret_cast<cvtx_vertex*>(reinterpret_cast<uint8_t*>(verts)+poly->a_idx);
+    poly_verts[1]=reinterpret_cast<cvtx_vertex*>(reinterpret_cast<uint8_t*>(verts)+poly->b_idx);
+    poly_verts[2]=reinterpret_cast<cvtx_vertex*>(reinterpret_cast<uint8_t*>(verts)+poly->c_idx);
     for (ii=0;ii<3;ii++) {
       vert=poly_verts[ii];
       u_vert.x=((frame->x-128)+vert->x)*4;
@@ -553,7 +553,7 @@ void SwTransformCvtx(
       if (!info.no_cull) { continue; }
       idx_adj = 12;
     }
-    prim=(poly3i*)*prims_tail;
+    prim=static_cast<poly3i*>(*prims_tail);
     t1=info.t1;t2=info.t2;t3=info.t3;
     for (ii=0;ii<3;ii++) {
       vert=poly_verts[ii];
@@ -569,7 +569,7 @@ void SwTransformCvtx(
       prim->colors[ii]=Rgb8ToA32(color);
     }
     if (info.type == 1) { /* textured poly? */
-      texid = TextureLoad((texinfo*)&info, &uvs);
+      texid = TextureLoad(&info, &uvs);
     }
     else
       texid = -1;
@@ -582,10 +582,10 @@ void SwTransformCvtx(
     z_sum = r_verts[0].z+r_verts[1].z+r_verts[2].z;
     z_idx = far - ((z_sum/32)+idx_adj);
     z_idx = limit(z_idx, 0, 0x7FF);
-    next = ((poly3i**)ot)[z_idx];
+    next = static_cast<poly3i**>(ot)[z_idx];
     prim->next = next;
     prim->type = 1;
-    ((poly3i**)ot)[z_idx] = prim;
+    static_cast<poly3i**>(ot)[z_idx] = prim;
     *prims_tail+=sizeof(poly3i);
   }
 }
@@ -623,9 +623,9 @@ void SwTransformSprite(
   for (i=0;i<4;i++)
     res = SwSpritePoint(&verts[i], &r_verts[i], params);
   if (!res) { return; } /* return on fail */
-  prim=(poly4i*)*prims_tail;
-  info.colinfo = info2->colinfo;
-  info.rgninfo = info2->rgninfo;
+  prim=static_cast<poly4i*>(*prims_tail);
+  TexinfoSetColinfo(&info, info2);
+  TexinfoSetRgninfo(&info, &info2->rgninfos[0]);
   info.tpage = tpag;
   texid=TextureLoad(&info, &uvs);
   for (i=0;i<4;i++) {
@@ -638,10 +638,10 @@ void SwTransformSprite(
   z_sum=prim->verts[0].z+prim->verts[1].z+prim->verts[2].z;
   z_idx=far-(z_sum/32);
   z_idx=limit(z_idx, 0, 0x7FF);
-  next=((poly4i**)ot)[z_idx];
+  next=static_cast<poly4i**>(ot)[z_idx];
   prim->next=next;
   prim->type=2;
-  ((poly4i**)ot)[z_idx] = prim;
+  static_cast<poly4i**>(ot)[z_idx] = prim;
   *prims_tail+=sizeof(poly4i);
 }
 
@@ -657,7 +657,7 @@ static void SwAddTriPrim(
   poly3i *prim;
   int i;
 
-  prim = (poly3i*)*prims_tail;
+  prim = static_cast<poly3i*>(*prims_tail);
   for (i=0;i<3;i++) {
     prim->verts[i] = verts[i];
     prim->colors[i] = Rgb8ToA32(colors[i]);
@@ -665,9 +665,9 @@ static void SwAddTriPrim(
   }
   prim->texid = texid;
   prim->flags = flags;
-  prim->next = ((poly3i**)ot)[z_idx];
+  prim->next = static_cast<poly3i**>(ot)[z_idx];
   prim->type = 1; /* kept in next's low bits, so set after it */
-  ((poly3i**)ot)[z_idx] = prim;
+  static_cast<poly3i**>(ot)[z_idx] = prim;
   *prims_tail += sizeof(poly3i);
 }
 
@@ -769,7 +769,7 @@ static inline wgeo_vertex *SwWorldVertex(vert_id vert_id) {
   world_idx=vert_id.world_idx;
   poly_idx=vert_id.poly_idx;
   vert_idx=vert_id.vert_idx;
-  header=(zone_header*)cur_zone->items[0];
+  header=reinterpret_cast<zone_header*>(cur_zone->items[0]);
   world=&header->worlds[world_idx];
   poly=&world->polygons[poly_idx];
   switch (vert_idx) {
@@ -864,15 +864,15 @@ static int SwWorldPolygonTexture(
   wgeo_texinfo *wgeo_info;
   int frame;
 
-  wgeo_info = (wgeo_texinfo*)(&((uint32_t*)world->texinfos)[poly->tinf_idx]);
-  info->colinfo = wgeo_info->colinfo;
+  wgeo_info = reinterpret_cast<wgeo_texinfo*>(&reinterpret_cast<uint32_t*>(world->texinfos)[poly->tinf_idx]);
+  TexinfoSetColinfo(info, wgeo_info);
   if (info->type != 1) { return -1; }
   if (poly->anim_mask) {
     frame = anim_counter >> poly->anim_period;
     frame = (poly->anim_phase+frame) & ((poly->anim_mask<<1)|1);
-    info->rgninfo = wgeo_info->rgninfos[frame];
+    TexinfoSetRgninfo(info, &wgeo_info->rgninfos[frame]);
   }
-  else { info->rgninfo = wgeo_info->rgninfo; }
+  else { TexinfoSetRgninfo(info, &wgeo_info->rgninfos[0]); }
   info->tpage = world->header->tpags[poly->tpag_idx];
   return TextureLoad(info, uvs);
 }
@@ -1011,7 +1011,7 @@ static int SwEveryWorldPolygonIds(zone_world *worlds, poly_id *ids) {
   uint32_t poly_counts[EVERY_POLYGON_WORLDS_MAX];
   uint32_t i;
 
-  header = (zone_header*)cur_zone->items[0];
+  header = reinterpret_cast<zone_header*>(cur_zone->items[0]);
   for (i=0;i<header->world_count;i++)
     poly_counts[i] = worlds[i].header->poly_count;
   return EveryPolygonIds(poly_counts, header->world_count, ids);
@@ -1199,7 +1199,7 @@ static void SwDark2Shader(vert_id vert_id, vec *vert, rgb8 *color, sw_transform_
   int world_idx;
 
   world_idx=vert_id.world_idx;
-  header=(zone_header*)cur_zone->items[0];
+  header=reinterpret_cast<zone_header*>(cur_zone->items[0]);
   world=&header->worlds[world_idx];
   world_vert = SwWorldVertex(vert_id);
   corner.x = vert->x + world->header->trans_x;
