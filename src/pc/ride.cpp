@@ -225,9 +225,8 @@ static uint8_t VertexByte(int32_t pos, int32_t frame_pos) {
   return Clamped(pos - (frame_pos - 128), 0, 255);
 }
 
-int RideTurnPlaces(const svtx_frame *from, uint32_t angle, svtx_frame *to) { return 0; }
-
-int RideTurn(const svtx_frame *from, uint32_t angle, svtx_frame *to) {
+/* turned about its middle, its vertices' normals left as they are: a coloured frame's hold its colours instead */
+int RideTurnPlaces(const svtx_frame *from, uint32_t angle, svtx_frame *to) {
   const svtx_vertex *v;
   int32_t sin, cos, x, z;
   int idx;
@@ -242,6 +241,20 @@ int RideTurn(const svtx_frame *from, uint32_t angle, svtx_frame *to) {
     z = from->z - 128 + v->z;
     to->vertices[idx].x = VertexByte(Turned(x, z, sin, cos), to->x);
     to->vertices[idx].z = VertexByte(Turned(z, -x, sin, cos), to->z);
+  }
+  return 1;
+}
+
+int RideTurn(const svtx_frame *from, uint32_t angle, svtx_frame *to) {
+  const svtx_vertex *v;
+  int32_t sin, cos;
+  int idx;
+
+  if (!RideTurnPlaces(from, angle, to)) { return 0; }
+  sin = msin(angle);
+  cos = mcos(angle);
+  for (idx=0;idx<(int)from->length;idx++) {
+    v = &from->vertices[idx];
     to->vertices[idx].normal_x = Turned(v->normal_x, v->normal_z, sin, cos);
     to->vertices[idx].normal_z = Turned(v->normal_z, -v->normal_x, sin, cos);
   }

@@ -369,12 +369,14 @@ static uint32_t turned_words[STANDIN_FRAME_WORDS];
 
 static void TurnFrames(entry *anim, uint32_t turn) {
   svtx_frame *frame, *turned;
-  int i;
+  int i, coloured, fits;
 
+  coloured = anim->type == STANDIN_COLOURED_ANIM_TYPE;
   turned = (svtx_frame*)turned_words;
   for (i=0;i<anim->item_count;i++) {
     frame = (svtx_frame*)anim->items[i];
-    if (RideTurn(frame, turn, turned))
+    fits = coloured ? RideTurnPlaces(frame, turn, turned) : RideTurn(frame, turn, turned);
+    if (fits)
       memcpy(frame, turned, sizeof(svtx_frame) + frame->length*sizeof(svtx_vertex));
   }
 }
