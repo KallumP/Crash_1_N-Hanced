@@ -983,7 +983,7 @@ static int IsSequelModel(const char *model) {
  */
 int StandInTimedMove(const char *model, int move) {
   if (SameRun(model, move, STANDIN_MOVE_IDLE)) { return STANDIN_MOVE_IDLE; }
-  if (move == STANDIN_MOVE_RUN && IsSequelModel(model)) { return STANDIN_MOVE_IDLE; }
+  if (move == STANDIN_MOVE_RUN) { return STANDIN_MOVE_IDLE; }
   return move;
 }
 
