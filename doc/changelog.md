@@ -6,6 +6,10 @@
 
 - on Hog Wild and Whole Hog, a player picked as another model rides the hog in Crash's place. In co-op player 1 rides on player 2, whatever each of them looks like
 
+### Fixed
+
+- playing as a crate, what's written on it reads the right way round from behind, on every level: a TNT crate's numbers and a ? crate's question mark were backwards
+
 ## 2026-12-29
 
 ### Fixed
