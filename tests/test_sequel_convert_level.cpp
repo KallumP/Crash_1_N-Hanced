@@ -3,6 +3,9 @@
 #include "utest.h"
 #include "pc/sequel_convert.h"
 #include "pc/sequel_level.h"
+#include "pc/sequel_parts.h"
+#include "pc/sequel_names.h"
+#include "pc/sequel_resample.h"
 #include "pc/standin_model.h"
 #include "pc/standin.h"
 #include "pc/borrow.h"
@@ -182,20 +185,21 @@ static uint8_t *ItemOf(const char *name, int idx) {
   return en && idx < en->item_count ? Item(en, idx) : (uint8_t*)memset(nothing, 0, sizeof(nothing));
 }
 
-static tgeo_header *Header(void) { return (tgeo_header*)ItemOf("Si1aG", 0); }
-static tgeo_polygon *Polygons(void) { return (tgeo_polygon*)ItemOf("Si1aG", 1); }
+static const char *ModelName(void) { return game == STANDIN_CRASH_3 ? "Si1a3" : "Si1a2"; }
+static tgeo_header *Header(void) { return (tgeo_header*)ItemOf(ModelName(), 0); }
+static tgeo_polygon *Polygons(void) { return (tgeo_polygon*)ItemOf(ModelName(), 1); }
 static cvtx_frame *FrameOf(const char *anim, int idx) { return (cvtx_frame*)ItemOf(anim, idx); }
 
-UTEST(sequel_convert_level, a_converted_level_holds_its_animations_model_by_its_name) {
+UTEST(sequel_convert_level, a_converted_level_holds_its_animations_model_named_for_its_game) {
   Level(STANDIN_CRASH_2, 0);
   Convert("Si1aV");
-  ASSERT_TRUE(Converted("Si1aG") != 0);
+  ASSERT_TRUE(Converted("Si1a2") != 0);
 }
 
 UTEST(sequel_convert_level, a_converted_model_is_of_crash_1s_model_type) {
   Level(STANDIN_CRASH_2, 0);
   Convert("Si1aV");
-  ASSERT_EQ(TGEO_ENTRY_TYPE, Converted("Si1aG") ? Converted("Si1aG")->type : 0);
+  ASSERT_EQ(TGEO_ENTRY_TYPE, Converted("Si1a2") ? Converted("Si1a2")->type : 0);
 }
 
 UTEST(sequel_convert_level, a_converted_models_polygons_are_its_triangles) {
@@ -249,7 +253,7 @@ UTEST(sequel_convert_level, a_vertex_of_two_colours_is_a_vertex_for_each) {
 UTEST(sequel_convert_level, triangles_drawn_alike_share_their_texture_info) {
   Level(STANDIN_CRASH_2, 0);
   Convert("Si1aV");
-  ASSERT_EQ(1u, Header()->texinfo_count);
+  ASSERT_EQ(sizeof(texinfo) / sizeof(uint32_t), Header()->texinfo_count); /* the words they take */
   ASSERT_EQ(0, Polygons()[1].texinfo_idx);
 }
 
@@ -276,8 +280,16 @@ UTEST(sequel_convert_level, a_models_texture_page_isnt_in_the_level_by_its_own_n
   ASSERT_TRUE(BorrowFindTexturePage(converted, converted_size, Name("Si1aT")) == 0);
 }
 
-UTEST(sequel_convert_level, a_page_renamed_for_its_game_ends_in_its_number) {
-  ASSERT_EQ(Name("Si1a3"), SequelPageName(Name("Si1aT"), STANDIN_CRASH_3));
+UTEST(sequel_convert_level, a_model_renamed_for_its_game_ends_in_its_number) {
+  ASSERT_EQ(Name("Si1a3"), SequelModelName(Name("Si1aG"), STANDIN_CRASH_3));
+}
+
+UTEST(sequel_convert_level, a_page_renamed_for_its_game_isnt_named_as_a_model_is) {
+  ASSERT_NE(SequelModelName(Name("Si1aT"), STANDIN_CRASH_3), SequelPageName(Name("Si1aT"), STANDIN_CRASH_3));
+}
+
+UTEST(sequel_convert_level, each_games_page_of_a_name_has_its_own) {
+  ASSERT_NE(SequelPageName(Name("Si1aT"), STANDIN_CRASH_2), SequelPageName(Name("Si1aT"), STANDIN_CRASH_3));
 }
 
 UTEST(sequel_convert_level, a_converted_animation_is_coloured) {
@@ -289,7 +301,7 @@ UTEST(sequel_convert_level, a_converted_animation_is_coloured) {
 UTEST(sequel_convert_level, a_converted_frame_is_drawn_with_its_model) {
   Level(STANDIN_CRASH_3, 0);
   Convert("Si1aV");
-  ASSERT_EQ(Name("Si1aG"), FrameOf("Si1aV", 0)->tgeo);
+  ASSERT_EQ(Name("Si1a3"), FrameOf("Si1aV", 0)->tgeo);
 }
 
 UTEST(sequel_convert_level, a_converted_frames_length_is_its_vertex_count) {
@@ -543,18 +555,196 @@ UTEST(sequel_convert_level, a_model_of_no_triangles_isnt_converted) {
   ASSERT_TRUE(Convert("Si1aV") == 0);
 }
 
-/* its first triangle's texture 45 texels wide, which crash 1 has no region for; its second untextured */
-UTEST(sequel_convert_level, a_triangle_whose_texture_crash_1_cant_draw_is_left_out) {
+UTEST(sequel_convert_level, a_crystals_colours_are_its_light_not_its_own) {
+  uint8_t lit[3];
+  cvtx_vertex *v;
+
+  Level(STANDIN_CRASH_2, 0);
+  Model(Name("Cry1G"));
+  Anim(2, Name("Cry1V"), Name("Cry1G"), 1);
+  Group(Name("Cry1V"), Name("Cry1G"), 1, 0);
+  Convert("Cry1V");
+  ASSERT_TRUE(SequelChange(Name("Cry1G")) != 0);
+  v = &FrameOf("Cry1V", 0)->vertices[0];
+  SequelLitColour(Item(LevelEntry("Cry1G"), 2) + 4*1, SequelChange(Name("Cry1G"))->light, lit);
+  EXPECT_EQ(lit[0], v->r);
+  EXPECT_EQ(lit[1], v->g);
+  EXPECT_EQ(lit[2], v->b);
+}
+
+/* its first triangle's texture given its second point's place across, and its last two fields; its second
+   untextured */
+static void ConvertFirstTexture(int at_4, int at_6, int at_7) {
+  uint8_t *texture;
   uint32_t *polys;
   int k;
 
   Level(STANDIN_CRASH_2, 0);
-  Item(LevelEntry("Si1aG"), 3)[4] = 16 + 44;
+  texture = Item(LevelEntry("Si1aG"), 3);
+  texture[4] = at_4;
+  texture[6] = at_6;
+  texture[7] = at_7;
   polys = (uint32_t*)Item(LevelEntry("Si1aG"), 1);
   for (k=3;k<6;k++)
     polys[k] &= ~0x1FFu;
   Convert("Si1aV");
+}
+
+UTEST(sequel_convert_level, a_triangle_whose_texture_is_in_no_colour_mode_is_left_out) {
+  ConvertFirstTexture(47, 1 << 7, 1);
   ASSERT_EQ(1u, Header()->poly_count);
+}
+
+/* 45 texels wide, which crash 1 has no region for */
+UTEST(sequel_convert_level, a_triangle_whose_texture_crash_1_has_no_region_for_is_drawn) {
+  ConvertFirstTexture(16 + 44, 0, 0);
+  ASSERT_EQ(2u, Header()->poly_count);
+}
+
+UTEST(sequel_convert_level, a_texture_crash_1_has_no_region_for_is_on_a_page_of_its_models_own) {
+  ConvertFirstTexture(16 + 44, 0, 0);
+  ASSERT_EQ(SequelOwnPageName(Name("Si1aG"), STANDIN_CRASH_2, 0), Header()->texinfos[0].tpage);
+}
+
+UTEST(sequel_convert_level, a_models_own_page_is_in_the_level) {
+  ConvertFirstTexture(16 + 44, 0, 0);
+  ASSERT_TRUE(converted != 0);
+  ASSERT_TRUE(BorrowFindTexturePage(converted, converted_size, SequelOwnPageName(Name("Si1aG"), STANDIN_CRASH_2, 0))
+    != 0);
+}
+
+/* Tw1aG, two triangles of a texture each; and Tw1aV, its 1 frame */
+static void TwoTextures(const uint8_t textures[2][SEQUEL_TEXTURE_SIZE]) {
+  const uint32_t polys[] = { Tri(1, 1, 0), Tri(2, 1, 1), Tri(3, 1, 2),
+    Again(Tri(1, 2, 0)), Again(Tri(2, 2, 1)), Again(Tri(3, 2, 2)), END };
+  const size_t sizes[] = { INFO_SIZE, sizeof(polys), 4*COLOURS, 2*SEQUEL_TEXTURE_SIZE, 0 };
+  uint8_t *info;
+  entry *en;
+
+  en = Entry(4, Name("Tw1aG"), SEQUEL_MODEL_TYPE, sizes, 5);
+  info = Item(en, 0);
+  Put32(info + 0xC, Name("Si1aT")); Put32(info + 0x40, 1);
+  Put32(info + 0x2C, 7); Put32(info + 0x34, 2); Put32(info + 0x38, VERTICES); Put32(info + 0x3C, COLOURS);
+  memcpy(Item(en, 1), polys, sizeof(polys));
+  memcpy(Item(en, 3), textures, 2*SEQUEL_TEXTURE_SIZE);
+  Anim(4, Name("Tw1aV"), Name("Tw1aG"), 1);
+  Group(Name("Tw1aV"), Name("Tw1aG"), 1, 0);
+}
+
+static int TexturePages(void) {
+  size_t at;
+  int count;
+
+  for (at=0, count=0;at<converted_size;at+=PAGE_SIZE)
+    count += ((page*)&converted[at])->type == TEXTURE_PAGE_TYPE;
+  return count;
+}
+
+/* its first triangle's texture one crash 1 has no region for, its second's one it has */
+UTEST(sequel_convert_level, a_model_with_a_page_of_its_own_has_every_texture_on_it_if_thats_fewer_pages) {
+  const uint8_t textures[2][SEQUEL_TEXTURE_SIZE] = { { 16, 32, 0, 0, 60, 32, 0, 0, 16, 63 },
+    { 16, 32, 0, 0, 47, 32, 0, 0, 16, 63 } };
+
+  Level(STANDIN_CRASH_2, 0);
+  TwoTextures(textures);
+  Convert("Tw1aV");
+  ASSERT_TRUE(converted != 0);
+  ASSERT_EQ(1, TexturePages());
+}
+
+static void CrashAndHisSpin(int with_spin) {
+  Level(STANDIN_CRASH_2, 0);
+  Model(Name("Cr10G"));
+  Anim(2, Name("Cr10V"), Name("Cr10G"), 1);
+  Group(Name("Cr10V"), Name("Cr10G"), 1, 0);
+  if (!with_spin) { return; }
+  Model(Name("WiBlG"));
+  Anim(2, Name("WiBlV"), Name("WiBlG"), 1);
+  Group(Name("WiBlV"), Name("WiBlG"), 1, 0);
+}
+
+UTEST(sequel_convert_level, crashs_converted_level_has_his_spin_and_its_own_model) {
+  CrashAndHisSpin(1);
+  Convert("Cr10V");
+  EXPECT_TRUE(Converted("Cr102") != 0);
+  EXPECT_TRUE(Converted("WiBl2") != 0);
+  EXPECT_EQ(Name("WiBl2"), FrameOf("WiBlV", 0)->tgeo);
+}
+
+UTEST(sequel_convert_level, crash_is_converted_from_a_level_without_his_spin) {
+  CrashAndHisSpin(0);
+  Convert("Cr10V");
+  EXPECT_TRUE(Converted("Cr102") != 0);
+}
+
+UTEST(sequel_convert_level, another_models_level_hasnt_crashs_spin) {
+  CrashAndHisSpin(1);
+  Convert("Si1aV");
+  EXPECT_TRUE(Converted("Si1a2") != 0);
+  EXPECT_TRUE(Converted("WiBl2") == 0);
+}
+
+#define RIDDEN_POLAR_VERTICES 402 /* triangles of 3 of their own, the last polar's: vertices 399 to 401 */
+
+/* crash riding polar, Cb1tG, and Cb1tV, its 1 frame */
+static void RiddenPolar(void) {
+  static uint32_t polys[RIDDEN_POLAR_VERTICES + 1];
+  const size_t sizes[] = { INFO_SIZE, sizeof(polys), 4*COLOURS, SEQUEL_TEXTURE_SIZE, 0 };
+  const size_t frame_size[] = { 24 + 3*RIDDEN_POLAR_VERTICES };
+  uint8_t *info, *frame;
+  entry *en;
+  int i;
+
+  for (i=0;i<RIDDEN_POLAR_VERTICES;i++)
+    polys[i] = Tri(1, 0, i % 3);
+  polys[RIDDEN_POLAR_VERTICES] = END;
+  en = Entry(4, Name("Cb1tG"), SEQUEL_MODEL_TYPE, sizes, 5);
+  info = Item(en, 0);
+  Put32(info + 0x2C, RIDDEN_POLAR_VERTICES + 1); Put32(info + 0x38, RIDDEN_POLAR_VERTICES);
+  Put32(info + 0x3C, COLOURS); Put32(info + 0x34, 1);
+  memcpy(Item(en, 1), polys, sizeof(polys));
+  frame = Item(Entry(4, Name("Cb1tV"), SEQUEL_ANIM_TYPE, frame_size, 1), 0);
+  Put32(frame + 8, RIDDEN_POLAR_VERTICES); Put32(frame + 16, Name("Cb1tG")); Put32(frame + 20, 24);
+  Group(Name("Cb1tV"), Name("Cb1tG"), 1, 0);
+}
+
+UTEST(sequel_convert_level, polar_is_cut_from_under_crash) {
+  Level(STANDIN_CRASH_2, 0);
+  RiddenPolar();
+  ASSERT_TRUE(Convert("Cb1tV") != 0);
+  ASSERT_EQ(1u, ((tgeo_header*)ItemOf("Cb1t2", 0))->poly_count);
+}
+
+/* its vertices across are 10 to 70 at first, each frame 2 on */
+UTEST(sequel_convert_level, polars_idle_is_centred_across_where_he_stands_still) {
+  const int still = 48;
+
+  Level(STANDIN_CRASH_2, 0);
+  Anim(4, Name("Cb9tV"), Name("Si1aG"), still + 2);
+  Group(Name("Cb9tV"), Name("Si1aG"), still + 2, 0);
+  Convert("Cb9tV");
+  ASSERT_EQ(128 - (40 + 2*still), FrameOf("Cb9tV", still)->x);
+}
+
+static nsd_pte linked_page;
+
+static nsd_pte *LinkedPage(eid_t page) {
+  return &linked_page;
+}
+
+UTEST(sequel_convert_level, every_texture_of_a_converted_model_is_linked_to_its_page) {
+  const uint8_t textures[2][SEQUEL_TEXTURE_SIZE] = { { 16, 32, 0, 0, 47, 32, 0, 0, 16, 63 },
+    { 16, 64, 0, 0, 47, 64, 0, 0, 16, 95 } };
+  tgeo_header *header;
+
+  Level(STANDIN_CRASH_2, 0);
+  TwoTextures(textures);
+  Convert("Tw1aV");
+  ASSERT_TRUE(converted != 0);
+  header = (tgeo_header*)ItemOf("Tw1a2", 0);
+  ASSERT_TRUE(StandInLinkTextures(header, LinkedPage));
+  EXPECT_EQ((eid_t)&linked_page, header->texinfos[0].tpage);
+  EXPECT_EQ((eid_t)&linked_page, header->texinfos[1].tpage);
 }
 
 UTEST(sequel_convert_level, an_animation_of_no_group_isnt_converted) {

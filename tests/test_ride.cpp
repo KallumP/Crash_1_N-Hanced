@@ -226,6 +226,31 @@ UTEST(ride, a_model_too_big_to_copy_isnt_turned) {
   ASSERT_FALSE(RideTurn(in, QUARTER_TURN, out));
 }
 
+UTEST(ride, turning_a_coloured_frame_takes_what_is_in_front_to_the_side) {
+  InFront();
+  ASSERT_TRUE(RideTurnPlaces(in, QUARTER_TURN, out));
+  ASSERT_EQ(40, TurnedX(IN_FRONT));
+  ASSERT_EQ(0, TurnedZ(IN_FRONT));
+}
+
+UTEST(ride, turning_a_coloured_frame_takes_what_is_at_the_side_behind) {
+  Frame(1);
+  in->x = in->y = in->z = 0;
+  Vertex(0, 128 + 40, 128, 128);
+  ASSERT_TRUE(RideTurnPlaces(in, QUARTER_TURN, out));
+  EXPECT_EQ(0, TurnedX(0));
+  EXPECT_EQ(-40, TurnedZ(0));
+}
+
+UTEST(ride, turning_a_coloured_frame_keeps_its_colours) {
+  InFront();
+  in->vertices[IN_FRONT].normal_x = 40; /* a coloured frame's red and blue */
+  in->vertices[IN_FRONT].normal_z = 10;
+  ASSERT_TRUE(RideTurnPlaces(in, QUARTER_TURN, out));
+  ASSERT_EQ(40, out->vertices[IN_FRONT].normal_x);
+  ASSERT_EQ(10, out->vertices[IN_FRONT].normal_z);
+}
+
 #define ABOVE_THE_HOG 40000
 
 UTEST(ride, a_rider_is_lifted_from_the_hogs_back_to_the_top_of_what_carries_him) {

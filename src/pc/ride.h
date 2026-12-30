@@ -53,6 +53,7 @@ extern ride_fling RideFlung(const svtx_frame *ridden, const svtx_frame *first,
   const tgeo_polygon *polys, uint32_t poly_count);
 extern int32_t RideFallY(int32_t up, int32_t mount_top);
 extern int32_t RideRiderScale(int32_t scale, int32_t height);
+extern int RideTurnPlaces(const svtx_frame *from, uint32_t angle, svtx_frame *to);
 extern int RideTurn(const svtx_frame *from, uint32_t angle, svtx_frame *to);
 extern int32_t RideHogBackY(const svtx_frame *ridden, const svtx_frame *first,
   const tgeo_polygon *polys, uint32_t poly_count);

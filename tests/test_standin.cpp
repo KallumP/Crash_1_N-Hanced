@@ -869,36 +869,312 @@ UTEST(standin, koala_kong_has_an_animation_for_each_other_move) {
 }
 
 UTEST(standin, crash_3s_coco_stands_hands_on_hips_looking_round) {
-  ASSERT_STREQ("Sd4aV", StandInCharacterAnim("Si10G", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("Sd4aV", StandInCharacterAnim("Si103", STANDIN_MOVE_IDLE, 0));
 }
 
 UTEST(standin, crash_3s_coco_walks_as_she_runs) {
-  ASSERT_STREQ("Si20V", StandInCharacterAnim("Si10G", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("Si20V", StandInCharacterAnim("Si103", STANDIN_MOVE_RUN, 0));
 }
 
 UTEST(standin, crash_3s_coco_hops_as_she_jumps_and_holds_its_top_as_she_falls) {
-  ASSERT_STREQ("Si50V", StandInCharacterAnim("Si10G", STANDIN_MOVE_JUMP, 0));
-  ASSERT_STREQ("Si50V:12-12", StandInCharacterAnim("Si10G", STANDIN_MOVE_FALL, 0));
+  ASSERT_STREQ("Si50V:0-12", StandInCharacterAnim("Si103", STANDIN_MOVE_JUMP, 0));
+  ASSERT_STREQ("Si50V:12-12", StandInCharacterAnim("Si103", STANDIN_MOVE_FALL, 0));
 }
 
 UTEST(standin, crash_3s_coco_twirls_as_she_spins) {
-  ASSERT_STREQ("Si60V", StandInCharacterAnim("Si10G", STANDIN_MOVE_SPIN, 0));
+  ASSERT_STREQ("Si60V", StandInCharacterAnim("Si103", STANDIN_MOVE_SPIN, 0));
 }
 
 UTEST(standin, crash_3s_coco_stands_still_hands_on_hips_as_she_dies) {
-  ASSERT_STREQ("Sd4aV:0-0", StandInCharacterAnim("Si10G", STANDIN_MOVE_DEATH, 0));
+  ASSERT_STREQ("Sd4aV:0-0", StandInCharacterAnim("Si103", STANDIN_MOVE_DEATH, 0));
 }
 
 UTEST(standin, fake_crash_shuffles_as_he_stands) {
-  ASSERT_STREQ("FC10V:48-109", StandInCharacterAnim("FC10G", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("FC10V:48-109", StandInCharacterAnim("FC103", STANDIN_MOVE_IDLE, 0));
 }
 
 UTEST(standin, fake_crash_dances_as_he_runs) {
-  ASSERT_STREQ("FC10V:0-47", StandInCharacterAnim("FC10G", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("FC10V:0-47", StandInCharacterAnim("FC103", STANDIN_MOVE_RUN, 0));
 }
 
 UTEST(standin, fake_crash_holds_his_arms_out_as_he_spins) {
-  ASSERT_STREQ("FC10V:100-104", StandInCharacterAnim("FC10G", STANDIN_MOVE_SPIN, 0));
+  ASSERT_STREQ("FC10V:100-104", StandInCharacterAnim("FC103", STANDIN_MOVE_SPIN, 0));
+}
+
+UTEST(standin, crash_2_and_3s_crashes_spin_as_a_whirlwind_drawn_with_a_model_of_its_own) {
+  EXPECT_STREQ("WiBlV", StandInCharacterAnim("Cr102", STANDIN_MOVE_SPIN, 0));
+  EXPECT_STREQ("WiBlV", StandInCharacterAnim("Cr103", STANDIN_MOVE_SPIN, 0));
+  EXPECT_TRUE(StandInDrawnWithOwnModel("WiBl2"));
+  EXPECT_TRUE(StandInDrawnWithOwnModel("WiBl3"));
+}
+
+UTEST(standin, crash_2s_crash_runs_with_his_own_run) {
+  ASSERT_STREQ("CrR0V", StandInCharacterAnim("Cr102", STANDIN_MOVE_RUN, 0));
+}
+
+UTEST(standin, crash_2s_penguin_flaps_as_it_jumps) {
+  ASSERT_STREQ("Pe3eV:7-21", StandInCharacterAnim("Pe2e2", STANDIN_MOVE_JUMP, 0));
+}
+
+UTEST(standin, crash_2s_monkey_juggles_as_it_stands_not_as_crash_1s_does) {
+  ASSERT_STREQ("Mo1fV", StandInCharacterAnim("Mo1f2", STANDIN_MOVE_IDLE, 0));
+}
+
+UTEST(standin, crash_2s_tiny_leaps_along_as_he_runs) {
+  EXPECT_STREQ("Tj13V", StandInCharacterAnim("Tz132", STANDIN_MOVE_RUN, 0));
+}
+
+UTEST(standin, crash_3s_tiny_crouches_leaps_and_lands_as_he_runs) {
+  EXPECT_STREQ("Tj26V", StandInCharacterAnim("TT163", STANDIN_MOVE_RUN, 0));
+  EXPECT_STREQ("Tj36V", StandInCharacterAnim("TT163", STANDIN_MOVE_RUN, 1));
+  EXPECT_STREQ("Tj46V", StandInCharacterAnim("TT163", STANDIN_MOVE_RUN, 2));
+}
+
+UTEST(standin, each_tiny_springs_up_as_he_jumps_and_holds_its_top_as_he_falls) {
+  EXPECT_STREQ("Tj13V:10-24", StandInCharacterAnim("Tz132", STANDIN_MOVE_JUMP, 0));
+  EXPECT_STREQ("Tj13V:24-24", StandInCharacterAnim("Tz132", STANDIN_MOVE_FALL, 0));
+  EXPECT_STREQ("Tj36V:12-22", StandInCharacterAnim("TT163", STANDIN_MOVE_JUMP, 0));
+  EXPECT_STREQ("Tj36V:22-22", StandInCharacterAnim("TT163", STANDIN_MOVE_FALL, 0));
+}
+
+UTEST(standin, each_tinys_leaps_are_low) {
+  EXPECT_TRUE(StandInLeapsLow("Tz132"));
+  EXPECT_TRUE(StandInLeapsLow("TT163"));
+  EXPECT_FALSE(StandInLeapsLow("Frob3"));
+}
+
+UTEST(standin, tiny_tiger_stands_in_three_animations_in_turn) {
+  EXPECT_STREQ("Tz23V", StandInCharacterAnim("Tz132", STANDIN_MOVE_IDLE, 0));
+  EXPECT_STREQ("Tz33V", StandInCharacterAnim("Tz132", STANDIN_MOVE_IDLE, 1));
+  EXPECT_STREQ("Tz43V", StandInCharacterAnim("Tz132", STANDIN_MOVE_IDLE, 2));
+}
+
+UTEST(standin, dingodile_leans_back_as_he_spins) {
+  ASSERT_STREQ("Dio3V", StandInCharacterAnim("Di133", STANDIN_MOVE_SPIN, 0));
+}
+
+UTEST(standin, crash_3s_frog_stands_still_and_hops_as_it_runs) {
+  EXPECT_STREQ("FrobV:0-0", StandInCharacterAnim("Frob3", STANDIN_MOVE_IDLE, 0));
+  EXPECT_STREQ("FrobV:10-28", StandInCharacterAnim("Frob3", STANDIN_MOVE_RUN, 0));
+}
+
+UTEST(standin, crash_3s_cobra_faces_forward_as_it_jumps_spins_and_dies) {
+  EXPECT_STREQ("Cb1AV:44-44", StandInCharacterAnim("CbrA3", STANDIN_MOVE_JUMP, 0));
+  EXPECT_STREQ("Cb1AV:44-44", StandInCharacterAnim("CbrA3", STANDIN_MOVE_SPIN, 0));
+  EXPECT_STREQ("Cb1AV:44-44", StandInCharacterAnim("CbrA3", STANDIN_MOVE_DEATH, 0));
+}
+
+UTEST(standin, a_jump_or_spin_starts_from_its_first_frame) {
+  EXPECT_TRUE(StandInStartsAfresh("Cr102", STANDIN_MOVE_JUMP));
+  EXPECT_TRUE(StandInStartsAfresh("Cr103", STANDIN_MOVE_SPIN));
+  EXPECT_TRUE(StandInStartsAfresh("Pin1G", STANDIN_MOVE_JUMP));
+  EXPECT_TRUE(StandInStartsAfresh("KS1xG", STANDIN_MOVE_SPIN));
+}
+
+UTEST(standin, an_idle_goes_round_and_round) {
+  ASSERT_FALSE(StandInStartsAfresh("Cr102", STANDIN_MOVE_IDLE));
+}
+
+UTEST(standin, a_run_goes_round_as_an_idle_does) {
+  ASSERT_FALSE(StandInStartsAfresh("Pin1G", STANDIN_MOVE_RUN));
+}
+
+UTEST(standin, a_move_the_same_as_the_idle_carries_on_with_it) {
+  EXPECT_FALSE(StandInStartsAfresh("Ba102", STANDIN_MOVE_JUMP));
+  EXPECT_FALSE(StandInStartsAfresh("CS1BG", STANDIN_MOVE_SPIN));
+}
+
+UTEST(standin, a_model_falls_till_it_lands_though_crash_braces_early) {
+  EXPECT_EQ(STANDIN_MOVE_FALL, StandInShownMove("Cr102", STANDIN_MOVE_IDLE, "WiC0V", 0));
+  EXPECT_EQ(STANDIN_MOVE_IDLE, StandInShownMove("Cr102", STANDIN_MOVE_IDLE, "WiC0V", 1));
+}
+
+UTEST(standin, crash_standing_is_idle_even_off_the_floor) {
+  ASSERT_EQ(STANDIN_MOVE_IDLE, StandInShownMove("Cr102", STANDIN_MOVE_IDLE, "WiS1V", 0));
+}
+
+UTEST(standin, a_model_with_no_fall_or_one_the_same_as_its_jump_jumps_as_it_falls) {
+  EXPECT_EQ(STANDIN_MOVE_JUMP, StandInShownMove("Mo1fG", STANDIN_MOVE_FALL, "WiF1V", 0));
+  EXPECT_EQ(STANDIN_MOVE_JUMP, StandInShownMove("Pin1G", STANDIN_MOVE_IDLE, "WiC0V", 0));
+}
+
+UTEST(standin, only_a_fall_of_its_own_follows_a_models_jump) {
+  EXPECT_FALSE(StandInHasOwnFall("Mo1fG"));
+  EXPECT_FALSE(StandInHasOwnFall("Pin1G"));
+  EXPECT_TRUE(StandInHasOwnFall("Cr102"));
+}
+
+#define JUMP_FRAMES 5
+#define FALL_FRAMES 15
+
+/* the move and frame shown after some game frames of one move */
+static int AirFrame(standin_clock *clock, int move, int rising, int from, int game_frames, int *shown) {
+  int i;
+
+  for (i=0;i<game_frames;i++)
+    StandInClockTick(clock, move, rising, from + i, 0);
+  return StandInAirFrame(clock, JUMP_FRAMES, FALL_FRAMES, 1, shown);
+}
+
+UTEST(standin, a_jump_plays_a_frame_each_game_frame_from_its_start) {
+  standin_clock clock = {};
+  int shown;
+
+  EXPECT_EQ(0, AirFrame(&clock, STANDIN_MOVE_JUMP, 1, 100, 1, &shown));
+  EXPECT_EQ(4, AirFrame(&clock, STANDIN_MOVE_JUMP, 1, 101, 4, &shown));
+  EXPECT_EQ(STANDIN_MOVE_JUMP, shown);
+}
+
+UTEST(standin, a_jump_runs_on_into_the_fall_and_holds_its_last_frame) {
+  standin_clock clock = {};
+  int shown;
+
+  EXPECT_EQ(0, AirFrame(&clock, STANDIN_MOVE_JUMP, 1, 100, 6, &shown));
+  EXPECT_EQ(STANDIN_MOVE_FALL, shown);
+  EXPECT_EQ(14, AirFrame(&clock, STANDIN_MOVE_JUMP, 0, 106, 40, &shown));
+}
+
+UTEST(standin, a_running_jump_springs_though_crash_plays_his_fall_first) {
+  standin_clock clock = {};
+  int shown;
+
+  EXPECT_EQ(3, AirFrame(&clock, STANDIN_MOVE_FALL, 1, 100, 4, &shown));
+  EXPECT_EQ(STANDIN_MOVE_JUMP, shown);
+  EXPECT_EQ(4, AirFrame(&clock, STANDIN_MOVE_JUMP, 1, 104, 1, &shown));
+}
+
+UTEST(standin, walking_off_a_ledge_falls_without_a_spring) {
+  standin_clock clock = {};
+  int shown;
+
+  EXPECT_EQ(0, AirFrame(&clock, STANDIN_MOVE_FALL, 0, 100, 1, &shown));
+  EXPECT_EQ(STANDIN_MOVE_FALL, shown);
+}
+
+UTEST(standin, a_bounce_in_the_air_springs_from_the_start) {
+  standin_clock clock = {};
+  int shown;
+
+  AirFrame(&clock, STANDIN_MOVE_JUMP, 1, 100, 10, &shown);
+  AirFrame(&clock, STANDIN_MOVE_JUMP, 0, 110, 10, &shown);
+  EXPECT_EQ(0, AirFrame(&clock, STANDIN_MOVE_JUMP, 1, 120, 1, &shown));
+  EXPECT_EQ(STANDIN_MOVE_JUMP, shown);
+}
+
+UTEST(standin, a_model_with_no_fall_holds_the_end_of_its_jump) {
+  standin_clock clock = {};
+  int shown;
+
+  AirFrame(&clock, STANDIN_MOVE_JUMP, 1, 100, 30, &shown);
+  EXPECT_EQ(4, StandInAirFrame(&clock, JUMP_FRAMES, 0, 1, &shown));
+  EXPECT_EQ(STANDIN_MOVE_JUMP, shown);
+}
+
+UTEST(standin, a_clock_read_twice_in_a_game_frame_moves_on_once) {
+  standin_clock clock = {};
+
+  StandInClockTick(&clock, STANDIN_MOVE_SPIN, 0, 100, 0);
+  StandInClockTick(&clock, STANDIN_MOVE_SPIN, 0, 101, 0);
+  StandInClockTick(&clock, STANDIN_MOVE_SPIN, 0, 101, 0);
+  ASSERT_EQ(1, clock.frames);
+}
+
+UTEST(standin, a_slowed_models_jump_holds_each_frame) {
+  standin_clock clock = {};
+  int shown;
+
+  AirFrame(&clock, STANDIN_MOVE_JUMP, 1, 100, 8, &shown); /* 7 game frames in */
+  EXPECT_EQ(3, StandInAirFrame(&clock, JUMP_FRAMES, FALL_FRAMES, 2, &shown));
+  EXPECT_EQ(STANDIN_MOVE_JUMP, shown);
+}
+
+UTEST(standin, a_slowed_models_death_holds_each_frame) {
+  ASSERT_EQ(3, StandInOnceFrame(7, 20, 2));
+}
+
+UTEST(standin, a_slowed_models_spin_holds_each_frame) {
+  ASSERT_EQ(3, StandInSpinFrame(7, 6, 2));
+}
+
+UTEST(standin, a_slowed_spin_is_done_as_crash_spins) {
+  EXPECT_EQ(13, StandInSpinFrame(16, 14, 2));
+  EXPECT_EQ(0, StandInSpinFrame(17, 14, 2));
+}
+
+UTEST(standin, a_bounce_doesnt_start_a_spin_afresh) {
+  standin_clock clock = {};
+
+  StandInClockTick(&clock, STANDIN_MOVE_SPIN, 0, 100, 0);
+  StandInClockTick(&clock, STANDIN_MOVE_SPIN, 1, 101, 0);
+  ASSERT_EQ(1, clock.frames);
+}
+
+UTEST(standin, a_spin_as_long_as_crashs_plays_every_frame) {
+  EXPECT_EQ(16, StandInSpinFrame(16, 17, 1));
+  EXPECT_EQ(0, StandInSpinFrame(17, 17, 1));
+}
+
+UTEST(standin, a_spin_a_frame_longer_than_crashs_is_done_as_his_is) {
+  ASSERT_EQ(0, StandInSpinFrame(17, 18, 1));
+}
+
+UTEST(standin, a_paused_models_clock_stands_still) {
+  standin_clock clock = {};
+
+  StandInClockTick(&clock, STANDIN_MOVE_SPIN, 0, 100, 0);
+  StandInClockTick(&clock, STANDIN_MOVE_SPIN, 0, 101, 1);
+  EXPECT_EQ(0, clock.frames);
+  EXPECT_EQ(100u, clock.now);
+}
+
+UTEST(standin, a_short_spin_goes_round_and_round) {
+  EXPECT_EQ(11, StandInSpinFrame(11, 12, 1));
+  EXPECT_EQ(0, StandInSpinFrame(12, 12, 1));
+}
+
+UTEST(standin, a_long_spin_is_done_once_as_crash_spins) {
+  EXPECT_EQ(0, StandInSpinFrame(0, 34, 1));
+  EXPECT_EQ(32, StandInSpinFrame(16, 34, 1));
+  EXPECT_EQ(0, StandInSpinFrame(17, 34, 1));
+}
+
+UTEST(standin, a_death_plays_once_and_holds_its_last_frame) {
+  EXPECT_EQ(3, StandInOnceFrame(3, 20, 1));
+  EXPECT_EQ(19, StandInOnceFrame(50, 20, 1));
+}
+
+UTEST(standin, a_frame_of_a_run_of_animations_is_found_in_the_one_it_falls_in) {
+  standin_run run = { 2, { 3, 4 }, { 10, 6 }, { 1, -1 } };
+  int step;
+
+  EXPECT_EQ(12, StandInRunItem(&run, 2, &step));
+  EXPECT_EQ(0, step);
+  EXPECT_EQ(5, StandInRunItem(&run, 4, &step));
+  EXPECT_EQ(1, step);
+}
+
+UTEST(standin, crash_2s_polar_stands_swaying_there_and_back) {
+  EXPECT_STREQ("Cb9tV:42-54", StandInCharacterAnim("Cb1t2", STANDIN_MOVE_IDLE, 0));
+  EXPECT_STREQ("Cb9tV:54-42", StandInCharacterAnim("Cb1t2", STANDIN_MOVE_IDLE, 1));
+}
+
+UTEST(standin, crash_2s_polar_runs) {
+  ASSERT_STREQ("Cf1tV", StandInCharacterAnim("Cb1t2", STANDIN_MOVE_RUN, 0));
+}
+
+UTEST(standin, crash_2_and_3s_crystals_float) {
+  EXPECT_GT(StandInFloatHeightY("Cry12"), 0);
+  EXPECT_GT(StandInFloatHeightY("Cry13"), 0);
+}
+
+UTEST(standin, crash_2_and_3s_big_models_are_shrunk_nearer_crashs_height) {
+  EXPECT_EQ(28, StandInModelSize("Or1t2"));
+  EXPECT_EQ(33, StandInModelSize("Goa03"));
+}
+
+UTEST(standin, crash_2_and_3s_aku_akus_float_as_crash_1s_does) {
+  EXPECT_EQ(StandInFloatHeightY("WD10G"), StandInFloatHeightY("WD102"));
+  EXPECT_EQ(StandInFloatHeightY("WD10G"), StandInFloatHeightY("WD103"));
 }
 
 UTEST(standin, a_model_with_no_table_has_no_animations_for_moves) {
@@ -906,76 +1182,6 @@ UTEST(standin, a_model_with_no_table_has_no_animations_for_moves) {
 }
 
 static int step;
-
-static int MoveFrame(int move, int crash_frame, int crash_count, const int *counts, int run_length, uint32_t frames) {
-  return StandInMoveFrame(move, crash_frame, crash_count, counts, run_length, frames, &step);
-}
-
-UTEST(standin, a_moves_frame_follows_crashs_through_his_animation) {
-  static const int counts[] = { 24 };
-
-  ASSERT_EQ(0, MoveFrame(STANDIN_MOVE_RUN, 0, 10, counts, 1, 99));
-  ASSERT_EQ(12, MoveFrame(STANDIN_MOVE_RUN, 5, 10, counts, 1, 99));
-  ASSERT_EQ(21, MoveFrame(STANDIN_MOVE_RUN, 9, 10, counts, 1, 99));
-  ASSERT_EQ(0, step);
-}
-
-UTEST(standin, a_shorter_moves_frame_follows_crashs_too) {
-  static const int counts[] = { 7 };
-
-  ASSERT_EQ(3, MoveFrame(STANDIN_MOVE_SPIN, 5, 10, counts, 1, 99));
-  ASSERT_EQ(6, MoveFrame(STANDIN_MOVE_SPIN, 9, 10, counts, 1, 99));
-}
-
-UTEST(standin, an_idle_plays_on_its_own_clock_whatever_frame_crash_holds) {
-  static const int counts[] = { 24 };
-
-  ASSERT_EQ(5, MoveFrame(STANDIN_MOVE_IDLE, 0, 13, counts, 1, 5));
-  ASSERT_EQ(6, MoveFrame(STANDIN_MOVE_IDLE, 0, 13, counts, 1, 6));
-  ASSERT_EQ(2, MoveFrame(STANDIN_MOVE_IDLE, 0, 13, counts, 1, 26));
-}
-
-UTEST(standin, an_idle_plays_each_animation_of_its_run_in_turn) {
-  static const int counts[] = { 4, 3, 5 }; /* 12 frames in all */
-
-  ASSERT_EQ(2, MoveFrame(STANDIN_MOVE_IDLE, 0, 13, counts, 3, 2));
-  ASSERT_EQ(0, step);
-  ASSERT_EQ(1, MoveFrame(STANDIN_MOVE_IDLE, 0, 13, counts, 3, 5));
-  ASSERT_EQ(1, step);
-  ASSERT_EQ(4, MoveFrame(STANDIN_MOVE_IDLE, 0, 13, counts, 3, 11));
-  ASSERT_EQ(2, step);
-}
-
-UTEST(standin, an_idle_starts_its_run_again_after_the_last) {
-  static const int counts[] = { 4, 3, 5 };
-
-  ASSERT_EQ(1, MoveFrame(STANDIN_MOVE_IDLE, 0, 13, counts, 3, 13));
-  ASSERT_EQ(0, step);
-}
-
-UTEST(standin, a_moves_frame_at_the_end_of_an_animation_is_the_next_ones_first) {
-  static const int counts[] = { 4, 6 }; /* 10 frames in all */
-
-  ASSERT_EQ(0, MoveFrame(STANDIN_MOVE_RUN, 4, 10, counts, 2, 99));
-  ASSERT_EQ(1, step);
-}
-
-UTEST(standin, any_other_move_follows_crash_through_its_whole_run) {
-  static const int counts[] = { 4, 6 }; /* 10 frames in all */
-
-  ASSERT_EQ(3, MoveFrame(STANDIN_MOVE_RUN, 3, 10, counts, 2, 99));
-  ASSERT_EQ(0, step);
-  ASSERT_EQ(2, MoveFrame(STANDIN_MOVE_RUN, 6, 10, counts, 2, 99));
-  ASSERT_EQ(1, step);
-}
-
-UTEST(standin, a_moves_frame_is_its_first_for_an_animation_of_none) {
-  static const int counts[] = { 7 };
-  static const int none[] = { 0 };
-
-  ASSERT_EQ(0, MoveFrame(STANDIN_MOVE_RUN, 3, 0, counts, 1, 99));
-  ASSERT_EQ(0, MoveFrame(STANDIN_MOVE_IDLE, 3, 13, none, 1, 99));
-}
 
 UTEST(standin, koala_kong_is_drawn_smaller_than_his_own_boss_size) {
   ASSERT_EQ(55, StandInModelSize("KS1xG"));
@@ -1075,17 +1281,6 @@ UTEST(standin, a_moves_frames_can_run_backwards) {
   ASSERT_EQ(11, StandInAnimFrames("CS1BV:10-0", 24, &first, &step));
   ASSERT_EQ(10, first);
   ASSERT_EQ(-1, step);
-}
-
-UTEST(standin, a_move_playing_the_idles_animations_is_timed_as_the_idle) {
-  ASSERT_EQ(STANDIN_MOVE_IDLE, StandInTimedMove("CS1BG", STANDIN_MOVE_RUN));
-  ASSERT_EQ(STANDIN_MOVE_IDLE, StandInTimedMove("Pin1G", STANDIN_MOVE_SPIN));
-}
-
-UTEST(standin, a_move_with_animations_of_its_own_is_timed_as_itself) {
-  ASSERT_EQ(STANDIN_MOVE_RUN, StandInTimedMove("Pin1G", STANDIN_MOVE_RUN));
-  ASSERT_EQ(STANDIN_MOVE_SPIN, StandInTimedMove("KS1xG", STANDIN_MOVE_SPIN));
-  ASSERT_EQ(STANDIN_MOVE_IDLE, StandInTimedMove("KS1xG", STANDIN_MOVE_IDLE));
 }
 
 UTEST(standin, n_brios_idle_is_his_fights_opening) {
@@ -1352,6 +1547,18 @@ UTEST(standin, a_frame_above_the_standing_poses_feet_stays_where_it_is) {
   TwoVertexFrame(standing, 138, 20, 90);
   TwoVertexFrame(stand_in_frame, 128, 40, 90);
   ASSERT_EQ(128, StandInAboveFloorY(stand_in_frame, standing));
+}
+
+UTEST(standin, a_low_leap_is_a_quarter_as_far_above_the_standing_poses_feet) {
+  TwoVertexFrame(standing, 138, 20, 90); /* feet at 30 */
+  TwoVertexFrame(stand_in_frame, 158, 40, 90); /* lowest at 70 */
+  ASSERT_EQ(158 - 30, StandInLowLeapY(stand_in_frame, standing));
+}
+
+UTEST(standin, a_low_leap_that_would_go_below_the_standing_poses_feet_is_lifted_onto_them) {
+  TwoVertexFrame(standing, 138, 20, 90);
+  TwoVertexFrame(stand_in_frame, 128, 10, 90);
+  ASSERT_EQ(128 + 20, StandInLowLeapY(stand_in_frame, standing));
 }
 
 UTEST(standin, ripper_roo_is_kept_above_the_floor_as_his_idle_stretches_his_feet_down) {
@@ -1768,17 +1975,17 @@ UTEST(standin, a_sprite_on_the_floor_doesnt_float) {
 }
 
 UTEST(standin, a_sprite_faces_the_camera_whichever_way_crash_faces) {
-  ASSERT_EQ(0u, StandInSpriteTurn("WiS", 0, 10));
-  ASSERT_EQ(0u, StandInSpriteTurn("WiWaV", 5, 10));
-  ASSERT_EQ(0u, StandInSpriteTurn("WiJuV", 3, 10));
+  ASSERT_EQ(0u, StandInSpriteTurn(STANDIN_MOVE_IDLE, 5));
+  ASSERT_EQ(0u, StandInSpriteTurn(STANDIN_MOVE_RUN, 5));
+  ASSERT_EQ(0u, StandInSpriteTurn(STANDIN_MOVE_JUMP, 5));
 }
 
-UTEST(standin, a_sprite_turns_once_round_over_crashs_spin) {
-  ASSERT_EQ(0u, StandInSpriteTurn("WiBlV", 0, 16));
-  ASSERT_EQ(0x400u, StandInSpriteTurn("WiBlV", 4, 16));
-  ASSERT_EQ(0x800u, StandInSpriteTurn("WiBlV", 8, 16));
+UTEST(standin, a_sprite_turns_once_round_over_crashs_17_frame_spin) {
+  ASSERT_EQ(0u, StandInSpriteTurn(STANDIN_MOVE_SPIN, 0));
+  ASSERT_EQ(0x1000u * 8 / 17, StandInSpriteTurn(STANDIN_MOVE_SPIN, 8));
+  ASSERT_EQ(0x1000u * 16 / 17, StandInSpriteTurn(STANDIN_MOVE_SPIN, 16));
+  ASSERT_EQ(0u, StandInSpriteTurn(STANDIN_MOVE_SPIN, 17));
 }
-
 
 UTEST(standin, the_spiked_robot_floats_50_percent_of_crashs_height_above_the_floor) {
   ASSERT_EQ(122, StandInFloatY("PRE1G", 3200));
@@ -1806,6 +2013,28 @@ UTEST(standin, the_spit_roast_hog_is_centred_over_crash_by_its_standing_pose) {
   ASSERT_TRUE(StandInCentreShift("NS1hG", walker, &dx, &dz));
   ASSERT_EQ(-101, dx);
   ASSERT_EQ(-100, dz);
+}
+
+UTEST(standin, crash_3s_cobra_and_vase_carrier_are_centred_over_crash) {
+  int32_t dx, dz;
+
+  Walker(1, 0);
+  EXPECT_TRUE(StandInCentreShift("CbrA3", walker, &dx, &dz));
+  EXPECT_TRUE(StandInCentreShift("VA1m3", walker, &dx, &dz));
+}
+
+UTEST(standin, crash_3s_cobra_sways_there_and_back_whether_it_stands_or_runs) {
+  EXPECT_STREQ("Cb1AV:36-48", StandInCharacterAnim("CbrA3", STANDIN_MOVE_IDLE, 0));
+  EXPECT_STREQ("Cb1AV:48-36", StandInCharacterAnim("CbrA3", STANDIN_MOVE_IDLE, 1));
+  EXPECT_STREQ("Cb1AV:36-48", StandInCharacterAnim("CbrA3", STANDIN_MOVE_RUN, 0));
+}
+
+UTEST(standin, crash_3s_cobra_is_turned_half_way_round_to_face_forward) {
+  ASSERT_EQ((uint32_t)2*STANDIN_QUARTER_TURN, StandInModelTurn("CbrA3"));
+}
+
+UTEST(standin, crash_3s_crocodile_is_turned_a_quarter_to_face_forward) {
+  ASSERT_EQ((uint32_t)STANDIN_QUARTER_TURN, StandInModelTurn("CroA3"));
 }
 
 UTEST(standin, a_model_not_listed_keeps_its_own_middle) {
@@ -2080,22 +2309,33 @@ static standin_run Run(void) {
   return run;
 }
 
-UTEST(standin, a_move_shows_the_item_of_its_animation_its_frame_is_at) {
+UTEST(standin, a_looped_move_plays_each_animation_in_turn_a_frame_each_game_frame) {
   standin_run run;
   int step;
 
   run = Run();
-  ASSERT_EQ(2, StandInShownItem(STANDIN_MOVE_RUN, 2, 10, &run, 0, &step));
-  ASSERT_EQ(0, step);
+  EXPECT_EQ(2, StandInLoopedItem(&run, 2, &step));
+  EXPECT_EQ(0, step);
+  EXPECT_EQ(8, StandInLoopedItem(&run, 5, &step)); /* a frame into the second, back from 9 */
+  EXPECT_EQ(1, step);
 }
 
-UTEST(standin, a_move_run_backwards_shows_its_items_counting_down) {
+UTEST(standin, a_looped_moves_next_animation_follows_its_firsts_last_frame) {
   standin_run run;
   int step;
 
   run = Run();
-  ASSERT_EQ(8, StandInShownItem(STANDIN_MOVE_RUN, 5, 10, &run, 0, &step)); /* a frame into the second, back from 9 */
-  ASSERT_EQ(1, step);
+  EXPECT_EQ(9, StandInLoopedItem(&run, 4, &step));
+  EXPECT_EQ(1, step);
+}
+
+UTEST(standin, a_looped_move_goes_round_to_its_first_frame) {
+  standin_run run;
+  int step;
+
+  run = Run();
+  ASSERT_EQ(0, StandInLoopedItem(&run, 10, &step));
+  ASSERT_EQ(0, step);
 }
 
 UTEST(standin, crash_is_spinning_while_his_spin_animation_shows) {

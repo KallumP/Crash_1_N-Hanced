@@ -37,10 +37,12 @@ extern entry *StandInClosedModel(entry *model, const svtx_frame *frame);
 extern int32_t StandInFloorY(const svtx_frame *model, int32_t model_scale);
 extern int32_t StandInAboveFloorY(const svtx_frame *frame, const svtx_frame *standing);
 extern int StandInKeptAboveFloor(const char *model);
+extern int32_t StandInLowLeapY(const svtx_frame *frame, const svtx_frame *standing);
+extern int StandInLeapsLow(const char *model);
 extern int StandInCentreShift(const char *model, const svtx_frame *pose, int32_t *dx, int32_t *dz);
 extern int32_t StandInFloatY(const char *model, int32_t model_scale);
 extern int32_t StandInFloatHeightY(const char *model);
-extern uint32_t StandInSpriteTurn(const char *crash_anim, int crash_frame, int crash_frames);
+extern uint32_t StandInSpriteTurn(int move, int frames);
 #define STANDIN_BOB_FRAMES 64 /* a bob up and down, in frames */
 #define STANDIN_SPIN_FLOAT_PERCENT 30 /* of crash's height, a spinning model floats clear of the floor */
 #define STANDIN_PART_ONE 0x1000 /* a whole frame, as part of one (TWEEN_ONE) */
@@ -64,7 +66,7 @@ extern int32_t StandInSpinLiftY(int32_t half_height, int32_t model_scale);
 extern int32_t StandInHeightY(const svtx_frame *pose, int32_t model_scale);
 extern int32_t StandInRestY(const svtx_frame *const *poses, int count, int32_t model_scale);
 #define STANDIN_OBJECT_SCALE 0x1000 /* an object drawn at its own size, as crash is in a level */
-#define STANDIN_SEAT_REACH 90000 /* how far from a carrier's middle a rider sits, in world units: mutant brio's shoulders */
+#define STANDIN_SEAT_REACH 90000 /* from a carrier's middle to a rider, in world units: mutant brio's shoulders */
 extern int32_t StandInSeatY(const svtx_frame *pose, int32_t model_scale);
 extern int32_t StandInAtScale(int32_t world_y, int32_t object_scale);
 extern int32_t StandInTopY(int32_t height, int32_t float_y, int32_t spin_lift);
@@ -125,7 +127,23 @@ extern int StandInRetargetFrame(standin_mesh to, standin_mesh from, int shift, c
 
 extern void StandInAnimName(const char *anim, char name[STANDIN_NAME_LENGTH+1]);
 extern int StandInAnimFrames(const char *anim, int count, int *first, int *step);
-extern int StandInTimedMove(const char *model, int move);
+
+/* how long a model's been at a move */
+typedef struct {
+  int move;     /* a fall counts as a jump: they're one time in the air */
+  int frames;   /* game frames since it started */
+  int rising;   /* crash was on his way up */
+  int sprang;   /* he left the floor on his way up, not off a ledge */
+  uint32_t now; /* the game frame it was last moved on in */
+} standin_clock;
+
+extern int StandInShownMove(const char *model, int move, const char *crash_anim, int on_floor);
+extern int StandInHasOwnFall(const char *model);
+extern int StandInStartsAfresh(const char *model, int move);
+extern void StandInClockTick(standin_clock *clock, int move, int rising, uint32_t now, int game_paused);
+extern int StandInAirFrame(const standin_clock *clock, int jump_frames, int fall_frames, int pace, int *move);
+extern int StandInSpinFrame(int at, int frames, int pace);
+extern int StandInOnceFrame(int at, int frames, int pace);
 extern int StandInModelSize(const char *model);
 extern int StandInModelPace(const char *model);
 extern int StandInDrawnWithOwnModel(const char *model);
@@ -133,16 +151,14 @@ extern int StandInDrawnWithOwnModel(const char *model);
 #define STANDIN_QUARTER_TURN 0x400 /* of a full turn's 0x1000 */
 
 extern uint32_t StandInModelTurn(const char *model);
-extern int StandInMoveFrame(int move, int crash_frame, int crash_count, const int *counts, int run_length,
-  uint32_t frames, int *step);
 
 struct _gool_object;
-extern int StandInDraw(entry *crash_anim, int crash_frame, void *ot, struct _gool_object *obj);
+extern int StandInDraw(entry *crash_anim, void *ot, struct _gool_object *obj);
 extern int StandInTakesPlaceOf(int player_idx);
-extern void StandInDrawAs(int player_idx, entry *crash_anim, int crash_frame, void *ot, struct _gool_object *obj);
-extern void StandInDrawRiding(int player_idx, entry *crash_anim, int crash_frame, void *ot, struct _gool_object *obj);
+extern void StandInDrawAs(int player_idx, entry *crash_anim, void *ot, struct _gool_object *obj);
+extern void StandInDrawRiding(int player_idx, entry *crash_anim, void *ot, struct _gool_object *obj);
 extern int32_t StandInPlayerTopY(int player_idx);
-extern int32_t StandInCarrierSeatY(int player_idx, entry *crash_anim, int crash_frame);
+extern int32_t StandInCarrierSeatY(int player_idx, entry *crash_anim, const struct _gool_object *obj);
 extern int32_t StandInRiderBottomY(int player_idx);
 extern int32_t StandInLiftToHeadY(int player_idx);
 extern int32_t StandInShownTopY(struct _gool_object *obj);
@@ -155,8 +171,9 @@ typedef struct {
   int steps[STANDIN_RUN_MAX];
 } standin_run;
 
-extern int StandInShownItem(int move, int crash_frame, int crash_count, const standin_run *run, uint32_t frames,
-  int *step);
+extern int StandInLoopedItem(const standin_run *run, uint32_t frames, int *step);
+extern int StandInRunItem(const standin_run *run, int at, int *step);
+extern int StandInRunFrames(const standin_run *run);
 extern void StandInForgetLevel(void);
 extern void StandInForgetScreen(void);
 extern int StandInIsAnim(const entry *en);

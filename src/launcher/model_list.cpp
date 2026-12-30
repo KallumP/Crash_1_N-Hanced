@@ -6,6 +6,7 @@
 #define ENEMIES    "Enemies"
 #define CRATES     "Crates"
 #define PICKUPS    "Pickups"
+#define CRASH_2    "Crash 2"
 #define CRASH_3    "Crash 3"
 
 const model_choice model_list[] = {
@@ -65,8 +66,99 @@ const model_choice model_list[] = {
   { PICKUPS,    "Green gem",            "Ge50V@0c" },
   { PICKUPS,    "Yellow gem",           "Ge60V@12" },
   { PICKUPS,    "Key",                  "Gk10V@24" },
-  { CRASH_3,    "Coco",                 "Si10V@c3:0a" },
-  { CRASH_3,    "Fake Crash",           "FC10V@c3:0b" },
+  { CRASH_2,    "Crash",                  "Cr10V@c2:20",  CHARACTERS },
+  { CRASH_2,    "Coco",                   "SW1EV@c2:28",  CHARACTERS },
+  { CRASH_2,    "Cortex",                 "Co57V@c2:07",  CHARACTERS },
+  { CRASH_2,    "N. Gin",                 "NI1sV@c2:1c",  CHARACTERS },
+  { CRASH_2,    "N. Brio",                "BW1EV@c2:28",  CHARACTERS },
+  { CRASH_2,    "Tiny Tiger",             "Tz23V@c2:03",  CHARACTERS },
+  { CRASH_2,    "Ripper Roo",             "Ro66V@c2:06",  CHARACTERS },
+  { CRASH_2,    "Komodo Joe",             "Kj18V@c2:08",  CHARACTERS },
+  { CRASH_2,    "Komodo Moe",             "Km58V@c2:08",  CHARACTERS },
+  { CRASH_2,    "Polar",                  "Cf1tV@c2:1d",  CHARACTERS },
+  { CRASH_2,    "Angel Crash",            "CdA0V@c2:03",  CHARACTERS },
+  { CRASH_2,    "Skeleton Crash",         "CdkoV@c2:0a",  CHARACTERS },
+  { CRASH_2,    "Lumberjack",             "LJ1lV@c2:15",  ENEMIES },
+  { CRASH_2,    "Welder",                 "We1aV@c2:0a",  ENEMIES },
+  { CRASH_2,    "Digger",                 "AB10V@c2:17",  ENEMIES },
+  { CRASH_2,    "Space lab assistant",    "SL1iV@c2:12",  ENEMIES },
+  { CRASH_2,    "Gorilla",                "Go3fV@c2:0f",  ENEMIES },
+  { CRASH_2,    "Monkey",                 "Mo1fV@c2:0f",  ENEMIES },
+  { CRASH_2,    "Polar bear",             "Pa2nV@c2:17",  ENEMIES },
+  { CRASH_2,    "Penguin",                "Pe2eV@c2:11",  ENEMIES },
+  { CRASH_2,    "Seal",                   "Se1tV@c2:1d",  ENEMIES },
+  { CRASH_2,    "Orca",                   "Or1tV@c2:1d",  ENEMIES },
+  { CRASH_2,    "Porcupine",              "Po1eV@c2:0e",  ENEMIES },
+  { CRASH_2,    "Armadillo",              "Ar3lV@c2:17",  ENEMIES },
+  { CRASH_2,    "Turtle",                 "Tu1lV@c2:17",  ENEMIES },
+  { CRASH_2,    "Spiked turtle",          "Ts1lV@c2:17",  ENEMIES },
+  { CRASH_2,    "Lizard",                 "Ig1lV@c2:17",  ENEMIES },
+  { CRASH_2,    "Frilled lizard",         "Lp3cV@c2:0c",  ENEMIES },
+  { CRASH_2,    "Hippo",                  "Hp1pV@c2:19",  ENEMIES },
+  { CRASH_2,    "Piranha",                "Pa1pV@c2:19",  ENEMIES },
+  { CRASH_2,    "Crab",                   "Cr1FV@c2:29",  ENEMIES },
+  { CRASH_2,    "Mouse",                  "Pb1cV@c2:0c",  ENEMIES },
+  { CRASH_2,    "Horned rat",             "Ra1aV@c2:0a",  ENEMIES },
+  { CRASH_2,    "Rat",                    "Sw2bV@c2:1e",  ENEMIES },
+  { CRASH_2,    "Vulture",                "Di1bV@c2:1e",  ENEMIES },
+  { CRASH_2,    "Bee",                    "Be1lV@c2:15",  ENEMIES },
+  { CRASH_2,    "Butterfly",              "JuBbV@c2:1c",  ENEMIES },
+  { CRASH_2,    "Venus flytrap",          "Ep1nV@c2:15",  ENEMIES },
+  { CRASH_2,    "Walking robot",          "Rw1gV@c2:10",  ENEMIES },
+  { CRASH_2,    "Robot bug",              "Sc1aV@c2:0a",  ENEMIES },
+  { CRASH_2,    "Reinforced crate",       "Bs10V@c2:03",  CRATES },
+  { CRASH_2,    "Nitro crate",            "Bn10V@c2:03",  CRATES },
+  { CRASH_2,    "Nitro ! crate",          "Ba10V@c2:03",  CRATES },
+  { CRASH_2,    "Iron arrow crate",       "BS20V@c2:03",  CRATES },
+  { CRASH_2,    "Aku Aku",                "WD10V@c2:02",  PICKUPS },
+  { CRASH_2,    "Golden Aku Aku",         "WD30V@c2:02",  PICKUPS },
+  { CRASH_2,    "Crystal",                "Cry1V@c2:02",  PICKUPS },
+  { CRASH_3,    "Crash",                  "Cr10V@c3:02",  CHARACTERS },
+  { CRASH_3,    "Coco",                   "Si10V@c3:0a",  CHARACTERS },
+  { CRASH_3,    "Fake Crash",             "FC10V@c3:0b",  CHARACTERS },
+  { CRASH_3,    "Cortex",                 "Cs2FV@c3:29",  CHARACTERS },
+  { CRASH_3,    "N. Tropy",               "Nn54V@c3:04",  CHARACTERS },
+  { CRASH_3,    "N. Gin",                 "Ne55V@c3:05",  CHARACTERS },
+  { CRASH_3,    "Dingodile",              "DS13V@c3:03",  CHARACTERS },
+  { CRASH_3,    "Tiny Tiger",             "Tj76V@c3:06",  CHARACTERS },
+  { CRASH_3,    "Uka Uka",                "UC17V@c3:07",  CHARACTERS },
+  { CRASH_3,    "Pura",                   "Ti1aV@c3:0a",  CHARACTERS },
+  { CRASH_3,    "Polar",                  "BR2EV@c3:28",  CHARACTERS },
+  { CRASH_3,    "Baby T",                 "Dc8cV@c3:10",  CHARACTERS },
+  { CRASH_3,    "Wizard",                 "WA1fV@c3:0f",  ENEMIES },
+  { CRASH_3,    "Knight",                 "Kn10V@c3:0b",  ENEMIES },
+  { CRASH_3,    "Frog",                   "FrobV@c3:0b",  ENEMIES },
+  { CRASH_3,    "Frog prince",            "Fd7bV@c3:0b",  ENEMIES },
+  { CRASH_3,    "Goat",                   "Goa0V@c3:0b",  ENEMIES },
+  { CRASH_3,    "Chicken",                "CRDbV@c3:0b",  ENEMIES },
+  { CRASH_3,    "Guard",                  "Gu1aV@c3:0a",  ENEMIES },
+  { CRASH_3,    "Bricklayer",             "StuaV@c3:0a",  ENEMIES },
+  { CRASH_3,    "Water carrier",          "Wa10V@c3:11",  ENEMIES },
+  { CRASH_3,    "Swordsman",              "Sw1mV@c3:1a",  ENEMIES },
+  { CRASH_3,    "Scimitar guard",         "Gu3mV@c3:16",  ENEMIES },
+  { CRASH_3,    "Club giant",             "GiabV@c3:1d",  ENEMIES },
+  { CRASH_3,    "Vase carrier",           "VA1mV@c3:16",  ENEMIES },
+  { CRASH_3,    "Vase monkey",            "VA4mV@c3:16",  ENEMIES },
+  { CRASH_3,    "Scorpion",               "ScomV@c3:16",  ENEMIES },
+  { CRASH_3,    "Egyptian lab assistant", "SA2iV@c3:12",  ENEMIES },
+  { CRASH_3,    "Mummy",                  "Mu1AV@c3:24",  ENEMIES },
+  { CRASH_3,    "Spiked mummy",           "Ga1AV@c3:24",  ENEMIES },
+  { CRASH_3,    "Cobra",                  "Cb1AV@c3:24",  ENEMIES },
+  { CRASH_3,    "Crocodile",              "CroAV@c3:24",  ENEMIES },
+  { CRASH_3,    "Lion",                   "TS36V@c3:06",  ENEMIES },
+  { CRASH_3,    "Triceratops",            "TctcV@c3:0c",  ENEMIES },
+  { CRASH_3,    "Pterodactyl",            "Pt2CV@c3:26",  ENEMIES },
+  { CRASH_3,    "Dinosaur egg",           "De3cV@c3:10",  ENEMIES },
+  { CRASH_3,    "Shark",                  "Sh1eV@c3:0e",  ENEMIES },
+  { CRASH_3,    "Eel",                    "Ee1eV@c3:0e",  ENEMIES },
+  { CRASH_3,    "Pufferfish",             "Pu1eV@c3:0e",  ENEMIES },
+  { CRASH_3,    "Butterfly",              "Bf2bV@c3:0b",  ENEMIES },
+  { CRASH_3,    "Robot",                  "Me2rV@c3:23",  ENEMIES },
+  { CRASH_3,    "Flying saucer",          "Uf1rV@c3:1b",  ENEMIES },
+  { CRASH_3,    "Police car",             "Cp1kV@c3:14",  ENEMIES },
+  { CRASH_3,    "Iron checkpoint crate",  "Bo10V@c3:0c",  CRATES },
+  { CRASH_3,    "Aku Aku",                "WD10V@c3:02",  PICKUPS },
+  { CRASH_3,    "Crystal",                "Cry1V@c3:02",  PICKUPS },
 };
 const int model_list_count = sizeof(model_list) / sizeof(model_list[0]);
 
@@ -88,14 +180,18 @@ int ModelListFind(const player_model *model) {
   return -1;
 }
 
-/* the list's name for it, or else its code, written into code */
-const char *ModelListName(const player_model *model, char code[STANDIN_VALUE_MAX]) {
+/* the list's name for it, with its game if it isn't crash 1's, or else its code; text is there to write it in */
+const char *ModelListName(const player_model *model, char text[MODEL_LIST_NAME_MAX]) {
   int idx;
 
   idx = ModelListFind(model);
-  if (idx >= 0) { return model_list[idx].name; }
-  StandInFormatModel(model, code);
-  return code;
+  if (idx >= 0 && !model_list[idx].kind) { return model_list[idx].name; }
+  if (idx >= 0) {
+    SDL_snprintf(text, MODEL_LIST_NAME_MAX, "%s (%s)", model_list[idx].name, model_list[idx].group);
+    return text;
+  }
+  StandInFormatModel(model, text);
+  return text;
 }
 
 int ModelListIsCrashHeading(const char *heading) {
@@ -133,4 +229,25 @@ int ModelListHeadingOf(const player_model *model, const char *headings[], int co
   idx = ModelListFind(model);
   if (idx < 0) { return -1; }
   return HeadingIdx(model_list[idx].group, headings, count);
+}
+
+/* in the order they're first listed */
+int ModelListKinds(const char *heading, const char *kinds[MODEL_LIST_KINDS_MAX]) {
+  int i, count;
+
+  count = 0;
+  for (i=0;i<model_list_count && count<MODEL_LIST_KINDS_MAX;i++) {
+    if (!model_list[i].kind || SDL_strcmp(model_list[i].group, heading) != 0) { continue; }
+    if (HeadingIdx(model_list[i].kind, kinds, count) < 0)
+      kinds[count++] = model_list[i].kind;
+  }
+  return count;
+}
+
+/* 0 if it's of none, or the list hasn't it */
+const char *ModelListKindOf(const player_model *model) {
+  int idx;
+
+  idx = ModelListFind(model);
+  return idx < 0 ? 0 : model_list[idx].kind;
 }

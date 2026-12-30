@@ -4,10 +4,14 @@
 
 ### Added
 
+- play as many more models from Crash 2 and Crash 3: characters, enemies, crates and pickups. Each game has a tab in a player's customization, and its models come from your own copy of the game
 - on Hog Wild and Whole Hog, a player picked as another model rides the hog in Crash's place, and is flung off as he is in a crash. In co-op player 1 rides on player 2, whatever each of them looks like
 
 ### Fixed
 
+- playing as another model, its run, jump, fall, spin and death play smoothly at their own speed: it skipped frames as it ran, hung in the air before it sprang, stood up before it landed, and spun forwards, backwards and forwards
+- playing as another model, it stands still while the game's paused, instead of carrying on running, jumping or idling
+- playing as a fruit, a life or a token, it turns once round as you spin, instead of round and back
 - playing as a crate, what's written on it reads the right way round from behind, on every level: a TNT crate's numbers and a ? crate's question mark were backwards
 
 ## 2026-12-29

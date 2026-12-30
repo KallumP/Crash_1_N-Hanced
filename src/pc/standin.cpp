@@ -325,10 +325,21 @@ int32_t StandInAboveFloorY(const svtx_frame *frame, const svtx_frame *standing) 
   return lowest < feet ? frame->y + feet - lowest : frame->y;
 }
 
+#define LOW_LEAP_PART 4 /* a quarter */
+
+/* its rise above the standing pose's feet cut to a part: a boss leaps higher than crash is tall */
+int32_t StandInLowLeapY(const svtx_frame *frame, const svtx_frame *standing) {
+  int32_t rise;
+
+  rise = frame->y + LowestY(frame) - (standing->y + LowestY(standing));
+  return rise < 0 ? frame->y - rise : frame->y - rise + rise / LOW_LEAP_PART;
+}
+
 #define KEPT_ABOVE_FLOOR 1 /* each frame kept above the floor, not just its standing pose */
 #define SPINS            2 /* turns round, tumbles and rolls as it's drawn (StandInSpin) */
 #define CENTRED          4 /* drawn to one side of its middle, so moved over crash (StandInCentreShift) */
 #define OWN_MODEL        8 /* drawn with its own model, not retargeted onto a chosen one's mesh */
+#define LOW_LEAPS        16 /* each frame brought near the floor (StandInLowLeapY) */
 
 typedef const char *move_anims[STANDIN_RUN_MAX]; /* played in turn */
 
@@ -363,7 +374,7 @@ typedef struct {
   SPIN(__VA_ARGS__), DEATH(__VA_ARGS__) }
 
 /*
- * a move with no animations holds the chosen animation's first frame. "NAME:a-b" plays frames a to b ("n-n" holds
+ * a move with no animations holds the standing pose. "NAME:a-b" plays frames a to b ("n-n" holds
  * one, a > b plays them backwards); sizes bring big models nearer crash's height
  */
 static const model_profile profiles[] = {
@@ -419,11 +430,123 @@ static const model_profile profiles[] = {
   { "Psr5G", { IDLE("Psr5V"), RUN("Psr5V") }, .flags = SPINS }, /* the camera robot */
   { "RV1fG", { IDLE("RV1fV"), RUN("RV1fV"), SPIN("RV2fV", "RV4fV") } }, /* the river plant */
 
+  /* crash 2's, each named for its game as SequelModelName does */
+  { "Cr102", { IDLE("Cr10V"), RUN("CrR0V"), JUMP("CJS1V"), FALL("CJU1V"), SPIN("WiBlV"),
+    DEATH("CfS1V:5-5") } }, /* crash */
+  { "WiBl2", .flags = OWN_MODEL }, /* his spin, a whirlwind */
+  { "SW1E2", { IDLE("SW1EV:0-0"), RUN("SW1EV"), SPIN("SW1EV:10-20") }, .size = 85 }, /* coco */
+  { "Co572", { IDLE("Co57V:0-0"), RUN("Co57V:0-0"), SPIN("Co57V") }, .size = 80 }, /* cortex: but upright, he tumbles */
+  { "NI1s2", { IDLE("NI1sV"), RUN("NI1sV") }, .size = 90 }, /* n. gin */
+  { "BW1E2", { IDLE("BW1EV:0-140", "BW1EV:140-0"), RUN("BW1EV:0-140", "BW1EV:140-0"), SPIN("BW2EV") },
+    .size = 85 }, /* n. brio: he leans over after frame 140 */
+  { "Tz132", { IDLE("Tz23V", "Tz33V", "Tz43V"), RUN("Tj13V"), JUMP("Tj13V:10-24"), FALL("Tj13V:24-24"),
+    SPIN("Tfb3V") }, .size = 70, .flags = LOW_LEAPS }, /* tiny tiger: he has no walk, only leaps */
+  { "Ro262", { IDLE("Ro66V"), RUN("Ro86V"), SPIN("Rod6V") }, .size = 55 }, /* ripper roo, on his cane */
+  { "Kj182", .size = 75 }, /* komodo joe */
+  { "Km382", { IDLE("Km58V:0-0"), RUN("Km58V:0-0"), SPIN("Km58V") }, .size = 85 }, /* komodo moe */
+  { "Cb1t2", { IDLE("Cb9tV:42-54", "Cb9tV:54-42"), RUN("Cf1tV"), JUMP("CbetV"), FALL("CbetV:6-6"),
+    SPIN("CbctV", "CbctV:6-0"), DEATH("Cb2tV:12-12") },
+    .size = 130, .pace = 2, .flags = KEPT_ABOVE_FLOOR }, /* polar (sequel_parts.h) */
+  { "Cda02", { IDLE("CdA0V:12-40"), RUN("CdA0V:12-40") }, .float_percent = 20 }, /* crash's angel, its wings out */
+
+  { "LJ1l2", { IDLE("LJ1lV:0-0"), RUN("LJ1lV"), SPIN("LJ3lV") }, .size = 75 }, /* the lumberjack */
+  { "We1a2", { IDLE("We3aV"), RUN("We1aV"), SPIN("We5aV", "We6aV") }, .size = 60 }, /* the welder */
+  { "AB102", { IDLE("AB10V:0-0"), RUN("AB10V"), SPIN("AB10V") }, .size = 75 }, /* the digger */
+  { "SL1i2", { IDLE("SL1iV"), RUN("SL1iV"), SPIN("SL2iV:0-19") },
+    .size = 55, .float_percent = 15 }, /* the lab assistant in space */
+  { "Go2f2", .size = 65 }, /* the gorilla: his one animation throws him off his level */
+  { "Mo1f2", { IDLE("Mo1fV"), RUN("Mo2fV"), SPIN("Mo4fV") }, .flags = KEPT_ABOVE_FLOOR }, /* the monkey */
+  { "Pa1n2", { IDLE("Pa2nV"), RUN("Pa1nV"), SPIN("Pa3nV") },
+    .size = 45, .flags = KEPT_ABOVE_FLOOR }, /* the polar bear */
+  { "Pe2e2", { IDLE("Pe4eV"), RUN("Pe2eV"), JUMP("Pe3eV:7-21"), FALL("Pe3eV:7-21"), SPIN("Pe3eV"),
+    DEATH("Pe4hV") } }, /* the penguin */
+  { "Se1t2", { IDLE("Se1tV"), RUN("Se1tV") } }, /* the seal */
+  { "Or1t2", .size = 28 }, /* the orca: 4 times crash's height, and its one animation dives */
+  { "Po1e2", { IDLE("Po4eV"), RUN("Po1eV"), SPIN("Po3eV") }, .flags = KEPT_ABOVE_FLOOR }, /* the porcupine */
+  { "Ar2l2", { IDLE("Ar3lV:0-0"), RUN("Ar3lV"), SPIN("Ar4lV") }, .size = 130 }, /* the armadillo */
+  { "Tu1l2", { IDLE("Tu1lV:0-0"), RUN("Tu1lV"), JUMP("Tu2lV"), FALL("Tu2lV"), SPIN("Tu3lV"),
+    DEATH("Tu3lV:8-8") } }, /* the turtle that flips */
+  { "Ts1l2", { IDLE("Ts1lV:0-0"), RUN("Ts1lV"), SPIN("Ts3lV") }, .size = 130 }, /* the spiked turtle */
+  { "Ig1l2", { IDLE("Ig1lV:0-20"), RUN("Ig1lV:0-20"), SPIN("Ig1lV:26-48") } }, /* the lizard */
+  { "Lp1c2", { IDLE("Lp1cV"), RUN("Lp3cV") }, .size = 85 }, /* the frilled lizard */
+  { "Hp1p2", { IDLE("Hp1pV:0-32"), RUN("Hp1pV:0-32"), SPIN("Hp1pV:64-96") },
+    .flags = KEPT_ABOVE_FLOOR }, /* the hippo, as much of it as is out of the water */
+  { "Pa1p2", { IDLE("Pa1pV"), RUN("Pa1pV") }, .size = 160, .flags = KEPT_ABOVE_FLOOR }, /* the piranha, flopping */
+  { "Cr1F2", { IDLE("Cr1FV"), RUN("Cr1FV") } }, /* the crab */
+  { "Pb1c2", { IDLE("Pb1cV:0-0"), RUN("Pb1cV") }, .size = 120 }, /* the mouse */
+  { "Ra1a2", { IDLE("Ra1aV"), RUN("Ra3aV"), SPIN("Ra2aV") }, .size = 130 }, /* the horned rat */
+  { "Sw1b2", { IDLE("Sw2bV"), RUN("Sw2bV") }, .size = 150 }, /* the rat */
+  { "Di1b2", { IDLE("Di1bV"), RUN("Di1bV") }, .size = 60, .float_percent = 40 }, /* the vulture */
+  { "Be1l2", { IDLE("Be1lV"), RUN("Be1lV") }, .size = 150, .float_percent = 50 }, /* the bee */
+  { "JuBb2", { IDLE("JuBbV"), RUN("JuBbV") }, .size = 300, .pace = 2, .float_percent = 60 }, /* the butterfly */
+  { "Ep1n2", { IDLE("Ep1nV"), RUN("Ep1nV"), SPIN("Ep2nV"), DEATH("Ep3nV") }, .size = 50 }, /* the flytrap */
+  { "Rw1g2", { IDLE("Rw1gV:0-0"), RUN("Rw1gV") }, .size = 65, .flags = KEPT_ABOVE_FLOOR }, /* the walking robot */
+  { "Sc1a2", { IDLE("Sc1aV"), RUN("Sc1aV"), SPIN("Sc2aV") } }, /* the robot bug */
+
+  { "Ba102", EVERY_MOVE("Ba10V") }, { "Bs102", EVERY_MOVE("Bs10V") }, { "BS202", EVERY_MOVE("BS20V") }, /* crates */
+  { "WD102", .float_percent = 55, .bob_percent = 8 }, /* aku aku */
+  { "WD302", .float_percent = 55, .bob_percent = 8 }, /* aku aku, gold */
+  { "Cry12", .size = 60, .float_percent = 30, .bob_percent = 8 }, /* the crystal */
+
   /* crash 3's */
-  { "Si10G", { IDLE("Sd4aV"), RUN("Si20V"), JUMP("Si50V"), FALL("Si50V:12-12"), SPIN("Si60V"),
-    DEATH("Sd4aV:0-0") } }, /* crash 3's coco: hands on hips, her walk, a hop and a twirl; still as she dies */
-  { "FC10G", { IDLE("FC10V:48-109"), RUN("FC10V:0-47"), SPIN("FC10V:100-104") } },
-  /* crash 3's fake crash: his dance's shuffle, arm waving, and arms held out */
+  { "Cr103", { IDLE("Cr10V"), RUN("CrR0V"), JUMP("CJS1V"), FALL("CJU1V"), SPIN("WiBlV"),
+    DEATH("CfS1V:5-5") } }, /* crash */
+  { "WiBl3", .flags = OWN_MODEL }, /* his spin, a whirlwind */
+  { "Si103", { IDLE("Sd4aV"), RUN("Si20V"), JUMP("Si50V:0-12"), FALL("Si50V:12-12"), SPIN("Si60V"),
+    DEATH("Sd4aV:0-0") } }, /* coco: hands on hips, her walk, a hop and a twirl; still as she dies */
+  { "FC103", { IDLE("FC10V:48-109"), RUN("FC10V:0-47"),
+    SPIN("FC10V:100-104") } }, /* fake crash: his dance's shuffle, arm waving, and arms held out */
+  { "Co1F3", { IDLE("Cs2FV"), RUN("Cs2FV"), SPIN("Co1FV") }, .size = 110 }, /* cortex */
+  { "NT143", { IDLE("Nn54V"), RUN("Nnp4V"), SPIN("Nn84V:0-24"), DEATH("Nna4V") }, .size = 70 }, /* n. tropy */
+  { "Ne553", { IDLE("Ne55V"), RUN("Ne55V") }, .size = 85 }, /* n. gin, in his seat */
+  { "Di133", { IDLE("DS13V"), RUN("DS23V"), JUMP("Dip3V"), FALL("Dip3V:11-11"), SPIN("Dio3V") },
+    .size = 75 }, /* dingodile */
+  { "TT163", { IDLE("Tj76V"), RUN("Tj26V", "Tj36V", "Tj46V"), JUMP("Tj36V:12-22"), FALL("Tj36V:22-22"),
+    SPIN("Tjb6V"), DEATH("Tj16V") }, .size = 55, .flags = LOW_LEAPS }, /* tiny: he only leaps here too */
+  { "UC173", { IDLE("UC17V"), RUN("UC17V") }, .size = 35, .float_percent = 40 }, /* uka uka */
+  { "Ts1a3", { IDLE("Ti6aV"), RUN("Ti1aV"), SPIN("Ti2aV"), DEATH("Ti4aV:4-4") } }, /* pura */
+  { "BR1E3", { IDLE("BR2EV"), RUN("BR1EV"), SPIN("BR3EV") }, .size = 150, .flags = KEPT_ABOVE_FLOOR }, /* polar */
+  { "Dc1c3", { IDLE("Dc8cV"), RUN("Dc9cV"), SPIN("Dc7cV"), DEATH("Dc3cV") }, .flags = KEPT_ABOVE_FLOOR }, /* baby t */
+
+  { "WA1f3", { IDLE("WA1fV"), RUN("WA1fV"), SPIN("WA4fV") }, .size = 70 }, /* the wizard */
+  { "Kn103", { IDLE("Kn10V"), RUN("Kn10V"), SPIN("Kn20V", "Kn30V"), DEATH("Kn40V") }, .size = 75 }, /* the knight */
+  { "Frob3", { IDLE("FrobV:0-0"), RUN("FrobV:10-28"), JUMP("Fd6bV"), FALL("Fd6bV:4-4"),
+    SPIN("FrobV:10-28") } }, /* the frog: it sits still for the rest of FrobV */
+  { "Fr2b3", { IDLE("Fd7bV"), RUN("Fd7bV") }, .size = 80 }, /* the frog prince */
+  { "Goa03", { IDLE("Goa0V:0-0"), RUN("Goa0V"), SPIN("Go30V") }, .size = 33 }, /* the goat */
+  { "CRDb3", { IDLE("CRDbV:0-0"), RUN("CRDbV") } }, /* the chicken */
+  { "Gu1a3", { IDLE("Gu1aV:0-0"), RUN("Gu1aV:28-40", "Gu1aV:40-28"), SPIN("Gu1aV") }, .size = 72 }, /* the guard */
+  { "Stua3", { IDLE("StuaV"), RUN("StuaV") }, .size = 75 }, /* the bricklayer */
+  { "Wa103", { IDLE("Wa10V:0-0"), RUN("Wa10V") }, .size = 80 }, /* the water carrier */
+  { "Sw1m3", { IDLE("Sw1mV:0-0"), RUN("Sw1mV:0-0"), SPIN("Sw1mV:20-50") }, .size = 75 }, /* the swordsman */
+  { "Guam3", { IDLE("Gu6mV"), RUN("Gu3mV"), SPIN("Gu1mV") }, .size = 75 }, /* the scimitar guard */
+  { "Giab3", { IDLE("GiabV:0-0"), RUN("GiabV:0-0"), SPIN("GiabV") }, .size = 60 }, /* the giant with a club */
+  { "VA1m3", { IDLE("VA1mV"), RUN("VA1mV") }, .size = 60, .flags = CENTRED }, /* the vase carrier */
+  { "VA2m3", { IDLE("VA4mV"), RUN("VA4mV") } }, /* the vase monkey, his vases broken */
+  { "Scom3", { IDLE("ScomV:0-0"), RUN("ScomV") }, .flags = KEPT_ABOVE_FLOOR }, /* the scorpion */
+  { "SwAi3", { IDLE("SA2iV"), RUN("SA2iV"), SPIN("SA1iV") }, .size = 75 }, /* the egyptian lab assistant */
+  { "Mu1A3", { IDLE("Mu1AV:0-0"), RUN("Mu1AV"), SPIN("Mu2AV") }, .size = 75 }, /* the mummy */
+  { "Ga1A3", { IDLE("Ga1AV"), RUN("Ga1AV") }, .size = 60 }, /* the mummy in a spiked tomb */
+  { "CbrA3", { IDLE("Cb1AV:36-48", "Cb1AV:48-36"), RUN("Cb1AV:36-48", "Cb1AV:48-36"),
+    JUMP("Cb1AV:44-44"), SPIN("Cb1AV:44-44"), DEATH("Cb1AV:44-44") },
+    .size = 60, .turn = 2*STANDIN_QUARTER_TURN, .flags = CENTRED }, /* the cobra, reared up: slithering, it circles */
+  { "CroA3", .size = 60, .turn = STANDIN_QUARTER_TURN }, /* the crocodile: its one animation leaps right over */
+  { "TSw63", { IDLE("TS36V"), RUN("TSw6V"), SPIN("TS26V") }, .size = 75, .flags = KEPT_ABOVE_FLOOR }, /* the lion */
+  { "Tctc3", { IDLE("TS4cV:0-0"), RUN("TctcV"), SPIN("TS7cV") },
+    .size = 45, .flags = KEPT_ABOVE_FLOOR }, /* the triceratops */
+  { "Pt1C3", { IDLE("Pt2CV"), RUN("Pt2CV") }, .size = 55, .float_percent = 30 }, /* the pterodactyl */
+  { "De2c3", { IDLE("De3cV:0-0"), RUN("De3cV") } }, /* the dinosaur egg */
+  { "Shae3", { IDLE("Sh1eV"), RUN("Sh1eV"), SPIN("Sh2eV") }, .size = 80, .float_percent = 15 }, /* the shark */
+  { "Eele3", { IDLE("Ee1eV:70-99"), RUN("Ee1eV:70-99"), SPIN("Ee1eV:14-56") },
+    .size = 160, .float_percent = 30 }, /* the eel */
+  { "Pufe3", { IDLE("Pu1eV"), RUN("Pu1eV"), SPIN("Pu3eV") }, .size = 150, .float_percent = 40 }, /* the pufferfish */
+  { "Bf2b3", { IDLE("Bf2bV"), RUN("Bf2bV") }, .size = 300, .pace = 2, .float_percent = 60 }, /* the butterfly */
+  { "Me1r3", { IDLE("Me2rV:0-0"), RUN("Me2rV"), SPIN("Me4rV") }, .size = 45 }, /* the robot */
+  { "Uf1r3", { IDLE("Uf1rV"), RUN("Uf1rV") }, .float_percent = 50, .bob_percent = 8 }, /* the flying saucer */
+  { "Cp1k3", { IDLE("Cp1kV"), RUN("Cp1kV") }, .size = 60 }, /* the police car */
+
+  { "WD103", .float_percent = 55, .bob_percent = 8 }, /* aku aku */
+  { "Cry13", .size = 60, .float_percent = 30, .bob_percent = 8 }, /* the crystal */
 
   /* crates: each loops its own animation */
   { "BT10G", EVERY_MOVE("BT10V", "BT40V", "BT30V", "BT20V"), .pace = 30 }, /* tnt: a number a second, as the game's */
@@ -477,17 +600,19 @@ int StandInCrashSpins(const char *crash_anim) {
   return SDL_strncmp(crash_anim, CRASH_SPIN_ANIM, strlen(CRASH_SPIN_ANIM)) == 0;
 }
 
-/* how far round a sprite is turned from facing the camera: once round over crash's spin, else not at all */
-uint32_t StandInSpriteTurn(const char *crash_anim, int crash_frame, int crash_frames) {
-  if (!StandInCrashSpins(crash_anim)) { return 0; }
-  return (uint32_t)crash_frame * 4 * STANDIN_QUARTER_TURN / crash_frames;
-}
-
 static uint32_t TurnedBy(uint32_t frame, int32_t part, uint32_t frames) {
   uint64_t parts;
 
   parts = (uint64_t)(frame % frames) * STANDIN_PART_ONE + part;
   return (uint32_t)(parts * 4 * STANDIN_QUARTER_TURN / ((uint64_t)frames * STANDIN_PART_ONE));
+}
+
+#define CRASH_SPIN_FRAMES 17 /* game frames, its end included */
+
+/* how far round a sprite is turned from facing the camera, frames into a move */
+uint32_t StandInSpriteTurn(int move, int frames) {
+  if (move != STANDIN_MOVE_SPIN) { return 0; }
+  return TurnedBy(frames, 0, CRASH_SPIN_FRAMES);
 }
 
 int StandInSpins(const char *model) {
@@ -631,6 +756,10 @@ int StandInCentreShift(const char *model, const svtx_frame *pose, int32_t *dx, i
   return 1;
 }
 
+int StandInLeapsLow(const char *model) {
+  return HasFlag(model, LOW_LEAPS);
+}
+
 int StandInKeptAboveFloor(const char *model) {
   return HasFlag(model, KEPT_ABOVE_FLOOR);
 }
@@ -738,30 +867,13 @@ const char *StandInCharacterAnim(const char *model, int move, int step) {
   return profile ? (*MoveAnims(&profile->moves, move))[step] : 0;
 }
 
-static int RunFrames(const int *counts, int run_length) {
-  int i, total;
+/* at goes in as a frame of the whole run, and comes out as a frame of the animation returned */
+static int StepAt(const int *counts, int run_length, int *at) {
+  int step;
 
-  for (i=0, total=0;i<run_length;i++)
-    total += counts[i];
-  return total;
-}
-
-/*
- * the frame of its run of animations a move is at, and which animation of the run (step): as far
- * through the run as crash is through his animation; an idle plays on its own clock, a frame each
- * game frame, each animation in turn and round again, as crash stands on one held frame
- */
-int StandInMoveFrame(int move, int crash_frame, int crash_count, const int *counts, int run_length,
-  uint32_t frames, int *step) {
-  int total, at;
-
-  *step = 0;
-  total = RunFrames(counts, run_length);
-  if (crash_count <= 0 || total <= 0) { return 0; }
-  at = move == STANDIN_MOVE_IDLE ? (int)(frames % total) : (crash_frame * total) / crash_count;
-  while (*step < run_length - 1 && at >= counts[*step])
-    at -= counts[(*step)++];
-  return at;
+  for (step=0;step<run_length-1 && *at>=counts[step];step++)
+    *at -= counts[step];
+  return step;
 }
 
 int StandInModelPace(const char *model) {
@@ -816,15 +928,6 @@ int StandInAnimFrames(const char *anim, int count, int *first, int *step) {
   return last - *first + 1;
 }
 
-/* the item of the run's step'th animation a move shows: its frame (StandInMoveFrame) counted from its first */
-int StandInShownItem(int move, int crash_frame, int crash_count, const standin_run *run, uint32_t frames,
-  int *step) {
-  int at;
-
-  at = StandInMoveFrame(move, crash_frame, crash_count, run->counts, run->length, frames, step);
-  return run->firsts[*step] + run->steps[*step]*at;
-}
-
 static int SameRun(const char *model, int a, int b) {
   const char *anim_a, *anim_b;
   int step;
@@ -838,14 +941,80 @@ static int SameRun(const char *model, int a, int b) {
   return 1;
 }
 
-/*
- * the move a move is timed as (StandInMoveFrame): the idle, for one playing just the idle's
- * animations, so it carries on at the idle's pace (cortex's one animation sped up as he walked,
- * following crash's run); else itself, following crash
- */
-int StandInTimedMove(const char *model, int move) {
-  if (SameRun(model, move, STANDIN_MOVE_IDLE)) { return STANDIN_MOVE_IDLE; }
-  return move;
+/* a fall the same as the jump isn't one: the jump holds its end */
+int StandInHasOwnFall(const char *model) {
+  return StandInCharacterAnim(model, STANDIN_MOVE_FALL, 0) && !SameRun(model, STANDIN_MOVE_FALL, STANDIN_MOVE_JUMP);
+}
+
+#define CRASH_LAND_ANIM "WiC0V"
+
+/* crash braces to land while he's still falling, which would stand a model up in the air; and a model with no fall of
+   its own holds the end of its jump */
+int StandInShownMove(const char *model, int move, const char *crash_anim, int on_floor) {
+  if (!on_floor && SDL_strcmp(crash_anim, CRASH_LAND_ANIM) == 0) { move = STANDIN_MOVE_FALL; }
+  return move == STANDIN_MOVE_FALL && !StandInHasOwnFall(model) ? STANDIN_MOVE_JUMP : move;
+}
+
+/* whether a move starts from its first frame; one that plays just the idle's animations carries on with them instead */
+int StandInStartsAfresh(const char *model, int move) {
+  return move != STANDIN_MOVE_RUN && !SameRun(model, move, STANDIN_MOVE_IDLE);
+}
+
+/* a bounce, as he turns from falling to rising, starts his jump afresh */
+void StandInClockTick(standin_clock *clock, int move, int rising, uint32_t now, int game_paused) {
+  if (game_paused) { return; }
+  if (move == STANDIN_MOVE_FALL) { move = STANDIN_MOVE_JUMP; }
+  if (move != clock->move || (move == STANDIN_MOVE_JUMP && rising && !clock->rising)) {
+    clock->move = move;
+    clock->frames = 0;
+    clock->sprang = rising;
+  } else if (now != clock->now)
+    clock->frames++;
+  clock->rising = rising;
+  clock->now = now;
+}
+
+int StandInOnceFrame(int at, int frames, int pace) {
+  return SDL_min(at / pace, frames - 1);
+}
+
+/* the jump, only if he sprang, then the fall. crash's own animation can't tell: his running jump starts with his
+   fall */
+int StandInAirFrame(const standin_clock *clock, int jump_frames, int fall_frames, int pace, int *move) {
+  int fallen;
+
+  fallen = clock->sprang ? clock->frames - jump_frames * pace : clock->frames;
+  *move = fall_frames && fallen >= 0 ? STANDIN_MOVE_FALL : STANDIN_MOVE_JUMP;
+  if (*move == STANDIN_MOVE_FALL) { return StandInOnceFrame(fallen, fall_frames, pace); }
+  return StandInOnceFrame(clock->frames, jump_frames, pace);
+}
+
+/* a spin longer than crash's is sped up to last as long as his */
+int StandInSpinFrame(int at, int frames, int pace) {
+  int length;
+
+  length = SDL_min(frames * pace, CRASH_SPIN_FRAMES);
+  return at % length * frames / length;
+}
+
+int StandInRunFrames(const standin_run *run) {
+  int i, total;
+
+  for (i=0, total=0;i<run->length;i++)
+    total += run->counts[i];
+  return total;
+}
+
+int StandInRunItem(const standin_run *run, int at, int *step) {
+  *step = StepAt(run->counts, run->length, &at);
+  return run->firsts[*step] + run->steps[*step]*at;
+}
+
+int StandInLoopedItem(const standin_run *run, uint32_t frames, int *step) {
+  int total;
+
+  total = StandInRunFrames(run);
+  return StandInRunItem(run, total ? (int)(frames % total) : 0, step);
 }
 
 static int NameListed(char names[][STANDIN_NAME_LENGTH+1], int count, const char *name) {
