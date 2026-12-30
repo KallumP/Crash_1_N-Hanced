@@ -40,3 +40,11 @@ slide_step SlideStep(crash_slide *slide, const slide_player *player) {
     slide->is_on = 0;
   return step;
 }
+
+int32_t SlideKickedSpeed(int32_t speed) {
+  return speed;
+}
+
+int32_t SlideSpeed(int32_t speed, int steered, int32_t ticks) {
+  return speed;
+}

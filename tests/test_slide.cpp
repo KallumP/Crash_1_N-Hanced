@@ -174,3 +174,30 @@ UTEST(slide, a_second_one_lasts_as_long_as_the_first) {
   SlideStep(&slide, &tapping);
   ASSERT_EQ(0, slide.frames);
 }
+
+#define FRAME_TICKS 34
+#define RUN_SPEED   819200
+
+UTEST(slide, it_kicks_him_off_from_standing) {
+  ASSERT_EQ(SLIDE_KICK, SlideKickedSpeed(0));
+}
+
+UTEST(slide, its_kick_from_a_run_stops_at_its_top_speed) {
+  ASSERT_EQ(SLIDE_SPEED_MAX, SlideKickedSpeed(RUN_SPEED));
+}
+
+UTEST(slide, steered_it_speeds_up) {
+  ASSERT_EQ(1000000 + SLIDE_ACCEL * FRAME_TICKS / 1024, SlideSpeed(1000000, 1, FRAME_TICKS));
+}
+
+UTEST(slide, steered_it_stops_at_its_top_speed) {
+  ASSERT_EQ(SLIDE_SPEED_MAX, SlideSpeed(SLIDE_SPEED_MAX, 1, FRAME_TICKS));
+}
+
+UTEST(slide, let_go_it_slows_down) {
+  ASSERT_EQ(1000000 - SLIDE_DECEL * FRAME_TICKS / 1024, SlideSpeed(1000000, 0, FRAME_TICKS));
+}
+
+UTEST(slide, let_go_it_slows_no_further_than_a_stop) {
+  ASSERT_EQ(0, SlideSpeed(1, 0, FRAME_TICKS));
+}
