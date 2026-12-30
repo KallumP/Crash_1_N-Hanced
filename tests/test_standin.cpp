@@ -928,6 +928,15 @@ UTEST(standin, crash_3s_frog_stands_still_and_hops_as_it_runs) {
   EXPECT_STREQ("FrobV", StandInCharacterAnim("Frob3", STANDIN_MOVE_RUN, 0));
 }
 
+UTEST(standin, a_run_much_longer_than_crashs_is_timed_by_its_own_clock) {
+  EXPECT_EQ(STANDIN_MOVE_IDLE, StandInTimedMove("Frob3", STANDIN_MOVE_RUN));
+  EXPECT_EQ(STANDIN_MOVE_IDLE, StandInTimedMove("Mu1A3", STANDIN_MOVE_RUN));
+}
+
+UTEST(standin, a_spin_follows_crashs_whatever_its_models_run_does) {
+  ASSERT_EQ(STANDIN_MOVE_SPIN, StandInTimedMove("Frob3", STANDIN_MOVE_SPIN));
+}
+
 UTEST(standin, crash_2_and_3s_big_models_are_shrunk_nearer_crashs_height) {
   EXPECT_EQ(28, StandInModelSize("Or1t2"));
   EXPECT_EQ(33, StandInModelSize("Goa03"));
