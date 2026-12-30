@@ -170,7 +170,7 @@ int32_t RideLiftY(int32_t mount_top, uint32_t seat_share) {
 }
 
 int32_t RideModelSeatZ(uint32_t seat_share) {
-  return 0;
+  return RIDE_MODEL_SEAT_Z * (int32_t)seat_share / RIDE_SEATED;
 }
 
 /* the scale of a rider height tall, shrunk if it'd be taller than crash: koala kong's head was off the screen */

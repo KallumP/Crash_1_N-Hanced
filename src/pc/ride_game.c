@@ -193,6 +193,7 @@ static int DrawCrashRiding(entry *svtx, int frame_idx, entry *tgeo, void *ot, go
   }
   if (!RideRiderFrame(frame, first, (tgeo_polygon*)tgeo->items[1], header->poly_count, shoulders_share, rider))
     return 0;
+  if (StandInTakesPlaceOf(COOP_PLAYER_TWO)) { rider->z += RideModelSeatZ(seat_share); }
   obj->trans.y += lift;
   GfxTransformSvtxInOutfit(rider, ot, obj, CoopOutfitOf(COOP_PLAYER_ONE));
   obj->trans.y -= lift;
