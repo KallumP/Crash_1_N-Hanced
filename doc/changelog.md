@@ -4,7 +4,7 @@
 
 ### Added
 
-- play as many more models from Crash 2 and Crash 3: characters, enemies, crates and pickups. Each game has a tab in a player's customization, and its models come from your own copy of the game
+- play as many more models from Crash 2 and Crash 3: characters, enemies, crates and pickups. They're listed under Crash 1's in a player's customization, on the same Characters, Enemies, Crates and Pickups tabs, and come from your own copies of the games
 - on Hog Wild and Whole Hog, a player picked as another model rides the hog in Crash's place, and is flung off as he is in a crash. In co-op player 1 rides on player 2, whatever each of them looks like
 
 ### Fixed

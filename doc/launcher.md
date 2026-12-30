@@ -50,9 +50,9 @@ The Settings tab has a field for each setting (see [Settings](settings.md) for w
 Under **Co-op**, **Player 1 customization** and **Player 2 customization** show each player's colours, or the name of the model they look like instead. Click **Edit**, or one of Crash's colour squares, to choose in a popup:
 
 - **Chosen model** at the top names what the player looks like.
-- The tabs below pick it: **Crash**, **Characters**, **Enemies**, **Crates**, **Pickups**, **Crash 2** and **Crash 3**. The popup opens on the player's model's tab.
-- **Crash 2** and **Crash 3** hold models from those games, read from your own copies of them, in tabs of their own: **Characters**, **Enemies**, **Crates** and **Pickups**. While a game's files are missing, its tab asks for a disc image of it to extract them from instead (see [Running](running.md#crash-2s-and-3s-files)).
-- A preview of the picked model is under each tab's models.
+- The tabs below pick it: **Crash**, **Characters**, **Enemies**, **Crates** and **Pickups**. The popup opens on the player's model's tab, scrolled to the model.
+- Each tab but **Crash** lists Crash 1's models, then Crash 2's, then Crash 3's. Crash 2's and 3's are read from your own copies of those games. While a game's files are missing, its part of the list asks for a disc image of it to extract them from instead (see [Running](running.md#crash-2s-and-3s-files)).
+- A preview of the picked model is under the list.
 - Many models play their own animations for what Crash is doing. The player still plays as Crash.
 - On Hog Wild and Whole Hog the model rides the hog in Crash's place. In co-op player 1 rides on player 2, whatever each of them looks like.
 - Clicking the **Crash** tab picks Crash. It holds his colours:
