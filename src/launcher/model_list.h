@@ -22,9 +22,10 @@ extern int ModelListIsCrashHeading(const char *heading);
 extern int ModelListHeadings(const char *headings[MODEL_LIST_HEADINGS_MAX]);
 extern int ModelListHeadingOf(const player_model *model, const char *headings[], int count);
 #define MODEL_LIST_KINDS_MAX 4
+#define MODEL_LIST_NAME_MAX  64
 
 extern int ModelListKinds(const char *heading, const char *kinds[MODEL_LIST_KINDS_MAX]);
 extern const char *ModelListKindOf(const player_model *model);
-extern const char *ModelListName(const player_model *model, char code[STANDIN_VALUE_MAX]);
+extern const char *ModelListName(const player_model *model, char text[MODEL_LIST_NAME_MAX]);
 
 #endif /* _LAUNCHER_MODEL_LIST_H_ */

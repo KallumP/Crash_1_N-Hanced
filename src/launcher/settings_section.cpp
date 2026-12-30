@@ -659,9 +659,9 @@ static void DrawModelTabs(const char *repo) {
 }
 
 static void DrawChosenModel(void) {
-  char code[STANDIN_VALUE_MAX];
+  char name[MODEL_LIST_NAME_MAX];
 
-  igText("Chosen model: %s", ModelListName(&popup_edit.model, code));
+  igText("Chosen model: %s", ModelListName(&popup_edit.model, name));
   DrawTooltip("What this player looks like. Only the look changes: the hitbox and game logic stay the same as Crash's. "
     "On the hog levels a model rides the hog, or in co-op player 1 rides on player 2.");
 }
@@ -686,11 +686,11 @@ static void OpenOutfitPopup(const char *title, int player_idx, int colour_idx) {
 
 static void DrawOutfitSummary(const char *repo, const char *label, int player_idx) {
   const player_model *model = &settings.models[player_idx];
-  char code[STANDIN_VALUE_MAX];
+  char name[MODEL_LIST_NAME_MAX];
   int clicked;
 
   if (!StandInIsCrash(model)) {
-    igTextUnformatted(ModelListName(model, code), 0);
+    igTextUnformatted(ModelListName(model, name), 0);
     if (StandInIsSequel(model) && FilesMissing(repo, model, &summary_looks[player_idx])) {
       igSameLine(0, -1);
       igTextColored(PROBLEM_COLOUR, "(Crash %d's files are missing, so Crash is drawn)", model->game);

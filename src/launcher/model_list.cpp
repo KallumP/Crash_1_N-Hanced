@@ -181,13 +181,13 @@ int ModelListFind(const player_model *model) {
 }
 
 /* the list's name for it, or else its code, written into code */
-const char *ModelListName(const player_model *model, char code[STANDIN_VALUE_MAX]) {
+const char *ModelListName(const player_model *model, char text[MODEL_LIST_NAME_MAX]) {
   int idx;
 
   idx = ModelListFind(model);
   if (idx >= 0) { return model_list[idx].name; }
-  StandInFormatModel(model, code);
-  return code;
+  StandInFormatModel(model, text);
+  return text;
 }
 
 int ModelListIsCrashHeading(const char *heading) {
