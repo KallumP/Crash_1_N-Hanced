@@ -218,3 +218,21 @@ UTEST(ride, a_model_too_big_to_copy_isnt_turned) {
   in->length = RIDE_MAX_VERTICES + 1;
   ASSERT_FALSE(RideTurn(in, QUARTER_TURN, out));
 }
+
+#define ABOVE_THE_HOG 40000
+
+UTEST(ride, a_rider_is_lifted_from_the_hogs_back_to_the_top_of_what_carries_him) {
+  ASSERT_EQ(ABOVE_THE_HOG, RideLiftY(RIDE_HOG_BACK_Y + ABOVE_THE_HOG, RIDE_SEATED));
+}
+
+UTEST(ride, a_rider_is_lowered_onto_a_mount_shorter_than_the_hog) {
+  ASSERT_EQ(-RIDE_HOG_BACK_Y / 2, RideLiftY(RIDE_HOG_BACK_Y / 2, RIDE_SEATED));
+}
+
+UTEST(ride, a_rider_half_way_on_is_lifted_half_the_way) {
+  ASSERT_EQ(ABOVE_THE_HOG / 2, RideLiftY(RIDE_HOG_BACK_Y + ABOVE_THE_HOG, RIDE_SEATED / 2));
+}
+
+UTEST(ride, a_rider_is_lifted_onto_a_mount_many_times_the_hogs_height) {
+  ASSERT_EQ(RIDE_HOG_BACK_Y * 19, RideLiftY(RIDE_HOG_BACK_Y * 20, RIDE_SEATED));
+}

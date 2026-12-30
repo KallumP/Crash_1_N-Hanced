@@ -138,6 +138,10 @@ uint32_t RideSeatShare(int stage, int frame_idx, int frame_count) {
   return (frame_idx * RIDE_SEATED) / (frame_count - 1);
 }
 
+int32_t RideLiftY(int32_t mount_top, uint32_t seat_share) {
+  return 0;
+}
+
 static uint8_t Clamped(int32_t v, int32_t lo, int32_t hi) {
   if (v < lo) { return lo; }
   if (v > hi) { return hi; }

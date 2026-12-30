@@ -23,6 +23,8 @@ extern "C" {
 #define RIDE_SEAT_Y       19  /* how far the rider sits above the hog's back: on the mount's shoulders */
 #define RIDE_SEAT_Z       -30 /* and how far back: holding on to the mount's shoulders */
 
+#define RIDE_HOG_BACK_Y   122400 /* the hog's back above the floor, in world units: 51 of his model's, at its scale (9600) */
+
 #define RIDE_SEATED       0x1000 /* a seat share of all of the lift onto the shoulders */
 
 extern int RideRiderFrame(const svtx_frame *ridden, const svtx_frame *first,
@@ -37,6 +39,7 @@ extern int RideHogFrame(const svtx_frame *ridden, const svtx_frame *first,
 #define RIDE_RIDING       2
 
 extern uint32_t RideSeatShare(int stage, int frame_idx, int frame_count);
+extern int32_t RideLiftY(int32_t mount_top, uint32_t seat_share);
 extern int RideTurn(const svtx_frame *from, uint32_t angle, svtx_frame *to);
 extern int RideRunFrame(int hog_frame_idx, int hog_frame_count, int run_frame_count);
 
