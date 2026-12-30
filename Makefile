@@ -110,6 +110,7 @@ SRC =	src/ns.cpp \
 	src/pc/main_entity.cpp \
 	src/pc/doublejump_game.cpp \
 	src/pc/hyperspin_game.cpp \
+	src/pc/slide_game.cpp \
 	src/pc/boxhud_game.cpp \
 	src/pc/enhancedtitle_game.c \
 	src/pc/custommenu_game.cpp \

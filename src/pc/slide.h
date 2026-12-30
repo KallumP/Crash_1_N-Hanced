@@ -16,7 +16,7 @@
 
 /* speeds as his gool code's, from crash 2's own: its crash's state 19, and its executable's movement table */
 #define SLIDE_KICK      0x113000 /* gained as it begins */
-#define SLIDE_SPEED_MAX 0x124f80 /* about one and a half times his run */
+#define SLIDE_SPEED_MAX 0x124f80 /* about twice his run in crash 1 */
 #define SLIDE_ACCEL     0x61a80  /* gained a second (1024 ticks) while a direction near the way he slides is held */
 #define SLIDE_DECEL     0x138800 /* lost a second otherwise */
 #define SLIDE_TURN      0x800    /* how fast he turns, as an angular velocity */
