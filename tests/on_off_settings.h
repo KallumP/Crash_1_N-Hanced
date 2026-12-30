@@ -18,6 +18,7 @@ static const struct {
   { "spin_ledge_jump",      &pc_settings::spin_ledge_jump },
   { "double_jump",          &pc_settings::double_jump },
   { "hyper_spin",           &pc_settings::hyper_spin },
+  { "slide",                &pc_settings::slide },
   { "shadow_outline",       &pc_settings::shadow_outline },
   { "first_person",         &pc_settings::first_person },
   { "show_snout",           &pc_settings::show_snout },
