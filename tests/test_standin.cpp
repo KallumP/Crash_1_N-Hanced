@@ -966,18 +966,23 @@ UTEST(standin, a_crash_2_or_3_models_run_is_timed_by_its_own_clock) {
   EXPECT_EQ(STANDIN_MOVE_IDLE, StandInTimedMove("Frob3", STANDIN_MOVE_RUN));
 }
 
-UTEST(standin, a_crash_2_or_3_models_moves_have_a_clock_of_their_own) {
+UTEST(standin, a_models_jump_and_spin_have_a_clock_of_their_own) {
   EXPECT_TRUE(StandInHasOwnClock("Cr102", STANDIN_MOVE_JUMP));
   EXPECT_TRUE(StandInHasOwnClock("Cr103", STANDIN_MOVE_SPIN));
   EXPECT_FALSE(StandInHasOwnClock("Cr102", STANDIN_MOVE_IDLE));
-  EXPECT_FALSE(StandInHasOwnClock("Pin1G", STANDIN_MOVE_JUMP));
+  EXPECT_TRUE(StandInHasOwnClock("Pin1G", STANDIN_MOVE_JUMP));
+  EXPECT_TRUE(StandInHasOwnClock("KS1xG", STANDIN_MOVE_SPIN));
+}
+
+UTEST(standin, a_crash_1_models_run_follows_crashs) {
+  ASSERT_FALSE(StandInHasOwnClock("Pin1G", STANDIN_MOVE_RUN));
 }
 
 UTEST(standin, a_crate_carries_on_as_it_idles_through_every_move) {
   ASSERT_FALSE(StandInHasOwnClock("Ba102", STANDIN_MOVE_JUMP));
 }
 
-UTEST(standin, a_crash_2_or_3_model_falls_till_it_lands_though_crash_braces_early) {
+UTEST(standin, a_model_falls_till_it_lands_though_crash_braces_early) {
   EXPECT_EQ(STANDIN_MOVE_FALL, StandInMoveInAir("Cr102", STANDIN_MOVE_IDLE, "WiC0V", 0));
   EXPECT_EQ(STANDIN_MOVE_IDLE, StandInMoveInAir("Cr102", STANDIN_MOVE_IDLE, "WiC0V", 1));
 }
@@ -986,8 +991,15 @@ UTEST(standin, crash_standing_is_idle_even_off_the_floor) {
   ASSERT_EQ(STANDIN_MOVE_IDLE, StandInMoveInAir("Cr102", STANDIN_MOVE_IDLE, "WiS1V", 0));
 }
 
-UTEST(standin, a_crash_1_model_lands_as_crash_braces) {
-  ASSERT_EQ(STANDIN_MOVE_IDLE, StandInMoveInAir("Pin1G", STANDIN_MOVE_IDLE, "WiC0V", 0));
+UTEST(standin, a_model_with_no_fall_or_one_the_same_as_its_jump_jumps_as_it_falls) {
+  EXPECT_EQ(STANDIN_MOVE_JUMP, StandInMoveInAir("Mo1fG", STANDIN_MOVE_FALL, "WiF1V", 0));
+  EXPECT_EQ(STANDIN_MOVE_JUMP, StandInMoveInAir("Pin1G", STANDIN_MOVE_IDLE, "WiC0V", 0));
+}
+
+UTEST(standin, only_a_fall_of_its_own_follows_a_models_jump) {
+  EXPECT_FALSE(StandInHasOwnFall("Mo1fG"));
+  EXPECT_FALSE(StandInHasOwnFall("Pin1G"));
+  EXPECT_TRUE(StandInHasOwnFall("Cr102"));
 }
 
 /* the move and frame shown after some game frames of one move, 5 frames of jump and 15 of fall */

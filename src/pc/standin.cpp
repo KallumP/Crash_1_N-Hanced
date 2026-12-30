@@ -987,6 +987,8 @@ int StandInTimedMove(const char *model, int move) {
   return move;
 }
 
+int StandInHasOwnFall(const char *model) { return 1; }
+
 #define CRASH_LAND_ANIM "WiC0V"
 
 /* crash braces to land while he's still falling, which would stand a crash 2 or 3 model up in the air */
