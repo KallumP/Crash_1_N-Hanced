@@ -487,7 +487,7 @@ static const model_profile profiles[] = {
   /* crash 3's */
   { "Cr103", { IDLE("Cr10V"), RUN("CrR0V"), JUMP("CJS1V"), FALL("CJU1V"), SPIN("WiBlV"), DEATH("CfS1V:5-5") } }, /* crash */
   { "WiBl3", .flags = OWN_MODEL }, /* his spin, a whirlwind */
-  { "Si103", { IDLE("Sd4aV"), RUN("Si20V"), JUMP("Si50V"), FALL("Si50V:12-12"), SPIN("Si60V"),
+  { "Si103", { IDLE("Sd4aV"), RUN("Si20V"), JUMP("Si50V:0-12"), FALL("Si50V:12-12"), SPIN("Si60V"),
     DEATH("Sd4aV:0-0") } }, /* coco: hands on hips, her walk, a hop and a twirl; still as she dies */
   { "FC103", { IDLE("FC10V:48-109"), RUN("FC10V:0-47"), SPIN("FC10V:100-104") } },
   /* fake crash: his dance's shuffle, arm waving, and arms held out */
@@ -867,6 +867,15 @@ static int RunFrames(const int *counts, int run_length) {
   return total;
 }
 
+/* the animation of a run that at, a frame of the whole run, falls in; at is made that animation's */
+static int StepAt(const int *counts, int run_length, int *at) {
+  int step;
+
+  for (step=0;step<run_length-1 && *at>=counts[step];step++)
+    *at -= counts[step];
+  return step;
+}
+
 /*
  * the frame of its run of animations a move is at, and which animation of the run (step): as far
  * through the run as crash is through his animation; an idle plays on its own clock, a frame each
@@ -880,8 +889,7 @@ int StandInMoveFrame(int move, int crash_frame, int crash_count, const int *coun
   total = RunFrames(counts, run_length);
   if (crash_count <= 0 || total <= 0) { return 0; }
   at = move == STANDIN_MOVE_IDLE ? (int)(frames % total) : (crash_frame * total) / crash_count;
-  while (*step < run_length - 1 && at >= counts[*step])
-    at -= counts[(*step)++];
+  *step = StepAt(counts, run_length, &at);
   return at;
 }
 
@@ -979,13 +987,54 @@ int StandInTimedMove(const char *model, int move) {
   return move;
 }
 
-int StandInHasOwnClock(const char *model, int move) { return 0; }
-void StandInClockTick(standin_clock *clock, int move, int rising, uint32_t now) { }
-int StandInAirFrame(const standin_clock *clock, int jump_frames, int fall_frames, int *move) { return -1; }
-int StandInSpinFrame(int at, int frames) { return -1; }
-int StandInOnceFrame(int at, int frames) { return -1; }
-int StandInRunItem(const standin_run *run, int at, int *step) { return -1; }
-int StandInRunLength(const standin_run *run) { return 0; }
+/* crash 1's animations hold and repeat frames, so a crash 2 or 3 model following them hangs, then hurries */
+int StandInHasOwnClock(const char *model, int move) {
+  return IsSequelModel(model) && StandInTimedMove(model, move) != STANDIN_MOVE_IDLE;
+}
+
+/* rising is whether crash is on his way up: a bounce, as he turns from falling, starts his jump afresh */
+void StandInClockTick(standin_clock *clock, int move, int rising, uint32_t now) {
+  if (move == STANDIN_MOVE_FALL) { move = STANDIN_MOVE_JUMP; }
+  if (move != clock->move || (move == STANDIN_MOVE_JUMP && rising && !clock->rising)) {
+    clock->move = move;
+    clock->at = 0;
+    clock->sprang = rising;
+  } else if (now != clock->now)
+    clock->at++;
+  clock->rising = rising;
+  clock->now = now;
+}
+
+int StandInOnceFrame(int at, int frames) {
+  return SDL_min(at, frames - 1);
+}
+
+/* the jump, if he sprang, then the fall: crash shows either first (his run's jump starts with his fall) */
+int StandInAirFrame(const standin_clock *clock, int jump_frames, int fall_frames, int *move) {
+  int fallen;
+
+  fallen = clock->sprang ? clock->at - jump_frames : clock->at;
+  *move = fall_frames && fallen >= 0 ? STANDIN_MOVE_FALL : STANDIN_MOVE_JUMP;
+  if (*move == STANDIN_MOVE_FALL) { return StandInOnceFrame(fallen, fall_frames); }
+  return StandInOnceFrame(clock->at, jump_frames);
+}
+
+#define CRASH_SPIN_FRAMES 17 /* how long crash's spin lasts, in game frames */
+
+/* round and round; one longer than crash's hurried to be done in his */
+int StandInSpinFrame(int at, int frames) {
+  if (frames <= CRASH_SPIN_FRAMES) { return at % frames; }
+  return at % CRASH_SPIN_FRAMES * frames / CRASH_SPIN_FRAMES;
+}
+
+int StandInRunLength(const standin_run *run) {
+  return RunFrames(run->counts, run->length);
+}
+
+int StandInRunItem(const standin_run *run, int at, int *step) {
+  *step = StepAt(run->counts, run->length, &at);
+  return run->firsts[*step] + run->steps[*step]*at;
+}
 
 static int NameListed(char names[][STANDIN_NAME_LENGTH+1], int count, const char *name) {
   int i;
