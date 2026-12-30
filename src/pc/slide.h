@@ -27,13 +27,18 @@
 /* added to a jump out of it, so that it reaches the 3.4 boxes high crash 2's does, with jump held */
 #define SLIDE_JUMP_EXTRA 212000
 
+typedef enum {
+  SLIDE_OFF,
+  SLIDE_ON,
+  SLIDE_SPIN_ASKED, /* a spin out of it, yet to start */
+  SLIDE_SPIN_ON,
+} slide_phase;
+
 typedef struct {
-  int is_on;
+  slide_phase phase;
   int frames; /* since it began */
   int is_tapped; /* r1 was, during it or a spin, for a slide as that ends */
-  int is_spinning; /* the spin he's in came out of a slide */
-  int has_spun;    /* and has been seen to start */
-  uint32_t spin_started;
+  uint32_t spin_started; /* the frame his last spin had, when last seen */
 } crash_slide;
 
 /* a player this frame */
@@ -61,6 +66,8 @@ typedef enum {
   SLIDE_HELD_BACK, /* one further round than SLIDE_STEERED_MOST */
 } slide_hold;
 
+/* whether the spin he's in came out of a slide */
+extern int SlideIsSpin(const crash_slide *slide);
 extern slide_step SlideStep(crash_slide *slide, const slide_player *player);
 extern int32_t SlideKickedSpeed(int32_t speed);
 extern int32_t SlideSpeed(int32_t speed, int steered, int32_t ticks);

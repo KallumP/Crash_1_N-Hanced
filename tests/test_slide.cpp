@@ -65,7 +65,7 @@ UTEST(slide, r1_and_a_direction_from_standing_begins_it) {
 UTEST(slide, it_is_on_once_begun) {
   crash_slide slide = SlidFor(0);
 
-  ASSERT_TRUE(slide.is_on);
+  ASSERT_EQ(SLIDE_ON, slide.phase);
 }
 
 UTEST(slide, running_alone_doesnt_begin_it) {
@@ -137,7 +137,7 @@ UTEST(slide, off_a_ledge_it_ends_in_a_fall) {
 UTEST(slide, it_is_off_once_ended) {
   crash_slide slide = SlidFor(SLIDE_FRAMES);
 
-  ASSERT_FALSE(slide.is_on);
+  ASSERT_EQ(SLIDE_OFF, slide.phase);
 }
 
 UTEST(slide, jump_leaves_it_for_a_jump) {
@@ -197,7 +197,7 @@ UTEST(slide, it_is_off_once_hes_out_of_its_state) {
 
   falling.state = CRASH_FALL_STATE;
   SlideStep(&slide, &falling);
-  ASSERT_FALSE(slide.is_on);
+  ASSERT_EQ(SLIDE_OFF, slide.phase);
 }
 
 UTEST(slide, a_second_one_begins_at_its_first_frame) {
@@ -256,8 +256,12 @@ static crash_slide SpunInto(uint32_t state) {
   return slide;
 }
 
+static int IsSpin(crash_slide slide) {
+  return SlideIsSpin(&slide);
+}
+
 UTEST(slide, a_spin_out_of_it_is_a_slide_spin) {
-  ASSERT_TRUE(SpunInto(CRASH_GROUND_SPIN_STATE).is_spinning);
+  ASSERT_TRUE(IsSpin(SpunInto(CRASH_GROUND_SPIN_STATE)));
 }
 
 UTEST(slide, a_spin_from_a_run_isnt_a_slide_spin) {
@@ -265,27 +269,27 @@ UTEST(slide, a_spin_from_a_run_isnt_a_slide_spin) {
   slide_player spinning = SlideSpinning(CRASH_GROUND_SPIN_STATE);
 
   SlideStep(&slide, &spinning);
-  ASSERT_FALSE(slide.is_spinning);
+  ASSERT_FALSE(SlideIsSpin(&slide));
 }
 
 UTEST(slide, a_slide_spin_carries_on_while_its_charge_is_taken) {
-  ASSERT_TRUE(SpunInto(CRASH_SPIN_CHARGE_STATE).is_spinning);
+  ASSERT_TRUE(IsSpin(SpunInto(CRASH_SPIN_CHARGE_STATE)));
 }
 
 UTEST(slide, a_slide_spin_carries_on_off_a_ledge) {
-  ASSERT_TRUE(SpunInto(CRASH_AIR_SPIN_STATE).is_spinning);
+  ASSERT_TRUE(IsSpin(SpunInto(CRASH_AIR_SPIN_STATE)));
 }
 
 UTEST(slide, a_slide_spin_carries_on_as_it_winds_down) {
-  ASSERT_TRUE(SpunInto(CRASH_GROUND_SPIN_END_STATE).is_spinning);
+  ASSERT_TRUE(IsSpin(SpunInto(CRASH_GROUND_SPIN_END_STATE)));
 }
 
 UTEST(slide, a_slide_spin_ends_once_hes_running) {
-  ASSERT_FALSE(SpunInto(CRASH_RUN_STATE).is_spinning);
+  ASSERT_FALSE(IsSpin(SpunInto(CRASH_RUN_STATE)));
 }
 
 UTEST(slide, a_slide_spin_carries_on_in_the_air_as_it_winds_down) {
-  ASSERT_TRUE(SpunInto(CRASH_AIR_SPIN_END_STATE).is_spinning);
+  ASSERT_TRUE(IsSpin(SpunInto(CRASH_AIR_SPIN_END_STATE)));
 }
 
 /* his gool code notes when a spin started only once it's past taking its charge */
@@ -300,7 +304,7 @@ UTEST(slide, a_slide_spin_carries_on_once_its_charge_is_taken) {
   SlideStep(&slide, &charging);
   SlideStep(&slide, &spinning);
   SlideStep(&slide, &spinning);
-  ASSERT_TRUE(slide.is_spinning);
+  ASSERT_TRUE(SlideIsSpin(&slide));
 }
 
 UTEST(slide, a_spin_after_a_slide_spin_isnt_one) {
@@ -309,7 +313,7 @@ UTEST(slide, a_spin_after_a_slide_spin_isnt_one) {
 
   next.spin_started = SPIN_STARTED + 1;
   SlideStep(&slide, &next);
-  ASSERT_FALSE(slide.is_spinning);
+  ASSERT_FALSE(SlideIsSpin(&slide));
 }
 
 UTEST(slide, a_slide_spin_let_go_keeps_the_slides_speed) {
@@ -466,5 +470,5 @@ UTEST(slide, a_slide_out_of_a_slide_spin_isnt_a_slide_spin) {
 
   tapping.tapped = PAD_R1;
   SlideStep(&slide, &tapping);
-  ASSERT_FALSE(slide.is_spinning);
+  ASSERT_FALSE(SlideIsSpin(&slide));
 }

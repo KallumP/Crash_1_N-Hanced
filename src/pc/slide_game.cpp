@@ -126,19 +126,19 @@ void SlidePlayerUpdate(gool_object *player) {
 }
 
 int SlideIsOn(gool_object *obj) {
-  return CoopIsPlayer(obj) && slides[CoopPlayerIndex(obj)].is_on && obj->state == CRASH_GROUND_SPIN_STATE;
+  return CoopIsPlayer(obj) && slides[CoopPlayerIndex(obj)].phase == SLIDE_ON && obj->state == CRASH_GROUND_SPIN_STATE;
 }
 
 int SlideFrame(gool_object *obj) {
   return slides[CoopPlayerIndex(obj)].frames;
 }
 
-static int IsSlideSpinning(gool_object *obj) {
-  return CoopIsPlayer(obj) && slides[CoopPlayerIndex(obj)].is_spinning;
+static int IsInSlideSpin(gool_object *obj) {
+  return CoopIsPlayer(obj) && SlideIsSpin(&slides[CoopPlayerIndex(obj)]);
 }
 
 int SlideSteers(gool_object *obj) {
-  return SlideIsOn(obj) || (IsSlideSpinning(obj) && obj->state == CRASH_GROUND_SPIN_STATE);
+  return SlideIsOn(obj) || (IsInSlideSpin(obj) && obj->state == CRASH_GROUND_SPIN_STATE);
 }
 
 static slide_hold HoldOf(gool_object *player, int is_held, int32_t way) {
@@ -160,7 +160,7 @@ void SlideSteer(gool_object *player, int is_held, int32_t way, int32_t ticks) {
 
 /* leant by his pitch, with rot.z at the way he goes, as a hyper spin leans him (LeanForward) */
 void SlideLeanSpin(gool_object *obj) {
-  if (!IsSlideSpinning(obj)) { return; }
+  if (!IsInSlideSpin(obj)) { return; }
   obj->rot.z = obj->target_rot.x;
   obj->rot.y += SLIDE_SPIN_TILT;
 }

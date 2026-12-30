@@ -26,9 +26,8 @@ static int IsAskedFor(const crash_slide *slide, const slide_player *player) {
 }
 
 static slide_step Begin(crash_slide *slide) {
-  slide->is_on = 1;
+  slide->phase = SLIDE_ON;
   slide->is_tapped = 0;
-  slide->is_spinning = 0;
   slide->frames = 0;
   return SLIDE_BEGINS;
 }
@@ -41,56 +40,56 @@ static slide_step StepWhileOn(const crash_slide *slide, const slide_player *play
   return player->on_floor ? SLIDE_ENDS_RUNNING : SLIDE_ENDS_FALLING;
 }
 
-static int IsSpinning(uint32_t state) {
-  switch (state) {
-  case CRASH_SPIN_CHARGE_STATE:
-  case CRASH_GROUND_SPIN_STATE:
-  case CRASH_GROUND_SPIN_END_STATE:
-  case CRASH_AIR_SPIN_STATE:
-  case CRASH_AIR_SPIN_END_STATE: return 1;
-  }
-  return 0;
+static int IsInAnySpin(uint32_t state) {
+  return IsInGroundSpin(state) || state == CRASH_AIR_SPIN_STATE || state == CRASH_AIR_SPIN_END_STATE;
 }
 
-static void BeginSpin(crash_slide *slide, const slide_player *player) {
+static void AskForSpin(crash_slide *slide, const slide_player *player) {
   slide->is_tapped = 0;
-  slide->is_spinning = 1;
-  slide->has_spun = 0;
+  slide->phase = SLIDE_SPIN_ASKED;
   slide->spin_started = player->spin_started;
+}
+
+int SlideIsSpin(const crash_slide *slide) {
+  return slide->phase == SLIDE_SPIN_ASKED || slide->phase == SLIDE_SPIN_ON;
 }
 
 /* it's over once he's out of it, or in another spin */
 static void SeeSpin(crash_slide *slide, const slide_player *player) {
-  if (!IsSpinning(player->state))
-    slide->is_spinning = 0;
-  if (player->spin_started == slide->spin_started) { return; }
-  if (slide->has_spun)
-    slide->is_spinning = 0;
-  slide->has_spun = 1;
+  int has_another_started = player->spin_started != slide->spin_started;
+
+  if (!SlideIsSpin(slide)) { return; }
   slide->spin_started = player->spin_started;
+  if (!IsInAnySpin(player->state))
+    slide->phase = SLIDE_OFF;
+  else if (has_another_started)
+    slide->phase = slide->phase == SLIDE_SPIN_ASKED ? SLIDE_SPIN_ON : SLIDE_OFF;
+}
+
+static slide_step StepWhileOff(crash_slide *slide, const slide_player *player) {
+  SeeSpin(slide, player);
+  SeeTap(slide, player);
+  if (!CanSlideFrom(player->state) || !IsAskedFor(slide, player)) { return SLIDE_CARRIES_ON; }
+  return Begin(slide);
 }
 
 slide_step SlideStep(crash_slide *slide, const slide_player *player) {
   slide_step step;
 
-  if (!slide->is_on) {
-    SeeSpin(slide, player);
-    SeeTap(slide, player);
-    if (!CanSlideFrom(player->state) || !IsAskedFor(slide, player)) { return SLIDE_CARRIES_ON; }
-    return Begin(slide);
-  }
+  if (slide->phase != SLIDE_ON) { return StepWhileOff(slide, player); }
   if (player->state != CRASH_GROUND_SPIN_STATE) { /* something else took him out of it, such as dying */
-    slide->is_on = 0;
+    slide->phase = SLIDE_OFF;
     return SLIDE_CARRIES_ON;
   }
   slide->frames++;
   SeeTap(slide, player);
   step = StepWhileOn(slide, player);
-  if (step == SLIDE_BEGINS) { return Begin(slide); }
-  if (step != SLIDE_CARRIES_ON)
-    slide->is_on = 0;
-  if (step == SLIDE_SPINS)
-    BeginSpin(slide, player);
+  switch (step) {
+  case SLIDE_CARRIES_ON: break;
+  case SLIDE_BEGINS: return Begin(slide);
+  case SLIDE_SPINS: AskForSpin(slide, player); break;
+  default: slide->phase = SLIDE_OFF;
+  }
   return step;
 }
 
