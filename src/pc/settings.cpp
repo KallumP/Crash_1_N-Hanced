@@ -300,8 +300,10 @@ int SettingsLoadRecorded(const char *path) {
 
   own = game_settings;
   SettingsReset(&game_settings);
+  game_settings.slide = 0; /* a recording that doesn't list it is from before there was one */
   if (SettingsLoad(path) < 0) {
     game_settings = own;
+    game_settings.slide = 0;
     return 0;
   }
   SettingsKeepOwnViewing(&game_settings, &own);
