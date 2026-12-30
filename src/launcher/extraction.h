@@ -19,6 +19,7 @@ typedef struct {
 
 extern int StartExtraction(extraction *job, const char *image, const char *out_folder, int game);
 extern int IsExtractionRunning(const extraction *job);
+extern int IsExtractionUnfinished(const extraction *job);
 
 /* returns 1 on the call the extraction is found finished */
 extern int UpdateExtraction(extraction *job);
