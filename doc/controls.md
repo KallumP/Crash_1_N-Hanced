@@ -5,10 +5,10 @@ Change the controls in the [launcher](launcher.md#controls)'s Controls tab. The 
 - move - <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>
 - jump (X) - <kbd>Space</kbd>
 - spin (square) - <kbd>K</kbd>, or a left click
-- circle - <kbd>;</kbd>
+- circle (slide while moving, if you have [Crash 2's files](running.md#crash-2s-and-3s-files); otherwise spin) - <kbd>;</kbd>
 - triangle - <kbd>O</kbd>
 - L1 - <kbd>Q</kbd>
-- R1 (slide, if you have [Crash 2's files](running.md#crash-2s-and-3s-files)) - <kbd>P</kbd>
+- R1 (slide, as circle does) - <kbd>P</kbd>
 - L2 - <kbd>E</kbd>
 - R2 - <kbd>I</kbd>
 - L3 - <kbd>R</kbd>
@@ -25,9 +25,9 @@ Plug in a game controller (Xbox, PlayStation, Switch Pro and most others) and it
 - move - the d-pad or the left stick
 - jump (X) - the bottom face button (A on an Xbox controller)
 - spin (square) - the left face button (X)
-- circle - the right face button (B)
+- circle - the right face button (B). It slides while you're moving, if you have [Crash 2's files](running.md#crash-2s-and-3s-files), and otherwise spins
 - triangle - the top face button (Y)
-- L1, R1 - the shoulder buttons. R1 slides, if you have [Crash 2's files](running.md#crash-2s-and-3s-files)
+- L1, R1 - the shoulder buttons. R1 slides, as circle does
 - L2, R2 - the triggers
 - L3, R3 - clicking the sticks
 - start - Start (Menu)
@@ -42,7 +42,7 @@ With **Couch co-op** on in the launcher's settings, player 2 plays on a second c
 - move - the arrow keys
 - jump (X) - <kbd>Keypad 0</kbd>
 - spin (square) - <kbd>Keypad 4</kbd>
-- circle - <kbd>Keypad 6</kbd>
+- circle (slide while moving, otherwise spin) - <kbd>Keypad 6</kbd>
 - triangle - <kbd>Keypad 8</kbd>
 
 Change them on the launcher's Controls tab, under **Player 2 keyboard**.

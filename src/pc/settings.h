@@ -36,7 +36,7 @@ typedef struct {
   int spin_ledge_jump;            /* crash can jump just after a spin carries him off a ledge */
   int double_jump;                /* crash can jump once more in the air */
   int hyper_spin;                 /* tapping spin over and over keeps crash spinning non-stop and speeds him up */
-  int slide;                      /* tapping r1 while running slides crash along, as in crash 2 */
+  int slide;                      /* tapping r1 or circle while moving slides crash along, as in crash 2 */
   int shadow_outline;             /* a player's shadow outlined in yellow while he's in the air */
   int first_person;               /* the level is seen from player one's eyes */
   int show_snout;                 /* crash's nose tip is in the first person view */

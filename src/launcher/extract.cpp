@@ -1,7 +1,7 @@
 /*
  * extracting a game's files into streams/ from a disc image of your own copy: every .NSD and .NSF in the S0-S3
  * folders, named in lower case. crash 2's and 3's go in streams/crash2 and streams/crash3, for playing as their
- * characters, from their usa version only. a disc of another game than the one wanted isn't extracted
+ * characters and for crash 2's slide, from their usa version only. a disc of another game than the one wanted isn't extracted
  */
 #include <SDL2/SDL.h>
 #include <ctype.h>
