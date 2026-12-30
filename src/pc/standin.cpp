@@ -527,7 +527,8 @@ static const model_profile profiles[] = {
   { "SwAi3", { IDLE("SA2iV"), RUN("SA2iV"), SPIN("SA1iV") }, .size = 75 }, /* the egyptian lab assistant */
   { "Mu1A3", { IDLE("Mu1AV:0-0"), RUN("Mu1AV"), SPIN("Mu2AV") }, .size = 75 }, /* the mummy */
   { "Ga1A3", { IDLE("Ga1AV"), RUN("Ga1AV") }, .size = 60 }, /* the mummy in a spiked tomb */
-  { "CbrA3", { IDLE("Cb1AV:36-48", "Cb1AV:48-36"), RUN("Cb1AV:36-48", "Cb1AV:48-36") },
+  { "CbrA3", { IDLE("Cb1AV:36-48", "Cb1AV:48-36"), RUN("Cb1AV:36-48", "Cb1AV:48-36"),
+    JUMP("Cb1AV:44-44"), SPIN("Cb1AV:44-44"), DEATH("Cb1AV:44-44") },
     .size = 60, .turn = 2*STANDIN_QUARTER_TURN, .flags = CENTRED }, /* the cobra, reared up: slithering, it circles */
   { "CroA3", .size = 60, .turn = STANDIN_QUARTER_TURN }, /* the crocodile: its one animation leaps right over */
   { "TSw63", { IDLE("TS36V"), RUN("TSw6V"), SPIN("TS26V") }, .size = 75, .flags = KEPT_ABOVE_FLOOR }, /* the lion */
