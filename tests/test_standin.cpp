@@ -422,7 +422,7 @@ static const uint16_t box_polys[BOX_POLYS+2][4] = { /* vertex byte offsets, texi
   {30,42,12,12}, {42,18,12,15}, /* x=192 */
   {36,0,42,18}, {0,18,42,21},   /* y=64 */
   {24,6,36,24}, {6,0,36,27},    /* x=64 */
-  {24,30,36,0}, {30,42,36,3},   /* z=64, the back, as closing it gives */
+  {30,24,42,0}, {24,36,42,3},   /* z=64, the back, as closing it gives: the front turned half round */
 };
 
 static uint32_t frame_words[32], box_words[128];
@@ -483,7 +483,7 @@ static int SamePoly(tgeo_polygon *poly, int idx) {
     && poly->c_idx == box_polys[idx][2] && poly->texinfo_idx == box_polys[idx][3];
 }
 
-UTEST(standin, an_open_box_gets_its_missing_side_mirrored_from_the_opposite_one) {
+UTEST(standin, an_open_box_gets_its_missing_side_from_the_opposite_one_turned_half_round) {
   entry *closed;
 
   Box(BOX_POLYS);
