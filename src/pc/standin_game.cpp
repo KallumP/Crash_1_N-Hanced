@@ -712,6 +712,7 @@ void StandInForgetLevel(void) {
     ForgetLinks(&stand_ins[i]);
     stand_ins[i].link_tried = 0;
     stand_ins[i].sprite_ready = 0;
+    memset(&stand_ins[i].clock, 0, sizeof(stand_ins[i].clock));
   }
 }
 
