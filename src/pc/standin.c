@@ -693,7 +693,7 @@ int StandInCrashMove(const char *crash_anim) {
   return STANDIN_MOVE_IDLE;
 }
 
-/* what a model does while something else carries it: whatever carries it does the running */
+/* whatever carries it does the running */
 int StandInRiderMove(const char *crash_anim) {
   int move;
 

@@ -731,8 +731,8 @@ static stand_in *Ready(int player_idx) {
 }
 
 /*
- * the animation shown and its frame: the character's for crash's move (StandInMoveFrame), or
- * else the chosen one's first frame
+ * the animation shown and its frame: the character's for move (StandInMoveFrame), or else the
+ * chosen one's first frame
  */
 static entry *ShownAnim(stand_in *s, int move, entry *crash_anim, int crash_frame, svtx_frame **frame) {
   entry *anims[STANDIN_RUN_MAX];
@@ -759,12 +759,21 @@ static void DrawSprite(stand_in *s, entry *crash_anim, int crash_frame, void *ot
 
   up = StandInAtScale(StandInFloatHeightY(NSEIDToString(s->code->eid)), obj->scale.y);
   rot = obj->rot;
-  obj->rot.y = obj->rot.z = 0; /* riding the hog, rot.z is the way he's going, which rolled it upside down */
+  obj->rot.y = obj->rot.z = 0; /* on the hog, rot.z is the way he's going, not a roll */
   obj->rot.x = StandInSpriteTurn(NSEIDToString(crash_anim->eid), crash_frame, crash_anim->item_count);
   obj->trans.y += up;
   GoolSpriteTransform(obj, s->sprite, frames_elapsed % s->sprite->length, ot);
   obj->trans.y -= up;
   obj->rot = rot;
+}
+
+/* how far its frames are raised as they're drawn, in world units */
+static int32_t RaisedY(stand_in *s) {
+  int32_t part;
+  uint32_t at;
+
+  at = DrawnFrame(&part);
+  return StandInBobY(NSEIDToString(s->model->eid), at, part) + s->lift;
 }
 
 static void DrawShown(stand_in *s, int move, entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
@@ -780,7 +789,7 @@ static void DrawShown(stand_in *s, int move, entry *crash_anim, int crash_frame,
   }
   anim = ShownAnim(s, move, crash_anim, crash_frame, &frame);
   at = DrawnFrame(&part);
-  up = StandInAtScale(StandInBobY(NSEIDToString(s->model->eid), at, part) + s->lift, obj->scale.y);
+  up = StandInAtScale(RaisedY(s), obj->scale.y);
   spin = StandInSpin(NSEIDToString(s->model->eid), at, part);
   obj->trans.y += up;
   obj->rot.x += spin.round;
@@ -831,18 +840,17 @@ int32_t StandInPlayerTopY(int player_idx) {
   return s->top;
 }
 
-/* the top of player_idx's model where a rider sits, as it's shown while crash is at crash_frame of crash_anim: a
-   character's as it runs, which can be far from its standing height */
-int32_t StandInCarrierTopY(int player_idx, entry *crash_anim, int crash_frame) {
+/* where a rider sits on player_idx's model, above the floor in world units: a character's as it runs can be far from
+   its standing height */
+int32_t StandInCarrierSeatY(int player_idx, entry *crash_anim, int crash_frame) {
   stand_in *s = Ready(player_idx);
   svtx_frame *frame;
   int move;
 
   if (!s || s->sprite) { return StandInPlayerTopY(player_idx); }
   move = StandInCrashMove(NSEIDToString(crash_anim->eid));
-  if (!StandInCharacterAnim(NSEIDToString(s->model->eid), move, 0)) { return s->top; }
   ShownAnim(s, move, crash_anim, crash_frame, &frame);
-  return StandInSeatY(frame, ModelScale(s));
+  return StandInSeatY(frame, ModelScale(s)) + RaisedY(s);
 }
 
 /* the bottom of player_idx's model as something else carries it, above its own floor in world units; 0 for crash */
@@ -879,12 +887,11 @@ static void DrawAs(int player_idx, int move, entry *crash_anim, int crash_frame,
   obj->scale.x = scale_x;
 }
 
-/* player_idx's model, where obj is, whichever player obj is; only for one that takes his place */
+/* only for a player whose model takes his place (StandInTakesPlaceOf) */
 void StandInDrawAs(int player_idx, entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
   DrawAs(player_idx, StandInCrashMove(NSEIDToString(crash_anim->eid)), crash_anim, crash_frame, ot, obj);
 }
 
-/* the same, carried by something else */
 void StandInDrawRiding(int player_idx, entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
   DrawAs(player_idx, StandInRiderMove(NSEIDToString(crash_anim->eid)), crash_anim, crash_frame, ot, obj);
 }

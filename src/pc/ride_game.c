@@ -142,8 +142,8 @@ static int Mount(int stage, int hog_frame_idx, int hog_frame_count, svtx_frame *
   return Running(hog_frame_idx, hog_frame_count, mount);
 }
 
-/* what carries player one can be drawn: player two's model, or the frame of crash's in mount */
-static int CarrierReady(entry *svtx, int frame_idx, svtx_frame *mount) {
+/* 0 if player two can't be drawn; as crash, his frame goes in mount */
+static int PrepareCarrier(entry *svtx, int frame_idx, svtx_frame *mount) {
   return StandInTakesPlaceOf(COOP_PLAYER_TWO) || Mount(Stage(svtx), frame_idx, svtx->item_count, mount);
 }
 
@@ -176,7 +176,7 @@ static void DrawModelRiding(int32_t mount_top, entry *svtx, int frame_idx, void 
 static int32_t SeatCrashOnModel(svtx_frame *rider, uint32_t seat_share, entry *svtx, int frame_idx, gool_object *obj) {
   int32_t mount_top;
 
-  mount_top = StandInCarrierTopY(COOP_PLAYER_TWO, svtx, frame_idx);
+  mount_top = StandInCarrierSeatY(COOP_PLAYER_TWO, svtx, frame_idx);
   RideSeatRider(rider, 0, seat_share);
   return StandInAtScale(RideLiftY(mount_top, seat_share), obj->scale.y);
 }
@@ -243,33 +243,40 @@ static int DrawModelOnHog(entry *svtx, int frame_idx, entry *tgeo, void *ot, goo
   return 1;
 }
 
-/* player one on the hog, his model on it if he has one, or in co-op on player two as he runs, each as his own model;
-   0 if he isn't on it, or he's crash alone on it */
-int RideDraw(entry *svtx, int frame_idx, void *ot, gool_object *obj) {
-  svtx_frame *frame, *mount;
-  entry *tgeo;
+/* in co-op, player one on player two; on the hog if player two can't be drawn */
+static int DrawPlayerOneCarried(entry *svtx, int frame_idx, entry *tgeo, void *ot, gool_object *obj) {
+  svtx_frame *mount;
 
-  if (!RideIsHogLevel(ns.ldat->lid) || CoopPlayerIndex(obj) != COOP_PLAYER_ONE) { return 0; }
-  frame = (svtx_frame*)svtx->items[frame_idx];
-  tgeo = NSLookup(&frame->tgeo);
-  if (ISERRORCODE(tgeo) || !IsHogModel(tgeo)) { return 0; }
-  if (!CoopIsCarried(obj)) { return DrawModelOnHog(svtx, frame_idx, tgeo, ot, obj); }
   mount = (svtx_frame*)mount_words;
-  if (!CarrierReady(svtx, frame_idx, mount)) { return 0; }
+  if (!PrepareCarrier(svtx, frame_idx, mount)) { return DrawModelOnHog(svtx, frame_idx, tgeo, ot, obj); }
   if (StandInTakesPlaceOf(COOP_PLAYER_ONE))
-    DrawModelRiding(StandInCarrierTopY(COOP_PLAYER_TWO, svtx, frame_idx), svtx, frame_idx, ot, obj);
+    DrawModelRiding(StandInCarrierSeatY(COOP_PLAYER_TWO, svtx, frame_idx), svtx, frame_idx, ot, obj);
   else if (!DrawCrashRiding(svtx, frame_idx, tgeo, ot, obj))
     return 0;
   DrawCarrier(svtx, frame_idx, mount, ot, obj);
   return 1;
 }
 
-static void DrawCarrierAlone(entry *svtx, int frame_idx, void *ot, gool_object *obj) {
+/* 0 if crash's own animation should be drawn as it is */
+int RideDraw(entry *svtx, int frame_idx, void *ot, gool_object *obj) {
+  svtx_frame *frame;
+  entry *tgeo;
+
+  if (!RideIsHogLevel(ns.ldat->lid) || CoopPlayerIndex(obj) != COOP_PLAYER_ONE) { return 0; }
+  frame = (svtx_frame*)svtx->items[frame_idx];
+  tgeo = NSLookup(&frame->tgeo);
+  if (ISERRORCODE(tgeo) || !IsHogModel(tgeo)) { return 0; }
+  if (CoopIsCarried(obj)) { return DrawPlayerOneCarried(svtx, frame_idx, tgeo, ot, obj); }
+  return DrawModelOnHog(svtx, frame_idx, tgeo, ot, obj);
+}
+
+static int DrawCarrierAlone(entry *svtx, int frame_idx, void *ot, gool_object *obj) {
   svtx_frame *mount;
 
   mount = (svtx_frame*)mount_words;
-  if (CarrierReady(svtx, frame_idx, mount))
-    DrawCarrier(svtx, frame_idx, mount, ot, obj);
+  if (!PrepareCarrier(svtx, frame_idx, mount)) { return 0; }
+  DrawCarrier(svtx, frame_idx, mount, ot, obj);
+  return 1;
 }
 
 /*
@@ -284,8 +291,6 @@ void RideDrawMountAlone(entry *svtx, int frame_idx, void *ot, gool_object *obj) 
   frame = (svtx_frame*)svtx->items[frame_idx];
   tgeo = NSLookup(&frame->tgeo);
   if (ISERRORCODE(tgeo) || !IsHogModel(tgeo)) { return; }
-  if (CoopIsCarried(obj))
-    DrawCarrierAlone(svtx, frame_idx, ot, obj);
-  else
-    DrawHogAlone(svtx, frame, tgeo, ot, obj);
+  if (CoopIsCarried(obj) && DrawCarrierAlone(svtx, frame_idx, ot, obj)) { return; }
+  DrawHogAlone(svtx, frame, tgeo, ot, obj);
 }
