@@ -28,6 +28,7 @@ SRC =	src/ns.cpp \
 	src/pc/time.c \
 	src/pc/replay.cpp \
 	src/pc/recording_files.cpp \
+	src/pc/slide_files.cpp \
 	src/pc/new_recording.cpp \
 	src/pc/release_version.cpp \
 	src/pc/follow.c \
@@ -168,6 +169,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/time.c \
 	src/pc/replay.cpp \
 	src/pc/recording_files.cpp \
+	src/pc/slide_files.cpp \
 	src/pc/new_recording.cpp \
 	src/pc/follow.c \
 	src/pc/tween.c \
@@ -309,6 +311,7 @@ LAUNCHER_SRC = src/launcher/main.cpp \
 	src/launcher/version_corner.cpp \
 	src/pc/release_version.cpp \
 	src/pc/recording_files.cpp \
+	src/pc/slide_files.cpp \
 	src/pc/settings.cpp \
 	src/pc/outfit.cpp \
 	src/pc/standin.cpp \
