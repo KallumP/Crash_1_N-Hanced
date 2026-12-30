@@ -419,11 +419,115 @@ static const model_profile profiles[] = {
   { "Psr5G", { IDLE("Psr5V"), RUN("Psr5V") }, .flags = SPINS }, /* the camera robot */
   { "RV1fG", { IDLE("RV1fV"), RUN("RV1fV"), SPIN("RV2fV", "RV4fV") } }, /* the river plant */
 
-  /* crash 3's, each named for its game as SequelModelName does */
+  /* crash 2's, each named for its game as SequelModelName does */
+  { "Cr102", { IDLE("Cr10V"), RUN("CrR0V"), JUMP("CJS1V"), FALL("CJU1V"), SPIN("CJF1V"), DEATH("CfS1V:5-5") } },
+  /* crash: his spin's a blur of another model, so a somersault */
+  { "SW1E2", { IDLE("SW1EV:0-0"), RUN("SW1EV"), SPIN("SW1EV:10-20") }, .size = 85 }, /* coco */
+  { "Co572", { IDLE("Co57V:0-0"), RUN("Co57V:0-0"), SPIN("Co57V") }, .size = 80 }, /* cortex: but upright, he tumbles */
+  { "NI1s2", { IDLE("NI1sV"), RUN("NI1sV") }, .size = 90 }, /* n. gin */
+  { "BW1E2", { IDLE("BW1EV:0-140", "BW1EV:140-0"), RUN("BW1EV:0-140", "BW1EV:140-0"), SPIN("BW2EV") },
+    .size = 85 }, /* n. brio: he leans over after frame 140 */
+  { "Tz132", { IDLE("Tz23V", "Tz33V", "Tz43V"), RUN("Tf93V"), JUMP("Tfd3V"), FALL("Tfd3V"), SPIN("Tfb3V") },
+    .size = 70 }, /* tiny tiger */
+  { "Ro262", { IDLE("Ro66V"), RUN("Ro86V"), SPIN("Rod6V") }, .size = 55 }, /* ripper roo, on his cane */
+  { "Kj182", .size = 75 }, /* komodo joe */
+  { "Km382", { IDLE("Km58V:0-0"), RUN("Km58V:0-0"), SPIN("Km58V") }, .size = 85 }, /* komodo moe */
+  { "Be1t2", { IDLE("Be1tV"), RUN("Be2tV"), SPIN("Be3tV"), DEATH("Be4tV:0-0") }, .size = 130 }, /* polar */
+  { "Cda02", { IDLE("CdA0V:12-40"), RUN("CdA0V:12-40") }, .float_percent = 20 }, /* crash's angel, its wings out */
+
+  { "LJ1l2", { IDLE("LJ1lV:0-0"), RUN("LJ1lV"), SPIN("LJ3lV") }, .size = 75 }, /* the lumberjack */
+  { "We1a2", { IDLE("We3aV"), RUN("We1aV"), SPIN("We5aV", "We6aV") }, .size = 60 }, /* the welder */
+  { "AB102", { IDLE("AB10V:0-0"), RUN("AB10V"), SPIN("AB10V") }, .size = 75 }, /* the digger */
+  { "SL1i2", { IDLE("SL1iV"), RUN("SL1iV"), SPIN("SL2iV:0-19") },
+    .size = 55, .float_percent = 15 }, /* the lab assistant in space */
+  { "Go2f2", .size = 65 }, /* the gorilla: his one animation throws him off his level */
+  { "Mo1f2", { IDLE("Mo1fV"), RUN("Mo2fV"), SPIN("Mo4fV") }, .flags = KEPT_ABOVE_FLOOR }, /* the monkey */
+  { "Pa1n2", { IDLE("Pa2nV"), RUN("Pa1nV"), SPIN("Pa3nV") },
+    .size = 45, .flags = KEPT_ABOVE_FLOOR }, /* the polar bear */
+  { "Pe2e2", { IDLE("Pe4eV"), RUN("Pe2eV"), JUMP("Pe3eV:7-21"), FALL("Pe3eV:7-21"), SPIN("Pe3eV"),
+    DEATH("Pe4hV") } }, /* the penguin */
+  { "Se1t2", { IDLE("Se1tV"), RUN("Se1tV") } }, /* the seal */
+  { "Or1t2", .size = 28 }, /* the orca: 4 times crash's height, and its one animation dives */
+  { "Po1e2", { IDLE("Po4eV"), RUN("Po1eV"), SPIN("Po3eV") }, .flags = KEPT_ABOVE_FLOOR }, /* the porcupine */
+  { "Ar2l2", { IDLE("Ar3lV:0-0"), RUN("Ar3lV"), SPIN("Ar4lV") }, .size = 130 }, /* the armadillo */
+  { "Tu1l2", { IDLE("Tu1lV:0-0"), RUN("Tu1lV"), JUMP("Tu2lV"), FALL("Tu2lV"), SPIN("Tu3lV"), DEATH("Tu3lV:8-8") } },
+  { "Ts1l2", { IDLE("Ts1lV:0-0"), RUN("Ts1lV"), SPIN("Ts3lV") }, .size = 130 }, /* the turtles */
+  { "Ig1l2", { IDLE("Ig1lV:0-20"), RUN("Ig1lV:0-20"), SPIN("Ig1lV:26-48") } }, /* the lizard */
+  { "Lp1c2", { IDLE("Lp1cV"), RUN("Lp3cV") }, .size = 85 }, /* the frilled lizard */
+  { "Hp1p2", { IDLE("Hp1pV:0-32"), RUN("Hp1pV:0-32"), SPIN("Hp1pV:64-96") },
+    .flags = KEPT_ABOVE_FLOOR }, /* the hippo, as much of it as is out of the water */
+  { "Pa1p2", { IDLE("Pa1pV"), RUN("Pa1pV") }, .size = 160, .flags = KEPT_ABOVE_FLOOR }, /* the piranha, flopping */
+  { "Cr1F2", { IDLE("Cr1FV"), RUN("Cr1FV") } }, /* the crab */
+  { "Pb1c2", { IDLE("Pb1cV:0-0"), RUN("Pb1cV") }, .size = 120 }, /* the mouse */
+  { "Ra1a2", { IDLE("Ra1aV"), RUN("Ra3aV"), SPIN("Ra2aV") }, .size = 130 }, /* the horned rat */
+  { "Sw1b2", { IDLE("Sw2bV"), RUN("Sw2bV") }, .size = 150 }, /* the mole */
+  { "Di1b2", { IDLE("Di1bV"), RUN("Di1bV") }, .size = 60, .float_percent = 40 }, /* the vulture */
+  { "Be1l2", { IDLE("Be1lV"), RUN("Be1lV") }, .size = 150, .float_percent = 50 }, /* the bee */
+  { "JuBb2", { IDLE("JuBbV"), RUN("JuBbV") }, .size = 300, .pace = 2, .float_percent = 60 }, /* the butterfly */
+  { "Ep1n2", { IDLE("Ep1nV"), RUN("Ep1nV"), SPIN("Ep2nV"), DEATH("Ep3nV") }, .size = 50 }, /* the flytrap */
+  { "Rw1g2", { IDLE("Rw1gV:0-0"), RUN("Rw1gV") }, .size = 65, .flags = KEPT_ABOVE_FLOOR }, /* the walking robot */
+  { "Sc1a2", { IDLE("Sc1aV"), RUN("Sc1aV"), SPIN("Sc2aV") } }, /* the robot bug */
+
+  { "BF102", EVERY_MOVE("BF10V") }, { "BS102", EVERY_MOVE("BS10V") }, { "BA102", EVERY_MOVE("BA10V") },
+  { "Ba102", EVERY_MOVE("Ba10V") }, { "Bs102", EVERY_MOVE("Bs10V") }, { "BS202", EVERY_MOVE("BS20V") }, /* crates */
+  { "WD102", .float_percent = 55, .bob_percent = 8 }, { "WD302", .float_percent = 55, .bob_percent = 8 },
+  { "Cry22", .size = 45, .float_percent = 30, .bob_percent = 8 }, /* the crystal */
+
+  /* crash 3's */
+  { "Cr103", { IDLE("Cr10V"), RUN("CrR0V"), JUMP("CJS1V"), FALL("CJU1V"), SPIN("CJF1V"), DEATH("Cd1iV") } }, /* crash */
   { "Si103", { IDLE("Sd4aV"), RUN("Si20V"), JUMP("Si50V"), FALL("Si50V:12-12"), SPIN("Si60V"),
-    DEATH("Sd4aV:0-0") } }, /* crash 3's coco: hands on hips, her walk, a hop and a twirl; still as she dies */
+    DEATH("Sd4aV:0-0") } }, /* coco: hands on hips, her walk, a hop and a twirl; still as she dies */
   { "FC103", { IDLE("FC10V:48-109"), RUN("FC10V:0-47"), SPIN("FC10V:100-104") } },
-  /* crash 3's fake crash: his dance's shuffle, arm waving, and arms held out */
+  /* fake crash: his dance's shuffle, arm waving, and arms held out */
+  { "Co1F3", { IDLE("Cs2FV"), RUN("Cs2FV"), SPIN("Co1FV") }, .size = 110 }, /* cortex */
+  { "NT143", { IDLE("Nn54V"), RUN("Nnp4V"), SPIN("Nn84V:0-24"), DEATH("Nna4V") }, .size = 70 }, /* n. tropy */
+  { "Ne553", { IDLE("Ne55V"), RUN("Ne55V") }, .size = 85 }, /* n. gin, in his seat */
+  { "Di133", { IDLE("DS13V"), RUN("DS23V"), JUMP("Dip3V"), FALL("Dip3V:11-11"), SPIN("Dio3V") },
+    .size = 75 }, /* dingodile */
+  { "TT163", { IDLE("Tj76V"), RUN("Tt26V"), SPIN("Tjb6V"), DEATH("Tj16V") }, .size = 55 }, /* tiny, his trident up */
+  { "UC173", { IDLE("UC17V"), RUN("UC17V") }, .size = 35, .float_percent = 40 }, /* uka uka */
+  { "Ts1a3", { IDLE("Ti6aV"), RUN("Ti1aV"), SPIN("Ti2aV"), DEATH("Ti4aV:4-4") } }, /* pura */
+  { "BR1E3", { IDLE("BR2EV"), RUN("BR1EV"), SPIN("BR3EV") }, .size = 150, .flags = KEPT_ABOVE_FLOOR }, /* polar */
+  { "Dc1c3", { IDLE("Dc8cV"), RUN("Dc9cV"), SPIN("Dc7cV"), DEATH("Dc3cV") }, .flags = KEPT_ABOVE_FLOOR }, /* baby t */
+
+  { "AB123", { IDLE("AB12V:0-40"), RUN("AB12V:0-40") }, .size = 72 }, /* the lab assistant, before he throws */
+  { "WA1f3", { IDLE("WA1fV"), RUN("WA1fV"), SPIN("WA4fV") }, .size = 70 }, /* the wizard */
+  { "Kn103", { IDLE("Kn10V"), RUN("Kn10V"), SPIN("Kn20V", "Kn30V"), DEATH("Kn40V") }, .size = 75 }, /* the knight */
+  { "Frob3", { IDLE("FrobV:0-0"), RUN("FrobV"), JUMP("Fd6bV"), FALL("Fd6bV:4-4"), SPIN("FrobV") } }, /* the frog */
+  { "Fr2b3", { IDLE("Fd7bV"), RUN("Fd7bV") }, .size = 80 }, /* the frog prince */
+  { "Goa03", { IDLE("Goa0V:0-0"), RUN("Goa0V"), SPIN("Go30V") }, .size = 33 }, /* the goat */
+  { "CRDb3", { IDLE("CRDbV:0-0"), RUN("CRDbV") } }, /* the chicken */
+  { "Gu1a3", { IDLE("Gu1aV:0-0"), RUN("Gu1aV:28-40", "Gu1aV:40-28"), SPIN("Gu1aV") }, .size = 72 }, /* the guard */
+  { "Stua3", { IDLE("StuaV"), RUN("StuaV") }, .size = 75 }, /* the bricklayer */
+  { "Wa103", { IDLE("Wa10V:0-0"), RUN("Wa10V") }, .size = 80 }, /* the water carrier */
+  { "Sw1m3", { IDLE("Sw1mV:0-0"), RUN("Sw1mV:0-0"), SPIN("Sw1mV:20-50") }, .size = 75 }, /* the swordsman */
+  { "Guam3", { IDLE("Gu6mV"), RUN("Gu3mV"), SPIN("Gu1mV") }, .size = 75 }, /* the scimitar guard */
+  { "Giab3", { IDLE("GiabV:0-0"), RUN("GiabV:0-0"), SPIN("GiabV") }, .size = 60 }, /* the giant with a club */
+  { "VA1m3", { IDLE("VA1mV"), RUN("VA1mV") }, .size = 60 }, /* the vase carrier */
+  { "VA2m3", { IDLE("VA4mV"), RUN("VA4mV") } }, /* the vase monkey, his vases broken */
+  { "Scom3", { IDLE("ScomV:0-0"), RUN("ScomV") }, .flags = KEPT_ABOVE_FLOOR }, /* the scorpion */
+  { "SwAi3", { IDLE("SA2iV"), RUN("SA2iV"), SPIN("SA1iV") }, .size = 75 }, /* the egyptian lab assistant */
+  { "Mu1A3", { IDLE("Mu1AV:0-0"), RUN("Mu1AV"), SPIN("Mu2AV") }, .size = 75 }, /* the mummy */
+  { "Ga1A3", { IDLE("Ga1AV"), RUN("Ga1AV") }, .size = 60 }, /* the mummy in a spiked tomb */
+  { "CbrA3", { IDLE("Cb1AV"), RUN("Cb1AV") } }, /* the cobra */
+  { "CroA3", .size = 60 }, /* the crocodile: its one animation leaps right over */
+  { "TSw63", { IDLE("TS36V"), RUN("TSw6V"), SPIN("TS26V") }, .size = 75, .flags = KEPT_ABOVE_FLOOR }, /* the lion */
+  { "Tctc3", { IDLE("TS4cV:0-0"), RUN("TctcV"), SPIN("TS7cV") },
+    .size = 45, .flags = KEPT_ABOVE_FLOOR }, /* the triceratops */
+  { "Pt1C3", { IDLE("Pt2CV"), RUN("Pt2CV") }, .size = 55, .float_percent = 30 }, /* the pterodactyl */
+  { "De2c3", { IDLE("De3cV:0-0"), RUN("De3cV") } }, /* the dinosaur egg */
+  { "Shae3", { IDLE("Sh1eV"), RUN("Sh1eV"), SPIN("Sh2eV") }, .size = 80, .float_percent = 15 }, /* the shark */
+  { "Eele3", { IDLE("Ee1eV:70-99"), RUN("Ee1eV:70-99"), SPIN("Ee1eV:14-56") },
+    .size = 160, .float_percent = 30 }, /* the eel */
+  { "Pufe3", { IDLE("Pu1eV"), RUN("Pu1eV"), SPIN("Pu3eV") }, .size = 150, .float_percent = 40 }, /* the pufferfish */
+  { "Bf2b3", { IDLE("Bf2bV"), RUN("Bf2bV") }, .size = 300, .pace = 2, .float_percent = 60 }, /* the butterfly */
+  { "Me1r3", { IDLE("Me2rV:0-0"), RUN("Me2rV"), SPIN("Me4rV") }, .size = 45 }, /* the robot */
+  { "Uf1r3", { IDLE("Uf1rV"), RUN("Uf1rV") }, .float_percent = 50, .bob_percent = 8 }, /* the flying saucer */
+  { "Cp1k3", { IDLE("Cp1kV"), RUN("Cp1kV") }, .size = 60 }, /* the police car */
+
+  { "BS103", EVERY_MOVE("BS10V") }, { "BA103", EVERY_MOVE("BA10V") }, { "Bs103", EVERY_MOVE("Bs10V") }, /* crates */
+  { "WD103", .float_percent = 55, .bob_percent = 8 },
+  { "Cry23", .size = 45, .float_percent = 30, .bob_percent = 8 },
 
   /* crates: each loops its own animation */
   { "BT10G", EVERY_MOVE("BT10V", "BT40V", "BT30V", "BT20V"), .pace = 30 }, /* tnt: a number a second, as the game's */
