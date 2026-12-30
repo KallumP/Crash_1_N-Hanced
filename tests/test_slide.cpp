@@ -126,10 +126,21 @@ UTEST(slide, r1_while_spinning_doesnt_begin_it) {
   ASSERT_EQ(SLIDE_CARRIES_ON, FirstStep(player));
 }
 
-UTEST(slide, circle_doesnt_begin_it) {
-  slide_player player = TappingSlide();
+static slide_player TappingCircle(void) {
+  slide_player player = Running();
 
   player.tapped = PAD_CIRCLE;
+  return player;
+}
+
+UTEST(slide, circle_while_running_begins_it) {
+  ASSERT_EQ(SLIDE_BEGINS, FirstStep(TappingCircle()));
+}
+
+UTEST(slide, circle_with_no_direction_held_doesnt_begin_it) {
+  slide_player player = TappingCircle();
+
+  player.held = PAD_CIRCLE;
   ASSERT_EQ(SLIDE_CARRIES_ON, FirstStep(player));
 }
 
@@ -190,10 +201,11 @@ UTEST(slide, square_leaves_it_for_a_spin) {
   ASSERT_EQ(SLIDE_SPINS, StepAfter(3, player));
 }
 
-UTEST(slide, circle_leaves_it_for_a_spin) {
+UTEST(slide, circle_with_no_direction_held_leaves_it_for_a_spin) {
   slide_player player = Sliding();
 
   player.tapped = PAD_CIRCLE;
+  player.held = PAD_CIRCLE;
   ASSERT_EQ(SLIDE_SPINS, StepAfter(3, player));
 }
 
@@ -379,6 +391,13 @@ static slide_step LastStepHavingTapped(int frames, slide_player last) {
 
 UTEST(slide, r1_during_it_begins_another_as_it_ends) {
   ASSERT_EQ(SLIDE_BEGINS, LastStepHavingTapped(3, Sliding()));
+}
+
+UTEST(slide, circle_on_its_last_frame_begins_another) {
+  slide_player player = Sliding();
+
+  player.tapped = PAD_CIRCLE;
+  ASSERT_EQ(SLIDE_BEGINS, StepAfter(SLIDE_FRAMES - 1, player));
 }
 
 UTEST(slide, r1_on_its_last_frame_begins_another) {
