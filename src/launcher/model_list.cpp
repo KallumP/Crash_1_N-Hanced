@@ -251,3 +251,5 @@ const char *ModelListKindOf(const player_model *model) {
   idx = ModelListFind(model);
   return idx < 0 ? 0 : model_list[idx].kind;
 }
+
+int ModelListFirst(const char *heading, int game) { return -1; }
