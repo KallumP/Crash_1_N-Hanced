@@ -10,6 +10,9 @@
  */
 #define SLIDE_FRAMES 9 /* as long as crash 2's animation of it */
 
+/* uneven ground leaves him off the floor for a frame or a few: up to this many are as good as on it */
+#define SLIDE_FLOOR_GRACE 5
+
 /* speeds as his gool code's, from crash 2's own: its crash's state 19, and its executable's movement table */
 #define SLIDE_KICK      0x113000 /* gained as it begins */
 #define SLIDE_SPEED_MAX 0x124f80 /* about twice his run in crash 1 */

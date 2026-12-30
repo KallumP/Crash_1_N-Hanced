@@ -98,11 +98,25 @@ UTEST(slide, r1_with_no_direction_held_doesnt_begin_it) {
   ASSERT_EQ(SLIDE_CARRIES_ON, FirstStep(player));
 }
 
-UTEST(slide, r1_in_the_air_doesnt_begin_it) {
-  slide_player player = TappingSlide();
+/* r1 tapped on the last of `frames` frames off the floor */
+static slide_step StepTappedOffFloorFor(int frames) {
+  crash_slide slide = {};
+  slide_player off_floor = Running(), tapping = TappingSlide();
+  int i;
 
-  player.on_floor = 0;
-  ASSERT_EQ(SLIDE_CARRIES_ON, FirstStep(player));
+  off_floor.on_floor = 0;
+  tapping.on_floor = 0;
+  for (i = 1; i < frames; i++)
+    SlideStep(&slide, &off_floor);
+  return SlideStep(&slide, &tapping);
+}
+
+UTEST(slide, r1_over_a_dip_in_the_ground_begins_it) {
+  ASSERT_EQ(SLIDE_BEGINS, StepTappedOffFloorFor(SLIDE_FLOOR_GRACE));
+}
+
+UTEST(slide, r1_off_the_floor_for_longer_doesnt_begin_it) {
+  ASSERT_EQ(SLIDE_CARRIES_ON, StepTappedOffFloorFor(SLIDE_FLOOR_GRACE + 1));
 }
 
 UTEST(slide, r1_while_spinning_doesnt_begin_it) {
@@ -127,11 +141,25 @@ UTEST(slide, on_the_floor_it_ends_in_a_run) {
   ASSERT_EQ(SLIDE_ENDS_RUNNING, StepAfter(SLIDE_FRAMES - 1, Sliding()));
 }
 
-UTEST(slide, off_a_ledge_it_ends_in_a_fall) {
-  slide_player player = Sliding();
+/* its last frame, the last of `frames` off the floor */
+static slide_step LastStepOffFloorFor(int frames) {
+  crash_slide slide = SlidFor(SLIDE_FRAMES - frames);
+  slide_player off_floor = Sliding();
+  slide_step step = SLIDE_CARRIES_ON;
+  int i;
 
-  player.on_floor = 0;
-  ASSERT_EQ(SLIDE_ENDS_FALLING, StepAfter(SLIDE_FRAMES - 1, player));
+  off_floor.on_floor = 0;
+  for (i = 0; i < frames; i++)
+    step = SlideStep(&slide, &off_floor);
+  return step;
+}
+
+UTEST(slide, over_a_dip_in_the_ground_it_ends_in_a_run) {
+  ASSERT_EQ(SLIDE_ENDS_RUNNING, LastStepOffFloorFor(SLIDE_FLOOR_GRACE));
+}
+
+UTEST(slide, off_a_ledge_it_ends_in_a_fall) {
+  ASSERT_EQ(SLIDE_ENDS_FALLING, LastStepOffFloorFor(SLIDE_FLOOR_GRACE + 1));
 }
 
 UTEST(slide, it_is_off_once_ended) {
@@ -374,11 +402,25 @@ UTEST(slide, r1_during_it_with_no_direction_held_at_its_end_ends_it) {
   ASSERT_EQ(SLIDE_ENDS_RUNNING, LastStepHavingTapped(3, player));
 }
 
-UTEST(slide, r1_during_one_off_a_ledge_ends_it_in_a_fall) {
+UTEST(slide, r1_during_one_over_a_dip_in_the_ground_begins_another) {
   slide_player player = Sliding();
 
   player.on_floor = 0;
-  ASSERT_EQ(SLIDE_ENDS_FALLING, LastStepHavingTapped(3, player));
+  ASSERT_EQ(SLIDE_BEGINS, LastStepHavingTapped(3, player));
+}
+
+UTEST(slide, r1_during_one_off_a_ledge_ends_it_in_a_fall) {
+  crash_slide slide = SlidFor(0);
+  slide_player player = Sliding();
+  slide_step step = SLIDE_CARRIES_ON;
+  int i;
+
+  player.on_floor = 0;
+  for (i = 0; i < SLIDE_FRAMES; i++) {
+    player.tapped = i == 3 ? PAD_R1 : 0;
+    step = SlideStep(&slide, &player);
+  }
+  ASSERT_EQ(SLIDE_ENDS_FALLING, step);
 }
 
 UTEST(slide, r1_during_it_then_jump_on_its_last_frame_leaves_it_for_a_jump) {
