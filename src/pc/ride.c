@@ -1,5 +1,6 @@
 #include <string.h>
 #include "ride.h"
+#include "standin.h"
 #include "math.h"
 
 typedef struct {
@@ -102,19 +103,18 @@ int RideRiderFrame(
   const svtx_frame *first,
   const tgeo_polygon *polys,
   uint32_t poly_count,
-  uint32_t seat_share,
   svtx_frame *rider) {
   int lowest;
 
   if (!CanSplitRiderFromHog(ridden, first, poly_count)) { return 0; }
   lowest = LowestVertex(ridden, polys, poly_count);
   FoldAway(FOLD_HOG, lowest, ridden, first, polys, poly_count, rider);
-  rider->y += (RIDE_SEAT_Y * (int32_t)seat_share) / RIDE_SEATED;
-  rider->z += (RIDE_SEAT_Z * (int32_t)seat_share) / RIDE_SEATED;
   return 1;
 }
 
 void RideSeatRider(svtx_frame *rider, int32_t above_back, uint32_t seat_share) {
+  rider->y += above_back * (int32_t)seat_share / RIDE_SEATED;
+  rider->z += RIDE_SEAT_Z * (int32_t)seat_share / RIDE_SEATED;
 }
 
 int RideHogFrame(
@@ -172,14 +172,10 @@ int32_t RideLiftY(int32_t mount_top, uint32_t seat_share) {
   return (int32_t)((int64_t)(mount_top - RIDE_HOG_BACK_Y) * seat_share / RIDE_SEATED);
 }
 
-int32_t RideModelSeatZ(uint32_t seat_share) {
-  return RIDE_MODEL_SEAT_Z * (int32_t)seat_share / RIDE_SEATED;
-}
-
-/* the scale of a rider height tall, shrunk if it'd be taller than crash: koala kong's head was off the screen */
+/* a rider taller than crash has its head off the top of the screen */
 int32_t RideRiderScale(int32_t scale, int32_t height) {
-  if (height <= RIDE_RIDER_HEIGHT_Y) { return scale; }
-  return (int32_t)((int64_t)scale * RIDE_RIDER_HEIGHT_Y / height);
+  if (height <= STANDIN_CRASH_HEIGHT_Y) { return scale; }
+  return (int32_t)((int64_t)scale * STANDIN_CRASH_HEIGHT_Y / height);
 }
 
 static uint8_t Clamped(int32_t v, int32_t lo, int32_t hi) {

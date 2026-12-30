@@ -1,6 +1,7 @@
 #include <string.h>
 #include "utest.h"
 #include "pc/ride.h"
+#include "pc/standin.h"
 
 #define ORIGIN 128 /* a frame offset that puts a vertex's own position at its spot */
 
@@ -49,14 +50,14 @@ static void HogUnderRider() {
 
 UTEST(ride, the_hog_folds_away_to_a_point) {
   HogUnderRider();
-  ASSERT_TRUE(RideRiderFrame(in, in, polys, 2, RIDE_SEATED, out));
+  ASSERT_TRUE(RideRiderFrame(in, in, polys, 2, out));
   ASSERT_TRUE(SameSpot(&out->vertices[0], &out->vertices[1]));
   ASSERT_TRUE(SameSpot(&out->vertices[0], &out->vertices[2]));
 }
 
 UTEST(ride, the_rider_keeps_his_shape) {
   HogUnderRider();
-  RideRiderFrame(in, in, polys, 2, RIDE_SEATED, out);
+  RideRiderFrame(in, in, polys, 2, out);
   ASSERT_TRUE(SameSpot(&in->vertices[3], &out->vertices[3]));
   ASSERT_TRUE(SameSpot(&in->vertices[4], &out->vertices[4]));
   ASSERT_TRUE(SameSpot(&in->vertices[5], &out->vertices[5]));
@@ -116,7 +117,7 @@ UTEST(ride, a_vertex_no_polygon_uses_is_no_part_of_the_hog) {
   in->length = 7;
   Vertex(6, 100, 0, 80);
   in->vertices[0].y = 1;
-  RideRiderFrame(in, in, polys, 2, RIDE_SEATED, out);
+  RideRiderFrame(in, in, polys, 2, out);
   ASSERT_TRUE(SameSpot(&out->vertices[0], &out->vertices[1]));
   ASSERT_TRUE(SameSpot(&out->vertices[0], &out->vertices[2]));
 }
@@ -129,7 +130,7 @@ UTEST(ride, the_hog_folds_away_while_he_dips_below_it) {
   memcpy(first_words, in_words, sizeof(first_words));
   in->vertices[3].y = 0;
   in->vertices[0].y = 10;
-  RideRiderFrame(in, first, polys, 2, RIDE_SEATED, out);
+  RideRiderFrame(in, first, polys, 2, out);
   ASSERT_TRUE(SameSpot(&out->vertices[0], &out->vertices[1]));
   ASSERT_TRUE(SameSpot(&out->vertices[0], &out->vertices[2]));
   ASSERT_TRUE(SameSpot(&in->vertices[3], &out->vertices[3]));
@@ -138,7 +139,7 @@ UTEST(ride, the_hog_folds_away_while_he_dips_below_it) {
 UTEST(ride, a_model_too_big_to_copy_has_no_rider) {
   HogUnderRider();
   in->length = RIDE_MAX_VERTICES + 1;
-  ASSERT_FALSE(RideRiderFrame(in, in, polys, 2, RIDE_SEATED, out));
+  ASSERT_FALSE(RideRiderFrame(in, in, polys, 2, out));
 }
 
 UTEST(ride, a_model_too_big_to_copy_has_no_hog_alone) {
@@ -283,13 +284,13 @@ UTEST(ride, the_hogs_back_rises_with_its_frame) {
 }
 
 UTEST(ride, a_rider_as_tall_as_crash_keeps_its_size) {
-  ASSERT_EQ(0x1000, RideRiderScale(0x1000, RIDE_RIDER_HEIGHT_Y));
+  ASSERT_EQ(0x1000, RideRiderScale(0x1000, STANDIN_CRASH_HEIGHT_Y));
 }
 
 UTEST(ride, a_rider_twice_as_tall_as_crash_is_halved) {
-  ASSERT_EQ(0x800, RideRiderScale(0x1000, RIDE_RIDER_HEIGHT_Y * 2));
+  ASSERT_EQ(0x800, RideRiderScale(0x1000, STANDIN_CRASH_HEIGHT_Y * 2));
 }
 
 UTEST(ride, a_small_rider_isnt_enlarged) {
-  ASSERT_EQ(0x1000, RideRiderScale(0x1000, RIDE_RIDER_HEIGHT_Y / 2));
+  ASSERT_EQ(0x1000, RideRiderScale(0x1000, STANDIN_CRASH_HEIGHT_Y / 2));
 }

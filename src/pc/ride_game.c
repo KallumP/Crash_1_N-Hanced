@@ -173,28 +173,33 @@ static void DrawModelRiding(int32_t mount_top, entry *svtx, int frame_idx, void 
   obj->scale = scale;
 }
 
-/* crash without his hog: on crash's shoulders, or the top of player two's model */
+/* crash in rider seated on player two's model, as far as he's climbed on; how far to lift him to its top */
+static int32_t SeatCrashOnModel(svtx_frame *rider, uint32_t seat_share, entry *svtx, int frame_idx, gool_object *obj) {
+  int32_t mount_top;
+
+  mount_top = StandInCarrierTopY(COOP_PLAYER_TWO, svtx, frame_idx);
+  RideSeatRider(rider, 0, seat_share);
+  return StandInAtScale(RideLiftY(mount_top, seat_share), obj->scale.y);
+}
+
+/* crash without his hog, on player two */
 static int DrawCrashRiding(entry *svtx, int frame_idx, entry *tgeo, void *ot, gool_object *obj) {
   svtx_frame *frame, *first, *rider;
   tgeo_header *header;
-  uint32_t seat_share, shoulders_share;
-  int32_t lift, mount_top;
+  uint32_t seat_share;
+  int32_t lift;
 
   frame = (svtx_frame*)svtx->items[frame_idx];
   first = (svtx_frame*)svtx->items[0];
   rider = (svtx_frame*)rider_words;
   header = (tgeo_header*)tgeo->items[0];
+  if (!RideRiderFrame(frame, first, (tgeo_polygon*)tgeo->items[1], header->poly_count, rider)) { return 0; }
   seat_share = RideSeatShare(Stage(svtx), frame_idx, svtx->item_count);
-  shoulders_share = seat_share;
   lift = 0;
-  if (StandInTakesPlaceOf(COOP_PLAYER_TWO)) {
-    shoulders_share = 0;
-    mount_top = StandInCarrierTopY(COOP_PLAYER_TWO, svtx, frame_idx);
-    lift = StandInAtScale(RideLiftY(mount_top, seat_share), obj->scale.y);
-  }
-  if (!RideRiderFrame(frame, first, (tgeo_polygon*)tgeo->items[1], header->poly_count, shoulders_share, rider))
-    return 0;
-  if (StandInTakesPlaceOf(COOP_PLAYER_TWO)) { rider->z += RideModelSeatZ(seat_share); }
+  if (StandInTakesPlaceOf(COOP_PLAYER_TWO))
+    lift = SeatCrashOnModel(rider, seat_share, svtx, frame_idx, obj);
+  else
+    RideSeatRider(rider, RIDE_SEAT_Y, seat_share);
   obj->trans.y += lift;
   GfxTransformSvtxInOutfit(rider, ot, obj, CoopOutfitOf(COOP_PLAYER_ONE));
   obj->trans.y -= lift;
