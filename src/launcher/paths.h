@@ -4,10 +4,6 @@
 #include <stddef.h>
 #include <time.h>
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 #define PATH_MAX_LEN 1024
 
 #ifdef _WIN32
@@ -34,9 +30,5 @@ extern int IsDotEntry(const char *name);
 /* removes the file or folder at path, with everything in it; one that isn't there is
    gone already. a link is removed itself, never what it points to */
 extern int RemoveFileTree(const char *path);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* _LAUNCHER_PATHS_H_ */
