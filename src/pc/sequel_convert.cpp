@@ -7,6 +7,7 @@
 #include <SDL2/SDL.h>
 #include "gfx/uvmap.h"
 #include "sequel_level.h"
+#include "sequel_resample.h"
 #include "standin_model.h"
 #include "standin.h"
 #include "borrow.h"
@@ -116,6 +117,9 @@ typedef struct {
 typedef struct {
   sequel_model sequel;
   int game;
+  uint8_t *pages; /* its level's */
+  size_t size;
+  sequel_own_pages own; /* the textures crash 1 has no region for */
   corner corners[CORNERS_MAX];
   int corner_count;
   int vertices_needed; /* each frame must have this many */
@@ -164,6 +168,21 @@ static sequel_triangle RewoundTexture(const sequel_triangle *tri) {
   return rewound;
 }
 
+/* where its texture is, on its page renamed for its game, or redrawn on one of the model's own; 0 if it can't be read */
+static int TriangleTexture(converted_model *converted, const sequel_triangle *tri, texinfo *info) {
+  const tpage *from;
+  int page;
+
+  if (SequelTexinfo(&converted->sequel, tri, info)) {
+    if (info->type) { info->tpage = SequelPageName(info->tpage, converted->game); }
+    return 1;
+  }
+  page = SequelTexturePage(converted->sequel.textures + tri->texture * SEQUEL_TEXTURE_SIZE);
+  if (page >= converted->sequel.page_count) { return 0; }
+  from = BorrowFindTexturePage(converted->pages, converted->size, converted->sequel.pages[page]);
+  return from && SequelResample(&converted->own, from, &converted->sequel, tri, info);
+}
+
 /* 0 if the model's broken; a triangle crash 1 can't draw the texture of is left out */
 static int AddTriangle(converted_model *converted, const sequel_triangle *tri) {
   sequel_triangle rewound;
@@ -172,8 +191,7 @@ static int AddTriangle(converted_model *converted, const sequel_triangle *tri) {
   int corners[3], k;
 
   rewound = RewoundTexture(tri);
-  if (!SequelTexinfo(&converted->sequel, &rewound, &info)) { return 1; }
-  if (info.type) { info.tpage = SequelPageName(info.tpage, converted->game); }
+  if (!TriangleTexture(converted, &rewound, &info)) { return 1; }
   for (k=0;k<3;k++) {
     if (tri->colours[k] >= converted->sequel.colour_count) { return 0; }
     if ((corners[k] = CornerOf(converted, tri->vertices[k], tri->colours[k])) < 0) { return 0; }
@@ -200,6 +218,11 @@ static int ConvertTriangles(converted_model *converted) {
   return ok;
 }
 
+static void FreeModel(converted_model *converted) {
+  SequelFreeOwnPages(&converted->own);
+  free(converted);
+}
+
 static converted_model *ConvertModel(uint8_t *pages, size_t size, int game, eid_t name) {
   converted_model *converted;
   entry *en;
@@ -207,9 +230,12 @@ static converted_model *ConvertModel(uint8_t *pages, size_t size, int game, eid_
   en = BorrowFindEntry(pages, size, name);
   if (!en || en->type != SEQUEL_MODEL_TYPE) { return 0; }
   if (!(converted = (converted_model*)calloc(1, sizeof(*converted)))) { return 0; }
-  converted->game = game;
+  converted->game = converted->own.game = game;
+  converted->own.model = name;
+  converted->pages = pages;
+  converted->size = size;
   if (!SequelReadModel(en, (size_t)(pages + size - (uint8_t*)en), &converted->sequel) || !ConvertTriangles(converted)) {
-    free(converted);
+    FreeModel(converted);
     return 0;
   }
   return converted;
@@ -274,11 +300,25 @@ static int PutModel(pages_out *out, const converted_model *converted, eid_t name
   return 1;
 }
 
+static int IsPageDrawn(const converted_model *converted, eid_t page) {
+  int i;
+
+  for (i=0;i<converted->info_count;i++) {
+    if (converted->infos[i].type && converted->infos[i].tpage == SequelPageName(page, converted->game)) { return 1; }
+  }
+  return 0;
+}
+
+/* the pages its triangles are drawn from: its own, then its level's, renamed */
 static void PutPages(pages_out *out, uint8_t *pages, size_t size, const converted_model *converted) {
   tpage *found, *copy;
   int i;
 
+  for (i=0;i<converted->own.count;i++) {
+    if ((copy = (tpage*)Grow(out, PAGE_SIZE))) { memcpy(copy, converted->own.pages[i].page, PAGE_SIZE); }
+  }
   for (i=0;i<converted->sequel.page_count;i++) {
+    if (!IsPageDrawn(converted, converted->sequel.pages[i])) { continue; }
     found = BorrowFindTexturePage(pages, size, converted->sequel.pages[i]);
     if (!found || !(copy = (tpage*)Grow(out, PAGE_SIZE))) { continue; }
     memcpy(copy, found, PAGE_SIZE);
@@ -496,7 +536,7 @@ uint8_t *SequelConvertLevel(uint8_t *pages, size_t size, int game, eid_t anim, s
   PutPages(&out, pages, size, converted);
   ok = search.groups && PutModel(&out, converted, group.model) && PutAnims(&out, &search);
   free(search.groups);
-  free(converted);
+  FreeModel(converted);
   if (!ok) {
     free(out.data);
     return 0;
