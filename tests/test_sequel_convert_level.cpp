@@ -252,7 +252,7 @@ UTEST(sequel_convert_level, a_vertex_of_two_colours_is_a_vertex_for_each) {
 UTEST(sequel_convert_level, triangles_drawn_alike_share_their_texture_info) {
   Level(STANDIN_CRASH_2, 0);
   Convert("Si1aV");
-  ASSERT_EQ(1u, Header()->texinfo_count);
+  ASSERT_EQ(sizeof(texinfo) / sizeof(uint32_t), Header()->texinfo_count); /* the words they take */
   ASSERT_EQ(0, Polygons()[1].texinfo_idx);
 }
 
@@ -649,6 +649,27 @@ UTEST(sequel_convert_level, a_model_with_a_page_of_its_own_has_every_texture_on_
   Convert("Tw1aV");
   ASSERT_TRUE(converted != 0);
   ASSERT_EQ(1, TexturePages());
+}
+
+static nsd_pte linked_page;
+
+static nsd_pte *LinkedPage(eid_t page) {
+  return &linked_page;
+}
+
+UTEST(sequel_convert_level, every_texture_of_a_converted_model_is_linked_to_its_page) {
+  const uint8_t textures[2][SEQUEL_TEXTURE_SIZE] = { { 16, 32, 0, 0, 47, 32, 0, 0, 16, 63 },
+    { 16, 64, 0, 0, 47, 64, 0, 0, 16, 95 } };
+  tgeo_header *header;
+
+  Level(STANDIN_CRASH_2, 0);
+  TwoTextures(textures);
+  Convert("Tw1aV");
+  ASSERT_TRUE(converted != 0);
+  header = (tgeo_header*)ItemOf("Tw1a2", 0);
+  ASSERT_TRUE(StandInLinkTextures(header, LinkedPage));
+  EXPECT_EQ((eid_t)&linked_page, header->texinfos[0].tpage);
+  EXPECT_EQ((eid_t)&linked_page, header->texinfos[1].tpage);
 }
 
 UTEST(sequel_convert_level, an_animation_of_no_group_isnt_converted) {
