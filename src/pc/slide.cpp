@@ -21,21 +21,23 @@ static int IsNearFloor(const crash_slide *slide) {
   return slide->frames_off_floor <= SLIDE_FLOOR_GRACE;
 }
 
-/* kept through a ground spin, and otherwise only good for the frame it's made */
+/* kept through a slide or a ground spin, and otherwise only good for the frame it's made */
 static void SeeTap(crash_slide *slide, const slide_player *player) {
-  if (!IsInGroundSpin(player->state))
-    slide->is_tapped = 0;
   if (player->tapped & PAD_R1)
-    slide->is_tapped = 1;
+    slide->tap_frames_left = SLIDE_TAP_FRAMES + 1; /* this frame, and those after it */
+  else if (!IsInGroundSpin(player->state))
+    slide->tap_frames_left = 0;
+  else if (slide->tap_frames_left > 0)
+    slide->tap_frames_left--;
 }
 
 static int IsAskedFor(const crash_slide *slide, const slide_player *player) {
-  return slide->is_tapped && IsNearFloor(slide) && (player->held & PAD_DIRECTIONS);
+  return slide->tap_frames_left > 0 && IsNearFloor(slide) && (player->held & PAD_DIRECTIONS);
 }
 
 static slide_step Begin(crash_slide *slide) {
   slide->phase = SLIDE_ON;
-  slide->is_tapped = 0;
+  slide->tap_frames_left = 0;
   slide->frames = 0;
   return SLIDE_BEGINS;
 }
@@ -53,7 +55,7 @@ static int IsInAnySpin(uint32_t state) {
 }
 
 static void AskForSpin(crash_slide *slide, const slide_player *player) {
-  slide->is_tapped = 0;
+  slide->tap_frames_left = 0;
   slide->phase = SLIDE_SPIN_ASKED;
   slide->spin_started = player->spin_started;
 }

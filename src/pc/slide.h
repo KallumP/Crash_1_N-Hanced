@@ -42,7 +42,7 @@ typedef enum {
 typedef struct {
   slide_phase phase;
   int frames; /* since it began */
-  int is_tapped; /* r1 was, during it or a spin, for a slide as that ends */
+  int tap_frames_left; /* of one made during it or a spin, for a slide as that ends */
   int frames_off_floor;
   uint32_t spin_started; /* the frame his last spin had, when last seen */
 } crash_slide;
