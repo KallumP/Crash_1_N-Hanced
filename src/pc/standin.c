@@ -535,6 +535,10 @@ int32_t StandInSeatY(const svtx_frame *pose, int32_t model_scale) {
   return (seat == INT32_MIN ? highest : seat) * model_scale / STANDIN_WORLD_UNIT;
 }
 
+int32_t StandInRestY(const svtx_frame *const *poses, int count, int32_t model_scale) {
+  return 0;
+}
+
 int32_t StandInAtScale(int32_t world_y, int32_t object_scale) {
   return (int32_t)((int64_t)world_y * abs(object_scale) / STANDIN_OBJECT_SCALE);
 }

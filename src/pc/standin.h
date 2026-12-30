@@ -62,6 +62,7 @@ extern standin_spin StandInSpin(const char *model, uint32_t frame, int32_t part)
 extern int32_t StandInMiddleY(const svtx_frame *pose);
 extern int32_t StandInSpinLiftY(int32_t half_height, int32_t model_scale);
 extern int32_t StandInHeightY(const svtx_frame *pose, int32_t model_scale);
+extern int32_t StandInRestY(const svtx_frame *const *poses, int count, int32_t model_scale);
 #define STANDIN_OBJECT_SCALE 0x1000 /* an object drawn at its own size, as crash is in a level */
 #define STANDIN_SEAT_REACH 90000 /* how far from a carrier's middle a rider rests, in world units: mutant brio's shoulders */
 extern int32_t StandInSeatY(const svtx_frame *pose, int32_t model_scale);

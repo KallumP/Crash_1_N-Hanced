@@ -1932,6 +1932,16 @@ UTEST(standin, a_rider_sits_on_the_highest_point_of_all_when_none_is_near_the_mi
   ASSERT_EQ(90*HALF_CRASHS_SCALE/STANDIN_WORLD_UNIT, StandInSeatY(stand_in_frame, HALF_CRASHS_SCALE));
 }
 
+UTEST(standin, a_rider_rests_by_the_average_of_its_poses_lowest_points) {
+  static uint32_t raised_words[32];
+  svtx_frame *raised = reinterpret_cast<svtx_frame*>(raised_words);
+  const svtx_frame *flap[] = { stand_in_frame, raised };
+
+  TwoVertexFrame(stand_in_frame, 128, 10, 90);
+  TwoVertexFrame(raised, 128, 30, 90);
+  ASSERT_EQ(20*HALF_CRASHS_SCALE/STANDIN_WORLD_UNIT, StandInRestY(flap, 2, HALF_CRASHS_SCALE));
+}
+
 UTEST(standin, a_pose_with_no_vertices_has_no_height) {
   TwoVertexFrame(stand_in_frame, 128, 10, 90);
   stand_in_frame->length = 0;
