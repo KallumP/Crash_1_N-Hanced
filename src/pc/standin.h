@@ -140,7 +140,7 @@ typedef struct {
 extern int StandInShownMove(const char *model, int move, const char *crash_anim, int on_floor);
 extern int StandInHasOwnFall(const char *model);
 extern int StandInStartsAfresh(const char *model, int move);
-extern void StandInClockTick(standin_clock *clock, int move, int rising, uint32_t now);
+extern void StandInClockTick(standin_clock *clock, int move, int rising, uint32_t now, int game_paused);
 extern int StandInAirFrame(const standin_clock *clock, int jump_frames, int fall_frames, int *move);
 extern int StandInSpinFrame(int at, int frames);
 extern int StandInOnceFrame(int at, int frames);

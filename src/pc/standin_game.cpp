@@ -16,6 +16,7 @@
 #include "formats/svtx.h"
 
 extern int frames_elapsed;
+extern int paused;
 extern page_struct texture_pages[NS_TEXTURE_PAGE_COUNT];
 
 /* a model of the character's other than the one chosen, whose animations its moves name (papu papu's are spread over
@@ -767,7 +768,7 @@ static int TickMove(stand_in *s, int move, entry *crash_anim, const gool_object 
 
   SDL_strlcpy(model, NSEIDToString(s->model->eid), sizeof(model));
   move = StandInShownMove(model, move, NSEIDToString(crash_anim->eid), obj->status_a & CRASH_ON_FLOOR);
-  StandInClockTick(&s->clock, move, obj->velocity.y > 0, frames_elapsed);
+  StandInClockTick(&s->clock, move, obj->velocity.y > 0, frames_elapsed, paused);
   return move;
 }
 

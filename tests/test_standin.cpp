@@ -1000,7 +1000,7 @@ static int AirFrame(standin_clock *clock, int move, int rising, int from, int ga
   int i;
 
   for (i=0;i<game_frames;i++)
-    StandInClockTick(clock, move, rising, from + i);
+    StandInClockTick(clock, move, rising, from + i, 0);
   return StandInAirFrame(clock, 5, 15, shown);
 }
 
@@ -1061,10 +1061,19 @@ UTEST(standin, a_model_with_no_fall_holds_the_end_of_its_jump) {
 UTEST(standin, a_clock_read_twice_in_a_game_frame_moves_on_once) {
   standin_clock clock = {};
 
-  StandInClockTick(&clock, STANDIN_MOVE_SPIN, 0, 100);
-  StandInClockTick(&clock, STANDIN_MOVE_SPIN, 0, 101);
-  StandInClockTick(&clock, STANDIN_MOVE_SPIN, 0, 101);
+  StandInClockTick(&clock, STANDIN_MOVE_SPIN, 0, 100, 0);
+  StandInClockTick(&clock, STANDIN_MOVE_SPIN, 0, 101, 0);
+  StandInClockTick(&clock, STANDIN_MOVE_SPIN, 0, 101, 0);
   ASSERT_EQ(1, clock.frames);
+}
+
+UTEST(standin, a_paused_models_clock_stands_still) {
+  standin_clock clock = {};
+
+  StandInClockTick(&clock, STANDIN_MOVE_SPIN, 0, 100, 0);
+  StandInClockTick(&clock, STANDIN_MOVE_SPIN, 0, 101, 1);
+  EXPECT_EQ(0, clock.frames);
+  EXPECT_EQ(100u, clock.now);
 }
 
 UTEST(standin, a_short_spin_goes_round_and_round) {
