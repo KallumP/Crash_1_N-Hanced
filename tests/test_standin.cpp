@@ -510,6 +510,17 @@ UTEST(standin, a_closed_box_keeps_its_own_polygons_and_textures) {
   free(closed);
 }
 
+UTEST(standin, an_open_box_with_uneven_edges_gets_its_missing_side_mirrored) {
+  entry *closed;
+
+  Box(BOX_POLYS);
+  box_frame->vertices[2].y = box_frame->vertices[5].y = 180;
+  closed = StandInClosedModel(box, box_frame);
+  ASSERT_TRUE(closed != 0);
+  ASSERT_EQ(24, Polys(closed)[BOX_POLYS].a_idx);
+  free(closed);
+}
+
 UTEST(standin, a_box_with_every_side_isnt_closed) {
   Box(BOX_POLYS+2);
   ASSERT_TRUE(StandInClosedModel(box, box_frame) == 0);

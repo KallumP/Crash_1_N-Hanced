@@ -61,6 +61,8 @@ typedef struct {
   int axis;
   uint8_t open;     /* the side with no polygons */
   uint8_t covered;  /* and the side opposite, with some */
+  int turned_axis;  /* the one a half turn of the side swaps the edges of */
+  int turned_sum;   /* those edges added: one's place less this is the other's */
 } box_side;
 
 static const svtx_vertex *VertexAt(const svtx_frame *frame, uint16_t offset) {
@@ -125,34 +127,55 @@ static int OpenSide(const tgeo_polygon *polys, uint32_t count, const svtx_frame 
   return 0;
 }
 
-static int SameButOnAxis(const svtx_vertex *a, const svtx_vertex *b, int axis, uint8_t on) {
-  int i;
+/* where a vertex on the covered side goes on the open one: straight across the box, and with the side turned half
+   round, to its other edge too, so that what's written on it reads the right way */
+static uint8_t AcrossCoord(const svtx_vertex *v, int axis, const box_side *side, int turned) {
+  if (axis == side->axis) { return side->open; }
+  if (turned && axis == side->turned_axis) { return side->turned_sum - Coord(v, axis); }
+  return Coord(v, axis);
+}
 
-  for (i=0;i<AXES;i++) {
-    if (Coord(b, i) != (i == axis ? on : Coord(a, i))) { return 0; }
+static int IsAcross(const svtx_vertex *from, const svtx_vertex *to, const box_side *side, int turned) {
+  int axis;
+
+  for (axis=0;axis<AXES;axis++) {
+    if (Coord(to, axis) != AcrossCoord(from, axis, side, turned)) { return 0; }
   }
   return 1;
 }
 
-/* the vertex across the box from the one at offset, on the open side */
-static int Mirrored(const svtx_frame *frame, uint16_t offset, const box_side *side, uint16_t *mirrored) {
+static int VertexAcross(const svtx_frame *frame, uint16_t offset, const box_side *side, int turned, uint16_t *across) {
   const svtx_vertex *v;
   uint32_t i;
 
   v = VertexAt(frame, offset);
   for (i=0;i<frame->length;i++) {
-    if (SameButOnAxis(v, &frame->vertices[i], side->axis, side->open)) {
-      *mirrored = i * sizeof(svtx_vertex);
+    if (IsAcross(v, &frame->vertices[i], side, turned)) {
+      *across = i * sizeof(svtx_vertex);
       return 1;
     }
   }
   return 0;
 }
 
-static int MirrorPoly(const tgeo_polygon *poly, const svtx_frame *frame, const box_side *side, tgeo_polygon *mirror) {
-  *mirror = *poly;
-  return Mirrored(frame, poly->a_idx, side, &mirror->a_idx) && Mirrored(frame, poly->b_idx, side, &mirror->b_idx)
-    && Mirrored(frame, poly->c_idx, side, &mirror->c_idx);
+static int PolyAcross(const tgeo_polygon *poly, const svtx_frame *frame, const box_side *side, int turned,
+  tgeo_polygon *across) {
+  *across = *poly;
+  return VertexAcross(frame, poly->a_idx, side, turned, &across->a_idx)
+    && VertexAcross(frame, poly->b_idx, side, turned, &across->b_idx)
+    && VertexAcross(frame, poly->c_idx, side, turned, &across->c_idx);
+}
+
+/* a side whose two edges don't match has no vertices to turn onto */
+static int SideTurns(const tgeo_polygon *polys, uint32_t count, const svtx_frame *frame, const box_side *side) {
+  tgeo_polygon across;
+  uint32_t i;
+
+  for (i=0;i<count;i++) {
+    if (PolyOnSide(&polys[i], frame, side->axis, side->covered) && !PolyAcross(&polys[i], frame, side, 1, &across))
+      return 0;
+  }
+  return 1;
 }
 
 static size_t EntrySize(const entry *en) {
@@ -161,7 +184,8 @@ static size_t EntrySize(const entry *en) {
 
 /*
  * a model the camera only ever sees from some sides can have none on the others (a box has no
- * back), so the side opposite one it has is given that one's polygons, mirrored onto it.
+ * back), so the side opposite one it has is given that one's polygons, turned half round onto it (or
+ * mirrored, when its edges don't match).
  * returns a new model, its items still offsets, or 0 if it has no open side
  */
 entry *StandInClosedModel(entry *model, const svtx_frame *frame) {
@@ -169,20 +193,27 @@ entry *StandInClosedModel(entry *model, const svtx_frame *frame) {
   tgeo_polygon *polys, *added;
   box_side side;
   entry *closed;
-  uint32_t i, count, extra, mirrored;
+  uint32_t i, count, extra, copied;
+  uint8_t lo, hi;
+  int turned;
 
   if (model->item_count != MODEL_ITEMS) { return 0; }
   header = (tgeo_header*)((uint8_t*)model + model->item_offsets[0]);
   polys = (tgeo_polygon*)((uint8_t*)model + model->item_offsets[1]);
   count = header->poly_count;
   if (!OpenSide(polys, count, frame, &side)) { return 0; }
-  mirrored = PolysOnSide(polys, count, frame, side.axis, side.covered);
-  closed = (entry*)malloc(EntrySize(model) + mirrored*sizeof(tgeo_polygon));
+  side.turned_axis = side.axis == 0 ? 2 : 0;
+  Extent(frame, side.turned_axis, &lo, &hi);
+  side.turned_sum = lo + hi;
+  turned = SideTurns(polys, count, frame, &side);
+  copied = PolysOnSide(polys, count, frame, side.axis, side.covered);
+  closed = (entry*)malloc(EntrySize(model) + copied*sizeof(tgeo_polygon));
   if (!closed) { return 0; }
   memcpy(closed, model, EntrySize(model));
   added = (tgeo_polygon*)((uint8_t*)closed + model->item_offsets[2]);
   for (i=0, extra=0;i<count;i++) {
-    if (PolyOnSide(&polys[i], frame, side.axis, side.covered) && MirrorPoly(&polys[i], frame, &side, &added[extra]))
+    if (PolyOnSide(&polys[i], frame, side.axis, side.covered)
+      && PolyAcross(&polys[i], frame, &side, turned, &added[extra]))
       extra++;
   }
   ((tgeo_header*)((uint8_t*)closed + closed->item_offsets[0]))->poly_count += extra;
