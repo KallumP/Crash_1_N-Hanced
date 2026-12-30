@@ -9,6 +9,7 @@
 
 ### Fixed
 
+- in co-op with **Last one standing** on, a fallen player shows as a ghost on bonus rounds too, instead of being invisible until he respawns
 - playing as another model, its run, jump, fall, spin and death play smoothly at their own speed: it skipped frames as it ran, hung in the air before it sprang, stood up before it landed, and spun forwards, backwards and forwards
 - extracting Crash 2's or 3's files stays on show until it's done, and says so if it fails, instead of disappearing once the first files are there
 - playing as another model, it stands still while the game's paused, instead of carrying on running, jumping or idling
