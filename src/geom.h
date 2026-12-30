@@ -613,6 +613,13 @@ LAYOUT_AT(texinfo2, g, 1);
 LAYOUT_AT(texinfo2, b, 2);
 LAYOUT_AT(texinfo2, rgninfos, 4);
 
+static inline void TexinfoSetColinfo(texinfo *to, const texinfo2 *from) {
+}
+
+/* the region is a texinfo's last word */
+static inline void TexinfoSetRgninfo(texinfo *to, const rgninfo *from) {
+}
+
 /* vector operations */
 
 /* metaprogramming primitives */
