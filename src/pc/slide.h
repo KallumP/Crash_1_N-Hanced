@@ -10,6 +10,8 @@
  */
 #define SLIDE_FRAMES 9 /* as long as crash 2's animation of it */
 
+#define SLIDE_TAP_FRAMES 14 /* how long a tap is kept: a spin's length, and a little more */
+
 /* uneven ground leaves him off the floor for a frame or a few: up to this many are as good as on it */
 #define SLIDE_FLOOR_GRACE 5
 

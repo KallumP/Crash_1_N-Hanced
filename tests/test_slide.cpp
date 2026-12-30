@@ -477,6 +477,27 @@ UTEST(slide, r1_during_a_spin_begins_it_as_the_spin_winds_down) {
   ASSERT_EQ(SLIDE_BEGINS, StepHavingTappedInASpin(InState(CRASH_GROUND_SPIN_END_STATE, 0)));
 }
 
+/* r1 tapped in a spin that winds down `frames` frames later */
+static slide_step StepAsASpinWindsDownAfter(int frames) {
+  crash_slide slide = {};
+  slide_player tapping = InState(CRASH_GROUND_SPIN_STATE, PAD_R1), spinning = InState(CRASH_GROUND_SPIN_STATE, 0);
+  slide_player winding_down = InState(CRASH_GROUND_SPIN_END_STATE, 0);
+  int i;
+
+  SlideStep(&slide, &tapping);
+  for (i = 1; i < frames; i++)
+    SlideStep(&slide, &spinning);
+  return SlideStep(&slide, &winding_down);
+}
+
+UTEST(slide, r1_is_kept_for_the_length_of_a_spin) {
+  ASSERT_EQ(SLIDE_BEGINS, StepAsASpinWindsDownAfter(SLIDE_TAP_FRAMES));
+}
+
+UTEST(slide, r1_is_kept_no_longer_than_that) {
+  ASSERT_EQ(SLIDE_CARRIES_ON, StepAsASpinWindsDownAfter(SLIDE_TAP_FRAMES + 1));
+}
+
 UTEST(slide, r1_during_a_spin_doesnt_cut_it_short) {
   ASSERT_EQ(SLIDE_CARRIES_ON, StepHavingTappedInASpin(InState(CRASH_GROUND_SPIN_STATE, 0)));
 }
