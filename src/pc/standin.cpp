@@ -325,13 +325,22 @@ int32_t StandInAboveFloorY(const svtx_frame *frame, const svtx_frame *standing) 
   return lowest < feet ? frame->y + feet - lowest : frame->y;
 }
 
-int32_t StandInLowLeapY(const svtx_frame *frame, const svtx_frame *standing) { return frame->y; }
+#define LOW_LEAP_PART 4
+
+/* a quarter as far above the standing pose's feet: a boss's leap across his arena, for a run */
+int32_t StandInLowLeapY(const svtx_frame *frame, const svtx_frame *standing) {
+  int32_t rise;
+
+  rise = frame->y + LowestY(frame) - (standing->y + LowestY(standing));
+  return rise < 0 ? frame->y - rise : frame->y - rise + rise / LOW_LEAP_PART;
+}
 
 #define KEPT_ABOVE_FLOOR 1 /* each frame kept above the floor, not just its standing pose */
 #define SPINS            2 /* turns round, tumbles and rolls as it's drawn (StandInSpin) */
 #define CENTRED          4 /* drawn to one side of its middle, so moved over crash (StandInCentreShift) */
 #define OWN_MODEL        8 /* drawn with its own model, not retargeted onto a chosen one's mesh */
 #define OWN_PACE         16 /* its run is much longer than crash's stride: keeping up with him, it'd skip frames */
+#define LOW_LEAPS        32 /* each frame brought near the floor (StandInLowLeapY) */
 
 typedef const char *move_anims[STANDIN_RUN_MAX]; /* played in turn */
 
@@ -430,8 +439,8 @@ static const model_profile profiles[] = {
   { "NI1s2", { IDLE("NI1sV"), RUN("NI1sV") }, .size = 90 }, /* n. gin */
   { "BW1E2", { IDLE("BW1EV:0-140", "BW1EV:140-0"), RUN("BW1EV:0-140", "BW1EV:140-0"), SPIN("BW2EV") },
     .size = 85 }, /* n. brio: he leans over after frame 140 */
-  { "Tz132", { IDLE("Tz23V", "Tz33V", "Tz43V"), RUN("Tf93V"), JUMP("Tfd3V"), FALL("Tfd3V"), SPIN("Tfb3V") },
-    .size = 70 }, /* tiny tiger */
+  { "Tz132", { IDLE("Tz23V", "Tz33V", "Tz43V"), RUN("Tj13V"), JUMP("Tj13V:10-24"), FALL("Tj13V:24-24"),
+    SPIN("Tfb3V") }, .size = 70, .flags = OWN_PACE | LOW_LEAPS }, /* tiny tiger: he has no walk, only leaps */
   { "Ro262", { IDLE("Ro66V"), RUN("Ro86V"), SPIN("Rod6V") }, .size = 55 }, /* ripper roo, on his cane */
   { "Kj182", .size = 75 }, /* komodo joe */
   { "Km382", { IDLE("Km58V:0-0"), RUN("Km58V:0-0"), SPIN("Km58V") }, .size = 85 }, /* komodo moe */
@@ -487,7 +496,8 @@ static const model_profile profiles[] = {
   { "Ne553", { IDLE("Ne55V"), RUN("Ne55V") }, .size = 85 }, /* n. gin, in his seat */
   { "Di133", { IDLE("DS13V"), RUN("DS23V"), JUMP("Dip3V"), FALL("Dip3V:11-11"), SPIN("Dio3V") },
     .size = 75 }, /* dingodile */
-  { "TT163", { IDLE("Tj76V"), RUN("Tt26V"), SPIN("Tjb6V"), DEATH("Tj16V") }, .size = 55 }, /* tiny, his trident up */
+  { "TT163", { IDLE("Tj76V"), RUN("Tj26V", "Tj36V", "Tj46V"), JUMP("Tj36V:12-22"), FALL("Tj36V:22-22"),
+    SPIN("Tjb6V"), DEATH("Tj16V") }, .size = 55, .flags = OWN_PACE | LOW_LEAPS }, /* tiny: he only leaps here too */
   { "UC173", { IDLE("UC17V"), RUN("UC17V") }, .size = 35, .float_percent = 40 }, /* uka uka */
   { "Ts1a3", { IDLE("Ti6aV"), RUN("Ti1aV"), SPIN("Ti2aV"), DEATH("Ti4aV:4-4") } }, /* pura */
   { "BR1E3", { IDLE("BR2EV"), RUN("BR1EV"), SPIN("BR3EV") }, .size = 150, .flags = KEPT_ABOVE_FLOOR }, /* polar */
@@ -738,7 +748,9 @@ int StandInCentreShift(const char *model, const svtx_frame *pose, int32_t *dx, i
   return 1;
 }
 
-int StandInLeapsLow(const char *model) { return 0; }
+int StandInLeapsLow(const char *model) {
+  return HasFlag(model, LOW_LEAPS);
+}
 
 int StandInKeptAboveFloor(const char *model) {
   return HasFlag(model, KEPT_ABOVE_FLOOR);

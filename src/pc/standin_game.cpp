@@ -405,13 +405,15 @@ static svtx_frame *StandingPose(stand_in *s) {
   return pose ? pose : FirstFrame(s->anim);
 }
 
-static void LiftFrames(entry *anim, const svtx_frame *standing) {
+typedef int32_t (*frame_height)(const svtx_frame *frame, const svtx_frame *standing);
+
+static void SetFrameHeights(entry *anim, const svtx_frame *standing, frame_height height) {
   svtx_frame *frame;
   int i;
 
   for (i=0;i<anim->item_count;i++) {
     frame = (svtx_frame*)anim->items[i];
-    if (frame != standing) { frame->y = StandInAboveFloorY(frame, standing); }
+    if (frame != standing) { frame->y = height(frame, standing); }
   }
 }
 
@@ -470,6 +472,7 @@ static void SpinAboutMiddle(stand_in *s) {
 /* every frame moved up or down the same, by its standing pose, so each keeps its own rise and fall: each frame's
    lowest point can be a swinging arm (koala kong's run) */
 static void SetOnFloor(stand_in *s) {
+  frame_height height;
   svtx_frame *pose;
   int32_t scale, up;
   int i;
@@ -480,10 +483,14 @@ static void SetOnFloor(stand_in *s) {
   ShiftFrames(s->anim, up);
   for (i=0;i<s->anim_count;i++)
     ShiftFrames(s->anims[i], up);
-  if (!StandInKeptAboveFloor(NSEIDToString(s->model->eid))) { return; }
-  LiftFrames(s->anim, pose);
+  if (StandInLeapsLow(NSEIDToString(s->model->eid)))
+    height = StandInLowLeapY;
+  else if (StandInKeptAboveFloor(NSEIDToString(s->model->eid)))
+    height = StandInAboveFloorY;
+  else { return; }
+  SetFrameHeights(s->anim, pose, height);
   for (i=0;i<s->anim_count;i++)
-    LiftFrames(s->anims[i], pose);
+    SetFrameHeights(s->anims[i], pose, height);
 }
 
 /* a crash 2 or 3 model's level, from its disc's files the launcher extracted, converted to crash 1's formats */
