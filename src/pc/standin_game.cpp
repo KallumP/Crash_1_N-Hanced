@@ -987,8 +987,8 @@ void StandInDrawRiding(int player_idx, entry *crash_anim, void *ot, gool_object 
   DrawAs(player_idx, StandInRiderMove(NSEIDToString(crash_anim->eid)), crash_anim, ot, obj);
 }
 
-/* the player drawn as his model, where crash would be, doing what crash is if it can; 0 if he's crash, or it can't
-   be drawn here */
+/* the player drawn as his model, or his ghost's, where crash would be, doing what crash is if it can; 0 if crash's
+   own should be drawn */
 int StandInDraw(entry *crash_anim, void *ot, gool_object *obj) {
   stand_in *ghost;
   int player_idx;
