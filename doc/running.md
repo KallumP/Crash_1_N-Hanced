@@ -20,15 +20,15 @@ You only need to do this once, and nothing else needs installing.
 3. Rename each copied file to lowercase, such as `S0000003.NSD` to `s0000003.nsd`.
 4. Reopen the launcher.
 
-## Crash 3's files
+## Crash 2's and 3's files
 
-The models under the **Crash 3** tab of a player's customization come from your own copy of that game's USA version. They're optional: the game runs without them.
+The models under the **Crash 2** and **Crash 3** tabs of a player's customization come from your own copies of those games' USA versions. They're optional: the game runs without them, and you can have either without the other.
 
-1. Open the player's customization in the launcher's Settings tab, and click the **Crash 3** tab. While the game's files are missing, it says so.
-2. Click **Browse...** and choose a disc image (`.bin` or `.iso`) of Crash 3's USA version.
-3. Click **Extract**. The tab shows its models once the files are there. A disc of another game, or of Crash 3's European or Japanese version, isn't extracted, and the tab says which it is.
+1. Open the player's customization in the launcher's Settings tab, and click the **Crash 2** or **Crash 3** tab. While that game's files are missing, it says so.
+2. Click **Browse...** and choose a disc image (`.bin` or `.iso`) of that game's USA version.
+3. Click **Extract**. The tab shows its models once the files are there. A disc of another game, or of the game's European or Japanese version, isn't extracted, and the tab says which it is.
 
-The files go in the `streams` folder's `crash3` folder. The models are converted to Crash 1's formats each time the game or the launcher reads them.
+The files go in the `streams` folder's `crash2` or `crash3` folder. The models are converted to Crash 1's formats each time the game or the launcher reads them.
 
 ## Starting a level
 

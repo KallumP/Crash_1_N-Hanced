@@ -51,7 +51,6 @@
 - options page on the main menu could hold game settings, to change on the fly
 - react web page on firebase for downloads and version history, should mention the combined view count of the official videos
 - arrow iron crate rendering split in great gate
-- play as more crash 2 and 3 models, similar to how coco and fake crash are done
 
 - option to make crash ride an na miata instead of a hog
 - `npm run tools-exe` on its own makes a build/c1x_tools that can't run on Fedora (its node is a shared libnode); ./rebuild.sh downloads a node it can use, so build with that
