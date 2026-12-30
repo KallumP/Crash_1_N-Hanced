@@ -10,8 +10,8 @@
 #include "playerlook_game.h"
 #include "sequel_level.h"
 #include "settings.h"
+#include "slide_files.h"
 #include "spin.h"
-#include "standin.h"
 #include "globals.h"
 
 extern uint32_t frames_elapsed;
@@ -25,9 +25,8 @@ extern int paused;
 
 typedef struct {
   int tried;
-  int is_extracted; /* crash 2's level file is there */
-  entry *adio;      /* 0 if it has no slide sound */
-  nsd_pte pte;      /* the sound is found by it, as one of the level's own is */
+  entry *adio; /* 0 if there's no slide sound */
+  nsd_pte pte; /* the sound is found by it, as one of the level's own is */
   eid_t ref;
 } slide_files;
 
@@ -48,17 +47,14 @@ static void KeepSound(uint8_t *pages, size_t size) {
 }
 
 static void ReadFiles(void) {
-  player_model crash = {}, crash_2s;
   char nsf_path[64];
   uint8_t *nsf, *pages;
   size_t nsf_size, size;
 
   files.tried = 1;
-  crash_2s = StandInSlideModel(&crash);
-  StandInSequelLevelPath(&crash_2s, nsf_path, sizeof(nsf_path));
+  SlideFilePath(".", nsf_path, sizeof(nsf_path));
   nsf = static_cast<uint8_t*>(SDL_LoadFile(nsf_path, &nsf_size));
   if (!nsf) { return; }
-  files.is_extracted = 1;
   pages = SequelLevelPages(nsf, nsf_size, &size);
   SDL_free(nsf);
   if (!pages) { return; }
@@ -69,7 +65,7 @@ static void ReadFiles(void) {
 static int CanSlide(gool_object *player) {
   if (!game_settings.slide || pbak_state || !GoolRunsCrashCode(player)) { return 0; }
   if (!files.tried) { ReadFiles(); }
-  return files.is_extracted;
+  return 1;
 }
 
 static slide_player PlayerNow(gool_object *player) {
