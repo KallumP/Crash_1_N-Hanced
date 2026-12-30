@@ -13,6 +13,14 @@ static int IsInGroundSpin(uint32_t state) {
   return state == CRASH_SPIN_CHARGE_STATE || state == CRASH_GROUND_SPIN_STATE || state == CRASH_GROUND_SPIN_END_STATE;
 }
 
+static void SeeFloor(crash_slide *slide, const slide_player *player) {
+  slide->frames_off_floor = player->on_floor ? 0 : slide->frames_off_floor + 1;
+}
+
+static int IsNearFloor(const crash_slide *slide) {
+  return slide->frames_off_floor <= SLIDE_FLOOR_GRACE;
+}
+
 /* kept through a ground spin, and otherwise only good for the frame it's made */
 static void SeeTap(crash_slide *slide, const slide_player *player) {
   if (!IsInGroundSpin(player->state))
@@ -22,7 +30,7 @@ static void SeeTap(crash_slide *slide, const slide_player *player) {
 }
 
 static int IsAskedFor(const crash_slide *slide, const slide_player *player) {
-  return slide->is_tapped && player->on_floor && (player->held & PAD_DIRECTIONS);
+  return slide->is_tapped && IsNearFloor(slide) && (player->held & PAD_DIRECTIONS);
 }
 
 static slide_step Begin(crash_slide *slide) {
@@ -37,7 +45,7 @@ static slide_step StepWhileOn(const crash_slide *slide, const slide_player *play
   if ((player->tapped & PAD_SPIN) && player->spins_left > 0) { return SLIDE_SPINS; }
   if (slide->frames < SLIDE_FRAMES) { return SLIDE_CARRIES_ON; }
   if (IsAskedFor(slide, player)) { return SLIDE_BEGINS; }
-  return player->on_floor ? SLIDE_ENDS_RUNNING : SLIDE_ENDS_FALLING;
+  return IsNearFloor(slide) ? SLIDE_ENDS_RUNNING : SLIDE_ENDS_FALLING;
 }
 
 static int IsInAnySpin(uint32_t state) {
@@ -76,6 +84,7 @@ static slide_step StepWhileOff(crash_slide *slide, const slide_player *player) {
 slide_step SlideStep(crash_slide *slide, const slide_player *player) {
   slide_step step;
 
+  SeeFloor(slide, player);
   if (slide->phase != SLIDE_ON) { return StepWhileOff(slide, player); }
   if (player->state != CRASH_GROUND_SPIN_STATE) { /* something else took him out of it, such as dying */
     slide->phase = SLIDE_OFF;
