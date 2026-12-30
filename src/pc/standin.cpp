@@ -594,13 +594,19 @@ int StandInCrashSpins(const char *crash_anim) {
   return SDL_strncmp(crash_anim, CRASH_SPIN_ANIM, strlen(CRASH_SPIN_ANIM)) == 0;
 }
 
-uint32_t StandInSpriteTurn(int move, int frames) { return 0; }
-
 static uint32_t TurnedBy(uint32_t frame, int32_t part, uint32_t frames) {
   uint64_t parts;
 
   parts = (uint64_t)(frame % frames) * STANDIN_PART_ONE + part;
   return (uint32_t)(parts * 4 * STANDIN_QUARTER_TURN / ((uint64_t)frames * STANDIN_PART_ONE));
+}
+
+#define CRASH_SPIN_FRAMES 17 /* game frames, its end included */
+
+/* how far round a sprite is turned from facing the camera, frames into a move */
+uint32_t StandInSpriteTurn(int move, int frames) {
+  if (move != STANDIN_MOVE_SPIN) { return 0; }
+  return TurnedBy(frames, 0, CRASH_SPIN_FRAMES);
 }
 
 int StandInSpins(const char *model) {
@@ -975,8 +981,6 @@ int StandInAirFrame(const standin_clock *clock, int jump_frames, int fall_frames
   if (*move == STANDIN_MOVE_FALL) { return StandInOnceFrame(fallen, fall_frames, pace); }
   return StandInOnceFrame(clock->frames, jump_frames, pace);
 }
-
-#define CRASH_SPIN_FRAMES 17 /* game frames */
 
 /* a spin longer than crash's is sped up to last as long as his */
 int StandInSpinFrame(int at, int frames, int pace) {
