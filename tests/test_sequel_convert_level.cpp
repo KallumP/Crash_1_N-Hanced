@@ -4,6 +4,7 @@
 #include "pc/sequel_convert.h"
 #include "pc/sequel_level.h"
 #include "pc/sequel_parts.h"
+#include "pc/sequel_names.h"
 #include "pc/sequel_resample.h"
 #include "pc/standin_model.h"
 #include "pc/standin.h"

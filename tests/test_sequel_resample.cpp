@@ -1,5 +1,6 @@
 #include <string.h>
 #include "utest.h"
+#include "pc/sequel_names.h"
 #include "pc/sequel_resample.h"
 #include "pc/standin_model.h"
 #include "pc/gfx/uvmap.h"

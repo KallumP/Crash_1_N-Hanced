@@ -325,9 +325,9 @@ int32_t StandInAboveFloorY(const svtx_frame *frame, const svtx_frame *standing) 
   return lowest < feet ? frame->y + feet - lowest : frame->y;
 }
 
-#define LOW_LEAP_PART 4
+#define LOW_LEAP_PART 4 /* a quarter */
 
-/* a quarter as far above the standing pose's feet: a boss's leap across his arena, for a run */
+/* its rise above the standing pose's feet cut to a part: a boss leaps higher than crash is tall */
 int32_t StandInLowLeapY(const svtx_frame *frame, const svtx_frame *standing) {
   int32_t rise;
 
@@ -374,7 +374,7 @@ typedef struct {
   SPIN(__VA_ARGS__), DEATH(__VA_ARGS__) }
 
 /*
- * a move with no animations holds the chosen animation's first frame. "NAME:a-b" plays frames a to b ("n-n" holds
+ * a move with no animations holds the standing pose. "NAME:a-b" plays frames a to b ("n-n" holds
  * one, a > b plays them backwards); sizes bring big models nearer crash's height
  */
 static const model_profile profiles[] = {
@@ -431,7 +431,8 @@ static const model_profile profiles[] = {
   { "RV1fG", { IDLE("RV1fV"), RUN("RV1fV"), SPIN("RV2fV", "RV4fV") } }, /* the river plant */
 
   /* crash 2's, each named for its game as SequelModelName does */
-  { "Cr102", { IDLE("Cr10V"), RUN("CrR0V"), JUMP("CJS1V"), FALL("CJU1V"), SPIN("WiBlV"), DEATH("CfS1V:5-5") } }, /* crash */
+  { "Cr102", { IDLE("Cr10V"), RUN("CrR0V"), JUMP("CJS1V"), FALL("CJU1V"), SPIN("WiBlV"),
+    DEATH("CfS1V:5-5") } }, /* crash */
   { "WiBl2", .flags = OWN_MODEL }, /* his spin, a whirlwind */
   { "SW1E2", { IDLE("SW1EV:0-0"), RUN("SW1EV"), SPIN("SW1EV:10-20") }, .size = 85 }, /* coco */
   { "Co572", { IDLE("Co57V:0-0"), RUN("Co57V:0-0"), SPIN("Co57V") }, .size = 80 }, /* cortex: but upright, he tumbles */
@@ -443,8 +444,9 @@ static const model_profile profiles[] = {
   { "Ro262", { IDLE("Ro66V"), RUN("Ro86V"), SPIN("Rod6V") }, .size = 55 }, /* ripper roo, on his cane */
   { "Kj182", .size = 75 }, /* komodo joe */
   { "Km382", { IDLE("Km58V:0-0"), RUN("Km58V:0-0"), SPIN("Km58V") }, .size = 85 }, /* komodo moe */
-  { "Cb1t2", { IDLE("Cb9tV:42-54", "Cb9tV:54-42"), RUN("Cf1tV"), JUMP("CbetV"), FALL("CbetV:6-6"), SPIN("CbctV", "CbctV:6-0"),
-    DEATH("Cb2tV:12-12") }, .size = 130, .pace = 2, .flags = KEPT_ABOVE_FLOOR }, /* polar (sequel_parts.h) */
+  { "Cb1t2", { IDLE("Cb9tV:42-54", "Cb9tV:54-42"), RUN("Cf1tV"), JUMP("CbetV"), FALL("CbetV:6-6"),
+    SPIN("CbctV", "CbctV:6-0"), DEATH("Cb2tV:12-12") },
+    .size = 130, .pace = 2, .flags = KEPT_ABOVE_FLOOR }, /* polar (sequel_parts.h) */
   { "Cda02", { IDLE("CdA0V:12-40"), RUN("CdA0V:12-40") }, .float_percent = 20 }, /* crash's angel, its wings out */
 
   { "LJ1l2", { IDLE("LJ1lV:0-0"), RUN("LJ1lV"), SPIN("LJ3lV") }, .size = 75 }, /* the lumberjack */
@@ -462,8 +464,9 @@ static const model_profile profiles[] = {
   { "Or1t2", .size = 28 }, /* the orca: 4 times crash's height, and its one animation dives */
   { "Po1e2", { IDLE("Po4eV"), RUN("Po1eV"), SPIN("Po3eV") }, .flags = KEPT_ABOVE_FLOOR }, /* the porcupine */
   { "Ar2l2", { IDLE("Ar3lV:0-0"), RUN("Ar3lV"), SPIN("Ar4lV") }, .size = 130 }, /* the armadillo */
-  { "Tu1l2", { IDLE("Tu1lV:0-0"), RUN("Tu1lV"), JUMP("Tu2lV"), FALL("Tu2lV"), SPIN("Tu3lV"), DEATH("Tu3lV:8-8") } },
-  { "Ts1l2", { IDLE("Ts1lV:0-0"), RUN("Ts1lV"), SPIN("Ts3lV") }, .size = 130 }, /* the turtles */
+  { "Tu1l2", { IDLE("Tu1lV:0-0"), RUN("Tu1lV"), JUMP("Tu2lV"), FALL("Tu2lV"), SPIN("Tu3lV"),
+    DEATH("Tu3lV:8-8") } }, /* the turtle that flips */
+  { "Ts1l2", { IDLE("Ts1lV:0-0"), RUN("Ts1lV"), SPIN("Ts3lV") }, .size = 130 }, /* the spiked turtle */
   { "Ig1l2", { IDLE("Ig1lV:0-20"), RUN("Ig1lV:0-20"), SPIN("Ig1lV:26-48") } }, /* the lizard */
   { "Lp1c2", { IDLE("Lp1cV"), RUN("Lp3cV") }, .size = 85 }, /* the frilled lizard */
   { "Hp1p2", { IDLE("Hp1pV:0-32"), RUN("Hp1pV:0-32"), SPIN("Hp1pV:64-96") },
@@ -481,16 +484,18 @@ static const model_profile profiles[] = {
   { "Sc1a2", { IDLE("Sc1aV"), RUN("Sc1aV"), SPIN("Sc2aV") } }, /* the robot bug */
 
   { "Ba102", EVERY_MOVE("Ba10V") }, { "Bs102", EVERY_MOVE("Bs10V") }, { "BS202", EVERY_MOVE("BS20V") }, /* crates */
-  { "WD102", .float_percent = 55, .bob_percent = 8 }, { "WD302", .float_percent = 55, .bob_percent = 8 },
+  { "WD102", .float_percent = 55, .bob_percent = 8 }, { "WD302", .float_percent = 55, .bob_percent = 8 }, /* aku aku, and gold */
+      { "WD102", .float_percent = 55, .bob_percent = 8 }, { "WD302", .float_percent = 55, .bob_percent = 8 }, /* aku aku, and gold */
   { "Cry12", .size = 60, .float_percent = 30, .bob_percent = 8 }, /* the crystal */
 
   /* crash 3's */
-  { "Cr103", { IDLE("Cr10V"), RUN("CrR0V"), JUMP("CJS1V"), FALL("CJU1V"), SPIN("WiBlV"), DEATH("CfS1V:5-5") } }, /* crash */
+  { "Cr103", { IDLE("Cr10V"), RUN("CrR0V"), JUMP("CJS1V"), FALL("CJU1V"), SPIN("WiBlV"),
+    DEATH("CfS1V:5-5") } }, /* crash */
   { "WiBl3", .flags = OWN_MODEL }, /* his spin, a whirlwind */
   { "Si103", { IDLE("Sd4aV"), RUN("Si20V"), JUMP("Si50V:0-12"), FALL("Si50V:12-12"), SPIN("Si60V"),
     DEATH("Sd4aV:0-0") } }, /* coco: hands on hips, her walk, a hop and a twirl; still as she dies */
-  { "FC103", { IDLE("FC10V:48-109"), RUN("FC10V:0-47"), SPIN("FC10V:100-104") } },
-  /* fake crash: his dance's shuffle, arm waving, and arms held out */
+  { "FC103", { IDLE("FC10V:48-109"), RUN("FC10V:0-47"),
+    SPIN("FC10V:100-104") } }, /* fake crash: his dance's shuffle, arm waving, and arms held out */
   { "Co1F3", { IDLE("Cs2FV"), RUN("Cs2FV"), SPIN("Co1FV") }, .size = 110 }, /* cortex */
   { "NT143", { IDLE("Nn54V"), RUN("Nnp4V"), SPIN("Nn84V:0-24"), DEATH("Nna4V") }, .size = 70 }, /* n. tropy */
   { "Ne553", { IDLE("Ne55V"), RUN("Ne55V") }, .size = 85 }, /* n. gin, in his seat */
@@ -523,7 +528,7 @@ static const model_profile profiles[] = {
   { "Mu1A3", { IDLE("Mu1AV:0-0"), RUN("Mu1AV"), SPIN("Mu2AV") }, .size = 75 }, /* the mummy */
   { "Ga1A3", { IDLE("Ga1AV"), RUN("Ga1AV") }, .size = 60 }, /* the mummy in a spiked tomb */
   { "CbrA3", { IDLE("Cb1AV:36-48", "Cb1AV:48-36"), RUN("Cb1AV:36-48", "Cb1AV:48-36") },
-    .size = 60, .turn = 2*STANDIN_QUARTER_TURN, .flags = CENTRED }, /* the cobra, reared up: it circles as it slithers */
+    .size = 60, .turn = 2*STANDIN_QUARTER_TURN, .flags = CENTRED }, /* the cobra, reared up: slithering, it circles */
   { "CroA3", .size = 60, .turn = STANDIN_QUARTER_TURN }, /* the crocodile: its one animation leaps right over */
   { "TSw63", { IDLE("TS36V"), RUN("TSw6V"), SPIN("TS26V") }, .size = 75, .flags = KEPT_ABOVE_FLOOR }, /* the lion */
   { "Tctc3", { IDLE("TS4cV:0-0"), RUN("TctcV"), SPIN("TS7cV") },
@@ -539,8 +544,8 @@ static const model_profile profiles[] = {
   { "Uf1r3", { IDLE("Uf1rV"), RUN("Uf1rV") }, .float_percent = 50, .bob_percent = 8 }, /* the flying saucer */
   { "Cp1k3", { IDLE("Cp1kV"), RUN("Cp1kV") }, .size = 60 }, /* the police car */
 
-  { "WD103", .float_percent = 55, .bob_percent = 8 },
-  { "Cry13", .size = 60, .float_percent = 30, .bob_percent = 8 },
+  { "WD103", .float_percent = 55, .bob_percent = 8 }, /* aku aku */
+  { "Cry13", .size = 60, .float_percent = 30, .bob_percent = 8 }, /* the crystal */
 
   /* crates: each loops its own animation */
   { "BT10G", EVERY_MOVE("BT10V", "BT40V", "BT30V", "BT20V"), .pace = 30 }, /* tnt: a number a second, as the game's */
@@ -972,7 +977,8 @@ int StandInOnceFrame(int at, int frames, int pace) {
   return SDL_min(at / pace, frames - 1);
 }
 
-/* the jump, only if he sprang, then the fall. crash's own animation can't tell: his running jump starts with his fall */
+/* the jump, only if he sprang, then the fall. crash's own animation can't tell: his running jump starts with his
+   fall */
 int StandInAirFrame(const standin_clock *clock, int jump_frames, int fall_frames, int pace, int *move) {
   int fallen;
 

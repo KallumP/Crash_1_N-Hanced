@@ -7,10 +7,11 @@
 #include "entry_name.h"
 
 #define FACING_MIDDLE 128 /* a facing's three numbers are this far above -1 to 1's -128 to 127 */
+#define TOWARDS_LENGTH 8  /* SequelLitColour's direction's, about */
 #define LIT_LEAST     90  /* of 255: how lit a face the light isn't on is */
 
 static const sequel_change changes[] = {
-  { "Cb1tG", 400, { 0, 0, 0 } }, /* crash 2's crash riding polar: polar alone, whose last vertex this is */
+  { "Cb1tG", 400, { 0, 0, 0 } }, /* polar, from under crash: his last vertex */
   { "Cry1G", SEQUEL_WHOLE, { 255, 70, 215 } }, /* the crystal, the colour its glow (Cry2G) is, and paler */
 };
 
@@ -29,6 +30,11 @@ const sequel_change *SequelChange(eid_t model) {
 /* the frame an animation is centred by: its first, unless it only stands where it's shown later on */
 int SequelCentredFrame(eid_t anim) {
   return anim == EntryNameToEid(POLAR_STANDS) ? POLAR_STANDS_STILL : 0;
+}
+
+/* crash spins as a whirlwind; 0 for any other */
+eid_t SequelSpinModel(eid_t model) {
+  return model == EntryNameToEid("Cr10G") ? EntryNameToEid("WiBlG") : 0;
 }
 
 static int IsBroken(const sequel_triangle *tri) {
@@ -69,12 +75,12 @@ int SequelKeepPart(sequel_triangle *tris, int count, int vertex) {
 
 /* the colour of a face lit from above, in front and to one side */
 void SequelLitColour(const uint8_t facing[3], const uint8_t light[3], uint8_t colour[3]) {
-  static const int towards[3] = { 3, 5, 6 }; /* about 8 long */
+  static const int towards[3] = { 3, 5, 6 };
   int k, lit;
 
   for (k=0, lit=0;k<3;k++)
     lit += (facing[k] - FACING_MIDDLE) * towards[k];
-  lit = LIT_LEAST + SDL_max(lit, 0) * (255 - LIT_LEAST) / (8 * FACING_MIDDLE);
+  lit = LIT_LEAST + SDL_max(lit, 0) * (255 - LIT_LEAST) / (TOWARDS_LENGTH * FACING_MIDDLE);
   for (k=0;k<3;k++)
     colour[k] = light[k] * SDL_min(lit, 255) / 255;
 }

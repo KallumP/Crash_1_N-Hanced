@@ -8,6 +8,7 @@
 #include "gfx/uvmap.h"
 #include "entry_name.h"
 #include "sequel_level.h"
+#include "sequel_names.h"
 #include "sequel_parts.h"
 #include "sequel_resample.h"
 #include "standin_model.h"
@@ -16,8 +17,6 @@
 #include "formats/tgeo.h"
 #include "formats/cvtx.h"
 
-#define REGION_SIZES   5  /* 4 to 64 texels, on each side */
-#define REGION_ORDERS  24 /* the orders a region's corners can be in */
 #define WORDS_ACROSS   32 /* in a segment */
 #define ROWS_DOWN      32 /* places a region can start in a page, a place each 4 rows */
 #define SOLID          3  /* as crash 1 blends a polygon: not at all */
@@ -52,6 +51,15 @@ static int RegionSize(corners *c) {
   return across < 0 || down < 0 ? -1 : across + down * REGION_SIZES;
 }
 
+static int IsRegion(const corners *c, const quad28_t *region) {
+  int k;
+
+  for (k=0;k<3;k++) {
+    if ((*region)[k].x != c->u[k] - c->left || (*region)[k].y != c->v[k] - c->top) { return 0; }
+  }
+  return 1;
+}
+
 /* the region of crash 1's table its corners are, in their order */
 static int Region(const uint8_t *texture, const sequel_triangle *tri, texinfo *info) {
   corners c;
@@ -70,8 +78,10 @@ static int Region(const uint8_t *texture, const sequel_triangle *tri, texinfo *i
   info->offs_y = c.top / 4;
   for (order=0;order<REGION_ORDERS;order++) {
     at = order * REGION_SIZES * REGION_SIZES + size;
-    for (k=0;k<3 && uv_map[at][k].x == c.u[k] - c.left && uv_map[at][k].y == c.v[k] - c.top;k++);
-    if (k == 3) { info->uv_idx = at; return 1; }
+    if (IsRegion(&c, &uv_map[at])) {
+      info->uv_idx = at;
+      return 1;
+    }
   }
   return 0;
 }
@@ -100,21 +110,6 @@ int SequelTexinfo(const sequel_model *model, const sequel_triangle *tri, texinfo
   return info->color_mode <= SEQUEL_COLOUR_MODE_MOST && Region(texture, tri, info);
 }
 
-#define PAGE_LETTERS 10 /* a page's last letter is one of these on, so no page is named as a model is */
-
-static eid_t LastLetter(eid_t name, int letter) {
-  return (name & ~(0x3Fu << 1)) | ((uint32_t)letter << 1);
-}
-
-/* renamed for its game: its name's last letter the game's number. all three games have a Cr10G */
-eid_t SequelModelName(eid_t model, int game) {
-  return LastLetter(model, game);
-}
-
-eid_t SequelPageName(eid_t page, int game) {
-  return LastLetter(page, PAGE_LETTERS + game);
-}
-
 #define TRIANGLES_MAX       4096
 #define CORNERS_MAX         (UINT16_MAX / sizeof(cvtx_vertex) + 1) /* a polygon names its corners by 16-bit offsets */
 #define PAGE_HEADER         20  /* a converted page's, before its one entry */
@@ -132,8 +127,8 @@ typedef struct {
   uint8_t *pages; /* its level's */
   size_t size;
   const sequel_change *change; /* how it's drawn other than as it's stored; 0 if it isn't */
-  sequel_own_pages own; /* the textures crash 1 has no region for, or all of them */
-  int all_own;
+  sequel_own_pages own_pages; /* the textures crash 1 has no region for, or all of them */
+  int all_on_own_pages;
   corner corners[CORNERS_MAX];
   int corner_count;
   int vertices_needed; /* each frame must have this many */
@@ -182,19 +177,27 @@ static sequel_triangle RewoundTexture(const sequel_triangle *tri) {
   return rewound;
 }
 
-/* where its texture is, on its page renamed for its game, or redrawn on one of the model's own; 0 if it can't be read */
-static int TriangleTexture(converted_model *converted, const sequel_triangle *tri, texinfo *info) {
+/* redrawn on one of the model's own pages; 0 if it can't be read or there's no room */
+static int ResampledTexture(converted_model *converted, const sequel_triangle *tri, texinfo *info) {
+  const sequel_model *model = &converted->sequel;
   const tpage *from;
   int page;
 
-  if (SequelTexinfo(&converted->sequel, tri, info) && !(converted->all_own && info->type)) {
-    if (info->type) { info->tpage = SequelPageName(info->tpage, converted->game); }
-    return 1;
-  }
-  page = SequelTexturePage(converted->sequel.textures + tri->texture * SEQUEL_TEXTURE_SIZE);
-  if (page >= converted->sequel.page_count) { return 0; }
-  from = BorrowFindTexturePage(converted->pages, converted->size, converted->sequel.pages[page]);
-  return from && SequelResample(&converted->own, from, &converted->sequel, tri, info);
+  page = SequelTexturePage(model->textures + tri->texture * SEQUEL_TEXTURE_SIZE);
+  if (page >= model->page_count) { return 0; }
+  from = BorrowFindTexturePage(converted->pages, converted->size, model->pages[page]);
+  return from && SequelResample(&converted->own_pages, from, model, tri, info);
+}
+
+/* where its texture is, on its level's page if crash 1 can draw it from there; 0 if it can't be drawn */
+static int TriangleTexture(converted_model *converted, const sequel_triangle *tri, texinfo *info) {
+  int drawable;
+
+  drawable = SequelTexinfo(&converted->sequel, tri, info);
+  if (drawable && !info->type) { return 1; } /* it has none */
+  if (!drawable || converted->all_on_own_pages) { return ResampledTexture(converted, tri, info); }
+  info->tpage = SequelPageName(info->tpage, converted->game);
+  return 1;
 }
 
 /* 0 if the model's broken; a triangle crash 1 can't draw the texture of is left out */
@@ -235,20 +238,21 @@ static int ConvertTriangles(converted_model *converted) {
 }
 
 static void FreeModel(converted_model *converted) {
-  SequelFreeOwnPages(&converted->own);
+  SequelFreeOwnPages(&converted->own_pages);
   free(converted);
 }
 
-static converted_model *ConvertModelAs(uint8_t *pages, size_t size, int game, eid_t name, int all_own) {
+static converted_model *ConvertModelAs(uint8_t *pages, size_t size, int game, eid_t name,
+  int all_on_own_pages) {
   converted_model *converted;
   entry *en;
 
   en = BorrowFindEntry(pages, size, name);
   if (!en || en->type != SEQUEL_MODEL_TYPE) { return 0; }
   if (!(converted = (converted_model*)calloc(1, sizeof(*converted)))) { return 0; }
-  converted->game = converted->own.game = game;
-  converted->own.model = name;
-  converted->all_own = all_own;
+  converted->game = converted->own_pages.game = game;
+  converted->own_pages.model = name;
+  converted->all_on_own_pages = all_on_own_pages;
   converted->change = SequelChange(name);
   converted->pages = pages;
   converted->size = size;
@@ -271,7 +275,7 @@ static int IsPageDrawn(const converted_model *converted, eid_t page) {
 static int DrawnPageCount(const converted_model *converted) {
   int i, count;
 
-  count = converted->own.count;
+  count = converted->own_pages.count;
   for (i=0;i<converted->sequel.page_count;i++)
     count += IsPageDrawn(converted, converted->sequel.pages[i]);
   return count;
@@ -279,16 +283,17 @@ static int DrawnPageCount(const converted_model *converted) {
 
 /* a level has few free texture slots: a model with a page of its own has every texture on it, if that's fewer pages */
 static converted_model *ConvertModel(uint8_t *pages, size_t size, int game, eid_t name) {
-  converted_model *mixed, *all_own;
+  converted_model *mixed, *own;
 
   mixed = ConvertModelAs(pages, size, game, name, 0);
-  if (!mixed || !mixed->own.count || !(all_own = ConvertModelAs(pages, size, game, name, 1))) { return mixed; }
-  if (all_own->poly_count < mixed->poly_count || DrawnPageCount(all_own) >= DrawnPageCount(mixed)) {
-    FreeModel(all_own);
-    return mixed;
+  if (!mixed || !mixed->own_pages.count) { return mixed; }
+  if (!(own = ConvertModelAs(pages, size, game, name, 1))) { return mixed; }
+  if (own->poly_count >= mixed->poly_count && DrawnPageCount(own) < DrawnPageCount(mixed)) {
+    FreeModel(mixed);
+    return own;
   }
-  FreeModel(mixed);
-  return all_own;
+  FreeModel(own);
+  return mixed;
 }
 
 static uint8_t *Grow(pages_out *out, size_t more) {
@@ -351,61 +356,62 @@ static int PutModel(pages_out *out, const converted_model *converted, eid_t name
 }
 
 /* the pages its triangles are drawn from: its own, then its level's, renamed */
-static void PutPages(pages_out *out, uint8_t *pages, size_t size, const converted_model *converted) {
+static void PutPages(pages_out *out, const converted_model *converted) {
   tpage *found, *copy;
   int i;
 
-  for (i=0;i<converted->own.count;i++) {
-    if ((copy = (tpage*)Grow(out, PAGE_SIZE))) { memcpy(copy, converted->own.pages[i].page, PAGE_SIZE); }
+  for (i=0;i<converted->own_pages.count;i++) {
+    if ((copy = (tpage*)Grow(out, PAGE_SIZE))) { memcpy(copy, converted->own_pages.pages[i].page, PAGE_SIZE); }
   }
   for (i=0;i<converted->sequel.page_count;i++) {
     if (!IsPageDrawn(converted, converted->sequel.pages[i])) { continue; }
-    found = BorrowFindTexturePage(pages, size, converted->sequel.pages[i]);
+    found = BorrowFindTexturePage(converted->pages, converted->size, converted->sequel.pages[i]);
     if (!found || !(copy = (tpage*)Grow(out, PAGE_SIZE))) { continue; }
     memcpy(copy, found, PAGE_SIZE);
     copy->eid = SequelPageName(found->eid, converted->game);
   }
 }
 
-/* an animation's own frames: each one's place, and the vertices its model's triangles need */
+/* an animation's frames as its game stores them: each one's place, and the vertices its model's triangles need */
 typedef struct {
   int count;
   int16_t (*places)[3];
   sequel_vertex *vertices;
-} own_frames;
+} stored_frames;
 
 /* each frame's place and the vertices its corners use; read holds any one frame's vertices */
-static int ReadEachFrame(const entry *anim, const converted_model *converted, own_frames *own, sequel_vertex *read) {
+static int ReadEachFrame(const entry *anim, const converted_model *converted, stored_frames *stored,
+  sequel_vertex *read) {
   const uint8_t *frame;
   size_t frame_size, needed;
   int i, count;
 
   needed = converted->vertices_needed * sizeof(sequel_vertex);
-  for (i=0;i<own->count;i++) {
+  for (i=0;i<stored->count;i++) {
     frame = (const uint8_t*)anim + anim->item_offsets[i];
     frame_size = anim->item_offsets[i + 1] - anim->item_offsets[i];
-    count = SequelFrameVertices(frame, frame_size, converted->game, &converted->sequel, own->places[i], read,
+    count = SequelFrameVertices(frame, frame_size, converted->game, &converted->sequel, stored->places[i], read,
       SEQUEL_FRAME_VERTICES_MAX);
     if (count < converted->vertices_needed) { return 0; }
-    memcpy(&own->vertices[i * converted->vertices_needed], read, needed);
+    memcpy(&stored->vertices[i * converted->vertices_needed], read, needed);
   }
   return 1;
 }
 
-static int ReadFrames(const entry *anim, size_t room, const converted_model *converted, own_frames *own) {
+static int ReadFrames(const entry *anim, size_t room, const converted_model *converted, stored_frames *stored) {
   sequel_vertex *read;
   size_t vertices_size;
   int ok;
 
-  own->places = 0;
-  own->vertices = 0;
+  stored->places = 0;
+  stored->vertices = 0;
   if (!BorrowItemsFit(anim, room) || anim->item_count < 1) { return 0; }
-  own->count = anim->item_count;
-  vertices_size = (size_t)own->count * converted->vertices_needed * sizeof(sequel_vertex);
-  own->places = (int16_t(*)[3])malloc(own->count * sizeof(*own->places));
-  own->vertices = (sequel_vertex*)malloc(vertices_size ? vertices_size : 1);
+  stored->count = anim->item_count;
+  vertices_size = (size_t)stored->count * converted->vertices_needed * sizeof(sequel_vertex);
+  stored->places = (int16_t(*)[3])malloc(stored->count * sizeof(*stored->places));
+  stored->vertices = (sequel_vertex*)malloc(vertices_size ? vertices_size : 1);
   read = (sequel_vertex*)malloc(SEQUEL_FRAME_VERTICES_MAX * sizeof(*read));
-  ok = own->places && own->vertices && read && ReadEachFrame(anim, converted, own, read);
+  ok = stored->places && stored->vertices && read && ReadEachFrame(anim, converted, stored, read);
   free(read);
   return ok;
 }
@@ -419,30 +425,30 @@ static int IsLit(const sequel_change *change) {
   return change && (change->light[0] || change->light[1] || change->light[2]);
 }
 
-static void PutColour(cvtx_vertex *v, const converted_model *converted, const uint8_t *own) {
+static void PutColour(cvtx_vertex *v, const converted_model *converted, const uint8_t *stored) {
   uint8_t colour[3];
 
-  memcpy(colour, own, sizeof(colour));
+  memcpy(colour, stored, sizeof(colour));
   if (IsLit(converted->change))
-    SequelLitColour(own, converted->change->light, colour);
+    SequelLitColour(stored, converted->change->light, colour);
   v->r = colour[0]; v->g = colour[1]; v->b = colour[2];
 }
 
-/* halfway between two of its own frames, which can be the same one */
-static void PutFrame(cvtx_frame *frame, const converted_model *converted, eid_t model, const own_frames *own, int a,
-  int b) {
+/* halfway between two stored frames, which can be the same one */
+static void PutFrame(cvtx_frame *frame, const converted_model *converted, eid_t model, const stored_frames *stored,
+  int a, int b) {
   const sequel_vertex *va, *vb;
   cvtx_vertex *v;
   int i;
 
   frame->length = converted->corner_count;
   frame->tgeo = model;
-  frame->x = Place(own->places[a][0], own->places[b][0], converted->game);
-  frame->y = Place(own->places[a][1], own->places[b][1], converted->game);
-  frame->z = Place(own->places[a][2], own->places[b][2], converted->game);
+  frame->x = Place(stored->places[a][0], stored->places[b][0], converted->game);
+  frame->y = Place(stored->places[a][1], stored->places[b][1], converted->game);
+  frame->z = Place(stored->places[a][2], stored->places[b][2], converted->game);
   for (i=0;i<converted->corner_count;i++) {
-    va = &own->vertices[a * converted->vertices_needed + converted->corners[i].vertex];
-    vb = &own->vertices[b * converted->vertices_needed + converted->corners[i].vertex];
+    va = &stored->vertices[a * converted->vertices_needed + converted->corners[i].vertex];
+    vb = &stored->vertices[b * converted->vertices_needed + converted->corners[i].vertex];
     v = &frame->vertices[i];
     v->x = (va->x + vb->x) / 2;
     v->y = (va->z + vb->z) / 2; /* crash 1's up is their depth, and its depth their up */
@@ -482,9 +488,9 @@ static void CentreFrames(entry *en, int by) {
   }
 }
 
-/* each frame its group shows: an interpolated group's every other one halfway between two of its own */
-static int PutFrames(pages_out *out, const converted_model *converted, eid_t model, eid_t name, const own_frames *own,
-  const sequel_frame_group *group) {
+/* each frame its group shows: an interpolated group's every other one halfway between two stored */
+static int PutFrames(pages_out *out, const converted_model *converted, eid_t model, eid_t name,
+  const stored_frames *stored, const sequel_frame_group *group) {
   size_t frame_size;
   entry *en;
   int f, a, b;
@@ -494,9 +500,9 @@ static int PutFrames(pages_out *out, const converted_model *converted, eid_t mod
   en = NewEntry(out, name, STANDIN_COLOURED_ANIM_TYPE, group->frame_count, frame_size, frame_size);
   if (!en) { return 0; }
   for (f=0;f<group->frame_count;f++) {
-    a = SDL_min(group->interpolated ? f / 2 : f, own->count - 1);
-    b = SDL_min(group->interpolated ? (f + 1) / 2 : f, own->count - 1);
-    PutFrame((cvtx_frame*)((uint8_t*)en + en->item_offsets[f]), converted, model, own, a, b);
+    a = SDL_min(group->interpolated ? f / 2 : f, stored->count - 1);
+    b = SDL_min(group->interpolated ? (f + 1) / 2 : f, stored->count - 1);
+    PutFrame((cvtx_frame*)((uint8_t*)en + en->item_offsets[f]), converted, model, stored, a, b);
   }
   CentreFrames(en, SequelCentredFrame(name));
   return 1;
@@ -504,12 +510,12 @@ static int PutFrames(pages_out *out, const converted_model *converted, eid_t mod
 
 static int PutAnim(pages_out *out, const converted_model *converted, eid_t model, const entry *anim, size_t room,
   const sequel_frame_group *group) {
-  own_frames own;
+  stored_frames stored;
   int put;
 
-  put = ReadFrames(anim, room, converted, &own) && PutFrames(out, converted, model, anim->eid, &own, group);
-  free(own.places);
-  free(own.vertices);
+  put = ReadFrames(anim, room, converted, &stored) && PutFrames(out, converted, model, anim->eid, &stored, group);
+  free(stored.places);
+  free(stored.vertices);
   return put;
 }
 
@@ -576,15 +582,10 @@ static int PutModelAndAnims(pages_out *out, anim_search *search, int game, eid_t
   if (!(converted = ConvertModel(search->pages, search->size, game, model))) { return 0; }
   search->model = converted;
   search->model_name = model;
-  PutPages(out, search->pages, search->size, converted);
+  PutPages(out, converted);
   put = PutModel(out, converted, SequelModelName(model, game)) && PutAnims(out, search);
   FreeModel(converted);
   return put;
-}
-
-/* crash spins as a model of its own, a whirlwind; 0 for any other */
-static eid_t SpinModel(eid_t model) {
-  return model == EntryNameToEid("Cr10G") ? EntryNameToEid("WiBlG") : 0;
 }
 
 /* the chosen animation's level in crash 1's formats, malloced; 0 if its model or it can't be converted */
@@ -603,7 +604,7 @@ uint8_t *SequelConvertLevel(uint8_t *pages, size_t size, int game, eid_t anim, s
   search.groups = (sequel_frame_group*)malloc(GROUPS_MAX * sizeof(*search.groups));
   search.group_count = search.groups ? SequelFrameGroups(pages, size, game, search.groups, GROUPS_MAX) : 0;
   ok = search.groups && PutModelAndAnims(&out, &search, game, group.model);
-  if (ok && (spin = SpinModel(group.model))) { PutModelAndAnims(&out, &search, game, spin); }
+  if (ok && (spin = SequelSpinModel(group.model))) { PutModelAndAnims(&out, &search, game, spin); }
   free(search.groups);
   if (!ok) {
     free(out.data);

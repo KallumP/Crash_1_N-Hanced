@@ -5,7 +5,8 @@
 
 /*
  * the crash 2 and 3 models not drawn as they're stored: polar's only running animations are of him and crash riding
- * him, one model, and a crystal's colours are the way its faces point, which its game lights as it draws it
+ * him, one model, and a crystal's colours are the way its faces point, which its game lights as it draws it. and
+ * crash's spin is a model of its own
  */
 #define SEQUEL_WHOLE -1
 
@@ -17,6 +18,7 @@ typedef struct {
 
 extern const sequel_change *SequelChange(eid_t model);
 extern int SequelCentredFrame(eid_t anim);
+extern eid_t SequelSpinModel(eid_t model);
 extern int SequelKeepPart(sequel_triangle *tris, int count, int vertex);
 extern void SequelLitColour(const uint8_t facing[3], const uint8_t light[3], uint8_t colour[3]);
 

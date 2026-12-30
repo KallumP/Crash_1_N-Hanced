@@ -26,7 +26,7 @@ typedef struct {
 extern uint8_t *SequelLevelPages(const uint8_t *nsf, size_t size, size_t *pages_size);
 extern int SequelFrameGroup(uint8_t *pages, size_t size, int game, eid_t anim, sequel_frame_group *group);
 
-/* every group in its level's code, up to most, crash 2's naming no model (its animation's first frame does); how many */
+/* every group in its level's code, up to most; how many. crash 2's name no model: its animation's first frame does */
 extern int SequelFrameGroups(uint8_t *pages, size_t size, int game, sequel_frame_group *groups, int most);
 
 #endif /* _PC_SEQUEL_LEVEL_H_ */

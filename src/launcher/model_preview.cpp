@@ -52,18 +52,6 @@ static struct {
   ImVec2 at, extent;     /* where it's drawn, and how big, on screen */
 } preview;
 
-/* the other way (NSEIDToString in ns.cpp) */
-static void EidToName(eid_t eid, char name[STANDIN_NAME_LENGTH+1]) {
-  int i;
-
-  eid >>= 1;
-  for (i=STANDIN_NAME_LENGTH-1;i>=0;i--) {
-    name[i] = entry_name_letters[eid & 63];
-    eid >>= 6;
-  }
-  name[STANDIN_NAME_LENGTH] = 0;
-}
-
 static entry *Borrowed(eid_t eid) {
   entry *en;
 
@@ -153,7 +141,7 @@ static int Read(const char *repo, const player_model *model) {
   if (model->sprite != STANDIN_NO_SPRITE) { return ReadSprite(model); }
   if (!(preview.anim = Borrowed(EntryNameToEid(model->anim)))) { return 0; }
   if (!StandInIsAnim(preview.anim)) { return 0; }
-  EidToName(FrameOf(preview.anim, 0)->tgeo, preview.model);
+  EntryEidToName(FrameOf(preview.anim, 0)->tgeo, preview.model);
   ReadIdle();
   return 1;
 }

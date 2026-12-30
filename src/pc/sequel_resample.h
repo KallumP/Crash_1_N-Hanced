@@ -8,8 +8,8 @@
 
 /*
  * a crash 2 or 3 triangle can show any three points of its texture page; crash 1's only the corners of a region 4,
- * 8, 16, 32 or 64 texels a side. one crash 1 has no region for is redrawn, stretched to the next size up, with its
- * palette, on a page of its model's own
+ * 8, 16, 32 or 64 texels a side. one crash 1 has no region for is redrawn with its palette on a page of its model's
+ * own: stretched to a size it has, or shrunk to one if it's only a little bigger or over 64
  */
 #define SEQUEL_OWN_PAGES_MAX 4
 #define SEQUEL_BLOCK_ROWS    32  /* a page in blocks of 4 rows and 4 bytes, as crash 1 places regions */
@@ -46,7 +46,6 @@ typedef struct {
   int placed_count;
 } sequel_own_pages;
 
-extern eid_t SequelOwnPageName(eid_t model, int game, int idx);
 extern int SequelResample(sequel_own_pages *own, const tpage *from, const sequel_model *model,
   const sequel_triangle *tri, texinfo *info);
 extern void SequelFreeOwnPages(sequel_own_pages *own);

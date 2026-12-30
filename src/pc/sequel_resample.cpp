@@ -6,6 +6,7 @@
 #include <string.h>
 #include <SDL2/SDL.h>
 #include "gfx/uvmap.h"
+#include "sequel_names.h"
 
 #define ROW_BYTES         512
 #define PAGE_ROWS         128
@@ -14,15 +15,8 @@
 #define SEGMENT_BLOCKS    32
 #define SIDE_SMALLEST     4  /* a region's sides, in texels */
 #define SIDE_LARGEST      64
-#define REGION_SIZES      5
-#define REGION_ORDERS     24 /* the orders a region's corners can be in */
 #define PALETTE_BYTES     32 /* 16 colours, 2 bytes each */
 #define PALETTES_A_ROW    16
-#define PAGE_NAMES_A_GAME 10 /* a page's name's last letter: its game's tens, then which it is */
-
-eid_t SequelOwnPageName(eid_t model, int game, int idx) {
-  return (model & ~(0x3Fu << 1)) | ((uint32_t)(game * PAGE_NAMES_A_GAME + idx) << 1);
-}
 
 static int BlockTexels(int color_mode) { return 2 << (2 - color_mode); }
 
@@ -78,19 +72,24 @@ static void Bounds(const int at[3], int *low, int *high) {
   *high = SDL_max(at[0], SDL_max(at[1], at[2]));
 }
 
-/* the order of a region's corners, as crash 1's table numbers them, that three corners of a box are in; -1 if they
-   aren't three of its corners */
-static int BoxOrder(const sequel_points *p) {
-  int left, right, top, bottom, order, k;
+/* whether the points are the box's corners, in the order a region's are */
+static int InOrder(const sequel_points *p, const quad28_t *region) {
+  int left, right, top, bottom, k;
 
   Bounds(p->x, &left, &right);
   Bounds(p->y, &top, &bottom);
-  if (left == right || top == bottom) { return -1; }
-  for (order=0;order<REGION_ORDERS;order++) {
-    const quad28_t &corners = uv_map[order * REGION_SIZES * REGION_SIZES];
+  for (k=0;k<3;k++) {
+    if (p->x[k] != ((*region)[k].x ? right : left) || p->y[k] != ((*region)[k].y ? bottom : top)) { return 0; }
+  }
+  return left != right && top != bottom;
+}
 
-    for (k=0;k<3 && p->x[k] == (corners[k].x ? right : left) && p->y[k] == (corners[k].y ? bottom : top);k++);
-    if (k == 3) { return order; }
+/* which of crash 1's orders of a region's corners the points are in; -1 if they aren't three corners of a box */
+static int BoxOrder(const sequel_points *p) {
+  int order;
+
+  for (order=0;order<REGION_ORDERS;order++) {
+    if (InOrder(p, &uv_map[order * REGION_SIZES * REGION_SIZES])) { return order; }
   }
   return -1;
 }
