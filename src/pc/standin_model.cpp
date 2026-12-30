@@ -146,3 +146,7 @@ int StandInIsCrash(const player_model *model) {
   return model->anim[0] == 0;
 }
 
+/* what a player waiting to respawn in co-op is drawn as */
+player_model StandInGhostModel(const player_model *own) {
+  return *own;
+}
