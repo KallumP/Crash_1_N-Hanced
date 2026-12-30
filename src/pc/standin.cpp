@@ -339,8 +339,7 @@ int32_t StandInLowLeapY(const svtx_frame *frame, const svtx_frame *standing) {
 #define SPINS            2 /* turns round, tumbles and rolls as it's drawn (StandInSpin) */
 #define CENTRED          4 /* drawn to one side of its middle, so moved over crash (StandInCentreShift) */
 #define OWN_MODEL        8 /* drawn with its own model, not retargeted onto a chosen one's mesh */
-#define OWN_PACE         16 /* its run is much longer than crash's stride: keeping up with him, it'd skip frames */
-#define LOW_LEAPS        32 /* each frame brought near the floor (StandInLowLeapY) */
+#define LOW_LEAPS        16 /* each frame brought near the floor (StandInLowLeapY) */
 
 typedef const char *move_anims[STANDIN_RUN_MAX]; /* played in turn */
 
@@ -440,7 +439,7 @@ static const model_profile profiles[] = {
   { "BW1E2", { IDLE("BW1EV:0-140", "BW1EV:140-0"), RUN("BW1EV:0-140", "BW1EV:140-0"), SPIN("BW2EV") },
     .size = 85 }, /* n. brio: he leans over after frame 140 */
   { "Tz132", { IDLE("Tz23V", "Tz33V", "Tz43V"), RUN("Tj13V"), JUMP("Tj13V:10-24"), FALL("Tj13V:24-24"),
-    SPIN("Tfb3V") }, .size = 70, .flags = OWN_PACE | LOW_LEAPS }, /* tiny tiger: he has no walk, only leaps */
+    SPIN("Tfb3V") }, .size = 70, .flags = LOW_LEAPS }, /* tiny tiger: he has no walk, only leaps */
   { "Ro262", { IDLE("Ro66V"), RUN("Ro86V"), SPIN("Rod6V") }, .size = 55 }, /* ripper roo, on his cane */
   { "Kj182", .size = 75 }, /* komodo joe */
   { "Km382", { IDLE("Km58V:0-0"), RUN("Km58V:0-0"), SPIN("Km58V") }, .size = 85 }, /* komodo moe */
@@ -450,13 +449,13 @@ static const model_profile profiles[] = {
 
   { "LJ1l2", { IDLE("LJ1lV:0-0"), RUN("LJ1lV"), SPIN("LJ3lV") }, .size = 75 }, /* the lumberjack */
   { "We1a2", { IDLE("We3aV"), RUN("We1aV"), SPIN("We5aV", "We6aV") }, .size = 60 }, /* the welder */
-  { "AB102", { IDLE("AB10V:0-0"), RUN("AB10V"), SPIN("AB10V") }, .size = 75, .flags = OWN_PACE }, /* the digger */
+  { "AB102", { IDLE("AB10V:0-0"), RUN("AB10V"), SPIN("AB10V") }, .size = 75 }, /* the digger */
   { "SL1i2", { IDLE("SL1iV"), RUN("SL1iV"), SPIN("SL2iV:0-19") },
     .size = 55, .float_percent = 15 }, /* the lab assistant in space */
   { "Go2f2", .size = 65 }, /* the gorilla: his one animation throws him off his level */
   { "Mo1f2", { IDLE("Mo1fV"), RUN("Mo2fV"), SPIN("Mo4fV") }, .flags = KEPT_ABOVE_FLOOR }, /* the monkey */
   { "Pa1n2", { IDLE("Pa2nV"), RUN("Pa1nV"), SPIN("Pa3nV") },
-    .size = 45, .flags = KEPT_ABOVE_FLOOR | OWN_PACE }, /* the polar bear */
+    .size = 45, .flags = KEPT_ABOVE_FLOOR }, /* the polar bear */
   { "Pe2e2", { IDLE("Pe4eV"), RUN("Pe2eV"), JUMP("Pe3eV:7-21"), FALL("Pe3eV:7-21"), SPIN("Pe3eV"),
     DEATH("Pe4hV") } }, /* the penguin */
   { "Se1t2", { IDLE("Se1tV"), RUN("Se1tV") } }, /* the seal */
@@ -478,7 +477,7 @@ static const model_profile profiles[] = {
   { "Be1l2", { IDLE("Be1lV"), RUN("Be1lV") }, .size = 150, .float_percent = 50 }, /* the bee */
   { "JuBb2", { IDLE("JuBbV"), RUN("JuBbV") }, .size = 300, .pace = 2, .float_percent = 60 }, /* the butterfly */
   { "Ep1n2", { IDLE("Ep1nV"), RUN("Ep1nV"), SPIN("Ep2nV"), DEATH("Ep3nV") }, .size = 50 }, /* the flytrap */
-  { "Rw1g2", { IDLE("Rw1gV:0-0"), RUN("Rw1gV") }, .size = 65, .flags = KEPT_ABOVE_FLOOR | OWN_PACE }, /* the walking robot */
+  { "Rw1g2", { IDLE("Rw1gV:0-0"), RUN("Rw1gV") }, .size = 65, .flags = KEPT_ABOVE_FLOOR }, /* the walking robot */
   { "Sc1a2", { IDLE("Sc1aV"), RUN("Sc1aV"), SPIN("Sc2aV") } }, /* the robot bug */
 
   { "Ba102", EVERY_MOVE("Ba10V") }, { "Bs102", EVERY_MOVE("Bs10V") }, { "BS202", EVERY_MOVE("BS20V") }, /* crates */
@@ -498,7 +497,7 @@ static const model_profile profiles[] = {
   { "Di133", { IDLE("DS13V"), RUN("DS23V"), JUMP("Dip3V"), FALL("Dip3V:11-11"), SPIN("Dio3V") },
     .size = 75 }, /* dingodile */
   { "TT163", { IDLE("Tj76V"), RUN("Tj26V", "Tj36V", "Tj46V"), JUMP("Tj36V:12-22"), FALL("Tj36V:22-22"),
-    SPIN("Tjb6V"), DEATH("Tj16V") }, .size = 55, .flags = OWN_PACE | LOW_LEAPS }, /* tiny: he only leaps here too */
+    SPIN("Tjb6V"), DEATH("Tj16V") }, .size = 55, .flags = LOW_LEAPS }, /* tiny: he only leaps here too */
   { "UC173", { IDLE("UC17V"), RUN("UC17V") }, .size = 35, .float_percent = 40 }, /* uka uka */
   { "Ts1a3", { IDLE("Ti6aV"), RUN("Ti1aV"), SPIN("Ti2aV"), DEATH("Ti4aV:4-4") } }, /* pura */
   { "BR1E3", { IDLE("BR2EV"), RUN("BR1EV"), SPIN("BR3EV") }, .size = 150, .flags = KEPT_ABOVE_FLOOR }, /* polar */
@@ -507,13 +506,13 @@ static const model_profile profiles[] = {
   { "WA1f3", { IDLE("WA1fV"), RUN("WA1fV"), SPIN("WA4fV") }, .size = 70 }, /* the wizard */
   { "Kn103", { IDLE("Kn10V"), RUN("Kn10V"), SPIN("Kn20V", "Kn30V"), DEATH("Kn40V") }, .size = 75 }, /* the knight */
   { "Frob3", { IDLE("FrobV:0-0"), RUN("FrobV:10-28"), JUMP("Fd6bV"), FALL("Fd6bV:4-4"),
-    SPIN("FrobV:10-28") }, .flags = OWN_PACE }, /* the frog: it sits still for the rest of FrobV */
+    SPIN("FrobV:10-28") } }, /* the frog: it sits still for the rest of FrobV */
   { "Fr2b3", { IDLE("Fd7bV"), RUN("Fd7bV") }, .size = 80 }, /* the frog prince */
   { "Goa03", { IDLE("Goa0V:0-0"), RUN("Goa0V"), SPIN("Go30V") }, .size = 33 }, /* the goat */
   { "CRDb3", { IDLE("CRDbV:0-0"), RUN("CRDbV") } }, /* the chicken */
   { "Gu1a3", { IDLE("Gu1aV:0-0"), RUN("Gu1aV:28-40", "Gu1aV:40-28"), SPIN("Gu1aV") }, .size = 72 }, /* the guard */
   { "Stua3", { IDLE("StuaV"), RUN("StuaV") }, .size = 75 }, /* the bricklayer */
-  { "Wa103", { IDLE("Wa10V:0-0"), RUN("Wa10V") }, .size = 80, .flags = OWN_PACE }, /* the water carrier */
+  { "Wa103", { IDLE("Wa10V:0-0"), RUN("Wa10V") }, .size = 80 }, /* the water carrier */
   { "Sw1m3", { IDLE("Sw1mV:0-0"), RUN("Sw1mV:0-0"), SPIN("Sw1mV:20-50") }, .size = 75 }, /* the swordsman */
   { "Guam3", { IDLE("Gu6mV"), RUN("Gu3mV"), SPIN("Gu1mV") }, .size = 75 }, /* the scimitar guard */
   { "Giab3", { IDLE("GiabV:0-0"), RUN("GiabV:0-0"), SPIN("GiabV") }, .size = 60 }, /* the giant with a club */
@@ -521,7 +520,7 @@ static const model_profile profiles[] = {
   { "VA2m3", { IDLE("VA4mV"), RUN("VA4mV") } }, /* the vase monkey, his vases broken */
   { "Scom3", { IDLE("ScomV:0-0"), RUN("ScomV") }, .flags = KEPT_ABOVE_FLOOR }, /* the scorpion */
   { "SwAi3", { IDLE("SA2iV"), RUN("SA2iV"), SPIN("SA1iV") }, .size = 75 }, /* the egyptian lab assistant */
-  { "Mu1A3", { IDLE("Mu1AV:0-0"), RUN("Mu1AV"), SPIN("Mu2AV") }, .size = 75, .flags = OWN_PACE }, /* the mummy */
+  { "Mu1A3", { IDLE("Mu1AV:0-0"), RUN("Mu1AV"), SPIN("Mu2AV") }, .size = 75 }, /* the mummy */
   { "Ga1A3", { IDLE("Ga1AV"), RUN("Ga1AV") }, .size = 60 }, /* the mummy in a spiked tomb */
   { "CbrA3", { IDLE("Cb1AV:36-48", "Cb1AV:48-36"), RUN("Cb1AV:36-48", "Cb1AV:48-36") },
     .size = 60, .turn = 2*STANDIN_QUARTER_TURN, .flags = CENTRED }, /* the cobra, reared up: it circles as it slithers */
@@ -960,14 +959,23 @@ static int SameRun(const char *model, int a, int b) {
   return 1;
 }
 
+/* named for its game when it was converted (SequelModelName) */
+static int IsSequelModel(const char *model) {
+  char game;
+
+  game = strlen(model) == STANDIN_NAME_LENGTH ? model[STANDIN_NAME_LENGTH - 1] : 0;
+  return game == '0' + STANDIN_CRASH_2 || game == '0' + STANDIN_CRASH_3;
+}
+
 /*
  * the move a move is timed as (StandInMoveFrame): the idle, for one playing just the idle's
  * animations, so it carries on at the idle's pace (cortex's one animation sped up as he walked,
- * following crash's run), or a run of OWN_PACE; else itself, following crash
+ * following crash's run), or for a crash 2 or 3 model's run, as most are longer than crash's
+ * stride and would skip frames following it; else itself, following crash
  */
 int StandInTimedMove(const char *model, int move) {
   if (SameRun(model, move, STANDIN_MOVE_IDLE)) { return STANDIN_MOVE_IDLE; }
-  if (move == STANDIN_MOVE_RUN && HasFlag(model, OWN_PACE)) { return STANDIN_MOVE_IDLE; }
+  if (move == STANDIN_MOVE_RUN && IsSequelModel(model)) { return STANDIN_MOVE_IDLE; }
   return move;
 }
 
