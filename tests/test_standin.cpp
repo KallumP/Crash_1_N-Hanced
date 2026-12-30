@@ -869,36 +869,36 @@ UTEST(standin, koala_kong_has_an_animation_for_each_other_move) {
 }
 
 UTEST(standin, crash_3s_coco_stands_hands_on_hips_looking_round) {
-  ASSERT_STREQ("Sd4aV", StandInCharacterAnim("Si10G", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("Sd4aV", StandInCharacterAnim("Si103", STANDIN_MOVE_IDLE, 0));
 }
 
 UTEST(standin, crash_3s_coco_walks_as_she_runs) {
-  ASSERT_STREQ("Si20V", StandInCharacterAnim("Si10G", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("Si20V", StandInCharacterAnim("Si103", STANDIN_MOVE_RUN, 0));
 }
 
 UTEST(standin, crash_3s_coco_hops_as_she_jumps_and_holds_its_top_as_she_falls) {
-  ASSERT_STREQ("Si50V", StandInCharacterAnim("Si10G", STANDIN_MOVE_JUMP, 0));
-  ASSERT_STREQ("Si50V:12-12", StandInCharacterAnim("Si10G", STANDIN_MOVE_FALL, 0));
+  ASSERT_STREQ("Si50V", StandInCharacterAnim("Si103", STANDIN_MOVE_JUMP, 0));
+  ASSERT_STREQ("Si50V:12-12", StandInCharacterAnim("Si103", STANDIN_MOVE_FALL, 0));
 }
 
 UTEST(standin, crash_3s_coco_twirls_as_she_spins) {
-  ASSERT_STREQ("Si60V", StandInCharacterAnim("Si10G", STANDIN_MOVE_SPIN, 0));
+  ASSERT_STREQ("Si60V", StandInCharacterAnim("Si103", STANDIN_MOVE_SPIN, 0));
 }
 
 UTEST(standin, crash_3s_coco_stands_still_hands_on_hips_as_she_dies) {
-  ASSERT_STREQ("Sd4aV:0-0", StandInCharacterAnim("Si10G", STANDIN_MOVE_DEATH, 0));
+  ASSERT_STREQ("Sd4aV:0-0", StandInCharacterAnim("Si103", STANDIN_MOVE_DEATH, 0));
 }
 
 UTEST(standin, fake_crash_shuffles_as_he_stands) {
-  ASSERT_STREQ("FC10V:48-109", StandInCharacterAnim("FC10G", STANDIN_MOVE_IDLE, 0));
+  ASSERT_STREQ("FC10V:48-109", StandInCharacterAnim("FC103", STANDIN_MOVE_IDLE, 0));
 }
 
 UTEST(standin, fake_crash_dances_as_he_runs) {
-  ASSERT_STREQ("FC10V:0-47", StandInCharacterAnim("FC10G", STANDIN_MOVE_RUN, 0));
+  ASSERT_STREQ("FC10V:0-47", StandInCharacterAnim("FC103", STANDIN_MOVE_RUN, 0));
 }
 
 UTEST(standin, fake_crash_holds_his_arms_out_as_he_spins) {
-  ASSERT_STREQ("FC10V:100-104", StandInCharacterAnim("FC10G", STANDIN_MOVE_SPIN, 0));
+  ASSERT_STREQ("FC10V:100-104", StandInCharacterAnim("FC103", STANDIN_MOVE_SPIN, 0));
 }
 
 UTEST(standin, a_model_with_no_table_has_no_animations_for_moves) {

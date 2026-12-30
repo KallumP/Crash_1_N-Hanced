@@ -183,20 +183,21 @@ static uint8_t *ItemOf(const char *name, int idx) {
   return en && idx < en->item_count ? Item(en, idx) : (uint8_t*)memset(nothing, 0, sizeof(nothing));
 }
 
-static tgeo_header *Header(void) { return (tgeo_header*)ItemOf("Si1aG", 0); }
-static tgeo_polygon *Polygons(void) { return (tgeo_polygon*)ItemOf("Si1aG", 1); }
+static const char *ModelName(void) { return game == STANDIN_CRASH_3 ? "Si1a3" : "Si1a2"; }
+static tgeo_header *Header(void) { return (tgeo_header*)ItemOf(ModelName(), 0); }
+static tgeo_polygon *Polygons(void) { return (tgeo_polygon*)ItemOf(ModelName(), 1); }
 static cvtx_frame *FrameOf(const char *anim, int idx) { return (cvtx_frame*)ItemOf(anim, idx); }
 
-UTEST(sequel_convert_level, a_converted_level_holds_its_animations_model_by_its_name) {
+UTEST(sequel_convert_level, a_converted_level_holds_its_animations_model_named_for_its_game) {
   Level(STANDIN_CRASH_2, 0);
   Convert("Si1aV");
-  ASSERT_TRUE(Converted("Si1aG") != 0);
+  ASSERT_TRUE(Converted("Si1a2") != 0);
 }
 
 UTEST(sequel_convert_level, a_converted_model_is_of_crash_1s_model_type) {
   Level(STANDIN_CRASH_2, 0);
   Convert("Si1aV");
-  ASSERT_EQ(TGEO_ENTRY_TYPE, Converted("Si1aG") ? Converted("Si1aG")->type : 0);
+  ASSERT_EQ(TGEO_ENTRY_TYPE, Converted("Si1a2") ? Converted("Si1a2")->type : 0);
 }
 
 UTEST(sequel_convert_level, a_converted_models_polygons_are_its_triangles) {
@@ -277,8 +278,16 @@ UTEST(sequel_convert_level, a_models_texture_page_isnt_in_the_level_by_its_own_n
   ASSERT_TRUE(BorrowFindTexturePage(converted, converted_size, Name("Si1aT")) == 0);
 }
 
-UTEST(sequel_convert_level, a_page_renamed_for_its_game_ends_in_its_number) {
-  ASSERT_EQ(Name("Si1a3"), SequelPageName(Name("Si1aT"), STANDIN_CRASH_3));
+UTEST(sequel_convert_level, a_model_renamed_for_its_game_ends_in_its_number) {
+  ASSERT_EQ(Name("Si1a3"), SequelModelName(Name("Si1aG"), STANDIN_CRASH_3));
+}
+
+UTEST(sequel_convert_level, a_page_renamed_for_its_game_isnt_named_as_a_model_is) {
+  ASSERT_NE(SequelModelName(Name("Si1aT"), STANDIN_CRASH_3), SequelPageName(Name("Si1aT"), STANDIN_CRASH_3));
+}
+
+UTEST(sequel_convert_level, each_games_page_of_a_name_has_its_own) {
+  ASSERT_NE(SequelPageName(Name("Si1aT"), STANDIN_CRASH_2), SequelPageName(Name("Si1aT"), STANDIN_CRASH_3));
 }
 
 UTEST(sequel_convert_level, a_converted_animation_is_coloured) {
@@ -290,7 +299,7 @@ UTEST(sequel_convert_level, a_converted_animation_is_coloured) {
 UTEST(sequel_convert_level, a_converted_frame_is_drawn_with_its_model) {
   Level(STANDIN_CRASH_3, 0);
   Convert("Si1aV");
-  ASSERT_EQ(Name("Si1aG"), FrameOf("Si1aV", 0)->tgeo);
+  ASSERT_EQ(Name("Si1a3"), FrameOf("Si1aV", 0)->tgeo);
 }
 
 UTEST(sequel_convert_level, a_converted_frames_length_is_its_vertex_count) {

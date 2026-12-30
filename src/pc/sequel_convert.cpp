@@ -97,6 +97,8 @@ int SequelTexinfo(const sequel_model *model, const sequel_triangle *tri, texinfo
   return info->color_mode <= SEQUEL_COLOUR_MODE_MOST && Region(texture, tri, info);
 }
 
+eid_t SequelModelName(eid_t model, int game) { return model; }
+
 /* a page renamed for its game: its name's last letter the game's number */
 eid_t SequelPageName(eid_t page, int game) {
   return (page & ~(0x3Fu << 1)) | ((uint32_t)game << 1);
