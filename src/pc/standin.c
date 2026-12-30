@@ -595,6 +595,8 @@ typedef struct {
  */
 static const crash_move crash_moves[] = {
   { "WiWaV", STANDIN_MOVE_RUN },
+  { "WH1hV", STANDIN_MOVE_RUN }, /* riding the hog */
+  { "WH2hV", STANDIN_MOVE_RUN },
   { "WiJuV", STANDIN_MOVE_JUMP },
   { "WiJSV", STANDIN_MOVE_JUMP },
   { "WiF1V", STANDIN_MOVE_FALL },
@@ -603,6 +605,8 @@ static const crash_move crash_moves[] = {
   { "WiGSV", STANDIN_MOVE_SPIN }, /* a spin's end */
   { "WiK",   STANDIN_MOVE_DEATH }, /* killed */
   { "WiD",   STANDIN_MOVE_DEATH },
+  { "WHahV", STANDIN_MOVE_DEATH }, /* on the hog */
+  { "WHbhV", STANDIN_MOVE_DEATH },
   { "WF",    STANDIN_MOVE_DEATH }, /* his deaths drawn with other models: burnt, drowned and so on */
   { "WT",    STANDIN_MOVE_DEATH },
   { "WW",    STANDIN_MOVE_DEATH },
