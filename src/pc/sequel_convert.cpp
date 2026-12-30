@@ -6,6 +6,7 @@
 #include <string.h>
 #include <SDL2/SDL.h>
 #include "gfx/uvmap.h"
+#include "entry_name.h"
 #include "sequel_level.h"
 #include "sequel_parts.h"
 #include "sequel_resample.h"
@@ -564,28 +565,43 @@ static int PutAnims(pages_out *out, anim_search *search) {
   return search->chosen_put;
 }
 
+/* a model with its texture pages and every animation of it: 0 if it or the chosen animation can't be converted */
+static int PutModelAndAnims(pages_out *out, anim_search *search, int game, eid_t model) {
+  converted_model *converted;
+  int put;
+
+  if (!(converted = ConvertModel(search->pages, search->size, game, model))) { return 0; }
+  search->model = converted;
+  search->model_name = model;
+  PutPages(out, search->pages, search->size, converted);
+  put = PutModel(out, converted, SequelModelName(model, game)) && PutAnims(out, search);
+  FreeModel(converted);
+  return put;
+}
+
+/* crash spins as a model of its own, a whirlwind; 0 for any other */
+static eid_t SpinModel(eid_t model) {
+  return model == EntryNameToEid("Cr10G") ? EntryNameToEid("WiBlG") : 0;
+}
+
 /* the chosen animation's level in crash 1's formats, malloced; 0 if its model or it can't be converted */
 uint8_t *SequelConvertLevel(uint8_t *pages, size_t size, int game, eid_t anim, size_t *converted_size) {
   sequel_frame_group group;
-  converted_model *converted;
   pages_out out = { 0, 0 };
   anim_search search;
+  eid_t spin;
   int ok;
 
   if (!SequelFrameGroup(pages, size, game, anim, &group)) { return 0; }
-  if (!(converted = ConvertModel(pages, size, game, group.model))) { return 0; }
   search.pages = pages;
   search.size = size;
-  search.model = converted;
-  search.model_name = group.model;
   search.chosen = anim;
   search.chosen_put = 0;
   search.groups = (sequel_frame_group*)malloc(GROUPS_MAX * sizeof(*search.groups));
   search.group_count = search.groups ? SequelFrameGroups(pages, size, game, search.groups, GROUPS_MAX) : 0;
-  PutPages(&out, pages, size, converted);
-  ok = search.groups && PutModel(&out, converted, SequelModelName(group.model, game)) && PutAnims(&out, &search);
+  ok = search.groups && PutModelAndAnims(&out, &search, game, group.model);
+  if (ok && (spin = SpinModel(group.model))) { PutModelAndAnims(&out, &search, game, spin); }
   free(search.groups);
-  FreeModel(converted);
   if (!ok) {
     free(out.data);
     return 0;

@@ -432,8 +432,8 @@ static const model_profile profiles[] = {
   { "RV1fG", { IDLE("RV1fV"), RUN("RV1fV"), SPIN("RV2fV", "RV4fV") } }, /* the river plant */
 
   /* crash 2's, each named for its game as SequelModelName does */
-  { "Cr102", { IDLE("Cr10V"), RUN("CrR0V"), JUMP("CJS1V"), FALL("CJU1V"), SPIN("CJF1V"), DEATH("CfS1V:5-5") } },
-  /* crash: his spin's a blur of another model, so a somersault */
+  { "Cr102", { IDLE("Cr10V"), RUN("CrR0V"), JUMP("CJS1V"), FALL("CJU1V"), SPIN("WiBlV"), DEATH("CfS1V:5-5") } }, /* crash */
+  { "WiBl2", .flags = OWN_MODEL }, /* his spin, a whirlwind */
   { "SW1E2", { IDLE("SW1EV:0-0"), RUN("SW1EV"), SPIN("SW1EV:10-20") }, .size = 85 }, /* coco */
   { "Co572", { IDLE("Co57V:0-0"), RUN("Co57V:0-0"), SPIN("Co57V") }, .size = 80 }, /* cortex: but upright, he tumbles */
   { "NI1s2", { IDLE("NI1sV"), RUN("NI1sV") }, .size = 90 }, /* n. gin */
@@ -486,7 +486,8 @@ static const model_profile profiles[] = {
   { "Cry12", .size = 60, .float_percent = 30, .bob_percent = 8 }, /* the crystal */
 
   /* crash 3's */
-  { "Cr103", { IDLE("Cr10V"), RUN("CrR0V"), JUMP("CJS1V"), FALL("CJU1V"), SPIN("CJF1V"), DEATH("Cd1iV") } }, /* crash */
+  { "Cr103", { IDLE("Cr10V"), RUN("CrR0V"), JUMP("CJS1V"), FALL("CJU1V"), SPIN("WiBlV"), DEATH("CfS1V:5-5") } }, /* crash */
+  { "WiBl3", .flags = OWN_MODEL }, /* his spin, a whirlwind */
   { "Si103", { IDLE("Sd4aV"), RUN("Si20V"), JUMP("Si50V"), FALL("Si50V:12-12"), SPIN("Si60V"),
     DEATH("Sd4aV:0-0") } }, /* coco: hands on hips, her walk, a hop and a twirl; still as she dies */
   { "FC103", { IDLE("FC10V:48-109"), RUN("FC10V:0-47"), SPIN("FC10V:100-104") } },

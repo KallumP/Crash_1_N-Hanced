@@ -113,7 +113,7 @@ const model_choice model_list[] = {
   { CRASH_2,    "Aku Aku",                "WD10V@c2:02",  PICKUPS },
   { CRASH_2,    "Golden Aku Aku",         "WD30V@c2:02",  PICKUPS },
   { CRASH_2,    "Crystal",                "Cry1V@c2:02",  PICKUPS },
-  { CRASH_3,    "Crash",                  "Cr10V@c3:1e",  CHARACTERS },
+  { CRASH_3,    "Crash",                  "Cr10V@c3:02",  CHARACTERS },
   { CRASH_3,    "Coco",                   "Si10V@c3:0a",  CHARACTERS },
   { CRASH_3,    "Fake Crash",             "FC10V@c3:0b",  CHARACTERS },
   { CRASH_3,    "Cortex",                 "Cs2FV@c3:29",  CHARACTERS },
