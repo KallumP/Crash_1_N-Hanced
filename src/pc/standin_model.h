@@ -37,6 +37,7 @@ extern int StandInIsCrash(const player_model *model);
 extern int StandInIsSprite(const player_model *model);
 extern int StandInIsSequel(const player_model *model);
 extern player_model StandInGhostModel(const player_model *own);
+extern player_model StandInSlideModel(const player_model *own);
 extern int StandInModelsEqual(const player_model *a, const player_model *b);
 extern void StandInSequelLevelPath(const player_model *model, char *path, size_t size);
 

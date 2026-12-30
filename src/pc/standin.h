@@ -85,7 +85,8 @@ extern int StandInModelAnims(uint8_t *pages, size_t size, eid_t model, eid_t *an
 #define STANDIN_MOVE_FALL  3
 #define STANDIN_MOVE_SPIN  4
 #define STANDIN_MOVE_DEATH 5
-#define STANDIN_MOVE_COUNT 6
+#define STANDIN_MOVE_SLIDE 6 /* crash 2's slide (slide.h): none of crash's own animations is one */
+#define STANDIN_MOVE_COUNT 7
 
 extern int StandInCrashMove(const char *crash_anim);
 extern int StandInRiderMove(const char *crash_anim);

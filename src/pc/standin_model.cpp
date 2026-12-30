@@ -148,6 +148,10 @@ int StandInIsCrash(const player_model *model) {
   return model->anim[0] == 0;
 }
 
+player_model StandInSlideModel(const player_model *own) {
+  return *own;
+}
+
 /* any of the three games' */
 static int IsAnyCrash(const player_model *model) {
   return StandInIsCrash(model) || (StandInIsSequel(model) && SDL_strcmp(model->anim, SEQUEL_CRASH_ANIM) == 0);

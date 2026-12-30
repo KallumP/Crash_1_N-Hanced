@@ -2384,3 +2384,38 @@ UTEST(standin, another_models_ghost_is_itself) {
   StandInFormatModel(&model, ghost);
   ASSERT_STREQ("BD10V@09", ghost);
 }
+
+static player_model SlidesAs(const char *value) {
+  player_model own;
+
+  StandInParseModel(value, &own);
+  return StandInSlideModel(&own);
+}
+
+UTEST(standin, crash_slides_as_crash_2s) {
+  char slides_as[STANDIN_VALUE_MAX];
+  player_model model = SlidesAs("crash");
+
+  StandInFormatModel(&model, slides_as);
+  ASSERT_STREQ("Cr10V@c2:20", slides_as);
+}
+
+UTEST(standin, another_model_slides_as_itself) {
+  char slides_as[STANDIN_VALUE_MAX];
+  player_model model = SlidesAs("BD10V@09");
+
+  StandInFormatModel(&model, slides_as);
+  ASSERT_STREQ("BD10V@09", slides_as);
+}
+
+UTEST(standin, crash_2s_crash_has_a_slide) {
+  ASSERT_STREQ("CrS1V", StandInCharacterAnim("Cr102", STANDIN_MOVE_SLIDE, 0));
+}
+
+UTEST(standin, a_slide_is_shown_by_a_model_that_has_one) {
+  ASSERT_EQ(STANDIN_MOVE_SLIDE, StandInShownMove("Cr102", STANDIN_MOVE_SLIDE, "WiBlV", 1));
+}
+
+UTEST(standin, a_model_with_no_slide_runs_as_it_slides) {
+  ASSERT_EQ(STANDIN_MOVE_RUN, StandInShownMove("Pin1G", STANDIN_MOVE_SLIDE, "WiBlV", 1));
+}
