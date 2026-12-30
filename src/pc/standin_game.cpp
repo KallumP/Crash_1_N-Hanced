@@ -14,7 +14,6 @@
 #include "settings.h"
 #include "formats/svtx.h"
 
-extern ns_struct ns;
 extern int frames_elapsed;
 extern page_struct texture_pages[NS_TEXTURE_PAGE_COUNT];
 
@@ -48,7 +47,10 @@ typedef struct {
   int other_count;
   int32_t lift;          /* a spinning model's, turning about its middle, in world units (StandInSpinLiftY) */
   int32_t top;           /* its standing pose's highest point above the floor, in world units (StandInTopY) */
+  int32_t rest;          /* where it rests on what carries it, above its own floor in world units (StandInRestY) */
 } stand_in;
+
+#define REST_POSES_MAX 512
 
 static stand_in stand_ins[SETTINGS_PLAYER_COUNT];
 static int32_t drawn_part = STANDIN_PART_ONE; /* how far from the last game frame to this one a frame is drawn */
@@ -494,6 +496,48 @@ static uint8_t *SequelPages(const player_model *model, size_t *size) {
   return pages;
 }
 
+static entry *Anim(stand_in *s, eid_t name) {
+  int i;
+
+  for (i=0;i<s->anim_count;i++) {
+    if (s->anims[i]->eid == name) { return s->anims[i]; }
+  }
+  return 0;
+}
+
+/* the character's run of animations for what crash is doing, with the frames each plays; 0 long for a model with no
+   table, or one missing an animation */
+static void MoveRun(stand_in *s, int move, entry *anims[STANDIN_RUN_MAX], standin_run *run) {
+  char model[STANDIN_NAME_LENGTH+1], name[STANDIN_NAME_LENGTH+1];
+  const char *anim;
+  int i;
+
+  SDL_strlcpy(model, NSEIDToString(s->model->eid), sizeof(model));
+  run->length = 0;
+  for (i=0;i<STANDIN_RUN_MAX && (anim = StandInCharacterAnim(model, move, i));i++) {
+    StandInAnimName(anim, name);
+    if (!(anims[i] = Anim(s, NSStringToEID(name)))) { return; }
+    run->counts[i] = StandInAnimFrames(anim, anims[i]->item_count, &run->firsts[i], &run->steps[i]);
+  }
+  run->length = i;
+}
+
+/* the average lowest point of its idle, which it plays as it rides, above the floor in world units */
+static int32_t RestY(stand_in *s) {
+  static const svtx_frame *poses[REST_POSES_MAX];
+  entry *anims[STANDIN_RUN_MAX];
+  standin_run run;
+  int i, j, count;
+
+  MoveRun(s, STANDIN_MOVE_IDLE, anims, &run);
+  for (i=0, count=0;i<run.length;i++) {
+    for (j=0;j<run.counts[i] && count<REST_POSES_MAX;j++)
+      poses[count++] = (svtx_frame*)anims[i]->items[run.firsts[i] + j*run.steps[i]];
+  }
+  if (!count) { poses[count++] = FirstFrame(s->anim); }
+  return StandInRestY(poses, count, ModelScale(s)) + s->lift;
+}
+
 static void Read(stand_in *s, const player_model *model) {
   uint8_t *pages;
   size_t size;
@@ -531,6 +575,7 @@ static void Read(stand_in *s, const player_model *model) {
       SetOnFloor(s);
     s->top = StandInTopY(StandInHeightY(StandingPose(s), ModelScale(s)),
       StandInFloatHeightY(NSEIDToString(s->model->eid)), s->lift);
+    s->rest = RestY(s);
   }
 }
 
@@ -685,43 +730,16 @@ static stand_in *Ready(int player_idx) {
   return s->linked ? s : 0;
 }
 
-static entry *Anim(stand_in *s, eid_t name) {
-  int i;
-
-  for (i=0;i<s->anim_count;i++) {
-    if (s->anims[i]->eid == name) { return s->anims[i]; }
-  }
-  return 0;
-}
-
-/* the character's run of animations for what crash is doing, with the frames each plays; 0 long for a model with no
-   table, or one missing an animation */
-static void MoveRun(stand_in *s, int move, entry *anims[STANDIN_RUN_MAX], standin_run *run) {
-  char model[STANDIN_NAME_LENGTH+1], name[STANDIN_NAME_LENGTH+1];
-  const char *anim;
-  int i;
-
-  SDL_strlcpy(model, NSEIDToString(s->model->eid), sizeof(model));
-  run->length = 0;
-  for (i=0;i<STANDIN_RUN_MAX && (anim = StandInCharacterAnim(model, move, i));i++) {
-    StandInAnimName(anim, name);
-    if (!(anims[i] = Anim(s, NSStringToEID(name)))) { return; }
-    run->counts[i] = StandInAnimFrames(anim, anims[i]->item_count, &run->firsts[i], &run->steps[i]);
-  }
-  run->length = i;
-}
-
 /*
- * the animation shown and its frame: the character's for crash's move (StandInMoveFrame), or
- * else the chosen one's first frame
+ * the animation shown and its frame: the character's for move (StandInMoveFrame), or else the
+ * chosen one's first frame
  */
-static entry *ShownAnim(stand_in *s, entry *crash_anim, int crash_frame, svtx_frame **frame) {
+static entry *ShownAnim(stand_in *s, int move, entry *crash_anim, int crash_frame, svtx_frame **frame) {
   entry *anims[STANDIN_RUN_MAX];
   standin_run run;
   char model[STANDIN_NAME_LENGTH+1];
-  int move, item, step;
+  int item, step;
 
-  move = StandInCrashMove(NSEIDToString(crash_anim->eid));
   MoveRun(s, move, anims, &run);
   if (run.length) {
     SDL_strlcpy(model, NSEIDToString(s->model->eid), sizeof(model));
@@ -736,18 +754,29 @@ static entry *ShownAnim(stand_in *s, entry *crash_anim, int crash_frame, svtx_fr
 
 /* a sprite is flat, so it faces the camera rather than the way crash does, or it'd be edge on in a side-scroll level */
 static void DrawSprite(stand_in *s, entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
-  int32_t up, facing;
+  int32_t up;
+  ang rot;
 
   up = StandInAtScale(StandInFloatHeightY(NSEIDToString(s->code->eid)), obj->scale.y);
-  facing = obj->rot.x;
+  rot = obj->rot;
+  obj->rot.y = obj->rot.z = 0; /* on the hog, rot.z is the way he's going, not a roll */
   obj->rot.x = StandInSpriteTurn(NSEIDToString(crash_anim->eid), crash_frame, crash_anim->item_count);
   obj->trans.y += up;
   GoolSpriteTransform(obj, s->sprite, frames_elapsed % s->sprite->length, ot);
   obj->trans.y -= up;
-  obj->rot.x = facing;
+  obj->rot = rot;
 }
 
-static void DrawShown(stand_in *s, entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
+/* how far its frames are raised as they're drawn, in world units */
+static int32_t RaisedY(stand_in *s) {
+  int32_t part;
+  uint32_t at;
+
+  at = DrawnFrame(&part);
+  return StandInBobY(NSEIDToString(s->model->eid), at, part) + s->lift;
+}
+
+static void DrawShown(stand_in *s, int move, entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
   svtx_frame *frame;
   entry *anim;
   standin_spin spin;
@@ -758,9 +787,9 @@ static void DrawShown(stand_in *s, entry *crash_anim, int crash_frame, void *ot,
     DrawSprite(s, crash_anim, crash_frame, ot, obj);
     return;
   }
-  anim = ShownAnim(s, crash_anim, crash_frame, &frame);
+  anim = ShownAnim(s, move, crash_anim, crash_frame, &frame);
   at = DrawnFrame(&part);
-  up = StandInAtScale(StandInBobY(NSEIDToString(s->model->eid), at, part) + s->lift, obj->scale.y);
+  up = StandInAtScale(RaisedY(s), obj->scale.y);
   spin = StandInSpin(NSEIDToString(s->model->eid), at, part);
   obj->trans.y += up;
   obj->rot.x += spin.round;
@@ -786,9 +815,8 @@ int32_t StandInLiftToHeadY(int player_idx) {
   return StandInHeadHeightLiftY(s->top);
 }
 
-/* crash is drawn when a player's model can't be read, or on the hog levels */
+/* crash is drawn when a player's model can't be read */
 int StandInTakesPlaceOf(int player_idx) {
-  if (!StandInLevelShowsModels(ns.ldat->lid)) { return 0; }
   return Ready(player_idx) != 0;
 }
 
@@ -799,10 +827,39 @@ static stand_in *ShownModel(gool_object *obj) {
 
   player_idx = CoopShownPlayer(obj);
   if (player_idx == COOP_NOT_A_PLAYER) { return 0; }
-  if (!StandInLevelShowsModels(ns.ldat->lid)) { return 0; }
   s = Ready(player_idx);
   if (!s || s->sprite) { return 0; }
   return s;
+}
+
+/* the top of player_idx's model above the floor, in world units: crash's height for crash, and near it for a sprite */
+int32_t StandInPlayerTopY(int player_idx) {
+  stand_in *s = Ready(player_idx);
+
+  if (!s || s->sprite) { return STANDIN_CRASH_HEIGHT_Y; }
+  return s->top;
+}
+
+/* where a rider sits on player_idx's model, above the floor in world units: a character's as it runs can be far from
+   its standing height */
+int32_t StandInCarrierSeatY(int player_idx, entry *crash_anim, int crash_frame) {
+  stand_in *s = Ready(player_idx);
+  svtx_frame *frame;
+  int move;
+
+  if (!s || s->sprite) { return StandInPlayerTopY(player_idx); }
+  move = StandInCrashMove(NSEIDToString(crash_anim->eid));
+  ShownAnim(s, move, crash_anim, crash_frame, &frame);
+  return StandInSeatY(frame, ModelScale(s)) + RaisedY(s);
+}
+
+/* the bottom of player_idx's model as something else carries it, above its own floor in world units; 0 for crash */
+int32_t StandInRiderBottomY(int player_idx) {
+  stand_in *s = Ready(player_idx);
+
+  if (!s) { return 0; }
+  if (s->sprite) { return StandInSpriteFloatY(NSEIDToString(s->code->eid)); }
+  return s->rest;
 }
 
 /* the top of the model obj is shown as, above the floor in world units: crash's height, when he's crash */
@@ -821,21 +878,31 @@ int32_t StandInShownMiddleY(gool_object *obj) {
   return StandInModelMiddleY(s->top, StandInFloatHeightY(NSEIDToString(s->model->eid)), s->lift);
 }
 
+static void DrawAs(int player_idx, int move, entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
+  int32_t scale_x;
+
+  scale_x = obj->scale.x;
+  obj->scale.x = abs(scale_x); /* the game flips crash for some moves, for his animations, not another model's */
+  DrawShown(Ready(player_idx), move, crash_anim, crash_frame, ot, obj);
+  obj->scale.x = scale_x;
+}
+
+/* only for a player whose model takes his place (StandInTakesPlaceOf) */
+void StandInDrawAs(int player_idx, entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
+  DrawAs(player_idx, StandInCrashMove(NSEIDToString(crash_anim->eid)), crash_anim, crash_frame, ot, obj);
+}
+
+void StandInDrawRiding(int player_idx, entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
+  DrawAs(player_idx, StandInRiderMove(NSEIDToString(crash_anim->eid)), crash_anim, crash_frame, ot, obj);
+}
+
 /* the player drawn as his model, where crash would be, doing what crash is if it can; 0 if he's crash, or it can't
    be drawn here */
 int StandInDraw(entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
-  stand_in *s;
-  int32_t scale_x;
   int player_idx;
 
   player_idx = CoopShownPlayer(obj);
-  if (player_idx == COOP_NOT_A_PLAYER) { return 0; }
-  if (!StandInLevelShowsModels(ns.ldat->lid)) { return 0; }
-  s = Ready(player_idx);
-  if (!s) { return 0; }
-  scale_x = obj->scale.x;
-  obj->scale.x = abs(scale_x); /* the game flips crash for some moves, for his animations, not another model's */
-  DrawShown(s, crash_anim, crash_frame, ot, obj);
-  obj->scale.x = scale_x;
+  if (player_idx == COOP_NOT_A_PLAYER || !StandInTakesPlaceOf(player_idx)) { return 0; }
+  StandInDrawAs(player_idx, crash_anim, crash_frame, ot, obj);
   return 1;
 }

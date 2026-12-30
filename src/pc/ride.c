@@ -1,5 +1,6 @@
 #include <string.h>
 #include "ride.h"
+#include "standin.h"
 #include "math.h"
 
 typedef struct {
@@ -67,14 +68,19 @@ static int CanSplitRiderFromHog(
   return first->length == ridden->length && poly_count;
 }
 
+/* its piece: its feet are the model's lowest point in its animation's first frame (crash dips below them in a few
+   later ones) */
+static int FindHog(pieces *p, const svtx_frame *first, const tgeo_polygon *polys, uint32_t poly_count) {
+  FindPieces(p, polys, poly_count, first->length);
+  return Root(p, LowestVertex(first, polys, poly_count));
+}
+
 #define FOLD_HOG   1
 #define FOLD_RIDER 0 /* crash and his shoes */
 
 /*
  * the ridden frame with its hog, or its rider, folded to the vertex at
- * fold_to: polygons folded to one point draw nothing. the hog's feet are the
- * model's lowest point in its animation's first frame (crash dips below them
- * in a few later ones)
+ * fold_to: polygons folded to one point draw nothing
  */
 static void FoldAway(
   int fold_hog,
@@ -88,8 +94,7 @@ static void FoldAway(
   int idx, hog, is_hogs;
 
   CopyFrame(ridden, folded);
-  FindPieces(&p, polys, poly_count, ridden->length);
-  hog = Root(&p, LowestVertex(first, polys, poly_count));
+  hog = FindHog(&p, first, polys, poly_count);
   for (idx=0;idx<(int)ridden->length;idx++) {
     is_hogs = Root(&p, idx) == hog;
     if (is_hogs == fold_hog)
@@ -102,16 +107,18 @@ int RideRiderFrame(
   const svtx_frame *first,
   const tgeo_polygon *polys,
   uint32_t poly_count,
-  uint32_t seat_share,
   svtx_frame *rider) {
   int lowest;
 
   if (!CanSplitRiderFromHog(ridden, first, poly_count)) { return 0; }
   lowest = LowestVertex(ridden, polys, poly_count);
   FoldAway(FOLD_HOG, lowest, ridden, first, polys, poly_count, rider);
-  rider->y += (RIDE_SEAT_Y * (int32_t)seat_share) / RIDE_SEATED;
-  rider->z += (RIDE_SEAT_Z * (int32_t)seat_share) / RIDE_SEATED;
   return 1;
+}
+
+void RideSeatRider(svtx_frame *rider, int32_t above_back, uint32_t seat_share) {
+  rider->y += above_back * (int32_t)seat_share / RIDE_SEATED;
+  rider->z += RIDE_SEAT_Z * (int32_t)seat_share / RIDE_SEATED;
 }
 
 int RideHogFrame(
@@ -128,6 +135,62 @@ int RideHogFrame(
   return 1;
 }
 
+/* how high the hog's back is in a frame, in its model's units: it rises and falls as it gallops */
+int32_t RideHogBackY(
+  const svtx_frame *ridden,
+  const svtx_frame *first,
+  const tgeo_polygon *polys,
+  uint32_t poly_count) {
+  static pieces p;
+  const svtx_vertex *v;
+  int32_t back;
+  int idx, hog;
+
+  if (!CanSplitRiderFromHog(ridden, first, poly_count)) { return 0; }
+  hog = FindHog(&p, first, polys, poly_count);
+  back = 0;
+  for (idx=0;idx<(int)ridden->length;idx++) {
+    v = &ridden->vertices[idx];
+    if (Root(&p, idx) != hog || ridden->z - 128 + v->z >= RIDE_HOG_HEAD_Z) { continue; }
+    if (ridden->y - 128 + v->y > back) { back = ridden->y - 128 + v->y; }
+  }
+  return back;
+}
+
+ride_fling RideFlung(
+  const svtx_frame *ridden,
+  const svtx_frame *first,
+  const tgeo_polygon *polys,
+  uint32_t poly_count) {
+  static pieces p;
+  ride_fling flung = { 0, 0 };
+  int32_t y, z;
+  int idx, hog, count;
+
+  if (!CanSplitRiderFromHog(ridden, first, poly_count)) { return flung; }
+  hog = FindHog(&p, first, polys, poly_count);
+  for (idx=0, y=0, z=0, count=0;idx<(int)ridden->length;idx++) {
+    if (Root(&p, idx) == hog) { continue; }
+    y += ridden->vertices[idx].y;
+    z += ridden->vertices[idx].z;
+    count++;
+  }
+  if (!count) { return flung; }
+  flung.up = ridden->y - 128 + y/count - RIDE_SEATED_MIDDLE_Y;
+  flung.forward = ridden->z - 128 + z/count - RIDE_SEATED_MIDDLE_Z;
+  return flung;
+}
+
+/* up from his seat in world units, a fall stretched to reach the floor from a mount of any height */
+int32_t RideFallY(int32_t up, int32_t mount_top) {
+  if (up >= 0) { return up; }
+  return (int32_t)((int64_t)up * mount_top / RIDE_FLUNG_DOWN_Y);
+}
+
+int RideIsHogLevel(uint32_t lid) {
+  return lid == LID_HOGWILD || lid == LID_WHOLEHOG;
+}
+
 int RideRunFrame(int hog_frame_idx, int hog_frame_count, int run_frame_count) {
   return (hog_frame_idx * run_frame_count) / hog_frame_count;
 }
@@ -136,6 +199,16 @@ uint32_t RideSeatShare(int stage, int frame_idx, int frame_count) {
   if (stage == RIDE_STANDING_BY) { return 0; }
   if (stage == RIDE_RIDING || frame_count < 2) { return RIDE_SEATED; }
   return (frame_idx * RIDE_SEATED) / (frame_count - 1);
+}
+
+int32_t RideLiftY(int32_t mount_top, uint32_t seat_share) {
+  return (int32_t)((int64_t)(mount_top - RIDE_HOG_BACK_Y) * seat_share / RIDE_SEATED);
+}
+
+/* a rider taller than crash has its head off the top of the screen */
+int32_t RideRiderScale(int32_t scale, int32_t height) {
+  if (height <= STANDIN_CRASH_HEIGHT_Y) { return scale; }
+  return (int32_t)((int64_t)scale * STANDIN_CRASH_HEIGHT_Y / height);
 }
 
 static uint8_t Clamped(int32_t v, int32_t lo, int32_t hi) {

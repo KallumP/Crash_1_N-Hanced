@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -422,7 +423,7 @@ static const uint16_t box_polys[BOX_POLYS+2][4] = { /* vertex byte offsets, texi
   {30,42,12,12}, {42,18,12,15}, /* x=192 */
   {36,0,42,18}, {0,18,42,21},   /* y=64 */
   {24,6,36,24}, {6,0,36,27},    /* x=64 */
-  {24,30,36,0}, {30,42,36,3},   /* z=64, the back, as closing it gives */
+  {30,24,42,0}, {24,36,42,3},   /* z=64, the back, as closing it gives: the front turned half round */
 };
 
 static uint32_t frame_words[32], box_words[128];
@@ -483,7 +484,7 @@ static int SamePoly(tgeo_polygon *poly, int idx) {
     && poly->c_idx == box_polys[idx][2] && poly->texinfo_idx == box_polys[idx][3];
 }
 
-UTEST(standin, an_open_box_gets_its_missing_side_mirrored_from_the_opposite_one) {
+UTEST(standin, an_open_box_gets_its_missing_side_from_the_opposite_one_turned_half_round) {
   entry *closed;
 
   Box(BOX_POLYS);
@@ -508,6 +509,12 @@ UTEST(standin, a_closed_box_keeps_its_own_polygons_and_textures) {
   for (i=0;i<BOX_POLYS;i++)
     ASSERT_TRUE(SamePoly(&Polys(closed)[i], i));
   free(closed);
+}
+
+UTEST(standin, an_open_box_whose_edges_dont_match_is_left_open) {
+  Box(BOX_POLYS);
+  box_frame->vertices[7].z = 70; /* a back corner short of the back, which the turned front would use */
+  ASSERT_TRUE(StandInClosedModel(box, box_frame) == 0);
 }
 
 UTEST(standin, a_box_with_every_side_isnt_closed) {
@@ -803,6 +810,28 @@ UTEST(standin, crash_dies_in_his_death_animations_and_models) {
   ASSERT_EQ(STANDIN_MOVE_DEATH, CrashMove("WS10V"));
   ASSERT_EQ(STANDIN_MOVE_DEATH, CrashMove("WiK1V")); /* killed */
   ASSERT_EQ(STANDIN_MOVE_DEATH, CrashMove("WiK4V"));
+}
+
+UTEST(standin, crash_runs_as_he_rides_the_hog) {
+  ASSERT_EQ(STANDIN_MOVE_RUN, CrashMove("WH1hV"));
+  ASSERT_EQ(STANDIN_MOVE_RUN, CrashMove("WH2hV"));
+}
+
+UTEST(standin, crash_dies_as_he_and_the_hog_crash) {
+  ASSERT_EQ(STANDIN_MOVE_DEATH, CrashMove("WHahV"));
+  ASSERT_EQ(STANDIN_MOVE_DEATH, CrashMove("WHbhV"));
+}
+
+UTEST(standin, a_model_riding_the_hog_is_idle) {
+  ASSERT_EQ(STANDIN_MOVE_IDLE, StandInRiderMove("WH1hV"));
+}
+
+UTEST(standin, a_model_riding_something_that_jumps_jumps_too) {
+  ASSERT_EQ(STANDIN_MOVE_JUMP, StandInRiderMove("WiJuV"));
+}
+
+UTEST(standin, a_model_riding_the_hog_dies_with_it) {
+  ASSERT_EQ(STANDIN_MOVE_DEATH, StandInRiderMove("WHahV"));
 }
 
 UTEST(standin, crash_is_idle_in_any_other_animation) {
@@ -1887,6 +1916,82 @@ UTEST(standin, a_flipped_objects_lift_goes_by_its_size) {
   ASSERT_EQ(CRASHS_HEIGHT_AT_MAP_SCALE, StandInAtScale(STANDIN_CRASH_HEIGHT_Y, -MAP_CRASH_SCALE));
 }
 
+#define HEAD_Y 60
+#define HAND_Y 90
+#define AT_REACH     (STANDIN_SEAT_REACH*STANDIN_WORLD_UNIT/HALF_CRASHS_SCALE)
+#define BEYOND_REACH (AT_REACH + 1)
+
+/* a head, and a hand raised above it, each that far from the middle: to the side and to the front */
+static void HeadAndHandFrame(int head_x, int head_z, int hand_x, int hand_z) {
+  TwoVertexFrame(stand_in_frame, 128, HEAD_Y, HAND_Y);
+  stand_in_frame->x = 128 + std::min({0, head_x, hand_x});
+  stand_in_frame->z = 128 + std::min({0, head_z, hand_z});
+  stand_in_frame->vertices[0].x = 128 + hand_x - stand_in_frame->x;
+  stand_in_frame->vertices[0].z = 128 + hand_z - stand_in_frame->z;
+  stand_in_frame->vertices[1].x = 128 + head_x - stand_in_frame->x;
+  stand_in_frame->vertices[1].z = 128 + head_z - stand_in_frame->z;
+}
+
+static int32_t WorldY(int32_t y, int32_t model_scale) {
+  return y*model_scale/STANDIN_WORLD_UNIT;
+}
+
+UTEST(standin, a_rider_sits_on_the_highest_point_near_the_middle) {
+  HeadAndHandFrame(0, 0, 10, 10);
+  ASSERT_EQ(WorldY(HAND_Y, HALF_CRASHS_SCALE), StandInSeatY(stand_in_frame, HALF_CRASHS_SCALE));
+}
+
+UTEST(standin, a_rider_doesnt_sit_on_a_hand_raised_in_front) {
+  HeadAndHandFrame(0, 0, 0, BEYOND_REACH);
+  ASSERT_EQ(WorldY(HEAD_Y, HALF_CRASHS_SCALE), StandInSeatY(stand_in_frame, HALF_CRASHS_SCALE));
+}
+
+UTEST(standin, a_rider_doesnt_sit_on_a_hand_raised_behind) {
+  HeadAndHandFrame(0, 0, 0, -BEYOND_REACH);
+  ASSERT_EQ(WorldY(HEAD_Y, HALF_CRASHS_SCALE), StandInSeatY(stand_in_frame, HALF_CRASHS_SCALE));
+}
+
+UTEST(standin, a_rider_doesnt_sit_on_a_hand_raised_to_the_right) {
+  HeadAndHandFrame(0, 0, BEYOND_REACH, 0);
+  ASSERT_EQ(WorldY(HEAD_Y, HALF_CRASHS_SCALE), StandInSeatY(stand_in_frame, HALF_CRASHS_SCALE));
+}
+
+UTEST(standin, a_rider_doesnt_sit_on_a_hand_raised_to_the_left) {
+  HeadAndHandFrame(0, 0, -BEYOND_REACH, 0);
+  ASSERT_EQ(WorldY(HEAD_Y, HALF_CRASHS_SCALE), StandInSeatY(stand_in_frame, HALF_CRASHS_SCALE));
+}
+
+UTEST(standin, a_rider_sits_on_a_point_just_within_reach) {
+  HeadAndHandFrame(0, 0, AT_REACH, AT_REACH);
+  ASSERT_EQ(WorldY(HAND_Y, HALF_CRASHS_SCALE), StandInSeatY(stand_in_frame, HALF_CRASHS_SCALE));
+}
+
+UTEST(standin, a_bigger_models_reach_is_fewer_of_its_units) {
+  HeadAndHandFrame(0, 0, 0, AT_REACH);
+  ASSERT_EQ(WorldY(HEAD_Y, HALF_CRASHS_SCALE*2), StandInSeatY(stand_in_frame, HALF_CRASHS_SCALE*2));
+}
+
+UTEST(standin, a_rider_sits_on_the_highest_point_of_all_when_none_is_near_the_middle) {
+  HeadAndHandFrame(0, BEYOND_REACH, 0, BEYOND_REACH);
+  ASSERT_EQ(WorldY(HAND_Y, HALF_CRASHS_SCALE), StandInSeatY(stand_in_frame, HALF_CRASHS_SCALE));
+}
+
+UTEST(standin, a_pose_with_no_vertices_seats_a_rider_on_the_floor) {
+  HeadAndHandFrame(0, 0, 0, 0);
+  stand_in_frame->length = 0;
+  ASSERT_EQ(0, StandInSeatY(stand_in_frame, HALF_CRASHS_SCALE));
+}
+
+UTEST(standin, a_rider_rests_by_the_average_of_its_poses_lowest_points) {
+  static uint32_t raised_words[32];
+  svtx_frame *raised = reinterpret_cast<svtx_frame*>(raised_words);
+  const svtx_frame *flap[] = { stand_in_frame, raised };
+
+  TwoVertexFrame(stand_in_frame, 128, 10, 90);
+  TwoVertexFrame(raised, 128, 30, 90);
+  ASSERT_EQ(20*HALF_CRASHS_SCALE/STANDIN_WORLD_UNIT, StandInRestY(flap, 2, HALF_CRASHS_SCALE));
+}
+
 UTEST(standin, a_pose_with_no_vertices_has_no_height) {
   TwoVertexFrame(stand_in_frame, 128, 10, 90);
   stand_in_frame->length = 0;
@@ -1935,6 +2040,10 @@ UTEST(standin, an_unlisted_model_doesnt_float) {
   ASSERT_EQ(0, StandInFloatHeightY("PinSV"));
 }
 
+UTEST(standin, a_sprites_bottom_floats_lower_than_its_middle_by_half_its_height) {
+  ASSERT_EQ(StandInFloatHeightY("FruiC") - STANDIN_CRASH_HEIGHT_Y/4, StandInSpriteFloatY("FruiC"));
+}
+
 UTEST(standin, a_model_topping_out_below_crashs_head_is_lifted_to_it) {
   ASSERT_EQ(STANDIN_CRASH_HEIGHT_Y/4, StandInHeadHeightLiftY(STANDIN_CRASH_HEIGHT_Y*3/4));
 }
@@ -1945,15 +2054,6 @@ UTEST(standin, a_model_topping_out_at_crashs_head_isnt_lifted) {
 
 UTEST(standin, a_model_topping_out_above_crashs_head_isnt_lowered) {
   ASSERT_EQ(0, StandInHeadHeightLiftY(STANDIN_CRASH_HEIGHT_Y*2));
-}
-
-UTEST(standin, the_hog_levels_show_crash_whatever_a_player_is) {
-  ASSERT_FALSE(StandInLevelShowsModels(LID_HOGWILD));
-  ASSERT_FALSE(StandInLevelShowsModels(LID_WHOLEHOG));
-}
-
-UTEST(standin, other_levels_show_players_models) {
-  ASSERT_TRUE(StandInLevelShowsModels(LID_NSANITYBEACH));
 }
 
 UTEST(standin, a_spin_part_way_through_a_frame_is_part_way_to_the_next) {

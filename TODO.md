@@ -48,6 +48,7 @@
 - lights out and fumbling in the dark with death-proof gems: player two doesn't get his mask back after a death, and with last one standing player one doesn't either when he respawns on his own
 
 # Generic
+- electric lab man walking animation, investigate. it looked weird on the hog level, only one leg was moving
 - options page on the main menu could hold game settings, to change on the fly
 - react web page on firebase for downloads and version history, should mention the combined view count of the official videos
 - arrow iron crate rendering split in great gate
@@ -56,8 +57,6 @@
 - option to make crash ride an na miata instead of a hog
 - `npm run tools-exe` on its own makes a build/c1x_tools that can't run on Fedora (its node is a shared libnode); ./rebuild.sh downloads a node it can use, so build with that
 - two player camera needs to bind to the closest player better. Things like jumping triggers it, it should be closest to the point on the floor if possible on front on levels
-- how to make other models work for the hog ride. We already have two crash models working
-- acid rain is still not showing the whole map, second section doesnt show far back
 - europe support
 - tawna bonus 2 (booted straight into) didnt look like it had an ending, maybe none of the bonus rounds do
 - linux download downloads a windows version...

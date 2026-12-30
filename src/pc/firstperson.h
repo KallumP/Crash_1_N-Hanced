@@ -87,11 +87,11 @@ extern void FirstPersonStickLook(
   int32_t stick_y,
   uint32_t sensitivity);
 extern int FirstPersonCameraFollows(int manually_controlled_camera, int player_idx);
-/* on the hog levels crash and his hog are one model: it's drawn, as his hog alone (ride.h) */
+/* on a hog level he isn't hidden: only what he rides is drawn (RideDrawMountAlone) */
 extern int FirstPersonHidesPlayer(
   int first_person_camera,
   int player_idx,
-  int model_has_hog);
+  int on_hog_level);
 
 /*
  * his snout: in place of his model, the snout of his standing one is drawn

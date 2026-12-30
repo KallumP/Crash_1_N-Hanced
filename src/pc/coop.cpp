@@ -4,6 +4,7 @@
 #include "boxhud.h"
 #include "fling.h"
 #include "gool_children.h"
+#include "ride.h"
 #include "titlestate.h"
 /* the game's, not pc/math.h, which "math.h" would find first. last, as <cmath>,
    which the headers above include, can't be read once sin and cos are its macros */
@@ -581,7 +582,7 @@ int CoopScreenShowsOutfits(int lid, int title_screen) {
 
 /* on the hog levels player two takes the hog's place, with player one on his shoulders (see ride.h) */
 int CoopPlayerTwoCarries(int two_players, int lid, int in_demo) {
-  return two_players && !in_demo && (lid == LID_HOGWILD || lid == LID_WHOLEHOG);
+  return two_players && !in_demo && RideIsHogLevel(lid);
 }
 
 static uint32_t RideButtons(uint32_t rider, uint32_t carrier) {

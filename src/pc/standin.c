@@ -61,6 +61,8 @@ typedef struct {
   int axis;
   uint8_t open;     /* the side with no polygons */
   uint8_t covered;  /* and the side opposite, with some */
+  int turned_axis;  /* the one a half turn of the side swaps the edges of */
+  int turned_sum;   /* those edges added: a place on the side taken from this is its place turned */
 } box_side;
 
 static const svtx_vertex *VertexAt(const svtx_frame *frame, uint16_t offset) {
@@ -106,6 +108,14 @@ static void Extent(const svtx_frame *frame, int axis, uint8_t *lo, uint8_t *hi) 
   }
 }
 
+static void HalfTurn(const svtx_frame *frame, box_side *side) {
+  uint8_t lo, hi;
+
+  side->turned_axis = side->axis == 0 ? 2 : 0;
+  Extent(frame, side->turned_axis, &lo, &hi);
+  side->turned_sum = lo + hi;
+}
+
 /* a side of the model's box with no polygons, its opposite with some; 0 if there's none */
 static int OpenSide(const tgeo_polygon *polys, uint32_t count, const svtx_frame *frame, box_side *side) {
   uint8_t lo, hi;
@@ -125,34 +135,55 @@ static int OpenSide(const tgeo_polygon *polys, uint32_t count, const svtx_frame 
   return 0;
 }
 
-static int SameButOnAxis(const svtx_vertex *a, const svtx_vertex *b, int axis, uint8_t on) {
-  int i;
+/* where a vertex on the covered side goes on the open one: across the box and to the other edge, the side turned half
+   round, so that what's written on it reads the right way */
+static uint8_t AcrossCoord(const svtx_vertex *v, int axis, const box_side *side) {
+  if (axis == side->axis) { return side->open; }
+  if (axis == side->turned_axis) { return side->turned_sum - Coord(v, axis); }
+  return Coord(v, axis);
+}
 
-  for (i=0;i<AXES;i++) {
-    if (Coord(b, i) != (i == axis ? on : Coord(a, i))) { return 0; }
+static int IsAcross(const svtx_vertex *from, const svtx_vertex *to, const box_side *side) {
+  int axis;
+
+  for (axis=0;axis<AXES;axis++) {
+    if (Coord(to, axis) != AcrossCoord(from, axis, side)) { return 0; }
   }
   return 1;
 }
 
-/* the vertex across the box from the one at offset, on the open side */
-static int Mirrored(const svtx_frame *frame, uint16_t offset, const box_side *side, uint16_t *mirrored) {
+static int VertexAcross(const svtx_frame *frame, uint16_t offset, const box_side *side, uint16_t *across) {
   const svtx_vertex *v;
   uint32_t i;
 
   v = VertexAt(frame, offset);
   for (i=0;i<frame->length;i++) {
-    if (SameButOnAxis(v, &frame->vertices[i], side->axis, side->open)) {
-      *mirrored = i * sizeof(svtx_vertex);
+    if (IsAcross(v, &frame->vertices[i], side)) {
+      *across = i * sizeof(svtx_vertex);
       return 1;
     }
   }
   return 0;
 }
 
-static int MirrorPoly(const tgeo_polygon *poly, const svtx_frame *frame, const box_side *side, tgeo_polygon *mirror) {
-  *mirror = *poly;
-  return Mirrored(frame, poly->a_idx, side, &mirror->a_idx) && Mirrored(frame, poly->b_idx, side, &mirror->b_idx)
-    && Mirrored(frame, poly->c_idx, side, &mirror->c_idx);
+static int PolyAcross(const tgeo_polygon *poly, const svtx_frame *frame, const box_side *side,
+  tgeo_polygon *across) {
+  *across = *poly;
+  return VertexAcross(frame, poly->a_idx, side, &across->a_idx)
+    && VertexAcross(frame, poly->b_idx, side, &across->b_idx)
+    && VertexAcross(frame, poly->c_idx, side, &across->c_idx);
+}
+
+/* a side whose two edges don't match has no vertices to turn onto */
+static int SideTurns(const tgeo_polygon *polys, uint32_t count, const svtx_frame *frame, const box_side *side) {
+  tgeo_polygon across;
+  uint32_t i;
+
+  for (i=0;i<count;i++) {
+    if (PolyOnSide(&polys[i], frame, side->axis, side->covered) && !PolyAcross(&polys[i], frame, side, &across))
+      return 0;
+  }
+  return 1;
 }
 
 static size_t EntrySize(const entry *en) {
@@ -161,29 +192,31 @@ static size_t EntrySize(const entry *en) {
 
 /*
  * a model the camera only ever sees from some sides can have none on the others (a box has no
- * back), so the side opposite one it has is given that one's polygons, mirrored onto it.
- * returns a new model, its items still offsets, or 0 if it has no open side
+ * back), so the side opposite one it has is given that one's polygons, turned half round onto it.
+ * returns a new model, its items still offsets, or 0 if it has no open side they fit
  */
 entry *StandInClosedModel(entry *model, const svtx_frame *frame) {
   tgeo_header *header;
   tgeo_polygon *polys, *added;
   box_side side;
   entry *closed;
-  uint32_t i, count, extra, mirrored;
+  uint32_t i, count, extra, copied;
 
   if (model->item_count != MODEL_ITEMS) { return 0; }
   header = (tgeo_header*)((uint8_t*)model + model->item_offsets[0]);
   polys = (tgeo_polygon*)((uint8_t*)model + model->item_offsets[1]);
   count = header->poly_count;
   if (!OpenSide(polys, count, frame, &side)) { return 0; }
-  mirrored = PolysOnSide(polys, count, frame, side.axis, side.covered);
-  closed = (entry*)malloc(EntrySize(model) + mirrored*sizeof(tgeo_polygon));
+  HalfTurn(frame, &side);
+  if (!SideTurns(polys, count, frame, &side)) { return 0; }
+  copied = PolysOnSide(polys, count, frame, side.axis, side.covered);
+  closed = (entry*)malloc(EntrySize(model) + copied*sizeof(tgeo_polygon));
   if (!closed) { return 0; }
   memcpy(closed, model, EntrySize(model));
   added = (tgeo_polygon*)((uint8_t*)closed + model->item_offsets[2]);
   for (i=0, extra=0;i<count;i++) {
-    if (PolyOnSide(&polys[i], frame, side.axis, side.covered) && MirrorPoly(&polys[i], frame, &side, &added[extra]))
-      extra++;
+    if (PolyOnSide(&polys[i], frame, side.axis, side.covered))
+      PolyAcross(&polys[i], frame, &side, &added[extra++]);
   }
   ((tgeo_header*)((uint8_t*)closed + closed->item_offsets[0]))->poly_count += extra;
   closed->item_offsets[2] += extra*sizeof(tgeo_polygon);
@@ -414,6 +447,13 @@ int32_t StandInFloatHeightY(const char *model) {
   return (int32_t)RoundedDiv((int64_t)STANDIN_CRASH_HEIGHT_Y * profile->float_percent, 100);
 }
 
+#define SPRITE_HALF_HEIGHT_PERCENT 25 /* of crash's height, the fruit, lives and tokens reach below their middle */
+
+/* how far a sprite's lowest point floats above the floor, in world units: it's drawn about its middle */
+int32_t StandInSpriteFloatY(const char *code) {
+  return StandInFloatHeightY(code) - STANDIN_CRASH_HEIGHT_Y * SPRITE_HALF_HEIGHT_PERCENT / 100;
+}
+
 #define CRASH_SPIN_ANIM "WiBlV" /* his spin, without its end */
 
 int StandInCrashSpins(const char *crash_anim) {
@@ -476,6 +516,36 @@ int32_t StandInHeightY(const svtx_frame *pose, int32_t model_scale) {
   if (!pose->length) { return 0; }
   LowestAndHighest(pose, &low, &high);
   return (high - low) * model_scale / STANDIN_WORLD_UNIT;
+}
+
+/* the highest point of pose near its middle, above the floor: a raised arm or a staff can be higher. of all of it,
+   if nothing's near its middle */
+int32_t StandInSeatY(const svtx_frame *pose, int32_t model_scale) {
+  int32_t at[3], reach, highest, seat;
+  int v;
+
+  if (!pose->length) { return 0; }
+  reach = STANDIN_SEAT_REACH * STANDIN_WORLD_UNIT / model_scale;
+  highest = seat = INT32_MIN;
+  for (v=0;v<(int)pose->length;v++) {
+    StandInAbsolute(pose, v, at);
+    highest = SDL_max(highest, at[1]);
+    if (abs(at[0]) <= reach && abs(at[2]) <= reach) { seat = SDL_max(seat, at[1]); }
+  }
+  return (seat == INT32_MIN ? highest : seat) * model_scale / STANDIN_WORLD_UNIT;
+}
+
+/* what a rider's poses rest on what carries it by: a flapping wing goes far below its first pose, or far above */
+int32_t StandInRestY(const svtx_frame *const *poses, int count, int32_t model_scale) {
+  int32_t low, high;
+  int64_t sum;
+  int i;
+
+  for (i=0, sum=0;i<count;i++) {
+    LowestAndHighest(poses[i], &low, &high);
+    sum += low;
+  }
+  return (int32_t)(sum * model_scale / STANDIN_WORLD_UNIT / count);
 }
 
 int32_t StandInAtScale(int32_t world_y, int32_t object_scale) {
@@ -595,6 +665,8 @@ typedef struct {
  */
 static const crash_move crash_moves[] = {
   { "WiWaV", STANDIN_MOVE_RUN },
+  { "WH1hV", STANDIN_MOVE_RUN }, /* riding the hog */
+  { "WH2hV", STANDIN_MOVE_RUN },
   { "WiJuV", STANDIN_MOVE_JUMP },
   { "WiJSV", STANDIN_MOVE_JUMP },
   { "WiF1V", STANDIN_MOVE_FALL },
@@ -603,6 +675,8 @@ static const crash_move crash_moves[] = {
   { "WiGSV", STANDIN_MOVE_SPIN }, /* a spin's end */
   { "WiK",   STANDIN_MOVE_DEATH }, /* killed */
   { "WiD",   STANDIN_MOVE_DEATH },
+  { "WHahV", STANDIN_MOVE_DEATH }, /* on the hog */
+  { "WHbhV", STANDIN_MOVE_DEATH },
   { "WF",    STANDIN_MOVE_DEATH }, /* his deaths drawn with other models: burnt, drowned and so on */
   { "WT",    STANDIN_MOVE_DEATH },
   { "WW",    STANDIN_MOVE_DEATH },
@@ -617,6 +691,14 @@ int StandInCrashMove(const char *crash_anim) {
       return crash_moves[i].move;
   }
   return STANDIN_MOVE_IDLE;
+}
+
+/* whatever carries it does the running */
+int StandInRiderMove(const char *crash_anim) {
+  int move;
+
+  move = StandInCrashMove(crash_anim);
+  return move == STANDIN_MOVE_RUN ? STANDIN_MOVE_IDLE : move;
 }
 
 /* the character's step'th animation for a move of crash's; 0 past the last, or for a model with no table */

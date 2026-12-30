@@ -188,8 +188,8 @@ int FirstPersonCameraFollows(int manually_controlled_camera, int player_idx) {
 }
 
 /* the eye is in his head, so his own model would only get in its way */
-int FirstPersonHidesPlayer(int first_person_camera, int player_idx, int model_has_hog) {
-  return FirstPersonCameraFollows(first_person_camera, player_idx) && !model_has_hog;
+int FirstPersonHidesPlayer(int first_person_camera, int player_idx, int on_hog_level) {
+  return FirstPersonCameraFollows(first_person_camera, player_idx) && !on_hog_level;
 }
 
 int FirstPersonShowsSnout(int setting_on, int model_is_crash) {
