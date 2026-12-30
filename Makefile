@@ -239,7 +239,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/launcher/level_editor.cpp \
 	src/launcher/tools.c \
 	src/launcher/level_build.cpp \
-	src/launcher/newer_release.c \
+	src/launcher/newer_release.cpp \
 	src/launcher/release_download.cpp \
 	src/launcher/online_levels.cpp \
 	src/launcher/days.cpp \
@@ -287,7 +287,7 @@ LAUNCHER_SRC = src/launcher/main.cpp \
 	src/launcher/level_download_section.cpp \
 	src/launcher/level_delete_section.cpp \
 	src/launcher/editor_section.cpp \
-	src/launcher/newer_release.c \
+	src/launcher/newer_release.cpp \
 	src/launcher/release_download.cpp \
 	src/launcher/online_levels.cpp \
 	src/launcher/days.cpp \

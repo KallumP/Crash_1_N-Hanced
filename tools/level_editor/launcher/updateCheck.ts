@@ -8,7 +8,7 @@ import { askGitHubAboutRelease } from "./githubRelease";
 export type LatestRelease = Answer<{ tag: string }>;
 
 // what's said before a newer release's version, which the launcher looks for.
-// newer_release.c has the same text, and a test checks the two are the same
+// newer_release.cpp has the same text, and a test checks the two are the same
 export const NEWER_RELEASE_PREFIX = "newer release: ";
 
 // a version's two numbers, from 1.4 or a tag such as v1.4; none if it isn't one
