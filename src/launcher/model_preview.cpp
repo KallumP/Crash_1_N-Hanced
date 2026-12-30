@@ -10,6 +10,7 @@
 #include "model_preview.h"
 #include "paths.h"
 #include "pc/borrow.h"
+#include "pc/entry_name.h"
 #include "pc/preview.h"
 #include "pc/sequel_convert.h"
 #include "pc/gfx/texcopy.h"
@@ -23,7 +24,6 @@
 /* imgui.h's ImDrawCallback_ResetRenderState: cimgui.h hasn't it */
 #define RESET_RENDER_STATE   (reinterpret_cast<ImDrawCallback>(-1))
 
-static const char name_letters[] = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_!";
 
 typedef struct {
   preview_page key;
@@ -52,26 +52,13 @@ static struct {
   ImVec2 at, extent;     /* where it's drawn, and how big, on screen */
 } preview;
 
-/* the game's own entry name encoding (NSStringToEID, NSEIDToString in ns.cpp, which the launcher doesn't link) */
-static eid_t NameToEid(const char *name) {
-  const char *letter;
-  uint32_t eid;
-  int i;
-
-  eid = 0;
-  for (i=0;i<STANDIN_NAME_LENGTH && name[i];i++) {
-    letter = SDL_strchr(name_letters, name[i]);
-    eid = (eid << 6) | (uint32_t)(letter ? letter - name_letters : 0);
-  }
-  return (eid << 1) | 1;
-}
-
+/* the other way (NSEIDToString in ns.cpp) */
 static void EidToName(eid_t eid, char name[STANDIN_NAME_LENGTH+1]) {
   int i;
 
   eid >>= 1;
   for (i=STANDIN_NAME_LENGTH-1;i>=0;i--) {
-    name[i] = name_letters[eid & 63];
+    name[i] = entry_name_letters[eid & 63];
     eid >>= 6;
   }
   name[STANDIN_NAME_LENGTH] = 0;
@@ -123,7 +110,7 @@ static void ReadIdle(void) {
 
   for (i=0;i<STANDIN_RUN_MAX && (anim = StandInCharacterAnim(preview.model, STANDIN_MOVE_IDLE, i));i++) {
     StandInAnimName(anim, name);
-    if (!(en = Borrowed(NameToEid(name))) || !StandInIsAnim(en)) {
+    if (!(en = Borrowed(EntryNameToEid(name))) || !StandInIsAnim(en)) {
       free(en);
       ForgetIdle();
       return;
@@ -138,7 +125,7 @@ static void ReadIdle(void) {
 static int ReadSprite(const player_model *model) {
   entry *code;
 
-  if (!(code = Borrowed(NameToEid(model->anim)))) { return 0; }
+  if (!(code = Borrowed(EntryNameToEid(model->anim)))) { return 0; }
   preview.code = code;
   preview.sprite = StandInCodeSprite(code, model->sprite);
   return preview.sprite && preview.sprite->length;
@@ -151,7 +138,7 @@ static uint8_t *ReadPages(const char *repo, const player_model *model) {
   if (StandInIsSequel(model)) {
     StandInSequelLevelPath(model, name, sizeof(name));
     JoinPath(nsf, sizeof(nsf), repo, name);
-    return SequelReadConverted(nsf, model->game, NameToEid(model->anim), &preview.size);
+    return SequelReadConverted(nsf, model->game, EntryNameToEid(model->anim), &preview.size);
   }
   SDL_snprintf(name, sizeof(name), "streams/s%07x.nsd", model->lid);
   JoinPath(nsd, sizeof(nsd), repo, name);
@@ -164,7 +151,7 @@ static int Read(const char *repo, const player_model *model) {
   if (StandInIsCrash(model)) { return 0; }
   if (!(preview.pages = ReadPages(repo, model))) { return 0; }
   if (model->sprite != STANDIN_NO_SPRITE) { return ReadSprite(model); }
-  if (!(preview.anim = Borrowed(NameToEid(model->anim)))) { return 0; }
+  if (!(preview.anim = Borrowed(EntryNameToEid(model->anim)))) { return 0; }
   if (!StandInIsAnim(preview.anim)) { return 0; }
   EidToName(FrameOf(preview.anim, 0)->tgeo, preview.model);
   ReadIdle();

@@ -4,7 +4,7 @@
 #include "sequel_parts.h"
 #include <string.h>
 #include <SDL2/SDL.h>
-#include "standin.h"
+#include "entry_name.h"
 
 #define FACING_MIDDLE 128 /* a facing's three numbers are this far above -1 to 1's -128 to 127 */
 #define LIT_LEAST     90  /* of 255: how lit a face the light isn't on is */
@@ -18,7 +18,7 @@ const sequel_change *SequelChange(eid_t model) {
   size_t i;
 
   for (i=0;i<sizeof(changes)/sizeof(changes[0]);i++) {
-    if (NSStringToEID(changes[i].model) == model) { return &changes[i]; }
+    if (EntryNameToEid(changes[i].model) == model) { return &changes[i]; }
   }
   return 0;
 }
