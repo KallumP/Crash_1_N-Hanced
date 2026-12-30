@@ -623,8 +623,12 @@ int StandInCrashMove(const char *crash_anim) {
   return STANDIN_MOVE_IDLE;
 }
 
+/* what a model does while something else carries it: whatever carries it does the running */
 int StandInRiderMove(const char *crash_anim) {
-  return StandInCrashMove(crash_anim);
+  int move;
+
+  move = StandInCrashMove(crash_anim);
+  return move == STANDIN_MOVE_RUN ? STANDIN_MOVE_IDLE : move;
 }
 
 /* the character's step'th animation for a move of crash's; 0 past the last, or for a model with no table */

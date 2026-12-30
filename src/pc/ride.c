@@ -128,12 +128,27 @@ int RideHogFrame(
   return 1;
 }
 
+/* how high the hog's back is in a frame, in its model's units: it rises and falls as it gallops */
 int32_t RideHogBackY(
   const svtx_frame *ridden,
   const svtx_frame *first,
   const tgeo_polygon *polys,
   uint32_t poly_count) {
-  return 0;
+  static pieces p;
+  const svtx_vertex *v;
+  int32_t back;
+  int idx, hog;
+
+  if (!CanSplitRiderFromHog(ridden, first, poly_count)) { return 0; }
+  FindPieces(&p, polys, poly_count, ridden->length);
+  hog = Root(&p, LowestVertex(first, polys, poly_count));
+  back = 0;
+  for (idx=0;idx<(int)ridden->length;idx++) {
+    v = &ridden->vertices[idx];
+    if (Root(&p, idx) != hog || ridden->z - 128 + v->z >= RIDE_HOG_HEAD_Z) { continue; }
+    if (ridden->y - 128 + v->y > back) { back = ridden->y - 128 + v->y; }
+  }
+  return back;
 }
 
 int RideIsHogLevel(uint32_t lid) {

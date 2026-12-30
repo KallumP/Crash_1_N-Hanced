@@ -23,6 +23,7 @@ extern "C" {
 #define RIDE_SEAT_Y       19  /* how far the rider sits above the hog's back: on the mount's shoulders */
 #define RIDE_SEAT_Z       -30 /* and how far back: holding on to the mount's shoulders */
 
+#define RIDE_HOG_HEAD_Z   10 /* its head is in front of this, its back behind */
 #define RIDE_HOG_BACK_Y   122400 /* the hog's back above the floor, in world units: 51 of his model's, at its scale (9600) */
 
 #define RIDE_SEATED       0x1000 /* a seat share of all of the lift onto the shoulders */
