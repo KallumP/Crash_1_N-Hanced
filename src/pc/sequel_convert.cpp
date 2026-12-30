@@ -97,11 +97,19 @@ int SequelTexinfo(const sequel_model *model, const sequel_triangle *tri, texinfo
   return info->color_mode <= SEQUEL_COLOUR_MODE_MOST && Region(texture, tri, info);
 }
 
-eid_t SequelModelName(eid_t model, int game) { return model; }
+#define PAGE_LETTERS 10 /* a page's last letter is one of these on, so no page is named as a model is */
 
-/* a page renamed for its game: its name's last letter the game's number */
+static eid_t LastLetter(eid_t name, int letter) {
+  return (name & ~(0x3Fu << 1)) | ((uint32_t)letter << 1);
+}
+
+/* renamed for its game: its name's last letter the game's number. all three games have a Cr10G */
+eid_t SequelModelName(eid_t model, int game) {
+  return LastLetter(model, game);
+}
+
 eid_t SequelPageName(eid_t page, int game) {
-  return (page & ~(0x3Fu << 1)) | ((uint32_t)game << 1);
+  return LastLetter(page, PAGE_LETTERS + game);
 }
 
 #define TRIANGLES_MAX       4096
@@ -519,14 +527,15 @@ static void PutPageAnims(pages_out *out, const page *pg, anim_search *search) {
   const entry *en;
   size_t room;
   uint32_t i;
+  int put;
 
   for (i=0;i<pg->entry_count && i<PAGE_ENTRIES_MAX;i++) {
     en = BorrowPageEntry(pg, i, sizeof(entry) + 2 * sizeof(uint32_t));
     if (!en || en->magic != MAGIC_ENTRY || en->type != SEQUEL_ANIM_TYPE) { continue; }
     room = BorrowPageBytes(pg) - pg->entry_offsets[i];
     if (!GroupOf(search, en, room, &group) || group.model != search->model_name) { continue; }
-    if (PutAnim(out, search->model, search->model_name, en, room, &group) && en->eid == search->chosen)
-      search->chosen_put = 1;
+    put = PutAnim(out, search->model, SequelModelName(search->model_name, search->model->game), en, room, &group);
+    if (put && en->eid == search->chosen) { search->chosen_put = 1; }
   }
 }
 
@@ -561,7 +570,7 @@ uint8_t *SequelConvertLevel(uint8_t *pages, size_t size, int game, eid_t anim, s
   search.groups = (sequel_frame_group*)malloc(GROUPS_MAX * sizeof(*search.groups));
   search.group_count = search.groups ? SequelFrameGroups(pages, size, game, search.groups, GROUPS_MAX) : 0;
   PutPages(&out, pages, size, converted);
-  ok = search.groups && PutModel(&out, converted, group.model) && PutAnims(&out, &search);
+  ok = search.groups && PutModel(&out, converted, SequelModelName(group.model, game)) && PutAnims(&out, &search);
   free(search.groups);
   FreeModel(converted);
   if (!ok) {

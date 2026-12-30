@@ -419,10 +419,10 @@ static const model_profile profiles[] = {
   { "Psr5G", { IDLE("Psr5V"), RUN("Psr5V") }, .flags = SPINS }, /* the camera robot */
   { "RV1fG", { IDLE("RV1fV"), RUN("RV1fV"), SPIN("RV2fV", "RV4fV") } }, /* the river plant */
 
-  /* crash 3's */
-  { "Si10G", { IDLE("Sd4aV"), RUN("Si20V"), JUMP("Si50V"), FALL("Si50V:12-12"), SPIN("Si60V"),
+  /* crash 3's, each named for its game as SequelModelName does */
+  { "Si103", { IDLE("Sd4aV"), RUN("Si20V"), JUMP("Si50V"), FALL("Si50V:12-12"), SPIN("Si60V"),
     DEATH("Sd4aV:0-0") } }, /* crash 3's coco: hands on hips, her walk, a hop and a twirl; still as she dies */
-  { "FC10G", { IDLE("FC10V:48-109"), RUN("FC10V:0-47"), SPIN("FC10V:100-104") } },
+  { "FC103", { IDLE("FC10V:48-109"), RUN("FC10V:0-47"), SPIN("FC10V:100-104") } },
   /* crash 3's fake crash: his dance's shuffle, arm waving, and arms held out */
 
   /* crates: each loops its own animation */
