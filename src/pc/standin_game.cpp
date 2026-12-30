@@ -49,7 +49,7 @@ typedef struct {
   int32_t lift;          /* a spinning model's, turning about its middle, in world units (StandInSpinLiftY) */
   int32_t top;           /* its standing pose's highest point above the floor, in world units (StandInTopY) */
   int32_t rest;          /* where it rests on what carries it, above its own floor in world units (StandInRestY) */
-  standin_clock clock;   /* for a move with a clock of its own (StandInHasOwnClock) */
+  standin_clock clock;
 } stand_in;
 
 #define REST_POSES_MAX 512
@@ -407,9 +407,9 @@ static svtx_frame *StandingPose(stand_in *s) {
   return pose ? pose : FirstFrame(s->anim);
 }
 
-typedef int32_t (*frame_height)(const svtx_frame *frame, const svtx_frame *standing);
+typedef int32_t (*frame_height_fn)(const svtx_frame *frame, const svtx_frame *standing);
 
-static void SetFrameHeights(entry *anim, const svtx_frame *standing, frame_height height) {
+static void SetFrameHeights(entry *anim, const svtx_frame *standing, frame_height_fn height) {
   svtx_frame *frame;
   int i;
 
@@ -471,10 +471,16 @@ static void SpinAboutMiddle(stand_in *s) {
     ShiftFrames(s->anims[i], -middle);
 }
 
-/* every frame moved up or down the same, by its standing pose, so each keeps its own rise and fall: each frame's
-   lowest point can be a swinging arm (koala kong's run) */
+/* how a flagged model's frames are each brought to the floor; 0 for one that keeps its own rise and fall */
+static frame_height_fn FrameHeight(const char *model) {
+  if (StandInLeapsLow(model)) { return StandInLowLeapY; }
+  return StandInKeptAboveFloor(model) ? StandInAboveFloorY : 0;
+}
+
+/* every frame moved up or down the same, by its standing pose: each frame's lowest point can be a swinging arm (koala
+   kong's run) */
 static void SetOnFloor(stand_in *s) {
-  frame_height height;
+  frame_height_fn height;
   svtx_frame *pose;
   int32_t scale, up;
   int i;
@@ -485,11 +491,7 @@ static void SetOnFloor(stand_in *s) {
   ShiftFrames(s->anim, up);
   for (i=0;i<s->anim_count;i++)
     ShiftFrames(s->anims[i], up);
-  if (StandInLeapsLow(NSEIDToString(s->model->eid)))
-    height = StandInLowLeapY;
-  else if (StandInKeptAboveFloor(NSEIDToString(s->model->eid)))
-    height = StandInAboveFloorY;
-  else { return; }
+  if (!(height = FrameHeight(NSEIDToString(s->model->eid)))) { return; }
   SetFrameHeights(s->anim, pose, height);
   for (i=0;i<s->anim_count;i++)
     SetFrameHeights(s->anims[i], pose, height);
@@ -741,38 +743,49 @@ static stand_in *Ready(int player_idx) {
   return s->linked ? s : 0;
 }
 
-/* the frame of a move with a clock of its own; in the air, move is made the jump or the fall */
-static int OwnClockFrame(stand_in *s, int *move) {
+static int MoveFrames(stand_in *s, int move) {
   entry *anims[STANDIN_RUN_MAX];
-  standin_run run, fall;
+  standin_run run;
+
+  MoveRun(s, move, anims, &run);
+  return StandInRunFrames(&run);
+}
+
+/* the frame of a move that starts afresh; in the air, move is made the jump or the fall */
+static int FreshFrame(stand_in *s, const char *model, int *move) {
   int fall_frames;
 
-  MoveRun(s, *move, anims, &run);
-  if (*move == STANDIN_MOVE_SPIN) { return StandInSpinFrame(s->clock.at, StandInRunLength(&run)); }
-  if (*move == STANDIN_MOVE_DEATH) { return StandInOnceFrame(s->clock.at, StandInRunLength(&run)); }
-  MoveRun(s, STANDIN_MOVE_JUMP, anims, &run);
-  MoveRun(s, STANDIN_MOVE_FALL, anims, &fall);
-  fall_frames = StandInHasOwnFall(NSEIDToString(s->model->eid)) ? StandInRunLength(&fall) : 0;
-  return StandInAirFrame(&s->clock, StandInRunLength(&run), fall_frames, move);
+  if (*move == STANDIN_MOVE_SPIN) { return StandInSpinFrame(s->clock.frames, MoveFrames(s, *move)); }
+  if (*move == STANDIN_MOVE_DEATH) { return StandInOnceFrame(s->clock.frames, MoveFrames(s, *move)); }
+  fall_frames = StandInHasOwnFall(model) ? MoveFrames(s, STANDIN_MOVE_FALL) : 0;
+  return StandInAirFrame(&s->clock, MoveFrames(s, STANDIN_MOVE_JUMP), fall_frames, move);
+}
+
+/* the move it's shown doing, its clock moved on: once a game frame, however often it's asked */
+static int TickMove(stand_in *s, int move, entry *crash_anim, const gool_object *obj) {
+  char model[STANDIN_NAME_LENGTH+1];
+
+  SDL_strlcpy(model, NSEIDToString(s->model->eid), sizeof(model));
+  move = StandInShownMove(model, move, NSEIDToString(crash_anim->eid), obj->status_a & CRASH_ON_FLOOR);
+  StandInClockTick(&s->clock, move, obj->velocity.y > 0, frames_elapsed);
+  return move;
 }
 
 /* the animation shown and its frame: the character's for move, or else the chosen one's first frame */
-static entry *ShownAnim(stand_in *s, int move, entry *crash_anim, const gool_object *obj, svtx_frame **frame) {
+static entry *ShownAnim(stand_in *s, int move, svtx_frame **frame) {
   entry *anims[STANDIN_RUN_MAX];
   standin_run run;
   char model[STANDIN_NAME_LENGTH+1];
   int at, item, step;
 
   SDL_strlcpy(model, NSEIDToString(s->model->eid), sizeof(model));
-  move = StandInMoveInAir(model, move, NSEIDToString(crash_anim->eid), obj->status_a & CRASH_ON_FLOOR);
-  StandInClockTick(&s->clock, move, obj->velocity.y > 0, frames_elapsed);
   MoveRun(s, move, anims, &run);
   if (!run.length) {
     *frame = FirstFrame(s->anim);
     return s->anim;
   }
-  if (StandInHasOwnClock(model, move)) {
-    at = OwnClockFrame(s, &move);
+  if (StandInStartsAfresh(model, move)) {
+    at = FreshFrame(s, model, &move);
     MoveRun(s, move, anims, &run);
     item = StandInRunItem(&run, at, &step);
   } else
@@ -816,7 +829,7 @@ static void DrawShown(stand_in *s, int move, entry *crash_anim, int crash_frame,
     DrawSprite(s, crash_anim, crash_frame, ot, obj);
     return;
   }
-  anim = ShownAnim(s, move, crash_anim, obj, &frame);
+  anim = ShownAnim(s, TickMove(s, move, crash_anim, obj), &frame);
   at = DrawnFrame(&part);
   up = StandInAtScale(RaisedY(s), obj->scale.y);
   spin = StandInSpin(NSEIDToString(s->model->eid), at, part);
@@ -878,7 +891,7 @@ int32_t StandInCarrierSeatY(int player_idx, entry *crash_anim, const gool_object
 
   if (!s || s->sprite) { return StandInPlayerTopY(player_idx); }
   move = StandInCrashMove(NSEIDToString(crash_anim->eid));
-  ShownAnim(s, move, crash_anim, obj, &frame);
+  ShownAnim(s, TickMove(s, move, crash_anim, obj), &frame);
   return StandInSeatY(frame, ModelScale(s)) + RaisedY(s);
 }
 

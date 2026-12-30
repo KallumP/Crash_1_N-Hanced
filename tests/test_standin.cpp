@@ -959,34 +959,34 @@ UTEST(standin, crash_3s_frog_stands_still_and_hops_as_it_runs) {
 }
 
 UTEST(standin, a_models_jump_and_spin_have_a_clock_of_their_own) {
-  EXPECT_TRUE(StandInHasOwnClock("Cr102", STANDIN_MOVE_JUMP));
-  EXPECT_TRUE(StandInHasOwnClock("Cr103", STANDIN_MOVE_SPIN));
-  EXPECT_FALSE(StandInHasOwnClock("Cr102", STANDIN_MOVE_IDLE));
-  EXPECT_TRUE(StandInHasOwnClock("Pin1G", STANDIN_MOVE_JUMP));
-  EXPECT_TRUE(StandInHasOwnClock("KS1xG", STANDIN_MOVE_SPIN));
+  EXPECT_TRUE(StandInStartsAfresh("Cr102", STANDIN_MOVE_JUMP));
+  EXPECT_TRUE(StandInStartsAfresh("Cr103", STANDIN_MOVE_SPIN));
+  EXPECT_FALSE(StandInStartsAfresh("Cr102", STANDIN_MOVE_IDLE));
+  EXPECT_TRUE(StandInStartsAfresh("Pin1G", STANDIN_MOVE_JUMP));
+  EXPECT_TRUE(StandInStartsAfresh("KS1xG", STANDIN_MOVE_SPIN));
 }
 
 UTEST(standin, a_run_goes_round_as_an_idle_does) {
-  ASSERT_FALSE(StandInHasOwnClock("Pin1G", STANDIN_MOVE_RUN));
+  ASSERT_FALSE(StandInStartsAfresh("Pin1G", STANDIN_MOVE_RUN));
 }
 
 UTEST(standin, a_crate_carries_on_as_it_idles_through_every_move) {
-  EXPECT_FALSE(StandInHasOwnClock("Ba102", STANDIN_MOVE_JUMP));
-  EXPECT_FALSE(StandInHasOwnClock("CS1BG", STANDIN_MOVE_SPIN));
+  EXPECT_FALSE(StandInStartsAfresh("Ba102", STANDIN_MOVE_JUMP));
+  EXPECT_FALSE(StandInStartsAfresh("CS1BG", STANDIN_MOVE_SPIN));
 }
 
 UTEST(standin, a_model_falls_till_it_lands_though_crash_braces_early) {
-  EXPECT_EQ(STANDIN_MOVE_FALL, StandInMoveInAir("Cr102", STANDIN_MOVE_IDLE, "WiC0V", 0));
-  EXPECT_EQ(STANDIN_MOVE_IDLE, StandInMoveInAir("Cr102", STANDIN_MOVE_IDLE, "WiC0V", 1));
+  EXPECT_EQ(STANDIN_MOVE_FALL, StandInShownMove("Cr102", STANDIN_MOVE_IDLE, "WiC0V", 0));
+  EXPECT_EQ(STANDIN_MOVE_IDLE, StandInShownMove("Cr102", STANDIN_MOVE_IDLE, "WiC0V", 1));
 }
 
 UTEST(standin, crash_standing_is_idle_even_off_the_floor) {
-  ASSERT_EQ(STANDIN_MOVE_IDLE, StandInMoveInAir("Cr102", STANDIN_MOVE_IDLE, "WiS1V", 0));
+  ASSERT_EQ(STANDIN_MOVE_IDLE, StandInShownMove("Cr102", STANDIN_MOVE_IDLE, "WiS1V", 0));
 }
 
 UTEST(standin, a_model_with_no_fall_or_one_the_same_as_its_jump_jumps_as_it_falls) {
-  EXPECT_EQ(STANDIN_MOVE_JUMP, StandInMoveInAir("Mo1fG", STANDIN_MOVE_FALL, "WiF1V", 0));
-  EXPECT_EQ(STANDIN_MOVE_JUMP, StandInMoveInAir("Pin1G", STANDIN_MOVE_IDLE, "WiC0V", 0));
+  EXPECT_EQ(STANDIN_MOVE_JUMP, StandInShownMove("Mo1fG", STANDIN_MOVE_FALL, "WiF1V", 0));
+  EXPECT_EQ(STANDIN_MOVE_JUMP, StandInShownMove("Pin1G", STANDIN_MOVE_IDLE, "WiC0V", 0));
 }
 
 UTEST(standin, only_a_fall_of_its_own_follows_a_models_jump) {
@@ -1064,7 +1064,7 @@ UTEST(standin, a_clock_read_twice_in_a_game_frame_moves_on_once) {
   StandInClockTick(&clock, STANDIN_MOVE_SPIN, 0, 100);
   StandInClockTick(&clock, STANDIN_MOVE_SPIN, 0, 101);
   StandInClockTick(&clock, STANDIN_MOVE_SPIN, 0, 101);
-  ASSERT_EQ(1, clock.at);
+  ASSERT_EQ(1, clock.frames);
 }
 
 UTEST(standin, a_short_spin_goes_round_and_round) {

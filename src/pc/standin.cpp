@@ -859,15 +859,7 @@ const char *StandInCharacterAnim(const char *model, int move, int step) {
   return profile ? (*MoveAnims(&profile->moves, move))[step] : 0;
 }
 
-static int RunFrames(const int *counts, int run_length) {
-  int i, total;
-
-  for (i=0, total=0;i<run_length;i++)
-    total += counts[i];
-  return total;
-}
-
-/* the animation of a run that at, a frame of the whole run, falls in; at is made that animation's */
+/* at goes in as a frame of the whole run, and comes out as a frame of the animation returned */
 static int StepAt(const int *counts, int run_length, int *at) {
   int step;
 
@@ -941,37 +933,34 @@ static int SameRun(const char *model, int a, int b) {
   return 1;
 }
 
-/* 0 for one with none, or the same as its jump, which holds its end as it falls */
+/* a fall the same as the jump isn't one: the jump holds its end */
 int StandInHasOwnFall(const char *model) {
   return StandInCharacterAnim(model, STANDIN_MOVE_FALL, 0) && !SameRun(model, STANDIN_MOVE_FALL, STANDIN_MOVE_JUMP);
 }
 
 #define CRASH_LAND_ANIM "WiC0V"
 
-/* crash braces to land while he's still falling, which would stand a model up in the air */
-int StandInMoveInAir(const char *model, int move, const char *crash_anim, int on_floor) {
+/* crash braces to land while he's still falling, which would stand a model up in the air; and a model with no fall of
+   its own holds the end of its jump */
+int StandInShownMove(const char *model, int move, const char *crash_anim, int on_floor) {
   if (!on_floor && SDL_strcmp(crash_anim, CRASH_LAND_ANIM) == 0) { move = STANDIN_MOVE_FALL; }
   return move == STANDIN_MOVE_FALL && !StandInHasOwnFall(model) ? STANDIN_MOVE_JUMP : move;
 }
 
-/*
- * whether a move plays once from its start (StandInClockTick): the idle and the run go round and round, as does
- * a move playing just the idle's animations, so it carries on. none follows crash's animation: his hold, repeat
- * and are shorter, so a model following them hangs, then skips frames
- */
-int StandInHasOwnClock(const char *model, int move) {
-  return move != STANDIN_MOVE_IDLE && move != STANDIN_MOVE_RUN && !SameRun(model, move, STANDIN_MOVE_IDLE);
+/* whether a move starts from its first frame; one that plays just the idle's animations carries on with them instead */
+int StandInStartsAfresh(const char *model, int move) {
+  return move != STANDIN_MOVE_RUN && !SameRun(model, move, STANDIN_MOVE_IDLE);
 }
 
-/* rising is whether crash is on his way up: a bounce, as he turns from falling, starts his jump afresh */
+/* a bounce, as he turns from falling to rising, starts his jump afresh */
 void StandInClockTick(standin_clock *clock, int move, int rising, uint32_t now) {
   if (move == STANDIN_MOVE_FALL) { move = STANDIN_MOVE_JUMP; }
   if (move != clock->move || (move == STANDIN_MOVE_JUMP && rising && !clock->rising)) {
     clock->move = move;
-    clock->at = 0;
+    clock->frames = 0;
     clock->sprang = rising;
   } else if (now != clock->now)
-    clock->at++;
+    clock->frames++;
   clock->rising = rising;
   clock->now = now;
 }
@@ -980,26 +969,30 @@ int StandInOnceFrame(int at, int frames) {
   return SDL_min(at, frames - 1);
 }
 
-/* the jump, if he sprang, then the fall: crash shows either first (his run's jump starts with his fall) */
+/* the jump, only if he sprang, then the fall. crash's own animation can't tell: his running jump starts with his fall */
 int StandInAirFrame(const standin_clock *clock, int jump_frames, int fall_frames, int *move) {
   int fallen;
 
-  fallen = clock->sprang ? clock->at - jump_frames : clock->at;
+  fallen = clock->sprang ? clock->frames - jump_frames : clock->frames;
   *move = fall_frames && fallen >= 0 ? STANDIN_MOVE_FALL : STANDIN_MOVE_JUMP;
   if (*move == STANDIN_MOVE_FALL) { return StandInOnceFrame(fallen, fall_frames); }
-  return StandInOnceFrame(clock->at, jump_frames);
+  return StandInOnceFrame(clock->frames, jump_frames);
 }
 
-#define CRASH_SPIN_FRAMES 17 /* how long crash's spin lasts, in game frames */
+#define CRASH_SPIN_FRAMES 17 /* game frames */
 
-/* round and round; one longer than crash's hurried to be done in his */
+/* a spin longer than crash's is sped up to last as long as his */
 int StandInSpinFrame(int at, int frames) {
   if (frames <= CRASH_SPIN_FRAMES) { return at % frames; }
   return at % CRASH_SPIN_FRAMES * frames / CRASH_SPIN_FRAMES;
 }
 
-int StandInRunLength(const standin_run *run) {
-  return RunFrames(run->counts, run->length);
+int StandInRunFrames(const standin_run *run) {
+  int i, total;
+
+  for (i=0, total=0;i<run->length;i++)
+    total += run->counts[i];
+  return total;
 }
 
 int StandInRunItem(const standin_run *run, int at, int *step) {
@@ -1007,11 +1000,10 @@ int StandInRunItem(const standin_run *run, int at, int *step) {
   return run->firsts[*step] + run->steps[*step]*at;
 }
 
-/* a frame each game frame, each animation in turn and round again */
 int StandInLoopedItem(const standin_run *run, uint32_t frames, int *step) {
   int total;
 
-  total = StandInRunLength(run);
+  total = StandInRunFrames(run);
   return StandInRunItem(run, total ? (int)(frames % total) : 0, step);
 }
 
