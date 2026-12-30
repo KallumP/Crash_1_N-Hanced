@@ -790,7 +790,7 @@ static entry *ShownAnim(stand_in *s, int move, svtx_frame **frame) {
     MoveRun(s, move, anims, &run);
     item = StandInRunItem(&run, at, &step);
   } else
-    item = StandInLoopedItem(&run, frames_elapsed / StandInModelPace(model), &step);
+    item = StandInLoopedItem(&run, s->clock.now / StandInModelPace(model), &step);
   *frame = (svtx_frame*)anims[step]->items[item];
   return anims[step];
 }

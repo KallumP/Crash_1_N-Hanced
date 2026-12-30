@@ -954,6 +954,7 @@ int StandInStartsAfresh(const char *model, int move) {
 
 /* a bounce, as he turns from falling to rising, starts his jump afresh */
 void StandInClockTick(standin_clock *clock, int move, int rising, uint32_t now, int game_paused) {
+  if (game_paused) { return; }
   if (move == STANDIN_MOVE_FALL) { move = STANDIN_MOVE_JUMP; }
   if (move != clock->move || (move == STANDIN_MOVE_JUMP && rising && !clock->rising)) {
     clock->move = move;
