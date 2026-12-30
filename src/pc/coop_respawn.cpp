@@ -75,6 +75,13 @@ static int32_t EaseTowards(int32_t from, int32_t to) {
   return from + (to - from) / COOP_GHOST_EASE;
 }
 
+/* a death on a bonus round leaves him with none, and nothing to draw */
+static void AnimateAs(gool_object *ghost, const gool_object *partner) {
+  if (ghost->anim_seq) { return; }
+  ghost->anim_seq = partner->anim_seq;
+  ghost->anim_frame = partner->anim_frame;
+}
+
 void CoopRespawnFollowPartner(int idx) {
   gool_object *ghost, *partner;
 
@@ -88,6 +95,7 @@ void CoopRespawnFollowPartner(int idx) {
   ghost->target_rot = partner->target_rot;
   ghost->scale = partner->scale;
   ghost->zone = partner->zone;
+  AnimateAs(ghost, partner);
 }
 
 void CoopRespawnRuns(coop_respawns *waits, int idx, uint32_t now) {
