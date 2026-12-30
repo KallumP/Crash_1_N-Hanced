@@ -445,8 +445,11 @@ int32_t StandInFloatHeightY(const char *model) {
   return (int32_t)RoundedDiv((int64_t)STANDIN_CRASH_HEIGHT_Y * profile->float_percent, 100);
 }
 
+#define SPRITE_HALF_HEIGHT_PERCENT 25 /* of crash's height, the fruit, lives and tokens reach below their middle */
+
+/* how far a sprite's lowest point floats above the floor, in world units: it's drawn about its middle */
 int32_t StandInSpriteFloatY(const char *code) {
-  return 0;
+  return StandInFloatHeightY(code) - STANDIN_CRASH_HEIGHT_Y * SPRITE_HALF_HEIGHT_PERCENT / 100;
 }
 
 #define CRASH_SPIN_ANIM "WiBlV" /* his spin, without its end */

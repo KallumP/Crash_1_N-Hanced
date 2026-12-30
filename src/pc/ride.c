@@ -169,8 +169,10 @@ int32_t RideLiftY(int32_t mount_top, uint32_t seat_share) {
   return (int32_t)((int64_t)(mount_top - RIDE_HOG_BACK_Y) * seat_share / RIDE_SEATED);
 }
 
+/* the scale of a rider height tall, shrunk if it'd be taller than crash: koala kong's head was off the screen */
 int32_t RideRiderScale(int32_t scale, int32_t height) {
-  return 0;
+  if (height <= RIDE_RIDER_HEIGHT_Y) { return scale; }
+  return (int32_t)((int64_t)scale * RIDE_RIDER_HEIGHT_Y / height);
 }
 
 static uint8_t Clamped(int32_t v, int32_t lo, int32_t hi) {
