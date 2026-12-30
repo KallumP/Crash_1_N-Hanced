@@ -514,7 +514,7 @@ UTEST(standin, an_open_box_with_uneven_edges_gets_its_missing_side_mirrored) {
   entry *closed;
 
   Box(BOX_POLYS);
-  box_frame->vertices[2].y = box_frame->vertices[5].y = 180;
+  box_frame->vertices[7].z = 70; /* a back corner short of the back, which the turned front would use */
   closed = StandInClosedModel(box, box_frame);
   ASSERT_TRUE(closed != 0);
   ASSERT_EQ(24, Polys(closed)[BOX_POLYS].a_idx);
