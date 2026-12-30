@@ -10,7 +10,7 @@
 void AppendText(text_builder *b, const char *text, size_t len) {
   if (b->len + len + 1 > b->size) {
     b->size = (b->len + len + 1) * 2;
-    b->data = SDL_realloc(b->data, b->size);
+    b->data = static_cast<char*>(SDL_realloc(b->data, b->size));
   }
   SDL_memcpy(b->data + b->len, text, len);
   b->len += len;
@@ -52,7 +52,7 @@ const char *ConfigLineValue(const char *line, size_t len, const char *name,
 
 /* the text of the file at path (to SDL_free), or 0 if it can't be read */
 char *ReadWholeFile(const char *path) {
-  return SDL_LoadFile(path, 0);
+  return static_cast<char*>(SDL_LoadFile(path, 0));
 }
 
 char *ReadWholeFileOrEmpty(const char *path) {
