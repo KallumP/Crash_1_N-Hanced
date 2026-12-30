@@ -87,11 +87,11 @@ extern void FirstPersonStickLook(
   int32_t stick_y,
   uint32_t sensitivity);
 extern int FirstPersonCameraFollows(int manually_controlled_camera, int player_idx);
-/* with a mount he isn't hidden: only it is drawn (RideDrawMountAlone) */
+/* on a hog level he isn't hidden: only what he rides is drawn (RideDrawMountAlone) */
 extern int FirstPersonHidesPlayer(
   int first_person_camera,
   int player_idx,
-  int has_mount);
+  int on_hog_level);
 
 /*
  * his snout: in place of his model, the snout of his standing one is drawn

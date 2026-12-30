@@ -260,7 +260,7 @@ int FirstPersonGameSkySplitRow(int levels_own_row, int rows) {
     rows);
 }
 
-static int HasMount(void) {
+static int OnHogLevel(void) {
   return RideIsHogLevel(ns.ldat->lid);
 }
 
@@ -268,7 +268,7 @@ int FirstPersonGameHidesPlayer(gool_object *obj) {
   int player_idx;
 
   player_idx = CoopPlayerIndex(obj);
-  return FirstPersonHidesPlayer(FirstPersonCameraOn(), player_idx, HasMount());
+  return FirstPersonHidesPlayer(FirstPersonCameraOn(), player_idx, OnHogLevel());
 }
 
 static int ThirdPersonViewOn(void) {
@@ -410,7 +410,7 @@ int FirstPersonGameDrawsOnlyMount(gool_object *obj) {
   int player_idx;
 
   player_idx = CoopPlayerIndex(obj);
-  if (!HasMount()) { return 0; }
+  if (!OnHogLevel()) { return 0; }
   return FirstPersonCameraFollows(FirstPersonCameraOn(), player_idx);
 }
 
