@@ -334,7 +334,7 @@ static void DrawSlideFilesNote(const char *repo) {
   player_model crash = {}, crash_2s = StandInSlideModel(&crash);
 
   if (settings.slide && FilesMissing(repo, &crash_2s, &slide_look)) {
-    igTextColored(PROBLEM_COLOUR, "Slide needs Crash 2's files: extract them in Player 1 customization.");
+    igTextDisabled("Slide needs Crash 2's files: extract them in Player 1 customization.");
   }
 }
 
