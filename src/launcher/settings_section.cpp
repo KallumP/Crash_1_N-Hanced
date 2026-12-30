@@ -297,7 +297,48 @@ static void DrawFixesFields(void) {
     "as he can when walking off one.");
 }
 
-static void DrawPowersFields(void) {
+#define FILES_RECHECK_MS 1000 /* how long a look for a crash 2 or 3 model's files holds, unless an extraction ends */
+
+/* a look for a model's files, by when it was made */
+typedef struct {
+  player_model model;
+  int missing;
+  Uint32 at;
+  int made;
+} files_look;
+
+static files_look tab_looks[STANDIN_CRASH_3 + 1], summary_looks[2], slide_look; /* a tab's by game */
+
+static void ForgetFileLooks(void) {
+  SDL_memset(tab_looks, 0, sizeof(tab_looks));
+  SDL_memset(summary_looks, 0, sizeof(summary_looks));
+  SDL_memset(&slide_look, 0, sizeof(slide_look));
+}
+
+static int FilesMissing(const char *repo, const player_model *model, files_look *look) {
+  char name[64], path[PATH_MAX_LEN];
+
+  if (look->made && StandInModelsEqual(&look->model, model) && SDL_GetTicks() - look->at < FILES_RECHECK_MS) {
+    return look->missing;
+  }
+  StandInSequelLevelPath(model, name, sizeof(name));
+  JoinPath(path, sizeof(path), repo, name);
+  look->model = *model;
+  look->missing = !IsFileThere(path);
+  look->at = SDL_GetTicks();
+  look->made = 1;
+  return look->missing;
+}
+
+static void DrawSlideFilesNote(const char *repo) {
+  player_model crash = {}, crash_2s = StandInSlideModel(&crash);
+
+  if (settings.slide && FilesMissing(repo, &crash_2s, &slide_look)) {
+    igTextColored(PROBLEM_COLOUR, "Slide needs Crash 2's files: extract them in Player 1 customization.");
+  }
+}
+
+static void DrawPowersFields(const char *repo) {
   DrawGroupTitle("Powers");
   BeginToggles();
   DrawOnOff("Double jump", &settings.double_jump,
@@ -305,8 +346,9 @@ static void DrawPowersFields(void) {
   DrawOnOff("Hyper spin", &settings.hyper_spin,
     "Spam press square while running to speed up Crash. Be careful though, it becomes hard to control.");
   DrawOnOff("Slide", &settings.slide,
-    "Tap R1 while moving to slide along the ground, as in Crash 2. Jump out of it to jump higher. "
+    "Tap R1 or circle while moving to slide along the ground, as in Crash 2. Jump out of it to jump higher. "
     "Needs Crash 2's files, extracted from your own disc.");
+  DrawSlideFilesNote(repo);
 }
 
 static const char turn_off_coop_message[] = "Turn off couch co-op to use this.";
@@ -521,38 +563,6 @@ static ImVec2 TabSize(void) {
   return (ImVec2){ TabWidth(), SDL_max(crash, models) + igGetStyle()->WindowPadding.y };
 }
 
-#define FILES_RECHECK_MS 1000 /* how long a look for a crash 2 or 3 model's files holds, unless an extraction ends */
-
-/* a look for a model's files, by when it was made */
-typedef struct {
-  player_model model;
-  int missing;
-  Uint32 at;
-  int made;
-} files_look;
-
-static files_look tab_looks[STANDIN_CRASH_3 + 1], summary_looks[2]; /* a tab's by game */
-
-static void ForgetFileLooks(void) {
-  SDL_memset(tab_looks, 0, sizeof(tab_looks));
-  SDL_memset(summary_looks, 0, sizeof(summary_looks));
-}
-
-static int FilesMissing(const char *repo, const player_model *model, files_look *look) {
-  char name[64], path[PATH_MAX_LEN];
-
-  if (look->made && StandInModelsEqual(&look->model, model) && SDL_GetTicks() - look->at < FILES_RECHECK_MS) {
-    return look->missing;
-  }
-  StandInSequelLevelPath(model, name, sizeof(name));
-  JoinPath(path, sizeof(path), repo, name);
-  look->model = *model;
-  look->missing = !IsFileThere(path);
-  look->at = SDL_GetTicks();
-  look->made = 1;
-  return look->missing;
-}
-
 /* whether the picked model is one of a game's under a heading */
 static int IsModelUnder(const char *heading, int game) {
   int idx;
@@ -753,7 +763,7 @@ static void DrawFields(const char *repo) {
   DrawBootLevel(repo);
   DrawDisplayAndSoundFields();
   DrawCameraFields();
-  DrawPowersFields();
+  DrawPowersFields(repo);
   DrawQualityOfLifeFields();
   DrawFixesFields();
   DrawCoopFields(repo);
