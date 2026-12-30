@@ -38,7 +38,7 @@ static pc_settings last_failed; /* what last couldn't be saved; the loaded setti
 static char save_problem[PATH_MAX_LEN + 64]; /* why the last save failed, or "" */
 static outfit_edit popup_edit;
 static int popup_just_opened; /* so it opens on the tab of the player's model */
-static int kind_unopened;     /* so its first tab of kinds does too: it's drawn a frame or more later */
+static int kinds_just_opened; /* the same for its kind, whose tabs are first drawn a frame or more later */
 
 #define PREVIEW_HEIGHT 200 /* the picked model's preview, under a tab's models */
 
@@ -511,7 +511,6 @@ static int GridRows(const char *heading, const char *kind) {
   return (count + MODEL_COLUMNS - 1) / MODEL_COLUMNS;
 }
 
-/* its longest grid's, with a row for the tabs of its kinds if it has any */
 static int HeadingRows(const char *heading) {
   const char *kinds[MODEL_LIST_KINDS_MAX];
   int i, count, rows;
@@ -590,16 +589,28 @@ static void DrawSequelMissing(const char *repo, int game) {
   }
 }
 
-/* a heading's models: a tab for each of its kinds, if it has any */
+/* the kind of the player's model, the first time its own heading is drawn; 0 for any other. the heading last open is
+   drawn for a frame before it */
+static const char *KindToOpenOn(const char *heading) {
+  int idx;
+
+  idx = ModelListFind(&popup_edit.model);
+  if (!kinds_just_opened || idx < 0 || SDL_strcmp(model_list[idx].group, heading) != 0) { return 0; }
+  kinds_just_opened = 0;
+  return model_list[idx].kind;
+}
+
 static void DrawHeadingModels(const char *heading) {
   const char *kinds[MODEL_LIST_KINDS_MAX], *opened_on;
   int i, count, selected;
 
   count = ModelListKinds(heading, kinds);
-  if (!count) { DrawModelGrid(heading, 0); }
-  if (!count || !igBeginTabBar("##kinds", 0)) { return; }
-  opened_on = kind_unopened ? ModelListKindOf(&popup_edit.model) : 0;
-  kind_unopened = 0;
+  if (!count) {
+    DrawModelGrid(heading, 0);
+    return;
+  }
+  if (!igBeginTabBar("##kinds", 0)) { return; }
+  opened_on = KindToOpenOn(heading);
   for (i=0;i<count;i++) {
     selected = opened_on && SDL_strcmp(kinds[i], opened_on) == 0;
     if (!igBeginTabItem(kinds[i], 0, selected ? ImGuiTabItemFlags_SetSelected : 0)) { continue; }
@@ -680,7 +691,7 @@ static int DrawOutfitPopup(const char *repo, const char *title) {
 static void OpenOutfitPopup(const char *title, int player_idx, int colour_idx) {
   OutfitEditOpen(&popup_edit, &settings, player_idx, colour_idx);
   popup_just_opened = 1;
-  kind_unopened = 1;
+  kinds_just_opened = 1;
   igOpenPopup_Str(title, 0);
 }
 
