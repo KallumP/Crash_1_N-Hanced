@@ -333,3 +333,66 @@ UTEST(slide, r1_during_it_begins_only_one_more) {
     step = SlideStep(&slide, &sliding);
   ASSERT_EQ(SLIDE_ENDS_RUNNING, step);
 }
+
+static slide_player InState(uint32_t state, uint32_t tapped) {
+  slide_player player = Running();
+
+  player.state = state;
+  player.tapped = tapped;
+  return player;
+}
+
+/* r1 tapped in the spin, then `next` */
+static slide_step StepHavingTappedInASpin(slide_player next) {
+  crash_slide slide = {};
+  slide_player spinning = InState(CRASH_GROUND_SPIN_STATE, PAD_R1);
+
+  SlideStep(&slide, &spinning);
+  return SlideStep(&slide, &next);
+}
+
+UTEST(slide, r1_as_a_spin_winds_down_begins_it) {
+  ASSERT_EQ(SLIDE_BEGINS, FirstStep(InState(CRASH_GROUND_SPIN_END_STATE, PAD_R1)));
+}
+
+UTEST(slide, r1_during_a_spin_begins_it_as_the_spin_winds_down) {
+  ASSERT_EQ(SLIDE_BEGINS, StepHavingTappedInASpin(InState(CRASH_GROUND_SPIN_END_STATE, 0)));
+}
+
+UTEST(slide, r1_during_a_spin_doesnt_cut_it_short) {
+  ASSERT_EQ(SLIDE_CARRIES_ON, StepHavingTappedInASpin(InState(CRASH_GROUND_SPIN_STATE, 0)));
+}
+
+UTEST(slide, a_spin_winding_down_alone_doesnt_begin_it) {
+  ASSERT_EQ(SLIDE_CARRIES_ON, FirstStep(InState(CRASH_GROUND_SPIN_END_STATE, 0)));
+}
+
+UTEST(slide, r1_during_a_spin_is_forgotten_once_he_jumps) {
+  crash_slide slide = {};
+  slide_player spinning = InState(CRASH_GROUND_SPIN_STATE, PAD_R1);
+  slide_player jumping = InState(CRASH_JUMP_STATE, 0), running = Running();
+
+  SlideStep(&slide, &spinning);
+  SlideStep(&slide, &jumping);
+  ASSERT_EQ(SLIDE_CARRIES_ON, SlideStep(&slide, &running));
+}
+
+UTEST(slide, r1_before_a_spin_out_of_it_doesnt_begin_another) {
+  crash_slide slide = SlidFor(3);
+  slide_player tapping = Sliding(), spinning = Sliding(), winding_down = InState(CRASH_GROUND_SPIN_END_STATE, 0);
+
+  tapping.tapped = PAD_R1;
+  spinning.tapped = PAD_SQUARE;
+  SlideStep(&slide, &tapping);
+  SlideStep(&slide, &spinning);
+  ASSERT_EQ(SLIDE_CARRIES_ON, SlideStep(&slide, &winding_down));
+}
+
+UTEST(slide, a_slide_out_of_a_slide_spin_isnt_a_slide_spin) {
+  crash_slide slide = SpunInto(CRASH_GROUND_SPIN_STATE);
+  slide_player tapping = SlideSpinning(CRASH_GROUND_SPIN_END_STATE);
+
+  tapping.tapped = PAD_R1;
+  SlideStep(&slide, &tapping);
+  ASSERT_FALSE(slide.is_spinning);
+}
