@@ -1,5 +1,5 @@
 /*
- * extracting a game's files from a disc image, from the launcher's game section or a crash 2 or 3 models tab: a disc
+ * extracting a game's files from a disc image, from the launcher's game section or a player's customization: a disc
  * image field, Browse, and Extract saying how it went, each game's its own
  */
 #include <SDL2/SDL.h>
