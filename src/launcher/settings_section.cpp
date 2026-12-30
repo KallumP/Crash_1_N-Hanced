@@ -39,7 +39,7 @@ static pc_settings last_failed; /* what last couldn't be saved; the loaded setti
 static char save_problem[PATH_MAX_LEN + 64]; /* why the last save failed, or "" */
 static outfit_edit popup_edit;
 static int popup_just_opened; /* so it opens on the tab of the player's model */
-static int scroll_to_model; /* and its list is scrolled to them, when it's first drawn */
+static int scroll_to_model; /* so its tab's list is scrolled to the model, or to what's missing for it */
 
 #define PREVIEW_HEIGHT 200 /* the picked model's preview, under a tab's models */
 
@@ -550,12 +550,24 @@ static int FilesMissing(const char *repo, const player_model *model, files_look 
   return look->missing;
 }
 
+/* whether the picked model is one of a game's under a heading */
+static int IsModelUnder(const char *heading, int game) {
+  int idx;
+
+  idx = ModelListFind(&popup_edit.model);
+  return idx >= 0 && ModelListIsUnder(idx, heading, game);
+}
+
 /* one unfinished has perhaps put the model's own file there already */
 static int NeedsExtraction(const char *repo, const player_model *model) {
   return IsStreamsExtractionUnfinished(model->game) || FilesMissing(repo, model, &tab_looks[model->game]);
 }
 
-static void DrawSequelMissing(const char *repo, int game) {
+static void DrawSequelMissing(const char *repo, const char *heading, int game) {
+  if (scroll_to_model && IsModelUnder(heading, game)) {
+    igSetScrollHereY(0);
+    scroll_to_model = 0;
+  }
   igTextColored(PROBLEM_COLOUR, "Crash %d's files are missing.", game);
   DrawChooseDiscImage(game);
   igSpacing();
@@ -577,7 +589,7 @@ static void DrawGameModels(const char *repo, const char *heading, int game) {
   DrawGroupTitle(title);
   igPushID_Int(game);
   if (StandInIsSequel(&first) && NeedsExtraction(repo, &first))
-    DrawSequelMissing(repo, game);
+    DrawSequelMissing(repo, heading, game);
   else
     DrawModelGrid(heading, game);
   igPopID();
