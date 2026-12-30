@@ -16,6 +16,7 @@ typedef struct {
 } sequel_change;
 
 extern const sequel_change *SequelChange(eid_t model);
+extern int SequelCentredFrame(eid_t anim);
 extern int SequelKeepPart(sequel_triangle *tris, int count, int vertex);
 extern void SequelLitColour(const uint8_t facing[3], const uint8_t light[3], uint8_t colour[3]);
 

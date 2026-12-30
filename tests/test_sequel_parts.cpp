@@ -68,6 +68,14 @@ UTEST(sequel_parts, a_crystal_is_drawn_whole_and_lit) {
   EXPECT_GT(change->light[0], 0);
 }
 
+UTEST(sequel_parts, polars_idle_is_centred_where_he_stands_still) {
+  ASSERT_EQ(48, SequelCentredFrame(NSStringToEID("Cb9tV")));
+}
+
+UTEST(sequel_parts, any_other_animation_is_centred_by_its_first_frame) {
+  ASSERT_EQ(0, SequelCentredFrame(NSStringToEID("Cf1tV")));
+}
+
 UTEST(sequel_parts, any_other_model_is_drawn_as_its_stored) {
   ASSERT_TRUE(SequelChange(NSStringToEID("Cr10G")) == 0);
 }

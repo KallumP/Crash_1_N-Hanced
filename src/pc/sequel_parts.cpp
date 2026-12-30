@@ -23,6 +23,8 @@ const sequel_change *SequelChange(eid_t model) {
   return 0;
 }
 
+int SequelCentredFrame(eid_t anim) { return 0; }
+
 static int Joined(const sequel_triangle *tri, const uint8_t *in_part) {
   return in_part[tri->vertices[0]] || in_part[tri->vertices[1]] || in_part[tri->vertices[2]];
 }

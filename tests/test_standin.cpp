@@ -938,6 +938,11 @@ UTEST(standin, a_spin_follows_crashs_whatever_its_models_run_does) {
   ASSERT_EQ(STANDIN_MOVE_SPIN, StandInTimedMove("Mu1A3", STANDIN_MOVE_SPIN));
 }
 
+UTEST(standin, crash_2s_polar_stands_looking_about_and_back) {
+  EXPECT_STREQ("Cb9tV:48-75", StandInCharacterAnim("Cb1t2", STANDIN_MOVE_IDLE, 0));
+  EXPECT_STREQ("Cb9tV:75-48", StandInCharacterAnim("Cb1t2", STANDIN_MOVE_IDLE, 1));
+}
+
 UTEST(standin, crash_2s_polar_runs) {
   ASSERT_STREQ("Cf1tV", StandInCharacterAnim("Cb1t2", STANDIN_MOVE_RUN, 0));
 }
