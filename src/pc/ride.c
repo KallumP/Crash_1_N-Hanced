@@ -129,11 +129,12 @@ int RideHogFrame(
 }
 
 int RideIsHogLevel(uint32_t lid) {
-  return 0;
+  return lid == LID_HOGWILD || lid == LID_WHOLEHOG;
 }
 
+/* whether there's something beneath player one: a model of his own takes the hog's place too */
 int RideHasMount(uint32_t lid, int carried, int shown_as_model) {
-  return 0;
+  return RideIsHogLevel(lid) && (carried || !shown_as_model);
 }
 
 int RideRunFrame(int hog_frame_idx, int hog_frame_count, int run_frame_count) {
