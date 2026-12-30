@@ -415,11 +415,15 @@ static int32_t Place(int16_t first, int16_t second, int game) {
   return PLACE_MIDDLE + ((first + second) >> (game == STANDIN_CRASH_3 ? 6 : 3));
 }
 
+static int IsLit(const sequel_change *change) {
+  return change && (change->light[0] || change->light[1] || change->light[2]);
+}
+
 static void PutColour(cvtx_vertex *v, const converted_model *converted, const uint8_t *own) {
   uint8_t colour[3];
 
   memcpy(colour, own, sizeof(colour));
-  if (converted->change && converted->change->part == SEQUEL_WHOLE)
+  if (IsLit(converted->change))
     SequelLitColour(own, converted->change->light, colour);
   v->r = colour[0]; v->g = colour[1]; v->b = colour[2];
 }
