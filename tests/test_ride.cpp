@@ -236,3 +236,19 @@ UTEST(ride, a_rider_half_way_on_is_lifted_half_the_way) {
 UTEST(ride, a_rider_is_lifted_onto_a_mount_many_times_the_hogs_height) {
   ASSERT_EQ(RIDE_HOG_BACK_Y * 19, RideLiftY(RIDE_HOG_BACK_Y * 20, RIDE_SEATED));
 }
+
+UTEST(ride, hog_wild_is_a_hog_level) {
+  ASSERT_TRUE(RideIsHogLevel(LID_HOGWILD));
+}
+
+UTEST(ride, whole_hog_is_a_hog_level) {
+  ASSERT_TRUE(RideIsHogLevel(LID_WHOLEHOG));
+}
+
+UTEST(ride, crash_has_his_hog_beneath_him) {
+  ASSERT_TRUE(RideHasMount(LID_HOGWILD, 0, 0));
+}
+
+UTEST(ride, a_model_carried_by_player_two_has_him_beneath_it) {
+  ASSERT_TRUE(RideHasMount(LID_HOGWILD, 1, 1));
+}

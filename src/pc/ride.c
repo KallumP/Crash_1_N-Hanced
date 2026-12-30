@@ -128,6 +128,14 @@ int RideHogFrame(
   return 1;
 }
 
+int RideIsHogLevel(uint32_t lid) {
+  return 0;
+}
+
+int RideHasMount(uint32_t lid, int carried, int shown_as_model) {
+  return 0;
+}
+
 int RideRunFrame(int hog_frame_idx, int hog_frame_count, int run_frame_count) {
   return (hog_frame_idx * run_frame_count) / hog_frame_count;
 }
