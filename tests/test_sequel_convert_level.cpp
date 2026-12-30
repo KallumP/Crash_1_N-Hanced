@@ -3,6 +3,7 @@
 #include "utest.h"
 #include "pc/sequel_convert.h"
 #include "pc/sequel_level.h"
+#include "pc/sequel_resample.h"
 #include "pc/standin_model.h"
 #include "pc/standin.h"
 #include "pc/borrow.h"
@@ -543,18 +544,45 @@ UTEST(sequel_convert_level, a_model_of_no_triangles_isnt_converted) {
   ASSERT_TRUE(Convert("Si1aV") == 0);
 }
 
-/* its first triangle's texture 45 texels wide, which crash 1 has no region for; its second untextured */
-UTEST(sequel_convert_level, a_triangle_whose_texture_crash_1_cant_draw_is_left_out) {
+/* its first triangle's texture given its second point's place across, and its last two fields; its second
+   untextured */
+static void ConvertFirstTexture(int at_4, int at_6, int at_7) {
+  uint8_t *texture;
   uint32_t *polys;
   int k;
 
   Level(STANDIN_CRASH_2, 0);
-  Item(LevelEntry("Si1aG"), 3)[4] = 16 + 44;
+  texture = Item(LevelEntry("Si1aG"), 3);
+  texture[4] = at_4;
+  texture[6] = at_6;
+  texture[7] = at_7;
   polys = (uint32_t*)Item(LevelEntry("Si1aG"), 1);
   for (k=3;k<6;k++)
     polys[k] &= ~0x1FFu;
   Convert("Si1aV");
+}
+
+UTEST(sequel_convert_level, a_triangle_whose_texture_is_in_no_colour_mode_is_left_out) {
+  ConvertFirstTexture(47, 1 << 7, 1);
   ASSERT_EQ(1u, Header()->poly_count);
+}
+
+/* 45 texels wide, which crash 1 has no region for */
+UTEST(sequel_convert_level, a_triangle_whose_texture_crash_1_has_no_region_for_is_drawn) {
+  ConvertFirstTexture(16 + 44, 0, 0);
+  ASSERT_EQ(2u, Header()->poly_count);
+}
+
+UTEST(sequel_convert_level, a_texture_crash_1_has_no_region_for_is_on_a_page_of_its_models_own) {
+  ConvertFirstTexture(16 + 44, 0, 0);
+  ASSERT_EQ(SequelOwnPageName(Name("Si1aG"), STANDIN_CRASH_2, 0), Header()->texinfos[0].tpage);
+}
+
+UTEST(sequel_convert_level, a_models_own_page_is_in_the_level) {
+  ConvertFirstTexture(16 + 44, 0, 0);
+  ASSERT_TRUE(converted != 0);
+  ASSERT_TRUE(BorrowFindTexturePage(converted, converted_size, SequelOwnPageName(Name("Si1aG"), STANDIN_CRASH_2, 0))
+    != 0);
 }
 
 UTEST(sequel_convert_level, an_animation_of_no_group_isnt_converted) {
