@@ -48,6 +48,7 @@
 - lights out and fumbling in the dark with death-proof gems: player two doesn't get his mask back after a death, and with last one standing player one doesn't either when he respawns on his own
 
 # Generic
+- bring slide from crash 2
 - combine models into the existing pages, so crates would show the original list, then a list for c2 under and then a list for c3 under
 - in ghost mode, if playing as crash and c2 file is available then use the angel crash model for the ghost
 - options page on the main menu could hold game settings, to change on the fly
