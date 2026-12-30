@@ -36,7 +36,7 @@
 typedef struct {
   int is_on;
   int frames; /* since it began */
-  int is_tapped; /* r1 was tapped during it, for another as it ends */
+  int is_tapped; /* r1 was, during it or a spin, for a slide as that ends */
   int is_spinning; /* the spin he's in came out of a slide */
   int has_spun;    /* and has been seen to start */
   uint32_t spin_started;

@@ -5,31 +5,39 @@
 #define PAD_DIRECTIONS (PAD_UP | PAD_RIGHT | PAD_DOWN | PAD_LEFT)
 #define PAD_SPIN       (PAD_SQUARE | PAD_CIRCLE)
 
-static int IsOnFoot(uint32_t state) {
-  return state == CRASH_RUN_STATE || state == CRASH_STAND_STATE;
+static int CanSlideFrom(uint32_t state) {
+  return state == CRASH_RUN_STATE || state == CRASH_STAND_STATE || state == CRASH_GROUND_SPIN_END_STATE;
 }
 
-static int Begins(const slide_player *player) {
-  return IsOnFoot(player->state) && player->on_floor
-    && (player->tapped & PAD_R1) && (player->held & PAD_DIRECTIONS);
+static int IsInGroundSpin(uint32_t state) {
+  return state == CRASH_SPIN_CHARGE_STATE || state == CRASH_GROUND_SPIN_STATE || state == CRASH_GROUND_SPIN_END_STATE;
+}
+
+/* kept through a ground spin, and otherwise only good for the frame it's made */
+static void SeeTap(crash_slide *slide, const slide_player *player) {
+  if (!IsInGroundSpin(player->state))
+    slide->is_tapped = 0;
+  if (player->tapped & PAD_R1)
+    slide->is_tapped = 1;
+}
+
+static int IsAskedFor(const crash_slide *slide, const slide_player *player) {
+  return slide->is_tapped && player->on_floor && (player->held & PAD_DIRECTIONS);
 }
 
 static slide_step Begin(crash_slide *slide) {
   slide->is_on = 1;
   slide->is_tapped = 0;
+  slide->is_spinning = 0;
   slide->frames = 0;
   return SLIDE_BEGINS;
-}
-
-static int BeginsAnother(const crash_slide *slide, const slide_player *player) {
-  return slide->is_tapped && player->on_floor && (player->held & PAD_DIRECTIONS);
 }
 
 static slide_step StepWhileOn(const crash_slide *slide, const slide_player *player) {
   if ((player->tapped & PAD_CROSS) && player->on_floor) { return SLIDE_JUMPS; }
   if ((player->tapped & PAD_SPIN) && player->spins_left > 0) { return SLIDE_SPINS; }
   if (slide->frames < SLIDE_FRAMES) { return SLIDE_CARRIES_ON; }
-  if (BeginsAnother(slide, player)) { return SLIDE_BEGINS; }
+  if (IsAskedFor(slide, player)) { return SLIDE_BEGINS; }
   return player->on_floor ? SLIDE_ENDS_RUNNING : SLIDE_ENDS_FALLING;
 }
 
@@ -45,6 +53,7 @@ static int IsSpinning(uint32_t state) {
 }
 
 static void BeginSpin(crash_slide *slide, const slide_player *player) {
+  slide->is_tapped = 0;
   slide->is_spinning = 1;
   slide->has_spun = 0;
   slide->spin_started = player->spin_started;
@@ -66,7 +75,8 @@ slide_step SlideStep(crash_slide *slide, const slide_player *player) {
 
   if (!slide->is_on) {
     SeeSpin(slide, player);
-    if (!Begins(player)) { return SLIDE_CARRIES_ON; }
+    SeeTap(slide, player);
+    if (!CanSlideFrom(player->state) || !IsAskedFor(slide, player)) { return SLIDE_CARRIES_ON; }
     return Begin(slide);
   }
   if (player->state != CRASH_GROUND_SPIN_STATE) { /* something else took him out of it, such as dying */
@@ -74,8 +84,7 @@ slide_step SlideStep(crash_slide *slide, const slide_player *player) {
     return SLIDE_CARRIES_ON;
   }
   slide->frames++;
-  if (player->tapped & PAD_R1)
-    slide->is_tapped = 1;
+  SeeTap(slide, player);
   step = StepWhileOn(slide, player);
   if (step == SLIDE_BEGINS) { return Begin(slide); }
   if (step != SLIDE_CARRIES_ON)
