@@ -379,7 +379,8 @@ LAUNCHER_OBJ = $(CIMGUI_OBJ) $(call objects,$(LAUNCHER_SRC))
 # C++ sources build with g++, and -iquote rather than -I for src/, so its math.h
 # doesn't stand in for the system's <math.h>, which C++ headers include
 CXX_INCLUDE = -iquote ./src/ -I$(CIMGUI_PATH) -I$(CIMGUI_PATH)/imgui
-CXXFLAGS = -g $(OPT) -m32 -std=gnu++17 $(DEFS)
+# g++ drops the code after a function that returns nothing where it should, so that fails the build
+CXXFLAGS = -g $(OPT) -m32 -std=gnu++17 -Werror=return-type $(DEFS)
 # the tests build their C sources in one go; their C++ sources are linked in as objects
 TEST_OBJ = $(call objects,$(filter %.cpp,$(TEST_SRC)))
 TEST_C_SRC = $(filter-out %.cpp,$(TEST_SRC))
