@@ -49,7 +49,6 @@
 
 # Generic
 - bring slide from crash 2
-- combine models into the existing pages, so crates would show the original list, then a list for c2 under and then a list for c3 under
 - in ghost mode, if playing as crash and c2 file is available then use the angel crash model for the ghost
 - options page on the main menu could hold game settings, to change on the fly
 - react web page on firebase for downloads and version history, should mention the combined view count of the official videos

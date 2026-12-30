@@ -24,6 +24,7 @@
 #define COLOUR_LIST_WIDTH 140.0f
 #define MODEL_COLUMNS 3
 #define MODEL_BUTTON_WIDTH 160.0f
+#define MODEL_LIST_ROWS 12 /* in view at once: a list of more scrolls */
 #define SWATCH_GAP 2.0f
 #define NO_COLOUR -1
 #define NO_BOOT_LEVEL "none"
@@ -38,7 +39,7 @@ static pc_settings last_failed; /* what last couldn't be saved; the loaded setti
 static char save_problem[PATH_MAX_LEN + 64]; /* why the last save failed, or "" */
 static outfit_edit popup_edit;
 static int popup_just_opened; /* so it opens on the tab of the player's model */
-static int kinds_just_opened; /* the same for its kind, whose tabs are first drawn a frame or more later */
+static int scroll_to_model; /* and its list is scrolled to them, when it's first drawn */
 
 #define PREVIEW_HEIGHT 200 /* the picked model's preview, under a tab's models */
 
@@ -431,9 +432,9 @@ static void DrawColourList(void) {
   igEndGroup();
 }
 
-/* the model grid's width, which every tab has */
+/* the model grid's width, its scrollbar's included, which every tab has */
 static float TabWidth(void) {
-  return MODEL_COLUMNS * (MODEL_BUTTON_WIDTH + igGetStyle()->ItemSpacing.x);
+  return MODEL_COLUMNS * (MODEL_BUTTON_WIDTH + igGetStyle()->ItemSpacing.x) + igGetStyle()->ScrollbarSize;
 }
 
 static float ColourListWidth(void) {
@@ -470,24 +471,24 @@ static void DrawOutfitButtons(void) {
 
 static void DrawModelButton(int idx, int current, int column) {
   if (column > 0) { igSameLine(0, -1); }
-  if (DrawLitButton(model_list[idx].name, current == idx, MODEL_BUTTON_WIDTH))
+  if (DrawLitButton(model_list[idx].name, current == idx, MODEL_BUTTON_WIDTH)) {
     StandInParseModel(model_list[idx].value, &popup_edit.model);
+    scroll_to_model = 0;
+  }
+  if (scroll_to_model && current == idx) {
+    igSetScrollHereY(0.5f);
+    scroll_to_model = 0;
+  }
 }
 
-/* kind 0: every model under the heading */
-static int IsListedUnder(int idx, const char *heading, const char *kind) {
-  if (SDL_strcmp(model_list[idx].group, heading) != 0) { return 0; }
-  return !kind || (model_list[idx].kind && SDL_strcmp(model_list[idx].kind, kind) == 0);
-}
-
-/* the heading's models of a kind, a row of MODEL_COLUMNS at a time */
-static void DrawModelGrid(const char *heading, const char *kind) {
+/* a game's models under a heading, a row of MODEL_COLUMNS at a time */
+static void DrawModelGrid(const char *heading, int game) {
   int i, current, column;
 
   current = ModelListFind(&popup_edit.model);
   column = 0;
   for (i=0;i<model_list_count;i++) {
-    if (!IsListedUnder(i, heading, kind)) { continue; }
+    if (!ModelListIsUnder(i, heading, game)) { continue; }
     DrawModelButton(i, current, column);
     column = (column + 1) % MODEL_COLUMNS;
   }
@@ -503,36 +504,17 @@ static void DrawCrashTab(void) {
   igEndDisabled();
 }
 
-static int GridRows(const char *heading, const char *kind) {
-  int i, count;
-
-  for (i=0, count=0;i<model_list_count;i++)
-    count += IsListedUnder(i, heading, kind);
-  return (count + MODEL_COLUMNS - 1) / MODEL_COLUMNS;
+static float ModelListHeight(void) {
+  return igGetFrameHeightWithSpacing() * MODEL_LIST_ROWS;
 }
 
-static int HeadingRows(const char *heading) {
-  const char *kinds[MODEL_LIST_KINDS_MAX];
-  int i, count, rows;
-
-  count = ModelListKinds(heading, kinds);
-  if (!count) { return GridRows(heading, 0); }
-  for (i=0, rows=0;i<count;i++)
-    rows = SDL_max(rows, GridRows(heading, kinds[i]));
-  return rows + 1;
-}
-
-/* the tallest tab's size: the crash tab (the preset, and the colour picker with its hex box), or the longest grid of
-   models with the preview under it */
-static ImVec2 TabSize(const char *headings[], int count) {
+/* the taller of the crash tab (the preset, and the colour picker with its hex box) and a list of models with the
+   preview under it */
+static ImVec2 TabSize(void) {
   float crash, models;
-  int i, rows;
 
-  for (i=0, rows=0;i<count;i++) {
-    if (!ModelListIsCrashHeading(headings[i])) { rows = SDL_max(rows, HeadingRows(headings[i])); }
-  }
   crash = igGetFrameHeightWithSpacing() * 2 + PickerWidth();
-  models = igGetFrameHeightWithSpacing() * rows + PREVIEW_HEIGHT;
+  models = ModelListHeight() + PREVIEW_HEIGHT;
   return (ImVec2){ TabWidth(), SDL_max(crash, models) + igGetStyle()->WindowPadding.y };
 }
 
@@ -546,7 +528,7 @@ typedef struct {
   int made;
 } files_look;
 
-static files_look tab_looks[MODEL_LIST_HEADINGS_MAX], summary_looks[2];
+static files_look tab_looks[STANDIN_CRASH_3 + 1], summary_looks[2]; /* a tab's by game */
 
 static void ForgetFileLooks(void) {
   SDL_memset(tab_looks, 0, sizeof(tab_looks));
@@ -568,17 +550,6 @@ static int FilesMissing(const char *repo, const player_model *model, files_look 
   return look->missing;
 }
 
-/* the crash 2 or 3 model listed under a heading first; 0 if there's none */
-static int HeadingSequelModel(const char *heading, player_model *model) {
-  int i;
-
-  for (i=0;i<model_list_count;i++) {
-    if (SDL_strcmp(model_list[i].group, heading) != 0) { continue; }
-    if (StandInParseModel(model_list[i].value, model) && StandInIsSequel(model)) { return 1; }
-  }
-  return 0;
-}
-
 static void DrawSequelMissing(const char *repo, int game) {
   igTextColored(PROBLEM_COLOUR, "Crash %d's files are missing.", game);
   DrawChooseDiscImage(game);
@@ -589,47 +560,32 @@ static void DrawSequelMissing(const char *repo, int game) {
   }
 }
 
-/* the kind of the player's model, the first time its own heading is drawn; 0 for any other. the heading last open is
-   drawn for a frame before it */
-static const char *KindToOpenOn(const char *heading) {
+/* a game's models under a heading, titled; or, while its files are missing, their extraction */
+static void DrawGameModels(const char *repo, const char *heading, int game) {
+  player_model first;
+  char title[16];
   int idx;
 
-  idx = ModelListFind(&popup_edit.model);
-  if (!kinds_just_opened || idx < 0 || SDL_strcmp(model_list[idx].group, heading) != 0) { return 0; }
-  kinds_just_opened = 0;
-  return model_list[idx].kind;
+  if ((idx = ModelListFirst(heading, game)) < 0) { return; }
+  StandInParseModel(model_list[idx].value, &first);
+  SDL_snprintf(title, sizeof(title), "Crash %d", game);
+  DrawGroupTitle(title);
+  igPushID_Int(game);
+  if (StandInIsSequel(&first) && FilesMissing(repo, &first, &tab_looks[game]))
+    DrawSequelMissing(repo, game);
+  else
+    DrawModelGrid(heading, game);
+  igPopID();
 }
 
-static void DrawHeadingModels(const char *heading) {
-  const char *kinds[MODEL_LIST_KINDS_MAX], *opened_on;
-  int i, count, selected;
+/* each game's models in turn, and the picked one under them */
+static void DrawModelsTab(const char *repo, const char *heading) {
+  int game;
 
-  count = ModelListKinds(heading, kinds);
-  if (!count) {
-    DrawModelGrid(heading, 0);
-    return;
-  }
-  if (!igBeginTabBar("##kinds", 0)) { return; }
-  opened_on = KindToOpenOn(heading);
-  for (i=0;i<count;i++) {
-    selected = opened_on && SDL_strcmp(kinds[i], opened_on) == 0;
-    if (!igBeginTabItem(kinds[i], 0, selected ? ImGuiTabItemFlags_SetSelected : 0)) { continue; }
-    DrawModelGrid(heading, kinds[i]);
-    igEndTabItem();
-  }
-  igEndTabBar();
-}
-
-/* the picked model under a tab's models, as soon as they end; a crash 2 or 3 tab's extraction while its files are
-   missing */
-static void DrawModelsTab(const char *repo, const char *heading, int idx) {
-  player_model model;
-
-  if (HeadingSequelModel(heading, &model) && FilesMissing(repo, &model, &tab_looks[idx])) {
-    DrawSequelMissing(repo, model.game);
-    return;
-  }
-  DrawHeadingModels(heading);
+  igBeginChild_Str("##list", (ImVec2){ 0, ModelListHeight() }, false, 0);
+  for (game=STANDIN_CRASH_1;game<=STANDIN_CRASH_3;game++)
+    DrawGameModels(repo, heading, game);
+  igEndChild();
   if (!StandInIsCrash(&popup_edit.model))
     DrawModelPreview(repo, &popup_edit.model, PREVIEW_HEIGHT);
 }
@@ -645,11 +601,11 @@ static void DrawModelTab(const char *repo, const char *headings[], int idx, int 
   if (crash_tab && igIsItemClicked(ImGuiMouseButton_Left))
     StandInParseModel("crash", &popup_edit.model); /* the crash tab picks him */
   if (!open) { return; }
-  igBeginChild_Str("##tab", size, false, 0);
+  igBeginChild_Str("##tab", size, false, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
   if (crash_tab)
     DrawCrashTab();
   else
-    DrawModelsTab(repo, headings[idx], idx);
+    DrawModelsTab(repo, headings[idx]);
   igEndChild();
   igEndTabItem();
 }
@@ -660,7 +616,7 @@ static void DrawModelTabs(const char *repo) {
   int i, count, opened_on;
 
   count = ModelListHeadings(headings);
-  size = TabSize(headings, count);
+  size = TabSize();
   opened_on = popup_just_opened ? ModelListHeadingOf(&popup_edit.model, headings, count) : -1;
   popup_just_opened = 0;
   if (!igBeginTabBar("##models", 0)) { return; }
@@ -691,7 +647,7 @@ static int DrawOutfitPopup(const char *repo, const char *title) {
 static void OpenOutfitPopup(const char *title, int player_idx, int colour_idx) {
   OutfitEditOpen(&popup_edit, &settings, player_idx, colour_idx);
   popup_just_opened = 1;
-  kinds_just_opened = 1;
+  scroll_to_model = 1;
   igOpenPopup_Str(title, 0);
 }
 

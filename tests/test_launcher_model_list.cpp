@@ -75,8 +75,11 @@ UTEST(model_list, a_model_is_found_by_its_animation_whichever_level_its_from) {
   ASSERT_STREQ("Aku Aku crate", Name("BD10V@09"));
 }
 
-static int IsCrate(const model_choice *choice) {
-  return !strcmp(choice->group, "Crates") || (choice->kind && !strcmp(choice->kind, "Crates"));
+static int GameOf(int idx) {
+  player_model model;
+
+  StandInParseModel(model_list[idx].value, &model);
+  return model.game;
 }
 
 UTEST(model_list, each_crate_is_listed_for_one_game) {
@@ -84,17 +87,18 @@ UTEST(model_list, each_crate_is_listed_for_one_game) {
 
   for (i=0;i<model_list_count;i++) {
     for (k=0;k<i;k++) {
-      if (IsCrate(&model_list[i]) && IsCrate(&model_list[k])) { EXPECT_STRNE(model_list[k].name, model_list[i].name); }
+      if (strcmp(model_list[i].group, "Crates") || strcmp(model_list[k].group, "Crates")) { continue; }
+      EXPECT_STRNE(model_list[k].name, model_list[i].name);
     }
   }
 }
 
-UTEST(model_list, no_two_models_of_a_heading_and_kind_share_a_name) {
+UTEST(model_list, no_two_of_a_games_models_under_a_heading_share_a_name) {
   int i, k;
 
   for (i=0;i<model_list_count;i++) {
     for (k=0;k<i;k++) {
-      if (strcmp(model_list[i].group, model_list[k].group) || model_list[i].kind != model_list[k].kind) { continue; }
+      if (strcmp(model_list[i].group, model_list[k].group) || GameOf(i) != GameOf(k)) { continue; }
       EXPECT_STRNE(model_list[k].name, model_list[i].name);
     }
   }
@@ -110,13 +114,11 @@ UTEST(model_list, crash_has_a_heading_of_its_own_first) {
 UTEST(model_list, the_headings_are_in_the_order_theyre_listed) {
   const char *headings[MODEL_LIST_HEADINGS_MAX];
 
-  ASSERT_EQ(7, ModelListHeadings(headings));
+  ASSERT_EQ(5, ModelListHeadings(headings));
   ASSERT_STREQ("Characters", headings[1]);
   ASSERT_STREQ("Enemies", headings[2]);
   ASSERT_STREQ("Crates", headings[3]);
   ASSERT_STREQ("Pickups", headings[4]);
-  ASSERT_STREQ("Crash 2", headings[5]);
-  ASSERT_STREQ("Crash 3", headings[6]);
 }
 
 static int HeadingOf(const char *value, const char *headings[]) {
@@ -126,18 +128,33 @@ static int HeadingOf(const char *value, const char *headings[]) {
   return ModelListHeadingOf(&model, headings, ModelListHeadings(headings));
 }
 
-UTEST(model_list, crash_3s_coco_is_under_crash_3) {
+UTEST(model_list, a_crash_2_or_3_model_is_under_the_heading_crash_1s_like_it_are) {
   const char *headings[MODEL_LIST_HEADINGS_MAX];
 
-  ASSERT_STREQ("Crash 3", headings[HeadingOf("Si10V@c3:0a", headings)]);
-  ASSERT_STREQ("Coco (Crash 3)", Name("Si10V@c3:0a"));
+  EXPECT_STREQ("Characters", headings[HeadingOf("Si10V@c3:0a", headings)]);
+  EXPECT_STREQ("Enemies", headings[HeadingOf("WA1fV@c3:0f", headings)]);
+  EXPECT_STREQ("Crates", headings[HeadingOf("Bn10V@c2:03", headings)]);
+  EXPECT_STREQ("Pickups", headings[HeadingOf("Cry1V@c2:02", headings)]);
 }
 
-UTEST(model_list, crash_3s_fake_crash_is_under_crash_3) {
+UTEST(model_list, every_heading_but_crashs_has_models_of_each_game) {
   const char *headings[MODEL_LIST_HEADINGS_MAX];
+  int i, count, game;
 
-  ASSERT_STREQ("Crash 3", headings[HeadingOf("FC10V@c3:0b", headings)]);
-  ASSERT_STREQ("Fake Crash (Crash 3)", Name("FC10V@c3:0b"));
+  count = ModelListHeadings(headings);
+  for (i=1;i<count;i++) {
+    for (game=STANDIN_CRASH_1;game<=STANDIN_CRASH_3;game++)
+      EXPECT_GE(ModelListFirst(headings[i], game), 0);
+  }
+}
+
+UTEST(model_list, a_games_first_model_under_a_heading_is_the_first_of_it_listed) {
+  EXPECT_EQ(Find("ChA1V@0a"), ModelListFirst("Characters", STANDIN_CRASH_1));
+  EXPECT_EQ(Find("LJ1lV@c2:15"), ModelListFirst("Enemies", STANDIN_CRASH_2));
+}
+
+UTEST(model_list, crashs_heading_has_no_model_of_crash_2) {
+  ASSERT_EQ(-1, ModelListFirst("Crash", STANDIN_CRASH_2));
 }
 
 UTEST(model_list, crash_2s_models_are_named_by_the_list) {
@@ -151,58 +168,13 @@ UTEST(model_list, crash_2s_models_are_named_by_the_list) {
 }
 
 UTEST(model_list, crash_3s_models_are_named_by_the_list) {
+  EXPECT_STREQ("Coco (Crash 3)", Name("Si10V@c3:0a"));
+  EXPECT_STREQ("Fake Crash (Crash 3)", Name("FC10V@c3:0b"));
   EXPECT_STREQ("Crash (Crash 3)", Name("Cr10V@c3:02"));
   EXPECT_STREQ("N. Tropy (Crash 3)", Name("Nn54V@c3:04"));
   EXPECT_STREQ("Dingodile (Crash 3)", Name("DS13V@c3:03"));
   EXPECT_STREQ("Wizard (Crash 3)", Name("WA1fV@c3:0f"));
   EXPECT_STREQ("Iron checkpoint crate (Crash 3)", Name("Bo10V@c3:0c"));
-}
-
-UTEST(model_list, crash_3s_models_are_of_the_kinds_crash_1s_are) {
-  const char *kinds[MODEL_LIST_KINDS_MAX];
-
-  ASSERT_EQ(4, ModelListKinds("Crash 3", kinds));
-  EXPECT_STREQ("Characters", kinds[0]);
-  EXPECT_STREQ("Enemies", kinds[1]);
-  EXPECT_STREQ("Crates", kinds[2]);
-  EXPECT_STREQ("Pickups", kinds[3]);
-}
-
-UTEST(model_list, crash_2s_models_are_of_the_kinds_crash_1s_are) {
-  const char *kinds[MODEL_LIST_KINDS_MAX];
-
-  ASSERT_EQ(4, ModelListKinds("Crash 2", kinds));
-  EXPECT_STREQ("Characters", kinds[0]);
-  EXPECT_STREQ("Enemies", kinds[1]);
-  EXPECT_STREQ("Crates", kinds[2]);
-  EXPECT_STREQ("Pickups", kinds[3]);
-}
-
-UTEST(model_list, a_heading_of_crash_1s_models_has_no_kinds) {
-  const char *kinds[MODEL_LIST_KINDS_MAX];
-
-  ASSERT_EQ(0, ModelListKinds("Characters", kinds));
-}
-
-UTEST(model_list, a_crash_3_model_is_of_its_kind) {
-  player_model model;
-
-  StandInParseModel("Si10V@c3:0a", &model);
-  ASSERT_STREQ("Characters", ModelListKindOf(&model));
-}
-
-UTEST(model_list, a_crash_1_model_is_of_no_kind) {
-  player_model model;
-
-  StandInParseModel("PinSV@08", &model);
-  ASSERT_TRUE(ModelListKindOf(&model) == 0);
-}
-
-UTEST(model_list, a_model_the_list_hasnt_is_of_no_kind) {
-  player_model model;
-
-  StandInParseModel("BE10V@03", &model);
-  ASSERT_TRUE(ModelListKindOf(&model) == 0);
 }
 
 UTEST(model_list, an_animation_of_crash_3_isnt_crash_2s_of_the_same_name) {
