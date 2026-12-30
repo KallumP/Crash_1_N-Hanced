@@ -734,15 +734,17 @@ static entry *ShownAnim(stand_in *s, int move, entry *crash_anim, int crash_fram
 
 /* a sprite is flat, so it faces the camera rather than the way crash does, or it'd be edge on in a side-scroll level */
 static void DrawSprite(stand_in *s, entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
-  int32_t up, facing;
+  int32_t up;
+  ang rot;
 
   up = StandInAtScale(StandInFloatHeightY(NSEIDToString(s->code->eid)), obj->scale.y);
-  facing = obj->rot.x;
+  rot = obj->rot;
+  obj->rot.y = obj->rot.z = 0; /* riding the hog, rot.z is the way he's going, which rolled it upside down */
   obj->rot.x = StandInSpriteTurn(NSEIDToString(crash_anim->eid), crash_frame, crash_anim->item_count);
   obj->trans.y += up;
   GoolSpriteTransform(obj, s->sprite, frames_elapsed % s->sprite->length, ot);
   obj->trans.y -= up;
-  obj->rot.x = facing;
+  obj->rot = rot;
 }
 
 static void DrawShown(stand_in *s, int move, entry *crash_anim, int crash_frame, void *ot, gool_object *obj) {
@@ -809,11 +811,12 @@ int32_t StandInPlayerTopY(int player_idx) {
   return s->top;
 }
 
-/* how far player_idx's model floats above the floor, in world units; 0 for crash, or a sprite */
+/* how far player_idx's model floats above the floor, in world units; 0 for crash */
 int32_t StandInPlayerFloatY(int player_idx) {
   stand_in *s = Ready(player_idx);
 
-  if (!s || s->sprite) { return 0; }
+  if (!s) { return 0; }
+  if (s->sprite) { return StandInSpriteFloatY(NSEIDToString(s->code->eid)); }
   return StandInFloatHeightY(NSEIDToString(s->model->eid));
 }
 

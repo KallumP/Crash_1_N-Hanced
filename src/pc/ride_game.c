@@ -157,12 +157,20 @@ static void DrawCarrier(entry *svtx, int frame_idx, svtx_frame *mount, void *ot,
 /* player one's model resting on what carries it, whose top is mount_top above the floor; it's there from the
    start, as it can't stand by it and climb on */
 static void DrawModelRiding(int32_t mount_top, entry *svtx, int frame_idx, void *ot, gool_object *obj) {
-  int32_t lift;
+  int32_t float_y, height, lift;
+  vec scale;
 
-  lift = StandInAtScale(mount_top - StandInPlayerFloatY(COOP_PLAYER_ONE), obj->scale.y);
+  scale = obj->scale;
+  float_y = StandInPlayerFloatY(COOP_PLAYER_ONE);
+  height = StandInPlayerTopY(COOP_PLAYER_ONE) - float_y;
+  obj->scale.x = RideRiderScale(scale.x, height);
+  obj->scale.y = RideRiderScale(scale.y, height);
+  obj->scale.z = RideRiderScale(scale.z, height);
+  lift = StandInAtScale(mount_top, scale.y) - StandInAtScale(float_y, obj->scale.y);
   obj->trans.y += lift;
   StandInDrawRiding(COOP_PLAYER_ONE, svtx, frame_idx, ot, obj);
   obj->trans.y -= lift;
+  obj->scale = scale;
 }
 
 /* crash without his hog: on crash's shoulders, or the top of player two's model */
