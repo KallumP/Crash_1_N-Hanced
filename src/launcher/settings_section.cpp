@@ -730,6 +730,10 @@ static void DrawCoopFields(const char *repo) {
   if (!open) { ForgetModelPreview(); } /* read again when a popup next opens: the game's files may be there by then */
 }
 
+int IsReplayInputsOn(void) {
+  return settings.replay_inputs != 0;
+}
+
 static void DrawReplayFields(void) {
   DrawGroupTitle("Replays");
   BeginToggles();
