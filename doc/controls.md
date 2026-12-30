@@ -8,7 +8,7 @@ Change the controls in the [launcher](launcher.md#controls)'s Controls tab. The 
 - circle - <kbd>;</kbd>
 - triangle - <kbd>O</kbd>
 - L1 - <kbd>Q</kbd>
-- R1 - <kbd>P</kbd>
+- R1 (slide, if you have [Crash 2's files](running.md#crash-2s-and-3s-files)) - <kbd>P</kbd>
 - L2 - <kbd>E</kbd>
 - R2 - <kbd>I</kbd>
 - L3 - <kbd>R</kbd>
@@ -27,7 +27,7 @@ Plug in a game controller (Xbox, PlayStation, Switch Pro and most others) and it
 - spin (square) - the left face button (X)
 - circle - the right face button (B)
 - triangle - the top face button (Y)
-- L1, R1 - the shoulder buttons
+- L1, R1 - the shoulder buttons. R1 slides, if you have [Crash 2's files](running.md#crash-2s-and-3s-files)
 - L2, R2 - the triggers
 - L3, R3 - clicking the sticks
 - start - Start (Menu)
