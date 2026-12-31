@@ -28,6 +28,8 @@ The models listed under **Crash 2** and **Crash 3** in a player's customization 
 2. Click **Browse...** and choose a disc image (`.bin` or `.iso`) of that game's USA version.
 3. Click **Extract**. Its models are listed once the files are there. A disc of another game, or of the game's European or Japanese version, isn't extracted, and it says which it is.
 
+With **Slide** on and Crash 2's files missing, the Settings tab's **Powers** has the same **Browse...** and **Extract** under it.
+
 The files go in the `streams` folder's `crash2` or `crash3` folder. The models are converted to Crash 1's formats each time the game or the launcher reads them.
 
 ## Starting a level
