@@ -4,7 +4,7 @@
 #include <string.h>
 #include "gool.h"
 
-#define OTHER_EXEC_EID 0x4e938ccd /* DispC: the hud */
+#define OTHER_EXEC_EID GOOL_HUD_EXEC_EID
 
 /* objects are big (their registers), so not on the stack */
 static gool_object obj;

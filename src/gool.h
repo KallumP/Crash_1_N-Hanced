@@ -25,6 +25,9 @@ extern "C" {
 /* DoctC */
 #define GOOL_AKU_AKU_EXEC_EID 0x4ec18ecd
 
+/* the hud's exec (DispC): the fruit, lives and token counters */
+#define GOOL_HUD_EXEC_EID 0x4e938ccd
+
 /* the code of the fruit, lives and tokens */
 #define GOOL_PICKUP_CODE "FruiC"
 
