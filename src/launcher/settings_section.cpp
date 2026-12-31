@@ -330,12 +330,21 @@ static int FilesMissing(const char *repo, const player_model *model, files_look 
   return look->missing;
 }
 
-static void DrawSlideFilesNote(const char *repo) {
+static void DrawSequelExtraction(const char *repo, int game) {
+  DrawChooseDiscImage(game);
+  igSpacing();
+  if (DrawExtractStreams(repo, game)) {
+    ForgetModelPreview();
+    ForgetFileLooks();
+  }
+}
+
+static void DrawSlideExtraction(const char *repo) {
   player_model crash = {}, crash_2s = StandInSlideModel(&crash);
 
-  if (settings.slide && FilesMissing(repo, &crash_2s, &slide_look)) {
-    igTextDisabled("Slide needs Crash 2's files: extract them in Player 1 customization.");
-  }
+  if (!settings.slide || !FilesMissing(repo, &crash_2s, &slide_look)) { return; }
+  igTextDisabled("Slide needs Crash 2's files.");
+  DrawSequelExtraction(repo, crash_2s.game);
 }
 
 static void DrawPowersFields(const char *repo) {
@@ -348,7 +357,7 @@ static void DrawPowersFields(const char *repo) {
   DrawOnOff("Slide", &settings.slide,
     "Tap R1 or circle while moving to slide along the ground, as in Crash 2. Jump out of it to jump higher. "
     "Needs Crash 2's files, extracted from your own disc.");
-  DrawSlideFilesNote(repo);
+  DrawSlideExtraction(repo);
 }
 
 static const char turn_off_coop_message[] = "Turn off couch co-op to use this.";
@@ -582,12 +591,7 @@ static void DrawSequelMissing(const char *repo, const char *heading, int game) {
     scroll_to_model = 0;
   }
   igTextColored(PROBLEM_COLOUR, "Crash %d's files are missing.", game);
-  DrawChooseDiscImage(game);
-  igSpacing();
-  if (DrawExtractStreams(repo, game)) {
-    ForgetModelPreview();
-    ForgetFileLooks();
-  }
+  DrawSequelExtraction(repo, game);
 }
 
 /* a game's models under a heading, titled; or, while its files are missing, their extraction */
