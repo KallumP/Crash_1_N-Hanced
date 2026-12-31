@@ -40,6 +40,4 @@ extern int FindNewerRelease(const char *output, char *version, size_t size);
    when it was built ("dev build, built 24 Nov 11:52"), or "dev build" if built is 0 */
 extern void VersionLabel(const char *version, time_t built, char *label, size_t size);
 
-extern void InstallButtonLabel(const char *newer_version, char *label, size_t size);
-
 #endif /* _LAUNCHER_NEWER_RELEASE_H_ */
