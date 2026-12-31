@@ -82,7 +82,7 @@ static void SeeSpin(crash_slide *slide, const slide_player *player) {
 }
 
 static void SeeJump(crash_slide *slide, const slide_player *player) {
-  if (!player->is_rising)
+  if (!player->is_rising || (player->tapped & PAD_CROSS))
     slide->jump = SLIDE_JUMP_OFF;
   else if (slide->jump == SLIDE_JUMP_RISING && player->state == CRASH_AIR_SPIN_STATE)
     slide->jump = SLIDE_JUMP_SPUN;
