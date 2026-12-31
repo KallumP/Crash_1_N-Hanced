@@ -77,8 +77,8 @@ static void DrawExtractionResult(const extractor *e) {
 /* what to do when game's (1, 2 or 3) files are missing */
 void DrawChooseDiscImage(int game) {
   if (game == 1) {
-    igTextWrapped("Choose a disc image (.bin or .iso) from your own copy of the game's USA version below and extract "
-      "them.");
+    igTextWrapped("Choose a disc image (.bin or .iso) from your own copy of Crash Bandicoot's USA version below and "
+      "extract them.");
   } else {
     igTextWrapped("Choose a disc image (.bin or .iso) from your own copy of Crash %d's USA version below and extract "
       "them.", game);

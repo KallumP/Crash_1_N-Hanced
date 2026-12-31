@@ -56,7 +56,7 @@ static void DrawStreamsMissing(const char *repo) {
     igTextColored(PROBLEM_COLOUR, "The Crash Bandicoot files are missing. You must provide them before you can play.");
   }
   else {
-    igTextColored(PROBLEM_COLOUR, "%d of the game's %d files are missing from %s:",
+    igTextColored(PROBLEM_COLOUR, "%d of the %d Crash Bandicoot files are missing from %s:",
       missing_streams.count, STREAM_FILE_COUNT, folder);
     DrawMissingFileNames();
   }
