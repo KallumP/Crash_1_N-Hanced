@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-31
+
+### Changed
+
+- extracting a game's files in the launcher is one row: Browse, the disc image, then Extract
+
 ## 2026-12-30
 
 ### Added
