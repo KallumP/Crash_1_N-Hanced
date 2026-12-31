@@ -70,7 +70,7 @@ When the level editor's **Build + boot** picks a level, the launcher shows it.
 
 ## Controls
 
-The Controls tab shows each PlayStation button's keys, on its **Player 1 keyboard** tab, and game controller buttons, on its **Controller** tab (see [Controls](controls.md)). They're grouped by what they do: movement first, then jump, spin, start and select, then the other buttons.
+The Controls tab shows each PlayStation button's keys, on its **Player 1 keyboard** tab, and game controller buttons, on its **Controller** tab (see [Controls](controls.md)). They're grouped by what they do: movement first, then jump, spin, slide, start and select, then the other buttons.
 
 - Click a key, then press the key you want instead; on the Controller tab, click a controller button and press the one you want on a plugged in controller. Esc cancels.
 - **+** gives a button another key or controller button, and **x** removes one. A button always keeps at least one.
