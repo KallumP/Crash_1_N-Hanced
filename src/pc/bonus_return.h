@@ -13,6 +13,6 @@
  */
 #define TOKEN_COUNTER_EXEC_EID 0x4e938ccd /* DispC: the hud counters' exec */
 
-extern int TokenCounterSaves(gool_object *saver);
+extern vec BonusReturnSpot(gool_object *saver, vec saved_spot, vec token_spot);
 
 #endif /* _PC_BONUS_RETURN_H_ */

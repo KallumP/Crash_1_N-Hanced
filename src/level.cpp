@@ -480,8 +480,7 @@ void LevelSaveState(gool_object *obj, level_state *state, int flag) {
     state->player_trans = obj->trans; /* override saved trans vector with obj trans vector */
   if (checkpoint_id != -1 && checkpoint_id) /* checkpoint? */
     state->player_trans = spawn_trans; /* override saved trans vector */
-  if (TokenCounterSaves(obj))
-    state->player_trans = spawn_trans; /* the third token's, not the counter's place on the screen */
+  state->player_trans = BonusReturnSpot(obj, state->player_trans, spawn_trans);
   state->player_rot.x = 0;
   state->player_rot.y = 0;
   state->player_rot.z = 0;
