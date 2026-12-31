@@ -336,6 +336,7 @@ static int NeedsExtraction(const char *repo, const player_model *model, files_lo
 }
 
 static void DrawSequelExtraction(const char *repo, int game) {
+  igTextColored(PROBLEM_COLOUR, "Crash %d's files are missing.", game);
   DrawChooseDiscImage(game);
   igSpacing();
   if (DrawExtractStreams(repo, game)) {
@@ -348,7 +349,6 @@ static void DrawSlideExtraction(const char *repo) {
   player_model crash = {}, crash_2s = StandInSlideModel(&crash);
 
   if (!settings.slide || !NeedsExtraction(repo, &crash_2s, &slide_look)) { return; }
-  igTextDisabled("Slide needs Crash 2's files.");
   DrawSequelExtraction(repo, crash_2s.game);
 }
 
@@ -590,7 +590,6 @@ static void DrawSequelMissing(const char *repo, const char *heading, int game) {
     igSetScrollHereY(0);
     scroll_to_model = 0;
   }
-  igTextColored(PROBLEM_COLOUR, "Crash %d's files are missing.", game);
   DrawSequelExtraction(repo, game);
 }
 
