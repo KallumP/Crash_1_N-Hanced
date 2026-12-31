@@ -590,11 +590,11 @@ UTEST(slide, a_jump_out_of_it_with_no_spin_isnt_lifted) {
 }
 
 UTEST(slide, the_lift_outlasts_the_spin) {
-  slide_player falling_state = Rising(CRASH_FALL_STATE);
+  slide_player spin_over = Rising(CRASH_FALL_STATE);
   crash_slide slide = JumpedOutThen(Rising(CRASH_AIR_SPIN_STATE));
 
-  SlideStep(&slide, &falling_state);
-  ASSERT_TRUE(SlideLiftsJump(&slide, &falling_state));
+  SlideStep(&slide, &spin_over);
+  ASSERT_TRUE(SlideLiftsJump(&slide, &spin_over));
 }
 
 UTEST(slide, the_lift_needs_jump_held) {
@@ -622,7 +622,7 @@ UTEST(slide, a_spin_in_a_jump_from_a_run_isnt_lifted) {
   ASSERT_FALSE(SlideLiftsJump(&slide, &spinning));
 }
 
-UTEST(slide, the_lift_is_by_the_ticks_gone) {
+UTEST(slide, a_frames_lift_is_its_share_of_a_seconds) {
   ASSERT_EQ(SLIDE_SPUN_JUMP_LIFT * FRAME_TICKS / 1024, SlideJumpLift(FRAME_TICKS));
 }
 
