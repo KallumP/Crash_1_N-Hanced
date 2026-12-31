@@ -634,3 +634,19 @@ UTEST(slide, another_jump_in_the_air_isnt_lifted) {
   SlideStep(&slide, &jumping_again);
   ASSERT_FALSE(SlideLiftsJump(&slide, &jumping_again));
 }
+
+UTEST(slide, the_lift_ends_as_he_leaves_the_jump) {
+  slide_player thrown_up = Rising(CRASH_RUN_STATE);
+  crash_slide slide = JumpedOutThen(Rising(CRASH_AIR_SPIN_STATE));
+
+  SlideStep(&slide, &thrown_up);
+  ASSERT_FALSE(SlideLiftsJump(&slide, &thrown_up));
+}
+
+UTEST(slide, the_lift_lasts_through_the_end_of_the_jump) {
+  slide_player slowing = Rising(CRASH_JUMP_FALL_STATE);
+  crash_slide slide = JumpedOutThen(Rising(CRASH_AIR_SPIN_STATE));
+
+  SlideStep(&slide, &slowing);
+  ASSERT_TRUE(SlideLiftsJump(&slide, &slowing));
+}
