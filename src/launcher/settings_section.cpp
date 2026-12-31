@@ -348,8 +348,12 @@ static void DrawSequelExtraction(const char *repo, int game) {
 static void DrawSlideExtraction(const char *repo) {
   player_model crash = {}, crash_2s = StandInSlideModel(&crash);
 
-  if (!settings.slide || !NeedsExtraction(repo, &crash_2s, &slide_look)) { return; }
-  DrawSequelExtraction(repo, crash_2s.game);
+  if (!settings.slide) { return; }
+  if (NeedsExtraction(repo, &crash_2s, &slide_look)) {
+    DrawSequelExtraction(repo, crash_2s.game);
+  } else {
+    DrawStreamsExtracted(crash_2s.game);
+  }
 }
 
 static void DrawPowersFields(const char *repo) {
