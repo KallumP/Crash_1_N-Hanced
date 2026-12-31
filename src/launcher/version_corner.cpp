@@ -110,7 +110,7 @@ static void OpenButtonLabel(char *label, size_t size) {
 static void ReleaseLabel(release_state state, char *label, size_t size) {
   label[0] = 0;
   if (state == RELEASE_OFFERED) {
-    SDL_snprintf(label, size, "Version %s is out", newer_version);
+    InstallButtonLabel(newer_version, label, size);
   } else if (state == RELEASE_INSTALLING) {
     SDL_snprintf(label, size, "Installing v%s...", newer_version);
   } else if (state == RELEASE_INSTALLED) {
