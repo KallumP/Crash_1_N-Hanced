@@ -95,6 +95,14 @@ int DrawExtractStreams(const char *repo, int game) {
   return finished && e->job.file_count > 0;
 }
 
+void DrawStreamsExtracted(int game) {
+  const extraction *job;
+
+  if (game < 1 || game > GAMES) { return; }
+  job = &extractors[game - 1].job;
+  if (!IsExtractionRunning(job) && job->file_count > 0) { igTextWrapped("%s", job->message); }
+}
+
 int IsStreamsExtractionUnfinished(int game) {
   return game >= 1 && game <= GAMES && IsExtractionUnfinished(&extractors[game - 1].job);
 }

@@ -330,11 +330,29 @@ static int FilesMissing(const char *repo, const player_model *model, files_look 
   return look->missing;
 }
 
-static void DrawSlideFilesNote(const char *repo) {
+/* one unfinished has perhaps put the model's own file there already */
+static int NeedsExtraction(const char *repo, const player_model *model, files_look *look) {
+  return IsStreamsExtractionUnfinished(model->game) || FilesMissing(repo, model, look);
+}
+
+static void DrawSequelExtraction(const char *repo, int game) {
+  igTextColored(PROBLEM_COLOUR, "Crash %d's files are missing.", game);
+  DrawChooseDiscImage(game);
+  igSpacing();
+  if (DrawExtractStreams(repo, game)) {
+    ForgetModelPreview();
+    ForgetFileLooks();
+  }
+}
+
+static void DrawSlideExtraction(const char *repo) {
   player_model crash = {}, crash_2s = StandInSlideModel(&crash);
 
-  if (settings.slide && FilesMissing(repo, &crash_2s, &slide_look)) {
-    igTextDisabled("Slide needs Crash 2's files: extract them in Player 1 customization.");
+  if (!settings.slide) { return; }
+  if (NeedsExtraction(repo, &crash_2s, &slide_look)) {
+    DrawSequelExtraction(repo, crash_2s.game);
+  } else {
+    DrawStreamsExtracted(crash_2s.game);
   }
 }
 
@@ -348,7 +366,7 @@ static void DrawPowersFields(const char *repo) {
   DrawOnOff("Slide", &settings.slide,
     "Tap R1 or circle while moving to slide along the ground, as in Crash 2. Jump out of it to jump higher. "
     "Needs Crash 2's files, extracted from your own disc.");
-  DrawSlideFilesNote(repo);
+  DrawSlideExtraction(repo);
 }
 
 static const char turn_off_coop_message[] = "Turn off couch co-op to use this.";
@@ -571,23 +589,12 @@ static int IsModelUnder(const char *heading, int game) {
   return idx >= 0 && ModelListIsUnder(idx, heading, game);
 }
 
-/* one unfinished has perhaps put the model's own file there already */
-static int NeedsExtraction(const char *repo, const player_model *model) {
-  return IsStreamsExtractionUnfinished(model->game) || FilesMissing(repo, model, &tab_looks[model->game]);
-}
-
 static void DrawSequelMissing(const char *repo, const char *heading, int game) {
   if (scroll_to_model && IsModelUnder(heading, game)) {
     igSetScrollHereY(0);
     scroll_to_model = 0;
   }
-  igTextColored(PROBLEM_COLOUR, "Crash %d's files are missing.", game);
-  DrawChooseDiscImage(game);
-  igSpacing();
-  if (DrawExtractStreams(repo, game)) {
-    ForgetModelPreview();
-    ForgetFileLooks();
-  }
+  DrawSequelExtraction(repo, game);
 }
 
 /* a game's models under a heading, titled; or, while its files are missing, their extraction */
@@ -601,7 +608,7 @@ static void DrawGameModels(const char *repo, const char *heading, int game) {
   SDL_snprintf(title, sizeof(title), "Crash %d", game);
   DrawGroupTitle(title);
   igPushID_Int(game);
-  if (StandInIsSequel(&first) && NeedsExtraction(repo, &first))
+  if (StandInIsSequel(&first) && NeedsExtraction(repo, &first, &tab_looks[first.game]))
     DrawSequelMissing(repo, heading, game);
   else
     DrawModelGrid(heading, game);

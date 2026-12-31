@@ -30,7 +30,7 @@ The custom level that **CUSTOM LEVEL** on the title screen starts (under **LOAD 
 |---|---|---|
 | **Double jump** | on | Press jump again in the air to jump once more. Crash gets the jump back when he lands. Just before landing on a box he bounces off, the press is left for the bounce. |
 | **Hyper spin** | on | Spam press square while running to speed Crash up. He spins non-stop and never runs out of spins, but gets hard to control. Running into anything ends it. When you stop tapping he finishes his spin and slows back down. |
-| **Slide** | on | Tap R1 or circle while moving to slide as in Crash 2, smashing boxes and knocking enemies away. It needs [Crash 2's files](running.md#crash-2s-and-3s-files). See [Sliding](#sliding). |
+| **Slide** | on | Tap R1 or circle while moving to slide as in Crash 2, smashing boxes and knocking enemies away. It needs [Crash 2's files](running.md#crash-2s-and-3s-files): while they're missing, the launcher asks for your disc image under it to extract them. See [Sliding](#sliding). |
 
 #### Sliding
 
