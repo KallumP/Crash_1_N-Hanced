@@ -81,7 +81,15 @@ static void SeeSpin(crash_slide *slide, const slide_player *player) {
     slide->phase = slide->phase == SLIDE_SPIN_ASKED ? SLIDE_SPIN_ON : SLIDE_OFF;
 }
 
+static void SeeJump(crash_slide *slide, const slide_player *player) {
+  if (!player->is_rising)
+    slide->jump = SLIDE_JUMP_OFF;
+  else if (slide->jump == SLIDE_JUMP_RISING && player->state == CRASH_AIR_SPIN_STATE)
+    slide->jump = SLIDE_JUMP_SPUN;
+}
+
 static slide_step StepWhileOff(crash_slide *slide, const slide_player *player) {
+  SeeJump(slide, player);
   SeeSpin(slide, player);
   SeeTap(slide, player);
   if (!CanSlideFrom(player->state) || !IsAskedFor(slide, player)) { return SLIDE_CARRIES_ON; }
@@ -104,9 +112,17 @@ slide_step SlideStep(crash_slide *slide, const slide_player *player) {
   case SLIDE_CARRIES_ON: break;
   case SLIDE_BEGINS: return Begin(slide);
   case SLIDE_SPINS: AskForSpin(slide, player); break;
+  case SLIDE_JUMPS:
+    slide->phase = SLIDE_OFF;
+    slide->jump = SLIDE_JUMP_RISING;
+    break;
   default: slide->phase = SLIDE_OFF;
   }
   return step;
+}
+
+int SlideLiftsJump(const crash_slide *slide, const slide_player *player) {
+  return slide->jump == SLIDE_JUMP_SPUN && (player->held & PAD_CROSS);
 }
 
 int32_t SlideKickedSpeed(int32_t speed) {
@@ -126,4 +142,8 @@ int32_t SlideSpinSpeed(int32_t speed, slide_hold hold, int32_t ticks) {
   if (hold == SLIDE_LET_GO) { return speed; }
   if (hold == SLIDE_HELD_BACK) { return max(speed - OverTicks(SLIDE_SPIN_DECEL, ticks), 0); }
   return min(speed + OverTicks(SLIDE_SPIN_ACCEL, ticks), SLIDE_SPIN_SPEED_MAX);
+}
+
+int32_t SlideJumpLift(int32_t ticks) {
+  return OverTicks(SLIDE_SPUN_JUMP_LIFT, ticks);
 }

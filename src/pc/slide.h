@@ -32,6 +32,12 @@
 /* added to a jump out of it, so that it reaches the 3.4 boxes high crash 2's does, with jump held */
 #define SLIDE_JUMP_EXTRA 212000
 
+/*
+ * a spin in that jump takes it higher, to about 4 boxes. crash 2's held jump loses less speed once he spins (its
+ * states 24 and 47), and rises 1.18 times as high. this is gained a second (1024 ticks) for the same here
+ */
+#define SLIDE_SPUN_JUMP_LIFT 407000
+
 typedef enum {
   SLIDE_OFF,
   SLIDE_ON,
@@ -39,8 +45,16 @@ typedef enum {
   SLIDE_SPIN_ON,
 } slide_phase;
 
+/* a jump out of it, for as long as he rises */
+typedef enum {
+  SLIDE_JUMP_OFF,
+  SLIDE_JUMP_RISING,
+  SLIDE_JUMP_SPUN, /* he has spun in it */
+} slide_jump;
+
 typedef struct {
   slide_phase phase;
+  slide_jump jump;
   int frames; /* since it began */
   int tap_frames_left; /* of one made during it or a spin, for a slide as that ends */
   int frames_off_floor;
@@ -53,6 +67,7 @@ typedef struct {
   uint32_t tapped;
   uint32_t held;
   int on_floor;
+  int is_rising;
   int spins_left;
   uint32_t spin_started; /* the frame his last spin did */
 } slide_player;
@@ -78,5 +93,8 @@ extern slide_step SlideStep(crash_slide *slide, const slide_player *player);
 extern int32_t SlideKickedSpeed(int32_t speed);
 extern int32_t SlideSpeed(int32_t speed, int steered, int32_t ticks);
 extern int32_t SlideSpinSpeed(int32_t speed, slide_hold hold, int32_t ticks);
+/* whether a jump out of it is lifted this frame, once SlideStep has seen the player */
+extern int SlideLiftsJump(const crash_slide *slide, const slide_player *player);
+extern int32_t SlideJumpLift(int32_t ticks);
 
 #endif /* _PC_SLIDE_H_ */
