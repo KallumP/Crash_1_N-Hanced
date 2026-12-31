@@ -61,7 +61,6 @@ static void DrawStreamsMissing(const char *repo) {
     DrawMissingFileNames();
   }
   DrawChooseDiscImage(STANDIN_CRASH_1);
-  igTextWrapped("To add them by hand instead, see doc/running.md.");
   igSpacing();
   if (DrawExtractStreams(repo, STANDIN_CRASH_1)) { LoadGameSection(repo); }
 }
