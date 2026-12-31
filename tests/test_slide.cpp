@@ -625,3 +625,12 @@ UTEST(slide, a_spin_in_a_jump_from_a_run_isnt_lifted) {
 UTEST(slide, the_lift_is_by_the_ticks_gone) {
   ASSERT_EQ(SLIDE_SPUN_JUMP_LIFT * FRAME_TICKS / 1024, SlideJumpLift(FRAME_TICKS));
 }
+
+UTEST(slide, another_jump_in_the_air_isnt_lifted) {
+  slide_player jumping_again = Rising(CRASH_JUMP_STATE);
+  crash_slide slide = JumpedOutThen(Rising(CRASH_AIR_SPIN_STATE));
+
+  jumping_again.tapped = PAD_CROSS;
+  SlideStep(&slide, &jumping_again);
+  ASSERT_FALSE(SlideLiftsJump(&slide, &jumping_again));
+}
