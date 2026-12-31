@@ -34,8 +34,9 @@
 #define SLIDE_JUMP_EXTRA 212000
 
 /*
- * a spin in that jump takes it higher, to about 4 boxes. crash 2's held jump loses less speed once he spins (its
- * states 24 and 47), and rises 1.18 times as high. this is gained a second (1024 ticks) for the same here
+ * upward speed added a second (1024 ticks) to that jump once he spins in it, while he rises with jump held. it takes
+ * the jump 1.18 times as high, to about 4 boxes, as crash 2's does: there a held jump loses less speed in a spin (its
+ * states 24 and 47)
  */
 #define SLIDE_SPUN_JUMP_LIFT 407000
 
