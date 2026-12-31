@@ -330,6 +330,11 @@ static int FilesMissing(const char *repo, const player_model *model, files_look 
   return look->missing;
 }
 
+/* one unfinished has perhaps put the model's own file there already */
+static int NeedsExtraction(const char *repo, const player_model *model, files_look *look) {
+  return IsStreamsExtractionUnfinished(model->game) || FilesMissing(repo, model, look);
+}
+
 static void DrawSequelExtraction(const char *repo, int game) {
   DrawChooseDiscImage(game);
   igSpacing();
@@ -342,7 +347,7 @@ static void DrawSequelExtraction(const char *repo, int game) {
 static void DrawSlideExtraction(const char *repo) {
   player_model crash = {}, crash_2s = StandInSlideModel(&crash);
 
-  if (!settings.slide || !FilesMissing(repo, &crash_2s, &slide_look)) { return; }
+  if (!settings.slide || !NeedsExtraction(repo, &crash_2s, &slide_look)) { return; }
   igTextDisabled("Slide needs Crash 2's files.");
   DrawSequelExtraction(repo, crash_2s.game);
 }
@@ -580,11 +585,6 @@ static int IsModelUnder(const char *heading, int game) {
   return idx >= 0 && ModelListIsUnder(idx, heading, game);
 }
 
-/* one unfinished has perhaps put the model's own file there already */
-static int NeedsExtraction(const char *repo, const player_model *model) {
-  return IsStreamsExtractionUnfinished(model->game) || FilesMissing(repo, model, &tab_looks[model->game]);
-}
-
 static void DrawSequelMissing(const char *repo, const char *heading, int game) {
   if (scroll_to_model && IsModelUnder(heading, game)) {
     igSetScrollHereY(0);
@@ -605,7 +605,7 @@ static void DrawGameModels(const char *repo, const char *heading, int game) {
   SDL_snprintf(title, sizeof(title), "Crash %d", game);
   DrawGroupTitle(title);
   igPushID_Int(game);
-  if (StandInIsSequel(&first) && NeedsExtraction(repo, &first))
+  if (StandInIsSequel(&first) && NeedsExtraction(repo, &first, &tab_looks[first.game]))
     DrawSequelMissing(repo, heading, game);
   else
     DrawModelGrid(heading, game);
