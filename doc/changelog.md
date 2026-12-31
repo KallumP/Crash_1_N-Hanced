@@ -2,6 +2,10 @@
 
 ## 2026-12-31
 
+### Added
+
+- spin in a jump out of a slide, still holding jump, to go higher still, as in Crash 2
+
 ### Changed
 
 - extracting a game's files in the launcher is one row: Browse, the disc image, then Extract

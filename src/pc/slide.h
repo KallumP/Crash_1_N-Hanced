@@ -5,8 +5,9 @@
 
 /*
  * crash 2's slide: tapping r1 or circle while moving slides crash along, breaking and knocking away what he hits. a
- * jump out of it is a high one. it's played as his ground spin's state, which boxes and enemies know as an attack, with
- * crash 2's speed, length, animation and sound. circle spins in crash 1, so with no direction held it's left to
+ * jump out of it is a high one, and higher with a spin in it. it's played as his ground spin's state, which boxes and
+ * enemies know as an attack, with crash 2's speed, length, animation and sound. circle spins in crash 1, so with no
+ * direction held it's left to
  */
 #define SLIDE_FRAMES 9 /* as long as crash 2's animation of it */
 
