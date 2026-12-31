@@ -121,14 +121,12 @@ slide_step SlideStep(crash_slide *slide, const slide_player *player) {
   slide->frames++;
   SeeTap(slide, player);
   step = StepWhileOn(slide, player);
+  if (step == SLIDE_JUMPS)
+    slide->rise = SLIDE_RISE_PLAIN;
   switch (step) {
   case SLIDE_CARRIES_ON: break;
   case SLIDE_BEGINS: return Begin(slide);
   case SLIDE_SPINS: AskForSpin(slide, player); break;
-  case SLIDE_JUMPS:
-    slide->phase = SLIDE_OFF;
-    slide->rise = SLIDE_RISE_PLAIN;
-    break;
   default: slide->phase = SLIDE_OFF;
   }
   return step;
