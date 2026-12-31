@@ -121,6 +121,8 @@ void SlidePlayerUpdate(gool_object *player) {
   }
   now = PlayerNow(player);
   Take(player, idx, SlideStep(&slides[idx], &now));
+  if (SlideLiftsJump(&slides[idx], &now))
+    player->velocity.y += SlideJumpLift(GoolFrameTicks());
 }
 
 int SlideIsOn(gool_object *obj) {
