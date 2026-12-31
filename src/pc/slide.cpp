@@ -81,8 +81,21 @@ static void SeeSpin(crash_slide *slide, const slide_player *player) {
     slide->phase = slide->phase == SLIDE_SPIN_ASKED ? SLIDE_SPIN_ON : SLIDE_OFF;
 }
 
+static int IsInAirSpin(uint32_t state) {
+  return state == CRASH_AIR_SPIN_CHARGE_STATE || state == CRASH_AIR_SPIN_STATE || state == CRASH_AIR_SPIN_END_STATE;
+}
+
+static int IsInAJump(uint32_t state) {
+  return state == CRASH_JUMP_STATE || state == CRASH_JUMP_FALL_STATE || state == CRASH_FALL_STATE || IsInAirSpin(state);
+}
+
+/* a jump tapped in the air is another jump */
+static int HasJumpEnded(const slide_player *player) {
+  return !player->is_rising || (player->tapped & PAD_CROSS) || !IsInAJump(player->state);
+}
+
 static void SeeJump(crash_slide *slide, const slide_player *player) {
-  if (!player->is_rising || (player->tapped & PAD_CROSS))
+  if (HasJumpEnded(player))
     slide->jump = SLIDE_JUMP_OFF;
   else if (slide->jump == SLIDE_JUMP_RISING && player->state == CRASH_AIR_SPIN_STATE)
     slide->jump = SLIDE_JUMP_SPUN;
