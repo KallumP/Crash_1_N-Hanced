@@ -53,15 +53,14 @@ static void DrawStreamsMissing(const char *repo) {
 
   JoinPath(folder, sizeof(folder), repo, "streams");
   if (missing_streams.count == STREAM_FILE_COUNT) {
-    igTextColored(PROBLEM_COLOUR, "The game's files are missing, you must provide them.");
+    igTextColored(PROBLEM_COLOUR, "The Crash Bandicoot files are missing. You must provide them before you can play.");
   }
   else {
-    igTextColored(PROBLEM_COLOUR, "%d of the game's %d files are missing from %s:",
+    igTextColored(PROBLEM_COLOUR, "%d of the %d Crash Bandicoot files are missing from %s:",
       missing_streams.count, STREAM_FILE_COUNT, folder);
     DrawMissingFileNames();
   }
   DrawChooseDiscImage(STANDIN_CRASH_1);
-  igTextWrapped("To add them by hand instead, see doc/running.md.");
   igSpacing();
   if (DrawExtractStreams(repo, STANDIN_CRASH_1)) { LoadGameSection(repo); }
 }

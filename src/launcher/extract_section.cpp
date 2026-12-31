@@ -1,6 +1,6 @@
 /*
- * extracting a game's files from a disc image, from the launcher's game section or a player's customization: a disc
- * image field, Browse, and Extract saying how it went, each game's its own
+ * extracting a game's files from a disc image, wherever the launcher asks for them: a row of Browse, a disc image
+ * field and Extract, saying how it went under it, each game's its own
  */
 #include <SDL2/SDL.h>
 #define CIMGUI_DEFINE_ENUMS_AND_STRUCTS
@@ -12,6 +12,9 @@
 #include "ui.h"
 
 #define GAMES 3
+#define EXTRACT_BUTTON_WIDTH 120.0f
+
+static const char image_hint[] = "Disc image (.bin or .iso)";
 
 typedef struct {
   char image[PATH_MAX_LEN];
@@ -35,14 +38,17 @@ static void StartExtractingImage(extractor *e, const char *repo, int game) {
   }
 }
 
-static void DrawImageField(extractor *e) {
-  igSetNextItemWidth(-(CanChooseFiles() ? 90.0f : 1.0f));
-  igInputText("##disc_image", e->image, sizeof(e->image), 0, 0, 0);
+static void DrawBrowseButton(extractor *e) {
   if (!CanChooseFiles()) { return; }
-  igSameLine(0, -1);
-  if (igButton("Browse...", (ImVec2){-1, 0})) {
+  if (igButton("Browse...", (ImVec2){0, 0})) {
     ChooseDiscImage(e->image, sizeof(e->image));
   }
+  igSameLine(0, -1);
+}
+
+static void DrawImageField(extractor *e) {
+  igSetNextItemWidth(-(EXTRACT_BUTTON_WIDTH + igGetStyle()->ItemSpacing.x));
+  igInputTextWithHint("##disc_image", image_hint, e->image, sizeof(e->image), 0, 0, 0);
 }
 
 static void DrawExtractButton(extractor *e, const char *repo, int game) {
@@ -51,7 +57,7 @@ static void DrawExtractButton(extractor *e, const char *repo, int game) {
 
   if (running) { label = "Extracting..."; }
   igBeginDisabled(running);
-  if (igButton(label, (ImVec2){120, 0})) { StartExtractingImage(e, repo, game); }
+  if (igButton(label, (ImVec2){EXTRACT_BUTTON_WIDTH, 0})) { StartExtractingImage(e, repo, game); }
   igEndDisabled();
 }
 
@@ -70,8 +76,8 @@ static void DrawExtractionResult(const extractor *e) {
 /* what to do when game's (1, 2 or 3) files are missing */
 void DrawChooseDiscImage(int game) {
   if (game == 1) {
-    igTextWrapped("Choose a disc image (.bin or .iso) from your own copy of the game's USA version below and extract "
-      "them.");
+    igTextWrapped("Choose a disc image (.bin or .iso) from your own copy of Crash Bandicoot's USA version below and "
+      "extract them.");
   } else {
     igTextWrapped("Choose a disc image (.bin or .iso) from your own copy of Crash %d's USA version below and extract "
       "them.", game);
@@ -86,8 +92,9 @@ int DrawExtractStreams(const char *repo, int game) {
   if (game < 1 || game > GAMES) { return 0; }
   e = &extractors[game - 1];
   igPushID_Int(game);
-  igText("Disc image (.bin or .iso):");
+  DrawBrowseButton(e);
   DrawImageField(e);
+  igSameLine(0, -1);
   DrawExtractButton(e, repo, game);
   finished = UpdateExtraction(&e->job);
   DrawExtractionResult(e);

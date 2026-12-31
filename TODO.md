@@ -48,7 +48,6 @@
 - lights out and fumbling in the dark with death-proof gems: player two doesn't get his mask back after a death, and with last one standing player one doesn't either when he respawns on his own
 
 # Generic
-- is the extract UI using three different setups? consolidate these. Or at the least have one reusable UI for each extract option
 - crash slide spin jump doesnt work
 - move slide control (circle) into upper section
 - crash 2 death animation is his body slam, change that
