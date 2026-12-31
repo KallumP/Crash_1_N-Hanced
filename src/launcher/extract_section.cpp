@@ -46,7 +46,6 @@ static void DrawBrowseButton(extractor *e) {
   igSameLine(0, -1);
 }
 
-/* as wide as leaves room for Extract after it */
 static void DrawImageField(extractor *e) {
   igSetNextItemWidth(-(EXTRACT_BUTTON_WIDTH + igGetStyle()->ItemSpacing.x));
   igInputTextWithHint("##disc_image", image_hint, e->image, sizeof(e->image), 0, 0, 0);
