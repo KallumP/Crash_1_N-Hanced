@@ -51,7 +51,7 @@ typedef enum {
 typedef enum {
   SLIDE_JUMP_OFF,
   SLIDE_JUMP_RISING,
-  SLIDE_JUMP_SPUN, /* he has spun in it */
+  SLIDE_JUMP_SPUN,
 } slide_jump;
 
 typedef struct {
