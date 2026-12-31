@@ -1,6 +1,6 @@
 /*
- * extracting a game's files from a disc image, from the launcher's game section or a player's customization: a row of
- * Browse, a disc image field and Extract, saying how it went under it, each game's its own
+ * extracting a game's files from a disc image, wherever the launcher asks for them: a row of Browse, a disc image
+ * field and Extract, saying how it went under it, each game's its own
  */
 #include <SDL2/SDL.h>
 #define CIMGUI_DEFINE_ENUMS_AND_STRUCTS
