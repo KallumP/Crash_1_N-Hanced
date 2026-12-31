@@ -436,7 +436,7 @@ static const model_profile profiles[] = {
   { "Cr102", { IDLE("Cr10V"), RUN("CrR0V"), JUMP("CJS1V"), FALL("CJU1V"), SPIN("WiBlV"),
     DEATH("CfS1V:5-5"), SLIDE("CrS1V") } }, /* crash */
   { "WiBl2", .flags = OWN_MODEL }, /* his spin, a whirlwind */
-  { "Co072", { IDLE("Co07V"), RUN("Co07V"), SPIN("Co57V") }, .size = 80 }, /* cortex, on his jetpack */
+  { "Co072", { IDLE("Co07V"), RUN("Co07V") }, .size = 80 }, /* cortex, on his jetpack: his tumble is another model's */
   { "NI1s2", { IDLE("NI1sV"), RUN("NI1sV") }, .size = 90 }, /* n. gin */
   { "BW1E2", { IDLE("BW1EV:0-140", "BW1EV:140-0"), RUN("BW1EV:0-140", "BW1EV:140-0"), SPIN("BW2EV") },
     .size = 85 }, /* n. brio: he leans over after frame 140 */
