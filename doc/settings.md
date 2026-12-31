@@ -30,6 +30,16 @@ The custom level that **CUSTOM LEVEL** on the title screen starts (under **LOAD 
 |---|---|---|
 | **Double jump** | on | Press jump again in the air to jump once more. Crash gets the jump back when he lands. Just before landing on a box he bounces off, the press is left for the bounce. |
 | **Hyper spin** | on | Spam press square while running to speed Crash up. He spins non-stop and never runs out of spins, but gets hard to control. Running into anything ends it. When you stop tapping he finishes his spin and slows back down. |
+| **Slide** | on | Tap R1 or circle while moving to slide as in Crash 2, smashing boxes and knocking enemies away. It needs [Crash 2's files](running.md#crash-2s-and-3s-files). See [Sliding](#sliding). |
+
+#### Sliding
+
+- **Keep sliding:** tap R1 or circle during a slide or a spin on the ground, still holding a direction, to go straight into another slide.
+- **Jump** out of a slide to jump higher.
+- **Spin** (square) out of a slide for a slide spin: Crash leans the way he's going, and keeps the slide's speed if you let go of the direction.
+- A slide doesn't use one of Crash's spins. With no direction held, circle spins.
+
+Without Crash 2's files, R1 does nothing and circle always spins.
 
 ### Quality of life
 
@@ -95,6 +105,8 @@ Older recordings, made as separate files, are moved into a folder each when the 
 
 **Replay inputs** plays the newest recording back, so delete or move newer folders to replay an older run. The newest is the last by name, so a folder you rename to start with a letter plays before any named for its time. It only plays back the same way with the same game files, and the same custom level if it started in one. With **Show replay label** on, under **REPLAYING INPUTS** in the corner it says the version the recording was made on, such as `recorded on v1.9`, so you can play it on that version if it goes out of step on yours.
 
+If Crash could slide in the recording, its replay needs [Crash 2's files](running.md#crash-2s-and-3s-files) too. Without them it doesn't start, and the launcher asks for your disc image to extract them.
+
 A replay plays with the settings it was recorded with, except the ones that only change how you watch it: **Replay inputs**, **Replay speed**, **Show replay label**, **Target frame rate**, **Fullscreen**, **Widescreen**, **Mute** and the displays (**FPS display**, **Speed display**, **Spin display** and **Box counter**). When it ends you play on from where it stopped, still with its settings, until you restart the game. A replay never changes your own settings or your saves.
 
 To carry a run on from a replay, play on when it ends. From your first button press, the whole run is kept as a new recording: everything replayed, then what you play. The recording you replayed stays as it was, and only watching a replay makes no new one.
@@ -123,6 +135,7 @@ The launcher keeps the settings in `settings.cfg`, which you can also edit by ha
 | Fix spinning + jumping off a ledge | `spin_ledge_jump` |
 | Double jump | `double_jump` |
 | Hyper spin | `hyper_spin` |
+| Slide | `slide` |
 | Speed display | `speed_display` |
 | Spin display | `spin_display` |
 | Death-proof gems | `death_proof_gems` |

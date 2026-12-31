@@ -74,6 +74,7 @@ extern int OutfitsEqual(const crash_outfit *a, const crash_outfit *b);
 extern int OutfitIsCrashsOwn(const crash_outfit *outfit);
 extern int OutfitPart(rgb8 color);
 extern rgb8 OutfitRecolor(rgb8 color, const crash_outfit *outfit);
+extern rgb8 OutfitRecolorCrash2(rgb8 color, const crash_outfit *outfit);
 extern uint16_t OutfitRecolorPixel(uint16_t pixel, const crash_outfit *outfit);
 
 #ifdef __cplusplus

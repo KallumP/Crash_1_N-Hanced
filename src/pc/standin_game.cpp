@@ -14,6 +14,7 @@
 #include "jumpbits.h"
 #include "gfx.h"
 #include "settings.h"
+#include "slide_game.h"
 #include "formats/svtx.h"
 
 extern int frames_elapsed;
@@ -57,7 +58,8 @@ typedef struct {
 #define REST_POSES_MAX 512
 
 #define CRASH_GHOST    SETTINGS_PLAYER_COUNT /* the stand-in either player's ghost is, if he plays as crash */
-#define STANDIN_COUNT  (SETTINGS_PLAYER_COUNT + 1)
+#define CRASH_SLIDE    (SETTINGS_PLAYER_COUNT + 1) /* and is as he slides */
+#define STANDIN_COUNT  (SETTINGS_PLAYER_COUNT + 2)
 
 static stand_in stand_ins[STANDIN_COUNT];
 static int32_t drawn_part = STANDIN_PART_ONE; /* how far from the last game frame to this one a frame is drawn */
@@ -607,9 +609,10 @@ static int IsExtracted(const player_model *model) {
   return 1;
 }
 
-/* crash's ghost is only the angel for a player who has crash 2: without it, there's nothing to read or complain of */
+/* crash's ghost and his slide are only crash 2's for a player who has it: without it, there's nothing to read or
+   complain of */
 static int IsReadable(int idx, const player_model *model) {
-  return !StandInIsCrash(model) && (idx != CRASH_GHOST || IsExtracted(model));
+  return !StandInIsCrash(model) && (idx < SETTINGS_PLAYER_COUNT || IsExtracted(model));
 }
 
 /* borrowed once for each model it's given */
@@ -793,7 +796,9 @@ static int FreshFrame(stand_in *s, const char *model, int *move) {
 
   pace = StandInModelPace(model);
   if (*move == STANDIN_MOVE_SPIN) { return StandInSpinFrame(s->clock.frames, MoveFrames(s, *move), pace); }
-  if (*move == STANDIN_MOVE_DEATH) { return StandInOnceFrame(s->clock.frames, MoveFrames(s, *move), pace); }
+  if (*move == STANDIN_MOVE_DEATH || *move == STANDIN_MOVE_SLIDE) {
+    return StandInOnceFrame(s->clock.frames, MoveFrames(s, *move), pace);
+  }
   fall_frames = StandInHasOwnFall(model) ? MoveFrames(s, STANDIN_MOVE_FALL) : 0;
   return StandInAirFrame(&s->clock, MoveFrames(s, STANDIN_MOVE_JUMP), fall_frames, pace, move);
 }
@@ -875,7 +880,7 @@ static void DrawShown(stand_in *s, int move, void *ot, gool_object *obj) {
   obj->rot.y += spin.over;
   obj->rot.z += spin.roll;
   if (anim->type == STANDIN_COLOURED_ANIM_TYPE)
-    GfxTransformCvtx((cvtx_frame*)frame, ot, obj);
+    GfxTransformCvtxInOutfit((cvtx_frame*)frame, ot, obj, s == &stand_ins[CRASH_SLIDE] ? CoopPlayerOutfit(obj) : 0);
   else
     GfxTransformSvtxInOutfit(frame, ot, obj, 0);
   obj->rot.z -= spin.roll;
@@ -978,6 +983,25 @@ static void DrawCrashGhost(stand_in *s, void *ot, gool_object *obj) {
   DrawUnflipped(s, STANDIN_MOVE_IDLE, ot, obj);
 }
 
+/* two crashes share the slide's model, so its clock is set to the one sliding's. his spin's state, which a slide is
+   played as, turns him round and round, so he's faced the way he goes. 0 if it can't be drawn */
+static int DrawSlide(int player_idx, entry *crash_anim, void *ot, gool_object *obj) {
+  const player_model *own = &game_settings.models[player_idx];
+  player_model model = StandInSlideModel(own);
+  stand_in *s = ReadyAs(StandInIsCrash(own) ? CRASH_SLIDE : player_idx, &model);
+  int32_t spun;
+  int move;
+
+  if (!s) { return 0; }
+  move = TickMove(s, STANDIN_MOVE_SLIDE, crash_anim, obj);
+  s->clock.frames = SlideFrame(obj);
+  spun = obj->rot.x;
+  obj->rot.x = obj->target_rot.x;
+  DrawUnflipped(s, move, ot, obj);
+  obj->rot.x = spun;
+  return 1;
+}
+
 /* only for a player whose model takes his place (StandInTakesPlaceOf) */
 void StandInDrawAs(int player_idx, entry *crash_anim, void *ot, gool_object *obj) {
   DrawAs(player_idx, StandInCrashMove(NSEIDToString(crash_anim->eid)), crash_anim, ot, obj);
@@ -999,6 +1023,7 @@ int StandInDraw(entry *crash_anim, void *ot, gool_object *obj) {
     DrawCrashGhost(ghost, ot, obj);
     return 1;
   }
+  if (SlideIsOn(obj) && DrawSlide(player_idx, crash_anim, ot, obj)) { return 1; }
   if (!StandInTakesPlaceOf(player_idx)) { return 0; }
   StandInDrawAs(player_idx, crash_anim, ot, obj);
   return 1;

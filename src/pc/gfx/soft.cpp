@@ -494,6 +494,13 @@ void SwTransformSvtx(
   }
 }
 
+static rgb8 SwCvtxColor(const cvtx_vertex *vert, const crash_outfit *outfit) {
+  rgb8 color = { vert->r, vert->g, vert->b };
+
+  if (!outfit) { return color; }
+  return OutfitRecolorCrash2(color, outfit);
+}
+
 void SwTransformCvtx(
   cvtx_frame *frame,
   void *ot,
@@ -511,7 +518,7 @@ void SwTransformCvtx(
   vec u_vert, r_verts[3], n, ldir;
   fvec uvs[4]; /* only first 3 are used */
   mat16_t lm, cm;
-  rgb8 color, bc;
+  rgb8 color, bc, own;
   rgb16 color16;
   poly3i *prim, *next;
   int32_t ndot;
@@ -556,23 +563,19 @@ void SwTransformCvtx(
     prim=static_cast<poly3i*>(*prims_tail);
     t1=info.t1;t2=info.t2;t3=info.t3;
     for (ii=0;ii<3;ii++) {
-      vert=poly_verts[ii];
+      own=SwCvtxColor(poly_verts[ii], params->outfit);
       color.r = ((t1>=0 ?
-          (127-abs(t1))*0   +     (abs(t1)*(int32_t)vert->r)
-        : (128-abs(t1))*255 + ((abs(t1)-1)*(int32_t)vert->r))*32)>>(shamt+12);
+          (127-abs(t1))*0   +     (abs(t1)*(int32_t)own.r)
+        : (128-abs(t1))*255 + ((abs(t1)-1)*(int32_t)own.r))*32)>>(shamt+12);
       color.g = ((t2>=0 ?
-          (127-abs(t2))*0   +     (abs(t2)*(int32_t)vert->g)
-        : (128-abs(t2))*255 + ((abs(t2)-1)*(int32_t)vert->g))*32)>>(shamt+12);
+          (127-abs(t2))*0   +     (abs(t2)*(int32_t)own.g)
+        : (128-abs(t2))*255 + ((abs(t2)-1)*(int32_t)own.g))*32)>>(shamt+12);
       color.b = ((t3>=0 ?
-          (127-abs(t3))*0   +     (abs(t3)*(int32_t)vert->b)
-        : (128-abs(t3))*255 + ((abs(t3)-1)*(int32_t)vert->b))*32)>>(shamt+12);
+          (127-abs(t3))*0   +     (abs(t3)*(int32_t)own.b)
+        : (128-abs(t3))*255 + ((abs(t3)-1)*(int32_t)own.b))*32)>>(shamt+12);
       prim->colors[ii]=Rgb8ToA32(color);
     }
-    if (info.type == 1) { /* textured poly? */
-      texid = TextureLoad(&info, &uvs);
-    }
-    else
-      texid = -1;
+    texid = SwTexture(&info, &uvs, params->outfit);
     for (ii=0;ii<3;ii++) {
       prim->verts[ii]=r_verts[ii];
       prim->uvs[ii]=uvs[ii];

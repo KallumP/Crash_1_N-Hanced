@@ -17,6 +17,7 @@
 #include "pc/gfx/gl.h"
 #include "pc/time.h"
 #include "pc/settings.h"
+#include "pc/slide_files.h"
 #include "pc/config.h"
 #include "pc/replay.h"
 #include "pc/new_recording.h"
@@ -253,12 +254,21 @@ static void InitCustomLevel() {
   AudioSongFind(level, &custom_level_audio_song);
 }
 
+static void KeepSlideWithRecording(const char *recording_path) {
+  char settings_path[1024];
+
+  ReplaySettingsFile(settings_path, sizeof(settings_path), recording_path);
+  if (!SlideKeepWithRecording(settings_path, game_settings.slide))
+    fprintf(stderr, "could not keep whether crash can slide with %s\n", recording_path);
+}
+
 static void KeepSettingsWithRecording(const char *recording_path) {
   char settings_path[1024];
 
   ReplaySettingsFile(settings_path, sizeof(settings_path), recording_path);
   if (!ConfigCopyFile("settings.cfg", settings_path))
     fprintf(stderr, "could not keep the settings with %s\n", recording_path);
+  KeepSlideWithRecording(recording_path);
 }
 
 static void KeepCardWithRecording(const char *recording_path) {
@@ -316,6 +326,14 @@ static int FindReplay(char *path, size_t size) {
   return 1;
 }
 
+/* it would play out differently, as crash wouldn't slide where he did */
+static void StopIfReplayCantSlide(const char *recording_path) {
+  if (!SlideReplayNeedsFile(recording_path, ".")) { return; }
+  fprintf(stderr, "not replaying %s: Crash can slide in it, which needs Crash 2's files. "
+    "press Play in the launcher to extract them from your own disc\n", recording_path);
+  exit(1);
+}
+
 static int MakeFolderToRecordIn(const char *dir) {
   if (ReplayMakeDir(dir)) { return 1; }
   fprintf(stderr, "could not make %s to record inputs\n", dir);
@@ -344,6 +362,7 @@ static int MakeCarriedOnRecording(const char *replayed_path, char *path, size_t 
   if (!MakeRecordingFolder(path, size)) { return 0; }
   if (!NewRecordingCarryOn(path, replayed_path, &settings_replayed, ReleaseVersion()))
     fprintf(stderr, "could not keep the settings and version with %s\n", path);
+  KeepSlideWithRecording(path);
   return 1;
 }
 
@@ -384,8 +403,11 @@ int init() {
   SettingsLoad("settings.cfg"); /* keeps the default settings if missing */
   replaying = game_settings.replay_inputs && FindReplay(recording_path, sizeof(recording_path));
   recording = !game_settings.replay_inputs && MakeRecordingFolder(recording_path, sizeof(recording_path));
-  if (replaying)
+  if (replaying) {
+    StopIfReplayCantSlide(recording_path);
     UseRecordingsSettings(recording_path); /* first, as a recording's settings can change the boot level */
+  }
+  game_settings.slide = game_settings.slide && SlideIsExtracted(".");
   if (recording)
     KeepSettingsWithRecording(recording_path); /* now, as the launcher can change settings.cfg any time */
   SetTicksElapsed(0);

@@ -27,6 +27,8 @@ SRC =	src/ns.cpp \
 	src/pc/loading.c \
 	src/pc/time.c \
 	src/pc/replay.cpp \
+	src/pc/recording_files.cpp \
+	src/pc/slide_files.cpp \
 	src/pc/new_recording.cpp \
 	src/pc/release_version.cpp \
 	src/pc/follow.c \
@@ -36,6 +38,7 @@ SRC =	src/ns.cpp \
 	src/pc/jumpgrace.cpp \
 	src/pc/doublejump.cpp \
 	src/pc/hyperspin.cpp \
+	src/pc/slide.cpp \
 	src/pc/islandcam.c \
 	src/pc/mapfollow.cpp \
 	src/pc/playerlayout.cpp \
@@ -109,6 +112,8 @@ SRC =	src/ns.cpp \
 	src/pc/main_entity.cpp \
 	src/pc/doublejump_game.cpp \
 	src/pc/hyperspin_game.cpp \
+	src/pc/playerlook_game.cpp \
+	src/pc/slide_game.cpp \
 	src/pc/boxhud_game.cpp \
 	src/pc/enhancedtitle_game.c \
 	src/pc/custommenu_game.cpp \
@@ -163,6 +168,8 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/loading.c \
 	src/pc/time.c \
 	src/pc/replay.cpp \
+	src/pc/recording_files.cpp \
+	src/pc/slide_files.cpp \
 	src/pc/new_recording.cpp \
 	src/pc/follow.c \
 	src/pc/tween.c \
@@ -171,6 +178,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/jumpgrace.cpp \
 	src/pc/doublejump.cpp \
 	src/pc/hyperspin.cpp \
+	src/pc/slide.cpp \
 	src/pc/islandcam.c \
 	src/pc/mapfollow.cpp \
 	src/pc/playerlayout.cpp \
@@ -302,6 +310,8 @@ LAUNCHER_SRC = src/launcher/main.cpp \
 	src/launcher/tool_output.cpp \
 	src/launcher/version_corner.cpp \
 	src/pc/release_version.cpp \
+	src/pc/recording_files.cpp \
+	src/pc/slide_files.cpp \
 	src/pc/settings.cpp \
 	src/pc/outfit.cpp \
 	src/pc/standin.cpp \

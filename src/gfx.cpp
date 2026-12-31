@@ -482,6 +482,11 @@ void GfxTransformSvtxInOutfit(svtx_frame *frame, void *ot, gool_object *obj, con
 
 //----- (80018A40) --------------------------------------------------------
 void GfxTransformCvtx(cvtx_frame *frame, void *ot, gool_object *obj) {
+  GfxTransformCvtxInOutfit(frame, ot, obj, 0);
+}
+
+/* a coloured model is only crash in an outfit if he's crash 2's */
+void GfxTransformCvtxInOutfit(cvtx_frame *frame, void *ot, gool_object *obj, const crash_outfit *outfit) {
   entry *tgeo; // $s3
   zone_header *z_header;
   tgeo_header *header; // $s2
@@ -509,6 +514,7 @@ void GfxTransformCvtx(cvtx_frame *frame, void *ot, gool_object *obj) {
     res = GfxCalcObjectMatrices(reinterpret_cast<svtx_frame*>(frame), header, obj, 0, &z_dist);
   if (res) {
     prims_tail = GLGetPrimsTail();
+    params.outfit = outfit;
     params.cvtx_is_gem = ExecIsGems(reinterpret_cast<gool_header*>(obj->global->items[0]));
     SwTransformCvtx(
       frame,

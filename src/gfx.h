@@ -48,6 +48,7 @@ extern int GfxDrawsObjectAtDepth(gool_object *obj, int32_t z);
 extern int GfxCalcObjectMatrices(svtx_frame *frame, tgeo_header *t_header,
   gool_object *obj, int flag, int32_t *zdist);
 extern void GfxTransformSvtx(svtx_frame *frame, void *ot, gool_object *obj);
+extern void GfxTransformCvtxInOutfit(cvtx_frame *frame, void *ot, gool_object *obj, const crash_outfit *outfit);
 extern void GfxTransformSvtxInOutfit(svtx_frame *frame, void *ot, gool_object *obj,
   const crash_outfit *outfit);
 extern void GfxTransformCvtx(cvtx_frame *frame, void *ot, gool_object *obj);

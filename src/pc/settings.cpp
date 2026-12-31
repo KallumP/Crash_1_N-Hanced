@@ -48,6 +48,7 @@ void SettingsReset(pc_settings *s) {
   s->spin_ledge_jump = 1;
   s->double_jump = 1;
   s->hyper_spin = 1;
+  s->slide = 1;
   s->shadow_outline = 1;
   s->first_person = 0;
   s->show_snout = 1;
@@ -196,6 +197,8 @@ static int SettingsApply(const char *name, const char *value, pc_settings *s) {
     return AppliedOrInvalid(SettingsParseOnOff(value, &s->double_jump));
   if (SDL_strcasecmp(name, "hyper_spin") == 0)
     return AppliedOrInvalid(SettingsParseOnOff(value, &s->hyper_spin));
+  if (SDL_strcasecmp(name, "slide") == 0)
+    return AppliedOrInvalid(SettingsParseOnOff(value, &s->slide));
   if (SDL_strcasecmp(name, "shadow_outline") == 0)
     return AppliedOrInvalid(SettingsParseOnOff(value, &s->shadow_outline));
   if (SDL_strcasecmp(name, "first_person") == 0)
@@ -297,8 +300,10 @@ int SettingsLoadRecorded(const char *path) {
 
   own = game_settings;
   SettingsReset(&game_settings);
+  game_settings.slide = 0; /* a recording that doesn't list it is from before there was one */
   if (SettingsLoad(path) < 0) {
     game_settings = own;
+    game_settings.slide = 0;
     return 0;
   }
   SettingsKeepOwnViewing(&game_settings, &own);

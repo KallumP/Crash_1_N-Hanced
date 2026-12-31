@@ -49,7 +49,6 @@
 
 # Generic
 - crash 2 death animation is his body slam, change that
-- bring slide from crash 2
 - options page on the main menu could hold game settings, to change on the fly
 - react web page on firebase for downloads and version history, should mention the combined view count of the official videos
 - arrow iron crate rendering split in great gate

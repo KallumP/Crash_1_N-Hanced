@@ -24,6 +24,8 @@
 #include "pc/jumpgrace.h"
 #include "pc/doublejump_game.h"
 #include "pc/hyperspin_game.h"
+#include "pc/playerlook_game.h"
+#include "pc/slide_game.h"
 #include "pc/gool_link.h"
 #include "pc/gool_position.h"
 #include "pc/main_entity.h"
@@ -1405,6 +1407,7 @@ int GoolObjectUpdate(gool_object *obj, int flag) {
     CrashJumpGrace(obj);
     DoubleJumpUpdate(obj);
     HyperSpinPlayerUpdate(obj);
+    SlidePlayerUpdate(obj);
   }
   else if (!CoopObjectIsOnHud(obj) /* a hud whose player changes starts its count again */
     && !GoolFindPlayerToAimAt(obj)) { return SUCCESS; }
@@ -1643,14 +1646,17 @@ void GoolObjectTransform(gool_object *obj) {
       if (en->type != 20) { RideDrawMountAlone(en, frame_idx, ot, obj); }
     }
     else if (en->type != 20) {
-      HyperSpinBeforeDraw(obj);
+      PlayerLookKeep(obj);
+      HyperSpinChangeLook(obj);
+      SlideLeanSpin(obj);
       svtx = NSLookup(&anim->v.eid);
       if (!RideDraw(svtx, frame_idx, ot, obj) && !StandInDraw(svtx, ot, obj)) {
         GfxTransformSvtx(reinterpret_cast<svtx_frame*>(svtx->items[frame_idx]), ot, obj);
         FirstPersonGameDrawBackOf(reinterpret_cast<svtx_frame*>(svtx->items[frame_idx]), ot, obj);
         ShadowOutlineDraw(svtx, frame_idx, ot, obj);
       }
-      HyperSpinAfterDraw(obj, ot);
+      PlayerLookPutBack(obj);
+      HyperSpinDrawHalo(obj, ot);
     }
     else {
       cvtx = NSLookup(&anim->v.eid);
@@ -2119,6 +2125,11 @@ static inline int32_t GoolObjectControlDir(gool_object *obj, int scale) {
     accel_state = &accel_states[3];
   dir = (CoopPlayerPad(obj).held >> 12) & 0xF; /* directional buttons */
   move_state = &move_states[dir];
+  if (SlideSteers(obj)) {
+    SlideSteer(obj, move_state->dir != 8,
+      angle12(move_state->angle + FirstPersonGameControlYaw(obj, cam_rot_xz)), scale);
+    return move_state->speed_scale;
+  }
   if (move_state->dir == 8) { /* none pressed or invalid combination? */
     decel = accel_state->decel;
     decel = (decel*scale)/1024;
@@ -3676,6 +3687,7 @@ static inline void GoolOpAudioVoiceCreate(gool_object *obj, uint32_t instruction
 
   vol = *reinterpret_cast<int*>(GoolTranslateInGop(obj, G_OPA(instruction)));
   adio = GoolTranslateInGop(obj, G_OPB(instruction));
+  if (SlidePlaysSound(obj, adio)) { return; }
   obj->voice_id = AudioVoiceCreate(obj, adio, vol);
 }
 

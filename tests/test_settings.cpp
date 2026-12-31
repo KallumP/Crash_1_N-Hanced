@@ -226,6 +226,13 @@ UTEST(settings, hyper_spin_is_on_by_default) {
   ASSERT_EQ(1, s.hyper_spin);
 }
 
+UTEST(settings, slide_is_on_by_default) {
+  pc_settings s;
+
+  SettingsReset(&s);
+  ASSERT_EQ(1, s.slide);
+}
+
 UTEST(settings, shadow_outline_is_on_by_default) {
   pc_settings s;
 

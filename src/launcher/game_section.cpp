@@ -12,6 +12,9 @@
 #include "controls_section.h"
 #include "streams.h"
 #include "extract_section.h"
+#include "pc/recording_files.h"
+#include "pc/recording_names.h"
+#include "pc/slide_files.h"
 #include "pc/standin_model.h"
 #include "levels_section.h"
 #include "ui.h"
@@ -20,6 +23,7 @@
 
 static char play_problem[PATH_MAX_LEN + 64]; /* why Play last failed, or "" */
 static stream_files missing_streams;
+static int is_replay_missing_files; /* Play was pressed for a replay that needs crash 2's */
 
 void LoadGameSection(const char *repo) {
   ListMissingStreamFiles(repo, &missing_streams);
@@ -66,10 +70,21 @@ int CanStartGame(const char *repo) {
   return IsGameBuilt(repo) && missing_streams.count == 0 && !IsLevelBuilding();
 }
 
+static int IsReplayMissingFiles(const char *repo) {
+  char recordings_dir[PATH_MAX_LEN], recording_path[PATH_MAX_LEN];
+
+  if (!IsReplayInputsOn()) { return 0; }
+  JoinPath(recordings_dir, sizeof(recordings_dir), repo, "build/" REPLAY_DIR);
+  if (!ReplayNewestRecording(recordings_dir, recording_path, sizeof(recording_path))) { return 0; }
+  return SlideReplayNeedsFile(recording_path, repo);
+}
+
 void SaveAndStartGame(const char *repo) {
   char path[PATH_MAX_LEN];
 
   play_problem[0] = 0;
+  is_replay_missing_files = IsReplayMissingFiles(repo);
+  if (is_replay_missing_files) { return; }
   if (!SaveSettingsSection(repo) || !SaveControlsSection(repo)) {
     SDL_strlcpy(play_problem, "Couldn't save the settings or controls, so the game wasn't started.",
       sizeof(play_problem));
@@ -128,6 +143,19 @@ static void DrawPlayButton(const char *repo) {
   if (PlayBuildProblem()[0]) { igTextColored(PROBLEM_COLOUR, "%s", PlayBuildProblem()); }
 }
 
+/* one unfinished has perhaps put the slide's own file there already */
+static int IsReplayStillMissingFiles(const char *repo) {
+  return IsReplayInputsOn() && (IsStreamsExtractionUnfinished(STANDIN_CRASH_2) || !SlideIsExtracted(repo));
+}
+
+static void DrawReplayMissingFiles(const char *repo) {
+  igTextColored(PROBLEM_COLOUR, "The replay wasn't started: Crash can slide in it, which needs Crash 2's files.");
+  DrawChooseDiscImage(STANDIN_CRASH_2);
+  igTextWrapped("Then press Play again. To play without the replay, turn off Replay inputs in the Settings tab.");
+  igSpacing();
+  DrawExtractStreams(repo, STANDIN_CRASH_2);
+}
+
 void DrawGameSection(const char *repo) {
   DrawHeading("Game");
   if (!IsGameBuilt(repo)) {
@@ -139,4 +167,6 @@ void DrawGameSection(const char *repo) {
     return;
   }
   DrawPlayButton(repo);
+  is_replay_missing_files = is_replay_missing_files && IsReplayStillMissingFiles(repo);
+  if (is_replay_missing_files) { DrawReplayMissingFiles(repo); }
 }

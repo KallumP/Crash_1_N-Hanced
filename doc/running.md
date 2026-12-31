@@ -22,7 +22,7 @@ You only need to do this once, and nothing else needs installing.
 
 ## Crash 2's and 3's files
 
-The models listed under **Crash 2** and **Crash 3** in a player's customization come from your own copies of those games' USA versions. They're optional: the game runs without them, and you can have either without the other.
+The models listed under **Crash 2** and **Crash 3** in a player's customization come from your own copies of those games' USA versions. So does the slide (see [Settings](settings.md)), which needs Crash 2's. They're optional: the game runs without them, and you can have either without the other.
 
 1. Open the player's customization in the launcher's Settings tab, and click any tab but **Crash**. Scroll down to **Crash 2** or **Crash 3**: while that game's files are missing, it says so.
 2. Click **Browse...** and choose a disc image (`.bin` or `.iso`) of that game's USA version.

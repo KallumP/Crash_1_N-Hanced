@@ -16,6 +16,9 @@ extern void TakeLevelOffTitleScreen(const char *repo, const char *level);
 /* make level the boot level, saving settings.cfg, as once it's built */
 extern void BootIntoLevel(const char *repo, const char *level);
 
+/* whether Play replays the newest recording */
+extern int IsReplayInputsOn(void);
+
 /* the level the Settings tab has put on the title screen, saved or not, or "" for none */
 extern const char *TitleScreenLevel(void);
 

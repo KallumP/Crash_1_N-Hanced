@@ -37,8 +37,8 @@ static const struct {
   { UNTITLED_GROUP, "cross", "Jump (Cross)" }, { SAME_GROUP, "square", "Spin (Square)" },
   { SAME_GROUP, "triangle", "HUD (Triangle)" },
   { SAME_GROUP, "start", "Start" }, { SAME_GROUP, "select", "Select" },
-  { "Other buttons", "circle", "Circle" },
-  { SAME_GROUP, "l1", "L1" }, { SAME_GROUP, "r1", "R1" },
+  { "Other buttons", "circle", "Slide (Circle)" },
+  { SAME_GROUP, "l1", "L1" }, { SAME_GROUP, "r1", "Slide (R1)" },
   { SAME_GROUP, "l2", "L2" }, { SAME_GROUP, "r2", "R2" },
   { SAME_GROUP, "l3", "L3" }, { SAME_GROUP, "r3", "R3" },
 };

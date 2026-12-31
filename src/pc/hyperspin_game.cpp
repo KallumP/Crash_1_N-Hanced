@@ -1,5 +1,6 @@
 #include "hyperspin_game.h"
 #include "hyperspin.h"
+#include "playerlook_game.h"
 #include "pad.h"
 #include "spin.h"
 #include "jumpbits.h"
@@ -122,32 +123,16 @@ static int32_t GlowNow(int idx) {
   return HyperSpinGlow(&hypers[idx], speeds_this_frame[idx]);
 }
 
-typedef struct {
-  ang rot;
-  gool_colors colors;
-} look_before_draw;
-
-static look_before_draw looks_before_draw[GOOL_PLAYER_COUNT];
-
-/*
- * a model is turned by rot.x less rot.z, pitched by rot.y, then turned by rot.z: with rot.z at the way he
- * travels (target_rot.x), the pitch leans him that way while his spin turns him. raising rot.y leans forward,
- * and swinging rot.z either side of the way he travels wobbles him left and right
- */
-static void LeanForward(gool_object *obj, int32_t tilt) {
-  if (tilt == 0) { return; }
-  obj->rot.z = obj->target_rot.x + HyperSpinWobble(frames_elapsed);
-  obj->rot.y += tilt;
-}
-
-void HyperSpinBeforeDraw(gool_object *obj) {
+/* swinging the way he's leant either side of the way he travels wobbles him left and right */
+void HyperSpinChangeLook(gool_object *obj) {
+  int32_t tilt;
   int idx;
 
   if (!CoopIsPlayer(obj)) { return; }
   idx = CoopPlayerIndex(obj);
-  looks_before_draw[idx].rot = obj->rot;
-  looks_before_draw[idx].colors = obj->colors;
-  LeanForward(obj, HyperSpinTilt(&hypers[idx]));
+  tilt = HyperSpinTilt(&hypers[idx]);
+  if (tilt != 0)
+    PlayerLookLean(obj, obj->target_rot.x + HyperSpinWobble(frames_elapsed), tilt);
   HyperSpinTurnRed(&obj->colors.color_mat, GlowNow(idx));
 }
 
@@ -173,12 +158,7 @@ static void DrawHalo(gool_object *obj, int32_t glow, void *ot) {
   GoolDrawHaloAt(obj, &place, HaloRadius(obj), HyperSpinHaloColor(glow), ot);
 }
 
-void HyperSpinAfterDraw(gool_object *obj, void *ot) {
-  int idx;
-
+void HyperSpinDrawHalo(gool_object *obj, void *ot) {
   if (!CoopIsPlayer(obj)) { return; }
-  idx = CoopPlayerIndex(obj);
-  obj->rot = looks_before_draw[idx].rot;
-  obj->colors = looks_before_draw[idx].colors;
-  DrawHalo(obj, GlowNow(idx), ot);
+  DrawHalo(obj, GlowNow(CoopPlayerIndex(obj)), ot);
 }
