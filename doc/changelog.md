@@ -11,6 +11,10 @@
 - extracting a game's files in the launcher is one row: Browse, the disc image, then Extract
 - the launcher's Controls tab lists Slide (Circle) with jump and spin
 
+### Fixed
+
+- The Lab: Crash no longer dies over and over after the bonus round
+
 ## 2026-12-30
 
 ### Added
