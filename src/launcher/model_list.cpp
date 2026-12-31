@@ -65,7 +65,7 @@ const model_choice model_list[] = {
   { PICKUPS,    "Yellow gem",           "Ge60V@12" },
   { PICKUPS,    "Key",                  "Gk10V@24" },
   { CHARACTERS, "Crash",                  "Cr10V@c2:20" },
-  { CHARACTERS, "Cortex",                 "Co57V@c2:07" },
+  { CHARACTERS, "Cortex",                 "Co07V@c2:07" },
   { CHARACTERS, "N. Gin",                 "NI1sV@c2:1c" },
   { CHARACTERS, "N. Brio",                "BW1EV@c2:28" },
   { CHARACTERS, "Tiny Tiger",             "Tz23V@c2:03" },
