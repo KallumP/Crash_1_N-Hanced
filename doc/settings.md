@@ -35,7 +35,7 @@ The custom level that **CUSTOM LEVEL** on the title screen starts (under **LOAD 
 #### Sliding
 
 - **Keep sliding:** tap R1 or circle during a slide or a spin on the ground, still holding a direction, to go straight into another slide.
-- **Jump** out of a slide to jump higher.
+- **Jump** out of a slide to jump higher. Spin on the way up, still holding jump, to go higher still.
 - **Spin** (square) out of a slide for a slide spin: Crash leans the way he's going, and keeps the slide's speed if you let go of the direction.
 - A slide doesn't use one of Crash's spins. With no direction held, circle spins.
 

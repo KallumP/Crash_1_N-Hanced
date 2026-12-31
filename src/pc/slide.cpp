@@ -81,7 +81,28 @@ static void SeeSpin(crash_slide *slide, const slide_player *player) {
     slide->phase = slide->phase == SLIDE_SPIN_ASKED ? SLIDE_SPIN_ON : SLIDE_OFF;
 }
 
+static int IsInAirSpin(uint32_t state) {
+  return state == CRASH_AIR_SPIN_CHARGE_STATE || state == CRASH_AIR_SPIN_STATE || state == CRASH_AIR_SPIN_END_STATE;
+}
+
+static int IsInAJump(uint32_t state) {
+  return state == CRASH_JUMP_STATE || state == CRASH_JUMP_FALL_STATE || state == CRASH_FALL_STATE || IsInAirSpin(state);
+}
+
+/* a jump tapped in the air is another jump */
+static int HasRiseEnded(const slide_player *player) {
+  return !player->is_rising || (player->tapped & PAD_CROSS) || !IsInAJump(player->state);
+}
+
+static void SeeRise(crash_slide *slide, const slide_player *player) {
+  if (HasRiseEnded(player))
+    slide->rise = SLIDE_RISE_OFF;
+  else if (slide->rise == SLIDE_RISE_PLAIN && player->state == CRASH_AIR_SPIN_STATE)
+    slide->rise = SLIDE_RISE_SPUN;
+}
+
 static slide_step StepWhileOff(crash_slide *slide, const slide_player *player) {
+  SeeRise(slide, player);
   SeeSpin(slide, player);
   SeeTap(slide, player);
   if (!CanSlideFrom(player->state) || !IsAskedFor(slide, player)) { return SLIDE_CARRIES_ON; }
@@ -100,6 +121,8 @@ slide_step SlideStep(crash_slide *slide, const slide_player *player) {
   slide->frames++;
   SeeTap(slide, player);
   step = StepWhileOn(slide, player);
+  if (step == SLIDE_JUMPS)
+    slide->rise = SLIDE_RISE_PLAIN;
   switch (step) {
   case SLIDE_CARRIES_ON: break;
   case SLIDE_BEGINS: return Begin(slide);
@@ -107,6 +130,10 @@ slide_step SlideStep(crash_slide *slide, const slide_player *player) {
   default: slide->phase = SLIDE_OFF;
   }
   return step;
+}
+
+int SlideLiftsJump(const crash_slide *slide, const slide_player *player) {
+  return slide->rise == SLIDE_RISE_SPUN && (player->held & PAD_CROSS);
 }
 
 int32_t SlideKickedSpeed(int32_t speed) {
@@ -126,4 +153,8 @@ int32_t SlideSpinSpeed(int32_t speed, slide_hold hold, int32_t ticks) {
   if (hold == SLIDE_LET_GO) { return speed; }
   if (hold == SLIDE_HELD_BACK) { return max(speed - OverTicks(SLIDE_SPIN_DECEL, ticks), 0); }
   return min(speed + OverTicks(SLIDE_SPIN_ACCEL, ticks), SLIDE_SPIN_SPEED_MAX);
+}
+
+int32_t SlideJumpLift(int32_t ticks) {
+  return OverTicks(SLIDE_SPUN_JUMP_LIFT, ticks);
 }

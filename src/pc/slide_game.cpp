@@ -76,6 +76,7 @@ static slide_player PlayerNow(gool_object *player) {
   now.tapped = controller.tapped;
   now.held = controller.held;
   now.on_floor = (player->status_a & CRASH_ON_FLOOR) != 0;
+  now.is_rising = player->velocity.y > 0;
   now.spin_started = player->memory[SPIN_START_MEMORY];
   now.spins_left = SpinsLeft(frames_elapsed, player->memory[SPIN_STAMP_MEMORY]);
   return now;
@@ -120,6 +121,8 @@ void SlidePlayerUpdate(gool_object *player) {
   }
   now = PlayerNow(player);
   Take(player, idx, SlideStep(&slides[idx], &now));
+  if (SlideLiftsJump(&slides[idx], &now))
+    player->velocity.y += SlideJumpLift(GoolFrameTicks());
 }
 
 int SlideIsOn(gool_object *obj) {

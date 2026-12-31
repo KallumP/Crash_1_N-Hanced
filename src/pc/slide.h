@@ -5,8 +5,9 @@
 
 /*
  * crash 2's slide: tapping r1 or circle while moving slides crash along, breaking and knocking away what he hits. a
- * jump out of it is a high one. it's played as his ground spin's state, which boxes and enemies know as an attack, with
- * crash 2's speed, length, animation and sound. circle spins in crash 1, so with no direction held it's left to
+ * jump out of it is a high one, and higher with a spin in it. it's played as his ground spin's state, which boxes and
+ * enemies know as an attack, with crash 2's speed, length, animation and sound. circle spins in crash 1, so with no
+ * direction held it's left to
  */
 #define SLIDE_FRAMES 9 /* as long as crash 2's animation of it */
 
@@ -32,6 +33,13 @@
 /* added to a jump out of it, so that it reaches the 3.4 boxes high crash 2's does, with jump held */
 #define SLIDE_JUMP_EXTRA 212000
 
+/*
+ * upward speed added a second (1024 ticks) to that jump once he spins in it, while he rises with jump held. it takes
+ * the jump 1.18 times as high, to about 4 boxes, as crash 2's does: there a held jump loses less speed in a spin (its
+ * states 24 and 47)
+ */
+#define SLIDE_SPUN_JUMP_LIFT 407000
+
 typedef enum {
   SLIDE_OFF,
   SLIDE_ON,
@@ -39,8 +47,16 @@ typedef enum {
   SLIDE_SPIN_ON,
 } slide_phase;
 
+/* a jump out of it, for as long as he rises */
+typedef enum {
+  SLIDE_RISE_OFF,
+  SLIDE_RISE_PLAIN,
+  SLIDE_RISE_SPUN,
+} slide_rise;
+
 typedef struct {
   slide_phase phase;
+  slide_rise rise;
   int frames; /* since it began */
   int tap_frames_left; /* of one made during it or a spin, for a slide as that ends */
   int frames_off_floor;
@@ -53,6 +69,7 @@ typedef struct {
   uint32_t tapped;
   uint32_t held;
   int on_floor;
+  int is_rising;
   int spins_left;
   uint32_t spin_started; /* the frame his last spin did */
 } slide_player;
@@ -78,5 +95,8 @@ extern slide_step SlideStep(crash_slide *slide, const slide_player *player);
 extern int32_t SlideKickedSpeed(int32_t speed);
 extern int32_t SlideSpeed(int32_t speed, int steered, int32_t ticks);
 extern int32_t SlideSpinSpeed(int32_t speed, slide_hold hold, int32_t ticks);
+/* whether a jump out of it is lifted this frame, once SlideStep has seen the player */
+extern int SlideLiftsJump(const crash_slide *slide, const slide_player *player);
+extern int32_t SlideJumpLift(int32_t ticks);
 
 #endif /* _PC_SLIDE_H_ */

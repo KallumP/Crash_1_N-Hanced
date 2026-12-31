@@ -17,8 +17,10 @@
 #define CRASH_STAND_STATE           1
 #define CRASH_RUN_STATE             2
 #define CRASH_JUMP_STATE            4  /* a jump from a run */
+#define CRASH_JUMP_FALL_STATE       10 /* a jump once it slows, and its fall */
 #define CRASH_FALL_STATE            11
 #define CRASH_SPIN_CHARGE_STATE     15 /* takes a spin's charge, then spins */
+#define CRASH_AIR_SPIN_CHARGE_STATE 16 /* the same, in the air */
 #define CRASH_GROUND_SPIN_STATE     17
 #define CRASH_AIR_SPIN_STATE        18
 #define CRASH_GROUND_SPIN_END_STATE 19 /* the animation that winds it down */

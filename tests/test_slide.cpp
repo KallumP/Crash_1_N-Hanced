@@ -554,3 +554,99 @@ UTEST(slide, a_slide_out_of_a_slide_spin_isnt_a_slide_spin) {
   SlideStep(&slide, &tapping);
   ASSERT_FALSE(SlideIsSpin(&slide));
 }
+
+static slide_player Rising(uint32_t state) {
+  slide_player player = InState(state, 0);
+
+  player.on_floor = 0;
+  player.is_rising = 1;
+  player.held = PAD_UP | PAD_CROSS;
+  return player;
+}
+
+/* slid, jumped out of it, and seen once as `next` */
+static crash_slide JumpedOutThen(slide_player next) {
+  crash_slide slide = SlidFor(3);
+  slide_player jumping = Sliding();
+
+  jumping.tapped = PAD_CROSS;
+  SlideStep(&slide, &jumping);
+  SlideStep(&slide, &next);
+  return slide;
+}
+
+UTEST(slide, a_spin_in_a_jump_out_of_it_lifts_the_jump) {
+  slide_player spinning = Rising(CRASH_AIR_SPIN_STATE);
+  crash_slide slide = JumpedOutThen(spinning);
+
+  ASSERT_TRUE(SlideLiftsJump(&slide, &spinning));
+}
+
+UTEST(slide, a_jump_out_of_it_with_no_spin_isnt_lifted) {
+  slide_player jumping = Rising(CRASH_JUMP_STATE);
+  crash_slide slide = JumpedOutThen(jumping);
+
+  ASSERT_FALSE(SlideLiftsJump(&slide, &jumping));
+}
+
+UTEST(slide, the_lift_outlasts_the_spin) {
+  slide_player spin_over = Rising(CRASH_FALL_STATE);
+  crash_slide slide = JumpedOutThen(Rising(CRASH_AIR_SPIN_STATE));
+
+  SlideStep(&slide, &spin_over);
+  ASSERT_TRUE(SlideLiftsJump(&slide, &spin_over));
+}
+
+UTEST(slide, the_lift_needs_jump_held) {
+  slide_player spinning = Rising(CRASH_AIR_SPIN_STATE);
+  crash_slide slide = JumpedOutThen(spinning);
+
+  spinning.held = PAD_UP;
+  ASSERT_FALSE(SlideLiftsJump(&slide, &spinning));
+}
+
+UTEST(slide, the_lift_ends_as_he_stops_rising) {
+  slide_player coming_down = Rising(CRASH_AIR_SPIN_STATE);
+  crash_slide slide = JumpedOutThen(Rising(CRASH_AIR_SPIN_STATE));
+
+  coming_down.is_rising = 0;
+  SlideStep(&slide, &coming_down);
+  ASSERT_FALSE(SlideLiftsJump(&slide, &coming_down));
+}
+
+UTEST(slide, a_spin_in_a_jump_from_a_run_isnt_lifted) {
+  crash_slide slide = {};
+  slide_player spinning = Rising(CRASH_AIR_SPIN_STATE);
+
+  SlideStep(&slide, &spinning);
+  ASSERT_FALSE(SlideLiftsJump(&slide, &spinning));
+}
+
+UTEST(slide, a_frames_lift_is_its_share_of_a_seconds) {
+  ASSERT_EQ(SLIDE_SPUN_JUMP_LIFT * FRAME_TICKS / 1024, SlideJumpLift(FRAME_TICKS));
+}
+
+UTEST(slide, another_jump_in_the_air_isnt_lifted) {
+  slide_player jumping_again = Rising(CRASH_JUMP_STATE);
+  crash_slide slide = JumpedOutThen(Rising(CRASH_AIR_SPIN_STATE));
+
+  jumping_again.tapped = PAD_CROSS;
+  SlideStep(&slide, &jumping_again);
+  ASSERT_FALSE(SlideLiftsJump(&slide, &jumping_again));
+}
+
+UTEST(slide, the_lift_ends_as_he_leaves_the_jump) {
+  slide_player thrown_up = Rising(CRASH_RUN_STATE);
+  crash_slide slide = JumpedOutThen(Rising(CRASH_AIR_SPIN_STATE));
+
+  SlideStep(&slide, &thrown_up);
+  ASSERT_FALSE(SlideLiftsJump(&slide, &thrown_up));
+}
+
+UTEST(slide, the_lift_lasts_through_the_end_of_the_jump) {
+  slide_player slowing = Rising(CRASH_JUMP_FALL_STATE);
+  crash_slide slide = JumpedOutThen(Rising(CRASH_AIR_SPIN_STATE));
+
+  SlideStep(&slide, &slowing);
+  ASSERT_TRUE(SlideLiftsJump(&slide, &slowing));
+}
