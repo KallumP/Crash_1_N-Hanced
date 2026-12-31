@@ -196,3 +196,10 @@ UTEST(launcher_newer_release, an_unknown_build_time_leaves_just_dev_build) {
   VersionLabel("", 0, label, sizeof(label));
   ASSERT_STREQ("dev build", label);
 }
+
+UTEST(launcher_newer_release, the_install_button_names_the_newer_version) {
+  char label[VERSION_LABEL_MAX];
+
+  InstallButtonLabel("1.10", label, sizeof(label));
+  ASSERT_STREQ("Install v1.10", label);
+}
