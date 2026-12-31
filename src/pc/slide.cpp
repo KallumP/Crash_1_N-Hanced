@@ -90,19 +90,19 @@ static int IsInAJump(uint32_t state) {
 }
 
 /* a jump tapped in the air is another jump */
-static int HasJumpEnded(const slide_player *player) {
+static int HasRiseEnded(const slide_player *player) {
   return !player->is_rising || (player->tapped & PAD_CROSS) || !IsInAJump(player->state);
 }
 
-static void SeeJump(crash_slide *slide, const slide_player *player) {
-  if (HasJumpEnded(player))
-    slide->jump = SLIDE_JUMP_OFF;
-  else if (slide->jump == SLIDE_JUMP_RISING && player->state == CRASH_AIR_SPIN_STATE)
-    slide->jump = SLIDE_JUMP_SPUN;
+static void SeeRise(crash_slide *slide, const slide_player *player) {
+  if (HasRiseEnded(player))
+    slide->rise = SLIDE_RISE_OFF;
+  else if (slide->rise == SLIDE_RISE_PLAIN && player->state == CRASH_AIR_SPIN_STATE)
+    slide->rise = SLIDE_RISE_SPUN;
 }
 
 static slide_step StepWhileOff(crash_slide *slide, const slide_player *player) {
-  SeeJump(slide, player);
+  SeeRise(slide, player);
   SeeSpin(slide, player);
   SeeTap(slide, player);
   if (!CanSlideFrom(player->state) || !IsAskedFor(slide, player)) { return SLIDE_CARRIES_ON; }
@@ -127,7 +127,7 @@ slide_step SlideStep(crash_slide *slide, const slide_player *player) {
   case SLIDE_SPINS: AskForSpin(slide, player); break;
   case SLIDE_JUMPS:
     slide->phase = SLIDE_OFF;
-    slide->jump = SLIDE_JUMP_RISING;
+    slide->rise = SLIDE_RISE_PLAIN;
     break;
   default: slide->phase = SLIDE_OFF;
   }
@@ -135,7 +135,7 @@ slide_step SlideStep(crash_slide *slide, const slide_player *player) {
 }
 
 int SlideLiftsJump(const crash_slide *slide, const slide_player *player) {
-  return slide->jump == SLIDE_JUMP_SPUN && (player->held & PAD_CROSS);
+  return slide->rise == SLIDE_RISE_SPUN && (player->held & PAD_CROSS);
 }
 
 int32_t SlideKickedSpeed(int32_t speed) {

@@ -49,14 +49,14 @@ typedef enum {
 
 /* a jump out of it, for as long as he rises */
 typedef enum {
-  SLIDE_JUMP_OFF,
-  SLIDE_JUMP_RISING,
-  SLIDE_JUMP_SPUN,
-} slide_jump;
+  SLIDE_RISE_OFF,
+  SLIDE_RISE_PLAIN,
+  SLIDE_RISE_SPUN,
+} slide_rise;
 
 typedef struct {
   slide_phase phase;
-  slide_jump jump;
+  slide_rise rise;
   int frames; /* since it began */
   int tap_frames_left; /* of one made during it or a spin, for a slide as that ends */
   int frames_off_floor;
