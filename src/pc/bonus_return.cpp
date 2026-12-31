@@ -1,6 +1,3 @@
-/*
- * crash comes back from a bonus round where the third token was (pc). see bonus_return.h
- */
 #include "bonus_return.h"
 
 static int TokenCounterSaves(gool_object *saver) {
