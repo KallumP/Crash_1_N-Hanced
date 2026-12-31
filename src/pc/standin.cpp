@@ -434,7 +434,7 @@ static const model_profile profiles[] = {
 
   /* crash 2's, each named for its game as SequelModelName does */
   { "Cr102", { IDLE("Cr10V"), RUN("CrR0V"), JUMP("CJS1V"), FALL("CJU1V"), SPIN("WiBlV"),
-    DEATH("CfS1V:5-5"), SLIDE("CrS1V") } }, /* crash */
+    DEATH("CrD1V", "CrD2V"), SLIDE("CrS1V") } }, /* crash */
   { "WiBl2", .flags = OWN_MODEL }, /* his spin, a whirlwind */
   { "Co072", { IDLE("Co07V"), RUN("Co07V") }, .size = 80, .float_percent = 30 },
     /* cortex, on his jetpack: his tumble is another model's */
