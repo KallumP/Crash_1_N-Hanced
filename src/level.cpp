@@ -58,6 +58,7 @@ extern uint32_t screen_proj;
 #include "pc/dark_level_masks_game.h"
 #include "pc/levelahead.h"
 #include "pc/first_zone.h"
+#include "pc/bonus_return.h"
 extern sw_transform_struct params;
 
 //----- (800253A0) --------------------------------------------------------
@@ -479,6 +480,8 @@ void LevelSaveState(gool_object *obj, level_state *state, int flag) {
     state->player_trans = obj->trans; /* override saved trans vector with obj trans vector */
   if (checkpoint_id != -1 && checkpoint_id) /* checkpoint? */
     state->player_trans = spawn_trans; /* override saved trans vector */
+  if (TokenCounterSaves(obj))
+    state->player_trans = spawn_trans; /* the third token's, not the counter's place on the screen */
   state->player_rot.x = 0;
   state->player_rot.y = 0;
   state->player_rot.z = 0;
