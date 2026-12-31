@@ -10,6 +10,7 @@
 
 - extracting a game's files in the launcher is one row: Browse, the disc image, then Extract
 - the launcher's Controls tab lists Slide (Circle) with jump and spin
+- the launcher's button for a newer release says what it does, such as Install v1.10
 
 ### Fixed
 
