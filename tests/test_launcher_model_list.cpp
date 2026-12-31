@@ -159,6 +159,7 @@ UTEST(model_list, crashs_heading_has_no_model_of_crash_2) {
 
 UTEST(model_list, crash_2s_models_are_named_by_the_list) {
   EXPECT_STREQ("Crash (Crash 2)", Name("Cr10V@c2:20"));
+  EXPECT_STREQ("Cortex (Crash 2)", Name("Co07V@c2:07"));
   EXPECT_STREQ("Komodo Moe (Crash 2)", Name("Km58V@c2:08"));
   EXPECT_STREQ("Gorilla (Crash 2)", Name("Go3fV@c2:0f"));
   EXPECT_STREQ("Rat (Crash 2)", Name("Sw2bV@c2:1e"));

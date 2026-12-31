@@ -920,6 +920,14 @@ UTEST(standin, crash_2s_monkey_juggles_as_it_stands_not_as_crash_1s_does) {
   ASSERT_STREQ("Mo1fV", StandInCharacterAnim("Mo1f2", STANDIN_MOVE_IDLE, 0));
 }
 
+UTEST(standin, crash_2s_cortex_flies_on_his_jetpack_as_he_stands) {
+  ASSERT_STREQ("Co07V", StandInCharacterAnim("Co072", STANDIN_MOVE_IDLE, 0));
+}
+
+UTEST(standin, crash_2s_cortex_flies_on_his_jetpack_as_he_runs) {
+  ASSERT_STREQ("Co07V", StandInCharacterAnim("Co072", STANDIN_MOVE_RUN, 0));
+}
+
 UTEST(standin, crash_2s_tiny_leaps_along_as_he_runs) {
   EXPECT_STREQ("Tj13V", StandInCharacterAnim("Tz132", STANDIN_MOVE_RUN, 0));
 }
