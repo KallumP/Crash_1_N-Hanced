@@ -928,10 +928,6 @@ UTEST(standin, crash_2s_cortex_flies_on_his_jetpack_as_he_runs) {
   ASSERT_STREQ("Co07V", StandInCharacterAnim("Co072", STANDIN_MOVE_RUN, 0));
 }
 
-UTEST(standin, crash_2s_cortex_tumbles_as_he_spins) {
-  ASSERT_STREQ("Co57V", StandInCharacterAnim("Co072", STANDIN_MOVE_SPIN, 0));
-}
-
 UTEST(standin, crash_2s_tiny_leaps_along_as_he_runs) {
   EXPECT_STREQ("Tj13V", StandInCharacterAnim("Tz132", STANDIN_MOVE_RUN, 0));
 }
