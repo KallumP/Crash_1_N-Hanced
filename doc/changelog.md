@@ -5,6 +5,7 @@
 ### Changed
 
 - extracting a game's files in the launcher is one row: Browse, the disc image, then Extract
+- the launcher's Controls tab lists Slide (Circle) with jump and spin
 
 ## 2026-12-30
 

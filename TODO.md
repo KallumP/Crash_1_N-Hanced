@@ -49,7 +49,6 @@
 
 # Generic
 - crash slide spin jump doesnt work
-- move slide control (circle) into upper section
 - crash 2 death animation is his body slam, change that
 - options page on the main menu could hold game settings, to change on the fly
 - react web page on firebase for downloads and version history, should mention the combined view count of the official videos
