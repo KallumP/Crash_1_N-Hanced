@@ -76,3 +76,7 @@ void VersionLabel(const char *version, time_t built, char *label, size_t size) {
   }
   SDL_snprintf(label, size, "v%s", version);
 }
+
+void InstallButtonLabel(const char *newer_version, char *label, size_t size) {
+  SDL_snprintf(label, size, "Install v%s", newer_version);
+}
