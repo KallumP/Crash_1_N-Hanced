@@ -122,3 +122,85 @@ UTEST(old_recordings, one_with_no_frames_can_be_played) {
   ConvertOldRecording(OLD_RECORDING);
   ASSERT_TRUE(ReplayCanPlay(OLD_RECORDING));
 }
+
+#define OLD_SETTINGS OLD_RECORDING "/settings.cfg"
+#define OLD_VERSION  OLD_RECORDING "/version"
+
+static void MakeOldRecordingWithSettings(const char *settings) {
+  MakeOldRecording(OLD_RECORDING);
+  WriteWholeFile(OLD_SETTINGS, settings);
+}
+
+static int SettingsAre(const char *expected) {
+  char *settings = ReadWholeFile(OLD_SETTINGS);
+  int are = settings && SDL_strcmp(settings, expected) == 0;
+
+  SDL_free(settings);
+  return are;
+}
+
+static int SettingsHaveLine(const char *line) {
+  char *settings = ReadWholeFile(OLD_SETTINGS);
+  int has = settings && TextHasLine(settings, line);
+
+  SDL_free(settings);
+  return has;
+}
+
+UTEST(old_recordings, settings_newer_than_one_are_off_in_it) {
+  static const char *const lines[] = {
+    "double_jump = off", "hyper_spin = off", "slide = off", "first_person = off", "third_person = off",
+    "friendly_fire = off", "last_one_standing = off", "death_proof_gems = off", "gemless_saving = off",
+  };
+  size_t i;
+
+  MakeOldRecordingWithSettings("two_players = on\n");
+  ConvertOldRecording(OLD_RECORDING);
+  for (i=0;i<SDL_arraysize(lines);i++)
+    ASSERT_TRUE(SettingsHaveLine(lines[i]));
+}
+
+UTEST(old_recordings, its_own_settings_are_kept) {
+  MakeOldRecordingWithSettings("two_players = on\n");
+  ConvertOldRecording(OLD_RECORDING);
+  ASSERT_TRUE(SettingsHaveLine("two_players = on"));
+}
+
+UTEST(old_recordings, its_last_setting_is_kept_without_a_line_ending) {
+  MakeOldRecordingWithSettings("two_players = on");
+  ConvertOldRecording(OLD_RECORDING);
+  ASSERT_TRUE(SettingsHaveLine("two_players = on"));
+}
+
+UTEST(old_recordings, a_newer_setting_it_lists_is_kept) {
+  MakeOldRecordingWithSettings("double_jump = on\n");
+  ConvertOldRecording(OLD_RECORDING);
+  ASSERT_FALSE(SettingsHaveLine("double_jump = off"));
+}
+
+UTEST(old_recordings, a_newer_setting_it_only_has_in_a_comment_is_off) {
+  MakeOldRecordingWithSettings("# double_jump = on\n");
+  ConvertOldRecording(OLD_RECORDING);
+  ASSERT_TRUE(SettingsHaveLine("double_jump = off"));
+}
+
+/* a dev build's, between v1.8 and v1.9 */
+UTEST(old_recordings, settings_newer_than_one_in_todays_format_are_off_in_it) {
+  StartWithAnEmptyRecording(OLD_RECORDING);
+  WriteInputsFile(OLD_RECORDING, REPLAY_MAGIC, old_frames, 0);
+  WriteWholeFile(OLD_SETTINGS, "two_players = on\n");
+  ConvertOldRecording(OLD_RECORDING);
+  ASSERT_TRUE(SettingsHaveLine("double_jump = off"));
+}
+
+UTEST(old_recordings, converting_one_twice_writes_its_settings_once) {
+  char *once;
+
+  MakeOldRecordingWithSettings("two_players = on\n");
+  ConvertOldRecording(OLD_RECORDING);
+  once = ReadWholeFile(OLD_SETTINGS);
+  ConvertOldRecording(OLD_RECORDING);
+  ASSERT_TRUE(SettingsHaveLine("double_jump = off"));
+  ASSERT_TRUE(SettingsAre(once));
+  SDL_free(once);
+}
