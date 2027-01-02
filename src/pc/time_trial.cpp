@@ -31,7 +31,7 @@ static const clock_place clock_places[] = {
   { LID_TEMPLERUINS,    0, 8, 4 },
   { LID_ROADTONOWHERE, -3, -4, -1 },
   { LID_BOULDERDASH,    4, 0 },
-  { LID_SUNSETVISTA,   -4, 0 },
+  { LID_SUNSETVISTA,   -8, 0 },
   { LID_STORMYASCENT,  -3, 0 },
 };
 
