@@ -100,7 +100,7 @@ SRC =	src/ns.cpp \
 	src/pc/gool_paging.cpp \
 	src/pc/slash.c \
 	src/pc/screen_fit.cpp \
-	src/pc/fullscreen.c \
+	src/pc/fullscreen.cpp \
 	src/pc/replay_speed.cpp \
 	src/pc/death_proof_gems.cpp \
 	src/pc/time_trial.cpp \
@@ -223,7 +223,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/slash.c \
 	src/pc/screen_fit.cpp \
 	src/pc/widescreen.cpp \
-	src/pc/fullscreen.c \
+	src/pc/fullscreen.cpp \
 	src/pc/replay_speed.cpp \
 	src/pc/death_proof_gems.cpp \
 	src/pc/time_trial.cpp \
