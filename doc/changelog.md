@@ -1,5 +1,11 @@
 # Changelog
 
+## 2027-01-02
+
+### Fixed
+
+- playing as another model, you stay as it however many levels you play, instead of turning back into Crash after a few
+
 ## 2026-12-31
 
 ### Added
