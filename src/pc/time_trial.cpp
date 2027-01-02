@@ -122,3 +122,9 @@ vec TimeTrialClockSpot(uint32_t lid, const vec *start, const vec *way, time_tria
   if (own_place) { return TimeTrialSpotAtPlace(own_place, &landing, floor_at); }
   return SpotAhead(&landing, way, floor_at);
 }
+
+
+int TimeTrialClockIsShown(const time_trial_clock *clock, uint32_t lid, uint32_t display_flags,
+  const level_ahead_list *zones_with_objects) {
+  return 0;
+}

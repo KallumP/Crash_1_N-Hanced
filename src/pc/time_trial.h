@@ -4,6 +4,7 @@
 #include "common.h"
 #include "geom.h"
 #include "formats/zdat.h"
+#include "pc/levelahead.h"
 
 /* time trials (pc): with the time_trials setting on, a clock stands just ahead of where crash starts a level */
 
@@ -36,5 +37,15 @@ extern const time_trial_place *TimeTrialPlaceIn(uint32_t lid);
 extern vec TimeTrialSpotAtPlace(const time_trial_place *place, const vec *landing, time_trial_floor floor_at);
 extern vec TimeTrialWayAhead(const zone_path_point *camera_path, int length, int from);
 extern vec TimeTrialClockSpot(uint32_t lid, const vec *start, const vec *way, time_trial_floor floor_at);
+
+/* a clock put in a level. it's kept through a bonus round, which crash comes back from without starting the level again */
+typedef struct {
+  uint32_t lid;
+  eid_t zone;
+  vec spot;
+} time_trial_clock;
+
+extern int TimeTrialClockIsShown(const time_trial_clock *clock, uint32_t lid, uint32_t display_flags,
+  const level_ahead_list *zones_with_objects);
 
 #endif /* _PC_TIME_TRIAL_H_ */
