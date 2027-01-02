@@ -2,6 +2,10 @@
 
 ## 2027-01-02
 
+### Added
+
+- recordings made on v1.6 to v1.8 can be replayed: the launcher converts them when it opens, with any setting newer than they are turned off
+
 ### Fixed
 
 - playing as another model, you stay as it however many levels you play, instead of turning back into Crash after a few
