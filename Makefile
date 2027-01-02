@@ -21,7 +21,7 @@ SRC =	src/ns.cpp \
 	src/pc/pad.cpp \
 	src/pc/controls.c \
 	src/pc/gamepad.c \
-	src/pc/config.c \
+	src/pc/config.cpp \
 	src/pc/settings.cpp \
 	src/pc/speed.c \
 	src/pc/loading.c \
@@ -169,7 +169,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/pad.cpp \
 	src/pc/controls.c \
 	src/pc/gamepad.c \
-	src/pc/config.c \
+	src/pc/config.cpp \
 	src/pc/settings.cpp \
 	src/pc/speed.c \
 	src/pc/loading.c \
@@ -339,7 +339,7 @@ LAUNCHER_SRC = src/launcher/main.cpp \
 	src/pc/sequel_resample.cpp \
 	src/pc/controls.c \
 	src/pc/gamepad.c \
-	src/pc/config.c \
+	src/pc/config.cpp \
 	src/pc/borrow.cpp \
 	src/pc/preview.cpp \
 	src/pc/gfx/uvmap.c \
