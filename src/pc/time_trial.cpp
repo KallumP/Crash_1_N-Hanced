@@ -17,7 +17,7 @@ typedef struct {
 static const clock_place clock_places[] = {
   { LID_CORTEXPOWER,    0, 6 },
   { LID_HEAVYMACHINERY, 11, 0 },
-  { LID_NSANITYBEACH,   4, 4 },
+  { LID_NSANITYBEACH,   6, 2 },
   { LID_BOULDERS,       3, -5 },
   { LID_HOGWILD,        4, 10 },
   { LID_WHOLEHOG,       4, 10 },
