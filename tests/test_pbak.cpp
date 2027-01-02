@@ -4,11 +4,11 @@
 #include "pbak.h"
 #include "globals.h"
 #include "level.h"
-#include "math.h"
 #include "pad.h"
 #include "pc/pad.h"
 #include "pc/gamepad.h"
 #include "pc/gfx/gl.h"
+#include "math.h"
 
 /* what pad.c and pbak.c use, from files the tests don't build */
 gool_globals globals;
@@ -56,7 +56,7 @@ static void StartDemoHoldingCross(void) {
   memset(keys, 0, sizeof(keys));
   GamepadReleaseAll();
   PadInit(2);
-  cur_pbak_header = (pbak_header*)entry;
+  cur_pbak_header = reinterpret_cast<pbak_header*>(entry);
   cur_pbak_header->frame_count = 1;
   cur_pbak_header->frames[0].held = PAD_CROSS;
   cur_pbak_frame = &cur_pbak_header->frames[0];
@@ -76,7 +76,7 @@ UTEST(pbak, a_started_demo_keeps_its_recorded_draw_count) {
   static gool_object demo_crash;
 
   crash = &demo_crash;
-  cur_pbak_header = (pbak_header*)entry;
+  cur_pbak_header = reinterpret_cast<pbak_header*>(entry);
   cur_pbak_header->draw_count = 194;
   PbakStart();
   ASSERT_EQ(194, draw_count);
