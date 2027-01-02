@@ -14,7 +14,7 @@ SRC =	src/ns.cpp \
 	src/gfx.cpp \
 	src/gool.cpp \
 	src/pbak.c \
-	src/title.c \
+	src/title.cpp \
 	src/main.cpp \
 	src/pc/init.cpp \
 	src/pc/math.c \
