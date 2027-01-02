@@ -4,7 +4,7 @@
 /*
  * the memory card (pc): the ps1's, which the game's own save and load screens
  * use, stood in for by save files in a folder. the game asks for something
- * with CardControl (card_game.c), then watches the card's flags, slot count
+ * with CardControl (card_game.cpp), then watches the card's flags, slot count
  * and slot infos while it's done a step a frame, as the ps1 game's card code
  * did it.
  *

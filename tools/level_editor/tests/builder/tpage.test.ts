@@ -18,7 +18,7 @@ describe("colours", () => {
   });
 });
 
-// a 4 bit pixel of a page, read as TextureCopy in src/pc/gfx/tex.c does
+// a 4 bit pixel of a page, read as TextureCopy in src/pc/gfx/tex.cpp does
 function pixelAt(page: Buffer, x: number, y: number): number {
   const index = x + y * 1024;
   return (page[Math.floor(index / 2)] >> (index % 2 ? 4 : 0)) & 0xf;

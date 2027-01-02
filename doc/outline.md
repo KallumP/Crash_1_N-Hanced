@@ -10,24 +10,24 @@ It follows the original game. Where the original drove the PS1's hardware, the t
 - main - main.cpp
   - init - pc/init.cpp
     - FindDataDir - pc/init.cpp
-    - PadInit - pad.c
+    - PadInit - pad.cpp
     - GLInit - pc/gfx/gl.cpp
   - CoreLoop - main.cpp
     - NSInit - ns.cpp
       - GLSetupPrims - pc/gfx/gl.cpp
-      - SlstInit - slst.c
+      - SlstInit - slst.cpp
       - BinfInit - solid.cpp
       - GoolInitAllocTable - gool.cpp
       - AudioInit - audio.cpp
       - MidiInit - midi.cpp
-      - TitleInit - title.c
-      - PbakInit - pbak.c
+      - TitleInit - title.cpp
+      - PbakInit - pbak.cpp
     - CoreObjectsCreate - main.cpp
       - GoolObjectCreate - gool.cpp
     - main loop
       - detect press start/handle pause screen
       - handle demo playback if there is a pbak entry
-        - PbakPlay - pbak.c
+        - PbakPlay - pbak.cpp
       - handle changes in current level; if there is a change then
         - GoolSendToColliders - gool.cpp // kill all objects
         - NSKill - ns.cpp // unload current level
@@ -40,14 +40,14 @@ It follows the original game. Where the original drove the PS1's hardware, the t
       - update shader params if not paused
         - ShaderParamsUpdate - misc.cpp
         - ShaderParamsUpdateRipple - misc.cpp
-      - CamUpdate - cam.c
-        - CamFollow - cam.c
-          - CamGetProgress - cam.c
-          - CamAdjustProgress - cam.c
+      - CamUpdate - cam.cpp
+        - CamFollow - cam.cpp
+          - CamGetProgress - cam.cpp
+          - CamAdjustProgress - cam.cpp
             - LevelUpdate - level.cpp
-              - SlstUpdate - slst.c
-                - SlstDecodeForward - slst.c
-                - SlstDecodeBackward - slst.c
+              - SlstUpdate - slst.cpp
+                - SlstDecodeForward - slst.cpp
+                - SlstDecodeBackward - slst.cpp
               - ZoneTerminateDifference - level.cpp
               - NSZoneUnload - ns.cpp
               - NSOpen - ns.cpp
@@ -60,7 +60,7 @@ It follows the original game. Where the original drove the PS1's hardware, the t
         - SwTransformWorlds* - pc/gfx/soft.cpp
       - GoolUpdateObjects - gool.cpp
         - GoolObjectUpdate - gool.cpp
-          - PadUpdate - pad.c
+          - PadUpdate - pad.cpp
           - GoolObjectBound - gool.cpp
             - GoolObjectLocalBound - gool.cpp
             - GoolTransform - gool.cpp
@@ -106,10 +106,10 @@ It follows the original game. Where the original drove the PS1's hardware, the t
             - SwTransformSprite - pc/gfx/soft.cpp
             - GoolTextObjectTransform - gool.cpp
             - GfxTransformFragment - gfx.cpp
-      - TitleUpdate - title.c
+      - TitleUpdate - title.cpp
       - GLUpdate - pc/gfx/gl.cpp
         - AudioUpdate - audio.cpp
-        - CardGameUpdate - pc/card_game.c
+        - CardGameUpdate - pc/card_game.cpp
     - NSKill - ns.cpp
   - kill - main.cpp
 ```

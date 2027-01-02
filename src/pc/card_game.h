@@ -1,7 +1,7 @@
 #ifndef _PC_CARD_GAME_H_
 #define _PC_CARD_GAME_H_
 
-/* the memory card in the game (pc). see card_game.c */
+/* the memory card in the game (pc). see card_game.cpp */
 
 #define CARD_DISPLAY_FLAG 0x100000 /* in the display flags while one of the game's card screens is up */
 #define CARD_GAME_DIR        "memory_card"        /* the player's saves, next to settings.cfg */

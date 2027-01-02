@@ -1,4 +1,4 @@
-// sort lists (slst, see src/formats/slst.h and src/slst.c): for each camera
+// sort lists (slst, see src/formats/slst.h and src/slst.cpp): for each camera
 // path point, the polygons the game draws, in the order it draws them
 import { ByteWriter, padTo4 } from "./bytes";
 import { ENTRY_SLST, PAGE_SIZE } from "./levelFiles";

@@ -48,7 +48,7 @@ export function levelMusic(level: Level): LevelMusic {
 // default, jungle rollers', which the base level has already, and under an audio file song
 export function soundtrackMusic(name: string | undefined, readOtherLevel?: (lid: number) => Level): LevelMusic | null {
   if (name === undefined || name === DEFAULT_MUSIC || isAudioSongName(name)) {
-    return null; // an audio file plays over the default music (src/pc/audiosong.c)
+    return null; // an audio file plays over the default music (src/pc/audiosong.cpp)
   }
   const { label, lid } = soundtrack(name);
   const what = `${label} (s${lid.toString(16).padStart(7, "0")}.nsd)`;

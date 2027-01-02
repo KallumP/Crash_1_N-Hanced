@@ -44,7 +44,7 @@ extern void EnhancedTitleAt(rect2 *at);
 extern void EnhancedTitleCoopAt(rect2 *at);
 extern int EnhancedTitleShowsCoop(int n_hanced_shown, int two_players);
 
-/* the game's title screen (enhancedtitle_game.c) */
+/* the game's title screen (enhancedtitle_game.cpp) */
 struct _gool_object;
 extern void EnhancedTitleLoaded(void);
 extern void EnhancedTitleSeeObject(struct _gool_object *obj);

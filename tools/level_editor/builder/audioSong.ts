@@ -1,7 +1,7 @@
 // a level's own song as an audio file (see doc/custom_levels.md): level.cfg's
 // music naming an .mp3, .ogg, .flac or .wav in its source's folder. the build
 // puts it next to the level, named after it, where the game looks for it
-// (src/pc/audiosong.c)
+// (src/pc/audiosong.cpp)
 import { copyFileSync, rmSync, writeFileSync } from "node:fs";
 import { extname, join } from "node:path";
 import { AUDIO_SONG_EXTENSIONS, DEFAULT_MUSIC_VOLUME, isAudioSongName } from "../src/music";

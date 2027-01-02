@@ -10,7 +10,7 @@
 #include "pc/gfx/gl.h"
 #include "math.h"
 
-/* what pad.c and pbak.c use, from files the tests don't build */
+/* what pad.cpp and pbak.cpp use, from files the tests don't build */
 gool_globals globals;
 gl_context context;
 gool_object *crash;

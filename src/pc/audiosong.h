@@ -5,7 +5,7 @@
  * a custom level's own song as an audio file (pc): <level>.mp3, .ogg, .flac
  * or .wav next to its .nsd and .nsf. the level builder puts it there when the
  * level's level.cfg picks an audio file in its folder as its music. it plays,
- * looping, in place of the level's music (sound/stream.c)
+ * looping, in place of the level's music (sound/stream.cpp)
  */
 #define AUDIO_SONG_PATH_MAX 1024
 /* how loud the song plays, a percent of the game's music loudness: <level>.volume, which the

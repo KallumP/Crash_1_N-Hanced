@@ -1,4 +1,4 @@
-# `/src/pc/gfx/tex.c`
+# `/src/pc/gfx/tex.cpp`
 
 Texture cache, for paletted textures.
 
@@ -30,6 +30,6 @@ Furthermore, since multiple references to any given texture region should be exp
 
 The `TextureLoad` function is used to create and/or lookup existing uv coordinates for a texinfo; upon creation, the region of texture page pixels described by the texinfo are converted and copied to a rectangular region of a destination texture in the cache; the uvs are simply the corresponding quad.
 
-Only the part of a destination texture that changed since it was last uploaded is uploaded again (`TextureChangedArea` in `texcopy.c`).
+Only the part of a destination texture that changed since it was last uploaded is uploaded again (`TextureChangedArea` in `texcopy.cpp`).
 
-The OpenGL backend (`gl.cpp`) packs every destination texture into one texture, the sheet (`sheet.c`), so drawing doesn't switch textures between them; a destination texture that doesn't fit, as the sheet is no bigger than the graphics card's largest texture, gets a texture of its own.
+The OpenGL backend (`gl.cpp`) packs every destination texture into one texture, the sheet (`sheet.cpp`), so drawing doesn't switch textures between them; a destination texture that doesn't fit, as the sheet is no bigger than the graphics card's largest texture, gets a texture of its own.
