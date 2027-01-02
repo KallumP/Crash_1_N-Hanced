@@ -32,6 +32,7 @@ static svtx_frame *Ring(const svtx_frame *shadow, int32_t scale) {
 void ShadowOutlineDraw(entry *svtx, int frame_idx, void *ot, gool_object *obj) {
   svtx_frame *shadow;
   entry *model;
+  tgeo_header *header;
 
   if (!obj->global || !obj->parent) { return; }
   if (!ShadowOutlined(game_settings.shadow_outline, NSEIDToString(obj->global->eid), CoopIsPlayer(obj->parent))) {
@@ -40,5 +41,6 @@ void ShadowOutlineDraw(entry *svtx, int frame_idx, void *ot, gool_object *obj) {
   shadow = reinterpret_cast<svtx_frame*>(svtx->items[frame_idx]);
   model = NSLookup(&shadow->tgeo);
   if (ISERRORCODE(model)) { return; }
-  GfxTransformSvtx(Ring(shadow, reinterpret_cast<tgeo_header*>(model->items[0])->scale_y), ot, obj);
+  header = reinterpret_cast<tgeo_header*>(model->items[0]);
+  GfxTransformSvtx(Ring(shadow, header->scale_y), ot, obj);
 }
