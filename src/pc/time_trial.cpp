@@ -16,7 +16,7 @@ typedef struct {
 /* levels where the way ahead is hidden behind crash, has something on it, or isn't the way the camera sets off,
  * and those where the clock takes a jump or a climb to get */
 static const clock_place clock_places[] = {
-  { LID_CORTEXPOWER,    0, 6 },
+  { LID_CORTEXPOWER,   -4, 9 },
   { LID_HEAVYMACHINERY, 0, 0, 4 },
   { LID_NSANITYBEACH,   6, 2 },
   { LID_JUNGLEROLLERS, -4, 0 },
