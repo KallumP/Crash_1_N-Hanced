@@ -69,7 +69,7 @@ SRC =	src/ns.cpp \
 	src/pc/slst_wide.c \
 	src/pc/slst_wide_game.c \
 	src/pc/shadow_depth.cpp \
-	src/pc/shadow_outline.c \
+	src/pc/shadow_outline.cpp \
 	src/pc/shadow_outline_game.c \
 	src/pc/firstperson.cpp \
 	src/pc/firstperson_game.cpp \
@@ -150,7 +150,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/gfx/sheet.cpp \
 	src/pc/slst_wide.c \
 	src/pc/shadow_depth.cpp \
-	src/pc/shadow_outline.c \
+	src/pc/shadow_outline.cpp \
 	src/pc/firstperson.cpp \
 	src/pc/thirdperson.cpp \
 	src/pc/level_polygon.cpp \
