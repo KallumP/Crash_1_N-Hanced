@@ -237,11 +237,13 @@ static int CompareFileNames(const void *a, const void *b) {
   return strcmp(static_cast<const char*>(a), static_cast<const char*>(b));
 }
 
+typedef char card_file_name[CARD_FILE_NAME_SIZE];
+
 /* every save file's name in dir, in order */
-static int ListAllFiles(const char *dir, char (**file_names)[CARD_FILE_NAME_SIZE]) {
+static int ListAllFiles(const char *dir, card_file_name **file_names) {
   DIR *folder;
   struct dirent *item;
-  char (*names)[CARD_FILE_NAME_SIZE];
+  card_file_name *names;
   int count;
 
   *file_names = 0;
@@ -251,7 +253,7 @@ static int ListAllFiles(const char *dir, char (**file_names)[CARD_FILE_NAME_SIZE
   count = 0;
   while ((item = readdir(folder))) {
     if (!IsSaveFileName(item->d_name)) { continue; }
-    names = static_cast<char (*)[CARD_FILE_NAME_SIZE]>(realloc(names, (count+1)*sizeof(*names)));
+    names = static_cast<card_file_name*>(realloc(names, (count+1)*sizeof(*names)));
     strcpy(names[count++], item->d_name);
   }
   closedir(folder);
@@ -263,7 +265,7 @@ static int ListAllFiles(const char *dir, char (**file_names)[CARD_FILE_NAME_SIZE
 
 /* the names of the saves in dir, in order, up to as many as a card holds; how many */
 int CardListFiles(const char *dir, char file_names[CARD_SLOT_MAX][CARD_FILE_NAME_SIZE]) {
-  char (*names)[CARD_FILE_NAME_SIZE];
+  card_file_name *names;
   int count;
 
   count = ListAllFiles(dir, &names);
@@ -289,7 +291,7 @@ void CardNextFileName(char *file_name, const char *last_file_name, uint32_t save
 
 /* deletes every save in dir, as formatting a card does; how many */
 int CardDeleteFiles(const char *dir) {
-  char (*names)[CARD_FILE_NAME_SIZE];
+  card_file_name *names;
   char path[PATH_SIZE];
   int i, count;
 
@@ -327,7 +329,7 @@ static int CopySaveFile(const char *from_dir, const char *to_dir, const char *fi
  * is made only if there are saves to copy); how many were copied
  */
 int CardCopyFiles(const char *from_dir, const char *to_dir) {
-  char (*names)[CARD_FILE_NAME_SIZE];
+  card_file_name *names;
   int i, count, copied;
 
   CardDeleteFiles(to_dir);
