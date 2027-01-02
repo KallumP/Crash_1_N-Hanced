@@ -90,7 +90,7 @@ SRC =	src/ns.cpp \
 	src/pc/boxtotals.cpp \
 	src/pc/card.cpp \
 	src/pc/cardicon.c \
-	src/pc/card_game.c \
+	src/pc/card_game.cpp \
 	src/pc/savepoint.cpp \
 	src/pc/bonus_return.cpp \
 	src/pc/title_map.cpp \
