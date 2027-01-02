@@ -126,13 +126,14 @@ int sub_80029F04(int a1, int a2) {
 }
 
 static inline uint32_t _rand(uint32_t max, uint32_t *seed) {
-  uint32_t res, resb, resc;
+  uint32_t res, resb, resc, subtrahend;
   if (max==0) { return 0; }
   res = (0x41C64E6D * (*seed)) + 12345;
   *seed = res;
   res /= 15;
   resb = (res + (((uint64_t)res*33) >> 32)) >> 1;
-  resc = abs((int32_t)(res - ((int32_t)((resb & 0x7C000000) << 1) - (resb >> 26)))) % max;
+  subtrahend = (int32_t)((resb & 0x7C000000) << 1) - (resb >> 26);
+  resc = abs((int32_t)(res - subtrahend)) % max;
   return resc;
 }
 
