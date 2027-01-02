@@ -122,7 +122,7 @@ SRC =	src/ns.cpp \
 	src/pc/playerlook_game.cpp \
 	src/pc/slide_game.cpp \
 	src/pc/boxhud_game.cpp \
-	src/pc/enhancedtitle_game.c \
+	src/pc/enhancedtitle_game.cpp \
 	src/pc/custommenu_game.cpp \
 	src/pc/custom_levels_continue_game.cpp \
 	src/pc/savepoint_game.cpp \

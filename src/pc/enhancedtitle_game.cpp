@@ -58,7 +58,7 @@ static int LoadPicture(const char *path) {
   if (!rgba) { return NO_PICTURE; }
   dim.w = rgba->w;
   dim.h = rgba->h;
-  texture = GLCreatePictureTexture(dim, (uint8_t*)rgba->pixels);
+  texture = GLCreatePictureTexture(dim, static_cast<uint8_t*>(rgba->pixels));
   SDL_FreeSurface(rgba);
   return texture;
 }
