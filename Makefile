@@ -2,7 +2,7 @@
 
 # sources
 SRC =	src/ns.cpp \
-	src/pad.c \
+	src/pad.cpp \
 	src/math.cpp \
 	src/audio.cpp \
 	src/midi.cpp \
@@ -160,7 +160,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/gfx/uvmap.c \
 	src/pc/gfx/texcopy.c \
 	src/ns.cpp \
-	src/pad.c \
+	src/pad.cpp \
 	src/pbak.c \
 	src/math.cpp \
 	src/audio.cpp \
