@@ -1,6 +1,7 @@
 #include "trial_clock_game.h"
 #include "time_trial.h"
 #include "trial_clock_model.h"
+#include "made_model.h"
 #include "gfx.h"
 #include "globals.h"
 #include "ns.h"
@@ -9,7 +10,6 @@
 #include "pc/settings.h"
 #include "pc/tween.h"
 
-#define CLOCK_MODEL_ITEMS 2 /* as the game's models: a header and polygons */
 #define OBJECT_KEEPS_COLORS 0x400 /* a status b flag: not lit by how far it is from crash, as a dark level's are */
 #define CLOCK_TURN_A_FRAME 64 /* in 12 bit angles: round in about 2 seconds */
 
@@ -28,9 +28,9 @@ typedef struct {
 
 static placed_clock placed;
 static int32_t turn, last_turn;
-static trial_clock_model model;
-static uint32_t model_entry_words[(sizeof(entry) + CLOCK_MODEL_ITEMS*sizeof(uint8_t*)) / sizeof(uint32_t)];
-static nsd_pte model_pte;
+static trial_clock_model clock_model;
+static made_model made_clock;
+static int clock_is_made;
 static gool_object clock_object; /* what the model is drawn as: it isn't one of the game's objects, and runs no code */
 
 static int LevelHasClock() {
@@ -74,31 +74,22 @@ static int ClockIsShown() {
     && ClockIsNear();
 }
 
-/* the model, found by its frame as the game finds its own: by a page table entry */
-static svtx_frame *ClockFrame() {
-  svtx_frame *frame;
-  entry *model_entry;
-
-  frame = TrialClockFrame(&model);
-  if (model_pte.entry_ptr) { return frame; }
-  TrialClockMakeModel(&model);
-  model_entry = reinterpret_cast<entry*>(model_entry_words);
-  model_entry->item_count = CLOCK_MODEL_ITEMS;
-  model_entry->items[0] = reinterpret_cast<uint8_t*>(model.header_words);
-  model_entry->items[1] = reinterpret_cast<uint8_t*>(model.polygons);
-  model_pte.entry_ptr = model_entry;
-  frame->tgeo = reinterpret_cast<eid_t>(&model_pte);
-  return frame;
+static void MakeClockOnce() {
+  if (clock_is_made) { return; }
+  TrialClockMakeModel(&clock_model);
+  MadeModelGiveTo(TrialClockFrame(&clock_model), &made_clock, TrialClockHeader(&clock_model), clock_model.polygons);
+  clock_is_made = 1;
 }
 
 void TrialClockDraw(int32_t alpha) {
   if (!ClockIsShown()) { return; }
+  MakeClockOnce();
   clock_object.trans = placed.spot;
   clock_object.rot.x = TweenLerpAngle(last_turn, turn, alpha);
   clock_object.scale.x = clock_object.scale.y = clock_object.scale.z = 0x1000;
   clock_object.colors = reinterpret_cast<zone_header*>(cur_zone->items[0])->player_colors;
   clock_object.status_b = OBJECT_KEEPS_COLORS;
-  GfxTransformSvtxInOutfit(ClockFrame(), context.ot, &clock_object, 0);
+  GfxTransformSvtxInOutfit(TrialClockFrame(&clock_model), context.ot, &clock_object, 0);
 }
 
 /* once a game frame: turn it, unless the game's paused, and draw it */
