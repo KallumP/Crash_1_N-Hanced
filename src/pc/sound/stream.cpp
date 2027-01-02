@@ -1,6 +1,7 @@
 /*
  * a song from an audio file, decoded with libsndfile
  */
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <sndfile.h>
@@ -66,11 +67,6 @@ static void Resample(const float *samples, const SF_INFO *info, float scale, str
   }
 }
 
-/* gcc's own square root: <math.h> is the game's src/math.h here, on the include path */
-static double SquareRoot(double value) {
-  return __builtin_sqrt(value);
-}
-
 /* the mean square of samples (floats, full scale at 1) */
 static double MeanSquare(const float *samples, size_t count) {
   double sum;
@@ -105,7 +101,7 @@ float StreamSongLoudnessScale(const float *samples, size_t count, float volume) 
   peak = Peak(samples, count);
   if (mean_square <= 0 || peak <= 0) { return 1.0f; }
   target = STREAM_SONG_LOUDNESS / 32768.0;
-  scale = volume * target / SquareRoot(mean_square);
+  scale = volume * target / sqrt(mean_square);
   if (scale * peak > 1.0) { scale = 1.0 / peak; }
   return (float)scale;
 }
