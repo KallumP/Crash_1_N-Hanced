@@ -4,11 +4,13 @@
 #include <stdio.h>
 #include <string.h>
 #include <vector>
+#include <SDL2/SDL.h>
 #ifdef _WIN32
 #include <windows.h>
 #endif
 #include "old_recordings.h"
 #include "paths.h"
+#include "text_file.h"
 #include "pc/replay.h"
 
 #define OLD_REPLAY_MAGIC 0x32434552 /* "REC2": v1.6 to v1.8 */
@@ -77,6 +79,69 @@ static void ConvertInputs(const char *recording_path) {
     remove(new_path);
 }
 
+/* the settings v1.9 and v1.10 added that change how a run plays out: most are on by default */
+static const char *const newer_settings[] = {
+  "double_jump", "hyper_spin", "slide", "first_person", "third_person", "friendly_fire", "last_one_standing",
+  "death_proof_gems", "gemless_saving",
+};
+
+static int IsSettingIn(const char *settings, const char *name) {
+  const char *line, *next, *end;
+  char value[128];
+
+  for (line = settings; *line; line = next) {
+    end = EndOfLine(line, &next);
+    if (ConfigLineValue(line, end - line, name, value, sizeof(value))) { return 1; }
+  }
+  return 0;
+}
+
+/* a line turning off each newer setting that settings doesn't list; no text if it lists them all */
+static text_builder MissingSettingsOff(const char *settings) {
+  text_builder lines = {};
+  size_t i;
+
+  for (i = 0; i < SDL_arraysize(newer_settings); i++) {
+    if (IsSettingIn(settings, newer_settings[i])) { continue; }
+    AppendString(&lines, newer_settings[i]);
+    AppendString(&lines, " = off\n");
+  }
+  return lines;
+}
+
+static void AppendLinesToFile(const char *path, const char *lines) {
+  FILE *file;
+
+  file = fopen(path, "ab");
+  if (!file) { return; }
+  fprintf(file, "\n%s", lines); /* its last line may have no ending */
+  fclose(file);
+}
+
+static void TurnOffNewerSettings(const char *recording_path) {
+  char path[PATH_MAX_LEN], *settings;
+  text_builder lines;
+
+  ReplaySettingsFile(path, sizeof(path), recording_path);
+  settings = ReadWholeFile(path);
+  if (!settings) { return; }
+  lines = MissingSettingsOff(settings);
+  if (lines.data)
+    AppendLinesToFile(path, lines.data);
+  SDL_free(lines.data);
+  SDL_free(settings);
+}
+
+/* v1.9 was the first to keep its version with a recording */
+static int IsFromBeforeVersions(const char *recording_path) {
+  char path[PATH_MAX_LEN];
+
+  ReplayVersionFile(path, sizeof(path), recording_path);
+  return !IsFileThere(path);
+}
+
 void ConvertOldRecording(const char *recording_path) {
+  if (!IsFromBeforeVersions(recording_path)) { return; }
+  TurnOffNewerSettings(recording_path);
   ConvertInputs(recording_path);
 }

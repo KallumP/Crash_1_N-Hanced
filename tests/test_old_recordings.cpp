@@ -204,3 +204,17 @@ UTEST(old_recordings, converting_one_twice_writes_its_settings_once) {
   ASSERT_TRUE(SettingsAre(once));
   SDL_free(once);
 }
+
+/* a setting it doesn't list was its default then, as the game fills in */
+UTEST(old_recordings, one_kept_with_its_version_keeps_its_settings_as_they_are) {
+  MakeOldRecordingWithSettings("two_players = on\n");
+  WriteWholeFile(OLD_VERSION, "1.9");
+  ConvertOldRecording(OLD_RECORDING);
+  ASSERT_TRUE(SettingsAre("two_players = on\n"));
+}
+
+UTEST(old_recordings, one_kept_without_settings_is_given_none) {
+  MakeOldRecording(OLD_RECORDING);
+  ConvertOldRecording(OLD_RECORDING);
+  ASSERT_FALSE(IsFileThere(OLD_SETTINGS));
+}
