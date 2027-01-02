@@ -36,6 +36,7 @@ extern tpage *BorrowFindTexturePage(uint8_t *pages, size_t size, eid_t eid);
  * frees any other. the lowest free slot is taken, as the allocator takes the highest
  */
 #define BORROW_TEXTURE_SLOT_FREE  1
+#define BORROW_TEXTURE_SLOT_LEFT_OVER 21 /* an earlier level's page, which this one hasn't */
 #define BORROW_TEXTURE_SLOT_STATE 22
 
 extern int BorrowTextureSlot(page_struct *slots, int count, tpage *tp, nsd_pte *pte);
