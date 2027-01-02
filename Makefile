@@ -140,7 +140,7 @@ SRC =	src/ns.cpp \
 	src/pc/sound/stream.c \
 	src/pc/sound/audio.cpp \
 	src/pc/object_pool.cpp \
-	src/pc/sound/mix.c \
+	src/pc/sound/mix.cpp \
 	src/ext/gui.cpp
 
 # test sources (run with utest.h), plus the game sources they test
@@ -240,7 +240,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/sound/audio.cpp \
 	src/pc/object_pool.cpp \
 	src/pc/sound/midi.cpp \
-	src/pc/sound/mix.c \
+	src/pc/sound/mix.cpp \
 	src/pc/sound/stream.c \
 	src/pc/sound/util.cpp \
 	src/launcher/process.cpp \
