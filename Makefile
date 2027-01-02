@@ -130,7 +130,7 @@ SRC =	src/ns.cpp \
 	src/pc/gfx/tex.cpp \
 	src/pc/gfx/texcopy.c \
 	src/pc/gfx/uvmap.c \
-	src/pc/gfx/sheet.c \
+	src/pc/gfx/sheet.cpp \
 	src/pc/gfx/soft.cpp \
 	src/pc/gfx/gl.cpp \
 	src/pc/gfx/ghost_prims.cpp \
@@ -147,7 +147,7 @@ SRC =	src/ns.cpp \
 TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/gfx/ghost_prims.cpp \
 	src/pc/gfx/shadow_order.cpp \
-	src/pc/gfx/sheet.c \
+	src/pc/gfx/sheet.cpp \
 	src/pc/slst_wide.c \
 	src/pc/shadow_depth.cpp \
 	src/pc/shadow_outline.c \
