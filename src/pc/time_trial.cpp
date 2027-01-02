@@ -36,6 +36,7 @@ static const clock_place clock_places[] = {
   { LID_TOXICWASTE,     0, 0, 4 },
   { LID_THEHIGHROAD,   -3, -2, 4 },
   { LID_SLIPPERYCLIMB,  8, 0 },
+  { LID_LIGHTSOUT,      6, 5, 2 },
   { LID_STORMYASCENT,  -3, 0 },
 };
 
