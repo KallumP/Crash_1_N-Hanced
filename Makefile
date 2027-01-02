@@ -356,9 +356,9 @@ TOOLS_OUT = build/c1x_tools
 
 DEFS = -DCFLAGS_GFX_SW_PERSP -DCFLAGS_GUI
 OPT ?= -O2
-TEST_LDLIBS = -lSDL2 -lsndfile -lm -lstdc++
+TEST_LDLIBS = -lSDL2 -lsndfile -lm
 ifeq ($(OS),Windows_NT)
-LDLIBS = -lmingw32 -lSDL2main -lSDL2 -lopengl32 -lfluidsynth-3 -lsndfile -lm -lstdc++
+LDLIBS = -lmingw32 -lSDL2main -lSDL2 -lopengl32 -lfluidsynth-3 -lsndfile -lm
 # fluidsynth's calls aren't marked as a dll's, so the tests can link their fake ones (tests/fake_fluidsynth.cpp).
 # the game is built with this too, and still gets them from the dll
 DEFS += -DFLUIDSYNTH_NOT_A_DLL
@@ -367,20 +367,20 @@ TEST_OUT = build/tests.exe
 LAUNCHER_OUT = Crash_1_N-Hanced.exe
 TOOLS_OUT = build/c1x_tools.exe
 # linked statically, so the launcher needs no dlls beside it in the top folder
-LAUNCHER_LDLIBS = -static -lmingw32 -lSDL2main -lSDL2 -lopengl32 -lws2_32 -lcomdlg32 -lm -lstdc++ -mwindows \
+LAUNCHER_LDLIBS = -static -lmingw32 -lSDL2main -lSDL2 -lopengl32 -lws2_32 -lcomdlg32 -lm -mwindows \
 	-lkernel32 -luser32 -lgdi32 -lwinmm -limm32 -lole32 -loleaut32 -lversion -luuid -ladvapi32 -lsetupapi -lshell32 -ldinput8
 # each exe's icon (res/*.ico), linked in as a windows resource
 GAME_ICON_OBJ = res/c1x_icon.o
 LAUNCHER_ICON_OBJ = res/c1x_launcher_icon.o
 else
-LDLIBS = -lSDL2 -lGL -lfluidsynth -lsndfile -lm -lstdc++
-LAUNCHER_LDLIBS = -lSDL2 -lGL -lm -lstdc++
+LDLIBS = -lSDL2 -lGL -lfluidsynth -lsndfile -lm
+LAUNCHER_LDLIBS = -lSDL2 -lGL -lm
 endif
 
 # compiler/make
-CC = gcc
 CXX = g++
 MAKE = make
+ARCH = -m32
 
 # [c]imgui
 CIMGUI_PATH = ./src/ext/lib/cimgui
@@ -402,7 +402,7 @@ LAUNCHER_OBJ = $(CIMGUI_OBJ) $(call objects,$(LAUNCHER_SRC))
 # system's <math.h>, which C++ headers include
 CXX_INCLUDE = -iquote ./src/ -I$(CIMGUI_PATH) -I$(CIMGUI_PATH)/imgui
 # g++ drops the code after a function that returns nothing where it should, so that fails the build
-CXXFLAGS = -g $(OPT) -m32 -std=gnu++17 -Werror=return-type $(DEFS)
+CXXFLAGS = -g $(OPT) $(ARCH) -std=gnu++17 -Werror=return-type $(DEFS)
 TEST_OBJ = $(call objects,$(TEST_SRC))
 
 # the tools' sources: the level build, the editor's server, the editor's code
@@ -478,12 +478,12 @@ res/%_icon.o: res/%.rc res/%.ico
 
 $(OUT): $(OBJ) $(GAME_ICON_OBJ)
 	@mkdir -p $(dir $(OUT))
-	$(CC) $(OBJ) $(GAME_ICON_OBJ) -o $(OUT) -m32 $(LDLIBS)
+	$(CXX) $(OBJ) $(GAME_ICON_OBJ) -o $(OUT) $(ARCH) $(LDLIBS)
 ifeq ($(OS),Windows_NT)
 	$(MAKE) dlls
 
 # copy the toolchain dlls the game depends on into build/, so it runs outside msys2
-DLLDIR = $(dir $(shell which gcc))
+DLLDIR = $(dir $(shell which $(CXX)))
 dlls: $(OUT)
 	@todo="$(OUT)"; seen=""; \
 	while [ -n "$$todo" ]; do set -- $$todo; f=$$1; shift; todo="$$*"; \
@@ -516,7 +516,7 @@ $(EDITOR_PAGE): $(EDITOR_PAGE_SRC)
 
 $(LAUNCHER_OUT): $(LAUNCHER_OBJ) $(LAUNCHER_ICON_OBJ)
 	@mkdir -p $(dir $(LAUNCHER_OUT))
-	$(CC) $(LAUNCHER_OBJ) $(LAUNCHER_ICON_OBJ) -o $(LAUNCHER_OUT) -m32 $(LAUNCHER_LDLIBS)
+	$(CXX) $(LAUNCHER_OBJ) $(LAUNCHER_ICON_OBJ) -o $(LAUNCHER_OUT) $(ARCH) $(LAUNCHER_LDLIBS)
 
 .PHONY: test
 test: $(TEST_OUT)
@@ -525,4 +525,4 @@ test: $(TEST_OUT)
 
 $(TEST_OUT): $(TEST_OBJ)
 	@mkdir -p $(dir $(TEST_OUT))
-	$(CC) $(TEST_OBJ) -o $(TEST_OUT) -m32 $(TEST_LDLIBS)
+	$(CXX) $(TEST_OBJ) -o $(TEST_OUT) $(ARCH) $(TEST_LDLIBS)
