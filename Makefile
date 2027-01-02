@@ -126,7 +126,7 @@ SRC =	src/ns.cpp \
 	src/pc/custommenu_game.cpp \
 	src/pc/custom_levels_continue_game.cpp \
 	src/pc/savepoint_game.cpp \
-	src/pc/cardicon_game.c \
+	src/pc/cardicon_game.cpp \
 	src/pc/gfx/tex.cpp \
 	src/pc/gfx/texcopy.c \
 	src/pc/gfx/uvmap.c \
