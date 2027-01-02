@@ -18,10 +18,6 @@ extern int TrialTimerIsShown(const trial_timer *timer, uint32_t lid, uint32_t di
 
 extern void TrialTimerText(char *text, size_t size, uint32_t frames);
 
-#define TRIAL_TIMER_PUNCTUATION_PERCENT 40 /* of a digit's width */
-
-extern int32_t TrialTimerCharWidth(char c, int32_t digit_width);
-
 /* where a character's picture goes, from the text's left edge, in the font's units */
 typedef struct {
   int32_t x, width;
