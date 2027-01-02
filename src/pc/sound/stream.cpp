@@ -19,7 +19,7 @@ static float *ReadWholeFile(const char *path, SF_INFO *info) {
     fprintf(stderr, "could not read %s: %s\n", path, sf_strerror(0));
     return 0;
   }
-  samples = (float*)malloc((size_t)info->frames * info->channels * sizeof(float));
+  samples = static_cast<float*>(malloc((size_t)info->frames * info->channels * sizeof(float)));
   read = 0;
   if (samples) { read = sf_readf_float(file, samples, info->frames); }
   sf_close(file);
@@ -59,7 +59,7 @@ static void Resample(const float *samples, const SF_INFO *info, float scale, str
 
   step = (double)info->samplerate / STREAM_SONG_RATE;
   song->frames = (size_t)((double)info->frames / step);
-  song->samples = (int16_t*)malloc(song->frames * 2 * sizeof(int16_t));
+  song->samples = static_cast<int16_t*>(malloc(song->frames * 2 * sizeof(int16_t)));
   for (i = 0; song->samples && i < song->frames; i++) {
     song->samples[2*i] = ToSample(SampleAt(samples, info, i * step, 0) * scale);
     song->samples[2*i + 1] = ToSample(SampleAt(samples, info, i * step, 1) * scale);

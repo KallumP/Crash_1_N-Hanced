@@ -137,7 +137,7 @@ SRC =	src/ns.cpp \
 	src/pc/gfx/shadow_order.cpp \
 	src/pc/sound/util.cpp \
 	src/pc/sound/midi.cpp \
-	src/pc/sound/stream.c \
+	src/pc/sound/stream.cpp \
 	src/pc/sound/audio.cpp \
 	src/pc/object_pool.cpp \
 	src/pc/sound/mix.cpp \
@@ -241,7 +241,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/object_pool.cpp \
 	src/pc/sound/midi.cpp \
 	src/pc/sound/mix.cpp \
-	src/pc/sound/stream.c \
+	src/pc/sound/stream.cpp \
 	src/pc/sound/util.cpp \
 	src/launcher/process.cpp \
 	src/launcher/paths.cpp \
