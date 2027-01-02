@@ -218,3 +218,27 @@ UTEST(old_recordings, one_kept_without_settings_is_given_none) {
   ConvertOldRecording(OLD_RECORDING);
   ASSERT_FALSE(IsFileThere(OLD_SETTINGS));
 }
+
+#define KEPT_DIR OLD_DIR "/_valuable"
+#define KEPT_RECORDING KEPT_DIR "/boulders"
+
+static void MakeKeptRecording() {
+  RemoveFileTree(OLD_DIR);
+  MakeFolder("build");
+  MakeFolder(OLD_DIR);
+  MakeFolder(KEPT_DIR);
+  MakeFolder(KEPT_RECORDING);
+  WriteInputsFile(KEPT_RECORDING, OLD_MAGIC, old_frames, sizeof(old_frames));
+}
+
+UTEST(old_recordings, one_in_the_recordings_folder_is_converted) {
+  MakeOldRecording(OLD_RECORDING);
+  ConvertOldRecordings(OLD_DIR);
+  ASSERT_TRUE(ReplayCanPlay(OLD_RECORDING));
+}
+
+UTEST(old_recordings, one_in_a_folder_of_kept_ones_is_converted) {
+  MakeKeptRecording();
+  ConvertOldRecordings(OLD_DIR);
+  ASSERT_TRUE(ReplayCanPlay(KEPT_RECORDING));
+}

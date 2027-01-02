@@ -145,3 +145,6 @@ void ConvertOldRecording(const char *recording_path) {
   TurnOffNewerSettings(recording_path);
   ConvertInputs(recording_path);
 }
+
+void ConvertOldRecordings(const char *recordings_dir) {
+}
