@@ -320,7 +320,8 @@ static int FindReplay(char *path, size_t size) {
     return 0;
   }
   if (!ReplayCanPlay(path)) {
-    fprintf(stderr, "%s is not an input recording that can be replayed\n", path);
+    fprintf(stderr, "%s is not an input recording that can be replayed. "
+      "if it's from before v1.9, open the launcher once to convert it\n", path);
     return 0;
   }
   return 1;
