@@ -5,7 +5,7 @@
 #define HUNDREDTHS_A_MINUTE (60 * HUNDREDTHS_A_SECOND)
 #define HUNDREDTHS_MOST     (100 * HUNDREDTHS_A_MINUTE - 1)
 
-void TrialTimerReset(trial_timer *timer) {
+void TrialTimerReset(trial_timer *timer, uint32_t lid) {
   timer->started = 0;
   timer->ticks = 0;
 }
@@ -18,6 +18,13 @@ void TrialTimerStart(trial_timer *timer) {
 void TrialTimerAdd(trial_timer *timer, uint32_t frame_ticks, int game_running) {
   if (!timer->started || !game_running) { return; }
   timer->ticks += frame_ticks;
+}
+
+void TrialTimerStep(trial_timer *timer, uint32_t lid, int touching_clock, int running) {
+}
+
+int TrialTimerIsShown(const trial_timer *timer, uint32_t lid, uint32_t display_flags) {
+  return 0;
 }
 
 void TrialTimerText(char *text, size_t size, uint32_t ticks) {

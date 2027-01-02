@@ -41,7 +41,7 @@ void TimeTrialLevelStarts(const gool_object *player) {
   vec way;
 
   if (!ThisLevelGetsClock()) { return; }
-  TrialTimerReset(&timer);
+  TrialTimerReset(&timer, ns.ldat->lid);
   way = TimeTrialWayAhead(cur_path->points, cur_path->length, cur_progress >> 8);
   placed.lid = ns.ldat->lid;
   placed.zone = cur_zone->eid;

@@ -1,100 +1,169 @@
 #include "utest.h"
-#include "pc/time.h"
+#include "gool.h"
+#include "ns.h"
 #include "pc/trial_timer.h"
 
-#define PAUSED  0
-#define RUNNING 1
-#define FRAME   34 /* ticks */
+#define PAUSED       0
+#define RUNNING      1
+#define TOUCHING     1
+#define NOT_TOUCHING 0
+#define SOME_FRAMES  500
 
-UTEST(trial_timer, a_started_timer_adds_each_frames_ticks) {
-  trial_timer timer = { 0, 0 };
+static trial_timer StartedTimer() { return { LID_NSANITYBEACH, 1, 0, SOME_FRAMES }; }
 
-  TrialTimerStart(&timer);
-  TrialTimerAdd(&timer, FRAME, RUNNING);
-  TrialTimerAdd(&timer, 2*FRAME, RUNNING);
-  ASSERT_EQ((uint32_t)(3*FRAME), timer.ticks);
+static trial_timer WaitingTimer() { return { LID_NSANITYBEACH, 0, 0, 0 }; }
+
+UTEST(trial_timer, touching_the_clock_starts_it) {
+  trial_timer timer = WaitingTimer();
+
+  TrialTimerStep(&timer, LID_NSANITYBEACH, TOUCHING, RUNNING);
+  ASSERT_TRUE(timer.started);
 }
 
-UTEST(trial_timer, it_starts_from_zero) {
-  trial_timer timer = { 0, 500 };
+UTEST(trial_timer, the_frame_that_touches_the_clock_isnt_counted) {
+  trial_timer timer = WaitingTimer();
 
-  TrialTimerStart(&timer);
-  ASSERT_EQ(0u, timer.ticks);
+  TrialTimerStep(&timer, LID_NSANITYBEACH, TOUCHING, RUNNING);
+  ASSERT_EQ(0u, timer.frames);
 }
 
-UTEST(trial_timer, it_holds_while_the_game_is_paused) {
-  trial_timer timer = { 1, 500 };
+UTEST(trial_timer, it_waits_until_the_clock_is_touched) {
+  trial_timer timer = WaitingTimer();
 
-  TrialTimerAdd(&timer, FRAME, PAUSED);
-  ASSERT_EQ(500u, timer.ticks);
-}
-
-UTEST(trial_timer, it_holds_at_zero_until_its_started) {
-  trial_timer timer = { 0, 0 };
-
-  TrialTimerAdd(&timer, FRAME, RUNNING);
-  ASSERT_EQ(0u, timer.ticks);
-}
-
-UTEST(trial_timer, a_reset_timer_isnt_started) {
-  trial_timer timer = { 1, 500 };
-
-  TrialTimerReset(&timer);
+  TrialTimerStep(&timer, LID_NSANITYBEACH, NOT_TOUCHING, RUNNING);
   ASSERT_FALSE(timer.started);
 }
 
-/* a hundredth's first tick */
-static uint32_t TicksAt(int64_t hundredths) {
-  const int64_t cycles_a_hundredth = PS1_CPU_HZ / 100;
+UTEST(trial_timer, a_waiting_timer_counts_nothing) {
+  trial_timer timer = WaitingTimer();
 
-  return (uint32_t)((hundredths * cycles_a_hundredth + TICK_CYCLES - 1) / TICK_CYCLES);
+  TrialTimerStep(&timer, LID_NSANITYBEACH, NOT_TOUCHING, RUNNING);
+  ASSERT_EQ(0u, timer.frames);
 }
 
-#define HUNDREDTHS(minutes, seconds, hundredths) (((minutes)*60 + (seconds))*100 + (hundredths))
+UTEST(trial_timer, a_started_timer_counts_each_frame) {
+  trial_timer timer = StartedTimer();
 
-static const char *TextAt(int64_t hundredths) {
+  TrialTimerStep(&timer, LID_NSANITYBEACH, NOT_TOUCHING, RUNNING);
+  TrialTimerStep(&timer, LID_NSANITYBEACH, NOT_TOUCHING, RUNNING);
+  ASSERT_EQ(SOME_FRAMES + 2u, timer.frames);
+}
+
+UTEST(trial_timer, it_holds_while_the_game_is_paused) {
+  trial_timer timer = StartedTimer();
+
+  TrialTimerStep(&timer, LID_NSANITYBEACH, NOT_TOUCHING, PAUSED);
+  ASSERT_EQ((uint32_t)SOME_FRAMES, timer.frames);
+}
+
+UTEST(trial_timer, it_holds_in_another_level) {
+  trial_timer timer = StartedTimer();
+
+  TrialTimerStep(&timer, LID_BONUS, NOT_TOUCHING, RUNNING);
+  ASSERT_EQ((uint32_t)SOME_FRAMES, timer.frames);
+}
+
+UTEST(trial_timer, a_reset_timer_isnt_started) {
+  trial_timer timer = StartedTimer();
+
+  TrialTimerReset(&timer, LID_NSANITYBEACH);
+  ASSERT_FALSE(timer.started);
+}
+
+UTEST(trial_timer, a_reset_timer_is_at_zero) {
+  trial_timer timer = StartedTimer();
+
+  TrialTimerReset(&timer, LID_NSANITYBEACH);
+  ASSERT_EQ(0u, timer.frames);
+}
+
+UTEST(trial_timer, a_reset_timer_is_for_the_level_it_is_given) {
+  trial_timer timer = StartedTimer();
+
+  TrialTimerReset(&timer, LID_JUNGLEROLLERS);
+  ASSERT_EQ((uint32_t)LID_JUNGLEROLLERS, timer.lid);
+}
+
+UTEST(trial_timer, a_started_timer_is_shown) {
+  trial_timer timer = StartedTimer();
+
+  ASSERT_TRUE(TrialTimerIsShown(&timer, LID_NSANITYBEACH, GOOL_FLAG_DISPLAY));
+}
+
+UTEST(trial_timer, a_waiting_timer_is_hidden) {
+  trial_timer timer = WaitingTimer();
+
+  ASSERT_FALSE(TrialTimerIsShown(&timer, LID_NSANITYBEACH, GOOL_FLAG_DISPLAY));
+}
+
+UTEST(trial_timer, it_is_hidden_in_another_level) {
+  trial_timer timer = StartedTimer();
+
+  ASSERT_FALSE(TrialTimerIsShown(&timer, LID_BONUS, GOOL_FLAG_DISPLAY));
+}
+
+UTEST(trial_timer, it_is_hidden_while_all_objects_are) {
+  trial_timer timer = StartedTimer();
+
+  ASSERT_FALSE(TrialTimerIsShown(&timer, LID_NSANITYBEACH, 0));
+}
+
+/* the game runs at 29.97 frames a second: 30000 in 1001 seconds */
+static const char *TextAfter(uint32_t frames) {
   static char text[TRIAL_TIMER_TEXT_MAX];
 
-  TrialTimerText(text, sizeof(text), TicksAt(hundredths));
+  TrialTimerText(text, sizeof(text), frames);
   return text;
 }
 
 UTEST(trial_timer, no_time_is_all_zeros) {
-  ASSERT_STREQ("0:00.00", TextAt(0));
+  ASSERT_STREQ("0:00.00", TextAfter(0));
+}
+
+UTEST(trial_timer, a_frame_is_three_hundredths) {
+  ASSERT_STREQ("0:00.03", TextAfter(1));
+}
+
+UTEST(trial_timer, thirty_thousand_frames_are_1001_seconds) {
+  ASSERT_STREQ("16:41.00", TextAfter(30000));
 }
 
 UTEST(trial_timer, a_time_is_minutes_seconds_hundredths) {
-  ASSERT_STREQ("1:23.45", TextAt(HUNDREDTHS(1, 23, 45)));
+  ASSERT_STREQ("1:23.48", TextAfter(2502));
 }
 
 UTEST(trial_timer, seconds_have_two_digits) {
-  ASSERT_STREQ("0:05.00", TextAt(HUNDREDTHS(0, 5, 0)));
+  ASSERT_STREQ("0:05.00", TextAfter(150));
 }
 
-UTEST(trial_timer, a_tick_short_of_a_minute_is_still_seconds) {
-  char text[TRIAL_TIMER_TEXT_MAX];
-
-  TrialTimerText(text, sizeof(text), TicksAt(HUNDREDTHS(1, 0, 0)) - 1);
-  ASSERT_STREQ("0:59.99", text);
+UTEST(trial_timer, the_last_frame_of_a_minute_is_59_seconds) {
+  ASSERT_STREQ("0:59.99", TextAfter(1798));
 }
 
-UTEST(trial_timer, sixty_seconds_are_a_minute) {
-  ASSERT_STREQ("1:00.00", TextAt(HUNDREDTHS(1, 0, 0)));
+UTEST(trial_timer, the_next_frame_is_a_minute) {
+  ASSERT_STREQ("1:00.02", TextAfter(1799));
 }
+
+#define LAST_FRAME_UNDER_100_MINUTES 179820
 
 UTEST(trial_timer, the_longest_time_is_just_short_of_100_minutes) {
-  ASSERT_STREQ("99:59.99", TextAt(HUNDREDTHS(99, 59, 99)));
+  ASSERT_STREQ("99:59.99", TextAfter(LAST_FRAME_UNDER_100_MINUTES));
 }
 
 UTEST(trial_timer, a_longer_time_stays_at_the_longest) {
-  ASSERT_STREQ("99:59.99", TextAt(HUNDREDTHS(100, 0, 0)));
+  ASSERT_STREQ("99:59.99", TextAfter(LAST_FRAME_UNDER_100_MINUTES + 1));
 }
 
-UTEST(trial_timer, the_most_ticks_there_can_be_stay_at_the_longest_time) {
-  char text[TRIAL_TIMER_TEXT_MAX];
+UTEST(trial_timer, the_most_frames_there_can_be_stay_at_the_longest_time) {
+  ASSERT_STREQ("99:59.99", TextAfter(UINT32_MAX));
+}
 
-  TrialTimerText(text, sizeof(text), UINT32_MAX);
-  ASSERT_STREQ("99:59.99", text);
+UTEST(trial_timer, the_text_is_cut_to_a_smaller_buffer) {
+  char text[] = "xxxxxxxx";
+
+  TrialTimerText(text, 5, 1798);
+  ASSERT_STREQ("0:59", text);
+  ASSERT_EQ('x', text[5]);
 }
 
 UTEST(trial_timer, a_digit_takes_a_digits_width) {
