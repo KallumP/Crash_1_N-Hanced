@@ -13,7 +13,7 @@ SRC =	src/ns.cpp \
 	src/misc.cpp \
 	src/gfx.cpp \
 	src/gool.cpp \
-	src/pbak.c \
+	src/pbak.cpp \
 	src/title.cpp \
 	src/main.cpp \
 	src/pc/init.cpp \
@@ -161,7 +161,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/gfx/texcopy.c \
 	src/ns.cpp \
 	src/pad.cpp \
-	src/pbak.c \
+	src/pbak.cpp \
 	src/math.cpp \
 	src/audio.cpp \
 	src/midi.cpp \
