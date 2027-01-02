@@ -13,4 +13,8 @@ extern void TrialTimerReset(trial_timer *timer);
 extern void TrialTimerStart(trial_timer *timer);
 extern void TrialTimerAdd(trial_timer *timer, uint32_t frame_ticks, int game_running);
 
+#define TRIAL_TIMER_TEXT_MAX 9 /* 99:59.99, with its ending 0 */
+
+extern void TrialTimerText(char *text, size_t size, uint32_t ticks);
+
 #endif /* _PC_TRIAL_TIMER_H_ */
