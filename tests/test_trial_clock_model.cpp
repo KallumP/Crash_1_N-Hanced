@@ -19,8 +19,24 @@ static int ColorOf(const tgeo_polygon *polygon) {
   return polygon->texinfo_idx / (sizeof(tgeo_texinfo) / sizeof(uint32_t));
 }
 
-/* the area on the front of the polygons of a colour; the corners' order makes it negative */
-static double FrontArea(trial_clock_model *model, int color) {
+#define FRONT  1
+#define BACK  -1
+#define SIDES  0
+
+static int Faces(const svtx_vertex *corner) {
+  return (corner->normal_z > 0) - (corner->normal_z < 0);
+}
+
+static double Area(const svtx_vertex *a, const svtx_vertex *b, const svtx_vertex *c) {
+  const double ab[3] = { (double)b->x - a->x, (double)b->y - a->y, (double)b->z - a->z };
+  const double ac[3] = { (double)c->x - a->x, (double)c->y - a->y, (double)c->z - a->z };
+
+  return std::hypot(ab[1]*ac[2] - ab[2]*ac[1], ab[2]*ac[0] - ab[0]*ac[2], ab[0]*ac[1] - ab[1]*ac[0]) / 2;
+}
+
+/* of the parts of a colour that face a way, leaving out the button, which reaches over the case */
+static double AreaFacing(int way, int color) {
+  trial_clock_model *model = Model();
   double area = 0;
 
   for (uint32_t i=0;i<TrialClockHeader(model)->poly_count;i++) {
@@ -28,19 +44,27 @@ static double FrontArea(trial_clock_model *model, int color) {
     const svtx_vertex *a = Corner(model, polygon->a_idx);
     const svtx_vertex *b = Corner(model, polygon->b_idx);
     const svtx_vertex *c = Corner(model, polygon->c_idx);
-    if (ColorOf(polygon) != color || a->normal_z <= 0) { continue; }
-    area -= ((b->x - a->x)*(c->y - a->y) - (b->y - a->y)*(c->x - a->x)) / 2.0;
+    int is_button = std::max({ a->y, b->y, c->y }) > TRIAL_CLOCK_MIDDLE + TRIAL_CLOCK_RADIUS;
+    if (ColorOf(polygon) == color && Faces(a) == way && !is_button) { area += Area(a, b, c); }
   }
   return area;
 }
 
-static int HandsOnSide(trial_clock_model *model, int side) {
-  for (uint32_t i=0;i<TrialClockHeader(model)->poly_count;i++) {
-    const tgeo_polygon *polygon = &model->polygons[i];
-    if (ColorOf(polygon) == TRIAL_CLOCK_DARK && Corner(model, polygon->a_idx)->normal_z * side > 0) { return 1; }
+/* of a ring's flat segments, filled to its middle, with its corners on whole units as the model's are */
+static double RingArea(double radius) {
+  const double slice = 2*M_PI / TRIAL_CLOCK_SEGMENTS;
+  double area = 0;
+
+  for (int i=0;i<TRIAL_CLOCK_SEGMENTS;i++) {
+    double x = std::round(radius * std::sin(i*slice)), y = std::round(radius * std::cos(i*slice));
+    double next_x = std::round(radius * std::sin((i+1)*slice)), next_y = std::round(radius * std::cos((i+1)*slice));
+    area += (next_x*y - x*next_y) / 2;
   }
-  return 0;
+  return area;
 }
+
+#define CLOSE_TO(area) ((area) / 100) /* corners are rounded to whole units */
+#define HANDS_AREA (12*61 + 34*14)    /* the minute hand's, and the rest of the hour hand's */
 
 UTEST(trial_clock_model, its_polygons_fit) {
   uint32_t count = TrialClockHeader(Model())->poly_count;
@@ -83,30 +107,74 @@ UTEST(trial_clock_model, every_polygons_corners_go_clockwise_from_its_front) {
   }
 }
 
-UTEST(trial_clock_model, it_has_hands_on_the_front) {
-  ASSERT_TRUE(HandsOnSide(Model(), 1));
+UTEST(trial_clock_model, it_has_both_hands_on_the_front) {
+  ASSERT_NEAR(HANDS_AREA, AreaFacing(FRONT, TRIAL_CLOCK_DARK), CLOSE_TO(HANDS_AREA));
 }
 
-UTEST(trial_clock_model, it_has_hands_on_the_back) {
-  ASSERT_TRUE(HandsOnSide(Model(), -1));
+UTEST(trial_clock_model, it_has_both_hands_on_the_back) {
+  ASSERT_NEAR(HANDS_AREA, AreaFacing(BACK, TRIAL_CLOCK_DARK), CLOSE_TO(HANDS_AREA));
 }
 
-/* the game draws models this close together over each other in any order */
+/* the game draws parts this close together over each other in any order */
 UTEST(trial_clock_model, the_face_and_hands_fill_the_rim_without_overlapping) {
-  const double slice = 2 * M_PI / TRIAL_CLOCK_SEGMENTS;
-  const double inside_rim = TRIAL_CLOCK_SEGMENTS * TRIAL_CLOCK_FACE_RADIUS * TRIAL_CLOCK_FACE_RADIUS
-    * std::sin(slice) / 2;
-  trial_clock_model *model = Model();
+  const double inside_rim = RingArea(TRIAL_CLOCK_FACE_RADIUS);
 
-  ASSERT_NEAR(inside_rim, FrontArea(model, TRIAL_CLOCK_WHITE) + FrontArea(model, TRIAL_CLOCK_DARK),
-    inside_rim / 100);
+  ASSERT_NEAR(inside_rim, AreaFacing(FRONT, TRIAL_CLOCK_WHITE) + AreaFacing(FRONT, TRIAL_CLOCK_DARK),
+    CLOSE_TO(inside_rim));
 }
 
-UTEST(trial_clock_model, its_button_is_on_top) {
+UTEST(trial_clock_model, its_rim_goes_all_the_way_round_the_front) {
+  const double rim = RingArea(TRIAL_CLOCK_RADIUS) - RingArea(TRIAL_CLOCK_FACE_RADIUS);
+
+  ASSERT_NEAR(rim, AreaFacing(FRONT, TRIAL_CLOCK_GOLD), CLOSE_TO(rim));
+}
+
+UTEST(trial_clock_model, its_case_goes_all_the_way_round_the_side) {
+  const double round = 2*TRIAL_CLOCK_SEGMENTS * TRIAL_CLOCK_RADIUS * std::sin(M_PI / TRIAL_CLOCK_SEGMENTS);
+  const double side = round * 2*TRIAL_CLOCK_DEPTH;
+
+  ASSERT_NEAR(side, AreaFacing(SIDES, TRIAL_CLOCK_GOLD), CLOSE_TO(side));
+}
+
+UTEST(trial_clock_model, its_button_stands_up_over_the_case) {
+  const int clear_of_the_case = 10;
   trial_clock_model *model = Model();
   int highest = 0;
 
   for (uint32_t i=0;i<TrialClockFrame(model)->length;i++)
     highest = std::max(highest, TrialClockFrame(model)->vertices[i].y - TRIAL_CLOCK_MIDDLE);
-  ASSERT_GT(highest, TRIAL_CLOCK_RADIUS);
+  ASSERT_GT(highest, TRIAL_CLOCK_RADIUS + clear_of_the_case);
+}
+
+UTEST(trial_clock_model, it_is_drawn_at_its_scale) {
+  ASSERT_EQ((uint32_t)TRIAL_CLOCK_SCALE, (uint32_t)TrialClockHeader(Model())->scale_x);
+  ASSERT_EQ((uint32_t)TRIAL_CLOCK_SCALE, (uint32_t)TrialClockHeader(Model())->scale_y);
+  ASSERT_EQ((uint32_t)TRIAL_CLOCK_SCALE, (uint32_t)TrialClockHeader(Model())->scale_z);
+}
+
+static rgb8 DrawnColor(int color) {
+  return TrialClockHeader(Model())->texinfos[color].rgb;
+}
+
+UTEST(trial_clock_model, its_header_counts_its_colours) {
+  ASSERT_EQ((uint32_t)TRIAL_CLOCK_COLOR_COUNT, (uint32_t)TrialClockHeader(Model())->texinfo_count);
+}
+
+UTEST(trial_clock_model, its_case_is_gold) {
+  rgb8 gold = DrawnColor(TRIAL_CLOCK_GOLD);
+
+  ASSERT_GT(gold.r, gold.g);
+  ASSERT_GT(gold.g, 2*gold.b);
+}
+
+UTEST(trial_clock_model, its_face_is_white) {
+  rgb8 white = DrawnColor(TRIAL_CLOCK_WHITE);
+
+  ASSERT_GT(std::min({ white.r, white.g, white.b }), 0xE0);
+}
+
+UTEST(trial_clock_model, its_hands_are_dark) {
+  rgb8 dark = DrawnColor(TRIAL_CLOCK_DARK);
+
+  ASSERT_LT(std::max({ dark.r, dark.g, dark.b }), 0x40);
 }
