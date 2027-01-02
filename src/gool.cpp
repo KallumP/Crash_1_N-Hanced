@@ -728,6 +728,7 @@ gool_object *GoolObjectSpawn(entry *zone, int entity_idx) {
     entity = reinterpret_cast<zone_entity*>(zone->items[entity_idx]);
   is_main = EntityIsMain(entity);
   // if (!is_main) { return ERROR; }
+  if (TimeTrialHidesEntity(entity)) { return reinterpret_cast<gool_object*>(ERROR); }
   if (is_main && main_obj) /* trying to spawn the main obj (crash, etc.) but already spawned? */
     return reinterpret_cast<gool_object*>(ERROR); /* return error */
   if (entity->type == 0x22) { /* is box type? */
@@ -3667,6 +3668,7 @@ static inline void GoolOpSpawnChildren(gool_object *obj, uint32_t instruction, u
     flag = (opcode == 0x91);
     for (i=0;i<spawn_count;i++) {
       args = &obj->sp[-argc];
+      TimeTrialChangeDrop(type, argc, args);
       child = GoolObjectCreate(obj,type,subtype,argc,args,flag);
       if (ISERRORCODE(child))
         obj->misc_child = 0;

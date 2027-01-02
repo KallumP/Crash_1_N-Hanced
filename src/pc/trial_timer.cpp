@@ -17,8 +17,12 @@ void TrialTimerStep(trial_timer *timer, uint32_t lid, int touching_clock, int ru
   else if (touching_clock) { timer->started = 1; }
 }
 
+int TrialTimerIsOn(const trial_timer *timer, uint32_t lid) {
+  return timer->started && lid == timer->lid;
+}
+
 int TrialTimerIsShown(const trial_timer *timer, uint32_t lid, uint32_t display_flags) {
-  return timer->started && lid == timer->lid && (display_flags & GOOL_FLAG_DISPLAY) != 0;
+  return TrialTimerIsOn(timer, lid) && (display_flags & GOOL_FLAG_DISPLAY) != 0;
 }
 
 void TrialTimerText(char *text, size_t size, uint32_t frames) {

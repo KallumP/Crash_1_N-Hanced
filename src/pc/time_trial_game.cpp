@@ -2,6 +2,7 @@
 #include "time_trial.h"
 #include "trial_clock_model.h"
 #include "trial_timer_game.h"
+#include "trial_tokens.h"
 #include "made_model.h"
 #include "gfx.h"
 #include "globals.h"
@@ -90,4 +91,17 @@ void TimeTrialUpdate(int running) {
   turn = TimeTrialClockTurn(turn, running);
   if (!ThisLevelGetsClock()) { return; }
   TrialTimerStep(&timer, ns.ldat->lid, CrashTouchesClock(), running);
+}
+
+static int IsTrialRunning() {
+  return ThisLevelGetsClock() && TrialTimerIsOn(&timer, ns.ldat->lid);
+}
+
+int TimeTrialHidesEntity(const zone_entity *entity) {
+  return TrialTokensHide(IsTrialRunning(), entity->type, entity->subtype);
+}
+
+void TimeTrialChangeDrop(int type, int argc, uint32_t *args) {
+  if (type != GOOL_PICKUP_TYPE || argc == 0) { return; }
+  args[0] = TrialTokensBoxDrop(IsTrialRunning(), args[0]);
 }

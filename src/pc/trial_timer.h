@@ -12,6 +12,7 @@ typedef struct {
 
 extern void TrialTimerReset(trial_timer *timer, uint32_t lid);
 extern void TrialTimerStep(trial_timer *timer, uint32_t lid, int touching_clock, int running);
+extern int TrialTimerIsOn(const trial_timer *timer, uint32_t lid);
 extern int TrialTimerIsShown(const trial_timer *timer, uint32_t lid, uint32_t display_flags);
 
 #define TRIAL_TIMER_TEXT_MAX 9 /* 99:59.99, with its ending 0 */
