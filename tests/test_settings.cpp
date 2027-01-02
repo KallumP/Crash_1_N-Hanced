@@ -263,6 +263,14 @@ UTEST(settings, death_proof_gems_is_off_by_default) {
   ASSERT_EQ(0, s.death_proof_gems);
 }
 
+UTEST(settings, time_trials_is_off_by_default) {
+  pc_settings s;
+
+  memset(&s, 0xff, sizeof(s));
+  SettingsReset(&s);
+  ASSERT_EQ(0, s.time_trials);
+}
+
 UTEST(settings, first_person_is_off_by_default) {
   pc_settings s;
 
