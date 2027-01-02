@@ -200,8 +200,8 @@ UTEST(time_trial, the_clock_is_over_crash_where_the_level_goes_nowhere) {
 UTEST(time_trial, a_level_with_its_own_place_for_the_clock_has_it_there) {
   vec spot = TimeTrialClockSpot(LID_NSANITYBEACH, &start, &away, FloorAtStart);
 
-  ASSERT_EQ(start.x + 2*CRATE, spot.x);
-  ASSERT_EQ(start.z - 2*CRATE, spot.z);
+  ASSERT_EQ(start.x + 3*CRATE, spot.x);
+  ASSERT_EQ(start.z - CRATE, spot.z);
 }
 
 UTEST(time_trial, a_levels_own_place_with_no_floor_is_at_the_height_crash_stands) {
