@@ -25,7 +25,7 @@ SRC =	src/ns.cpp \
 	src/pc/settings.cpp \
 	src/pc/speed.cpp \
 	src/pc/loading.cpp \
-	src/pc/time.c \
+	src/pc/time.cpp \
 	src/pc/replay.cpp \
 	src/pc/recording_files.cpp \
 	src/pc/slide_files.cpp \
@@ -173,7 +173,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/settings.cpp \
 	src/pc/speed.cpp \
 	src/pc/loading.cpp \
-	src/pc/time.c \
+	src/pc/time.cpp \
 	src/pc/replay.cpp \
 	src/pc/recording_files.cpp \
 	src/pc/slide_files.cpp \
