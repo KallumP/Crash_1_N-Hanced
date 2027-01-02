@@ -49,7 +49,6 @@ void TimeTrialLevelStarts(const gool_object *player) {
 static int ClockIsShown() {
   level_ahead_list zones;
 
-  if (timer.started) { return 0; }
   LevelAheadListZonesWithObjects(&zones);
   return TimeTrialClockIsShown(&placed, timer.started, ns.ldat->lid, cur_display_flags, &zones);
 }

@@ -134,7 +134,7 @@ int TimeTrialClockIsShown(const time_trial_clock *clock, int taken, uint32_t lid
   const level_ahead_list *zones_with_objects) {
   const uint32_t objects_shown = GOOL_FLAG_DISPLAY | GOOL_FLAG_DISPLAY_C4;
 
-  return clock->lid == lid
+  return !taken && clock->lid == lid
     && (display_flags & objects_shown) == objects_shown
     && LevelAheadIsListed(zones_with_objects, clock->zone);
 }
