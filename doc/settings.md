@@ -48,6 +48,7 @@ Without Crash 2's files, R1 does nothing and circle always spins.
 | **Box counter** | on | Show how many of the level's boxes Crash has broken at the top of the screen, such as 12/49. It slides in with the lives and wumpa counters when triangle shows them, not each time a box breaks. Levels without a box gem (bosses, bonus rounds, the Great Hall) show only the number broken. |
 | **Shadow outline** | on | Outline a player's shadow in yellow, to show where he'll land. |
 | **Death-proof gems** | off | Dying doesn't cost the box gem. The boxes Crash broke and the switches he hit before the last checkpoint stay that way, and the box counter keeps counting them. Boxes broken after it come back, to break again. In Lights Out and Fumbling in the Dark, a death gives back the mask Crash had at the last checkpoint. |
+| **Time trials** | off | A clock stands at the start of each level, custom levels too. Running into it doesn't start a timer yet. Bosses, bonus rounds, the Great Hall and co-op have none. |
 | **Memory card** | off | Let the game's own save and load screens save your progress, as a PS1 memory card does (see below). Off leaves them without a card, as they were. |
 | **Gemless saving** | off | With **Memory card** on, finishing any level, after a death or a boss too, offers the save screen, not just a gem or a bonus round. |
 | **Skip splash screens** | on | Go straight to the main menu, skipping the Sony, Universal and Naughty Dog screens. |
@@ -141,6 +142,7 @@ The launcher keeps the settings in `settings.cfg`, which you can also edit by ha
 | Speed display | `speed_display` |
 | Spin display | `spin_display` |
 | Death-proof gems | `death_proof_gems` |
+| Time trials | `time_trials` |
 | Loading screen time (ms) | `loading_screen_min_ms`, up to `60000` |
 | First person | `first_person` |
 | Show snout | `show_snout` |
