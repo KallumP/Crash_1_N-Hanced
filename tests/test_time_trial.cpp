@@ -55,3 +55,145 @@ UTEST(time_trial, a_boss_has_no_clock_with_the_setting_on) {
 
   ASSERT_FALSE(TimeTrialHasClock(&mode, LID_PAPUPAPU));
 }
+
+#define CRATE TIME_TRIAL_CRATE
+
+static const vec start = { 10*CRATE, 20*CRATE, 30*CRATE };
+static const vec away = { 0, 0, -50 }; /* from the camera, as most levels go */
+static const vec nowhere = { 0, 0, 0 };
+
+static zone_path_point PathPoint(int16_t x, int16_t z) {
+  zone_path_point point = {};
+
+  point.x = x;
+  point.z = z;
+  return point;
+}
+
+UTEST(time_trial, the_way_ahead_follows_the_cameras_path) {
+  const zone_path_point path[] = { PathPoint(0, 0), PathPoint(0, -10), PathPoint(0, -20) };
+  vec way = TimeTrialWayAhead(path, 3, 0);
+
+  ASSERT_EQ(0, way.x);
+  ASSERT_LT(way.z, 0);
+}
+
+UTEST(time_trial, the_way_ahead_is_from_where_the_camera_is_on_its_path) {
+  zone_path_point path[20];
+  int i;
+
+  for (i=0;i<20;i++)
+    path[i] = i < 10 ? PathPoint(0, -i) : PathPoint(i - 10, -10);
+  vec way = TimeTrialWayAhead(path, 20, 10);
+
+  ASSERT_GT(way.x, 0);
+  ASSERT_EQ(0, way.z);
+}
+
+UTEST(time_trial, the_way_ahead_at_the_paths_end_is_the_way_it_got_there) {
+  const zone_path_point path[] = { PathPoint(0, 0), PathPoint(10, 0), PathPoint(20, 0) };
+  vec way = TimeTrialWayAhead(path, 3, 2);
+
+  ASSERT_GT(way.x, 0);
+}
+
+UTEST(time_trial, a_path_of_one_point_goes_nowhere) {
+  const zone_path_point path[] = { PathPoint(5, 5) };
+  vec way = TimeTrialWayAhead(path, 1, 0);
+
+  ASSERT_EQ(0, way.x);
+  ASSERT_EQ(0, way.z);
+}
+
+static int FloorAtStart(const vec *place, int32_t *floor_height) {
+  *floor_height = start.y;
+  return 1;
+}
+
+static int FloorTwoAndAHalfCratesOn(const vec *place, int32_t *floor_height) {
+  *floor_height = start.y;
+  return place->z >= start.z - 5*CRATE/2;
+}
+
+static int FloorOnlyUnderStart(const vec *place, int32_t *floor_height) {
+  *floor_height = start.y;
+  return place->z == start.z;
+}
+
+static int FloorThreeCratesDown(const vec *place, int32_t *floor_height) {
+  if (place->y > start.y - 3*CRATE + CRATE/4) { return 0; }
+  *floor_height = start.y - 3*CRATE;
+  return 1;
+}
+
+static int FloorRisingAhead(const vec *place, int32_t *floor_height) {
+  *floor_height = place->z == start.z ? start.y : start.y + CRATE/2;
+  return 1;
+}
+
+static int NoFloorAnywhere(const vec *place, int32_t *floor_height) {
+  return 0;
+}
+
+UTEST(time_trial, the_clock_stands_four_crates_ahead) {
+  vec spot = TimeTrialClockSpot(LID_JUNGLEROLLERS, &start, &away, FloorAtStart);
+
+  ASSERT_EQ(start.x, spot.x);
+  ASSERT_EQ(start.z - 4*CRATE, spot.z);
+}
+
+UTEST(time_trial, the_clock_hangs_over_the_floor) {
+  vec spot = TimeTrialClockSpot(LID_JUNGLEROLLERS, &start, &away, FloorAtStart);
+
+  ASSERT_EQ(start.y + TIME_TRIAL_CLOCK_HEIGHT, spot.y);
+}
+
+UTEST(time_trial, the_clock_stands_nearer_where_the_floor_ends) {
+  vec spot = TimeTrialClockSpot(LID_JUNGLEROLLERS, &start, &away, FloorTwoAndAHalfCratesOn);
+
+  ASSERT_EQ(start.z - 5*CRATE/2, spot.z);
+}
+
+UTEST(time_trial, the_clock_stands_its_nearest_with_no_floor_ahead) {
+  vec spot = TimeTrialClockSpot(LID_JUNGLEROLLERS, &start, &away, FloorOnlyUnderStart);
+
+  ASSERT_EQ(start.z - 3*CRATE/2, spot.z);
+}
+
+UTEST(time_trial, the_clock_is_on_the_floor_crash_drops_to) {
+  vec spot = TimeTrialClockSpot(LID_JUNGLEROLLERS, &start, &away, FloorThreeCratesDown);
+
+  ASSERT_EQ(start.y - 3*CRATE + TIME_TRIAL_CLOCK_HEIGHT, spot.y);
+}
+
+UTEST(time_trial, the_clock_is_on_the_floor_ahead_where_it_rises) {
+  vec spot = TimeTrialClockSpot(LID_JUNGLEROLLERS, &start, &away, FloorRisingAhead);
+
+  ASSERT_EQ(start.y + CRATE/2 + TIME_TRIAL_CLOCK_HEIGHT, spot.y);
+}
+
+UTEST(time_trial, the_clock_is_at_crashs_height_with_no_floor_found) {
+  vec spot = TimeTrialClockSpot(LID_JUNGLEROLLERS, &start, &away, NoFloorAnywhere);
+
+  ASSERT_EQ(start.y + TIME_TRIAL_CLOCK_HEIGHT, spot.y);
+}
+
+UTEST(time_trial, the_clock_is_over_crash_where_the_level_goes_nowhere) {
+  vec spot = TimeTrialClockSpot(LID_JUNGLEROLLERS, &start, &nowhere, FloorAtStart);
+
+  ASSERT_EQ(start.x, spot.x);
+  ASSERT_EQ(start.z, spot.z);
+}
+
+UTEST(time_trial, a_level_with_its_own_place_for_the_clock_has_it_there) {
+  vec spot = TimeTrialClockSpot(LID_NSANITYBEACH, &start, &away, FloorAtStart);
+
+  ASSERT_EQ(start.x + 2*CRATE, spot.x);
+  ASSERT_EQ(start.z - 2*CRATE, spot.z);
+}
+
+UTEST(time_trial, a_levels_own_place_with_no_floor_is_at_the_height_crash_stands) {
+  vec spot = TimeTrialClockSpot(LID_HEAVYMACHINERY, &start, &away, FloorOnlyUnderStart);
+
+  ASSERT_EQ(start.y + TIME_TRIAL_CLOCK_HEIGHT, spot.y);
+}
