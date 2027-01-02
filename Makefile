@@ -23,7 +23,7 @@ SRC =	src/ns.cpp \
 	src/pc/gamepad.cpp \
 	src/pc/config.cpp \
 	src/pc/settings.cpp \
-	src/pc/speed.c \
+	src/pc/speed.cpp \
 	src/pc/loading.cpp \
 	src/pc/time.c \
 	src/pc/replay.cpp \
@@ -171,7 +171,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/gamepad.cpp \
 	src/pc/config.cpp \
 	src/pc/settings.cpp \
-	src/pc/speed.c \
+	src/pc/speed.cpp \
 	src/pc/loading.cpp \
 	src/pc/time.c \
 	src/pc/replay.cpp \
