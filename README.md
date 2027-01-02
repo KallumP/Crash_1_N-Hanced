@@ -1,6 +1,6 @@
 # Crash 1 N-Hanced
 
-Crash 1 N-Hanced (c1x for short) is a port of the game *Crash Bandicoot* to C, upgraded with quality of life improvements and packed with new features, such as custom levels built in Blender.
+Crash 1 N-Hanced (c1x for short) is a port of the game *Crash Bandicoot* to C++, upgraded with quality of life improvements and packed with new features, such as custom levels built in Blender.
 
 The code was originally designed to compile for both psx and pc. As of 30 October 2026, this fork no longer supports building for the PS1 and only builds for pc.
 
@@ -21,7 +21,7 @@ Further documentation, such as the [changelog](doc/changelog.md), known [issues]
 
 ## Project layout
 
-- `src/`: the game, in C (the original port, and Crash 1 N-Hanced's additions in `src/pc/`; see [where code goes](doc/coding.md#where-code-goes)), and the launcher, in `src/launcher/`
+- `src/`: the game, in C++ (the original port, and Crash 1 N-Hanced's additions in `src/pc/`; see [where code goes](doc/coding.md#where-code-goes)), and the launcher, in `src/launcher/`
 - `tools/level_editor/`: the level editor, the level build, the check for a newer release and the launcher's news, in TypeScript, which `make` packs into `build/c1x_tools.exe`
 - `tests/`: the game's and the launcher's unit tests (`make test`); the level editor's are in `tools/level_editor/tests/`
 - `supabase/`: the level server custom levels are shared through, and where the launcher's news is posted (see [`supabase/README.md`](supabase/README.md))
