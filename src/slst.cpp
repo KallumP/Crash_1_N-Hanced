@@ -15,10 +15,10 @@ int SlstInit() {
 
   poly_id_count = SlstPolyIdCount(cur_lid);
   size = sizeof(poly_id_list) + poly_id_count*sizeof(poly_id);
-  poly_id_buf1 = malloc(size); /* gp[0xAF] */
+  poly_id_buf1 = static_cast<poly_id_list*>(malloc(size)); /* gp[0xAF] */
   if (!poly_id_buf1) { return ERROR_MALLOC_FAILED; }
   poly_id_buf1->len = 0;
-  poly_id_buf2 = malloc(size); /* gp[0xB0] */
+  poly_id_buf2 = static_cast<poly_id_list*>(malloc(size)); /* gp[0xB0] */
   if (!poly_id_buf2) { return ERROR_MALLOC_FAILED; }
   poly_id_buf2->len = 0;
   next_poly_ids = poly_id_buf1; /* gp[0xC1] */
@@ -47,7 +47,7 @@ static const int16_t null_poly_id_val = -1;
 
 static inline void SlstRemNext(slst_context *rem, uint16_t *nodes) {
   if (rem->len > 0) {
-    rem->poly = *(poly_id*)&nodes[rem->i++];
+    rem->poly = *reinterpret_cast<poly_id*>(&nodes[rem->i++]);
     rem->idx += rem->poly.flag; /* advances by 1 if set */
   }
   else { /* all rem.len ids specified by the node have been removed */
@@ -61,13 +61,13 @@ static inline void SlstRemNext(slst_context *rem, uint16_t *nodes) {
       rem->len = 0; /* no removal */
     }
     if (rem->len > 0)
-      rem->poly = *(poly_id*)&nodes[rem->i++];
+      rem->poly = *reinterpret_cast<poly_id*>(&nodes[rem->i++]);
   }
 }
 
 static inline void SlstAddNext(slst_context *add, uint16_t *nodes) {
   if (add->len > 0) {
-    add->poly = *(poly_id*)&nodes[add->i++];
+    add->poly = *reinterpret_cast<poly_id*>(&nodes[add->i++]);
     add->idx += add->poly.flag; /* advances by 1 if set */
   }
   else { /* all add.len ids specified by the node have been added */
@@ -81,7 +81,7 @@ static inline void SlstAddNext(slst_context *add, uint16_t *nodes) {
       add->len = 0;
     }
     if (add->len > 0)
-      add->poly = *(poly_id*)&nodes[add->i++];
+      add->poly = *reinterpret_cast<poly_id*>(&nodes[add->i++]);
   }
 }
 
@@ -95,7 +95,7 @@ static void SlstDecodeForward(slst_item *item, poly_id_list *src, poly_id_list *
   poly_id tmp;
 
   delta = &item->delta;
-  nodes = (uint16_t*)delta;
+  nodes = reinterpret_cast<uint16_t*>(delta);
   rem.start = offsetof(slst_delta, data)/sizeof(delta->data[0]);
   add.start = rem.end = delta->split_idx;
   swap.start = add.end = delta->swaps_idx;
@@ -145,18 +145,18 @@ static void SlstDecodeForward(slst_item *item, poly_id_list *src, poly_id_list *
     swap.node = nodes[swap.i];
     if (swap.node == 0xFFFF) { break; }
     if (swap.node & 0x8000) { /* fmt A: 1BBBBAAA AAAAAAAA */
-      swap.idx = ((slst_swap_fmta*)&nodes[swap.i])->idx;
-      swap.len = ((slst_swap_fmta*)&nodes[swap.i])->offset;
+      swap.idx = reinterpret_cast<slst_swap_fmta*>(&nodes[swap.i])->idx;
+      swap.len = reinterpret_cast<slst_swap_fmta*>(&nodes[swap.i])->offset;
       node_len = sizeof(slst_swap_fmta)/sizeof(uint16_t);
     } /* fmt C */
     else if ((swap.node & 0xC000) == 0x4000) { /* is the follow-up node of the preceding node */
-      swap.idx += ((slst_swap_fmtc*)&nodes[swap.i])->idx;
-      swap.len = ((slst_swap_fmtc*)&nodes[swap.i])->offset + 16;
+      swap.idx += reinterpret_cast<slst_swap_fmtc*>(&nodes[swap.i])->idx;
+      swap.len = reinterpret_cast<slst_swap_fmtc*>(&nodes[swap.i])->offset + 16;
       node_len = sizeof(slst_swap_fmtc)/sizeof(uint16_t);
     }
     else { /* fmt B: 0000AAAA AAAAAAAA 0000BBBB BBBBBBBB */
-      swap.idx = ((slst_swap_fmtb*)&nodes[swap.i])->idx;
-      swap.len = ((slst_swap_fmtb*)&nodes[swap.i])->offset;
+      swap.idx = reinterpret_cast<slst_swap_fmtb*>(&nodes[swap.i])->idx;
+      swap.len = reinterpret_cast<slst_swap_fmtb*>(&nodes[swap.i])->offset;
       node_len = sizeof(slst_swap_fmtb)/sizeof(uint16_t);
     }
     tmp = dst->ids[swap.idx];
@@ -175,7 +175,7 @@ static void SlstDecodeBackward(slst_item *item, poly_id_list *src, poly_id_list 
   poly_id tmp;
 
   delta = &item->delta;
-  nodes = (uint16_t*)delta;
+  nodes = reinterpret_cast<uint16_t*>(delta);
   add.start = offsetof(slst_delta, data)/sizeof(delta->data[0]);
   rem.start = add.end = delta->split_idx;
   swap.start = rem.end = delta->swaps_idx;
@@ -189,22 +189,22 @@ static void SlstDecodeBackward(slst_item *item, poly_id_list *src, poly_id_list 
     }
     if (swap.node & 0x8000) { /* fmt A: 1BBBBAAA AAAAAAAA */
       swap.i -= sizeof(slst_swap_fmta)/sizeof(uint16_t)-1;
-      swap.idx = ((slst_swap_fmta*)&nodes[swap.i])->idx;
-      swap.len = ((slst_swap_fmta*)&nodes[swap.i])->offset;
+      swap.idx = reinterpret_cast<slst_swap_fmta*>(&nodes[swap.i])->idx;
+      swap.len = reinterpret_cast<slst_swap_fmta*>(&nodes[swap.i])->offset;
     } /* fmt C */
     else if ((swap.node & 0xC000) == 0x4000) {
       swap.i -= sizeof(slst_swap_fmtc)/sizeof(uint16_t)-1;
-      swap.idx = ((slst_swap_fmtc*)&nodes[swap.i])->idx;
-      swap.len = ((slst_swap_fmtc*)&nodes[swap.i])->offset + 16;
+      swap.idx = reinterpret_cast<slst_swap_fmtc*>(&nodes[swap.i])->idx;
+      swap.len = reinterpret_cast<slst_swap_fmtc*>(&nodes[swap.i])->offset + 16;
       if (nodes[swap.i-1] & 0x8000) /* lookback a short */
-        swap.idx += (((slst_swap_fmta*)&nodes[swap.i-1]))->idx;
+        swap.idx += reinterpret_cast<slst_swap_fmta*>(&nodes[swap.i-1])->idx;
       else
-        swap.idx += (((slst_swap_fmtb*)&nodes[swap.i-2]))->idx;
+        swap.idx += reinterpret_cast<slst_swap_fmtb*>(&nodes[swap.i-2])->idx;
     }
     else { /* fmt B: 0000AAAA AAAAAAAA 0000BBBB BBBBBBBB */
       swap.i -= sizeof(slst_swap_fmtb)/sizeof(uint16_t)-1;
-      swap.idx = ((slst_swap_fmtb*)&nodes[swap.i])->idx;
-      swap.len = ((slst_swap_fmtb*)&nodes[swap.i])->offset;
+      swap.idx = reinterpret_cast<slst_swap_fmtb*>(&nodes[swap.i])->idx;
+      swap.len = reinterpret_cast<slst_swap_fmtb*>(&nodes[swap.i])->offset;
     }
     tmp = src->ids[swap.idx];
     src->ids[swap.idx] = src->ids[swap.idx+swap.len+1];

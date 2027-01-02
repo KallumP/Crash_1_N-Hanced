@@ -8,7 +8,7 @@ SRC =	src/ns.cpp \
 	src/midi.cpp \
 	src/cam.c \
 	src/solid.cpp \
-	src/slst.c \
+	src/slst.cpp \
 	src/level.cpp \
 	src/misc.cpp \
 	src/gfx.cpp \
