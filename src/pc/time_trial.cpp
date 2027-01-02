@@ -41,7 +41,7 @@ static const clock_place clock_places[] = {
   { LID_JAWSOFDARKNESS, 0, -3 },
   { LID_CASTLEMACHINERY, 14, 0 },
   { LID_THELAB,        -4, 6 },
-  { LID_STORMYASCENT,  -3, 0 },
+  { LID_STORMYASCENT,  -13, 0 },
 };
 
 /* a level with a box gem is one that's run from start to end: not a boss, a bonus round or the great hall */
