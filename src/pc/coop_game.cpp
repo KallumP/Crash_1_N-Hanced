@@ -26,18 +26,28 @@ static int SkipHazardNode(gool_object *obj, uint32_t node) {
   return 1;
 }
 
-/* level floor only: boxes and platforms don't count */
-int CoopFloorBelow(vec *trans) {
+/* whether there's level floor at a place, and its height: boxes and platforms don't count */
+int CoopFloorAt(const vec *place, int32_t *floor_height) {
   zone_query_summary found;
+  vec at;
   bound feet;
 
   if (!cur_zone) { return 0; }
-  ZoneQueryOctrees(trans, 0, &floor_query);
-  GoolCalcBound(&test_bound_surface, trans, &feet);
+  at = *place;
+  ZoneQueryOctrees(&at, 0, &floor_query);
+  GoolCalcBound(&test_bound_surface, &at, &feet);
   feet.p1.y -= FLOOR_BELOW;
-  FindFloorY(0, &floor_query, &floor_query.nodes_bound, &feet, trans->y + FLOOR_ABOVE,
+  FindFloorY(0, &floor_query, &floor_query.nodes_bound, &feet, at.y + FLOOR_ABOVE,
     &found, NO_FLOOR, SkipHazardNode);
-  return found.floor_nodes_y != NO_FLOOR || found.solid_nodes_y != NO_FLOOR;
+  if (found.floor_nodes_y == NO_FLOOR && found.solid_nodes_y == NO_FLOOR) { return 0; }
+  *floor_height = found.floor_nodes_y != NO_FLOOR ? found.floor_nodes_y : found.solid_nodes_y;
+  return 1;
+}
+
+int CoopFloorBelow(vec *trans) {
+  int32_t floor_height;
+
+  return CoopFloorAt(trans, &floor_height);
 }
 
 #define TWO_BOXES_LEFT { -0x32000, 0, 0 }

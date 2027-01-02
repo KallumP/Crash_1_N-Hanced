@@ -6,6 +6,7 @@
 #include "misc.h"
 #include "gool.h"
 #include "cam.h"
+#include "pc/trial_clock_game.h"
 #include "pc/reach.h"
 #include "level.h"
 #include "slst.h"
@@ -171,6 +172,7 @@ static void CoreDrawTweened(int32_t alpha) {
   GLFillSky();
   CoreDrawWorlds(context.ot);
   GoolDrawObjectsTweened(alpha);
+  TrialClockDraw(alpha);
   cam = game_cam;
   screen_shake = game_shake;
   GfxUpdateMatrices(); /* back to the game frame's */
@@ -288,6 +290,7 @@ void CoreLoop(lid_t lid) {
     ot = context.ot;
     CoreDrawWorlds(ot);
     GoolUpdateObjects(!paused);
+    TrialClockUpdate(!paused);
     BoxHudUpdate();
     GLClear();
     if (ns.ldat->lid == LID_TITLE)

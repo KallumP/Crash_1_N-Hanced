@@ -145,6 +145,7 @@ extern const coop_spawn_spot *CoopSpawnSpot(const coop_spawn_spot *spots, int co
   int lid, vec player_one_spot);
 extern vec CoopPlayerTwoSpawn(const coop_spawn_spot *spots, int count, int lid,
   vec player_one_spot, int (*has_floor)(vec *trans));
+extern int CoopFloorAt(const vec *place, int32_t *floor_height);
 extern int CoopFloorBelow(vec *trans);
 extern vec CoopSpawnTwoBeside(vec one);
 extern const crash_outfit *CoopOutfitOf(int player_idx);
