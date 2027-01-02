@@ -81,7 +81,7 @@ SRC =	src/ns.cpp \
 	src/pc/boulder_walls.cpp \
 	src/pc/widescreen.cpp \
 	src/pc/widescreen_game.cpp \
-	src/pc/levelend.c \
+	src/pc/levelend.cpp \
 	src/pc/audiosong.cpp \
 	src/pc/boxhud.cpp \
 	src/pc/enhancedtitle.cpp \
@@ -205,7 +205,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/sequel_model.cpp \
 	src/pc/sequel_parts.cpp \
 	src/pc/sequel_resample.cpp \
-	src/pc/levelend.c \
+	src/pc/levelend.cpp \
 	src/pc/audiosong.cpp \
 	src/pc/boxhud.cpp \
 	src/pc/enhancedtitle.cpp \
