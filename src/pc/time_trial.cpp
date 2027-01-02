@@ -6,7 +6,7 @@
 #define HALF_A_CRATE       (TIME_TRIAL_CRATE/2)
 #define AHEAD_MOST         8 /* half crates: far enough to be seen past crash */
 #define AHEAD_LEAST        3
-#define DROP_TO_FLOOR_MOST 16 /* half crates crash can fall as a level starts */
+#define DROP_TO_FLOOR_MOST 64 /* half crates crash can fall as a level starts */
 
 typedef struct {
   uint32_t lid;
