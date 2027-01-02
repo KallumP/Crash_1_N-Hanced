@@ -156,7 +156,7 @@ int PadParseGamepadControl(const char *value) {
 const char *GamepadControlName(int control) {
   if (control == GAMEPAD_LEFT_TRIGGER) { return SDL_GameControllerGetStringForAxis(SDL_CONTROLLER_AXIS_TRIGGERLEFT); }
   if (control == GAMEPAD_RIGHT_TRIGGER) { return SDL_GameControllerGetStringForAxis(SDL_CONTROLLER_AXIS_TRIGGERRIGHT); }
-  return SDL_GameControllerGetStringForButton(control);
+  return SDL_GameControllerGetStringForButton((SDL_GameControllerButton)control);
 }
 
 /*

@@ -3,7 +3,7 @@
 These are here for now but will likely moved into code as function comments in the future.
 
 
-## cam.c
+## cam.cpp
 - `CamAdjustProgress` - update current progress according to the given progress speed and camera struct and update the level
 - `CamGetProgress` - approximate the projected progress of the player (or a point positioned behind the player) along a particular camera path (incl possible new path, distance error of player to nearest path point, etc.), given player trans and camera path
 - `CamGetProgress2` - alternate version of `CamGetProgress`
@@ -132,7 +132,7 @@ These are here for now but will likely moved into code as function comments in t
 - `CoreObjectsCreate` - create main game objects (HUDs) and preload common code entries (box code, crash code, etc.)
 - `CoreLoop` - main game loop
 
-## math.c
+## math.cpp
 - `ApxDist` - compute the approximate (manhattan distance) between 2 3d points
 - `OutOfRange` - test if 2 points are out of range of each other
 - `EucDist` - compute the (euclidean) distance between two [3d] points
@@ -202,7 +202,7 @@ These are here for now but will likely moved into code as function comments in t
 - `NSInit` - initialize paging subsystem for paging in pages/entries from the corresponding NSF file for the given level id
 - `NSPagePhysical` - create anew or get the existing physical page struct for a given page id (and eid), and page in the page with that id
 
-## pad.c
+## pad.cpp
 - `PadInit` - initialize structures for holding current joypad state and detecting changes in joypad state
 - `PadUpdate` - update joypad state and detect changes in joypad state
 
@@ -212,20 +212,20 @@ These are here for now but will likely moved into code as function comments in t
 - `PadResetBindings` - restore the built-in default key bindings
 - `PadLoadBindings` - load key bindings from a controls file (`controls.cfg`), skipping and reporting invalid lines
 
-## pbak.c
+## pbak.cpp
 - `PbakInit` - initialize demo playback
 - `PbakStart` - begin demo playback
 - `PbakPlay` - load playback entry and begin demo playback
 - `PbakChoose` - choose a random demo playback entry
 
-## slst.c
+## slst.cpp
 - `SlstInit` - allocate double poly id buffers
 - `SlstFree` - free poly id buffers allocated by `SlstInit`
 
 ### pc
 - `SlstDecodeForward` - delta decode a poly id list using slst delta item, for a forward change in progress
 - `SlstDecodeBackward` - delta decode a poly id list using slst delta item, for a backward change in progress
-- `SlstWideUpdate` (`pc/slst_wide_game.c`) - apply a custom level's wide change (`SlstWideApply`, `pc/slst_wide.c`), whose places reach past 4095
+- `SlstWideUpdate` (`pc/slst_wide_game.cpp`) - apply a custom level's wide change (`SlstWideApply`, `pc/slst_wide.cpp`), whose places reach past 4095
 
 ## solid.cpp
 - `TransSmoothStopAtSolid` - wrapper for `TransPullStopAtSolid`
@@ -246,7 +246,7 @@ These are here for now but will likely moved into code as function comments in t
 - `PlotWalls` - plot walls in the wall bitmap at the scaled relative locations [in the xz plane] of the nearest solid wall(s) [node bounds] and object(s) [bound boxes]
 - `StopAtWalls` - adjust input bit index (x, z) to the index of the nearest non-solid bit in the wall bitmap
 
-## title.c
+## title.cpp
 - `TitleInit` - allocate title screen struct
 - `TitleLoadNextState` - load the next title screen state
 - `TitleLoadScreen`- load a title screen

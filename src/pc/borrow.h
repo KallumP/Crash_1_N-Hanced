@@ -10,10 +10,6 @@
 #include "common.h"
 #include "ns.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /* a page of the pc's own, holding an entry longer than a page (a converted crash 2 or 3 animation): it takes the
    room of as many pages as its pgid gives */
 #define BORROW_LONG_PAGE_TYPE 0x100
@@ -44,9 +40,5 @@ extern int BorrowedSlotOf(page_struct *slots, int count, eid_t eid);
 
 extern uint8_t *BorrowLevelPages(uint32_t lid, size_t *size);
 extern uint8_t *BorrowReadLevelPages(const char *nsd_name, const char *nsf_name, size_t *size);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* _PC_BORROW_H_ */

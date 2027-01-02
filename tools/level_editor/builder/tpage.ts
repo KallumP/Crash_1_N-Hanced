@@ -1,6 +1,6 @@
 // texture pages (tpag) for custom levels: images as 16 colour tiles on a page
 // the game loads into vram, and the texture infos that put a part of a tile on
-// a polygon. see src/pc/gfx/tex.c for how the game reads them
+// a polygon. see src/pc/gfx/tex.cpp for how the game reads them
 
 export const TILE = 64;    // tiles are TILE x TILE pixels, the largest texture region (uv_map in src/gfx.cpp)
 export const COLOURS = 16; // 4 bit textures: each tile has a palette of 16 colours

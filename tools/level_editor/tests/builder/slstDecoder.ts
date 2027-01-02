@@ -1,4 +1,4 @@
-// decoding sort list items the way the game does (SlstUpdate in src/slst.c), to
+// decoding sort list items the way the game does (SlstUpdate in src/slst.cpp), to
 // check what the level build writes
 
 // a sort list item's length, type and its 16 bit words after them
@@ -27,7 +27,7 @@ function wideRuns(words: number[], at: number): { runs: { place: number; ids: nu
   return { runs, next: cursor };
 }
 
-// SlstWideApply in src/pc/slst_wide.c
+// SlstWideApply in src/pc/slst_wide.cpp
 function wideDecode(words: number[], source: number[], forward: boolean): number[] {
   const removes = wideRuns(words, 0);
   const adds = wideRuns(words, removes.next);

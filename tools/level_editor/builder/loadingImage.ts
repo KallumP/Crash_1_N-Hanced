@@ -1,5 +1,5 @@
 // a custom level's loading screen in the game's format: a picture the size of the game's own,
-// as the ldat's image bytes (src/pc/loading.c). loadingSign.ts makes the picture
+// as the ldat's image bytes (src/pc/loading.cpp). loadingSign.ts makes the picture
 import type { RgbImage } from "./images";
 import { LDAT_IMAGE_SIZE, type Level, type Nsd } from "./levelFiles";
 import { paletteImage } from "./tiles";
@@ -46,7 +46,7 @@ export function fillLoadingImage(picture: RgbImage): RgbImage {
 
 const LOADING_PALETTE_COLOURS = 256; // the loading screen's pixels are 8 bit indices into a palette
 
-// the loading screen as the ldat's image bytes (src/pc/loading.c's LoadingImageConvert): its palette
+// the loading screen as the ldat's image bytes (src/pc/loading.cpp's LoadingImageConvert): its palette
 // of 256 16 bit colours and then a byte a pixel, at the end of the LDAT_IMAGE_SIZE bytes
 export function loadingImageBytes(image: RgbImage): Buffer {
   const { pixels, palette } = paletteImage(image, LOADING_PALETTE_COLOURS, opaqueColour5551);

@@ -17,7 +17,7 @@
 extern page_struct texture_pages[NS_TEXTURE_PAGE_COUNT];
 
 static const gool_anim *CardIconArt(void) {
-  return (const gool_anim*)card_icon;
+  return static_cast<const gool_anim*>(card_icon);
 }
 
 /* the art's texinfo at idx: its frames are sprites, or fragments with a texinfo each */
@@ -33,7 +33,7 @@ static uint8_t *ArtPage(const gool_anim *art) {
 
   for (i=0;i<NS_TEXTURE_PAGE_COUNT;i++) {
     if (texture_pages[i].eid == art->eid)
-      return ((tpage*)texture_pages[i].page_ptr)->data;
+      return reinterpret_cast<tpage*>(texture_pages[i].page_ptr)->data;
   }
   return 0;
 }

@@ -37,7 +37,7 @@ static uint32_t SaveChecksum(const card_save *save) {
 
   copy = *save;
   copy.checksum = 0;
-  return CardChecksum((const uint8_t*)&copy, sizeof(copy));
+  return CardChecksum(reinterpret_cast<const uint8_t*>(&copy), sizeof(copy));
 }
 
 /* gives a save its checksum, once the rest of it is filled in */
@@ -127,7 +127,7 @@ static void FillHeader(uint8_t *header, int percent) {
   header[1] = 'C';
   header[2] = HEADER_ICONS;
   header[3] = 1;
-  snprintf((char*)header + HEADER_NAME_AT, CARD_SLOT_NAME_SIZE, "Crash (%d%%)", percent);
+  snprintf(reinterpret_cast<char*>(header) + HEADER_NAME_AT, CARD_SLOT_NAME_SIZE, "Crash (%d%%)", percent);
 }
 
 #define HEADER_PALETTE_AT 96 /* a save's icon palette, at the end of its header block */
@@ -212,7 +212,7 @@ int CardFileReadIcon(const char *dir, const char *file_name, card_save_icon *ico
 static void SlotNameOf(const uint8_t *header, char *slot_name, int size) {
   int i;
 
-  snprintf(slot_name, size, "%.*s", CARD_SLOT_NAME_SIZE-1, (const char*)header + HEADER_NAME_AT);
+  snprintf(slot_name, size, "%.*s", CARD_SLOT_NAME_SIZE-1, reinterpret_cast<const char*>(header) + HEADER_NAME_AT);
   for (i=0;slot_name[i];i++) {
     if (slot_name[i] >= 'a' && slot_name[i] <= 'z')
       slot_name[i] -= 'a' - 'A';
@@ -234,14 +234,16 @@ int CardFileRead(const char *dir, const char *file_name, card_save *save, char *
 }
 
 static int CompareFileNames(const void *a, const void *b) {
-  return strcmp((const char*)a, (const char*)b);
+  return strcmp(static_cast<const char*>(a), static_cast<const char*>(b));
 }
 
+typedef char card_file_name[CARD_FILE_NAME_SIZE];
+
 /* every save file's name in dir, in order */
-static int ListAllFiles(const char *dir, char (**file_names)[CARD_FILE_NAME_SIZE]) {
+static int ListAllFiles(const char *dir, card_file_name **file_names) {
   DIR *folder;
   struct dirent *item;
-  char (*names)[CARD_FILE_NAME_SIZE];
+  card_file_name *names;
   int count;
 
   *file_names = 0;
@@ -251,7 +253,7 @@ static int ListAllFiles(const char *dir, char (**file_names)[CARD_FILE_NAME_SIZE
   count = 0;
   while ((item = readdir(folder))) {
     if (!IsSaveFileName(item->d_name)) { continue; }
-    names = realloc(names, (count+1)*sizeof(*names));
+    names = static_cast<card_file_name*>(realloc(names, (count+1)*sizeof(*names)));
     strcpy(names[count++], item->d_name);
   }
   closedir(folder);
@@ -263,7 +265,7 @@ static int ListAllFiles(const char *dir, char (**file_names)[CARD_FILE_NAME_SIZE
 
 /* the names of the saves in dir, in order, up to as many as a card holds; how many */
 int CardListFiles(const char *dir, char file_names[CARD_SLOT_MAX][CARD_FILE_NAME_SIZE]) {
-  char (*names)[CARD_FILE_NAME_SIZE];
+  card_file_name *names;
   int count;
 
   count = ListAllFiles(dir, &names);
@@ -289,7 +291,7 @@ void CardNextFileName(char *file_name, const char *last_file_name, uint32_t save
 
 /* deletes every save in dir, as formatting a card does; how many */
 int CardDeleteFiles(const char *dir) {
-  char (*names)[CARD_FILE_NAME_SIZE];
+  card_file_name *names;
   char path[PATH_SIZE];
   int i, count;
 
@@ -327,7 +329,7 @@ static int CopySaveFile(const char *from_dir, const char *to_dir, const char *fi
  * is made only if there are saves to copy); how many were copied
  */
 int CardCopyFiles(const char *from_dir, const char *to_dir) {
-  char (*names)[CARD_FILE_NAME_SIZE];
+  card_file_name *names;
   int i, count, copied;
 
   CardDeleteFiles(to_dir);

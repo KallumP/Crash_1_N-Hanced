@@ -4,17 +4,13 @@
 /*
  * the memory card (pc): the ps1's, which the game's own save and load screens
  * use, stood in for by save files in a folder. the game asks for something
- * with CardControl (card_game.c), then watches the card's flags, slot count
+ * with CardControl (card_game.cpp), then watches the card's flags, slot count
  * and slot infos while it's done a step a frame, as the ps1 game's card code
  * did it.
  *
  * this file has none of the game's own state in it, so it can be tested
  */
 #include <stdint.h>
-
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 #define CARD_BLOCK_SIZE 128 /* the ps1 reads and writes a card 128 bytes at a time */
 
@@ -136,9 +132,5 @@ extern void CardShowSlotNames(const card *c, char *texts, int screen_up);
 extern void CardReset(card *c, const char *dir, int new_device);
 extern void CardStep(card *c, const card_game *game);
 extern int CardRequest(card *c, int op, int slot_idx);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* _PC_CARD_H_ */

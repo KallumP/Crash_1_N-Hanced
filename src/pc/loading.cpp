@@ -27,8 +27,8 @@ int LoadingImageConvert(uint8_t *image_data, size_t image_size,
   if (w > dst_count || h > dst_count / w) { return 0; } /* w*h > dst_count */
   count = (size_t)w * h;
   if (count > image_size - 512) { return 0; }
-  palette = (uint16_t*)&image_data[image_size - (512 + count)];
-  src = (uint8_t*)&palette[256];
+  palette = reinterpret_cast<uint16_t*>(&image_data[image_size - (512 + count)]);
+  src = reinterpret_cast<uint8_t*>(&palette[256]);
   for (i=0;i<count;i++)
     dst[i] = pixel_5551_8888(palette[src[i]], 1);
   return 1;

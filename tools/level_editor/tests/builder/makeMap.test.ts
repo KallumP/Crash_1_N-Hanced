@@ -2380,7 +2380,7 @@ describe.skipIf(!hasBase)("making a level from a map", () => {
       });
 
       test("its camera paths run right (+x), in zones that aren't left/right zones", () => {
-        // ZONE_FLAG_SIDE_SCROLL in src/formats/zdat.h: src/cam.c would look ahead the way
+        // ZONE_FLAG_SIDE_SCROLL in src/formats/zdat.h: src/cam.cpp would look ahead the way
         // such a zone's path runs, and the camera stays level with crash
         const ZONE_FLAG_SIDE_SCROLL = 0x4000;
         for (const zone of zones) {

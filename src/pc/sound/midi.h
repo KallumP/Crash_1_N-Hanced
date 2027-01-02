@@ -3,10 +3,6 @@
 
 #include "common.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 extern void SwMidiInit();
 extern int16_t SwSepOpen(uint8_t *sep, size_t sep_size, int vab_id, int count);
 extern void SwSepClose(int san);
@@ -19,9 +15,5 @@ extern void SwSepSetCrescendo(int san, int seq_num, uint32_t vol, int ticks);
 extern void SwSepSetDecrescendo(int san, int seq_num, uint32_t vol, int ticks);
 
 extern void SwMidiProcess(int ch, float amp[2], float freq, int len, int16_t *data);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* _PC_MIDI_H_ */

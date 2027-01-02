@@ -8,10 +8,6 @@
 #include "recording_files.h"
 #include "recording_names.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 #define REPLAY_MAGIC 0x33434552 /* "REC3" */
 
 /* state needed to start a level the same way again */
@@ -73,9 +69,5 @@ typedef int (*replay_make_carry_on_folder)(const char *replayed_path, char *new_
 extern void ReplaySetCarryOnFolder(replay_make_carry_on_folder make_folder);
 extern const char *ReplayPlayingVersionLabel();
 extern void ReplayStop();
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* _PC_REPLAY_H_ */

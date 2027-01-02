@@ -46,7 +46,7 @@ extern gl_context context;
 //----- (80031BAC) --------------------------------------------------------
 int TitleInit() {
   if (cur_lid != LID_TITLE) { return 0; } /* main menu/map/title level only */
-  title = calloc(1, sizeof(title_struct));
+  title = static_cast<title_struct*>(calloc(1, sizeof(title_struct)));
   if (title == 0) /* alloc failed? */
     exit(-1); /* abort */
   return 0;
@@ -153,8 +153,8 @@ static void TitleLoadScreen(eid_t *eid, int type) {
     title->at_title = 1;
   }
   zone = NSOpen(eid, 1, 1);
-  header = (zone_header*)zone->items[0];
-  path = (zone_path*)zone->items[header->paths_idx]; /* first and only path */
+  header = reinterpret_cast<zone_header*>(zone->items[0]);
+  path = reinterpret_cast<zone_path*>(zone->items[header->paths_idx]); /* first and only path */
   LevelUpdate(zone, path, 0, 2);
   NSClose(eid, 1);
 }
@@ -243,7 +243,7 @@ int TitleLoadState() {
   if (next_display_flags & GOOL_FLAG_DISPLAY_IMAGES && title->at_title) { /* title state has entities (to spawn)? */
     mdat = NSLookup(&title->mdat);
     TitleLoadEntries(title->state, 1, 1); /* load mdat ipal cluts and preload other entries in mdat  */
-    header = (mdat_header*)mdat->items[0];
+    header = reinterpret_cast<mdat_header*>(mdat->items[0]);
     title->w = header->w_idx << 4;
     title->h = header->h_idx << 4;
     title->w_idx = header->w_idx;
@@ -251,7 +251,7 @@ int TitleLoadState() {
     title->x_offs = 0;
     title->y_offs = 0;
     for (i=0;i<header->entity_count;i++) { /* spawn entities */
-      entity = (mdat_entity*)mdat->items[2+i];
+      entity = reinterpret_cast<mdat_entity*>(mdat->items[2+i]);
       if (entity->loc.z <= levels_unlocked) /* is loc.z really a z loc if this 2d? */
         GoolObjectSpawn(mdat, i);
     }
@@ -288,7 +288,7 @@ int TitleLoading(lid_t lid, uint8_t *image_data, nsd *nsd) {
     return SUCCESS;
   w = nsd->loading_image_width;
   h = nsd->loading_image_height;
-  buf = malloc(0x4000);
+  buf = static_cast<uint8_t*>(malloc(0x4000));
   /*
    * convert the paletted image and show it now, rather than on the next
    * frame, unless turned off in settings.cfg
@@ -297,7 +297,7 @@ int TitleLoading(lid_t lid, uint8_t *image_data, nsd *nsd) {
   if (!game_settings.skip_loading_screen
    && LoadingImageConvert(image_data, sizeof(ns.ldat->image_data), w, h,
                           image_cvt, sizeof(image_cvt)/sizeof(image_cvt[0]))) {
-    GLShowImage(&dim, (uint8_t*)image_cvt);
+    GLShowImage(&dim, reinterpret_cast<uint8_t*>(image_cvt));
     LoadingShown();
   }
   ns.draw_skip_counter = 2;
@@ -358,7 +358,7 @@ int TitleUpdate(void *ot) {
     title->transition_state = 6; /* change transition state to 'started fading in' */
     if (next_display_flags & GOOL_FLAG_DISPLAY_IMAGES) { /* screen image in this state? */
       TitleCalcTiles(title, title->x_offs, title->y_offs); /* calculate infos for each tile, set draw modes, and get tpage ids */
-      TitleLoadImages(title, title->x_offs, title->y_offs); /* load tile textures into vram */
+      TitleLoadImages(&title->info, title->x_offs, title->y_offs);
     }
     fade_counter = 288; /* reset fade counter again (in case it was changed) */
     break;
@@ -378,11 +378,11 @@ int TitleUpdate(void *ot) {
         dloc.x=cur->x;
         dloc.y=cur->y;
         /* src, dst, src dim, dst dim, src rect, dst loc, ... */
-        TextureCopy(image, (uint8_t*)image_cvt, &sdim, &ddim,
+        TextureCopy(image, reinterpret_cast<uint8_t*>(image_cvt), &sdim, &ddim,
           &rect, &dloc, cluts[cur->clut_idx], 2, 1, 3);
       }
     }
-    GLDrawImage(&ddim, (uint8_t*)image_cvt, 0);
+    GLDrawImage(&ddim, reinterpret_cast<uint8_t*>(image_cvt), 0);
   }
   if (title->transition_state == 5 && fade_counter == 0) { /* currently fading out and fade counter has reached 0? */
     title->transition_state = 7; /* change transition state to 'finished fading out' */
@@ -505,9 +505,9 @@ void TitleLoadImages(timginfo *info, int x_offs, int y_offs) {
       tileinfo->x = x_offs+(ii*16);
       tileinfo->y = y_offs+(i*16);
       mdat = NSLookup(&title->mdat);
-      header = (mdat_header*)mdat->items[0];
+      header = reinterpret_cast<mdat_header*>(mdat->items[0]);
       imag = NSLookup(&header->imags[x_idx]);
-      tile = (imag_tile*)imag->items[y_idx];
+      tile = reinterpret_cast<imag_tile*>(imag->items[y_idx]);
       tileinfo->clut_idx = tile->clut_id;
       uint8_t *subimage;
       subimage = &image[tileinfo->x+(tileinfo->y*1024)];
@@ -569,7 +569,7 @@ void TitleLoadEntries(int state, int flag, int count) {
       NSClose(&eid, -count);
   }
   mdat = NSLookup(&title->mdat);
-  header = (mdat_header*)mdat->items[0];
+  header = reinterpret_cast<mdat_header*>(mdat->items[0]);
   if (count > 0) {
     clut_idx = 0;
     line_idx = 0;
@@ -587,7 +587,7 @@ void TitleLoadEntries(int state, int flag, int count) {
           clut_idx = 0;
           line_idx++;
         }
-        cluts[i] = (uint16_t*)clut; /* ??? */
+        cluts[i] = reinterpret_cast<uint16_t*>(clut);
         ++clut_idx;
       }
       if (header->ipals[ipal_idx] != EID_NONE)

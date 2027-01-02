@@ -5,10 +5,6 @@
 #include "geom.h"
 #include "pc/card.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /*
  * a save's icon in a texture page (pc): the ps1 game kept the card screens'
  * slot icons in vram, a 16x16 frame at 4 bits a pixel and a 16 colour palette
@@ -28,12 +24,7 @@ extern void CardIconFrameFromPage(const uint8_t *page, const texinfo2 *info, uin
 extern void CardIconPaletteToPage(uint8_t *page, const texinfo2 *info, const uint16_t *palette);
 extern void CardIconPaletteFromPage(const uint8_t *page, const texinfo2 *info, uint16_t *palette);
 
-/* cardicon_game.c */
 extern void CardIconGameTake(card_save_icon *icon);
 extern void CardIconGameShow(int slot_idx, const card_save_icon *icon);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* _PC_CARDICON_H_ */

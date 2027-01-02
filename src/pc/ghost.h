@@ -3,10 +3,6 @@
 
 #include "pc/gfx/pcgfx.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /* a co-op player waiting to respawn is a pale blue see-through ghost, pulsing faster as his respawn nears */
 #define GHOST_OPACITY_SCALE 256 /* fully solid */
 #define GHOST_OPACITY_MIN   96
@@ -20,9 +16,5 @@ extern int GhostPulsePhase(int frames_waited);
 extern int GhostPulseOpacity(int phase);
 extern int GhostOpacity(int frames_waited);
 extern void GhostTri(poly3i *tri, int opacity);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* _PC_GHOST_H_ */

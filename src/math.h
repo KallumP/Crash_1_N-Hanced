@@ -8,9 +8,6 @@
 
 #include "pc/math.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
 #define sin msin
 #define cos mcos
 #define atan2 matan2
@@ -32,8 +29,4 @@ extern void srandb2();
 extern uint32_t randb(uint32_t max);
 extern uint32_t absdiff(int32_t a, int32_t b);
  
-#ifdef __cplusplus
-}
-#endif
-
 #endif /* _GAME_MATH_H_ */

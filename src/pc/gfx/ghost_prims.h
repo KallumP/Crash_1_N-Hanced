@@ -3,10 +3,6 @@
 
 #include <stdint.h>
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /* a waiting player each, in a game frame and in a frame drawn between */
 #define GHOST_PRIMS_MAX 4
 #define GHOST_PRIMS_NONE -1 /* the opacity of a prim that isn't a ghost's */
@@ -26,9 +22,5 @@ extern void GhostPrimsClear(ghost_prims_list *list);
 extern void GhostPrimsBegin(ghost_prims_list *list, const void *prims_tail);
 extern void GhostPrimsEnd(ghost_prims_list *list, const void *prims_tail, int opacity);
 extern int GhostPrimsOpacityOf(const ghost_prims_list *list, const void *prim);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* _PC_GFX_GHOST_PRIMS_H_ */

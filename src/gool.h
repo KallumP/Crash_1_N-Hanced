@@ -9,10 +9,6 @@
 #include "formats/zdat.h"
 #include "pc/tween.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /* handle.subtype of an object, not a list's head */
 #define GOOL_OBJECT_SUBTYPE 3
 
@@ -420,12 +416,10 @@ LAYOUT_SIZE(gool_bound, 28);
 LAYOUT_AT(gool_bound, p1, 0);
 LAYOUT_AT(gool_bound, p2, 12);
 
-#ifdef __cplusplus
 /* a gool_bound starts with a bound's fields */
 static inline bound *GoolBoundBox(gool_bound *object_bound) {
   return reinterpret_cast<bound*>(&object_bound->p1);
 }
-#endif
 
 typedef struct {
   int dir;
@@ -502,9 +496,5 @@ extern int GoolCollide(gool_object*,bound*,gool_object*,bound*);
 extern void GoolObjectTurnedBound(gool_object *obj, bound *box);
 extern int GoolSendToColliders(gool_object*,uint32_t,int,int,uint32_t*);
 
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* _GOOL_H_ */

@@ -18,7 +18,7 @@ describe("colours", () => {
   });
 });
 
-// a 4 bit pixel of a page, read as TextureCopy in src/pc/gfx/tex.c does
+// a 4 bit pixel of a page, read as TextureCopy in src/pc/gfx/tex.cpp does
 function pixelAt(page: Buffer, x: number, y: number): number {
   const index = x + y * 1024;
   return (page[Math.floor(index / 2)] >> (index % 2 ? 4 : 0)) & 0xf;
@@ -78,9 +78,9 @@ describe("texture pages", () => {
   });
 });
 
-// the 600 quads of uv_map in src/pc/gfx/uvmap.c, as 8 numbers each
+// the 600 quads of uv_map in src/pc/gfx/uvmap.cpp, as 8 numbers each
 function readUvMap(): number[][] {
-  const source = readFileSync(fileURLToPath(new URL("../../../../src/pc/gfx/uvmap.c", import.meta.url)), "utf8");
+  const source = readFileSync(fileURLToPath(new URL("../../../../src/pc/gfx/uvmap.cpp", import.meta.url)), "utf8");
   const body = source.slice(source.indexOf("uv_map[600] = {"));
   const pair = String.raw`\{\s*(\d+),\s*(\d+)\s*\}`;
   const quad = new RegExp(String.raw`\{\s*` + Array(4).fill(pair).join(String.raw`,\s*`) + String.raw`\s*\}`, "g");

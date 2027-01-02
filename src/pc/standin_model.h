@@ -3,10 +3,6 @@
 
 #include "common.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /*
  * a stand-in: another model from the game drawn in a player's place,
  * borrowed from the level it's in. it's an animation (an SVTX entry, whose
@@ -44,9 +40,5 @@ extern void StandInSequelLevelPath(const player_model *model, char *path, size_t
 #define STANDIN_VALUE_MAX 16 /* a setting's value: crash, BD10V@09 */
 
 extern void StandInFormatModel(const player_model *model, char value[STANDIN_VALUE_MAX]);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* _PC_STANDIN_MODEL_H_ */

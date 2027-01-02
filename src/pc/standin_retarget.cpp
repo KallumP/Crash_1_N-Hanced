@@ -17,8 +17,8 @@ static uint64_t TriangleKey(int a, int b, int c) {
 static int CompareKeys(const void *a, const void *b) {
   uint64_t x, y;
 
-  x = *(const uint64_t*)a;
-  y = *(const uint64_t*)b;
+  x = *static_cast<const uint64_t*>(a);
+  y = *static_cast<const uint64_t*>(b);
   return (x > y) - (x < y);
 }
 
@@ -32,7 +32,8 @@ static int SortTriangles(standin_mesh mesh, sorted_triangles *sorted) {
   int i;
 
   sorted->count = mesh.count;
-  if (!(sorted->keys = malloc(SDL_max(mesh.count, 1) * sizeof(uint64_t)))) { return 0; }
+  sorted->keys = static_cast<uint64_t*>(malloc(SDL_max(mesh.count, 1) * sizeof(uint64_t)));
+  if (!sorted->keys) { return 0; }
   for (i=0;i<mesh.count;i++)
     sorted->keys[i] = TriangleKey(StandInCorner(&mesh.polys[i], 0), StandInCorner(&mesh.polys[i], 1),
       StandInCorner(&mesh.polys[i], 2));

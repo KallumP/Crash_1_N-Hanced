@@ -35,8 +35,8 @@ void TextureCopy(uint8_t *src, uint8_t *dst, dim2 *sdim, dim2 *ddim,
   rect2 rect;
   int i, idx, si, di, x, y;
 
-  src16 = (uint16_t*)src;
-  dst32 = (uint32_t*)dst;
+  src16 = reinterpret_cast<uint16_t*>(src);
+  dst32 = reinterpret_cast<uint32_t*>(dst);
   if (!sdim) { /* use the defaults if no source dimensions specified */
     sdim = &dim;
     sdim->w = 1024 >> color_mode;
@@ -56,12 +56,12 @@ void TextureCopy(uint8_t *src, uint8_t *dst, dim2 *sdim, dim2 *ddim,
     clut = 0;
   }
   else if (clut_type == 1) {
-    clut_loc = (pnt2*)clut;
+    clut_loc = static_cast<pnt2*>(clut);
     idx = (clut_loc->x*16)+(clut_loc->y*(sdim->w>>(2-color_mode)));
     clut_data = &src16[idx];
   }
   else if (clut_type == 2) {
-    clut_data = (uint16_t*)clut;
+    clut_data = static_cast<uint16_t*>(clut);
   }
   switch (color_mode) {
   case 0:
