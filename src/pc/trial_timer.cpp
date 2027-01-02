@@ -1,4 +1,9 @@
 #include "trial_timer.h"
+#include "pc/time.h"
+
+#define HUNDREDTHS_A_SECOND 100
+#define HUNDREDTHS_A_MINUTE (60 * HUNDREDTHS_A_SECOND)
+#define HUNDREDTHS_MOST     (100 * HUNDREDTHS_A_MINUTE - 1)
 
 void TrialTimerReset(trial_timer *timer) {
   timer->started = 0;
@@ -16,5 +21,9 @@ void TrialTimerAdd(trial_timer *timer, uint32_t frame_ticks, int game_running) {
 }
 
 void TrialTimerText(char *text, size_t size, uint32_t ticks) {
-  text[0] = 0;
+  int hundredths;
+
+  hundredths = (int)min((int64_t)ticks * TICK_CYCLES * HUNDREDTHS_A_SECOND / PS1_CPU_HZ, (int64_t)HUNDREDTHS_MOST);
+  snprintf(text, size, "%d:%02d.%02d", hundredths / HUNDREDTHS_A_MINUTE,
+    hundredths % HUNDREDTHS_A_MINUTE / HUNDREDTHS_A_SECOND, hundredths % HUNDREDTHS_A_SECOND);
 }
