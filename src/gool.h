@@ -91,6 +91,7 @@ extern "C" {
 #define GOOL_FLAG_DPAD_CONTROL      0x80
 #define GOOL_FLAG_INVISIBLE         0x100
 #define GOOL_FLAG_2D                0x200
+#define GOOL_FLAG_KEEPS_COLORS      0x400 /* not lit by how far it is from crash, as a dark level's objects are */
 #define GOOL_FLAG_ROT_X             0x2000
 #define GOOL_FLAG_SOLID_GROUND      0x4000
 #define GOOL_FLAG_ORIENT_ON_PATH    0x8000

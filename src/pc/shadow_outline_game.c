@@ -1,8 +1,8 @@
 /*
  * a player's shadow outlined in the game. see shadow_outline.h
  */
-#include <string.h>
 #include "shadow_outline.h"
+#include "made_model.h"
 #include "settings.h"
 #include "coop.h"
 #include "gool.h"
@@ -11,29 +11,20 @@
 
 #define RING_FRAME_WORDS  ((sizeof(svtx_frame) + SHADOW_OUTLINE_RING_VERTICES*sizeof(svtx_vertex) + 3) / 4)
 #define RING_HEADER_WORDS ((sizeof(tgeo_header) + sizeof(tgeo_texinfo) + 3) / 4)
-#define RING_ENTRY_WORDS  ((sizeof(entry) + 2*sizeof(uint8_t*) + 3) / 4)
 
 static uint32_t ring_frame_words[RING_FRAME_WORDS], ring_header_words[RING_HEADER_WORDS];
-static uint32_t ring_entry_words[RING_ENTRY_WORDS];
 static tgeo_polygon ring_polys[SHADOW_OUTLINE_RING_POLYS];
-static nsd_pte ring_pte;
+static made_model ring_model;
 
-/* the ring's model, found by its frame as a stand-in's is (by a page table entry of its own) */
 static svtx_frame *Ring(const svtx_frame *shadow, int32_t scale) {
   svtx_frame *ring;
-  entry *model;
+  tgeo_header *header;
 
   ring = (svtx_frame*)ring_frame_words;
-  model = (entry*)ring_entry_words;
+  header = (tgeo_header*)ring_header_words;
   ShadowOutlineRing(shadow, ring, ring_polys);
-  ShadowOutlineHeader((tgeo_header*)ring_header_words, scale);
-  model->eid = shadow->tgeo;
-  model->item_count = 2;
-  model->items[0] = (uint8_t*)ring_header_words;
-  model->items[1] = (uint8_t*)ring_polys;
-  ring_pte.entry_ptr = model;
-  ring_pte.eid = model->eid;
-  ring->tgeo = (eid_t)&ring_pte;
+  ShadowOutlineHeader(header, scale);
+  MadeModelGiveTo(ring, &ring_model, header, ring_polys);
   return ring;
 }
 

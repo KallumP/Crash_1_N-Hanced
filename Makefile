@@ -59,6 +59,7 @@ SRC =	src/ns.cpp \
 	src/pc/sequel_parts.cpp \
 	src/pc/sequel_resample.cpp \
 	src/pc/coop_game.cpp \
+	src/pc/levelfloor_game.cpp \
 	src/pc/mapfollow_game.cpp \
 	src/pc/playerlayout_game.cpp \
 	src/pc/titlestate_game.cpp \
@@ -102,11 +103,16 @@ SRC =	src/ns.cpp \
 	src/pc/fullscreen.c \
 	src/pc/replay_speed.cpp \
 	src/pc/death_proof_gems.cpp \
+	src/pc/time_trial.cpp \
+	src/pc/trial_clock_model.cpp \
+	src/pc/made_model.cpp \
+	src/pc/levelfloor.cpp \
 	src/pc/death_proof_gems_game.cpp \
 	src/pc/dark_level_masks.cpp \
 	src/pc/dark_object_light.cpp \
 	src/pc/dark_map_light.cpp \
 	src/pc/dark_level_masks_game.cpp \
+	src/pc/trial_clock_game.cpp \
 	src/pc/gool_children.cpp \
 	src/pc/gool_link.cpp \
 	src/pc/gool_position.cpp \
@@ -220,6 +226,10 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/fullscreen.c \
 	src/pc/replay_speed.cpp \
 	src/pc/death_proof_gems.cpp \
+	src/pc/time_trial.cpp \
+	src/pc/trial_clock_model.cpp \
+	src/pc/made_model.cpp \
+	src/pc/levelfloor.cpp \
 	src/pc/dark_level_masks.cpp \
 	src/pc/dark_object_light.cpp \
 	src/pc/dark_map_light.cpp \

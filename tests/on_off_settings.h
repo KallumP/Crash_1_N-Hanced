@@ -34,6 +34,7 @@ static const struct {
   { "friendly_fire",        &pc_settings::friendly_fire },
   { "last_one_standing",    &pc_settings::last_one_standing },
   { "death_proof_gems",     &pc_settings::death_proof_gems },
+  { "time_trials",          &pc_settings::time_trials },
 };
 
 #define ON_OFF_SETTING_COUNT (int)(sizeof(on_off_settings)/sizeof(on_off_settings[0]))

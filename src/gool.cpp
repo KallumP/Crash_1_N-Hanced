@@ -32,6 +32,7 @@
 #include "pc/settings.h"
 #include "pc/coop.h"
 #include "pc/coop_respawn.h"
+#include "pc/trial_clock_game.h"
 #include "pc/death_proof_gems_game.h"
 #include "pc/mapfollow.h"
 #include "pc/widescreen.h"
@@ -782,8 +783,10 @@ gool_object *GoolObjectSpawn(entry *zone, int entity_idx) {
   obj->mode_flags_b = ((int32_t)entity->init_flags_b) << 8;
   obj->mode_flags_c = ((int32_t)entity->init_flags_c) << 8;
   GoolObjectOrientOnPath(obj, 0, &obj->trans);
-  if (obj == crash && next_lid == -1)
+  if (obj == crash && next_lid == -1) {
     LevelSaveState(obj, &savestate, 1); /* save state when spawning crash */
+    TrialClockPlaceAtStart(obj);
+  }
   if (obj == crash)
     GoolPlacePlayerTwo();
   exec = obj->global;

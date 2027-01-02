@@ -427,7 +427,7 @@ int GfxCalcObjectMatrices(svtx_frame *frame, tgeo_header *t_header,
         //if (extents.p1.y >  108 && extents.p2.y >  108) { return 0; }
       }
     }
-    if (!CoopIsPlayer(obj) && !(status_b & 0x400)) {
+    if (!CoopIsPlayer(obj) && !(status_b & GOOL_FLAG_KEEPS_COLORS)) {
       if (!GfxCalcObjectZoneMatrices(obj, flag, zdist, r_trans))
         return 0;
     }
