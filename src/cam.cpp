@@ -1,6 +1,5 @@
 #include "cam.h"
 #include "globals.h"
-#include "math.h"
 #include "geom.h"
 #include "ns.h"
 #include "pad.h"
@@ -12,6 +11,7 @@
 #include "pc/follow.h"
 #include "pc/coop.h"
 #include "pc/islandcam.h"
+#include "math.h"
 
 /* .sdata */
 int32_t cam_offset_z  = -0x12C00; /* 800564A4; gp[0x2A] */
@@ -112,7 +112,7 @@ static int CamGetProgress(vec *trans, zone_path *path, cam_info *cam, int flags,
   int dist, progress, pt_idx, entrance, exit;
 
   zone = path->parent_zone;
-  rect = (zone_rect*)zone->items[1];
+  rect = reinterpret_cast<zone_rect*>(zone->items[1]);
   cam->progress_made = 1;
   trans_path.x = rect->x + path->points[0].x;
   trans_path.y = rect->y + path->points[0].y;
@@ -131,7 +131,7 @@ static int CamGetProgress(vec *trans, zone_path *path, cam_info *cam, int flags,
   if (path == cur_path) /* already the current path? */
     cam->next_path = 0; /* no next path */
   else { /* new path */
-    header = (zone_header*)cur_zone->items[0];
+    header = reinterpret_cast<zone_header*>(cur_zone->items[0]);
     if (path->direction_x && rel_path.y < -12800 && (header->flags & 0x40000))
       return 0;
     cam->next_path = path; /* set the next path */
@@ -188,7 +188,7 @@ static int CamGetProgress2(vec *trans, zone_path *path, cam_info *cam, int flags
   int i, is_nearer;
 
   zone = path->parent_zone;
-  rect = (zone_rect*)zone->items[1];
+  rect = reinterpret_cast<zone_rect*>(zone->items[1]);
   cam->progress_made = 1;
   progress = -1;
   /* find the path point for which the near plane is nearest to the object */
@@ -292,7 +292,7 @@ static void CamFollow(gool_object *obj, uint32_t flag) {
 
   flags = 0; // for shorter paths (< 50) both flags should set
   path_idx = cur_progress >> 8;
-  header = (zone_header*)cur_zone->items[0];
+  header = reinterpret_cast<zone_header*>(cur_zone->items[0]);
   length = (int32_t)cur_path->length;
   /* less than half way but max of 50 into path? */
   if (path_idx < (length/2) || path_idx < 50)
@@ -535,7 +535,7 @@ int CamUpdate() {
     return 1;
   case 1: /* auto-cam */
   case 3:
-    header = (zone_header*)cur_zone->items[0];
+    header = reinterpret_cast<zone_header*>(cur_zone->items[0]);
     skip = 0;
     if ((pads[0].tapped & 0xF0) && !(header->flags & 0x81000))
       skip = 1; /* skip the transition */
@@ -556,7 +556,7 @@ int CamUpdate() {
       else
         n_progress = (n_path->length - 1) << 8;
       n_zone = n_path->parent_zone;
-      n_header = (zone_header*)n_zone->items[0];
+      n_header = reinterpret_cast<zone_header*>(n_zone->items[0]);
       LevelUpdate(n_zone, n_path, n_progress, 0); /* skip forward to next path */
       if (!(n_header->flags & 0x1000))
         LevelSaveState(crash, &savestate, 1);
@@ -707,11 +707,11 @@ int CamDeath(int *count) {
   obj = cam_spin_obj;
   anim = obj->anim_seq;
   svtx = NSLookup(&anim->eid);
-  frame = (svtx_frame*)svtx->items[obj->anim_frame >> 8];
+  frame = reinterpret_cast<svtx_frame*>(svtx->items[obj->anim_frame >> 8]);
   tgeo = NSLookup(&frame->tgeo);
   /* get [unrotated] vertex in the current frame referenced by the gool object */
   vert = &frame->vertices[cam_spin_obj_vert >> 8];
-  t_header = (tgeo_header*)tgeo->items[0];
+  t_header = reinterpret_cast<tgeo_header*>(tgeo->items[0]);
   u_vert.x = ((int8_t)(vert->x - 128) + frame->x) << 10; /* 10 bit frac to 20 bit frac */
   u_vert.y = ((int8_t)(vert->y - 128) + frame->y) << 10;
   u_vert.z = ((int8_t)(vert->z - 128) + frame->z) << 10;
