@@ -197,21 +197,38 @@ UTEST(time_trial, the_clock_is_over_crash_where_the_level_goes_nowhere) {
   ASSERT_EQ(start.z, spot.z);
 }
 
-UTEST(time_trial, upstreams_clock_hangs_one_and_a_half_crates_higher) {
-  vec spot = TimeTrialClockSpot(LID_UPSTREAM, &start, &away, FloorOnlyUnderStart);
+/* right, away and up, in half crates */
+static vec SpotAt(int right, int away, int up, time_trial_floor floor_at) {
+  const time_trial_place place = { LID_TEST, right, away, up };
 
-  ASSERT_EQ(start.y + 3*CRATE/2 + TIME_TRIAL_CLOCK_HEIGHT, spot.y);
+  return TimeTrialSpotAtPlace(&place, &start, floor_at);
 }
 
-UTEST(time_trial, a_level_with_its_own_place_for_the_clock_has_it_there) {
+UTEST(time_trial, a_place_is_its_half_crates_to_the_right) {
+  ASSERT_EQ(start.x + 3*CRATE/2, SpotAt(3, 0, 0, FloorAtStart).x);
+}
+
+UTEST(time_trial, a_place_is_its_half_crates_away_from_the_camera) {
+  ASSERT_EQ(start.z - 3*CRATE/2, SpotAt(0, 3, 0, FloorAtStart).z);
+}
+
+UTEST(time_trial, a_places_height_is_added_over_the_floor) {
+  ASSERT_EQ(start.y + 3*CRATE/2 + TIME_TRIAL_CLOCK_HEIGHT, SpotAt(0, 0, 3, FloorAtStart).y);
+}
+
+UTEST(time_trial, a_place_is_over_the_floor_there) {
+  ASSERT_EQ(start.y + CRATE/2 + TIME_TRIAL_CLOCK_HEIGHT, SpotAt(0, 3, 0, FloorRisingAhead).y);
+}
+
+UTEST(time_trial, a_place_with_no_floor_is_over_the_height_crash_stands_at) {
+  ASSERT_EQ(start.y + TIME_TRIAL_CLOCK_HEIGHT, SpotAt(0, 3, 0, FloorOnlyUnderStart).y);
+}
+
+UTEST(time_trial, a_level_with_its_own_place_has_its_clock_there) {
+  vec own = TimeTrialSpotAtPlace(TimeTrialPlaceIn(LID_NSANITYBEACH), &start, FloorAtStart);
   vec spot = TimeTrialClockSpot(LID_NSANITYBEACH, &start, &away, FloorAtStart);
 
-  ASSERT_EQ(start.x + 3*CRATE, spot.x);
-  ASSERT_EQ(start.z - CRATE, spot.z);
-}
-
-UTEST(time_trial, a_levels_own_place_with_no_floor_is_at_the_height_crash_stands) {
-  vec spot = TimeTrialClockSpot(LID_HOGWILD, &start, &away, FloorOnlyUnderStart);
-
-  ASSERT_EQ(start.y + TIME_TRIAL_CLOCK_HEIGHT, spot.y);
+  ASSERT_EQ(own.x, spot.x);
+  ASSERT_EQ(own.y, spot.y);
+  ASSERT_EQ(own.z, spot.z);
 }

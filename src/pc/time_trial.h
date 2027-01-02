@@ -23,6 +23,17 @@ typedef int (*time_trial_floor)(const vec *place, int32_t *floor_height);
 #define TIME_TRIAL_CRATE        0x19000 /* a crate's width */
 #define TIME_TRIAL_CLOCK_HEIGHT TIME_TRIAL_CRATE /* its middle's, over the floor */
 
+/*
+ * a level's own place for its clock, in half crates from where crash lands: right of him (left is negative), away from
+ * the camera (nearer is negative), and up from where it'd hang over the floor there, or at his height with no floor
+ */
+typedef struct {
+  uint32_t lid;
+  int right, away, up;
+} time_trial_place;
+
+extern const time_trial_place *TimeTrialPlaceIn(uint32_t lid);
+extern vec TimeTrialSpotAtPlace(const time_trial_place *place, const vec *landing, time_trial_floor floor_at);
 extern vec TimeTrialWayAhead(const zone_path_point *camera_path, int length, int from);
 extern vec TimeTrialClockSpot(uint32_t lid, const vec *start, const vec *way, time_trial_floor floor_at);
 

@@ -8,13 +8,8 @@
 #define AHEAD_LEAST        3
 #define DROP_TO_FLOOR_MOST 64 /* half crates crash can fall as a level starts */
 
-typedef struct {
-  uint32_t lid;
-  int right, away, up; /* of where crash lands, in half crates; up is 0 where it's left out */
-} clock_place;
-
 /* picked by playing each level; one that isn't here, as a custom level, has its clock the way the level goes */
-static const clock_place clock_places[] = {
+static const time_trial_place clock_places[] = {
   { LID_CORTEXPOWER,        -4,   9 },
   { LID_HEAVYMACHINERY,      0,   0, 4 },
   { LID_NSANITYBEACH,        6,   2 },
@@ -86,11 +81,15 @@ static vec Landing(const vec *start, time_trial_floor floor_at) {
   return *start;
 }
 
-static const clock_place *ClockPlaceIn(uint32_t lid) {
-  for (const clock_place &place : clock_places) {
+const time_trial_place *TimeTrialPlaceIn(uint32_t lid) {
+  for (const time_trial_place &place : clock_places) {
     if (place.lid == lid) { return &place; }
   }
   return 0;
+}
+
+vec TimeTrialSpotAtPlace(const time_trial_place *place, const vec *landing, time_trial_floor floor_at) {
+  return *landing;
 }
 
 /* as far the way the level goes as the floor carries on */
@@ -107,11 +106,11 @@ static vec PlaceAhead(const vec *landing, const vec *way, time_trial_floor floor
 
 /* near where crash starts a level */
 vec TimeTrialClockSpot(uint32_t lid, const vec *start, const vec *way, time_trial_floor floor_at) {
-  const clock_place *own_place;
+  const time_trial_place *own_place;
   vec spot;
 
   spot = Landing(start, floor_at);
-  own_place = ClockPlaceIn(lid);
+  own_place = TimeTrialPlaceIn(lid);
   if (own_place) {
     spot.x += own_place->right * HALF_A_CRATE;
     spot.z -= own_place->away * HALF_A_CRATE;
