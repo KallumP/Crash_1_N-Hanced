@@ -14,7 +14,7 @@ typedef struct {
 } clock_place;
 
 /* levels where the way ahead is hidden behind crash, has something on it, or isn't the way the camera sets off,
- * and those where the clock is worth a detour: over upstream's first gap, on top of the lost city's metal crates */
+ * and those where the clock takes a jump or a climb to get */
 static const clock_place clock_places[] = {
   { LID_CORTEXPOWER,    0, 6 },
   { LID_HEAVYMACHINERY, 11, 0 },
@@ -28,6 +28,7 @@ static const clock_place clock_places[] = {
   { LID_NATIVEFORTRESS, 6, 0 },
   { LID_UPTHECREEK,     0, -3 },
   { LID_THELOSTCITY,   -5, -2, 5 },
+  { LID_TEMPLERUINS,    0, 8, 4 },
   { LID_STORMYASCENT,  -3, 0 },
 };
 
