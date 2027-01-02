@@ -334,3 +334,19 @@ UTEST(time_trial, the_clock_holds_still_while_paused) {
 UTEST(time_trial, the_clocks_turn_wraps_at_a_full_circle) {
   ASSERT_EQ(TIME_TRIAL_CLOCK_TURN - 1, TimeTrialClockTurn(0xFFF, RUNNING));
 }
+
+UTEST(time_trial, the_clock_is_touched_from_its_radius_below) {
+  bound touch = TimeTrialClockBound(&start);
+
+  ASSERT_EQ(start.x - TIME_TRIAL_CLOCK_REACH, touch.p1.x);
+  ASSERT_EQ(start.y - TIME_TRIAL_CLOCK_REACH, touch.p1.y);
+  ASSERT_EQ(start.z - TIME_TRIAL_CLOCK_REACH, touch.p1.z);
+}
+
+UTEST(time_trial, the_clock_is_touched_up_to_its_radius_above) {
+  bound touch = TimeTrialClockBound(&start);
+
+  ASSERT_EQ(start.x + TIME_TRIAL_CLOCK_REACH, touch.p2.x);
+  ASSERT_EQ(start.y + TIME_TRIAL_CLOCK_REACH, touch.p2.y);
+  ASSERT_EQ(start.z + TIME_TRIAL_CLOCK_REACH, touch.p2.z);
+}

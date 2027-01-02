@@ -143,3 +143,7 @@ int32_t TimeTrialClockTurn(int32_t turn, int running) {
   if (!running) { return turn; }
   return angle12(turn + TIME_TRIAL_CLOCK_TURN);
 }
+
+bound TimeTrialClockBound(const vec *spot) {
+  return { *spot, *spot };
+}
