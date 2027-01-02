@@ -59,6 +59,7 @@ SRC =	src/ns.cpp \
 	src/pc/sequel_parts.cpp \
 	src/pc/sequel_resample.cpp \
 	src/pc/coop_game.cpp \
+	src/pc/levelfloor_game.cpp \
 	src/pc/mapfollow_game.cpp \
 	src/pc/playerlayout_game.cpp \
 	src/pc/titlestate_game.cpp \

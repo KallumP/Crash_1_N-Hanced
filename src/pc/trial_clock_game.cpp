@@ -5,7 +5,7 @@
 #include "gfx.h"
 #include "globals.h"
 #include "ns.h"
-#include "pc/coop.h"
+#include "pc/levelfloor.h"
 #include "pc/gfx/gl.h"
 #include "pc/settings.h"
 #include "pc/tween.h"
@@ -50,7 +50,7 @@ void TrialClockPlaceAtStart(const gool_object *player) {
   way = TimeTrialWayAhead(cur_path->points, cur_path->length, cur_progress >> 8);
   placed.lid = ns.ldat->lid;
   placed.zone = cur_zone->eid;
-  placed.spot = TimeTrialClockSpot(placed.lid, &player->trans, &way, CoopFloorAt);
+  placed.spot = TimeTrialClockSpot(placed.lid, &player->trans, &way, LevelFloorAt);
 }
 
 /* the game's own objects are only there while their zone is next to the camera's */
