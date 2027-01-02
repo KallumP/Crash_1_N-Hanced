@@ -126,6 +126,12 @@ static int FloorThreeCratesDown(const vec *place, int32_t *floor_height) {
   return 1;
 }
 
+static int FloorTwentyFiveCratesDown(const vec *place, int32_t *floor_height) {
+  if (place->y > start.y - 25*CRATE + CRATE/4) { return 0; }
+  *floor_height = start.y - 25*CRATE;
+  return 1;
+}
+
 static int FloorRisingAhead(const vec *place, int32_t *floor_height) {
   *floor_height = place->z == start.z ? start.y : start.y + CRATE/2;
   return 1;
@@ -164,6 +170,12 @@ UTEST(time_trial, the_clock_is_on_the_floor_crash_drops_to) {
   vec spot = TimeTrialClockSpot(LID_JUNGLEROLLERS, &start, &away, FloorThreeCratesDown);
 
   ASSERT_EQ(start.y - 3*CRATE + TIME_TRIAL_CLOCK_HEIGHT, spot.y);
+}
+
+UTEST(time_trial, the_clock_is_on_a_floor_far_below_the_start) {
+  vec spot = TimeTrialClockSpot(LID_TEST, &start, &away, FloorTwentyFiveCratesDown);
+
+  ASSERT_EQ(start.y - 25*CRATE + TIME_TRIAL_CLOCK_HEIGHT, spot.y);
 }
 
 UTEST(time_trial, the_clock_is_on_the_floor_ahead_where_it_rises) {
