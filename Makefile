@@ -129,7 +129,7 @@ SRC =	src/ns.cpp \
 	src/pc/cardicon_game.cpp \
 	src/pc/gfx/tex.cpp \
 	src/pc/gfx/texcopy.cpp \
-	src/pc/gfx/uvmap.c \
+	src/pc/gfx/uvmap.cpp \
 	src/pc/gfx/sheet.cpp \
 	src/pc/gfx/soft.cpp \
 	src/pc/gfx/gl.cpp \
@@ -157,7 +157,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/boulder_pits_and_pillars.cpp \
 	src/pc/boulder_walls.cpp \
 	src/pc/preview.cpp \
-	src/pc/gfx/uvmap.c \
+	src/pc/gfx/uvmap.cpp \
 	src/pc/gfx/texcopy.cpp \
 	src/ns.cpp \
 	src/pad.cpp \
@@ -342,7 +342,7 @@ LAUNCHER_SRC = src/launcher/main.cpp \
 	src/pc/config.cpp \
 	src/pc/borrow.cpp \
 	src/pc/preview.cpp \
-	src/pc/gfx/uvmap.c \
+	src/pc/gfx/uvmap.cpp \
 	src/pc/gfx/texcopy.cpp
 
 OBJ = $(call objects,$(SRC))
