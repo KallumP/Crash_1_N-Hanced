@@ -29,7 +29,7 @@ static const clock_place clock_places[] = {
   { LID_UPTHECREEK,     0, -3 },
   { LID_THELOSTCITY,   -5, -2, 5 },
   { LID_TEMPLERUINS,    0, 8, 4 },
-  { LID_ROADTONOWHERE, -3, -6, 2 },
+  { LID_ROADTONOWHERE, -3, -4, -1 },
   { LID_STORMYASCENT,  -3, 0 },
 };
 
