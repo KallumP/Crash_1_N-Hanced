@@ -31,9 +31,9 @@ extern void BorrowItemsToPointers(entry *en);
 extern tpage *BorrowFindTexturePage(uint8_t *pages, size_t size, eid_t eid);
 
 /*
- * a borrowed texture page goes in a free slot of the loaded level's (state 1), in a state of its
- * own: the game's slot allocator takes only free (1) or loaded (20, 21) slots, and each level load
- * frees any other. the lowest free slot is taken, as the allocator takes the highest
+ * a borrowed texture page goes in a free slot (state 1), or else one left over from an earlier level (21), in a
+ * state of its own: the game's slot allocator takes only free (1) or loaded (20, 21) slots, and each level load
+ * frees any other. the lowest slot is taken, as the allocator takes the highest
  */
 #define BORROW_TEXTURE_SLOT_FREE  1
 #define BORROW_TEXTURE_SLOT_LEFT_OVER 21 /* an earlier level's page, which this one hasn't */
