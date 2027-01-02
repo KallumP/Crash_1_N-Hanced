@@ -26,6 +26,7 @@
 
 /* the code of the fruit, lives and tokens */
 #define GOOL_PICKUP_CODE "FruiC"
+#define GOOL_PICKUP_TYPE 3 /* its entity type and exec slot */
 
 /* the great gate's invisible slider, which carries a crash down the mossy slope under it */
 #define GOOL_SLIDER_CODE    "WalOC"

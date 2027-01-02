@@ -107,6 +107,7 @@ SRC =	src/ns.cpp \
 	src/pc/trial_clock_model.cpp \
 	src/pc/made_model.cpp \
 	src/pc/trial_timer.cpp \
+	src/pc/trial_tokens.cpp \
 	src/pc/levelfloor.cpp \
 	src/pc/death_proof_gems_game.cpp \
 	src/pc/dark_level_masks.cpp \
@@ -232,6 +233,7 @@ TEST_SRC = $(wildcard tests/*.cpp) \
 	src/pc/trial_clock_model.cpp \
 	src/pc/made_model.cpp \
 	src/pc/trial_timer.cpp \
+	src/pc/trial_tokens.cpp \
 	src/pc/levelfloor.cpp \
 	src/pc/dark_level_masks.cpp \
 	src/pc/dark_object_light.cpp \

@@ -10,7 +10,6 @@ extern ns_struct ns;
 extern gool_object *crash;
 
 #define AKU_AKU_COUNT_MEMORY   11
-#define PICKUP_EXEC            3      /* the pickups' exec slot (FruiC) */
 #define AKU_AKU_PICKUP_SUBTYPE 12
 #define AKU_AKU_PICKUP_ARG     0x6600 /* what an aku aku crate passes its pickup */
 #define FREE_ROOM_IF_FULL      1      /* a full pool ends a disposable object for it */
@@ -35,7 +34,7 @@ static void SpawnAkuAkuPickupOnCrash(void) {
   uint32_t args[] = { AKU_AKU_PICKUP_ARG, 0 };
   gool_object *pickup;
 
-  pickup = GoolObjectCreate(crash, PICKUP_EXEC, AKU_AKU_PICKUP_SUBTYPE, SDL_arraysize(args), args,
+  pickup = GoolObjectCreate(crash, GOOL_PICKUP_TYPE, AKU_AKU_PICKUP_SUBTYPE, SDL_arraysize(args), args,
     FREE_ROOM_IF_FULL);
   if (!ISERRORCODE(pickup))
     pickup->creator = crash; /* the spawn opcode sets this, GoolObjectCreate leaves it */
