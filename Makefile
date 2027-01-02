@@ -144,7 +144,7 @@ SRC =	src/ns.cpp \
 	src/ext/gui.cpp
 
 # test sources (run with utest.h), plus the game sources they test
-TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
+TEST_SRC = $(wildcard tests/*.cpp) \
 	src/pc/gfx/ghost_prims.cpp \
 	src/pc/gfx/shadow_order.cpp \
 	src/pc/gfx/sheet.cpp \
@@ -354,14 +354,8 @@ LAUNCHER_OUT = Crash_1_N-Hanced
 # editor and the check for a newer release (see doc/building.md)
 TOOLS_OUT = build/c1x_tools
 
-# include dirs.
-INCLUDE = -I./src/
-
-# C compiler flags (-g -O3 -Wall)
 DEFS = -DCFLAGS_GFX_SW_PERSP -DCFLAGS_GUI
 OPT ?= -O2
-CFLAGS = -g $(OPT) -fplan9-extensions -m32 -std=gnu17 -Wno-error=incompatible-pointer-types
-TEST_CFLAGS = -g -fplan9-extensions -m32 -std=gnu17
 TEST_LDLIBS = -lSDL2 -lsndfile -lm -lstdc++
 ifeq ($(OS),Windows_NT)
 LDLIBS = -lmingw32 -lSDL2main -lSDL2 -lopengl32 -lfluidsynth-3 -lsndfile -lm -lstdc++
@@ -382,7 +376,6 @@ else
 LDLIBS = -lSDL2 -lGL -lfluidsynth -lsndfile -lm -lstdc++
 LAUNCHER_LDLIBS = -lSDL2 -lGL -lm -lstdc++
 endif
-CFLAGS += $(LDLIBS) $(DEFS)
 
 # compiler/make
 CC = gcc
@@ -398,22 +391,19 @@ CIMGUI_OBJ = $(CIMGUI_PATH)/imgui/backends/imgui_impl_opengl2.o \
 	$(CIMGUI_PATH)/imgui/imgui_widgets.o \
 	$(CIMGUI_PATH)/imgui/imgui.o \
 	$(CIMGUI_PATH)/cimgui.o
-INCLUDE += -I$(CIMGUI_PATH) -I$(CIMGUI_PATH)/imgui
 OBJ = $(CIMGUI_OBJ)
 OBJ += $(call objects,$(SRC))
-# a source's object, and the list of headers it includes, whether it's C or C++
+# a source's object, and the list of headers it includes
 objects = $(addsuffix .o,$(basename $(1)))
 dependencies = $(addsuffix .d,$(basename $(1)))
 LAUNCHER_OBJ = $(CIMGUI_OBJ) $(call objects,$(LAUNCHER_SRC))
 
-# C++ sources build with g++, and -iquote rather than -I for src/, so its math.h
-# doesn't stand in for the system's <math.h>, which C++ headers include
+# -iquote rather than -I for src/, so its math.h doesn't stand in for the
+# system's <math.h>, which C++ headers include
 CXX_INCLUDE = -iquote ./src/ -I$(CIMGUI_PATH) -I$(CIMGUI_PATH)/imgui
 # g++ drops the code after a function that returns nothing where it should, so that fails the build
 CXXFLAGS = -g $(OPT) -m32 -std=gnu++17 -Werror=return-type $(DEFS)
-# the tests build their C sources in one go; their C++ sources are linked in as objects
-TEST_OBJ = $(call objects,$(filter %.cpp,$(TEST_SRC)))
-TEST_C_SRC = $(filter-out %.cpp,$(TEST_SRC))
+TEST_OBJ = $(call objects,$(TEST_SRC))
 
 # the tools' sources: the level build, the editor's server, the editor's code
 # they share, the scripts, and the launcher's commands (downloads and sign-in)
@@ -459,18 +449,13 @@ OBJECT_SRC = $(sort $(SRC) $(LAUNCHER_SRC) $(TEST_SRC))
 
 # each object with a .d file beside it naming the headers it includes (-MMD), so
 # changing a header rebuilds every object that uses it; -MP keeps a deleted header
-# from stopping the build. each C object names its source, or make would try the
-# .cpp named below for it first
-$(call objects,$(filter %.c,$(OBJECT_SRC))): %.o: %.c
-	$(CC) $(INCLUDE) -MMD -MP -c $< -o $@ $(CFLAGS)
-
+# from stopping the build
 %.o: %.cpp
 	$(CXX) $(CXX_INCLUDE) -MMD -MP -c $< -o $@ $(CXXFLAGS)
 
-# an object built on the other side of its source's move to C++ has a .d naming the
-# source it had there; with nothing to make that from, make would stop
-$(patsubst %.cpp,%.c,$(filter %.cpp,$(OBJECT_SRC))):
-$(patsubst %.c,%.cpp,$(filter %.c,$(OBJECT_SRC))):
+# an object built before its source moved to C++ has a .d naming the .c it had;
+# with nothing to make that from, make would stop
+$(patsubst %.cpp,%.c,$(OBJECT_SRC)):
 
 -include $(wildcard $(call dependencies,$(SRC) $(LAUNCHER_SRC) $(TEST_OBJ)))
 
@@ -493,7 +478,7 @@ res/%_icon.o: res/%.rc res/%.ico
 
 $(OUT): $(OBJ) $(GAME_ICON_OBJ)
 	@mkdir -p $(dir $(OUT))
-	$(CC) $(OBJ) $(GAME_ICON_OBJ) -o $(OUT) $(CFLAGS)
+	$(CC) $(OBJ) $(GAME_ICON_OBJ) -o $(OUT) -m32 $(LDLIBS)
 ifeq ($(OS),Windows_NT)
 	$(MAKE) dlls
 
@@ -538,9 +523,6 @@ test: $(TEST_OUT)
 	./$(TEST_OUT)
 	sh tests/version_stamp.sh
 
-# the tests build from the sources in one go, so they're rebuilt when any header changes too
-TEST_HEADERS = $(wildcard src/*.h src/*/*.h src/*/*/*.h tests/*.h)
-
-$(TEST_OUT): $(TEST_C_SRC) $(TEST_OBJ) $(TEST_HEADERS)
+$(TEST_OUT): $(TEST_OBJ)
 	@mkdir -p $(dir $(TEST_OUT))
-	$(CC) $(INCLUDE) $(TEST_C_SRC) $(TEST_OBJ) -o $(TEST_OUT) $(TEST_CFLAGS) $(TEST_LDLIBS)
+	$(CC) $(TEST_OBJ) -o $(TEST_OUT) -m32 $(TEST_LDLIBS)
