@@ -103,6 +103,8 @@ Each recording is a folder named for the time it started, holding everything it 
 
 Older recordings, made as separate files, are moved into a folder each when the launcher opens.
 
+Recordings from v1.6 to v1.8 are converted when the launcher opens, so they can be replayed too. Settings that are newer than the recording, such as **Double jump**, are turned off in it. The game has changed since they were made, so one can still go out of step. Older versions can't play a converted recording, so keep a copy if you want to play it on the version it was made on. Recordings from before v1.6 can't be replayed.
+
 **Replay inputs** plays the newest recording back, so delete or move newer folders to replay an older run. The newest is the last by name, so a folder you rename to start with a letter plays before any named for its time. It only plays back the same way with the same game files, and the same custom level if it started in one. With **Show replay label** on, under **REPLAYING INPUTS** in the corner it says the version the recording was made on, such as `recorded on v1.9`, so you can play it on that version if it goes out of step on yours.
 
 If Crash could slide in the recording, its replay needs [Crash 2's files](running.md#crash-2s-and-3s-files) too. Without them it doesn't start, and the launcher asks for your disc image to extract them.
