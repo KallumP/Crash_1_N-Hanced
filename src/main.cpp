@@ -291,6 +291,7 @@ void CoreLoop(lid_t lid) {
     CoreDrawWorlds(ot);
     GoolUpdateObjects(!paused);
     TrialClockUpdate(!paused);
+    TrialClockDraw(TWEEN_ONE);
     BoxHudUpdate();
     GLClear();
     if (ns.ldat->lid == LID_TITLE)

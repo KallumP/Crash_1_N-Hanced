@@ -10,7 +10,6 @@
 #include "pc/settings.h"
 #include "pc/tween.h"
 
-#define CLOCK_TURN_A_FRAME 64 /* in 12 bit angles: round in about 2 seconds */
 
 extern ns_struct ns;
 extern entry *cur_zone;
@@ -71,9 +70,7 @@ void TrialClockDraw(int32_t alpha) {
   GfxTransformSvtxInOutfit(TrialClockFrame(&clock_model), context.ot, &clock_object, 0);
 }
 
-/* once a game frame: turn it, unless the game's paused, and draw it */
 void TrialClockUpdate(int running) {
   last_turn = turn;
-  if (running) { turn = angle12(turn + CLOCK_TURN_A_FRAME); }
-  TrialClockDraw(TWEEN_ONE);
+  turn = TimeTrialClockTurn(turn, running);
 }

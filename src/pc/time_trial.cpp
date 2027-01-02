@@ -135,5 +135,6 @@ int TimeTrialClockIsShown(const time_trial_clock *clock, uint32_t lid, uint32_t 
 }
 
 int32_t TimeTrialClockTurn(int32_t turn, int running) {
-  return 0;
+  if (!running) { return turn; }
+  return angle12(turn + TIME_TRIAL_CLOCK_TURN);
 }
