@@ -130,20 +130,28 @@ tpage *BorrowFindTexturePage(uint8_t *pages, size_t size, eid_t eid) {
   return 0;
 }
 
-static int LowestFreeSlot(page_struct *slots, int count) {
+static int FirstSlotWithState(page_struct *slots, int count, int state) {
   int i;
 
   for (i=0;i<count;i++) {
-    if (slots[i].state == BORROW_TEXTURE_SLOT_FREE) { return i; }
+    if (slots[i].state == state) { return i; }
   }
   return -1;
 }
 
-/* the slot it's put in, found through pte as the level's own pages are through theirs; -1 if none is free */
+static int SlotToBorrow(page_struct *slots, int count) {
+  int idx;
+
+  idx = FirstSlotWithState(slots, count, BORROW_TEXTURE_SLOT_FREE);
+  if (idx >= 0) { return idx; }
+  return FirstSlotWithState(slots, count, BORROW_TEXTURE_SLOT_LEFT_OVER);
+}
+
+/* the slot it's put in, found through pte as the level's own pages are through theirs; -1 if the level uses them all */
 int BorrowTextureSlot(page_struct *slots, int count, tpage *tp, nsd_pte *pte) {
   int idx;
 
-  idx = LowestFreeSlot(slots, count);
+  idx = SlotToBorrow(slots, count);
   if (idx < 0) { return -1; }
   pte->entry_ptr = reinterpret_cast<entry*>(tp);
   pte->eid = tp->eid;

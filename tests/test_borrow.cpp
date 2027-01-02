@@ -390,6 +390,26 @@ UTEST(borrow, a_borrowed_texture_page_takes_the_lowest_free_slot) {
   ASSERT_EQ(1, BorrowTextureSlot(slots, SLOTS, will_page, &borrowed_pte));
 }
 
+UTEST(borrow, a_borrowed_texture_page_takes_an_earlier_levels_slot_when_none_is_free) {
+  Slots(-1);
+  slots[2].state = BORROW_TEXTURE_SLOT_LEFT_OVER;
+  ASSERT_EQ(2, BorrowTextureSlot(slots, SLOTS, will_page, &borrowed_pte));
+  ASSERT_EQ(NSStringToEID("WillT"), slots[2].eid);
+}
+
+UTEST(borrow, a_borrowed_texture_page_takes_the_lowest_of_earlier_levels_slots) {
+  Slots(-1);
+  slots[1].state = BORROW_TEXTURE_SLOT_LEFT_OVER;
+  slots[3].state = BORROW_TEXTURE_SLOT_LEFT_OVER;
+  ASSERT_EQ(1, BorrowTextureSlot(slots, SLOTS, will_page, &borrowed_pte));
+}
+
+UTEST(borrow, a_borrowed_texture_page_takes_a_free_slot_before_an_earlier_levels) {
+  Slots(2);
+  slots[0].state = BORROW_TEXTURE_SLOT_LEFT_OVER;
+  ASSERT_EQ(2, BorrowTextureSlot(slots, SLOTS, will_page, &borrowed_pte));
+}
+
 UTEST(borrow, a_borrowed_texture_page_takes_no_slot_in_use) {
   Slots(-1);
   ASSERT_EQ(-1, BorrowTextureSlot(slots, SLOTS, will_page, &borrowed_pte));
