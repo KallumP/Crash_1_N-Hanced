@@ -61,14 +61,13 @@
    since a macro isn't expanded again inside its own expansion */
 #define EMBED_NESTED(type) struct { type##_FIELDS }
 
-/* a struct's size and field offsets, checked as each file compiles,
-   so a field that moves fails the build */
+/* a struct's size and field offsets: a field that moves fails the build */
 #define LAYOUT_SIZE(type, size) static_assert(sizeof(type) == (size), "sizeof(" #type ")")
 #define LAYOUT_AT(type, field, offset) \
   static_assert(offsetof(type, field) == (offset), "offsetof(" #type ", " #field ")")
 
 /* misc */
-/* the unary + gives the type C's ?: would, not a reference to a parameter */
+/* the unary + makes the result a value, not a reference to a parameter */
 template <typename A, typename B>
 inline auto min(A a, B b) -> decltype(+(a < b ? a : b)) { return a < b ? a : b; }
 template <typename A, typename B>
