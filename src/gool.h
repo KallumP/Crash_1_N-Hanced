@@ -455,6 +455,7 @@ extern int GoolKillAllocTable();
 extern int GoolInitLid();
 extern void GoolInitLevelSpawns(lid_t);
 extern int GoolSpriteSize(gool_object *obj);
+extern gool_font *GoolTextFont(gool_object *obj, gool_text *text);
 extern uint32_t GoolSpriteFar(gool_object *obj);
 extern void GoolDrawHaloAt(gool_object *obj, gool_vectors *place, int size, rgb8 color, void *ot);
 extern int32_t GoolFrameTicks();

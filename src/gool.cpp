@@ -32,7 +32,7 @@
 #include "pc/settings.h"
 #include "pc/coop.h"
 #include "pc/coop_respawn.h"
-#include "pc/trial_clock_game.h"
+#include "pc/time_trial_game.h"
 #include "pc/death_proof_gems_game.h"
 #include "pc/mapfollow.h"
 #include "pc/widescreen.h"
@@ -785,7 +785,7 @@ gool_object *GoolObjectSpawn(entry *zone, int entity_idx) {
   GoolObjectOrientOnPath(obj, 0, &obj->trans);
   if (obj == crash && next_lid == -1) {
     LevelSaveState(obj, &savestate, 1); /* save state when spawning crash */
-    TrialClockPlaceAtStart(obj);
+    TimeTrialLevelStarts(obj);
   }
   if (obj == crash)
     GoolPlacePlayerTwo();
@@ -1733,7 +1733,7 @@ static int32_t GoolTextSlashTransform(gool_object *obj, gool_font *font,
   bound.p2.y = y_offs + (int32_t)(one->height << size);
   bound.p1.y = bound.p2.y - scale->y;
   if (prims_tail)
-    GfxTransformFontSlash(obj, one, obj->size, &bound, prims_tail, flag);
+    GfxTransformFontMadeChar(obj, '/', one, obj->size, &bound, prims_tail, flag);
   if (bound.p2.x > *max_x)
     *max_x = bound.p2.x;
   return bound.p2.x;
@@ -1874,15 +1874,25 @@ static void GoolTextDrawAt(gool_object *obj, gool_font *font, eid_t tpag,
   GoolTextStringTransform(obj, buf, 0, font, tpag, size, GLGetPrimsTail());
 }
 
+/* split out of GoolTextObjectTransform (pc) */
+gool_font *GoolTextFont(gool_object *obj, gool_text *text) {
+  uint8_t *anims;
+  uint32_t font_offset;
+
+  anims = obj->global->items[5];
+  font_offset = obj->invincibility_state >> 8;
+  if (font_offset == 0) { font_offset = text->glyphs_offset; }
+  return reinterpret_cast<gool_font*>(&anims[font_offset*4]);
+}
+
 //----- (8001E7D8) --------------------------------------------------------
 void GoolTextObjectTransform(gool_object *obj, gool_text *text, int terms_skip, void *ot, int flag) {
   gool_font *font;
   tpageinfo pginfo;
   eid_t tpag;
-  uint8_t *anims;
   char buf[256], *str;
   void **prims_tail;
-  uint32_t size, font_offset;
+  uint32_t size;
   int32_t arg;
   int i, j, res;
 
@@ -1904,12 +1914,7 @@ void GoolTextObjectTransform(gool_object *obj, gool_text *text, int terms_skip, 
   for (i=0,j=0;j<terms_skip;i++) {
     if (str[i] == 0) { j++; }
   }
-  anims = obj->global->items[5];
-  font_offset = obj->invincibility_state >> 8;
-  if (font_offset == 0)
-    font = reinterpret_cast<gool_font*>(&anims[text->glyphs_offset*4]);
-  else
-    font = reinterpret_cast<gool_font*>(&anims[font_offset*4]);
+  font = GoolTextFont(obj, text);
   sprintf(buf, &str[i], obj->sp[-2], obj->sp[-3], obj->sp[-4], obj->sp[-5]);
   GoolTextTrimSpaces(buf);
   if (BoxHudCounterText(obj, buf, sizeof(buf))) /* the box counter's "broken/total", centred */
