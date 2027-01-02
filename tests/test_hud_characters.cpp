@@ -68,11 +68,11 @@ static const uint8_t *DotsPixel(void (*image_of)(uint8_t*), int x, int y) {
 }
 
 UTEST(hud_dots, a_colon_has_a_dot_at_the_bottom) {
-  ASSERT_EQ(255, DotsPixel(ColonImage, DOTS_WIDTH / 2, LOWER_DOT_Y)[0]);
+  ASSERT_EQ(255, DotsPixel(ColonImage, DOTS_WIDTH / 2, LOWER_DOT_Y)[3]);
 }
 
 UTEST(hud_dots, a_colon_has_a_dot_further_up) {
-  ASSERT_EQ(255, DotsPixel(ColonImage, DOTS_WIDTH / 2, UPPER_DOT_Y)[0]);
+  ASSERT_EQ(255, DotsPixel(ColonImage, DOTS_WIDTH / 2, UPPER_DOT_Y)[3]);
 }
 
 UTEST(hud_dots, a_colon_is_clear_between_its_dots) {
@@ -80,7 +80,7 @@ UTEST(hud_dots, a_colon_is_clear_between_its_dots) {
 }
 
 UTEST(hud_dots, a_point_has_a_dot_at_the_bottom) {
-  ASSERT_EQ(255, DotsPixel(PointImage, DOTS_WIDTH / 2, LOWER_DOT_Y)[0]);
+  ASSERT_EQ(255, DotsPixel(PointImage, DOTS_WIDTH / 2, LOWER_DOT_Y)[3]);
 }
 
 UTEST(hud_dots, a_point_is_clear_further_up) {
@@ -94,9 +94,50 @@ UTEST(hud_dots, a_colons_upper_dot_is_more_orange_than_its_lower_one) {
   ASSERT_GT(upper_green, lower_green);
 }
 
-UTEST(hud_dots, a_dot_has_a_black_outline) {
-  const uint8_t *edge = DotsPixel(PointImage, DOTS_WIDTH / 2, LOWER_DOT_Y - 6);
+static int IsOpaque(const uint8_t *pixel) { return pixel[3] == 255; }
 
-  ASSERT_EQ(0, edge[0]);
-  ASSERT_EQ(255, edge[3]);
+static int IsBlack(const uint8_t *pixel) { return pixel[0] == 0 && pixel[1] == 0 && pixel[2] == 0; }
+
+/* the point's opaque pixels down its middle column: its outline's (black), or its dot's */
+static int PixelsDownThePoint(int black) {
+  const uint8_t *pixel;
+  int y, count;
+
+  count = 0;
+  for (y = 0; y < HUD_CHARACTER_HEIGHT; y++) {
+    pixel = DotsPixel(PointImage, DOTS_WIDTH / 2, y);
+    if (IsOpaque(pixel) && IsBlack(pixel) == black) { count++; }
+  }
+  return count;
+}
+
+UTEST(hud_dots, a_dot_is_its_diameter_tall) {
+  ASSERT_EQ(2*DOT_RADIUS, PixelsDownThePoint(0));
+}
+
+UTEST(hud_dots, a_dots_black_outline_is_as_thick_as_the_slashs) {
+  const int above_and_below = 2;
+
+  ASSERT_EQ(above_and_below*HUD_CHARACTER_OUTLINE, PixelsDownThePoint(1));
+}
+
+UTEST(hud_dots, a_dot_is_as_wide_either_side_of_the_middle) {
+  int x, left, right;
+
+  for (x = 0; x < DOTS_WIDTH / 2; x++) {
+    left = DotsPixel(PointImage, x, LOWER_DOT_Y)[3];
+    right = DotsPixel(PointImage, DOTS_WIDTH - 1 - x, LOWER_DOT_Y)[3];
+    ASSERT_EQ(left, right);
+  }
+}
+
+UTEST(hud_dots, a_dots_outline_isnt_cut_off_at_the_side) {
+  ASSERT_EQ(0, DotsPixel(PointImage, 0, LOWER_DOT_Y)[3]);
+}
+
+UTEST(hud_dots, a_dot_is_more_orange_at_its_top_than_its_bottom) {
+  int top_green = DotsPixel(PointImage, DOTS_WIDTH / 2, LOWER_DOT_Y - DOT_RADIUS + 1)[1];
+  int bottom_green = DotsPixel(PointImage, DOTS_WIDTH / 2, LOWER_DOT_Y + DOT_RADIUS - 2)[1];
+
+  ASSERT_GT(top_green, bottom_green);
 }
