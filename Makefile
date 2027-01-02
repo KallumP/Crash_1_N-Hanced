@@ -98,7 +98,7 @@ SRC =	src/ns.cpp \
 	src/pc/gemless_saving.cpp \
 	src/pc/gemless_saving_game.cpp \
 	src/pc/gool_paging.cpp \
-	src/pc/slash.c \
+	src/pc/slash.cpp \
 	src/pc/screen_fit.cpp \
 	src/pc/fullscreen.cpp \
 	src/pc/replay_speed.cpp \
@@ -220,7 +220,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/first_zone.cpp \
 	src/pc/gemless_saving.cpp \
 	src/pc/gool_paging.cpp \
-	src/pc/slash.c \
+	src/pc/slash.cpp \
 	src/pc/screen_fit.cpp \
 	src/pc/widescreen.cpp \
 	src/pc/fullscreen.cpp \
