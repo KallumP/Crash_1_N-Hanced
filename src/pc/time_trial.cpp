@@ -1,5 +1,31 @@
+#include <cmath>
 #include "time_trial.h"
 #include "pc/boxtotals.h"
+
+#define WAY_AHEAD_STEPS 8 /* points along the camera's path, past a wobble at its start */
+#define HALF_A_CRATE       (TIME_TRIAL_CRATE/2)
+#define AHEAD_MOST         8 /* half crates: far enough to be seen past crash */
+#define AHEAD_LEAST        3
+#define DROP_TO_FLOOR_MOST 16 /* half crates crash can fall as a level starts */
+
+typedef struct {
+  uint32_t lid;
+  int right, away; /* of where crash lands, in half crates */
+} clock_place;
+
+/* levels where the way ahead is hidden behind crash, has something on it, or isn't the way the camera sets off */
+static const clock_place clock_places[] = {
+  { LID_CORTEXPOWER,    0, 6 },
+  { LID_HEAVYMACHINERY, 11, 0 },
+  { LID_NSANITYBEACH,   4, 4 },
+  { LID_BOULDERS,       3, -5 },
+  { LID_HOGWILD,        4, 10 },
+  { LID_WHOLEHOG,       4, 10 },
+  { LID_THEGREATGATE,   6, 0 },
+  { LID_NATIVEFORTRESS, 6, 0 },
+  { LID_UPTHECREEK,     0, 4 },
+  { LID_STORMYASCENT,  -3, 0 },
+};
 
 /* a level with a box gem is one that's run from start to end: not a boss, a bonus round or the great hall */
 int LevelHasTimeTrial(uint32_t lid) {
@@ -10,10 +36,73 @@ int TimeTrialHasClock(const time_trial_mode *mode, uint32_t lid) {
   return mode->setting_on && !mode->two_players && !mode->playing_demo && LevelHasTimeTrial(lid);
 }
 
+/* which way the level goes over the ground from a point on its camera's path; 0 if the path goes nowhere */
 vec TimeTrialWayAhead(const zone_path_point *camera_path, int length, int from) {
-  return { 0, 0, 0 };
+  const zone_path_point *here, *ahead;
+
+  here = &camera_path[max(min(from, length - 1 - WAY_AHEAD_STEPS), 0)];
+  ahead = &camera_path[min(from + WAY_AHEAD_STEPS, length - 1)];
+  return { ahead->x - here->x, 0, ahead->z - here->z };
 }
 
+static vec Ahead(const vec *from, const vec *way, int half_crates) {
+  double length;
+  vec place;
+
+  place = *from;
+  length = std::hypot(way->x, way->z);
+  if (length == 0) { return place; }
+  place.x += (int32_t)std::lround(way->x / length * half_crates * HALF_A_CRATE);
+  place.z += (int32_t)std::lround(way->z / length * half_crates * HALF_A_CRATE);
+  return place;
+}
+
+/* where crash stands once he's landed: some levels start him in the air */
+static vec Landing(const vec *start, time_trial_floor floor_at) {
+  vec place;
+  int half_crates;
+
+  for (half_crates=0;half_crates<=DROP_TO_FLOOR_MOST;half_crates++) {
+    place = *start;
+    place.y -= half_crates * HALF_A_CRATE;
+    if (floor_at(&place, &place.y)) { return place; }
+  }
+  return *start;
+}
+
+static const clock_place *ClockPlaceIn(uint32_t lid) {
+  for (const clock_place &place : clock_places) {
+    if (place.lid == lid) { return &place; }
+  }
+  return 0;
+}
+
+/* as far the way the level goes as the floor carries on */
+static vec PlaceAhead(const vec *landing, const vec *way, time_trial_floor floor_at) {
+  vec place;
+  int half_crates;
+
+  for (half_crates=AHEAD_MOST;half_crates>=AHEAD_LEAST;half_crates--) {
+    place = Ahead(landing, way, half_crates);
+    if (floor_at(&place, &place.y)) { break; }
+  }
+  return place;
+}
+
+/* near where crash starts a level */
 vec TimeTrialClockSpot(uint32_t lid, const vec *start, const vec *way, time_trial_floor floor_at) {
-  return { 0, 0, 0 };
+  const clock_place *own_place;
+  vec spot;
+
+  spot = Landing(start, floor_at);
+  own_place = ClockPlaceIn(lid);
+  if (own_place) {
+    spot.x += own_place->right * HALF_A_CRATE;
+    spot.z -= own_place->away * HALF_A_CRATE;
+    floor_at(&spot, &spot.y);
+  }
+  else
+    spot = PlaceAhead(&spot, way, floor_at);
+  spot.y += TIME_TRIAL_CLOCK_HEIGHT;
+  return spot;
 }
