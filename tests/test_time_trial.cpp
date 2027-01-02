@@ -292,6 +292,8 @@ UTEST(time_trial, a_level_with_its_own_place_has_its_clock_there) {
   ASSERT_EQ(own.z, spot.z);
 }
 
+#define NOT_TAKEN 0
+#define TAKEN     1
 #define CLOCKS_ZONE 11
 #define ANOTHER_ZONE 13
 #define OBJECTS_SHOWN (GOOL_FLAG_DISPLAY | GOOL_FLAG_DISPLAY_C4)
@@ -301,23 +303,27 @@ static const level_ahead_list near_the_clock = { { ANOTHER_ZONE, CLOCKS_ZONE }, 
 static const level_ahead_list far_from_the_clock = { { ANOTHER_ZONE }, 1 };
 
 UTEST(time_trial, the_clock_shows_while_its_zones_objects_are_there) {
-  ASSERT_TRUE(TimeTrialClockIsShown(&beach_clock, LID_NSANITYBEACH, OBJECTS_SHOWN, &near_the_clock));
+  ASSERT_TRUE(TimeTrialClockIsShown(&beach_clock, NOT_TAKEN, LID_NSANITYBEACH, OBJECTS_SHOWN, &near_the_clock));
+}
+
+UTEST(time_trial, a_taken_clock_is_hidden) {
+  ASSERT_FALSE(TimeTrialClockIsShown(&beach_clock, TAKEN, LID_NSANITYBEACH, OBJECTS_SHOWN, &near_the_clock));
 }
 
 UTEST(time_trial, the_clock_is_hidden_far_from_its_zone) {
-  ASSERT_FALSE(TimeTrialClockIsShown(&beach_clock, LID_NSANITYBEACH, OBJECTS_SHOWN, &far_from_the_clock));
+  ASSERT_FALSE(TimeTrialClockIsShown(&beach_clock, NOT_TAKEN, LID_NSANITYBEACH, OBJECTS_SHOWN, &far_from_the_clock));
 }
 
 UTEST(time_trial, a_levels_clock_is_hidden_in_another_level) {
-  ASSERT_FALSE(TimeTrialClockIsShown(&beach_clock, LID_BONUS, OBJECTS_SHOWN, &near_the_clock));
+  ASSERT_FALSE(TimeTrialClockIsShown(&beach_clock, NOT_TAKEN, LID_BONUS, OBJECTS_SHOWN, &near_the_clock));
 }
 
 UTEST(time_trial, the_clock_is_hidden_while_all_objects_are) {
-  ASSERT_FALSE(TimeTrialClockIsShown(&beach_clock, LID_NSANITYBEACH, GOOL_FLAG_DISPLAY_C4, &near_the_clock));
+  ASSERT_FALSE(TimeTrialClockIsShown(&beach_clock, NOT_TAKEN, LID_NSANITYBEACH, GOOL_FLAG_DISPLAY_C4, &near_the_clock));
 }
 
 UTEST(time_trial, the_clock_is_hidden_while_objects_of_category_four_are) {
-  ASSERT_FALSE(TimeTrialClockIsShown(&beach_clock, LID_NSANITYBEACH, GOOL_FLAG_DISPLAY, &near_the_clock));
+  ASSERT_FALSE(TimeTrialClockIsShown(&beach_clock, NOT_TAKEN, LID_NSANITYBEACH, GOOL_FLAG_DISPLAY, &near_the_clock));
 }
 
 #define PAUSED  0
@@ -335,7 +341,7 @@ UTEST(time_trial, the_clocks_turn_wraps_at_a_full_circle) {
   ASSERT_EQ(TIME_TRIAL_CLOCK_TURN - 1, TimeTrialClockTurn(0xFFF, RUNNING));
 }
 
-UTEST(time_trial, the_clock_is_touched_from_its_radius_below) {
+UTEST(time_trial, the_clocks_touch_box_starts_its_reach_before_its_middle) {
   bound touch = TimeTrialClockBound(&start);
 
   ASSERT_EQ(start.x - TIME_TRIAL_CLOCK_REACH, touch.p1.x);
@@ -343,7 +349,7 @@ UTEST(time_trial, the_clock_is_touched_from_its_radius_below) {
   ASSERT_EQ(start.z - TIME_TRIAL_CLOCK_REACH, touch.p1.z);
 }
 
-UTEST(time_trial, the_clock_is_touched_up_to_its_radius_above) {
+UTEST(time_trial, the_clocks_touch_box_ends_its_reach_past_its_middle) {
   bound touch = TimeTrialClockBound(&start);
 
   ASSERT_EQ(start.x + TIME_TRIAL_CLOCK_REACH, touch.p2.x);

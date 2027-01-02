@@ -130,7 +130,7 @@ vec TimeTrialClockSpot(uint32_t lid, const vec *start, const vec *way, time_tria
 }
 
 
-int TimeTrialClockIsShown(const time_trial_clock *clock, uint32_t lid, uint32_t display_flags,
+int TimeTrialClockIsShown(const time_trial_clock *clock, int taken, uint32_t lid, uint32_t display_flags,
   const level_ahead_list *zones_with_objects) {
   const uint32_t objects_shown = GOOL_FLAG_DISPLAY | GOOL_FLAG_DISPLAY_C4;
 

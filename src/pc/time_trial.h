@@ -44,7 +44,7 @@ typedef struct {
   vec spot;
 } time_trial_clock;
 
-extern int TimeTrialClockIsShown(const time_trial_clock *clock, uint32_t lid, uint32_t display_flags,
+extern int TimeTrialClockIsShown(const time_trial_clock *clock, int taken, uint32_t lid, uint32_t display_flags,
   const level_ahead_list *zones_with_objects);
 
 #define TIME_TRIAL_CLOCK_REACH 0xA000 /* its model's radius in the game */

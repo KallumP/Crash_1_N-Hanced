@@ -51,7 +51,7 @@ static int ClockIsShown() {
 
   if (timer.started) { return 0; }
   LevelAheadListZonesWithObjects(&zones);
-  return TimeTrialClockIsShown(&placed, ns.ldat->lid, cur_display_flags, &zones);
+  return TimeTrialClockIsShown(&placed, timer.started, ns.ldat->lid, cur_display_flags, &zones);
 }
 
 static void MakeClockOnce() {
