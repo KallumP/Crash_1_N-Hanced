@@ -67,7 +67,7 @@ SRC =	src/ns.cpp \
 	src/pc/borrow_game.cpp \
 	src/pc/standin_game.cpp \
 	src/pc/slst_wide.cpp \
-	src/pc/slst_wide_game.c \
+	src/pc/slst_wide_game.cpp \
 	src/pc/shadow_depth.cpp \
 	src/pc/shadow_outline.cpp \
 	src/pc/shadow_outline_game.cpp \
