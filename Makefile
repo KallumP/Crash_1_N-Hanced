@@ -64,7 +64,7 @@ SRC =	src/ns.cpp \
 	src/pc/playerlayout_game.cpp \
 	src/pc/titlestate_game.cpp \
 	src/pc/ride_game.cpp \
-	src/pc/borrow_game.c \
+	src/pc/borrow_game.cpp \
 	src/pc/standin_game.cpp \
 	src/pc/slst_wide.c \
 	src/pc/slst_wide_game.c \
