@@ -10,7 +10,6 @@
 #include "pc/settings.h"
 #include "pc/tween.h"
 
-
 extern ns_struct ns;
 extern entry *cur_zone;
 extern zone_path *cur_path;
@@ -22,22 +21,21 @@ static int32_t turn, last_turn;
 static trial_clock_model clock_model;
 static made_model made_clock;
 static int clock_is_made;
-static gool_object clock_object; /* what the model is drawn as: it isn't one of the game's objects, and runs no code */
+static gool_object clock_object; /* to draw the model as: it isn't one of the game's objects */
 
-static int LevelHasClock() {
+static int ThisLevelGetsClock() {
   time_trial_mode mode;
 
   mode.setting_on = game_settings.time_trials;
   mode.two_players = game_settings.two_players;
   mode.playing_demo = pbak_state != 0;
-  return TimeTrialHasClock(&mode, ns.ldat->lid);
+  return TimeTrialClockGoesIn(&mode, ns.ldat->lid);
 }
 
-/* when crash starts a level */
 void TrialClockPlaceAtStart(const gool_object *player) {
   vec way;
 
-  if (!LevelHasClock()) { return; }
+  if (!ThisLevelGetsClock()) { return; }
   way = TimeTrialWayAhead(cur_path->points, cur_path->length, cur_progress >> 8);
   placed.lid = ns.ldat->lid;
   placed.zone = cur_zone->eid;
@@ -47,7 +45,7 @@ void TrialClockPlaceAtStart(const gool_object *player) {
 static int ClockIsShown() {
   level_ahead_list zones;
 
-  if (!LevelHasClock()) { return 0; }
+  if (!ThisLevelGetsClock()) { return 0; }
   LevelAheadListZonesWithObjects(&zones);
   return TimeTrialClockIsShown(&placed, ns.ldat->lid, cur_display_flags, &zones);
 }

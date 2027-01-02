@@ -3,13 +3,13 @@
 #include "gool.h"
 #include "pc/boxtotals.h"
 
-#define WAY_AHEAD_STEPS 8 /* points along the camera's path, past a wobble at its start */
+#define WAY_AHEAD_STEPS    8 /* points along the camera's path, past a wobble at its start */
 #define HALF_A_CRATE       (TIME_TRIAL_CRATE/2)
 #define AHEAD_MOST         8 /* half crates: far enough to be seen past crash */
 #define AHEAD_LEAST        3
 #define DROP_TO_FLOOR_MOST 64 /* half crates crash can fall as a level starts */
 
-/* picked by playing each level; one that isn't here, as a custom level, has its clock the way the level goes */
+/* picked by playing each level. rolling stones, where the way the level goes is right, and custom levels have none */
 static const time_trial_place clock_places[] = {
   { LID_CORTEXPOWER,        -4,   9 },
   { LID_HEAVYMACHINERY,      0,   0, 4 },
@@ -39,21 +39,27 @@ static const time_trial_place clock_places[] = {
   { LID_STORMYASCENT,      -13,   0 },
 };
 
-/* a level with a box gem is one that's run from start to end: not a boss, a bonus round or the great hall */
-int LevelHasTimeTrial(uint32_t lid) {
+/* the levels with a box gem: not a boss, a bonus round or the great hall */
+int LevelRunsStartToEnd(uint32_t lid) {
   return lid == LID_TEST || GameLevelBoxTotal(lid) > 0;
 }
 
-int TimeTrialHasClock(const time_trial_mode *mode, uint32_t lid) {
-  return mode->setting_on && !mode->two_players && !mode->playing_demo && LevelHasTimeTrial(lid);
+int TimeTrialClockGoesIn(const time_trial_mode *mode, uint32_t lid) {
+  return mode->setting_on && !mode->two_players && !mode->playing_demo && LevelRunsStartToEnd(lid);
 }
 
-/* which way the level goes over the ground from a point on its camera's path; 0 if the path goes nowhere */
 vec TimeTrialWayAhead(const zone_path_point *camera_path, int length, int from) {
   const zone_path_point *here, *ahead;
+  int first, last;
 
-  here = &camera_path[max(min(from, length - 1 - WAY_AHEAD_STEPS), 0)];
-  ahead = &camera_path[min(from + WAY_AHEAD_STEPS, length - 1)];
+  first = from;
+  last = from + WAY_AHEAD_STEPS;
+  if (last > length - 1) {
+    last = length - 1;
+    first = max(last - WAY_AHEAD_STEPS, 0);
+  }
+  here = &camera_path[first];
+  ahead = &camera_path[last];
   return { ahead->x - here->x, 0, ahead->z - here->z };
 }
 
@@ -100,7 +106,7 @@ vec TimeTrialSpotAtPlace(const time_trial_place *place, const vec *landing, time
   return spot;
 }
 
-/* as far the way the level goes as the floor carries on */
+/* as far as the floor carries on, or at the least distance with none */
 static vec SpotAhead(const vec *landing, const vec *way, time_trial_floor floor_at) {
   vec place;
   int half_crates;
@@ -113,7 +119,6 @@ static vec SpotAhead(const vec *landing, const vec *way, time_trial_floor floor_
   return place;
 }
 
-/* near where crash starts a level */
 vec TimeTrialClockSpot(uint32_t lid, const vec *start, const vec *way, time_trial_floor floor_at) {
   const time_trial_place *own_place;
   vec landing;

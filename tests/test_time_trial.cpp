@@ -19,47 +19,47 @@ static const uint32_t levels_without_one[] = {
 };
 
 UTEST(time_trial, a_custom_level_has_a_time_trial) {
-  ASSERT_TRUE(LevelHasTimeTrial(LID_TEST));
+  ASSERT_TRUE(LevelRunsStartToEnd(LID_TEST));
 }
 
 UTEST(time_trial, every_level_run_from_start_to_end_has_a_time_trial) {
   for (uint32_t lid : levels_with_a_time_trial)
-    EXPECT_TRUE_MSG(LevelHasTimeTrial(lid), std::to_string(lid).c_str());
+    EXPECT_TRUE_MSG(LevelRunsStartToEnd(lid), std::to_string(lid).c_str());
 }
 
 UTEST(time_trial, bosses_bonus_rounds_and_screens_have_none) {
   for (uint32_t lid : levels_without_one)
-    EXPECT_FALSE_MSG(LevelHasTimeTrial(lid), std::to_string(lid).c_str());
+    EXPECT_FALSE_MSG(LevelRunsStartToEnd(lid), std::to_string(lid).c_str());
 }
 
 UTEST(time_trial, a_level_has_a_clock_with_the_setting_on) {
   time_trial_mode mode = { 1, 0, 0 };
 
-  ASSERT_TRUE(TimeTrialHasClock(&mode, LID_NSANITYBEACH));
+  ASSERT_TRUE(TimeTrialClockGoesIn(&mode, LID_NSANITYBEACH));
 }
 
 UTEST(time_trial, a_level_has_no_clock_with_the_setting_off) {
   time_trial_mode mode = { 0, 0, 0 };
 
-  ASSERT_FALSE(TimeTrialHasClock(&mode, LID_NSANITYBEACH));
+  ASSERT_FALSE(TimeTrialClockGoesIn(&mode, LID_NSANITYBEACH));
 }
 
 UTEST(time_trial, a_level_has_no_clock_in_co_op) {
   time_trial_mode mode = { 1, 1, 0 };
 
-  ASSERT_FALSE(TimeTrialHasClock(&mode, LID_NSANITYBEACH));
+  ASSERT_FALSE(TimeTrialClockGoesIn(&mode, LID_NSANITYBEACH));
 }
 
 UTEST(time_trial, a_level_has_no_clock_in_the_demo) {
   time_trial_mode mode = { 1, 0, 1 };
 
-  ASSERT_FALSE(TimeTrialHasClock(&mode, LID_NSANITYBEACH));
+  ASSERT_FALSE(TimeTrialClockGoesIn(&mode, LID_NSANITYBEACH));
 }
 
 UTEST(time_trial, a_boss_has_no_clock_with_the_setting_on) {
   time_trial_mode mode = { 1, 0, 0 };
 
-  ASSERT_FALSE(TimeTrialHasClock(&mode, LID_PAPUPAPU));
+  ASSERT_FALSE(TimeTrialClockGoesIn(&mode, LID_PAPUPAPU));
 }
 
 #define CRATE TIME_TRIAL_CRATE

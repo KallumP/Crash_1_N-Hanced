@@ -6,19 +6,18 @@
 #include "formats/zdat.h"
 #include "pc/levelahead.h"
 
-/* time trials (pc): with the time_trials setting on, a clock stands just ahead of where crash starts a level */
+/* time trials (pc): with the time_trials setting on, a clock stands near where crash starts a level */
 
-/* what decides whether the clock is there, besides the level */
 typedef struct {
   int setting_on;
   int two_players;
   int playing_demo;
 } time_trial_mode;
 
-extern int LevelHasTimeTrial(uint32_t lid);
-extern int TimeTrialHasClock(const time_trial_mode *mode, uint32_t lid);
+extern int LevelRunsStartToEnd(uint32_t lid);
+extern int TimeTrialClockGoesIn(const time_trial_mode *mode, uint32_t lid);
 
-/* whether the level has floor at a place, or a step from it, and that floor's height */
+/* whether the level has floor at a place, or a step from it. the height is left alone with none */
 typedef int (*time_trial_floor)(const vec *place, int32_t *floor_height);
 
 #define TIME_TRIAL_CRATE        0x19000 /* a crate's width */

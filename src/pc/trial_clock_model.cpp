@@ -11,11 +11,11 @@ typedef struct {
 
 static const rgb8 colors[TRIAL_CLOCK_COLOR_COUNT] = { { 0xF0, 0xA8, 0x18 }, { 0xF8, 0xF8, 0xE8 }, { 0x20, 0x18, 0x30 } };
 
-static point Across(point a, point b) {
+static point CrossProduct(point a, point b) {
   return { a.y*b.z - a.z*b.y, a.z*b.x - a.x*b.z, a.x*b.y - a.y*b.x };
 }
 
-static point From(point a, point b) {
+static point Difference(point a, point b) {
   return { b.x - a.x, b.y - a.y, b.z - a.z };
 }
 
@@ -24,7 +24,7 @@ static point Normal(point a, point b, point c) {
   point way;
   double length;
 
-  way = Across(From(a, b), From(a, c));
+  way = CrossProduct(Difference(a, b), Difference(a, c));
   length = std::sqrt(way.x*way.x + way.y*way.y + way.z*way.z);
   return { way.x / length, way.y / length, way.z / length };
 }
@@ -65,7 +65,6 @@ static point OnBack(point front) {
   return { -front.x, front.y, -front.z };
 }
 
-/* a flat part facing the front, and the same on the back */
 static void AddTriangleBothSides(trial_clock_model *model, trial_clock_color color, point a, point b, point c) {
   AddTriangle(model, color, a, b, c);
   AddTriangle(model, color, OnBack(a), OnBack(b), OnBack(c));
@@ -83,7 +82,7 @@ static point OnRing(double radius, int step, double z) {
   return { radius * std::sin(angle), radius * std::cos(angle), z };
 }
 
-/* one step round the case, clockwise from the top: its side, and the rim's front and back */
+/* clockwise from the top */
 static void AddCaseStep(trial_clock_model *model, int step) {
   const double depth = TRIAL_CLOCK_DEPTH, outer = TRIAL_CLOCK_RADIUS, inner = TRIAL_CLOCK_FACE_RADIUS;
 
@@ -100,51 +99,58 @@ typedef struct {
 } hands_corner;
 
 /* at three o'clock: the outline of both hands, clockwise from the minute hand's tip */
-#define MINUTE_TIP_RIGHT  { 6, 54, TRIAL_CLOCK_DEPTH }
-#define HANDS_INSIDE      { 6, 7, TRIAL_CLOCK_DEPTH }
-#define HOUR_TIP_TOP      { 40, 7, TRIAL_CLOCK_DEPTH }
-#define HOUR_TIP_BOTTOM   { 40, -7, TRIAL_CLOCK_DEPTH }
-#define HOUR_START_BOTTOM { 6, -7, TRIAL_CLOCK_DEPTH }
-#define MINUTE_START_LEFT { -6, -7, TRIAL_CLOCK_DEPTH }
-#define MINUTE_TIP_LEFT   { -6, 54, TRIAL_CLOCK_DEPTH }
+static const point minute_tip_right = { 6, 54, TRIAL_CLOCK_DEPTH };
+static const point hands_inside = { 6, 7, TRIAL_CLOCK_DEPTH };
+static const point hour_tip_top = { 40, 7, TRIAL_CLOCK_DEPTH };
+static const point hour_tip_bottom = { 40, -7, TRIAL_CLOCK_DEPTH };
+static const point hour_start_bottom = { 6, -7, TRIAL_CLOCK_DEPTH };
+static const point minute_start_left = { -6, -7, TRIAL_CLOCK_DEPTH };
+static const point minute_tip_left = { -6, 54, TRIAL_CLOCK_DEPTH };
 
 static const hands_corner hands_outline[] = {
-  { MINUTE_TIP_RIGHT, 2 },
-  { HANDS_INSIDE, 2 },
-  { HOUR_TIP_TOP, 4 },
-  { HOUR_TIP_BOTTOM, 6 },
-  { HOUR_START_BOTTOM, 8 },
-  { MINUTE_START_LEFT, 12 },
-  { MINUTE_TIP_LEFT, TRIAL_CLOCK_SEGMENTS },
+  { minute_tip_right, 2 },
+  { hands_inside, 2 },
+  { hour_tip_top, 4 },
+  { hour_tip_bottom, 6 },
+  { hour_start_bottom, 8 },
+  { minute_start_left, 12 },
+  { minute_tip_left, TRIAL_CLOCK_SEGMENTS },
 };
 
 #define HANDS_CORNER_COUNT (int)(sizeof(hands_outline) / sizeof(hands_outline[0]))
 
-/* the face, cut out round the hands: the game draws models this close together over each other in any order */
-static void AddFace(trial_clock_model *model) {
+/* the face's triangles from one corner of the hands to the rim, over some of its steps */
+static void AddFaceFan(trial_clock_model *model, point corner, int from_step, int to_step) {
   const double radius = TRIAL_CLOCK_FACE_RADIUS, depth = TRIAL_CLOCK_DEPTH;
-  point corner, next_corner;
+  int step;
+
+  for (step=from_step;step<to_step;step++)
+    AddTriangleBothSides(model, TRIAL_CLOCK_WHITE, corner, OnRing(radius, step + 1, depth),
+      OnRing(radius, step, depth));
+}
+
+/* cut out round the hands: the game draws parts this close together over each other in any order */
+static void AddFace(trial_clock_model *model) {
+  point rim;
   int i, step;
 
   step = 0;
   for (i=0;i<HANDS_CORNER_COUNT;i++) {
-    corner = hands_outline[i].at;
-    next_corner = hands_outline[(i + 1) % HANDS_CORNER_COUNT].at;
-    for (;step<hands_outline[i].last_step;step++)
-      AddTriangleBothSides(model, TRIAL_CLOCK_WHITE, corner, OnRing(radius, step + 1, depth),
-        OnRing(radius, step, depth));
-    AddTriangleBothSides(model, TRIAL_CLOCK_WHITE, corner, next_corner, OnRing(radius, step, depth));
+    const hands_corner &corner = hands_outline[i], &next_corner = hands_outline[(i + 1) % HANDS_CORNER_COUNT];
+    AddFaceFan(model, corner.at, step, corner.last_step);
+    step = corner.last_step;
+    rim = OnRing(TRIAL_CLOCK_FACE_RADIUS, step, TRIAL_CLOCK_DEPTH);
+    AddTriangleBothSides(model, TRIAL_CLOCK_WHITE, corner.at, next_corner.at, rim);
   }
 }
 
 static void AddHands(trial_clock_model *model) {
-  AddTriangleBothSides(model, TRIAL_CLOCK_DARK, MINUTE_TIP_LEFT, MINUTE_START_LEFT, HOUR_START_BOTTOM);
-  AddTriangleBothSides(model, TRIAL_CLOCK_DARK, MINUTE_TIP_LEFT, HOUR_START_BOTTOM, HANDS_INSIDE);
-  AddTriangleBothSides(model, TRIAL_CLOCK_DARK, MINUTE_TIP_LEFT, HANDS_INSIDE, MINUTE_TIP_RIGHT);
-  AddQuadBothSides(model, TRIAL_CLOCK_DARK, HOUR_START_BOTTOM, HOUR_TIP_BOTTOM, HOUR_TIP_TOP, HANDS_INSIDE);
+  AddTriangleBothSides(model, TRIAL_CLOCK_DARK, minute_tip_left, minute_start_left, hour_start_bottom);
+  AddTriangleBothSides(model, TRIAL_CLOCK_DARK, minute_tip_left, hour_start_bottom, hands_inside);
+  AddTriangleBothSides(model, TRIAL_CLOCK_DARK, minute_tip_left, hands_inside, minute_tip_right);
+  AddQuadBothSides(model, TRIAL_CLOCK_DARK, hour_start_bottom, hour_tip_bottom, hour_tip_top, hands_inside);
 }
 
-/* the button on top: its front and back, its two sides and its top */
 static void AddButton(trial_clock_model *model) {
   const double half_width = 14, bottom = TRIAL_CLOCK_RADIUS - 3, top = TRIAL_CLOCK_RADIUS + 22, z = 10;
   const trial_clock_color gold = TRIAL_CLOCK_GOLD;
