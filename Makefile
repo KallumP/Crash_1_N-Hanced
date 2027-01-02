@@ -39,7 +39,7 @@ SRC =	src/ns.cpp \
 	src/pc/doublejump.cpp \
 	src/pc/hyperspin.cpp \
 	src/pc/slide.cpp \
-	src/pc/islandcam.c \
+	src/pc/islandcam.cpp \
 	src/pc/mapfollow.cpp \
 	src/pc/playerlayout.cpp \
 	src/pc/coop.cpp \
@@ -186,7 +186,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/doublejump.cpp \
 	src/pc/hyperspin.cpp \
 	src/pc/slide.cpp \
-	src/pc/islandcam.c \
+	src/pc/islandcam.cpp \
 	src/pc/mapfollow.cpp \
 	src/pc/playerlayout.cpp \
 	src/pc/coop.cpp \
