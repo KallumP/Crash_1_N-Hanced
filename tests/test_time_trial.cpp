@@ -258,6 +258,6 @@ UTEST(time_trial, the_clock_is_hidden_while_all_objects_are) {
   ASSERT_FALSE(TimeTrialClockIsShown(&beach_clock, LID_NSANITYBEACH, GOOL_FLAG_DISPLAY_C4, &near_the_clock));
 }
 
-UTEST(time_trial, the_clock_is_hidden_while_the_pickups_are) {
+UTEST(time_trial, the_clock_is_hidden_while_objects_of_category_four_are) {
   ASSERT_FALSE(TimeTrialClockIsShown(&beach_clock, LID_NSANITYBEACH, GOOL_FLAG_DISPLAY, &near_the_clock));
 }

@@ -110,6 +110,8 @@ static inline int LevelAheadObjectSteps(int first_person_applies, lid_t lid) {
   return LEVEL_AHEAD_GAMES_OWN_STEPS;
 }
 
+/* the zones whose objects are there */
+extern void LevelAheadListZonesWithObjects(level_ahead_list *zones);
 /* once a game frame, after the game makes its own zones' objects */
 extern void LevelAheadMakeObjects(void);
 /* when the level restarts: the game ends only its own zones' objects */

@@ -56,6 +56,10 @@ static void ListZonesWithin(entry *zone, int steps, level_ahead_list *zones) {
   LevelAheadListWithin(zones, zone->eid, steps, ListNeighborsLoadedByGameOf);
 }
 
+void LevelAheadListZonesWithObjects(level_ahead_list *zones) {
+  ListZonesWithin(cur_zone, LevelAheadObjectSteps(FirstPersonGameApplies(), ns.ldat->lid), zones);
+}
+
 /* the zones further off than the game's own whose objects were made */
 static level_ahead_list made_for;
 
@@ -87,12 +91,11 @@ void LevelAheadEndObjects(void) {
 
 void LevelAheadMakeObjects(void) {
   level_ahead_list near, reach, far;
-  int i, steps;
+  int i;
 
   if (!cur_zone) { return; }
-  steps = LevelAheadObjectSteps(FirstPersonGameApplies(), ns.ldat->lid);
   ListZonesWithin(cur_zone, LEVEL_AHEAD_GAMES_OWN_STEPS, &near);
-  ListZonesWithin(cur_zone, steps, &reach);
+  LevelAheadListZonesWithObjects(&reach);
   far.count = 0;
   LevelAheadAddNew(&far, near.names, near.count, reach.names, reach.count);
   EndObjectsLeftBehind(&far, &near);

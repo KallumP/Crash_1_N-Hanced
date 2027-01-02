@@ -1,5 +1,6 @@
 #include <cmath>
 #include "time_trial.h"
+#include "gool.h"
 #include "pc/boxtotals.h"
 
 #define WAY_AHEAD_STEPS 8 /* points along the camera's path, past a wobble at its start */
@@ -126,5 +127,9 @@ vec TimeTrialClockSpot(uint32_t lid, const vec *start, const vec *way, time_tria
 
 int TimeTrialClockIsShown(const time_trial_clock *clock, uint32_t lid, uint32_t display_flags,
   const level_ahead_list *zones_with_objects) {
-  return 0;
+  const uint32_t objects_shown = GOOL_FLAG_DISPLAY | GOOL_FLAG_DISPLAY_C4;
+
+  return clock->lid == lid
+    && (display_flags & objects_shown) == objects_shown
+    && LevelAheadIsListed(zones_with_objects, clock->zone);
 }

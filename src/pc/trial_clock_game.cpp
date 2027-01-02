@@ -18,14 +18,7 @@ extern zone_path *cur_path;
 extern int32_t cur_progress;
 extern gl_context context;
 
-/* a level's clock: it's kept through its bonus round, which crash comes back from without starting the level again */
-typedef struct {
-  uint32_t lid;
-  eid_t zone;
-  vec spot;
-} placed_clock;
-
-static placed_clock placed;
+static time_trial_clock placed;
 static int32_t turn, last_turn;
 static trial_clock_model clock_model;
 static made_model made_clock;
@@ -52,25 +45,12 @@ void TrialClockPlaceAtStart(const gool_object *player) {
   placed.spot = TimeTrialClockSpot(placed.lid, &player->trans, &way, LevelFloorAt);
 }
 
-/* the game's own objects are only there while their zone is next to the camera's */
-static int ClockIsNear() {
-  zone_header *header;
-  int i;
-
-  header = reinterpret_cast<zone_header*>(cur_zone->items[0]);
-  for (i=0;i<header->neighbor_count;i++) {
-    if (NSLookup(&header->neighbors[i])->eid == placed.zone) { return 1; }
-  }
-  return 0;
-}
-
 static int ClockIsShown() {
-  const uint32_t display_flags = GOOL_FLAG_DISPLAY | GOOL_FLAG_DISPLAY_C4;
+  level_ahead_list zones;
 
-  return LevelHasClock()
-    && placed.lid == ns.ldat->lid
-    && (cur_display_flags & display_flags) == display_flags
-    && ClockIsNear();
+  if (!LevelHasClock()) { return 0; }
+  LevelAheadListZonesWithObjects(&zones);
+  return TimeTrialClockIsShown(&placed, ns.ldat->lid, cur_display_flags, &zones);
 }
 
 static void MakeClockOnce() {
