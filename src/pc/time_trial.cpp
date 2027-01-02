@@ -133,3 +133,7 @@ int TimeTrialClockIsShown(const time_trial_clock *clock, uint32_t lid, uint32_t 
     && (display_flags & objects_shown) == objects_shown
     && LevelAheadIsListed(zones_with_objects, clock->zone);
 }
+
+int32_t TimeTrialClockTurn(int32_t turn, int running) {
+  return 0;
+}

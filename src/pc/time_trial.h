@@ -48,4 +48,8 @@ typedef struct {
 extern int TimeTrialClockIsShown(const time_trial_clock *clock, uint32_t lid, uint32_t display_flags,
   const level_ahead_list *zones_with_objects);
 
+#define TIME_TRIAL_CLOCK_TURN 64 /* a frame, in 12 bit angles: round in about 2 seconds */
+
+extern int32_t TimeTrialClockTurn(int32_t turn, int running);
+
 #endif /* _PC_TIME_TRIAL_H_ */

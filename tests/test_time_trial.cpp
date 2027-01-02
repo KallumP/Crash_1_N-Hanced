@@ -261,3 +261,18 @@ UTEST(time_trial, the_clock_is_hidden_while_all_objects_are) {
 UTEST(time_trial, the_clock_is_hidden_while_objects_of_category_four_are) {
   ASSERT_FALSE(TimeTrialClockIsShown(&beach_clock, LID_NSANITYBEACH, GOOL_FLAG_DISPLAY, &near_the_clock));
 }
+
+#define PAUSED  0
+#define RUNNING 1
+
+UTEST(time_trial, the_clock_turns_while_the_game_runs) {
+  ASSERT_EQ(100 + TIME_TRIAL_CLOCK_TURN, TimeTrialClockTurn(100, RUNNING));
+}
+
+UTEST(time_trial, the_clock_holds_still_while_paused) {
+  ASSERT_EQ(100, TimeTrialClockTurn(100, PAUSED));
+}
+
+UTEST(time_trial, the_clocks_turn_wraps_at_a_full_circle) {
+  ASSERT_EQ(TIME_TRIAL_CLOCK_TURN - 1, TimeTrialClockTurn(0xFFF, RUNNING));
+}
