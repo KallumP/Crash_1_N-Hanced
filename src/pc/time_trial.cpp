@@ -145,5 +145,10 @@ int32_t TimeTrialClockTurn(int32_t turn, int running) {
 }
 
 bound TimeTrialClockBound(const vec *spot) {
-  return { *spot, *spot };
+  const int32_t reach = TIME_TRIAL_CLOCK_REACH;
+
+  return {
+    { spot->x - reach, spot->y - reach, spot->z - reach },
+    { spot->x + reach, spot->y + reach, spot->z + reach }
+  };
 }

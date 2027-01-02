@@ -2,6 +2,7 @@
 #include <cmath>
 #include <set>
 #include "utest.h"
+#include "pc/time_trial.h"
 #include "pc/trial_clock_model.h"
 
 static trial_clock_model *Model() {
@@ -177,4 +178,10 @@ UTEST(trial_clock_model, its_hands_are_dark) {
   rgb8 dark = DrawnColor(TRIAL_CLOCK_DARK);
 
   ASSERT_LT(std::max({ dark.r, dark.g, dark.b }), 0x40);
+}
+
+UTEST(trial_clock_model, the_clock_is_touched_as_far_out_as_its_case) {
+  const int one_unit = 4 << 8, scale_of_one = 0x1000;
+
+  ASSERT_EQ(TRIAL_CLOCK_RADIUS * one_unit * TRIAL_CLOCK_SCALE / scale_of_one, TIME_TRIAL_CLOCK_REACH);
 }
