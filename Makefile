@@ -70,7 +70,7 @@ SRC =	src/ns.cpp \
 	src/pc/slst_wide_game.c \
 	src/pc/shadow_depth.cpp \
 	src/pc/shadow_outline.cpp \
-	src/pc/shadow_outline_game.c \
+	src/pc/shadow_outline_game.cpp \
 	src/pc/firstperson.cpp \
 	src/pc/firstperson_game.cpp \
 	src/pc/thirdperson.cpp \
