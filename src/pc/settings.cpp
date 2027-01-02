@@ -67,6 +67,7 @@ void SettingsReset(pc_settings *s) {
   s->friendly_fire = 1;
   s->last_one_standing = 1;
   s->death_proof_gems = 0;
+  s->time_trials = 0;
   SettingsResetPlayers(s);
   s->boot_level[0] = 0;
 }
@@ -238,6 +239,8 @@ static int SettingsApply(const char *name, const char *value, pc_settings *s) {
     return AppliedOrInvalid(SettingsParseOnOff(value, &s->last_one_standing));
   if (SDL_strcasecmp(name, "death_proof_gems") == 0)
     return AppliedOrInvalid(SettingsParseOnOff(value, &s->death_proof_gems));
+  if (SDL_strcasecmp(name, "time_trials") == 0)
+    return AppliedOrInvalid(SettingsParseOnOff(value, &s->time_trials));
   if (SDL_strcasecmp(name, "boot_level") == 0)
     return AppliedOrInvalid(SettingsParseLevelName(value, s->boot_level));
   if (SDL_strcasecmp(name, "p1_model") == 0)

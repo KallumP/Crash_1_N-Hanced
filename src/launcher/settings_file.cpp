@@ -140,6 +140,7 @@ static char *SettingsTextWith(char *text, const pc_settings *s) {
   text = ReplaceOnOffLine(text, "fps_display", s->fps_display);
   text = ReplaceOnOffLine(text, "spin_display", s->spin_display);
   text = ReplaceOnOffLine(text, "death_proof_gems", s->death_proof_gems);
+  text = ReplaceOnOffLine(text, "time_trials", s->time_trials);
   text = ReplaceOnOffLine(text, "box_display", s->box_display);
   text = ReplaceOnOffLine(text, "skip_splash_screens", s->skip_splash_screens);
   text = ReplaceOnOffLine(text, "fix_model_draw_order", s->fix_model_draw_order);
@@ -218,6 +219,7 @@ int AreSettingsEqual(const pc_settings *a, const pc_settings *b) {
     && a->friendly_fire == b->friendly_fire
     && a->last_one_standing == b->last_one_standing
     && a->death_proof_gems == b->death_proof_gems
+    && a->time_trials == b->time_trials
     && a->replay_inputs == b->replay_inputs
     && a->replay_speed == b->replay_speed
     && a->show_replay_label == b->show_replay_label
