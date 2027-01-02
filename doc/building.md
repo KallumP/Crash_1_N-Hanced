@@ -38,13 +38,12 @@ To work on the editor itself:
 
 ## Dependencies
 
-- gcc / binutils / glibc
+- g++ / libstdc++ / binutils / glibc
 - GNU make
 - OpenGL 2.0 or higher
 - SDL 2
 - FluidSynth
 - Dear ImGui / cimgui (embedded in project)
-- g++ / libstdc++ (for ImGui and the C++ source files)
 
 Fedora (64-bit): `sudo dnf install make gcc gcc-c++ glibc-devel.i686 libstdc++-devel.i686 mesa-libGL-devel.i686 sdl2-compat-devel.i686 fluidsynth-devel.i686`
 
@@ -91,7 +90,7 @@ To run the game on another machine, copy:
 
 Run `make test` to build and run the unit tests in `tests/`. They use the [utest.h](https://github.com/sheredom/utest.h) single-header framework (vendored in `tests/`), build to `build/tests` (`build/tests.exe` on Windows) and only need SDL 2.
 
-Tests are plain C files in `tests/`. Each `UTEST(group, name)` registers itself, so adding a file there is enough for `make test` to pick it up.
+Tests are `.cpp` files in `tests/`. Each `UTEST(group, name)` registers itself, so adding a file there is enough for `make test` to pick it up.
 
 The [level editor](custom_levels.md#2-place-objects-in-the-level-editor) in `tools/level_editor/`, with the level build (`builder/`) beside it, has its own tests:
 
