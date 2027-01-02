@@ -10,7 +10,6 @@
 #include "pc/settings.h"
 #include "pc/tween.h"
 
-#define OBJECT_KEEPS_COLORS 0x400 /* a status b flag: not lit by how far it is from crash, as a dark level's are */
 #define CLOCK_TURN_A_FRAME 64 /* in 12 bit angles: round in about 2 seconds */
 
 extern ns_struct ns;
@@ -88,7 +87,7 @@ void TrialClockDraw(int32_t alpha) {
   clock_object.rot.x = TweenLerpAngle(last_turn, turn, alpha);
   clock_object.scale.x = clock_object.scale.y = clock_object.scale.z = 0x1000;
   clock_object.colors = reinterpret_cast<zone_header*>(cur_zone->items[0])->player_colors;
-  clock_object.status_b = OBJECT_KEEPS_COLORS;
+  clock_object.status_b = GOOL_FLAG_KEEPS_COLORS;
   GfxTransformSvtxInOutfit(TrialClockFrame(&clock_model), context.ot, &clock_object, 0);
 }
 
