@@ -128,7 +128,7 @@ SRC =	src/ns.cpp \
 	src/pc/savepoint_game.cpp \
 	src/pc/cardicon_game.cpp \
 	src/pc/gfx/tex.cpp \
-	src/pc/gfx/texcopy.c \
+	src/pc/gfx/texcopy.cpp \
 	src/pc/gfx/uvmap.c \
 	src/pc/gfx/sheet.cpp \
 	src/pc/gfx/soft.cpp \
@@ -158,7 +158,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/boulder_walls.cpp \
 	src/pc/preview.cpp \
 	src/pc/gfx/uvmap.c \
-	src/pc/gfx/texcopy.c \
+	src/pc/gfx/texcopy.cpp \
 	src/ns.cpp \
 	src/pad.cpp \
 	src/pbak.cpp \
@@ -343,7 +343,7 @@ LAUNCHER_SRC = src/launcher/main.cpp \
 	src/pc/borrow.cpp \
 	src/pc/preview.cpp \
 	src/pc/gfx/uvmap.c \
-	src/pc/gfx/texcopy.c
+	src/pc/gfx/texcopy.cpp
 
 OBJ = $(call objects,$(SRC))
 OUT = build/Crash_1_N-Hanced_game
