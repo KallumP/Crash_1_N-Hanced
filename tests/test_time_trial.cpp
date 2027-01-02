@@ -211,7 +211,7 @@ UTEST(time_trial, a_level_with_its_own_place_for_the_clock_has_it_there) {
 }
 
 UTEST(time_trial, a_levels_own_place_with_no_floor_is_at_the_height_crash_stands) {
-  vec spot = TimeTrialClockSpot(LID_HEAVYMACHINERY, &start, &away, FloorOnlyUnderStart);
+  vec spot = TimeTrialClockSpot(LID_HOGWILD, &start, &away, FloorOnlyUnderStart);
 
   ASSERT_EQ(start.y + TIME_TRIAL_CLOCK_HEIGHT, spot.y);
 }
