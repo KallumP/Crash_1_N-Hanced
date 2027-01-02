@@ -6,7 +6,6 @@
 #include "mapfollow.h"
 #include "titlestate.h"
 #include "level.h"
-#include "solid.h"
 #include "ns.h"
 #include "settings.h"
 #include "globals.h"

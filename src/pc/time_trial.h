@@ -37,7 +37,7 @@ extern vec TimeTrialSpotAtPlace(const time_trial_place *place, const vec *landin
 extern vec TimeTrialWayAhead(const zone_path_point *camera_path, int length, int from);
 extern vec TimeTrialClockSpot(uint32_t lid, const vec *start, const vec *way, time_trial_floor floor_at);
 
-/* a clock put in a level. it's kept through a bonus round, which crash comes back from without starting the level again */
+/* kept through a bonus round, which crash comes back from without starting the level again */
 typedef struct {
   uint32_t lid;
   eid_t zone;

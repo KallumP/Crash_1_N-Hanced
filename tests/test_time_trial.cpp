@@ -226,6 +226,17 @@ UTEST(time_trial, the_clock_is_at_crashs_height_with_the_floor_further_down_than
   ASSERT_EQ(start.y + TIME_TRIAL_CLOCK_HEIGHT, ClockHeightWithFloorDown(65));
 }
 
+static int FloorAtStartWithAnotherUnderIt(const vec *place, int32_t *floor_height) {
+  *floor_height = place->y >= start.y - FLOOR_REACH ? start.y : start.y - 3*CRATE;
+  return 1;
+}
+
+UTEST(time_trial, the_clock_is_on_the_first_floor_under_crash) {
+  vec spot = TimeTrialClockSpot(LID_TEST, &start, &away, FloorAtStartWithAnotherUnderIt);
+
+  ASSERT_EQ(start.y + TIME_TRIAL_CLOCK_HEIGHT, spot.y);
+}
+
 UTEST(time_trial, the_clock_is_on_the_floor_ahead_where_it_rises) {
   vec spot = TimeTrialClockSpot(LID_TEST, &start, &away, FloorRisingAhead);
 

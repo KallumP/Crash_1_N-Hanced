@@ -9,7 +9,9 @@ typedef struct {
   double x, y, z;
 } point;
 
-static const rgb8 colors[TRIAL_CLOCK_COLOR_COUNT] = { { 0xF0, 0xA8, 0x18 }, { 0xF8, 0xF8, 0xE8 }, { 0x20, 0x18, 0x30 } };
+static const rgb8 colors[TRIAL_CLOCK_COLOR_COUNT] = {
+  { 0xF0, 0xA8, 0x18 }, { 0xF8, 0xF8, 0xE8 }, { 0x20, 0x18, 0x30 }
+};
 
 static point CrossProduct(point a, point b) {
   return { a.y*b.z - a.z*b.y, a.z*b.x - a.x*b.z, a.x*b.y - a.y*b.x };
