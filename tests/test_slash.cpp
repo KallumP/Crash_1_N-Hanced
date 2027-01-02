@@ -58,3 +58,48 @@ UTEST(slash, the_stroke_has_a_black_outline) {
   ASSERT_EQ(0, Pixel(x, y)[1]);
   ASSERT_EQ(0, Pixel(x, y)[2]);
 }
+
+#define UPPER_DOT_Y (DOTS_HEIGHT * 2 / 5)
+#define LOWER_DOT_Y (DOTS_HEIGHT * 7 / 8)
+
+static uint8_t dots[DOTS_WIDTH * DOTS_HEIGHT * 4];
+
+static const uint8_t *DotsPixel(void (*image_of)(uint8_t*), int x, int y) {
+  memset(dots, 0x55, sizeof(dots));
+  image_of(dots);
+  return &dots[((y * DOTS_WIDTH) + x) * 4];
+}
+
+UTEST(slash, a_colon_has_a_dot_at_the_bottom) {
+  ASSERT_EQ(255, DotsPixel(ColonImage, DOTS_WIDTH / 2, LOWER_DOT_Y)[0]);
+}
+
+UTEST(slash, a_colon_has_a_dot_further_up) {
+  ASSERT_EQ(255, DotsPixel(ColonImage, DOTS_WIDTH / 2, UPPER_DOT_Y)[0]);
+}
+
+UTEST(slash, a_colon_is_clear_between_its_dots) {
+  ASSERT_EQ(0, DotsPixel(ColonImage, DOTS_WIDTH / 2, (UPPER_DOT_Y + LOWER_DOT_Y) / 2)[3]);
+}
+
+UTEST(slash, a_point_has_a_dot_at_the_bottom) {
+  ASSERT_EQ(255, DotsPixel(PointImage, DOTS_WIDTH / 2, LOWER_DOT_Y)[0]);
+}
+
+UTEST(slash, a_point_is_clear_further_up) {
+  ASSERT_EQ(0, DotsPixel(PointImage, DOTS_WIDTH / 2, UPPER_DOT_Y)[3]);
+}
+
+UTEST(slash, a_colons_upper_dot_is_more_orange_than_its_lower_one) {
+  int upper_green = DotsPixel(ColonImage, DOTS_WIDTH / 2, UPPER_DOT_Y)[1];
+  int lower_green = DotsPixel(ColonImage, DOTS_WIDTH / 2, LOWER_DOT_Y)[1];
+
+  ASSERT_GT(upper_green, lower_green);
+}
+
+UTEST(slash, a_dot_has_a_black_outline) {
+  const uint8_t *edge = DotsPixel(PointImage, DOTS_WIDTH / 2, LOWER_DOT_Y - 6);
+
+  ASSERT_EQ(0, edge[0]);
+  ASSERT_EQ(255, edge[3]);
+}

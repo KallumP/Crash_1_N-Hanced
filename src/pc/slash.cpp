@@ -70,3 +70,9 @@ void SlashImage(uint8_t *rgba) {
       SlashPaintPixel(&rgba[((y * SLASH_WIDTH) + x) * 4], x, y);
   }
 }
+
+void ColonImage(uint8_t *rgba) {
+}
+
+void PointImage(uint8_t *rgba) {
+}
