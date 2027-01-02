@@ -13,14 +13,19 @@ Some names appear in both `src/` and `src/pc/`. They aren't copies: the `src/` f
 For a new feature, put its code in `src/pc/` and keep its changes to the original game's files to a call or a check, so they stay close to the original.
 
 ## C++
-Every source and test file is C++, and a new one is too. The Makefile builds each `.cpp` in its source lists with g++: `SRC` (the game), `LAUNCHER_SRC` and `TEST_SRC`, which finds the files in `tests/` itself.
+Every source and test file is a `.cpp`, built with g++.
 
-Much of the code was C first, so some of it still reads that way. What to know when changing it:
+A new file goes in one of the Makefile's source lists:
+- `SRC`, the game
+- `LAUNCHER_SRC`, the launcher
+- `TEST_SRC`, the tests. It finds the files in `tests/` itself, but each game file the tests use is listed by hand.
+
+What to know when changing the code:
 - An embedded struct's fields are in a `_FIELDS` macro, and `EMBED` puts them in, as an anonymous struct of the same fields. `EMBED_UNION` does the same for a union.
 - An embedded struct can't be named by its type, so use the fields themselves. A `texinfo`'s colours and region are set with `TexinfoSetColinfo` and `TexinfoSetRgninfo`.
-- A function that says it returns something but doesn't loses the code after it. The build stops on one (`-Werror=return-type`): make it `void`, or return something.
+- When a function says it returns something but doesn't, g++ drops the code after it. The build stops on one (`-Werror=return-type`): make it `void`, or return something.
 - `min` and `max` are functions that keep a bitfield's unsigned type, so write `+` before a bitfield to pass it as an `int`: `min(+info.uv_idx, n)`.
-- `abs` has no version for unsigned numbers, so cast one to `int32_t` first.
+- `abs` has no version for unsigned numbers, so `abs` of a `uint32_t` doesn't compile. Cast the number to `int32_t` first.
 - No field has its type's name, which C++ rejects: `entry_ptr`, `page_ptr`, `nsd_ptr` and `collision_box`; the rect types say `location` and `dimension`.
 
 To embed a struct:
@@ -35,7 +40,11 @@ To embed a struct:
 3. After the struct it goes in, pin that struct's size and each embedded field's offset with `LAYOUT_SIZE` and `LAYOUT_AT`. They fail the build if a field moves.
 4. A bitfield can't be pinned that way, so its bits get a test in `tests/test_struct_bits.cpp`.
 
-`src/math.h` defines `sin`, `cos`, `atan2` and `sqrt` as macros, which break `<cmath>` when it's read after them. Include it last, after every header that includes `<cmath>`, as `firstperson.cpp` does. Without it the file still compiles, with the standard library's `sin` and `cos` in place of the game's.
+`src/math.h` defines `sin`, `cos`, `atan2` and `sqrt` as macros for the game's own, and `<cmath>` can't be read after them.
+
+A file that needs the game's `sin` and `cos` includes `src/math.h` last, after every header that includes `<cmath>`, with a comment saying why, as `gfx.cpp` does.
+
+A file that leaves `src/math.h` out still compiles, but gets the standard library's `sin` and `cos` in place of the game's.
 
 g++ finds `src/`'s headers with `-iquote`, so `#include "pc/boot_level.h"` works but `src/math.h` isn't taken for the system's `<math.h>`.
 
@@ -177,3 +186,4 @@ g++ finds `src/`'s headers with `-iquote`, so `#include "pc/boot_level.h"` works
 - then any other headers at root level
 - then format headers (i.e. headers from /formats), in order of entry
 - then target specific headers
+- `math.h` after all of those, in a file whose other headers include `<cmath>` (see [C++](#c))
