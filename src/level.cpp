@@ -501,7 +501,7 @@ void LevelSaveState(gool_object *obj, level_state *state, int flag) {
   DarkLevelMasksNoteCheckpoint();
 }
 
-STATIC_CHECK(DEATH_PROOF_SPAWN_COUNT == GOOL_SPAWN_COUNT, "death-proof gems notes each spawn id");
+static_assert(DEATH_PROOF_SPAWN_COUNT == GOOL_SPAWN_COUNT, "death-proof gems notes each spawn id");
 
 
 

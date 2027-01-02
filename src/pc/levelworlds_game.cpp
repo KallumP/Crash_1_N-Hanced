@@ -21,7 +21,7 @@ extern sw_transform_struct params;
 /* a frame between game frames goes after the game frame's own (GLDrawTweenFrame) */
 #define FRAMES_IN_PRIMS 2
 /* the rest is for the objects, and for polygons the near plane cuts in two */
-STATIC_CHECK(
+static_assert(
   FRAMES_IN_PRIMS * LEVEL_WORLDS_POLYGONS_MAX * sizeof(poly3i) <= GL_PRIMS_SIZE / 4 * 3,
   "the level's polygons fit");
 
