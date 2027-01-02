@@ -26,7 +26,7 @@ static const clock_place clock_places[] = {
   { LID_WHOLEHOG,       4, 10 },
   { LID_THEGREATGATE,   6, 0 },
   { LID_NATIVEFORTRESS, 6, 0 },
-  { LID_UPTHECREEK,     0, 4 },
+  { LID_UPTHECREEK,     0, -3 },
   { LID_STORMYASCENT,  -3, 0 },
 };
 
