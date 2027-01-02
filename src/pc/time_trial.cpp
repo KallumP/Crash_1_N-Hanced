@@ -10,7 +10,7 @@
 
 typedef struct {
   uint32_t lid;
-  int right, away; /* of where crash lands, in half crates */
+  int right, away, up; /* of where crash lands, in half crates; up is 0 where it's left out */
 } clock_place;
 
 /* levels where the way ahead is hidden behind crash, has something on it, or isn't the way the camera sets off,
@@ -21,7 +21,7 @@ static const clock_place clock_places[] = {
   { LID_NSANITYBEACH,   6, 2 },
   { LID_JUNGLEROLLERS, -4, 0 },
   { LID_BOULDERS,       3, -5 },
-  { LID_UPSTREAM,      -3, 10 },
+  { LID_UPSTREAM,      -3, 10, 1 },
   { LID_HOGWILD,        4, 10 },
   { LID_WHOLEHOG,       4, 10 },
   { LID_THEGREATGATE,   6, 0 },
@@ -103,6 +103,7 @@ vec TimeTrialClockSpot(uint32_t lid, const vec *start, const vec *way, time_tria
     spot.x += own_place->right * HALF_A_CRATE;
     spot.z -= own_place->away * HALF_A_CRATE;
     floor_at(&spot, &spot.y);
+    spot.y += own_place->up * HALF_A_CRATE;
   }
   else
     spot = PlaceAhead(&spot, way, floor_at);
