@@ -1,6 +1,7 @@
 /*
  * recordings from before v1.9 converted to replay in today's game
  */
+#include <dirent.h>
 #include <stdio.h>
 #include <string.h>
 #include <vector>
@@ -146,5 +147,41 @@ void ConvertOldRecording(const char *recording_path) {
   ConvertInputs(recording_path);
 }
 
+static int IsRecording(const char *folder) {
+  char path[PATH_MAX_LEN];
+
+  ReplayInputsFile(path, sizeof(path), folder);
+  return IsFileThere(path);
+}
+
+typedef void (*folder_fn)(const char *folder);
+
+static void ForEachFolderIn(const char *dir, folder_fn visit) {
+  DIR *d;
+  struct dirent *entry;
+  char path[PATH_MAX_LEN];
+
+  d = opendir(dir);
+  if (!d) { return; }
+  while ((entry = readdir(d))) {
+    if (IsDotEntry(entry->d_name)) { continue; }
+    JoinPath(path, sizeof(path), dir, entry->d_name);
+    if (IsFolder(path)) { visit(path); }
+  }
+  closedir(d);
+}
+
+static void ConvertIfRecording(const char *folder) {
+  if (IsRecording(folder)) { ConvertOldRecording(folder); }
+}
+
+static void ConvertRecordingOrThoseIn(const char *folder) {
+  if (IsRecording(folder))
+    ConvertOldRecording(folder);
+  else
+    ForEachFolderIn(folder, ConvertIfRecording);
+}
+
 void ConvertOldRecordings(const char *recordings_dir) {
+  ForEachFolderIn(recordings_dir, ConvertRecordingOrThoseIn);
 }
