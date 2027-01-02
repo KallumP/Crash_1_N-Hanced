@@ -19,7 +19,7 @@ SRC =	src/ns.cpp \
 	src/pc/init.cpp \
 	src/pc/math.c \
 	src/pc/pad.cpp \
-	src/pc/controls.c \
+	src/pc/controls.cpp \
 	src/pc/gamepad.c \
 	src/pc/config.cpp \
 	src/pc/settings.cpp \
@@ -167,7 +167,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/midi.cpp \
 	src/pc/math.c \
 	src/pc/pad.cpp \
-	src/pc/controls.c \
+	src/pc/controls.cpp \
 	src/pc/gamepad.c \
 	src/pc/config.cpp \
 	src/pc/settings.cpp \
@@ -337,7 +337,7 @@ LAUNCHER_SRC = src/launcher/main.cpp \
 	src/pc/sequel_model.cpp \
 	src/pc/sequel_parts.cpp \
 	src/pc/sequel_resample.cpp \
-	src/pc/controls.c \
+	src/pc/controls.cpp \
 	src/pc/gamepad.c \
 	src/pc/config.cpp \
 	src/pc/borrow.cpp \
