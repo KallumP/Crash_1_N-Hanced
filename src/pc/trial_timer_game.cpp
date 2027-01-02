@@ -3,6 +3,7 @@
 #include "globals.h"
 #include "gool.h"
 #include "pc/boxhud.h"
+#include "pc/hud_characters.h"
 #include "pc/gfx/gl.h"
 #include "pc/gfx/soft.h"
 
@@ -11,7 +12,7 @@
 #define TIMER_SIZE_PERCENT 55 /* of the hud's digits: clear of PAUSED in 4:3 */
 #define TIMER_NEARNESS 0x7FF /* in front of everything, a first person view's ground too */
 #define CHAR_SIZE       400   /* a font character's, before scaling (GoolTextStringTransform) */
-#define DOTS_WIDTH_PART (CHAR_SIZE * 30 / 100) /* as the slash is 60, and twice as wide a picture */
+#define DOTS_WIDTH_PART (CHAR_SIZE * DOTS_WIDTH_PERCENT / 100)
 #define TEXT_DEPTH_MOST 0x3C00 /* as the game's text */
 
 extern sw_transform_struct params;

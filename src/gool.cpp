@@ -16,6 +16,7 @@
 #include "pc/tween.h"
 #include "pc/frames.h"
 #include "pc/boxhud.h"
+#include "pc/hud_characters.h"
 #include "pc/switchchain.h"
 #include "pc/enhancedtitle.h"
 #include "pc/ride.h"
@@ -1714,8 +1715,6 @@ void GoolObjectTransform(gool_object *obj) {
   }
 }
 
-#define TEXT_SLASH_WIDTH_PERCENT 60 /* a drawn slash's width, of a char's */
-
 /*
  * draw a '/' at x for a font with none (the hud's digits), from the slash
  * image in the font's '1' colours, a little narrower than a digit. keeps
@@ -1729,7 +1728,7 @@ static int32_t GoolTextSlashTransform(gool_object *obj, gool_font *font,
 
   one = &font->glyphs['1' - 0x20];
   bound.p1.x = x;
-  bound.p2.x = x + ((scale->x * TEXT_SLASH_WIDTH_PERCENT) / 100);
+  bound.p2.x = x + ((scale->x * SLASH_WIDTH_PERCENT) / 100);
   bound.p2.y = y_offs + (int32_t)(one->height << size);
   bound.p1.y = bound.p2.y - scale->y;
   if (prims_tail)

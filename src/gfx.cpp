@@ -30,7 +30,7 @@ static inline void GfxCopyMatrix(mat16 *m_s, mat16 *m_d) {
 #include "pc/gfx/gl.h"
 #include "pc/gfx/ripple.h"
 #include "pc/gfx/uvmap.h"
-#include "pc/slash.h"
+#include "pc/hud_characters.h"
 #include "pc/shadow_depth.h"
 #include "pc/coop.h"
 #include "pc/titlestate.h"
@@ -665,12 +665,13 @@ typedef struct {
   int texid;
 } font_made_char;
 
-/* a made character's texture (slash.h), made the first time it's drawn */
+/* a made character's texture (hud_characters.h), made the first time it's drawn */
 static int GfxMadeCharTexture(char c) {
   static font_made_char made_chars[] = {
     { '/', SLASH_WIDTH, SlashImage }, { ':', DOTS_WIDTH, ColonImage }, { '.', DOTS_WIDTH, PointImage }
   };
-  static uint8_t rgba[SLASH_WIDTH*SLASH_HEIGHT*4]; /* the widest's */
+  const int widest = SLASH_WIDTH;
+  static uint8_t rgba[widest*HUD_CHARACTER_HEIGHT*4];
   dim2 dim;
 
   for (font_made_char &made : made_chars) {
@@ -678,7 +679,7 @@ static int GfxMadeCharTexture(char c) {
     if (made.texid) { return made.texid; }
     made.image_of(rgba);
     dim.w = made.width;
-    dim.h = SLASH_HEIGHT;
+    dim.h = HUD_CHARACTER_HEIGHT;
     made.texid = GLCreateTexture(dim, rgba);
     return made.texid;
   }
