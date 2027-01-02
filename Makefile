@@ -85,7 +85,7 @@ SRC =	src/ns.cpp \
 	src/pc/audiosong.cpp \
 	src/pc/boxhud.cpp \
 	src/pc/enhancedtitle.c \
-	src/pc/custommenu.c \
+	src/pc/custommenu.cpp \
 	src/pc/custom_levels_continue.cpp \
 	src/pc/boxtotals.cpp \
 	src/pc/card.cpp \
@@ -209,7 +209,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/audiosong.cpp \
 	src/pc/boxhud.cpp \
 	src/pc/enhancedtitle.c \
-	src/pc/custommenu.c \
+	src/pc/custommenu.cpp \
 	src/pc/custom_levels_continue.cpp \
 	src/pc/boxtotals.cpp \
 	src/pc/card.cpp \
