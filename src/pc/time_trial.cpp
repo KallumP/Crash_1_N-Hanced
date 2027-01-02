@@ -89,11 +89,18 @@ const time_trial_place *TimeTrialPlaceIn(uint32_t lid) {
 }
 
 vec TimeTrialSpotAtPlace(const time_trial_place *place, const vec *landing, time_trial_floor floor_at) {
-  return *landing;
+  vec spot;
+
+  spot = *landing;
+  spot.x += place->right * HALF_A_CRATE;
+  spot.z -= place->away * HALF_A_CRATE;
+  floor_at(&spot, &spot.y);
+  spot.y += place->up * HALF_A_CRATE + TIME_TRIAL_CLOCK_HEIGHT;
+  return spot;
 }
 
 /* as far the way the level goes as the floor carries on */
-static vec PlaceAhead(const vec *landing, const vec *way, time_trial_floor floor_at) {
+static vec SpotAhead(const vec *landing, const vec *way, time_trial_floor floor_at) {
   vec place;
   int half_crates;
 
@@ -101,24 +108,17 @@ static vec PlaceAhead(const vec *landing, const vec *way, time_trial_floor floor
     place = Ahead(landing, way, half_crates);
     if (floor_at(&place, &place.y)) { break; }
   }
+  place.y += TIME_TRIAL_CLOCK_HEIGHT;
   return place;
 }
 
 /* near where crash starts a level */
 vec TimeTrialClockSpot(uint32_t lid, const vec *start, const vec *way, time_trial_floor floor_at) {
   const time_trial_place *own_place;
-  vec spot;
+  vec landing;
 
-  spot = Landing(start, floor_at);
+  landing = Landing(start, floor_at);
   own_place = TimeTrialPlaceIn(lid);
-  if (own_place) {
-    spot.x += own_place->right * HALF_A_CRATE;
-    spot.z -= own_place->away * HALF_A_CRATE;
-    floor_at(&spot, &spot.y);
-    spot.y += own_place->up * HALF_A_CRATE;
-  }
-  else
-    spot = PlaceAhead(&spot, way, floor_at);
-  spot.y += TIME_TRIAL_CLOCK_HEIGHT;
-  return spot;
+  if (own_place) { return TimeTrialSpotAtPlace(own_place, &landing, floor_at); }
+  return SpotAhead(&landing, way, floor_at);
 }
