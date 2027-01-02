@@ -17,7 +17,7 @@ SRC =	src/ns.cpp \
 	src/title.cpp \
 	src/main.cpp \
 	src/pc/init.cpp \
-	src/pc/math.c \
+	src/pc/math.cpp \
 	src/pc/pad.cpp \
 	src/pc/controls.cpp \
 	src/pc/gamepad.cpp \
@@ -165,7 +165,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/math.cpp \
 	src/audio.cpp \
 	src/midi.cpp \
-	src/pc/math.c \
+	src/pc/math.cpp \
 	src/pc/pad.cpp \
 	src/pc/controls.cpp \
 	src/pc/gamepad.cpp \
