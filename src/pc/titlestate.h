@@ -11,16 +11,8 @@
 #define TITLE_STATE_PASSWORD  13
 #define TITLE_STATE_MAP       15 /* the island map */
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 extern int TitleMapIsUp();
 extern int TitleScreenShowing();
 extern int TitleHasFadedOut();
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* _PC_TITLESTATE_H_ */

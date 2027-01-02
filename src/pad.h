@@ -3,10 +3,6 @@
 
 #include "common.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 typedef struct {
   uint32_t tapped;
   uint32_t held;
@@ -17,9 +13,5 @@ typedef struct {
 
 extern void PadInit(int count);
 extern void PadUpdate();
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* _PAD_H_ */

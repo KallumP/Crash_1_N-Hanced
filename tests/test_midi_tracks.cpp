@@ -8,7 +8,7 @@
 #define TRACK        0
 #define PLAY_FOREVER 1
 
-extern "C" { extern uint8_t *vabs[16]; }
+extern uint8_t *vabs[16];
 
 /* both tracks without a player, as when there wasn't the memory for the level's music */
 static void NoMusicLoaded() {

@@ -3,10 +3,6 @@
 
 #include "gool.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /*
  * widescreen (pc): with the widescreen setting on, a level's picture is as
  * wide as the window, showing more of the level at each side. the title, its
@@ -46,9 +42,5 @@ extern void WidescreenGameDrawEveryPolygon(void);
 extern void WidescreenGameDrawSortListsAgain(void);
 
 extern void WidescreenGameTransform(gool_object *obj);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* _PC_WIDESCREEN_H_ */

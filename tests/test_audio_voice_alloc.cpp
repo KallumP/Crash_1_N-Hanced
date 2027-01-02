@@ -1,7 +1,7 @@
 #include "utest.h"
 #include "audio.h"
 
-extern "C" int max_midi_voices;
+extern int max_midi_voices;
 
 #define VOICE_COUNT         24
 #define FIRST_SOUND_VOICE   20 /* the voices below are the music's */

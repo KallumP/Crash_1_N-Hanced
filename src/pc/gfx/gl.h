@@ -8,10 +8,6 @@
 /* in bytes, of each of the two buffers polygons go through to be drawn */
 #define GL_PRIMS_SIZE 0x2000000
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 typedef struct {
   uint8_t keys[512];
   vec2 mouse;
@@ -58,9 +54,5 @@ extern void GLSetTweenDraw(void (*draw)(int32_t alpha));
 extern int GLCreateTexture(dim2 dim, uint8_t *buf);
 extern int GLCreatePictureTexture(dim2 dim, uint8_t *buf);
 extern void GLDrawPicture(int texid, rect2 *at);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* _GL_H_ */

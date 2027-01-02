@@ -3,10 +3,6 @@
 
 #include "common.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /*
  * CUSTOM LEVEL on the title screen's main menu (pc), under LOAD GAME, which
  * starts the custom level (settings.cfg's boot_level).
@@ -64,9 +60,5 @@ extern void CustomMenuSeeObject(struct _gool_object *obj);
 extern void CustomMenuReadPad(void);
 extern int32_t CustomMenuTextDrop(struct _gool_object *obj);
 extern int CustomMenuIsTopItem(struct _gool_object *obj);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* _PC_CUSTOMMENU_H_ */

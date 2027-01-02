@@ -3,10 +3,6 @@
 
 #include "common.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /* the longest line read, with its line end and terminating 0: a longer one is read as two */
 #define CONFIG_LINE_SIZE 128
 
@@ -23,9 +19,5 @@ extern int ConfigParseLine(const char *line, char *buf, size_t size,
 extern int ConfigLoad(const char *path, const char *what, const char *expected,
   config_line_t handle, void *data);
 extern int ConfigCopyFile(const char *from, const char *to);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* _PC_CONFIG_H_ */

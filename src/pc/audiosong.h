@@ -1,10 +1,6 @@
 #ifndef _PC_AUDIOSONG_H_
 #define _PC_AUDIOSONG_H_
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /*
  * a custom level's own song as an audio file (pc): <level>.mp3, .ogg, .flac
  * or .wav next to its .nsd and .nsf. the level builder puts it there when the
@@ -28,9 +24,5 @@ extern audio_song custom_level_audio_song; /* the custom level's (InitCustomLeve
 
 extern void AudioSongFind(const char *level, audio_song *song);
 extern const audio_song *AudioSongToPlay(int in_custom_level);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* _PC_AUDIOSONG_H_ */

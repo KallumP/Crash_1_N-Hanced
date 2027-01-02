@@ -1,10 +1,6 @@
 #ifndef _PC_SCREEN_FIT_H_
 #define _PC_SCREEN_FIT_H_
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /* where in the window the game's picture is drawn, in pixels from the bottom left */
 typedef struct {
   int x, y, w, h;
@@ -25,9 +21,5 @@ extern void FitWidePicture(int window_w, int window_h, screen_area *area);
 extern int PictureColumns(const screen_area *area);
 /* the screen's columns count from its middle */
 extern int PictureLeftColumn(int columns);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* _PC_SCREEN_FIT_H_ */

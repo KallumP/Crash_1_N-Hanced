@@ -9,10 +9,6 @@
 #include "settings.h"
 #include "tween.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /*
  * first person (pc): with the first_person setting on, a level is drawn from
  * player one's eyes; with third_person, from behind his head (thirdperson.h).
@@ -214,9 +210,5 @@ extern void FirstPersonGameDrawBackOf(svtx_frame *frame, void *ot, gool_object *
 /* round the sprite GoolSpriteTransform has just drawn */
 extern void FirstPersonGameDrawGlow(gool_object *obj, void *ot);
 extern int32_t FirstPersonGameControlYaw(gool_object *obj, int32_t camera_yaw);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* _PC_FIRSTPERSON_H_ */

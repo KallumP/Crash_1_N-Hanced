@@ -6,10 +6,6 @@
 #include "gool.h"
 #include "pc/sound/audio.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 typedef union {
   gool_object *o;
   vec v;
@@ -67,9 +63,5 @@ extern int AudioVoiceAlloc();
 extern int AudioVoiceCreate(gool_object *obj, eid_t *eid, int vol);
 extern void AudioControl(int id, int op, generic *arg, gool_object *obj);
 extern void AudioUpdate();
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* _AUDIO_H_ */

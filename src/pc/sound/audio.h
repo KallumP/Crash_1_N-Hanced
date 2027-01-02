@@ -3,10 +3,6 @@
 
 #include "common.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 extern void SwAudioInit();
 extern void SwAudioKill();
 extern void SwSetMVol(uint32_t vol);
@@ -25,9 +21,5 @@ extern void SwVoiceSetGain(int voice_idx, float gain);
 
 extern void SwAudioHold();
 extern void SwAudioRelease();
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* _PC_AUDIO_H_ */

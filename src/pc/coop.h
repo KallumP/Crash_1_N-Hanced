@@ -7,10 +7,6 @@
 #include "pad.h"
 #include "outfit.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /*
  * local multiplayer (pc): with the two_players setting on, a second crash
  * plays beside the first, from the same crash program, on pad 2
@@ -167,9 +163,5 @@ extern void CoopRespawnsClear(coop_respawns *waits);
 extern int CoopOneDiesWhileAnotherPlays(void);
 extern uint32_t CoopViewFlags(coop_view *view, uint32_t flags, int one_dies_while_another_plays);
 extern int CoopHidesFade(int fade, int respawn_on, int one_dies_while_another_plays);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* _PC_COOP_H_ */
