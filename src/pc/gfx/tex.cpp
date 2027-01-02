@@ -178,15 +178,9 @@ void TexturesUpdate() {
 }
 
 
-/**
- * retrieves the corresponding texture page [struct] index for a tpag eid
- */
-static int TexturePageIdx(entry_ref *tpag) {
-  eid_t eid;
+static int TexturePageIdxOfEid(eid_t eid) {
   int i;
 
-  if (tpag->is_eid) { eid = tpag->eid; }
-  else { eid = tpag->en->eid; }
   for (i=0;i<NS_TEXTURE_PAGE_COUNT;i++) {
     //if (i<cache.global_count && cache.global_eids[i] == eid) { break; }
     if (texture_pages[i].eid == eid) { return i; }
@@ -194,15 +188,23 @@ static int TexturePageIdx(entry_ref *tpag) {
   return -1;
 }
 
+static int TexturePageIdx(entry_ref *tpag) {
+  if (tpag->is_eid) { return TexturePageIdxOfEid(tpag->eid); }
+  return TexturePageIdxOfEid(tpag->en->eid);
+}
+
+/* a texinfo's tpage is an entry_ref: the page's eid, or its page table entry once the model is resolved */
+static entry_ref *TexinfoPageRef(texinfo *texinfo) {
+  return reinterpret_cast<entry_ref*>(&texinfo->tpage);
+}
+
 /**
  * retrieves the corresponding texture page for a tpag eid
  */
 static tpage *TexturePage(entry_ref *tpag) {
-  eid_t eid;
-  int i, idx;
+  int idx;
 
-  eid = tpag->is_eid ? tpag->eid : tpag->en->eid;
-  idx = TexturePageIdx(reinterpret_cast<entry_ref*>(&eid));
+  idx = TexturePageIdx(tpag);
   if (idx == -1) { return 0; }
   //if (idx < cache.global_count) { return cache.global_tpages[idx]; }
   return reinterpret_cast<tpage*>(texture_pages[idx].page_ptr);
@@ -215,7 +217,7 @@ static tex_atlas *TextureAtlas(tpage *tpage, int color_mode, int semi_trans) {
   tex_atlas *atlas;
   int i, idx;
 
-  i = TexturePageIdx(reinterpret_cast<entry_ref*>(&tpage->eid));
+  i = TexturePageIdxOfEid(tpage->eid);
   idx = i*6 + (color_mode + (semi_trans == 0 ? 3 : 0));
   atlas = &cache.atlases[idx];
   if (atlas->tpage_id == -1)
@@ -291,7 +293,7 @@ static int TextureNew(texinfo *texinfo, fvec (*uvs)[4]) {
   rect = TextureRegion(texinfo, uvs);
   clut.x = texinfo->clut_x;
   clut.y = texinfo->clut_y;
-  tpage = TexturePage(reinterpret_cast<entry_ref*>(&texinfo->tpage));
+  tpage = TexturePage(TexinfoPageRef(texinfo));
   if (tpage == 0) { return -1; }
   atlas = TextureAtlas(tpage, texinfo->color_mode, texinfo->semi_trans);
   for (i=0;i<4;i++) {
@@ -368,7 +370,7 @@ int TextureLoadForOutfit(texinfo *texinfo, fvec(*uvs)[4], const crash_outfit *ou
   rect2 rect;
   int i;
 
-  page = TexturePage(reinterpret_cast<entry_ref*>(&texinfo->tpage));
+  page = TexturePage(TexinfoPageRef(texinfo));
   if (!page || texinfo->color_mode != 0) { return TextureLoad(texinfo, uvs); }
   atlas = TextureOutfitAtlas(outfit);
   if (!atlas) { return TextureLoad(texinfo, uvs); }
@@ -399,7 +401,7 @@ static int TextureLookup(texinfo *texinfo, fvec(*uvs)[4]) {
   uint32_t hash;
   int i, idx;
 
-  idx = TexturePageIdx(reinterpret_cast<entry_ref*>(&texinfo->tpage));
+  idx = TexturePageIdx(TexinfoPageRef(texinfo));
   if (idx == -1) { return -1; }
   hash = TextureRegionHash(texinfo);
   table = cache.table[idx];
@@ -436,7 +438,7 @@ int TextureLoad(texinfo *texinfo, fvec(*uvs)[4]) {
 void TexturePageChanged(eid_t eid) {
   int idx;
 
-  idx = TexturePageIdx(reinterpret_cast<entry_ref*>(&eid));
+  idx = TexturePageIdxOfEid(eid);
   if (idx == -1) { return; }
   memset(cache.table[idx], 0, sizeof(cache.table[idx]));
   TexturesForgetOutfits();
