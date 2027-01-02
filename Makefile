@@ -354,8 +354,17 @@ LAUNCHER_OUT = Crash_1_N-Hanced
 # editor and the check for a newer release (see doc/building.md)
 TOOLS_OUT = build/c1x_tools
 
+# compiler/make
+CXX = g++
+MAKE = make
+ARCH = -m32
 DEFS = -DCFLAGS_GFX_SW_PERSP -DCFLAGS_GUI
 OPT ?= -O2
+# -iquote for src/, so its math.h doesn't stand in for the system's <math.h>
+INCLUDE_PATHS = -iquote ./src/ -I$(CIMGUI_PATH) -I$(CIMGUI_PATH)/imgui
+# g++ drops the code after a function that returns nothing where it should, so that fails the build
+CXXFLAGS = -g $(OPT) $(ARCH) -std=gnu++17 -Werror=return-type $(DEFS)
+
 TEST_LDLIBS = -lSDL2 -lsndfile -lm
 ifeq ($(OS),Windows_NT)
 LDLIBS = -lmingw32 -lSDL2main -lSDL2 -lopengl32 -lfluidsynth-3 -lsndfile -lm
@@ -377,11 +386,6 @@ LDLIBS = -lSDL2 -lGL -lfluidsynth -lsndfile -lm
 LAUNCHER_LDLIBS = -lSDL2 -lGL -lm
 endif
 
-# compiler/make
-CXX = g++
-MAKE = make
-ARCH = -m32
-
 # [c]imgui
 CIMGUI_PATH = ./src/ext/lib/cimgui
 CIMGUI_OBJ = $(CIMGUI_PATH)/imgui/backends/imgui_impl_opengl2.o \
@@ -393,16 +397,10 @@ CIMGUI_OBJ = $(CIMGUI_PATH)/imgui/backends/imgui_impl_opengl2.o \
 	$(CIMGUI_PATH)/cimgui.o
 OBJ = $(CIMGUI_OBJ)
 OBJ += $(call objects,$(SRC))
-# a source's object, and the list of headers it includes
 objects = $(addsuffix .o,$(basename $(1)))
-dependencies = $(addsuffix .d,$(basename $(1)))
+header_lists = $(addsuffix .d,$(basename $(1)))
+OBJECT_SRC = $(sort $(SRC) $(LAUNCHER_SRC) $(TEST_SRC))
 LAUNCHER_OBJ = $(CIMGUI_OBJ) $(call objects,$(LAUNCHER_SRC))
-
-# -iquote rather than -I for src/, so its math.h doesn't stand in for the
-# system's <math.h>, which C++ headers include
-CXX_INCLUDE = -iquote ./src/ -I$(CIMGUI_PATH) -I$(CIMGUI_PATH)/imgui
-# g++ drops the code after a function that returns nothing where it should, so that fails the build
-CXXFLAGS = -g $(OPT) $(ARCH) -std=gnu++17 -Werror=return-type $(DEFS)
 TEST_OBJ = $(call objects,$(TEST_SRC))
 
 # the tools' sources: the level build, the editor's server, the editor's code
@@ -427,7 +425,7 @@ all: $(SRC) $(OUT) $(LAUNCHER_OUT) tools
 clean:
 	rm -r $(OBJ) $(OUT)
 	rm -f $(TEST_OUT) $(LAUNCHER_OUT) $(call objects,$(LAUNCHER_SRC)) \
-		$(call dependencies,$(SRC) $(LAUNCHER_SRC)) $(TEST_OBJ) $(call dependencies,$(TEST_OBJ))
+		$(TEST_OBJ) $(call header_lists,$(OBJECT_SRC))
 ifeq ($(OS),Windows_NT)
 	rm -rf $(dir $(OUT))
 endif
@@ -445,19 +443,17 @@ remove-objects:
 $(CIMGUI_OBJ):
 	cd $(CIMGUI_PATH) && $(MAKE)
 
-OBJECT_SRC = $(sort $(SRC) $(LAUNCHER_SRC) $(TEST_SRC))
-
 # each object with a .d file beside it naming the headers it includes (-MMD), so
 # changing a header rebuilds every object that uses it; -MP keeps a deleted header
 # from stopping the build
 %.o: %.cpp
-	$(CXX) $(CXX_INCLUDE) -MMD -MP -c $< -o $@ $(CXXFLAGS)
+	$(CXX) $(INCLUDE_PATHS) -MMD -MP -c $< -o $@ $(CXXFLAGS)
 
-# an object built before its source moved to C++ has a .d naming the .c it had;
-# with nothing to make that from, make would stop
+# an old .d can name a source's .c, which nothing makes: this keeps make from stopping on it.
+# it can go once every tree has been through remove-objects
 $(patsubst %.cpp,%.c,$(OBJECT_SRC)):
 
--include $(wildcard $(call dependencies,$(SRC) $(LAUNCHER_SRC) $(TEST_OBJ)))
+-include $(wildcard $(call header_lists,$(OBJECT_SRC)))
 
 # the launcher's and game's version, for a release (see doc/releasing.md).
 # C1X_VERSION comes from the environment, which make reads as its own variables:
@@ -471,7 +467,7 @@ include version_stamp.mk
 # instead of the %.o: %.cpp rule above, for this one file: the same, with the
 # version given as a C string
 src/pc/release_version.o: src/pc/release_version.cpp src/pc/release_version.h $(VERSION_STAMP)
-	$(CXX) $(CXX_INCLUDE) -c $< -o $@ $(CXXFLAGS) -DC1X_VERSION='"$(C1X_VERSION)"'
+	$(CXX) $(INCLUDE_PATHS) -c $< -o $@ $(CXXFLAGS) -DC1X_VERSION='"$(C1X_VERSION)"'
 
 res/%_icon.o: res/%.rc res/%.ico
 	windres -F pe-i386 --include-dir res $< -o $@
