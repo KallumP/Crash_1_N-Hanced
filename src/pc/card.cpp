@@ -37,7 +37,7 @@ static uint32_t SaveChecksum(const card_save *save) {
 
   copy = *save;
   copy.checksum = 0;
-  return CardChecksum((const uint8_t*)&copy, sizeof(copy));
+  return CardChecksum(reinterpret_cast<const uint8_t*>(&copy), sizeof(copy));
 }
 
 /* gives a save its checksum, once the rest of it is filled in */
@@ -127,7 +127,7 @@ static void FillHeader(uint8_t *header, int percent) {
   header[1] = 'C';
   header[2] = HEADER_ICONS;
   header[3] = 1;
-  snprintf((char*)header + HEADER_NAME_AT, CARD_SLOT_NAME_SIZE, "Crash (%d%%)", percent);
+  snprintf(reinterpret_cast<char*>(header) + HEADER_NAME_AT, CARD_SLOT_NAME_SIZE, "Crash (%d%%)", percent);
 }
 
 #define HEADER_PALETTE_AT 96 /* a save's icon palette, at the end of its header block */
@@ -212,7 +212,7 @@ int CardFileReadIcon(const char *dir, const char *file_name, card_save_icon *ico
 static void SlotNameOf(const uint8_t *header, char *slot_name, int size) {
   int i;
 
-  snprintf(slot_name, size, "%.*s", CARD_SLOT_NAME_SIZE-1, (const char*)header + HEADER_NAME_AT);
+  snprintf(slot_name, size, "%.*s", CARD_SLOT_NAME_SIZE-1, reinterpret_cast<const char*>(header) + HEADER_NAME_AT);
   for (i=0;slot_name[i];i++) {
     if (slot_name[i] >= 'a' && slot_name[i] <= 'z')
       slot_name[i] -= 'a' - 'A';
@@ -234,7 +234,7 @@ int CardFileRead(const char *dir, const char *file_name, card_save *save, char *
 }
 
 static int CompareFileNames(const void *a, const void *b) {
-  return strcmp((const char*)a, (const char*)b);
+  return strcmp(static_cast<const char*>(a), static_cast<const char*>(b));
 }
 
 /* every save file's name in dir, in order */
@@ -251,7 +251,7 @@ static int ListAllFiles(const char *dir, char (**file_names)[CARD_FILE_NAME_SIZE
   count = 0;
   while ((item = readdir(folder))) {
     if (!IsSaveFileName(item->d_name)) { continue; }
-    names = realloc(names, (count+1)*sizeof(*names));
+    names = static_cast<char (*)[CARD_FILE_NAME_SIZE]>(realloc(names, (count+1)*sizeof(*names)));
     strcpy(names[count++], item->d_name);
   }
   closedir(folder);

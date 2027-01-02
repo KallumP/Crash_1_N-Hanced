@@ -88,7 +88,7 @@ SRC =	src/ns.cpp \
 	src/pc/custommenu.c \
 	src/pc/custom_levels_continue.cpp \
 	src/pc/boxtotals.c \
-	src/pc/card.c \
+	src/pc/card.cpp \
 	src/pc/cardicon.c \
 	src/pc/card_game.c \
 	src/pc/savepoint.cpp \
@@ -212,7 +212,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/custommenu.c \
 	src/pc/custom_levels_continue.cpp \
 	src/pc/boxtotals.c \
-	src/pc/card.c \
+	src/pc/card.cpp \
 	src/pc/cardicon.c \
 	src/pc/savepoint.cpp \
 	src/pc/bonus_return.cpp \
