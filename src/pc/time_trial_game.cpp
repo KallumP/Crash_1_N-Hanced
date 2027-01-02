@@ -1,6 +1,8 @@
-#include "trial_clock_game.h"
+#include "time_trial_game.h"
 #include "time_trial.h"
 #include "trial_clock_model.h"
+#include "trial_timer_game.h"
+#include "trial_tokens.h"
 #include "made_model.h"
 #include "gfx.h"
 #include "globals.h"
@@ -15,8 +17,10 @@ extern entry *cur_zone;
 extern zone_path *cur_path;
 extern int32_t cur_progress;
 extern gl_context context;
+extern gool_object *crash;
 
 static time_trial_clock placed;
+static trial_timer timer;
 static int32_t turn, last_turn;
 static trial_clock_model clock_model;
 static made_model made_clock;
@@ -32,10 +36,11 @@ static int ThisLevelGetsClock() {
   return TimeTrialClockGoesIn(&mode, ns.ldat->lid);
 }
 
-void TrialClockPlaceAtStart(const gool_object *player) {
+void TimeTrialLevelStarts(const gool_object *player) {
   vec way;
 
   if (!ThisLevelGetsClock()) { return; }
+  TrialTimerReset(&timer, ns.ldat->lid);
   way = TimeTrialWayAhead(cur_path->points, cur_path->length, cur_progress >> 8);
   placed.lid = ns.ldat->lid;
   placed.zone = cur_zone->eid;
@@ -45,9 +50,8 @@ void TrialClockPlaceAtStart(const gool_object *player) {
 static int ClockIsShown() {
   level_ahead_list zones;
 
-  if (!ThisLevelGetsClock()) { return 0; }
   LevelAheadListZonesWithObjects(&zones);
-  return TimeTrialClockIsShown(&placed, ns.ldat->lid, cur_display_flags, &zones);
+  return TimeTrialClockIsShown(&placed, timer.started, ns.ldat->lid, cur_display_flags, &zones);
 }
 
 static void MakeClockOnce() {
@@ -57,8 +61,7 @@ static void MakeClockOnce() {
   clock_is_made = 1;
 }
 
-void TrialClockDraw(int32_t alpha) {
-  if (!ClockIsShown()) { return; }
+static void DrawClock(int32_t alpha) {
   MakeClockOnce();
   clock_object.trans = placed.spot;
   clock_object.rot.x = TweenLerpAngle(last_turn, turn, alpha);
@@ -68,7 +71,37 @@ void TrialClockDraw(int32_t alpha) {
   GfxTransformSvtxInOutfit(TrialClockFrame(&clock_model), context.ot, &clock_object, 0);
 }
 
-void TrialClockUpdate(int running) {
+void TimeTrialDraw(int32_t alpha) {
+  if (!ThisLevelGetsClock()) { return; }
+  if (ClockIsShown()) { DrawClock(alpha); }
+  if (TrialTimerIsShown(&timer, ns.ldat->lid, cur_display_flags)) { TrialTimerDraw(&timer); }
+}
+
+static int CrashTouchesClock() {
+  bound crash_bound, clock_bound;
+
+  if (!crash || !ClockIsShown()) { return 0; }
+  GoolObjectCalcBound(crash, &crash_bound);
+  clock_bound = TimeTrialClockBound(&placed.spot);
+  return TestBoundIntersection(&crash_bound, &clock_bound);
+}
+
+void TimeTrialUpdate(int running) {
   last_turn = turn;
   turn = TimeTrialClockTurn(turn, running);
+  if (!ThisLevelGetsClock()) { return; }
+  TrialTimerStep(&timer, ns.ldat->lid, CrashTouchesClock(), running);
+}
+
+static int IsTrialRunning() {
+  return ThisLevelGetsClock() && TrialTimerIsOn(&timer, ns.ldat->lid);
+}
+
+int TimeTrialHidesEntity(const zone_entity *entity) {
+  return TrialTokensHide(IsTrialRunning(), entity->type, entity->subtype);
+}
+
+void TimeTrialChangeDrop(int type, int argc, uint32_t *args) {
+  if (type != GOOL_PICKUP_TYPE || argc == 0) { return; }
+  args[0] = TrialTokensBoxDrop(IsTrialRunning(), args[0]);
 }

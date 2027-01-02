@@ -5,7 +5,7 @@
 ### Added
 
 - recordings made on v1.6 to v1.8 can be replayed: the launcher converts them when it opens, with any setting newer than they are turned off
-- time trials, a new setting: a clock stands at the start of each level. it doesn't start a timer yet
+- time trials, a new setting: run into the clock at the start of a level to start a timer. there are no bonus round tokens while it runs, and nothing stops it yet
 
 ### Fixed
 

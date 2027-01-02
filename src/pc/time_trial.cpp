@@ -130,11 +130,11 @@ vec TimeTrialClockSpot(uint32_t lid, const vec *start, const vec *way, time_tria
 }
 
 
-int TimeTrialClockIsShown(const time_trial_clock *clock, uint32_t lid, uint32_t display_flags,
+int TimeTrialClockIsShown(const time_trial_clock *clock, int taken, uint32_t lid, uint32_t display_flags,
   const level_ahead_list *zones_with_objects) {
   const uint32_t objects_shown = GOOL_FLAG_DISPLAY | GOOL_FLAG_DISPLAY_C4;
 
-  return clock->lid == lid
+  return !taken && clock->lid == lid
     && (display_flags & objects_shown) == objects_shown
     && LevelAheadIsListed(zones_with_objects, clock->zone);
 }
@@ -142,4 +142,13 @@ int TimeTrialClockIsShown(const time_trial_clock *clock, uint32_t lid, uint32_t 
 int32_t TimeTrialClockTurn(int32_t turn, int running) {
   if (!running) { return turn; }
   return angle12(turn + TIME_TRIAL_CLOCK_TURN);
+}
+
+bound TimeTrialClockBound(const vec *spot) {
+  const int32_t reach = TIME_TRIAL_CLOCK_REACH;
+
+  return {
+    { spot->x - reach, spot->y - reach, spot->z - reach },
+    { spot->x + reach, spot->y + reach, spot->z + reach }
+  };
 }

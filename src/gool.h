@@ -26,6 +26,7 @@
 
 /* the code of the fruit, lives and tokens */
 #define GOOL_PICKUP_CODE "FruiC"
+#define GOOL_PICKUP_TYPE 3 /* its entity type and exec slot */
 
 /* the great gate's invisible slider, which carries a crash down the mossy slope under it */
 #define GOOL_SLIDER_CODE    "WalOC"
@@ -455,6 +456,7 @@ extern int GoolKillAllocTable();
 extern int GoolInitLid();
 extern void GoolInitLevelSpawns(lid_t);
 extern int GoolSpriteSize(gool_object *obj);
+extern gool_font *GoolTextFont(gool_object *obj, gool_text *text);
 extern uint32_t GoolSpriteFar(gool_object *obj);
 extern void GoolDrawHaloAt(gool_object *obj, gool_vectors *place, int size, rgb8 color, void *ot);
 extern int32_t GoolFrameTicks();

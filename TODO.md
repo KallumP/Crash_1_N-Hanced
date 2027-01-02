@@ -36,7 +36,6 @@
 - way to assign a controller to a player (if you want p1 on keyboard, and p2 on controller 1)
 
 # time trails
-- Should be able to start a time trail by running over a clock object at the start of the level
 - Should store the time from the start to the end
 - Some boxes pause timer (i will define what box from each level)
 - The end should show what relic was gotten (i define the time bands, bronze, gold plat)

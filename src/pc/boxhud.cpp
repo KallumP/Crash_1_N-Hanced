@@ -56,7 +56,7 @@ void BoxHudSizeDigits(gool_object *digits) {
 
 /* how tall hud text at scale is on screen */
 int32_t BoxHudTextHeight(int32_t scale) {
-  return (FONT_CHAR_HEIGHT * scale * SPRITE_HEIGHT_DRAWN_EIGHTHS) / (SPRITE_SCALE_ONE * 8);
+  return (FONT_CHAR_SIZE * scale * SPRITE_HEIGHT_DRAWN_EIGHTHS) / (SPRITE_SCALE_ONE * 8);
 }
 
 /*

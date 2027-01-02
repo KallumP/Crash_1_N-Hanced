@@ -98,7 +98,7 @@ SRC =	src/ns.cpp \
 	src/pc/gemless_saving.cpp \
 	src/pc/gemless_saving_game.cpp \
 	src/pc/gool_paging.cpp \
-	src/pc/slash.cpp \
+	src/pc/hud_characters.cpp \
 	src/pc/screen_fit.cpp \
 	src/pc/fullscreen.cpp \
 	src/pc/replay_speed.cpp \
@@ -106,13 +106,16 @@ SRC =	src/ns.cpp \
 	src/pc/time_trial.cpp \
 	src/pc/trial_clock_model.cpp \
 	src/pc/made_model.cpp \
+	src/pc/trial_timer.cpp \
+	src/pc/trial_tokens.cpp \
 	src/pc/levelfloor.cpp \
 	src/pc/death_proof_gems_game.cpp \
 	src/pc/dark_level_masks.cpp \
 	src/pc/dark_object_light.cpp \
 	src/pc/dark_map_light.cpp \
 	src/pc/dark_level_masks_game.cpp \
-	src/pc/trial_clock_game.cpp \
+	src/pc/time_trial_game.cpp \
+	src/pc/trial_timer_game.cpp \
 	src/pc/gool_children.cpp \
 	src/pc/gool_link.cpp \
 	src/pc/gool_position.cpp \
@@ -220,7 +223,7 @@ TEST_SRC = $(wildcard tests/*.cpp) \
 	src/pc/first_zone.cpp \
 	src/pc/gemless_saving.cpp \
 	src/pc/gool_paging.cpp \
-	src/pc/slash.cpp \
+	src/pc/hud_characters.cpp \
 	src/pc/screen_fit.cpp \
 	src/pc/widescreen.cpp \
 	src/pc/fullscreen.cpp \
@@ -229,6 +232,8 @@ TEST_SRC = $(wildcard tests/*.cpp) \
 	src/pc/time_trial.cpp \
 	src/pc/trial_clock_model.cpp \
 	src/pc/made_model.cpp \
+	src/pc/trial_timer.cpp \
+	src/pc/trial_tokens.cpp \
 	src/pc/levelfloor.cpp \
 	src/pc/dark_level_masks.cpp \
 	src/pc/dark_object_light.cpp \

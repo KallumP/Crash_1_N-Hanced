@@ -30,7 +30,7 @@ static inline void GfxCopyMatrix(mat16 *m_s, mat16 *m_d) {
 #include "pc/gfx/gl.h"
 #include "pc/gfx/ripple.h"
 #include "pc/gfx/uvmap.h"
-#include "pc/slash.h"
+#include "pc/hud_characters.h"
 #include "pc/shadow_depth.h"
 #include "pc/coop.h"
 #include "pc/titlestate.h"
@@ -658,25 +658,39 @@ void GfxTransformFontChar(gool_object *obj, gool_glyph *glyph, int32_t z,
   GfxAddFontCharPrim(obj, &info, r_verts, uvs, texid, z, ot, gouraud);
 }
 
-/* the slash's texture, made the first time it's drawn */
-static int GfxSlashTexture() {
-  static int texid = 0;
-  static uint8_t rgba[SLASH_WIDTH*SLASH_HEIGHT*4];
+typedef struct {
+  char c;
+  int width;
+  void (*image_of)(uint8_t *rgba);
+  int texid;
+} font_made_char;
+
+/* a made character's texture (hud_characters.h), made the first time it's drawn */
+static int GfxMadeCharTexture(char c) {
+  static font_made_char made_chars[] = {
+    { '/', SLASH_WIDTH, SlashImage }, { ':', DOTS_WIDTH, ColonImage }, { '.', DOTS_WIDTH, PointImage }
+  };
+  const int widest = SLASH_WIDTH;
+  static uint8_t rgba[widest*HUD_CHARACTER_HEIGHT*4];
   dim2 dim;
 
-  if (texid) { return texid; }
-  SlashImage(rgba);
-  dim.w = SLASH_WIDTH;
-  dim.h = SLASH_HEIGHT;
-  texid = GLCreateTexture(dim, rgba);
-  return texid;
+  for (font_made_char &made : made_chars) {
+    if (made.c != c) { continue; }
+    if (made.texid) { return made.texid; }
+    made.image_of(rgba);
+    dim.w = made.width;
+    dim.h = HUD_CHARACTER_HEIGHT;
+    made.texid = GLCreateTexture(dim, rgba);
+    return made.texid;
+  }
+  return 0;
 }
 
 /*
- * a '/' for a font with none (the hud's digits), in bound, drawn from the
- * slash image (slash.h) in like_glyph's colours, so it matches the font
+ * a '/', ':' or '.' for a font with none (the hud's digits), in bound, drawn
+ * in like_glyph's colours, so it matches the font
  */
-void GfxTransformFontSlash(gool_object *obj, gool_glyph *like_glyph, int32_t z,
+void GfxTransformFontMadeChar(gool_object *obj, char c, gool_glyph *like_glyph, int32_t z,
   bound2 *bound, void *ot, int gouraud) {
   vec r_verts[4];
   fvec uvs[4] = { { .x = 0, .y = 0 }, { .x = 1, .y = 0 }, { .x = 0, .y = 1 }, { .x = 1, .y = 1 } };
@@ -684,7 +698,7 @@ void GfxTransformFontSlash(gool_object *obj, gool_glyph *like_glyph, int32_t z,
 
   GfxFontCharVerts(bound, r_verts);
   TexinfoSetColinfo(&info, &like_glyph->texinfo);
-  GfxAddFontCharPrim(obj, &info, r_verts, uvs, GfxSlashTexture(), z, ot, gouraud);
+  GfxAddFontCharPrim(obj, &info, r_verts, uvs, GfxMadeCharTexture(c), z, ot, gouraud);
 }
 
 
