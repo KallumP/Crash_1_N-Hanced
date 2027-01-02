@@ -275,8 +275,7 @@ static void DrawQualityOfLifeFields(void) {
     "stay that way. In Lights Out and Fumbling in the Dark, a death gives back the mask you had at "
     "the last checkpoint.");
   DrawOnOff("Time trials", &settings.time_trials,
-    "A clock stands at the start of each level. Running into it doesn't start a timer yet. "
-    "Bosses, bonus rounds and co-op have none.");
+    "A clock stands at the start of each level. Running into it doesn't start a timer yet.");
   DrawOnOff("Memory card", &settings.memory_card,
     "Lets the game's own save and load screens save your progress, to files in the memory_card folder.");
   DrawGemlessSavingToggle();
