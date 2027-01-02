@@ -52,7 +52,7 @@ SRC =	src/ns.cpp \
 	src/pc/standin.cpp \
 	src/pc/standin_model.cpp \
 	src/pc/standin_retarget.cpp \
-	src/pc/standin_walk.c \
+	src/pc/standin_walk.cpp \
 	src/pc/sequel_convert.cpp \
 	src/pc/sequel_level.cpp \
 	src/pc/sequel_model.cpp \
@@ -199,7 +199,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/standin.cpp \
 	src/pc/standin_model.cpp \
 	src/pc/standin_retarget.cpp \
-	src/pc/standin_walk.c \
+	src/pc/standin_walk.cpp \
 	src/pc/sequel_convert.cpp \
 	src/pc/sequel_level.cpp \
 	src/pc/sequel_model.cpp \
@@ -331,7 +331,7 @@ LAUNCHER_SRC = src/launcher/main.cpp \
 	src/pc/standin.cpp \
 	src/pc/standin_model.cpp \
 	src/pc/standin_retarget.cpp \
-	src/pc/standin_walk.c \
+	src/pc/standin_walk.cpp \
 	src/pc/sequel_convert.cpp \
 	src/pc/sequel_level.cpp \
 	src/pc/sequel_model.cpp \
