@@ -9,7 +9,7 @@
 /* the screen's bottom left */
 #define TIMER_X (-236 << 8)
 #define TIMER_Y (-84 << 8)
-#define TIMER_SIZE_PERCENT 55 /* of the hud's digits */
+#define TIMER_SIZE_PERCENT 47 /* of the hud's digits: even 99:59.99 is clear of the pause text */
 #define TIMER_NEARNESS 0x7FF /* the last slot drawn, so in front of everything, a first person view's ground too */
 #define TEXT_DEPTH_MOST 0x3C00 /* as the game's text */
 
