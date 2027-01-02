@@ -11,6 +11,7 @@
 #include "pc/follow.h"
 #include "pc/coop.h"
 #include "pc/islandcam.h"
+/* last: <cmath>, which the headers above include, can't be read once sin and cos are its macros */
 #include "math.h"
 
 /* .sdata */

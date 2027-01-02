@@ -8,6 +8,7 @@
 #include "pc/pad.h"
 #include "pc/gamepad.h"
 #include "pc/gfx/gl.h"
+/* last: <cmath>, which the headers above include, can't be read once sin and cos are its macros */
 #include "math.h"
 
 /* what pad.cpp and pbak.cpp use, from files the tests don't build */
