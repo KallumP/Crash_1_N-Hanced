@@ -9,9 +9,9 @@
 #define NOT_TOUCHING 0
 #define SOME_FRAMES  500
 
-static trial_timer StartedTimer() { return { LID_NSANITYBEACH, 1, 0, SOME_FRAMES }; }
+static trial_timer StartedTimer() { return { LID_NSANITYBEACH, 1, SOME_FRAMES }; }
 
-static trial_timer WaitingTimer() { return { LID_NSANITYBEACH, 0, 0, 0 }; }
+static trial_timer WaitingTimer() { return { LID_NSANITYBEACH, 0, 0 }; }
 
 UTEST(trial_timer, touching_the_clock_starts_it) {
   trial_timer timer = WaitingTimer();

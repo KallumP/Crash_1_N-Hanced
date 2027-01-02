@@ -7,13 +7,10 @@
 typedef struct {
   uint32_t lid; /* the level its clock stands in */
   int started;
-  uint32_t ticks;
   uint32_t frames;
 } trial_timer;
 
 extern void TrialTimerReset(trial_timer *timer, uint32_t lid);
-extern void TrialTimerStart(trial_timer *timer);
-extern void TrialTimerAdd(trial_timer *timer, uint32_t frame_ticks, int game_running);
 extern void TrialTimerStep(trial_timer *timer, uint32_t lid, int touching_clock, int running);
 extern int TrialTimerIsShown(const trial_timer *timer, uint32_t lid, uint32_t display_flags);
 

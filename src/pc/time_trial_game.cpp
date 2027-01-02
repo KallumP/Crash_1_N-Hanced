@@ -11,8 +11,6 @@
 #include "pc/settings.h"
 #include "pc/tween.h"
 
-#define MOVEMENT_TICKS_MOST 0x66 /* a slow frame moves the game on no further than this */
-
 extern ns_struct ns;
 extern entry *cur_zone;
 extern zone_path *cur_path;
@@ -21,7 +19,7 @@ extern gl_context context;
 extern gool_object *crash;
 
 static time_trial_clock placed;
-static trial_timer timer; /* started once the clock is taken */
+static trial_timer timer;
 static int32_t turn, last_turn;
 static trial_clock_model clock_model;
 static made_model made_clock;
@@ -51,7 +49,7 @@ void TimeTrialLevelStarts(const gool_object *player) {
 static int ClockIsShown() {
   level_ahead_list zones;
 
-  if (!ThisLevelGetsClock() || timer.started) { return 0; }
+  if (timer.started) { return 0; }
   LevelAheadListZonesWithObjects(&zones);
   return TimeTrialClockIsShown(&placed, ns.ldat->lid, cur_display_flags, &zones);
 }
@@ -73,19 +71,16 @@ static void DrawClock(int32_t alpha) {
   GfxTransformSvtxInOutfit(TrialClockFrame(&clock_model), context.ot, &clock_object, 0);
 }
 
-/* it holds in a bonus round, and goes on once crash is back */
-static int TimerIsInItsLevel() {
-  return ThisLevelGetsClock() && timer.started && placed.lid == ns.ldat->lid;
-}
-
 void TimeTrialDraw(int32_t alpha) {
+  if (!ThisLevelGetsClock()) { return; }
   if (ClockIsShown()) { DrawClock(alpha); }
-  if (TimerIsInItsLevel() && (cur_display_flags & GOOL_FLAG_DISPLAY)) { TrialTimerDraw(&timer); }
+  if (TrialTimerIsShown(&timer, ns.ldat->lid, cur_display_flags)) { TrialTimerDraw(&timer); }
 }
 
 static int CrashTouchesClock() {
   bound crash_bound, clock_bound;
 
+  if (!crash || !ClockIsShown()) { return 0; }
   GoolObjectCalcBound(crash, &crash_bound);
   clock_bound = TimeTrialClockBound(&placed.spot);
   return TestBoundIntersection(&crash_bound, &clock_bound);
@@ -94,7 +89,6 @@ static int CrashTouchesClock() {
 void TimeTrialUpdate(int running) {
   last_turn = turn;
   turn = TimeTrialClockTurn(turn, running);
-  if (!running || !crash) { return; }
-  if (TimerIsInItsLevel()) { TrialTimerAdd(&timer, min(context.ticks_per_frame, MOVEMENT_TICKS_MOST), running); }
-  if (ClockIsShown() && CrashTouchesClock()) { TrialTimerStart(&timer); }
+  if (!ThisLevelGetsClock()) { return; }
+  TrialTimerStep(&timer, ns.ldat->lid, CrashTouchesClock(), running);
 }

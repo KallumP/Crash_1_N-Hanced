@@ -67,7 +67,7 @@ void TrialTimerDraw(const trial_timer *timer) {
   if (!digits || !PlaceText(digits)) { return; }
   font = GoolTextFont(digits, &digits->anim_seq->t);
   digit_width = font->glyphs['0' - ' '].width;
-  TrialTimerText(text, sizeof(text), timer->ticks);
+  TrialTimerText(text, sizeof(text), timer->frames);
   x = 0;
   for (i=0;text[i];i++) {
     width = TrialTimerCharWidth(text[i], digit_width);

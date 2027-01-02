@@ -1,38 +1,32 @@
 #include "trial_timer.h"
-#include "pc/time.h"
+#include "gool.h"
+#include "pc/pace.h"
 
-#define HUNDREDTHS_A_SECOND 100
-#define HUNDREDTHS_A_MINUTE (60 * HUNDREDTHS_A_SECOND)
-#define HUNDREDTHS_MOST     (100 * HUNDREDTHS_A_MINUTE - 1)
+#define SECONDS_MOST (100 * 60) /* the time's text has room for two digits of minutes */
 
 void TrialTimerReset(trial_timer *timer, uint32_t lid) {
-  timer->started = 0;
-  timer->ticks = 0;
-}
-
-void TrialTimerStart(trial_timer *timer) {
-  timer->started = 1;
-  timer->ticks = 0;
-}
-
-void TrialTimerAdd(trial_timer *timer, uint32_t frame_ticks, int game_running) {
-  if (!timer->started || !game_running) { return; }
-  timer->ticks += frame_ticks;
+  *timer = { lid, 0, 0 };
 }
 
 void TrialTimerStep(trial_timer *timer, uint32_t lid, int touching_clock, int running) {
+  if (!running || lid != timer->lid) { return; }
+  if (timer->started) { timer->frames++; }
+  else if (touching_clock) { timer->started = 1; }
 }
 
 int TrialTimerIsShown(const trial_timer *timer, uint32_t lid, uint32_t display_flags) {
-  return 0;
+  return timer->started && lid == timer->lid && (display_flags & GOOL_FLAG_DISPLAY) != 0;
 }
 
-void TrialTimerText(char *text, size_t size, uint32_t ticks) {
-  int hundredths;
+void TrialTimerText(char *text, size_t size, uint32_t frames) {
+  const int64_t longest = SECONDS_MOST * 100 - 1;
+  int64_t hundredths;
+  int seconds;
 
-  hundredths = (int)min((int64_t)ticks * TICK_CYCLES * HUNDREDTHS_A_SECOND / PS1_CPU_HZ, (int64_t)HUNDREDTHS_MOST);
-  snprintf(text, size, "%d:%02d.%02d", hundredths / HUNDREDTHS_A_MINUTE,
-    hundredths % HUNDREDTHS_A_MINUTE / HUNDREDTHS_A_SECOND, hundredths % HUNDREDTHS_A_SECOND);
+  hundredths = frames * NTSC_SECONDS * 100 / NTSC_FRAMES;
+  hundredths = min(hundredths, longest);
+  seconds = static_cast<int>(hundredths / 100);
+  snprintf(text, size, "%d:%02d.%02d", seconds / 60, seconds % 60, static_cast<int>(hundredths % 100));
 }
 
 int32_t TrialTimerCharWidth(char c, int32_t digit_width) {
