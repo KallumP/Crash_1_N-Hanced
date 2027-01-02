@@ -142,32 +142,32 @@ static int NoFloorAnywhere(const vec *place, int32_t *floor_height) {
 }
 
 UTEST(time_trial, the_clock_stands_four_crates_ahead) {
-  vec spot = TimeTrialClockSpot(LID_JUNGLEROLLERS, &start, &away, FloorAtStart);
+  vec spot = TimeTrialClockSpot(LID_TEST, &start, &away, FloorAtStart);
 
   ASSERT_EQ(start.x, spot.x);
   ASSERT_EQ(start.z - 4*CRATE, spot.z);
 }
 
 UTEST(time_trial, the_clock_hangs_over_the_floor) {
-  vec spot = TimeTrialClockSpot(LID_JUNGLEROLLERS, &start, &away, FloorAtStart);
+  vec spot = TimeTrialClockSpot(LID_TEST, &start, &away, FloorAtStart);
 
   ASSERT_EQ(start.y + TIME_TRIAL_CLOCK_HEIGHT, spot.y);
 }
 
 UTEST(time_trial, the_clock_stands_nearer_where_the_floor_ends) {
-  vec spot = TimeTrialClockSpot(LID_JUNGLEROLLERS, &start, &away, FloorTwoAndAHalfCratesOn);
+  vec spot = TimeTrialClockSpot(LID_TEST, &start, &away, FloorTwoAndAHalfCratesOn);
 
   ASSERT_EQ(start.z - 5*CRATE/2, spot.z);
 }
 
 UTEST(time_trial, the_clock_stands_its_nearest_with_no_floor_ahead) {
-  vec spot = TimeTrialClockSpot(LID_JUNGLEROLLERS, &start, &away, FloorOnlyUnderStart);
+  vec spot = TimeTrialClockSpot(LID_TEST, &start, &away, FloorOnlyUnderStart);
 
   ASSERT_EQ(start.z - 3*CRATE/2, spot.z);
 }
 
 UTEST(time_trial, the_clock_is_on_the_floor_crash_drops_to) {
-  vec spot = TimeTrialClockSpot(LID_JUNGLEROLLERS, &start, &away, FloorThreeCratesDown);
+  vec spot = TimeTrialClockSpot(LID_TEST, &start, &away, FloorThreeCratesDown);
 
   ASSERT_EQ(start.y - 3*CRATE + TIME_TRIAL_CLOCK_HEIGHT, spot.y);
 }
@@ -179,19 +179,19 @@ UTEST(time_trial, the_clock_is_on_a_floor_far_below_the_start) {
 }
 
 UTEST(time_trial, the_clock_is_on_the_floor_ahead_where_it_rises) {
-  vec spot = TimeTrialClockSpot(LID_JUNGLEROLLERS, &start, &away, FloorRisingAhead);
+  vec spot = TimeTrialClockSpot(LID_TEST, &start, &away, FloorRisingAhead);
 
   ASSERT_EQ(start.y + CRATE/2 + TIME_TRIAL_CLOCK_HEIGHT, spot.y);
 }
 
 UTEST(time_trial, the_clock_is_at_crashs_height_with_no_floor_found) {
-  vec spot = TimeTrialClockSpot(LID_JUNGLEROLLERS, &start, &away, NoFloorAnywhere);
+  vec spot = TimeTrialClockSpot(LID_TEST, &start, &away, NoFloorAnywhere);
 
   ASSERT_EQ(start.y + TIME_TRIAL_CLOCK_HEIGHT, spot.y);
 }
 
 UTEST(time_trial, the_clock_is_over_crash_where_the_level_goes_nowhere) {
-  vec spot = TimeTrialClockSpot(LID_JUNGLEROLLERS, &start, &nowhere, FloorAtStart);
+  vec spot = TimeTrialClockSpot(LID_TEST, &start, &nowhere, FloorAtStart);
 
   ASSERT_EQ(start.x, spot.x);
   ASSERT_EQ(start.z, spot.z);
