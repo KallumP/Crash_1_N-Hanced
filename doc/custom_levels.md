@@ -67,7 +67,7 @@ A box outlined in red is stuck in a wall or another box (this doesn't stop the l
 
 In two-player, player 2 starts two boxes to the right of Crash at the spawn and at each checkpoint, so leave two boxes of floor clear there. The spawn or a checkpoint is outlined in red when player 2 would start in a wall, or behind one, and the right side says so when it's selected.
 
-With **Time trials** on, a clock stands up to four boxes ahead of the spawn, the way the camera's path goes, or as near as a box and a half where the floor ends sooner. Leave that stretch clear of walls and boxes.
+With **Time trials** on, running into a clock starts a timer. The clock stands up to four boxes ahead of the spawn, the way the camera's path goes, or as near as a box and a half where the floor ends sooner. Leave that stretch clear of walls and boxes.
 
 Each switch has a number, shown over it. Tick **outline** on a box and pick a switch under it to have that switch fill the box in. A switch can be an outline too: it appears when its switch is hit, and fills in its own outlines only when it's hit itself. A switch can fill in only one other switch. **Drop to floor** puts the selected box just above the floor, and **raise** sets how far off the floor an object should be.
 
