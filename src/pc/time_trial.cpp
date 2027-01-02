@@ -39,6 +39,7 @@ static const clock_place clock_places[] = {
   { LID_LIGHTSOUT,     -5, 5, 2 },
   { LID_FUMBLINGINTHEDARK, -5, 14, 1 },
   { LID_JAWSOFDARKNESS, 0, -3 },
+  { LID_CASTLEMACHINERY, 14, 0 },
   { LID_STORMYASCENT,  -3, 0 },
 };
 
