@@ -96,3 +96,16 @@ UTEST(trial_timer, the_most_ticks_there_can_be_stay_at_the_longest_time) {
   TrialTimerText(text, sizeof(text), UINT32_MAX);
   ASSERT_STREQ("99:59.99", text);
 }
+
+UTEST(trial_timer, a_digit_takes_a_digits_width) {
+  ASSERT_EQ(300, TrialTimerCharWidth('0', 300));
+  ASSERT_EQ(300, TrialTimerCharWidth('9', 300));
+}
+
+UTEST(trial_timer, a_colon_is_narrower) {
+  ASSERT_EQ(300 * TRIAL_TIMER_PUNCTUATION_PERCENT / 100, TrialTimerCharWidth(':', 300));
+}
+
+UTEST(trial_timer, a_point_is_narrower) {
+  ASSERT_EQ(300 * TRIAL_TIMER_PUNCTUATION_PERCENT / 100, TrialTimerCharWidth('.', 300));
+}

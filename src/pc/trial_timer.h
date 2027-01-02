@@ -17,4 +17,8 @@ extern void TrialTimerAdd(trial_timer *timer, uint32_t frame_ticks, int game_run
 
 extern void TrialTimerText(char *text, size_t size, uint32_t ticks);
 
+#define TRIAL_TIMER_PUNCTUATION_PERCENT 40 /* of a digit's width */
+
+extern int32_t TrialTimerCharWidth(char c, int32_t digit_width);
+
 #endif /* _PC_TRIAL_TIMER_H_ */

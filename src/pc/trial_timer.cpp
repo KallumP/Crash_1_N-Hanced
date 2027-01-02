@@ -27,3 +27,7 @@ void TrialTimerText(char *text, size_t size, uint32_t ticks) {
   snprintf(text, size, "%d:%02d.%02d", hundredths / HUNDREDTHS_A_MINUTE,
     hundredths % HUNDREDTHS_A_MINUTE / HUNDREDTHS_A_SECOND, hundredths % HUNDREDTHS_A_SECOND);
 }
+
+int32_t TrialTimerCharWidth(char c, int32_t digit_width) {
+  return 0;
+}
