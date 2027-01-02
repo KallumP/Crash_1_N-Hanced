@@ -29,5 +29,6 @@ void TrialTimerText(char *text, size_t size, uint32_t ticks) {
 }
 
 int32_t TrialTimerCharWidth(char c, int32_t digit_width) {
-  return 0;
+  if (c >= '0' && c <= '9') { return digit_width; }
+  return digit_width * TRIAL_TIMER_PUNCTUATION_PERCENT / 100;
 }
