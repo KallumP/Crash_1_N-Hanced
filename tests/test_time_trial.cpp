@@ -197,10 +197,10 @@ UTEST(time_trial, the_clock_is_over_crash_where_the_level_goes_nowhere) {
   ASSERT_EQ(start.z, spot.z);
 }
 
-UTEST(time_trial, upstreams_clock_hangs_half_a_crate_higher) {
+UTEST(time_trial, upstreams_clock_hangs_one_and_a_half_crates_higher) {
   vec spot = TimeTrialClockSpot(LID_UPSTREAM, &start, &away, FloorOnlyUnderStart);
 
-  ASSERT_EQ(start.y + CRATE/2 + TIME_TRIAL_CLOCK_HEIGHT, spot.y);
+  ASSERT_EQ(start.y + 3*CRATE/2 + TIME_TRIAL_CLOCK_HEIGHT, spot.y);
 }
 
 UTEST(time_trial, a_level_with_its_own_place_for_the_clock_has_it_there) {
