@@ -31,7 +31,7 @@ SRC =	src/ns.cpp \
 	src/pc/slide_files.cpp \
 	src/pc/new_recording.cpp \
 	src/pc/release_version.cpp \
-	src/pc/follow.c \
+	src/pc/follow.cpp \
 	src/pc/tween.c \
 	src/pc/fps.c \
 	src/pc/spin.cpp \
@@ -178,7 +178,7 @@ TEST_SRC = $(wildcard tests/*.c tests/*.cpp) \
 	src/pc/recording_files.cpp \
 	src/pc/slide_files.cpp \
 	src/pc/new_recording.cpp \
-	src/pc/follow.c \
+	src/pc/follow.cpp \
 	src/pc/tween.c \
 	src/pc/fps.c \
 	src/pc/spin.cpp \
