@@ -71,8 +71,39 @@ void SlashImage(uint8_t *rgba) {
   }
 }
 
-void ColonImage(uint8_t *rgba) {
+#define DOT_RADIUS  5.0f
+#define UPPER_DOT_Y (DOTS_HEIGHT * 2 / 5)
+#define LOWER_DOT_Y (DOTS_HEIGHT * 7 / 8)
+
+static int DotWithin(int x, int y, int dot_y, float reach) {
+  float dx, dy;
+
+  dx = (x + 0.5f) - DOTS_WIDTH / 2;
+  dy = (y + 0.5f) - dot_y;
+  return dx*dx + dy*dy <= reach*reach;
+}
+
+static void DotPaint(uint8_t *rgba, int dot_y) {
+  uint8_t *pixel;
+  int x, y;
+
+  for (y = 0; y < DOTS_HEIGHT; y++) {
+    for (x = 0; x < DOTS_WIDTH; x++) {
+      pixel = &rgba[((y * DOTS_WIDTH) + x) * 4];
+      if (DotWithin(x, y, dot_y, DOT_RADIUS))
+        SlashSetPixel(pixel, SlashShade(y), 255);
+      else if (DotWithin(x, y, dot_y, DOT_RADIUS + SLASH_OUTLINE))
+        SlashSetPixel(pixel, slash_black, 255);
+    }
+  }
 }
 
 void PointImage(uint8_t *rgba) {
+  memset(rgba, 0, DOTS_WIDTH * DOTS_HEIGHT * 4);
+  DotPaint(rgba, LOWER_DOT_Y);
+}
+
+void ColonImage(uint8_t *rgba) {
+  PointImage(rgba);
+  DotPaint(rgba, UPPER_DOT_Y);
 }
