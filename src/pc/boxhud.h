@@ -25,7 +25,7 @@
 #define BOX_HUD_X           (BOX_HUD_DIGITS_X - HUD_DIGITS_OFFSET_X) /* so its digits, centred, are there */
 #define HUD_DIGITS_SCALE    0x200 /* the size a counter's digits are drawn at */
 #define BOX_HUD_TEXT_PERCENT 60  /* the box counter's digits, of that: "38/38" fits between two digit wumpa and lives */
-#define FONT_CHAR_HEIGHT    400  /* a font char's height before scaling (GoolTextStringTransform) */
+#define FONT_CHAR_SIZE      400  /* a font char's width and height before scaling (GoolTextStringTransform) */
 #define SPRITE_SCALE_ONE    0x1000 /* a scale of 1 */
 #define SPRITE_HEIGHT_DRAWN_EIGHTHS 5 /* sprites are drawn 5/8 as tall (SwCalcSpriteRotMatrix) */
 

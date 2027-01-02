@@ -33,3 +33,11 @@ int32_t TrialTimerCharWidth(char c, int32_t digit_width) {
   if (c >= '0' && c <= '9') { return digit_width; }
   return digit_width * TRIAL_TIMER_PUNCTUATION_PERCENT / 100;
 }
+
+int TrialTimerIsDigit(char c) {
+  return c >= '0' && c <= '9';
+}
+
+trial_timer_place TrialTimerPlaceOf(const char *text, int idx, int32_t digit_width) {
+  return { 0, 0 };
+}

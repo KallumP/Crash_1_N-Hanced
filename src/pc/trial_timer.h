@@ -22,4 +22,12 @@ extern void TrialTimerText(char *text, size_t size, uint32_t frames);
 
 extern int32_t TrialTimerCharWidth(char c, int32_t digit_width);
 
+/* where a character's picture goes, from the text's left edge, in the font's units */
+typedef struct {
+  int32_t x, width;
+} trial_timer_place;
+
+extern int TrialTimerIsDigit(char c);
+extern trial_timer_place TrialTimerPlaceOf(const char *text, int idx, int32_t digit_width);
+
 #endif /* _PC_TRIAL_TIMER_H_ */

@@ -1,6 +1,8 @@
 #include "utest.h"
 #include "gool.h"
 #include "ns.h"
+#include "pc/boxhud.h"
+#include "pc/hud_characters.h"
 #include "pc/trial_timer.h"
 
 #define PAUSED       0
@@ -166,15 +168,52 @@ UTEST(trial_timer, the_text_is_cut_to_a_smaller_buffer) {
   ASSERT_EQ('x', text[5]);
 }
 
-UTEST(trial_timer, a_digit_takes_a_digits_width) {
-  ASSERT_EQ(300, TrialTimerCharWidth('0', 300));
-  ASSERT_EQ(300, TrialTimerCharWidth('9', 300));
+#define DIGIT_WIDTH 300
+
+static int32_t LeftOf(const char *text, int idx) { return TrialTimerPlaceOf(text, idx, DIGIT_WIDTH).x; }
+
+static int32_t WidthOf(const char *text, int idx) { return TrialTimerPlaceOf(text, idx, DIGIT_WIDTH).width; }
+
+/* how far on the digit after c starts, with c between two digits */
+static int32_t RoomFor(char c) {
+  const char text[] = { '0', c, '0', 0 };
+
+  return LeftOf(text, 2) - DIGIT_WIDTH;
 }
 
-UTEST(trial_timer, a_colon_is_narrower) {
-  ASSERT_EQ(300 * TRIAL_TIMER_PUNCTUATION_PERCENT / 100, TrialTimerCharWidth(':', 300));
+UTEST(trial_timer, the_first_digit_is_at_the_left_edge) {
+  ASSERT_EQ(0, LeftOf("1:23.45", 0));
 }
 
-UTEST(trial_timer, a_point_is_narrower) {
-  ASSERT_EQ(300 * TRIAL_TIMER_PUNCTUATION_PERCENT / 100, TrialTimerCharWidth('.', 300));
+UTEST(trial_timer, every_digit_takes_the_same_room) {
+  for (char digit = '0'; digit <= '9'; digit++) { ASSERT_EQ(DIGIT_WIDTH, RoomFor(digit)); }
+}
+
+UTEST(trial_timer, a_digits_picture_is_a_font_characters_size) {
+  ASSERT_EQ(FONT_CHAR_SIZE, WidthOf("1:23.45", 0));
+}
+
+UTEST(trial_timer, a_colon_takes_less_room_than_a_digit) {
+  ASSERT_LT(RoomFor(':'), DIGIT_WIDTH);
+}
+
+UTEST(trial_timer, a_point_takes_less_room_than_a_digit) {
+  ASSERT_LT(RoomFor('.'), DIGIT_WIDTH);
+}
+
+UTEST(trial_timer, a_colons_picture_keeps_its_shape) {
+  ASSERT_EQ(FONT_CHAR_SIZE * DOTS_WIDTH_PERCENT / 100, WidthOf("1:23.45", 1));
+}
+
+UTEST(trial_timer, a_colons_picture_fits_its_room) {
+  ASSERT_LE(WidthOf("1:23.45", 1), RoomFor(':'));
+}
+
+UTEST(trial_timer, a_colon_is_as_far_from_the_digit_on_each_side) {
+  const char *text = "1:23.45";
+  int32_t gap_before, gap_after;
+
+  gap_before = LeftOf(text, 1) - DIGIT_WIDTH;
+  gap_after = LeftOf(text, 2) - (LeftOf(text, 1) + WidthOf(text, 1));
+  ASSERT_EQ(gap_before, gap_after);
 }
