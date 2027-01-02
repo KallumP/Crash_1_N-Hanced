@@ -346,13 +346,14 @@ static void TextureCopyToOutfitAtlas(tex_outfit_atlas *atlas, tpage *page, texin
   dim2 dim;
   int i;
 
-  palette = &reinterpret_cast<uint16_t*>(page)[(texinfo->clut_x + (texinfo->clut_y*TEX_PAGE_ROW_PALETTES))*TEX_PALETTE_SIZE];
+  palette = reinterpret_cast<uint16_t*>(page)
+    + (texinfo->clut_x + (texinfo->clut_y*TEX_PAGE_ROW_PALETTES))*TEX_PALETTE_SIZE;
   for (i=0;i<TEX_PALETTE_SIZE;i++)
     recolored_palette[i] = OutfitRecolorPixel(palette[i], atlas->outfit);
   dim.w = TEX_OUTFIT_ATLAS_WIDTH;
   dim.h = TEX_OUTFIT_ATLAS_HEIGHT;
-  TextureCopy(reinterpret_cast<uint8_t*>(page), reinterpret_cast<uint8_t*>(atlas->data), &dim, &dim, &rect, &rect.location,
-    recolored_palette, 2 /* a palette given */, 0 /* 16-colour */, texinfo->semi_trans);
+  TextureCopy(reinterpret_cast<uint8_t*>(page), reinterpret_cast<uint8_t*>(atlas->data), &dim, &dim, &rect,
+    &rect.location, recolored_palette, 2 /* a palette given */, 0 /* 16-colour */, texinfo->semi_trans);
   atlas->changed = TextureChangedArea(atlas->changed, atlas->invalid, rect, dim);
   atlas->invalid = 1;
 }
