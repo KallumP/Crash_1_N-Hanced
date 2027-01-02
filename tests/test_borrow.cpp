@@ -404,6 +404,12 @@ UTEST(borrow, a_borrowed_texture_page_takes_the_lowest_of_earlier_levels_slots) 
   ASSERT_EQ(1, BorrowTextureSlot(slots, SLOTS, will_page, &borrowed_pte));
 }
 
+UTEST(borrow, a_borrowed_texture_page_takes_a_free_slot_before_an_earlier_levels) {
+  Slots(2);
+  slots[0].state = BORROW_TEXTURE_SLOT_LEFT_OVER;
+  ASSERT_EQ(2, BorrowTextureSlot(slots, SLOTS, will_page, &borrowed_pte));
+}
+
 UTEST(borrow, a_borrowed_texture_page_takes_no_slot_in_use) {
   Slots(-1);
   ASSERT_EQ(-1, BorrowTextureSlot(slots, SLOTS, will_page, &borrowed_pte));
